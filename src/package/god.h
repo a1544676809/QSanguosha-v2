@@ -189,5 +189,19 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class ShouliCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShouliCard();
+    bool targetFixed() const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *player) const;
+    void addMark(ServerPlayer *player1, ServerPlayer *player2) const;
+};
+
 #endif
 

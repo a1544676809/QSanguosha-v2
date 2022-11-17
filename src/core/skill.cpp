@@ -109,7 +109,7 @@ QString Skill::getDescription() const
             QString _record;
             int length = choices1.length();
             for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(choices1.at(i)));
+                _record.append(Sanguosha->translate(name + "_" + choices1.at(i)));
                 if (i == length - 1) break;
                 _record.append(";");
             }
@@ -121,7 +121,7 @@ QString Skill::getDescription() const
             QString _record;
             int length = choices2.length();
             for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(choices2.at(i)));
+                _record.append(Sanguosha->translate(name + "_" + choices2.at(i)));
                 if (i == length - 1) break;
                 _record.append(";");
             }

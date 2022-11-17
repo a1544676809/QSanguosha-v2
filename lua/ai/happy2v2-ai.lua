@@ -68,7 +68,7 @@ sgs.ai_skill_playerchosen.happycuorui = function(self, targets)
 end
 
 sgs.ai_skill_choice.happycuorui = function(self, choices, data)
-	local id = data:toInt()
+	local id = self.player:getTag("happycuorui_id"):toInt()
 	local card = sgs.Sanguosha:getCard(id)
 	local enemies = {}
 	for _,p in sgs.qlist(self.room:getOtherPlayers(self.player)) do

@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+﻿#include "mainwindow.h"
 #include "startscene.h"
 #include "roomscene.h"
 #include "server.h"

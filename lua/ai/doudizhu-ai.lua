@@ -13,7 +13,7 @@ sgs.ai_skill_use["@@feiyang"] = function(self, prompt)
 			table.insert(handcards, sgs.Sanguosha:getCard(id))
 		end
 	end
-	if #handcards < 2 then return "." end
+	if #handcards == 0 then return "." end
 	self:sortByKeepValue(handcards)
 	
 	local discard = {}
@@ -63,10 +63,11 @@ sgs.ai_skill_use["@@feiyang"] = function(self, prompt)
 	return "."
 end
 
---队友死亡奖励
+--队友死亡摸牌
 sgs.ai_skill_choice.doudizhu = function(self, choices)
-	choices = choices:split("+")
-	if table.contains(choices, "recover") then return "recover" end
-	if self:canDraw() then return "draw" end
-	return "cancel"
+	if self:canDraw(self.player) then
+		return "draw"
+	else
+		return "cancel"
+	end
 end

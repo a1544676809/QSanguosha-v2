@@ -174,7 +174,7 @@ public:
         expand_pile = "#jinyishi";
     }
 
-    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    bool viewFilter(const Card *to_select) const
     {
         return Self->getPile("#jinyishi").contains(to_select->getEffectiveId());
     }
@@ -195,7 +195,6 @@ public:
         events << CardsMoveOneTime;
         view_as_skill = new JinYishiVS;
     }
-
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {

@@ -1438,7 +1438,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != NULL && target->isAlive() && target->getMark("damage_point_round") > 0;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1446,9 +1446,9 @@ public:
         if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Finish) {
             QList<ServerPlayer *> xushus = room->findPlayersBySkillName(objectName());
             foreach (ServerPlayer *p, xushus) {
-                if (player->isAlive()) return false;
+                if (player->isDead()) return false;
                 if (p->isDead() || !p->hasSkill(this)) continue;
-                if (p != player && p->canSlash(player, false) && player->getMark("damage_point_round") > 0) {
+                if (p != player && p->canSlash(player, false)) {
                     p->setFlags("ZhuhaiSlash");
                     QString prompt = QString("@zhuhai-slash:%1:%2").arg(p->objectName()).arg(player->objectName());
                     if (!room->askForUseSlashTo(p, player, prompt, false))

@@ -96,6 +96,14 @@ public:
     void onUse(Room *, const CardUseStruct &) const;
 };
 
+class TenyearJiezhenCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE TenyearJiezhenCard();
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
 class SpCuoruiCard : public SkillCard
 {
     Q_OBJECT

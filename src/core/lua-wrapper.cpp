@@ -31,7 +31,8 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
 QDialog *LuaTriggerSkill::getDialog() const
 {
     if (guhuo_type != "") {
-        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"), !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"));
+        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
+                     !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
         return guhuo;
     } else if (juguan_type != "") {
         JuguanDialog *juguan = JuguanDialog::getInstance(this->objectName(), juguan_type);
@@ -73,7 +74,8 @@ LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, b
 QDialog *LuaViewAsSkill::getDialog() const
 {
     if (guhuo_type != "") {
-        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"), !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"));
+        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
+                             !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
         return guhuo;
     } else if (juguan_type != "") {
         JuguanDialog *juguan = JuguanDialog::getInstance(this->objectName(), juguan_type);

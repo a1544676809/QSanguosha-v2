@@ -478,9 +478,9 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->isDead()) return false;
 
-        if (damage.from && damage.from->isAlive() && damage.from->hasSkill(this))
+        if (damage.from && damage.from->isAlive() && damage.from->hasSkill(this) && damage.from != damage.to)
             players << damage.from;
-        if (damage.to && damage.to->isAlive() && damage.to->hasSkill(this))
+        if (damage.to && damage.to->isAlive() && damage.to->hasSkill(this) && damage.from != damage.to && !players.contains(damage.to))
             players << damage.to;
         if (players.isEmpty()) return false;
 
@@ -6206,18 +6206,24 @@ public:
 class NewShichou : public TargetModSkill
 {
 public:
-    NewShichou() : TargetModSkill("newshichou")
+    NewShichou(const QString shichou) : TargetModSkill(shichou), shichou(shichou)
     {
         frequency = NotFrequent;
     }
 
     int getExtraTargetNum(const Player *from, const Card *) const
     {
-        if (from->hasSkill(this))
-            return qMax(1, from->getLostHp());
-        else
+        if (from->hasSkill(this)) {
+            if (shichou == "newshichou")
+                return qMax(1, from->getLostHp());
+            else if (shichou == "olnewshichou")
+                return from->getLostHp() + 1;
+            return 0;
+        } else
             return 0;
     }
+private:
+    QString shichou;
 };
 
 TenyearNewShichouCard::TenyearNewShichouCard()
@@ -6321,6 +6327,59 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (!damage.card || !damage.card->isKindOf("Slash") || !damage.card->hasFlag("tenyearnewshichou_effect")) return false;
         room->setCardFlag(damage.card, "tenyearnewshichou_damage");
+        return false;
+    }
+};
+
+class OLNewZhuiji : public TriggerSkill
+{
+public:
+    OLNewZhuiji() : TriggerSkill("olnewzhuiji")
+    {
+        events << TargetSpecified;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (!use.card->isKindOf("Slash")) return false;
+        foreach (ServerPlayer *p, use.to) {
+            if (player->isDead()) return false;
+            if (p->isDead() || p->isNude() || player->distanceTo(p) != 1) continue;
+            room->sendCompulsoryTriggerLog(player, this);
+
+            QString prompt = "@olnewzhuiji1";
+
+            DummyCard *dummy = new DummyCard;
+            dummy->deleteLater();
+            foreach (const Card *c, p->getEquips())
+                dummy->addSubcard(c);
+            if (dummy->subcardsLength() <= 0 || p->isCardLimited(dummy, Card::MethodRecast))
+                prompt = "@olnewzhuiji2";
+
+            if (prompt.endsWith("2")) {
+                if (!p->canDiscard(p, "he")) {
+                    LogMessage log;
+                    log.type = "#OLNewZhuijiLog";
+                    log.from = p;
+                    room->sendLog(log);
+                    room->showAllCards(p);
+                } else
+                    room->askForDiscard(p, objectName(), 1, 1, false, true, prompt);
+                continue;
+            }
+
+            if (room->askForDiscard(p, objectName(), 1, 1, true, true, prompt)) continue;
+            LogMessage log;
+            log.type = "$RecastCard";
+            log.from = p;
+            log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+            room->sendLog(log);
+
+            room->moveCardTo(dummy, p, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, p->objectName(), "olnewzhuiji", ""));
+            p->drawCards(1, "recast");
+        }
         return false;
     }
 };
@@ -9235,13 +9294,18 @@ SP2Package::SP2Package()
 
     General *new_spmachao = new General(this, "new_spmachao", "qun", 4);
     new_spmachao->addSkill(new Skill("newzhuiji", Skill::Compulsory));
-    new_spmachao->addSkill(new NewShichou);
+    new_spmachao->addSkill(new NewShichou("newshichou"));
 
     General *tenyear_new_spmachao = new General(this, "tenyear_new_spmachao", "qun", 4);
     tenyear_new_spmachao->addSkill("newzhuiji");
     tenyear_new_spmachao->addSkill(new TenyearNewShichou);
     tenyear_new_spmachao->addSkill(new TenyearNewShichouDamage);
     related_skills.insertMulti("tenyearnewshichou", "#tenyearnewshichou");
+
+    General *ol_new_spmachao = new General(this, "ol_new_spmachao", "qun", 4);
+    ol_new_spmachao->setImage("new_spmachao");
+    ol_new_spmachao->addSkill(new OLNewZhuiji);
+    ol_new_spmachao->addSkill(new NewShichou("olnewshichou"));
 
     General *new_sp_jiaxu = new General(this, "new_sp_jiaxu", "wei", 3);
     new_sp_jiaxu->addSkill(new Zhenlve);

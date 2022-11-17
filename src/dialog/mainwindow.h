@@ -1,4 +1,4 @@
-#ifndef _MAIN_WINDOW_H
+﻿#ifndef _MAIN_WINDOW_H
 #define _MAIN_WINDOW_H
 
 #include "src/pch.h"

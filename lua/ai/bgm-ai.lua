@@ -287,7 +287,7 @@ end
 
 function hasManjuanEffect(player, manjuan_only)
 	if player:hasSkill("manjuan") and player:getPhase() == sgs.Player_NotActive then return true end
-	if not manjuan_only and player:hasSkill("zishu") and self.room:hasCurrent() and global_room:getCurrent():objectName() ~= player:objectName() then return true end
+	if not manjuan_only and player:hasSkill("zishu") and self.room:hasCurrent() and self.room:getCurrent():objectName() ~= player:objectName() then return true end
 	return false
 end
 

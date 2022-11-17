@@ -301,7 +301,6 @@ sgs.ai_skill_use_func.ZhongjianCard = function(card, use, self)
 	use.card = sgs.Card_Parse("@ZhongjianCard=" .. handcards[1]:getEffectiveId())
 	if use.to then use.to:append(self.zhongjian_target) end
 end
-
 sgs.ai_skill_choice.zhongjian = function(self, choices, data)
 	if not self.zhongjian_target then return "draw" end
 	if self:isEnemy(self.zhongjian_target) and not self:doNotDiscard(self.zhongjian_target) then return "discard" end
@@ -346,51 +345,6 @@ end
 --十周年忠鉴
 
 --十周年才识
-
---OL忠鉴
-local olzhongjian_skill = {}
-olzhongjian_skill.name = "olzhongjian"
-table.insert(sgs.ai_skills, olzhongjian_skill)
-olzhongjian_skill.getTurnUseCard = function(self, inclusive)
-	if not self.player:hasUsed("OLZhongjianCard") or (self.player:getMark("olzhongjian-PlayClear") > 0 and self.player:usedTimes("OLZhongjianCard") < 2) then
-		return sgs.Card_Parse("@OLZhongjianCard=.")
-	end
-end
-
-sgs.ai_skill_use_func.OLZhongjianCard = function(card, use, self)
-	if self.player:isKongcheng() then return end
-	local handcards = sgs.QList2Table(self.player:getCards("h"))
-	self:sortByUseValue(handcards, true)
-	local others = sgs.QList2Table(self.room:getOtherPlayers(self.player))
-	local targets = {}
-	for _, p in ipairs(others) do
-		if p:isKongcheng() then continue end
-		table.insert(targets, p)
-	end
-	if #targets == 0 then return end
-	self:sort(targets, "handcard")
-	use.card = sgs.Card_Parse("@OLZhongjianCard=" .. handcards[1]:getEffectiveId())
-	if use.to then use.to:append(targets[#targets]) end
-end
-
-sgs.ai_skill_playerchosen.olzhongjian = function(self, targets)
-	local target = self:findPlayerToDiscard("he", false, true, targets)
-	if target then return target end
-	return nil
-end
-
-sgs.ai_use_priority.OLZhongjianCard = sgs.ai_use_priority.ZhongjianCard
-sgs.ai_use_value.OLZhongjianCard = sgs.ai_use_value.ZhongjianCard
-
---OL才识
-sgs.ai_skill_invoke.olcaishi = true
-
-sgs.ai_skill_choice.olcaishi = function(self, choices, data)
-	if self.player:isWounded() and (self:getCardsNum("Peach") == 0 or self.player:isSkipped(sgs.Player_Play)) then
-		return "recover"
-	end
-	return "max"
-end
 
 --清弦
 function SmartAI:qingxianLose(to, from)
@@ -810,51 +764,6 @@ sgs.ai_card_intention.MobileCanyunCard = function(self, card, from, tos)
 end
 
 --问卦
-local wengua_skill = {}
-wengua_skill.name = "wengua"
-table.insert(sgs.ai_skills, wengua_skill)
-wengua_skill.getTurnUseCard = function(self, inclusive)
-	if self.player:isNude() or self.player:hasUsed("WenguaCard") then return end
-	return sgs.Card_Parse("@WenguaCard=.")
-end
-
-sgs.ai_skill_use_func.WenguaCard = function(card, use, self)
-	local cards = sgs.QList2Table(self.player:getCards("he"))
-	local id = -1
-	self:sortByUseValue(cards, true)
-	if self:needToThrowArmor() then
-		id = self.player:getArmor():getEffectiveId()
-	end
-	
-	local nextAlive = self.player
-	repeat
-		nextAlive = nextAlive:getNextAlive()
-		if nextAlive:objectName() == self.player:objectName() then break end
-	until nextAlive:faceUp()
-	
-	if nextAlive:objectName() ~= self.player:objectName() or not self.player:getJudgingArea():isEmpty() then
-		local reason = getNextJudgeReason(self, nextAlive, true)
-		for _,c in ipairs(cards) do
-			if not self:keepCard(c, self.player, true) then
-				if self:goodJudge(nextAlive, reason, c) then
-					id = c:getEffectiveId()
-					break
-				else
-					if id < 0 then id = c:getEffectiveId() end
-				end
-			end
-		end
-	end
-
-	if self:needToThrowCard() then sgs.ai_use_priority.WenguaCard = sgs.ai_use_priority.Slash + 0.1
-	elseif nextAlive:getCards("j"):length() > 0 then sgs.ai_use_priority.WenguaCard = 0.1
-	else sgs.ai_use_priority.WenguaCard = sgs.ai_use_priority.IronChain - 0.1
-	end
-	
-	if id < 0 then return end
-	use.card = sgs.Card_Parse("@WenguaCard=" .. id)
-end
-
 local wenguagive_skill = {}
 wenguagive_skill.name = "wenguagive"
 table.insert(sgs.ai_skills, wenguagive_skill)
@@ -865,8 +774,8 @@ end
 
 sgs.ai_skill_use_func.WenguagiveCard = function(card, use, self)
 	local xushi = nil
-	for _, p in ipairs(self.friends_noself) do
-		if p:getMark("wengua-PlayClear") <= 0 and p:hasSkill("wengua") and not self:needKongcheng(p, true) then
+	for _, p in ipairs(self.friends) do
+		if p:getMark("wengua-PlayClear") <= 0 and p:hasSkill("wengua") and (not self:needKongcheng(p, true) or p:objectName() == self.player:objectName()) then
 			xushi = p
 			break
 		end
@@ -913,20 +822,17 @@ sgs.ai_skill_use_func.WenguagiveCard = function(card, use, self)
 	if use.to then use.to:append(xushi) end
 end
 
-sgs.ai_use_value.WenguaCard = 0.5
-sgs.ai_use_value.WenguagiveCard = sgs.ai_use_value.WenguaCard
+sgs.ai_use_value.WenguagiveCard = 0.5
 
 sgs.ai_skill_choice.wengua = function(self, choices, data)
 	local name = data:toStringList()[1]
 	local id = data:toStringList()[2]
 	local c = sgs.Sanguosha:getCard(id)
 	local from = self.room:findPlayerByObjectName(name)
-	choices = choices:split("+")
 	if from then
 		local data = sgs.QVariant()
 		data:setValue(from)
 		self.player:setTag("Wengua_ForAI", data)
-		
 		local nextAlive = from
 		repeat
 			nextAlive = nextAlive:getNextAlive()
@@ -937,15 +843,10 @@ sgs.ai_skill_choice.wengua = function(self, choices, data)
 			local reason = getNextJudgeReason(self, nextAlive, true)
 			if self:goodJudge(nextAlive, reason, c) then return "top" end
 		end
-		
-		if self:isFriend(from) and from:isAlive() and self:needKongcheng(from, true) and table.contains(choices, "cancel") then return "cancel" end
-		
 		if not self:isEnemy(from) then return "bottom" end
 		if self:needKongcheng(from, true) then return "bottom" end
 	end
-	
-	if table.contains(choices, "cancel") then return "cancel" end
-	return "bottom"
+	return "cancel"
 end
 
 sgs.ai_choicemade_filter.skillChoice.wengua = function(self, player, promptlist)
@@ -954,7 +855,7 @@ sgs.ai_choicemade_filter.skillChoice.wengua = function(self, player, promptlist)
 	player:removeTag("Wengua_ForAI")
 	if not to then return end
 	if self:needKongcheng(to, true) or sgs.evaluatePlayerRole(to) == "neutral" then return end
-	if choice == "cancel" and not (from:isAlive() and self:needKongcheng(from, true)) then
+	if choice == "cancel" then
 		sgs.updateIntention(player, to, 80)
 	end
 end

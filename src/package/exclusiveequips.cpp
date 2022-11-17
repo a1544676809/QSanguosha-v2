@@ -96,12 +96,11 @@ public:
     LiecuidaoVS() : OneCardViewAsSkill("_liecuidao")
     {
         response_pattern = "@@_liecuidao";
-        filter_pattern = "..!";
     }
 
     bool viewFilter(const Card *to_select) const
     {
-        return !(to_select->isEquipped() && to_select->objectName() == "_liecuidao");
+        return !(to_select->isEquipped() && to_select->objectName() == "_liecuidao") && !Self->isJilei(to_select);
     }
 
     const Card *viewAs(const Card *c) const

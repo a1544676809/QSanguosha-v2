@@ -283,7 +283,7 @@ sgs.ai_skill_use["@@hongju"] = function(self, prompt)
 	local piles = {}
 	local cards = self.player:getCards("h")
 	cards = sgs.QList2Table(cards)
-	local max_num = math.min(pile:length(), #cards)
+	local max_num = math.max(pile:length(), #cards)
 	for _, card_id in sgs.qlist(pile) do
 		table.insert(piles, sgs.Sanguosha:getCard(card_id))
 	end
@@ -332,6 +332,7 @@ sgs.ai_skill_use_func.QingceCard = function(card, use, self)
 	use.card = card			
 	if use.to then
 		use.to:append(to)
+		return
 	end
 end
 
@@ -353,7 +354,7 @@ sgs.ai_skill_use["@@olhongju"] = function(self, prompt)
 	local piles = {}
 	local cards = self.player:getCards("h")
 	cards = sgs.QList2Table(cards)
-	local max_num = math.min(pile:length(), #cards)
+	local max_num = math.max(pile:length(), #cards)
 	for _, card_id in sgs.qlist(pile) do
 		table.insert(piles, sgs.Sanguosha:getCard(card_id))
 	end
@@ -414,6 +415,7 @@ sgs.ai_skill_use_func.OLQingceCard = function(card, use, self)
 	use.card = card			
 	if use.to then
 		use.to:append(to)
+		return
 	end
 end
 
@@ -438,7 +440,7 @@ sgs.ai_skill_use["@@mobilehongju"] = function(self, prompt)
 	local piles = {}
 	local cards = self.player:getCards("h")
 	cards = sgs.QList2Table(cards)
-	local max_num = math.min(pile:length(), #cards)
+	local max_num = math.max(pile:length(), #cards)
 	for _, card_id in sgs.qlist(pile) do
 		table.insert(piles, sgs.Sanguosha:getCard(card_id))
 	end
@@ -551,7 +553,7 @@ sgs.ai_skill_use_func.XiongluanCard = function(card, use, self)
 	for _, enemy in ipairs(self.enemies) do
 		local n = 0
 		for _, slash in ipairs(slashes) do
-			if self.player:canSlash(enemy, slash, false) and sgs.isGoodTarget(enemy, self.enemies, self, true) 
+			if self.player:canSlash(enemy, slash, true) and sgs.isGoodTarget(enemy, self.enemies, self, true) 
 				and self:slashIsEffective(slash, enemy, self.player) and not (self:hasEightDiagramEffect(enemy) and not IgnoreArmor(self.player, enemy)) then
 					n = n + 1
 					if n >= enemy:getHp() then target = enemy break end

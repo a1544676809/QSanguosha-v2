@@ -29,16 +29,15 @@ jiaozhao_skill.getTurnUseCard = function(self, inclusive)
 	local id = self.player:getMark("jiaozhao_id-Clear") - 1
 	local showid = self.player:getMark("jiaozhao_showid-Clear") - 1
 	if id >= 0 and showid >= 0 and (self.player:hasCard(showid) or self.player:getHandPile():contains(showid)) then
-		local name = sgs.Sanguosha:getEngineCard(id):objectName()
-		local card = sgs.Sanguosha:getCard(showid)
-        local use_card = sgs.Sanguosha:cloneCard(name, card:getSuit(), card:getNumber())
+		local card = sgs.Sanguosha:getEngineCard(id)
+        local use_card = sgs.Sanguosha:cloneCard(card:objectName(), card:getSuit(), card:getNumber())
         if use_card then
             use_card:setCanRecast(false)
             use_card:addSubcard(showid)
             use_card:setSkillName("jiaozhao")
 			use_card:deleteLater()
 			if self.player:canUse(use_card) then
-				local card_str = (name .. ":jiaozhao[%s:%s]=%d"):format(use_card:getSuitString(), card:getNumber(), showid)
+				local card_str = (card:objectName() .. ":jiaozhao[%s:%s]=%d"):format(use_card:getSuitString(), card:getNumber(), showid)
 				local skillcard = sgs.Card_Parse(card_str)
 				assert(skillcard)
 				return skillcard
@@ -56,7 +55,7 @@ end
 sgs.ai_view_as.jiaozhao = function(card, player, card_place)
 	local id = player:getMark("jiaozhao_id-Clear") - 1
 	local showid = player:getMark("jiaozhao_showid-Clear") - 1
-	if id >= 0 and showid >= 0 and card:getEffectiveId() == showid then
+	if id >= 0 and showid >= 0 and (player:hasCard(showid) or player:getHandPile():contains(showid)) then
 		local c = sgs.Sanguosha:getEngineCard(id)
 		local name = c:objectName()
 		return (name .. ":jiaozhao[%s:%s]=%d"):format(card:getSuitString(), card:getNumber(), showid)
@@ -195,7 +194,7 @@ sgs.ai_skill_use_func.JiyuCard = function(card, use, self)
 			and not (self:needKongcheng(enemy) and enemy:getHandcardNum() == 1)
 			and not (self:needToLoseHp(enemy, self.player) and not (self:isWeak(enemy) or enemy:getHp() == 1)) then
 				use.card = sgs.Card_Parse("@JiyuCard=.")
-				if use.to then use.to:append(enemy) enemy:setTag("jiyuAI", data) end return	
+				if use.to then use.to:append(enemy) enemy:setTag("jiyuAI", data) return end	
 		end	
 	end
 	
@@ -470,7 +469,7 @@ sgs.ai_skill_use["@@huisheng"] = function(self, prompt)
 		end
 		return "@HuishengCard=" .. table.concat(to_discard, "+")
 	else
-		if n > 1 or self:hasHeavyDamage(from, damage.card, to) or self:needToThrowCard(from) or self.player:getHp() <= 1 then
+		if n > 1 or self:hasHeavyDamage(from, damage.card, to) > 1 or self:needToThrowCard(from) or self.player:getHp() <= 1 then
 			for _, card in ipairs(cards) do
 				if #to_discard > from:getCards("he"):length() then break end
 				if not card:isKindOf("Peach") then
@@ -626,6 +625,7 @@ sgs.ai_skill_use_func.KuangbiCard = function(card, use, self)
 		local data = sgs.QVariant()
 		data:setValue(self.player)
 		target:setTag("kuangbiAI", data)
+		return
 	end
 end
 
@@ -711,6 +711,20 @@ end
 sgs.ai_skill_use_func.JisheDrawCard = function(card, use, self)
 	if self.player:getHandcardNum() < self.player:getMaxCards() then use.card = card end
 	self:sort(self.enemies, "defense")
+	local num = 0
+	for _, enemy in ipairs(self.enemies) do
+		if not enemy:isChained() and not enemy:hasSkills("qianjie|jieying") then
+			num = num + 1
+		end
+	end
+	if num > 1 and self.player:getHp() > 1 then
+		if self.player:getRole() ~= "renegade" and self.player:getRole() ~= "lord" then use.card = card end
+		if self.player:getMaxCards() == 1 then use.card = card end
+	end
+end
+
+sgs.ai_skill_use_func["#jishe"] = function(card, use, self)
+	if self.player:getHandcardNum() < self.player:getMaxCards() then use.card = card end
 	local num = 0
 	for _, enemy in ipairs(self.enemies) do
 		if not enemy:isChained() and not enemy:hasSkills("qianjie|jieying") then

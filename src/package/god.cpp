@@ -881,7 +881,6 @@ public:
     }
 };
 
-
 class Qixing : public TriggerSkill
 {
 public:
@@ -3451,6 +3450,404 @@ public:
     }
 };
 
+ShouliCard::ShouliCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+bool ShouliCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+        if (!user_string.isEmpty()) {
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            if (card) {
+                card->deleteLater();
+                card->addSubcards(subcards);
+                card->setSkillName("shouli");
+            }
+            return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        }
+    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+        return false;
+
+    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+    slash->setSkillName("shouli");
+    slash->addSubcards(subcards);
+    slash->deleteLater();
+    return slash->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, slash, targets);
+}
+
+bool ShouliCard::targetFixed() const
+{
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+        if (!user_string.isEmpty()) {
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            if (card) {
+                card->deleteLater();
+                card->addSubcards(subcards);
+                card->setSkillName("shouli");
+            }
+            return card && card->targetFixed();
+        }
+    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+        return true;
+
+    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+    slash->setSkillName("shouli");
+    slash->addSubcards(subcards);
+    slash->deleteLater();
+    return slash->targetFixed();
+}
+
+bool ShouliCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
+{
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+        if (!user_string.isEmpty()) {
+            Card * card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            if (card) {
+                card->deleteLater();
+                card->addSubcards(subcards);
+                card->setSkillName("shouli");
+            }
+            return card && card->targetsFeasible(targets, Self);
+        }
+    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+        return true;
+
+    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+    slash->setSkillName("shouli");
+    slash->addSubcards(subcards);
+    slash->deleteLater();
+    return slash->targetsFeasible(targets, Self);
+}
+
+void ShouliCard::addMark(ServerPlayer *player1, ServerPlayer *player2) const
+{
+    QList<ServerPlayer *> players;
+    players << player1;
+    if (player2 != player1)
+        players << player2;
+    Room *room = player1->getRoom();
+    room->sortByActionOrder(players);
+    foreach (ServerPlayer *p, players) {
+        if (p->isDead()) continue;
+        room->addPlayerMark(p, "&shouli_debuff-Clear");
+    }
+}
+
+const Card *ShouliCard::validate(CardUseStruct &card_use) const
+{
+    ServerPlayer *from = card_use.from;
+    Room *room = from->getRoom();
+    ServerPlayer *owner = room->getCardOwner(subcards.first());
+
+    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+    slash->setSkillName("shouli");
+    slash->addSubcards(subcards);
+    slash->deleteLater();
+    if (from->isLocked(slash)) return NULL;
+
+    if (room->hasCurrent() && owner) {
+        addMark(from, owner);
+        room->addPlayerMark(owner, "@skill_invalidity");
+        foreach(ServerPlayer *p, room->getAllPlayers())
+            room->filterCards(p, p->getCards("he"), true);
+        JsonArray args;
+        args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
+        room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+    }
+
+    room->setCardFlag(slash, "RemoveFromHistory");
+    return slash;
+}
+
+const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
+{
+    Room *room = player->getRoom();
+    ServerPlayer *owner = room->getCardOwner(subcards.first());
+
+    if (user_string.contains("slash") || user_string.contains("Slash")) {
+        Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+        slash->setSkillName("shouli");
+        slash->addSubcards(subcards);
+        slash->deleteLater();
+        if (player->isCardLimited(slash, Card::MethodResponse)) return NULL;
+
+        if (room->hasCurrent() && owner) {
+            addMark(player, owner);
+            room->addPlayerMark(player, "&shouli_debuff-Clear");
+            foreach(ServerPlayer *p, room->getAllPlayers())
+                room->filterCards(p, p->getCards("he"), true);
+            JsonArray args;
+            args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
+            room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+        }
+
+        return slash;
+    } else if (user_string.contains("jink") || user_string.contains("Jink")) {
+        Jink *jink = new Jink(Card::SuitToBeDecided, -1);
+        jink->setSkillName("shouli");
+        jink->addSubcards(subcards);
+        jink->deleteLater();
+        Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
+                    Card::MethodResponse : Card::MethodUse;
+        if (player->isCardLimited(jink, method)) return NULL;
+
+        if (room->hasCurrent() && owner) {
+            addMark(player, owner);
+            room->addPlayerMark(owner, "@skill_invalidity");
+            foreach(ServerPlayer *p, room->getAllPlayers())
+                room->filterCards(p, p->getCards("he"), true);
+            JsonArray args;
+            args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
+            room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+        }
+
+        return jink;
+    }
+    return NULL;
+}
+
+class ShouliVS : public OneCardViewAsSkill
+{
+public:
+    ShouliVS() : OneCardViewAsSkill("shouli")
+    {
+        expand_pile = "/Horse/shouli";
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        if (Self->getHandcards().contains(to_select)) return false;
+
+        if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY){
+            if (!to_select->isKindOf("OffensiveHorse")) return false;
+            Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+            slash->setSkillName("shouli");
+            slash->addSubcard(to_select);
+            slash->deleteLater();
+            return !Self->isLocked(slash);
+        } else {
+            QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+
+            if (pattern.contains("slash") || pattern.contains("Slash")) {
+                if (!to_select->isKindOf("OffensiveHorse")) return false;
+                Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+                slash->setSkillName("shouli");
+                slash->addSubcard(to_select);
+                slash->deleteLater();
+                return !Self->isCardLimited(slash, Card::MethodResponse);
+            } else if (pattern.contains("jink") || pattern.contains("Jink")) {
+                if (!to_select->isKindOf("DefensiveHorse")) return false;
+                Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
+                            Card::MethodResponse : Card::MethodUse;
+                Jink *jink = new Jink(Card::SuitToBeDecided, -1);
+                jink->setSkillName("shouli");
+                jink->addSubcard(to_select);
+                jink->deleteLater();
+                return !Self->isCardLimited(jink, method);
+            }
+        }
+        return false;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return Slash::IsAvailable(player);
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.contains("jink") || pattern.contains("Jink") || pattern.contains("slash") || pattern.contains("Slash");
+    }
+
+    const Card *viewAs(const Card *card) const
+    {
+        ShouliCard *c = new ShouliCard();
+        c->addSubcard(card);
+
+        if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
+            return c;
+
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        c->setUserString(pattern);
+        return c;
+    }
+};
+
+class Shouli : public GameStartSkill
+{
+public:
+    Shouli() : GameStartSkill("shouli")
+    {
+        frequency = Compulsory;
+        view_as_skill = new ShouliVS;
+    }
+
+    void onGameStart(ServerPlayer *player) const
+    {
+        Room *room = player->getRoom();
+
+        QList<int> horses;
+        foreach (int id, room->getDrawPile()) {
+            if (Sanguosha->getCard(id)->isKindOf("Horse"))
+                horses << id;
+        }
+        if (horses.isEmpty()) return;
+
+        bool log = false;
+
+        QList<ServerPlayer *> players = room->getAllPlayers();
+        players.removeOne(player);
+        players << player;
+
+        foreach (ServerPlayer *p, players) {
+            QList<int> can_uses;
+            foreach (int id, horses) {
+                const Card *c = Sanguosha->getCard(id);
+                if (p->canUse(c, p, true))
+                    can_uses << id;
+            }
+            if (can_uses.isEmpty()) continue;
+
+            if (!log) {
+                room->sendCompulsoryTriggerLog(player, this);
+                log = true;
+            }
+
+            int id = can_uses.at(qrand() % can_uses.length());
+            room->useCard(CardUseStruct(Sanguosha->getCard(id), p, p));
+        }
+    }
+};
+
+class ShouliDebuff : public TriggerSkill
+{
+public:
+    ShouliDebuff() : TriggerSkill("#shouli")
+    {
+        events << ConfirmDamage;
+        frequency =  Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        if (!room->hasCurrent()) return false;
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.to && damage.to->getMark("&shouli_debuff-Clear") > 0) {
+            int mark = damage.to->getMark("&shouli_debuff-Clear");
+            damage.damage += mark;
+            damage.nature = DamageStruct::Thunder;
+
+            LogMessage log;
+            log.type = "#ZhenguEffect";
+            log.from = damage.to;
+            log.arg = "shouli";
+            room->sendLog(log);
+
+            data = QVariant::fromValue(damage);
+        }
+        return false;
+    }
+};
+
+class ShouliClear : public TriggerSkill
+{
+public:
+    ShouliClear() : TriggerSkill("#shouli-clear")
+    {
+        events << EventPhaseChanging << Death;
+        frequency =  Compulsory;
+    }
+
+    int getPriority(TriggerEvent) const
+    {
+        return 5;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::NotActive)
+                return false;
+        } else if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.who != target || target != room->getCurrent())
+                return false;
+        }
+        QList<ServerPlayer *> players = room->getAllPlayers(true);
+        foreach (ServerPlayer *player, players) {
+            int mark = player->getMark("&shouli_debuff-Clear");
+            if (mark == 0) continue;
+            room->removePlayerMark(player, "@skill_invalidity", mark);
+            room->setPlayerMark(player, "&shouli_debuff-Clear", 0);
+
+            foreach(ServerPlayer *p, room->getAllPlayers())
+                room->filterCards(p, p->getCards("he"), false);
+            JsonArray args;
+            args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
+            room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+        }
+        return false;
+    }
+};
+
+class Hengwu : public TriggerSkill
+{
+public:
+    Hengwu() : TriggerSkill("hengwu")
+    {
+        events << CardUsed << CardResponded;
+        frequency = Frequent;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        const Card *c = NULL;
+        if (event == CardUsed)
+            c = data.value<CardUseStruct>().card;
+        else
+            c = data.value<CardResponseStruct>().m_card;
+        if (!c || c->isKindOf("SkillCard")) return false;
+
+        bool invoke = true;
+        Card::Suit suit = c->getSuit();
+        foreach (const Card *card, player->getHandcards()) {
+            if (card->getSuit() == suit) {
+                invoke = false;
+                break;
+            }
+        }
+        if (!invoke) return false;
+
+        int num = 0;
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+            foreach (const Card *card, p->getEquips()) {
+                if (card->getSuit() == suit)
+                    num++;
+            }
+        }
+        if (num == 0) return false;
+
+        if (!player->askForSkillInvoke(this, "draw:" + QString::number(num))) return false;
+        player->peiyin(this);
+        player->drawCards(num, objectName());
+        return false;
+    }
+};
+
 GodPackage::GodPackage()
     : Package("god")
 {
@@ -3598,6 +3995,14 @@ GodPackage::GodPackage()
     shenjiangwei->addSkill(new PingxiangMaxCards);
     related_skills.insertMulti("pingxiang", "#pingxiang");
 
+    General *shenmachao = new General(this, "shenmachao", "god", 4);
+    shenmachao->addSkill(new Shouli);
+    shenmachao->addSkill(new ShouliDebuff);
+    shenmachao->addSkill(new ShouliClear);
+    shenmachao->addSkill(new Hengwu);
+    related_skills.insertMulti("shouli", "#shouli");
+    related_skills.insertMulti("shouli", "#shouli-clear");
+
     addMetaObject<GongxinCard>();
     addMetaObject<YeyanCard>();
     addMetaObject<ShenfenCard>();
@@ -3613,6 +4018,7 @@ GodPackage::GodPackage()
     addMetaObject<PoxiDisCard>();
     addMetaObject<JiwuCard>();
     addMetaObject<PingxiangCard>();
+    addMetaObject<ShouliCard>();
 
     skills << new Jilve << new JilveClear << new Tianxing;
 }

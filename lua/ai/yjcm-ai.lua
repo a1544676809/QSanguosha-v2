@@ -187,9 +187,7 @@ sgs.ai_choicemade_filter.skillInvoke.enyuan = function(self, player, promptlist)
 end
 
 sgs.ai_skill_discard.enyuan = function(self, discard_num, min_num, optional, include_equip)
-	if self.player:hasSkill("zhaxiang") and (self.player:getHp() > 1 or hasBuquEffect(self.player) or self:getSaveNum(true) >= 1) then return {} end
-
-	local damage = self.player:getTag("enyuan_data"):toDamage()
+    local damage = self.player:getTag("enyuan_data"):toDamage()
 	if not damage then return {} end
 	local fazheng = damage.to
     if not fazheng then return {} end
@@ -381,7 +379,7 @@ sgs.ai_skill_invoke.xuanfeng = function(self, data)
 			return true
 		end
 	end
-	for _, friend in ipairs(self.friends_noself) do
+	for _, friend in ipairs(self.friends) do
 		if(self:hasSkills(sgs.lose_equip_skill, friend) and not friend:getEquips():isEmpty())
 		or (self:needToThrowArmor(friend) and friend:getArmor()) or self:doNotDiscard(friend) then
 			return true
@@ -399,7 +397,7 @@ sgs.ai_skill_playerchosen.xuanfeng = function(self, targets)
 			return enemy
 		end
 	end
-	for _, friend in ipairs(self.friends_noself) do
+	for _, friend in ipairs(self.friends) do
 		if(self:hasSkills(sgs.lose_equip_skill, friend) and not friend:getEquips():isEmpty())
 		or (self:needToThrowArmor(friend) and friend:getArmor()) or self:doNotDiscard(friend) then
 			return friend
@@ -477,7 +475,7 @@ sgs.ai_skill_use_func.GanluCard = function(card, use, self)
 
 	for _, friend in ipairs(self.friends) do
 		for _, enemy in ipairs(self.enemies) do
-			if not self:hasSkills(sgs.lose_equip_skill, enemy) and not hasTuntianEffect(enemy, true) then
+			if not self:hasSkills(sgs.lose_equip_skill, enemy) and not enemy:hasSkills("tuntian+zaoxian") then
 				local ee = enemy:getEquips():length()
 				local fe = friend:getEquips():length()
 				local value = self:evaluateArmor(enemy:getArmor(),friend) - self:evaluateArmor(friend:getArmor(),enemy)
@@ -510,7 +508,7 @@ sgs.ai_skill_use_func.GanluCard = function(card, use, self)
 	target = nil
 	for _, friend in ipairs(self.friends) do
 		if self:needToThrowArmor(friend) or ((self:hasSkills(sgs.lose_equip_skill, friend)
-											or (hasTuntianEffect(friend, true)  and friend:getPhase() == sgs.Player_NotActive))
+											or (friend:hasSkills("tuntian+zaoxian") and friend:getPhase() == sgs.Player_NotActive))
 			and not friend:getEquips():isEmpty()) then
 				target = friend
 				break

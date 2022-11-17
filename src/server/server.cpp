@@ -1,4 +1,4 @@
-#include "server.h"
+﻿#include "server.h"
 #include "settings.h"
 #include "room.h"
 #include "engine.h"
@@ -170,6 +170,7 @@ QWidget *ServerDialog::createPackageTab()
     scroll2->setMaximumHeight(300);
     layout->addWidget(scroll1);
     layout->addWidget(scroll2);
+
     widget->setLayout(layout);
     return widget;
 }

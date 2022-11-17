@@ -816,7 +816,7 @@ const Card *ZhenshanCard::validate(CardUseStruct &card_use) const
     room->setPlayerFlag(quancong, "ZhenshanUsed");
 
     QString user_str = user_string;
-    if ((user_string == "slash" || user_string == "Slash") && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+    if ((user_string.contains("slash") || user_string.contains("Slash")) && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         QStringList use_list = Sanguosha->getSlashNames();
         if (use_list.isEmpty())
             use_list << "slash";
@@ -844,7 +844,7 @@ const Card *ZhenshanCard::validateInResponse(ServerPlayer *quancong) const
         if (Sanguosha->hasCard("analeptic"))
             use_list << "analeptic";
         user_str = room->askForChoice(quancong, "zhenshan_saveself", use_list.join("+"));
-    } else if (user_string == "slash" || user_string == "Slash") {
+    } else if (user_string.contains("slash") || user_string.contains("Slash")) {
         QStringList use_list = Sanguosha->getSlashNames();
         if (use_list.isEmpty())
             use_list << "slash";

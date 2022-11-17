@@ -382,6 +382,7 @@ class NosGongqi : public OneCardViewAsSkill
 public:
     NosGongqi() : OneCardViewAsSkill("nosgongqi")
     {
+        response_or_use = true;
     }
 
     bool isEnabledAtPlay(const Player *player) const

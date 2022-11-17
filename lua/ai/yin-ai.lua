@@ -107,6 +107,7 @@ end
 
 sgs.ai_skill_use_func.FeijunCard = function(card, use, self)
 	use.card = sgs.Card_Parse("@FeijunCard=" .. self.feijun_id)
+	return
 end
 
 sgs.ai_skill_choice.feijun = function(self, choices)
@@ -219,7 +220,7 @@ sgs.ai_skill_use["@@kuizhu"] = function(self, prompt)
 		end
 	end
 	
-	local tos = self:findPlayerToDraw(true, 1, true)
+	local tos = self:findPlayerToDraw(true, 1, nil, false, false, true)
 	for _, friend in ipairs(tos) do
 		if self:canDraw(friend) then
 			table.insert(draw, friend:objectName())
@@ -347,14 +348,10 @@ end
 
 --荐降
 sgs.ai_skill_playerchosen.jianxiang = function(self, targets)
-	targets = sgs.QList2Table(targets)
-	self:sort(targets, "handcard")
-	for _,p in ipairs(targets) do
-		if self:canDraw(p) and self:isFriend(p) then
-			return p
-		end
-	end
-	for _, p in ipairs(targets) do
+	local tos = sgs.QList2Table(targets)
+	local to = self:findPlayerToDraw(true, 1, tos)
+	if to then return to end
+	for _, p in sgs.qlist(targets) do
 		if self:needKongcheng(p, true) and not self:isFriend(p) then return p end
 	end
 	self:noChoice(targets)
@@ -418,6 +415,7 @@ sgs.ai_skill_use_func.ShenshiCard = function(card, use, self)
 	if use.to then
 		use.to:append(target)
 	end
+	return
 end
 
 sgs.ai_use_priority.ShenshiCard = 3
@@ -508,7 +506,7 @@ end
 sgs.ai_skill_discard.mingren = function(self, discard_num, min_num, optional, include_equip)
 	local handcards = sgs.QList2Table(self.player:getCards("h"))
 	self:sortByKeepValue(handcards)
-	if not optional then
+	if self.player:hasSkill("zhenliang") and self.player:getChangeSkillState("zhenliang") <= 1 then
 		local red_cards = {}
 		local black_cards = {}
 		for _,c in ipairs(handcards) do
@@ -530,25 +528,25 @@ sgs.ai_skill_discard.mingren = function(self, discard_num, min_num, optional, in
 	else
 		local ren = sgs.Sanguosha:getCard(self.player:getPile("mrren"):first())
 		for _,c in ipairs(handcards) do
-			if self:getCardsNum("Nullification") > 0 and c:isKindOf("TrickCard") then 
+			if self:hasCardsNum("Nullification") > 0 and c:isKindOf("TrickCard") then 
 				if ren:isKindOf("TrickCard") then 
-					if not c:isKindOf("Nullification") and self:cardNeed(ren) > self:cardNeed(c) then return c:getEffectiveId() end
+					if not c:isKindOf("Nullification") and self:getKeepValue(ren) > self:getKeepValue(c) then return c:getEffectiveId() end
 				else
-					if not c:isKindOf("Nullification") or self:getCardsNum("Nullification") > 1 then return c:getEffectiveId() end
+					if not c:isKindOf("Nullification") or self:hasCardsNum("Nullification") > 1 then return c:getEffectiveId() end
 				end
 			end
 			if c:isKindOf("BasicCard") then 
 				if ren:isKindOf("BasicCard") then 
-					if self:cardNeed(ren) > self:cardNeed(c) then return c:getEffectiveId() end
+					if self:getKeepValue(ren) > self:getKeepValue(c) then return c:getEffectiveId() end
 				else
 					if c:isKindOf("Slash") then return c:getEffectiveId() end
-					if c:isKindOf("Jink") and self:getCardsNum("Jink") > 1 then return c:getEffectiveId() end
-					if c:isKindOf("Analeptic") and self:getCardsNum("Analeptic") > 1 then return c:getEffectiveId() end
-					if c:isKindOf("Peach") and self:getCardsNum("Peach") > 1 then return c:getEffectiveId() end
+					if c:isKindOf("Jink") and self:hasCardsNum("Jink") > 1 then return c:getEffectiveId() end
+					if c:isKindOf("Analeptic") and self:hasCardsNum("Analeptic") > 1 then return c:getEffectiveId() end
+					if c:isKindOf("Peach") and self:hasCardsNum("Peach") > 1 then return c:getEffectiveId() end
 				end
 			end			
 		end	
-		if self:cardNeed(ren) > self:cardNeed(handcards[1]) then return handcards[1]:getEffectiveId() end
+		if self:getKeepValue(ren) > self:getKeepValue(handcards[1]) then return handcards[1]:getEffectiveId() end
 		return {}
 	end
 	return {}
@@ -591,82 +589,16 @@ sgs.ai_skill_use_func.ZhenliangCard = function(card, use, self)
 	if use.to then
 		use.to:append(target)
 	end
+	return
 end
 
 sgs.ai_use_priority.ZhenliangCard = sgs.ai_use_priority.Snatch - 0.1
 sgs.ai_use_value.ZhenliangCard = 7
 
 sgs.ai_skill_playerchosen.zhenliang = function(self, targets)
-	return self:findPlayerToDraw(true, 1)
-end
-
---OL明任
-sgs.ai_skill_discard.olmingren = function(self, discard_num, min_num, optional, include_equip)
-	local handcards = sgs.QList2Table(self.player:getCards("h"))
-	self:sortByKeepValue(handcards)
-	if not optional then
-		local red_cards = {}
-		local black_cards = {}
-		for _,c in ipairs(handcards) do
-			if c:isRed() then
-				table.insert(red_cards, c:getEffectiveId())
-			else
-				table.insert(black_cards, c:getEffectiveId())
-			end
-		end
-		if #red_cards > #black_cards then
-			return red_cards[1]
-		elseif #black_cards > #red_cards then
-			return black_cards[1]
-		elseif self.player:getPile("mrren"):isEmpty() then
-			for _,c in ipairs(handcards) do
-				return c:getEffectiveId()
-			end
-		end
-	else
-		local ren = sgs.Sanguosha:getCard(self.player:getPile("mrren"):first())
-		for _,c in ipairs(handcards) do
-			if self:cardNeed(ren) > self:cardNeed(c) then
-				return c:getEffectiveId()
-			end
-		end
+	self:sort(self.friends, "handcard")
+	for _, friend in ipairs(self.friends) do
+		return friend
 	end
-	return {}
-end
-
---OL贞良
-local olzhenliang_skill = {}
-olzhenliang_skill.name = "olzhenliang"
-table.insert(sgs.ai_skills, olzhenliang_skill)
-olzhenliang_skill.getTurnUseCard = function(self, inclusive)
-	if self.player:canDiscard(self.player, "he") and not self.player:hasUsed("OLZhenliangCard") and self.player:getChangeSkillState("olzhenliang") <= 1 and
-		not self.player:getPile("mrren"):isEmpty() then
-		return sgs.Card_Parse("@OLZhenliangCard=.")
-	end
-end
-
-sgs.ai_skill_use_func.OLZhenliangCard = function(card, use, self)
-	if #self.enemies == 0 then return end
-	self:sort(self.enemies, "hp")
-	local cards = sgs.QList2Table(self.player:getCards("he"))
-	self:sortByUseValue(cards, true)
-	local color_cards = {}
-	local card = sgs.Sanguosha:getCard(self.player:getPile("mrren"):first())
-	for _,c in ipairs(cards) do
-		if c:sameColorWith(card) then 
-			table.insert(color_cards, c)
-		end
-	end
-	if #color_cards == 0 then return end
-	use.card = sgs.Card_Parse("@OLZhenliangCard=" .. color_cards[1]:getEffectiveId())
-	if use.to then
-		use.to:append(self.enemies[1])
-	end
-end
-
-sgs.ai_use_priority.OLZhenliangCard = sgs.ai_use_priority.Snatch - 0.1
-sgs.ai_use_value.OLZhenliangCard = 7
-
-sgs.ai_skill_playerchosen.olzhenliang = function(self, targets)
-	return sgs.ai_skill_playerchosen.zhenliang(self, targets)
+	return nil
 end

@@ -344,10 +344,160 @@ public:
     }
 };
 
+class JinXiongshu : public PhaseChangeSkill
+{
+public:
+    JinXiongshu() : PhaseChangeSkill("jinxiongshu")
+    {
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->getPhase() == Player::Play;
+    }
+
+    bool onPhaseChange(ServerPlayer *player) const
+    {
+        Room *room = player->getRoom();
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->isDead() || !p->hasSkill(this)) continue;
+            int mark = p->getMark("&jinxiongshu_num_lun");
+            bool invoke = false;
+            if (mark == 0)
+                invoke = p->askForSkillInvoke(this, player);
+            else
+                invoke = room->askForDiscard(p, objectName(), mark, mark, true, true,
+                                QString("@jinxiongshu-discard:%1::%2").arg(player->objectName()).arg(mark), ".", objectName());
+            if (!invoke) continue;
+            room->addPlayerMark(p, "&jinxiongshu_num_lun");
+
+            if (p->isDead() || player->isKongcheng()) continue;
+
+            int id = room->askForCardChosen(p, player, "h", objectName());
+            room->showCard(player, id);
+            player->tag["JinXiongshuShowCard_" + p->objectName()] = id + 1;
+
+            const Card *c = Sanguosha->getCard(id);
+            QString name = c->objectName();
+            if (c->isKindOf("Slash"))
+                name = "slash";
+
+            int guess = p->askForSkillInvoke("jinxiongshu_guess", QString("jinxiongshu_guess:%1::%2").arg(player->objectName()).arg(name)) ? 2 : 1;
+            room->setPlayerMark(p, "jinxiongshu_show_" + name + "-PlayClear", guess);
+        }
+        return false;
+    }
+};
+
+class JinXiongshuEffect : public TriggerSkill
+{
+public:
+    JinXiongshuEffect() : TriggerSkill("#jinxiongshu")
+    {
+        events << PreCardResponded << PreCardUsed << EventPhaseEnd;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    int getMark(ServerPlayer *player, QString _mark) const
+    {
+        int mark = 0;
+        QString mark_name = "jinxiongshu_" + _mark + "_";
+        foreach (QString m, player->getMarkNames()) {
+            if (!m.startsWith(mark_name) || player->getMark(m) <= 0 || !m.endsWith("-PlayClear")) continue;
+            mark = player->getMark(m);
+            break;
+        }
+        return mark;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseEnd) {
+            if (player->getPhase() != Player::Play) return false;
+
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                int id = player->tag["JinXiongshuShowCard_" + p->objectName()].toInt() - 1;
+                player->tag.remove("JinXiongshuShowCard_" + p->objectName());
+
+                int guess = getMark(p, "show");
+                if (guess <= 0) continue;
+
+                room->sendCompulsoryTriggerLog(p, "jinxiongshu", true, true);
+
+                int use = getMark(p, "used");
+                if ((guess == 2 && use == 1) || (guess == 1 && use <= 0))
+                    room->damage(DamageStruct("jinxiongshu", p, player));
+                else {
+                    if (id < 0) continue;
+                    room->obtainCard(p, id);
+                }
+            }
+        } else {
+            const Card *card = NULL;
+            if (event == PreCardUsed)
+                card = data.value<CardUseStruct>().card;
+            else {
+                CardResponseStruct res = data.value<CardResponseStruct>();
+                if (!res.m_isUse) return false;
+                card = res.m_card;
+            }
+            if (!card || card->isKindOf("SkillCard")) return false;
+
+            QString name = card->objectName();
+            if (card->isKindOf("Slash"))
+                name = "slash";
+
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->getMark("jinxiongshu_show_" + name + "-PlayClear") <= 0) continue;
+                room->setPlayerMark(p, "jinxiongshu_used_" + name + "-PlayClear", 1);
+            }
+        }
+        return false;
+    }
+};
+
+class JinJianhui : public TriggerSkill
+{
+public:
+    JinJianhui() : TriggerSkill("jinjianhui")
+    {
+        events << Damage << Damaged;
+        global = true;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        ServerPlayer *last = player->tag["JinJianhuiDamageYou"].value<ServerPlayer *>();
+
+        if (event == Damage) {
+            if (!player->hasSkill(this)) return false;
+            if (damage.to && damage.to == last) {
+                room->sendCompulsoryTriggerLog(player, this);
+                player->drawCards(1, objectName());
+            }
+        } else {
+            if (!damage.from) return false;
+            player->tag["JinJianhuiDamageYou"] = QVariant::fromValue(damage.from);
+
+            if (!player->hasSkill(this)) return false;
+            if (damage.from == last && last->canDiscard(last, "he")) {
+                room->sendCompulsoryTriggerLog(player, this);
+                room->askForDiscard(damage.from, objectName(), 1, 1, false, true);
+            }
+        }
+        return false;
+    }
+};
+
 JiePackage::JiePackage()
     : Package("jie-package")
 {
-
     General *jin_zhongyan = new General(this, "jin_zhongyan", "jin", 3, false);
     jin_zhongyan->addSkill(new JinBolan);
     jin_zhongyan->addSkill(new JinBolanLose);
@@ -361,6 +511,12 @@ JiePackage::JiePackage()
     jin_xinchang->addSkill(new JinCongjian);
     jin_xinchang->addSkill(new JinCongjianEffect);
     related_skills.insertMulti("jincongjian", "#jincongjian-effect");
+
+    General *jin_jiachong = new General(this, "jin_jiachong", "jin", 3);
+    jin_jiachong->addSkill(new JinXiongshu);
+    jin_jiachong->addSkill(new JinXiongshuEffect);
+    jin_jiachong->addSkill(new JinJianhui);
+    related_skills.insertMulti("jinxiongshu", "#jinxiongshu");
 
     addMetaObject<JinBolanSkillCard>();
 

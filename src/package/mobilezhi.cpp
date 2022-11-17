@@ -999,6 +999,7 @@ public:
     {
         Room *room = player->getRoom();
         room->notifySkillInvoked(player, objectName());
+        player->peiyin(this);
         room->doSuperLightbox("mobilezhi_duyu", objectName());
         room->setPlayerMark(player, "mobilezhisanchen", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1)) {

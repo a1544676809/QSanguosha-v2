@@ -14,7 +14,7 @@
 class YitianSwordSkill : public WeaponSkill
 {
 public:
-    YitianSwordSkill() :WeaponSkill("yitian_sword")
+    YitianSwordSkill() : WeaponSkill("yitian_sword")
     {
         events << DamageComplete << CardsMoveOneTime;
     }
@@ -89,7 +89,7 @@ void YTChengxiangCard::onEffect(const CardEffectStruct &effect) const
 class YTChengxiangViewAsSkill : public ViewAsSkill
 {
 public:
-    YTChengxiangViewAsSkill() :ViewAsSkill("ytchengxiang")
+    YTChengxiangViewAsSkill() : ViewAsSkill("ytchengxiang")
     {
 
     }
@@ -136,7 +136,7 @@ public:
 class YTChengxiang : public MasochismSkill
 {
 public:
-    YTChengxiang() :MasochismSkill("ytchengxiang")
+    YTChengxiang() : MasochismSkill("ytchengxiang")
     {
         view_as_skill = new YTChengxiangViewAsSkill;
     }
@@ -165,7 +165,7 @@ public:
 class Conghui : public TriggerSkill
 {
 public:
-    Conghui() :TriggerSkill("conghui")
+    Conghui() : TriggerSkill("conghui")
     {
         frequency = Compulsory;
         events << EventPhaseChanging;
@@ -186,7 +186,7 @@ public:
 class Zaoyao : public PhaseChangeSkill
 {
 public:
-    Zaoyao() :PhaseChangeSkill("zaoyao")
+    Zaoyao() : PhaseChangeSkill("zaoyao")
     {
         frequency = Compulsory;
     }
@@ -207,7 +207,7 @@ public:
 class WeiwudiGuixin : public PhaseChangeSkill
 {
 public:
-    WeiwudiGuixin() :PhaseChangeSkill("weiwudi_guixin")
+    WeiwudiGuixin() : PhaseChangeSkill("weiwudi_guixin")
     {
 
     }
@@ -309,7 +309,7 @@ void JuejiCard::onEffect(const CardEffectStruct &effect) const
 class JuejiViewAsSkill : public ZeroCardViewAsSkill
 {
 public:
-    JuejiViewAsSkill() :ZeroCardViewAsSkill("jueji")
+    JuejiViewAsSkill() : ZeroCardViewAsSkill("jueji")
     {
     }
 
@@ -324,11 +324,10 @@ public:
     }
 };
 
-
 class Jueji : public TriggerSkill
 {
 public:
-    Jueji() :TriggerSkill("jueji")
+    Jueji() : TriggerSkill("jueji")
     {
         events << Pindian;
         view_as_skill = new JuejiViewAsSkill;
@@ -356,7 +355,7 @@ public:
 class LukangWeiyan : public TriggerSkill
 {
 public:
-    LukangWeiyan() :TriggerSkill("lukang_weiyan")
+    LukangWeiyan() : TriggerSkill("lukang_weiyan")
     {
         events << EventPhaseChanging;
     }
@@ -394,7 +393,7 @@ public:
 class Kegou : public PhaseChangeSkill
 {
 public:
-    Kegou() :PhaseChangeSkill("kegou")
+    Kegou() : PhaseChangeSkill("kegou")
     {
         frequency = Wake;
     }
@@ -502,7 +501,7 @@ const Card *LianliSlashCard::validate(CardUseStruct &cardUse) const
 class LianliSlashViewAsSkill :public ZeroCardViewAsSkill
 {
 public:
-    LianliSlashViewAsSkill() :ZeroCardViewAsSkill("lianli-slash")
+    LianliSlashViewAsSkill() : ZeroCardViewAsSkill("lianli-slash")
     {
         attached_lord_skill = true;
     }
@@ -528,7 +527,7 @@ public:
 class LianliSlash : public TriggerSkill
 {
 public:
-    LianliSlash() :TriggerSkill("#lianli-slash")
+    LianliSlash() : TriggerSkill("#lianli-slash")
     {
         events << CardAsked;
     }
@@ -563,7 +562,7 @@ public:
 class LianliJink : public TriggerSkill
 {
 public:
-    LianliJink() :TriggerSkill("#lianli-jink")
+    LianliJink() : TriggerSkill("#lianli-jink")
     {
         events << CardAsked;
     }
@@ -625,7 +624,7 @@ return new LianliCard;
 class Lianli : public PhaseChangeSkill
 {
 public:
-    Lianli() :PhaseChangeSkill("lianli")
+    Lianli() : PhaseChangeSkill("lianli")
     {
         //view_as_skill = new LianliViewAsSkill;
     }
@@ -692,7 +691,7 @@ public:
 class Tongxin : public MasochismSkill
 {
 public:
-    Tongxin() :MasochismSkill("tongxin")
+    Tongxin() : MasochismSkill("tongxin")
     {
         frequency = Frequent;
     }
@@ -734,7 +733,7 @@ public:
 class LianliClear : public TriggerSkill
 {
 public:
-    LianliClear() :TriggerSkill("#lianli-clear")
+    LianliClear() : TriggerSkill("#lianli-clear")
     {
         events << Death << EventLoseSkill;
     }
@@ -772,7 +771,7 @@ public:
 class WulingExEffect : public TriggerSkill
 {
 public:
-    WulingExEffect() :TriggerSkill("#wuling-ex-effect")
+    WulingExEffect() : TriggerSkill("#wuling-ex-effect")
     {
         events << PreHpRecover << DamageInflicted;
     }
@@ -821,7 +820,7 @@ public:
 class WulingEffect : public TriggerSkill
 {
 public:
-    WulingEffect() :TriggerSkill("#wuling-effect")
+    WulingEffect() : TriggerSkill("#wuling-effect")
     {
         events << DamageInflicted;
     }
@@ -883,7 +882,7 @@ public:
 class Wuling : public PhaseChangeSkill
 {
 public:
-    Wuling() :PhaseChangeSkill("wuling")
+    Wuling() : PhaseChangeSkill("wuling")
     {
 
     }
@@ -930,7 +929,7 @@ void GuihanCard::onEffect(const CardEffectStruct &effect) const
 class Guihan : public ViewAsSkill
 {
 public:
-    Guihan() :ViewAsSkill("guihan")
+    Guihan() : ViewAsSkill("guihan")
     {
 
     }
@@ -968,7 +967,7 @@ public:
 class CaizhaojiHujia : public TriggerSkill
 {
 public:
-    CaizhaojiHujia() :TriggerSkill("caizhaoji_hujia")
+    CaizhaojiHujia() : TriggerSkill("caizhaoji_hujia")
     {
         events << EventPhaseStart << FinishJudge;
     }
@@ -1054,7 +1053,7 @@ public:
 class Shenjun : public TriggerSkill
 {
 public:
-    Shenjun() :TriggerSkill("shenjun")
+    Shenjun() : TriggerSkill("shenjun")
     {
         events << GameStart << EventPhaseStart << DamageInflicted;
         frequency = Compulsory;
@@ -1115,7 +1114,7 @@ public:
 class Shaoying : public TriggerSkill
 {
 public:
-    Shaoying() :TriggerSkill("shaoying")
+    Shaoying() : TriggerSkill("shaoying")
     {
         events << PreDamageDone << DamageComplete;
     }
@@ -1190,7 +1189,7 @@ public:
 class Zonghuo : public TriggerSkill
 {
 public:
-    Zonghuo() :TriggerSkill("zonghuo")
+    Zonghuo() : TriggerSkill("zonghuo")
     {
         frequency = Compulsory;
         events << ChangeSlash;
@@ -1227,7 +1226,7 @@ public:
 class Gongmou : public PhaseChangeSkill
 {
 public:
-    Gongmou() :PhaseChangeSkill("gongmou")
+    Gongmou() : PhaseChangeSkill("gongmou")
     {
 
     }
@@ -1267,7 +1266,7 @@ public:
 class GongmouExchange :public TriggerSkill
 {
 public:
-    GongmouExchange() :TriggerSkill("#gongmou-exchange")
+    GongmouExchange() : TriggerSkill("#gongmou-exchange")
     {
         events << EventPhaseEnd;
     }
@@ -1350,7 +1349,7 @@ void LexueCard::onEffect(const CardEffectStruct &effect) const
 class Lexue : public ViewAsSkill
 {
 public:
-    Lexue() :ViewAsSkill("lexue")
+    Lexue() : ViewAsSkill("lexue")
     {
 
     }
@@ -1476,7 +1475,7 @@ void XunzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 class XunzhiViewAsSkill : public ZeroCardViewAsSkill
 {
 public:
-    XunzhiViewAsSkill() :ZeroCardViewAsSkill("xunzhi")
+    XunzhiViewAsSkill() : ZeroCardViewAsSkill("xunzhi")
     {
     }
 
@@ -1494,7 +1493,7 @@ public:
 class Xunzhi : public TriggerSkill
 {
 public:
-    Xunzhi() :TriggerSkill("xunzhi")
+    Xunzhi() : TriggerSkill("xunzhi")
     {
         events << EventPhaseChanging;
         view_as_skill = new XunzhiViewAsSkill;
@@ -1517,7 +1516,7 @@ public:
 class Dongcha : public PhaseChangeSkill
 {
 public:
-    Dongcha() :PhaseChangeSkill("dongcha")
+    Dongcha() : PhaseChangeSkill("dongcha")
     {
 
     }
@@ -1579,7 +1578,7 @@ public:
 class Dushi : public TriggerSkill
 {
 public:
-    Dushi() :TriggerSkill("dushi")
+    Dushi() : TriggerSkill("dushi")
     {
         events << Death;
         frequency = Compulsory;
@@ -1610,7 +1609,7 @@ public:
 class Sizhan : public TriggerSkill
 {
 public:
-    Sizhan() :TriggerSkill("sizhan")
+    Sizhan() : TriggerSkill("sizhan")
     {
         events << DamageInflicted << EventPhaseStart;
         frequency = Compulsory;
@@ -1658,7 +1657,7 @@ public:
 class Shenli : public TriggerSkill
 {
 public:
-    Shenli() :TriggerSkill("shenli")
+    Shenli() : TriggerSkill("shenli")
     {
         events << ConfirmDamage;
         frequency = Compulsory;
@@ -1695,7 +1694,7 @@ public:
 class Zhenggong : public TriggerSkill
 {
 public:
-    Zhenggong() :TriggerSkill("zhenggong")
+    Zhenggong() : TriggerSkill("zhenggong")
     {
         events << TurnStart;
         //frequency = Frequent;
@@ -1766,7 +1765,7 @@ public:
 class Toudu : public MasochismSkill
 {
 public:
-    Toudu() :MasochismSkill("toudu")
+    Toudu() : MasochismSkill("toudu")
     {
         view_as_skill = new TouduViewAsSkill;
     }
@@ -1821,7 +1820,7 @@ void YtYisheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 class YtYisheViewAsSkill : public ViewAsSkill
 {
 public:
-    YtYisheViewAsSkill() :ViewAsSkill("ytyishe")
+    YtYisheViewAsSkill() : ViewAsSkill("ytyishe")
     {
         expand_pile = "ytrice";
     }
@@ -1877,7 +1876,7 @@ void YtYisheAskCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *>
 class YtYisheAsk : public OneCardViewAsSkill
 {
 public:
-    YtYisheAsk() :OneCardViewAsSkill("ytyishe_ask")
+    YtYisheAsk() : OneCardViewAsSkill("ytyishe_ask")
     {
         attached_lord_skill = true;
         expand_pile = "%ytrice";
@@ -1914,7 +1913,7 @@ public:
 class YtYishe : public GameStartSkill
 {
 public:
-    YtYishe() :GameStartSkill("ytyishe")
+    YtYishe() : GameStartSkill("ytyishe")
     {
         view_as_skill = new YtYisheViewAsSkill;
     }
@@ -1930,7 +1929,7 @@ public:
 class Xiliang : public TriggerSkill
 {
 public:
-    Xiliang() :TriggerSkill("xiliang")
+    Xiliang() : TriggerSkill("xiliang")
     {
         events << CardsMoveOneTime;
     }
@@ -1994,7 +1993,7 @@ public:
 class YTZhenwei : public TriggerSkill
 {
 public:
-    YTZhenwei() :TriggerSkill("ytzhenwei")
+    YTZhenwei() : TriggerSkill("ytzhenwei")
     {
         events << SlashMissed;
         //frequency = Frequent;
@@ -2017,7 +2016,7 @@ public:
 class Yitian : public TriggerSkill
 {
 public:
-    Yitian() :TriggerSkill("yitian")
+    Yitian() : TriggerSkill("yitian")
     {
         events << DamageCaused;
     }
@@ -2078,7 +2077,7 @@ void TaichenCard::onEffect(const CardEffectStruct &effect) const
 class Taichen : public ViewAsSkill
 {
 public:
-    Taichen() :ViewAsSkill("taichen")
+    Taichen() : ViewAsSkill("taichen")
     {
 
     }

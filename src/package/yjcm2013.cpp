@@ -982,7 +982,6 @@ public:
             QList<int> ids = room->drawCardsList(to, 1, objectName(), true, true);
             int id = ids.first();
             const Card *card = Sanguosha->getCard(id);
-            room->obtainCard(to, card, false);
             if (!to->isAlive())
                 return false;
             room->showCard(to, id);

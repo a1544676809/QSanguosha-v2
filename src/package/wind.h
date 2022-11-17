@@ -59,7 +59,7 @@ class GuhuoDialog : public QDialog
 
 public:
     static GuhuoDialog *getInstance(const QString &object, bool left = true, bool right = true,
-        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false);
+        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false, bool update = false);
 
 public slots:
     void popup();
@@ -67,7 +67,7 @@ public slots:
 
 protected:
     explicit GuhuoDialog(const QString &object, bool left = true, bool right = true,
-        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false);
+        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false, bool update = false);
     virtual bool MarkJudge(const QString &button_name) const;
     virtual bool isButtonEnabled(const QString &button_name) const;
     QAbstractButton *createButton(const Card *card);
@@ -83,6 +83,7 @@ private:
     bool play_only; // whether the dialog will pop only during the Play phase
     bool slash_combined; // create one 'Slash' button instead of 'Slash', 'Fire Slash', 'Thunder Slash'
     bool delayed_tricks; // whether buttons of Delayed Tricks will be created
+    bool update;  // whether the dialog needs to update everytime
 
 signals:
     void onButtonClick();

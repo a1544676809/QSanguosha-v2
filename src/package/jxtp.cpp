@@ -468,7 +468,7 @@ public:
                 log.from = damage.from;
                 log.to << damage.to;
                 log.arg = QString::number(damage.damage);
-                log.arg2 = QString::number(++damage.damage);
+                log.arg2 = QString::number(damage.damage += damage.to->getMark("tenyearyijue"));
                 room->sendLog(log);
                 data = QVariant::fromValue(damage);
             }
@@ -2016,13 +2016,13 @@ class TenyearJingceRecord : public TriggerSkill
 public:
     TenyearJingceRecord() : TriggerSkill("#tenyearjingce-record")
     {
-        events << PreCardUsed << CardResponded;
+        events << PreCardUsed << PreCardResponded;
         global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
-        if ((triggerEvent == PreCardUsed || triggerEvent == CardResponded) && player->getPhase() != Player::NotActive) {
+        if ((triggerEvent == PreCardUsed || triggerEvent == PreCardResponded) && player->getPhase() != Player::NotActive) {
             const Card *card = NULL;
             if (triggerEvent == PreCardUsed)
                 card = data.value<CardUseStruct>().card;

@@ -321,7 +321,7 @@ int Player::distanceTo(const Player *other, int distance_fix) const
 
     if (hasSkill("zhuiji") && other->getHp() < getHp())
         return 1;
-    if (hasSkill("newzhuiji") && other->getHp() <= getHp())
+    if (hasSkills("newzhuiji|olnewzhuiji") && other->getHp() <= getHp())
         return 1;
 
     int mark = -1;

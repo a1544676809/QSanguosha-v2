@@ -500,8 +500,9 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             }
         }
 
-        if (player->getMark(new_mark) > 1)
-            text.append(QString("[%1]").arg(player->getMark(new_mark)));
+        int mark_num = player->getMark(new_mark);
+        if (mark_num > 1)
+            text.append(QString("[%1]").arg(mark_num));
         button->setText(text);
 
         if (new_new_mark.endsWith("+"))

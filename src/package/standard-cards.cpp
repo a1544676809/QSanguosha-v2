@@ -192,11 +192,13 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
             index++;
         room->broadcastSkillInvoke("duanbing", index);
         room->notifySkillInvoked(player, "duanbing");
+    } else if (use.to.size() > 1 && player->hasSkill("olnewshichou")) {
+        room->broadcastSkillInvoke("olnewshichou");
+        room->notifySkillInvoked(player, "olnewshichou");
     } else if (use.to.size() > 1 && player->hasSkill("newshichou")) {
         room->broadcastSkillInvoke("newshichou");
         room->notifySkillInvoked(player, "newshichou");
     }
-
     int rangefix = 0;
     if (use.card->isVirtualCard()) {
         if (use.from->getWeapon() && use.card->getSubcards().contains(use.from->getWeapon()->getId())) {

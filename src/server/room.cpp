@@ -1,4 +1,4 @@
-#include "room.h"
+﻿#include "room.h"
 #include "engine.h"
 #include "settings.h"
 #include "standard.h"
@@ -733,6 +733,11 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                 foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
                     if (!related_skill->isVisible())
                         acquireSkill(player, related_skill);
+                }
+                foreach (QString related_skill_name, skill->getWakedSkills()) {
+                    const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
+                    if (!related_skill || related_skill->isVisible()) continue;
+                    acquireSkill(player, related_skill);
                 }
 
                 triggerList << skill_name;
@@ -4306,37 +4311,36 @@ void Room::damage(const DamageStruct &data)
 
     QVariant qdata = QVariant::fromValue(damage_data);
 
-    if (!damage_data.chain && !damage_data.transfer) {
-        damage_data.tips << "STARTDAMAGE:" + QString::number(damage_data.damage);
-        qdata = QVariant::fromValue(damage_data);
-        thread->trigger(ConfirmDamage, this, damage_data.from, qdata);
-        damage_data = qdata.value<DamageStruct>();
-    }
-
 #define REMOVE_QINGGANG_TAG \
     do { \
         if (damage_data.card) \
             damage_data.to->removeQinggangTag(damage_data.card); \
     } while (false) // ;
 
-    // Predamage
-    /*if (thread->trigger(Predamage, this, damage_data.from, qdata)) {
-        REMOVE_QINGGANG_TAG;
-        return;
-    }*/
-
     try {
         bool enter_stack = false;
         do {
+            if (!damage_data.chain && !damage_data.transfer) {
+                damage_data.tips << "STARTDAMAGE:" + QString::number(damage_data.damage);
+                qdata = QVariant::fromValue(damage_data);
+                if (thread->trigger(ConfirmDamage, this, damage_data.from, qdata)) {
+                    REMOVE_QINGGANG_TAG;
+                    break;
+                }
+                damage_data = qdata.value<DamageStruct>();
+            }
+
             if (thread->trigger(Predamage, this, damage_data.from, qdata)) {
                 REMOVE_QINGGANG_TAG;
                 break;
             }
+            damage_data = qdata.value<DamageStruct>();
 
             if (thread->trigger(DamageForseen, this, damage_data.to, qdata)) {
                 REMOVE_QINGGANG_TAG;
                 break;
             }
+            damage_data = qdata.value<DamageStruct>();
 
             if (damage_data.from) {
                 if (thread->trigger(DamageCaused, this, damage_data.from, qdata)) {
@@ -5872,6 +5876,12 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
             if (!related_skill->isVisible())
                 acquireSkill(player, related_skill);
         }
+        foreach (QString related_skill_name, skill->getWakedSkills()) {
+            const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
+            if (!related_skill || related_skill->isVisible()) continue;
+            acquireSkill(player, related_skill);
+        }
+
         if (event_and_log) {
             QVariant data = skill_name;
             thread->trigger(EventAcquireSkill, this, player, data);
@@ -8118,6 +8128,7 @@ void Room::ignoreCards(ServerPlayer *player, const Card *card)
 void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool is_visible)
 {
     CardsMoveStruct move;
+    ServerPlayer *owner = getCardOwner(cards.first());
     if (in) {
         foreach (int id, cards) {  //为了处理锁定视为技影响的卡牌，先用这个蠢方法
             const Card *card = Sanguosha->getCard(id);
@@ -8126,7 +8137,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
             setCardFlag(card, info.join("???"));
         }
 
-        move = CardsMoveStruct(cards, NULL, player, place, Player::PlaceSpecial,
+        move = CardsMoveStruct(cards, owner, player, place, Player::PlaceSpecial,
             CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.to_pile_name = "#" + reason;
         player->tag[reason + "_forAI"] = IntList2StringList(cards).join("+");
@@ -8139,7 +8150,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
             }
         }
 
-        move = CardsMoveStruct(cards, player, NULL, Player::PlaceSpecial, place,
+        move = CardsMoveStruct(cards, player, owner, Player::PlaceSpecial, place,
             CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.from_pile_name = "#" + reason;
         player->tag.remove(reason + "_forAI");

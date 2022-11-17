@@ -584,7 +584,7 @@ sgs.ai_skill_use["@@qixing"] = function(self, prompt)
 	local piles = {}
 	local cards = self.player:getHandcards()
 	cards = sgs.QList2Table(cards)
-	local max_num = math.min(pile:length(), #cards)
+	local max_num = math.max(pile:length(), #cards)
 	if pile:isEmpty() or (#cards == 0) then
 		return "."
 	end
@@ -772,14 +772,8 @@ end
 
 sgs.ai_skill_invoke.guixin = function(self, data)
 	local damage = data:toDamage()
-	local diaochans = self.room:findPlayersBySkillName("lihun")
-	local lihun_eff = false
-	for _,diaochan in sgs.qlist(diaochans) do
-		if self:isEnemy(diaochan) then
-			lihun_eff = true
-			break
-		end
-	end
+	local diaochan = self.room:findPlayerBySkillName("lihun")
+	local lihun_eff = (diaochan and self:isEnemy(diaochan))
 	local manjuan_eff = hasManjuanEffect(self.player)
 	if lihun_eff and not manjuan_eff then return false end
 	if not self.player:faceUp() then return true
@@ -789,7 +783,7 @@ sgs.ai_skill_invoke.guixin = function(self, data)
 		for _, player in sgs.qlist(self.room:getOtherPlayers(self.player)) do
 			value = value + getGuixinValue(self, player)
 		end
-		local left_num = damage.damage - self.player:getMark("guixinTimes")
+		local left_num = damage.damage - self.player:getMark("GuixinTimes")
 		return value >= 1.3 or left_num > 0
 	end
 end
@@ -804,33 +798,7 @@ sgs.ai_need_damaged.guixin = function(self, attacker, player)
 	return not self:isLihunTarget(player, drawcards)
 end
 
-sgs.ai_skill_invoke.newguixin = function(self, data)
-	local damage = data:toDamage()
-	local diaochans = self.room:findPlayersBySkillName("lihun")
-	local lihun_eff = false
-	for _,diaochan in sgs.qlist(diaochans) do
-		if self:isEnemy(diaochan) then
-			lihun_eff = true
-			break
-		end
-	end
-	local manjuan_eff = hasManjuanEffect(self.player)
-	if lihun_eff and not manjuan_eff then return false end
-	if not self.player:faceUp() then return true
-	else
-		if manjuan_eff then return false end
-		local value = 0
-		for _, player in sgs.qlist(self.room:getOtherPlayers(self.player)) do
-			value = value + getGuixinValue(self, player)
-		end
-		local left_num = damage.damage - self.player:getMark("newguixinTimes")
-		return value >= 1.3 or left_num > 0
-	end
-end
 
-sgs.ai_need_damaged.newguixin = function(self, attacker, player)
-	return sgs.ai_need_damaged.guixin(self, attacker, player)
-end
 
 sgs.ai_skill_choice.wumou = function(self, choices)
         if self.player:getMark("&wrath") > 6 then return "discard" end
@@ -876,11 +844,37 @@ shenfen_skill.getTurnUseCard = function(self)
 	return sgs.Card_Parse("@ShenfenCard=.")
 end
 
+function SmartAI:getSaveNum(isFriend)
+	local num = 0
+	for _, player in sgs.qlist(self.room:getAllPlayers()) do
+		if (isFriend and self:isFriend(player)) or (not isFriend and self:isEnemy(player)) then
+			if not self.player:hasSkill("wansha") or player:objectName() == self.player:objectName() then
+				if player:hasSkill("jijiu") then
+					num = num + self:getSuitNum("heart", true, player)
+					num = num + self:getSuitNum("diamond", true, player)
+					num = num + player:getHandcardNum() * 0.4
+				end
+				if player:hasSkill("nosjiefan") and getCardsNum("Slash", player, self.player) > 0 then
+					if self:isFriend(player) or self:getCardsNum("Jink") == 0 then num = num + getCardsNum("Slash", player, self.player) end
+				end
+				num = num + getCardsNum("Peach", player, self.player)
+			end
+			if player:hasSkill("buyi") and not player:isKongcheng() then num = num + 0.3 end
+			if player:hasSkill("chunlao") and not player:getPile("wine"):isEmpty() then num = num + player:getPile("wine"):length() end
+			if player:hasSkill("jiuzhu") and player:getHp() > 1 and not player:isNude() then
+				num = num + 0.9 * math.max(0, math.min(player:getHp() - 1, player:getCardCount()))
+			end
+			if player:hasSkill("renxin") and player:objectName() ~= self.player:objectName() and not player:isKongcheng() then num = num + 1 end
+		end
+	end
+	return num
+end
+
 function SmartAI:canSaveSelf(player)
 	if hasBuquEffect(player) then return true end
 	if getCardsNum("Analeptic", player, self.player) > 0 then return true end
-	if player:hasSkills("jiushi|mobilejiushi") and player:faceUp() then return true end
-	if player:hasSkills("jiuchi|mobilejiuchi|oljiuchi") then
+	if player:hasSkill("jiushi") and player:faceUp() then return true end
+	if player:hasSkill("jiuchi") then
 		for _, c in sgs.qlist(player:getHandcards()) do
 			if c:getSuit() == sgs.Card_Spade then return true end
 		end
@@ -1061,7 +1055,7 @@ function SmartAI:needBear(player)
 end
 
 sgs.ai_skill_invoke.jilve_jizhi = function(self, data)
-	local n = self.player:getMark("&bear")
+        local n = self.player:getMark("&bear")
 	local use = (n > 2 or self:getOverflow() > 0)
 	local card = data:toCardResponse().m_card
 	card = card or data:toCardUse().card
@@ -1069,7 +1063,7 @@ sgs.ai_skill_invoke.jilve_jizhi = function(self, data)
 end
 
 sgs.ai_skill_invoke.jilve_guicai = function(self, data)
-	local n = self.player:getMark("&bear")
+        local n = self.player:getMark("&bear")
 	local use = (n > 2 or self:getOverflow() > 0)
 	local judge = data:toJudge()
 	if not self:needRetrial(judge) then return false end
@@ -1078,20 +1072,7 @@ sgs.ai_skill_invoke.jilve_guicai = function(self, data)
 end
 
 sgs.ai_skill_invoke.jilve_fangzhu = function(self, data)
-	return sgs.ai_skill_playerchosen.fangzhu(self, self.room:getOtherPlayers(self.player)) ~= nil or
-		sgs.ai_skill_playerchosen.mobilefangzhu(self, self.room:getOtherPlayers(self.player)) ~= nil
-end
-
-sgs.ai_skill_choice._jilve = function(self, choices)
-	choices = choices:split("+")
-	if table.contains(choices, "jilve_tenyearjizhi") then return "jilve_tenyearjizhi" end
-	if table.contains(choices, "jilve_mobilefangzhu") then
-		if sgs.ai_skill_playerchosen.mobilefangzhu(self, self.room:getOtherPlayers(self.player)) ~= nil then
-			return "jilve_mobilefangzhu"
-		end
-		return "fangzhu"
-	end
-	return choices[2]
+	return (sgs.ai_skill_playerchosen.fangzhu(self, self.room:getOtherPlayers(self.player)) ~= nil)
 end
 
 local jilve_skill = {}
@@ -1100,21 +1081,21 @@ table.insert(sgs.ai_skills, jilve_skill)
 jilve_skill.getTurnUseCard = function(self)
         if self.player:getMark("&bear") < 1 or (self.player:hasFlag("JilveWansha") and self.player:hasFlag("JilveZhiheng")) then return end
 	local wanshadone = self.player:hasFlag("JilveWansha")
-	if not wanshadone and not self.player:hasSkills("wansha|olwansha") then
+	if not wanshadone and not self.player:hasSkill("wansha") then
 		self:sort(self.enemies, "hp")
 		for _, enemy in ipairs(self.enemies) do
 			if not (enemy:hasSkill("kongcheng") and enemy:isKongcheng()) and self:isWeak(enemy) and self:damageMinusHp(self, enemy, 1) > 0
 				and #self.enemies > 1 then
-				sgs.ai_skill_choice.jilve = (sgs.Sanguosha:getSkill("olwansha") and "jilve_olwansha") or "wansha"
+				sgs.ai_skill_choice.jilve = "wansha"
 				sgs.ai_use_priority.JilveCard = 8
 				return sgs.Card_Parse("@JilveCard=.")
 			end
 		end
 	end
 	if not self.player:hasFlag("JilveZhiheng") then
-		sgs.ai_skill_choice.jilve = "jilve_tenyearzhiheng"
-		sgs.ai_use_priority.JilveCard = sgs.ai_use_priority.TenyearZhihengCard
-		local card = sgs.Card_Parse("@TenyearZhihengCard=.")
+		sgs.ai_skill_choice.jilve = "zhiheng"
+		sgs.ai_use_priority.JilveCard = sgs.ai_use_priority.ZhihengCard
+		local card = sgs.Card_Parse("@ZhihengCard=.")
 		local dummy_use = { isDummy = true }
 		self:useSkillCard(card, dummy_use)
 		if dummy_use.card then return sgs.Card_Parse("@JilveCard=.") end
@@ -1137,14 +1118,6 @@ end
 
 sgs.ai_skill_use["@zhiheng"]=function(self,prompt)
 	local card=sgs.Card_Parse("@ZhihengCard=.")
-	local dummy_use={isDummy=true}
-	self:useSkillCard(card,dummy_use)
-	if dummy_use.card then return (dummy_use.card):toString() .. "->." end
-	return "."
-end
-
-sgs.ai_skill_use["@tenyearzhiheng"]=function(self,prompt)
-	local card=sgs.Card_Parse("@TenyearZhihengCard=.")
 	local dummy_use={isDummy=true}
 	self:useSkillCard(card,dummy_use)
 	if dummy_use.card then return (dummy_use.card):toString() .. "->." end
@@ -1461,17 +1434,11 @@ poxi_skill.getTurnUseCard = function(self, inclusive)
 end
 
 sgs.ai_skill_use_func.PoxiCard = function(card, use, self)
-	self:updatePlayers()
-	if #self.enemies <= 0 then return end
 	local target = nil
+	self:updatePlayers()
+	if #self.enemies <=0 then return end
 	self:sort(self.enemies, "handcard")
-	self.enemies = sgs.reverse(self.enemies)
-	for _,p in ipairs(self.enemies) do
-		if self:doNotDiscard(p, "h") then continue end
-		target = p
-		break
-	end
-	if not target then return end
+	target = self.enemies[#self.enemies]
 	self.poxi_target = nil
 	if target:getHandcardNum() > 0 then
 		use.card = card
