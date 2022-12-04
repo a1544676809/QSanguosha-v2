@@ -445,7 +445,7 @@ public:
                                     bool isHandcard = false);
     bool canMoveField(const QString &flags = QString(), const QList<ServerPlayer *> &froms = QList<ServerPlayer *>(),
                       const QList<ServerPlayer *> &tos = QList<ServerPlayer *>());
-    void moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = QString(),
+    bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = QString(),
                    const QList<ServerPlayer *> &froms = QList<ServerPlayer *>(), const QList<ServerPlayer *> &tos = QList<ServerPlayer *>());
     bool isWeidi(ServerPlayer *player);
     void changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation);

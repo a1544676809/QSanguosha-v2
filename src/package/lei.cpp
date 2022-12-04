@@ -126,9 +126,12 @@ public:
             }
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from && move.from == player && (move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD
-                    && player->getPhase() != Player::NotActive)
-                room->addPlayerMark(player, "zuilun_discard-Clear");
+            if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+                if (move.from == player && player->getPhase() != Player::NotActive)
+                    room->addPlayerMark(player, "zuilun_discard-Clear");
+                if (room->hasCurrent() && move.to_place == Player::DiscardPile)
+                    room->addPlayerMark(player, "pingxi_discard-Clear", move.card_ids.length());
+            }
         }
         return false;
     }

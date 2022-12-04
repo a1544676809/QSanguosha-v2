@@ -1340,6 +1340,7 @@ void YHBuquePutCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *>
 {
     ServerPlayer *target = targets.first();
     room->addPlayerMark(target, "yhbuque_put-PlayClear");
+    target->peiyin("yhbuque");
 
     int num = qMin(3, room->getDrawPile().length());
     QStringList choices;
@@ -1368,9 +1369,9 @@ public:
         return c;
     }
 
-    bool isEnabledAtPlay(const Player *player) const
+    bool isEnabledAtPlay(const Player *) const
     {
-        return !player->hasUsed("YHYijieCard");
+        return true;
     }
 };
 
@@ -1403,7 +1404,6 @@ public:
         return false;
     }
 };
-
 
 YHBuqueCard::YHBuqueCard()
 {
@@ -1463,7 +1463,9 @@ const Card *YHBuqueCard::validate(CardUseStruct &card_use) const
     QList<int> disable_ids, enable_ids;
     foreach (int id, ids) {
         const Card *card = Sanguosha->getCard(id);
-        if ((tl.isEmpty() && card->isAvailable(source)) || (!tl.isEmpty() && card->sameNameWith(tl)))
+        if ((tl.isEmpty() && card->isKindOf("Slash") && Slash::IsAvailable(source)) ||
+                (tl.isEmpty() && card->isKindOf("Analeptic") && Analeptic::IsAvailable(source)) ||
+                (tl.isEmpty() && card->isAvailable(source)) || (!tl.isEmpty() && card->sameNameWith(tl)))
             enable_ids << id;
         else
             disable_ids << id;

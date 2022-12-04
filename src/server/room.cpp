@@ -734,7 +734,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                     if (!related_skill->isVisible())
                         acquireSkill(player, related_skill);
                 }
-                foreach (QString related_skill_name, skill->getWakedSkills()) {
+                foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
                     const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
                     if (!related_skill || related_skill->isVisible()) continue;
                     acquireSkill(player, related_skill);
@@ -5876,7 +5876,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
             if (!related_skill->isVisible())
                 acquireSkill(player, related_skill);
         }
-        foreach (QString related_skill_name, skill->getWakedSkills()) {
+        foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
             const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
             if (!related_skill || related_skill->isVisible()) continue;
             acquireSkill(player, related_skill);
@@ -7912,7 +7912,7 @@ bool Room::canMoveField(const QString &flags, const QList<ServerPlayer *> &froms
     return false;
 }
 
-void Room::moveField(ServerPlayer *player, const QString &reason, bool optional, const QString &flags, const QList<ServerPlayer *> &froms,
+bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional, const QString &flags, const QList<ServerPlayer *> &froms,
                      const QList<ServerPlayer *> &tos)
 {
     QString newflags;
@@ -7927,14 +7927,14 @@ void Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
     if (froms.isEmpty())
         new_froms = getAlivePlayers();
 
-    if (!canMoveField(newflags, new_froms, tos)) return;
+    if (!canMoveField(newflags, new_froms, tos)) return false;
 
     QList<ServerPlayer *> from_players;
     foreach (ServerPlayer *p, new_froms) {
         if (p->getCards(newflags).isEmpty()) continue;
         from_players << p;
     }
-    if (from_players.isEmpty()) return;
+    if (from_players.isEmpty()) return false;
 
     QString prompt;
     if (newflags.contains("e") && newflags.contains("j"))
@@ -7947,7 +7947,7 @@ void Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
         prompt = prompt + "-optional";
 
     ServerPlayer *from = askForPlayerChosen(player, from_players, reason + "_from", prompt, optional);
-    if (!from) return;
+    if (!from) return false;
 
     int id = askForCardChosen(player, from, newflags, reason);
     const Card *c = Sanguosha->getCard(id);
@@ -7969,10 +7969,11 @@ void Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
                 to_players << p;
         }
     }
-    if (to_players.isEmpty()) return;
+    if (to_players.isEmpty()) return false;
 
     ServerPlayer *to = askForPlayerChosen(player, to_players, reason + "_to", "@movefield-to:" + c->objectName());
     moveCardTo(c, from, to, place, CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), reason, QString()));
+    return true;
 }
 
 bool Room::isWeidi(ServerPlayer *player)

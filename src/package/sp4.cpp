@@ -4192,19 +4192,17 @@ public:
         }
 
         if (chaofeng == "chaofeng") {
-            if (damage.card->getSuit() == card->getSuit()) {
+            if (damage.card->getSuit() == card->getSuit())
                 x++;
-                player->drawCards(x, objectName());
-            }
+            player->drawCards(x, objectName());
             if (damage.card->getNumber() == card->getNumber()) {
                 damage.damage++;
                 data = QVariant::fromValue(damage);
             }
         } else if (chaofeng == "secondchaofeng") {
-            if (damage.card->sameColorWith(card)) {
+            if (damage.card->sameColorWith(card))
                 x++;
-                player->drawCards(x, objectName());
-            }
+            player->drawCards(x, objectName());
             if (damage.card->getTypeId() == card->getTypeId()) {
                 damage.damage++;
                 data = QVariant::fromValue(damage);
@@ -4863,21 +4861,21 @@ QingtanCard::QingtanCard()
 
 void QingtanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QHash<ServerPlayer *, const Card *> hash;
+    QHash<ServerPlayer *, int> hash;
     QStringList suits, cards;
     foreach(ServerPlayer *p, room->getAllPlayers(source)) {
         if (p->isDead() || p->isKongcheng()) continue;
         const Card *card = room->askForCardShow(p, source, "qingtan");
-        hash[p] = card;
+        hash[p] = card->getEffectiveId() + 1;
         cards << card->toString();
         QString suit = card->getSuitString();
         if (!suits.contains(suit))
             suits << suit;
     }
     foreach(ServerPlayer *p, room->getAllPlayers(source)) {
-        const Card *card = hash[p];
-        if (!card) continue;
-        room->showCard(p, card->getEffectiveId());
+        int id = hash[p] - 1;
+        if (id < 0) continue;
+        room->showCard(p, id);
     }
 
     suits << "cancel";
@@ -4885,50 +4883,30 @@ void QingtanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     if (suit == "cancel") return;
 
     QList<ServerPlayer *> drawers;
-    DummyCard *dummy = new DummyCard();
-    dummy->deleteLater();
+    QList<CardsMoveStruct> moves;
     foreach(ServerPlayer *p, room->getAllPlayers(source)) {
-        const Card *card = hash[p];
+        int id = hash[p] - 1;
+        const Card *card = Sanguosha->getCard(id);
         if (!card || card->getSuitString() != suit) continue;
-        dummy->addSubcard(card);
+        CardsMoveStruct move(id, source, Player::PlaceHand,
+            CardMoveReason(CardMoveReason::S_REASON_EXTRACTION, source->objectName()));
+        moves << move;
         drawers << p;
     }
 
-    if (dummy->subcardsLength() > 0 && source->isAlive())
-        room->obtainCard(source, dummy);
+    if (!moves.isEmpty() && source->isAlive())
+        room->moveCardsAtomic(moves, true);
 
     if (!drawers.isEmpty())
         room->drawCards(drawers, 1, "qingtan");
 
-    if (source->isDead()) return;
-
-    QList<CardsMoveStruct> moves;
-
-    CardMoveReason reason;
-    reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
-    reason.m_playerId = source->objectName();
-
-    LogMessage log;
-    log.type = "$DiscardCardByOther";
-    log.from = source;
-
     foreach(ServerPlayer *p, room->getAllPlayers(source)) {
         if (p->isDead()) continue;
-        const Card *card = hash[p];
-        if (!card || card->getSuitString() == suit || !p->hasCard(card)) continue;
-
-        log.to.clear();
-        log.to << p;
-        log.card_str = card->toString();
-        room->sendLog(log);
-
-        reason.m_targetId = p->objectName();
-
-        CardsMoveStruct move(card->getEffectiveId(), p, NULL, Player::PlaceUnknown, Player::DiscardPile, reason);
-        moves.append(move);
+        int id = hash[p] - 1;
+        const Card *card = Sanguosha->getCard(id);
+        if (!card || card->getSuitString() == suit || !p->hasCard(card) || !p->canDiscard(p, id)) continue;
+        room->throwCard(id, p);
     }
-    if (!moves.isEmpty())
-        room->moveCardsAtomic(moves, true);
 }
 
 class Qingtan : public ZeroCardViewAsSkill

@@ -24,4 +24,17 @@ public:
     void onEffect(const CardEffectStruct &effect) const;
 };
 
+class JinBingxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JinBingxinCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetFixed() const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    const Card *validate(CardUseStruct &use) const;
+    const Card *validateInResponse(ServerPlayer *player) const;
+};
+
 #endif

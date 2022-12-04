@@ -83,4 +83,32 @@ public:
     void onUse(Room *, const CardUseStruct &) const;
 };
 
+class SuizhengCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE SuizhengCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onUse(Room *room, const CardUseStruct &use) const;
+};
+
+class KaijiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE KaijiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class XunjiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE XunjiCard();
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
 #endif

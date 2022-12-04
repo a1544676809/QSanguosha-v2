@@ -2443,6 +2443,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        DyingStruct dy = data.value<DyingStruct>();
+        if (dy.who != player) return false;
         if (player->getMark("@xiongyisyMark") <= 0) return false;
         if (!player->askForSkillInvoke(this, data)) return false;
 

@@ -207,7 +207,7 @@ public:
 class Juanxia : public TriggerSkill
 {
 public:
-    Juanxia() : TriggerSkill("juanxia")
+    Juanxia(const QString &juanxia) : TriggerSkill(juanxia), juanxia(juanxia)
     {
         events << EventPhaseChanging;
     }
@@ -217,12 +217,17 @@ public:
         if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
         ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@juanxia-invoke", true, true);
         if (!t) return false;
-        room->broadcastSkillInvoke(this);
+        player->peiyin(objectName());
+
+        int n = 2;
+        if (objectName() == "tenyearjuanxia")
+            n = 3;
 
         int num = 0;
-        QString first_card;
+        QStringList choices;
         try {
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < n; i++) {
+                if (player->isDead() || t->isDead()) return false;
 
                 QStringList cards;
                 QList<const SingleTargetTrick *>singles = Sanguosha->findChildren<const SingleTargetTrick *>();
@@ -231,23 +236,22 @@ public:
                     QString name = st->objectName();
                     if (name.startsWith("_")) continue;
                     if (!ServerInfo.Extensions.contains("!" + st->getPackage()) && st->isNDTrick()
-                        && !cards.contains(st->objectName()) && !st->isKindOf("Nullification") && name != first_card)
+                        && !cards.contains(st->objectName()) && !st->isKindOf("Nullification") && !choices.contains(name))
                         cards << name;
                 }
                 if (cards.isEmpty()) break;
 
-                if (i == 1)
+                if (i != 0)
                     cards << "cancel";
 
                 QString card_name = room->askForChoice(player, objectName(), cards.join("+"), QVariant::fromValue(t));
                 if (card_name == "cancel") break;
 
-                if (i == 0)
-                    first_card = card_name;
+                choices << card_name;
 
                 Card *card = Sanguosha->cloneCard(card_name);
                 if (!card) continue;
-                card->setSkillName("_juanxia");
+                card->setSkillName("_" + juanxia);
                 card->deleteLater();
                 if (!player->canUse(card, t, true)) continue;
 
@@ -277,21 +281,24 @@ public:
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
                 if (num > 0 && t->isAlive())
-                    room->addPlayerMark(t, "&juanxia+" + player->objectName(), num);
+                    room->addPlayerMark(t, QString("&%1+#%2").arg(objectName()).arg(player->objectName()), num);
             }
             throw triggerEvent;
         }
 
         if (num > 0 && t->isAlive())
-            room->addPlayerMark(t, "&juanxia+#" + player->objectName(), num);
+            room->addPlayerMark(t, QString("&%1+#%2").arg(objectName()).arg(player->objectName()), num);
         return false;
     }
+
+private:
+    QString juanxia;
 };
 
 class JuanxiaSlash : public TriggerSkill
 {
 public:
-    JuanxiaSlash() : TriggerSkill("#juanxia-slash")
+    JuanxiaSlash(const QString &juanxia) : TriggerSkill("#" + juanxia + "-slash"), juanxia(juanxia)
     {
         events << EventPhaseChanging;
     }
@@ -310,7 +317,7 @@ public:
 
         foreach (QString mark, player->getMarkNames()) {
             int mark_num = player->getMark(mark);
-            if (!mark.startsWith("&juanxia+#") || mark_num <= 0) continue;
+            if (!mark.startsWith("&" + juanxia + "+#") || mark_num <= 0) continue;
             QStringList marks = mark.split("#");
             if (marks.length() != 2) continue;
             room->setPlayerMark(player, mark, 0);
@@ -332,25 +339,28 @@ public:
             LogMessage log;
             log.type = "#ZhenguEffect";
             log.from = to;
-            log.arg = "juanxia";
+            log.arg = juanxia;
             room->sendLog(log);
-            room->notifySkillInvoked(to, "juanxia");
+            room->notifySkillInvoked(to, juanxia);
 
-            QString prompt = "juanxia_slash:" + to->objectName() + "::" + QString::number(mark_num);
-            if (!player->askForSkillInvoke("juanxia_slash", prompt, false)) continue;
+            QString prompt = juanxia + "_slash:" + to->objectName() + "::" + QString::number(mark_num);
+            if (!player->askForSkillInvoke(juanxia + "_slash", prompt, false)) continue;
 
             for (int i = 0; i < mark_num; i++) {
                 if (player->isDead()) return false;
                 if (to->isDead() || !player->canSlash(to, false)) break;
 
                 Slash *slash = new Slash(Card::NoSuit, 0);
-                slash->setSkillName("_juanxia");
+                slash->setSkillName("_" + juanxia);
                 slash->deleteLater();
                 room->useCard(CardUseStruct(slash, player, to));
             }
         }
         return false;
     }
+
+private:
+    QString juanxia;
 };
 
 class Dingcuo : public TriggerSkill
@@ -6986,10 +6996,16 @@ SP3Package::SP3Package()
     yangyi->addSkill(new Gongsun);
 
     General *ol_yangyi = new General(this, "ol_yangyi", "shu", 3);
-    ol_yangyi->addSkill(new Juanxia);
-    ol_yangyi->addSkill(new JuanxiaSlash);
+    ol_yangyi->addSkill(new Juanxia("juanxia"));
+    ol_yangyi->addSkill(new JuanxiaSlash("juanxia"));
     ol_yangyi->addSkill(new Dingcuo);
     related_skills.insertMulti("juanxia", "#juanxia-slash");
+
+    General *tenyear_yangyi = new General(this, "tenyear_yangyi", "shu", 3);
+    tenyear_yangyi->addSkill(new Juanxia("tenyearjuanxia"));
+    tenyear_yangyi->addSkill(new JuanxiaSlash("tenyearjuanxia"));
+    tenyear_yangyi->addSkill("dingcuo");
+    related_skills.insertMulti("tenyearjuanxia", "#tenyearjuanxia-slash");
 
     General *chendeng = new General(this, "chendeng", "qun", 3);
     chendeng->addSkill(new Zhouxuan);

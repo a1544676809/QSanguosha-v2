@@ -5463,7 +5463,7 @@ void XingZhilveCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *>
 
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
-            if (slash->targetFilter(QList<const Player *>(), p, source)) {
+            if (source->canSlash(p, slash, false)) {
                 targets << p;
             }
         }
