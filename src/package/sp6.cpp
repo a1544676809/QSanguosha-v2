@@ -3322,6 +3322,30 @@ public:
     }
 };
 
+class Peiqi : public MasochismSkill
+{
+public:
+    Peiqi() : MasochismSkill("peiqi")
+    {
+    }
+
+    void onDamaged(ServerPlayer *player, const DamageStruct &) const
+    {
+        Room *room = player->getRoom();
+        if (!room->canMoveField() || !player->askForSkillInvoke(this)) return;
+        player->peiyin(this);
+        room->moveField(player, objectName());
+
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            foreach (ServerPlayer *pp, room->getOtherPlayers(p)) {
+                if (!p->inMyAttackRange(pp) || !pp->inMyAttackRange(p))
+                    return;
+            }
+        }
+        room->moveField(player, objectName(), true);
+    }
+};
+
 SP6Package::SP6Package()
     : Package("sp6")
 {
@@ -3445,6 +3469,7 @@ SP6Package::SP6Package()
     dukui->addSkill(new Fanyin);
     dukui->addSkill(new FanyinEffect);
     dukui->addSkill(new FanyinTargetMod);
+    dukui->addSkill(new Peiqi);
 
     addMetaObject<QianlongCard>();
     addMetaObject<XiaowuCard>();
