@@ -179,10 +179,11 @@ public:
             log.type = "#MobileXinCunsiDamage";
             log.from = damage.from;
             log.arg = QString::number(damage.damage);
-            damage.damage += n;
-            log.arg2 = QString::number(damage.damage);
+            int d = damage.damage += n;
+            log.arg2 = QString::number(d);
             room->sendLog(log);
 
+            damage.damage = d;
             data = QVariant::fromValue(damage);
         }
         return false;
