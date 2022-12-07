@@ -1270,7 +1270,7 @@ public:
     void enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *hplost = NULL);
     ServerPlayer *getCurrentDyingPlayer() const;
 	ServerPlayer *getCardUser(const Card *card) const;
-    void killPlayer(ServerPlayer *victim, DamageStruct *reason = NULL);
+    void killPlayer(ServerPlayer *victim, DamageStruct *reason = NULL, HpLostStruct *hplost = NULL);
     void revivePlayer(ServerPlayer *player, bool sendlog = true, bool throw_mark = true, bool visible_only = false);
     QStringList aliveRoles(ServerPlayer *except = NULL) const;
     void gameOver(const char *winner);
