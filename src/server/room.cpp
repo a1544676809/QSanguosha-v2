@@ -1,4 +1,4 @@
-﻿#include "room.h"
+#include "room.h"
 #include "engine.h"
 #include "settings.h"
 #include "standard.h"
@@ -4079,16 +4079,27 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
     return true;
 }
 
-void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia)
+void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia, ServerPlayer *from, const QString &reason)
 {
     if (victim->isDead())
         return;
-    QVariant data = lose;
-    if (thread->trigger(PreHpLost, this, victim, data))
-        return;
 
-    int new_lose = data.toInt();
-    if (new_lose <= 0 || victim->isDead()) return;
+    HpLostStruct lost;
+    lost.from = from;
+    lost.to = victim;
+    lost.lose = lose;
+    lost.reason = reason;
+    ignore_hujia = lost.ignore_hujia;
+    QVariant data = QVariant::fromValue(lost);
+
+    if (thread->trigger(PreHpLost, this, victim, data)) return;
+
+    lost = data.value<HpLostStruct>();
+    int new_lose = lost.lose;
+    victim = lost.to;
+    ignore_hujia = lost.ignore_hujia;
+
+    if (new_lose <= 0 || !victim || victim->isDead()) return;
 
     int hujia = victim->getHujia();
     if (hujia > 0 && !ignore_hujia) {
@@ -4098,8 +4109,6 @@ void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia)
     }
 
     if (new_lose > 0) {
-        data = new_lose;
-
         LogMessage log;
         log.type = "#LoseHp";
         log.from = victim;
@@ -4116,7 +4125,18 @@ void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia)
         setPlayerProperty(victim, "hp", victim->getHp() - new_lose);
     }
 
+    data = QVariant::fromValue(lost);
     thread->trigger(HpLost, this, victim, data);
+}
+
+void Room::loseHp(const HpLostStruct &data)
+{
+    HpLostStruct lost_data = data;
+    ServerPlayer *from = lost_data.from, *victim = lost_data.from;
+    QString reason = lost_data.reason;
+    int lose = lost_data.lose;
+    bool ignore_hujia = lost_data.ignore_hujia;
+    loseHp(victim, lose, ignore_hujia, from, reason);
 }
 
 void Room::loseMaxHp(ServerPlayer *victim, int lose)
