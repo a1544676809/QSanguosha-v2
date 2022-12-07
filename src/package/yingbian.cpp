@@ -17,7 +17,7 @@
 #include "special1v1.h"
 
 IceSlash::IceSlash(Suit suit, int number)
-    : NatureSlash(suit, number, DamageStruct::Fire)
+    : NatureSlash(suit, number, DamageStruct::Ice)
 {
     setObjectName("ice_slash");
     nature = DamageStruct::Ice;
