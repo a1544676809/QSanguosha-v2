@@ -4544,6 +4544,7 @@ public:
       log.from = target;
       log.arg = QString::number(target->getPile("jbbing").length());
       log.arg2 = objectName();
+      log.arg3 = "jbbing";
       room->sendLog(log);
       return true;
     }
