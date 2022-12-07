@@ -363,7 +363,7 @@ void Room::updateStateItem()
     doBroadcastNotify(S_COMMAND_UPDATE_STATE_ITEM, QVariant(roles));
 }
 
-void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason)
+void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *hplost)
 {
     ServerPlayer *killer = reason ? reason->from : NULL;
     QList<ServerPlayer *> players_with_victim = getAllPlayers();
@@ -382,6 +382,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason)
     DeathStruct death;
     death.who = victim;
     death.damage = reason;
+    death.hplost = hplost;
     QVariant data = QVariant::fromValue(death);
     thread->trigger(BeforeGameOverJudge, this, victim, data);
 
