@@ -199,7 +199,7 @@ void Room::outputEventStack()
     output(msg);
 }
 
-void Room::enterDying(ServerPlayer *player, DamageStruct *reason)
+void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *hplost)
 {
     setPlayerFlag(player, "Global_Dying");
     QStringList currentdying = getTag("CurrentDying").toStringList();
@@ -213,6 +213,7 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason)
     DyingStruct dying;
     dying.who = player;
     dying.damage = reason;
+    dying.hplost = hplost;
     QVariant dying_data = QVariant::fromValue(dying);
 
     bool enterdying = thread->trigger(EnterDying, this, player, dying_data);
