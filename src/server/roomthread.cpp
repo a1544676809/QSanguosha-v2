@@ -1,4 +1,4 @@
-﻿#include "roomthread.h"
+#include "roomthread.h"
 #include "room.h"
 #include "engine.h"
 #include "gamerule.h"
@@ -94,13 +94,18 @@ RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover)
 {
 }
 
-PindianStruct::PindianStruct()
-    : from(NULL), to(NULL), from_card(NULL), to_card(NULL), success(false)
+MarkStruct::MarkStruct()
+    : who(NULL), name(QString()), count(1), gain(-1)
 {
 }
 
-MarkStruct::MarkStruct()
-    : who(NULL), name(QString()), count(1), gain(-1)
+HpLostStruct::HpLostStruct()
+    : from(NULL), to(NULL), reason(QString()), lose(1)
+{
+}
+
+PindianStruct::PindianStruct()
+    : from(NULL), to(NULL), from_card(NULL), to_card(NULL), success(false)
 {
 }
 
