@@ -100,8 +100,17 @@ MarkStruct::MarkStruct()
 }
 
 HpLostStruct::HpLostStruct()
-    : from(NULL), to(NULL), reason(QString()), lose(1)
+    : from(NULL), to(NULL), reason(QString()), lose(1), ignore_hujia(false)
 {
+}
+
+HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, ServerPlayer *from, bool ignore_hujia)
+{
+    this->from = from;
+    this->to = to;
+    this->reason = reason;
+    this->lose = lose;
+    this->ignore_hujia = ignore_hujia;
 }
 
 PindianStruct::PindianStruct()
