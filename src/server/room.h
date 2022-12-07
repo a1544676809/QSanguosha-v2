@@ -66,7 +66,7 @@ public:
     QList<ServerPlayer *> getAlivePlayers() const;
     void output(const QString &message);
     void outputEventStack();
-    void enterDying(ServerPlayer *player, DamageStruct *reason);
+    void enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *hplost = NULL);
     ServerPlayer *getCurrentDyingPlayer() const;
     ServerPlayer *getCardUser(const Card *card) const;
     void killPlayer(ServerPlayer *victim, DamageStruct *reason = NULL);
