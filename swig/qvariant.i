@@ -151,4 +151,12 @@ public:
     MarkStruct toMark() const{
         return $self->value<MarkStruct>();
     }
+
+    void setValue(HpLostStruct *lost) {
+        $self->setValue(QVariant::fromValue(*lost));
+    }
+
+    HpLostStruct toHpLost() const{
+        return $self->value<HpLostStruct>();
+    }
 };
