@@ -43,10 +43,13 @@ struct DamageStruct
 struct HpLostStruct
 {
     HpLostStruct();
+    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = QString(), ServerPlayer *from = NULL, bool ignore_hujia = false);
+
     ServerPlayer *from;
     ServerPlayer *to;
     QString reason;
     int lose;
+    bool ignore_hujia;
 };
 
 struct CardEffectStruct
