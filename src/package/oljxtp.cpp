@@ -2970,6 +2970,7 @@ public:
             log.from = player;
             log.arg = QString::number(player->getPile("field").length());
             log.arg2 = objectName();
+            log.arg3 = "field";
             room->sendLog(log);
             return true;
         }
