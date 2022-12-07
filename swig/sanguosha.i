@@ -567,6 +567,15 @@ struct DamageStruct {
     QString getReason() const;
 };
 
+struct HpLostStruct
+{
+    HpLostStruct();
+    ServerPlayer *from;
+    ServerPlayer *to;
+    QString reason;
+    int lose;
+};
+
 struct CardEffectStruct {
     CardEffectStruct();
 
@@ -668,6 +677,7 @@ struct DyingStruct {
 
     ServerPlayer *who; // who is ask for help
     DamageStruct *damage; // if it is NULL that means the dying is caused by losing hp
+	HpLostStruct *hplost;
 };
 
 struct DeathStruct {
@@ -675,6 +685,7 @@ struct DeathStruct {
 
     ServerPlayer *who; // who is ask for help
     DamageStruct *damage; // if it is NULL that means the dying is caused by losing hp
+	HpLostStruct *hplost;
 };
 
 struct RecoverStruct {
@@ -733,7 +744,7 @@ struct CardResponseStruct {
     bool m_isUse;
     bool m_isRetrial;
     bool m_isHandcard;
-	const Card *m_toCard;  //令你使用或打出牌的牌
+    const Card *m_toCard;  //令你使用或打出牌的牌
 };
 
 struct MarkStruct
@@ -748,7 +759,7 @@ struct MarkStruct
 enum TriggerEvent {
     NonTrigger,
 
-	GameReady,
+        GameReady,
     GameStart,
     TurnStart,
     EventPhaseStart,
