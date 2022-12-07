@@ -2404,7 +2404,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DyingStruct dying = data.value<DyingStruct>();
-        if (!dying.who || dying.damage) return false;   //老周泰不屈状态，用room::enterDying也会触发技能，是bug
+        if (!dying.who || !dying.hplost) return false;
         if (player->getMark("zhongjie_used_lun") > 0) return false;
         if (!player->askForSkillInvoke(this, dying.who)) return false;
         player->peiyin(this);
