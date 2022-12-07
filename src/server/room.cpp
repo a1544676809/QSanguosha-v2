@@ -7014,7 +7014,7 @@ void Room::makeDamage(const QString &source, const QString &target, QSanProtocol
     if (targetPlayer == NULL) return;
 
     if (nature == S_CHEAT_HP_LOSE) {
-        loseHp(targetPlayer, point);
+        loseHp(targetPlayer, point, false, sourcePlayer, "cheat");
         return;
     } else if (nature == S_CHEAT_MAX_HP_LOSE) {
         loseMaxHp(targetPlayer, point);
