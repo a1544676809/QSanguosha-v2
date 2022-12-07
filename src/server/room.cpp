@@ -4126,7 +4126,6 @@ void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia, ServerPlaye
         setPlayerProperty(victim, "hp", victim->getHp() - new_lose);
     }
 
-    data = QVariant::fromValue(lost);
     thread->trigger(HpLost, this, victim, data);
 }
 
