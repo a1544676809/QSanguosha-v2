@@ -8892,7 +8892,7 @@ public:
         foreach (const Skill *skill, skills) {
             if (skill->isLimitedSkill()) continue;
             if (skill->getFrequency() == Skill::Wake) continue;
-            if (skill->isLordSkill()) continue;
+            if (skill->isLordSkill() || skill->isAttachedLordSkill()) continue;
             if (gets.contains(skill->objectName())) continue;
             gets << skill->objectName();
         }
