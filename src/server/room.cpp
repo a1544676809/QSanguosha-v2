@@ -4133,7 +4133,7 @@ void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia, ServerPlaye
 void Room::loseHp(const HpLostStruct &data)
 {
     HpLostStruct lost_data = data;
-    ServerPlayer *from = lost_data.from, *victim = lost_data.from;
+    ServerPlayer *from = lost_data.from, *victim = lost_data.to;
     QString reason = lost_data.reason;
     int lose = lost_data.lose;
     bool ignore_hujia = lost_data.ignore_hujia;
