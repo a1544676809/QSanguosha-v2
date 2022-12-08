@@ -553,7 +553,7 @@ public:
                 room->broadcastSkillInvoke(objectName(), 1);
                 damage.to->throwAllEquips();
                 if (damage.to->isAlive())
-                    room->loseHp(damage.to);
+                    room->loseHp(HpLostStruct(damage.to, 1, "chuanxin", player));
             } else {
                 room->broadcastSkillInvoke(objectName(), 2);
                 room->addPlayerMark(damage.to, "chuanxin_" + player->objectName());
