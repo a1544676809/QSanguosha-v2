@@ -356,7 +356,7 @@ void GreatYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlaye
     }
     if (criticaltarget > 0) {
         room->removePlayerMark(shenzhouyu, "@flame");
-        room->loseHp(shenzhouyu, 3);
+        room->loseHp(HpLostStruct(shenzhouyu, 3, "yeyan", shenzhouyu));
 
         room->broadcastSkillInvoke("yeyan", (totalvictim > 1) ? 2 : 3);
         //room->doLightbox("$YeyanAnimate");
@@ -482,7 +482,7 @@ public:
                 room->recover(player, RecoverStruct(shenzhouyu));
         } else if (result == "down") {
             foreach(ServerPlayer *player, all_players)
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "qinyin", shenzhouyu));
 
             int index = 1;
             if (room->findPlayer("caocao+shencaocao+yt_shencaocao"))
@@ -649,7 +649,7 @@ public:
             if (num >= 1 && room->askForChoice(player, objectName(), "discard+losehp") == "discard") {
                 player->loseMark("&wrath");
             } else
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "wumou", player));
         }
 
         return false;
@@ -1679,7 +1679,7 @@ public:
             if (player->getChangeSkillState("longnu") <= 1) {
                 room->setPlayerFlag(player, "longnu1");
                 room->setChangeSkillState(player, "longnu", 2);
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "longnu", player));
                 if (player->isDead()) return false;
                 player->drawCards(1, "longnu");
                 foreach (int id, player->handCards()) {
