@@ -1311,7 +1311,7 @@ void JunweiCard::onEffect(const CardEffectStruct &effect) const
         if (receiver != target)
             receiver->obtainCard(card);
     } else {
-        room->loseHp(target, 1);
+        room->loseHp(HpLostStruct(target, 1, objectName(), ganning));
         if (!target->isAlive())
             return;
         if (target->hasEquip()) {
