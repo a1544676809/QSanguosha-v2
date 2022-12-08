@@ -332,7 +332,7 @@ public:
         damage.tips << "jinyimie_damage_" + QString::number(n)
                     << "jinyimie_from_" + player->objectName()
                     <<"jinyimie_to_" + damage.to->objectName();
-        room->loseHp(player);
+        room->loseHp(HpLostStruct(player, 1, objectName(), player));
         damage.damage += n;
         data = QVariant::fromValue(damage);
         return false;
@@ -403,7 +403,7 @@ public:
             room->setPlayerMark(player, "&jintairan+draw", 0);
 
             if (mark > 0)
-                room->loseHp(player, mark);
+                room->loseHp(HpLostStruct(player, mark, "jintairan", player));
             if (player->isDead()) return false;
 
             if (list.isEmpty()) return false;
