@@ -117,12 +117,13 @@ bool QiangxiCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void QiangxiCard::onEffect(const CardEffectStruct &effect) const
 {
-    Room *room = effect.to->getRoom();
+    ServerPlayer *from = effect.from, *to = effect.to;
+    Room *room = to->getRoom();
 
     if (subcards.isEmpty())
-        room->loseHp(effect.from);
+        room->loseHp(HpLostStruct(from, 1, "qiangxi", from));
 
-    room->damage(DamageStruct("qiangxi", effect.from, effect.to));
+    room->damage(DamageStruct("qiangxi", from, to));
 }
 
 class Qiangxi : public ViewAsSkill
