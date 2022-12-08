@@ -601,7 +601,7 @@ public:
             if (dummy->subcardsLength() > 0)
                 room->throwCard(dummy, target, player);
             delete dummy;
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
         return false;
     }
