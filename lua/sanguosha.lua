@@ -116,7 +116,7 @@ BossModeExperience = sgs.CreateTriggerSkill {
 			end
 		elseif triggerEvent == sgs.HpLost then
 			if player:isLord() then return false end
-                        local lose = data:toHpLost().lose
+			local lose = data:toHpLost().lose
 			room:addPlayerMark(player, "@bossExp", lose * x)
 		elseif triggerEvent == sgs.GameOverJudge then
 			local death = data:toDeath()
