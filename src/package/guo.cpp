@@ -820,7 +820,7 @@ public:
                 room->notifySkillInvoked(player, "jinzhuiji");
                 room->broadcastSkillInvoke("jinzhuiji");
             }
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, "jinzhuiji", player));
         }
         return false;
     }
