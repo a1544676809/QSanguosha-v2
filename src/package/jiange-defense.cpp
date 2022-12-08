@@ -120,7 +120,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(target, objectName());
 
-        room->loseHp(target, 1);
+        room->loseHp(HpLostStruct(target, 1, objectName(), target));
         return false;
     }
 };
@@ -517,7 +517,7 @@ public:
                 Q_ASSERT(!enemies.isEmpty());
                 ServerPlayer *enemy = room->askForPlayerChosen(target, enemies, objectName(), "@jglingfeng");
                 if (enemy)
-                    room->loseHp(enemy);
+                    room->loseHp(HpLostStruct(enemy, 1, objectName(), target));
             }
         }
         return true;
@@ -714,7 +714,7 @@ public:
                 if (TriggerSkill::triggerable(p) && !isJianGeFriend(p, player)) {
                     room->broadcastSkillInvoke(objectName());
                     room->sendCompulsoryTriggerLog(p, objectName());
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, objectName(), p));
                 }
             }
         }
@@ -936,7 +936,7 @@ public:
         ServerPlayer *player = room->askForPlayerChosen(target, enemies, objectName(), "jgtianyun-invoke", true, true);
         if (player) {
             room->broadcastSkillInvoke(objectName());
-            room->loseHp(target);
+            room->loseHp(HpLostStruct(target, 1, objectName(), target));
 
             room->damage(DamageStruct(objectName(), target, player, 2, DamageStruct::Fire));
             player->throwAllEquips();
