@@ -374,7 +374,7 @@ public:
             room->addPlayerMark(player, "_hunduwanbi-Clear");
             mark = qMin(mark, 5);
             if (mark > 0)
-                room->loseHp(p, mark);
+                room->loseHp(HpLostStruct(p, mark, objectName(), player));
         }
         return false;
     }
