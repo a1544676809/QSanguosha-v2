@@ -1904,7 +1904,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == HpLost && TriggerSkill::triggerable(player)) {
-            int lose = data.toInt();
+            int lose = data.value<HpLostStruct>().lose;
 
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(player, objectName());
