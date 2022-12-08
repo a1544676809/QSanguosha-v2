@@ -382,7 +382,7 @@ public:
                     room->sendLog(log);
                 }
 
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "suishi", player));
             }
         }
         return false;
