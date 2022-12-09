@@ -160,13 +160,13 @@ public:
             room->sendCompulsoryTriggerLog(p, this);
 
             if (!p->canDiscard(p, "he")) {
-                room->loseHp(p);
+                room->loseHp(HpLostStruct(p, 1, "mobileyongxizhan", p));
                 continue;
             }
 
             const Card *card = room->askForDiscard(p, objectName(), 1, 1, true, true, "@mobileyongxizhan-discard");
             if (!card) {
-                room->loseHp(p);
+                room->loseHp(HpLostStruct(p, 1, "mobileyongxizhan", p));
                 continue;
             }
 
@@ -225,7 +225,7 @@ public:
             if (player->isAlive() && player->canDiscard(player, "he"))
                 num = room->askForDiscard(player, objectName(), 99999, 1, false, true, "@mobileyongzaoli-discard")->subcardsLength();
             player->drawCards(mark + num, objectName());
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, "mobileyongzaoli", player));
         } else {
             if (player->getMark("&myzlli") >= 4) return false;
             if (event == CardUsed) {
@@ -283,7 +283,7 @@ void MobileYongJungongCard::use(Room *room, ServerPlayer *source, QList<ServerPl
     room->addPlayerMark(source, "&mobileyongjungong-Clear");
     int mark = source->getMark("&mobileyongjungong-Clear");
     if (subcardsLength() == 0)
-        room->loseHp(source, mark);
+        room->loseHp(HpLostStruct(source, mark, "mobileyongjungong", source));
     if (source->isDead()) return;
 
     Slash *slash = new Slash(Card::NoSuit, 0);
