@@ -86,7 +86,7 @@ public:
         //room->doLightbox("$fanxiangAnimate", 5000);
         room->notifySkillInvoked(player, objectName());
         room->setPlayerMark(player, "fanxiang", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 1) && player->getMark("fanxiang") > 0) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName()) && player->getMark("fanxiang") > 0) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->tag["liangzhu_draw" + player->objectName()].toBool() && p->getMark("@liangzhu_draw") > 0)
                     room->setPlayerMark(p, "@liangzhu_draw", 0);
@@ -263,7 +263,7 @@ public:
         //room->doLightbox("$JspdanqiAnimate");
         room->doSuperLightbox("jsp_guanyu", "jspdanqi");
         room->setPlayerMark(target, objectName(), 1);
-        if (room->changeMaxHpForAwakenSkill(target) && target->getMark(objectName()) > 0)
+        if (room->changeMaxHpForAwakenSkill(target, -1, objectName()) && target->getMark(objectName()) > 0)
             room->handleAcquireDetachSkills(target, "mashu|nuzhan");
 
         return false;
@@ -360,7 +360,7 @@ public:
         room->doSuperLightbox("jsp_jiangwei", objectName());
 
         room->addPlayerMark(player, objectName(), 1);
-        if (room->changeMaxHpForAwakenSkill(player) && player->getMark(objectName()) > 0) {
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark(objectName()) > 0) {
             int recover = 2 - player->getHp();
             room->recover(player, RecoverStruct(player, NULL, recover));
             room->handleAcquireDetachSkills(player, "tiaoxin");
