@@ -523,7 +523,7 @@ public:
         room->doSuperLightbox("sp_guanyu", "danji");
 
         room->setPlayerMark(guanyu, "danji", 1);
-        if (room->changeMaxHpForAwakenSkill(guanyu) && guanyu->getMark("danji") == 1)
+        if (room->changeMaxHpForAwakenSkill(guanyu, -1, objectName()) && guanyu->getMark("danji") == 1)
             room->acquireSkill(guanyu, "mashu");
         return false;
     }
@@ -783,7 +783,7 @@ public:
         room->doSuperLightbox("guanyinping", "wuji");
 
         room->setPlayerMark(player, "wuji", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
             if (player->getMark("wuji") == 1)
                 room->detachSkillFromPlayer(player, "huxiao");
@@ -2246,7 +2246,7 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(player, objectName());
-        room->gainMaxHp(player);
+        room->gainMaxHp(player, 1, objectName());
         room->recover(player, RecoverStruct(player));
         return false;
     }
@@ -2289,7 +2289,7 @@ public:
         room->doSuperLightbox("zhugedan", "juyi");
 
         room->setPlayerMark(zhugedan, "juyi", 1);
-        if (room->changeMaxHpForAwakenSkill(zhugedan, 0)) {
+        if (room->changeMaxHpForAwakenSkill(zhugedan, 0, objectName())) {
             int diff = zhugedan->getHandcardNum() - zhugedan->getMaxHp();
             if (diff < 0)
                 room->drawCards(zhugedan, -diff, objectName());
@@ -2354,7 +2354,7 @@ public:
         room->doSuperLightbox("ol_zhugedan", "oljuyi");
 
         room->setPlayerMark(zhugedan, "oljuyi", 1);
-        if (room->changeMaxHpForAwakenSkill(zhugedan, 0)) {
+        if (room->changeMaxHpForAwakenSkill(zhugedan, 0, objectName())) {
             room->drawCards(zhugedan, zhugedan->getMaxHp(), objectName());
             room->handleAcquireDetachSkills(zhugedan, "benghuai|olweizhong");
         }
@@ -3341,7 +3341,7 @@ public:
         room->doSuperLightbox("hanba", "zhiri");
 
         room->setPlayerMark(hanba, objectName(), 1);
-        if (room->changeMaxHpForAwakenSkill(hanba) && hanba->getMark("zhiri") > 0)
+        if (room->changeMaxHpForAwakenSkill(hanba, -1, objectName()) && hanba->getMark("zhiri") > 0)
             room->acquireSkill(hanba, "xintan");
 
         return false;
@@ -4470,7 +4470,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("beimihu", objectName());
         room->addPlayerMark(player, objectName());
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->isAlive() && p->getMark("&kui") <= 0)
