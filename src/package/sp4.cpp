@@ -286,7 +286,7 @@ public:
         room->doSuperLightbox("tenyear_wangyun", "tenyearmoucheng");
         room->setPlayerMark(player, "tenyearmoucheng", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player, 0))
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName()))
             room->handleAcquireDetachSkills(player, "-tenyearlianji|tenyearjingong");
         return false;
     }
@@ -403,7 +403,7 @@ public:
         room->doSuperLightbox("ol_wangyun", "olmoucheng");
         room->setPlayerMark(player, "olmoucheng", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player, 0))
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName()))
             room->handleAcquireDetachSkills(player, "-ollianji|tenyearjingong");
         return false;
     }
@@ -453,7 +453,7 @@ public:
         room->doSuperLightbox("second_ol_wangyun", "secondolmoucheng");
         room->setPlayerMark(player, "secondolmoucheng", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player, 0))
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName()))
             room->handleAcquireDetachSkills(player, "-ollianji|tenyearjingong");
         return false;
     }
@@ -667,7 +667,7 @@ public:
             room->doSuperLightbox("mobile_wangyun", "mobilemoucheng");
             room->setPlayerMark(p, "mobilemoucheng", 1);
 
-            if (room->changeMaxHpForAwakenSkill(p, 0))
+            if (room->changeMaxHpForAwakenSkill(p, 0, objectName()))
                 room->handleAcquireDetachSkills(p, "-mobilelianji|jingong");
         }
         return false;
@@ -3665,7 +3665,7 @@ public:
             room->obtainCard(player, dummy);
         if (red) {
             if (player->isWounded())
-                room->loseMaxHp(player);
+                room->loseMaxHp(player, 1, objectName());
             else
                 room->loseHp(player);
             player->drawCards(2, objectName());
@@ -4241,7 +4241,7 @@ public:
 
         room->acquireSkill(t, chuanshu == "chuanshu" ? "chaofeng" : "secondchaofeng");
         if (chuanshu == "chuanshu")
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, objectName());
         room->handleAcquireDetachSkills(player, "longdan|congjian|chuanyun");
         return false;
     }
@@ -4278,7 +4278,7 @@ public:
 
         room->acquireSkill(t, chuanshu == "chuanshu" ? "chaofeng" : "secondchaofeng");
         if (chuanshu == "chuanshu")
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, chuanshu);
         room->handleAcquireDetachSkills(player, "longdan|congjian|chuanyun");
         return false;
     }
@@ -4556,7 +4556,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("mayuanyi", "moucuan");
         room->setPlayerMark(target, "moucuan", 1);
-        if (room->changeMaxHpForAwakenSkill(target))
+        if (room->changeMaxHpForAwakenSkill(target, -1, objectName()))
             room->acquireSkill(target, "binghuo");
         return false;
     }
@@ -5040,7 +5040,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("zhouyi", "mengqing");
         room->setPlayerMark(player, "mengqing", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 3)) {
+        if (room->changeMaxHpForAwakenSkill(player, 3, objectName())) {
             int recover = qMin(3, player->getMaxHp() - player->getHp());
             room->recover(player, RecoverStruct(player, NULL, recover));
             if (player->isDead()) return false;
@@ -5066,7 +5066,7 @@ public:
         if (choice == "hp")
             room->loseHp(player);
         else if (choice == "maxhp" && player->getMaxHp() > 1)
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, objectName());
 
         if (player->isDead()) return false;
 
