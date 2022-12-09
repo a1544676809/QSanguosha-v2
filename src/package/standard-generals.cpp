@@ -1505,7 +1505,7 @@ public:
         room->doSuperLightbox("st_xushu", "qianxin");
 
         room->setPlayerMark(player, "qianxin", 1);
-        if (room->changeMaxHpForAwakenSkill(player) && player->getMark("qianxin") == 1)
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("qianxin") == 1)
             room->acquireSkill(player, "jianyan");
 
         return false;
@@ -1766,7 +1766,7 @@ public:
         room->doSuperLightbox("lvmeng", "qinxue");
 
         room->setPlayerMark(lvmeng, "qinxue", 1);
-        if (room->changeMaxHpForAwakenSkill(lvmeng) && lvmeng->getMark("qinxue") == 1)
+        if (room->changeMaxHpForAwakenSkill(lvmeng, -1, objectName()) && lvmeng->getMark("qinxue") == 1)
             room->acquireSkill(lvmeng, "gongxin");
 
         return false;
