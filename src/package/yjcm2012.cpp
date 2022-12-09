@@ -603,7 +603,7 @@ public:
             room->broadcastSkillInvoke(objectName(), index);
             room->sendCompulsoryTriggerLog(player, objectName());
 
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, objectName());
         }
         return false;
     }
