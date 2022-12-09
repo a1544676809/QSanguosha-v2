@@ -805,7 +805,7 @@ public:
             //int lose = qMin(2, player->getMaxHp());
             //if (lose <= 0) return false;
             if (mark <= 2) return false;
-            room->loseMaxHp(player, 2);
+            room->loseMaxHp(player, 2, "tenyearranshang");
             if (player->isDead()) return false;
             player->drawCards(2, objectName());
         }
@@ -908,7 +908,7 @@ public:
             if (!invoke) return false;
             room->broadcastSkillInvoke(objectName());
             room->addPlayerMark(player, "yisuan-PlayClear");
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, "yisuan");
             if (player->isDead()) return false;
             room->obtainCard(player, card, true);
         }
@@ -3519,7 +3519,7 @@ public:
         if (event == EventPhaseStart) {
             if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, "xuhe");
             if (player->isDead()) return false;
 
             QStringList choices;
@@ -3560,7 +3560,7 @@ public:
             }
             if (!invoke) return false;
             room->sendCompulsoryTriggerLog(player, this);
-            room->gainMaxHp(player);
+            room->gainMaxHp(player, 1, objectName());
 
             QStringList choices;
             if (player->isWounded())
@@ -3827,10 +3827,10 @@ public:
             n += 2;
         room->sendCompulsoryTriggerLog(player, objectName(), true, true, n);
         if (player->getMaxHp() < 1) {
-            room->gainMaxHp(player, 1 - player->getMaxHp());
+            room->gainMaxHp(player, 1 - player->getMaxHp(), objectName());
         } else {
             int change = player->getMaxHp() - 1;
-            room->loseMaxHp(player, change);
+            room->loseMaxHp(player, change, objectName());
             player->drawCards(change, objectName());
         }
         return false;
@@ -3901,9 +3901,9 @@ public:
                     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "yirang", QString());
                     room->obtainCard(target, dummy, reason, false);
                     if (target->getMaxHp() > player->getMaxHp())
-                        room->gainMaxHp(player, target->getMaxHp() - player->getMaxHp());
+                        room->gainMaxHp(player, target->getMaxHp() - player->getMaxHp(), objectName());
                     else if (target->getMaxHp() < player->getMaxHp())
-                        room->loseMaxHp(player, player->getMaxHp() - target->getMaxHp());
+                        room->loseMaxHp(player, player->getMaxHp() - target->getMaxHp(), objectName());
                     QList<int> types;
                     foreach (int id, dummy->getSubcards()) {
                         if (!types.contains(Sanguosha->getCard(id)->getTypeId()))
@@ -5268,11 +5268,11 @@ public:
         int n = room->getTag("Player_Start_Phase_Num_" + player->objectName()).toInt();
         if (n <= 4) {
             room->sendCompulsoryTriggerLog(player, this, 1);
-            room->gainMaxHp(player);
+            room->gainMaxHp(player, 1, objectName());
             room->recover(player, RecoverStruct(player));
         } else if (n > 4 && n <= 7) {
             room->sendCompulsoryTriggerLog(player, this, 2);
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, objectName());
         }
         return false;
     }
@@ -5360,7 +5360,7 @@ void YizhengCard::onEffect(const CardEffectStruct &effect) const
     if (effect.from->pindian(effect.to, "yizheng"))
         room->addPlayerMark(effect.to, "&yizheng");
     else
-        room->loseMaxHp(effect.from);
+        room->loseMaxHp(effect.from, 1, "yizheng");
 }
 
 class YizhengVS : public ZeroCardViewAsSkill
@@ -6578,7 +6578,7 @@ public:
         room->doSuperLightbox("new_sp_jiaxu", "yongdi");
         room->removePlayerMark(player, "@yongdiMark");
 
-        room->gainMaxHp(male);
+        room->gainMaxHp(male, 1, objectName());
         room->recover(male, RecoverStruct(player));
 
         QStringList skills;
@@ -6629,7 +6629,7 @@ public:
         room->doSuperLightbox("second_new_sp_jiaxu", "newyongdi");
         room->removePlayerMark(player, "@newyongdiMark");
 
-        room->gainMaxHp(male);
+        room->gainMaxHp(male, 1, objectName());
 
         if (male->isLord()) return;
         QStringList skills;
@@ -6769,7 +6769,7 @@ public:
         room->doSuperLightbox("new_guanyinping", "newwuji");
 
         room->setPlayerMark(player, "newwuji", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
 
             if (player->isAlive())
@@ -7460,7 +7460,7 @@ public:
         room->doSuperLightbox("sp_zhangliao", objectName());
         room->setPlayerProperty(player, "mubing_levelup", true);
         room->setPlayerMark(player, objectName(), 1);
-        if (room->changeMaxHpForAwakenSkill(player, 0)) {
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
             QStringList choices;
             if (player->getLostHp() > 0)
                 choices << "recover";
@@ -8692,7 +8692,7 @@ public:
         room->doSuperLightbox("simashi", objectName());
         room->addPlayerMark(player, objectName());
 
-        if (room->changeMaxHpForAwakenSkill(player)) {
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             if (player->isDead()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@shanli-invoke");
             room->doAnimate(1, player->objectName(), target->objectName());
@@ -8900,7 +8900,7 @@ public:
             QString skill = room->askForChoice(player, objectName(), gets.join("+"));
             room->acquireSkill(player, skill);
         }
-        room->gainMaxHp(player);
+        room->gainMaxHp(player, 1, objectName());
         room->recover(player, RecoverStruct(player));
         return false;
     }
@@ -9062,7 +9062,7 @@ public:
             }
             if (!skills.isEmpty())
                 room->handleAcquireDetachSkills(player, skills);
-            room->gainMaxHp(player);
+            room->gainMaxHp(player, 1, objectName());
             room->recover(player, RecoverStruct(player));
         } else {
             DyingStruct dying = data.value<DyingStruct>();
@@ -9071,7 +9071,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             room->doSuperLightbox("second_yanghuiyu", "secondquanfeng");
             room->removePlayerMark(player, "@secondquanfengMark");
-            room->gainMaxHp(player, 2);
+            room->gainMaxHp(player, 2, objectName());
             room->recover(player, RecoverStruct(player, NULL, 4));
         }
         return false;
