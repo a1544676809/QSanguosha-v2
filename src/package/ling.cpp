@@ -177,7 +177,7 @@ public:
             gongsun->drawCards(2);
             room->broadcastSkillInvoke("zhulou");
             if (!room->askForCard(gongsun, ".Weapon", "@zhulou-discard"))
-                room->loseHp(gongsun);
+                room->loseHp(HpLostStruct(gongsun, 1, objectName(), gongsun));
         }
         return false;
     }
