@@ -2008,7 +2008,7 @@ public:
             room->doSuperLightbox("ol_liushan", "olruoyu");
         }
         room->setPlayerMark(liushan, "olruoyu", 1);
-        if (room->changeMaxHpForAwakenSkill(liushan, 1)) {
+        if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             int recover = qMin(3, liushan->getMaxHp()) - liushan->getHp();
             room->recover(liushan, RecoverStruct(liushan, NULL, recover));
             QStringList skills;
@@ -2987,7 +2987,7 @@ public:
         room->doSuperLightbox("ol_dengai", "olzaoxian");
 
         room->setPlayerMark(dengai, "olzaoxian", 1);
-        if (room->changeMaxHpForAwakenSkill(dengai) && dengai->getMark("olzaoxian") == 1)
+        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("olzaoxian") == 1)
             room->acquireSkill(dengai, "jixi");
 
         int n = dengai->tag["OLzaoxianExtraTurn"].toInt();
@@ -3253,7 +3253,7 @@ public:
             room->recover(jiangwei, RecoverStruct(jiangwei));
         else
             room->drawCards(jiangwei, 2, objectName());
-        if (room->changeMaxHpForAwakenSkill(jiangwei))
+        if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName()))
             room->acquireSkill(jiangwei, "tenyearguanxing");
         return false;
     }
