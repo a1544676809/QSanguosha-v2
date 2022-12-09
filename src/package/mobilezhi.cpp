@@ -1002,7 +1002,7 @@ public:
         player->peiyin(this);
         room->doSuperLightbox("mobilezhi_duyu", objectName());
         room->setPlayerMark(player, "mobilezhisanchen", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
             room->handleAcquireDetachSkills(player, "mobilezhimiewu");
         }
