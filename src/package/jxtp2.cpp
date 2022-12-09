@@ -978,7 +978,7 @@ public:
         room->doSuperLightbox("tenyear_xushu", "tenyearqianxin");
 
         room->setPlayerMark(player, "tenyearqianxin", 1);
-        if (room->changeMaxHpForAwakenSkill(player) && player->getMark("tenyearqianxin") == 1)
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("tenyearqianxin") == 1)
             room->acquireSkill(player, "tenyearjianyan");
         return false;
     }
