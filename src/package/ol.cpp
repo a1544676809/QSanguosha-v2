@@ -2955,7 +2955,7 @@ public:
         room->doSuperLightbox("yuanshu", "oljixi");
         room->broadcastSkillInvoke("oljixi");
         room->notifySkillInvoked(player, "oljixi");
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
             QStringList choices;
             if (Sanguosha->getSkill("wangzun"))
