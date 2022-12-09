@@ -925,7 +925,7 @@ public:
         if (kingdoms.isEmpty()) return;
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         int gain = kingdoms.length();
-        room->gainMaxHp(player, gain);
+        room->gainMaxHp(player, gain, objectName());
         room->recover(player, RecoverStruct(player, NULL, qMin(gain, (player->getMaxHp() - player->getHp()))));
     }
 };
@@ -948,7 +948,7 @@ public:
                 return false;
         }
         room->sendCompulsoryTriggerLog(player, "zongzuo", true, true);
-        room->loseMaxHp(player);
+        room->loseMaxHp(player, 1, "zongzuo");
         return false;
     }
 };
