@@ -146,7 +146,7 @@ void JinBolanSkillCard::onEffect(const CardEffectStruct &effect) const
     room->notifySkillInvoked(effect.to, "jinbolan");
     room->broadcastSkillInvoke("jinbolan");
 
-    room->loseHp(effect.from);
+    room->loseHp(HpLostStruct(effect.from, 1, "jinbolan", effect.from));
 
     QStringList skill_names = JinBolan::getSkills(effect.from);
     if (skill_names.isEmpty() || effect.to->isDead()) return;
