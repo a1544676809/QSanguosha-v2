@@ -376,6 +376,16 @@ struct RecoverStruct
     const Card *card;
 };
 
+struct MaxHpStruct
+{
+    MaxHpStruct();
+    MaxHpStruct(ServerPlayer *who, int change, const QString &reason = QString());
+
+    ServerPlayer *who;
+    int change;
+    QString reason;
+};
+
 struct PindianStruct
 {
     PindianStruct();
@@ -657,5 +667,6 @@ Q_DECLARE_METATYPE(JudgeStruct *)
 Q_DECLARE_METATYPE(PindianStruct *)
 Q_DECLARE_METATYPE(MarkStruct)
 Q_DECLARE_METATYPE(HpLostStruct)
+Q_DECLARE_METATYPE(MaxHpStruct)
 #endif
 
