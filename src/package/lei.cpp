@@ -118,7 +118,7 @@ public:
                 room->sortByActionOrder(losers);
                 foreach (ServerPlayer *p, losers) {
                     if (p->isDead()) continue;
-                    room->loseHp(p);
+                    room->loseHp(HpLostStruct(p, 1, "zuilun", player));
                 }
             } else {
                 DummyCard get(room->getNCards(num ,false));
