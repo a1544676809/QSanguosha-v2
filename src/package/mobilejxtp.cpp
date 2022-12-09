@@ -1106,7 +1106,7 @@ public:
         else
             room->drawCards(jiangwei, 2, objectName());
 
-        if (room->changeMaxHpForAwakenSkill(jiangwei))
+        if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName()))
             room->acquireSkill(jiangwei, "tenyearguanxing");
         return false;
     }
@@ -1146,7 +1146,7 @@ public:
         room->doSuperLightbox("mobile_sunce", "mobilehunzi");
 
         room->setPlayerMark(sunce, "mobilehunzi", 1);
-        if (room->changeMaxHpForAwakenSkill(sunce))
+        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()))
             room->handleAcquireDetachSkills(sunce, "yingzi|yinghun");
         return false;
     }
@@ -2139,7 +2139,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("mobile_caozhi", "mobilechengzhang");
         room->setPlayerMark(player, "mobilechengzhang", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 0)) {
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
             room->recover(player, RecoverStruct(player));
             player->drawCards(1, objectName());
             room->setPlayerProperty(player, "mobilejiushi_levelup", true);
