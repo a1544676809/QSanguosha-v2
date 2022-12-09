@@ -217,7 +217,7 @@ void MobileMouKejiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
 {
     room->addPlayerMark(source, "mobilemoukeji-PlayClear", subcardsLength() + 1);
     if (subcards.isEmpty()) {
-        room->loseHp(source);
+        room->loseHp(HpLostStruct(source, 1, "mobilemoukeji", source));
         if (source->isAlive())
             source->gainHujia(2, 5);
     } else
