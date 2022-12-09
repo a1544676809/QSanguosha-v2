@@ -2061,6 +2061,10 @@ void Room::_setAreaMark(ServerPlayer *player, int i, bool flag)
 
 void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, const QVariant &value)
 {
+    int old = 0;
+    if (QString(property_name) == "maxhp")
+        old = player->getMaxHp();
+
 #ifdef QT_DEBUG
     if(currentThread()!=player->thread())
     {
@@ -2082,8 +2086,13 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         thread->trigger(HpChanged, this, player, data);
     }
 
-    if (strcmp(property_name, "maxhp") == 0)
-        thread->trigger(MaxHpChanged, this, player);
+    if (strcmp(property_name, "maxhp") == 0) {
+        if (player->getMaxHp() != old) {
+            MaxHpStruct maxhp(player, player->getMaxHp() - old);
+            QVariant data = QVariant::fromValue(maxhp);
+            thread->trigger(MaxHpChanged, this, player, data);
+        }
+    }
 
     if (strcmp(property_name, "chained") == 0) {
         //if (!getThread()->trigger(ChainStateChange, this, player))  已经横置或重置了，这个时机给了也没用
@@ -4140,71 +4149,77 @@ void Room::loseHp(const HpLostStruct &data)
     loseHp(victim, lose, ignore_hujia, from, reason);
 }
 
-void Room::loseMaxHp(ServerPlayer *victim, int lose)
+void Room::changePlayerMaxHp(ServerPlayer *player, int change, const QString &reason)
 {
-    if (victim->isDead() || lose <= 0 || victim->inYinniState())
+    if (!player || player->isDead() || change == 0 || player->inYinniState())
         return;
 
-    QVariant data = -lose;
-    if (thread->trigger(MaxHpChange, this, victim, data)) return;
-
-    int new_lose = qAbs(data.toInt());
-    if (new_lose <= 0 || victim->isDead()) return;
-
-    victim->setMaxHp(qMax(victim->getMaxHp() - new_lose, 0));
-
-    broadcastProperty(victim, "maxhp");
-    broadcastProperty(victim, "hp");
-
-    LogMessage log;
-    log.type = "#LoseMaxHp";
-    log.from = victim;
-    log.arg = QString::number(new_lose);
-    sendLog(log);
-
-    JsonArray arg;
-    arg << victim->objectName();
-    arg << -new_lose;
-    doBroadcastNotify(S_COMMAND_CHANGE_MAXHP, arg);
-
-    if (victim->getMaxHp() <= 0)
-        killPlayer(victim);
-    else
-        thread->trigger(MaxHpChanged, this, victim);
-}
-
-void Room::gainMaxHp(ServerPlayer *player, int gain)
-{
-    if (player->isDead() || gain <= 0 || player->inYinniState())
-        return;
-
-    QVariant data = gain;
+    MaxHpStruct maxhp(player, change, reason);
+    QVariant data = QVariant::fromValue(maxhp);
     if (thread->trigger(MaxHpChange, this, player, data)) return;
 
-    int new_gain = data.toInt();
-    if (new_gain <= 0  || player->isDead()) return;
+    maxhp = data.value<MaxHpStruct>();
+    int new_change = maxhp.change;
+    ServerPlayer *who = maxhp.who;
+    if (new_change == 0  || !who || who->isDead()) return;
 
-    player->setMaxHp(player->getMaxHp() + new_gain);
+    if (new_change > 0) {
+        who->setMaxHp(who->getMaxHp() + new_change);
 
-    broadcastProperty(player, "maxhp");
+        broadcastProperty(who, "maxhp");
 
-    LogMessage log;
-    log.type = "#GainMaxHp";
-    log.from = player;
-    log.arg = QString::number(new_gain);
-    sendLog(log);
+        LogMessage log;
+        log.type = "#GainMaxHp";
+        log.from = who;
+        log.arg = QString::number(new_change);
+        sendLog(log);
 
-    LogMessage log2;
-    log2.type = "#GetHp";
-    log2.from = player;
-    log2.arg = QString::number(player->getHp());
-    log2.arg2 = QString::number(player->getMaxHp());
-    sendLog(log2);
+        LogMessage log2;
+        log2.type = "#GetHp";
+        log2.from = who;
+        log2.arg = QString::number(who->getHp());
+        log2.arg2 = QString::number(who->getMaxHp());
+        sendLog(log2);
 
-    thread->trigger(MaxHpChanged, this, player);
+        thread->trigger(MaxHpChanged, this, who, data);
+    } else {
+        int new_lose = qAbs(new_change);
+        who->setMaxHp(qMax(who->getMaxHp() - new_lose, 0));
+
+        broadcastProperty(who, "maxhp");
+        broadcastProperty(who, "hp");
+
+        LogMessage log;
+        log.type = "#LoseMaxHp";
+        log.from = who;
+        log.arg = QString::number(new_lose);
+        sendLog(log);
+
+        JsonArray arg;
+        arg << who->objectName();
+        arg << -new_lose;
+        doBroadcastNotify(S_COMMAND_CHANGE_MAXHP, arg);
+
+        if (who->getMaxHp() <= 0)
+            killPlayer(who);
+        else
+            thread->trigger(MaxHpChanged, this, who, data);
+    }
 }
 
-bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude)
+void Room::loseMaxHp(ServerPlayer *victim, int lose, const QString &reason)
+{
+    if (lose <= 0) return;
+    changePlayerMaxHp(victim, -lose, reason);
+}
+
+void Room::gainMaxHp(ServerPlayer *player, int gain, const QString &reason)
+{
+    if (gain <= 0) return;
+    changePlayerMaxHp(player, gain, reason);
+}
+
+bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude, const QString &reason)
 {
     addPlayerMark(player, "@waked");
     int n = player->getMark("@waked");
@@ -4214,10 +4229,10 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude)
             && player->getMaxHp() <= 3) {
             setPlayerMark(player, "AwakenLostMaxHp", 1);
         } else {
-            loseMaxHp(player, -magnitude);
+            loseMaxHp(player, -magnitude, reason);
         }
     } else if (magnitude > 0) {
-        gainMaxHp(player, magnitude);
+        gainMaxHp(player, magnitude, reason);
     }
     return (player->getMark("@waked") >= n);
 }
@@ -7018,7 +7033,7 @@ void Room::makeDamage(const QString &source, const QString &target, QSanProtocol
         loseHp(targetPlayer, point, false, sourcePlayer, "cheat");
         return;
     } else if (nature == S_CHEAT_MAX_HP_LOSE) {
-        loseMaxHp(targetPlayer, point);
+        loseMaxHp(targetPlayer, point, "cheat");
         return;
     } else if (nature == S_CHEAT_HP_RECOVER) {
         recover(targetPlayer, RecoverStruct(sourcePlayer, NULL, point));
