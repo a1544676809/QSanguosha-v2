@@ -329,7 +329,7 @@ public:
         room->doSuperLightbox("mobilemou_lvmeng", objectName());
 
         room->setPlayerMark(player, "mobilemoudujiang", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 0))
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName()))
             room->acquireSkill(player, "mobilemouduojing");
         return false;
     }
