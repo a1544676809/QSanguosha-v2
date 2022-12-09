@@ -428,7 +428,7 @@ public:
         room->doSuperLightbox("jin_duyu", "jinzhaotao");
         room->setPlayerMark(player, "jinzhaotao", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player))
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->handleAcquireDetachSkills(player, "jinpozhu");
         return false;
     }
