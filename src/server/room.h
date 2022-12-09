@@ -101,9 +101,10 @@ public:
     void damage(const DamageStruct &data);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = false, ServerPlayer *from = NULL, const QString &reason = QString());
     void loseHp(const HpLostStruct &data);
-    void loseMaxHp(ServerPlayer *victim, int lose = 1);
-    void gainMaxHp(ServerPlayer *player, int gain = 1);
-    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1);
+    void changePlayerMaxHp(ServerPlayer *player, int change = 1, const QString &reason = QString());
+    void loseMaxHp(ServerPlayer *victim, int lose = 1, const QString &reason = QString());
+    void gainMaxHp(ServerPlayer *player, int gain = 1, const QString &reason = QString());
+    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const QString &reason = QString());
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
     ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
