@@ -75,6 +75,7 @@ public:
                     log.type = "$ShitLostHp";
                     room->sendLog(log);
                     room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, "shit", player));
                     break;
 
                 case Card::Heart:
