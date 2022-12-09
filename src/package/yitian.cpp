@@ -426,7 +426,7 @@ public:
         room->doSuperLightbox("lukang", "kegou");
         room->setPlayerMark(lukang, objectName(), 1);
 
-        if (room->changeMaxHpForAwakenSkill(lukang) && lukang->getMark(objectName()) > 0)
+        if (room->changeMaxHpForAwakenSkill(lukang, -1, objectName()) && lukang->getMark(objectName()) > 0)
             room->acquireSkill(lukang, "lianying");
 
         return false;
