@@ -1453,7 +1453,7 @@ void TenyearQimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
     }
     QString choice = room->askForChoice(source, "tenyearqimou", choices.join("+"));
     int n = choice.toInt();
-    room->loseHp(source, n);
+    room->loseHp(HpLostStruct(source, n, "tenyearqimou", source));
     if (source->isAlive()) {
         room->addDistance(source, -n);
         room->addSlashCishu(source, n);
@@ -1692,7 +1692,7 @@ void TenyearTianxiangCard::onEffect(const CardEffectStruct &effect) const
         if (n <= 0) return;
         effect.to->drawCards(n, this_skill_name);
     } else {
-        room->loseHp(effect.to);
+        room->loseHp(HpLostStruct(effect.to, 1, "tenyeartianxiang", effect.from));
         if (effect.to->isDead()) return;
         room->obtainCard(effect.to, this, true);
     }
@@ -2156,7 +2156,7 @@ public:
                     return false;
                 room->broadcastSkillInvoke(objectName());
             }
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
             if (player->isDead()) return  false;
             QList<int> slash;
             foreach (int id, room->getDiscardPile()) {
@@ -2438,7 +2438,7 @@ public:
                 }
                 if (can_invoke) {
                     room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                    room->loseHp(player, 1);
+                    room->loseHp(HpLostStruct(player, 1, objectName(), player));
                 }
             }
 
@@ -4689,7 +4689,7 @@ public:
             ServerPlayer *from = dying.damage->from;
             if (from && from->isAlive()) {
                 room->setPlayerFlag(from, "TenyearDuwuEnterDying");
-                room->loseHp(from, 1);
+                room->loseHp(HpLostStruct(from, 1, objectName(), from));
             }
         }
         return false;
@@ -5490,7 +5490,7 @@ public:
                             player->drawCards(1, objectName());
                         delete card;
                     } else {
-                        room->loseHp(source);
+                        room->loseHp(HpLostStruct(source, 1, objectName(), player));
                     }
                 } else {
                     break;
@@ -5980,7 +5980,7 @@ void TenyearHuaiyiSnatchCard::onUse(Room *room, const CardUseStruct &card_use) c
     }
 
     if (get >= 2)
-        room->loseHp(player);
+        room->loseHp(HpLostStruct(player, 1, "tenyearhuaiyi", player));
 }
 
 class TenyearHuaiyi : public ZeroCardViewAsSkill
@@ -6042,7 +6042,8 @@ public:
             };
             player->tag.remove("tenyearjueqing_data");
             room->broadcastSkillInvoke(objectName());
-            room->loseHp(player, damage.damage);
+            room->loseHp(HpLostStruct(player, damage.damage, "tenyearjueqing", player));
+
             damage.damage = 2 * damage.damage;
             damage.tips << "tenyearjueqing_" + damage.to->objectName();
             data = QVariant::fromValue(damage);
@@ -6050,7 +6051,7 @@ public:
             if (player->getMark(objectName()) <= 0) return false;
             if (damage.to->isDead()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(damage.to, damage.damage, damage.ignore_hujia);
+            room->loseHp(HpLostStruct(damage.to, damage.damage, "tenyearjueqing", player, damage.ignore_hujia));
             return true;
         }
         return false;
