@@ -1195,7 +1195,7 @@ public:
             if (player->getMark("shibei") == 1)
                 room->recover(player, RecoverStruct(player));
             else if (player->getMark("shibei") == 2)
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
     }
 };
