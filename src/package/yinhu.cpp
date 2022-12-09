@@ -164,7 +164,7 @@ public:
 
             room->setPlayerMark(fu, "&yhyffu+#" + player->objectName(), 1);
 
-            room->gainMaxHp(fu);
+            room->gainMaxHp(fu, 1, objectName());
             QString kingdom = fu->getKingdom();
             if (player->getKingdom() != kingdom)
                 room->setPlayerProperty(player, "kingdom", kingdom);
@@ -322,7 +322,7 @@ public:
                 room->sendCompulsoryTriggerLog(p, this);
                 room->doSuperLightbox("yh_sunquan", "yhhuanglong");
                 room->setPlayerMark(p, "yhhuanglong", 1);
-                if (room->changeMaxHpForAwakenSkill(p, 0)) {
+                if (room->changeMaxHpForAwakenSkill(p, 0, objectName())) {
                     QList<ServerPlayer *> fus = YHYingfu::getFuPlayers(p);
                     foreach (ServerPlayer *fu, fus) {
                         if (fu->isDead()) continue;
@@ -333,7 +333,7 @@ public:
                         log.arg2 = QString::number(1);
                         room->sendLog(log);
                         room->setPlayerMark(fu, "&yhyffu+#" + p->objectName(), 0);
-                        room->loseMaxHp(fu);
+                        room->loseMaxHp(fu, 1, objectName());
                     }
                     if (p->getKingdom() != "wu")
                         room->setPlayerProperty(p, "kingdom", "wu");
@@ -744,7 +744,7 @@ public:
         Room *room = player->getRoom();
         room->doSuperLightbox("yh_chenshou", "yhshijin");
         room->setPlayerMark(player, "yhshijin", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 1))
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName()))
             room->changeTranslation(player, "yhzhushi", 1);
         return false;
     }
@@ -1740,7 +1740,7 @@ public:
                 if (choice == "maxcard")
                     room->addMaxCards(p, -2, false);
                 else
-                    room->loseMaxHp(p, 2);
+                    room->loseMaxHp(p, 2, objectName());
 
                 if (p->isDead()) continue;
 
@@ -2504,13 +2504,13 @@ public:
             QString choice = room->askForChoice(player, objectName(), choices.join("+"));
             if (choice == "cancel") return false;
             int num = choice.split("=").last().toInt();
-            room->loseMaxHp(player, num);
+            room->loseMaxHp(player, num, objectName());
             data = data.toInt() + num;
         } else if (event == EventPhaseEnd) {
             if (player->getPhase() != Player::Play || !player->canDiscard(player, "h")) return false;
             const Card *c = room->askForDiscard(player, objectName(), 3, 1, true, false, "@yhchenwen-discard", ".|.|.|hand", objectName());
             if (!c) return false;
-            room->gainMaxHp(player, c->subcardsLength());
+            room->gainMaxHp(player, c->subcardsLength(), objectName());
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             if (player->getMark("damage_point_round") > 0) return false;
@@ -2605,7 +2605,7 @@ void YHPodiCard::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
 
-    room->loseMaxHp(from);
+    room->loseMaxHp(from, 1, "yhpodi");
     if (from->isDead()) return;
 
     QList<int> hands = to->handCards();
@@ -3040,7 +3040,7 @@ public:
             room->sendCompulsoryTriggerLog(player, this);
             room->setPlayerFlag(player, "YHHuairenDrawCardsSkill");
             int max = player->getMaxHp(), hp = player->getHp();
-            room->gainMaxHp(player, max);
+            room->gainMaxHp(player, max, objectName());
             room->recover(player, RecoverStruct(player, NULL, qMin(hp, player->getMaxHp() - player->getHp())));
             data = data.toInt() * 2;
         } else {
@@ -3097,7 +3097,7 @@ public:
                     if (p->isAlive()) {
                         int max = floor(p->getMaxHp() / 2);
                         if (max > 0)
-                            room->loseMaxHp(p, max);
+                            room->loseMaxHp(p, max, "yhhuairen");
                     }
                 }
             }
@@ -3114,7 +3114,7 @@ public:
                 if (player->isAlive()) {
                     int max = floor(player->getMaxHp() / 2);
                     if (max > 0)
-                        room->loseMaxHp(player, max);
+                        room->loseMaxHp(player, max, "yhhuairen");
                 }
             }
         }
@@ -3801,7 +3801,7 @@ public:
                             player->tag["YHTanyouPlayers"] = names;
                         }
 
-                        room->loseMaxHp(t);
+                        room->loseMaxHp(t, 1, objectName());
                         room->addPlayerMark(t, "&yhtanyou_buff");
                     }
 
@@ -3832,7 +3832,7 @@ public:
             room->sortByActionOrder(players);
 
             foreach (ServerPlayer *p, players) {
-                room->gainMaxHp(p);
+                room->gainMaxHp(p, 1, objectName());
                 room->recover(p, RecoverStruct(player));
             }
 
