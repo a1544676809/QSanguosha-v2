@@ -68,7 +68,7 @@ public:
             if (!damage.card->isKindOf("Slash") || !damage.card->hasFlag("mobileliyong_damage")) return false;
             if (damage.to->isDead()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
         return false;
     }
@@ -261,9 +261,9 @@ public:
             if (player->isDead()) return false;
             if (p->isDead() || !player->isKongcheng()) continue;
             if (!p->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
-            room->broadcastSkillInvoke(objectName());
+            p->peiyin(this);
             player->drawCards(2, objectName());
-            room->loseHp(p);
+            room->loseHp(HpLostStruct(p, 1, objectName(), p));
         }
 
         return false;
@@ -294,7 +294,7 @@ void MobileQiangxiCard::onEffect(const CardEffectStruct &effect) const
     room->addPlayerMark(effect.to, "mobileqiangxi_used-PlayClear");
 
     if (subcards.isEmpty())
-        room->loseHp(effect.from);
+        room->loseHp(HpLostStruct(effect.from, 1, "mobileqiangxi", effect.from));
 
     room->damage(DamageStruct("mobileqiangxi", effect.from, effect.to));
 }
@@ -829,7 +829,7 @@ public:
                 if (choice == "turnover")
                     to->turnOver();
                 else
-                    room->loseHp(to);
+                    room->loseHp(HpLostStruct(to, 1, objectName(), caopi));
                 return;
             }
 
@@ -843,7 +843,7 @@ public:
                 to->turnOver();
             } else {
                 if (room->askForDiscard(to, objectName(), losthp, losthp, true, true, "mobilefangzhu-discard:" + QString::number(losthp))) {
-                    room->loseHp(to);
+                    room->loseHp(HpLostStruct(to, 1, objectName(), caopi));
                     return;
                 }
                 to->drawCards(losthp, objectName());
@@ -2357,7 +2357,7 @@ public:
                 player->tag.remove("mobilelihuo" + use.card->toString());
                 if (n <= 0) return false;
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                room->loseHp(player, n);
+                room->loseHp(HpLostStruct(player, n, objectName(), player));
             }
         }
         return false;
@@ -2519,7 +2519,7 @@ void MobileJunxingCard::onEffect(const CardEffectStruct &effect) const
         effect.to->turnOver();
         effect.to->drawCards(length, "mobilejunxing");
     } else
-        room->loseHp(effect.to);
+        room->loseHp(HpLostStruct(effect.to, 1, "mobilejunxing", effect.from));
 }
 
 class MobileJunxing : public ViewAsSkill
