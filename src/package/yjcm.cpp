@@ -1126,7 +1126,7 @@ public:
         room->doSuperLightbox("zhonghui", "zili");
 
         room->setPlayerMark(zhonghui, "zili", 1);
-        if (room->changeMaxHpForAwakenSkill(zhonghui)) {
+        if (room->changeMaxHpForAwakenSkill(zhonghui, -1, objectName())) {
             if (zhonghui->isWounded() && room->askForChoice(zhonghui, objectName(), "recover+draw") == "recover")
                 room->recover(zhonghui, RecoverStruct(zhonghui));
             else
