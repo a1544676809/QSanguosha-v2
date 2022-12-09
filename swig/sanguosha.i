@@ -698,6 +698,16 @@ struct RecoverStruct {
     const Card *card;
 };
 
+struct MaxHpStruct
+{
+    MaxHpStruct();
+    MaxHpStruct(ServerPlayer *who, int change, const QString &reason = QString());
+
+    ServerPlayer *who;
+    int change;
+	QString reason;
+};
+
 struct JudgeStruct {
     JudgeStruct();
     bool isGood() const;
@@ -1297,9 +1307,10 @@ public:
     void damage(const DamageStruct &data);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = false, ServerPlayer *from = NULL, const char *reason = NULL);
 	void loseHp(const HpLostStruct &data);
-    void loseMaxHp(ServerPlayer *victim, int lose = 1);
-	void gainMaxHp(ServerPlayer *player, int gain = 1);
-    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1);
+	void changePlayerMaxHp(ServerPlayer *player, int change = 1, const char *reason = NULL);
+    void loseMaxHp(ServerPlayer *victim, int lose = 1, const char *reason = NULL);
+	void gainMaxHp(ServerPlayer *player, int gain = 1, const char *reason = NULL);
+    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const char *reason = NULL);
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
 	ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
