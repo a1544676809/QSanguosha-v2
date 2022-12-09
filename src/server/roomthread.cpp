@@ -113,6 +113,18 @@ HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, Se
     this->ignore_hujia = ignore_hujia;
 }
 
+MaxHpStruct::MaxHpStruct()
+    : who(NULL), change(0), reason(QString())
+{
+}
+
+MaxHpStruct::MaxHpStruct(ServerPlayer *who, int change, const QString &reason)
+{
+    this->who = who;
+    this->change = change;
+    this->reason = reason;
+}
+
 PindianStruct::PindianStruct()
     : from(NULL), to(NULL), from_card(NULL), to_card(NULL), success(false)
 {
