@@ -414,7 +414,7 @@ void MobileYanJincuiCard::onEffect(const CardEffectStruct &effect) const
     if (from->isDead()) return;
     int hp = from->getHp();
     if (hp > 0)
-        room->loseHp(from, hp);
+        room->loseHp(HpLostStruct(from, hp, "mobileyanjincui", from));
 }
 
 class MobileYanJincui : public ZeroCardViewAsSkill
