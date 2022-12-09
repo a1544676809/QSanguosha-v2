@@ -659,7 +659,7 @@ public:
                 room->sendCompulsoryTriggerLog(p, objectName(), true, true);
                 room->doSuperLightbox("wenyang", "choujue");
                 room->setPlayerMark(p, "choujue", 1);
-                if (room->changeMaxHpForAwakenSkill(p)) {
+                if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
                     if (!p->hasSkill("beishui", true))
                         room->acquireSkill(p, "beishui");
                     if (p->hasSkill("lvli"), true) {
@@ -707,7 +707,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("wenyang", "beishui");
         room->setPlayerMark(player, "beishui", 1);
-        if (room->changeMaxHpForAwakenSkill(player)) {
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             room->acquireSkill(player, "qingjiao");
             if (player->hasSkill("lvli"), true) {
                 LogMessage log;
@@ -3749,7 +3749,7 @@ public:
         room->doSuperLightbox("zhaotongzhaoguang", "longyuan");
         room->setPlayerMark(player, "longyuan", 1);
         room->setPlayerProperty(player, "yizan_level", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 0)) {
+        if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
             QString translate = Sanguosha->translate(":yizan2");
             room->changeTranslation(player, "yizan", translate);
         }
@@ -3782,7 +3782,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         if (room->CardInTable(damage.card))
             player->obtainCard(damage.card, true);
-        room->loseMaxHp(player);
+        room->loseMaxHp(player, 1, "renshi");
         return true;
     }
 };
@@ -4095,7 +4095,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("huaman", objectName());
         room->addPlayerMark(player, objectName());
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             QList<ServerPlayer *> males;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isMale())
@@ -4375,7 +4375,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("second_huaman", objectName());
         room->addPlayerMark(player, objectName());
-        if (room->changeMaxHpForAwakenSkill(player, 1)) {
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(player));
             QList<ServerPlayer *> males, geters;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -5341,7 +5341,7 @@ public:
         if (player->isWounded())
             room->recover(player, RecoverStruct(player));
         else
-            room->gainMaxHp(player);
+            room->gainMaxHp(player, 1, objectName());
         if (player->hasSkill("zhanji")) return false;
         room->acquireSkill(player, "zhanji");
         return false;
