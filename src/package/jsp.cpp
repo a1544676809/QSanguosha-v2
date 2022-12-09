@@ -330,7 +330,7 @@ private:
         else
             room->broadcastSkillInvoke(objectName(), 2);
 
-        room->loseHp(target);
+        room->loseHp(HpLostStruct(target, 1, objectName(), target));
         if (target->isAlive())
             target->drawCards(2, objectName());
     }
