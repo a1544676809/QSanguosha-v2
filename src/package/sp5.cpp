@@ -841,7 +841,14 @@ public:
             jiaogei = qMin(jiaogei, 5);
             jiaogei = qMax(1, jiaogei);
 
-            QList<int> views = room->showDrawPile(p, guankan, objectName(), false);
+            //QList<int> views = room->showDrawPile(p, guankan, objectName(), false);
+            QList<int> views = room->getNCards(guankan, false);
+            LogMessage log;
+            log.type = "$TurnOver";
+            log.from = player;
+            log.card_str = IntList2StringList(views).join("+");
+            room->sendLog(log, p);
+            room->returnToTopDrawPile(views);
 
             room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, true);
             room->setPlayerMark(p, "yuqi_help", jiaogei);
