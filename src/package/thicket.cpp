@@ -948,7 +948,7 @@ public:
             if (result == "hp")
                 room->loseHp(dongzhuo);
             else
-                room->loseMaxHp(dongzhuo);
+                room->loseMaxHp(dongzhuo, 1, objectName());
         }
 
         return false;
