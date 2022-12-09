@@ -295,7 +295,7 @@ void ZaowangCard::onEffect(const CardEffectStruct &effect) const
     room->removePlayerMark(effect.from, "@zaowangMark");
     room->doSuperLightbox("dongzhao", "zaowang");
 
-    room->gainMaxHp(to);
+    room->gainMaxHp(to, 1, "zaowang");
     room->recover(to, RecoverStruct(effect.from));
     to->drawCards(3, "zaowang");
 
@@ -632,7 +632,7 @@ public:
                 room->doSuperLightbox("lvlingqi", "zhuangrong");
                 room->setPlayerMark(p, objectName(), 1);
 
-                if (room->changeMaxHpForAwakenSkill(p)) {
+                if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
                     int recover = p->getMaxHp() - p->getHp();
                     room->recover(p, RecoverStruct(p, NULL, recover));
                     p->drawCards(p->getMaxHp() - p->getHandcardNum(), objectName());
@@ -680,7 +680,7 @@ public:
             p->drawCards(num, objectName());
 
             if (num == 3 && p->isAlive() && p->getMaxHp() < 8)
-                room->gainMaxHp(p);
+                room->gainMaxHp(p, 1, objectName());
             else if (num == 0 && p->isAlive()) {
                 room->loseHp(p);
                 if (p->isAlive())
@@ -2615,7 +2615,7 @@ public:
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isAlive() && use.card->hasFlag("xiongmang_" + p->objectName()) && p->getMaxHp() > 1) {
                     room->sendCompulsoryTriggerLog(p, "xiongmang", true, true);
-                    room->loseMaxHp(p);
+                    room->loseMaxHp(p, 1, "xiongmang");
                 }
             }
         }
@@ -3331,7 +3331,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("jin_yanghu", "jindezhang");
         room->addPlayerMark(player, objectName());
-        if (room->changeMaxHpForAwakenSkill(player))
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->acquireSkill(player, "jinweishu");
         return false;
     }
@@ -4056,7 +4056,7 @@ public:
         if (!player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
         Room *room = player->getRoom();
-        room->loseMaxHp(player);
+        room->loseMaxHp(player, 1, objectName());
         if (player->isAlive())
             room->addPlayerMark(player, "&bingjie-Clear");
         return false;
@@ -4131,7 +4131,7 @@ public:
         if (!from || from == player) return false;
 
         room->sendCompulsoryTriggerLog(player, this);
-        room->gainMaxHp(player);
+        room->gainMaxHp(player, 1, objectName());
         return false;
     }
 };
@@ -5284,7 +5284,7 @@ public:
                 } else if (choice.startsWith("draw")) {
                     draw_card = true;
                     int draw = p->getMark("SkillDescriptionArg1_dunshi");
-                    room->loseMaxHp(p);
+                    room->loseMaxHp(p, 1, objectName());
                     p->drawCards(draw, objectName());
                 } else {
                     delete_card = true;
@@ -5886,7 +5886,7 @@ public:
                 if (p->getMark("liunian1-Keep") > 0) continue;
                 room->sendCompulsoryTriggerLog(p, this);
                 room->setPlayerMark(p, "liunian1-Keep", 1);
-                room->gainMaxHp(p);
+                room->gainMaxHp(p, 1, objectName());
             } else if (times == 2) {
                 if (p->getMark("liunian2-Keep") > 0) continue;
                 room->sendCompulsoryTriggerLog(p, this);
