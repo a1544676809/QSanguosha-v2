@@ -972,7 +972,7 @@ void CaozhaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     QString choice = room->askForChoice(target, "caozhao", choices.join("+"), QVariant::fromValue(source));
 
     if (choice == "losehp")
-        room->loseHp(target);
+        room->loseHp(HpLostStruct(target, 1, "caozhao", source));
     else {
         if (source->isDead()) return;
         ServerPlayer *geter = room->askForPlayerChosen(source, room->getOtherPlayers(source), "caozhao_give", "@caozhao-give", true);
