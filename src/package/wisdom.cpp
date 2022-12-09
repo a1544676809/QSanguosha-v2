@@ -944,7 +944,7 @@ public:
 
         room->setPlayerMark(player, "jiehuo", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player) && player->getMark("jiehuo") > 0) {
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("jiehuo") > 0) {
             player->loseAllMarks("@shouye");
             room->acquireSkill(player, "shien");
         }
