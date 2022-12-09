@@ -595,7 +595,7 @@ public:
             room->judge(judge);
             if (judge.isGood()) {
                 room->broadcastSkillInvoke(objectName(), 2);
-                room->loseMaxHp(damage.to);
+                room->loseMaxHp(damage.to, 1, "nosqianxi");
                 return true;
             } else
                 room->broadcastSkillInvoke(objectName(), 3);
