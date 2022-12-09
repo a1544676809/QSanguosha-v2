@@ -513,7 +513,7 @@ public:
         room->doSuperLightbox("heg_dongzhuo", "baoling");
 
         room->setPlayerMark(player, "baoling", 1);
-        if (room->changeMaxHpForAwakenSkill(player, 3)) {
+        if (room->changeMaxHpForAwakenSkill(player, 3, objectName())) {
             room->recover(player, RecoverStruct(player, NULL, 3));
             if (player->getMark("baoling") == 1)
                 room->acquireSkill(player, "benghuai");
