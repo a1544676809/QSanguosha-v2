@@ -870,7 +870,7 @@ void GuanxuCard::onEffect(const CardEffectStruct &effect) const
     log.from = effect.from;
     log.to << effect.to;
     log.card_str = IntList2StringList(hands).join("+");
-    room->sendLog(log);
+    room->sendLog(log, effect.from);
 
     room->notifyMoveToPile(effect.from, hands, "guanxuhand", Player::PlaceHand, true);
     room->notifyMoveToPile(effect.from, _drawpile, "guanxudrawpile", Player::DrawPile, true);
