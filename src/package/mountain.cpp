@@ -375,7 +375,7 @@ public:
         room->doSuperLightbox("dengai", "zaoxian");
 
         room->setPlayerMark(dengai, "zaoxian", 1);
-        if (room->changeMaxHpForAwakenSkill(dengai) && dengai->getMark("zaoxian") == 1)
+        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("zaoxian") == 1)
             room->acquireSkill(dengai, "jixi");
 
         return false;
@@ -490,7 +490,7 @@ public:
         room->doSuperLightbox(_sunce, "hunzi");
 
         room->setPlayerMark(sunce, "hunzi", 1);
-        if (room->changeMaxHpForAwakenSkill(sunce) && sunce->getMark("hunzi") == 1)
+        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark("hunzi") == 1)
             room->handleAcquireDetachSkills(sunce, "yingzi|yinghun");
         return false;
     }
@@ -733,7 +733,7 @@ public:
         room->doSuperLightbox("jiangwei", "zhiji");
 
         room->setPlayerMark(jiangwei, "zhiji", 1);
-        if (room->changeMaxHpForAwakenSkill(jiangwei)) {
+        if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName())) {
             if (jiangwei->isWounded() && room->askForChoice(jiangwei, objectName(), "recover+draw") == "recover")
                 room->recover(jiangwei, RecoverStruct(jiangwei));
             else
@@ -1133,7 +1133,7 @@ public:
         }
 
         room->setPlayerMark(liushan, "ruoyu", 1);
-        if (room->changeMaxHpForAwakenSkill(liushan, 1)) {
+        if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             room->recover(liushan, RecoverStruct(liushan));
             if (liushan->getMark("ruoyu") == 1 && liushan->isLord())
                 room->acquireSkill(liushan, "jijiang");
