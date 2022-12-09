@@ -1366,7 +1366,7 @@ public:
         if (!player->askForSkillInvoke(this, who)) return false;
         room->broadcastSkillInvoke(this);
 
-        room->loseMaxHp(player);
+        room->loseMaxHp(player,1, objectName());
         room->recover(who, RecoverStruct(player->isAlive() ? player : NULL, NULL, who->getMaxHp() - who->getHp()));
         return false;
     }
@@ -2800,7 +2800,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->setPlayerMark(player, objectName(), 1);
         room->doSuperLightbox("dev_jiaoshen", "dev_aojiao");
-        if (room->changeMaxHpForAwakenSkill(player))
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->handleAcquireDetachSkills(player, "dev_jiaohua");
         return false;
     }
