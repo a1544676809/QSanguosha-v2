@@ -1219,11 +1219,11 @@ public:
             QVariantList areas = data.toList();
             for (int i = 0; i < areas.length(); i++) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                room->gainMaxHp(player);
+                room->gainMaxHp(player, 1, objectName());
                 room->recover(player, RecoverStruct(player));
             }
             if (player->hasEquipArea()) return false;
-            room->loseMaxHp(player, 4);
+            room->loseMaxHp(player, 4, objectName());
             room->addPlayerMark(player, "&tuxing");
         } else {
             int mark = player->getMark("&tuxing");
@@ -5070,7 +5070,7 @@ void LiluCard::onUse(Room *room, const CardUseStruct &card_use) const
     room->setPlayerMark(card_use.from, "&lilu", n);
     room->giveCard(card_use.from, card_use.to.first(), this, "lilu");
     if (card_use.from->isAlive() && n > mark && mark > 0) {
-        room->gainMaxHp(card_use.from);
+        room->gainMaxHp(card_use.from, 1, "lilu");
         room->recover(card_use.from, RecoverStruct(card_use.from));
     }
 }
@@ -5165,7 +5165,7 @@ public:
             if (p->isAlive() && p->hasSkill("yizhengc") && p->getMaxHp() > player->getMaxHp() &&
                     player->getMark("&yizhengc+#" + p->objectName()) > 0) {
                 room->sendCompulsoryTriggerLog(p, "yizhengc", true, true);
-                room->loseMaxHp(p);
+                room->loseMaxHp(p, 1, "yizhengc");
                 num++;
             }
         }
@@ -5299,9 +5299,9 @@ public:
                     room->obtainCard(target, dummy, reason, false);
 
                     if (target->getMaxHp() > player->getMaxHp())
-                        room->gainMaxHp(player, target->getMaxHp() - player->getMaxHp());
+                        room->gainMaxHp(player, target->getMaxHp() - player->getMaxHp(), objectName());
                     else if (target->getMaxHp() < player->getMaxHp() && tenyearyirang == "tenyearyirang")
-                        room->loseMaxHp(player, player->getMaxHp() - target->getMaxHp());
+                        room->loseMaxHp(player, player->getMaxHp() - target->getMaxHp(), objectName());
 
                     int n = qMin(dummy->subcardsLength(), player->getMaxHp() - player->getHp());
                     if (n > 0)
@@ -6930,7 +6930,7 @@ public:
         if (n <= 0 || player->isDead()) return false;
 
         n = qMin(n, 5);
-        if (room->changeMaxHpForAwakenSkill(player, n)) {
+        if (room->changeMaxHpForAwakenSkill(player, n, objectName())) {
             room->recover(player, RecoverStruct(player, NULL, qMin(n, player->getMaxHp() - player->getHp())));
             if (player->isDead()) return false;
             room->handleAcquireDetachSkills(player, "-mouni|zhangu");
@@ -6955,7 +6955,7 @@ public:
 
         Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        room->loseMaxHp(player);
+        room->loseMaxHp(player, 1, objectName());
         if (player->isDead()) return false;
 
         QList<int> basics, tricks, equips;
