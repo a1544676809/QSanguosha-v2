@@ -1213,7 +1213,7 @@ public:
         room->doSuperLightbox("shensimayi", "baiyin");
 
         room->setPlayerMark(shensimayi, "baiyin", 1);
-        if (room->changeMaxHpForAwakenSkill(shensimayi) && shensimayi->getMark("baiyin") == 1)
+        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()) && shensimayi->getMark("baiyin") == 1)
             room->acquireSkill(shensimayi, "jilve");
 
         return false;
@@ -1695,7 +1695,7 @@ public:
             } else if (player->getChangeSkillState("longnu") == 2) {
                 room->setPlayerFlag(player, "longnu2");
                 room->setChangeSkillState(player, "longnu", 1);
-                room->loseMaxHp(player);
+                room->loseMaxHp(player, 1, "longnu");
                 if (player->isDead()) return false;
                 player->drawCards(1, "longnu");
                 foreach (int id, player->handCards()) {
@@ -2542,7 +2542,7 @@ void PoxiCard::onEffect(const CardEffectStruct &effect) const
         switch (length) {
         case 0:
             if (effect.from->getMaxHp() > 0)
-                room->loseMaxHp(effect.from);
+                room->loseMaxHp(effect.from, 1, "poxi");
             break;
 
         case 1:
@@ -3021,7 +3021,7 @@ public:
         room->doSuperLightbox("shencaopi", "dengji");
 
         room->setPlayerMark(target, "dengji", 1);
-        if (room->changeMaxHpForAwakenSkill(target)) {
+        if (room->changeMaxHpForAwakenSkill(target, -1, objectName())) {
             LogMessage log;
             log.type = "$KuangbiGet";
             log.from = target;
@@ -3069,7 +3069,7 @@ public:
         room->doSuperLightbox("shencaopi", "tianxing");
 
         room->setPlayerMark(target, "tianxing", 1);
-        if (room->changeMaxHpForAwakenSkill(target)) {
+        if (room->changeMaxHpForAwakenSkill(target, -1, objectName())) {
             LogMessage log;
             log.type = "$KuangbiGet";
             log.from = target;
@@ -3282,7 +3282,7 @@ public:
             room->sendCompulsoryTriggerLog(player, this);
 
             player->loseMark("&tianren", max);
-            room->gainMaxHp(player);
+            room->gainMaxHp(player, 1, objectName());
             player->drawCards(2, objectName());
         }
         return false;
@@ -3392,7 +3392,7 @@ void PingxiangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
     room->removePlayerMark(source, "@pingxiangMark");
     room->doSuperLightbox("shenjiangwei", "pingxiang");
 
-    room->loseMaxHp(source, 9);
+    room->loseMaxHp(source, 9, "pingxiang");
     if (source->isDead()) return;
 
     for (int i = 0; i < 9; i++) {
