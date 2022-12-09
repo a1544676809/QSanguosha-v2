@@ -274,7 +274,7 @@ public:
             DyingStruct dying = data.value<DyingStruct>();
             if (dying.who != player) return false;
             room->sendShimingLog(player, this, false);
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, "secondmobilexinqingyu");
         }
         return false;
     }
@@ -581,7 +581,7 @@ public:
         if (death.who == player) return false;
         if (death.who->getMark("&mobilexinli+#" + player->objectName()) <= 0) return false;
         room->sendCompulsoryTriggerLog(player, this);
-        room->loseMaxHp(player, 2);
+        room->loseMaxHp(player, 2, "mobilexinzifu");
         return false;
     }
 };
@@ -1351,7 +1351,7 @@ public:
             QString bei = player->property("second_mobilexin_wangling_bei").toString();
             if (!bei.isEmpty()) return false;
             room->sendShimingLog(player, this, false, 2);
-            room->loseMaxHp(player);
+            room->loseMaxHp(player, 1, "secondmobilexinmibei");
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
