@@ -159,4 +159,12 @@ public:
     HpLostStruct toHpLost() const{
         return $self->value<HpLostStruct>();
     }
+
+    void setValue(MaxHpStruct *maxhp) {
+        $self->setValue(QVariant::fromValue(*maxhp));
+    }
+
+    MaxHpStruct toMaxHp() const{
+        return $self->value<MaxHpStruct>();
+    }
 };
