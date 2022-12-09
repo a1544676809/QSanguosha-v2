@@ -408,7 +408,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("lei_lukang", "poshi");
         room->setPlayerMark(player, "poshi", 1);
-        if (room->changeMaxHpForAwakenSkill(player)) {
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             if (player->getHandcardNum() < player->getMaxHp())
                 player->drawCards(player->getMaxHp() - player->getHandcardNum(), objectName());
             room->handleAcquireDetachSkills(player, "-jueyan|huairou");
@@ -699,7 +699,7 @@ public:
         room->setPlayerMark(player, "hongju", 1);
         if (!player->isKongcheng())
             room->askForUseCard(player, "@@hongju", "@hongju");
-        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player))
+        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->handleAcquireDetachSkills(player, "qingce");
         return false;
     }
@@ -1171,7 +1171,7 @@ public:
         room->setPlayerMark(player, "olhongju", 1);
         if (!player->isKongcheng())
             room->askForUseCard(player, "@@olhongju", "@olhongju");
-        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player))
+        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->handleAcquireDetachSkills(player, "olqingce");
         return false;
     }
@@ -1426,7 +1426,7 @@ public:
         player->drawCards(player->getPile("rong").length(), objectName());
         if (!player->isKongcheng())
             room->askForUseCard(player, "@@mobilehongju", "@mobilehongju");
-        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player))
+        if (player->isAlive() && room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->handleAcquireDetachSkills(player, "qingce");
         return false;
     }
