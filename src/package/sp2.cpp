@@ -487,7 +487,7 @@ public:
         room->sortByActionOrder(players);
         ServerPlayer *player = players.first();
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        room->loseHp(damage.to, damage.damage, damage.ignore_hujia);
+        room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), damage.from, damage.ignore_hujia));
         return true;
     }
 };
@@ -740,7 +740,7 @@ public:
         } else {
             if (player->getPhase() != Player::Finish || player->getMark("&rsran") <= 0) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(player, player->getMark("&rsran"));
+            room->loseHp(HpLostStruct(player, player->getMark("&rsran"), objectName(), player));
         }
         return false;
     }
@@ -800,7 +800,7 @@ public:
             int mark = player->getMark("&rsran");
             if (mark <= 0) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(player, mark);
+            room->loseHp(HpLostStruct(player, mark, objectName(), player));
             if (player->isDead()) return false;
             //int lose = qMin(2, player->getMaxHp());
             //if (lose <= 0) return false;
@@ -1515,7 +1515,7 @@ void GreatJianjieYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<Serv
         shenzhouyu->loseAllMarks("&dragon_signet");
         shenzhouyu->loseAllMarks("&phoenix_signet");
         room->doSuperLightbox("simahui", "jianjieyeyan");
-        room->loseHp(shenzhouyu, 3);
+        room->loseHp(HpLostStruct(shenzhouyu, 3, "jianjieyeyan", shenzhouyu));
 
         QList<ServerPlayer *> targets = map.keys();
         room->sortByActionOrder(targets);
@@ -3608,12 +3608,12 @@ public:
             const Card *card = room->askForDiscard(player, objectName(), zhu, zhu);
 
             if (!card) {
-                room->loseHp(player, zhu);
+                room->loseHp(HpLostStruct(player, zhu, objectName(), player));
                 return false;
             }
             int dis = zhu - card->subcardsLength();
             if (dis <= 0) return false;
-            room->loseHp(player, dis);
+            room->loseHp(HpLostStruct(player, dis, objectName(), player));
         }
         return false;
     }
@@ -5443,7 +5443,7 @@ XingZhilveCard::XingZhilveCard()
 
 void XingZhilveCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "xingzhilve", source));
     if (source->isDead()) return;
 
     QStringList choices;
@@ -6523,7 +6523,7 @@ void JianshuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     room->sortByActionOrder(losers);
     foreach (ServerPlayer *p, losers) {
         if (p->isAlive())
-            room->loseHp(p);
+            room->loseHp(HpLostStruct(p, 1, "jianshu", source));
     }
 }
 
@@ -7105,7 +7105,7 @@ bool WeikuiCard::targetFilter(const QList<const Player *> &targets, const Player
 void WeikuiCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->loseHp(effect.from);
+    room->loseHp(HpLostStruct(effect.from, 1, "weikui", effect.from));
     if (effect.from->isDead() || effect.to->isDead() || effect.to->isKongcheng()) return;
 
     QList<int> dis;
@@ -8004,7 +8004,7 @@ public:
                             send = false;
                             room->sendCompulsoryTriggerLog(zhangbao, objectName(), true, true);
                         }
-                        room->loseHp(p);
+                        room->loseHp(HpLostStruct(p, 1, objectName(), zhangbao));
                     }
                 }
             }
