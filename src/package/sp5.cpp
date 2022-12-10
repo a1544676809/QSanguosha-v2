@@ -682,7 +682,7 @@ public:
             if (num == 3 && p->isAlive() && p->getMaxHp() < 8)
                 room->gainMaxHp(p, 1, objectName());
             else if (num == 0 && p->isAlive()) {
-                room->loseHp(p);
+                room->loseHp(HpLostStruct(p, 1, objectName(), p));
                 if (p->isAlive())
                     p->gainMark("&xhjldlie");
             }
@@ -1772,7 +1772,7 @@ public:
             }
 
             if (use.card->hasFlag("jixianzl_slash_damage")) return false;
-            room->loseHp(from);
+            room->loseHp(HpLostStruct(from, 1, "jixianzl", from));
         }
         return false;
     }
@@ -2411,7 +2411,7 @@ public:
             if (red == black)
                 room->recover(player, RecoverStruct(player));
             else
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
         return false;
     }
@@ -2785,7 +2785,7 @@ public:
 
         if (!player->askForSkillInvoke(this, use.from)) return false;
         player->peiyin(this);
-        room->loseHp(player);
+        room->loseHp(HpLostStruct(player, 1, objectName(), player));
 
         if (player->isDead()) return false;
 
@@ -2808,7 +2808,7 @@ public:
         } else if (choice.startsWith("hp")) {
             int lose = use.from->getHp() - player->getHp();
             if (lose > 0)
-                room->loseHp(use.from, lose);
+                room->loseHp(HpLostStruct(use.from, lose, objectName(), player));
         }
         return false;
     }
@@ -3094,7 +3094,7 @@ public:
                     room->sendLog(log);
                     room->notifySkillInvoked(p, objectName());
                     p->peiyin(this);
-                    room->loseHp(p);
+                    room->loseHp(HpLostStruct(p, 1, objectName(), p));
                 } else {
                     if (!room->askForCard(p, "^BasicCard", "@zengou-discard", data, objectName()))
                         continue;
@@ -3872,7 +3872,7 @@ public:
             if (!t) continue;
             room->doAnimate(1, p->objectName(), t->objectName());
             t->drawCards(num, objectName());
-            room->loseHp(p);
+            room->loseHp(HpLostStruct(p, 1, objectName(), p));
         }
         return false;
     }
@@ -4628,7 +4628,7 @@ void LieyiCard::onEffect(const CardEffectStruct &effect) const
             room->setPlayerFlag(to, "-lieyi_dying");
             return;
         }
-        room->loseHp(from);
+        room->loseHp(HpLostStruct(from, 1, "lieyi", from));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
