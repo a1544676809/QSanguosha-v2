@@ -2955,7 +2955,7 @@ public:
             room->sortByActionOrder(players);
             room->drawCards(players, 1, objectName());
 
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
             return false;
         }
         return false;
@@ -3443,20 +3443,20 @@ void YHMeiyingCard::onEffect(const CardEffectStruct &effect) const
     if (to->isDead()) return;
     int id = subcards.first();
     if (!to->handCards().contains(id)) {
-        room->loseHp(to);
+        room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
         room->addPlayerMark(from, "yhmeiying_used-PlayClear");
         return;
     }
     const Card *c = Sanguosha->getCard(id);
     if (!to->canUse(c)) {
-        room->loseHp(to);
+        room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
         room->addPlayerMark(from, "yhmeiying_used-PlayClear");
     } else {
         room->setPlayerMark(to, "yhmeiying_id-PlayClear", id + 1);
         const Card *use = room->askForUseCard(to, "@@yhmeiying", "@yhmeiying:" + c->objectName());
         room->setPlayerMark(to, "yhmeiying_id-PlayClear", 0);
         if (!use) {
-            room->loseHp(to);
+            room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
             room->addPlayerMark(from, "yhmeiying_used-PlayClear");
         } else
             from->drawCards(1, "yhmeiying");
