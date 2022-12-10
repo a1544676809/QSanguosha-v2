@@ -799,7 +799,7 @@ void LuanwuCard::onEffect(const CardEffectStruct &effect) const
     }
 
     if (luanwu_targets.isEmpty() || !room->askForUseSlashTo(effect.to, luanwu_targets, "@luanwu-slash"))
-        room->loseHp(effect.to);
+        room->loseHp(HpLostStruct(effect.to, 1, "luanwu", effect.from));
 }
 
 class Weimu : public ProhibitSkill
@@ -946,7 +946,7 @@ public:
 
             room->broadcastSkillInvoke(objectName(), index);
             if (result == "hp")
-                room->loseHp(dongzhuo);
+                room->loseHp(HpLostStruct(dongzhuo, 1, objectName(), dongzhuo));
             else
                 room->loseMaxHp(dongzhuo, 1, objectName());
         }
