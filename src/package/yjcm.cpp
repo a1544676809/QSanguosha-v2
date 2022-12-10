@@ -336,7 +336,7 @@ public:
                         room->moveCardTo(card, source, player, Player::PlaceHand, reason);
                         delete card;
                     } else {
-                        room->loseHp(source);
+                        room->loseHp(HpLostStruct(source, 1, objectName(), player));
                     }
                 } else {
                     break;
@@ -1207,7 +1207,7 @@ public:
         if (damage.from == zhangchunhua) {
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(zhangchunhua, objectName());
-            room->loseHp(damage.to, damage.damage, damage.ignore_hujia);
+            room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), zhangchunhua, damage.ignore_hujia));
 
             return true;
         }
