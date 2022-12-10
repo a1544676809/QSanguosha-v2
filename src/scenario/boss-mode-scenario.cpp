@@ -108,9 +108,9 @@ public:
             foreach (ServerPlayer *player, others) {
                 if (player->getHandcardNum() == 0) {
                     if (has_frantic)
-                        room->loseHp(player, 2);
+                        room->loseHp(HpLostStruct(player, 2, "jishi", target));
                     else
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, "jishi", target));
                 } else {
                     int card_id = room->askForCardChosen(target, player, "h", objectName());
                     room->obtainCard(target, card_id, false);
@@ -262,7 +262,7 @@ class ImpasseRule : public ScenarioRule
 {
 public:
     ImpasseRule(Scenario *scenario)
-        :ScenarioRule(scenario)
+        : ScenarioRule(scenario)
     {
         events << GameReady << TurnStart << EventPhaseStart
             << BuryVictim << GameOverJudge << Damaged << PreHpLost;
@@ -374,7 +374,7 @@ public:
 
             room->judge(judge);
             if (judge.isBad())
-                room->loseHp(player, player->getHp());
+                room->loseHp(HpLostStruct(player, player->getHp(), "scenario"));
         }
     }
 
