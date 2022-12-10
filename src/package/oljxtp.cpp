@@ -711,10 +711,10 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
             room->setEmotion(player, ".");
             if (success && questioned.contains(player)) {
                 if (!player->canDiscard(player, "he"))
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, "olguhuo", yuji));
                 else {
                     if (!room->askForDiscard(player, "olguhuo", 1, 1, true, true, "olguhuo-discard"))
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, "olguhuo", yuji));
                 }
                 if (player->isAlive())
                     room->acquireSkill(player, "chanyuan");
@@ -1080,7 +1080,7 @@ void OLQimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     }
     QString choice = room->askForChoice(source, "olqimou", choices.join("+"));
     int n = choice.toInt();
-    room->loseHp(source, n);
+    room->loseHp(HpLostStruct(source, n, "olqimou", source));
     if (source->isAlive()) {
         source->drawCards(n, "olqimou");
         room->addDistance(source, -n);
@@ -1811,7 +1811,7 @@ void OLWulieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     room->broadcastSkillInvoke("olwulie");
     room->doSuperLightbox("ol_sunjian", "olwulie");
     if (targets.isEmpty()) return;
-    room->loseHp(source, targets.length());
+    room->loseHp(HpLostStruct(source, targets.length(), "olwulie", source));
     foreach (ServerPlayer *p, targets) {
         if (p->isAlive())
             room->cardEffect(this, source, p);
