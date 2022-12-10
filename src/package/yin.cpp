@@ -277,7 +277,7 @@ public:
         if (player->getMark("&orange") > 0) choices << "losemark";
         QString choice = room->askForChoice(player, "weili", choices.join("+"), QVariant());
         if (choice == "losehp")
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         else
             player->loseMark("&orange");
         target->gainMark("&orange");
