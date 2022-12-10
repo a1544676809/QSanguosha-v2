@@ -437,7 +437,7 @@ public:
             if (mark > 0 && death.damage->from->canDiscard(death.damage->from, "he"))
                 room->askForDiscard(death.damage->from, objectName(), mark, mark, false, true);
             if (death.damage->from->isAlive())
-                room->loseHp(death.damage->from);
+                room->loseHp(HpLostStruct(death.damage->from, 1, objectName(), death.who));
         }
         return false;
     }
@@ -1488,7 +1488,7 @@ public:
             ServerPlayer *target = room->askForPlayerChosen(player, targets, "tongqu", "@tongqu-invoke", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke("tongqu");
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, "tongqu", player));
             target->gainMark("&tqqu");
         } else {
             DyingStruct dying = data.value<DyingStruct>();
@@ -1895,7 +1895,7 @@ public:
                     if (judge.isGood())
                         room->setCardFlag(use.card, "zhuilie_" + p->objectName());
                     else
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, objectName(), player));
                 }
             }
         } else {
@@ -2132,7 +2132,7 @@ public:
                     if (!Sanguosha->getCard(id)->isBlack()) continue;
                     room->addPlayerMark(player, mingjie + "-Clear");
                     if (mingjie == "mingjie" || (mingjie == "tenyearmingjie" && player->getHp() > 1))
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, objectName(), player));
                     break;
                 }
             }
@@ -6268,7 +6268,7 @@ public:
                                     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), p->objectName(), "biaozhao", QString());
                                     room->throwCard(c, reason, NULL);
                                 }
-                                room->loseHp(p);
+                                room->loseHp(HpLostStruct(p, 1, objectName(), p));
                             }
                         }
                     }
@@ -6319,7 +6319,7 @@ public:
                     log.from = p;
                     log.arg = objectName();
                     room->sendLog(log);
-                    room->loseHp(p);
+                    room->loseHp(HpLostStruct(p, 1, objectName(), p));
                }
             }
         } else {
