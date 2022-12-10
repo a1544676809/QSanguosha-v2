@@ -287,7 +287,8 @@ public:
             room->sendLog(log);
 
             data = QVariant::fromValue(damage);
-            if (zombie->getHp() > 1) room->loseHp(zombie);
+            if (zombie->getHp() > 1)
+                room->loseHp(HpLostStruct(zombie, 1, "xunmeng", zombie));
         }
 
         return false;
