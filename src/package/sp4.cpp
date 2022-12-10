@@ -142,7 +142,7 @@ public:
                     log.arg = objectName();
                     room->sendLog(log);
 
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, objectName(), player));
                 }
             }
 
@@ -2434,7 +2434,7 @@ public:
             if (death.who->getMark("&kangge+#" + player->objectName()) <= 0) return false;
             room->sendCompulsoryTriggerLog(player, this);
             player->throwAllHandCardsAndEquips();
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         } else {
             if (!room->hasCurrent() || player->getMark("kangge-Clear") > 0) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -2479,7 +2479,7 @@ public:
         log.from = player;
         log.arg = Card::Suit2String(suit);
         room->sendLog(log);
-        room->loseHp(player, damage.damage);
+        room->loseHp(HpLostStruct(player, damage.damage, objectName(), player));
         if (player->isDead()) return true;
         QList<int> list, get;
         foreach (int id, room->getDiscardPile()) {
@@ -3667,7 +3667,7 @@ public:
             if (player->isWounded())
                 room->loseMaxHp(player, 1, objectName());
             else
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
             player->drawCards(2, objectName());
         }
 
@@ -5064,7 +5064,7 @@ public:
         Room *room = player->getRoom();
         QString choice = room->askForChoice(player, objectName(), "hp+maxhp");
         if (choice == "hp")
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         else if (choice == "maxhp" && player->getMaxHp() > 1)
             room->loseMaxHp(player, 1, objectName());
 
