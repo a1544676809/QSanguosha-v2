@@ -4077,7 +4077,7 @@ SecondZhanyiCard::SecondZhanyiCard()
 
 void SecondZhanyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "secondzhanyi", source));
     if (source->isAlive()) {
         const Card *c = Sanguosha->getCard(subcards.first());
         if (c->getTypeId() == Card::TypeBasic) {
@@ -4692,7 +4692,7 @@ public:
             if (player->getPhase() != Player::Start) return false;
             if (player->getMark("&ccliang") > 0) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
         return false;
     }
@@ -5028,7 +5028,7 @@ public:
             if (!room->askForCard(damage.from, "@@yangzhong", "@yangzhong:" + damage.to->objectName(), data, objectName())) return false;
             room->broadcastSkillInvoke(objectName());
             if (damage.to->isAlive())
-                room->loseHp(damage.to);
+                room->loseHp(HpLostStruct(damage.to, 1, objectName(), event == Damage ? damage.from : damage.to));
         }
         return false;
     }
@@ -5983,7 +5983,7 @@ public:
             room->setPlayerProperty(p, "weiyi_targets", targets);
             if (choice.startsWith("losehp")) {
                 room->broadcastSkillInvoke(objectName(), 1);
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), p));
             } else {
                 room->broadcastSkillInvoke(objectName(), 2);
                 room->recover(player, RecoverStruct(p));
@@ -6468,7 +6468,7 @@ public:
                 room->obtainCard(target, &gett, false);
             }
             if (hands.length() > 3 && player->isAlive())
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "xingzuo", player));
         }
         return false;
     }
