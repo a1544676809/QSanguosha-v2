@@ -197,7 +197,7 @@ public:
             caochong->getRoom()->broadcastSkillInvoke(objectName());
             caochong->getRoom()->notifySkillInvoked(caochong, objectName());
             caochong->throwAllHandCards();
-            caochong->getRoom()->loseHp(caochong);
+            caochong->getRoom()->loseHp(HpLostStruct(caochong, 1, "zaoyao", caochong));
         }
 
         return false;
@@ -1644,7 +1644,7 @@ public:
                 log.arg2 = objectName();
 
                 room->sendLog(log);
-                room->loseHp(elai, x);
+                room->loseHp(HpLostStruct(elai, x, "sizhan", elai));
             }
 
             elai->setFlags("-shenli");
@@ -2064,7 +2064,7 @@ void TaichenCard::onEffect(const CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
 
     if (subcards.isEmpty())
-        room->loseHp(effect.from);
+        room->loseHp(HpLostStruct(effect.from, 1, "taichen", effect.from));
     else
         room->throwCard(this, effect.from);
 
