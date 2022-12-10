@@ -317,7 +317,7 @@ void JiyuCard::onEffect(const CardEffectStruct &effect) const
 
         room->setPlayerCardLimitation(source, "use", QString(".|%1|.|.").arg(c->getSuitString()), true);
         if (c->getSuit() == Card::Spade) {
-            room->loseHp(target);
+            room->loseHp(HpLostStruct(target, 1, "jiyu", source));
             source->turnOver();
         }
     }
@@ -1226,7 +1226,7 @@ public:
             room->obtainCard(zhangrang, card, reason, true);
             delete card;
         } else {
-            room->loseHp(zhangrang);
+            room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TaoluanInvalid-Clear");
         }
         return false;
@@ -1344,7 +1344,7 @@ public:
             room->obtainCard(zhangrang, card, reason, true);
             delete card;
         } else {
-            room->loseHp(zhangrang);
+            room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TenyearTaoluanInvalid-Clear");
         }
         return false;
