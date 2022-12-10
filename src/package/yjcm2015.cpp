@@ -270,7 +270,7 @@ public:
             if (owner && room->getCardPlace(id) == Player::PlaceHand) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 room->showCard(owner, id);
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
                 room->setPlayerFlag(player, "-TaoxiRecord");
                 player->tag.remove("TaoxiId");
             }
@@ -383,13 +383,13 @@ void HuaiyiSnatchCard::onUse(Room *room, const CardUseStruct &card_use) const
     foreach (ServerPlayer *p, to) {
         if (player->isDead()) return;
         if (p->isDead() || p->isNude()) continue;
-        int id = room->askForCardChosen(player, p, "he", "tenyearhuaiyi");
+        int id = room->askForCardChosen(player, p, "he", "huaiyi");
         player->obtainCard(Sanguosha->getCard(id), false);
         get++;
     }
 
     if (get >= 2)
-        room->loseHp(player);
+        room->loseHp(HpLostStruct(player, 1, "huaiyi", player));
 }
 
 class Huaiyi : public ZeroCardViewAsSkill
