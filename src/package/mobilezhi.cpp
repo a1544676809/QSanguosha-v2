@@ -104,11 +104,11 @@ public:
                 if (p->isDead() || !p->hasSkill(this)) continue;
                 room->sendCompulsoryTriggerLog(p, objectName(), true, true);
                 if (p == player || player->getCardCount() < 2)
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, "mobilezhishanxi", p));
                 else {
                     const Card *card = room->askForExchange(player, objectName(), 2, 2, true, "mobilezhishanxi-give:" + p->objectName(), true);
                     if (!card)
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, "mobilezhishanxi", p));
                     else {
                         room->giveCard(player, p, card, objectName());
                         delete card;
@@ -653,7 +653,7 @@ void MobileZhiWanweiCard::onEffect(const CardEffectStruct &effect) const
     if (hp + 1 > 0)
         room->recover(effect.to, RecoverStruct(effect.from, NULL, qMin(hp + 1, effect.to->getMaxHp() - effect.to->getHp())));
     if (hp > 0)
-        room->loseHp(effect.from, hp);
+        room->loseHp(HpLostStruct(effect.from, hp, "mobilezhiwanwei", effect.from));
 }
 
 class MobileZhiWanweiVS : public ZeroCardViewAsSkill
@@ -694,7 +694,7 @@ public:
         room->addPlayerMark(player, "mobilezhiwanwei_lun");
         room->recover(dying.who, RecoverStruct(player, NULL, qMin(hp + 1, dying.who->getMaxHp() - dying.who->getHp())));
         if (hp > 0)
-            room->loseHp(player, hp);
+            room->loseHp(HpLostStruct(player, hp, "mobilezhiwanwei", player));
         return false;
     }
 };
