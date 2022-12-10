@@ -648,7 +648,7 @@ public:
                     log.arg = objectName();
                     room->sendLog(log);
 
-                    room->loseHp(zs);
+                    room->loseHp(HpLostStruct(zs, 1, objectName(), zs));
                 }
             }
         } else if (triggerEvent == Death) {
@@ -1251,7 +1251,7 @@ public:
             if (player->getMark("shibei") == 1)
                 room->recover(player, RecoverStruct(player));
             else
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
     }
 };
