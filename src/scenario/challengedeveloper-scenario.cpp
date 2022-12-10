@@ -146,7 +146,8 @@ public:
                             developers << p;
                     }
                     if (developers.isEmpty()) return false;
-                    room->loseHp(developers.at(qrand() % developers.length()));
+                    ServerPlayer *developer = developers.at(qrand() % developers.length());
+                    room->loseHp(HpLostStruct(developer, 1, "scenario"));
 
                     hp = player->getHp();
                     foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -782,7 +783,7 @@ void DevPofengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
             if (p_num > source_num)
                 room->recover(p, RecoverStruct(source->isAlive() ? source : NULL));
             else if (p_num < source_num)
-                room->loseHp(p);
+                room->loseHp(HpLostStruct(p, 1, "dev_pofeng", source));
             room->getThread()->delay();
         } else
             room->getThread()->delay();
