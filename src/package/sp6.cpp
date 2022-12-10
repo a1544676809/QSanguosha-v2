@@ -745,7 +745,7 @@ public:
         if (choice == "recover")
             room->recover(t, RecoverStruct(player));
         else if (choice == "lose")
-            room->loseHp(t);
+            room->loseHp(HpLostStruct(t, 1, "luochong", player));
         else if (choice == "draw")
             t->drawCards(2, objectName());
         else {
@@ -947,7 +947,7 @@ public:
                     room->sendLog(log);
                     room->notifySkillInvoked(p, "tongxie");
                     p->peiyin("tongxie");
-                    room->loseHp(q);
+                    room->loseHp(HpLostStruct(q, 1, "tongxie", p));
                     return true;
                 }
             }
@@ -2290,7 +2290,7 @@ public:
 
         if (old == neww) {
             player->loseAllMarks("&bxdxdun");
-            room->loseHp(player);
+            room->loseHp(HpLostStruct(player, 1, "dunxi", player));
             player->endPlayPhase();
         }
         return false;
@@ -2490,7 +2490,7 @@ public:
             if (!p->askForSkillInvoke(this, player)) continue;
             p->peiyin(this);
 
-            room->loseHp(p);
+            room->loseHp(HpLostStruct(p, 1, objectName(), p));
             p->drawCards(p->getLostHp(), objectName());
 
             if (p->isDead() || p->getPhase() != Player::NotActive) continue;
@@ -3107,7 +3107,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (!damage.card || !damage.card->isKindOf("Duel") || !damage.to) return false;
         if (!damage.card->hasFlag(QString("xunji_duel_%1_%2").arg(player->objectName()).arg(damage.to->objectName()))) return false;
-        room->loseHp(player, damage.damage);
+        room->loseHp(HpLostStruct(player, damage.damage, "xunji", player));
         return false;
     }
 };
