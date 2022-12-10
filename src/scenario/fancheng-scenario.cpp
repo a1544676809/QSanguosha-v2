@@ -164,7 +164,7 @@ TaichenFightCard::TaichenFightCard()
 
 void TaichenFightCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "taichenfight", source));
 
     if (source->isAlive()) {
         Duel *duel = new Duel(Card::NoSuit, 0);
