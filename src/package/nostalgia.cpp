@@ -199,7 +199,7 @@ public:
                 if (card)
                     player->obtainCard(card);
                 else
-                    room->loseHp(source);
+                    room->loseHp(HpLostStruct(source, 1, objectName(), player));
             }
         }
 
@@ -1593,7 +1593,7 @@ NosKurouCard::NosKurouCard()
 
 void NosKurouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "noskurou", source));
     if (source->isAlive())
         room->drawCards(source, 2, "noskurou");
 }
@@ -2124,7 +2124,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
             room->setEmotion(player, ".");
             if (questioned.contains(player)) {
                 if (real)
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, "nosguhuo", yuji));
                 else
                     player->drawCards(1, "nosguhuo");
             }
