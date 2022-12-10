@@ -422,7 +422,7 @@ public:
                 room->obtainCard(target, id, true);
             }
             if (last_targets.isEmpty() || !last_targets.contains(target) || target->isDead()) return false;
-            room->loseHp(target);
+            room->loseHp(HpLostStruct(target, 1, "daiyan", player));
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             if (player->getMark("daiyan-Clear") > 0) return false;
@@ -694,7 +694,7 @@ public:
             choices << "losehp";
             if (target->getLostHp() > 0) choices << "recover";
             if (room->askForChoice(player, "qingxian", choices.join("+"))== "losehp") {
-                room->loseHp(target);
+                room->loseHp(HpLostStruct(target, 1, "qingxian", player));
                 if (target->isDead()) return false;
                 QList<int> equiplist;
                 foreach (int id, room->getDrawPile()) {
@@ -807,7 +807,7 @@ public:
         if (!damage.from || damage.from->isDead()) return false;
         if (!player->askForSkillInvoke(this, QVariant::fromValue(damage.from))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->loseHp(damage.from);
+        room->loseHp(HpLostStruct(damage.from, 1, "jixian", player));
         if (damage.from->isDead()) return false;
         QList<int> equiplist;
         foreach (int id, room->getDrawPile()) {
@@ -840,7 +840,7 @@ public:
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@liexian-invoke", true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(objectName());
-        room->loseHp(target);
+        room->loseHp(HpLostStruct(target, 1, objectName(), player));
         if (target->isDead()) return false;
         QList<int> equiplist;
         foreach (int id, room->getDrawPile()) {
@@ -1686,7 +1686,7 @@ void MobileQingxianCard::onEffect(const CardEffectStruct &effect) const
     if (effect.from->isDead() || effect.to->isDead()) return;
     Room *room = effect.from->getRoom();
     if (effect.to->getEquips().length() > effect.from->getEquips().length())
-        room->loseHp(effect.to);
+        room->loseHp(HpLostStruct(effect.to, 1, "mobileqingxian", effect.from));
     else if (effect.to->getEquips().length() == effect.from->getEquips().length())
         effect.to->drawCards(1, "mobileqingxian");
     else
@@ -1744,7 +1744,7 @@ public:
         if (death.damage && death.damage->from) {
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             death.damage->from->throwAllEquips();
-            room->loseHp(death.damage->from);
+            room->loseHp(HpLostStruct(death.damage->from, 1, "mobilejuexiang", player));
             ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@mobilejuexiang-invoke", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke(objectName());
@@ -1809,7 +1809,7 @@ void MobileCanyunCard::onEffect(const CardEffectStruct &effect) const
     if (effect.from->isDead() || effect.to->isDead()) return;
     Room *room = effect.from->getRoom();
     if (effect.to->getEquips().length() > effect.from->getEquips().length())
-        room->loseHp(effect.to);
+        room->loseHp(HpLostStruct(effect.to, 1, "mobilecanyun", effect.from));
     else if (effect.to->getEquips().length() == effect.from->getEquips().length())
         effect.to->drawCards(1, "mobilecanyun");
     else
