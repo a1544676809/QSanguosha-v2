@@ -293,7 +293,7 @@ public:
             ServerPlayer *from = dying.damage->from;
             if (from && from->isAlive()) {
                 room->setPlayerFlag(from, "DuwuEnterDying");
-                room->loseHp(from, 1);
+                room->loseHp(HpLostStruct(from, 1, "duwu", from));
             }
         }
         return false;
@@ -957,7 +957,7 @@ ZhanyiCard::ZhanyiCard()
 
 void ZhanyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "zhanyi", source));
     if (source->isAlive()) {
         const Card *c = Sanguosha->getCard(subcards.first());
         if (c->getTypeId() == Card::TypeBasic) {
@@ -2917,7 +2917,7 @@ public:
             if (player->getPhase() == Player::Discard) {
                 room->sendCompulsoryTriggerLog(player, "olyongsi", true);
                 if (!room->askForDiscard(player, "olyongsi", 1, 1, true, true, "@olyongsi"))
-                    room->loseHp(player);
+                    room->loseHp(HpLostStruct(player, 1, "olyongsi", player));
             }
         }
         return false;
