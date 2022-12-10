@@ -370,7 +370,7 @@ void JiuzhuCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> &) 
     ServerPlayer *who = room->getCurrentDyingPlayer();
     if (!who) return;
 
-    room->loseHp(player);
+    room->loseHp(HpLostStruct(player, 1, "jiuzhu", player));
     room->recover(who, RecoverStruct(player));
 }
 
