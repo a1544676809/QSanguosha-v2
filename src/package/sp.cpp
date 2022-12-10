@@ -972,7 +972,7 @@ public:
                 room->broadcastSkillInvoke(objectName(), 3);
                 CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
                 room->throwCard(cd, reason, NULL);
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "bifa", chenlin));
             }
             room->clearAG(player);
             player->tag.remove("BifaSource" + QString::number(card_id));
@@ -3059,7 +3059,7 @@ void QujiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targ
 
     foreach (int id, getSubcards()) {
         if (Sanguosha->getCard(id)->isBlack()) {
-            room->loseHp(source);
+            room->loseHp(HpLostStruct(source, 1, "quji", source));
             break;
         }
     }
@@ -3368,7 +3368,7 @@ void XintanCard::onEffect(const CardEffectStruct &effect) const
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, hanba->objectName(), objectName(), QString());
     room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
 
-    room->loseHp(effect.to);
+    room->loseHp(HpLostStruct(effect.to, 1, "xintan", hanba));
 }
 
 class Xintan : public ViewAsSkill
@@ -3498,7 +3498,7 @@ public:
                     } else if (i == 1) {
                         log.arg2 = "xionghuo_choice1";
                         room->sendLog(log);
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, objectName(), p));
                         if (player->isAlive())
                             room->addMaxCards(player, -1);
                     } else {
@@ -4228,7 +4228,7 @@ public:
                 }
                 if (contain) continue;
                 room->sendCompulsoryTriggerLog(p, "tenyearxiahui", true, true);
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, "tenyearxiahui", p));
             }
         } else {
             DeathStruct death = data.value<DeathStruct>();
@@ -5542,19 +5542,7 @@ void MobileXushenCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
         male++;
     }
     if (male <= 0) return;
-    try {
-        room->setPlayerFlag(source, "mobilexushen");
-        room->loseHp(source, male);
-        if (source->hasFlag("mobilexushen"))
-            room->setPlayerFlag(source, "-mobilexushen");
-    }
-    catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-            if (source->hasFlag("mobilexushen"))
-                room->setPlayerFlag(source, "-mobilexushen");
-        }
-        throw triggerEvent;
-    }
+    room->loseHp(HpLostStruct(source, male, "mobilexushen", source));
 }
 
 class MobileXushenVS : public ZeroCardViewAsSkill
@@ -5593,10 +5581,15 @@ public:
         view_as_skill = new MobileXushenVS;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (!player->hasFlag("mobilexushen")) return false;
-        room->setPlayerFlag(player, "-mobilexushen");
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DyingStruct dying = data.value<DyingStruct>();
+        if (!dying.hplost || dying.hplost->reason != objectName() || dying.hplost->from != player) return false;
         ServerPlayer *saver = player->getSaver();
         if (!saver) return false;
         if (!player->askForSkillInvoke(objectName(), QString("mobilexushen:%1").arg(saver->objectName()))) return false;
@@ -6820,7 +6813,7 @@ public:
                     room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 }
                 int lose = p->getHp() - 1;
-                room->loseHp(p, lose);
+                room->loseHp(HpLostStruct(p, lose, "weilu", player));
                 if (p->isAlive())
                     room->addPlayerMark(p, "weilu_losehp-Clear", lose);
             }
