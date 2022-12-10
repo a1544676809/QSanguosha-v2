@@ -40,7 +40,7 @@ public:
                         room->broadcastSkillInvoke(objectName(), index);
                         player->setFlags("-ZhenlieTarget");
                         player->setFlags("ZhenlieTarget");
-                        room->loseHp(player);
+                        room->loseHp(HpLostStruct(player, 1, "zhenlie", player));
                         if (player->isAlive() && player->hasFlag("ZhenlieTarget")) {
                             player->setFlags("-ZhenlieTarget");
                             use.nullified_list << player->objectName();
@@ -987,7 +987,7 @@ public:
                 n = 4;
             room->broadcastSkillInvoke("lihuo", n);
             room->sendCompulsoryTriggerLog(player, objectName());
-            room->loseHp(player, 1);
+            room->loseHp(HpLostStruct(player, 1, "lihuo", player));
         }
         return false;
     }
