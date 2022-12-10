@@ -595,7 +595,7 @@ public:
             move.from->setFlags("-FenjiMoveFrom");
             if (invoke) {
                 room->broadcastSkillInvoke(objectName());
-                room->loseHp(player);
+                room->loseHp(HpLostStruct(player, 1, objectName(), player));
                 if (move.from->isAlive())
                     room->drawCards((ServerPlayer *)move.from, 2, "fenji");
             }
