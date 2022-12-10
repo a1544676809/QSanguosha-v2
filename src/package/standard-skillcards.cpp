@@ -172,7 +172,7 @@ void FanjianCard::onEffect(const CardEffectStruct &effect) const
 
     if (target->isAlive()) {
         if (target->isNude()) {
-            room->loseHp(target);
+            room->loseHp(HpLostStruct(target, 1, "fanjian", zhouyu));
         } else {
             target->setMark("FanjianSuit", int(suit)); // For AI
             if (room->askForSkillInvoke(target, "fanjian_discard", "prompt:::" + Card::Suit2String(suit))) {
@@ -186,7 +186,7 @@ void FanjianCard::onEffect(const CardEffectStruct &effect) const
                     room->throwCard(dummy, target);
                 delete dummy;
             } else {
-                room->loseHp(target);
+                room->loseHp(HpLostStruct(target, 1, "fanjian", zhouyu));
             }
         }
     }
@@ -199,7 +199,7 @@ KurouCard::KurouCard()
 
 void KurouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->loseHp(source);
+    room->loseHp(HpLostStruct(source, 1, "kurou", source));
 }
 
 LianyingCard::LianyingCard()
