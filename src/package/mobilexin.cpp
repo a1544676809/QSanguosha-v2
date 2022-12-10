@@ -1265,8 +1265,7 @@ public:
             LogMessage log;
             log.type = "#SecondMobileXinXingqiLog";
             log.from = player;
-            log.arg = objectName();
-            log.arg2 = name;
+            log.arg = name;
             room->sendLog(log);
             room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(this);
