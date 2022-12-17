@@ -810,8 +810,8 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (player->getMark(objectName()) > 0 || player->getPhase() != Player::Play) return false;
-        if (!player->canDiscard(player, "he")) return false;
-        if (!room->askForDiscard(player, objectName(), 2, 2, true, true, "@yhjifeng-discard", ".", objectName())) return false;
+        if (!player->canDiscard(player, "h") || player->getHandcardNum() < 2) return false;
+        if (!room->askForDiscard(player, objectName(), 2, 2, true, false, "@yhjifeng-discard", ".", objectName())) return false;
         room->broadcastSkillInvoke(this, 1);
 
         QList<int> ids = room->showDrawPile(player, 1, objectName());
