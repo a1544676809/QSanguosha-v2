@@ -1885,7 +1885,7 @@ void TiansuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     log.arg = "tiansuan" + QString::number(mingyunqian);
     room->sendLog(log);
 
-    ServerPlayer *target = room->askForPlayerChosen(source, room->getAlivePlayers(), "tiansuan", "@tiansuan-mingyunqian:" + log.arg, false);
+    ServerPlayer *target = room->askForPlayerChosen(source, room->getAlivePlayers(), "tiansuan_"  + QString::number(mingyunqian), "@tiansuan-mingyunqian:" + log.arg);
     room->doAnimate(1, source->objectName(), target->objectName());
 
     log.type = "#TiansuanMingyunqianTarget";
