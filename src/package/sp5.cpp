@@ -1413,7 +1413,7 @@ public:
     {
         if (!room->hasCurrent() || player->getMark("yinyi-Clear") > 0) return false;
         DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.from || damage.from == player || damage.nature == DamageStruct::Normal) return false;
+        if (!damage.from || damage.from == player || damage.nature != DamageStruct::Normal) return false;
         if (damage.from->getHandcardNum() == player->getHandcardNum() ||
                 damage.from->getHp() == player->getHp()) return false;
 
