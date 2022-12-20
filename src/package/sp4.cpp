@@ -3213,6 +3213,110 @@ public:
     }
 };
 
+TenyearShuheCard::TenyearShuheCard()
+{
+    will_throw = false;
+    target_fixed = true;
+    handling_method = Card::MethodNone;
+}
+
+void TenyearShuheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    room->showCard(source, subcards);
+    int number = Sanguosha->getCard(subcards.first())->getNumber();
+
+    QList<CardsMoveStruct> moves;
+    foreach(ServerPlayer *p, room->getAllPlayers(source)) {
+        foreach (const Card *c, p->getCards("ej")) {
+            if (c->getNumber() == number) {
+                CardsMoveStruct move(c->getEffectiveId(), source, Player::PlaceHand,
+                    CardMoveReason(CardMoveReason::S_REASON_EXTRACTION, source->objectName()));
+                moves << move;
+            }
+        }
+    }
+
+    if (!moves.isEmpty())
+        room->moveCardsAtomic(moves, true);
+    else {
+        room->fillAG(subcards, source);
+        ServerPlayer *t = room->askForPlayerChosen(source, room->getOtherPlayers(source), "tenyearshuhe", "@tenyearshuhe-give");
+        room->clearAG(source);
+        room->giveCard(source, t, this, "tenyearshuhe", true);
+        if (source->isAlive() && source->getMark("&tenyearliehou_buff") < 5) {
+            if (source->getMark("&tenyearliehou_buff") == 0)
+                room->addPlayerMark(source, "&tenyearliehou_buff", 2);
+            else
+                room->addPlayerMark(source, "&tenyearliehou_buff");
+            room->setPlayerMark(source, "SkillDescriptionArg1_tenyearliehou", source->getMark("&tenyearliehou_buff"));
+            room->changeTranslation(source, "tenyearliehou", 1);
+        }
+    }
+}
+
+class TenyearShuhe : public OneCardViewAsSkill
+{
+public:
+    TenyearShuhe() : OneCardViewAsSkill("tenyearshuhe")
+    {
+       filter_pattern = ".|.|.|hand";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("TenyearShuheCard");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        TenyearShuheCard *card = new TenyearShuheCard;
+        card->addSubcard(originalCard);
+        return card;
+    }
+};
+
+class TenyearLiehou : public DrawCardsSkill
+{
+public:
+    TenyearLiehou() : DrawCardsSkill("tenyearliehou")
+    {
+        frequency = Compulsory;
+        waked_skills = "#tenyearliehou";
+    }
+
+    int getDrawNum(ServerPlayer *player, int n) const
+    {
+        Room *room = player->getRoom();
+        room->sendCompulsoryTriggerLog(player, this);
+        int extra = qMax(1, player->getMark("&tenyearliehou_buff"));
+        room->setPlayerMark(player, "tenyearliehou", extra);
+        return n + extra;
+    }
+};
+
+class TenyearLiehouEffect : public TriggerSkill
+{
+public:
+    TenyearLiehouEffect() : TriggerSkill("#tenyearliehou")
+    {
+        events << AfterDrawNCards;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->getMark("tenyearliehou") > 0;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        int extra = player->getMark("tenyearliehou");
+        if (room->askForDiscard(player, "tenyearliehou", extra, extra, true, true, "@tenyearliehou-discard:" + QString::number(extra))) return false;
+        room->loseHp(HpLostStruct(player, 1, "tenyearliehou", player));
+        return false;
+    }
+};
+
 class Langmie : public TriggerSkill
 {
 public:
@@ -6135,6 +6239,11 @@ SP4Package::SP4Package()
     lvkuanglvxiang->addSkill(new Qigong);
     lvkuanglvxiang->addSkill(new Liehou);
 
+    General *tenyear_lvkuanglvxiang = new General(this, "tenyear_lvkuanglvxiang", "wei", 4);
+    tenyear_lvkuanglvxiang->addSkill(new TenyearShuhe);
+    tenyear_lvkuanglvxiang->addSkill(new TenyearLiehou);
+    tenyear_lvkuanglvxiang->addSkill(new TenyearLiehouEffect);
+
     General *duanwei = new General(this, "duanwei", "qun", 4);
     duanwei->addSkill(new Langmie);
 
@@ -6275,6 +6384,7 @@ SP4Package::SP4Package()
     addMetaObject<JuguanCard>();
     addMetaObject<QuxiCard>();
     addMetaObject<LiehouCard>();
+    addMetaObject<TenyearShuheCard>();
     addMetaObject<TenyearHuoshuiCard>();
     addMetaObject<TenyearQingchengCard>();
     addMetaObject<CuijianCard>();
