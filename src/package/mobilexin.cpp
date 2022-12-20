@@ -537,16 +537,27 @@ public:
         }
     }
 
-    bool isEnabledAtPlay(const Player *player) const
+    bool hasWangling(const Player *player) const
     {
-        return Slash::IsAvailable(player);
+        if (player->hasSkill("mobilexinmouli", true)) return true;
+        foreach (const Player *p, player->getAliveSiblings()) {
+            if (p->hasSkill("mobilexinmouli", true))
+                return true;
+        }
+        return false;
     }
 
-    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return hasWangling(player) && Slash::IsAvailable(player);
+    }
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
             return false;
-        return pattern == "jink" || pattern.contains("slash") || pattern.contains("Slash");
+        if (!hasWangling(player)) return false;
+        return pattern.contains("jink") || pattern.contains("Jink") || pattern.contains("slash") || pattern.contains("Slash");
     }
 
     const Card *viewAs(const Card *originalCard) const
