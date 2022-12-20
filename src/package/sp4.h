@@ -216,6 +216,14 @@ public:
     void onEffect(const CardEffectStruct &effect) const;
 };
 
+class TenyearShuheCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE TenyearShuheCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
 class TenyearHuoshuiCard : public SkillCard
 {
     Q_OBJECT
