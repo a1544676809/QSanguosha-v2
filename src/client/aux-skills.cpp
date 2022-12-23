@@ -198,7 +198,7 @@ public:
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const
     {
-        return (min >= 0 && targets.length() >= min && !targets.isEmpty()) || (min < 0 && targets.length() == max);
+        return (min >= 0 && targets.length() >= min && !targets.isEmpty()) || (min < 0 && targets.length() == max && !targets.isEmpty());
     }
 
 private:
