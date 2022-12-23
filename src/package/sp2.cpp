@@ -7117,7 +7117,7 @@ void WeikuiCard::onEffect(const CardEffectStruct &effect) const
             dis << c->getEffectiveId();
     }
 
-    int id = room->doGongxin(effect.from, effect.to, dis, "weikui");
+    room->doGongxin(effect.from, effect.to, dis, "weikui");
 
     if (has_jink) {
         Slash *slash = new Slash(Card::NoSuit, 0);
@@ -7127,7 +7127,8 @@ void WeikuiCard::onEffect(const CardEffectStruct &effect) const
             room->useCard(CardUseStruct(slash, effect.from, effect.to), false);
         room->setPlayerMark(effect.from, "fixed_distance_to_" + effect.to->objectName() + "-Clear", 1);
     } else {
-        if (!effect.from->canDiscard(effect.to, id)) return;
+        if (!effect.from->canDiscard(effect.to, "h")) return;
+        int id = room->askForCardChosen(effect.from, effect.to, "h", "weikui", true, Card::MethodDiscard);
         room->throwCard(id, effect.to, effect.from);
     }
 }
