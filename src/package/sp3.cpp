@@ -2418,7 +2418,7 @@ public:
         }
         if (names.isEmpty()) return false;
 
-        QList<int> draw_ids;
+        QList<int> draw_ids, four;
         foreach (QString name, names) {
             int id = getDraw(name, room);
             if (id <0) continue;
@@ -2426,8 +2426,15 @@ public:
         }
         if (draw_ids.isEmpty()) return false;
 
+        int num = qMin(4, draw_ids.length());
+        for (int i = 0; i < num; i++) {
+            int id = draw_ids.at(qrand() % draw_ids.length());
+            four << id;
+            draw_ids.removeOne(id);
+        }
+
         CardsMoveStruct move;
-        move.card_ids = draw_ids;
+        move.card_ids = four;
         move.from = NULL;
         move.to = target;
         move.to_place = Player::PlaceHand;
