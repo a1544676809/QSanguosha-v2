@@ -4599,6 +4599,7 @@ public:
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             player->gainMark("&ccliang", qMin(3, room->alivePlayerCount()));
         } else {
+            if (room->getTag("FirstRound").toBool()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to && move.to->isAlive() && move.to_place == Player::PlaceHand && move.to->getMark("cangchu-Clear") <= 0 &&
                     move.to->getPhase() == Player::NotActive && move.to == player && room->hasCurrent()) {
