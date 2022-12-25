@@ -130,13 +130,13 @@ class JingceRecord : public TriggerSkill
 public:
     JingceRecord() : TriggerSkill("#jingce-record")
     {
-        events << PreCardUsed << CardResponded << EventPhaseStart;
+        events << PreCardUsed << PreCardResponded << EventPhaseStart;
         global = true;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if ((triggerEvent == PreCardUsed || triggerEvent == CardResponded) && player->getPhase() <= Player::Play) {
+        if ((triggerEvent == PreCardUsed || triggerEvent == PreCardResponded) && player->getPhase() <= Player::Play) {
             const Card *card = NULL;
             if (triggerEvent == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
@@ -145,8 +145,11 @@ public:
                 if (response.m_isUse)
                     card = response.m_card;
             }
-            if (card && card->getTypeId() != Card::TypeSkill)
+            if (card && card->getTypeId() != Card::TypeSkill) {
                 player->addMark("jingce");
+                if (player->getPhase() == Player::Play)
+                    room->setPlayerMark(player, "chongyiCardRecord-PlayClear", card->isKindOf("Slash") ? 1 : 0);
+            }
         } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::RoundStart) {
             player->setMark("jingce", 0);
         }
