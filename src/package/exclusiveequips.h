@@ -112,4 +112,10 @@ public:
     Q_INVOKABLE Jinshu(Card::Suit suit, int number);
 };
 
+class TenyearPiliche : public Treasure
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE TenyearPiliche(Card::Suit suit, int number);
+};
 #endif
