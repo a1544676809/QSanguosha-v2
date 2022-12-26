@@ -203,5 +203,14 @@ public:
     void addMark(ServerPlayer *player1, ServerPlayer *player2) const;
 };
 
+class ShencaiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShencaiCard();
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
 #endif
 
