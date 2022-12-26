@@ -3717,6 +3717,7 @@ public:
             }
 
             int id = can_uses.at(qrand() % can_uses.length());
+            horses.removeOne(id);
             room->useCard(CardUseStruct(Sanguosha->getCard(id), p, p));
         }
     }
@@ -3844,6 +3845,282 @@ public:
         if (!player->askForSkillInvoke(this, "draw:" + QString::number(num))) return false;
         player->peiyin(this);
         player->drawCards(num, objectName());
+        return false;
+    }
+};
+
+ShencaiCard::ShencaiCard()
+{
+}
+
+void ShencaiCard::onEffect(const CardEffectStruct &effect) const
+{
+    ServerPlayer *from = effect.from, *to = effect.to;
+    Room *room = from->getRoom();
+
+    JudgeStruct judge;
+    judge.who = to;
+    judge.reason = "shencai";
+    judge.play_animation = false;
+    judge.pattern = ".";
+    room->judge(judge);
+
+    if (room->CardInPlace(judge.card, Player::DiscardPile))
+        room->obtainCard(from, judge.card);
+
+    QStringList marks;
+    if (judge.pattern.contains("tili"))
+        marks << "&szfscchi";
+    if (judge.pattern.contains("wuqi"))
+        marks << "&szfsczhang";
+    if (judge.pattern.contains("dachu"))
+        marks << "&szfsctu";
+    if (judge.pattern.contains("juli"))
+        marks << "&szfscliu";
+
+    if (!marks.isEmpty()) {
+        room->setPlayerMark(to, "&szfscchi", 0);
+        room->setPlayerMark(to, "&szfsczhang", 0);
+        room->setPlayerMark(to, "&szfsctu", 0);
+        room->setPlayerMark(to, "&szfscliu", 0);
+        foreach (QString mark, marks)
+            to->gainMark(mark);
+    } else {
+        to->gainMark("&szfscsi");
+        int id = room->askForCardChosen(from, to, "hej", "shencai");
+        room->obtainCard(from, id, false);
+    }
+}
+
+class ShencaiVS : public ZeroCardViewAsSkill
+{
+public:
+    ShencaiVS() : ZeroCardViewAsSkill("shencai")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        if (player->getMark("SkillDescriptionArg1_shencai") <= 0)
+            return !player->hasUsed("ShencaiCard");
+        else
+            return player->usedTimes("ShencaiCard") < player->getMark("SkillDescriptionArg1_shencai");
+    }
+
+    const Card *viewAs() const
+    {
+        return new ShencaiCard;
+    }
+};
+
+
+class Shencai : public TriggerSkill
+{
+public:
+    Shencai() : TriggerSkill("shencai")
+    {
+        events << Damaged << SlashEffected << CardsMoveOneTime << EventPhaseStart << FinishJudge << EventPhaseChanging;
+        view_as_skill = new ShencaiVS;
+        waked_skills = "#shencai";
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    void sendLog(ServerPlayer *player, const QString &mark) const
+    {
+        LogMessage log;
+        log.type = "#ShencaiEffect";
+        log.from = player;
+        log.arg = mark;
+        player->getRoom()->sendLog(log);
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == FinishJudge) {
+            JudgeStruct *judge = data.value<JudgeStruct *>();
+            if (judge->reason != objectName()) return false;
+            QStringList patterns;
+            QString trans = Sanguosha->translate(":" + judge->card->objectName());
+            if (trans.contains("体力"))
+                patterns << "tili";
+            if (trans.contains("武器"))
+                patterns << "wuqi";
+            if (trans.contains("打出"))
+                patterns << "dachu";
+            if (trans.contains("距离"))
+                patterns << "juli";
+            judge->pattern = patterns.join("+");
+        } else if (event == Damaged) {
+            DamageStruct damage = data.value<DamageStruct>();
+            for (int i = 0; i < player->getMark("&szfscchi"); i++) {
+                if (player->isDead()) break;
+                sendLog(player, "szfscchi");
+                room->loseHp(HpLostStruct(player, damage.damage, objectName(), player));
+            }
+        } else if (event == SlashEffected) {
+            if (player->getMark("&szfsczhang") <= 0) return false;
+            SlashEffectStruct slash = data.value<SlashEffectStruct>();
+            sendLog(player, "szfsczhang");
+            slash.no_respond = true;
+            data = QVariant::fromValue(slash);
+        } else if (event == EventPhaseStart) {
+            if (player->getPhase() != Player::Finish) return false;
+            for (int i = 0; i < player->getMark("&szfscliu"); i++) {
+                if (player->isDead()) break;
+                sendLog(player, "szfscliu");
+                player->turnOver();
+            }
+        } else if (event == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (!move.from || !move.from_places.contains(Player::PlaceHand) || move.reason.m_skillName == objectName()) return false;
+            ServerPlayer *from = (ServerPlayer *)move.from;
+            for (int i = 0; i < from->getMark("&szfsctu"); i++) {
+                if (from->isDead()) break;
+
+                QList<int> discards;
+                foreach (int id, from->handCards()) {
+                    if (from->canDiscard(from, id))
+                        discards << id;
+                }
+                if (discards.isEmpty()) break;
+
+                sendLog(player, "szfsctu");
+
+                int id = discards.at(qrand() % discards.length());
+                CardMoveReason reason(CardMoveReason::S_REASON_THROW, from->objectName(), objectName(), QString());
+                room->throwCard(Sanguosha->getCard(id), reason, from);
+            }
+        } else if (event == EventPhaseChanging) {
+            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+            if (player->getMark("&szfscsi") <= room->alivePlayerCount()) return false;
+            sendLog(player, "szfscsi");
+            room->killPlayer(player);
+        }
+        return false;
+    }
+};
+
+class ShencaiKeep : public MaxCardsSkill
+{
+public:
+    ShencaiKeep() : MaxCardsSkill("#shencai")
+    {
+        frequency = NotFrequent;
+    }
+
+    int getExtra(const Player *target) const
+    {
+        return -target->getMark("&szfscsi");
+    }
+};
+
+class Xunshi : public FilterSkill
+{
+public:
+    Xunshi() : FilterSkill("xunshi")
+    {
+        waked_skills = "#xunshi-target,#xunshi";
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        Room *room = Sanguosha->currentRoom();
+        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
+        return place == Player::PlaceHand && to_select->isKindOf("TrickCard") &&
+                !to_select->isKindOf("SingleTargetTrick") && !to_select->isKindOf("DelayedTrick");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        Slash *slash = new Slash(Card::NoSuit, originalCard->getNumber());
+        slash->setSkillName(objectName());
+        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+        card->takeOver(slash);
+        return card;
+    }
+};
+
+class XunshiTarget : public TargetModSkill
+{
+public:
+    XunshiTarget() : TargetModSkill("#xunshi-target")
+    {
+        frequency = NotFrequent;
+    }
+
+    int getResidueNum(const Player *from, const Card *card, const Player *) const
+    {
+        if (from->hasSkill("xunshi") && !card->isRed() && !card->isBlack())
+            return 1000;
+        else
+            return 0;
+    }
+
+    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
+    {
+        if (from->hasSkill("xunshi") && !card->isRed() && !card->isBlack())
+            return 1000;
+        else
+            return 0;
+    }
+};
+
+class XunshiTrigger : public TriggerSkill
+{
+public:
+    XunshiTrigger() : TriggerSkill("#xunshi")
+    {
+        events << CardFinished << PreCardUsed;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (!player->hasSkill("xunshi")) return false;
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->isKindOf("SkillCard")) return false;
+        if (use.card->isRed() || use.card->isBlack()) return false;
+
+        if (event == CardFinished) {
+            int mark = player->getMark("SkillDescriptionArg1_shencai");
+            if (mark >= 5) return false;
+            LogMessage log;
+            log.type = "#XunshiAdd";
+            log.from = player;
+            log.arg = "xunshi";
+            log.arg2 = "shencai";
+            room->sendLog(log);
+            room->addPlayerMark(player, "SkillDescriptionArg1_shencai", mark <= 0 ? 2 : 1);
+            room->changeTranslation(player, "shencai", 1);
+        } else {
+            if (use.m_addHistory) {
+                use.m_addHistory = false;
+                data = QVariant::fromValue(use);
+                room->addPlayerHistory(player, use.card->getClassName(), -1);
+            }
+
+            QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
+            if (targets.isEmpty()) return false;
+            QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, objectName(), 0, 999, "@xunshi-add:" + use.card->objectName());
+            if (adds.isEmpty()) return false;
+            room->sortByActionOrder(adds);
+            use.to << adds;
+            room->sortByActionOrder(use.to);
+            data = QVariant::fromValue(use);
+
+            LogMessage log;
+            log.type = "#QiaoshuiAdd";
+            log.from = player;
+            log.to = adds;
+            log.card_str = use.card->toString();
+            log.arg = "xunshi";
+            room->sendLog(log);
+            foreach(ServerPlayer *p, adds)
+                room->doAnimate(1, player->objectName(), p->objectName());
+        }
         return false;
     }
 };
@@ -4003,6 +4280,13 @@ GodPackage::GodPackage()
     related_skills.insertMulti("shouli", "#shouli");
     related_skills.insertMulti("shouli", "#shouli-clear");
 
+    General *shenzhangfei = new General(this, "shenzhangfei", "god", 4);
+    shenzhangfei->addSkill(new Shencai);
+    shenzhangfei->addSkill(new ShencaiKeep);
+    shenzhangfei->addSkill(new Xunshi);
+    shenzhangfei->addSkill(new XunshiTarget);
+    shenzhangfei->addSkill(new XunshiTrigger);
+
     addMetaObject<GongxinCard>();
     addMetaObject<YeyanCard>();
     addMetaObject<ShenfenCard>();
@@ -4019,6 +4303,7 @@ GodPackage::GodPackage()
     addMetaObject<JiwuCard>();
     addMetaObject<PingxiangCard>();
     addMetaObject<ShouliCard>();
+    addMetaObject<ShencaiCard>();
 
     skills << new Jilve << new JilveClear << new Tianxing;
 }
