@@ -763,6 +763,70 @@ Jinshu::Jinshu(Suit suit, int number)
     setObjectName("_jinshu");
 }
 
+class TenyearPilicheSkill : public TreasureSkill
+{
+public:
+    TenyearPilicheSkill() : TreasureSkill("_tenyearpiliche")
+    {
+        events << ConfirmDamage << PreHpRecover << CardUsed << CardResponded;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == PreHpRecover) {
+            RecoverStruct rec = data.value<RecoverStruct>();
+            if (!rec.card || !rec.card->isKindOf("BasicCard") || !rec.who ||
+                    rec.who->getPhase() == Player::NotActive || !TreasureSkill::triggerable(rec.who)) return false;
+            if (rec.recover >= player->getMaxHp() - player->getHp()) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            //room->setEmotion(player, "treasure/_tenyearpiliche");
+            rec.recover++;
+            data = QVariant::fromValue(rec);
+            return false;
+        }
+
+        if (player->getPhase() != Player::NotActive) {
+            if (event == ConfirmDamage) {
+                if (!TreasureSkill::triggerable(player)) return false;
+                DamageStruct damage = data.value<DamageStruct>();
+                if (!damage.from || !damage.by_user || !damage.card || !damage.card->isKindOf("BasicCard")) return false;
+                room->sendCompulsoryTriggerLog(player, this);
+                //room->setEmotion(player, "treasure/_tenyearpiliche");
+                damage.damage++;
+                data = QVariant::fromValue(damage);
+            }
+        } else {
+            if (!TreasureSkill::triggerable(player)) return false;
+
+            const Card *c = NULL;
+            if (event == CardUsed)
+                c = data.value<CardUseStruct>().card;
+            else if (event == CardResponded) {
+                CardResponseStruct res = data.value<CardResponseStruct>();
+                if (!res.m_isUse) return false;
+                c = res.m_card;
+            }
+            if (!c || !c->isKindOf("BasicCard")) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            //room->setEmotion(player, "treasure/_tenyearpiliche");
+            player->drawCards(1, objectName());
+        }
+        return false;
+    }
+};
+
+TenyearPiliche::TenyearPiliche(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("_tenyearpiliche");
+}
+
 class ExclusiveEquipSkill : public TriggerSkill
 {
 public:
@@ -787,7 +851,7 @@ public:
         QStringList destroy_when_goto_discardpile, destroy_when_leave_equiparea, destroy_when_not_into_equiparea;
         destroy_when_goto_discardpile << "_hongduanqiang" << "_liecuidao" << "_shuibojian" << "_hunduwanbi" << "_tianleiren";
 
-        destroy_when_leave_equiparea << "_piliche" << "_sichengliangyu" << "_tiejixuanyu" << "_feilunzhanyu";
+        destroy_when_leave_equiparea << "_piliche" << "_sichengliangyu" << "_tiejixuanyu" << "_feilunzhanyu" << "_tenyearpiliche";
 
         destroy_when_not_into_equiparea << "_qiongshu" << "_xishu" << "_jinshu";
 
@@ -847,7 +911,8 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     cards << new Hongduanqiang(Card::Heart, 1) << new Sichengliangyu(Card::Heart, 5) << new Jinshu(Card::Heart, 12);
 
     // diamond
-    cards << new Liecuidao(Card::Diamond, 1) << new Piliche(Card::Diamond, 9) << new SecondPiliche(Card::Diamond, 9);
+    cards << new Liecuidao(Card::Diamond, 1) << new Piliche(Card::Diamond, 9) << new SecondPiliche(Card::Diamond, 9)
+          << new TenyearPiliche(Card::Diamond, 9);
 
     foreach(Card *card, cards)
         card->setParent(this);
@@ -857,7 +922,7 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     skills << new HongduanqiangSkill << new HongduanqiangJudge << new LiecuidaoTargetMod << new LiecuidaoSkill << new ShuibojianSkill
            << new HunduwanbiSkill << new TianleirenSkill << new TianleirenJudge << new PilicheSkill << new SecondPilicheSkill
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new FeilunzhanyuRecord << new QiongshuSkill
-           << new XishuSkill << new JinshuSkill;
+           << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill;
 
     skills << new ExclusiveEquipSkill;
 
