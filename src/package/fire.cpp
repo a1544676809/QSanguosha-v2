@@ -24,11 +24,17 @@ void QuhuCard::use(Room *room, ServerPlayer *xunyu, QList<ServerPlayer *> &targe
 {
     ServerPlayer *tiger = targets.first();
 
-    room->broadcastSkillInvoke("quhu", 1);
+    int index = 1;
+    if (xunyu->isJieGeneral())
+        index = 3;
+    room->broadcastSkillInvoke("quhu", index);
 
     bool success = xunyu->pindian(tiger, "quhu", NULL);
     if (success) {
-        room->broadcastSkillInvoke("quhu", 2);
+        index = 2;
+        if (xunyu->isJieGeneral())
+            index = 4;
+        room->broadcastSkillInvoke("quhu", index);
 
         QList<ServerPlayer *> players = room->getOtherPlayers(tiger), wolves;
         foreach (ServerPlayer *player, players) {
