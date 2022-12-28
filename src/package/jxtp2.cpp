@@ -1200,6 +1200,600 @@ public:
     }
 };
 
+class TenyearZhanjueVS : public ZeroCardViewAsSkill
+{
+public:
+    TenyearZhanjueVS() : ZeroCardViewAsSkill("tenyearzhanjue")
+    {
+
+    }
+
+    const Card *viewAs() const
+    {
+        Duel *duel = new Duel(Card::SuitToBeDecided, -1);
+        foreach (const Card *c, Self->getHandcards()) {
+            if (Self->getMark("tenyearzhanjueIgnore_" + QString::number(c->getEffectiveId()) + "-Clear") <= 0)
+                duel->addSubcard(c);
+        }
+        if (duel->subcardsLength() <= 0) return NULL;
+        duel->setSkillName("tenyearzhanjue");
+        return duel;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        bool can_use = false;
+        foreach (const Card *c, Self->getHandcards()) {
+            if (Self->getMark("tenyearzhanjueIgnore_" + QString::number(c->getEffectiveId()) + "-Clear") <= 0) {
+                can_use = true;
+                break;
+            }
+        }
+        return player->getMark("tenyearzhanjuedraw") < 3 && can_use;
+    }
+};
+
+class TenyearZhanjue : public TriggerSkill
+{
+public:
+    TenyearZhanjue() : TriggerSkill("tenyearzhanjue")
+    {
+        view_as_skill = new TenyearZhanjueVS;
+        events << CardFinished << PreDamageDone << EventPhaseChanging;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == PreDamageDone) {
+            DamageStruct damage = data.value<DamageStruct>();
+            if (damage.card != NULL && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "tenyearzhanjue" && damage.from != NULL) {
+                QVariantMap m = room->getTag("tenyearzhanjue").toMap();
+                QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
+                l << QVariant::fromValue(damage.to);
+                m[damage.card->toString()] = l;
+                room->setTag("tenyearzhanjue", m);
+            }
+        } else if (triggerEvent == CardFinished) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillName() == "tenyearzhanjue") {
+                QVariantMap m = room->getTag("tenyearzhanjue").toMap();
+                QVariantList l = m.value(use.card->toString(), QVariantList()).toList();
+                if (!l.isEmpty()) {
+                    QList<ServerPlayer *> l_copy;
+                    foreach (const QVariant &s, l)
+                        l_copy << s.value<ServerPlayer *>();
+                    l_copy << use.from;
+                    int n = l_copy.count(use.from);
+                    room->addPlayerMark(use.from, "tenyearzhanjuedraw", n);
+                    room->sortByActionOrder(l_copy);
+                    room->drawCards(l_copy, 1, objectName());
+                }
+                m.remove(use.card->toString());
+                room->setTag("tenyearzhanjue", m);
+            }
+        } else if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::NotActive)
+                room->setPlayerMark(player, "tenyearzhanjuedraw", 0);
+        }
+        return false;
+    }
+};
+
+TenyearQinwangCard::TenyearQinwangCard()
+{
+    target_fixed = true;
+}
+
+void TenyearQinwangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    QList<ServerPlayer *> targets;
+    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+        if (p->isDead() || p->getKingdom() != "shu" || p->isNude()) continue;
+        const Card *c = room->askForCard(p, "Slash", "@tenyearqinwang-give:" + source->objectName(), QVariant::fromValue(source),
+                        Card::MethodNone);
+        if (!c) continue;
+        targets << p;
+        room->giveCard(p, source, c, "tenyearqinwang", true);
+        if (source->handCards().contains(c->getEffectiveId()) && room->hasCurrent())
+            room->addPlayerMark(source, "tenyearzhanjueIgnore_" + QString::number(c->getEffectiveId()) + "-Clear");
+    }
+    if (targets.isEmpty() || !source->askForSkillInvoke("tenyearqinwang", "tenyearqinwang", false)) return;
+    room->drawCards(targets, 1, "tenyearqinwang");
+}
+
+class TenyearQinwang : public ZeroCardViewAsSkill
+{
+public:
+    TenyearQinwang() : ZeroCardViewAsSkill("tenyearqinwang$")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        bool shu = false;
+        foreach (const Player *p, player->getAliveSiblings()) {
+            if (p->getKingdom() == "shu") {
+                shu = true;
+                break;
+            }
+        }
+        return !player->hasUsed("TenyearQinwangCard") && shu;
+    }
+
+    const Card *viewAs() const
+    {
+        return new TenyearQinwangCard;
+    }
+};
+
+TenyearXiansiCard::TenyearXiansiCard()
+{
+   will_throw = false;
+   handling_method = Card::MethodNone;
+}
+
+bool TenyearXiansiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->deleteLater();
+    slash->setSkillName("_tenyearxiansi");
+    return slash->targetFilter(targets, to_select, Self);
+}
+
+void TenyearXiansiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    int card_id = subcards.first();
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), QString(), "tenyearxiansi", QString());
+    room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
+    if (source->isDead()) return;
+    Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->deleteLater();
+    slash->setSkillName("_tenyearxiansi");
+    room->useCard(CardUseStruct(slash, source, targets), true);
+}
+
+class TenyearXiansiViewAsSkill : public OneCardViewAsSkill
+{
+public:
+    TenyearXiansiViewAsSkill() : OneCardViewAsSkill("tenyearxiansi")
+    {
+        expand_pile = "counter";
+        filter_pattern = ".|.|.|counter";
+    }
+
+    const Card *viewAs(const Card *card) const
+    {
+        TenyearXiansiCard *c = new TenyearXiansiCard;
+        c->addSubcard(card);
+        return c;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return Slash::IsAvailable(player) && !player->getPile("counter").isEmpty() && player->getPile("counter").length() > player->getHp();
+    }
+};
+
+class TenyearXiansi : public PhaseChangeSkill
+{
+public:
+    TenyearXiansi() : PhaseChangeSkill("tenyearxiansi")
+    {
+        view_as_skill = new TenyearXiansiViewAsSkill;
+        waked_skills = "#tenyearxiansi-attach";
+    }
+
+    bool onPhaseChange(ServerPlayer *player) const
+    {
+        if (player->getPhase() != Player::Start) return false;
+        Room *room = player->getRoom();
+        QList<ServerPlayer *> targets;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            if (!p->isNude())
+                targets << p;
+        }
+        if (targets.isEmpty()) return false;
+
+        QList<ServerPlayer *> tos = room->askForPlayersChosen(player, targets, objectName(), 0, 2, "@tenyearxiansi-invoke", true);
+        if (tos.isEmpty()) return false;
+        player->peiyin(this);
+
+        foreach (ServerPlayer *p, tos) {
+            if (player->isDead()) break;
+            if (p->isDead() || p->isNude()) continue;
+            int id = room->askForCardChosen(player, p, "he", objectName());
+            player->addToPile("counter", id);
+        }
+        return false;
+    }
+};
+
+class TenyearXiansiAttach : public TriggerSkill
+{
+public:
+    TenyearXiansiAttach() : TriggerSkill("#tenyearxiansi-attach")
+    {
+        events << GameStart << EventAcquireSkill << Debut;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if ((triggerEvent == GameStart && TriggerSkill::triggerable(player))
+            || (triggerEvent == EventAcquireSkill && data.toString() == "tenyearxiansi")) {
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (!p->hasSkill("tenyearxiansi_slash", true))
+                    room->attachSkillToPlayer(p, "tenyearxiansi_slash");
+            }
+        } else if (triggerEvent == Debut) {
+            QList<ServerPlayer *> liufengs = room->findPlayersBySkillName("tenyearxiansi");
+            foreach (ServerPlayer *liufeng, liufengs) {
+                if (player != liufeng && !player->hasSkill("tenyearxiansi_slash", true)) {
+                    room->attachSkillToPlayer(player, "tenyearxiansi_slash");
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+};
+
+TenyearXiansiSlashCard::TenyearXiansiSlashCard()
+{
+    m_skillName = "tenyearxiansi_slash";
+}
+
+bool TenyearXiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
+{
+    const Player *liufeng = NULL;
+    foreach (const Player *p, targets) {
+        if (p->hasSkill("tenyearxiansi")) {
+            liufeng = p;
+            break;
+        }
+    }
+
+    if (liufeng == NULL)
+        return false;
+
+    Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->addSpecificAssignee(liufeng);
+    bool feasible = slash->targetsFeasible(targets, Self);
+    delete slash;
+    return feasible;
+}
+
+bool TenyearXiansiSlashCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    Slash *slash = new Slash(Card::NoSuit, 0);
+    if (targets.isEmpty()) {
+        bool filter = to_select->hasSkill("tenyearxiansi") && to_select->getPile("counter").length() >= 2
+            && slash->targetFilter(QList<const Player *>(), to_select, Self);
+        delete slash;
+        return filter;
+    } else {
+        slash->addSpecificAssignee(targets.first());
+        bool filter = slash->targetFilter(targets, to_select, Self);
+        delete slash;
+        return filter;
+    }
+    return false;
+}
+
+const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
+{
+    Room *room = cardUse.from->getRoom();
+
+    ServerPlayer *source = cardUse.from;
+
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "tenyearxiansi", QString());
+    room->throwCard(this, reason, NULL);
+
+    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+    slash->setSkillName("_tenyearxiansi");
+
+    QList<ServerPlayer *> targets = cardUse.to;
+    foreach (ServerPlayer *target, targets) {
+        if (!source->canSlash(target, slash, false)) // for zhuhai, I don't know whether it could cause other problems or not
+            cardUse.to.removeOne(target);
+    }
+    if (cardUse.to.length() > 0)
+        return slash;
+    else {
+        delete slash;
+        return NULL;
+    }
+}
+
+class TenyearXiansiSlashViewAsSkill : public ViewAsSkill
+{
+public:
+    TenyearXiansiSlashViewAsSkill() : ViewAsSkill("tenyearxiansi_slash")
+    {
+        attached_lord_skill = true;
+        expand_pile = "%counter";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return Slash::IsAvailable(player) && canSlashLiufeng(player);
+    }
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    {
+        return (pattern.contains("slash") || pattern.contains("Slash"))
+            && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
+            && canSlashLiufeng(player);
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
+    {
+        if (selected.length() >= 2)
+            return false;
+
+        foreach (const Player *p, Self->getAliveSiblings()) {
+            if (p->hasSkill("tenyearxiansi") && p->getPile("counter").length() > 1) {
+                return p->getPile("counter").contains(to_select->getId());
+            }
+        }
+
+        return false;
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.length() == 2) {
+            TenyearXiansiSlashCard *xs = new TenyearXiansiSlashCard;
+            xs->addSubcards(cards);
+            return xs;
+        }
+
+        return NULL;
+    }
+
+private:
+    static bool canSlashLiufeng(const Player *player)
+    {
+        Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+        foreach (const Player *p, player->getAliveSiblings()) {
+            if (p->hasSkill("tenyearxiansi") && p->getPile("counter").length() > 1) {
+                if (slash->targetFilter(QList<const Player *>(), p, player)) {
+                    delete slash;
+                    return true;
+                }
+            }
+        }
+        delete slash;
+        return false;
+    }
+};
+
+class TenyearFenli : public TriggerSkill
+{
+public:
+    TenyearFenli() : TriggerSkill("tenyearfenli")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        Player::Phase phase = data.value<PhaseChangeStruct>().to;
+        if (player->isSkipped(phase)) return false;
+
+        QList<Player::Phase> phases;
+
+        if (phase == Player::Judge) {
+            int hand = player->getHandcardNum();
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->getHandcardNum() > hand)
+                    return false;
+            }
+            if (!player->askForSkillInvoke(this, "judge")) return false;
+            phases << phase;
+            if (!player->isSkipped(Player::Draw))
+                phases << Player::Draw;
+        } else if (phase == Player::Play) {
+            int hp = player->getHp();
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->getHp() > hp)
+                    return false;
+            }
+            if (!player->askForSkillInvoke(this, "play")) return false;
+            phases << phase;
+        } else if (phase == Player::Discard) {
+            int equip = player->getEquips().length();
+            if (equip <= 0) return false;
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->getEquips().length() > equip)
+                    return false;
+            }
+            if (!player->askForSkillInvoke(this, "discard")) return false;
+            phases << phase;
+        } else
+            return false;
+
+        player->peiyin(this);
+        foreach (Player::Phase pha, phases)
+            player->skip(pha);
+        return false;
+    }
+};
+
+class TenyearPingkou : public TriggerSkill
+{
+public:
+    TenyearPingkou() : TriggerSkill("tenyearpingkou")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+        int max = player->getMark("pingkou_phase_skipped-Clear");
+        if (max <= 0) return false;
+        QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getOtherPlayers(player), objectName(), 0,
+                               max, "@tenyearpingkou-invoke:" + QString::number(max), true);
+        if (targets.isEmpty()) return false;
+        player->peiyin(this);
+
+        foreach (ServerPlayer *p, targets)
+            room->damage(DamageStruct("tenyearpingkou", player, p));
+
+        if (max <= targets.length()) return false;
+
+        QList<ServerPlayer *> tos;
+        foreach (ServerPlayer *p, targets) {
+            if (p->isAlive() && !p->getEquips().isEmpty())
+                tos << p;
+        }
+        if (tos.isEmpty()) return false;
+
+        ServerPlayer * to = room->askForPlayerChosen(player, tos, objectName(), "@tenyearpingkou-player");
+        room->doAnimate(1, player->objectName(), to->objectName());
+
+        QList<int> equips;
+        foreach (int id, to->getEquipsId()) {
+            if (to->canDiscard(to, id))
+                equips << id;
+        }
+        if (equips.isEmpty()) return false;
+
+        int equip = equips.at(qrand() % equips.length());
+        room->throwCard(equip, to);
+        return false;
+    }
+};
+
+TenyearMingceCard::TenyearMingceCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+void TenyearMingceCard::onEffect(const CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+    QList<ServerPlayer *> targets;
+    if (Slash::IsAvailable(effect.to)) {
+        foreach (ServerPlayer *p, room->getOtherPlayers(effect.to)) {
+            if (effect.to->canSlash(p))
+                targets << p;
+        }
+    }
+
+    ServerPlayer *target = NULL;
+    QStringList choicelist;
+    choicelist << "draw";
+    if (!targets.isEmpty() && effect.from->isAlive()) {
+        target = room->askForPlayerChosen(effect.from, targets, "tenyearmingce", "@dummy-slash2:" + effect.to->objectName());
+        target->setFlags("TenyearMingceTarget"); // For AI
+
+        LogMessage log;
+        log.type = "#CollateralSlash";
+        log.from = effect.from;
+        log.to << target;
+        room->sendLog(log);
+
+        choicelist << "use";
+    }
+
+    try {
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "tenyearmingce", QString());
+        room->obtainCard(effect.to, this, reason);
+    }
+    catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
+            if (target && target->hasFlag("TenyearMingceTarget")) target->setFlags("-TenyearMingceTarget");
+        throw triggerEvent;
+    }
+
+    QString choice = room->askForChoice(effect.to, "tenyearmingce", choicelist.join("+"));
+    if (target && target->hasFlag("TenyearMingceTarget")) target->setFlags("-TenyearMingceTarget");
+
+    if (choice == "use") {
+        Slash *slash = new Slash(Card::NoSuit, 0);
+        slash->setSkillName("_tenyearmingce");
+        slash->deleteLater();
+        if (effect.to->canSlash(target, slash, false)) {
+            room->setCardFlag(slash, QString("tenyearmingce_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
+            room->useCard(CardUseStruct(slash, effect.to, target));
+        }
+    } else if (choice == "draw") {
+        QList<ServerPlayer *> drawers;
+        drawers << effect.from << effect.to;
+        room->sortByActionOrder(drawers);
+        room->drawCards(drawers, 1, "tenyearmingce");
+    }
+}
+
+class TenyearMingceVS : public OneCardViewAsSkill
+{
+public:
+    TenyearMingceVS() : OneCardViewAsSkill("tenyearmingce")
+    {
+        filter_pattern = "EquipCard,Slash";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("TenyearMingceCard");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        TenyearMingceCard *mingceCard = new TenyearMingceCard;
+        mingceCard->addSubcard(originalCard);
+
+        return mingceCard;
+    }
+};
+
+class TenyearMingce : public TriggerSkill
+{
+public:
+    TenyearMingce() : TriggerSkill("tenyearmingce")
+    {
+        events << DamageComplete;
+        view_as_skill = new TenyearMingceVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (!damage.card || !damage.card->isKindOf("Slash") || !damage.card->hasFlag("DamageDone")) return false;
+
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            foreach (ServerPlayer *q, room->getAllPlayers()) {
+                QString flag = QString("tenyearmingce_%1_%2").arg(p->objectName()).arg(q->objectName());
+                if (damage.card->hasFlag(flag)) {
+                    QList<ServerPlayer *> drawers;
+                    drawers << p << q;
+                    room->sortByActionOrder(drawers);
+                    room->drawCards(drawers, 1, objectName());
+                }
+            }
+        }
+        return false;
+    }
+};
+
 JXTP2Package::JXTP2Package()
     : Package("JXTP2")
 {
@@ -1245,14 +1839,34 @@ JXTP2Package::JXTP2Package()
     tenyear_jushou->addSkill(new TenyearJianying);
     tenyear_jushou->addSkill(new TenyearShibei);
 
+    General *tenyear_liuchen = new General(this, "tenyear_liuchen$", "shu", 4);
+    tenyear_liuchen->addSkill(new TenyearZhanjue);
+    tenyear_liuchen->addSkill(new TenyearQinwang);
+
+    General *tenyear_liufeng = new General(this, "tenyear_liufeng", "shu", 4);
+    tenyear_liufeng->addSkill(new TenyearXiansi);
+    tenyear_liufeng->addSkill(new TenyearXiansiAttach);
+
+    General *tenyear_zhuhuan = new General(this, "tenyear_zhuhuan", "wu", 4);
+    tenyear_zhuhuan->addSkill(new TenyearFenli);
+    tenyear_zhuhuan->addSkill(new TenyearPingkou);
+
+    General *tenyear_chengong = new General(this, "tenyear_chengong", "qun", 3);
+    tenyear_chengong->addSkill(new TenyearMingce);
+    tenyear_chengong->addSkill("zhichi");
+
     addMetaObject<TenyearZongxuanCard>();
     addMetaObject<TenyearYjYanyuCard>();
     addMetaObject<TenyearJiaozhaoCard>();
     addMetaObject<TenyearGanluCard>();
     addMetaObject<TenyearJianyanCard>();
     addMetaObject<TenyearAnxuCard>();
+    addMetaObject<TenyearQinwangCard>();
+    addMetaObject<TenyearXiansiCard>();
+    addMetaObject<TenyearXiansiSlashCard>();
+    addMetaObject<TenyearMingceCard>();
 
-    skills << new TenyearJianyan;
+    skills << new TenyearJianyan << new TenyearXiansiSlashViewAsSkill;
 }
 
 ADD_PACKAGE(JXTP2)
