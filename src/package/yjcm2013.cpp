@@ -639,19 +639,19 @@ public:
         if ((triggerEvent == GameStart && TriggerSkill::triggerable(player))
             || (triggerEvent == EventAcquireSkill && data.toString() == "xiansi")) {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (!p->hasSkill("xiansi_slash"))
+                if (!p->hasSkill("xiansi_slash", true))
                     room->attachSkillToPlayer(p, "xiansi_slash");
             }
         } else if (triggerEvent == EventLoseSkill && data.toString() == "xiansi") {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p->hasSkill("xiansi_slash"))
+                if (p->hasSkill("xiansi_slash", true))
                     room->detachSkillFromPlayer(p, "xiansi_slash", true);
             }
         } else if (triggerEvent == Debut) {
             QList<ServerPlayer *> liufengs = room->findPlayersBySkillName("xiansi");
             foreach (ServerPlayer *liufeng, liufengs) {
-                if (player != liufeng && !player->hasSkill("xiansi_attach")) {
-                    room->attachSkillToPlayer(player, "xiansi_attach");
+                if (player != liufeng && !player->hasSkill("xiansi_slash", true)) {
+                    room->attachSkillToPlayer(player, "xiansi_slash");
                     break;
                 }
             }
