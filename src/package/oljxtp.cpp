@@ -3625,6 +3625,148 @@ public:
     }
 };
 
+class OLJieming : public MasochismSkill
+{
+public:
+    OLJieming() : MasochismSkill("oljieming")
+    {
+        waked_skills = "#oljieming";
+    }
+
+    void onDamaged(ServerPlayer *xunyu, const DamageStruct &damage) const
+    {
+        Room *room = xunyu->getRoom();
+        for (int i = 0; i < damage.damage; i++) {
+            ServerPlayer *to = room->askForPlayerChosen(xunyu, room->getAlivePlayers(), objectName(), "@oljieming-invoke", true, true);
+            if (!to) break;
+            xunyu->peiyin(this);
+
+            int upper = qMin(5, to->getMaxHp());
+            to->drawCards(upper, objectName());
+
+            if (to->isAlive() && to->canDiscard(to, "h") && to->getHandcardNum() > upper)
+                room->askForDiscard(to, objectName(), to->getHandcardNum() - upper, to->getHandcardNum() - upper);
+
+            if (!xunyu->isAlive())
+                break;
+        }
+    }
+};
+
+class OLJiemingDeath : public TriggerSkill
+{
+public:
+    OLJiemingDeath() : TriggerSkill("#oljieming")
+    {
+        events << Death;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->hasSkill("oljieming");
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *xunyu, QVariant &data) const
+    {
+        DeathStruct death = data.value<DeathStruct>();
+        if (death.who != xunyu) return false;
+        ServerPlayer *to = room->askForPlayerChosen(xunyu, room->getAlivePlayers(), "oljieming", "@oljieming-invoke", true, true);
+        if (!to) return false;
+        xunyu->peiyin("oljieming");
+
+        int upper = qMin(5, to->getMaxHp());
+        to->drawCards(upper, "oljieming");
+
+        if (to->isAlive() && to->canDiscard(to, "h") && to->getHandcardNum() > upper)
+            room->askForDiscard(to, "oljieming", to->getHandcardNum() - upper, to->getHandcardNum() - upper);
+        return false;
+    }
+};
+
+OLQiangxiCard::OLQiangxiCard()
+{
+}
+
+bool OLQiangxiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select != Self && to_select->getMark("olqiangxiTarget-Clear") <= 0;
+}
+
+void OLQiangxiCard::onEffect(const CardEffectStruct &effect) const
+{
+    ServerPlayer *from = effect.from, *to = effect.to;
+    Room *room = to->getRoom();
+
+    room->addPlayerMark(to, "olqiangxiTarget-Clear");
+
+    if (subcards.isEmpty())
+        room->damage(DamageStruct("olqiangxi", NULL, from));
+    room->damage(DamageStruct("olqiangxi", from, to));
+}
+
+class OLQiangxi : public ViewAsSkill
+{
+public:
+    OLQiangxi() : ViewAsSkill("olqiangxi")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->usedTimes("OLQiangxiCard") < 2;
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
+    {
+        return selected.isEmpty() && to_select->isKindOf("Weapon") && !Self->isJilei(to_select);
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty())
+            return new OLQiangxiCard;
+        else if (cards.length() == 1) {
+            OLQiangxiCard *card = new OLQiangxiCard;
+            card->addSubcards(cards);
+            return card;
+        } else
+            return NULL;
+    }
+};
+
+class OLNinge : public MasochismSkill
+{
+public:
+    OLNinge() : MasochismSkill("olninge")
+    {
+        global = true;
+        frequency = Compulsory;
+    }
+
+    void onDamaged(ServerPlayer *player, const DamageStruct &damage) const
+    {
+        Room *room = player->getRoom();
+        if (!room->hasCurrent()) return;
+        room->addPlayerMark(player, "olningeTimes-Clear");
+
+        int mark = player->getMark("olningeTimes-Clear");
+        if (mark != 2) return;
+
+        ServerPlayer *from = damage.from;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p == player || from == p) {
+                room->sendCompulsoryTriggerLog(p, this);
+                p->drawCards(1, objectName());
+                if (p->isAlive() && player->isAlive() && p->canDiscard(player, "ej")) {
+                    int id = room->askForCardChosen(p, player, "ej", objectName(), false, Card::MethodDiscard);
+                    room->throwCard(id, player, p);
+                }
+            }
+        }
+    }
+};
+
 OLJXTPPackage::OLJXTPPackage()
     : Package("OLJXTP")
 {
@@ -3808,6 +3950,15 @@ OLJXTPPackage::OLJXTPPackage()
     ol_caiwenji->addSkill(new OLBeige);
     ol_caiwenji->addSkill("duanchang");
 
+    General *ol_xunyu = new General(this, "ol_xunyu", "wei", 3);
+    ol_xunyu->addSkill("quhu");
+    ol_xunyu->addSkill(new OLJieming);
+    ol_xunyu->addSkill(new OLJiemingDeath);
+
+    General *ol_dianwei = new General(this, "ol_dianwei", "wei", 4);
+    ol_dianwei->addSkill(new OLQiangxi);
+    ol_dianwei->addSkill(new OLNinge);
+
     addMetaObject<OLJijiangCard>();
     addMetaObject<OLHuangtianCard>();
     addMetaObject<OLGuhuoCard>();
@@ -3822,6 +3973,7 @@ OLJXTPPackage::OLJXTPPackage()
     addMetaObject<OLTiaoxinCard>();
     addMetaObject<OLZaiqiCard>();
     addMetaObject<OLQiaobianCard>();
+    addMetaObject<OLQiangxiCard>();
 
     skills << new OLHuangtianViewAsSkill << new OLSishu << new OLZhibaPindian;
 }
