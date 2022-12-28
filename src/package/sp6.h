@@ -111,4 +111,87 @@ public:
     void onEffect(const CardEffectStruct &effect) const;
 };
 
+class MiduCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MiduCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class YongbiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE YongbiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
+class TenyearQuanjianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearQuanjianCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class FengyanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE FengyanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
+class TenyearHuaceCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearHuaceCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &card_use) const;
+};
+
+class ShilieCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShilieCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class ShilieGetCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShilieGetCard();
+    void onUse(Room *, const CardUseStruct &) const;
+};
+
+class AnliaoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE AnliaoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
 #endif
