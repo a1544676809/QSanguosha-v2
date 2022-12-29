@@ -1189,12 +1189,13 @@ public:
     void onDamaged(ServerPlayer *player, const DamageStruct &) const
     {
         Room *room = player->getRoom();
-        if (player->getMark("shibei") > 0) {
-            room->sendCompulsoryTriggerLog(player, this);
+        int shibei = player->getMark("shibei");
+        if (shibei > 0) {
+            room->sendCompulsoryTriggerLog(player, this, shibei == 2 ? 1 : 2);
 
-            if (player->getMark("shibei") == 1)
+            if (shibei == 1)
                 room->recover(player, RecoverStruct(player));
-            else if (player->getMark("shibei") == 2)
+            else if (shibei == 2)
                 room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
     }
@@ -1336,6 +1337,7 @@ TenyearXiansiCard::TenyearXiansiCard()
 {
    will_throw = false;
    handling_method = Card::MethodNone;
+   mute = true;
 }
 
 bool TenyearXiansiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1402,7 +1404,7 @@ public:
 
         QList<ServerPlayer *> tos = room->askForPlayersChosen(player, targets, objectName(), 0, 2, "@tenyearxiansi-invoke", true);
         if (tos.isEmpty()) return false;
-        player->peiyin(this);
+        player->peiyin(this, 2);
 
         foreach (ServerPlayer *p, tos) {
             if (player->isDead()) break;
@@ -1411,6 +1413,14 @@ public:
             player->addToPile("counter", id);
         }
         return false;
+    }
+
+    int getEffectIndex(const ServerPlayer *, const Card *card) const
+    {
+        int index = 2;
+        if (card->isKindOf("Slash") && card->isVirtualCard() && card->subcardsLength() == 0)
+            index = 1;
+        return index;
     }
 };
 
@@ -1451,6 +1461,7 @@ public:
 TenyearXiansiSlashCard::TenyearXiansiSlashCard()
 {
     m_skillName = "tenyearxiansi_slash";
+    mute = true;
 }
 
 bool TenyearXiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
