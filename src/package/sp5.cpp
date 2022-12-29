@@ -6033,6 +6033,7 @@ public:
         if (!t) return false;
         room->doSuperLightbox("yanrou", "xiangshu");
         room->removePlayerMark(player, "@xiangshuMark");
+        player->peiyin(this);
         room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp())));
         t->drawCards(mark, objectName());
         return false;
