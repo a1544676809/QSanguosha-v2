@@ -173,7 +173,10 @@ public:
 
         try {
             while (player->isAlive()) {
-                int id = room->getDrawPile().last();
+                QList<int> drawpile = room->getDrawPile();
+                if (drawpile.isEmpty()) break;
+
+                int id = drawpile.last();
                 QList<int> list;
                 list << id;
                 room->fillAG(list, player);
