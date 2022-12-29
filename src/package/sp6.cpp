@@ -4070,7 +4070,7 @@ public:
         player->obtainEquipArea(area);
 
         QList<const Card *> equips;
-        QList<int> piles = room->getDiscardPile() + room->getDrawPile();
+        QList<int> piles = room->getDrawPile();
         foreach (int id, piles) {
             const Card *c = Sanguosha->getCard(id);
             if (!c->isKindOf("EquipCard") || !player->canUse(c, player, true)) continue;
@@ -5216,7 +5216,7 @@ public:
             for (int i = 0; i < mark; i++) {
                 if (player->isDead()) break;
 
-                QList<int> equips, card_ids = room->getDiscardPile() + room->getDrawPile();
+                QList<int> equips, card_ids = room->getDrawPile();
                 foreach (int id, card_ids) {
                     if (Sanguosha->getCard(id)->isKindOf("EquipCard"))
                         equips << id;
