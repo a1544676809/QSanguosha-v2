@@ -5,7 +5,9 @@ TARGET = QSanguosha
 QT += network widgets
 !winrt: QT += declarative
 TEMPLATE = app
-CONFIG += audio
+CONFIG(release,debug|release) {
+	CONFIG += audio
+}
 CONFIG += lua
 
 CONFIG -= flat
@@ -146,6 +148,7 @@ SOURCES += \
     src/package/yjcm2015.cpp \
 	src/package/yczh2016.cpp \
 	src/package/yczh2017.cpp \
+	src/package/yjcm2022.cpp \
 	src/package/doudizhu.cpp \
 	src/package/jxtp.cpp \
 	src/package/jxtp2.cpp \
@@ -280,6 +283,7 @@ HEADERS += \
     src/package/yjcm2015.h \
 	src/package/yczh2016.h \
 	src/package/yczh2017.h \
+	src/package/yjcm2022.h \
 	src/package/doudizhu.h \
 	src/package/jxtp.h \
 	src/package/jxtp2.h \
