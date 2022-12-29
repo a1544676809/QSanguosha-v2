@@ -777,7 +777,10 @@ public:
 
         ServerPlayer *current = room->getCurrent();
         if (current && current->isAlive() && current->getPhase() != Player::NotActive) {
-            room->broadcastSkillInvoke(objectName(), 1);
+            int index = 1;
+            if (player->isJieGeneral())
+                index = 3;
+            player->peiyin(this, index);
             room->notifySkillInvoked(player, objectName());
             if (player->getMark("@late") == 0)
                 room->addPlayerMark(player, "@late");
@@ -809,7 +812,10 @@ public:
     {
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if ((effect.card->isKindOf("Slash") || effect.card->isNDTrick()) && effect.to->getMark("@late") > 0) {
-            room->broadcastSkillInvoke("zhichi", 2);
+            int index = 2;
+            if (effect.to->isJieGeneral())
+                index = 4;
+            effect.to->peiyin("zhichi", index);
             room->notifySkillInvoked(effect.to, "zhichi");
             LogMessage log;
             log.type = "#ZhichiAvoid";
