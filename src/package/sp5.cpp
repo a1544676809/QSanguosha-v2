@@ -6031,9 +6031,9 @@ public:
         mark = qMin(mark, 5);
         ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@xiangshu-target:" + QString::number(mark), true, true);
         if (!t) return false;
+        player->peiyin(this);
         room->doSuperLightbox("yanrou", "xiangshu");
         room->removePlayerMark(player, "@xiangshuMark");
-        player->peiyin(this);
         room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp())));
         t->drawCards(mark, objectName());
         return false;
