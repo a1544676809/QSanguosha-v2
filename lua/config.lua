@@ -80,6 +80,7 @@ config = {
 		"YJCM2015",
 		"YCZH2016",
 		"YCZH2017",
+		"YJCM2022",
 		"JXTP",
 		"JXTP2",
 		"OLJXTP",
