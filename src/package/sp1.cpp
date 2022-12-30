@@ -3760,7 +3760,7 @@ public:
 class Renshi : public TriggerSkill
 {
 public:
-    Renshi() : TriggerSkill("renshi")
+    Renshi(const QString &renshi) : TriggerSkill(renshi), renshi(renshi)
     {
         events << DamageInflicted;
         frequency = Compulsory;
@@ -3779,12 +3779,28 @@ public:
         log.arg2 = QString::number(damage.damage);
         room->sendLog(log);
         room->notifySkillInvoked(player, objectName());
-        room->broadcastSkillInvoke(objectName());
-        if (room->CardInTable(damage.card))
-            player->obtainCard(damage.card, true);
-        room->loseMaxHp(player, 1, "renshi");
+        player->peiyin(this);
+
+        if (objectName() == "renshi") {
+            if (room->CardInTable(damage.card))
+                player->obtainCard(damage.card, true);
+        } else if (objectName() == "tenyeardeshi") {
+            QList<int> slashs;
+            foreach (int id, room->getDrawPile()) {
+                if (Sanguosha->getCard(id)->isKindOf("Slash"))
+                    slashs << id;
+            }
+            if (!slashs.isEmpty()) {
+                int slash = slashs.at(qrand() % slashs.length());
+                room->obtainCard(player, slash);
+            }
+        }
+
+        room->loseMaxHp(player, 1, objectName());
         return true;
     }
+private:
+    QString renshi;
 };
 
 class Huaizi : public MaxCardsSkill
@@ -3803,7 +3819,7 @@ public:
     }
 };
 
-WuyuanCard::WuyuanCard()
+WuyuanCard::WuyuanCard(const QString &wuyuan) : wuyuan(wuyuan)
 {
     will_throw = false;
     handling_method = Card::MethodNone;
@@ -3812,41 +3828,77 @@ WuyuanCard::WuyuanCard()
 void WuyuanCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "wuyuan", QString());
+
+    const Card *card = Sanguosha->getCard(subcards.first());
+    bool red = card->isRed() ? true : false;
+    bool nature = card->isKindOf("NatureSlash") ? true : false;
+
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), wuyuan, QString());
     room->obtainCard(effect.to, this, reason, true);
 
-    const Card *card = Sanguosha->getCard(getSubcards().first());
-    bool red = card->isRed() ? true : false;
-    bool nature = (card->isKindOf("Slash") && card->objectName() != "slash") ? true : false;
-
     room->recover(effect.from, RecoverStruct(effect.from));
-    int n = 1;
-    if (nature)
-        n = 2;
-    effect.to->drawCards(n, "wuyuan");
+
+    QList<ServerPlayer *> drawers;
+    drawers << effect.to;
+    if (wuyuan == "tenyearwuyuan")
+        drawers << effect.from;
+    room->sortByActionOrder(drawers);
+
+    QList<int> draw_num;
+    foreach (ServerPlayer *p, drawers) {
+        if (p == effect.from)
+            draw_num << 1;
+        else {
+            int n = 1;
+            if (nature)
+                n = 2;
+            draw_num << n;
+        }
+    }
+
+    room->drawCards(drawers, draw_num, wuyuan);
+
     if (red)
         room->recover(effect.to, RecoverStruct(effect.from));
 }
 
+TenyearWuyuanCard::TenyearWuyuanCard() : WuyuanCard("tenyearwuyuan")
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+
 class Wuyuan : public OneCardViewAsSkill
 {
 public:
-    Wuyuan() : OneCardViewAsSkill("wuyuan")
+    Wuyuan(const QString &wuyuan) : OneCardViewAsSkill(wuyuan), wuyuan(wuyuan)
     {
         filter_pattern = "Slash";
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return !player->hasUsed("WuyuanCard");
+        QString classname = wuyuan == "wuyuan" ? "WuyuanCard" : "TenyearWuyuanCard";
+        return !player->hasUsed(classname);
     }
 
     const Card *viewAs(const Card *originalCard) const
     {
-        WuyuanCard *card = new WuyuanCard;
-        card->addSubcard(originalCard);
-        return card;
+        if (wuyuan == "wuyuan") {
+            WuyuanCard *card = new WuyuanCard;
+            card->addSubcard(originalCard);
+            return card;
+        } else {
+            TenyearWuyuanCard *card = new TenyearWuyuanCard;
+            card->addSubcard(originalCard);
+            return card;
+        }
+
+        return NULL;
     }
+private:
+    QString wuyuan;
 };
 
 class Yuxu : public TriggerSkill
@@ -6826,9 +6878,14 @@ SP1Package::SP1Package()
     zhaotongzhaoguang->addSkill(new Longyuan);
 
     General *hujinding = new General(this, "hujinding", "shu", 6, false, false, false, 2);
-    hujinding->addSkill(new Renshi);
-    hujinding->addSkill(new Wuyuan);
+    hujinding->addSkill(new Renshi("renshi"));
+    hujinding->addSkill(new Wuyuan("wuyuan"));
     hujinding->addSkill(new Huaizi);
+
+    General *tenyear_hujinding = new General(this, "tenyear_hujinding", "shu", 6, false, false, false, 3);
+    tenyear_hujinding->addSkill(new Renshi("tenyeardeshi"));
+    tenyear_hujinding->addSkill(new Wuyuan("tenyearwuyuan"));
+    tenyear_hujinding->addSkill("huaizi");
 
     General *xujing = new General(this, "xujing", "shu", 3);
     xujing->addSkill(new Yuxu);
@@ -6973,6 +7030,7 @@ SP1Package::SP1Package()
     addMetaObject<JianjiCard>();
     addMetaObject<YizanCard>();
     addMetaObject<WuyuanCard>();
+    addMetaObject<TenyearWuyuanCard>();
     addMetaObject<SecondMansiCard>();
     addMetaObject<DingpanCard>();
     addMetaObject<ShanxiCard>();
