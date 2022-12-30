@@ -159,8 +159,18 @@ class WuyuanCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE WuyuanCard();
+    Q_INVOKABLE WuyuanCard(const QString &wuyuan = "wuyuan");
     void onEffect(const CardEffectStruct &effect) const;
+private:
+    QString wuyuan;
+};
+
+class TenyearWuyuanCard : public WuyuanCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearWuyuanCard();
 };
 
 class SecondMansiCard : public SkillCard
