@@ -1,4 +1,4 @@
-﻿#include "engine.h"
+#include "engine.h"
 #include "card.h"
 #include "client.h"
 #include "ai.h"
@@ -901,7 +901,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20220516";
+    return "20221231";
 }
 #endif
 
