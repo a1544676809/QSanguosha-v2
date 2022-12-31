@@ -362,10 +362,10 @@ public:
     }
 };
 
-class Zhizu : public TriggerSkill
+class Yizu : public TriggerSkill
 {
 public:
-    Zhizu() : TriggerSkill("zhizu")
+    Yizu() : TriggerSkill("yizu")
     {
         events << TargetConfirmed;
         frequency = Compulsory;
@@ -373,11 +373,11 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getMark("zhizuTrigger-Clear") > 0) return false;
+        if (!room->hasCurrent() || player->getMark("yizuTrigger-Clear") > 0) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.from || use.from->isDead() || player->getHp() > use.from->getHp() || !player->isWounded() || !use.to.contains(player)) return false;
         if (use.card->isKindOf("Slash") || use.card->isKindOf("Duel")) {
-            room->addPlayerMark(player, "zhizuTrigger-Clear");
+            room->addPlayerMark(player, "yizuTrigger-Clear");
             room->sendCompulsoryTriggerLog(player, this);
             room->recover(player, RecoverStruct(player));
         }
@@ -676,7 +676,7 @@ YJCM2022Package::YJCM2022Package()
     zhugeshang->addSkill(new Sangu);
     zhugeshang->addSkill(new SanguRecord);
     zhugeshang->addSkill(new SanguFilter);
-    zhugeshang->addSkill(new Zhizu);
+    zhugeshang->addSkill(new Yizu);
 
     General *lukai = new General(this, "lukai", "wu", 4);
     lukai->addSkill(new BushiLK);
