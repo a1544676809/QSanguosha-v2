@@ -138,6 +138,24 @@ QString Skill::getDescription() const
         des_src.replace("%arg4", QString::number(mark4));
         des_src.replace("%arg5", QString::number(mark5));
         des_src.replace("%arg6", QString::number(mark6));
+
+
+        QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
+                suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
+
+        QString s1 = Self->property(suit1.toStdString().c_str()).toString();
+        QString s2 = Self->property(suit2.toStdString().c_str()).toString();
+        QString s3 = Self->property(suit3.toStdString().c_str()).toString();
+        QString s4 = Self->property(suit4.toStdString().c_str()).toString();
+
+        if (!s1.isEmpty())
+            des_src.replace("%suit1", Sanguosha->translate(s1 + "_char"));
+        if (!s2.isEmpty())
+            des_src.replace("%suit2", Sanguosha->translate(s2 + "_char"));
+        if (!s3.isEmpty())
+            des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
+        if (!s4.isEmpty())
+            des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
     }
 
     if (isLimitedSkill() && getLimitMark() != QString()) {
