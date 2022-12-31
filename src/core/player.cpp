@@ -218,7 +218,7 @@ int Player::getAttackRange(bool include_weapon) const
     int original_range = 1, weapon_range = 0;
     bool has_weapon = false;
 
-    if (include_weapon) {
+    if (include_weapon && hasWeaponArea()) {
         if (weapon) {
             const Weapon *card = qobject_cast<const Weapon *>(weapon->getRealCard());
             Q_ASSERT(card);
