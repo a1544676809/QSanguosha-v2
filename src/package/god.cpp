@@ -3887,6 +3887,7 @@ void ShencaiCard::onEffect(const CardEffectStruct &effect) const
             to->gainMark(mark);
     } else {
         to->gainMark("&szfscsi");
+        if (to->isAllNude()) return;
         int id = room->askForCardChosen(from, to, "hej", "shencai");
         room->obtainCard(from, id, false);
     }
