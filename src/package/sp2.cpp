@@ -7784,6 +7784,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        if (room->getTag("FirstRound").toBool() || !room->hasCurrent()) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to && move.to == player && move.to_place == Player::PlaceHand)
             room->addPlayerMark(player, "chengzhao-Clear", move.card_ids.length());
