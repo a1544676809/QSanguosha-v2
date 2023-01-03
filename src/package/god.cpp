@@ -3698,8 +3698,7 @@ public:
 
         bool log = false;
 
-        QList<ServerPlayer *> players = room->getAllPlayers();
-        players.removeOne(player);
+        QList<ServerPlayer *> players = room->getOtherPlayers(player);
         players << player;
 
         foreach (ServerPlayer *p, players) {
