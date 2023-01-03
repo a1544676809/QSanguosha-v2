@@ -6469,26 +6469,32 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+        int damage = player->getMark("damage_point_round"), qieting = player->getMark("qieting");
+
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
-            QList<int> disable_ids;
-            for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-                if (player->getEquip(i) && (p->getEquip(i) || !p->hasEquipArea(i)))
-                    disable_ids << player->getEquip(i)->getEffectiveId();
-            }
-            if (player->getEquips().length() > disable_ids.length() && p->askForSkillInvoke(this, "move:" + player->objectName())) {
-                room->broadcastSkillInvoke(this);
-                int id = room->askForCardChosen(p, player, "e", objectName(), false, Card::MethodNone, disable_ids);
-                if (id >= 0) {
-                    const Card *card = Sanguosha->getCard(id);
-                    room->moveCardTo(card, p, Player::PlaceEquip);
+            if (damage <= 0) {
+                QList<int> disable_ids;
+                for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+                    if (player->getEquip(i) && (p->getEquip(i) || !p->hasEquipArea(i)))
+                        disable_ids << player->getEquip(i)->getEffectiveId();
+                }
+                if (player->getEquips().length() > disable_ids.length() && p->askForSkillInvoke(this, "move:" + player->objectName())) {
+                    room->broadcastSkillInvoke(this);
+                    int id = room->askForCardChosen(p, player, "e", objectName(), false, Card::MethodNone, disable_ids);
+                    if (id >= 0) {
+                        const Card *card = Sanguosha->getCard(id);
+                        room->moveCardTo(card, p, Player::PlaceEquip);
+                    }
                 }
             }
-            if (player->getMark("qieting") <= 0 && p->isAlive() && p->hasSkill(this)) {
+
+            if (qieting <= 0 && p->isAlive() && p->hasSkill(this)) {
                 room->sendCompulsoryTriggerLog(p, this);
                 p->drawCards(1, objectName());
             }
         }
+
         return false;
     }
 };
