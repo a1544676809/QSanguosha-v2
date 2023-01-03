@@ -624,7 +624,7 @@ public:
             if (choice.startsWith("slash")) {
                 QList<ServerPlayer *> targets;
                 foreach (ServerPlayer *q, room->getOtherPlayers(player)) {
-                    if (p == q || !p->canSlash(q, true)) continue;
+                    if (p == q || !p->canSlash(q, true) || !player->inMyAttackRange(q)) continue;
                     targets << q;
                 }
 
