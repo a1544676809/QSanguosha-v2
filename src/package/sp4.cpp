@@ -2717,9 +2717,7 @@ public:
                     name = flags.last();
                     break;
                 }
-                if (name.isEmpty()) return false;
-
-                if (damage.from && damage.from->isAlive())
+                if (!name.isEmpty())
                     room->addPlayerMark(damage.to, "&juguan+#" + name + "-Keep");
             }
             if (damage.from)
@@ -4249,7 +4247,9 @@ public:
             if (use.card->isRed() && use.card->isKindOf("BasicCard")) {
                 QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
                 if (targets.isEmpty()) return false;
+                player->tag["SecondTongyuanData"] = data;
                 ServerPlayer *t = room->askForPlayerChosen(player, targets, "secondtongyuan", "@secondtongyuan-add:" + use.card->objectName(), true);
+                player->tag.remove("SecondTongyuanData");
                 if (!t) return false;
                 LogMessage log;
                 log.type = "#QiaoshuiAdd";
