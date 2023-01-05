@@ -23,9 +23,8 @@ QianlongCard::QianlongCard()
     target_fixed = true;
 }
 
-void QianlongCard::onUse(Room *room, const CardUseStruct &use) const
+void QianlongCard::onUse(Room *, const CardUseStruct &) const
 {
-    room->obtainCard(use.from, this, true);
 }
 
 class QianlongVS : public ViewAsSkill
@@ -82,6 +81,7 @@ public:
         room->notifyMoveToPile(player, shows, objectName(), Player::DrawPile, false);
 
         if (c) {
+            room->obtainCard(player, c, true);
             foreach (int id, c->getSubcards())
                 shows.removeOne(id);
         }
