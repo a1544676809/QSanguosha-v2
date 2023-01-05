@@ -19,7 +19,7 @@ class QianlongCard : public SkillCard
 
 public:
     Q_INVOKABLE QianlongCard();
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *, const CardUseStruct &) const;
 };
 
 class XiaowuCard : public SkillCard
