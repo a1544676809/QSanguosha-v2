@@ -2858,7 +2858,7 @@ public:
     QString limitList(const Player *target) const
     {
         if (target->getMark("boyan-Clear") > 0)
-            return "use";
+            return "use,response";
         return QString();
     }
 
