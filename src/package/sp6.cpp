@@ -5748,6 +5748,7 @@ SP6Package::SP6Package()
     : Package("sp6")
 {
     General *caomao = new General(this, "caomao$", "wei", 4);
+    caomao->setStartHp(3);
     caomao->addSkill(new Qianlong);
     caomao->addSkill(new Fensi);
     caomao->addSkill(new Juetao);
