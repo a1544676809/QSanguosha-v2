@@ -3668,16 +3668,20 @@ public:
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.from == player || player->getMark("gengzhan-PlayClear") > 0 || !move.from || move.from->getPhase() != Player::Play) return false;
         if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+            QList<int> ids;
             foreach (int id, move.card_ids) {
                 const Card *card = Sanguosha->getCard(id);
                 if (!card->isKindOf("Slash")) continue;
-                if (room->getCardPlace(id) != Player::DiscardPile) return false;
-                if (!player->askForSkillInvoke(this)) return false;
-                player->peiyin(this);
-                room->addPlayerMark(player, "gengzhan-PlayClear");
-                room->obtainCard(player, id);
-                break;
+                if (room->getCardPlace(id) != Player::DiscardPile) continue;
+                ids << id;
             }
+            if (ids.isEmpty() || !player->askForSkillInvoke(this)) return false;
+            player->peiyin(this);
+            room->addPlayerMark(player, "gengzhan-PlayClear");
+            room->fillAG(ids, player);
+            int id = room->askForAG(player, ids, false, objectName(), "@gengzhan-slash");
+            room->clearAG(player);
+            room->obtainCard(player, id);
         }
         return false;
     }
