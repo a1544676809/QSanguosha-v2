@@ -7485,7 +7485,12 @@ ServerPlayer *Room::askForYiji(ServerPlayer *guojia, QList<int> &cards, const QS
     AI *ai = guojia->getAI();
     if (ai) {
         int card_id;
+        QStringList player_names;
+        foreach(ServerPlayer *player, players)
+            player_names << player->objectName();
+        guojia->tag["askForyiji_ForAI"] = player_names.join("+");
         ServerPlayer *who = ai->askForYiji(cards, skill_name, card_id);
+        guojia->tag.remove("askForyiji_ForAI");
         if (!who)
             return NULL;
         else {
@@ -7585,7 +7590,12 @@ QList<int> Room::askForyiji(ServerPlayer *guojia, QList<int> &cards, const QStri
     AI *ai = guojia->getAI();
     if (ai) {
         int card_id;
+        QStringList player_names;
+        foreach(ServerPlayer *player, players)
+            player_names << player->objectName();
+        guojia->tag["askForyiji_ForAI"] = player_names.join("+");
         ServerPlayer *who = ai->askForYiji(cards, skill_name, card_id);
+        guojia->tag.remove("askForyiji_ForAI");
         if (!who)
             return QList<int>();
         else {
@@ -7686,7 +7696,12 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
     AI *ai = guojia->getAI();
     if (ai) {
         int card_id;
+        QStringList player_names;
+        foreach(ServerPlayer *player, players)
+            player_names << player->objectName();
+        guojia->tag["askForyiji_ForAI"] = player_names.join("+");
         ServerPlayer *who = ai->askForYiji(cards, skill_name, card_id);
+        guojia->tag.remove("askForyiji_ForAI");
         if (!who)
             return CardsMoveStruct();
         else {
