@@ -1423,7 +1423,9 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         AI *ai = player->getAI();
         if (ai) {
             thread->delay();
+            player->tag["askForCardChosen_ForAI"] = IntList2VariantList(disabled_ids);
             card_id = ai->askForCardChosen(who, flags, reason, method);
+            player->tag.remove("askForCardChosen_ForAI");
             if (card_id == -1) {
                 QList<const Card *> cards = who->getCards(flags);
                 if (method == Card::MethodDiscard) {
