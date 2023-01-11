@@ -1128,7 +1128,10 @@ public:
         ServerPlayer *to_damage = room->askForPlayerChosen(target, kongcheng_players, objectName(),
             "@juece", true, true);
         if (to_damage) {
-            room->broadcastSkillInvoke(objectName());
+            int index = qrand() % 2 + 1;
+            if (target->isJieGeneral())
+                index += 2;
+            target->peiyin(this, index);
             room->damage(DamageStruct(objectName(), target, to_damage));
         }
         return false;
