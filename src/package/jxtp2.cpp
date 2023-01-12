@@ -1671,7 +1671,7 @@ public:
         }
         if (tos.isEmpty()) return false;
 
-        ServerPlayer * to = room->askForPlayerChosen(player, tos, objectName(), "@tenyearpingkou-player");
+        ServerPlayer *to = room->askForPlayerChosen(player, tos, objectName(), "@tenyearpingkou-player");
         room->doAnimate(1, player->objectName(), to->objectName());
 
         QList<int> equips;
@@ -1684,6 +1684,244 @@ public:
         int equip = equips.at(qrand() % equips.length());
         room->throwCard(equip, to);
         return false;
+    }
+};
+
+TenyearFenchengCard::TenyearFenchengCard()
+{
+}
+
+void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    room->removePlayerMark(source, "@tenyearfenchengMark");
+    room->doSuperLightbox("tenyear_liru", "tenyearfencheng");
+    room->setTag("TenyearFenchengDiscard", 0);
+
+    ServerPlayer *t = targets.first();
+    QList<ServerPlayer *> players = room->getOtherPlayers(t);
+    players.prepend(t);
+    source->setFlags("TenyearFenchengUsing");
+
+    try {
+        foreach (ServerPlayer *player, players) {
+            if (player->isAlive() && player != source) {
+                room->cardEffect(this, source, player);
+                room->getThread()->delay();
+            }
+        }
+        source->setFlags("-TenyearFenchengUsing");
+    }
+    catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
+            source->setFlags("-TenyearFenchengUsing");
+        throw triggerEvent;
+    }
+}
+
+void TenyearFenchengCard::onEffect(const CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+
+    int length = room->getTag("TenyearFenchengDiscard").toInt() + 1;
+    if (!effect.to->canDiscard(effect.to, "he") || effect.to->getCardCount(true) < length) {
+        room->setTag("TenyearFenchengDiscard", 0);
+        room->damage(DamageStruct("tenyearfencheng", effect.from, effect.to, 2, DamageStruct::Fire));
+    } else {
+        const Card *c = room->askForDiscard(effect.to, "tenyearfencheng", 1000, length, true, true, "@fencheng:::" + QString::number(length));
+        if (c)
+            room->setTag("TenyearFenchengDiscard", c->subcardsLength());
+        else {
+            room->setTag("TenyearFenchengDiscard", 0);
+            room->damage(DamageStruct("tenyearfencheng", effect.from, effect.to, 2, DamageStruct::Fire));
+        }
+    }
+}
+
+class TenyearFencheng : public ZeroCardViewAsSkill
+{
+public:
+    TenyearFencheng() : ZeroCardViewAsSkill("tenyearfencheng")
+    {
+        frequency = Limited;
+        limit_mark = "@tenyearfenchengMark";
+    }
+
+    const Card *viewAs() const
+    {
+        return new TenyearFenchengCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("@tenyearfenchengMark") >= 1;
+    }
+};
+
+TenyearMiejiCard::TenyearMiejiCard()
+{
+    will_throw = false;
+    target_fixed = true;
+    handling_method = Card::MethodNone;
+}
+
+void TenyearMiejiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), QString(), "tenyearmieji", QString());
+    room->moveCardTo(this, source, NULL, Player::DrawPile, reason, true);
+
+    if (source->isDead()) return;
+
+    QList<ServerPlayer *> targets;
+    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+        if (p->isKongcheng()) continue;
+        targets << p;
+    }
+    if (targets.isEmpty()) return;
+
+    ServerPlayer *t = room->askForPlayerChosen(source, targets, "tenyearmieji", "@tenyearmieji-target");
+    room->doAnimate(1, source->objectName(), t->objectName());
+
+    QList<const Card *> cards = t->getCards("he");
+    QList<const Card *> cardsCopy = cards;
+
+    foreach (const Card *c, cardsCopy) {
+        if (t->isJilei(c))
+            cards.removeOne(c);
+    }
+
+    if (cards.length() == 0)
+        return;
+
+    bool instanceDiscard = false;
+    int instanceDiscardId = -1;
+
+    if (cards.length() == 1)
+        instanceDiscard = true;
+    else if (cards.length() == 2) {
+        bool bothTrick = true;
+        int trickId = -1;
+
+        foreach (const Card *c, cards) {
+            if (c->getTypeId() != Card::TypeTrick)
+                bothTrick = false;
+            else
+                trickId = c->getId();
+        }
+
+        instanceDiscard = !bothTrick;
+        instanceDiscardId = trickId;
+    }
+
+    if (instanceDiscard) {
+        DummyCard d;
+        if (instanceDiscardId == -1)
+            d.addSubcards(cards);
+        else
+            d.addSubcard(instanceDiscardId);
+        room->throwCard(&d, t);
+    } else if (!room->askForCard(t, "@@tenyearmiejidiscard!", "@mieji-discard")) {
+        DummyCard d;
+        qShuffle(cards);
+        int trickId = -1;
+        foreach (const Card *c, cards) {
+            if (c->getTypeId() == Card::TypeTrick) {
+                trickId = c->getId();
+                break;
+            }
+        }
+        if (trickId != -1)
+            d.addSubcard(trickId);
+        else {
+            d.addSubcard(cards.first());
+            d.addSubcard(cards.last());
+        }
+
+        room->throwCard(&d, t);
+    }
+}
+
+class TenyearMieji: public OneCardViewAsSkill
+{
+public:
+    TenyearMieji() : OneCardViewAsSkill("tenyearmieji")
+    {
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        return to_select->isKindOf("Weapon") || (to_select->isKindOf("TrickCard") && to_select->isBlack());
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("TenyearMiejiCard");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        TenyearMiejiCard *card = new TenyearMiejiCard;
+        card->addSubcard(originalCard);
+        return card;
+    }
+};
+
+class TenyearMiejiDiscard : public ViewAsSkill
+{
+public:
+    TenyearMiejiDiscard() : ViewAsSkill("tenyearmiejidiscard")
+    {
+
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern == "@@tenyearmiejidiscard!";
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
+    {
+        if (Self->isJilei(to_select))
+            return false;
+
+        if (selected.length() == 0)
+            return true;
+        else if (selected.length() == 1) {
+            if (selected.first()->getTypeId() == Card::TypeTrick)
+                return false;
+            else
+                return to_select->getTypeId() != Card::TypeTrick;
+        } else
+            return false;
+
+        return false;
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        bool ok = false;
+        if (cards.length() == 1)
+            ok = cards.first()->getTypeId() == Card::TypeTrick;
+        else if (cards.length() == 2) {
+            ok = true;
+            foreach (const Card *c, cards) {
+                if (c->getTypeId() == Card::TypeTrick) {
+                    ok = false;
+                    break;
+                }
+            }
+        }
+
+        if (!ok)
+            return NULL;
+
+        DummyCard *dummy = new DummyCard;
+        dummy->addSubcards(cards);
+        return dummy;
     }
 };
 
@@ -1862,6 +2100,11 @@ JXTP2Package::JXTP2Package()
     tenyear_zhuhuan->addSkill(new TenyearFenli);
     tenyear_zhuhuan->addSkill(new TenyearPingkou);
 
+    General *tenyear_liru = new General(this, "tenyear_liru", "qun", 3);
+    tenyear_liru->addSkill("juece");
+    tenyear_liru->addSkill(new TenyearFencheng);
+    tenyear_liru->addSkill(new TenyearMieji);
+
     General *tenyear_chengong = new General(this, "tenyear_chengong", "qun", 3);
     tenyear_chengong->addSkill(new TenyearMingce);
     tenyear_chengong->addSkill("zhichi");
@@ -1875,9 +2118,11 @@ JXTP2Package::JXTP2Package()
     addMetaObject<TenyearQinwangCard>();
     addMetaObject<TenyearXiansiCard>();
     addMetaObject<TenyearXiansiSlashCard>();
+    addMetaObject<TenyearFenchengCard>();
+    addMetaObject<TenyearMiejiCard>();
     addMetaObject<TenyearMingceCard>();
 
-    skills << new TenyearJianyan << new TenyearXiansiSlashViewAsSkill;
+    skills << new TenyearJianyan << new TenyearXiansiSlashViewAsSkill << new TenyearMiejiDiscard;
 }
 
 ADD_PACKAGE(JXTP2)
