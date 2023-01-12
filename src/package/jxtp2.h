@@ -105,6 +105,25 @@ public:
     const Card *validate(CardUseStruct &cardUse) const;
 };
 
+class TenyearFenchengCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearFenchengCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onEffect(const CardEffectStruct &effect) const;
+};
+
+class TenyearMiejiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearMiejiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
 class TenyearMingceCard : public SkillCard
 {
     Q_OBJECT
