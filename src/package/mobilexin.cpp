@@ -175,6 +175,8 @@ public:
             int n = room->getTag("mobilexincunsi_damage_" + damage.card->toString()).toInt();
             room->removeTag("mobilexincunsi_damage_" + damage.card->toString());
 
+            if (n <= 0) return false;
+
             LogMessage log;
             log.type = "#MobileXinCunsiDamage";
             log.from = damage.from;
