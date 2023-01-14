@@ -1007,6 +1007,149 @@ public:
     }
 };
 
+class TenyearFuning : public TriggerSkill
+{
+public:
+    TenyearFuning() : TriggerSkill("tenyearfuning")
+    {
+        events << CardUsed << CardResponded;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        const Card *c = NULL;
+        if (event == CardUsed)
+            c = data.value<CardUseStruct>().card;
+        else {
+            CardResponseStruct res = data.value<CardResponseStruct>();
+            if (!res.m_isUse) return false;
+            c = res.m_card;
+        }
+        if (!c || c->isKindOf("SkillCard")) return false;
+
+        int mark = player->getMark("&tenyearfuningUsed-Clear") + 1;
+        if (!player->askForSkillInvoke(this, "tenyearfuning:" + QString::number(mark))) return false;
+        player->peiyin(this);
+
+        player->drawCards(2, objectName());
+        room->addPlayerMark(player, "&tenyearfuningUsed-Clear");
+        //if (!player->canDiscard(player, "he")) return false;
+        if (player->isNude()) return false;
+        mark = player->getMark("&tenyearfuningUsed-Clear");
+        room->askForDiscard(player, objectName(), mark, mark, false, true);
+        return false;
+    }
+};
+
+TenyearBingjiCard::TenyearBingjiCard()
+{
+    target_fixed = true;
+}
+
+void TenyearBingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    if (source->isKongcheng()) return;
+
+    QString suit = source->getHandcards().first()->getSuitString();
+    QString _char = suit + "_char";
+
+    room->showAllCards(source);
+    room->addPlayerMark(source, QString("tenyearbingji_%1-PlayClear").arg(suit));
+
+    QStringList suits;
+    foreach (QString mark, source->getMarkNames()) {
+        if (!mark.startsWith("&tenyearbingjiSuit") || !mark.endsWith("-PlayClear") || source->getMark(mark) <= 0) continue;
+        suits = mark.split("+");
+        suits.removeOne("&tenyearbingjiSuit");
+        room->setPlayerMark(source, mark, 0);
+        break;
+    }
+    if (!suits.contains(_char))
+        suits << _char;
+    _char = suits.join("+");
+    room->setPlayerMark(source, "&tenyearbingjiSuit+" + _char + "-PlayClear", 1);
+
+    bool _slash = false, _peach = false;
+    Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->setSkillName("_tenyearbingji");
+    slash->deleteLater();
+    Peach *peach = new Peach(Card::NoSuit, 0);
+    peach->setSkillName("_tenyearbingji");
+    peach->deleteLater();
+
+    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+        if (!source->isLocked(slash) && source->canSlash(p, slash))
+            _slash = true;
+        if (!source->isLocked(peach) && p->isWounded() && !source->isProhibited(p, peach))
+            _peach = true;
+        if (_peach && _slash)
+            break;
+    }
+
+    QStringList choices;
+    if (_slash)
+        choices << "slash";
+    if (_peach)
+        choices << "peach";
+    if (choices.isEmpty()) return;
+
+    QString choice = room->askForChoice(source, "tenyearbingji", choices.join("+"));
+
+    QList<ServerPlayer *> targets;
+
+    if (choice == "slash") {
+        if (source->isLocked(slash)) return;
+        foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+            if (source->canSlash(p, slash))
+                targets << p;
+        }
+        if (targets.isEmpty()) return;
+        if (room->askForUseCard(source, "@@tenyearbingji!", "@tenyearbingji:slash")) return;
+        ServerPlayer *t = targets.at(qrand() % targets.length());
+        room->useCard(CardUseStruct(slash, source, t));
+    } else {
+        if (source->isLocked(peach)) return;
+        foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+            if (p->isWounded() && !source->isProhibited(p, peach))
+                targets << p;
+        }
+        if (targets.isEmpty()) return;
+        ServerPlayer *t = room->askForPlayerChosen(source, targets, "tenyearbingji", "@tenyearbingji:peach");
+        room->useCard(CardUseStruct(peach, source, t));
+    }
+}
+
+class TenyearBingji : public ZeroCardViewAsSkill
+{
+public:
+    TenyearBingji() : ZeroCardViewAsSkill("tenyearbingji")
+    {
+        response_pattern = "@@tenyearbingji!";
+    }
+
+    const Card *viewAs() const
+    {
+        if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
+            return new TenyearBingjiCard;
+
+        Slash *slash = new Slash(Card::NoSuit, 0);
+        slash->setSkillName("_tenyearbingji");
+        return slash;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        if (player->isKongcheng()) return false;
+        QString suit = player->getHandcards().first()->getSuitString();
+        if (player->getMark(QString("tenyearbingji_%1-PlayClear").arg(suit)) > 0) return false;
+        foreach (const Card *c, player->getHandcards()) {
+            if (c->getSuitString() != suit)
+                return false;
+        }
+        return true;
+    }
+};
+
 FupingCard::FupingCard()
 {
     mute = true;
@@ -5788,6 +5931,10 @@ SP6Package::SP6Package()
     related_skills.insertMulti("tongxie", "#luochong-record");
     related_skills.insertMulti("tongxie", "#luochong-target");
 
+    General *tenyear_zhaoyanw = new General(this, "tenyear_zhaoyanw", "wei", 3);
+    tenyear_zhaoyanw->addSkill(new TenyearFuning);
+    tenyear_zhaoyanw->addSkill(new TenyearBingji);
+
     General *xiahoulingnv = new General(this, "xiahoulingnv", "wei", 4, false);
     xiahoulingnv->addSkill(new Fuping);
     xiahoulingnv->addSkill(new FupingArea);
@@ -5958,6 +6105,7 @@ SP6Package::SP6Package()
     addMetaObject<QianlongCard>();
     addMetaObject<XiaowuCard>();
     addMetaObject<ShawuCard>();
+    addMetaObject<TenyearBingjiCard>();
     addMetaObject<FupingCard>();
     addMetaObject<WeilieCard>();
     addMetaObject<TuoxianCard>();
