@@ -41,6 +41,15 @@ public:
     void use(Room *, ServerPlayer *, QList<ServerPlayer *> &) const;
 };
 
+class TenyearBingjiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearBingjiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
 class FupingCard : public SkillCard
 {
     Q_OBJECT
