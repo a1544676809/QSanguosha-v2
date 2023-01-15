@@ -1674,7 +1674,6 @@ public:
     {
         if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Play || !player->hasSkill(this)) return false;
-            Room *room = player->getRoom();
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             if (player->getChangeSkillState("longnu") <= 1) {
                 room->setPlayerFlag(player, "longnu1");
