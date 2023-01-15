@@ -72,7 +72,7 @@ BiejunCard::BiejunCard()
 
 bool BiejunCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select != Self && to_select->getMark("biejunTarget-PlayClear") <= 0;
+    return targets.isEmpty() && to_select != Self && to_select->getMark("biejunTarget-PlayClear") <= 0 && to_select->hasSkill("biejun");
 }
 
 void BiejunCard::onEffect(const CardEffectStruct &effect) const
