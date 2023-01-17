@@ -1764,7 +1764,7 @@ public:
             int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
             if (n > 0)
                 room->recover(liaohua, RecoverStruct(liaohua, NULL, n));
-            foreach(ServerPlayer *p, room->getAlivePlayers()) {
+            foreach(ServerPlayer *p, room->getOtherPlayers(liaohua)) {
                 if (p->getHp() >= liaohua->getHp())
                     return false;
             }
