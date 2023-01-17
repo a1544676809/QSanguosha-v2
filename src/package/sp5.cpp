@@ -5733,6 +5733,7 @@ public:
             name = "slash";
         }
 
+        t->tag["JinZhefuForAI"] = pattern;
         if (room->askForDiscard(t, objectName(), 1, 1, true, false, "@jinzhefu-discard:" + player->objectName() + "::" + name, pattern))
             return false;
         room->damage(DamageStruct(objectName(), player, t));
