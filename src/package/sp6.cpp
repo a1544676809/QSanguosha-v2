@@ -2371,6 +2371,10 @@ public:
         QList<ServerPlayer *> targets = use.to;
         if (targets.contains(player))
             targets.removeOne(player);
+        foreach (ServerPlayer *p, targets) {
+            if (p->isDead())
+                targets.removeOne(p);
+        }
         if (targets.isEmpty()) return false;
         ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@dunxi-target", true, true);
         if (!t) return false;
