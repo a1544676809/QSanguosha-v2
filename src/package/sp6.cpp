@@ -2370,7 +2370,7 @@ public:
         if (!use.card->isDamageCard() || use.card->isKindOf("SkillCard") || use.card->isKindOf("DelayedTrick")) return false;
         QList<ServerPlayer *> targets = use.to;
         foreach (ServerPlayer *p, targets) {
-            if (p->isDead() || p = player)
+            if (p->isDead() || p == player)
                 targets.removeOne(p);
         }
         if (targets.isEmpty()) return false;
