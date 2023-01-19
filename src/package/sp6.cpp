@@ -2369,10 +2369,8 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isDamageCard() || use.card->isKindOf("SkillCard") || use.card->isKindOf("DelayedTrick")) return false;
         QList<ServerPlayer *> targets = use.to;
-        if (targets.contains(player))
-            targets.removeOne(player);
         foreach (ServerPlayer *p, targets) {
-            if (p->isDead())
+            if (p->isDead() || p = player)
                 targets.removeOne(p);
         }
         if (targets.isEmpty()) return false;
