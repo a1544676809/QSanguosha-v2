@@ -3086,6 +3086,7 @@ public:
 
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), data);
                 if (choice == "cancel") continue;
+
                 if (choice.startsWith("lose")) {
                     LogMessage log;
                     log.type = "#InvokeSkill";
@@ -3098,6 +3099,8 @@ public:
                 } else {
                     if (!room->askForCard(p, "^BasicCard", "@zengou-discard", data, objectName()))
                         continue;
+                    else
+                        p->peiyin(this);
                 }
 
                 room->setTag("zengou_" + jink->toString(), true);
