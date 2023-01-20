@@ -2687,7 +2687,10 @@ public:
             log.to << current;
             log.arg = QString::number(length);
             log.card_str = IntList2StringList(cards).join("+");
-            room->sendLog(log);
+            room->sendLog(log, p);
+
+            log.type = "#SushouWatch";
+            room->sendLog(log, room->getOtherPlayers(p, true));
 
             length = qMin(length, p->getLostHp());
             room->notifyMoveToPile(p, cards, objectName(), Player::PlaceHand, true);
@@ -5043,7 +5046,7 @@ public:
         Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || !p->canPindian(player)) continue;
+            if (p->isDead() || !p->hasSkill(this) || !p->canPindian(player) || p->getHandcardNum() > p->getHp()) continue;
             if (!p->askForSkillInvoke(this, player)) continue;
             p->peiyin(this);
 
