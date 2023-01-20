@@ -4647,7 +4647,9 @@ public:
             if (targets.isEmpty()) return false;
 
             QString prompt = QString("@yhqupai-target:%1::%2").arg(use.card->objectName()).arg(mark);
+            player->tag["YHQupaiData"] = data;
             QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, objectName(), 0, mark, prompt);
+            player->tag.remove("YHQupaiData");
             if (adds.isEmpty()) return false;
 
             LogMessage log;
