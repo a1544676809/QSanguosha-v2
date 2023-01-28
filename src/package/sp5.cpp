@@ -4627,15 +4627,15 @@ void LieyiCard::onEffect(const CardEffectStruct &effect) const
             room->throwCard(&dis, reason, NULL);
         }
 
-        if (to->hasFlag("lieyi_dying")) {
-            room->setPlayerFlag(to, "-lieyi_dying");
+        if (to->getMark("lieyi_dying-Keep") > 0) {
+            room->setPlayerMark(to, "lieyi_dying-Keep", 0);
             return;
         }
         room->loseHp(HpLostStruct(from, 1, "lieyi", from));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-            room->setPlayerFlag(to, "-lieyi_dying");
+            room->setPlayerMark(to, "lieyi_dying-Keep", 0);
         throw triggerEvent;
     }
 }
@@ -4683,7 +4683,7 @@ public:
         ServerPlayer *dy = dying.who;
         if (!dy || dy->isDead() || !dying.damage || !dying.damage->card) return false;
         if (!dying.damage->card->hasFlag("lieyi_use_card")) return false;
-        room->setPlayerFlag(dy, "lieyi_dying");
+        room->addPlayerMark(dy, "lieyi_dying-Keep");
         return false;
     }
 };
