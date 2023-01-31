@@ -365,7 +365,7 @@ public:
         foreach (ServerPlayer *jw, room->getOtherPlayers(player)) {
             if (!use.to.contains(player)) return false;
             if (jw->isDead() || !jw->hasSkill(this) || use.to.contains(jw)) continue;
-            if (jw == use.from || !jw->inMyAttackRange(player) || jw->getMark("mobileyanzhenting_used-Clear") > 0) continue;
+            if (!use.from || jw == use.from || !jw->inMyAttackRange(player) || jw->getMark("mobileyanzhenting_used-Clear") > 0) continue;
             if (use.card->isKindOf("DelayedTrick") && jw->containsTrick(use.card->objectName())) continue;
             if (!jw->askForSkillInvoke(this, "mobileyanzhenting_replace:" + player->objectName() + "::" + use.card->objectName())) continue;
             room->addPlayerMark(jw, "mobileyanzhenting_used-Clear");
