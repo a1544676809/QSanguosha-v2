@@ -1558,6 +1558,8 @@ void WeilieCard::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
     room->recover(to, RecoverStruct(from));
+    if (to->getHp() < to->getMaxHp())
+        to->drawCards(1, "weilie");
 }
 
 class WeilieVS : public OneCardViewAsSkill
@@ -6022,9 +6024,11 @@ class Douzhen : public TriggerSkill
 public:
     Douzhen() : TriggerSkill("douzhen")
     {
-        events << EventPhaseStart << CardsMoveOneTime << EventPhaseChanging << CardUsed << CardResponded;
+        events << EventPhaseStart << CardsMoveOneTime << EventPhaseChanging << CardUsed << CardResponded
+               << EventAcquireSkill << EventLoseSkill;
         change_skill = true;
         frequency = Compulsory;
+        waked_skills = "#douzhen-target";
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -6045,7 +6049,7 @@ public:
             if (player->getPhase() != Player::RoundStart || !player->hasSkill(this)) return false;
             int n = player->getChangeSkillState("douzhen");
             foreach (int id, player->handCards()) {
-                const Card *c = Sanguosha->getCard(id);
+                const Card *c = Sanguosha->getEngineCard(id);
                 if (!c->isKindOf("BasicCard")) continue;
                 if (c->isBlack() && n <= 1) {
                     Duel *duel = new Duel(c->getSuit(), c->getNumber());
@@ -6071,7 +6075,7 @@ public:
                     player->getPhase() != Player::NotActive) {
                 int n = player->getChangeSkillState("douzhen");
                 foreach (int id, player->handCards()) {
-                    const Card *c = Sanguosha->getCard(id);
+                    const Card *c = Sanguosha->getEngineCard(id);
                     if (!c->isKindOf("BasicCard")) continue;
                     if (c->isBlack() && n <= 1) {
                         Duel *duel = new Duel(c->getSuit(), c->getNumber());
@@ -6088,10 +6092,109 @@ public:
                     }
                 }
             }
+        } else if (event == EventAcquireSkill) {
+            if (data.toString() != objectName() || !player->hasSkill(this) || player->getPhase() == Player::NotActive) return false;
+            int n = player->getChangeSkillState("douzhen");
+            foreach (int id, player->handCards()) {
+                const Card *c = Sanguosha->getEngineCard(id);
+                if (!c->isKindOf("BasicCard")) continue;
+                if (c->isBlack() && n <= 1) {
+                    Duel *duel = new Duel(c->getSuit(), c->getNumber());
+                    duel->setSkillName("douzhen");
+                    WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                    card->takeOver(duel);
+                    room->notifyUpdateCard(player, id, card);
+                } else if (c->isRed() && n >= 2) {
+                    Slash *slash = new Slash(c->getSuit(), c->getNumber());
+                    slash->setSkillName("douzhen");
+                    WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                    card->takeOver(slash);
+                    room->notifyUpdateCard(player, id, card);
+                }
+            }
+        } else if (event == EventLoseSkill) {
+            if (data.toString() != objectName() || player->hasSkill(this)) return false;
+            room->filterCards(player, player->getCards("he"), true);
         } else {
+            if (player->getPhase() == Player::NotActive) return false;
 
+            const Card *c = NULL;
+            if (event == CardUsed)
+                c = data.value<CardUseStruct>().card;
+            else
+                c = data.value<CardResponseStruct>().m_card;
+            if (!c || c->isKindOf("SkillCard")) return false;
+
+            if (c->isKindOf("Duel") && c->getSkillName() == objectName() && event == CardUsed) {
+                room->setChangeSkillState(player, objectName(), 2);
+                foreach (int id, player->handCards()) {
+                    const Card *c = Sanguosha->getEngineCard(id);
+                    if (!c->isKindOf("BasicCard")) continue;
+                    if (c->isRed()) {
+                        Slash *slash = new Slash(c->getSuit(), c->getNumber());
+                        slash->setSkillName("douzhen");
+                        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                        card->takeOver(slash);
+                        room->notifyUpdateCard(player, id, card);
+                    } else if (c->isBlack()) {
+                        QList<const Card *> cards;
+                        cards << c;
+                        room->filterCards(player, cards, true);
+                    }
+                }
+                foreach (ServerPlayer *p, data.value<CardUseStruct>().to) {
+                    if (player->isDead()) return false;
+                    if (p->isNude()) continue;
+                    int id = room->askForCardChosen(player, p, "he", objectName());
+                    room->obtainCard(player, id, false);
+                }
+            } else if (c->isKindOf("Slash") && (c->getSkillName() == objectName() || c->hasFlag("douzhen_used_slash"))) {
+                room->setChangeSkillState(player, objectName(), 1);
+
+                if (event == CardUsed) {
+                    CardUseStruct use = data.value<CardUseStruct>();
+                    if (use.m_addHistory) {
+                        use.m_addHistory = false;
+                        room->addPlayerHistory(player, use.card->getClassName(), -1);
+                        data = QVariant::fromValue(use);
+                    }
+                }
+
+                foreach (int id, player->handCards()) {
+                    const Card *c = Sanguosha->getEngineCard(id);
+                    if (!c->isKindOf("BasicCard")) continue;
+                    if (c->isBlack()) {
+                        Duel *duel = new Duel(c->getSuit(), c->getNumber());
+                        duel->setSkillName("douzhen");
+                        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                        card->takeOver(duel);
+                        room->notifyUpdateCard(player, id, card);
+                    } else if (c->isRed()) {
+                        QList<const Card *> cards;
+                        cards << c;
+                        room->filterCards(player, cards, true);
+                    }
+                }
+            }
         }
         return false;
+    }
+};
+
+class DouzhenTargetMod : public TargetModSkill
+{
+public:
+    DouzhenTargetMod() : TargetModSkill("#douzhen-target")
+    {
+        change_skill = true;
+    }
+
+    int getResidueNum(const Player *, const Card *c, const Player *) const
+    {
+        if (c->getSkillName() == "douzhen" || c->hasFlag("douzhen_used_slash"))
+            return 1000;
+        else
+            return 0;
     }
 };
 
@@ -6310,6 +6413,10 @@ SP6Package::SP6Package()
     chenjiao->addSkill(new Xieshou);
     chenjiao->addSkill(new Qingyan);
     chenjiao->addSkill(new Qizi);
+
+    General *liyixiejing = new General(this, "liyixiejing", "wu", 4);
+    liyixiejing->addSkill(new Douzhen);
+    liyixiejing->addSkill(new DouzhenTargetMod);
 
     addMetaObject<QianlongCard>();
     addMetaObject<XiaowuCard>();
