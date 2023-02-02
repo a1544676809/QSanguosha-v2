@@ -257,10 +257,10 @@ public:
     {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
         if (change.to != Player::NotActive) return false;
-        foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (player->isDead()) return false;
-            if (p->isDead() || !player->isKongcheng()) continue;
-            if (!p->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
+            if (p->isDead() || !p->hasSkill(this) || !player->isKongcheng()) continue;
+            if (!p->askForSkillInvoke(this, player)) continue;
             p->peiyin(this);
             player->drawCards(2, objectName());
             room->loseHp(HpLostStruct(p, 1, objectName(), p));
