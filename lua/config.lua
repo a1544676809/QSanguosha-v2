@@ -122,6 +122,7 @@ config = {
 		"Yitian",
 		"Wisdom",
 		"Yinhu",
+		"Maotu",
 		"Test"
 	},
 
