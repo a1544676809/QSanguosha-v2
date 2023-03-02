@@ -168,7 +168,8 @@ SOURCES += \
     src/package/guo.cpp \
 	src/package/jie.cpp \
 	src/package/yue.cpp \
-	src/package/yinhu.cpp
+	src/package/yinhu.cpp \
+	src/package/maotu.cpp
 
 HEADERS += \
     src/client/aux-skills.h \
@@ -324,7 +325,8 @@ HEADERS += \
     src/package/guo.h \
 	src/package/jie.h \
 	src/package/yue.h \
-	src/package/yinhu.h
+	src/package/yinhu.h \
+	src/package/maotu.h
 
 FORMS += \
     src/dialog/cardoverview.ui \
