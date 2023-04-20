@@ -43,7 +43,7 @@ struct DamageStruct
 struct HpLostStruct
 {
     HpLostStruct();
-    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = QString(), ServerPlayer *from = NULL, bool ignore_hujia = false);
+    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = QString(), ServerPlayer *from = NULL, bool ignore_hujia = true);
 
     ServerPlayer *from;
     ServerPlayer *to;
