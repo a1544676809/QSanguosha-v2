@@ -6051,7 +6051,8 @@ public:
             if (player->getMark(objectName()) <= 0) return false;
             if (damage.to->isDead()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(HpLostStruct(damage.to, damage.damage, "tenyearjueqing", player, damage.ignore_hujia));
+            //room->loseHp(HpLostStruct(damage.to, damage.damage, "tenyearjueqing", player, damage.ignore_hujia));
+            room->loseHp(HpLostStruct(damage.to, damage.damage, "tenyearjueqing", player));
             return true;
         }
         return false;
