@@ -487,7 +487,8 @@ public:
         room->sortByActionOrder(players);
         ServerPlayer *player = players.first();
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), damage.from, damage.ignore_hujia));
+        //room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), damage.from, damage.ignore_hujia));
+        room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), damage.from));
         return true;
     }
 };
