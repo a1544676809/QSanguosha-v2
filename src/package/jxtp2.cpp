@@ -1937,7 +1937,7 @@ void TenyearMingceCard::onEffect(const CardEffectStruct &effect) const
     QList<ServerPlayer *> targets;
     if (Slash::IsAvailable(effect.to)) {
         foreach (ServerPlayer *p, room->getOtherPlayers(effect.to)) {
-            if (effect.to->canSlash(p))
+            if (effect.to->canSlash(p, false))
                 targets << p;
         }
     }
@@ -1948,6 +1948,7 @@ void TenyearMingceCard::onEffect(const CardEffectStruct &effect) const
     if (!targets.isEmpty() && effect.from->isAlive()) {
         target = room->askForPlayerChosen(effect.from, targets, "tenyearmingce", "@dummy-slash2:" + effect.to->objectName());
         target->setFlags("TenyearMingceTarget"); // For AI
+        room->doAnimate(1, effect.to->objectName(), target->objectName());
 
         LogMessage log;
         log.type = "#CollateralSlash";
