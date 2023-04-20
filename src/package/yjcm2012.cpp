@@ -216,8 +216,12 @@ public:
     {
         if (player->isKongcheng())
             return false;
-        else
-            return !player->hasUsed("QiceCard");
+        else {
+            if (player->getMark("&tenyearzhiyu_buff") <= 0)
+                return !player->hasUsed("QiceCard");
+            else
+                return player->usedTimes("QiceCard") < 1 + player->getMark("&tenyearzhiyu_buff");
+        }
     }
 };
 
