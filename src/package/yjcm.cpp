@@ -1213,7 +1213,8 @@ public:
         if (damage.from == zhangchunhua) {
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(zhangchunhua, objectName());
-            room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), zhangchunhua, damage.ignore_hujia));
+            //room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), zhangchunhua, damage.ignore_hujia));
+            room->loseHp(HpLostStruct(damage.to, damage.damage, objectName(), zhangchunhua));
 
             return true;
         }
