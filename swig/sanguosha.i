@@ -570,7 +570,7 @@ struct DamageStruct {
 struct HpLostStruct
 {
 	HpLostStruct();
-    HpLostStruct(ServerPlayer *to, int lose = 1, const char *reason = NULL, ServerPlayer *from = NULL, bool ignore_hujia = false);
+    HpLostStruct(ServerPlayer *to, int lose = 1, const char *reason = NULL, ServerPlayer *from = NULL, bool ignore_hujia = true);
     ServerPlayer *from;
     ServerPlayer *to;
     QString reason;
@@ -1305,7 +1305,7 @@ public:
     void clearCardFlag(int card_id, ServerPlayer *who = NULL);
     void useCard(const CardUseStruct &card_use, bool add_history = false);
     void damage(const DamageStruct &data);
-    void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = false, ServerPlayer *from = NULL, const char *reason = NULL);
+    void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const char *reason = NULL);
 	void loseHp(const HpLostStruct &data);
 	void changePlayerMaxHp(ServerPlayer *player, int change = 1, const char *reason = NULL);
     void loseMaxHp(ServerPlayer *victim, int lose = 1, const char *reason = NULL);
