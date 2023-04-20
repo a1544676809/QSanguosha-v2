@@ -100,7 +100,7 @@ MarkStruct::MarkStruct()
 }
 
 HpLostStruct::HpLostStruct()
-    : from(NULL), to(NULL), reason(QString()), lose(1), ignore_hujia(false)
+    : from(NULL), to(NULL), reason(QString()), lose(1), ignore_hujia(true)
 {
 }
 
