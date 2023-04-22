@@ -691,17 +691,19 @@ struct DeathStruct {
 };
 
 struct RecoverStruct {
-    RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1);
-
+    RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1, const char *reason = NULL);
+	RecoverStruct(const char *reason, ServerPlayer *who = NULL, int recover = 1);
+	
     int recover;
     ServerPlayer *who;
     const Card *card;
+	QString reason;
 };
 
 struct MaxHpStruct
 {
     MaxHpStruct();
-    MaxHpStruct(ServerPlayer *who, int change, const QString &reason = QString());
+    MaxHpStruct(ServerPlayer *who, int change, const char *reason = NULL);
 
     ServerPlayer *who;
     int change;
