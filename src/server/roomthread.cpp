@@ -89,8 +89,13 @@ DeathStruct::DeathStruct()
 {
 }
 
-RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover)
-    : recover(recover), who(who), card(card)
+RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover, const QString &reason)
+    : recover(recover), who(who), card(card), reason(reason)
+{
+}
+
+RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recover)
+    : recover(recover), who(who), reason(reason)
 {
 }
 
