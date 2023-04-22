@@ -7038,7 +7038,7 @@ void Room::makeDamage(const QString &source, const QString &target, QSanProtocol
         loseMaxHp(targetPlayer, point, "cheat");
         return;
     } else if (nature == S_CHEAT_HP_RECOVER) {
-        recover(targetPlayer, RecoverStruct(sourcePlayer, NULL, point));
+        recover(targetPlayer, RecoverStruct(sourcePlayer, NULL, point, "cheat"));
         return;
     } else if (nature == S_CHEAT_MAX_HP_RESET) {
         setPlayerProperty(targetPlayer, "maxhp", point);
