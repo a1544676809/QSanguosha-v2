@@ -223,6 +223,14 @@ public:
                 return player->usedTimes("QiceCard") < 1 + player->getMark("&tenyearzhiyu_buff");
         }
     }
+
+    int getEffectIndex(const ServerPlayer *player, const Card *) const
+    {
+        int index = qrand() % 2 + 1;
+        if (player->isJieGeneral())
+            index += 2;
+        return index;
+    }
 };
 
 class Zhiyu : public MasochismSkill
