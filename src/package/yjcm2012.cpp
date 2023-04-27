@@ -217,10 +217,10 @@ public:
         if (player->isKongcheng())
             return false;
         else {
-            if (player->getMark("&tenyearzhiyu_buff") <= 0)
+            if (player->getMark("SkillDescriptionArg1_tenyearzhiyu") <= 1)
                 return !player->hasUsed("QiceCard");
             else
-                return player->usedTimes("QiceCard") < 1 + player->getMark("&tenyearzhiyu_buff");
+                return player->usedTimes("QiceCard") < player->getMark("SkillDescriptionArg1_tenyearzhiyu");
         }
     }
 
