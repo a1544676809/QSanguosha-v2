@@ -1771,6 +1771,7 @@ void TiansuanDialog::popup()
     }
 
     QStringList choices;
+
     if (objectName() == "tiansuan") {
         for (int i = 0; i < 6; i++)
             choices << QString::number(i);
@@ -1802,6 +1803,15 @@ void TiansuanDialog::popup()
             if (trick >= 0)
                 choices << "trick=" + tname;
         }
+    } else if (objectName() == "mtjieli") {
+        foreach (const Card *c, Self->getHandcards()) {
+            if (c->isRed() && !choices.contains("red"))
+                choices << "red";
+            else if (c->isBlack() && !choices.contains("black"))
+                choices << "black";
+            if (choices.length() >= 2)
+                break;
+        }
     } else {
         if (tiansuan_choices.isEmpty()) return;
         QStringList tiansuan_choices_list = tiansuan_choices.split(",");
@@ -1812,6 +1822,7 @@ void TiansuanDialog::popup()
     }
 
     if (choices.isEmpty()) return;
+
     foreach (QString choice, choices) {
         QAbstractButton *button = createChoiceButton(choice);
         button->setEnabled(true);
