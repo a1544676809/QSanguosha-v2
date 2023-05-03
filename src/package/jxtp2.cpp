@@ -2116,11 +2116,11 @@ public:
             log.arg2 = "qice";
             room->sendLog(log);
 
-            room->setPlayerMark(player, "SkillDescriptionArg1_tenyearzhiyu", mark + 1);
+            room->setPlayerMark(player, "SkillDescriptionArg1_qice", mark + 1);
             room->changeTranslation(player, "qice", 1);
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->setPlayerMark(player, "SkillDescriptionArg1_tenyearzhiyu", 0);
+            room->setPlayerMark(player, "SkillDescriptionArg1_qice", 0);
             room->changeTranslation(player, "qice", 2);
         }
         return false;
