@@ -97,6 +97,7 @@ RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover, c
 RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recover)
     : recover(recover), who(who), reason(reason)
 {
+    this->card = NULL;
 }
 
 MarkStruct::MarkStruct()
