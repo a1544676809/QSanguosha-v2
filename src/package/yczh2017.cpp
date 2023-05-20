@@ -1474,7 +1474,7 @@ public:
         while (!ids.isEmpty()) {
             int id = room->askForAG(start_player, ids, false, objectName());
             ids.removeOne(id);
-            //room->takeAG(start_player, id, true); hui ka pai
+            //room->takeAG(start_player, id, true); //牌会卡住
             if (start_player != player)
                 room->obtainCard(start_player, id, true);
             if (ids.isEmpty()) break;
