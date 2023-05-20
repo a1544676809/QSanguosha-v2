@@ -270,7 +270,7 @@ void TenyearRendeCard::onEffect(const CardEffectStruct &effect) const
         card->setSkillName("_tenyearrende");
         if (card->targetFixed()) {
             if (!effect.from->askForSkillInvoke("tenyearrende", QString("tenyearrende:%1").arg(name), false)) return;
-            room->useCard(CardUseStruct(card, effect.from, effect.from));
+            room->useCard(CardUseStruct(card, effect.from, effect.from), true);
         } else
             room->askForUseCard(effect.from, "@@tenyearrende", "@tenyearrende:" + name);
     }
