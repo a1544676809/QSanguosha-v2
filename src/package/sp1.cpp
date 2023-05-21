@@ -84,7 +84,7 @@ int GusheCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *car
     room->sendLog(log);
 
     JsonArray arg;
-    arg << QSanProtocol::S_GAME_EVENT_REVEAL_PINDIAN << objectName() << pindian_struct->from_card->getEffectiveId() << target->objectName()
+    arg << QSanProtocol::S_GAME_EVENT_REVEAL_PINDIAN << pindian_struct->from->objectName() << pindian_struct->from_card->getEffectiveId() << target->objectName()
         << pindian_struct->to_card->getEffectiveId() << pindian_struct->success << skill_name;
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 
