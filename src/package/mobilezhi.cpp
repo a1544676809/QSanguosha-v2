@@ -1107,10 +1107,9 @@ const Card *MobileZhiMiewuCard::validate(CardUseStruct &card_use) const
 
     QString to_yizan = user_string;
     if (user_string == "slash" && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        QStringList guhuo_list;
-        guhuo_list << "slash";
-        if (!Config.BanPackages.contains("maneuvering"))
-            guhuo_list << "normal_slash" << "thunder_slash" << "fire_slash";
+        QStringList guhuo_list = Sanguosha->getSlashNames();
+        if (guhuo_list.isEmpty())
+            guhuo_list << "slash";
         to_yizan = room->askForChoice(player, "mobilezhimiewu_slash", guhuo_list.join("+"));
     }
 
@@ -1143,14 +1142,13 @@ const Card *MobileZhiMiewuCard::validateInResponse(ServerPlayer *player) const
     if (user_string == "peach+analeptic") {
         QStringList guhuo_list;
         guhuo_list << "peach";
-        if (!Config.BanPackages.contains("maneuvering"))
+        if (Sanguosha->hasCard("analeptic"))
             guhuo_list << "analeptic";
         to_yizan = room->askForChoice(player, "mobilezhimiewu_saveself", guhuo_list.join("+"));
     } else if (user_string == "slash") {
-        QStringList guhuo_list;
-        guhuo_list << "slash";
-        if (!Config.BanPackages.contains("maneuvering"))
-            guhuo_list << "normal_slash" << "thunder_slash" << "fire_slash";
+        QStringList guhuo_list = Sanguosha->getSlashNames();
+        if (guhuo_list.isEmpty())
+            guhuo_list << "slash";
         to_yizan = room->askForChoice(player, "mobilezhimiewu_slash", guhuo_list.join("+"));
     } else
         to_yizan = user_string;
