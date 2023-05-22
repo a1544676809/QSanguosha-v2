@@ -67,17 +67,17 @@ public:
 
         if (event == HpChanged && num != player->getHp()) return false;
 
-        bool ok = false;
-
         if (event == CardsMoveOneTime) {
+            bool ok = false;
+
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to == player && move.to_place == Player::PlaceHand && num == player->getHandcardNum())
                 ok = true;
             else if (move.from == player && move.from_places.contains(Player::PlaceHand) && num == player->getHandcardNum())
                 ok = true;
-        }
 
-        if (!ok) return false;
+            if (!ok) return false;
+        }
 
         QStringList choices;
         int dis = 0;
