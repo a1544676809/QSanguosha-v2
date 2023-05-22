@@ -882,6 +882,23 @@ QGroupBox *GuhuoDialog::createLeft()
             c->setSkillName(object_name);
             layout->addWidget(createButton(c));
         }
+    } else if (objectName() == "mtzhihe") {
+        QList<int> ye = Self->getPile("yhjyye");
+        QStringList names;
+        foreach (int id, ye) {
+            const Card *card = Sanguosha->getCard(id);
+            if (!card->isKindOf("BasicCard")) continue;
+            QString name = card->objectName();
+            if (names.contains(name)) continue;
+            names << name;
+
+            Card *c = Sanguosha->cloneCard(name);
+            if (!c) continue;
+            c->setSkillName(object_name);
+            c->setParent(this);
+
+            layout->addWidget(createButton(c));
+        }
     } else {
         QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
         foreach (const Card *card, cards) {
@@ -932,6 +949,30 @@ QGroupBox *GuhuoDialog::createRight()
             if (!c || !c->isKindOf("TrickCard")) continue;
             c->setParent(this);
             c->setSkillName(object_name);
+            QVBoxLayout *layout;
+            if (c->isKindOf("DelayedTrick"))
+                layout = layout3;
+            else if (c->isKindOf("SingleTargetTrick"))
+                layout = layout1;
+            else
+                layout = layout2;
+            layout->addWidget(createButton(c));
+        }
+    } else if (objectName() == "mtzhihe") {
+        QList<int> ye = Self->getPile("yhjyye");
+        QStringList names;
+        foreach (int id, ye) {
+            const Card *card = Sanguosha->getCard(id);
+            if (!card->isKindOf("TrickCard")) continue;
+            QString name = card->objectName();
+            if (names.contains(name)) continue;
+            names << name;
+
+            Card *c = Sanguosha->cloneCard(name);
+            if (!c) continue;
+            c->setSkillName(object_name);
+            c->setParent(this);
+
             QVBoxLayout *layout;
             if (c->isKindOf("DelayedTrick"))
                 layout = layout3;
