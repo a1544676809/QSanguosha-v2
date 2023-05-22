@@ -889,14 +889,12 @@ QGroupBox *GuhuoDialog::createLeft()
             const Card *card = Sanguosha->getCard(id);
             if (!card->isKindOf("BasicCard")) continue;
             QString name = card->objectName();
-            if (names.contains(name)) continue;
-            names << name;
-
             Card *c = Sanguosha->cloneCard(name);
             if (!c) continue;
+            if (names.contains(name)) continue;
+            names << name;
             c->setSkillName(object_name);
             c->setParent(this);
-
             layout->addWidget(createButton(c));
         }
     } else {
@@ -965,11 +963,10 @@ QGroupBox *GuhuoDialog::createRight()
             const Card *card = Sanguosha->getCard(id);
             if (!card->isKindOf("TrickCard")) continue;
             QString name = card->objectName();
-            if (names.contains(name)) continue;
-            names << name;
-
             Card *c = Sanguosha->cloneCard(name);
             if (!c) continue;
+            if (names.contains(name)) continue;
+            names << name;
             c->setSkillName(object_name);
             c->setParent(this);
 
