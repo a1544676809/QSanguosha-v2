@@ -3566,6 +3566,9 @@ const Card *YizanCard::validate(CardUseStruct &card_use) const
         to_yizan = room->askForChoice(player, "yizan_slash", guhuo_list.join("+"));
     }
 
+    if (to_yizan == "normal_slash")
+        to_yizan = "slash";
+
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("yizan");
     use_card->addSubcards(getSubcards());
@@ -3591,6 +3594,9 @@ const Card *YizanCard::validateInResponse(ServerPlayer *player) const
         to_yizan = room->askForChoice(player, "yizan_slash", guhuo_list.join("+"));
     } else
         to_yizan = user_string;
+
+    if (to_yizan == "normal_slash")
+        to_yizan = "slash";
 
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("yizan");
