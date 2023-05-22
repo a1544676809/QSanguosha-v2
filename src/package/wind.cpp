@@ -771,6 +771,16 @@ bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
         return records.contains(card->objectName()) && !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
     }
 
+    if (objectName() == "mtzhihe") {
+        if (button_name == "normal_slash") return false;
+        if (Self->isCardLimited(card, Card::MethodUse, true) || !card->isAvailable(Self)) return false;
+        foreach (int id, Self->getPile("yhjyye")) {
+            if (Sanguosha->getCard(id)->objectName() == button_name)
+                return true;
+        }
+        return false;
+    }
+
     if (objectName().endsWith("jingong")) {
         QString property_name = objectName() + "_tricks";
         QStringList trick_names = Self->property(property_name.toStdString().c_str()).toString().split("+");
@@ -882,21 +892,6 @@ QGroupBox *GuhuoDialog::createLeft()
             c->setSkillName(object_name);
             layout->addWidget(createButton(c));
         }
-    } else if (objectName() == "mtzhihe") {
-        QList<int> ye = Self->getPile("yhjyye");
-        QStringList names;
-        foreach (int id, ye) {
-            const Card *card = Sanguosha->getCard(id);
-            if (!card->isKindOf("BasicCard")) continue;
-            QString name = card->objectName();
-            Card *c = Sanguosha->cloneCard(name);
-            if (!c) continue;
-            if (names.contains(name)) continue;
-            names << name;
-            c->setSkillName(object_name);
-            c->setParent(this);
-            layout->addWidget(createButton(c));
-        }
     } else {
         QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
         foreach (const Card *card, cards) {
@@ -947,29 +942,6 @@ QGroupBox *GuhuoDialog::createRight()
             if (!c || !c->isKindOf("TrickCard")) continue;
             c->setParent(this);
             c->setSkillName(object_name);
-            QVBoxLayout *layout;
-            if (c->isKindOf("DelayedTrick"))
-                layout = layout3;
-            else if (c->isKindOf("SingleTargetTrick"))
-                layout = layout1;
-            else
-                layout = layout2;
-            layout->addWidget(createButton(c));
-        }
-    } else if (objectName() == "mtzhihe") {
-        QList<int> ye = Self->getPile("yhjyye");
-        QStringList names;
-        foreach (int id, ye) {
-            const Card *card = Sanguosha->getCard(id);
-            if (!card->isKindOf("TrickCard")) continue;
-            QString name = card->objectName();
-            Card *c = Sanguosha->cloneCard(name);
-            if (!c) continue;
-            if (names.contains(name)) continue;
-            names << name;
-            c->setSkillName(object_name);
-            c->setParent(this);
-
             QVBoxLayout *layout;
             if (c->isKindOf("DelayedTrick"))
                 layout = layout3;
