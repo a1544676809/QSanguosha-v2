@@ -998,49 +998,161 @@ public:
 
     bool onPhaseChange(ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::RoundStart || player->isKongcheng() || player->getHandcardNum() > player->getHp()) return false;
+        if (player->getPhase() != Player::RoundStart || player->getHandcardNum() > player->getHp()) return false;
 
         Room *room = player->getRoom();
         ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@mtdianpei-invoke", true, true);
         if (!t) return false;
         player->peiyin(this);
 
-        room->giveCard(player, t, player->handCards(), objectName());
+        if (!player->isKongcheng())
+            t->addToPile(objectName(), player->handCards());
 
         if (player->isDead() || t->isDead()) return false;
         if (t->isNude() || player->getHandcardNum() >= player->getHp()) return false;
 
-        int num = t->getLostHp() + 1;
-        bool optional = player->getHandcardNum() < player->getHp();
-        QString prompt = QString("@mtdianpei-give:%1:%2").arg(player->objectName()).arg(num);
-        QString prompt2 = QString("@mtdianpei-give2:%1:%2").arg(player->objectName()).arg(num);
-        const Card *ex = room->askForExchange(t, objectName(), num, num, true, optional ? prompt : prompt2, optional);
+        int num = qMax(player->getLostHp(), 1), draw = qMax(player->getHp() - player->getHandcardNum(), 0);
+        QString prompt = QString("@mtdianpei-give:%1:%2:%3").arg(player->objectName()).arg(num).arg(draw);
+        const Card *ex = room->askForExchange(t, objectName(), num, num, true, prompt, true);
         if (!ex)
             player->drawCards(player->getHp() - player->getHandcardNum());
         else
             room->giveCard(t, player, ex, objectName());
         delete ex;
+
+        QList<int> pile = t->getPile(objectName());
+        if (t->isAlive() && !pile.isEmpty()) {  //偷懒处理成获得全部，不管是不是player扣置的
+            LogMessage log;
+            log.type = "$KuangbiGet";
+            log.from = t;
+            log.arg = objectName();
+            log.card_str = IntList2StringList(pile).join("+");
+            room->sendLog(log, t);
+
+            log.type = "#MTDianpeiGet";
+            log.from = player;
+            log.arg2 = QString::number(pile.length());
+            room->sendLog(log, room->getOtherPlayers(t));
+
+            DummyCard get(pile);
+            room->obtainCard(t, &get, false);
+        }
         return false;
     }
 };
 
-class MTRenyiVS : public ZeroCardViewAsSkill
+MTRenyiCard::MTRenyiCard()
 {
-public:
-    MTRenyiVS() : ZeroCardViewAsSkill("mtrenyi")
-    {
-        response_pattern = "@@mtrenyi";
+    will_throw = false;
+    target_fixed = true;
+    handling_method = Card::MethodNone;
+}
+
+bool MTRenyiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    int num = subcardsLength();
+    return targets.length() < num && to_select != Self;
+}
+
+bool MTRenyiCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return targets.length() == subcardsLength();
+}
+
+void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    room->setPlayerMark(source, "mtrenyiShowNum-Clear", 0);
+
+    QList<int> subcards = this->subcards;
+
+    try {
+        room->fillAG(subcards);
+        foreach (ServerPlayer *p, targets) {
+            if (subcards.isEmpty()) break;
+            if (p->isDead()) continue;
+            int id = room->askForAG(p, subcards, false, "mtrenyi");
+            subcards.removeOne(id);
+            room->takeAG(p, id, false);
+            //room->takeAG(p, id);  //用takeAG牌卡住了
+            room->obtainCard(p, id);
+        }
+        room->clearAG();
+    }
+    catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
+            room->clearAG();
     }
 
-    const Card *viewAs() const
+    if (source->isDead() || source->getPhase() == Player::NotActive) return;
+
+    QList<int> list = room->getAvailableCardList(source, "basic", "mtrenyi");
+    if (list.isEmpty()) return;
+
+    room->fillAG(list, source);
+    int id = room->askForAG(source, list, true, "mtrenyi", "@mtrenyi-use");
+    room->clearAG(source);
+    if (id < 0) return;
+
+    QString name = Sanguosha->getEngineCard(id)->objectName();
+    room->setPlayerMark(source, "mtrenyi_id-Clear", id + 1);
+    Card *card = Sanguosha->cloneCard(name);
+    if (!card) return;
+    card->deleteLater();
+    card->setSkillName("_mtrenyi");
+
+    if (card->targetFixed()) {
+        if (!source->askForSkillInvoke("mtrenyi", QString("mtrenyi_use:%1").arg(name), false)) return;
+        room->useCard(CardUseStruct(card, source, source));
+    } else
+        room->askForUseCard(source, "@@mtrenyi2", "@mtrenyi2:" + name, 2, Card::MethodUse, false);
+}
+
+class MTRenyiVS : public ViewAsSkill
+{
+public:
+    MTRenyiVS() : ViewAsSkill("mtrenyi")
     {
-        int id = Self->getMark("mtrenyi_id-Clear") - 1;
-        if (id < 0) return NULL;
-        QString name = Sanguosha->getEngineCard(id)->objectName();
-        Card *card = Sanguosha->cloneCard(name);
-        if (!card) return NULL;
-        card->setSkillName("_mtrenyi");
-        return card;
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *) const
+    {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern.endsWith("1")) {
+            int mark = Self->getMark("mtrenyiShowNum-Clear");
+            return selected.length() < mark;
+        }
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.startsWith("@@mtrenyi");
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern.endsWith("1")) {
+            if (cards.isEmpty() || cards.length() != Self->getMark("mtrenyiShowNum-Clear")) return NULL;
+            MTRenyiCard *c = new MTRenyiCard;
+            c->addSubcards(cards);
+            return c;
+        } else if (pattern.endsWith("2")) {
+            if (!cards.isEmpty()) return NULL;
+            int id = Self->getMark("mtrenyi_id-Clear") - 1;
+            if (id < 0) return NULL;
+            QString name = Sanguosha->getEngineCard(id)->objectName();
+            Card *card = Sanguosha->cloneCard(name);
+            if (!card) return NULL;
+            card->setSkillName("_mtrenyi");
+            return card;
+        }
+        return NULL;
     }
 };
 
@@ -1060,66 +1172,17 @@ public:
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to != player || move.to_place != Player::PlaceHand || !move.from_places.contains(Player::DrawPile)) return false;
 
-        QList<int> show;
+        int show = 0;
         for (int i = 0; i < move.card_ids.length(); i++) {
             int id = move.card_ids.at(i);
             if (!player->hasCard(id) || move.from_places.at(i) != Player::DrawPile) continue;
-            show << id;
+            show++;
         }
-        if (show.isEmpty()) return false;
+        if (show <= 0) return false;
 
-        room->fillAG(show, player);
-        bool invoke = player->askForSkillInvoke(this, "mtrenyi");
-        room->clearAG(player);
-        if (!invoke) return false;
-        player->peiyin(this);
-
-        room->showCard(player, show);
-
-        if (room->getOtherPlayers(player).length() < show.length()) return false;
-
-        QList<ServerPlayer *> targets;
-        if (show.length() == room->getOtherPlayers(player).length())
-            targets = room->getOtherPlayers(player);
-        else
-            targets = room->askForPlayersChosen(player, room->getOtherPlayers(player), objectName(),
-                                        -1, show.length(), "@mtrenyi-invoke:" + QString::number(show.length()));
-
-        foreach (ServerPlayer *p, targets)
-            room->doAnimate(1, player->objectName(), p->objectName());
-
-        room->fillAG(show);
-        foreach (ServerPlayer *p, targets) {
-            if (show.isEmpty()) break;
-            if (p->isDead()) continue;
-            int card_id = room->askForAG(p, show, false, "mtrenyi");
-            show.removeOne(card_id);
-            //room->takeAG(p, card_id);  //用takeAG牌卡住了
-            room->obtainCard(p, card_id);
-        }
-        room->clearAG();
-
-        if (player->isDead() || player->getPhase() == Player::NotActive) return false;
-
-        QList<int> list = room->getAvailableCardList(player, "basic", "mtrenyi");
-        if (list.isEmpty()) return false;
-        room->fillAG(list, player);
-        int id = room->askForAG(player, list, true, "mtrenyi", "@mtrenyi-use");
-        room->clearAG(player);
-        if (id < 0) return false;
-
-        QString name = Sanguosha->getEngineCard(id)->objectName();
-        room->setPlayerMark(player, "mtrenyi_id-Clear", id + 1);
-        Card *card = Sanguosha->cloneCard(name);
-        if (!card) return false;
-        card->deleteLater();
-        card->setSkillName("_mtrenyi");
-
-        if (card->targetFixed()) {
-            if (!player->askForSkillInvoke("mtrenyi", QString("mtrenyi_use:%1").arg(name), false)) return false;
-            room->useCard(CardUseStruct(card, player, player));
-        } else
-            room->askForUseCard(player, "@@mtrenyi", "@mtrenyi:" + name, -1, Card::MethodUse, false);
+        room->setPlayerMark(player, "mtrenyiShowNum-Clear", show);
+        room->askForUseCard(player, "@@mtrenyi1", "@mtrenyi1:" + QString::number(show), 1, Card::MethodNone);
+        room->setPlayerMark(player, "mtrenyiShowNum-Clear", 0);
         return false;
     }
 };
@@ -2481,12 +2544,9 @@ public:
         }
         if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mtzhihe") && card->getSkillName() != objectName())) return false;
 
-        int id = card->getSubcards().first();
-        Card::Suit suit = Sanguosha->getCard(id)->getSuit();
-
         QList<int> remove;
         foreach (int id, player->getPile("yhjyye")) {
-            if (Sanguosha->getCard(id)->getSuit() == suit)
+            if (Sanguosha->getCard(id)->sameNameWith(card, true))
                 remove << id;
         }
         if (remove.isEmpty()) return false;
@@ -2634,6 +2694,7 @@ MaotuPackage::MaotuPackage()
     addMetaObject<MTJieliCard>();
     addMetaObject<MTWeiqieCard>();
     addMetaObject<MTZhilieCard>();
+    addMetaObject<MTRenyiCard>();
     addMetaObject<MTGuzhaoCard>();
     addMetaObject<MTJiyeCard>();
     addMetaObject<MTZhiheCard>();
