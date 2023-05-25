@@ -1,7 +1,138 @@
 --略懂
+local dev_lvedong_skill = {}
+dev_lvedong_skill.name = "dev_lvedong"
+table.insert(sgs.ai_skills, dev_lvedong_skill)
+dev_lvedong_skill.getTurnUseCard = function(self, inclusive)--出牌阶段主动使用
+    
+	if self.player:hasFlag("Global_DevLvedongFailed") then return end
+	
+	local show_ids = self.room:showDrawPile(self.player, 2 + self.player:getLostHp(), "dev_lvedong", false)
+	local enable_ids = sgs.IntList()--disable_ids
+	local cards = {}
+	for _,id in sgs.qlist(show_ids) do
+		local acard = sgs.Sanguosha:getCard(id)
+		if acard:isAvailable(self.player) and acard:isKindOf("BasicCard") and not acard:isKindOf("Jink") then
+			if not acard:targetFixed() then
+				local dummy_use = { isDummy = true, to = sgs.SPlayerList(), current_targets = {} }
+				self:useCardByClassName(acard, dummy_use)
+				if dummy_use.card and dummy_use.to:length() > 0 then
+					table.insert(cards, acard)
+				end
+			else
+				table.insert(cards, acard)
+			end
+		end
+		local suit = acard:getSuit()
+		local number = acard:getNumber()
+		local new_card = nil
+		if suit == sgs.Card_Spade and not acard:isKindOf("Analeptic") then
+			new_card = sgs.Sanguosha:cloneCard("analeptic", suit, number)
+		elseif suit == sgs.Card_Diamond and not acard:isKindOf("Slash") then--Sanguosha->getSlashNames()
+			new_card = sgs.Sanguosha:cloneCard("slash", suit, number)
+		end
+		if new_card then
+			new_card:setSkillName("dev_lvedong")
+			new_card:addSubcard(acard)
+			if new_card:isAvailable(self.player) then
+				if not new_card:targetFixed() then
+					local dummy_use = { isDummy = true, to = sgs.SPlayerList(), current_targets = {} }
+					self:useCardByClassName(new_card, dummy_use)
+					if dummy_use.card and dummy_use.to:length() > 0 then
+						table.insert(cards, new_card)
+					end
+				else
+					table.insert(cards, new_card)
+				end
+			end
+			new_card:deleteLater()
+		end
+	end
+	if #cards > 0 then--特殊情况不考虑了(比如没杀时,把唯一一张牌堆顶黑桃杀当酒用了)
+		self:sortByUseValue(cards)
+		local to_use = cards[1]
+		local card_x = sgs.Sanguosha:getEngineCard(to_use:getEffectiveId())
+		local card_str = to_use:getClassName() .. (":dev_lvedong[%s:%s]=%d"):format(to_use:getSuitString(), to_use:getNumberString(), to_use:getEffectiveId())
+		if to_use:sameNameWith(card_x) then
+			card_str = card_x:toString()
+		end
+		global_room:writeToConsole("略懂考虑:" .. card_str)
+		local use_card = sgs.Card_Parse(card_str)
 
+		assert(use_card)
+		return use_card
+	end
+end
+sgs.ai_use_priority.DevLvedongCard = 20
+
+function sgs.ai_cardsview_valuable.dev_lvedong(self, class_name, player)
+	if player:hasFlag("Global_DevLvedongFailed") then return end
+	if sgs.Sanguosha:getCurrentCardUseReason() == sgs.CardUseStruct_CARD_USE_REASON_RESPONSE_USE
+		or sgs.Sanguosha:getCurrentCardUseReason() == sgs.CardUseStruct_CARD_USE_REASON_RESPONSE then--由于不像傲才那种触发sgs.CardAsked,所以都要写在这里
+		local card_str = "@DevLvedongCard=.:"
+		if class_name == "Slash" or class_name == "Jink" then
+			local pattern = sgs.Sanguosha:getCurrentCardUsePattern()
+			if pattern and pattern == "slash" or pattern == "jink" then
+				card_str = card_str .. pattern
+				--global_room:writeToConsole("略懂响应:" .. pattern)
+				return card_str
+			end
+		elseif (class_name == "Peach" and player:getMark("Global_PreventPeach") == 0) or class_name == "Analeptic" then
+			local dying = self.room:getCurrentDyingPlayer()
+			if dying and dying:objectName() == player:objectName() then
+				local user_string = "peach+analeptic"
+				if player:getMark("Global_PreventPeach") > 0 then user_string = "analeptic" end
+				card_str = card_str .. user_string
+				--global_room:writeToConsole("略懂响应:" .. user_string)
+				return card_str
+			else
+				local user_string
+				if class_name == "Analeptic" then user_string = "analeptic" else user_string = "peach" end
+				card_str = card_str .. user_string
+				--global_room:writeToConsole("略懂响应:" .. user_string)
+				return card_str
+			end
+		end
+	end
+	--local card = self.player:getTag("dev_lvedong"):toCard()
+end
+
+sgs.ai_skill_askforag.dev_lvedong = function(self, card_ids)--AG选择
+	local card = sgs.Sanguosha:getCard(card_ids[1])
+	if card:isKindOf("Jink") and self.player:hasFlag("dahe") then
+		for _, id in ipairs(card_ids) do
+			if sgs.Sanguosha:getCard(id):getSuit() == sgs.Card_Heart then return id end
+		end
+		return -1
+	end
+	local card_str = card:getClassName() .. (":dev_lvedong[%s:%s]=%d"):format(card:getSuitString(), card:getNumberString(), card:getEffectiveId())
+	local card_x = sgs.Sanguosha:getEngineCard(card:getEffectiveId())
+	if card:sameNameWith(card_x) then
+		card_str = card_x:toString()
+	end
+	global_room:writeToConsole("略懂选择:" .. card_str)
+	return card_ids[1]
+end
 --猜疑
+sgs.ai_skill_invoke.dev_caiyi = function(self, data)
+	local target = data:toPlayer()
+	if self:doNotDiscard(target, "h") and getCardsNum("Slash", target, self.player) > 0 then
+		return self:isFriend(target)
+	else
+		return self:isEnemy(target)
+	end
+end
 
+sgs.ai_skill_discard.dev_caiyi = function(self, discard_num, min_num, optional, include_equip)
+	local to_discard = {}
+	if self:canHit() then return {} end
+	--room->askForDiscard(p, objectName(), 1, 1, true, false, "@dev_caiyi-discard", "Slash"))
+	for _, card in sgs.qlist(self.player:getHandcards()) do
+		if card:isKindOf("Slash") then 
+			return {card:getId()}
+		end
+	end
+	return {}
+end
 --箭矢
 function sgs.ai_cardsview_valuable.dev_jianshi(self, class_name, player)
 	if class_name == "Nullification" then
