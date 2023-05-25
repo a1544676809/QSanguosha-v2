@@ -137,6 +137,7 @@ SOURCES += \
 	src/package/sp4.cpp \
 	src/package/sp5.cpp \
 	src/package/sp6.cpp \
+	src/package/sp7.cpp \
     src/package/special1v1.cpp \
     src/package/special3v3.cpp \
     src/package/wisdom.cpp \
@@ -273,6 +274,7 @@ HEADERS += \
 	src/package/sp4.h \
 	src/package/sp5.h \
 	src/package/sp6.h \
+	src/package/sp7.h \
     src/package/special1v1.h \
     src/package/special3v3.h \
     src/package/wisdom.h \
