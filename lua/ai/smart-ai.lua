@@ -3493,8 +3493,8 @@ function SmartAI:hasHeavySlashDamage(from, slash, to, getValue)
 			if not flag:startsWith("cuijinAddDamage_") then continue end
 			local flags = flag:split("_")
 			if #flags ~= 2 then continue end
-			add = flags[#flags]:toInt()
-			break
+			add = tonumber(flags[#flags])
+			if add > 0 then break end
 		end
 		if add > 0 then
 			dmg = dmg + add
