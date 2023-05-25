@@ -203,7 +203,7 @@ huairou_skill.getTurnUseCard = function(self, inclusive)	--yun
 				elseif c:isKindOf("DefensiveHorse") and self.player:getDefensiveHorse() then
 					return sgs.Card_Parse("@HuairouCard=" .. self.player:getDefensiveHorse():getEffectiveId())
 				elseif c:isKindOf("OffensiveHorse") and self.player:getOffensiveHorse() then
-					return sgs.Card_Parse("@HuairouCard=" .. self.player:getOffensiveHorse())				
+					return sgs.Card_Parse("@HuairouCard=" .. self.player:getOffensiveHorse():getEffectiveId())
 				end
 			else
 				return sgs.Card_Parse("@HuairouCard=" .. c:getEffectiveId())
