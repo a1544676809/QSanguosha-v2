@@ -113,7 +113,8 @@ public:
         return false;
     }
 
-    int getPriority() const {
+    int getPriority(TriggerEvent) const
+    {
         return 1;
     }
 };
