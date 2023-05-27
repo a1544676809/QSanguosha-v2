@@ -3516,7 +3516,7 @@ public:
         global = true;
     }
 
-    int getPriority() const
+    int getPriority(TriggerEvent) const
     {
         return 0;
     }
