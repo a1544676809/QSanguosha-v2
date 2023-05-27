@@ -3706,7 +3706,7 @@ public:
         return GuhuoDialog::getInstance("yizan", true, false);
     }
 
-    int getPriority()
+    int getPriority(TriggerEvent) const
     {
         return 5;
     }
