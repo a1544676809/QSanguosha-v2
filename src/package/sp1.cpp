@@ -3713,6 +3713,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        if (player->getMark("longyuan") > 0 || player->getMark("tenyearlongyuan") > 0) return false;
         const Card *card = NULL;
         if (event == PreCardResponded)
             card = data.value<CardResponseStruct>().m_card;
@@ -3744,6 +3745,7 @@ public:
         log.arg = QString::number(player->getMark("&yizan"));
         log.arg2 = objectName();
         room->sendLog(log);
+        room->setPlayerMark(player, "&yizan", 0);
         return true;
     }
 
