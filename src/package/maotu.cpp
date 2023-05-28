@@ -21,7 +21,7 @@ class MTLiaoshi : public TriggerSkill
 public:
     MTLiaoshi() :TriggerSkill("mtliaoshi")
     {
-        events << HpChanged << CardsMoveOneTime;
+        events << HpChanged << CardsMoveOneTime << EventForDiy;
         waked_skills = "#mtliaoshi";
     }
 
@@ -55,28 +55,40 @@ public:
         }
         if (change_num && player->isAlive()) {  //复活后数字应该也变化了，这里为了ui，偷懒
             room->setPlayerMark(player, "&mtliaoshi_num", new_num);
-            QVariant data = "mtliaoshi_choice_" + choice;
-            room->getThread()->trigger(EventForDiy, room, player, data);
+            QVariant data = QString("mtliaoshiChangeNum_%1_%2_%3").arg(player->getHandcardNum()).arg(player->getHp()).arg(new_num);
+            RoomThread *thread = room->getThread();
+            thread->trigger(EventForDiy, room, player, data);
+            data = "mtliaoshi_choice_" + choice;
+            thread->trigger(EventForDiy, room, player, data);
         }
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        int num = player->getMark("&mtliaoshi_num");
-        if (num <= 0) return false;
+        if (event == EventForDiy) {
+            QString str = data.toString();
+            if (!str.startsWith("mtliaoshiChangeNum_")) return false;
+            QStringList strs = str.split("_");
+            if (strs.length() != 4) return false;
+            int hand = strs.at(1).toInt(), hp = strs.at(2).toInt(), mark = strs.last().toInt();
+            if (hand != mark && hp != mark) return false;
+        } else {
+            int num = player->getMark("&mtliaoshi_num");
+            if (num <= 0) return false;
 
-        if (event == HpChanged && num != player->getHp()) return false;
+            if (event == HpChanged && num != player->getHp()) return false;
 
-        if (event == CardsMoveOneTime) {
-            bool ok = false;
+            if (event == CardsMoveOneTime) {
+                bool ok = false;
 
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to == player && move.to_place == Player::PlaceHand && num == player->getHandcardNum())
-                ok = true;
-            else if (move.from == player && move.from_places.contains(Player::PlaceHand) && num == player->getHandcardNum())
-                ok = true;
+                CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+                if (move.to == player && move.to_place == Player::PlaceHand && num == player->getHandcardNum())
+                    ok = true;
+                else if (move.from == player && move.from_places.contains(Player::PlaceHand) && num == player->getHandcardNum())
+                    ok = true;
 
-            if (!ok) return false;
+                if (!ok) return false;
+            }
         }
 
         QStringList choices;
@@ -1030,7 +1042,7 @@ public:
             room->sendLog(log, t);
 
             log.type = "#MTDianpeiGet";
-            log.from = player;
+            log.from = t;
             log.arg2 = QString::number(pile.length());
             room->sendLog(log, room->getOtherPlayers(t));
 
@@ -1044,7 +1056,7 @@ public:
 MTRenyiCard::MTRenyiCard()
 {
     will_throw = false;
-    target_fixed = true;
+    target_fixed = false;
     handling_method = Card::MethodNone;
 }
 
@@ -2087,20 +2099,19 @@ public:
     }
 };
 
-class MTLunhuan : public PhaseChangeSkill
+class MTLunhuan : public TriggerSkill
 {
 public:
-    MTLunhuan() :PhaseChangeSkill("mtlunhuan")
+    MTLunhuan() :TriggerSkill("mtlunhuan")
     {
-        waked_skills = "#mtlunhuan-fake-move";
+        events << EventPhaseEnd;
+        waked_skills = "#mtlunhuan-fake-move,#mtlunhuan";
         view_as_skill = new MTLunhuanVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (player->getPhase() != Player::Finish) return false;
-
-        Room *room = player->getRoom();
 
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -2136,7 +2147,7 @@ public:
         if (show_ids.isEmpty()) return false;
         room->showCard(t, show_ids);
 
-        if (player->isDead() || player->getCardCount() < show_ids.length()) return false;
+        if (player->isDead() || player->getCardCount() < show_ids.length() || player->getMark("MTLunhuanDamage-Keep") > 0) return false;
 
         QStringList suits;
         foreach (int id, show_ids)
@@ -2150,7 +2161,28 @@ public:
 
         player->peiyin(this);
         room->damage(DamageStruct(objectName(), player, t, show_ids.length(), DamageStruct::Fire));
-        room->handleAcquireDetachSkills(player, "-mtlunhuan");
+        return false;
+    }
+};
+
+class MTLunhuanDamage : public TriggerSkill
+{
+public:
+    MTLunhuanDamage() :TriggerSkill("#mtlunhuan")
+    {
+        events << DamageDone;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (!damage.from || damage.reason != "mtlunhuan") return false;
+        room->setPlayerMark(damage.from, "MTLunhuanDamage-Keep", 1);
         return false;
     }
 };
@@ -2580,9 +2612,10 @@ public:
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (from->isDead()) return;
-            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p->isDead() || !p->hasSkill(this) || p->getMark("mtwenqi_Used-Clear") > 0) continue;
             if (from == p || to == p) {
                 room->sendCompulsoryTriggerLog(p, this);
+                room->addPlayerMark(p, "mtwenqi_Used-Clear");
 
                 QStringList choices;
                 int num = MTJiye::getQueshaoSuitsNum(p);
@@ -2685,6 +2718,8 @@ MaotuPackage::MaotuPackage()
     yh_shenzhouyu->addSkill(new MTGuquRecord);
     yh_shenzhouyu->addSkill(new MTLunhuan);
     yh_shenzhouyu->addSkill(new FakeMoveSkill("mtlunhuan"));
+    yh_shenzhouyu->addSkill(new MTLunhuanDamage);
+    yh_shenzhouyu->addSkill("yingzi");
 
     General *yh_shencaopi = new General(this, "yh_shencaopi", "god", 3);
     yh_shencaopi->addSkill(new MTJiye);
