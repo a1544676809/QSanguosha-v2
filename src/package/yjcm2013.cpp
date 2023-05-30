@@ -147,8 +147,10 @@ public:
             }
             if (card && card->getTypeId() != Card::TypeSkill) {
                 player->addMark("jingce");
-                if (player->getPhase() == Player::Play)
+                if (player->getPhase() == Player::Play) {
                     room->setPlayerMark(player, "chongyiCardRecord-PlayClear", card->isKindOf("Slash") ? 1 : 0);
+                    room->addPlayerMark(player, "zuojian_num-PlayClear");
+                }
             }
         } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::RoundStart) {
             player->setMark("jingce", 0);
