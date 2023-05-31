@@ -618,8 +618,11 @@ void Room::slashResult(const SlashEffectStruct &effect, const Card *jink)
             if (jink->getSkillName() != "eight_diagram")
                 setEmotion(effect.to, "jink");
         }
-        if (effect.slash)
+        if (effect.slash) {
             effect.to->removeQinggangTag(effect.slash);
+            if (effect.from && effect.to)
+                setCardFlag(effect.slash, QString("NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
+        }
         thread->trigger(SlashMissed, this, effect.from, data);
     }
 }
