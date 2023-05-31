@@ -1137,6 +1137,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             log.arg = effect.slash->objectName();
             room->sendLog(log);
 
+            if (effect.from && effect.to)
+                room->setCardFlag(effect.slash, QString("NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
             return true;
         }
         if (effect.no_respond || effect.no_offset) {
