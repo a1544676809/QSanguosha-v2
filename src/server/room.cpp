@@ -1365,6 +1365,7 @@ bool Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPla
     use.whocard = trick;
     use.who = from;
     use.to = QList<ServerPlayer *>();
+    use.nullified_list << to->objectName();
     useCard(use);
 
     QVariant _card = QVariant::fromValue(card);
