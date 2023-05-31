@@ -1116,6 +1116,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             } else if (effect.card->getTypeId() == Card::TypeTrick) {
                 if (room->isCanceled(effect)) {
                     effect.to->setFlags("Global_NonSkillNullify");
+                    room->setCardFlag(effect.card, QString("NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
                     return true;
                 } else {
                     room->getThread()->trigger(TrickEffect, room, effect.to, data);
