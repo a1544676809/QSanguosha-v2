@@ -610,6 +610,9 @@ void Room::slashResult(const SlashEffectStruct &effect, const Card *jink)
     result_effect.jink = jink;
     QVariant data = QVariant::fromValue(result_effect);
 
+    if (effect.slash && effect.from && effect.to)
+        setCardFlag(effect.slash, QString("-NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
+
     if (jink == NULL) {
         if (effect.to->isAlive())
             thread->trigger(SlashHit, this, effect.from, data);
