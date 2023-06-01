@@ -2111,7 +2111,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() != Player::Finish) return false;
+        if (player->getPhase() != Player::Play) return false;
 
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
