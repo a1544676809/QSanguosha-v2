@@ -781,6 +781,11 @@ bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
         return false;
     }
 
+    if (objectName() == "fengying") {
+        QStringList records = Self->property("SkillDescriptionRecord_fengying").toString().split("+");
+        return records.contains(card->objectName()) && !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
+    }
+
     if (objectName().endsWith("jingong")) {
         QString property_name = objectName() + "_tricks";
         QStringList trick_names = Self->property(property_name.toStdString().c_str()).toString().split("+");
@@ -892,6 +897,16 @@ QGroupBox *GuhuoDialog::createLeft()
             c->setSkillName(object_name);
             layout->addWidget(createButton(c));
         }
+    } else if (objectName() == "fengying") {
+        QStringList records = Self->property("SkillDescriptionRecord_fengying").toString().split("+");
+        foreach (QString rec, records) {
+            if (rec.isEmpty()) continue;
+            Card *c = Sanguosha->cloneCard(rec);
+            if (!c || !c->isKindOf("BasicCard")) continue;
+            c->setParent(this);
+            c->setSkillName(object_name);
+            layout->addWidget(createButton(c));
+        }
     } else {
         QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
         foreach (const Card *card, cards) {
@@ -936,6 +951,23 @@ QGroupBox *GuhuoDialog::createRight()
 
     if (objectName() == "fuping") {
         QStringList records = Self->property("SkillDescriptionRecord_fuping").toString().split("+");
+        foreach (QString rec, records) {
+            if (rec.isEmpty()) continue;
+            Card *c = Sanguosha->cloneCard(rec);
+            if (!c || !c->isKindOf("TrickCard")) continue;
+            c->setParent(this);
+            c->setSkillName(object_name);
+            QVBoxLayout *layout;
+            if (c->isKindOf("DelayedTrick"))
+                layout = layout3;
+            else if (c->isKindOf("SingleTargetTrick"))
+                layout = layout1;
+            else
+                layout = layout2;
+            layout->addWidget(createButton(c));
+        }
+    } else if (objectName() == "fengying") {
+        QStringList records = Self->property("SkillDescriptionRecord_fengying").toString().split("+");
         foreach (QString rec, records) {
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
