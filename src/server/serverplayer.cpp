@@ -1050,15 +1050,16 @@ bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
 
 void ServerPlayer::play(QList<Player::Phase> set_phases)
 {
-    int turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
-    room->setTag("Global_AllTurnsNum", turn);
-
     if (!set_phases.isEmpty()) {
         if (!set_phases.contains(NotActive))
             set_phases << NotActive;
-    } else
+    } else {
         set_phases << RoundStart << Start << Judge << Draw << Play
         << Discard << Finish << NotActive;
+
+        int turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
+        room->setTag("Global_AllTurnsNum", turn);
+    }
 
     QList<Player::Phase> all_phases;
     all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
