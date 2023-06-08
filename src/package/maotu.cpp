@@ -1044,7 +1044,7 @@ public:
             log.type = "#MTDianpeiGet";
             log.from = t;
             log.arg2 = QString::number(pile.length());
-            room->sendLog(log, room->getOtherPlayers(t));
+            room->sendLog(log, room->getOtherPlayers(t, true));
 
             DummyCard get(pile);
             room->obtainCard(t, &get, false);
