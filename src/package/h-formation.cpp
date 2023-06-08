@@ -445,7 +445,7 @@ void ShangyiCard::onEffect(const CardEffectStruct &effect) const
     log.from = effect.from;
     log.to << effect.to;
     log.arg = "shangyi:" + choice;
-    room->sendLog(log, room->getOtherPlayers(effect.from));
+    room->sendLog(log, room->getOtherPlayers(effect.from, true));
 
     if (choice == "handcards") {
         QList<int> ids;
