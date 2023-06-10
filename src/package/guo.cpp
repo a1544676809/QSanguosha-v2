@@ -173,27 +173,12 @@ class JinZhaoranEffect : public TriggerSkill
 public:
     JinZhaoranEffect() : TriggerSkill("#jinzhaoran-effect")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
         return target != NULL && target->isAlive();
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 4;
-    }
-
-    bool isLastSuit(ServerPlayer *player, const Card *card) const
-    {
-        foreach (const Card *c, player->getHandcards()) {
-            if (c == card) continue;
-            if (c->getSuit() == card->getSuit())
-                return false;
-        }
-        return true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -207,7 +192,7 @@ public:
             const Card *card = Sanguosha->getCard(move.card_ids.at(i));
             if (move.from_places.at(i) != Player::PlaceHand) continue;
             if (player->getMark("jinzhaoran_suit" + card->getSuitString() + "-PlayClear") > 0) continue;
-            if (!isLastSuit(player, card)) continue;
+            if (!move.last_hand_suits.contains(card->getSuitString())) continue;
 
             room->sendCompulsoryTriggerLog(player, "jinzhaoran", true, true);
             room->addPlayerMark(player, "jinzhaoran_suit" + card->getSuitString() + "-PlayClear");
