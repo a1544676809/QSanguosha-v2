@@ -281,6 +281,15 @@ QString General::getSkillDescription(bool include_name) const
             name.append(gender.arg("sexless"));
 
         name.append("<br/> <br/>");
+
+        QString information_text = Sanguosha->translate("information:" + objectName());
+        if (information_text.startsWith("information:"))
+            information_text = Sanguosha->translate("information:" + objectName().split("_").last());
+        if (!information_text.startsWith("information:")) {
+            name.append(QString("<font face=\"SimHei\"><font color=\"red\"><b>%1</b></font></font>").arg(information_text));
+            name.append("<br/> <br/>");
+        }
+
         description.prepend(name);
     }
 
