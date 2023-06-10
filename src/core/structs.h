@@ -242,6 +242,7 @@ struct CardsMoveOneTimeStruct
     QList<bool> open; // helper to prevent sending card_id to unrelevant clients
     bool is_last_handcard;
     bool from_end;
+    QStringList last_hand_suits;
 
     inline void removeCardIds(const QList<int> &to_remove)
     {
@@ -266,6 +267,7 @@ struct CardsMoveStruct
         from = NULL;
         to = NULL;
         is_last_handcard = false;
+        last_hand_suits = QStringList();
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *from, Player *to, Player::Place from_place,
@@ -278,6 +280,7 @@ struct CardsMoveStruct
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
+        this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
     }
@@ -291,6 +294,7 @@ struct CardsMoveStruct
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
+        this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
     }
 
@@ -304,6 +308,7 @@ struct CardsMoveStruct
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
+        this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
     }
@@ -317,6 +322,7 @@ struct CardsMoveStruct
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
+        this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
     }
 
@@ -343,6 +349,7 @@ struct CardsMoveStruct
     bool tryParse(const QVariant &arg);
     QVariant toVariant() const;
     bool from_end;
+    QStringList last_hand_suits;
     inline bool isRelevant(const Player *player)
     {
         return player != NULL && (from == player || (to == player && to_place != Player::PlaceSpecial));
