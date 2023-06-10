@@ -4954,6 +4954,7 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
         moveOneTime.to_place = cls.m_to_place;
         moveOneTime.to_pile_name = cls.m_to_pile_name;
         moveOneTime.is_last_handcard = false;
+        moveOneTime.last_hand_suits = QStringList();
         foreach (CardsMoveStruct move, moveMap[cls]) {
             moveOneTime.card_ids.append(move.card_ids);
             for (int i = 0; i < move.card_ids.size(); i++) {
@@ -4963,6 +4964,8 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
             }
             if (move.is_last_handcard)
                 moveOneTime.is_last_handcard = true;
+            foreach (QString suit, move.last_hand_suits)
+                moveOneTime.last_hand_suits << suit;
         }
         result.append(moveOneTime);
     }
@@ -5015,11 +5018,28 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
         card_move.reason = cls.m_reason;
 
         if (from && from_handcards.keys().contains(from)) {
-            QList<int> &move_ids = from_handcards[from];
+            QList<int> &move_ids = from_handcards[from], &move_ids2 = from_handcards[from];
             if (!move_ids.isEmpty()) {
                 foreach(int id, card_move.card_ids)
                     move_ids.removeOne(id);
                 card_move.is_last_handcard = move_ids.isEmpty();
+
+                QStringList last_hand_suits;
+                foreach(int id, card_move.card_ids) {
+                    const Card *c = Sanguosha->getCard(id);
+                    QString str = c->getSuitString();
+                    if (last_hand_suits.contains(str)) continue;
+                    last_hand_suits << str;
+
+                    foreach (int hand_id, move_ids2) {
+                        if (id == hand_id) continue;
+                        if (Sanguosha->getCard(hand_id)->getSuitString() == str) {
+                            last_hand_suits.removeOne(str);
+                            break;
+                        }
+                    }
+                }
+                card_move.last_hand_suits = last_hand_suits;
             }
         }
 
