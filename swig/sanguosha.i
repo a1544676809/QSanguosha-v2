@@ -657,6 +657,7 @@ struct CardsMoveStruct {
     CardMoveReason reason;
     bool open;
     bool is_last_handcard;
+	QStringList last_hand_suits;
 };
 
 struct CardsMoveOneTimeStruct {
@@ -670,6 +671,7 @@ struct CardsMoveOneTimeStruct {
 
     QList<bool> open; // helper to prevent sending card_id to unrelevant clients
     bool is_last_handcard;
+	QStringList last_hand_suits;
 
     void removeCardIds(const QList<int> &to_remove);
 };
