@@ -8288,15 +8288,7 @@ bool MobileTongjiCard::targetFilter(const QList<const Player *> &targets, const 
     }
     const Card *slash = Card::Parse(Self->property("mobiletongji").toString());
     if (from && !from->canSlash(to_select, slash, false)) return false;
-    int card_id = subcards.first();
-    int range_fix = 0;
-    if (Self->getWeapon() && Self->getWeapon()->getId() == card_id) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
-        range_fix += weapon->getRange() - Self->getAttackRange(false);
-    } else if (Self->getOffensiveHorse() && Self->getOffensiveHorse()->getId() == card_id) {
-        range_fix += 1;
-    }
-    return to_select->hasSkill("mobiletongji") && Self->inMyAttackRange(to_select, range_fix);
+    return to_select->hasSkill("mobiletongji") && Self->inMyAttackRange(to_select, subcards);
 }
 
 void MobileTongjiCard::onUse(Room *room, const CardUseStruct &card_use) const
