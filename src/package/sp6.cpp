@@ -3138,7 +3138,7 @@ public:
         if (!t) return false;
         player->peiyin(this);
 
-        int turn = t->getMark("Global_TurnCount") + 1;
+        int turn = t->getMark("Global_TurnCount2") + 1;
         QString mark = "&bihuofjia+#" + QString::number(turn) +"-SelfClear";
         if (event == Damage)
             mark = "&bihuofjian+#" + QString::number(turn) +"-SelfClear";
@@ -3162,7 +3162,7 @@ public:
 
     int getDrawNum(ServerPlayer *player, int n) const
     {
-        QString turn = QString::number(player->getMark("Global_TurnCount"));
+        QString turn = QString::number(player->getMark("Global_TurnCount2"));
         int jia = player->getMark("&bihuofjia+#" + turn + "-SelfClear"), jian = player->getMark("&bihuofjian+#" + turn + "-SelfClear");
         int draw = n + jia - jian;
         Room *room = player->getRoom();
