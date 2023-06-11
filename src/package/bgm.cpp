@@ -1792,19 +1792,7 @@ FuluanCard::FuluanCard()
 
 bool FuluanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty())
-        return false;
-
-    if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
-        int distance_fix = weapon->getRange() - Self->getAttackRange(false);
-        if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
-            distance_fix += 1;
-        return Self->inMyAttackRange(to_select, distance_fix);
-    } else if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
-        return Self->inMyAttackRange(to_select, 1);
-    } else
-        return Self->inMyAttackRange(to_select);
+    return targets.isEmpty() && Self->inMyAttackRange(to_select, subcards);
 }
 
 void FuluanCard::onEffect(const CardEffectStruct &effect) const
