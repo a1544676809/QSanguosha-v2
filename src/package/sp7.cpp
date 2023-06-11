@@ -1656,14 +1656,16 @@ public:
 
     int getExtra(const Player *target, bool) const
     {
-        if (target->hasSkill("benshi")) {
+        /*if (target->hasSkill("benshi")) {
             int x = 1;
             if (target->getWeapon()) {
                 const Weapon *weapon = qobject_cast<const Weapon *>(target->getWeapon()->getRealCard());
                 x = x - weapon->getRange() + 1;  //武器是将攻击范围改为y，而不是+y，所以要加上初始的攻击范围1
             }
             return x;
-        }
+        }*/
+        if (target->hasSkill("benshi"))
+            return 1;
         return 0;
     }
 };
