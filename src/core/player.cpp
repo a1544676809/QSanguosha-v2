@@ -292,6 +292,21 @@ bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu
     return this != other && distanceTo(other, distance_fix) <= getAttackRange();
 }
 
+bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chengwu) const
+{
+    int distance_fix = 0;
+
+    if (getWeapon() && card_ids.contains(getWeapon()->getEffectiveId())) {
+        const Weapon *weapon = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
+        distance_fix += weapon->getRange() - getAttackRange(false);
+    }
+    if (getOffensiveHorse() && card_ids.contains(getOffensiveHorse()->getEffectiveId())) {
+        const Horse *OffensiveHorse = qobject_cast<const Horse *>(getOffensiveHorse()->getRealCard());
+        distance_fix -= OffensiveHorse->getCorrect();
+    }
+    return inMyAttackRange(other, distance_fix, chengwu);
+}
+
 void Player::setFixedDistance(const Player *player, int distance)
 {
     if (distance < 0)
