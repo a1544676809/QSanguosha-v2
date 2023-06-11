@@ -2051,12 +2051,7 @@ TaichenCard::TaichenCard()
 
 bool TaichenCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty() || !Self->canDiscard(to_select, "hej"))
-        return false;
-    if (!subcards.isEmpty() && Self->getWeapon() && subcards.first() == Self->getWeapon()->getId())
-        return Self->distanceTo(to_select) == Self->getAttackRange(false);
-    else
-        return Self->inMyAttackRange(to_select);
+    return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty() && Self->canDiscard(to_select, "hej");
 }
 
 void TaichenCard::onEffect(const CardEffectStruct &effect) const
