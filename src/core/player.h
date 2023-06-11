@@ -120,6 +120,7 @@ public:
 
     int getAttackRange(bool include_weapon = true) const;
     bool inMyAttackRange(const Player *other, int distance_fix = 0, bool chengwu = true) const;
+    bool inMyAttackRange(const Player *other, QList<int> card_ids, bool chengwu = true) const;
 
     bool isAlive() const;
     bool isDead() const;
