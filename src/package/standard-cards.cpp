@@ -363,8 +363,10 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         rangefix += weapon->getRange() - Self->getAttackRange(false);
     }
 
-    if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
-        rangefix += 1;
+    if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
+        const Horse *horse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
+        rangefix -= horse->getCorrect();
+    }
 
     bool has_specific_assignee = false;
     foreach (const Player *p, Self->getAliveSiblings()) {
