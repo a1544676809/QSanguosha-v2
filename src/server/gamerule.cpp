@@ -273,6 +273,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerMark(player, "@extra_turn", 0);
             player->turnOver();
         } else {
+            room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
             player->play();
         }
 
@@ -2107,6 +2108,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 room->setPlayerMark(player, "@extra_turn", 0);
                 player->turnOver();
             } else {
+                room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
                 player->play();
             }
         }
