@@ -109,16 +109,7 @@ QiangxiCard::QiangxiCard()
 
 bool QiangxiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty() || to_select == Self)
-        return false;
-
-    int rangefix = 0;
-    if (!subcards.isEmpty() && Self->getWeapon() && Self->getWeapon()->getId() == subcards.first()) {
-        const Weapon *card = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
-        rangefix += card->getRange() - Self->getAttackRange(false);
-    }
-
-    return Self->inMyAttackRange(to_select, rangefix);
+    return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty() && to_select != Self;
 }
 
 void QiangxiCard::onEffect(const CardEffectStruct &effect) const
