@@ -613,7 +613,7 @@ void Room::slashResult(const SlashEffectStruct &effect, const Card *jink)
     QVariant data = QVariant::fromValue(result_effect);
 
     if (effect.slash && effect.from && effect.to)
-        setCardFlag(effect.slash, QString("-NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
+        setCardFlag(effect.slash, QString("-NonSkillNullify_%1").arg(effect.to->objectName()));
 
     if (jink == NULL) {
         if (effect.to->isAlive())
@@ -626,7 +626,7 @@ void Room::slashResult(const SlashEffectStruct &effect, const Card *jink)
         if (effect.slash) {
             effect.to->removeQinggangTag(effect.slash);
             if (effect.from && effect.to)
-                setCardFlag(effect.slash, QString("NonSkillNullify_%1_%2").arg(effect.from->objectName()).arg(effect.to->objectName()));
+                setCardFlag(effect.slash, QString("NonSkillNullify_%1").arg(effect.to->objectName()));
         }
         thread->trigger(SlashMissed, this, effect.from, data);
     }
