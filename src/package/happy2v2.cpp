@@ -30,7 +30,7 @@ public:
     {
         if (room->getMode() != "04_2v2") return false;
         if (event == DrawNCards) {
-            if (player->getMark("Global_TurnCount") != 1) return false;
+            if (player->getMark("Global_TurnCount2") != 1) return false;
             if (player != room->getPlayers().first()) return false;
             data = data.toInt() - 1;
         } else if (event == DrawInitialCards) {
