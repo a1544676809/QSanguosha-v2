@@ -2636,8 +2636,10 @@ public:
                     rangefix += weapon->getRange() - from->getAttackRange(false);
                 }
 
-                if (from->getOffensiveHorse() && subcards.contains(from->getOffensiveHorse()->getId()))
-                    rangefix += 1;
+                if (from->getOffensiveHorse() && subcards.contains(from->getOffensiveHorse()->getId())) {
+                    const Horse *horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
+                    rangefix -= horse->getCorrect();
+                }
             }
             // find yuanshu
             foreach (const Player *p, from->getAliveSiblings()) {
