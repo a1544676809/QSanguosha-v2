@@ -641,20 +641,7 @@ XuejiCard::XuejiCard()
 
 bool XuejiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (targets.length() >= Self->getLostHp())
-        return false;
-
-    if (to_select == Self)
-        return false;
-
-    int range_fix = 0;
-    if (Self->getWeapon() && Self->getWeapon()->getEffectiveId() == getEffectiveId()) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
-        range_fix += weapon->getRange() - Self->getAttackRange(false);
-    } else if (Self->getOffensiveHorse() && Self->getOffensiveHorse()->getEffectiveId() == getEffectiveId())
-        range_fix += 1;
-
-    return Self->inMyAttackRange(to_select, range_fix);
+    return Self->inMyAttackRange(to_select, subcards) && targets.length() < Self->getLostHp() && to_select != Self;
 }
 
 void XuejiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
