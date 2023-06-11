@@ -218,6 +218,9 @@ int Player::getAttackRange(bool include_weapon) const
     int original_range = 1, weapon_range = 0;
     bool has_weapon = false;
 
+    if (hasSkill("benshi"))
+        include_weapon = false;
+
     if (include_weapon && hasWeaponArea()) {
         if (weapon) {
             const Weapon *card = qobject_cast<const Weapon *>(weapon->getRealCard());
@@ -249,12 +252,13 @@ int Player::getAttackRange(bool include_weapon) const
         }
     }
 
-    if (weapon_range <= 0 && has_weapon)
+    if (has_weapon)
         original_range = weapon_range;
-    int real_range = qMax(original_range, weapon_range) + Sanguosha->correctAttackRange(this, include_weapon, false);
 
-    if (real_range < 0)
-        real_range = 0;
+    int real_range = original_range + Sanguosha->correctAttackRange(this, include_weapon, false);
+
+    //if (real_range < 0)
+        //real_range = 0;
 
     return real_range;
 }
