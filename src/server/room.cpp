@@ -299,11 +299,13 @@ void Room::revivePlayer(ServerPlayer *player, bool sendlog, bool throw_mark, boo
     QVariant rev = n;
     if (thread->trigger(Revive, this, player, rev)) return;
 
-    int turn = player->getMark("Global_TurnCount");
+    int turn = player->getMark("Global_TurnCount"), turn2 = player->getMark("Global_TurnCount2");
     if (throw_mark) {
         player->throwAllMarks(visible_only);
-        if(!visible_only)
+        if(!visible_only) {
             setPlayerMark(player, "Global_TurnCount", turn);
+            setPlayerMark(player, "Global_TurnCount2", turn2);
+        }
     }
     player->setAlive(true);
     broadcastProperty(player, "alive");
