@@ -1723,8 +1723,11 @@ public:
                 card = data.value<CardUseStruct>().card;
             else
                 card = data.value<CardResponseStruct>().m_card;
-            if (card->isKindOf("Slash"))
+            if (card && card->isKindOf("Slash")) {
                 lvmeng->setFlags("KejiSlashInPlayPhase");
+                if (triggerEvent == PreCardUsed)
+                    room->addPlayerMark(lvmeng, "JuyingUsedSlashTimes-PlayClear");
+            }
         }
 
         return false;
