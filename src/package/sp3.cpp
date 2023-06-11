@@ -6024,8 +6024,10 @@ bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player
                     const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
                     distance_fix += weapon->getRange() - Self->getAttackRange(false);
                 }
-                if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
-                    distance_fix += 1;
+                if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
+                    const Horse *OffensiveHorse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
+                    distance_fix -= OffensiveHorse->getCorrect();
+                }
                 return Self->canSlash(to_select, true, distance_fix);
             }
         }
@@ -6050,8 +6052,10 @@ bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player
                 const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
                 distance_fix += weapon->getRange() - Self->getAttackRange(false);
             }
-            if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
-                distance_fix += 1;
+            if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
+                const Horse *OffensiveHorse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
+                distance_fix -= OffensiveHorse->getCorrect();
+            }
             return Self->canSlash(to_select, true, distance_fix);
         }
     }
