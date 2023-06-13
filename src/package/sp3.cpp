@@ -4444,14 +4444,14 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
+        if (player->hasUsed("ZunweiCard")) return false;
         return !player->property("zunwei_draw").toBool() || (!player->property("zunwei_recover").toBool() && player->getLostHp() > 0) ||
                 (!player->property("zunwei_equip").toBool() && player->hasEquipArea());
     }
 
     const Card *viewAs() const
     {
-        ZunweiCard *card = new ZunweiCard;
-        return card;
+        return new ZunweiCard;
     }
 };
 
