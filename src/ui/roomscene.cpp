@@ -1,4 +1,4 @@
-﻿#include "roomscene.h"
+#include "roomscene.h"
 #include "settings.h"
 #include "carditem.h"
 #include "engine.h"
@@ -130,7 +130,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(generals_got(QStringList)), this, SLOT(chooseGeneral(QStringList)));
     connect(ClientInstance, SIGNAL(generals_viewed(QString, QStringList)), this, SLOT(viewGenerals(QString, QStringList)));
     connect(ClientInstance, SIGNAL(suits_got(QStringList)), this, SLOT(chooseSuit(QStringList)));
-    connect(ClientInstance, SIGNAL(options_got(QString, QStringList, QStringList)), this, SLOT(chooseOption(QString, QStringList, QStringList)));
+    connect(ClientInstance, SIGNAL(options_got(QString, QStringList, QStringList, QString)), this,
+            SLOT(chooseOption(QString, QStringList, QStringList, QString)));
     connect(ClientInstance, SIGNAL(cards_got(const ClientPlayer *, QString, QString, bool, Card::HandlingMethod, QList<int>, bool)),
         this, SLOT(chooseCard(const ClientPlayer *, QString, QString, bool, Card::HandlingMethod, QList<int>, bool)));
     connect(ClientInstance, SIGNAL(roles_got(QString, QStringList)), this, SLOT(chooseRole(QString, QStringList)));
@@ -1756,7 +1757,7 @@ void RoomScene::chooseKingdom(const QStringList &kingdoms)
     m_choiceDialog = dialog;
 }
 
-void RoomScene::chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options)
+void RoomScene::chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip)
 {
     QDialog *dialog = new QDialog;
     QVBoxLayout *layout = new QVBoxLayout;
@@ -1850,6 +1851,18 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
         if (cancel_button)
             layout->addWidget(cancel_button);
     } else {
+        if (!tip.isEmpty()) {
+            QString tip_text = QString("%1:%2").arg(skillName).arg(tip);
+            QString tip_translated = Sanguosha->translate(tip_text);
+            if (tip_text == tip_translated)
+                tip_translated = Sanguosha->translate(tip);
+            QLabel *tip_lab = new QLabel(tip_translated, dialog);
+            tip_lab->setObjectName("tip_text");
+            tip_lab->setMaximumWidth(240);
+            tip_lab->setWordWrap(true);
+            layout->addWidget(tip_lab);
+        }
+
         foreach (QString option, options) {
             QString old_option = option, tip, tip2, tip3;
             if (option.contains("=")) {
