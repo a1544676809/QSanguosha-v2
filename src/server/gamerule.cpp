@@ -1308,6 +1308,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 judge->reason, QString());
             if (judge->retrial_by_response)
                 reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
+            CardUseStruct use;
+            use.card = judge->card;
+            reason.m_useStruct = use;  //这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, judge->who, NULL, Player::DiscardPile, reason, true);
         }
 
