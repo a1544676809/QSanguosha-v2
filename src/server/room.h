@@ -355,7 +355,7 @@ public:
     QString askForKingdom(ServerPlayer *player, const QString &reason = QString());
     bool askForSkillInvoke(ServerPlayer *player, const QString &skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const QString &skill_name, const QString &choices, const QVariant &data = QVariant(),
-                         const QString &except_choices = QString());
+                         const QString &except_choices = QString(), const QString &tip = QString());
     const Card *askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
         bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = ".",
         const QString &skill_name = QString());
