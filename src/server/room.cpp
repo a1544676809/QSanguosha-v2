@@ -6383,7 +6383,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         log.card_str = IntList2StringList(to_discard).join("+");
         sendLog(log);
         notifySkillInvoked(player, skill_name);
-        broadcastSkillInvoke(skill_name);
+        player->peiyin(skill_name);
 
         CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
         QList<CardsMoveStruct> moves;
