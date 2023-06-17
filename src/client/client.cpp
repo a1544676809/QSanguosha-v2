@@ -1392,11 +1392,12 @@ void Client::askForKingdom(const QVariant &arg)
 void Client::askForChoice(const QVariant &ask_str)
 {
     JsonArray ask = ask_str.value<JsonArray>();
-    if (!JsonUtils::isStringArray(ask, 0, 1) || !JsonUtils::isString(ask[2])) return;
+    if (!JsonUtils::isStringArray(ask, 0, 1) || !JsonUtils::isString(ask[2]) || !JsonUtils::isString(ask[3])) return;
     QString skill_name = ask[0].toString();
     QStringList options = ask[1].toString().split("+");
     QStringList except_options = ask[2].toString().split("+");
-    emit options_got(skill_name, options, except_options);
+    QString tip = ask[3].toString();
+    emit options_got(skill_name, options, except_options, tip);
     setStatus(ExecDialog);
 }
 
