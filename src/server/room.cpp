@@ -1422,19 +1422,44 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         doNotify(player, S_COMMAND_SET_KNOWN_CARDS, arg);
     }
     int card_id = Card::S_UNKNOWN_CARD_ID;
-    if (who != player && !handcard_visible && !can_cancel
-        && (flags == "h"
-        || (flags == "he" && !who->hasEquip())
-        || (flags == "hej" && !who->hasEquip() && who->getJudgingArea().isEmpty())))
-        card_id = who->getRandomHandCardId();
-    else {
-        AI *ai = player->getAI();
-        if (ai) {
-            thread->delay();
-            player->tag["askForCardChosen_ForAI"] = IntList2VariantList(disabled_ids);
-            card_id = ai->askForCardChosen(who, flags, reason, method);
-            player->tag.remove("askForCardChosen_ForAI");
-            if (card_id == -1) {
+
+    AI *ai = player->getAI();
+    if (ai) {
+        thread->delay();
+        player->tag["askForCardChosen_ForAI"] = IntList2VariantList(disabled_ids);
+        card_id = ai->askForCardChosen(who, flags, reason, method);
+        player->tag.remove("askForCardChosen_ForAI");
+        if (card_id == -1) {
+            QList<const Card *> cards = who->getCards(flags);
+            if (method == Card::MethodDiscard) {
+                foreach (const Card *card, cards) {
+                    if (!player->canDiscard(who, card->getEffectiveId()) || disabled_ids.contains(card->getEffectiveId()))
+                        cards.removeOne(card);
+                }
+            }
+            Q_ASSERT(!cards.isEmpty());
+            card_id = cards.at(qrand() % cards.length())->getId();
+        }
+    } else {
+        JsonArray arg;
+        arg << who->objectName();
+        arg << flags;
+        arg << reason;
+        arg << handcard_visible;
+        arg << (int)method;
+        arg << JsonUtils::toJsonArray(disabled_ids);
+        arg << can_cancel;
+        bool success = doRequest(player, S_COMMAND_CHOOSE_CARD, arg, true);
+        //@todo: check if the card returned is valid
+        const QVariant &clientReply = player->getClientReply();
+        if (!success || !JsonUtils::isNumber(clientReply)) {
+            if (can_cancel) {
+                QVariant decisionData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(-1)
+                    .arg(player->objectName()).arg(who->objectName()));
+                thread->trigger(ChoiceMade, this, player, decisionData);
+                return -1;
+            } else {
+                // randomly choose a card
                 QList<const Card *> cards = who->getCards(flags);
                 if (method == Card::MethodDiscard) {
                     foreach (const Card *card, cards) {
@@ -1445,42 +1470,11 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
                 Q_ASSERT(!cards.isEmpty());
                 card_id = cards.at(qrand() % cards.length())->getId();
             }
-        } else {
-            JsonArray arg;
-            arg << who->objectName();
-            arg << flags;
-            arg << reason;
-            arg << handcard_visible;
-            arg << (int)method;
-            arg << JsonUtils::toJsonArray(disabled_ids);
-            arg << can_cancel;
-            bool success = doRequest(player, S_COMMAND_CHOOSE_CARD, arg, true);
-            //@todo: check if the card returned is valid
-            const QVariant &clientReply = player->getClientReply();
-            if (!success || !JsonUtils::isNumber(clientReply)) {
-                if (can_cancel) {
-                    QVariant decisionData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(-1)
-                        .arg(player->objectName()).arg(who->objectName()));
-                    thread->trigger(ChoiceMade, this, player, decisionData);
-                    return -1;
-                } else {
-                    // randomly choose a card
-                    QList<const Card *> cards = who->getCards(flags);
-                    if (method == Card::MethodDiscard) {
-                        foreach (const Card *card, cards) {
-                            if (!player->canDiscard(who, card->getEffectiveId()) || disabled_ids.contains(card->getEffectiveId()))
-                                cards.removeOne(card);
-                        }
-                    }
-                    Q_ASSERT(!cards.isEmpty());
-                    card_id = cards.at(qrand() % cards.length())->getId();
-                }
-            } else
-                card_id = clientReply.toInt();
+        } else
+            card_id = clientReply.toInt();
 
-            if (card_id == Card::S_UNKNOWN_CARD_ID)
-                card_id = who->getRandomHandCardId();
-        }
+        if (card_id == Card::S_UNKNOWN_CARD_ID)
+            card_id = who->getRandomHandCardId();
     }
 
     Q_ASSERT(card_id != Card::S_UNKNOWN_CARD_ID);
