@@ -1043,10 +1043,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (new_hp < damage.to->getHp())
             room->setTag("HpChangedData", data);
 
-        if (damage.nature != DamageStruct::Normal && player->isChained() && !damage.chain) {
-            int n = room->getTag("is_chained").toInt();
-            n++;
-            room->setTag("is_chained", n);
+        if (damage.nature != DamageStruct::Normal && player->isChained()) {
+            room->setPlayerChained(player);
+            if (!damage.chain) {
+                int n = room->getTag("is_chained").toInt();
+                n++;
+                room->setTag("is_chained", n);
+                damage.tips << "need_chain_damage";
+                data = QVariant::fromValue(damage);
+            }
         }
 
         if (new_hp < damage.to->getHp())
@@ -1061,18 +1066,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (damage.nature != DamageStruct::Normal && player->isChained())
             room->setPlayerChained(player);
 
-        if (room->getTag("is_chained").toInt() > 0) {
+        if (damage.tips.contains("need_chain_damage") && !damage.tips.contains("not_need_chain_damage")) {
             if (damage.nature != DamageStruct::Normal && !damage.chain) {
                 // iron chain effect
                 int n = room->getTag("is_chained").toInt();
                 n--;
-                room->setTag("is_chained", n);
+                room->setTag("is_chained", qMax(0, n));
+
                 QList<ServerPlayer *> chained_players;
                 if (room->getCurrent()->isDead())
                     chained_players = room->getOtherPlayers(room->getCurrent());
                 else
                     chained_players = room->getAllPlayers();
                 chained_players.removeOne(player);
+
                 foreach (ServerPlayer *chained_player, chained_players) {
                     if (chained_player->isChained()) {
                         room->getThread()->delay();
