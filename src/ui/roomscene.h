@@ -1,4 +1,4 @@
-﻿#ifndef _ROOM_SCENE_H
+#ifndef _ROOM_SCENE_H
 #define _ROOM_SCENE_H
 
 //#include "photo.h"
@@ -194,7 +194,7 @@ public slots:
     void chooseCard(const ClientPlayer *playerName, const QString &flags, const QString &reason,
         bool handcard_visible, Card::HandlingMethod method, QList<int> disabled_ids, bool can_cancel);
     void chooseKingdom(const QStringList &kingdoms);
-    void chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options);
+    void chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip);
     void chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand reason);
     void chooseRole(const QString &scheme, const QStringList &roles);
     void chooseDirection();
