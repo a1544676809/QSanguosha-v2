@@ -36,7 +36,7 @@ public:
         Card::Color color = (Card::Color)(judge.pattern.toInt());
 
         if (color == Card::Red)
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct(objectName(), player));
         else if (color == Card::Black)
             player->drawCards(2, objectName());
         return false;
@@ -333,7 +333,7 @@ public:
                         room->notifySkillInvoked(player, "_shuibojian");
                         room->setEmotion(player, "weapon/_shuibojian");
                     }
-                    room->recover(player, RecoverStruct(NULL, card));
+                    room->recover(player, RecoverStruct(NULL, card, 1, objectName()));
                 }
             }
         }
@@ -429,7 +429,7 @@ public:
                 if (p->isAlive())
                     room->damage(DamageStruct(objectName(), NULL, p, 1, DamageStruct::Thunder));
                 if (player->isAlive()) {
-                    room->recover(player, RecoverStruct(player));
+                    room->recover(player, RecoverStruct(objectName(), player));
                     player->drawCards(1, objectName());
                 }
             }
