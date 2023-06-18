@@ -376,7 +376,7 @@ public:
 
             int n = qMin(3 - pangtong->getHp(), pangtong->getMaxHp() - pangtong->getHp());
             if (n > 0)
-                room->recover(pangtong, RecoverStruct(pangtong, NULL, n));
+                room->recover(pangtong, RecoverStruct(pangtong, NULL, n, objectName()));
 
             pangtong->drawCards(3, objectName());
 
