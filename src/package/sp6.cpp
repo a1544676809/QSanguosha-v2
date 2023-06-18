@@ -665,7 +665,7 @@ public:
                 if (p->isAlive() && p->getHp() == p->getMaxHp())
                     num = 2;
                 who->drawCards(num, "tenyearxizhen");
-                room->recover(p, RecoverStruct(who->isAlive() ? who : NULL));
+                room->recover(p, RecoverStruct("tenyearxizhen", who));
             }
         }
         return false;
@@ -759,7 +759,7 @@ public:
 
         ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@luochong-" + choice, false, true);
         if (choice == "recover")
-            room->recover(t, RecoverStruct(player));
+            room->recover(t, RecoverStruct("luochong", player));
         else if (choice == "lose")
             room->loseHp(HpLostStruct(t, 1, "luochong", player));
         else if (choice == "draw")
@@ -844,7 +844,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
 
         int num = qMin(1, player->getMaxHp()) - player->getHp();
-        room->recover(player, RecoverStruct(player, NULL, num));
+        room->recover(player, RecoverStruct(player, NULL, num, "aicheng"));
 
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
         removes << choice;
@@ -1557,7 +1557,7 @@ void WeilieCard::onEffect(const CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
-    room->recover(to, RecoverStruct(from));
+    room->recover(to, RecoverStruct("weilie", from));
     if (to->getHp() < to->getMaxHp())
         to->drawCards(1, "weilie");
 }
@@ -2550,7 +2550,7 @@ public:
             room->giveCard(p, t, Sanguosha->getCard(id), objectName(), true);
 
             if (t->isAlive() && t->isLowestHpPlayer())
-                room->recover(t, RecoverStruct(p));
+                room->recover(t, RecoverStruct("tenyearyouxu", p));
         }
         return false;
     }
@@ -2572,7 +2572,7 @@ public:
         if (!player->askForSkillInvoke(this, dying.who)) return false;
         player->peiyin(this);
         room->addPlayerMark(player, "zhongjie_used_lun");
-        room->recover(dying.who, RecoverStruct(player));
+        room->recover(dying.who, RecoverStruct("zhongjie", player));
         dying.who->drawCards(1, objectName());
         return false;
     }
@@ -3308,7 +3308,7 @@ public:
             data = QVariant::fromValue(damage);
         }
         if (lose > 2)
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("zhongjie", player));
         return false;
     }
 };
@@ -4474,7 +4474,7 @@ public:
         QList<int> give = player->handCards() + player->getEquipsId();
         room->giveCard(player, t, give, objectName());
 
-        room->recover(player, RecoverStruct(player, NULL, qMin(give.length(), player->getMaxHp()) - player->getHp()));
+        room->recover(player, RecoverStruct(player, NULL, qMin(give.length(), player->getMaxHp()) - player->getHp(), "tenyeartujue"));
         player->drawCards(give.length(), objectName());
         return false;
     }
@@ -5115,7 +5115,7 @@ void ShilieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     choices << "lose";
     QString choice = room->askForChoice(source, "shilie", choices.join("+"));
     if (choice == "recover") {
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("shilie", source));
         if (source->isAlive() && !source->isNude()) {
             const Card * c = room->askForExchange(source, "shilie", 2, 2, true, "@shilie-put");
             source->addToPile("shilie", c);
@@ -5683,7 +5683,7 @@ public:
         player->gainMark("&msjjjin");
         if (damage.from && damage.from->isAlive() && player->canPindian(damage.from)) {
             if (player->askForSkillInvoke(this, "jingjian:" + damage.from->objectName()) && player->pindian(damage.from, objectName()))
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("jingjian", player));
         }
         return false;
     }
@@ -5821,7 +5821,7 @@ public:
         } else {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (zhenzeJudge(p) == zhenze && p->isAlive())
-                    room->recover(p, RecoverStruct(player));
+                    room->recover(p, RecoverStruct("zhenze", player));
             }
         }
 
@@ -5940,7 +5940,7 @@ public:
 
             QString choice = room->askForChoice(player, objectName(), choices.join("+"));
             if (choice == "recover")
-                room->recover(player, RecoverStruct(p));
+                room->recover(player, RecoverStruct("xieshou", p));
             else {
                 room->setPlayerChained(player, false);
                 if (!player->faceUp())
