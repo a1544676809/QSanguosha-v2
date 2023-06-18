@@ -505,7 +505,7 @@ public:
 
             QString choice = room->askForChoice(player, objectName(), choices.join("+"));
             if (choice == "recover")
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct(objectName(), player));
             else {
                 ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@jinzhongyun-damage");
                 room->doAnimate(1, player->objectName(), target->objectName());
@@ -605,7 +605,7 @@ public:
         if (!to) return false;
         room->broadcastSkillInvoke(this);
 
-        room->recover(to, RecoverStruct(player));
+        room->recover(to, RecoverStruct(objectName(), player));
         return false;
     }
 };
@@ -753,7 +753,7 @@ public:
         room->addPlayerMark(player, "jinzhuiji_" + choice + "-PlayClear");
 
         if (choice == "recover")
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct(objectName(), player));
         else
             player->drawCards(2, objectName());
         return false;
