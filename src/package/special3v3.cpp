@@ -371,7 +371,7 @@ void JiuzhuCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> &) 
     if (!who) return;
 
     room->loseHp(HpLostStruct(player, 1, "jiuzhu", player));
-    room->recover(who, RecoverStruct(player));
+    room->recover(who, RecoverStruct("jiuzhu", player));
 }
 
 class Jiuzhu : public OneCardViewAsSkill
