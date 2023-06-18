@@ -3057,7 +3057,8 @@ void QujiCard::onEffect(const CardEffectStruct &effect) const
     RecoverStruct recover;
     recover.who = effect.from;
     recover.recover = 1;
-    effect.to->getRoom()->recover("quji", effect.to, recover);
+    recover.reason = "quji";
+    effect.to->getRoom()->recover(effect.to, recover);
 }
 
 class Quji : public ViewAsSkill
