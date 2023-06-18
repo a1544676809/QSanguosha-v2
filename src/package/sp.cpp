@@ -596,7 +596,7 @@ void YuanhuCard::onEffect(const CardEffectStruct &effect) const
     } else if (card->isKindOf("Armor")) {
         effect.to->drawCards(1, "yuanhu");
     } else if (card->isKindOf("Horse")) {
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("yuanhu", effect.from));
     }
 }
 
@@ -771,7 +771,7 @@ public:
 
         room->setPlayerMark(player, "wuji", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("wuji", player));
             if (player->getMark("wuji") == 1)
                 room->detachSkillFromPlayer(player, "huxiao");
         }
@@ -2206,7 +2206,7 @@ public:
         if (!playerlist.isEmpty())
             to_give = room->askForPlayerChosen(target, playerlist, objectName(), "@juedi", true);
         if (to_give) {
-            room->recover(to_give, RecoverStruct(target));
+            room->recover(to_give, RecoverStruct("juedi", target));
             DummyCard *dummy = new DummyCard(target->getPile("yinbing"));
             room->obtainCard(to_give, dummy);
             delete dummy;
@@ -2234,7 +2234,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(player, objectName());
         room->gainMaxHp(player, 1, objectName());
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("gongao", player));
         return false;
     }
 };
@@ -3057,7 +3057,7 @@ void QujiCard::onEffect(const CardEffectStruct &effect) const
     RecoverStruct recover;
     recover.who = effect.from;
     recover.recover = 1;
-    effect.to->getRoom()->recover(effect.to, recover);
+    effect.to->getRoom()->recover("quji", effect.to, recover);
 }
 
 class Quji : public ViewAsSkill
@@ -4458,7 +4458,7 @@ public:
         room->doSuperLightbox("beimihu", objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("baijia", player));
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->isAlive() && p->getMark("&kui") <= 0)
                     p->gainMark("&kui");
@@ -4739,7 +4739,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         names << dying.who->objectName();
         room->setPlayerProperty(guansuo, "tenyearzhengnan_names", names);
-        room->recover(guansuo, RecoverStruct(guansuo));
+        room->recover(guansuo, RecoverStruct("tenyearzhengnan", guansuo));
         guansuo->drawCards(1, objectName());
         QStringList choices;
         if (!guansuo->hasSkill("tenyearwusheng", true)) choices << "wusheng";
@@ -5101,7 +5101,7 @@ public:
             }
         }
         if (recover == false) return false;
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("fuhan", player));
         return false;
     }
 };
@@ -5174,7 +5174,7 @@ public:
         n = qMin(8, n);
         n = qMax(2, n);
         room->setPlayerProperty(player, "maxhp", n);
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("olfuhan", player));
         return false;
     }
 };
@@ -5251,7 +5251,7 @@ public:
         n = qMin(room->getPlayers().length(), n);
         room->setPlayerProperty(player, "maxhp", n);
         if (!player->isLowestHpPlayer()) return false;
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("mobilefuhan", player));
         return false;
     }
 
@@ -5317,7 +5317,7 @@ public:
 
         if (!player->askForSkillInvoke("tenyearfuhan", QString("getskill"), false)) {
             if (!player->isLowestHpPlayer()) return false;
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("tenyearfuhan", player));
             return false;
         }
 
@@ -5377,7 +5377,7 @@ public:
         }
 
         if (!player->isLowestHpPlayer()) return false;
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("tenyearfuhan", player));
         return false;
     }
 };
@@ -5452,7 +5452,7 @@ public:
         room->doSuperLightbox("baosanniang", "xushen");
         room->removePlayerMark(player, "@xushenMark");
         room->changeHero(saver, "guansuo", false, false);
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("xushen", player));
         if (!player->hasSkill("zhennan", true))
             room->handleAcquireDetachSkills(player, "zhennan");
         return false;
@@ -5649,7 +5649,7 @@ public:
         if (saver->askForSkillInvoke("tenyearxushenChange", "guansuo"))
             room->changeHero(saver, "tenyear_guansuo", false, false);
         saver->drawCards(3, objectName());
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("tenyearxushen", player));
         if (!player->hasSkill("tenyearzhennan", true))
             room->handleAcquireDetachSkills(player, "tenyearzhennan");
         return false;
@@ -5732,7 +5732,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("second_tenyear_baosanniang", "secondxushen");
         room->removePlayerMark(player, "@secondxushenMark");
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("secondxushen", player));
         if (player->isDead()) return false;
         room->acquireSkill(player, "secondzhennan");
         if (player->isDead()) return false;
@@ -5827,7 +5827,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("ol_baosanniang", "olxushen");
         room->removePlayerMark(player, "@olxushenMark");
-        room->recover(player, RecoverStruct(player, NULL, qMin(1 - player->getHp(), player->getMaxHp() - player->getHp())));
+        room->recover(player, RecoverStruct(player, NULL, qMin(1 - player->getHp(), player->getMaxHp() - player->getHp()), "olxushen"));
         if (player->isDead()) return false;
         room->acquireSkill(player, "olzhennan");
         if (player->isDead()) return false;
@@ -6368,7 +6368,7 @@ public:
                     if (p->isDead()) break;
                     if (p->getLostHp() > 0)
                         room->sendCompulsoryTriggerLog(p, objectName(), true, true, qrand() % 2 + 5);
-                    room->recover(p, RecoverStruct(p, NULL, qMin(rec, p->getMaxHp() - p->getHp())));
+                    room->recover(p, RecoverStruct(p, NULL, qMin(rec, p->getMaxHp() - p->getHp()), "xianfu"));
                 }
             }
         }
@@ -6824,7 +6824,7 @@ public:
                         log = false;
                         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                     }
-                    room->recover(p, RecoverStruct(player, NULL, recover));
+                    room->recover(p, RecoverStruct(player, NULL, recover, "weilu"));
                 }
             }
         }
