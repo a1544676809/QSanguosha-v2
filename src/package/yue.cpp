@@ -181,7 +181,14 @@ const Card *JinXianwanCard::validateInResponse(ServerPlayer *user) const
     if (!c) return NULL;
     c->setSkillName("jinxianwan");
     c->deleteLater();
-    if (user->isLocked(c)) return NULL;
+
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+        if (user->isCardLimited(c, Card::MethodResponse))
+            return NULL;
+    } else {
+        if (user->isLocked(c))
+            return NULL;
+    }
 
     Room *room = user->getRoom();
     room->setPlayerChained(user);
