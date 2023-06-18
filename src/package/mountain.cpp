@@ -198,7 +198,7 @@ public:
                     switch (suit) {
                     case Card::Heart: {
                         room->broadcastSkillInvoke(objectName(), 4);
-                        room->recover(player, RecoverStruct(caiwenji));
+                        room->recover(player, RecoverStruct("beige", caiwenji));
 
                         break;
                     }
@@ -735,7 +735,7 @@ public:
         room->setPlayerMark(jiangwei, "zhiji", 1);
         if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName())) {
             if (jiangwei->isWounded() && room->askForChoice(jiangwei, objectName(), "recover+draw") == "recover")
-                room->recover(jiangwei, RecoverStruct(jiangwei));
+                room->recover(jiangwei, RecoverStruct("zhiji", jiangwei));
             else
                 room->drawCards(jiangwei, 2, objectName());
             if (jiangwei->getMark("zhiji") == 1)
@@ -1134,7 +1134,7 @@ public:
 
         room->setPlayerMark(liushan, "ruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
-            room->recover(liushan, RecoverStruct(liushan));
+            room->recover(liushan, RecoverStruct("ruoyu", liushan));
             if (liushan->getMark("ruoyu") == 1 && liushan->isLord())
                 room->acquireSkill(liushan, "jijiang");
         }
