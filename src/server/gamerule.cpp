@@ -1800,7 +1800,7 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
                     if (choice == "draw")
                         p->drawCards(2, "doudizhu");
                     else
-                       room->recover(p, RecoverStruct());
+                       room->recover(p, RecoverStruct("doudizhu"));
                 }
             }
         }
