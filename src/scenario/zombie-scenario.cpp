@@ -82,6 +82,7 @@ public:
                         RecoverStruct recover;
                         recover.who = p;
                         recover.recover = 1;
+                        recover.reason = "ZombieRule";
                         room->recover(p, recover);
 
                         p->gainMark("@round", player->getMark("@round") > 1 ? player->getMark("@round") - 1 : 1);
@@ -102,8 +103,9 @@ public:
                     RecoverStruct recover;
                     recover.who = killer;
                     recover.recover = killer->getLostHp();
+                    recover.reason = "ZombieRule";
                     room->recover(killer, recover);
-                    if (player->getRole() == "renegade")killer->drawCards(3);
+                    if (player->getRole() == "renegade") killer->drawCards(3);
 
                 } else if (killer->getGeneral2Name() == "zombie") {
                     zombify(player, killer);
