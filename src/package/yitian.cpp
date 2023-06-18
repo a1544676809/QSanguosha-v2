@@ -79,8 +79,8 @@ void YTChengxiangCard::onEffect(const CardEffectStruct &effect) const
 
     if (effect.to->isWounded()) {
         RecoverStruct recover;
-        recover.card = this;
         recover.who = effect.from;
+        recover.reason = "ytchengxiang";
         room->recover(effect.to, recover);
     } else
         effect.to->drawCards(2);
