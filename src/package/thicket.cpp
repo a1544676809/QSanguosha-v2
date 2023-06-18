@@ -321,7 +321,8 @@ public:
                         card_to_gotback << ids[i];
                 }
                 if (!card_to_throw.isEmpty()) {
-                    room->recover(menghuo, RecoverStruct(menghuo, NULL, card_to_throw.length()));
+                    int num = qMin(card_to_throw.length(), menghuo->getMaxHp() - menghuo->getHp());
+                    room->recover(menghuo, RecoverStruct(menghuo, NULL, num, "zaiqi"));
 
                     DummyCard *dummy = new DummyCard(card_to_throw);
                     CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, menghuo->objectName(), "zaiqi", QString());
@@ -1003,7 +1004,7 @@ public:
                         else
                             room->broadcastSkillInvoke(objectName());
 
-                        room->recover(dongzhuo, RecoverStruct(player));
+                        room->recover(dongzhuo, RecoverStruct("baonue", player));
                     }
                 } else
                     break;
