@@ -412,6 +412,7 @@ public:
             if (choice == "recover") {
                 RecoverStruct recover;
                 recover.who = player;
+                recover.reason = objectName();
                 room->recover(player, recover);
             } else
                 player->drawCards(2);
