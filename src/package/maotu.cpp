@@ -51,7 +51,7 @@ public:
             new_num--;
             if (new_num < 1)
                 new_num = 8;
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("mtliaoshi", player));
         }
         if (change_num && player->isAlive()) {  //复活后数字应该也变化了，这里为了ui，偷懒
             room->setPlayerMark(player, "&mtliaoshi_num", new_num);
@@ -263,7 +263,7 @@ public:
             if (choice == "draw")
                 player->drawCards(2, objectName());
             else
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("mtnianchou", player));
 
             room->handleAcquireDetachSkills(player, "tenyearshensu");
         }
