@@ -1220,7 +1220,7 @@ public:
             for (int i = 0; i < areas.length(); i++) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 room->gainMaxHp(player, 1, objectName());
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("tuxing", player));
             }
             if (player->hasEquipArea()) return false;
             room->loseMaxHp(player, 4, objectName());
@@ -2335,7 +2335,7 @@ public:
         int number = judge.pattern.toInt();
 
         if (number <= 0) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("jijing", player));
             return;
         }
 
@@ -2345,7 +2345,7 @@ public:
         if (!card) return;
         CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "jijing", QString());
         room->throwCard(card, reason, player);
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("jijing", player));
     }
 };
 
@@ -3934,7 +3934,7 @@ public:
         room->removePlayerMark(player, "@luanfengMark");
 
         int recover = qMin(3, dying.who->getMaxHp()) - dying.who->getHp();
-        room->recover(dying.who, RecoverStruct(player, NULL, recover));
+        room->recover(dying.who, RecoverStruct(player, NULL, recover, "luanfeng"));
         QList<int> list;
         for (int i = 0; i < 5; i++) {
             if (!dying.who->hasEquipArea(i))
@@ -4414,7 +4414,7 @@ void ZunweiCard::onEffect(const CardEffectStruct &effect) const
         room->setPlayerProperty(effect.from, "zunwei_recover", true);
         int recover = effect.to->getHp() - effect.from->getHp();
         recover = qMin(recover, effect.from->getMaxHp() - effect.from->getHp());
-        room->recover(effect.from, RecoverStruct(effect.from, NULL, recover));
+        room->recover(effect.from, RecoverStruct(effect.from, NULL, recover, "zunwei"));
     } else {
        room->setPlayerProperty(effect.from, "zunwei_equip", true);
         QList<const Card *> equips;
@@ -4730,10 +4730,10 @@ void BazhanCard::BazhanEffect(ServerPlayer *from, ServerPlayer *to) const
         choices << "recover=" + to->objectName();
     choices << "reset=" + to->objectName() << "cancel";
     Room *room = from->getRoom();
-    QString choice = room->askForChoice(from, "bazhan", choices.join("+"), QVariant::fromValue(to));
+    QString choice = room->askForChoice(from, bazhan, choices.join("+"), QVariant::fromValue(to));
     if (choice == "cancel") return;
     if (choice.startsWith("recover"))
-        room->recover(to, RecoverStruct(from));
+        room->recover(to, RecoverStruct(bazhan, from));
     else {
         if (to->isChained())
             room->setPlayerChained(to);
@@ -5079,7 +5079,7 @@ void LiluCard::onUse(Room *room, const CardUseStruct &card_use) const
     room->giveCard(card_use.from, card_use.to.first(), this, "lilu");
     if (card_use.from->isAlive() && n > mark && mark > 0) {
         room->gainMaxHp(card_use.from, 1, "lilu");
-        room->recover(card_use.from, RecoverStruct(card_use.from));
+        room->recover(card_use.from, RecoverStruct("lilu", card_use.from));
     }
 }
 
@@ -5313,7 +5313,7 @@ public:
 
                     int n = qMin(dummy->subcardsLength(), player->getMaxHp() - player->getHp());
                     if (n > 0)
-                        room->recover(player, RecoverStruct(player, NULL, n));
+                        room->recover(player, RecoverStruct(player, NULL, n, tenyearyirang));
                 }
             }
         }
@@ -5994,7 +5994,7 @@ public:
                 room->loseHp(HpLostStruct(player, 1, objectName(), p));
             } else {
                 room->broadcastSkillInvoke(objectName(), 2);
-                room->recover(player, RecoverStruct(p));
+                room->recover(player, RecoverStruct("weiyi", p));
             }
 
         }
@@ -6943,7 +6943,7 @@ public:
 
         n = qMin(n, 5);
         if (room->changeMaxHpForAwakenSkill(player, n, objectName())) {
-            room->recover(player, RecoverStruct(player, NULL, qMin(n, player->getMaxHp() - player->getHp())));
+            room->recover(player, RecoverStruct(player, NULL, qMin(n, player->getMaxHp() - player->getHp()), "zongfan"));
             if (player->isDead()) return false;
             room->handleAcquireDetachSkills(player, "-mouni|zhangu");
         }
