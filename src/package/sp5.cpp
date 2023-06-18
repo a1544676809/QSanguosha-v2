@@ -296,7 +296,7 @@ void ZaowangCard::onEffect(const CardEffectStruct &effect) const
     room->doSuperLightbox("dongzhao", "zaowang");
 
     room->gainMaxHp(to, 1, "zaowang");
-    room->recover(to, RecoverStruct(effect.from));
+    room->recover(to, RecoverStruct("zaowang", effect.from));
     to->drawCards(3, "zaowang");
 
     if (to->isDead()) return;
@@ -634,7 +634,7 @@ public:
 
                 if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
                     int recover = p->getMaxHp() - p->getHp();
-                    room->recover(p, RecoverStruct(p, NULL, recover));
+                    room->recover(p, RecoverStruct(p, NULL, recover, "zhuangrong"));
                     p->drawCards(p->getMaxHp() - p->getHandcardNum(), objectName());
                     room->handleAcquireDetachSkills(p, "shenwei|wushuang");
                 }
@@ -987,7 +987,7 @@ public:
         YuqiAddNum(player, 2, objectName());
 
         if (player->isAlive() && !player->tag["kuimang_damage_" + death.who->objectName()].toBool())
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("shanshen", player));
         return false;
     }
 };
@@ -1161,10 +1161,10 @@ public:
 
                     QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
                     if (choice.startsWith("self")) {
-                        room->recover(p, RecoverStruct(p));
+                        room->recover(p, RecoverStruct("yaopei", p));
                         player->drawCards(2, objectName());
                     } else {
-                        room->recover(player, RecoverStruct(p));
+                        room->recover(player, RecoverStruct("yaopei", p));
                         p->drawCards(2, objectName());
                     }
                 }
@@ -2409,7 +2409,7 @@ public:
             }
 
             if (red == black)
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct(objectName(), player));
             else
                 room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
@@ -2472,7 +2472,7 @@ public:
         if (!xushi) {
             n = qMin(3, player->getMaxHp()) - player->getHp();
             if (n > 0)
-                room->recover(player, RecoverStruct(player, NULL, n));
+                room->recover(player, RecoverStruct(player, NULL, n, objectName()));
             room->setPlayerProperty(player, "ChangeHeroMaxHp", player->getMaxHp() + 1);
             room->changeHero(player, "xushi", false, false);
             if (player->getPile("jiqiaosy").isEmpty()) return false;
@@ -2480,7 +2480,7 @@ public:
         } else {
             n = qMin(1, player->getMaxHp()) - player->getHp();
             if (n > 0)
-                room->recover(player, RecoverStruct(player, NULL, n));
+                room->recover(player, RecoverStruct(player, NULL, n, objectName()));
             room->acquireSkill(player, "hunzi");
         }
         return false;
@@ -4286,7 +4286,7 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), objectName(), QString());
             room->throwCard(dummy, reason, player);
             if (player->isDead()) return false;
-            room->recover(player, RecoverStruct());
+            room->recover(player, RecoverStruct(objectName(), player));
             player->drawCards(++length, objectName());
         }
         return false;
@@ -4726,7 +4726,7 @@ void ManwangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     if (n >= 2 && source->getMark("manwang_remove_last") < 3)
         source->drawCards(1, "manwang");
     if (n >= 3 && source->getMark("manwang_remove_last") < 2)
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("manwang", source));
     if (n >= 4 && source->getMark("manwang_remove_last") < 1) {
         source->drawCards(2, "manwang");
         room->detachSkillFromPlayer(source, "panqin");
@@ -4808,7 +4808,7 @@ public:
                     player->drawCards(2, "manwang");
                     room->detachSkillFromPlayer(player, "panqin");
                 } else if (mark == 2)
-                    room->recover(player, RecoverStruct(player));
+                    room->recover(player, RecoverStruct("panqin", player));
                 else if (mark == 3)
                     player->drawCards(1, "manwang");
                 else if (mark >= 4)
@@ -5902,7 +5902,7 @@ public:
                 if (p->getMark("liunian2-Keep") > 0) continue;
                 room->sendCompulsoryTriggerLog(p, this);
                 room->setPlayerMark(p, "liunian2-Keep", 1);
-                room->recover(p, RecoverStruct(p));
+                room->recover(p, RecoverStruct("liunian", p));
                 room->addMaxCards(p, 10);
                 room->addPlayerMark(p, "&liunian2");
             }
@@ -5967,7 +5967,7 @@ public:
             if (!player->canDiscard(player, "h")) return false;
             room->sendCompulsoryTriggerLog(player, this);
             room->askForDiscard(player, objectName(), 1, 1);
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("jinglan", player));
         } else {
             room->sendCompulsoryTriggerLog(player, this);
             room->damage(DamageStruct(objectName(), NULL, player, 1, DamageStruct::Fire));
@@ -6038,7 +6038,7 @@ public:
         player->peiyin(this);
         room->doSuperLightbox("yanrou", "xiangshu");
         room->removePlayerMark(player, "@xiangshuMark");
-        room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp())));
+        room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp()), "xiangshu"));
         t->drawCards(mark, objectName());
         return false;
     }
@@ -6237,7 +6237,7 @@ public:
             }
 
             if (choice.startsWith("recover"))
-                room->recover(t, RecoverStruct(player, NULL, qMin(n, t->getMaxHp() - t->getHp())));
+                room->recover(t, RecoverStruct(player, NULL, qMin(n, t->getMaxHp() - t->getHp()), "caiyi"));
             else if (choice.startsWith("draw"))
                 t->drawCards(n, objectName());
             else if (choice.startsWith("fuyuan")) {
