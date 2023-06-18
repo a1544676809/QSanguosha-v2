@@ -92,7 +92,7 @@ public:
                     room->setPlayerMark(p, "@liangzhu_draw", 0);
             }
 
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct(objectName(), player));
             room->handleAcquireDetachSkills(player, "-liangzhu|xiaoji");
         }
         return false;
@@ -362,7 +362,7 @@ public:
         room->addPlayerMark(player, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark(objectName()) > 0) {
             int recover = 2 - player->getHp();
-            room->recover(player, RecoverStruct(player, NULL, recover));
+            room->recover(player, RecoverStruct(player, NULL, recover, objectName()));
             room->handleAcquireDetachSkills(player, "tiaoxin");
 
             //if (player->hasSkill("kunfen", true)) {
@@ -500,7 +500,7 @@ public:
         room->handleAcquireDetachSkills(target, "-yicong");
         int maxhp = target->getMaxHp() + 1;
         room->setPlayerProperty(target, "maxhp", maxhp);
-        room->recover(target, RecoverStruct());
+        room->recover(target, RecoverStruct(objectName(), target));
 
         room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, target->objectName(), p->objectName());
         p->drawCards(3, objectName());
