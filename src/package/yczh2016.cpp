@@ -281,7 +281,7 @@ public:
             if (room->askForChoice(player, objectName(), choices.join("+")) == "draw")
                 player->drawCards(1, objectName());
             else
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("guizao", player));
         } else {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from == Player::Discard) {
@@ -926,7 +926,7 @@ public:
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         int gain = kingdoms.length();
         room->gainMaxHp(player, gain, objectName());
-        room->recover(player, RecoverStruct(player, NULL, qMin(gain, (player->getMaxHp() - player->getHp()))));
+        room->recover(player, RecoverStruct(player, NULL, qMin(gain, (player->getMaxHp() - player->getHp())), "zongzuo"));
     }
 };
 
