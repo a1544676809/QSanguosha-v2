@@ -261,7 +261,7 @@ public:
         foreach (const Card *card, player->getHandcards()) {
             if (card->getSuit() == suit) return;
         }
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("mobileyandifei", player));
     }
 };
 
