@@ -2439,7 +2439,7 @@ public:
             room->broadcastSkillInvoke(this);
             room->addPlayerMark(player, "kangge_lun");
             int recover_num = qMin(1 - dying.who->getHp(), dying.who->getMaxHp() - dying.who->getHp());
-            room->recover(dying.who, RecoverStruct(player, NULL, recover_num));
+            room->recover(dying.who, RecoverStruct(player, NULL, recover_num, "kangge"));
         } else if (event == Death) {
             DeathStruct death = data.value<DeathStruct>();
             if (death.who->getMark("&kangge+#" + player->objectName()) <= 0) return false;
@@ -4808,7 +4808,7 @@ public:
 
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
                 if (choice.startsWith("recover")) {
-                    room->recover(player, RecoverStruct(p));
+                    room->recover(player, RecoverStruct("huantu", p));
                     player->drawCards(2, objectName());
                 } else {
                     p->drawCards(3, objectName());
@@ -5157,7 +5157,7 @@ public:
         room->setPlayerMark(player, "mengqing", 1);
         if (room->changeMaxHpForAwakenSkill(player, 3, objectName())) {
             int recover = qMin(3, player->getMaxHp() - player->getHp());
-            room->recover(player, RecoverStruct(player, NULL, recover));
+            room->recover(player, RecoverStruct(player, NULL, recover, "mengqing"));
             if (player->isDead()) return false;
             room->handleAcquireDetachSkills(player, "-zhukou|yuyun");
         }
@@ -5986,7 +5986,7 @@ public:
 
             int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
             if (mark1 > 0 && mark2 != mark1)
-                room->recover(players.first(), RecoverStruct(player));
+                room->recover(players.first(), RecoverStruct("fengxiang", player));
             else
                 player->drawCards(1, objectName());
         } else {
