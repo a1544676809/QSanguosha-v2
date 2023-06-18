@@ -621,7 +621,7 @@ public:
                 int recover = player->getHandcardNum() - player->getHp();
                 recover = qMin(recover, player->getMaxHp() - player->getHp());
                 if (recover <= 0) return false;
-                room->recover(player, RecoverStruct(player, NULL, recover));
+                room->recover(player, RecoverStruct(player, NULL, recover, "lvli"));
             }
         }
         return false;
@@ -915,30 +915,12 @@ public:
 class Xingzhao : public TriggerSkill
 {
 public:
-    Xingzhao() : TriggerSkill("xingzhao")
+    Xingzhao(const QString &xingzhao) : TriggerSkill(xingzhao), xingzhao(xingzhao)
     {
-        events << CardUsed <<  EventPhaseChanging;
+        events << CardUsed <<  EventPhaseChanging << ConfirmDamage;
         frequency = Compulsory;
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == CardUsed) {
-            if (getWounded(room) < 2) return false;
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("EquipCard")) return false;
-            room->sendCompulsoryTriggerLog(player, "xingzhao", true, true);
-            player->drawCards(1, "xingzhao");
-        } else if (event == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to != Player::Discard || getWounded(room) < 3 || player->isSkipped(Player::Discard)) return false;
-            room->sendCompulsoryTriggerLog(player, "xingzhao", true, true);
-            player->skip(Player::Discard);
-        }
-        return false;
-    }
-
-private:
     int getWounded(Room *room) const
     {
         int n = 0;
@@ -948,12 +930,38 @@ private:
         }
         return n;
     }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardUsed) {
+            if (getWounded(room) < 2) return false;
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (!use.card->isKindOf("EquipCard")) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->drawCards(1, objectName());
+        } else if (event == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::Discard || getWounded(room) < 3 || player->isSkipped(Player::Discard)) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->skip(Player::Discard);
+        } else {
+            if (objectName() != "tenyearxingzhao" || getWounded(room) < 4) return false;
+            DamageStruct damage = data.value<DamageStruct>();
+            if (damage.chain || damage.transfer || !damage.by_user || !damage.card || damage.card->isKindOf("SkillCard")) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            damage.damage++;
+            data = QVariant::fromValue(damage);
+        }
+        return false;
+    }
+private:
+    QString xingzhao;
 };
 
 class XingzhaoXunxun : public TriggerSkill
 {
 public:
-    XingzhaoXunxun() : TriggerSkill("#xingzhao-xunxun")
+    XingzhaoXunxun(const QString &xingzhao) : TriggerSkill("#" + xingzhao + "-xunxun"), xingzhao(xingzhao)
     {
         events << GameStart << HpChanged << MaxHpChanged << EventAcquireSkill << EventLoseSkill << Death << Revived;
         frequency = Compulsory;
@@ -964,12 +972,32 @@ public:
         return target != NULL;
     }
 
+    void XunxunChange(Room *room, ServerPlayer *player) const
+    {
+        QStringList xingzhao_xunxun = player->tag[xingzhao + "_xunxun"].toStringList();
+        int n = 0;
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+            if (p->isWounded())
+                n++;
+        }
+        if (n >= 1 && !xingzhao_xunxun.contains("xunxun") && !player->hasSkill("xunxun", true)) {
+            xingzhao_xunxun << "xunxun";
+            player->tag[xingzhao + "_xunxun"] = xingzhao_xunxun;
+            room->sendCompulsoryTriggerLog(player, xingzhao, true, true);
+            room->acquireSkill(player, "xunxun");
+        } else if (n < 1 && xingzhao_xunxun.contains("xunxun") && player->hasSkill("xunxun", true)) {
+            player->tag.remove(xingzhao + "_xunxun");
+            room->sendCompulsoryTriggerLog(player, xingzhao, true, true);
+            room->detachSkillFromPlayer(player, "xunxun");
+        }
+    }
+
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == EventLoseSkill) {
-            if (data.toString() == "xingzhao") {
-                QStringList xingzhao_xunxun = player->tag["xingzhao_xunxun"].toStringList();
-                player->tag["xingzhao_xunxun"] = QVariant();
+            if (data.toString() == xingzhao) {
+                QStringList xingzhao_xunxun = player->tag[xingzhao + "_xunxun"].toStringList();
+                player->tag.remove(xingzhao + "_xunxun");
                 QStringList detachList;
                 foreach(QString skill_name, xingzhao_xunxun)
                     detachList.append("-" + skill_name);
@@ -978,42 +1006,23 @@ public:
             }
             return false;
         } else if (triggerEvent == EventAcquireSkill) {
-            if (data.toString() != "xingzhao") return false;
-            if (player->isDead() || !player->hasSkill(this)) return false;
+            if (data.toString() != xingzhao) return false;
+            if (player->isDead() || !player->hasSkill(xingzhao)) return false;
             XunxunChange(room, player);
             return false;
         } else if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who == player || !player->hasSkill(this)) return false;
+            if (death.who == player || !player->hasSkill(xingzhao)) return false;
         }
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (!p->isAlive() || !p->hasSkill("xingzhao")) continue;
+            if (!p->isAlive() || !p->hasSkill(xingzhao)) continue;
             XunxunChange(room, p);
         }
         return false;
     }
-
 private:
-    void XunxunChange(Room *room, ServerPlayer *player) const
-    {
-        QStringList xingzhao_xunxun = player->tag["xingzhao_xunxun"].toStringList();
-        int n = 0;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->isWounded())
-                n++;
-        }
-        if (n >= 1 && !xingzhao_xunxun.contains("xunxun") && !player->hasSkill("xunxun", true)) {
-            xingzhao_xunxun << "xunxun";
-            player->tag["xingzhao_xunxun"] = QVariant::fromValue(xingzhao_xunxun);
-            room->sendCompulsoryTriggerLog(player, "xingzhao", true, true);
-            room->acquireSkill(player, "xunxun");
-        } else if (n < 1 && xingzhao_xunxun.contains("xunxun") && player->hasSkill("xunxun", true)) {
-            player->tag["xingzhao_xunxun"] = QVariant();
-            room->sendCompulsoryTriggerLog(player, "xingzhao", true, true);
-            room->detachSkillFromPlayer(player, "xunxun");
-        }
-    }
+    QString xingzhao;
 };
 
 class Daigong : public TriggerSkill
@@ -1284,7 +1293,7 @@ public:
         if (who->getHp() < 1) {
             int n = qMin(1 - who->getHp(), who->getMaxHp() - who->getHp());
             if (n > 0)
-                room->recover(who, RecoverStruct(player, NULL, n));
+                room->recover(who, RecoverStruct(player, NULL, n, "wanlan"));
         }
         ServerPlayer *current = room->getCurrent();
         if (current && current->isAlive() && current->getPhase() != Player::NotActive)
@@ -1850,7 +1859,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             int n = qMin(damage.damage, damage.to->getMaxHp() - damage.to->getHp());
             if (n > 0)
-                room->recover(damage.to, RecoverStruct(player, NULL, n));
+                room->recover(damage.to, RecoverStruct(player, NULL, n, "yinju"));
             return true;
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
@@ -2681,7 +2690,7 @@ void ZiyuanCard::onEffect(const CardEffectStruct &effect) const
     room->obtainCard(effect.to, this, reason, true);
 
     if (effect.to->isAlive())
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("ziyuan", effect.from));
 }
 
 class Ziyuan : public ViewAsSkill
@@ -3844,7 +3853,7 @@ void WuyuanCard::onEffect(const CardEffectStruct &effect) const
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), wuyuan, QString());
     room->obtainCard(effect.to, this, reason, true);
 
-    room->recover(effect.from, RecoverStruct(effect.from));
+    room->recover(effect.from, RecoverStruct(wuyuan, effect.from));
 
     QList<ServerPlayer *> drawers;
     drawers << effect.to;
@@ -3867,7 +3876,7 @@ void WuyuanCard::onEffect(const CardEffectStruct &effect) const
     room->drawCards(drawers, draw_num, wuyuan);
 
     if (red)
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct(wuyuan, effect.from));
 }
 
 TenyearWuyuanCard::TenyearWuyuanCard() : WuyuanCard("tenyearwuyuan")
@@ -4436,7 +4445,7 @@ public:
         room->doSuperLightbox("second_huaman", objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("secondzhanyuan", player));
             QList<ServerPlayer *> males, geters;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isMale())
@@ -5303,7 +5312,7 @@ public:
                 room->sendLog(log);
                 room->notifySkillInvoked(p, "tenyearkuanshi");
                 room->broadcastSkillInvoke("tenyearkuanshi");
-                room->recover(damage.to, RecoverStruct(p));
+                room->recover(damage.to, RecoverStruct("tenyearkuanshi", p));
             }
         }
         return false;
@@ -5399,7 +5408,7 @@ public:
         room->doSuperLightbox("sp_pangtong", "songsang");
         room->removePlayerMark(player, "@songsangMark");
         if (player->isWounded())
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("songsang", player));
         else
             room->gainMaxHp(player, 1, objectName());
         if (player->hasSkill("zhanji")) return false;
@@ -5925,7 +5934,7 @@ public:
                     int num = player->getEquips().length();
                     if (num == player->getHp() && num != mark && player->getLostHp() > 0) {
                         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                        room->recover(player, RecoverStruct(player));
+                        room->recover(player, RecoverStruct("qinguo", player));
                     }
                 }
             }
@@ -6293,7 +6302,7 @@ public:
                 if (player->isDead()) return false;
                 ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@biaozhao-invoke");
                 room->doAnimate(1, player->objectName(), target->objectName());
-                room->recover(target, RecoverStruct(player));
+                room->recover(target, RecoverStruct("biaozhao", player));
                 int n = target->getHandcardNum();
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
                     if (p->getHandcardNum() > n)
@@ -6785,10 +6794,16 @@ SP1Package::SP1Package()
     jianggan->addSkill(new Daoshu);
 
     General *tangzi = new General(this, "tangzi", "wei", 4);
-    tangzi->addSkill(new Xingzhao);
-    tangzi->addSkill(new XingzhaoXunxun);
+    tangzi->addSkill(new Xingzhao("xingzhao"));
+    tangzi->addSkill(new XingzhaoXunxun("xingzhao"));
     tangzi->addRelateSkill("xunxun");
     related_skills.insertMulti("xingzhao", "#xingzhao-xunxun");
+
+    General *tenyear_tangzi = new General(this, "tenyear_tangzi", "wei", 4);
+    tenyear_tangzi->addSkill(new Xingzhao("tenyearxingzhao"));
+    tenyear_tangzi->addSkill(new XingzhaoXunxun("tenyearxingzhao"));
+    tenyear_tangzi->addRelateSkill("tenyearxingzhao");
+    related_skills.insertMulti("tenyearxingzhao", "#tenyearxingzhao-xunxun");
 
     General *simazhao = new General(this, "simazhao", "wei", 3);
     simazhao->addSkill(new Daigong);
