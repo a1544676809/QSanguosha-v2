@@ -57,7 +57,7 @@ void RendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     room->setPlayerMark(source, "rende", new_value);
 
     if (old_value < 2 && new_value >= 2)
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("rende", source));
 
     if (room->getMode() == "04_1v3" && source->getMark("rende") >= 2) return;
     if (source->isKongcheng() || source->isDead() || rende_list.isEmpty()) return;
@@ -100,7 +100,7 @@ void YijueCard::use(Room *room, ServerPlayer *guanyu, QList<ServerPlayer *> &tar
         QString choice = room->askForChoice(guanyu, "yijue", "recover+cancel");
         target->setFlags("-YijueTarget");
         if (choice == "recover")
-            room->recover(target, RecoverStruct(guanyu));
+            room->recover(target, RecoverStruct("yijue", guanyu));
     }
 }
 
@@ -132,7 +132,7 @@ void JieyinCard::onEffect(const CardEffectStruct &effect) const
     from->peiyin("jieyin", index);
 
     Room *room = from->getRoom();
-    RecoverStruct recover(from);
+    RecoverStruct recover("jieyin", from);
     room->recover(from, recover, true);
     room->recover(to, recover, true);
 }
