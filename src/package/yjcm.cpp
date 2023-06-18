@@ -250,7 +250,7 @@ void JujianCard::onEffect(const CardEffectStruct &effect) const
     if (choice == "draw")
         effect.to->drawCards(2, "jujian");
     else if (choice == "recover")
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("jujian", effect.from));
     else if (choice == "reset") {
         if (effect.to->isChained())
             room->setPlayerChained(effect.to);
@@ -964,7 +964,7 @@ public:
                     room->throwCard(card, player);
 
                 room->broadcastSkillInvoke(objectName());
-                room->recover(player, RecoverStruct(wuguotai));
+                room->recover(player, RecoverStruct("buyi", wuguotai));
             }
         }
         return false;
@@ -1134,7 +1134,7 @@ public:
         room->setPlayerMark(zhonghui, "zili", 1);
         if (room->changeMaxHpForAwakenSkill(zhonghui, -1, objectName())) {
             if (zhonghui->isWounded() && room->askForChoice(zhonghui, objectName(), "recover+draw") == "recover")
-                room->recover(zhonghui, RecoverStruct(zhonghui));
+                room->recover(zhonghui, RecoverStruct("zili", zhonghui));
             else
                 room->drawCards(zhonghui, 2, objectName());
             if (zhonghui->getMark("zili") == 1)
