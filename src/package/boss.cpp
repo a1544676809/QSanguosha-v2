@@ -377,7 +377,7 @@ public:
                 if (target->isAlive() && target->hasFlag("bossxixing")) {
                     target->setFlags("-bossxixing");
                     if (target->isWounded())
-                        room->recover(target, RecoverStruct(target));
+                        room->recover(target, RecoverStruct(objectName(), target));
                 }
             }
             catch (TriggerEvent triggerEvent) {
@@ -574,7 +574,7 @@ public:
             room->judge(judge);
 
             if (judge.isGood() && player->isAlive() && player->isWounded())
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct(objectName(), player));
         }
         return false;
     }
