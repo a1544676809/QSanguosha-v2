@@ -137,7 +137,7 @@ void NosJujianCard::onEffect(const CardEffectStruct &effect) const
             const Card *card = Sanguosha->getCard(subcards.first());
             log.arg = card->getType();
             room->sendLog(log);
-            room->recover(effect.from, RecoverStruct(effect.from));
+            room->recover(effect.from, RecoverStruct("nosjujian", effect.from));
         }
     }
 }
@@ -705,7 +705,7 @@ void NosRenxinCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> 
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), who->objectName(), "nosrenxin", QString());
     room->obtainCard(who, handcards, reason, false);
     delete handcards;
-    room->recover(who, RecoverStruct(player));
+    room->recover(who, RecoverStruct("nosrenxin", player));
 }
 
 class NosRenxin : public ZeroCardViewAsSkill
@@ -1433,7 +1433,7 @@ void NosRendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     room->setPlayerMark(source, "nosrende", new_value);
 
     if (old_value < 2 && new_value >= 2)
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("nosrende", source));
 }
 
 class NosRendeViewAsSkill : public ViewAsSkill
@@ -1751,7 +1751,7 @@ void QingnangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
 void QingnangCard::onEffect(const CardEffectStruct &effect) const
 {
-    effect.to->getRoom()->recover(effect.to, RecoverStruct(effect.from));
+    effect.to->getRoom()->recover(effect.to, RecoverStruct("qingnang", effect.from));
 }
 
 class Qingnang : public OneCardViewAsSkill
