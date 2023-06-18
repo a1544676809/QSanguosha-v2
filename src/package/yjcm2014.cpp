@@ -1126,7 +1126,7 @@ void XianzhouCard::onEffect(const CardEffectStruct &effect) const
     }
 
     if ((rec || !room->askForUseCard(effect.to, "@xianzhou", "@xianzhou-damage:::" + QString::number(len))))
-        room->recover(effect.from, RecoverStruct(effect.to, NULL, qMin(len, effect.from->getMaxHp() - effect.from->getHp())));
+        room->recover(effect.from, RecoverStruct(effect.to, NULL, qMin(len, effect.from->getMaxHp() - effect.from->getHp()), "xianzhou"));
 }
 
 class Xianzhou : public ZeroCardViewAsSkill
@@ -1249,7 +1249,7 @@ public:
             room->sendCompulsoryTriggerLog(player, this);
 
             if (player->getMark("shibei") == 1)
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("shibei", player));
             else
                 room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
