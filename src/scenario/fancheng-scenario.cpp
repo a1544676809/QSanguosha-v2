@@ -22,7 +22,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->isLord()) {
             int x = damage.damage;
-            room->recover(damage.to, RecoverStruct(damage.from, NULL, x * 2));
+            room->recover(damage.to, RecoverStruct(damage.from, NULL, x * 2, "guagu"));
             player->drawCards(x, objectName());
         }
 
