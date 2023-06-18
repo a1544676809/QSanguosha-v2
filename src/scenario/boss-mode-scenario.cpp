@@ -232,6 +232,7 @@ public:
             RecoverStruct recover;
             recover.who = player;
             recover.recover = 1;
+            recover.reason = "jizhan";
             room->recover(player, recover);
         } else if (triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
