@@ -907,6 +907,17 @@ QGroupBox *GuhuoDialog::createLeft()
             c->setSkillName(object_name);
             layout->addWidget(createButton(c));
         }
+    } else if (objectName() == "tenyeargue") {
+        QList<const Slash *> cards = Sanguosha->findChildren<const Slash *>();
+        foreach (const Card *card, cards) {
+            if (card->objectName().startsWith("_")) continue;
+            if (!map.contains(card->objectName()) && !ServerInfo.Extensions.contains("!" + card->getPackage())) {
+                Card *c = Sanguosha->cloneCard(card->objectName());
+                c->setParent(this);
+                c->setSkillName(object_name);
+                layout->addWidget(createButton(c));
+            }
+        }
     } else {
         QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
         foreach (const Card *card, cards) {
