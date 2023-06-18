@@ -273,7 +273,7 @@ public:
 
         QString choice = room->askForChoice(player, "yhnabi", choices.join("+"));
         if (choice == "recover")
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("yhnabi", player));
         else
             player->drawCards(2, "yhnabi");
 
@@ -1871,7 +1871,7 @@ public:
                 if (mark > 0 && p->isWounded())
                     room->sendCompulsoryTriggerLog(p, "yhsigong", true, true);
                 for (int i = 0; i < mark; i++)
-                    room->recover(p, RecoverStruct(p));
+                    room->recover(p, RecoverStruct("yhsigong", p));
             }
         } else if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
@@ -2232,7 +2232,7 @@ public:
             if (!dying.who || dying.who != player) return false;
             room->sendCompulsoryTriggerLog(player, "yhhankai", true, true);
             int recover = qMin(1 - player->getHp(), player->getMaxHp() - player->getHp());
-            room->recover(player, RecoverStruct(player, NULL, recover));
+            room->recover(player, RecoverStruct(player, NULL, recover, "yhhankai"));
             room->setPlayerMark(player, mark, 0);
         }
         return false;
@@ -2985,7 +2985,7 @@ public:
         if (!give.isEmpty())
             room->giveCard(player, t, give, objectName());
         if (mark > 0)
-            room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp())));
+            room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp()), "yhchuzhu"));
         DamageStruct damage;
         damage.from = player;
         room->killPlayer(player, &damage);
@@ -3041,7 +3041,7 @@ public:
             room->setPlayerFlag(player, "YHHuairenDrawCardsSkill");
             int max = player->getMaxHp(), hp = player->getHp();
             room->gainMaxHp(player, max, objectName());
-            room->recover(player, RecoverStruct(player, NULL, qMin(hp, player->getMaxHp() - player->getHp())));
+            room->recover(player, RecoverStruct(player, NULL, qMin(hp, player->getMaxHp() - player->getHp()), "yhhuairen"));
             data = data.toInt() * 2;
         } else {
             if (!player->getPile("yhlmren").isEmpty()) return false;
@@ -3081,8 +3081,10 @@ public:
             if (!player->hasFlag("YHHuairenDrawCardsSkill")) return false;
             room->setPlayerFlag(player, "-YHHuairenDrawCardsSkill");
             if (player->isNude()) return false;
-            const Card *c = room->askForCard(player, "..", "@yhhuairen-put", data, Card::MethodNone);
-            player->addToPile("yhlmren", c);
+            const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@yhhuairen-put");
+            int id = c->getSubcards().first();
+            delete c;
+            player->addToPile("yhlmren", id);
         } else if (event == HpRecover) {
             int n = data.value<RecoverStruct>().recover;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -3340,7 +3342,7 @@ public:
         room->sortByActionOrder(targets);
 
         foreach (ServerPlayer *p, targets)
-            room->recover(p, RecoverStruct(player));
+            room->recover(p, RecoverStruct("yhrangwei", player));
 
         return false;
     }
@@ -3833,7 +3835,7 @@ public:
 
             foreach (ServerPlayer *p, players) {
                 room->gainMaxHp(p, 1, objectName());
-                room->recover(p, RecoverStruct(player));
+                room->recover(p, RecoverStruct("yhtanyou", player));
             }
 
             foreach (QString phase_name, phase_names)
