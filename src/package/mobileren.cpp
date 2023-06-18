@@ -114,16 +114,16 @@ public:
                 dummy->addSubcards(rens);
                 CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", QString());
                 room->throwCard(dummy, reason, NULL);
-                room->recover(dying.who, RecoverStruct(player->isAlive() ? player : NULL));
+                room->recover(dying.who, RecoverStruct("mobilerenbuqi", player));
             } else {
                 if (room->askForUseCard(player, "@@mobilerenbuqi", "@mobilerenbuqi", -1, Card::MethodNone))
-                    room->recover(dying.who, RecoverStruct(player->isAlive() ? player : NULL));
+                    room->recover(dying.who, RecoverStruct("mobilerenbuqi", player));
                 else {
                     dummy->addSubcard(rens.first());
                     dummy->addSubcard(rens.last());
                     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", QString());
                     room->throwCard(dummy, reason, NULL);
-                    room->recover(dying.who, RecoverStruct(player->isAlive() ? player : NULL));
+                    room->recover(dying.who, RecoverStruct("mobilerenbuqi", player));
                 }
             }
         } else {
