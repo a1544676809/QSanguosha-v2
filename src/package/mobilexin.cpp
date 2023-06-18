@@ -232,7 +232,7 @@ public:
         if (hp % 2 == 0) {
             if (player->isWounded())
                 room->sendCompulsoryTriggerLog(player, this);
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("secondmobilexinguixiu", player));
         } else {
             room->sendCompulsoryTriggerLog(player, this);
             player->drawCards(1, objectName());
