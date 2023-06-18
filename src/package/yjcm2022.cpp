@@ -379,7 +379,7 @@ public:
         if (use.card->isKindOf("Slash") || use.card->isKindOf("Duel")) {
             room->addPlayerMark(player, "yizuTrigger-Clear");
             room->sendCompulsoryTriggerLog(player, this);
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("yizu", player));
         }
         return false;
     }
