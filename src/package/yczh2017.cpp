@@ -613,7 +613,7 @@ public:
                 room->addPlayerMark(player, "caishi_buff");
                 room->addPlayerMark(player, "caishi_others-Clear");
             } else {
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("caishi", player));
                 room->addPlayerMark(player, "caishi_self-Clear");
             }
         } else if (event == EventLoseSkill) {
@@ -709,7 +709,7 @@ public:
                 if (equip->getSuit() != Card::Club) return false;
                 player->drawCards(1, objectName());
             } else {
-                room->recover(target, RecoverStruct(player));
+                room->recover(target, RecoverStruct("qingxian", player));
                 QList<const Card *> equipcards;
                 foreach (const Card *card, target->getCards("he")) {
                     if (card->isKindOf("EquipCard"))
@@ -874,7 +874,7 @@ public:
         if (!damage.from || damage.from->isDead()) return false;
         if (!player->askForSkillInvoke(this, QVariant::fromValue(damage.from))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->recover(damage.from, RecoverStruct(player));
+        room->recover(damage.from, RecoverStruct("rouxian", player));
         QList<const Card *> equipcards;
         foreach (const Card *card, damage.from->getCards("he")) {
             if (card->isKindOf("EquipCard"))
@@ -910,7 +910,7 @@ public:
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@hexian-invoke", true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(objectName());
-        room->recover(target, RecoverStruct(player));
+        room->recover(target, RecoverStruct("hexian", player));
         QList<const Card *> equipcards;
         foreach (const Card *card, target->getCards("he")) {
             if (card->isKindOf("EquipCard"))
@@ -1690,7 +1690,7 @@ void MobileQingxianCard::onEffect(const CardEffectStruct &effect) const
     else if (effect.to->getEquips().length() == effect.from->getEquips().length())
         effect.to->drawCards(1, "mobileqingxian");
     else
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("mobileqingxian", effect.from));
 }
 
 class MobileQingxian : public ViewAsSkill
@@ -1813,7 +1813,7 @@ void MobileCanyunCard::onEffect(const CardEffectStruct &effect) const
     else if (effect.to->getEquips().length() == effect.from->getEquips().length())
         effect.to->drawCards(1, "mobilecanyun");
     else
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("mobilecanyun", effect.from));
 }
 
 class MobileCanyun : public ViewAsSkill
@@ -2047,7 +2047,7 @@ public:
                 if (player->getLostHp() <= 0) return false;
                 if (!player->askForSkillInvoke(this, "tenyearcaishi")) return false;
                 room->broadcastSkillInvoke(objectName());
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("tenyearcaishi", player));
                 room->addPlayerMark(player, "tenyearcaishi_pro-Clear");
             }
         } else {
@@ -2261,7 +2261,7 @@ public:
             if (choice == "max") {
                 room->addPlayerMark(player, "olcaishi_buff");
             } else {
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("olcaishi", player));
                 room->addPlayerMark(player, "olcaishi_self-Clear");
             }
         } else if (event == EventLoseSkill) {
