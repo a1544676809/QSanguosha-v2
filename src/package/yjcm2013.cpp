@@ -248,7 +248,7 @@ public:
                 .arg(target->objectName())
                 .arg(types.first()).arg(types.last()),
                 data)) {
-                room->recover(target, RecoverStruct(target));
+                room->recover(target, RecoverStruct("yuce", target));
             }
         }
     }
@@ -992,7 +992,7 @@ public:
             room->showCard(to, id);
 
             if (card->isKindOf("EquipCard")) {
-                room->recover(to, RecoverStruct(target));
+                room->recover(to, RecoverStruct("zhiyan", target));
                 if (to->isAlive() && to->canUse(card) && !to->getEquipsId().contains(id))
                     room->useCard(CardUseStruct(card, to, to));
             }
