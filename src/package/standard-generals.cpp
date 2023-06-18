@@ -1016,7 +1016,7 @@ public:
                 //room->doLightbox("$TishenAnimate");
                 room->doSuperLightbox("zhangfei", "tishen");
 
-                room->recover(player, RecoverStruct(player, NULL, x));
+                room->recover(player, RecoverStruct(player, NULL, x, objectName()));
                 player->drawCards(x, objectName());
             }
         }
@@ -2671,7 +2671,7 @@ public:
             room->sendCompulsoryTriggerLog(damage.to, objectName());
 
             if (damage.from->isWounded() && room->askForChoice(damage.from, objectName(), "recover+draw", data) == "recover")
-                room->recover(damage.from, RecoverStruct(damage.to));
+                room->recover(damage.from, RecoverStruct(objectName(), damage.to));
             else
                 damage.from->drawCards(1, objectName());
         }
