@@ -38,7 +38,7 @@ public:
         room->judge(j);
 
         if (j.pattern == "red")
-            room->recover(j.who, RecoverStruct(target));
+            room->recover(j.who, RecoverStruct("huituo", target));
         else if (j.pattern == "black")
             room->drawCards(j.who, damage.damage, objectName());
     }
@@ -179,7 +179,7 @@ public:
             foreach (ServerPlayer *wei, weis) {
                 if (wei->askForSkillInvoke("_xingshuai", "xing")) {
                     invokes << wei;
-                    room->recover(player, RecoverStruct(wei));
+                    room->recover(player, RecoverStruct("xingshuai", wei));
                 }
             }
 
@@ -2028,7 +2028,7 @@ void NewAnguoCard::onEffect(const CardEffectStruct &effect) const
         hand = false;
 
     if (effect.to->isAlive() && effect.to->isLowestHpPlayer())
-        room->recover(effect.to, RecoverStruct(effect.from));
+        room->recover(effect.to, RecoverStruct("newanguo", effect.from));
     else
         recover = false;
 
@@ -2051,7 +2051,7 @@ void NewAnguoCard::onEffect(const CardEffectStruct &effect) const
         effect.from->drawCards(1, "newanguo");
 
     if (!recover && effect.from->isAlive() && effect.from->isLowestHpPlayer())
-        room->recover(effect.from, RecoverStruct(effect.from));
+        room->recover(effect.from, RecoverStruct("newanguo", effect.from));
 
     if (!equip && effect.from->isAlive() && isOK(effect.from, "equip")) {
         if (!equips.isEmpty()) {
