@@ -62,7 +62,7 @@ public:
             if (target) {
                 room->broadcastSkillInvoke(objectName(), target->getGeneralName().contains("liubei") ? 2 : 1);
                 if (target->isWounded() && room->askForChoice(player, objectName(), "recover+draw", QVariant::fromValue(target)) == "recover")
-                    room->recover(target, RecoverStruct(player));
+                    room->recover(target, RecoverStruct(objectName(), player));
                 else
                     target->drawCards(2, objectName());
             } else {
@@ -96,7 +96,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             ganfuren->throwAllHandCards();
             if (handcard_num >= ganfuren->getHp())
-                room->recover(ganfuren, RecoverStruct(ganfuren));
+                room->recover(ganfuren, RecoverStruct(objectName(), ganfuren));
         }
         return false;
     }
@@ -507,7 +507,7 @@ void XiongyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     foreach(ServerPlayer *p, targets)
         p->drawCards(3, "xiongyi");
     if (targets.length() <= room->getAlivePlayers().length() / 2 && source->isWounded())
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("xiongyi", source));
 }
 
 class Xiongyi : public ZeroCardViewAsSkill
