@@ -490,7 +490,7 @@ public:
             room->doSuperLightbox("liaohua", "fuli");
 
             room->removePlayerMark(liaohua, "@laoji");
-            room->recover(liaohua, RecoverStruct(liaohua, NULL, getKingdoms(room) - liaohua->getHp()));
+            room->recover(liaohua, RecoverStruct(liaohua, NULL, getKingdoms(room) - liaohua->getHp(), "fuli"));
 
             liaohua->turnOver();
         }
@@ -891,7 +891,7 @@ public:
             room->broadcastSkillInvoke(objectName(), 1);
 
         target->drawCards(3, objectName());
-        room->recover(target, RecoverStruct(player), true);
+        room->recover(target, RecoverStruct("zhuiyi", player), true);
         return false;
     }
 };
