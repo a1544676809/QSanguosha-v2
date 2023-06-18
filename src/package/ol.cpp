@@ -1843,7 +1843,7 @@ public:
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from == player && move.from_pile_names.contains("rice") && move.from->getPile("rice").isEmpty() && player->getLostHp() > 0) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("yishe", player));
             }
         }
 
@@ -2544,7 +2544,7 @@ void OlRendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     room->setPlayerMark(source, "olrende", new_value);
 
     if (old_value < 2 && new_value >= 2)
-        room->recover(source, RecoverStruct(source));
+        room->recover(source, RecoverStruct("olrende", source));
 
     QSet<QString> rende_prop = source->property("olrende").toString().split("+").toSet();
     rende_prop.insert(target->objectName());
@@ -2778,6 +2778,7 @@ void OlAnxuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
             RecoverStruct recover;
             recover.recover = 1;
             recover.who = source;
+            recover.reason = "olanxu";
             room->recover(source, recover);
         }
     }
@@ -2944,7 +2945,7 @@ public:
         room->broadcastSkillInvoke("oljixi");
         room->notifySkillInvoked(player, "oljixi");
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("oljixi", player));
             QStringList choices;
             if (Sanguosha->getSkill("wangzun"))
                 choices << "wangzun";
