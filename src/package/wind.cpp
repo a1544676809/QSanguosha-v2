@@ -98,7 +98,7 @@ public:
         } else if (triggerEvent == DamageCaused && zhangjiao->isAlive()) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.reason == objectName() && !damage.chain)
-                room->recover(zhangjiao, RecoverStruct(zhangjiao));
+                room->recover(zhangjiao, RecoverStruct("leiji", zhangjiao));
         }
         return false;
     }
@@ -490,7 +490,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(player, objectName());
 
-            room->recover(player, RecoverStruct(player, NULL, damage.damage));
+            room->recover(player, RecoverStruct(player, NULL, damage.damage, "kuanggu"));
         }
         return false;
     }
@@ -550,7 +550,7 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
             room->throwCard(Sanguosha->getCard(id), reason, NULL);
         } else {
-            room->recover(zhoutai, RecoverStruct(zhoutai, NULL, 1 - zhoutai->getHp()));
+            room->recover(zhoutai, RecoverStruct(zhoutai, NULL, 1 - zhoutai->getHp(), "buqu"));
         }
         return false;
     }
@@ -1608,6 +1608,7 @@ public:
                 RecoverStruct recover;
                 recover.who = player;
                 recover.recover = 1;
+                recover.reason = "tenyearleiji";
                 room->recover(player, recover);
 
                 DamageStruct damage;
