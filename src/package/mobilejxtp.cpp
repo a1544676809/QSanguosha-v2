@@ -371,7 +371,7 @@ void MobileNiepanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
 
     int n = qMin(3 - source->getHp(), source->getMaxHp() - source->getHp());
     if (n > 0)
-        room->recover(source, RecoverStruct(source, NULL, n));
+        room->recover(source, RecoverStruct(source, NULL, n, "mobileniepan"));
 
     if (source->isChained())
         room->setPlayerChained(source);
@@ -437,7 +437,7 @@ public:
 
             int n = qMin(3 - pangtong->getHp(), pangtong->getMaxHp() - pangtong->getHp());
             if (n > 0)
-                room->recover(pangtong, RecoverStruct(pangtong, NULL, n));
+                room->recover(pangtong, RecoverStruct(pangtong, NULL, n, "mobileniepan"));
 
             if (pangtong->isChained())
                 room->setPlayerProperty(pangtong, "chained", false);
@@ -657,7 +657,7 @@ void MobileZaiqiCard::onEffect(const CardEffectStruct &effect) const
     if (choice == "draw")
         effect.to->drawCards(1, "mobilezaiqi");
     else {
-        room->recover(effect.from, RecoverStruct(effect.to));
+        room->recover(effect.from, RecoverStruct("mobilezaiqi", effect.to));
     }
 }
 
@@ -790,7 +790,7 @@ public:
                 }
                 delete dummy;
             } else {
-                room->recover(caopi, RecoverStruct(caopi));
+                room->recover(caopi, RecoverStruct("mobilexingshang", caopi));
             }
         }
         return false;
@@ -1094,7 +1094,7 @@ public:
         room->setPlayerMark(jiangwei, "mobilezhiji", 1);
 
         if (jiangwei->isWounded() && room->askForChoice(jiangwei, objectName(), "recover+draw") == "recover")
-            room->recover(jiangwei, RecoverStruct(jiangwei));
+            room->recover(jiangwei, RecoverStruct("mobilezhiji", jiangwei));
         else
             room->drawCards(jiangwei, 2, objectName());
 
@@ -1181,7 +1181,7 @@ public:
                     case Card::Heart: {
                         int n = qMin(player->getMaxHp() - player->getHp(), damage.damage);
                         if (n > 0)
-                            room->recover(player, RecoverStruct(caiwenji, NULL, n));
+                            room->recover(player, RecoverStruct(caiwenji, NULL, n, "mobilebeige"));
                         break;
                     }
                     case Card::Diamond: {
@@ -1755,7 +1755,7 @@ public:
             int x = getKingdoms(room);
             int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
             if (n > 0)
-                room->recover(liaohua, RecoverStruct(liaohua, NULL, n));
+                room->recover(liaohua, RecoverStruct(liaohua, NULL, n, "mobilefuli"));
             foreach(ServerPlayer *p, room->getOtherPlayers(liaohua)) {
                 if (p->getHp() >= liaohua->getHp())
                     return false;
@@ -2132,7 +2132,7 @@ public:
         room->doSuperLightbox("mobile_caozhi", "mobilechengzhang");
         room->setPlayerMark(player, "mobilechengzhang", 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("mobilechengzhang", player));
             player->drawCards(1, objectName());
             room->setPlayerProperty(player, "mobilejiushi_levelup", true);
             QString translate = Sanguosha->translate(":mobilejiushi2");
