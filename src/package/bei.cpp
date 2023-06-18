@@ -376,7 +376,7 @@ public:
         int recover = qMin(player->getMaxHp() - player->getHp(), n);
         if (recover <= 0) return false;
         if (from->isDead()) from = NULL;
-        room->recover(player, RecoverStruct(from, NULL, recover));
+        room->recover(player, RecoverStruct("jinyimie", from, recover));
         return false;
     }
 };
@@ -424,7 +424,7 @@ public:
             if (player->getLostHp() > 0){
                 int lost = player->getMaxHp() - player->getHp();
                 room->addPlayerMark(player, "&jintairanrecover", lost);
-                room->recover(player, RecoverStruct(player, NULL, lost));
+                room->recover(player, RecoverStruct(objectName(), player, lost));
             }
             if (player->getHandcardNum() < player->getMaxCards()) {
                 QList<int> draws = room->drawCardsList(player, player->getMaxCards() - player->getHandcardNum());
