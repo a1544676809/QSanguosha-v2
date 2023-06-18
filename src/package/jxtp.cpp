@@ -144,7 +144,7 @@ public:
             room->notifySkillInvoked(sunquan, "weidi");
             room->broadcastSkillInvoke("weidi");
         }
-        room->recover(sunquan, RecoverStruct(player));
+        room->recover(sunquan, RecoverStruct(objectName(), player));
         player->drawCards(1, objectName());
         return true;
     }
@@ -196,7 +196,7 @@ void TenyearJieyinCard::onEffect(const CardEffectStruct &effect) const
     }
 
     if (effect.from->getHp() == effect.to->getHp()) return;
-    RecoverStruct recover(effect.from);
+    RecoverStruct recover("tenyearjieyin", effect.from);
     if (effect.from->getHp() < effect.to->getHp()) {
         room->recover(effect.from, recover, true);
         effect.to->drawCards(1, "tenyearjieyin");
@@ -400,7 +400,7 @@ void TenyearYijueCard::onEffect(const CardEffectStruct &effect) const
         room->obtainCard(effect.from, show_card, true);
         if (effect.to->isAlive() && effect.to->getLostHp() > 0 &&
                 effect.from->askForSkillInvoke("tenyearyijue", QString("recover:%1").arg(effect.to->objectName()), false)) {
-            room->recover(effect.to, RecoverStruct(effect.from));
+            room->recover(effect.to, RecoverStruct("tenyearyijue", effect.from));
         }
     } else if (show_card->isBlack()) {
         effect.to->addMark("tenyearyijue");
@@ -1198,7 +1198,7 @@ bool TenyearQingnangCard::targetFilter(const QList<const Player *> &targets, con
 void TenyearQingnangCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->recover(effect.to, RecoverStruct(effect.from));
+    room->recover(effect.to, RecoverStruct("tenyearqingnang", effect.from));
     room->setPlayerMark(effect.to, "tenyearqingnang_target-PlayClear", 1);
     const Card *card = Sanguosha->getCard(getSubcards().first());
     if (card->isRed()) return;
@@ -1316,7 +1316,7 @@ public:
                 if (room->askForChoice(damage.from, objectName(), choices.join("+")) == "draw")
                     damage.from->drawCards(1, objectName());
                 else
-                    room->recover(damage.from, RecoverStruct(damage.to));
+                    room->recover(damage.from, RecoverStruct("tenyearyaowu", damage.to));
             } else {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true, 1);
                 player->drawCards(1, objectName());
@@ -1412,7 +1412,7 @@ public:
                 if (room->askForChoice(player, objectName(), choices.join("+")) == "draw")
                     player->drawCards(1, objectName());
                 else
-                    room->recover(player, RecoverStruct(player));
+                    room->recover(player, RecoverStruct("tenyearkuanggu", player));
             }
         }
         return false;
@@ -2202,7 +2202,7 @@ public:
             int x = getKingdoms(room);
             int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
             if (n > 0)
-                room->recover(liaohua, RecoverStruct(liaohua, NULL, n));
+                room->recover(liaohua, RecoverStruct(liaohua, NULL, n, objectName()));
             if (liaohua->getHandcardNum() < x)
                 liaohua->drawCards(x - liaohua->getHandcardNum(), objectName());
             room->addPlayerMark(liaohua, "tenyeardangxian");
@@ -2252,7 +2252,7 @@ void TenyearChunlaoWineCard::use(Room *room, ServerPlayer *source, QList<ServerP
 
         const Card *card = Sanguosha->getCard(getSubcards().first());
         if (card->getClassName() == "FireSlash")
-            room->recover(source, RecoverStruct(source));
+            room->recover(source, RecoverStruct(tenyearchunlao, source));
         else if (card->getClassName() == "ThunderSlash")
             source->drawCards(2, tenyearchunlao);
     }
@@ -2801,7 +2801,7 @@ public:
             if (!damage.card || !damage.card->isKindOf("Slash") || !damage.by_user || damage.card->getSkillName() != "secondtenyearshizhi")
                 return false;
             room->sendCompulsoryTriggerLog(player, "secondtenyearshizhi", true, true);
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("secondtenyearshizhi", player));
             return false;
         }
 
@@ -6365,7 +6365,7 @@ public:
     {
         Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, "tenyearjigong", true, true);
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("tenyearjigong", player));
         return false;
     }
 };
@@ -6544,7 +6544,7 @@ void TenyearXianzhouCard::onEffect(const CardEffectStruct &effect) const
     effect.to->obtainCard(dummy);
     delete dummy;
 
-    room->recover(effect.from, RecoverStruct(effect.from, NULL, qMin(len, effect.from->getMaxHp() - effect.from->getHp())));
+    room->recover(effect.from, RecoverStruct(effect.from, NULL, qMin(len, effect.from->getMaxHp() - effect.from->getHp()), "tenyearxianzhou"));
     if (effect.from->isDead() || effect.to->isDead()) return;
     bool attack = false;
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
