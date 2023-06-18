@@ -28,7 +28,7 @@ void MobileZhiQiaiCard::onEffect(const CardEffectStruct &effect) const
         choices << "recover";
     choices << "draw";
     if (room->askForChoice(effect.to, "mobilezhiqiai", choices.join("+"), QVariant::fromValue(effect.from)) == "recover")
-        room->recover(effect.from, RecoverStruct(effect.to));
+        room->recover(effect.from, RecoverStruct("mobilezhiqiai", effect.to));
     else
         effect.from->drawCards(2, "mobilezhiqiai");
 }
@@ -226,7 +226,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         QString area = room->askForChoice(player, objectName(), areas.join("+"));
         player->throwEquipArea(area.toInt());
-        room->recover(player, RecoverStruct(player, NULL, 1 - player->getHp()));
+        room->recover(player, RecoverStruct(player, NULL, 1 - player->getHp(), objectName()));
         return false;
     }
 };
@@ -288,7 +288,7 @@ void SecondMobileZhiZuiciCard::use(Room *room, ServerPlayer *source, QList<Serve
     if (areas.isEmpty()) return;
     QString area = room->askForChoice(source, "secondmobilezhizuici", areas.join("+"));
     source->throwEquipArea(area.toInt());
-    room->recover(source, RecoverStruct(source, NULL, qMin(2, source->getMaxHp() - source->getHp())));
+    room->recover(source, RecoverStruct(source, NULL, qMin(2, source->getMaxHp() - source->getHp()), "secondmobilezhizuici"));
 
     bool hasmark = false;
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -377,7 +377,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         QString area = room->askForChoice(player, objectName(), areas.join("+"));
         player->throwEquipArea(area.toInt());
-        room->recover(player, RecoverStruct(player, NULL, qMin(2, player->getMaxHp() - player->getHp())));
+        room->recover(player, RecoverStruct(player, NULL, qMin(2, player->getMaxHp() - player->getHp()), "secondmobilezhizuici"));
 
         bool hasmark = false;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -651,7 +651,7 @@ void MobileZhiWanweiCard::onEffect(const CardEffectStruct &effect) const
     room->addPlayerMark(effect.from, "mobilezhiwanwei_lun");
     int hp = effect.from->getHp();
     if (hp + 1 > 0)
-        room->recover(effect.to, RecoverStruct(effect.from, NULL, qMin(hp + 1, effect.to->getMaxHp() - effect.to->getHp())));
+        room->recover(effect.to, RecoverStruct(effect.from, NULL, qMin(hp + 1, effect.to->getMaxHp() - effect.to->getHp()), "mobilezhiwanwei"));
     if (hp > 0)
         room->loseHp(HpLostStruct(effect.from, hp, "mobilezhiwanwei", effect.from));
 }
@@ -692,7 +692,7 @@ public:
         if (!player->askForSkillInvoke(this, dying.who)) return false;
         room->broadcastSkillInvoke(objectName());
         room->addPlayerMark(player, "mobilezhiwanwei_lun");
-        room->recover(dying.who, RecoverStruct(player, NULL, qMin(hp + 1, dying.who->getMaxHp() - dying.who->getHp())));
+        room->recover(dying.who, RecoverStruct(player, NULL, qMin(hp + 1, dying.who->getMaxHp() - dying.who->getHp()), "mobilezhiwanwei"));
         if (hp > 0)
             room->loseHp(HpLostStruct(player, hp, "mobilezhiwanwei", player));
         return false;
@@ -739,7 +739,7 @@ public:
         if (player != dying.who || player->getCardCount() < 2 || !player->canDiscard(player, "he")) return false;
         if (!room->askForCard(player, "@@mobilezhiyuejian", "@mobilezhiyuejian", data, objectName())) return false;
         room->broadcastSkillInvoke(objectName());
-        room->recover(player, RecoverStruct(player));
+        room->recover(player, RecoverStruct("mobilezhiyuejian", player));
         return false;
     }
 };
@@ -1003,7 +1003,7 @@ public:
         room->doSuperLightbox("mobilezhi_duyu", objectName());
         room->setPlayerMark(player, "mobilezhisanchen", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("mobilezhisanchen", player));
             room->handleAcquireDetachSkills(player, "mobilezhimiewu");
         }
         return false;
@@ -1106,7 +1106,9 @@ const Card *MobileZhiMiewuCard::validate(CardUseStruct &card_use) const
     room->addPlayerMark(player, "mobilezhimiewu-Clear");
 
     QString to_yizan = user_string;
-    if (user_string == "slash" && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+
+    if ((user_string.contains("slash") || user_string.contains("Slash")) &&
+            Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         QStringList guhuo_list = Sanguosha->getSlashNames();
         if (guhuo_list.isEmpty())
             guhuo_list << "slash";
@@ -1114,17 +1116,10 @@ const Card *MobileZhiMiewuCard::validate(CardUseStruct &card_use) const
     }
 
     const Card *card = Sanguosha->getCard(subcards.first());
-    QString user_str;
-    if (to_yizan == "slash") {
-        if (card->isKindOf("Slash"))
-            user_str = card->objectName();
-        else
-            user_str = "slash";
-    } else if (to_yizan == "normal_slash")
-        user_str = "slash";
-    else
-        user_str = to_yizan;
-    Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
+    if (to_yizan == "normal_slash")
+        to_yizan = "slash";
+
+    Card *use_card = Sanguosha->cloneCard(to_yizan, card->getSuit(), card->getNumber());
     use_card->setSkillName("mobilezhimiewu");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mobilezhimiewu");
@@ -1154,17 +1149,10 @@ const Card *MobileZhiMiewuCard::validateInResponse(ServerPlayer *player) const
         to_yizan = user_string;
 
     const Card *card = Sanguosha->getCard(subcards.first());
-    QString user_str;
-    if (to_yizan == "slash") {
-        if (card->isKindOf("Slash"))
-            user_str = card->objectName();
-        else
-            user_str = "slash";
-    } else if (to_yizan == "normal_slash")
-        user_str = "slash";
-    else
-        user_str = to_yizan;
-    Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
+    if (to_yizan == "normal_slash")
+        to_yizan = "slash";
+
+    Card *use_card = Sanguosha->cloneCard(to_yizan, card->getSuit(), card->getNumber());
     use_card->setSkillName("mobilezhimiewu");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mobilezhimiewu");
@@ -1297,7 +1285,6 @@ public:
         return false;
     }
 };
-
 
 MobileZhiPackage::MobileZhiPackage()
     : Package("mobilezhi")
