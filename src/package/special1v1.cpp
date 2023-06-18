@@ -509,7 +509,7 @@ public:
                         sunshangxiang->drawCards(2, objectName());
                     } else {
                         room->broadcastSkillInvoke(objectName(), 2);
-                        room->recover(sunshangxiang, RecoverStruct(sunshangxiang));
+                        room->recover(sunshangxiang, RecoverStruct(objectName(), sunshangxiang));
                     }
                 }
             }
@@ -796,7 +796,7 @@ public:
             room->judge(judge);
             if (judge.isGood() && player->isWounded()) {
                 room->broadcastSkillInvoke("kuanggu");
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("kofkuanggu", player));
             }
         }
 
