@@ -173,7 +173,7 @@ public:
             room->showCard(to, id);
 
             if (card->isKindOf("EquipCard")) {
-                room->recover(to, RecoverStruct(target));
+                room->recover(to, RecoverStruct("tenyearzhiyan", target));
                 if (to->isAlive() && to->canUse(card) && !to->getEquipsId().contains(id))
                     room->useCard(CardUseStruct(card, to, to));
             } else if (card->isKindOf("BasicCard"))
@@ -855,7 +855,7 @@ public:
                         reason.m_skillName = objectName();
                         room->throwCard(card, reason, player);
                     }
-                    room->recover(player, RecoverStruct(wuguotai));
+                    room->recover(player, RecoverStruct("tenyearbuyi", wuguotai));
                 }
             }
         } else {
@@ -1115,7 +1115,7 @@ void TenyearAnxuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     if (cd->getSuit() != Card::Spade)
         source->drawCards(1, "tenyearanxu");
     if (from->isAlive() && to->isAlive() && from->getHandcardNum() != to->getHandcardNum())
-        room->recover(source, RecoverStruct());
+        room->recover(source, RecoverStruct("tenyearanxu", source));
 }
 
 class TenyearAnxu : public ZeroCardViewAsSkill
@@ -1163,7 +1163,7 @@ public:
         if (!target) return false;
         player->peiyin(this);
         target->drawCards(alive, objectName());
-        room->recover(target, RecoverStruct(player), true);
+        room->recover(target, RecoverStruct("tenyearzhuiyi", player), true);
         return false;
     }
 };
@@ -1194,7 +1194,7 @@ public:
             room->sendCompulsoryTriggerLog(player, this, shibei == 2 ? 1 : 2);
 
             if (shibei == 1)
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("tenyearshibei", player));
             else if (shibei == 2)
                 room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
