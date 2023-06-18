@@ -109,7 +109,7 @@ public:
                 }
 
                 if (lord->isAlive())
-                    room->recover(lord, RecoverStruct(NULL, NULL, qMin(2, lord->getMaxHp() - lord->getHp())));
+                    room->recover(lord, RecoverStruct(NULL, NULL, qMin(2, lord->getMaxHp() - lord->getHp()), "ChallengeDeveloperRule"));
 
                 if (lord->isAlive())
                     lord->drawCards(2, "ChallengeDeveloperRule");
@@ -693,7 +693,7 @@ public:
                     if (!dying.who->isJilei(card))
                         room->throwCard(card, dying.who);
 
-                    room->recover(dying.who, RecoverStruct(player));
+                    room->recover(dying.who, RecoverStruct("dev_quanneng", player));
                 }
             }
         } else if (event == HpRecover) {
@@ -714,7 +714,7 @@ public:
                     room->broadcastSkillInvoke("shushen", target->getGeneralName().contains("liubei") ? 2 : 1);
                     player->loseMark("&dev_die");
                     if (target->isWounded() && room->askForChoice(player, "shushen", "recover+draw", QVariant::fromValue(target)) == "recover")
-                        room->recover(target, RecoverStruct(player));
+                        room->recover(target, RecoverStruct("dev_quanneng", player));
                     else
                         target->drawCards(2, "shushen");
                 } else {
@@ -781,7 +781,7 @@ void DevPofengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 
             int p_num = card->getNumber();
             if (p_num > source_num)
-                room->recover(p, RecoverStruct(source->isAlive() ? source : NULL));
+                room->recover(p, RecoverStruct("dev_pofeng", source));
             else if (p_num < source_num)
                 room->loseHp(HpLostStruct(p, 1, "dev_pofeng", source));
             room->getThread()->delay();
@@ -1119,7 +1119,7 @@ public:
                 player->turnOver();
             if (player->isChained())
                 room->setPlayerChained(player);
-            room->recover(player, RecoverStruct(player));
+            room->recover(player, RecoverStruct("dev_120", player));
         }
         return false;
     }
@@ -1244,7 +1244,7 @@ void DevChengzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     room->moveCardsAtomic(move, true);
     ServerPlayer *dying = room->getCurrentDyingPlayer();
     if (!dying || dying->getHp() >= 1) return;
-    room->recover(dying, RecoverStruct(source->isAlive() ? source : NULL, NULL, 1 - dying->getHp()));
+    room->recover(dying, RecoverStruct(source, NULL, 1 - dying->getHp(), "dev_chengzhi"));
 }
 
 class DevChengzhi : public OneCardViewAsSkill
@@ -1368,7 +1368,7 @@ public:
         room->broadcastSkillInvoke(this);
 
         room->loseMaxHp(player,1, objectName());
-        room->recover(who, RecoverStruct(player->isAlive() ? player : NULL, NULL, who->getMaxHp() - who->getHp()));
+        room->recover(who, RecoverStruct(player, NULL, who->getMaxHp() - who->getHp(), "dev_shuguang"));
         return false;
     }
 };
@@ -2027,7 +2027,7 @@ public:
         ServerPlayer *wounded = room->askForPlayerChosen(player, woundeds, objectName(), "@dev_zhiyu-invoke", true, true);
         if (!wounded) return n;
         room->broadcastSkillInvoke(this);
-        room->recover(wounded, RecoverStruct(player));
+        room->recover(wounded, RecoverStruct("dev_zhiyu", player));
         if (wounded->isAlive() && player->isAlive()) {
             int lost = wounded->getLostHp();
             lost = qMin(lost, 2);
@@ -2059,7 +2059,7 @@ public:
         if (damage.to->getHandcardNum() >= damage.to->getHp()) {
             if (player->getLostHp() > 0) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("dev_pinghe", player));
             }
         } else {
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
@@ -2239,7 +2239,7 @@ public:
             target->drawCards(1, objectName());
             if (target->isAlive() && player->isAlive() && target->isWounded() &&
                     player->askForSkillInvoke(this, QString("recover:%1").arg(target->objectName()), false)) {
-                room->recover(target, RecoverStruct(player));
+                room->recover(target, RecoverStruct("dev_qiliao", player));
                 room->addPlayerMark(player, "&dev_qiliao");
                 return false;
             } else
