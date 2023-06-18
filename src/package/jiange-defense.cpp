@@ -97,7 +97,7 @@ public:
             foreach(ServerPlayer *p, enemies) {
                 room->damage(DamageStruct(objectName(), target, p, 1, DamageStruct::Thunder));
                 if (target->isWounded())
-                    room->recover(target, RecoverStruct(target));
+                    room->recover(target, RecoverStruct("jgkonghun", target));
             }
         }
         return false;
@@ -625,7 +625,7 @@ public:
             room->notifySkillInvoked(target, objectName());
 
             if (choice == "recover")
-                room->recover(defensive_machine, RecoverStruct(target));
+                room->recover(defensive_machine, RecoverStruct("jggongshen", target));
             else
                 room->damage(DamageStruct(objectName(), target, offensive_machine, 1, DamageStruct::Fire));
         }
@@ -778,7 +778,7 @@ public:
                     if (friends.isEmpty()) return false;
                     ServerPlayer *rec_friend = room->askForPlayerChosen(player, friends, objectName(), "jgqiwu-invoke", true, true);
                     if (!rec_friend) return false;
-                    room->recover(rec_friend, RecoverStruct(player));
+                    room->recover(rec_friend, RecoverStruct(objectName(), player));
                 }
             }
         }
@@ -909,7 +909,7 @@ public:
             target->turnOver();
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isWounded() && isJianGeFriend(p, target) && p != target)
-                    room->recover(p, RecoverStruct(target));
+                    room->recover(p, RecoverStruct(objectName(), target));
             }
         }
         return false;
