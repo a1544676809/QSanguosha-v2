@@ -302,7 +302,7 @@ public:
         room->removePlayerMark(player, "@oltishenMark");
         int x = player->getMaxHp() - player->getHp();
         if (x > 0) {
-            room->recover(player, RecoverStruct(player, NULL, x));
+            room->recover(player, RecoverStruct(player, NULL, x, "oltishen"));
             player->drawCards(x, objectName());
         }
         return false;
@@ -473,7 +473,7 @@ public:
             int n = 2;
             if (judge->card->getSuit() == Card::Club) {
                 n = 1;
-                room->recover(player, RecoverStruct(player));
+                room->recover(player, RecoverStruct("olleiji", player));
             }
             if (player->isDead()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@olleiji-invoke:" + QString::number(n),
@@ -1570,7 +1570,7 @@ public:
 
             int n = qMin(3 - pangtong->getHp(), pangtong->getMaxHp() - pangtong->getHp());
             if (n > 0)
-                room->recover(pangtong, RecoverStruct(pangtong, NULL, n));
+                room->recover(pangtong, RecoverStruct(pangtong, NULL, n, "olniepan"));
 
             QStringList skills;
             if (!pangtong->hasSkill("bazhen", true))
@@ -2010,7 +2010,7 @@ public:
         room->setPlayerMark(liushan, "olruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             int recover = qMin(3, liushan->getMaxHp()) - liushan->getHp();
-            room->recover(liushan, RecoverStruct(liushan, NULL, recover));
+            room->recover(liushan, RecoverStruct(liushan, NULL, recover, "olruoyu"));
             QStringList skills;
             if (liushan->getMark("olruoyu") == 1 && liushan->isLord() && !liushan->hasSkill("oljijiang", true))
                 skills << "oljijiang";
@@ -2751,7 +2751,7 @@ public:
                 room->judge(judge);
 
                 if (judge.isGood() && p->isAlive()) {
-                    room->recover(p, RecoverStruct(p));
+                    room->recover(p, RecoverStruct("olbaonue", p));
                     if (p->isAlive() && room->getCardPlace(judge.card->getEffectiveId()) == Player::DiscardPile)
                         p->obtainCard(judge.card);
                 }
@@ -2798,7 +2798,7 @@ public:
             room->notifySkillInvoked(sunquan, "weidi");
             room->broadcastSkillInvoke("weidi");
         }
-        room->recover(sunquan, RecoverStruct(player));
+        room->recover(sunquan, RecoverStruct("oljiuyuan", player));
         player->drawCards(1, objectName());
         return true;
     }
@@ -3250,7 +3250,7 @@ public:
 
         room->setPlayerMark(jiangwei, "olzhiji", 1);
         if (jiangwei->isWounded() && room->askForChoice(jiangwei, objectName(), "recover+draw") == "recover")
-            room->recover(jiangwei, RecoverStruct(jiangwei));
+            room->recover(jiangwei, RecoverStruct("olzhiji", jiangwei));
         else
             room->drawCards(jiangwei, 2, objectName());
         if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName()))
@@ -3280,7 +3280,7 @@ void OLZaiqiCard::onEffect(const CardEffectStruct &effect) const
     if (choice == "draw")
         effect.to->drawCards(1, "olzaiqi");
     else {
-        room->recover(effect.from, RecoverStruct(effect.to));
+        room->recover(effect.from, RecoverStruct("olzaiqi", effect.to));
     }
 }
 
@@ -3593,7 +3593,7 @@ public:
                     if (!card) continue;
 
                     if (suit == "heart")
-                        room->recover(player, RecoverStruct(caiwenji));
+                        room->recover(player, RecoverStruct("olbeige", caiwenji));
                     else if (suit == "diamond")
                         player->drawCards(2, objectName());
                     else if (suit == "club") {
