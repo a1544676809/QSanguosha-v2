@@ -479,7 +479,7 @@ public:
         if (result == "up") {
             room->broadcastSkillInvoke(objectName(), 2);
             foreach(ServerPlayer *player, all_players)
-                room->recover(player, RecoverStruct(shenzhouyu));
+                room->recover(player, RecoverStruct(objectName(), shenzhouyu));
         } else if (result == "down") {
             foreach(ServerPlayer *player, all_players)
                 room->loseHp(HpLostStruct(player, 1, "qinyin", shenzhouyu));
@@ -2550,7 +2550,7 @@ void PoxiCard::onEffect(const CardEffectStruct &effect) const
             break;
 
         case 3:
-            room->recover(effect.from, RecoverStruct(effect.from));
+            room->recover(effect.from, RecoverStruct("poxi", effect.from));
             break;
 
         case 4:
