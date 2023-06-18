@@ -171,7 +171,7 @@ public:
 
         ServerPlayer *fri = room->askForPlayerChosen(player, _friends, "kuiji", "@kuiji_recover");
         room->doAnimate(1, player->objectName(), fri->objectName());
-        room->recover(fri, RecoverStruct(player));
+        room->recover(fri, RecoverStruct(objectName(), player));
         return false;
     }
 };
