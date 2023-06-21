@@ -336,6 +336,9 @@ public:
     void throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower = NULL);
+    void throwCard(int card_id, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
+    void throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
+    void throwCard(QList<int> card_ids, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
 
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, const CardMoveReason &reason,
