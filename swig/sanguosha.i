@@ -1429,7 +1429,10 @@ public:
     void throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower = NULL);
-
+	void throwCard(int card_id, const char *skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
+	void throwCard(const Card *card, const char *skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
+	void throwCard(QList<int> card_ids, const char *skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
+	
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, const CardMoveReason &reason,
                     bool forceMoveVisible = false, bool guanxin = false);
@@ -1445,7 +1448,8 @@ public:
     Card::Suit askForSuit(ServerPlayer *player, const char *reason);
     QString askForKingdom(ServerPlayer *player);
     bool askForSkillInvoke(ServerPlayer *player, const char *skill_name, const QVariant &data = QVariant(), bool notify = true);
-    QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(), const char *except_choices = NULL);
+    QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
+						const char *except_choices = NULL, const char *tip = NULL);
 	const Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
                        bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = ".", const char *skill_name = NULL);
     const Card *askForExchange(ServerPlayer *player, const char *reason, int discard_num, int min_num,
