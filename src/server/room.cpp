@@ -4841,6 +4841,33 @@ void Room::throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower)
     throwCard(Sanguosha->getCard(card_id), who, thrower);
 }
 
+void Room::throwCard(int card_id, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
+{
+    throwCard(Sanguosha->getCard(card_id), skill_name, who, thrower);
+}
+
+void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
+{
+    CardMoveReason reason;
+    if (thrower == NULL) {
+        reason.m_reason = CardMoveReason::S_REASON_THROW;
+        reason.m_playerId = who ? who->objectName() : QString();
+    } else {
+        reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
+        reason.m_targetId = who ? who->objectName() : QString();
+        reason.m_playerId = thrower->objectName();
+    }
+    reason.m_skillName = skill_name;
+    throwCard(card, reason, who, thrower);
+}
+
+void Room::throwCard(QList<int> card_ids, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
+{
+    if (card_ids.isEmpty()) return;
+    DummyCard to_throw(card_ids);
+    throwCard(&to_throw, skill_name, who, thrower);
+}
+
 RoomThread *Room::getThread() const
 {
     return thread;
