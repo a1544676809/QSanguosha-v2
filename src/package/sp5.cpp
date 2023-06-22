@@ -5488,7 +5488,7 @@ public:
                         log.from = player;
                         log.card_str = IntList2StringList(recast).join("+");
                         room->sendLog(log);
-                        player->drawCards(1, "recast");
+                        player->drawCards(recast.length(), "recast");
                     }
                 }
             }
