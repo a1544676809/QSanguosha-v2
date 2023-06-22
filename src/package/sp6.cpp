@@ -5871,18 +5871,18 @@ void AnliaoCard::onEffect(const CardEffectStruct &effect) const
     int id = room->askForCardChosen(from, to, "he", "anliao", false, Card::MethodRecast);
     if (id < 0) return;
 
-    CardMoveReason reason(CardMoveReason::S_REASON_RECAST, from->objectName());
+    CardMoveReason reason(CardMoveReason::S_REASON_RECAST, to->objectName());
     reason.m_skillName = "anliao";
     room->moveCardTo(Sanguosha->getCard(id), to, NULL, Player::DiscardPile, reason);
     //from->broadcastSkillInvoke("@recast");
 
     LogMessage log;
     log.type = "#UseCard_Recast";
-    log.from = from;
+    log.from = to;
     log.card_str = QString::number(id);
     room->sendLog(log);
 
-    from->drawCards(1, "recast");
+    to->drawCards(1, "recast");
 }
 
 class Anliao : public ZeroCardViewAsSkill
