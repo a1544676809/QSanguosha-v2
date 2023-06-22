@@ -6379,7 +6379,7 @@ public:
             room->sendLog(log);
 
             room->moveCardTo(dummy, p, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, p->objectName(), "olnewzhuiji", ""));
-            p->drawCards(1, "recast");
+            p->drawCards(dummy->subcardsLength(), "recast");
         }
         return false;
     }
