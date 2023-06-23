@@ -1113,12 +1113,14 @@ void Dashboard::startPending(const ViewAsSkill *skill)
             if (pile == "wooden_ox" || pile.startsWith("&"))
                 retractPileCards(pile);
         }
-        if (skill && !skill->getExpandPile().isEmpty()) {
-            foreach(const QString &pile_name, skill->getExpandPile().split(","))
-                expandPileCards(pile_name);
-        }
     }
 
+    if (skill && !skill->getExpandPile().isEmpty()) {
+        foreach(const QString &pile_name, skill->getExpandPile().split(",")) {
+            if ((pile_name == "wooden_ox" || pile_name.startsWith("&")) && skill->isResponseOrUse()) continue;
+            expandPileCards(pile_name);
+        }
+    }
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipCards[i] != NULL)
             connect(_m_equipCards[i], SIGNAL(mark_changed()), this, SLOT(onMarkChanged()));
