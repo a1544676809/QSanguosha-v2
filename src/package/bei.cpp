@@ -858,20 +858,26 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == RoundStart)
+        if (event == RoundStart) {
             room->setPlayerProperty(player, "jinzhuosheng_ids", QString());
-        else {
+            foreach (int id, player->handCards() + player->getEquipsId())
+                room->setCardTip(id, "-jinzhuosheng");
+        } else {
             if (room->getTag("FirstRound").toBool()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to != player || move.to_place != Player::PlaceHand) return false;
             if (move.reason.m_skillName == "jinzhuosheng") return false;
             QStringList ids = move.to->property("jinzhuosheng_ids").toString().split("+");
             int i = -1;
+            QList<int> hands = player->handCards();
             foreach (int id, move.card_ids) {
                 i++;
                 if (move.from == player && move.from_places.at(i) == Player::PlaceHand) continue;
+                if (!hands.contains(id)) continue;
                 if (ids.contains(QString::number(id))) continue;
                 ids << QString::number(id);
+                if (player->hasSkill("jinzhuosheng", true))
+                    room->setCardTip(id, "jinzhuosheng");
             }
             room->setPlayerProperty((ServerPlayer *)move.to, "jinzhuosheng_ids", ids.join("+"));
         }
