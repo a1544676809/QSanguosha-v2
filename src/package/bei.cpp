@@ -430,9 +430,11 @@ public:
                 QList<int> draws = room->drawCardsList(player, player->getMaxCards() - player->getHandcardNum());
 
                 QVariantList list = player->tag["jintairan_ids"].toList();
+                QList<int> hands = player->handCards();
                 foreach (int id, draws) {
-                    if (list.contains(QVariant(id))) continue;
+                    if (!hands.contains(id) || list.contains(QVariant(id))) continue;
                     list << id;
+                    room->setCardTip(id, objectName());
                 }
 
                 player->tag["jintairan_ids"] = list;
