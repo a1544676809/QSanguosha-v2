@@ -965,6 +965,16 @@ void Card::clearFlags() const
     flags.clear();
 }
 
+QStringList Card::getTips() const
+{
+    QStringList tips;
+    foreach (const QString &flag, flags) {
+        if (!flag.startsWith("cardTip:")) continue;
+        tips << flag.split(":").last();
+    }
+    return tips;
+}
+
 void Card::setTag(const QString &key, const QVariant &data) const
 {
     tag[key] = data;
