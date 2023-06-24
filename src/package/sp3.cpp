@@ -2200,7 +2200,10 @@ public:
         if (move.reason.m_skillName != objectName() || move.to != player || move.to_place != Player::PlaceHand) return false;
         QStringList minsi_black = player->property("minsi_black").toString().split("+");
         QVariantList minsi_red = player->tag["minsi_red"].toList();
+        QList<int> hands = player->handCards();
         foreach (int id, move.card_ids) {
+            if (!hands.contains(id)) continue;
+            room->setCardTip(id, objectName());
             const Card *card = Sanguosha->getCard(id);
             if (card->isRed()) {
                 //room->ignoreCards(player, id); //万一之后有什么技能让红色牌视为黑色，这些牌需要计入手牌数？
@@ -2236,6 +2239,8 @@ public:
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             player->tag.remove("minsi_red");
             room->setPlayerProperty(player, "minsi_black", QString());
+            foreach (int id, player->handCards() + player->getEquipsId())
+                room->setCardTip(id, "-minsi");
         } else {
             if (player->getPhase() != Player::Discard) return false;
             QVariantList minsi_red = player->tag["minsi_red"].toList();
