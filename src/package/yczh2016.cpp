@@ -458,6 +458,10 @@ public:
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 room->setPlayerProperty(p, "fulin_list", QString());
                 room->setPlayerProperty(p, "liuzhuan_list", QString());
+                foreach (int id, p->handCards() + p->getEquipsId()) {
+                    room->setCardTip(id, "-fulin");
+                    room->setCardTip(id, "-liuzhuan");
+                }
             }
         } else if(triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -475,6 +479,8 @@ public:
                     QString str = QString::number(id);
                     if (fulinlist.contains(str)) continue;
                     fulinlist << str;
+                    if (player->hasSkill("fulin"))
+                        room->setCardTip(id, "fulin");
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
 
@@ -483,6 +489,12 @@ public:
                         QString str = QString::number(id);
                         if (liuzhuanlist.contains(str)) continue;
                         liuzhuanlist << str;
+                        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                            if (p->hasSkill("liuzhuan")) {
+                                room->setCardTip(id, "liuzhuan");
+                                break;
+                            }
+                        }
                     }
                     room->setPlayerProperty(player, "liuzhuan_list", liuzhuanlist.join("+"));
                 }
