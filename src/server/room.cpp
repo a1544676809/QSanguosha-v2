@@ -2353,6 +2353,30 @@ void Room::clearCardFlag(int card_id, ServerPlayer *who)
         doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
 }
 
+void Room::setCardTip(int card_id, const QString &tip)
+{
+    if (tip.isEmpty()) return;
+    QString new_tip;
+    if (!tip.startsWith("-"))
+        new_tip = "cardTip:" + tip;
+    else {
+        new_tip = tip.mid(1);
+        new_tip = "-cardTip:" + new_tip;
+    }
+    setCardFlag(card_id, new_tip);
+}
+
+void Room::clearCardTip(int card_id)
+{
+    const Card *card = Sanguosha->getCard(card_id);
+    if (!card) return;
+    QStringList flags = card->getFlags();
+    foreach (const QString &flag, flags) {
+        if (!flag.startsWith("cardTip:")) continue;
+        setCardFlag(card_id, "-" + flag);
+    }
+}
+
 ServerPlayer *Room::addSocket(ClientSocket *socket)
 {
     ServerPlayer *player = new ServerPlayer(this);
@@ -5143,6 +5167,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         CardsMoveStruct &cards_move = cards_moves[i];
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
             const Card *card = Sanguosha->getCard(card_id);
             if (forceMoveVisible && cards_move.to_place == Player::PlaceHand)
                 card->setFlags("visible");
@@ -5237,6 +5262,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
         CardsMoveStruct &cards_move = cards_moves[i];
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
             const Card *card = Sanguosha->getCard(card_id);
 
             if (cards_move.from) // Hand/Equip/Judge
@@ -5369,6 +5395,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
         CardsMoveStruct &cards_move = cards_moves[i];
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
             const Card *card = Sanguosha->getCard(card_id);
 
             if (cards_move.from) // Hand/Equip/Judge
@@ -5473,6 +5500,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
         CardsMoveStruct &cards_move = cards_moves[i];
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
             const Card *card = Sanguosha->getCard(card_id);
 
             if (cards_move.from) // Hand/Equip/Judge
@@ -7213,6 +7241,7 @@ void Room::takeAG(ServerPlayer *player, int card_id, bool move_cards, QList<Serv
             moveOneTime = move;
 
             if (move.card_ids.length() > 0) {
+                clearCardTip(card_id);
                 player->addCard(Sanguosha->getCard(card_id), Player::PlaceHand);
                 setCardMapping(card_id, player, Player::PlaceHand);
                 Sanguosha->getCard(card_id)->setFlags("visible");
