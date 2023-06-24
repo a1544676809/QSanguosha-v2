@@ -97,6 +97,8 @@ public:
     void setCardFlag(int card_id, const QString &flag, ServerPlayer *who = NULL);
     void clearCardFlag(const Card *card, ServerPlayer *who = NULL);
     void clearCardFlag(int card_id, ServerPlayer *who = NULL);
+    void setCardTip(int card_id, const QString &tip);
+    void clearCardTip(int card_id);
     bool useCard(const CardUseStruct &card_use, bool add_history = false);
     void damage(const DamageStruct &data);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const QString &reason = QString());
