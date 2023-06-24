@@ -776,7 +776,7 @@ struct MarkStruct
 enum TriggerEvent {
     NonTrigger,
 
-        GameReady,
+    GameReady,
     GameStart,
     TurnStart,
     EventPhaseStart,
@@ -1002,7 +1002,8 @@ public:
     void setFlags(const char *flag) const;
     bool hasFlag(const char *flag) const;
     void clearFlags() const;
-
+	virtual QStringList getTips() const;
+	
     void setTag(const char *key, const QVariant &data) const;
     void removeTag(const char *key) const;
 
@@ -1308,6 +1309,8 @@ public:
     void setCardFlag(int card_id, const char *flag, ServerPlayer *who = NULL);
     void clearCardFlag(const Card *card, ServerPlayer *who = NULL);
     void clearCardFlag(int card_id, ServerPlayer *who = NULL);
+	void setCardTip(int card_id, const char *tip);
+    void clearCardTip(int card_id);
     void useCard(const CardUseStruct &card_use, bool add_history = false);
     void damage(const DamageStruct &data);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const char *reason = NULL);
