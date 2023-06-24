@@ -3281,12 +3281,15 @@ public:
                 log.arg = objectName();
                 room->sendLog(log);
                 room->notifySkillInvoked(player, objectName());
-                room->broadcastSkillInvoke(objectName());
+                player->peiyin(this);
 
                 int id = card->getSubcards().first();
+                if (!player->handCards().contains(id)) return false;
                 QVariantList bijing = player->tag["BijingIds"].toList();
-                if (!bijing.contains(QVariant(id)))
+                if (!bijing.contains(QVariant(id))) {
                     bijing << id;
+                    room->setCardTip(id, objectName());
+                }
                 player->tag["BijingIds"] = bijing;
             } else if (player->getPhase() == Player::Start && player->hasSkill(this)) {
                 QVariantList bijing = player->tag["BijingIds"].toList();
@@ -3296,7 +3299,9 @@ public:
 
                 DummyCard *dummy = new DummyCard();
                 foreach (int id, player->handCards()) {
-                    if (ids.contains(id))
+                    if (!ids.contains(id)) continue;
+                    room->setCardTip(id, "-bijing");
+                    if (player->canDiscard(player, id))
                         dummy->addSubcard(id);
                 }
                 if (dummy->subcardsLength() > 0) {
