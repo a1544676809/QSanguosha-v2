@@ -479,7 +479,7 @@ public:
                     QString str = QString::number(id);
                     if (fulinlist.contains(str)) continue;
                     fulinlist << str;
-                    if (player->hasSkill("fulin"))
+                    if (player->hasSkill("fulin", true))
                         room->setCardTip(id, "fulin");
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
@@ -490,7 +490,7 @@ public:
                         if (liuzhuanlist.contains(str)) continue;
                         liuzhuanlist << str;
                         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                            if (p->hasSkill("liuzhuan")) {
+                            if (p->hasSkill("liuzhuan", true)) {
                                 room->setCardTip(id, "liuzhuan");
                                 break;
                             }
