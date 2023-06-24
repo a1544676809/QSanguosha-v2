@@ -5868,6 +5868,66 @@ public:
     }
 };
 
+class Fengxiang : public TriggerSkill
+{
+public:
+    Fengxiang() : TriggerSkill("fengxiang")
+    {
+        events << Damaged << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    static bool sortByXi(ServerPlayer *a, ServerPlayer *b)
+    {
+        return a->getMark("&lyznxi") > b->getMark("&lyznxi");
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        QList<ServerPlayer *> players = room->getAlivePlayers();
+
+        if (event == Damaged) {
+            if (!player->hasSkill(this) || player->isDead()) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            qSort(players.begin(), players.end(), sortByXi);
+
+            int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
+            if (mark1 > 0 && mark2 != mark1)
+                room->recover(players.first(), RecoverStruct("fengxiang", player));
+            else
+                player->drawCards(1, objectName());
+        } else {
+            /*CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.from != player) return false;
+            if (!move.from_places.contains(Player::PlaceHand) && move.to_place != Player::PlaceHand) return false;
+
+            ServerPlayer *mostxi = room->getTag("MostXiPlayer").value<ServerPlayer *>();
+            qSort(players.begin(), players.end(), sortByXi);
+
+            int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
+            if (mark1 > 0 && mark2 != mark1) {
+                room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
+                if (players.first() != mostxi && mostxi) {
+                    foreach (ServerPlayer *p, room->getAllPlayers()) {
+                        if (p->isDead() || !p->hasSkill(this)) continue;
+                        room->sendCompulsoryTriggerLog(p, this);
+                        p->drawCards(1, objectName());
+                    }
+                }
+            }*/
+            if (data.toString() != "fengxiang") return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->drawCards(1, objectName());
+        }
+        return false;
+    }
+};
+
 ZhuningCard::ZhuningCard()
 {
     will_throw = false;
@@ -5956,66 +6016,6 @@ public:
     }
 };
 
-class Fengxiang : public TriggerSkill
-{
-public:
-    Fengxiang() : TriggerSkill("fengxiang")
-    {
-        events << Damaged << CardsMoveOneTime;
-        frequency = Compulsory;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    static bool sortByXi(ServerPlayer *a, ServerPlayer *b)
-    {
-        return a->getMark("&lyznxi") > b->getMark("&lyznxi");
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        QList<ServerPlayer *> players = room->getAlivePlayers();
-
-        if (event == Damaged) {
-            if (!player->hasSkill(this) || player->isDead()) return false;
-            room->sendCompulsoryTriggerLog(player, this);
-            qSort(players.begin(), players.end(), sortByXi);
-
-            int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
-            if (mark1 > 0 && mark2 != mark1)
-                room->recover(players.first(), RecoverStruct("fengxiang", player));
-            else
-                player->drawCards(1, objectName());
-        } else {
-            /*CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from != player) return false;
-            if (!move.from_places.contains(Player::PlaceHand) && move.to_place != Player::PlaceHand) return false;
-
-            ServerPlayer *mostxi = room->getTag("MostXiPlayer").value<ServerPlayer *>();
-            qSort(players.begin(), players.end(), sortByXi);
-
-            int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
-            if (mark1 > 0 && mark2 != mark1) {
-                room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
-                if (players.first() != mostxi && mostxi) {
-                    foreach (ServerPlayer *p, room->getAllPlayers()) {
-                        if (p->isDead() || !p->hasSkill(this)) continue;
-                        room->sendCompulsoryTriggerLog(p, this);
-                        p->drawCards(1, objectName());
-                    }
-                }
-            }*/
-            if (data.toString() != "fengxiang") return false;
-            room->sendCompulsoryTriggerLog(player, this);
-            player->drawCards(1, objectName());
-        }
-        return false;
-    }
-};
-
 class Zhuning : public TriggerSkill
 {
 public:
@@ -6054,6 +6054,7 @@ public:
                 foreach (int id, player->handCards()) {
                     if (!xi.contains(QVariant(id))) continue;
                     mark++;
+                    room->setCardTip(id, "lyznxi");
                 }
                 room->setPlayerMark(player, "&lyznxi", mark);
 
