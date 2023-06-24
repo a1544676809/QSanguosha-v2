@@ -411,10 +411,9 @@ public:
             DummyCard dummy;
             foreach (int id, player->handCards()) {
                 if (!list.contains(QVariant(id))) continue;
+                room->setCardTip(id, "-jintairan");
                 if (player->canDiscard(player, id))
                     dummy.addSubcard(id);
-                else
-                    room->setCardTip(id, "-jintairan");
             }
             if (dummy.subcardsLength() > 0)
                 room->throwCard(&dummy, player);
