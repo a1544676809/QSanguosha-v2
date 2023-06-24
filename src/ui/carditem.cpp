@@ -297,11 +297,17 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
         const Card *card_now = Sanguosha->getCard(m_cardId, false);
         if (card_now && !_m_showFootnote) {
+            QStringList tips = card_now->getTips(), footnotes;
+            foreach (const QString &tip, tips)
+                footnotes << Sanguosha->translate(tip);
             if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {
                 QString info = Sanguosha->translate(card_now->objectName());
                 info.append(Sanguosha->translate(card_now->getSuitString()));
                 info.append(card_now->getNumberString());
-                setFootnote(info);
+                footnotes << info;
+            }
+            if (!footnotes.isEmpty()) {
+                setFootnote(footnotes.join(","));
                 // Deal with stupid QT...
                 painter->drawImage(rect, _m_footnoteImage);
             }
