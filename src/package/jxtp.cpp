@@ -1065,6 +1065,8 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
             zhenji->tag.remove("luoshen_list");
+            foreach (int id, zhenji->handCards() + zhenji->getEquipsId())
+                room->setCardTip(id, "-" + objectName());
         } else if (triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.reason.m_skillName != objectName()) return false;
@@ -1073,6 +1075,7 @@ public:
                 foreach (int id, move.card_ids) {
                     if (luoshenlist.contains(QVariant(id))) continue;
                     luoshenlist << id;
+                    room->setCardTip(id, objectName());
                 }
                 zhenji->tag["luoshen_list"] = luoshenlist;
             }
