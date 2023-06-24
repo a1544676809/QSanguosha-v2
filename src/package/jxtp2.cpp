@@ -1114,7 +1114,7 @@ void TenyearAnxuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     room->showCard(from, id);
     if (cd->getSuit() != Card::Spade)
         source->drawCards(1, "tenyearanxu");
-    if (from->isAlive() && to->isAlive() && from->getHandcardNum() != to->getHandcardNum())
+    if (from->isAlive() && to->isAlive() && from->getHandcardNum() == to->getHandcardNum())
         room->recover(source, RecoverStruct("tenyearanxu", source));
 }
 
