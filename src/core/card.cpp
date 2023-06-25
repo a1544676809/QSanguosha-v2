@@ -948,8 +948,12 @@ void Card::setFlags(const QString &flag) const
     else if (flag == ".")
         flags.clear();
     else if (flag.startsWith(symbol_c)) {
-        QString copy = flag;
-        copy.remove(symbol_c);
+        QString copy = flag, new_copy;
+        //copy.remove(symbol_c);  为了getTips里的“-Clear”的“-”不被移除而这样改动
+        while (copy.startsWith(symbol_c)) {
+            new_copy = copy.mid(1);
+            copy = new_copy;
+        }
         flags.removeOne(copy);
     } else if (!flags.contains(flag))
         flags << flag;
@@ -965,12 +969,24 @@ void Card::clearFlags() const
     flags.clear();
 }
 
-QStringList Card::getTips() const
+QStringList Card::getTips(bool split) const
 {
     QStringList tips;
     foreach (const QString &flag, flags) {
         if (!flag.startsWith("cardTip:")) continue;
-        tips << flag.split(":").last();
+        QString last_flag = flag.split(":").last();
+        if (last_flag.endsWith("Clear")) {
+            if (split)
+                tips << last_flag.split("-").first();
+            else
+                tips << last_flag;
+        } else if (last_flag.endsWith("_lun")) {
+            if (split)
+                tips << last_flag.split("_").first();
+            else
+                tips << last_flag;
+        } else
+            tips << last_flag;
     }
     return tips;
 }
