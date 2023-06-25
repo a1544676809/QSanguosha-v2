@@ -241,10 +241,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->setTag("TurnLengthCount", n + 1);
                 rsdata = n + 1;
                 room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
-                foreach (ServerPlayer *p, room->getPlayers()) {
+                foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                     foreach (QString mark, p->getMarkNames()) {
                         if (mark.endsWith("_lun"))
                             room->setPlayerMark(p, mark, 0);
+                    }
+
+                    foreach (int id, p->handCards() + p->getEquipsId()) {
+                        const Card *c = Sanguosha->getCard(id);
+                        QStringList tips = c->getTips(false);
+                        foreach (const QString &tip, tips) {
+                            if (tip.endsWith("_lun"))
+                                room->setCardTip(id, "-" + tip);
+                        }
                     }
                 }
                 foreach(ServerPlayer *p, room->getAllPlayers())
@@ -379,6 +388,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         room->setPlayerMark(p, mark, 0);
                     else if (mark.endsWith("-SelfPlayClear") && p->getMark(mark) > 0 && current != NULL && current == p)
                         room->setPlayerMark(p, mark, 0);
+                }
+
+                foreach (int id, p->handCards() + p->getEquipsId()) {
+                    const Card *c = Sanguosha->getCard(id);
+                    QStringList tips = c->getTips(false);
+                    foreach (const QString &tip, tips) {
+                        if (tip.endsWith("-Clear"))
+                            room->setCardTip(id, "-" + tip);
+                        else if (tip.endsWith("-SelfClear") && current != NULL && current == p)
+                            room->setCardTip(id, "-" + tip);
+                    }
                 }
             }
 
@@ -2102,10 +2122,19 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                     room->setTag("TurnLengthCount", n + 1);
                     rsdata = n + 1;
                     room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
-                    foreach (ServerPlayer *p, room->getPlayers()) {
+                    foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                         foreach (QString mark, p->getMarkNames()) {
                             if (mark.endsWith("_lun"))
                                 room->setPlayerMark(p, mark, 0);
+                        }
+
+                        foreach (int id, p->handCards() + p->getEquipsId()) {
+                            const Card *c = Sanguosha->getCard(id);
+                            QStringList tips = c->getTips(false);
+                            foreach (const QString &tip, tips) {
+                                if (tip.endsWith("_lun"))
+                                    room->setCardTip(id, "-" + tip);
+                            }
                         }
                     }
                     foreach(ServerPlayer *p, room->getAllPlayers())
