@@ -106,7 +106,7 @@ public:
     }
     bool hasFlag(const QString &flag) const;
     virtual void clearFlags() const;
-    virtual QStringList getTips() const;
+    virtual QStringList getTips(bool split = true) const;
 
     virtual void setTag(const QString &key, const QVariant &data) const;
     virtual void removeTag(const QString &key) const;
