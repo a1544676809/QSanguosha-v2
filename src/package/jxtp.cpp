@@ -1019,7 +1019,7 @@ class TenyearLuoshen : public TriggerSkill
 public:
     TenyearLuoshen() : TriggerSkill("tenyearluoshen")
     {
-        events << EventPhaseStart << FinishJudge << EventPhaseProceeding << CardsMoveOneTime << EventPhaseChanging;
+        events << EventPhaseStart << FinishJudge << EventPhaseProceeding << CardsMoveOneTime;
         frequency = Frequent;
     }
 
@@ -1057,27 +1057,24 @@ public:
             }
         } else if (triggerEvent == EventPhaseProceeding) {
             if (zhenji->getPhase() != Player::Discard) return false;
-            QVariantList luoshenlist = zhenji->tag["luoshen_list"].toList();
+            QList<int> luoshenlist;
+            foreach (int id, zhenji->handCards()) {
+                const Card *c = Sanguosha->getCard(id);
+                if (!c->getTips().contains(objectName())) continue;
+                luoshenlist << id;
+            }
             if (luoshenlist.isEmpty()) return false;
-            room->sendCompulsoryTriggerLog(zhenji, "tenyearluoshen", true, true);
-            room->ignoreCards(zhenji, VariantList2IntList(luoshenlist));
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to != Player::NotActive) return false;
-            zhenji->tag.remove("luoshen_list");
-            foreach (int id, zhenji->handCards() + zhenji->getEquipsId())
-                room->setCardTip(id, "-" + objectName());
+            room->sendCompulsoryTriggerLog(zhenji, this);
+            room->ignoreCards(zhenji, luoshenlist);
         } else if (triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.reason.m_skillName != objectName()) return false;
             if (move.to == zhenji && move.to_place == Player::PlaceHand) {
-                QVariantList luoshenlist = zhenji->tag["luoshen_list"].toList();
+                QList<int> hands = zhenji->handCards();
                 foreach (int id, move.card_ids) {
-                    if (luoshenlist.contains(QVariant(id))) continue;
-                    luoshenlist << id;
-                    room->setCardTip(id, objectName());
+                    if (!hands.contains(id)) continue;
+                    room->setCardTip(id, "tenyearluoshen-Clear");
                 }
-                zhenji->tag["luoshen_list"] = luoshenlist;
             }
         }
         return false;
