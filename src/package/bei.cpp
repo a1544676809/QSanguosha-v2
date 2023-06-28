@@ -402,7 +402,7 @@ public:
             int mark = player->getMark("&jintairanrecover");
             bool dis = false;
             foreach (int id, player->handCards()) {
-                if (!Sanguosha->getCard(id)->getTips().contains("jintairan")) continue;
+                if (!Sanguosha->getCard(id)->hasTip("jintairan")) continue;
                 if (player->canDiscard(player, id)) {
                     dis = true;
                     break;
@@ -419,7 +419,7 @@ public:
             if (player->isDead()) return false;
             DummyCard dummy;
             foreach (int id, player->handCards()) {
-                if (!Sanguosha->getCard(id)->getTips().contains("jintairan")) continue;
+                if (!Sanguosha->getCard(id)->hasTip("jintairan")) continue;
                 room->setCardTip(id, "-jintairan");
                 if (player->canDiscard(player, id))
                     dummy.addSubcard(id);
