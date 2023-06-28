@@ -991,6 +991,11 @@ QStringList Card::getTips(bool split) const
     return tips;
 }
 
+bool Card::hasTip(const QString &tip, bool split) const
+{
+    return getTips(split).contains(tip);
+}
+
 void Card::setTag(const QString &key, const QVariant &data) const
 {
     tag[key] = data;
