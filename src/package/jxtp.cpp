@@ -1060,7 +1060,7 @@ public:
             QList<int> luoshenlist;
             foreach (int id, zhenji->handCards()) {
                 const Card *c = Sanguosha->getCard(id);
-                if (!c->getTips().contains(objectName())) continue;
+                if (!c->hasTip(objectName())) continue;
                 luoshenlist << id;
             }
             if (luoshenlist.isEmpty()) return false;
