@@ -1003,6 +1003,7 @@ public:
     bool hasFlag(const char *flag) const;
     void clearFlags() const;
 	virtual QStringList getTips(bool split = true) const;
+	bool hasTip(const char *tip, bool split = true) const;
 	
     void setTag(const char *key, const QVariant &data) const;
     void removeTag(const char *key) const;
