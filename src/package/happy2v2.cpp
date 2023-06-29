@@ -183,11 +183,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
 
-        Room *room = player->getRoom();
         QList<ServerPlayer *> friends;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (player->isYourFriend(p) && player->canDiscard(p, "hej"))
