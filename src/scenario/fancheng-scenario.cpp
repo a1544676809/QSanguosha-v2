@@ -86,13 +86,12 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getGeneralName() != "shenlvmeng";
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() == Player::Start) {
             if (target->getEquips().length() < 2)
                 return false;
 
-            Room *room = target->getRoom();
             room->askForUseCard(target, "@@dujiang", "@dujiang-card", -1, Card::MethodDiscard);
         }
 
@@ -231,10 +230,9 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getGeneralName() == "guanyu" && target->getHp() <= 2;
     }
 
-    bool onPhaseChange(ServerPlayer *guanyu) const
+    bool onPhaseChange(ServerPlayer *guanyu, Room *room) const
     {
         if (guanyu->getPhase() == Player::Start) {
-            Room *room = guanyu->getRoom();
 
             if (guanyu->askForSkillInvoke("xiansheng")) {
                 guanyu->throwAllHandCardsAndEquips();
@@ -293,10 +291,9 @@ public:
         view_as_skill = new ZhiyuanViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() == Player::Start) {
-            Room *room = target->getRoom();
             room->setPlayerMark(target, "zhiyuan", 2);
         }
 
