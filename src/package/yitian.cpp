@@ -191,13 +191,13 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *caochong) const
+    bool onPhaseChange(ServerPlayer *caochong, Room *room) const
     {
         if (caochong->getPhase() == Player::Finish && caochong->getHandcardNum() > 13) {
-            caochong->getRoom()->broadcastSkillInvoke(objectName());
-            caochong->getRoom()->notifySkillInvoked(caochong, objectName());
+            room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(caochong, objectName());
             caochong->throwAllHandCards();
-            caochong->getRoom()->loseHp(HpLostStruct(caochong, 1, "zaoyao", caochong));
+            room->loseHp(HpLostStruct(caochong, 1, "zaoyao", caochong));
         }
 
         return false;
@@ -212,12 +212,11 @@ public:
 
     }
 
-    bool onPhaseChange(ServerPlayer *weiwudi) const
+    bool onPhaseChange(ServerPlayer *weiwudi, Room *room) const
     {
         if (weiwudi->getPhase() != Player::Finish)
             return false;
 
-        Room *room = weiwudi->getRoom();
         if (!room->askForSkillInvoke(weiwudi, objectName()))
             return false;
 
@@ -416,10 +415,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *lukang) const
+    bool onPhaseChange(ServerPlayer *lukang, Room *room) const
     {
-        Room *room = lukang->getRoom();
-
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lukang, objectName());
         //room->doLightbox("$KegouAnimate", 4000);
@@ -629,10 +626,9 @@ public:
         //view_as_skill = new LianliViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() == Player::Start) {
-            Room *room = target->getRoom();
             //bool used = room->askForUseCard(target, "@@lianli", "@lianli-card");
 
             QList<ServerPlayer *> males;
@@ -887,7 +883,7 @@ public:
 
     }
 
-    bool onPhaseChange(ServerPlayer *xuandi) const
+    bool onPhaseChange(ServerPlayer *xuandi, Room *room) const
     {
         static QStringList effects;
         if (effects.isEmpty()) {
@@ -902,7 +898,6 @@ public:
                     choices << effect;
             }
 
-            Room *room = xuandi->getRoom();
             QString choice = room->askForChoice(xuandi, objectName(), choices.join("+"));
             if (!current.isEmpty())
                 xuandi->loseMark("@" + current);
@@ -1231,11 +1226,10 @@ public:
 
     }
 
-    bool onPhaseChange(ServerPlayer *zhongshiji) const
+    bool onPhaseChange(ServerPlayer *zhongshiji, Room *room) const
     {
         switch (zhongshiji->getPhase()) {
         case Player::Finish:{
-            Room *room = zhongshiji->getRoom();
             QList<ServerPlayer *> players = room->getOtherPlayers(zhongshiji);
             ServerPlayer *target = room->askForPlayerChosen(zhongshiji, players, "gongmou", "@gongmou", true, true);
             if (target) {
@@ -1521,11 +1515,10 @@ public:
 
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         switch (player->getPhase()) {
         case Player::Start:{
-            Room *room = player->getRoom();
             QList<ServerPlayer *> players = room->getOtherPlayers(player);
             ServerPlayer *dongchaee = room->askForPlayerChosen(player, players, objectName(), "@dongcha", true);
             if (dongchaee != NULL) {
