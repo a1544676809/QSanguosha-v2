@@ -393,10 +393,9 @@ public:
         return target != NULL;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Judge) return false;
-        Room *room = target->getRoom();
         foreach (ServerPlayer *hs, room->getOtherPlayers(target)) {
             if (target->isDead() || target->getJudgingArea().isEmpty()) break;
             if (!TriggerSkill::triggerable(hs) || !hs->inMyAttackRange(target)) continue;
@@ -802,10 +801,10 @@ public:
         view_as_skill = new BingyiViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish || target->isKongcheng()) return false;
-        target->getRoom()->askForUseCard(target, "@@bingyi", "@bingyi-card");
+        room->askForUseCard(target, "@@bingyi", "@bingyi-card");
         return false;
     }
 };
@@ -947,10 +946,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish || target->isNude()) return false;
-        Room *room = target->getRoom();
         QList<ServerPlayer *> players;
         foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
             if (p->canDiscard(target, "he")) players << p;
