@@ -80,9 +80,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *ganfuren) const
+    bool onPhaseChange(ServerPlayer *ganfuren, Room *room) const
     {
-        Room *room = ganfuren->getRoom();
         if (ganfuren->getPhase() != Player::Start || ganfuren->isKongcheng())
             return false;
         if (room->askForSkillInvoke(ganfuren, objectName())) {
@@ -444,10 +443,9 @@ public:
         view_as_skill = new ShuangrenViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *jiling) const
+    bool onPhaseChange(ServerPlayer *jiling, Room *room) const
     {
         if (jiling->getPhase() == Player::Play) {
-            Room *room = jiling->getRoom();
             bool can_invoke = false;
             QList<ServerPlayer *> other_players = room->getOtherPlayers(jiling);
             foreach (ServerPlayer *player, other_players) {
