@@ -117,7 +117,7 @@ public:
         return target != NULL && target->getPhase() == Player::NotActive && target->tag.contains("mingjian");
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *) const
     {
         ServerPlayer *p = target->tag.value("mingjian").value<ServerPlayer *>();
         target->tag.remove("mingjian");
@@ -432,10 +432,9 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getPhase() == Player::Play;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->askForSkillInvoke(this)) {
-            Room *room = target->getRoom();
             room->broadcastSkillInvoke(objectName());
             target->drawCards(2, "jigong");
             room->setPlayerFlag(target, "jigong");
@@ -1118,9 +1117,9 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        target->getRoom()->askForUseCard(target, "@@xingxue", "@xingxue");
+        room->askForUseCard(target, "@@xingxue", "@xingxue");
         return false;
     }
 };
@@ -1138,9 +1137,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *const &p, room->getOtherPlayers(player)) {
             if (!TriggerSkill::triggerable(p) || p->getHandcardNum() != player->getHandcardNum())
                 continue;
