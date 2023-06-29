@@ -177,12 +177,11 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *shenlvmeng) const
+    bool onPhaseChange(ServerPlayer *shenlvmeng, Room *room) const
     {
         if (shenlvmeng->getPhase() != Player::Draw)
             return false;
 
-        Room *room = shenlvmeng->getRoom();
         if (!shenlvmeng->askForSkillInvoke(this))
             return false;
 
@@ -933,9 +932,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         if (target->getPhase() == Player::Finish) {
             if (target->getPile("stars").length() > 0 && target->hasSkill("kuangfeng"))
                 room->askForUseCard(target, "@@kuangfeng", "@kuangfeng-card", -1, Card::MethodNone);
@@ -1204,9 +1202,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *shensimayi) const
+    bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
     {
-        Room *room = shensimayi->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(shensimayi, objectName());
         //room->doLightbox("$BaiyinAnimate");
@@ -1455,9 +1452,8 @@ public:
         return target != NULL;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() == Player::NotActive) {
             ServerPlayer *shensimayi = room->findPlayerBySkillName("lianpo");
             if (shensimayi == NULL || shensimayi->getMark("lianpo") <= 0 || !shensimayi->askForSkillInvoke("lianpo"))
@@ -1847,11 +1843,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         int mark = player->getMark("&junlve");
-        Room *room = player->getRoom();
         if (mark % 2 == 1) {
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@junlve-invoke", true, true);
             if (!target) return false;
@@ -2623,9 +2618,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() == Player::RoundStart) {
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->getMark("&jygying") > 0)
@@ -3012,9 +3006,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(target, objectName());
         room->doSuperLightbox("shencaopi", "dengji");
@@ -3060,9 +3053,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(target, objectName());
         room->doSuperLightbox("shencaopi", "tianxing");
