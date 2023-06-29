@@ -27,9 +27,8 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getPhase() == Player::Start;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         QString kingdom = target->getKingdom() == "wei" ? "shu" : target->getKingdom() == "shu" ? "wei" : "wei+shu";
         if (target->askForSkillInvoke(this)) {
             kingdom = room->askForChoice(target, objectName(), kingdom);
