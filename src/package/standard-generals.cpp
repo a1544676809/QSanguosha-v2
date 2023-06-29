@@ -295,9 +295,8 @@ public:
         return target != NULL;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         if (target->getPhase() == Player::Draw && !target->getPile("yiji").isEmpty()) {
             DummyCard *dummy = new DummyCard(target->getPile("yiji"));
             CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, target->objectName(), "yiji", QString());
@@ -1286,10 +1285,9 @@ public:
         return 1;
     }
 
-    bool onPhaseChange(ServerPlayer *zhuge) const
+    bool onPhaseChange(ServerPlayer *zhuge, Room *room) const
     {
         if (zhuge->getPhase() == Player::Start && zhuge->askForSkillInvoke(this)) {
-            Room *room = zhuge->getRoom();
             int index = qrand() % 2 + 1;
             if (objectName() == "guanxing" && !zhuge->hasInnateSkill(this) && zhuge->hasSkill("zhiji"))
                 index += 2;
@@ -1759,10 +1757,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *lvmeng) const
+    bool onPhaseChange(ServerPlayer *lvmeng, Room *room) const
     {
-        Room *room = lvmeng->getRoom();
-
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lvmeng, objectName());
         //room->doLightbox("$QinxueAnimate");
@@ -2422,10 +2418,9 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *diaochan) const
+    bool onPhaseChange(ServerPlayer *diaochan, Room *room) const
     {
         if (diaochan->getPhase() == Player::Finish) {
-            Room *room = diaochan->getRoom();
             if (room->askForSkillInvoke(diaochan, objectName())) {
                 room->broadcastSkillInvoke(objectName());
                 diaochan->drawCards(1, objectName());
@@ -2518,10 +2513,9 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *lidian) const
+    bool onPhaseChange(ServerPlayer *lidian, Room *room) const
     {
         if (lidian->getPhase() == Player::Draw) {
-            Room *room = lidian->getRoom();
             if (room->askForSkillInvoke(lidian, objectName())) {
                 int index = qrand() % 2 + 1;
                 if (lidian->getGeneralName().contains("tangzi") || (!lidian->getGeneralName().contains("lidian") && lidian->getGeneral2Name().contains("tangzi")))
@@ -2601,9 +2595,8 @@ public:
         return target != NULL && target->isLord() && target->getPhase() == Player::Start;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         if (!isNormalGameMode(room->getMode()))
             return false;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
