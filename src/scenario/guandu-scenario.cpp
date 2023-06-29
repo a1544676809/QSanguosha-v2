@@ -41,13 +41,13 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() == Player::Play) {
             DamageStruct damage;
             damage.to = target;
             damage.reason = objectName();
-            target->getRoom()->damage(damage);
+            room->damage(damage);
         }
         return false;
     }
@@ -163,10 +163,9 @@ public:
             && !target->getRoom()->getTag("BurnWuchao").toBool();
     }
 
-    bool onPhaseChange(ServerPlayer *zhangliao) const
+    bool onPhaseChange(ServerPlayer *zhangliao, Room *room) const
     {
         if (zhangliao->getPhase() == Player::Draw) {
-            Room *room = zhangliao->getRoom();
             bool can_invoke = false;
             QList<ServerPlayer *> other_players = room->getOtherPlayers(zhangliao);
             foreach (ServerPlayer *player, other_players) {
