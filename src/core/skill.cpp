@@ -473,9 +473,9 @@ PhaseChangeSkill::PhaseChangeSkill(const QString &name)
     events << EventPhaseStart;
 }
 
-bool PhaseChangeSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &) const
+bool PhaseChangeSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 {
-    return onPhaseChange(player);
+    return onPhaseChange(player, room);
 }
 
 DrawCardsSkill::DrawCardsSkill(const QString &name, bool is_initial)
