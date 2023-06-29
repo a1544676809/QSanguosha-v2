@@ -16,10 +16,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Draw)  return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> players = room->getOtherPlayers(player);
         bool has_frantic = player->getMark("@frantic") > 0;
         room->broadcastSkillInvoke(objectName());
@@ -80,9 +79,8 @@ public:
         return target != NULL && target->isLord();
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         QList<ServerPlayer *> players = room->getAlivePlayers();
         QList<ServerPlayer *> others = room->getOtherPlayers(target);
         bool has_frantic = target->getMark("@frantic") > 0;
