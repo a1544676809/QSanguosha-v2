@@ -80,10 +80,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Play || !target->isWounded()) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -112,10 +111,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(target, objectName());
@@ -133,10 +131,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Start) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -162,10 +159,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> players;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -216,10 +212,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Start) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -247,10 +242,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         bool turnedFriend = false;
@@ -342,10 +336,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Start) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> to_damage;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -371,12 +364,11 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish)
             return false;
 
-        Room *room = target->getRoom();
         if (room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
 
@@ -399,10 +391,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -425,10 +416,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -457,10 +447,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> to_draw;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -484,10 +473,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Draw) return false;
-        Room *room = target->getRoom();
         if (target->askForSkillInvoke(this)) {
             room->broadcastSkillInvoke(objectName());
 
@@ -591,10 +579,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         ServerPlayer *offensive_machine = NULL, *defensive_machine = NULL;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -641,10 +628,9 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Start) return false;
-        Room *room = target->getRoom();
 
         if (room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
@@ -794,10 +780,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         bool sendLog = false;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -824,10 +809,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Play) return false;
-        Room *room = target->getRoom();
 
         ArcheryAttack *aa = new ArcheryAttack(Card::NoSuit, 0);
         aa->setSkillName("_" + objectName());
@@ -873,10 +857,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Start) return false;
-        Room *room = target->getRoom();
 
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(target, objectName());
@@ -898,10 +881,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         if (room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
@@ -923,10 +905,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
 
         QList<ServerPlayer *> enemies;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
