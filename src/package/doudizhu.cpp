@@ -82,7 +82,7 @@ public:
         attached_lord_skill = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Judge || !player->canDiscard(player, "j") || player->hasFlag(objectName())) return false;
         int n = 0;
@@ -94,7 +94,7 @@ public:
             }
         }
         if (n < 2) return false;
-        Room *room = player->getRoom();
+
         room->notifyMoveToPile(player, player->getJudgingAreaID(), objectName(), Player::PlaceDelayedTrick, true);
         const Card *c = room->askForUseCard(player, "@@feiyang", "@feiyang");
         room->notifyMoveToPile(player, player->getJudgingAreaID(), objectName(), Player::PlaceDelayedTrick, false);
@@ -143,10 +143,10 @@ public:
         attached_lord_skill = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        player->getRoom()->sendCompulsoryTriggerLog(player, objectName(), true, true);
+        room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         player->drawCards(1, objectName());
         return false;
     }
