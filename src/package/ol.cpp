@@ -1686,7 +1686,7 @@ public:
         return target != NULL && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *) const
     {
         target->setMark("olmumu2", 0);
 
@@ -1707,9 +1707,8 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room * room = target->getRoom();
         switch (target->getPhase()) {
         case (Player::Draw) :
             if (PhaseChangeSkill::triggerable(target) && target->askForSkillInvoke(this)) {
@@ -1767,23 +1766,22 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *r = target->getRoom();
         switch (target->getPhase()) {
         case (Player::Finish) : {
-            QList<ServerPlayer *> misterious1s = r->getOtherPlayers(target);
+            QList<ServerPlayer *> misterious1s = room->getOtherPlayers(target);
             foreach (ServerPlayer *misterious1, misterious1s) {
                 if (TriggerSkill::triggerable(misterious1) && !target->inMyAttackRange(misterious1) && misterious1->askForSkillInvoke(this, QVariant::fromValue(target))) {
-                    r->broadcastSkillInvoke(objectName());
+                    room->broadcastSkillInvoke(objectName());
                     misterious1->drawCards(1, objectName());
-                    r->addPlayerMark(misterious1, "lixia", 1);
+                    room->addPlayerMark(misterious1, "lixia", 1);
                 }
             }
         }
             break;
         case (Player::RoundStart) :
-            r->setPlayerMark(target, "lixia", 0);
+            room->setPlayerMark(target, "lixia", 0);
             break;
         default:
 
@@ -2146,13 +2144,12 @@ public:
         return GuhuoDialog::getInstance(objectName(), true, true, false, false, true);
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::Finish) {
             QStringList list = player->tag["OldMozhiRecord"].toStringList();
             player->tag.remove("OldMozhiRecord");
             if (list.isEmpty()) return false;
-            Room *room = player->getRoom();
             room->setPlayerProperty(player, "allowed_guhuo_dialog_buttons", list.join("+"));
             try {
                 const Card *first = room->askForUseCard(player, "@@Omozhi", "@Omozhi_ask_first");
@@ -2217,13 +2214,12 @@ public:
         view_as_skill = new MozhiViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::Finish) {
             QStringList list = player->tag["MozhiRecord"].toStringList();
             player->tag.remove("MozhiRecord");
             if (list.isEmpty()) return false;
-            Room *room = player->getRoom();
             room->setPlayerProperty(player, "mozhi", list.first());
             try {
                 const Card *first = room->askForUseCard(player, "@@mozhi", QString("@mozhi_ask:%1").arg(list.takeFirst()));
@@ -2418,10 +2414,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() == Player::Start && target->askForSkillInvoke(this)) {
-            Room *room = target->getRoom();
 
             room->broadcastSkillInvoke(objectName());
 
@@ -2936,9 +2931,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->setPlayerMark(player, objectName(), 1);
 
         room->doSuperLightbox("yuanshu", "oljixi");
