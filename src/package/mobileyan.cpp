@@ -326,10 +326,9 @@ public:
         return target != NULL && target->isAlive() && target->getMark("&mobileyanyanjiao_draw") > 0 && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         int mark = player->getMark("&mobileyanyanjiao_draw");
-        Room *room = player->getRoom();
         LogMessage log;
         log.type = "#ZhenguEffect";
         log.from = player;
@@ -451,9 +450,8 @@ public:
         return target != NULL && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             QVariantList armors = room->getTag("MobileYanJianyiRecord").toList();
