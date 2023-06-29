@@ -220,11 +220,10 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         QList<int> basics, tricks, equips;
-        Room *room = player->getRoom();
 
         foreach (int id, room->getDrawPile()) {
             const Card *card = Sanguosha->getCard(id);
@@ -583,9 +582,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::Play;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(this)) continue;
@@ -652,10 +650,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
 
         QList<int> sheng = player->getPile("mrlzsheng");
         bool send_log = true;
@@ -708,10 +705,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::RoundStart || player->getMark("mobilerenyaohu_lun") > 0) return false;
-        Room *room = player->getRoom();
 
         QStringList kingdoms;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
