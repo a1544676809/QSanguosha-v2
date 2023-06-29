@@ -560,9 +560,8 @@ public:
         return target != NULL && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
-        Room *room = target->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             int mark = p->getMark("mtfuyi_extra_turn");
             if (mark <= 0) continue;
@@ -1008,11 +1007,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::RoundStart || player->getHandcardNum() > player->getHp()) return false;
 
-        Room *room = player->getRoom();
         ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@mtdianpei-invoke", true, true);
         if (!t) return false;
         player->peiyin(this);
@@ -1345,10 +1343,8 @@ public:
         return target != NULL && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
-        Room *room = target->getRoom();
-
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
 
@@ -1940,7 +1936,7 @@ public:
         return target != NULL && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         QStringList all_suits;
         all_suits << "heart" << "diamond" << "spade" << "club";
@@ -1955,8 +1951,6 @@ public:
         QStringList all_suits_char;
         foreach (QString suit, all_suits)
             all_suits_char << "<img src='image/system/cardsuit/" + suit + ".png' height = 17/>";
-
-        Room *room = player->getRoom();
 
         QString prompt;
         if (all_suits_char.length() == 1)
