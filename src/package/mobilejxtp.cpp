@@ -1082,9 +1082,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *jiangwei) const
+    bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
-        Room *room = jiangwei->getRoom();
         room->notifySkillInvoked(jiangwei, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -1128,9 +1127,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *sunce) const
+    bool onPhaseChange(ServerPlayer *sunce, Room *room) const
     {
-        Room *room = sunce->getRoom();
         room->notifySkillInvoked(sunce, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -1651,12 +1649,11 @@ public:
         view_as_skill = new MobileJieyueVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (player->isNude()) return false;
 
-        Room *room = player->getRoom();
         QList<int> list = player->handCards() + player->getEquipsId();
         ServerPlayer *target = room->askForYiji(player, list, objectName(), false, false, true, 1,
                      room->getOtherPlayers(player), CardMoveReason(), "mobilejieyue-invoke", true);
@@ -1694,9 +1691,8 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() == Player::RoundStart) {
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
 
@@ -1878,10 +1874,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::Start && player->getHandcardNum() > player->getHp()) {
-            Room *room = player->getRoom();
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             room->addSlashCishu(player, 1000);
         }
@@ -2124,9 +2119,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("mobile_caozhi", "mobilechengzhang");
@@ -2567,10 +2561,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> players;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->getMark("mobilejuece-Clear") > 0)
@@ -3275,10 +3268,9 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             int n = p->getMark("mobiledanshou_num" + player->objectName() + "-Clear");
@@ -3486,10 +3478,9 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         int n = room->getTag("mobilejingce_record").toInt();
         if (n < player->getHp()) return false;
         if (!player->askForSkillInvoke(this)) return false;
@@ -3920,10 +3911,10 @@ public:
         view_as_skill = new MobileBingyiViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish || target->isKongcheng()) return false;
-        target->getRoom()->askForUseCard(target, "@@mobilebingyi", "@mobilebingyi");
+        room->askForUseCard(target, "@@mobilebingyi", "@mobilebingyi");
         return false;
     }
 };
@@ -4290,13 +4281,13 @@ public:
         view_as_skill = new MobileXingxueVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         bool xingxue = player->property("MobileXingxueLevelUp").toBool();
         int num = xingxue ? player->getMaxHp() : player->getHp();
         if (num <= 0) return false;
-        player->getRoom()->askForUseCard(player, "@@mobilexingxue", "@mobilexingxue:" + QString::number(num));
+        room->askForUseCard(player, "@@mobilexingxue", "@mobilexingxue:" + QString::number(num));
         return false;
     }
 };
