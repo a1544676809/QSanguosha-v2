@@ -265,10 +265,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
-        Room *room = player->getRoom();
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), "weili", "@weili-invoke", true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(objectName());
@@ -612,11 +611,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (!player->askForSkillInvoke(objectName())) return false;
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         player->drawCards(2, objectName());
         int n = player->getHandcardNum() - player->getMark("&qizhi-Clear");
