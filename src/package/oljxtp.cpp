@@ -291,12 +291,11 @@ public:
         limit_mark = "@oltishenMark";
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start || player->getMark("@oltishenMark") <= 0) return false;
         if (player->getLostHp() <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("ol_zhangfei", "oltishen");
         room->removePlayerMark(player, "@oltishenMark");
@@ -1993,9 +1992,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *liushan) const
+    bool onPhaseChange(ServerPlayer *liushan, Room *room) const
     {
-        Room *room = liushan->getRoom();
         room->notifySkillInvoked(liushan, objectName());
         if (liushan->isWeidi()) {
             room->broadcastSkillInvoke("weidi");
@@ -2568,10 +2566,9 @@ public:
             && (target->getPhase() == Player::RoundStart || target->getPhase() == Player::NotActive);
     }
 
-    bool onPhaseChange(ServerPlayer *zuoci) const
+    bool onPhaseChange(ServerPlayer *zuoci, Room *room) const
     {
         if (zuoci->hasSkill("olhuashen") && zuoci->askForSkillInvoke("olhuashen")) {
-            Room *room = zuoci->getRoom();
             QStringList choices;
             choices << "change" << "exchangeone";
             if (zuoci->tag["Huashens"].toList().length() > 1)
@@ -2817,11 +2814,10 @@ public:
         return 1;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::NotActive) return false;
         QStringList botu_str = player->property("olbotu_suit").toStringList();
-        Room *room = player->getRoom();
         room->setPlayerProperty(player, "olbotu_suit", QStringList());
         if (botu_str.length() < 4) return false;
         if (!player->askForSkillInvoke(this)) return false;
@@ -2977,9 +2973,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *dengai) const
+    bool onPhaseChange(ServerPlayer *dengai, Room *room) const
     {
-        Room *room = dengai->getRoom();
         room->notifySkillInvoked(dengai, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -3014,7 +3009,7 @@ public:
         return target->isAlive() && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *dengai) const
+    bool onPhaseChange(ServerPlayer *dengai, Room *) const
     {
         int n = dengai->tag["OLzaoxianExtraTurn"].toInt();
         if (n <= 0) return false;
@@ -3239,9 +3234,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *jiangwei) const
+    bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
-        Room *room = jiangwei->getRoom();
         room->notifySkillInvoked(jiangwei, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -3306,12 +3300,12 @@ public:
         view_as_skill = new OLZaiqiVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         int n = player->getMark("mobilezaiqi-Clear");
         if (n <= 0) return false;
-        player->getRoom()->askForUseCard(player, "@@olzaiqi", "@mobilezaiqi:" + QString::number(n));
+        room->askForUseCard(player, "@@olzaiqi", "@mobilezaiqi:" + QString::number(n));
         return false;
     }
 };
@@ -3527,7 +3521,7 @@ public:
         global = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         int n = player->getHandcardNum();
@@ -3536,7 +3530,6 @@ public:
         if (!record.isEmpty())
             records = record.split("+");
         if (records.contains(hand)) return false;
-        Room *room = player->getRoom();
         bool empty = false;
         if (records.isEmpty())
             empty = true;
