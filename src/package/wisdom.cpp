@@ -69,10 +69,9 @@ public:
         return target != NULL && target->getMark("juao") > 0;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::Start) {
-            Room *room = player->getRoom();
             player->setMark("juao", 0);
 
             LogMessage log;
@@ -289,9 +288,8 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         int handcardnum = player->getHandcardNum();
         if (player->getPhase() == Player::Finish && handcardnum < 3
             && room->askForSkillInvoke(player, objectName())) {
