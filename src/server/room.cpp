@@ -2842,8 +2842,6 @@ void Room::prepareForStart()
                 }
             } else {
                 JsonArray replyArray = clientReply.value<JsonArray>();
-                QString name = replyArray.value(0).value<JsonArray>().value(0).toString();
-                QString role = replyArray.value(1).value<JsonArray>().value(0).toString();
                 for (int i = 0; i < replyArray.value(0).value<JsonArray>().size(); i++) {
                     QString name = replyArray.value(0).value<JsonArray>().value(i).toString();
                     QString role = replyArray.value(1).value<JsonArray>().value(i).toString();
@@ -3339,6 +3337,7 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
         nonlord_num = 1;
     int nonlord_prob = (lord_num == -1) ? 5 : 55 - qMin(lord_num, 10);
     ServerPlayer *the_lord = getLord();
+    QString general;
     if (!Config.EnableHegemony && the_lord && players.contains(the_lord)) {
         QStringList lord_list;
         if (Config.EnableSame || getMode() == "03_1v2")
@@ -3351,12 +3350,13 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
                 lord_list = Sanguosha->getLords();
         else
             lord_list = Sanguosha->getRandomLords();
-        QString general = askForGeneral(the_lord, lord_list);
+        general = askForGeneral(the_lord, lord_list);
         the_lord->setGeneralName(general);
         if (!Config.EnableBasara) {
             if (the_lord->hasHideSkill())
                 general = "yinni_hide";
-            broadcastProperty(the_lord, "general", general);
+            if (getMode() != "03_1v2")
+                broadcastProperty(the_lord, "general", general);
         }
 
 
@@ -3399,6 +3399,9 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
                 _setPlayerGeneral(player, _chooseDefaultGeneral(player), false);
         }
     }
+
+    if (getMode() == "03_1v2" && the_lord)
+        broadcastProperty(the_lord, "general", general.isEmpty() ? "sujiang" : general);
 
     foreach (ServerPlayer *player, m_players) {
         if (player->getGeneral() && player->hasHideSkill()) {
