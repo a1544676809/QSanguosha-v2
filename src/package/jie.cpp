@@ -357,9 +357,8 @@ public:
         return target != NULL && target->getPhase() == Player::Play;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             int mark = p->getMark("&jinxiongshu_num_lun");
