@@ -295,10 +295,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *menghuo) const
+    bool onPhaseChange(ServerPlayer *menghuo, Room *room) const
     {
         if (menghuo->getPhase() == Player::Draw && menghuo->isWounded()) {
-            Room *room = menghuo->getRoom();
             if (room->askForSkillInvoke(menghuo, objectName())) {
                 room->broadcastSkillInvoke(objectName(), 1);
 
@@ -414,9 +413,8 @@ public:
         }
     }
 
-    bool onPhaseChange(ServerPlayer *sunjian) const
+    bool onPhaseChange(ServerPlayer *sunjian, Room *room) const
     {
-        Room *room = sunjian->getRoom();
         ServerPlayer *to = room->askForPlayerChosen(sunjian, room->getOtherPlayers(sunjian), objectName(), "yinghun-invoke", true, true);
         if (to) {
             int x = sunjian->getLostHp();
@@ -913,11 +911,10 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *dongzhuo) const
+    bool onPhaseChange(ServerPlayer *dongzhuo, Room *room) const
     {
         if (dongzhuo->getMark("benghuai_nullification-Clear") > 0) return false;
         bool trigger_this = false;
-        Room *room = dongzhuo->getRoom();
 
         if (dongzhuo->getPhase() == Player::Finish) {
             QList<ServerPlayer *> players = room->getOtherPlayers(dongzhuo);
