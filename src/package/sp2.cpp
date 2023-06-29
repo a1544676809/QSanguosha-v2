@@ -338,12 +338,11 @@ public:
         view_as_skill = new DenglouVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (!player->isKongcheng() || player->getMark("@denglouMark") <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         room->removePlayerMark(player, "@denglouMark");
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("wangcan", "denglou");
@@ -857,10 +856,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->getHp() <= player->getHp())
@@ -3279,12 +3277,11 @@ public:
         view_as_skill = new FangtongVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (player->getPile("jjfang").isEmpty()) return false;
 
-        Room *room = player->getRoom();
         if (!player->canDiscard(player, "he")) return false;
         const Card *c = room->askForCard(player, "..", "fangtong-invoke", QVariant(), objectName());
         if (!c) return false;
@@ -3880,7 +3877,7 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         DummyCard *dummy = new DummyCard();
@@ -3889,7 +3886,6 @@ public:
                 dummy->addSubcard(c);
         }
         if (dummy->subcardsLength() > 0) {
-            Room *room = player->getRoom();
             QList<ServerPlayer *> players;
             foreach(ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->getMaxHp() > player->getMaxHp())
@@ -4692,9 +4688,8 @@ public:
         return target != NULL && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             QStringList used_cards = p->tag["SecondZhiyiUsedCard"].toStringList();
@@ -4785,11 +4780,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         QList<ServerPlayer *> targets;
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (!p->isNude())
                 targets << p;
@@ -4819,12 +4813,11 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Discard) return false;
         if (player->getHandcardNum() <= 1) return false;
         QList<ServerPlayer *> targets;
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (!p->isNude())
                 targets << p;
@@ -5262,10 +5255,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         int n = room->getTag("Player_Start_Phase_Num_" + player->objectName()).toInt();
         if (n <= 4) {
             room->sendCompulsoryTriggerLog(player, this, 1);
@@ -5293,10 +5285,9 @@ public:
         return 6;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         int num = room->getTag("Player_Start_Phase_Num_" + player->objectName()).toInt();
         num++;
         room->setTag("Player_Start_Phase_Num_" + player->objectName(), num);
@@ -5844,10 +5835,9 @@ public:
         return target && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead() || player->getEquips().isEmpty()) return false;
             if (p->isDead() || !p->hasSkill(this)) continue;
@@ -6560,10 +6550,9 @@ public:
         limit_mark = "@yongdiMark";
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::RoundStart || player->getMark("@yongdiMark") <= 0) return false;
-        Room *room = player->getRoom();
 
         QList<ServerPlayer *> males;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -6760,9 +6749,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->notifySkillInvoked(player, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -6977,9 +6965,8 @@ public:
         return target != NULL;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() != Player::Play)
             return false;
 
@@ -7176,14 +7163,13 @@ public:
         view_as_skill = new YingjianVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("yingjian");
         slash->deleteLater();
 
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->canSlash(p, slash, false)) {
                 room->askForUseCard(player, "@@yingjian", "@yingjian");
@@ -7268,11 +7254,10 @@ public:
         view_as_skill = new MubingVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         bool up = player->property("mubing_levelup").toBool();
         int show_num = 3;
         if (up)
@@ -7454,9 +7439,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox("sp_zhangliao", objectName());
@@ -7747,9 +7731,8 @@ public:
         return target && target->isAlive() && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             if (p->getMark("chengzhao-Clear") < 2) continue;
@@ -8252,9 +8235,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(this) || player->getHp() <= p->getHp()) continue;
@@ -8680,9 +8662,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("simashi", objectName());
         room->addPlayerMark(player, objectName());
