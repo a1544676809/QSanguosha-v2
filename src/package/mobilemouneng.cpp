@@ -55,10 +55,9 @@ public:
         return target != NULL && target->getMark("mobilemouyangweiUsed") > 0 && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         room->removePlayerMark(player, "mobilemouyangweiUsed");
         return false;
     }
