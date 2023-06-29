@@ -284,9 +284,8 @@ public:
         view_as_skill = new JujianViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *xushu) const
+    bool onPhaseChange(ServerPlayer *xushu, Room *room) const
     {
-        Room *room = xushu->getRoom();
         if (xushu->getPhase() == Player::Finish && xushu->canDiscard(xushu, "he"))
             room->askForUseCard(xushu, "@@jujian", "@jujian-card", -1, Card::MethodDiscard);
         return false;
@@ -354,9 +353,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *fazheng) const
+    bool onPhaseChange(ServerPlayer *fazheng, Room *room) const
     {
-        Room *room = fazheng->getRoom();
         if (fazheng->getPhase() == Player::Draw) {
             ServerPlayer *to = room->askForPlayerChosen(fazheng, room->getOtherPlayers(fazheng), objectName(), "xuanhuo-invoke", true, true);
             if (to) {
@@ -1121,9 +1119,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *zhonghui) const
+    bool onPhaseChange(ServerPlayer *zhonghui, Room *room) const
     {
-        Room *room = zhonghui->getRoom();
         room->notifySkillInvoked(zhonghui, objectName());
 
         room->broadcastSkillInvoke(objectName());
