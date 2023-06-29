@@ -354,10 +354,9 @@ int Jushou::getJushouDrawNum(ServerPlayer *) const
     return 1;
 }
 
-bool Jushou::onPhaseChange(ServerPlayer *target) const
+bool Jushou::onPhaseChange(ServerPlayer *target, Room *room) const
 {
     if (target->getPhase() == Player::Finish) {
-        Room *room = target->getRoom();
         if (room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
             target->drawCards(getJushouDrawNum(target), objectName());
