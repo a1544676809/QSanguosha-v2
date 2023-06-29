@@ -935,9 +935,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(this) || p->isKongcheng()) continue;
@@ -981,10 +980,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
 
         int mark = player->getMark("dev_zhuaji_use-Clear");
@@ -1205,11 +1203,10 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         QList<int> slashs;
-        Room *room = player->getRoom();
         foreach (int id, room->getDiscardPile()) {
             if (Sanguosha->getCard(id)->isKindOf("Slash"))
                 slashs << id;
@@ -1580,10 +1577,9 @@ public:
         view_as_skill = new DevGengxinVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
 
         time_t t;
         int tt = time(&t);
@@ -1777,9 +1773,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::Start;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(this) || !player->canDiscard(p, "he")) continue;
@@ -2199,9 +2194,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::Finish && target->getMark("dev_meigong_twice-Clear") <= 0;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         QList<ServerPlayer *> players = room->findPlayersBySkillName(objectName());
         if (players.isEmpty()) return false;
         foreach (ServerPlayer *p, players)
@@ -2220,10 +2214,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         int hp = player->getHp();
         hp = qMin(1, hp);
 
@@ -2710,10 +2703,9 @@ public:
         global = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::NotActive) return false;
-        Room *room = player->getRoom();
         room->setPlayerMark(player, "&dev_yegeng", 0);
         int n = player->tag["dev_yegeng_num"].toInt();
         player->tag["dev_yegeng_num"] = 0;
