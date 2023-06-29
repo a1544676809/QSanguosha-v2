@@ -547,10 +547,9 @@ public:
         waked_skills = "#koujing,#koujing-target";
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play || player->isKongcheng()) return false;
-        Room *room = player->getRoom();
         const Card *c = room->askForExchange(player, objectName(), 999, 1, false, "@koujing-slash", true);
         if (!c) return false;
 
