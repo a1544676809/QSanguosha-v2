@@ -247,9 +247,8 @@ public:
     }
 
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(mobilezhifubi_skill)) continue;
@@ -860,12 +859,12 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (player->getMark("damage_point_round") > 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        player->getRoom()->broadcastSkillInvoke(objectName());
+        room->broadcastSkillInvoke(objectName());
         player->drawCards(2, objectName());
         return false;
     }
@@ -995,9 +994,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
         room->doSuperLightbox("mobilezhi_duyu", objectName());
