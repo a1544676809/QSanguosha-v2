@@ -128,10 +128,9 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish || !player->hasSkill("mobileyongfangzong") || player->getMark("mobileyongxizhan-Clear") > 0) return false;
-        Room *room = player->getRoom();
         int alive = room->alivePlayerCount(), hand = player->getHandcardNum();
         if (alive <= hand) return false;
         room->sendCompulsoryTriggerLog(player, "mobileyongfangzong", true, true);
@@ -152,9 +151,8 @@ public:
         return target != NULL && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             room->sendCompulsoryTriggerLog(p, this);
