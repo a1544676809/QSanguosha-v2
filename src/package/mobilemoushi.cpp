@@ -119,10 +119,9 @@ public:
         view_as_skill = new MobileMouShipoVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
 
         QStringList choices;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
