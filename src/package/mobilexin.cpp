@@ -54,9 +54,8 @@ public:
         return target != NULL && target->isAlive() && target->getMark("&mobilexinyinju") > 0 && target->getPhase() == Player::Start;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         LogMessage log;
         log.type = "#ZhenguEffect";
         log.from = player;
@@ -224,11 +223,10 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         int hp = player->getHp();
-        Room *room = player->getRoom();
         if (hp % 2 == 0) {
             if (player->isWounded())
                 room->sendCompulsoryTriggerLog(player, this);
@@ -294,9 +292,8 @@ public:
         return target != NULL && target->isAlive() && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
             if (p->isDead() || !p->hasSkill(this)) continue;
@@ -1030,10 +1027,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish || player->isNude()) return false;
-        Room *room = player->getRoom();
         const Card *card = room->askForCard(player, "..", "@mobilexinmingfa-show", QVariant(), Card::MethodNone);
         if (!card) return false;
         player->tag["MobileXinMingfaCard"] = QVariant::fromValue(card);
