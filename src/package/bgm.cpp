@@ -1175,7 +1175,7 @@ public:
         }
         */
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         CardsMoveStruct move;
         LogMessage log;
@@ -1189,7 +1189,7 @@ public:
 
         move.to = target;
         move.to_place = Player::PlaceHand;
-        target->getRoom()->moveCardsAtomic(move, true);
+        room->moveCardsAtomic(move, true);
 
         return false;
     }
