@@ -369,10 +369,9 @@ public:
         view_as_skill = new QiaoshuiViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *jianyong) const
+    bool onPhaseChange(ServerPlayer *jianyong, Room *room) const
     {
         if (jianyong->getPhase() == Player::Play) {
-            Room *room = jianyong->getRoom();
             bool can_invoke = false;
             QList<ServerPlayer *> other_players = room->getOtherPlayers(jianyong);
             foreach (ServerPlayer *player, other_players) {
@@ -975,12 +974,11 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish)
             return false;
 
-        Room *room = target->getRoom();
         ServerPlayer *to = room->askForPlayerChosen(target, room->getAlivePlayers(), objectName(), "@zhiyan-invoke", true, true);
         if (to) {
             room->broadcastSkillInvoke(objectName());
@@ -1104,10 +1102,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
         if (target->getPhase() != Player::Finish) return false;
-        Room *room = target->getRoom();
         QList<ServerPlayer *> kongcheng_players;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->isKongcheng())
