@@ -604,10 +604,9 @@ public:
         view_as_skill = new QinqingVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         ServerPlayer *lord = room->getLord();
         if (!lord) return false;
         bool flag = false;
@@ -764,10 +763,9 @@ public:
         view_as_skill = new KuangbiVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::RoundStart) return false;
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             QVariantList ids = p->tag["kuangbi_ids" + player->objectName()].toList();
             if (ids.isEmpty()) continue;
@@ -858,11 +856,11 @@ public:
         view_as_skill = new JisheVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         if (!player->isKongcheng() || player->getHp() <= 0) return false;
-        player->getRoom()->askForUseCard(player, "@@jishe", "@jishe:" + QString::number(player->getHp()));
+        room->askForUseCard(player, "@@jishe", "@jishe:" + QString::number(player->getHp()));
         return false;
     }
 };
@@ -1399,10 +1397,9 @@ public:
         return target != NULL;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
 
         ServerPlayer *current = room->getCurrent();
         if (!current || current->isKongcheng()) return false;
@@ -1469,10 +1466,9 @@ public:
         waked_skills = "tenyearzimu";
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getAlivePlayers(), objectName(), 0, 999, "@tenyearpijing-target", true);
         if (targets.isEmpty()) return false;
         if (!targets.contains(player)) {
