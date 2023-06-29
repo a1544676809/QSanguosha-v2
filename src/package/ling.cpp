@@ -170,9 +170,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *gongsun) const
+    bool onPhaseChange(ServerPlayer *gongsun, Room *room) const
     {
-        Room *room = gongsun->getRoom();
         if (gongsun->getPhase() == Player::Finish && gongsun->askForSkillInvoke(this)) {
             gongsun->drawCards(2);
             room->broadcastSkillInvoke("zhulou");
