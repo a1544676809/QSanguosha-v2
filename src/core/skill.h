@@ -201,7 +201,7 @@ public:
     PhaseChangeSkill(const QString &name);
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-    virtual bool onPhaseChange(ServerPlayer *target) const = 0;
+    virtual bool onPhaseChange(ServerPlayer *player, Room *room) const = 0;
 };
 
 class DrawCardsSkill : public TriggerSkill
