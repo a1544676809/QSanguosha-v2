@@ -364,9 +364,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *dengai) const
+    bool onPhaseChange(ServerPlayer *dengai, Room *room) const
     {
-        Room *room = dengai->getRoom();
         room->notifySkillInvoked(dengai, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -469,9 +468,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *sunce) const
+    bool onPhaseChange(ServerPlayer *sunce, Room *room) const
     {
-        Room *room = sunce->getRoom();
         room->notifySkillInvoked(sunce, objectName());
 
         int index = 1;
@@ -722,9 +720,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *jiangwei) const
+    bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
-        Room *room = jiangwei->getRoom();
         room->notifySkillInvoked(jiangwei, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -1113,9 +1110,8 @@ public:
         return target != NULL && target->hasLordSkill("ruoyu") && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *liushan) const
+    bool onPhaseChange(ServerPlayer *liushan, Room *room) const
     {
-        Room *room = liushan->getRoom();
         room->notifySkillInvoked(liushan, objectName());
         if (liushan->isWeidi()) {
             room->broadcastSkillInvoke("weidi");
@@ -1392,7 +1388,7 @@ public:
             && (target->getPhase() == Player::RoundStart || target->getPhase() == Player::NotActive);
     }
 
-    bool onPhaseChange(ServerPlayer *zuoci) const
+    bool onPhaseChange(ServerPlayer *zuoci, Room *) const
     {
         if (zuoci->hasSkill("huashen") && zuoci->askForSkillInvoke("huashen"))
             Huashen::SelectSkill(zuoci);
