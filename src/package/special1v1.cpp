@@ -864,9 +864,8 @@ public:
         return 1;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() == Player::NotActive) {
             if (player->getMark("botu") != 0xF || !player->askForSkillInvoke("botu"))
                 return false;
