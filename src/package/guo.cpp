@@ -154,11 +154,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->addPlayerMark(player, "HandcardVisible_ALL-PlayClear");
         room->addPlayerMark(player, "jinzhaoran-PlayClear");
@@ -406,9 +405,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox("jin_duyu", "jinzhaotao");
         room->setPlayerMark(player, "jinzhaotao", 1);
@@ -617,10 +615,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         ServerPlayer *to = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@jinqimei-invoke", true, true);
         if (!to) return false;
         room->broadcastSkillInvoke(this);
@@ -737,11 +734,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(this);
 
         QStringList choices;
