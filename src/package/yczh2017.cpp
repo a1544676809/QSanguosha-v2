@@ -1092,9 +1092,8 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (player->getPhase() != Player::Finish || !player->isMale() || player->isDead()) break;
             if (room->getDrawPile().isEmpty()) break;
@@ -1399,10 +1398,9 @@ public:
         view_as_skill = new HuiminVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> sp;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->getHandcardNum() < p->getHp())
