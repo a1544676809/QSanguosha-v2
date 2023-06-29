@@ -93,7 +93,7 @@ class Jushou : public PhaseChangeSkill
 {
 public:
     Jushou();
-    bool onPhaseChange(ServerPlayer *target) const;
+    bool onPhaseChange(ServerPlayer *target, Room *room) const;
 
 protected:
     virtual int getJushouDrawNum(ServerPlayer *caoren) const;
