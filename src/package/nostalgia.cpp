@@ -637,14 +637,13 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *wangyi) const
+    bool onPhaseChange(ServerPlayer *wangyi, Room *room) const
     {
         if (!wangyi->isWounded())
             return false;
         if (wangyi->getPhase() == Player::Start || wangyi->getPhase() == Player::Finish) {
             if (!wangyi->askForSkillInvoke(this))
                 return false;
-            Room *room = wangyi->getRoom();
             room->broadcastSkillInvoke(objectName(), 1);
             JudgeStruct judge;
             judge.pattern = ".|black";
@@ -1261,10 +1260,9 @@ public:
         view_as_skill = new NosTuxiViewAsSkill;
     }
 
-    bool onPhaseChange(ServerPlayer *zhangliao) const
+    bool onPhaseChange(ServerPlayer *zhangliao, Room *room) const
     {
         if (zhangliao->getPhase() == Player::Draw) {
-            Room *room = zhangliao->getRoom();
             bool can_invoke = false;
             QList<ServerPlayer *> other_players = room->getOtherPlayers(zhangliao);
             foreach (ServerPlayer *player, other_players) {
