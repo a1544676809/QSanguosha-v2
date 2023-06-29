@@ -313,9 +313,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this) || p->getMark(objectName()) > 0) continue;
             if (p->canWake(objectName()) || huanglongJudge(p, 1) || huanglongJudge(p, 2)) {
@@ -481,10 +480,9 @@ public:
         change_skill = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play || player->getHandcardNum() < 2) return false;
-        Room *room = player->getRoom();
         int state = player->getChangeSkillState(objectName());
 
         int n = 0;
@@ -630,13 +628,12 @@ public:
         view_as_skill = new YHZhushiVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
         QList<int> shi = player->getPile("yhzsshi");
         if (shi.isEmpty()) return false;
 
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
 
         const Card *card = room->askForUseCard(player, "@@yhzhushi!", "@yhzhushi", -1, Card::MethodNone);
@@ -684,9 +681,8 @@ public:
         return target != NULL && target->isAlive() && !target->isNude() && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead() || player->isNude()) return false;
             if (p->isDead() || !p->hasSkill("yhzhushi")) continue;
@@ -739,9 +735,8 @@ public:
         return true;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->doSuperLightbox("yh_chenshou", "yhshijin");
         room->setPlayerMark(player, "yhshijin", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName()))
@@ -995,10 +990,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> targets;
         int hand = player->getHandcardNum();
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -1086,10 +1080,9 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play || !player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
         room->broadcastSkillInvoke(this);
 
         player->drawCards(1, objectName());
@@ -2417,9 +2410,8 @@ public:
         return target != NULL && target->getPhase() == Player::NotActive;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             int mark = p->getMark("yhquanwang_extra_turn");
             room->setPlayerMark(p, "yhquanwang_extra_turn", 0);
@@ -3407,10 +3399,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (!player->canDiscard(p, "ej")) continue;
@@ -3873,11 +3864,10 @@ public:
         return target != NULL && target->isAlive() && target->getMark("&yhtanyou_buff") > 0;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::RoundStart) return false;
 
-        Room *room = player->getRoom();
         RoomThread *thread = room->getThread();
         int mark = player->getMark("&yhtanyou_buff");
 
@@ -4028,10 +4018,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        Room *room = player->getRoom();
         int hand = player->getHandcardNum();
         QList<ServerPlayer *> players;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -4326,11 +4315,10 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
 
-        Room *room = player->getRoom();
         QStringList choices;
         int num = qMax(0, 4 - player->getHandcardNum());
         QString numm = QString::number(num);
@@ -4560,10 +4548,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
-        Room *room = player->getRoom();
         QString choice = room->askForChoice(player, objectName(), "1+2+cancel");
         if (choice == "cancel") return false;
 
