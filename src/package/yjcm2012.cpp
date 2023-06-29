@@ -1201,11 +1201,10 @@ public:
         frequency = Frequent;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish || player->getLostHp() <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
-        Room *room = player->getRoom();
 
         int index = qrand() % 2 + 1;
         if (player->isJieGeneral())
