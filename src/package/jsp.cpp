@@ -256,9 +256,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         room->sendCompulsoryTriggerLog(target, this);
         //room->doLightbox("$JspdanqiAnimate");
         room->doSuperLightbox("jsp_guanyu", "jspdanqi");
@@ -307,7 +306,7 @@ public:
         return PhaseChangeSkill::triggerable(target) && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *) const
     {
         if (invoke(target))
             effect(target);
@@ -486,9 +485,8 @@ public:
         return TriggerSkill::triggerable(target) && target->getPhase() == Player::Start && target->getMark("@suiren") > 0;
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         ServerPlayer *p = room->askForPlayerChosen(target, room->getAlivePlayers(), objectName(), "@suiren-draw", true, true);
         if (p == NULL)
             return false;
@@ -580,7 +578,7 @@ public:
         view_as_skill = new JiqiaoVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play)
             return false;
@@ -588,7 +586,7 @@ public:
         if (!player->canDiscard(player, "he"))
             return false;
 
-        player->getRoom()->askForUseCard(player, "@@jiqiao", "@jiqiao", -1, Card::MethodDiscard);
+        room->askForUseCard(player, "@@jiqiao", "@jiqiao", -1, Card::MethodDiscard);
 
         return false;
     }
