@@ -336,9 +336,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *target) const
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
-        Room *room = target->getRoom();
         if (target->getPhase() == Player::Finish && target->isChained() && room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -443,10 +442,9 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *dongzhuo) const
+    bool onPhaseChange(ServerPlayer *dongzhuo, Room *room) const
     {
         if (dongzhuo->getPhase() == Player::Draw && (dongzhuo->isKongcheng() || dongzhuo->getHp() <= 1)) {
-            Room *room = dongzhuo->getRoom();
             if (room->askForSkillInvoke(dongzhuo, objectName())) {
                 room->broadcastSkillInvoke(objectName());
 
