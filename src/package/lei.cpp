@@ -226,9 +226,8 @@ public:
     {
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         if (player->getPhase() == Player::Start) {
             if (player->isNude()) return false;
             const Card *card = room->askForExchange(player, objectName(), player->getCards("he").length(), 1, true, "kongsheng-put", true);
@@ -402,9 +401,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("lei_lukang", "poshi");
         room->setPlayerMark(player, "poshi", 1);
@@ -691,9 +689,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("guanqiujian", "hongju");
         room->setPlayerMark(player, "hongju", 1);
@@ -1163,9 +1160,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("ol_guanqiujian", "olhongju");
         room->setPlayerMark(player, "olhongju", 1);
@@ -1417,9 +1413,8 @@ public:
         return false;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox("mobile_guanqiujian", "mobilehongju");
         room->setPlayerMark(player, "mobilehongju", 1);
