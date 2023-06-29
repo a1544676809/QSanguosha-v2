@@ -557,12 +557,11 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Play) return false;
         QList<int> zhu = player->getPile("qyzhu");
         if (zhu.isEmpty()) return false;
-        Room *room = player->getRoom();
         ServerPlayer *target = room->askForPlayerChosen(player, room->getAllPlayers(), objectName(), "@xianzhu-invoke", false, true);
         room->broadcastSkillInvoke(objectName());
 
@@ -771,9 +770,8 @@ public:
         return target != NULL && target->getPhase() == Player::RoundStart;
     }
 
-    bool onPhaseChange(ServerPlayer *player) const
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->getMark("&jinnaxiang+#" + player->objectName()) > 0)
                 room->setPlayerMark(p, "&jinnaxiang+#" + player->objectName(), 0);
