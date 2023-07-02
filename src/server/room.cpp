@@ -6390,6 +6390,10 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
                 sendLog(log);
 
                 doBroadcastNotify(S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
+
+                QVariant data = IntList2VariantList(jilei_list);
+                thread->trigger(ShowCards, this, player, data);
+
                 return NULL;
             }
             return dummy;
@@ -7413,6 +7417,9 @@ void Room::showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *onl
         doBroadcastNotify(players, S_COMMAND_SHOW_CARD, show_arg);
     else
         doBroadcastNotify(S_COMMAND_SHOW_CARD, show_arg);
+
+    QVariant data = IntList2VariantList(card_idss);
+    thread->trigger(ShowCards, this, player, data);
 }
 
 
@@ -7471,6 +7478,9 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
         sendLog(log);
 
         doBroadcastNotify(getOtherPlayers(player), S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
+
+        QVariant data = IntList2VariantList(player->handCards());
+        thread->trigger(ShowCards, this, player, data);
     }
 }
 
