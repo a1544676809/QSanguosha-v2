@@ -901,6 +901,8 @@ enum TriggerEvent {
     SwappedPile,
 	
 	InvokeSkill,
+	
+	ShowCards;
 
     StageChange, // For hulao pass only
     FetchDrawPileCard, // For miniscenarios only
