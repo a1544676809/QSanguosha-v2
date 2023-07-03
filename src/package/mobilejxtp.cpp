@@ -609,6 +609,7 @@ public:
                 room->setPlayerProperty(player, "mobileluanji_suitstring", QStringList());
         } else if (event == CardResponded) {
             CardResponseStruct res = data.value<CardResponseStruct>();
+            if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥
             const Card *card = res.m_card;
             if (!card->isKindOf("Jink")) return false;
             const Card *tocard = res.m_toCard;
