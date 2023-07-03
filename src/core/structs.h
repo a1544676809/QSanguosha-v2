@@ -466,6 +466,7 @@ struct CardResponseStruct
         m_who = NULL;
         m_isUse = false;
         m_isRetrial = false;
+        m_toCard = NULL;
     }
 
     inline CardResponseStruct(const Card *card)
@@ -474,6 +475,7 @@ struct CardResponseStruct
         m_who = NULL;
         m_isUse = false;
         m_isRetrial = false;
+        m_toCard = NULL;
     }
 
     inline CardResponseStruct(const Card *card, ServerPlayer *who)
@@ -482,6 +484,7 @@ struct CardResponseStruct
         m_who = who;
         m_isUse = false;
         m_isRetrial = false;
+        m_toCard = NULL;
     }
 
     inline CardResponseStruct(const Card *card, bool isUse)
@@ -490,6 +493,7 @@ struct CardResponseStruct
         m_who = NULL;
         m_isUse = isUse;
         m_isRetrial = false;
+        m_toCard = NULL;
     }
 
     inline CardResponseStruct(const Card *card, ServerPlayer *who, bool isUse)
@@ -498,6 +502,7 @@ struct CardResponseStruct
         m_who = who;
         m_isUse = isUse;
         m_isRetrial = false;
+        m_toCard = NULL;
     }
 
     const Card *m_card;
