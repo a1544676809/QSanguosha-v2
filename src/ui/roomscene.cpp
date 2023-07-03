@@ -3506,8 +3506,8 @@ StateEditorDialog::StateEditorDialog(QWidget *parent)
     type->addItem(tr("Change distance to others"), S_CHEAT_CHANGE_DISTANCE_TO_OTHERS);
     type->addItem(tr("Change attack range"), S_CHEAT_CHANGE_ATTACKRANGE);
     type->addItem(tr("Change slash cishu"), S_CHEAT_CHANGE_SLASHCISHU);
-    type->addItem(tr("Change slash juli"), S_CHEAT_CHANGE_SLASHCISHU);
-    type->addItem(tr("Change slash mubiao"), S_CHEAT_CHANGE_SLASHCISHU);
+    type->addItem(tr("Change slash juli"), S_CHEAT_CHANGE_SLASHJULI);
+    type->addItem(tr("Change slash mubiao"), S_CHEAT_CHANGE_SLASHMUBIAO);
 
     point = new QSpinBox;
     point->setRange(INT_MIN, INT_MAX);
