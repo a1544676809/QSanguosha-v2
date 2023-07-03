@@ -126,6 +126,7 @@ public:
             room->setPlayerProperty(slash.to, "MobileMouLiegongTargetRecords", QString());
         } else if (event == PreCardResponded) {
             CardResponseStruct res = data.value<CardResponseStruct>();
+            if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥
             if (!res.m_isUse || !res.m_toCard || !res.m_toCard->hasFlag("mobilemouliegongUsed")) return false;
             room->setPlayerMark(player, "mobilemouliegongTarget-Clear", 0);
             room->setPlayerProperty(player, "MobileMouLiegongTargetRecords", QString());
