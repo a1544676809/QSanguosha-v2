@@ -1146,6 +1146,7 @@ public:
             who = use.who;
         } else {
             CardResponseStruct res = data.value<CardResponseStruct>();
+            if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥
             card = res.m_card;
             tocard = res.m_toCard;
             who = res.m_who;
