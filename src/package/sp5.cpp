@@ -157,7 +157,7 @@ public:
             room->setPlayerMark(player, "&xianlve+:+" + trick_name, 1);
     }
 
-    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
         if (!isNormalGameMode(room->getMode()))
             return false;
@@ -4115,6 +4115,7 @@ public:
             card = use.whocard;
         } else {
             CardResponseStruct res = data.value<CardResponseStruct>();
+            if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥
             my_card = res.m_card;
             card = res.m_toCard;
         }
