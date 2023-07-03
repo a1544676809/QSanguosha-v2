@@ -61,7 +61,17 @@ namespace QSanProtocol {
         S_CHEAT_CHANGE_ATTACKRANGE,
         S_CHEAT_CHANGE_SLASHCISHU,
         S_CHEAT_CHANGE_SLASHJULI,
-        S_CHEAT_CHANGE_SLASHMUBIAO
+        S_CHEAT_CHANGE_SLASHMUBIAO,
+        S_CHEAT_DrawCards,
+        S_CHEAT_ThrowAllEquips,
+        S_CHEAT_ThrowAllHandCards,
+        S_CHEAT_ThrowAllHandCardsAndEquips,
+        S_CHEAT_ThrowAllCards,
+        S_CHEAT_ThrowCards,
+        S_CHEAT_ThrowCardsWithoutEquips,
+        S_CHEAT_SetChained,
+        S_CHEAT_TurnOver,
+        S_CHEAT_UseAnaleptic
     };
 
     enum CommandType
