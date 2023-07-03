@@ -3508,6 +3508,16 @@ StateEditorDialog::StateEditorDialog(QWidget *parent)
     type->addItem(tr("Change slash cishu"), S_CHEAT_CHANGE_SLASHCISHU);
     type->addItem(tr("Change slash juli"), S_CHEAT_CHANGE_SLASHJULI);
     type->addItem(tr("Change slash mubiao"), S_CHEAT_CHANGE_SLASHMUBIAO);
+    type->addItem(tr("Draw Cards"), S_CHEAT_DrawCards);
+    type->addItem(tr("Throw All Equips"), S_CHEAT_ThrowAllEquips);
+    type->addItem(tr("Throw All HandCards"), S_CHEAT_ThrowAllHandCards);
+    type->addItem(tr("Throw All HandCardsAndEquips"), S_CHEAT_ThrowAllHandCardsAndEquips);
+    type->addItem(tr("Throw All Cards"), S_CHEAT_ThrowAllCards);
+    type->addItem(tr("Throw Cards"), S_CHEAT_ThrowCards);
+    type->addItem(tr("Throw Cards Without Equips"), S_CHEAT_ThrowCardsWithoutEquips);
+    type->addItem(tr("Set Chained"), S_CHEAT_SetChained);
+    type->addItem(tr("Turn Over"), S_CHEAT_TurnOver);
+    type->addItem(tr("Use Analeptic"), S_CHEAT_UseAnaleptic);
 
     point = new QSpinBox;
     point->setRange(INT_MIN, INT_MAX);
