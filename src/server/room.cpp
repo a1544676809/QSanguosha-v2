@@ -7175,6 +7175,41 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
     } else if (nature == S_CHEAT_CHANGE_SLASHMUBIAO) {
         addSlashMubiao(targetPlayer, point, false);
         return;
+    } else if (nature == S_CHEAT_DrawCards) {
+        drawCards(targetPlayer, point, "cheat");
+        return;
+    } else if (nature == S_CHEAT_ThrowAllEquips) {
+        targetPlayer->throwAllEquips();
+        return;
+    } else if (nature == S_CHEAT_ThrowAllHandCards) {
+        targetPlayer->throwAllHandCards();
+        return;
+    } else if (nature == S_CHEAT_ThrowAllHandCardsAndEquips) {
+        targetPlayer->throwAllHandCardsAndEquips();
+        return;
+    } else if (nature == S_CHEAT_ThrowAllCards) {
+        targetPlayer->throwAllCards();
+        return;
+    } else if (nature == S_CHEAT_ThrowCards) {
+        askForDiscard(targetPlayer, "cheat", point, point, false, true);
+        return;
+    } else if (nature == S_CHEAT_ThrowCardsWithoutEquips) {
+        askForDiscard(targetPlayer, "cheat", point, point);
+        return;
+    } else if (nature == S_CHEAT_SetChained) {
+        setPlayerChained(targetPlayer);
+        return;
+    } else if (nature == S_CHEAT_TurnOver) {
+        targetPlayer->turnOver();
+        return;
+    } else if (nature == S_CHEAT_UseAnaleptic) {
+        Card *ana = Sanguosha->cloneCard("analeptic", Card::NoSuit, 0);
+        ana->setSkillName("cheat");
+        if (targetPlayer->isCardLimited(ana, Card::MethodUse) || targetPlayer->isProhibited(targetPlayer, ana))
+            delete ana;
+        else
+            useCard(CardUseStruct(ana, targetPlayer, targetPlayer));
+        return;
     }
 }
 
