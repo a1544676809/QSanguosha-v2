@@ -1835,7 +1835,17 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
         return;
     }
 
-    if (!killer || killer->isDead() || victim->getMark("wujieNoRewardAndPunish-Keep") > 0 || room->getMode() == "06_XMode"
+    if (killer && killer->isAlive() && victim->getMark("wujieNoRewardAndPunish-Keep") > 0) {
+        LogMessage log;
+        log.type = "#WujieNoRewardAndPunish";
+        log.from = victim;
+        log.to << killer;
+        log.arg = "wujie";
+        room->sendLog(log);
+        return;
+    }
+
+    if (!killer || killer->isDead() || room->getMode() == "06_XMode"
         || room->getMode() == "04_boss"
         || room->getMode() == "08_defense")
         return;
