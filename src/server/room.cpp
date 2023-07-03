@@ -412,8 +412,11 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     if (victim->isAlive()) return;
 
-    if (victim->hasSkill("wujie"))
+    if (victim->hasSkill("wujie")) {
         victim->setMark("wujieNoRewardAndPunish-Keep", 1);
+        notifySkillInvoked(victim, "wujie");
+        victim->peiyin("wujie");
+    }
 
     victim->detachAllSkills();
 
