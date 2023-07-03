@@ -412,8 +412,20 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     if (victim->isAlive()) return;
 
+    if (victim->hasSkill("wujie"))
+        victim->setMark("wujieNoRewardAndPunish-Keep", 1);
+
     victim->detachAllSkills();
-    thread->trigger(BuryVictim, this, victim, data);
+
+    try {
+        thread->trigger(BuryVictim, this, victim, data);
+    }
+    catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
+            victim->setMark("wujieNoRewardAndPunish-Keep", 0);
+    }
+
+    victim->setMark("wujieNoRewardAndPunish-Keep", 0);
 
     QString death_reason = QString();
     DeathStruct _death = data.value<DeathStruct>();
