@@ -520,7 +520,7 @@ class SuijiyingbianSkill : public TriggerSkill
 public:
     SuijiyingbianSkill() : TriggerSkill("suijiyingbian")
     {
-        events << PreCardUsed << PreCardResponded << EventPhaseChanging << CardsMoveOneTime;
+        events << PreCardUsed << PreCardResponded << EventPhaseChanging << GameStart << Revived;
         global = true;
     }
 
@@ -533,8 +533,6 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
-
         if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             player->tag.remove("SuijiyingbianFilter");
@@ -547,25 +545,13 @@ public:
             }
             if (!suijiyingbians.isEmpty())
                 room->filterCards(player, suijiyingbians, true);
-        } else if (event == CardsMoveOneTime) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to && move.to == player && move.to_place == Player::PlaceHand) {
-                QString name = player->tag["SuijiyingbianFilter"].toString();
-                if (name.isEmpty()) return false;
-                foreach (int id, move.card_ids) {
-                    if (room->getCardOwner(id) != player || room->getCardPlace(id) != Player::PlaceHand) continue;
-                    const Card *c = Sanguosha->getCard(id);
-                    if (c->isKindOf("Suijiyingbian")) {
-                        Card *suijiyingbian = Sanguosha->cloneCard(name, c->getSuit(), c->getNumber());
-                        if (!suijiyingbian) return false;
-                        suijiyingbian->setSkillName(objectName());
-                        WrappedCard *ccc = Sanguosha->getWrappedCard(id);
-                        ccc->takeOver(suijiyingbian);
-                        room->notifyUpdateCard(player, id, ccc);
-                    }
-                }
-            }
+        } else if (event == GameStart) {
+            foreach (ServerPlayer *p, room->getAllPlayers())
+                room->acquireSkill(p, "#suijiyingbian");
+        } else if (event == Revived) {
+            room->acquireSkill(player, "#suijiyingbian");
         } else {
+            if (player->getPhase() == Player::NotActive) return false;
             const Card *card = NULL;
             if (event == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
@@ -573,20 +559,53 @@ public:
                 card = data.value<CardResponseStruct>().m_card;
             if (card && card->getSkillName() != objectName() && (card->isKindOf("BasicCard") || card->isNDTrick())) {
                 player->tag["SuijiyingbianFilter"] = card->objectName();
-                foreach (int id, player->handCards()) {
-                    const Card *c = Sanguosha->getCard(id);
-                    if (c->isKindOf("Suijiyingbian") || c->getSkillName() == objectName()) {
-                        Card *suijiyingbian = Sanguosha->cloneCard(card->objectName(), c->getSuit(), c->getNumber());
-                        if (!suijiyingbian) return false;
-                        suijiyingbian->setSkillName(objectName());
-                        WrappedCard *ccc = Sanguosha->getWrappedCard(id);
-                        ccc->takeOver(suijiyingbian);
-                        room->notifyUpdateCard(player, id, ccc);
-                    }
+                QList<const Card *> suijiyingbians;
+                foreach (const Card *c, player->getCards("h")) {
+                    int id = c->getEffectiveId();
+                    const Card *e_card = Sanguosha->getEngineCard(id);
+                    if (e_card->isKindOf("Suijiyingbian"))
+                        suijiyingbians << c;
                 }
+                if (!suijiyingbians.isEmpty())
+                    room->filterCards(player, suijiyingbians, true);
             }
         }
         return false;
+    }
+};
+
+class SuijiyingbianFilter : public FilterSkill
+{
+public:
+    SuijiyingbianFilter() : FilterSkill("#suijiyingbian")
+    {
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        Room *room = Sanguosha->currentRoom();
+        int id = to_select->getEffectiveId();
+        if (room->getCardPlace(id) != Player::PlaceHand) return false;
+        ServerPlayer *p = room->getCardOwner(id);
+        if (!p || p->tag["SuijiyingbianFilter"].toString().isEmpty() || p->getPhase() == Player::NotActive) return false;
+        const Card *c = Sanguosha->getEngineCard(id);
+        return c->isKindOf("Suijiyingbian");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        Room *room = Sanguosha->currentRoom();
+        int id = originalCard->getEffectiveId();
+        if (room->getCardPlace(id) != Player::PlaceHand) return originalCard;
+        ServerPlayer *p = room->getCardOwner(id);
+        QString name = p->tag["SuijiyingbianFilter"].toString();
+        if (!p || name.isEmpty() || p->getPhase() == Player::NotActive) return originalCard;
+
+        Card *c = Sanguosha->cloneCard(name, originalCard->getSuit(), originalCard->getNumber());
+        c->setSkillName("suijiyingbian");
+        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+        card->takeOver(c);
+        return card;
     }
 };
 
@@ -847,7 +866,7 @@ YingbianPackage::YingbianPackage()
         card->setParent(this);
 
     skills << new WuxinghelingshanSkill << new WutiesuolianSkill << new HeiguangkaiSkill << new HuxinjingSkill << new TaigongyinfuSkill
-           << new TianjituSkill << new SuijiyingbianSkill;
+           << new TianjituSkill << new SuijiyingbianSkill << new SuijiyingbianFilter;
 }
 
 ADD_PACKAGE(Yingbian)
