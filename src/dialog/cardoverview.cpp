@@ -69,6 +69,7 @@ void CardOverview::loadFromAll()
     QList<const Card *> list;
     for (int i = 0; i < n; i++) {
         if (!ava.isEmpty() && !ava.contains(i)) continue;
+        if (Sanguosha->getEngineCard(i)->getSubtype() == "zhizhe_card") continue;
         list << Sanguosha->getEngineCard(i);
     }
 
