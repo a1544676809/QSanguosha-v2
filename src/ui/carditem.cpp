@@ -283,25 +283,27 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         yingbian = card->property("YingBianEffects").toString();
 
     if (!_m_isUnknownGeneral) {
-        if (card && card->getSubtype() == "zhizhe_card" && card_now)
+        if (card && card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card")
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));
         else
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
     } else
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
     if (card) {
-        if (card->getSubtype() == "zhizhe_card" && card_now) {
+        if (card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card") {
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
         } else {
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
+            if (card->getSubtype() != "zhizhe_card") {
+                painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+                painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
+            }
         }
 
         if (!yingbian.isEmpty()) {
             setYingbiannote(Sanguosha->translate(":" + yingbian));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        } else if (card->getSubtype() == "zhizhe_card") {
+        } else if (card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card") {
             setYingbiannote(Sanguosha->translate("zhizhe"));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
         }
