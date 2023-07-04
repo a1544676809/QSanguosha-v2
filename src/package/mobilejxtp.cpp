@@ -2111,6 +2111,7 @@ public:
         if (player->canWake(objectName())) return true;
         int mark = player->getMark("&mobilechengzhang") + player->getMark("mobilechengzhang_num");
         if (mark < 7) return false;
+        room->setPlayerMark(player, "&mobilechengzhang", 0);
         LogMessage log;
         log.type = "#MobilechengzhangWake";
         log.from = player;
@@ -2150,7 +2151,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         int n = data.value<DamageStruct>().damage;
-        if (player->hasSkill("mobilechengzhang", true))
+        if (player->hasSkill("mobilechengzhang", true) && player->getMark("mobilechengzhang") <= 0)
             room->addPlayerMark(player, "&mobilechengzhang", n);
         else
             room->addPlayerMark(player, "mobilechengzhang_num", n);
