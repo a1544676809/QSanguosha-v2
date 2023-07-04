@@ -93,6 +93,7 @@ config = {
 		"SP5",
 		"SP6",
 		"SP7",
+		"SP8",
 		"OL",
 		"JSP",
 		"BGM",
