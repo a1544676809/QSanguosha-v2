@@ -827,6 +827,36 @@ TenyearPiliche::TenyearPiliche(Suit suit, int number)
     setObjectName("_tenyearpiliche");
 }
 
+ZhizheBasic::ZhizheBasic(Suit suit, int number) : BasicCard(suit, number)
+{
+    setObjectName("_zhizhe_basic");
+}
+
+QString ZhizheBasic::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
+bool ZhizheBasic::isAvailable(const Player *) const
+{
+    return false;
+}
+
+ZhizheTrick::ZhizheTrick(Card::Suit suit, int number) : TrickCard(suit, number)
+{
+    setObjectName("_zhizhe_trick");
+}
+
+QString ZhizheTrick::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
+bool ZhizheTrick::isAvailable(const Player *) const
+{
+    return false;
+}
+
 class ExclusiveEquipSkill : public TriggerSkill
 {
 public:
@@ -913,6 +943,15 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     // diamond
     cards << new Liecuidao(Card::Diamond, 1) << new Piliche(Card::Diamond, 9) << new SecondPiliche(Card::Diamond, 9)
           << new TenyearPiliche(Card::Diamond, 9);
+
+    for (int i = 0; i < 10; i++) {
+        Card *zhizhebasic = new ZhizheBasic(Card::NoSuit, 0);
+        cards << zhizhebasic;
+    }
+    for (int i = 0; i < 10; i++) {
+        Card *zhizhetrick = new ZhizheTrick(Card::NoSuit, 0);
+        cards << zhizhetrick;
+    }
 
     foreach(Card *card, cards)
         card->setParent(this);
