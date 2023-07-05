@@ -118,4 +118,25 @@ class TenyearPiliche : public Treasure
 public:
     Q_INVOKABLE TenyearPiliche(Card::Suit suit, int number);
 };
+
+class ZhizheBasic : public BasicCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheBasic(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+    virtual bool isAvailable(const Player *) const;
+};
+
+class ZhizheTrick : public TrickCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheTrick(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+    virtual bool isAvailable(const Player *) const;
+};
+
 #endif
