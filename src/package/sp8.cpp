@@ -206,7 +206,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        return !to_select->isEquipped() && (to_select->isKindOf("BasicCard") || to_select->isKindOf("TrickCard"));
+        return !to_select->isEquipped() && (to_select->isKindOf("BasicCard") || to_select->isKindOf("TrickCard")) &&
+                !Sanguosha->getEngineCard(to_select->getEffectiveId())->isKindOf("Suijiyingbian");
     }
 
     const Card *viewAs(const Card *originalCard) const
