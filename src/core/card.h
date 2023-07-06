@@ -30,6 +30,7 @@ class Card : public QObject
     Q_PROPERTY(bool can_recast READ canRecast WRITE setCanRecast)
     Q_PROPERTY(bool is_gift READ isGift WRITE setGift)
     Q_PROPERTY(bool damage_card READ isDamageCard WRITE setDamageCard)
+    Q_PROPERTY(bool single_target READ isSingleTargetCard WRITE setSingleTargetCard)
 
     Q_ENUMS(Suit)
     Q_ENUMS(CardType)
