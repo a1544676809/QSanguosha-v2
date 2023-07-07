@@ -299,7 +299,7 @@ MTJieliCard::MTJieliCard()
 bool MTJieliCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     Duel *duel = new Duel(Card::SuitToBeDecided, -1);
-    duel->setSkillName(objectName());
+    duel->setSkillName("mtjieli");
     duel->deleteLater();
     duel->addSubcards(subcards);
     return duel->subcardsLength() > 0 && duel->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, duel, targets);
@@ -308,7 +308,7 @@ bool MTJieliCard::targetFilter(const QList<const Player *> &targets, const Playe
 const Card *MTJieliCard::validate(CardUseStruct &) const
 {
     Duel *duel = new Duel(Card::SuitToBeDecided, -1);
-    duel->setSkillName(objectName());
+    duel->setSkillName("mtjieli");
     duel->deleteLater();
     duel->addSubcards(subcards);
     return duel;
