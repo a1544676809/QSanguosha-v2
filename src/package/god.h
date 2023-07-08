@@ -212,5 +212,14 @@ public:
     void onEffect(const CardEffectStruct &effect) const;
 };
 
+class TuoyuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TuoyuCard();
+    void onUse(Room *, const CardUseStruct &) const;
+};
+
 #endif
 
