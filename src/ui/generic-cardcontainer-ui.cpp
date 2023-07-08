@@ -509,7 +509,10 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             new_new_mark.chop(1);
 
         QString translate = Sanguosha->translate(":&" + new_new_mark);
-        if (translate != ":&" + new_new_mark) {
+        if (mark_name.endsWith("+#tuoyu")) {
+            translate = Sanguosha->translate(":tuoyuarea");
+            button->setToolTip(translate);
+        } else if (translate != ":&" + new_new_mark) {
             if (!dest.isEmpty() && ClientInstance->getPlayerName(dest) != dest)
                 translate.replace("%dest", ClientInstance->getPlayerName(dest));
             if (!arg.isEmpty() && ClientInstance->getPlayerName(arg) != arg)
