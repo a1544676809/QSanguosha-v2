@@ -438,7 +438,7 @@ public:
                             discard = true;
                         }
                         if (discard)
-                            room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^Tianjitu");
+                            room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
                     }
                 }
             }
