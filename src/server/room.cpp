@@ -5584,7 +5584,9 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 void Room::removeDerivativeCards()
 {
     foreach (int id, *m_drawPile) {
-        if (Sanguosha->getCard(id)->objectName().startsWith("_")) {
+        const Card *card = Sanguosha->getEngineCard(id);
+        bool derivative = card->property("DerivativeCard").toBool(), zhizhe = card->property("ZhizheCard").toBool();
+        if (card->objectName().startsWith("_") || derivative || zhizhe) {
             m_drawPile->removeOne(id);
             setCardMapping(id, NULL, Player::PlaceTable);
         }
