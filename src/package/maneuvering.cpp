@@ -313,7 +313,7 @@ public:
             for (int i = 0; i < move.card_ids.size(); i++) {
                 if (move.from_places[i] != Player::PlaceEquip) continue;
                 const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName()) {
+                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card, objectName())) {
                     player->setFlags("-SilverLionRecover");
                     if (player->isWounded()) {
                         room->setEmotion(player, "armor/silver_lion");
