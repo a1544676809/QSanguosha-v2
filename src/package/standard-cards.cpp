@@ -1672,7 +1672,7 @@ public:
         for (int i = 0; i < move.card_ids.size(); i++) {
             if (move.from_places[i] != Player::PlaceEquip && move.from_places[i] != Player::PlaceTable) continue;
             const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-            if (card->objectName() == "wooden_ox") {
+            if (card->objectName() == "wooden_ox" || room->ZhizheCardViewAsEquip(card, "wooden_ox")) {
                 ServerPlayer *to = (ServerPlayer *)move.to;
                 if (to && to->getTreasure() && to->getTreasure()->objectName() == "wooden_ox"
                     && move.to_place == Player::PlaceEquip) {
