@@ -426,7 +426,7 @@ public:
             if (move.to == player && move.to_place == Player::PlaceEquip) {
                 for (int i = 0; i < move.card_ids.size(); i++) {
                     const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                    if (card->objectName() == objectName()) {
+                    if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card, objectName())) {
                         player->setFlags("-TianjituDiscard");
                         room->setEmotion(player, "treasure/tianjitu");
 
@@ -448,7 +448,7 @@ public:
             for (int i = 0; i < move.card_ids.size(); i++) {
                 if (move.from_places[i] != Player::PlaceEquip) continue;
                 const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName()) {
+                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card, objectName())) {
                     player->setFlags("-TianjituDraw");
                     room->setEmotion(player, "treasure/tianjitu");
                     player->drawCards(5 - player->getHandcardNum(), objectName());
