@@ -738,6 +738,8 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
 QPixmap PlayerCardContainer::_getEquipPixmap(const EquipCard *equip)
 {
     const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
+    if (realCard->getSubtype() == "zhizhe_card")
+        realCard = Sanguosha->getCard(equip->getEffectiveId());
     QPixmap equipIcon(_m_layout->m_equipAreas[0].size());
     equipIcon.fill(Qt::transparent);
     QPainter painter(&equipIcon);
@@ -791,7 +793,15 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
         equip->setHomeOpacity(0.0);
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
-        _m_equipRegions[index]->setToolTip(equip_card->getDescription());
+        QString description = equip_card->getDescription();
+        int id = equip_card->getEffectiveId();
+        if (Sanguosha->getEngineCard(id)->getSubtype() == "zhizhe_card")
+            description.append("<br/> <br/>")
+                    .append(Sanguosha->translate("zhizhe_card"))
+                    .append(" ")
+                    .append(Sanguosha->translate(equip_card->getSuitString() + "_char"))
+                    .append(equip_card->getNumberString());
+        _m_equipRegions[index]->setToolTip(description);
         QPixmap pixmap = _getEquipPixmap(equip_card);
         _m_equipLabel[index]->setPixmap(pixmap);
 
