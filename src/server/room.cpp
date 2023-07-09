@@ -5585,8 +5585,8 @@ void Room::removeDerivativeCards()
 {
     foreach (int id, *m_drawPile) {
         const Card *card = Sanguosha->getEngineCard(id);
-        bool derivative = card->property("DerivativeCard").toBool(), zhizhe = card->property("ZhizheCard").toBool();
-        if (card->objectName().startsWith("_") || derivative || zhizhe) {
+        bool derivative = card->property("DerivativeCard").toBool();
+        if (card->objectName().startsWith("_") || derivative) {
             m_drawPile->removeOne(id);
             setCardMapping(id, NULL, Player::PlaceTable);
         }
