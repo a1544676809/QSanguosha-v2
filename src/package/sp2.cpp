@@ -4688,7 +4688,7 @@ public:
         return target != NULL && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
@@ -7731,7 +7731,7 @@ public:
         return target && target->isAlive() && target->getPhase() == Player::Finish;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool onPhaseChange(ServerPlayer *, Room *room) const
     {
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
