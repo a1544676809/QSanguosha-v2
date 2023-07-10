@@ -13,48 +13,55 @@
 #include "roomthread.h"
 #include "json.h"
 
-class MYJincui : public PhaseChangeSkill
+class MYJincui : public TriggerSkill
 {
 public:
-    MYJincui() : PhaseChangeSkill("myjincui")
+    MYJincui() : TriggerSkill("myjincui")
     {
+        events << GameStart << EventPhaseStart;
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() != Player::Start) return false;
-        int seven = 0, maxhp = player->getMaxHp();
-        QList<int> drawpile = room->getDrawPile();
-        foreach (int id, drawpile) {
-            if (Sanguosha->getCard(id)->getNumber() == 7)
-                seven++;
-            if (seven >= maxhp)
-                break;
+        if (event == GameStart) {
+            if (player->getHandcardNum() >= 7) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->drawCards(7 - player->getHandcardNum(), objectName());
+        } else {
+            if (player->getPhase() != Player::Start) return false;
+            int seven = 0, maxhp = player->getMaxHp();
+            QList<int> drawpile = room->getDrawPile();
+            foreach (int id, drawpile) {
+                if (Sanguosha->getCard(id)->getNumber() == 7)
+                    seven++;
+                if (seven >= maxhp)
+                    break;
+            }
+            seven = qMax(1, seven);
+
+            LogMessage log;
+            log.type = "#MYJincuiHp";
+            log.from = player;
+            log.arg = objectName();
+            log.arg2 = QString::number(seven);
+            room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
+            player->peiyin(this);
+
+            room->setPlayerProperty(player, "hp", seven);
+
+            int hp = player->getHp();
+            if (hp <= 0) return false;
+
+            QList<int> guanxing = room->getNCards(hp);
+
+            log.type = "$ViewDrawPile";
+            log.card_str = IntList2StringList(guanxing).join("+");
+            room->sendLog(log, player);
+
+            room->askForGuanxing(player, guanxing);
         }
-        seven = qMax(1, seven);
-
-        LogMessage log;
-        log.type = "#MYJincuiHp";
-        log.from = player;
-        log.arg = objectName();
-        log.arg2 = QString::number(seven);
-        room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
-        player->peiyin(this);
-
-        room->setPlayerProperty(player, "hp", seven);
-
-        int hp = player->getHp();
-        if (hp <= 0) return false;
-
-        QList<int> guanxing = room->getNCards(hp);
-
-        log.type = "$ViewDrawPile";
-        log.card_str = IntList2StringList(guanxing).join("+");
-        room->sendLog(log, player);
-
-        room->askForGuanxing(player, guanxing);
         return false;
     }
 };
@@ -86,6 +93,11 @@ public:
         }
         if (!c || c->isKindOf("SkillCard")) return false;
 
+        QString name = c->objectName();
+        if (c->isKindOf("Slash"))
+            name = "slash";
+        if (player->getMark("qingshiUsed_" + name + "-Clear") > 0) return false;
+
         QList<const Card *> handcards = player->getHandcards();
         bool same = false;
         foreach (const Card *card, handcards) {
@@ -101,7 +113,7 @@ public:
             choices << "damage=" + c->objectName();
         choices << "draw";
         if (player->getHp() > 0)
-            choices << "selfdraw=" + QString::number(player->getHp());
+            choices << "selfdraw";
         choices << "cancel";
 
         QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
@@ -114,6 +126,7 @@ public:
         room->sendLog(log);
         room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
+        room->addPlayerMark(player, "qingshiUsed_" + name + "-Clear");
 
         if (choice.startsWith("damage")) {
             ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@qingshi-damage");
@@ -129,7 +142,7 @@ public:
                 room->doAnimate(1, player->objectName(), p->objectName());
             room->drawCards(targets, 1, objectName());
         } else {
-            player->drawCards(player->getHp(), objectName());
+            player->drawCards(3, objectName());
             room->setPlayerMark(player, "qingshiWuxiao-Clear", 1);
         }
         return false;
@@ -171,12 +184,22 @@ void ZhizheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     room->removePlayerMark(source, "@zhizheMark");
     room->doSuperLightbox("wumiao_zhugeliang", "zhizhe");
 
-    const Card *c = Sanguosha->getCard(subcards.first());
+    const Card *c = Sanguosha->getEngineCard(subcards.first());
     int id = -1;
     if (c->isKindOf("BasicCard"))
         id = source->getDerivativeCard("_zhizhe_basic", Player::PlaceTable);
-    else if (c->isKindOf("TrickCard"))
+    else if (c->isKindOf("TrickCard") && !c->isKindOf("Suijiyingbian"))
         id = source->getDerivativeCard("_zhizhe_trick", Player::PlaceTable);
+    else if (c->isKindOf("Weapon"))
+        id = source->getDerivativeCard("_zhizhe_weapon", Player::PlaceTable);
+    else if (c->isKindOf("Armor"))
+        id = source->getDerivativeCard("_zhizhe_armor", Player::PlaceTable);
+    else if (c->isKindOf("DefensiveHorse"))
+        id = source->getDerivativeCard("_zhizhe_defensivehorse", Player::PlaceTable);
+    else if (c->isKindOf("OffensiveHorse"))
+        id = source->getDerivativeCard("_zhizhe_offensivehorse", Player::PlaceTable);
+    else if (c->isKindOf("Treasure"))
+        id = source->getDerivativeCard("_zhizhe_treasure", Player::PlaceTable);
     if (id < 0) return;
 
     QVariantList zhizhes = source->tag["ZhizheIds"].toList();
@@ -206,8 +229,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        return !to_select->isEquipped() && (to_select->isKindOf("BasicCard") || to_select->isKindOf("TrickCard")) &&
-                !Sanguosha->getEngineCard(to_select->getEffectiveId())->isKindOf("Suijiyingbian");
+        const Card *c = Sanguosha->getEngineCard(to_select->getEffectiveId());
+        return !to_select->isEquipped() && !c->isKindOf("Suijiyingbian") && !c->isKindOf("Horse");
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -228,11 +251,44 @@ class Zhizhe : public TriggerSkill
 public:
     Zhizhe() : TriggerSkill("zhizhe")
     {
-        events << EventPhaseProceeding << CardFinished << PostCardResponded << Revived;
+        events << CardsMoveOneTime;
         view_as_skill = new ZhizheVS;
         frequency = Limited;
         limit_mark = "@zhizheMark";
-        waked_skills = "#zhizhe-limit";
+        waked_skills = "#zhizhe-revived,#zhizhe-limit";
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        QList<int> zhizhes = VariantList2IntList(player->tag["ZhizheIds"].toList());
+        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if (move.to_place != Player::DiscardPile) return false;
+        if (move.reason.m_reason != CardMoveReason::S_REASON_USE && move.reason.m_reason != CardMoveReason::S_REASON_LETUSE &&
+                move.reason.m_reason != CardMoveReason::S_REASON_RESPONSE) return false;
+        if (move.from != player && move.reason.m_playerId != player->objectName()) return false;
+
+        foreach (int id, move.card_ids) {
+            if (player->isDead()) break;
+            if (!zhizhes.contains(id) || Sanguosha->getEngineCard(id)->getSubtype() != "zhizhe_card") continue;
+            const Card *c = Sanguosha->getCard(id);
+            if (!room->CardInPlace(c, Player::DiscardPile)) continue;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->obtainCard(c);
+
+            room->setPlayerMark(player, "zhizheLimit_" + QString::number(id) + "_-Clear", 1);
+            //room->setPlayerCardLimitation(player, "use,response", QString::number(id), true); 别人的回合使用或打出这张牌，要到自己回合结束才清除limit
+        }
+        return false;
+    }
+};
+
+class ZhizheRevived : public TriggerSkill
+{
+public:
+    ZhizheRevived() : TriggerSkill("#zhizhe-revived")
+    {
+        events << Revived;
+        frequency = Limited;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -240,39 +296,9 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        QList<int> zhizhes = VariantList2IntList(player->tag["ZhizheIds"].toList());
-
-        if (event == EventPhaseProceeding) {
-            if (player->getPhase() != Player::Discard) return false;
-            foreach (int id, player->handCards()) {
-                if (Sanguosha->getEngineCard(id)->getSubtype() == "zhizhe_card" && zhizhes.contains(id))
-                    room->ignoreCards(player, id);
-            }
-        } else if (event == Revived) {
-            room->acquireSkill(player, "#zhizhe");
-        } else {
-            const Card *c = NULL;
-            if (event == CardFinished)
-                c = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (res.m_isUse) return false;
-                c = res.m_card;
-            }
-            if (!c || c->isKindOf("SkillCard") || !room->CardInPlace(c, Player::DiscardPile)) return false;
-            if (c->isVirtualCard() && c->subcardsLength() != 1) return false;
-
-            int id = c->getEffectiveId();
-            if (!zhizhes.contains(id) || Sanguosha->getEngineCard(id)->getSubtype() != "zhizhe_card") return false;
-
-            room->sendCompulsoryTriggerLog(player, this);
-            player->obtainCard(c);
-
-            room->setPlayerMark(player, "zhizheLimit_" + QString::number(id) + "_-Clear", 1);
-            //room->setPlayerCardLimitation(player, "use,response", QString::number(id), true); 别人的回合使用或打出这张牌，要到自己回合结束才清除limit
-        }
+        room->acquireSkill(player, "#zhizhe");
         return false;
     }
 };
@@ -327,7 +353,7 @@ public:
     {
         Room *room = Sanguosha->currentRoom();
         int id = to_select->getEffectiveId();
-        if (room->getCardPlace(id) != Player::PlaceHand) return false;
+        if (room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return false;
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
         if (info.isEmpty() || info.split("+").length() != 3) return false;
         ServerPlayer *p = room->getCardOwner(id);
@@ -339,7 +365,7 @@ public:
     {
         Room *room = Sanguosha->currentRoom();
         int id = originalCard->getEffectiveId();
-        if (room->getCardPlace(id) != Player::PlaceHand) return originalCard;
+        if (room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return originalCard;
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
         if (info.isEmpty() || info.split("+").length() != 3) return originalCard;
         ServerPlayer *p = room->getCardOwner(id);
@@ -348,6 +374,7 @@ public:
         QStringList infos = info.split("+");
 
         Card *c = Sanguosha->cloneCard(infos.first(), getSuit(infos.at(1)), infos.last().toInt());
+        if (!c) return originalCard;
         c->setSkillName("zhizhe");
         WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
         card->takeOver(c);
@@ -381,6 +408,7 @@ SP8Package::SP8Package()
     wumiao_zhugeliang->addSkill(new Qingshi);
     wumiao_zhugeliang->addSkill(new QingshiDamage);
     wumiao_zhugeliang->addSkill(new Zhizhe);
+    wumiao_zhugeliang->addSkill(new ZhizheRevived);
     wumiao_zhugeliang->addSkill(new ZhizheLimit);
 
     addMetaObject<ZhizheCard>();
