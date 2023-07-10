@@ -467,7 +467,7 @@ public:
     void ignoreCards(ServerPlayer *player, int id);
     void ignoreCards(ServerPlayer *player, const Card *card);
     void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool is_visible = true);
-    bool ZhizheCardViewAsEquip(const Card *card, const QString &equip_name);
+    QString ZhizheCardViewAsEquip(const Card *card);
 
     inline RoomState *getRoomState()
     {
