@@ -4379,7 +4379,7 @@ public:
 
     int getResidueNum(const Player *, const Card *card, const Player *) const
     {
-        if (card->hasTip("sdatyjunshan") || card->hasFlag("sdatyjunshan"))
+        if (card->hasTip("sdatyqingqu") || card->hasFlag("sdatyqingqu"))
             return 1000;
         else
             return 0;
@@ -4387,7 +4387,7 @@ public:
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
-        if (card->hasTip("sdatyjunshan") || card->hasFlag("sdatyjunshan"))
+        if (card->hasTip("sdatyqingqu") || card->hasFlag("sdatyqingqu"))
             return 1000;
         else
             return 0;
