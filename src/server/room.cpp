@@ -8361,18 +8361,18 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
     notifyMoveCards(false, moves, is_visible, _player);
 }
 
-bool Room::ZhizheCardViewAsEquip(const Card *card, const QString &equip_name)
+QString Room::ZhizheCardViewAsEquip(const Card *card)
 {
-    if (!card || equip_name.isEmpty()) return false;
-    if (card->isVirtualCard() && card->subcardsLength() != 1) return false;
+    if (!card) return QString();
+    if (card->isVirtualCard() && card->subcardsLength() != 1) return QString();
     int id = card->getEffectiveId();
     const Card *zhizhe = Sanguosha->getEngineCard(id);
-    if (zhizhe->getSubtype() != "zhizhe_card") return false;
+    if (zhizhe->getSubtype() != "zhizhe_card") return QString();
     QString info = getTag("ZhizheFilter_" + QString::number(id)).toString();
-    if (info.isEmpty()) return false;
+    if (info.isEmpty()) return QString();
     QStringList infos = info.split("+");
-    if (infos.length() != 3 || infos.first() != equip_name) return false;
-    return true;
+    if (infos.length() != 3) return QString();
+    return infos.first();
 }
 
 QString Room::generatePlayerName()
