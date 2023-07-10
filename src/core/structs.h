@@ -529,6 +529,7 @@ enum TriggerEvent
     GameReady,
     GameStart,
     TurnStart,
+    TurnStarted,
     EventPhaseStart,
     EventPhaseProceeding,
     EventPhaseEnd,
