@@ -426,19 +426,22 @@ public:
             if (move.to == player && move.to_place == Player::PlaceEquip) {
                 for (int i = 0; i < move.card_ids.size(); i++) {
                     const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                    if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card, objectName())) {
+                    if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
                         player->setFlags("-TianjituDiscard");
                         room->setEmotion(player, "treasure/tianjitu");
 
-                        bool discard = false;
-                        foreach (const Card *card, player->getCards("he")) {
-                            if (card->objectName() == objectName()) continue;
-                            int id = card->getEffectiveId();
-                            if (!player->canDiscard(player, id)) continue;
-                            discard = true;
-                        }
-                        if (discard)
+                        bool discard = true;
+                        if (player->getCardCount() == 1 && player->getCards("he").first()->objectName() == objectName())
+                            discard = false;
+                        if (discard) {
+                            LogMessage log;
+                            log.type = "#TriggerEquipSkill";
+                            log.from = player;
+                            log.arg = objectName();
+                            room->sendLog(log);
+                            room->notifySkillInvoked(player, "tianjitu");
                             room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
+                        }
                     }
                 }
             }
@@ -448,8 +451,14 @@ public:
             for (int i = 0; i < move.card_ids.size(); i++) {
                 if (move.from_places[i] != Player::PlaceEquip) continue;
                 const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card, objectName())) {
+                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
                     player->setFlags("-TianjituDraw");
+                    LogMessage log;
+                    log.type = "#TriggerEquipSkill";
+                    log.from = player;
+                    log.arg = objectName();
+                    room->sendLog(log);
+                    room->notifySkillInvoked(player, "tianjitu");
                     room->setEmotion(player, "treasure/tianjitu");
                     player->drawCards(5 - player->getHandcardNum(), objectName());
                 }
