@@ -1532,6 +1532,8 @@ public:
 	void ignoreCards(ServerPlayer *player, const Card *card);
 	void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place, bool in, bool is_visible = true);
 	
+	QString ZhizheCardViewAsEquip(const Card *card);
+	
     void broadcastInvoke(const char *method, const char *arg = ".", ServerPlayer *except = NULL);
     bool doNotify(ServerPlayer *player, int command, const char *arg);
     bool doBroadcastNotify(int command, const char *arg);
