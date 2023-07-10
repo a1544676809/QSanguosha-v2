@@ -139,4 +139,31 @@ public:
     virtual bool isAvailable(const Player *) const;
 };
 
+class ZhizheWeapon : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheWeapon(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+};
+
+class ZhizheArmor : public Armor
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheArmor(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+};
+
+class ZhizheTreasure : public Treasure
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheTreasure(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+};
+
 #endif
