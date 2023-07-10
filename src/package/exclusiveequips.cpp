@@ -7,6 +7,7 @@
 #include "wrapped-card.h"
 #include "roomthread.h"
 #include "yjcm2013.h"
+#include "yingbian.h"
 
 class HongduanqiangSkill : public WeaponSkill
 {
@@ -322,7 +323,7 @@ public:
             for (int i = 0; i < move.card_ids.size(); i++) {
                 if (move.from_places[i] != Player::PlaceEquip) continue;
                 const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName()) {
+                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
                     player->setFlags("-_shuibojianRecover");
                     if (player->isWounded()) {
                         LogMessage log;
@@ -857,6 +858,39 @@ bool ZhizheTrick::isAvailable(const Player *) const
     return false;
 }
 
+ZhizheWeapon::ZhizheWeapon(Suit suit, int number)
+    : Weapon(suit, number, 0)
+{
+    setObjectName("_zhizhe_weapon");
+}
+
+QString ZhizheWeapon::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
+ZhizheArmor::ZhizheArmor(Suit suit, int number)
+    : Armor(suit, number)
+{
+    setObjectName("_zhizhe_armor");
+}
+
+QString ZhizheArmor::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
+ZhizheTreasure::ZhizheTreasure(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("_zhizhe_treasure");
+}
+
+QString ZhizheTreasure::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
 class ExclusiveEquipSkill : public TriggerSkill
 {
 public:
@@ -889,7 +923,8 @@ public:
             for (int i = 0; i < move.card_ids.length(); i++) {
                 if (move.from_places.at(i) != Player::PlaceEquip) continue;
                 const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
-                if (!destroy_when_leave_equiparea.contains(card->objectName())) continue;
+                QString zhizhe = room->ZhizheCardViewAsEquip(card);
+                if (!destroy_when_leave_equiparea.contains(card->objectName()) && !destroy_when_leave_equiparea.contains(zhizhe)) continue;
                 destroy << move.card_ids.at(i);
             }
         }
@@ -897,7 +932,8 @@ public:
         if (move.to_place != Player::PlaceEquip && move.to_place != Player::PlaceTable) {
             for (int i = 0; i < move.card_ids.length(); i++) {
                 const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
-                if (!destroy_when_not_into_equiparea.contains(card->objectName())) continue;
+                QString zhizhe = room->ZhizheCardViewAsEquip(card);
+                if (!destroy_when_not_into_equiparea.contains(card->objectName()) && !destroy_when_not_into_equiparea.contains(zhizhe)) continue;
                 destroy << move.card_ids.at(i);
             }
         }
@@ -906,7 +942,8 @@ public:
             foreach (int id, move.card_ids) {
                 if (destroy.contains(id)) continue;
                 const Card *card = Sanguosha->getEngineCard(id);
-                if (!destroy_when_goto_discardpile.contains(card->objectName())) continue;
+                QString zhizhe = room->ZhizheCardViewAsEquip(card);
+                if (!destroy_when_goto_discardpile.contains(card->objectName()) && !destroy_when_goto_discardpile.contains(zhizhe)) continue;
                 destroy << id;
             }
         }
@@ -945,12 +982,34 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
           << new TenyearPiliche(Card::Diamond, 9);
 
     for (int i = 0; i < 10; i++) {
-        Card *zhizhebasic = new ZhizheBasic(Card::NoSuit, 0);
-        cards << zhizhebasic;
+        ZhizheBasic *zhizhe = new ZhizheBasic(Card::NoSuit, 0);
+        cards << zhizhe;
     }
     for (int i = 0; i < 10; i++) {
-        Card *zhizhetrick = new ZhizheTrick(Card::NoSuit, 0);
-        cards << zhizhetrick;
+        ZhizheTrick *zhizhe = new ZhizheTrick(Card::NoSuit, 0);
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        ZhizheWeapon *zhizhe = new ZhizheWeapon(Card::NoSuit, 0);
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        ZhizheArmor *zhizhe = new ZhizheArmor(Card::NoSuit, 0);
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        DefensiveHorse *zhizhe = new DefensiveHorse(Card::NoSuit, 0);
+        zhizhe->setObjectName("_zhizhe_defensivehorse");
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        OffensiveHorse *zhizhe = new OffensiveHorse(Card::NoSuit, 0);
+        zhizhe->setObjectName("_zhizhe_offensivehorse");
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        ZhizheTreasure *zhizhe = new ZhizheTreasure(Card::NoSuit, 0);
+        cards << zhizhe;
     }
 
     foreach(Card *card, cards)
