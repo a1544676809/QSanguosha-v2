@@ -186,7 +186,10 @@ void ZhizheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 
     const Card *c = Sanguosha->getEngineCard(subcards.first());
     int id = -1;
-    if (c->isKindOf("BasicCard"))
+
+    if (c->isKindOf("Suijiyingbian"))
+        id = source->getDerivativeCard("_zhizhe_suijiyingbian", Player::PlaceTable);
+    else if (c->isKindOf("BasicCard"))
         id = source->getDerivativeCard("_zhizhe_basic", Player::PlaceTable);
     else if (c->isKindOf("TrickCard") && !c->isKindOf("Suijiyingbian"))
         id = source->getDerivativeCard("_zhizhe_trick", Player::PlaceTable);
@@ -230,7 +233,7 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         const Card *c = Sanguosha->getEngineCard(to_select->getEffectiveId());
-        return !to_select->isEquipped() && !c->isKindOf("Suijiyingbian") && !c->isKindOf("Horse");
+        return !to_select->isEquipped() && !c->isKindOf("Suijiyingbian");
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -372,13 +375,35 @@ public:
         if (!p) return originalCard;
 
         QStringList infos = info.split("+");
+        QString name = infos.first();
 
-        Card *c = Sanguosha->cloneCard(infos.first(), getSuit(infos.at(1)), infos.last().toInt());
-        if (!c) return originalCard;
-        c->setSkillName("zhizhe");
-        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-        card->takeOver(c);
-        return card;
+        const Horse *horse = Sanguosha->findChild<const Horse *>(name);
+        if (horse) {
+            if (horse->isKindOf("OffensiveHorse")) {
+                OffensiveHorse *c = new OffensiveHorse(getSuit(infos.at(1)), infos.last().toInt());
+                c->setSkillName("zhizhe");
+                c->setObjectName(name);
+                WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+                card->takeOver(c);
+                return card;
+            } else if (horse->isKindOf("DefensiveHorse")) {
+                DefensiveHorse *c = new DefensiveHorse(getSuit(infos.at(1)), infos.last().toInt());
+                c->setSkillName("zhizhe");
+                c->setObjectName(name);
+                WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+                card->takeOver(c);
+                return card;
+            }
+        } else {
+            Card *c = Sanguosha->cloneCard(name, getSuit(infos.at(1)), infos.last().toInt());
+            if (!c) return originalCard;
+            c->setSkillName("zhizhe");
+            WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+            card->takeOver(c);
+            return card;
+        }
+
+        return originalCard;
     }
 
     Card::Suit getSuit(const QString &str) const
