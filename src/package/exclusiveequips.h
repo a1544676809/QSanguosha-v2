@@ -139,6 +139,16 @@ public:
     virtual bool isAvailable(const Player *) const;
 };
 
+class ZhizheSuijiyingbian : public TrickCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhizheSuijiyingbian(Card::Suit suit, int number);
+    virtual QString getSubtype() const;
+    virtual bool isAvailable(const Player *) const;
+};
+
 class ZhizheWeapon : public Weapon
 {
     Q_OBJECT
