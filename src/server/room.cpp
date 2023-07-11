@@ -8367,7 +8367,7 @@ QString Room::ZhizheCardViewAsEquip(const Card *card)
     if (card->isVirtualCard() && card->subcardsLength() != 1) return QString();
     int id = card->getEffectiveId();
     const Card *zhizhe = Sanguosha->getEngineCard(id);
-    if (zhizhe->getSubtype() != "zhizhe_card") return QString();
+    if (!zhizhe->objectName().startsWith("_zhizhe_")) return QString();
     QString info = getTag("ZhizheFilter_" + QString::number(id)).toString();
     if (info.isEmpty()) return QString();
     QStringList infos = info.split("+");
