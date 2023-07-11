@@ -549,7 +549,7 @@ public:
             foreach (const Card *c, player->getCards("h")) {
                 int id = c->getEffectiveId();
                 const Card *e_card = Sanguosha->getEngineCard(id);
-                if (e_card->isKindOf("Suijiyingbian"))
+                if (e_card->isKindOf("Suijiyingbian") || e_card->isKindOf("ZhizheSuijiyingbian"))
                     suijiyingbians << c;
             }
             if (!suijiyingbians.isEmpty())
@@ -572,7 +572,7 @@ public:
                 foreach (const Card *c, player->getCards("h")) {
                     int id = c->getEffectiveId();
                     const Card *e_card = Sanguosha->getEngineCard(id);
-                    if (e_card->isKindOf("Suijiyingbian"))
+                    if (e_card->isKindOf("Suijiyingbian") || e_card->isKindOf("ZhizheSuijiyingbian"))
                         suijiyingbians << c;
                 }
                 if (!suijiyingbians.isEmpty())
@@ -598,7 +598,7 @@ public:
         ServerPlayer *p = room->getCardOwner(id);
         if (!p || p->tag["SuijiyingbianFilter"].toString().isEmpty() || p->getPhase() == Player::NotActive) return false;
         const Card *c = Sanguosha->getEngineCard(id);
-        return c->isKindOf("Suijiyingbian");
+        return c->isKindOf("Suijiyingbian") || c->isKindOf("ZhizheSuijiyingbian");
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -610,11 +610,38 @@ public:
         QString name = p->tag["SuijiyingbianFilter"].toString();
         if (!p || name.isEmpty() || p->getPhase() == Player::NotActive) return originalCard;
 
-        Card *c = Sanguosha->cloneCard(name, originalCard->getSuit(), originalCard->getNumber());
+        Card *c = NULL;
+        if (Sanguosha->getEngineCard(id)->isKindOf("Suijiyingbian")) {
+            c = Sanguosha->cloneCard(name, originalCard->getSuit(), originalCard->getNumber());
+        } else if (Sanguosha->getEngineCard(id)->isKindOf("ZhizheSuijiyingbian")) {
+            QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
+            if (info.isEmpty() || info.split("+").length() != 3) return originalCard;
+            QStringList infos = info.split("+");
+            c = Sanguosha->cloneCard(name, getSuit(infos.at(1)), infos.last().toInt());
+        }
+
+        if (!c) return originalCard;
         c->setSkillName("suijiyingbian");
         WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
         card->takeOver(c);
         return card;
+    }
+
+    Card::Suit getSuit(const QString &str) const
+    {
+        if (str == "spade")
+            return Card::Spade;
+        if (str == "heart")
+            return Card::Heart;
+        if (str == "diamond")
+            return Card::Diamond;
+        if (str == "club")
+            return Card::Club;
+        if (str == "no_suit_black")
+            return Card::NoSuitBlack;
+        if (str == "no_suit_red")
+            return Card::NoSuitRed;
+        return Card::NoSuit;
     }
 };
 
