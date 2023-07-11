@@ -1736,7 +1736,7 @@ public:
                 room->setPlayerMark(p, "wumeiHP-Clear", p->getHp());
         } else if (event == TurnStarted) {
             //尝试过载change.to == Player::RoundStart时询问技能，结果兵和乐出了bug：如果对自己用，两个回合对应的阶段都跳过了
-            if (player->isDead() || !player->faceUp() || !player->hasSkill(this) || player->getMark("wumeiUsed_lun") > 0) return false;
+            if (player->isDead() || !player->hasSkill(this) || player->getMark("wumeiUsed_lun") > 0) return false;
             ServerPlayer *t = room->askForPlayerChosen(player, room->getAllPlayers(), objectName(), "@wumei-target", true, true);
             if (!t) return false;
             player->peiyin(this);
