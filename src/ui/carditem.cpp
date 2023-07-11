@@ -283,18 +283,18 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         yingbian = card->property("YingBianEffects").toString();
 
     if (!_m_isUnknownGeneral) {
-        if (card && card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card")
+        if (card && card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_"))
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));
         else
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
     } else
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
     if (card) {
-        if (card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card") {
+        if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
         } else {
-            if (card->getSubtype() != "zhizhe_card") {
+            if (!card->objectName().startsWith("_zhizhe_")) {
                 painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
                 painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
             }
@@ -303,7 +303,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         if (!yingbian.isEmpty()) {
             setYingbiannote(Sanguosha->translate(":" + yingbian));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        } else if (card->getSubtype() == "zhizhe_card" && card_now && card_now->getSubtype() != "zhizhe_card") {
+        } else if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
             setYingbiannote(Sanguosha->translate("zhizhe"));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
         }
@@ -314,7 +314,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
             QStringList tips = card_now->getTips(), footnotes;
             foreach (const QString &tip, tips)
                 footnotes << Sanguosha->translate(tip);
-            if (card->getSubtype() != "zhizhe_card") {
+            if (!card->objectName().startsWith("_zhizhe_")) {
                 if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {
                     QString info = Sanguosha->translate(card_now->objectName());
                     info.append(Sanguosha->translate(card_now->getSuitString()));
