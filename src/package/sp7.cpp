@@ -1707,15 +1707,8 @@ class Wumei : public TriggerSkill
 public:
     Wumei() : TriggerSkill("wumei")
     {
-        events << EventPhaseChanging << EventPhaseStart << TurnStart;
+        events << EventPhaseChanging << EventPhaseStart << TurnStarted;
         waked_skills = "#wumei";
-    }
-
-    int getPriority(TriggerEvent triggerEvent) const
-    {
-        if (triggerEvent == TurnStart)
-            return 0;
-        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1741,7 +1734,8 @@ public:
             if (player->getPhase() != Player::RoundStart) return false;
             foreach (ServerPlayer *p, room->getAllPlayers())
                 room->setPlayerMark(p, "wumeiHP-Clear", p->getHp());
-        } else if (event == TurnStart) {  //尝试过载change.to == Player::RoundStart时询问技能，结果兵和乐出了bug：如果对自己用，两个回合对应的阶段都跳过了
+        } else if (event == TurnStarted) {
+            //尝试过载change.to == Player::RoundStart时询问技能，结果兵和乐出了bug：如果对自己用，两个回合对应的阶段都跳过了
             if (player->isDead() || !player->faceUp() || !player->hasSkill(this) || player->getMark("wumeiUsed_lun") > 0) return false;
             ServerPlayer *t = room->askForPlayerChosen(player, room->getAllPlayers(), objectName(), "@wumei-target", true, true);
             if (!t) return false;
@@ -4185,7 +4179,7 @@ public:
 
             QList<int> numbers;
             foreach (QString mark, player->getMarkNames()) {
-                if (!mark.startsWith("&xiangshuzk+#") || !mark.endsWith("-PlayClear") || player->getMark(mark) <= 0) continue;
+                if (!mark.startsWith("&xiangshuzk+#" + p->objectName()) || !mark.endsWith("-PlayClear") || player->getMark(mark) <= 0) continue;
                 QStringList marks1 = mark.split("-");
                 if (marks1.length() != 2) continue;
                 QStringList marks2 = marks1.first().split("+");
