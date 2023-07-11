@@ -440,7 +440,9 @@ public:
                             log.arg = objectName();
                             room->sendLog(log);
                             room->notifySkillInvoked(player, "tianjitu");
+                            player->tag["TianjituDiscardForAI"] = move.card_ids[i];
                             room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
+                            player->tag.remove("TianjituDiscardForAI");
                         }
                     }
                 }
