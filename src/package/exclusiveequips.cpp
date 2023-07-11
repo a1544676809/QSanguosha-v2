@@ -858,6 +858,21 @@ bool ZhizheTrick::isAvailable(const Player *) const
     return false;
 }
 
+ZhizheSuijiyingbian::ZhizheSuijiyingbian(Card::Suit suit, int number) : TrickCard(suit, number)
+{
+    setObjectName("_zhizhe_suijiyingbian");
+}
+
+QString ZhizheSuijiyingbian::getSubtype() const
+{
+    return "zhizhe_card";
+}
+
+bool ZhizheSuijiyingbian::isAvailable(const Player *) const
+{
+    return false;
+}
+
 ZhizheWeapon::ZhizheWeapon(Suit suit, int number)
     : Weapon(suit, number, 0)
 {
@@ -987,6 +1002,10 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     }
     for (int i = 0; i < 10; i++) {
         ZhizheTrick *zhizhe = new ZhizheTrick(Card::NoSuit, 0);
+        cards << zhizhe;
+    }
+    for (int i = 0; i < 10; i++) {
+        ZhizheSuijiyingbian *zhizhe = new ZhizheSuijiyingbian(Card::NoSuit, 0);
         cards << zhizhe;
     }
     for (int i = 0; i < 10; i++) {
