@@ -114,40 +114,16 @@ class Biejun : public TriggerSkill
 public:
     Biejun() : TriggerSkill("biejun")
     {
-        events << GameStart << EventAcquireSkill << DamageInflicted;
-        waked_skills = "#biejun";
+        events << GameStart << EventAcquireSkill;
+        waked_skills = "#biejun,#biejun-damage";
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
         if (event == GameStart || (event == EventAcquireSkill && data.toString() == objectName())) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->hasSkill("biejun-give", true)) continue;
                 room->attachSkillToPlayer(p, "biejun-give");
-            }
-        } else if (event == DamageInflicted) {
-            if (!room->hasCurrent()) return false;
-            bool has = false;
-            foreach (int id, player->handCards()) {
-                if (player->getMark("biejunGetCard_" + QString::number(id) + "-Clear") > 0) {
-                    has = true;
-                    break;
-                }
-            }
-            if (!has && player->askForSkillInvoke(this, data)) {
-                player->peiyin(this);
-
-                player->turnOver();
-
-                DamageStruct damage = data.value<DamageStruct>();
-                LogMessage log;
-                log.type = damage.from ? "#BiejunPrevent1" : "#BiejunPrevent2";
-                log.from = player;
-                log.to << damage.from;
-                log.arg = QString::number(damage.damage);
-                room->sendLog(log);
-
-                return true;
             }
         }
         return false;
@@ -169,19 +145,56 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        if (!room->hasCurrent()) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
-            for (int i = 0; i < move.card_ids.length(); i++) {
-                if (move.from_places.at(i) == Player::PlaceHand)
-                    room->setPlayerMark(player, "biejunGetCard_" + QString::number(move.card_ids.at(i)) + "-Clear", 0);
-            }
-        } else if (move.to == player && move.to_place == Player::PlaceHand &&
+        if (move.to == player && move.to_place == Player::PlaceHand &&
                    move.reason.m_reason == CardMoveReason::S_REASON_GIVE && move.reason.m_skillName == "biejun") {
             QList<int> hands = player->handCards();
             foreach (int id, move.card_ids) {
                 if (hands.contains(id))
-                    room->addPlayerMark(player, "biejunGetCard_" + QString::number(id) + "-Clear");
+                    room->setCardTip(id, "biejun-Clear");
             }
+        }
+        return false;
+    }
+};
+
+class BiejunDamage : public TriggerSkill
+{
+public:
+    BiejunDamage() : TriggerSkill("#biejun-damage")
+    {
+        events << DamageInflicted;
+        global = true;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (!room->hasCurrent()) return false;
+        room->addPlayerMark(player, "biejunDamage-Clear");
+
+        int mark = player->getMark("biejunDamage-Clear");
+        if (mark != 1 || !player->hasSkill("biejun")) return false;
+
+        bool has = false;
+        foreach (int id, player->handCards()) {
+            if (Sanguosha->getCard(id)->hasTip("biejun")) {
+                has = true;
+                break;
+            }
+        }
+        if (!has && player->askForSkillInvoke("biejun", data)) {
+            player->peiyin("biejun");
+            player->turnOver();
+
+            DamageStruct damage = data.value<DamageStruct>();
+            LogMessage log;
+            log.type = damage.from ? "#BiejunPrevent1" : "#BiejunPrevent2";
+            log.from = player;
+            log.to << damage.from;
+            log.arg = QString::number(damage.damage);
+            room->sendLog(log);
+            return true;
         }
         return false;
     }
@@ -670,6 +683,7 @@ YJCM2022Package::YJCM2022Package()
     liwan->addSkill(new Liandui);
     liwan->addSkill(new Biejun);
     liwan->addSkill(new BiejunMove);
+    liwan->addSkill(new BiejunDamage);
 
     General *zhugeshang = new General(this, "zhugeshang", "shu", 3);
     zhugeshang->addSkill(new Sangu);
