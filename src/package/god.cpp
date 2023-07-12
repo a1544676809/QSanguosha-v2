@@ -4400,6 +4400,7 @@ public:
     Xianjin() : TriggerSkill("xianjin")
     {
         events << Damage << Damaged;
+        frequency = Compulsory;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
