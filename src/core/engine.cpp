@@ -901,7 +901,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20221231";
+    return "20230711";
 }
 #endif
 
@@ -1261,13 +1261,36 @@ QStringList Engine::getRandomLords() const
 
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
 {
+    QString mode = ServerInfo.GameMode;
+    bool doudizhu = mode == "03_1v2";
+    QStringList doudizhu_ban =  Config.value("Banlist/Doudizhu").toStringList();
+    bool happy = mode == "04_2v2";
+    QStringList happy_ban =  Config.value("Banlist/Happy2v2").toStringList();
+    bool solo = mode == "02_1v1";
+    QStringList solo_ban =  Config.value("Banlist/1v1").toStringList();
+    bool role = ((isNormalGameMode(mode) && !doudizhu && !happy) || mode.contains("_mini_") || mode == "custom_scenario");
+    QStringList role_ban =  Config.value("Banlist/Roles").toStringList();
+    bool basara = ServerInfo.EnableBasara;
+    QStringList basara_ban =  Config.value("Banlist/Basara").toStringList();
+    bool hegemony = ServerInfo.EnableHegemony;
+    QStringList hegemony_ban =  Config.value("Banlist/Hegemony").toStringList();
+
     QStringList general_names;
     QHashIterator<QString, const General *> itor(generals);
     while (itor.hasNext()) {
         itor.next();
         const General *gen = itor.value();
+        QString general_name = gen->objectName();
+
+        if (doudizhu && doudizhu_ban.contains(general_name)) continue;
+        if (happy && happy_ban.contains(general_name)) continue;
+        if (solo && solo_ban.contains(general_name)) continue;
+        if (role && role_ban.contains(general_name)) continue;
+        if (basara && basara_ban.contains(general_name)) continue;
+        if (hegemony && hegemony_ban.contains(general_name)) continue;
+
         if ((kingdom.isEmpty() || gen->getKingdoms().split("+").contains(kingdom))
-            && !isGeneralHidden(gen->objectName()) && !getBanPackages().contains(gen->getPackage()))
+            && !isGeneralHidden(general_name) && !getBanPackages().contains(gen->getPackage()))
             general_names << itor.key();
     }
 
