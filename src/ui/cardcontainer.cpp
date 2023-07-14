@@ -146,8 +146,11 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
         copy->setEnabled(false);
         result.append(copy);
 
-        if (m_currentPlayer)
-            to_take->showAvatar(m_currentPlayer->getGeneral());
+        if (m_currentPlayer) {
+            //to_take->showAvatar(m_currentPlayer->getGeneral());
+            to_take->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
+
+        }
     }
     return result;
 }
