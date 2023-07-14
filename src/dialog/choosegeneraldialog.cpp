@@ -306,7 +306,7 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
             scrollArea->setWidgetResizable(true);
             scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 
-            tab_widget->addTab(scrollArea,QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
+            tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
                                Sanguosha->translate(kingdom));
         }
     }
