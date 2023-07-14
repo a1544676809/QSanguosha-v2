@@ -269,7 +269,8 @@ public:
                 const General *general = Sanguosha->getGeneral(lord);
                 QList<const Skill *> skills = general->findChildren<const Skill *>();
                 foreach (const Skill *skill, skills) {
-                    if (skill->isLordSkill() && skill->isVisible() && !weiwudi->hasSkill(skill->objectName(), true))
+                    if (skill->isLordSkill() && skill->isVisible() && !weiwudi->hasSkill(skill->objectName(), true) &&
+                            !lord_skills.contains(skill->objectName()))
                         lord_skills << skill->objectName();
                 }
             }
