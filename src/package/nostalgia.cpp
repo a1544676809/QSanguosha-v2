@@ -1638,8 +1638,6 @@ void NosFanjianCard::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *target = effect.to;
     Room *room = zhouyu->getRoom();
 
-    int card_id = zhouyu->getRandomHandCardId();
-    const Card *card = Sanguosha->getCard(card_id);
     Card::Suit suit = room->askForSuit(target, "nosfanjian");
 
     LogMessage log;
@@ -1648,7 +1646,8 @@ void NosFanjianCard::onEffect(const CardEffectStruct &effect) const
     log.arg = Card::Suit2String(suit);
     room->sendLog(log);
 
-    room->getThread()->delay();
+    int card_id = room->askForCardChosen(target, zhouyu, "h", "nosfanjian");
+    const Card *card = Sanguosha->getCard(card_id);
     target->obtainCard(card);
     room->showCard(target, card_id);
 
