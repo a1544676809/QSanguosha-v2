@@ -1831,15 +1831,6 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
     QString title = Sanguosha->translate(skillName);
     dialog->setWindowTitle(title);
 
-    if (skillName.contains("guhuo") && !guhuo_log.isEmpty()) {
-        QLabel *guhuo_text = new QLabel(guhuo_log, dialog);
-        guhuo_text->setObjectName("guhuo_text");
-        guhuo_text->setMaximumWidth(240);
-        guhuo_text->setWordWrap(true);
-        layout->addWidget(guhuo_text);
-
-        guhuo_log = QString();
-    }
     if (skillName.startsWith("BossModeExpStore")) {
         QString objectname = Self->property("bossmodeexp").toString();
         ClientPlayer *clientplayer = ClientInstance->getPlayer(objectname);
@@ -1918,11 +1909,18 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
         dialog->setLayout(layout);
     } else {
         QHBoxLayout *hlayout = new QHBoxLayout;
-        if (!tip.isEmpty()) {
-            QString tip_text = QString("%1:%2").arg(skillName).arg(tip);
+        QString new_tip = tip;
+
+        if (skillName.contains("guhuo") && !guhuo_log.isEmpty() && tip.isEmpty()) {
+            new_tip = guhuo_log;
+            guhuo_log = QString();
+        }
+
+        if (!new_tip.isEmpty()) {
+            QString tip_text = QString("%1:%2").arg(skillName).arg(new_tip);
             QString tip_translated = Sanguosha->translate(tip_text);
             if (tip_text == tip_translated)
-                tip_translated = Sanguosha->translate(tip);
+                tip_translated = Sanguosha->translate(new_tip);
             QLabel *tip_lab = new QLabel(tip_translated, dialog);
             tip_lab->setObjectName("tip_text");
             tip_lab->setMaximumWidth(240);
