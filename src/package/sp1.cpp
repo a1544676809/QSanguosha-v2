@@ -5327,8 +5327,8 @@ bool GuolunCard::targetFilter(const QList<const Player *> &targets, const Player
 void GuolunCard::onEffect(const CardEffectStruct &effect) const
 {
     if (effect.to->isDead() || effect.to->isKongcheng()) return;
-    int id = effect.to->getRandomHandCardId();
     Room *room = effect.from->getRoom();
+    int id = room->askForCardChosen(effect.from, effect.to, "h", "guolun");
     room->showCard(effect.to, id);
     if (effect.from->isDead() || effect.from->isNude()) return;
     const Card *card = room->askForCard(effect.from, "..", "guolun-show", id, Card::MethodNone, effect.to);
