@@ -164,6 +164,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(move_cards_lost(int, QList<CardsMoveStruct>)), this, SLOT(loseCards(int, QList<CardsMoveStruct>)));
     connect(ClientInstance, SIGNAL(move_cards_got(int, QList<CardsMoveStruct>)), this, SLOT(getCards(int, QList<CardsMoveStruct>)));
 
+
     connect(ClientInstance, SIGNAL(nullification_asked(bool)), dashboard, SLOT(controlNullificationButton(bool)));
 
     connect(ClientInstance, SIGNAL(assign_asked()), this, SLOT(startAssign()));
@@ -1757,6 +1758,72 @@ void RoomScene::chooseKingdom(const QStringList &kingdoms)
     m_choiceDialog = dialog;
 }
 
+QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringList &options, QDialog *dialog, bool enabled)
+{
+    QGroupBox *box = new QGroupBox(tr("Please choose:"));
+    QHBoxLayout *layout = new QHBoxLayout;
+
+    QGroupBox *box1 = new QGroupBox(QString());
+    QVBoxLayout *layout1 = new QVBoxLayout;
+
+    foreach (QString option, options) {
+        QString old_option = option, tip, tip2, tip3;
+        if (option.contains("=")) {
+            QStringList _options = option.split("=");
+            option = _options.first();
+            if (_options.length() == 2)
+                tip = _options.last();
+            else if (_options.length() == 3) {
+                tip = _options.at(1);
+                tip2 = _options.last();
+            } else if (_options.length() == 4) {
+                tip = _options.at(1);
+                tip2 = _options.at(2);
+                tip3 = _options.last();
+            }
+        }
+
+        QCommandLinkButton *button = new QCommandLinkButton;
+        QString text = QString("%1:%2").arg(skillName).arg(option);
+        QString translated = Sanguosha->translate(text);
+        if (text == translated)
+            translated = Sanguosha->translate(option);
+        //if (!tip.isEmpty() && ClientInstance->getPlayerName(tip) != tip)
+        if (!tip.isEmpty())  //考虑到tip是数字的问题
+            translated.replace("%src", ClientInstance->getPlayerName(tip));
+        if (!tip3.isEmpty())
+            translated.replace("%arg2", ClientInstance->getPlayerName(tip3));
+        if (!tip2.isEmpty())
+            translated.replace("%arg", ClientInstance->getPlayerName(tip2));
+
+        button->setObjectName(old_option);
+        button->setText(translated);
+
+        QString original_tooltip = QString(":%1").arg(text);
+        QString tooltip = Sanguosha->translate(original_tooltip);
+        if (tooltip == original_tooltip) {
+            original_tooltip = QString(":%1").arg(option);
+            tooltip = Sanguosha->translate(original_tooltip);
+        }
+        if (tooltip != original_tooltip) button->setToolTip(tooltip);
+
+        if (!enabled)
+            button->setEnabled(false);
+        else {
+            connect(button, SIGNAL(clicked()), dialog, SLOT(accept()));
+            connect(button, SIGNAL(clicked()), ClientInstance, SLOT(onPlayerMakeChoice()));
+        }
+
+        layout1->addWidget(button);
+    }
+
+    box->setLayout(layout);
+    box1->setLayout(layout1);
+
+    layout->addWidget(box1);
+    return box;
+}
+
 void RoomScene::chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip)
 {
     QDialog *dialog = new QDialog;
@@ -1779,8 +1846,6 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
         QString labelname = ClientInstance->getPlayerName(objectname);
         labelname = QString("%1 %2").arg(labelname).arg(clientplayer->getMark("@bossExp"));
         layout->addWidget(new QLabel(labelname));
-    } else {
-        layout->addWidget(new QLabel(tr("Please choose:")));
     }
 
     if (skillName == "BossModeExpStore") {
@@ -1850,7 +1915,9 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
         }
         if (cancel_button)
             layout->addWidget(cancel_button);
+        dialog->setLayout(layout);
     } else {
+        QHBoxLayout *hlayout = new QHBoxLayout;
         if (!tip.isEmpty()) {
             QString tip_text = QString("%1:%2").arg(skillName).arg(tip);
             QString tip_translated = Sanguosha->translate(tip_text);
@@ -1860,106 +1927,35 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
             tip_lab->setObjectName("tip_text");
             tip_lab->setMaximumWidth(240);
             tip_lab->setWordWrap(true);
-            layout->addWidget(tip_lab);
+            hlayout->addWidget(tip_lab);
         }
 
-        foreach (QString option, options) {
-            QString old_option = option, tip, tip2, tip3;
-            if (option.contains("=")) {
-                QStringList _options = option.split("=");
-                option = _options.first();
-                if (_options.length() == 2)
-                    tip = _options.last();
-                else if (_options.length() == 3) {
-                    tip = _options.at(1);
-                    tip2 = _options.last();
-                } else if (_options.length() == 4) {
-                    tip = _options.at(1);
-                    tip2 = _options.at(2);
-                    tip3 = _options.last();
-                }
-            }
-
-            QCommandLinkButton *button = new QCommandLinkButton;
-            QString text = QString("%1:%2").arg(skillName).arg(option);
-            QString translated = Sanguosha->translate(text);
-            if (text == translated)
-                translated = Sanguosha->translate(option);
-            //if (!tip.isEmpty() && ClientInstance->getPlayerName(tip) != tip)
-            if (!tip.isEmpty())  //考虑到tip是数字的问题
-                translated.replace("%src", ClientInstance->getPlayerName(tip));
-            if (!tip3.isEmpty())
-                translated.replace("%arg2", ClientInstance->getPlayerName(tip3));
-            if (!tip2.isEmpty())
-                translated.replace("%arg", ClientInstance->getPlayerName(tip2));
-
-            button->setObjectName(old_option);
-            button->setText(translated);
-
-            QString original_tooltip = QString(":%1").arg(text);
-            QString tooltip = Sanguosha->translate(original_tooltip);
-            if (tooltip == original_tooltip) {
-                original_tooltip = QString(":%1").arg(option);
-                tooltip = Sanguosha->translate(original_tooltip);
-            }
-            if (tooltip != original_tooltip) button->setToolTip(tooltip);
-
-            connect(button, SIGNAL(clicked()), dialog, SLOT(accept()));
-            connect(button, SIGNAL(clicked()), ClientInstance, SLOT(onPlayerMakeChoice()));
-
-            layout->addWidget(button);
-        }
-    }
-
-    foreach (QString option, except_options) {
-        if (option.isEmpty()) continue;
-        QString old_option = option, tip, tip2, tip3;
-        if (option.contains("=")) {
-            QStringList _options = option.split("=");
-            option = _options.first();
-            if (_options.length() == 2)
-                tip = _options.last();
-            else if (_options.length() == 3) {
-                tip = _options.at(1);
-                tip2 = _options.last();
-            } else if (_options.length() == 4) {
-                tip = _options.at(1);
-                tip2 = _options.at(2);
-                tip3 = _options.last();
-            }
+        int length = options.length();
+        QStringList options1, options2, options3, options4;
+        for (int i = 0; i < length; i++) {
+            QString option = options.at(i);
+            if (i < 10)
+                options1 << option;
+            else if (i >= 10 && i < 20)
+                options2 << option;
+            else if (i >= 20 && i < 30)
+                options3 << option;
+            else
+                options4 << option;
         }
 
-        QCommandLinkButton *button = new QCommandLinkButton;
-        QString text = QString("%1:%2").arg(skillName).arg(option);
-        QString translated = Sanguosha->translate(text);
-        if (text == translated)
-            translated = Sanguosha->translate(option);
-        //if (!tip.isEmpty() && ClientInstance->getPlayerName(tip) != tip)
-        if (!tip.isEmpty())  //考虑到tip是数字的问题
-            translated.replace("%src", ClientInstance->getPlayerName(tip));
-        if (!tip3.isEmpty())
-            translated.replace("%arg2", ClientInstance->getPlayerName(tip3));
-        if (!tip2.isEmpty())
-            translated.replace("%arg", ClientInstance->getPlayerName(tip2));
+        if (!options1.isEmpty()) hlayout->addWidget(createOptionBox(skillName, options1, dialog));
+        if (!options2.isEmpty()) hlayout->addWidget(createOptionBox(skillName, options2, dialog));
+        if (!options3.isEmpty()) hlayout->addWidget(createOptionBox(skillName, options3, dialog));
+        if (!options4.isEmpty()) hlayout->addWidget(createOptionBox(skillName, options4, dialog));
+        if (!except_options.isEmpty()) hlayout->addWidget(createOptionBox(skillName, except_options, dialog, false));
 
-        button->setObjectName(old_option);
-        button->setText(translated);
-
-        QString original_tooltip = QString(":%1").arg(text);
-        QString tooltip = Sanguosha->translate(original_tooltip);
-        if (tooltip == original_tooltip) {
-            original_tooltip = QString(":%1").arg(option);
-            tooltip = Sanguosha->translate(original_tooltip);
-        }
-        if (tooltip != original_tooltip) button->setToolTip(tooltip);
-        button->setEnabled(false);
-        layout->addWidget(button);
+        dialog->setLayout(hlayout);
     }
 
     dialog->setObjectName("cancel");
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerMakeChoice()));
 
-    dialog->setLayout(layout);
     Sanguosha->playSystemAudioEffect("pop-up");
     delete m_choiceDialog;
     m_choiceDialog = dialog;
