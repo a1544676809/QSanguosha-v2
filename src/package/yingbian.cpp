@@ -43,7 +43,7 @@ void Chuqibuyi::onEffect(const CardEffectStruct &effect) const
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
 
-    int hand_id = effect.to->getRandomHandCardId();
+    int hand_id = room->askForCardChosen(effect.from, effect.to, "h", "chuqibuyi");
     room->showCard(effect.to, hand_id);
 
     if (Sanguosha->getCard(hand_id)->getSuit() != getSuit())
