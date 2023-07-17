@@ -3967,7 +3967,7 @@ public:
             }
         } else if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (!move.from || !move.from_places.contains(Player::PlaceHand) || move.reason.m_skillName == objectName()) return false;
+            if (!move.from || move.from != player || !move.from_places.contains(Player::PlaceHand) || move.reason.m_skillName == objectName()) return false;
             ServerPlayer *from = (ServerPlayer *)move.from;
             for (int i = 0; i < from->getMark("&szfsctu"); i++) {
                 if (from->isDead()) break;
