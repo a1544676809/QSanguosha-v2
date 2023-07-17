@@ -164,7 +164,7 @@ public:
         } else if (triggerEvent == DamageComplete) {
             bool facedown = player->tag.value("PredamagedFace").toBool();
             player->tag.remove("PredamagedFace");
-            if (facedown && !player->faceUp() && player->askForSkillInvoke("jiushi", data)) {
+            if (facedown && !player->faceUp() && player->hasSkill("jiushi") && player->askForSkillInvoke("jiushi", data)) {
                 room->broadcastSkillInvoke("jiushi", 3);
                 player->turnOver();
             }
