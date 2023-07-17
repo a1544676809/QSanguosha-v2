@@ -759,11 +759,6 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                     if (!related_skill->isVisible())
                         acquireSkill(player, related_skill);
                 }
-                foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
-                    const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
-                    if (!related_skill || related_skill->isVisible()) continue;
-                    acquireSkill(player, related_skill);
-                }
 
                 triggerList << skill_name;
                 isLost << false;
@@ -6010,11 +6005,6 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
         foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
             if (!related_skill->isVisible())
                 acquireSkill(player, related_skill);
-        }
-        foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
-            const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
-            if (!related_skill || related_skill->isVisible()) continue;
-            acquireSkill(player, related_skill);
         }
 
         if (event_and_log) {
