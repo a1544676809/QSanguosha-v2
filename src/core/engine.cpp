@@ -626,6 +626,15 @@ QList<const Skill *> Engine::getRelatedSkills(const QString &skill_name) const
     foreach(QString name, related_skills.values(skill_name))
         skills << getSkill(name);
 
+    const Skill *skill = Sanguosha->getSkill(skill_name);
+    if (skill) {
+        foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
+            const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
+            if (!related_skill || related_skill->isVisible() || skills.contains(related_skill)) continue;
+            skills << related_skill;
+        }
+    }
+
     return skills;
 }
 
