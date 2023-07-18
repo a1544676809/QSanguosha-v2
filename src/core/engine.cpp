@@ -479,6 +479,15 @@ void Engine::addPackage(Package *package)
     patterns.unite(package->getPatterns());
     related_skills.unite(package->getRelatedSkills());
 
+    QList<Skill *> all_skills = package->findChildren<Skill *>();
+    foreach (Skill *skill, all_skills) {
+        QString name = skill->objectName();
+        foreach (QString sk_name, skill->getWakedSkills().split(",")) {
+            if (!sk_name.startsWith("#") || related_skills.values(name).contains(sk_name)) continue;
+            related_skills.insertMulti(name, sk_name);
+        }
+    }
+
     QList<Card *> all_cards = package->findChildren<Card *>();
     foreach (Card *card, all_cards) {
         card->setId(cards.length());
@@ -625,15 +634,6 @@ QList<const Skill *> Engine::getRelatedSkills(const QString &skill_name) const
     QList<const Skill *> skills;
     foreach(QString name, related_skills.values(skill_name))
         skills << getSkill(name);
-
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill) {
-        foreach (QString related_skill_name, skill->getWakedSkills().split(",")) {
-            const Skill *related_skill = Sanguosha->getSkill(related_skill_name);
-            if (!related_skill || related_skill->isVisible() || skills.contains(related_skill)) continue;
-            skills << related_skill;
-        }
-    }
 
     return skills;
 }
