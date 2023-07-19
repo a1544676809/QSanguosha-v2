@@ -3112,6 +3112,21 @@ void PingjianCard::onUse(Room *room, const CardUseStruct &card_use) const
             cards << Sanguosha->getCard(id);
         const Card *card = vs_skill->viewAs(cards);
         if (card) {
+            const Skill *skill = Sanguosha->getSkill(skill_name);
+            if (skill) {
+                RoomThread *thread = room->getThread();
+                if (skill->inherits("TriggerSkill")) {
+                    const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
+                    thread->addTriggerSkill(trigger_skill);
+                }
+                foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
+                    if (!related_skill->isVisible() && related_skill->inherits("TriggerSkill")) {
+                        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(related_skill);
+                        thread->addTriggerSkill(trigger_skill);
+                    }
+                }
+            }
+
             LogMessage log;
             log.from = card_use.from;
             log.type = "#InvokeSkill";
