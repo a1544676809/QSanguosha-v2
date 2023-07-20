@@ -635,7 +635,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getMark("wangzu-Clear") > 0 || !player->canDiscard(player, "h")) return false;
+        if (!room->hasCurrent() || player->getMark("wangzuUsed-Clear") > 0 || !player->canDiscard(player, "h")) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (!damage.from || damage.from == player) return false;
 
@@ -658,9 +658,10 @@ public:
             invoke = player->askForSkillInvoke(this, "wangzu:" + number);
 
         player->tag.remove("WangzuDamage");
-
         if (!invoke) return false;
-        room->broadcastSkillInvoke(this);
+
+        room->addPlayerMark(player, "wangzuUsed-Clear");
+        player->peiyin(this);
 
         if (!most) {
             QList<int> ids;
