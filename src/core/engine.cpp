@@ -832,61 +832,65 @@ Card *Engine::cloneCard(const Card *card) const
 Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const QStringList &flags) const
 {
     Card *card = NULL;
-    if (luaBasicCard_className2objectName.keys().contains(name)) {
-        const LuaBasicCard *lcard = luaBasicCards.value(name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaBasicCard_className2objectName.values().contains(name)) {
-        QString class_name = luaBasicCard_className2objectName.key(name, name);
-        const LuaBasicCard *lcard = luaBasicCards.value(class_name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaTrickCard_className2objectName.keys().contains(name)) {
-        const LuaTrickCard *lcard = luaTrickCards.value(name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaTrickCard_className2objectName.values().contains(name)) {
-        QString class_name = luaTrickCard_className2objectName.key(name, name);
-        const LuaTrickCard *lcard = luaTrickCards.value(class_name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaWeapon_className2objectName.keys().contains(name)) {
-        const LuaWeapon *lcard = luaWeapons.value(name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaWeapon_className2objectName.values().contains(name)) {
-        QString class_name = luaWeapon_className2objectName.key(name, name);
-        const LuaWeapon *lcard = luaWeapons.value(class_name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaArmor_className2objectName.keys().contains(name)) {
-        const LuaArmor *lcard = luaArmors.value(name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaArmor_className2objectName.values().contains(name)) {
-        QString class_name = luaArmor_className2objectName.key(name, name);
-        const LuaArmor *lcard = luaArmors.value(class_name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaTreasure_className2objectName.keys().contains(name)) {
-        const LuaTreasure *lcard = luaTreasures.value(name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else if (luaTreasure_className2objectName.values().contains(name)) {
-        QString class_name = luaTreasure_className2objectName.key(name, name);
-        const LuaTreasure *lcard = luaTreasures.value(class_name, NULL);
-        if (!lcard) return NULL;
-        card = lcard->clone(suit, number);
-    } else {
-        const QMetaObject *meta = metaobjects.value(name, NULL);
-        if (meta == NULL)
-            meta = metaobjects.value(className2objectName.key(name, QString()), NULL);
-        if (meta) {
-            QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
-            card_obj->setObjectName(className2objectName.value(name, name));
-            card = qobject_cast<Card *>(card_obj);
+
+    const QMetaObject *meta = metaobjects.value(name, NULL);
+    if (meta == NULL)
+        meta = metaobjects.value(className2objectName.key(name, QString()), NULL);
+    if (meta) {
+        QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
+        card_obj->setObjectName(className2objectName.value(name, name));
+        card = qobject_cast<Card *>(card_obj);
+    }
+
+    if (!card) {
+        if (luaBasicCard_className2objectName.keys().contains(name)) {
+            const LuaBasicCard *lcard = luaBasicCards.value(name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaBasicCard_className2objectName.values().contains(name)) {
+            QString class_name = luaBasicCard_className2objectName.key(name, name);
+            const LuaBasicCard *lcard = luaBasicCards.value(class_name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaTrickCard_className2objectName.keys().contains(name)) {
+            const LuaTrickCard *lcard = luaTrickCards.value(name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaTrickCard_className2objectName.values().contains(name)) {
+            QString class_name = luaTrickCard_className2objectName.key(name, name);
+            const LuaTrickCard *lcard = luaTrickCards.value(class_name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaWeapon_className2objectName.keys().contains(name)) {
+            const LuaWeapon *lcard = luaWeapons.value(name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaWeapon_className2objectName.values().contains(name)) {
+            QString class_name = luaWeapon_className2objectName.key(name, name);
+            const LuaWeapon *lcard = luaWeapons.value(class_name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaArmor_className2objectName.keys().contains(name)) {
+            const LuaArmor *lcard = luaArmors.value(name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaArmor_className2objectName.values().contains(name)) {
+            QString class_name = luaArmor_className2objectName.key(name, name);
+            const LuaArmor *lcard = luaArmors.value(class_name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaTreasure_className2objectName.keys().contains(name)) {
+            const LuaTreasure *lcard = luaTreasures.value(name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
+        } else if (luaTreasure_className2objectName.values().contains(name)) {
+            QString class_name = luaTreasure_className2objectName.key(name, name);
+            const LuaTreasure *lcard = luaTreasures.value(class_name, NULL);
+            if (!lcard) return NULL;
+            card = lcard->clone(suit, number);
         }
     }
+
     if (!card) return NULL;
     card->clearFlags();
     if (!flags.isEmpty()) {
