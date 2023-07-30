@@ -37,8 +37,6 @@ public:
     int getStartHp() const;
     void setStartHujia(int hujia);
     int getStartHujia() const;
-    void setImage(const QString &general_name);
-    QString getImage() const;
 
     enum Gender
     {
@@ -83,7 +81,6 @@ private:
     bool never_shown;
     int start_hp;
     int start_hujia;
-    QString image;
 };
 
 #endif
