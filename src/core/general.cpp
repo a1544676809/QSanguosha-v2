@@ -112,16 +112,6 @@ int General::getStartHujia() const
     return start_hujia;
 }
 
-void General::setImage(const QString &general_name)
-{
-    this->image = general_name;
-}
-
-QString General::getImage() const
-{
-    return image;
-}
-
 void General::addSkill(Skill *skill)
 {
     if (!skill) {
