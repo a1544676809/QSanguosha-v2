@@ -900,7 +900,7 @@ enum TriggerEvent {
 	
 	InvokeSkill,
 	
-	ShowCards;
+	ShowCards,
 
     StageChange, // For hulao pass only
     FetchDrawPileCard, // For miniscenarios only
