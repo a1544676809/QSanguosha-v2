@@ -9280,7 +9280,6 @@ SP2Package::SP2Package()
     related_skills.insertMulti("tenyearnewshichou", "#tenyearnewshichou");
 
     General *ol_new_spmachao = new General(this, "ol_new_spmachao", "qun", 4);
-    ol_new_spmachao->setImage("new_spmachao");
     ol_new_spmachao->addSkill(new OLNewZhuiji);
     ol_new_spmachao->addSkill(new NewShichou("olnewshichou"));
 
@@ -9359,7 +9358,6 @@ SP2Package::SP2Package()
     related_skills.insertMulti("newzhoufu", "#newzhoufu-record");
 
     General *tenyear_zhangbao = new General(this, "tenyear_zhangbao", "qun", 3);
-    tenyear_zhangbao->setImage("zhangbao");
     tenyear_zhangbao->addSkill(new NewZhoufu("tenyearzhoufu"));
     tenyear_zhangbao->addSkill(new TenyearYingbing);
 
