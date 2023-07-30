@@ -1534,6 +1534,7 @@ void JingzaoCard::onEffect(const CardEffectStruct &effect) const
         return;
     }
 
+    to->tag["JingzaoPatternForAI"] = patterns;
     if (to->isAlive() && room->askForDiscard(to, "jingzao", 1, 1, true, true, "@jingzao-discard", patterns.join(","))) {
         if (room->hasCurrent())
             room->addPlayerMark(from, "&jingzao_show-Clear");
@@ -1708,7 +1709,6 @@ public:
     Wumei() : TriggerSkill("wumei")
     {
         events << EventPhaseChanging << EventPhaseStart << TurnStarted;
-        waked_skills = "#wumei";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2657,14 +2657,16 @@ public:
             dummy->addSubcard(id);
         }
         if (!suit_ids.isEmpty()) {
-            if (id > -1)
+            if (id > -1) {
                 suit_ids.removeOne(id);
+                number_ids.removeOne(id);
+            }
             id = suit_ids.at(qrand() % suit_ids.length());
             dummy->addSubcard(id);
         }
         if (!number_ids.isEmpty()) {
             if (id > -1)
-                suit_ids.removeOne(id);
+                number_ids.removeOne(id);
             id = number_ids.at(qrand() % number_ids.length());
             dummy->addSubcard(id);
         }
@@ -5419,6 +5421,86 @@ public:
     }
 };
 
+KanjiCard::KanjiCard()
+{
+    target_fixed = true;
+}
+
+void KanjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    if (source->isKongcheng()) return;
+    room->showAllCards(source);
+    QList<Card::Suit> suits;
+    foreach (const Card *c, source->getHandcards()) {
+        Card::Suit suit = c->getSuit();
+        if (suits.contains(suit))
+            return;
+        suits << suit;
+    }
+    source->drawCards(2, "kanji");
+}
+
+class KanjiVS : public ZeroCardViewAsSkill
+{
+public:
+    KanjiVS() : ZeroCardViewAsSkill("kanji")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->isKongcheng() && player->usedTimes("KanjiCard") < 2;
+    }
+
+    const Card *viewAs() const
+    {
+        return new KanjiCard;
+    }
+};
+
+class Kanji : public TriggerSkill
+{
+public:
+    Kanji() : TriggerSkill("kanji")
+    {
+        events << CardsMoveOneTime << EventPhaseChanging;
+        view_as_skill = new KanjiVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardsMoveOneTime) {
+            if (!room->hasCurrent()) return false;
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.to != player || move.to_place != Player::PlaceHand || move.reason.m_reason != CardMoveReason::S_REASON_DRAW ||
+                    move.reason.m_skillName != objectName() || !move.from_places.contains(Player::DrawPile)) return false;
+            QList<int> hands = player->handCards(), ids = move.card_ids;
+            QList<Card::Suit> suits, old_suits;
+            foreach (int id, hands) {
+                Card::Suit suit = Sanguosha->getCard(id)->getSuit();
+                if (!suits.contains(suit))
+                    suits << suit;
+                if (ids.contains(id)) continue;
+                if (old_suits.contains(suit)) continue;
+                old_suits << suit;
+            }
+            if (suits.length() >= 4 && old_suits.length() < 4)
+                room->setPlayerMark(player, "&kanji_skip-Clear", 1);
+        } else {
+            if (data.value<PhaseChangeStruct>().to != Player::Discard) return false;
+            if (player->getMark("&kanji_skip-Clear") <= 0) return false;
+            if (player->isSkipped(Player::Discard)) return false;
+            room->sendCompulsoryTriggerLog(player, this);
+            player->skip(Player::Discard);
+        }
+        return false;
+    }
+};
 
 SP7Package::SP7Package()
     : Package("sp7")
@@ -5571,6 +5653,9 @@ SP7Package::SP7Package()
     zhangshiping->addSkill(new Hongji);
     zhangshiping->addSkill(new Xinggu);
 
+    General *xianglang = new General(this, "xianglang", "shu", 3);
+    xianglang->addSkill(new Kanji);
+
     addMetaObject<XiaosiCard>();
     addMetaObject<XiaosiUseCard>();
     addMetaObject<CuichuanCard>();
@@ -5589,6 +5674,7 @@ SP7Package::SP7Package()
     addMetaObject<LibangCard>();
     addMetaObject<QiangzhiZHCard>();
     addMetaObject<XingguCard>();
+    addMetaObject<KanjiCard>();
 
     skills << new Zuojian << new Shouze;
 }
