@@ -6944,7 +6944,6 @@ JXTPPackage::JXTPPackage()
     related_skills.insertMulti("tenyearxianzhen", "#tenyearxianzhen-target");
 
     General *second_tenyear_gaoshun = new General(this, "second_tenyear_gaoshun", "qun", 4);
-    second_tenyear_gaoshun->setImage("tenyear_gaoshun");
     second_tenyear_gaoshun->addSkill(new TenyearXianzhen("secondtenyearxianzhen"));
     second_tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("secondtenyearxianzhen"));
     second_tenyear_gaoshun->addSkill(new TenyearXianzhenTargetMod("secondtenyearxianzhen"));
