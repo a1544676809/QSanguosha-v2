@@ -1599,12 +1599,18 @@ public:
     }
 };
 
-class Chenghao : public MasochismSkill
+class Chenghao : public TriggerSkill
 {
 public:
-    Chenghao() : MasochismSkill("chenghao")
+    Chenghao() : TriggerSkill("chenghao")
     {
+        events << DamageInflicted;
         frequency = Frequent;
+    }
+
+    int getPriority(TriggerEvent event) const
+    {
+        return TriggerSkill::getPriority(event) + 1;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1612,15 +1618,15 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    void onDamaged(ServerPlayer *player, const DamageStruct &damage) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        Room *room = player->getRoom();
+        DamageStruct damage = data.value<DamageStruct>();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (damage.nature == DamageStruct::Normal) return;
-            if (player->isDead() || !player->isChained() || damage.chain) return;
+            if (damage.nature == DamageStruct::Normal) return false;
+            if (player->isDead() || !player->isChained() || damage.chain) return false;
             if (p->isDead() || !p->hasSkill(this)) continue;
             if (!p->askForSkillInvoke(this)) continue;
-            room->broadcastSkillInvoke(objectName());
+            p->peiyin(this);
 
             QList<ServerPlayer *> _player;
             _player.append(p);
@@ -1629,7 +1635,7 @@ public:
                 if (p->isChained())
                     n++;
             }
-            if (n <= 0) return;
+            if (n <= 0) return false;
 
             QList<int> ids = room->getNCards(n, false);
             CardsMoveStruct move(ids, NULL, p, Player::PlaceTable, Player::PlaceHand,
@@ -1679,6 +1685,7 @@ public:
 
             }
         }
+        return false;
     }
 };
 
