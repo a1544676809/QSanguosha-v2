@@ -604,7 +604,6 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
     // 1. if no arg, then just use key to find fileName.
     // 2. try key.arg(arg), if exists, then return the pixmap
     // 3. try key.arg(default), get fileName, and try fileName.arg(arg)
-    // 4. use General::getImage()
     QString totalKey;
     QString groupKey;
     QString fileName;
@@ -623,15 +622,9 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
         QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
         fileName = fileNameToResolve.arg(arg);
         if (!QFile::exists(fileName)) {
-            QString general_name = fileName.split("/").last().split(".").first();
-            const General *general = Sanguosha->getGeneral(general_name); // case 4: use General::getImage()
-            if (general && !general->getImage().isEmpty())
-                fileName.replace(general_name, general->getImage());
-            else {
-                groupKey = key.arg(S_SKIN_KEY_DEFAULT_SECOND);
-                QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
-                fileName = fileNameToResolve.arg(arg);
-            }
+            groupKey = key.arg(S_SKIN_KEY_DEFAULT_SECOND);
+            QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
+            fileName = fileNameToResolve.arg(arg);
         }
     }
 
