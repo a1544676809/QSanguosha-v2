@@ -1496,7 +1496,6 @@ MobileXinPackage::MobileXinPackage()
     mobilexin_wangling->addSkill(new MobileXinZifu);
 
     General *second_mobilexin_wangling = new General(this, "second_mobilexin_wangling", "wei", 4);
-    second_mobilexin_wangling->setImage("mobilexin_wangling");
     second_mobilexin_wangling->addSkill(new SecondMobileXinXingqi);
     second_mobilexin_wangling->addSkill(new SecondMobileXinZifu);
     second_mobilexin_wangling->addSkill(new SecondMobileXinZifuRecord);
