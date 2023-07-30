@@ -1898,9 +1898,13 @@ void YHXijianGiveCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *to = effect.to;
+    room->addPlayerMark(to, "yhxijian_give-PlayClear");
     room->giveCard(effect.from, to, this, "yhxijian_give");
     QVariantList list = to->tag["YHXijianCards"].toList();
     int id = getEffectiveId();
+    QList<int> hands = to->handCards();
+    if (!hands.contains(id)) return;
+    room->setCardTip(id, "yhxijian");
     if (list.contains(QVariant(id))) return;
     list << id;
     to->tag["YHXijianCards"] = list;
