@@ -6189,7 +6189,6 @@ SP4Package::SP4Package()
     related_skills.insertMulti("spcuorui", "#spcuorui");
 
     General *second_sp_niujin = new General(this, "second_sp_niujin", "wei", 4);
-    second_sp_niujin->setImage("sp_niujin");
     second_sp_niujin->addSkill(new SecondSpCuorui);
     second_sp_niujin->addSkill(new SecondSpLiewei);
 
@@ -6242,7 +6241,6 @@ SP4Package::SP4Package()
     duanwei->addSkill(new Langmie);
 
     General *second_duanwei = new General(this, "second_duanwei", "qun", 4);
-    second_duanwei->setImage("duanwei");
     second_duanwei->addSkill(new SecondLangmie);
 
     General *tenyear_zoushi = new General(this, "tenyear_zoushi", "qun", 3, false);
