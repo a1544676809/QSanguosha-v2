@@ -7028,7 +7028,6 @@ SPPackage::SPPackage()
     xiahouba->addSkill(new Baobian);
 
     General *tenyear_xiahouba = new General(this, "tenyear_xiahouba", "shu");
-    tenyear_xiahouba->setImage("xiahouba");
     tenyear_xiahouba->addSkill(new TenyearBaobian);
     tenyear_xiahouba->addRelateSkill("tiaoxin");
     tenyear_xiahouba->addRelateSkill("tenyearpaoxiao");
@@ -7051,7 +7050,6 @@ SPPackage::SPPackage()
     ol_erqiao->addRelateSkill("liuli");
 
     General *tenyear_erqiao = new General(this, "tenyear_erqiao", "wu", 3, false);
-    tenyear_erqiao->setImage("erqiao");
     tenyear_erqiao->addSkill(new OLXingwu("tenyearxingwu"));
     tenyear_erqiao->addSkill("olluoyan");
     tenyear_erqiao->addRelateSkill("oltianxiang");
@@ -7106,7 +7104,6 @@ SPPackage::SPPackage()
     zhugedan->addSkill(new Juyi);
 
     General *ol_zhugedan = new General(this, "ol_zhugedan", "wei", 4);
-    ol_zhugedan->setImage("zhugedan");
     ol_zhugedan->addSkill("gongao");
     ol_zhugedan->addSkill(new OLJuyi);
 
