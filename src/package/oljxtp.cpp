@@ -3759,7 +3759,6 @@ OLJXTPPackage::OLJXTPPackage()
     : Package("OLJXTP")
 {
     General *ol_caocao = new General(this, "ol_caocao$", "wei", 4);
-    ol_caocao->setImage("caocao");
     ol_caocao->addSkill("tenyearjianxiong");
     ol_caocao->addSkill(new OLHujia);
     ol_caocao->addSkill(new OLHujiaDraw);
