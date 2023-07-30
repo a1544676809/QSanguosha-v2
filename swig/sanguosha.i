@@ -51,8 +51,6 @@ public:
     int getStartHp() const;
     void setStartHujia(int hujia);
     int getStartHujia() const;
-	void setImage(const char *general_name);
-    QString getImage() const;
 
     enum Gender { Sexless, Male, Female, Neuter };
     Gender getGender() const;
