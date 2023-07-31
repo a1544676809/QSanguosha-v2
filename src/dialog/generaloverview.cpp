@@ -181,7 +181,11 @@ QWidget *GeneralSearch::createInfoTab()
     package_layout->addLayout(package_button_layout);
     package_layout->addLayout(packages_layout);
     package_box->setLayout(package_layout);
-    layout->addWidget(package_box);
+
+    QScrollArea *scroll = new QScrollArea;
+    scroll->setWidget(package_box);
+    layout->addWidget(scroll);
+    //layout->addWidget(package_box);
 
     QWidget *widget = new QWidget;
     widget->setLayout(layout);
