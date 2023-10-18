@@ -328,7 +328,7 @@ public:
             QList<ServerPlayer *> players = room->getOtherPlayers(player);
 
             foreach (ServerPlayer *p, players) {
-                if (p->getOffensiveHorse() != NULL && p->getOffensiveHorse()->isKindOf("Monkey") && p->getMark("Equips_Nullified_to_Yourself") == 0 &&
+                if (p->getOffensiveHorse() != NULL && p->getOffensiveHorse()->isKindOf("Monkey") && p->getMark("Equips_Nullified") == 0 &&
                     p->askForSkillInvoke("grab_peach", data)) {
                     room->throwCard(p->getOffensiveHorse(), p);
                     p->obtainCard(use.card);

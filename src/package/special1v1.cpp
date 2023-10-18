@@ -829,7 +829,10 @@ public:
     BotuCount() : TriggerSkill("#botu-count")
     {
         events << PreCardUsed << CardResponded << TurnStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
@@ -1080,7 +1083,10 @@ public:
     NiluanRecord() : TriggerSkill("#niluan-record")
     {
         events << TargetSpecified << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const

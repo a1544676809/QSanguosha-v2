@@ -525,8 +525,9 @@ void Engine::addPackage(Package *package)
                 luaTreasures.insert(lcard->getClassName(), lcard->clone());
         } else {
             QString class_name = card->metaObject()->className();
-            metaobjects.insert(class_name, card->metaObject());
+			metaobjects.insert(class_name, card->metaObject());
             className2objectName.insert(class_name, card->objectName());
+			metaobjects.insert(card->objectName(), card->metaObject());
         }
     }
 
@@ -555,7 +556,7 @@ void Engine::addPackage(Package *package)
 
     QList<const QMetaObject *> metas = package->getMetaObjects();
     foreach(const QMetaObject *meta, metas)
-        metaobjects.insert(meta->className(), meta);
+		metaobjects.insert(meta->className(), meta);
 }
 
 void Engine::addBanPackage(const QString &package_name)
@@ -914,7 +915,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20230711";
+    return "20230811";
 }
 #endif
 
@@ -1680,19 +1681,21 @@ bool Engine::correctSkillValidity(const Player *player, const Skill *skill) cons
 
 int Engine::correctAttackRange(const Player *target, bool include_weapon, bool fixed) const
 {
-    int extra = 0;
-
-    foreach (const AttackRangeSkill *skill, attack_range_skills) {
-        if (fixed) {
+    if (fixed) {
+		int extra = -1;
+		foreach (const AttackRangeSkill *skill, attack_range_skills) {
             int f = skill->getFixed(target, include_weapon);
             if (f > extra)
                 extra = f;
-        } else {
+		}
+		return extra;
+	} else {
+		int extra = 0;
+		foreach (const AttackRangeSkill *skill, attack_range_skills) {
             extra += skill->getExtra(target, include_weapon);
         }
+		return extra;
     }
-
-    return extra;
 }
 
 QString Engine::removeNumberInQString(const QString &str) const

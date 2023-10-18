@@ -1690,7 +1690,6 @@ public:
     {
         events << PreCardUsed << CardResponded << EventPhaseChanging;
         frequency = Frequent;
-        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *lvmeng, QVariant &data) const
@@ -1702,7 +1701,7 @@ public:
                 lvmeng->setFlags("-KejiSlashInPlayPhase");
             }
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::Discard && lvmeng->isAlive() && lvmeng->hasSkill(this)) {
+            if (change.to == Player::Discard) {
                 if (can_trigger && lvmeng->askForSkillInvoke(this)) {
                     if (lvmeng->getHandcardNum() > lvmeng->getMaxCards()) {
                         int index = qrand() % 2 + 1;

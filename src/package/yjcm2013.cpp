@@ -131,7 +131,10 @@ public:
     JingceRecord() : TriggerSkill("#jingce-record")
     {
         events << PreCardUsed << PreCardResponded << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1528,7 +1531,10 @@ public:
     {
         events << PreCardUsed << PreCardResponded << EventPhaseEnd << EventPhaseChanging;
         frequency = Frequent;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

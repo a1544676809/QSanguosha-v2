@@ -80,7 +80,10 @@ public:
     {
         events << EventPhaseChanging << PreCardUsed << CardResponded << BeforeCardsMove;
         view_as_skill = new DingpinViewAsSkill;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -453,7 +456,6 @@ public:
     {
         events << EventPhaseChanging << CardFinished << EventAcquireSkill << EventLoseSkill;
         frequency = Compulsory;
-        // global = true; // forgotten? @para
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1024,7 +1026,10 @@ public:
     QietingRecord() : TriggerSkill("#qieting-record")
     {
         events << PreCardUsed << TurnStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -1162,7 +1167,7 @@ Jianying::Jianying() : TriggerSkill("jianying")
     frequency = Frequent;
     events << CardUsed << CardResponded << EventPhaseChanging << EventLoseSkill;
     jianying = "Jianying";
-    global = true;
+	global = true;
 }
 
 bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1261,7 +1266,10 @@ public:
     {
         events << PreDamageDone << EventPhaseChanging;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1288,12 +1296,10 @@ public:
     NewSidi() : TriggerSkill("newsidi")
     {
         events << EventPhaseEnd << EventPhaseStart << PreCardUsed << EventPhaseChanging << Death;
-        global = true;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1634,7 +1640,10 @@ public:
     {
         events << EventPhaseChanging << EventPhaseSkipped;
         view_as_skill = new PingkouVS;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

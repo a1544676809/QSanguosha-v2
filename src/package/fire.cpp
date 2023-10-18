@@ -275,7 +275,7 @@ public:
                     judge.who = shuangxiong;
 
                     room->judge(judge);
-                    room->setPlayerMark(shuangxiong, "shuangxiong", judge.pattern == "red" ? 1 : 2);
+                    room->setPlayerMark(shuangxiong, "shuangxiong", judge.card->isRed() ? 1 : 2);
                     room->setPlayerMark(shuangxiong, "ViewAsSkill_shuangxiongEffect", 1);
 
                     return true;
@@ -284,7 +284,6 @@ public:
         } else if (triggerEvent == FinishJudge) {
             JudgeStruct *judge = data.value<JudgeStruct *>();
             if (judge->reason == "shuangxiong") {
-                judge->pattern = (judge->card->isRed() ? "red" : "black");
                 if (room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge)
                     shuangxiong->obtainCard(judge->card);
             }

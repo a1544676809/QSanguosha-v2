@@ -629,13 +629,12 @@ public:
     Fenyin() : TriggerSkill("fenyin")
     {
         events << EventPhaseStart << CardUsed << CardResponded;
-        global = true;
         frequency = Frequent;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -2075,7 +2074,10 @@ public:
     MozhiRecord() : TriggerSkill("#mozhi-record")
     {
         events << PreCardResponded << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent e, Room *, ServerPlayer *player, QVariant &data) const
@@ -2246,12 +2248,11 @@ public:
     FengpoRecord() : TriggerSkill("#fengpo-record")
     {
         events << EventPhaseChanging << PreCardUsed << CardResponded;
-        global = true;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2976,7 +2977,10 @@ public:
     OlJixiRecord() : TriggerSkill("#oljixi") {
         //frequency = Wake;
         events << EventPhaseStart << HpLost;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const

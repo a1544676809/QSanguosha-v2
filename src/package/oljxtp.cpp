@@ -1478,7 +1478,10 @@ public:
     {
         events << PreCardUsed;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
@@ -2828,7 +2831,10 @@ public:
     OLBotuMark() : TriggerSkill("#olbotu-mark")
     {
         events << CardFinished << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3513,7 +3519,10 @@ class OLQiaobianMark : public PhaseChangeSkill
 public:
     OLQiaobianMark() : PhaseChangeSkill("#olqiaobian-mark")
     {
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -3727,8 +3736,11 @@ class OLNinge : public MasochismSkill
 public:
     OLNinge() : MasochismSkill("olninge")
     {
-        global = true;
         frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     void onDamaged(ServerPlayer *player, const DamageStruct &damage) const

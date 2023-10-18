@@ -1309,7 +1309,10 @@ public:
     TenyearZecaiRecord() : TriggerSkill("#tenyearzecai-record")
     {
         events << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1357,7 +1360,10 @@ public:
     {
         events << DamageInflicted;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1616,7 +1622,10 @@ class SpCuoruiRecord : public PhaseChangeSkill
 public:
     SpCuoruiRecord() : PhaseChangeSkill("#spcuorui")
     {
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -4708,7 +4717,10 @@ public:
     BinghuoRecord() : TriggerSkill("#binghuo")
     {
         events << PreChangeSlash << PreCardUsed << PreCardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -5095,7 +5107,10 @@ public:
     ZhukouDamage() : TriggerSkill("#zhukou")
     {
         events << Damage;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -5385,7 +5400,10 @@ public:
     XinghanRecord() : TriggerSkill("#xinghan-record")
     {
         events << PreCardUsed << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

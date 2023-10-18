@@ -566,8 +566,11 @@ public:
     Fengji() : TriggerSkill("fengji")
     {
         events << EventPhaseStart << EventPhaseChanging << EventAcquireSkill << EventLoseSkill;
-        global = true;
         frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -741,7 +744,10 @@ public:
     Fuyuan() : TriggerSkill("fuyuan")
     {
         events << TargetConfirmed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1507,7 +1513,10 @@ public:
     GongjianRecord() : TriggerSkill("#gongjian-record")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -1549,7 +1558,10 @@ public:
     KuimangRecord() : TriggerSkill("#kuimang-record")
     {
         events << PreDamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
@@ -1765,7 +1777,10 @@ public:
     {
         events << Damage << RoundStart;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -1916,8 +1931,11 @@ public:
     Jieyingh() : TriggerSkill("jieyingh")
     {
         events << PreCardUsed << Damage << EventPhaseChanging;
-        global = true;
         view_as_skill = new JieyinghVS;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2665,7 +2683,10 @@ public:
     TenyearDaoji() : TriggerSkill("tenyeardaoji")
     {
         events << CardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -5224,7 +5245,6 @@ public:
     {
         events << PreCardUsed << PreCardResponded << DamageCaused << CardEffected << SlashEffected << CardUsed;
         frequency = Compulsory;
-        global = true;
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -5405,7 +5425,10 @@ public:
     NewFengpoRecord() : TriggerSkill("#newfengpo-record")
     {
         events << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -5724,7 +5747,10 @@ public:
     OLFenxunRecord() : TriggerSkill("#olfenxun-record")
     {
         events << DamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -5922,7 +5948,10 @@ public:
     ChoulveRecord() : TriggerSkill("#choulve-record")
     {
         events << DamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -6755,7 +6784,10 @@ public:
     WangongRecord() : TriggerSkill("#wangong-record")
     {
         events << CardFinished << EventLoseSkill;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

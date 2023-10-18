@@ -1158,7 +1158,10 @@ public:
     XingwuRecord() : TriggerSkill("#xingwu")
     {
         events << PreCardUsed << CardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
@@ -4462,8 +4465,6 @@ public:
     BaijiaRecord() : TriggerSkill("#baijia")
     {
         events << CardsMoveOneTime;
-        //frequency = Wake;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4743,24 +4744,6 @@ public:
     }
 };
 
-class MeiyingMark : public TriggerSkill
-{
-public:
-    MeiyingMark() : TriggerSkill("meiyingmark")
-    {
-        events << MarkChanged;
-        global = true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        MarkStruct mark = data.value<MarkStruct>();
-        if (mark.name == "&meiying" && mark.gain < 0)
-            room->addPlayerMark(player, "meiying", -mark.gain);
-        return false;
-    }
-};
-
 FanghunCard::FanghunCard()
 {
     will_throw = false;
@@ -4976,7 +4959,7 @@ class FanghunDraw : public TriggerSkill
 public:
     FanghunDraw(const QString &fanghun_skill) : TriggerSkill("#" + fanghun_skill), fanghun_skill(fanghun_skill)
     {
-        events << CardResponded << CardFinished;
+        events << CardResponded << CardFinished << MarkChanged;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -5015,7 +4998,12 @@ public:
                     break;
                 }
             }
-        }
+        } else {
+			MarkStruct mark = data.value<MarkStruct>();
+			if (mark.name == "&meiying" && mark.gain < 0)
+				room->addPlayerMark(player, "meiying", -mark.gain);
+			return false;
+		}
         return false;
     }
 
@@ -6270,7 +6258,6 @@ public:
     ShanjiaRecord() : TriggerSkill("#shanjia-record")
     {
         events << CardsMoveOneTime;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -7332,7 +7319,7 @@ SPPackage::SPPackage()
     addMetaObject<ZengdaoCard>();
     addMetaObject<ZengdaoRemoveCard>();
 
-    skills << new Weizhong << new OLWeizhong << new MeibuFilter("meibu") << new SpCanshi << new SpCanshiMod << new MeiyingMark
+    skills << new Weizhong << new OLWeizhong << new MeibuFilter("meibu") << new SpCanshi << new SpCanshiMod
            << new Zhennan << new TenyearZhennan << new SecondZhennan << new OLZhennan << new OLZhennanWuxiao;
     related_skills.insertMulti("olzhennan", "#olzhennan-wuxiao");
 }

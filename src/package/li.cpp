@@ -196,7 +196,10 @@ public:
     JinQuanbian(const QString &name) : TriggerSkill(name), name(name)
     {
         events << CardUsed << CardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const

@@ -959,7 +959,10 @@ public:
     Baonue() : TriggerSkill("baonue$")
     {
         events << Damage << PreDamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

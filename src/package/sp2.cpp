@@ -1094,7 +1094,10 @@ public:
     {
         events << CardFinished;
         view_as_skill = new SidaoVS;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -1238,7 +1241,10 @@ public:
     {
         events << EventPhaseStart << Death << MarkChanged << TurnStart;
         view_as_skill = new JianjieVS;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2016,7 +2022,10 @@ public:
     LuanzhanMark() : TriggerSkill("#luanzhan-mark")
     {
         events << PreDamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -2923,7 +2932,10 @@ public:
     AnyongRecord() :TriggerSkill("#anyong")
     {
         events << Damage;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -3461,7 +3473,10 @@ public:
     Jiedao() :TriggerSkill("jiedao")
     {
         events << DamageCaused << DamageComplete;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4306,7 +4321,10 @@ public:
     RensheMark() : TriggerSkill("#renshe-mark")
     {
         events << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4754,7 +4772,10 @@ public:
     {
         events << CardUsed << CardResponded << EventPhaseChanging;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -5284,7 +5305,10 @@ public:
     ZhaohanNum() : PhaseChangeSkill("#zhaohan-num")
     {
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -6045,7 +6069,6 @@ public:
     {
         events << CardsMoveOneTime;
         frequency = Compulsory;
-        //global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -6128,7 +6151,6 @@ public:
     {
         events << CardsMoveOneTime << EventPhaseStart;
         view_as_skill = new LijiVS;
-        //global = true;
     }
 
     int getPriority(TriggerEvent event) const
@@ -6800,7 +6822,10 @@ public:
     {
         events << CardsMoveOneTime << EventPhaseChanging;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -7002,7 +7027,10 @@ public:
     {
         events << Death << EventPhaseChanging;
         frequency = Frequent;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -7482,7 +7510,6 @@ public:
     DiaolingRecord() : TriggerSkill("#diaoling-record")
     {
         events << CardsMoveOneTime;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -7770,7 +7797,6 @@ public:
     ChengzhaoRecord() : TriggerSkill("#chengzhao-record")
     {
         events << CardsMoveOneTime;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -8014,7 +8040,6 @@ public:
     NewZhoufuRecord() : TriggerSkill("#newzhoufu-record")
     {
         events << CardsMoveOneTime;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

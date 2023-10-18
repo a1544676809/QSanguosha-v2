@@ -580,7 +580,10 @@ public:
     JinCiwei() : TriggerSkill("jinciwei")
     {
         events << CardUsed << CardResponded << JinkEffect << NullificationEffect;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -643,7 +646,10 @@ public:
     {
         events << HpChanged << EventPhaseStart << EventPhaseChanging;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -841,7 +847,10 @@ public:
     JinZhuoshengRecord() : TriggerSkill("#jinzhuosheng-record")
     {
         events << CardsMoveOneTime << RoundStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent event) const

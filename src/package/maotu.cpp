@@ -654,7 +654,10 @@ public:
     MTZhongyiRecord() :TriggerSkill("#mtzhongyi")
     {
         events << EventPhaseStart << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -969,8 +972,11 @@ public:
     MTChuanjiuMark() :TriggerSkill("#mtchuanjiu-mark")
     {
         events << PreCardUsed;
-        global = true;
         frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1407,7 +1413,10 @@ public:
     MTFuzhanDamage() :TriggerSkill("#mtfuzhan")
     {
         events << DamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -1985,7 +1994,10 @@ public:
     MTGuquRecord() :TriggerSkill("#mtguqu")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const

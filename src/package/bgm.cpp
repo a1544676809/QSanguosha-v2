@@ -1698,7 +1698,7 @@ class Langgu : public TriggerSkill
 public:
     Langgu() : TriggerSkill("langgu")
     {
-        events << Damaged << AskForRetrial << FinishJudge;
+        events << Damaged << AskForRetrial;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1725,9 +1725,8 @@ public:
                 room->judge(judge);
                 if (simazhao->isAlive() && damage.from && damage.from->isAlive() && !damage.from->isKongcheng()) {
                     QList<int> langgu_discard, other;
-                    Card::Suit suit = (Card::Suit)(judge.pattern.toInt());
                     foreach (int card_id, damage.from->handCards()) {
-                        if (simazhao->canDiscard(damage.from, card_id) && Sanguosha->getCard(card_id)->getSuit() == suit)
+                        if (simazhao->canDiscard(damage.from, card_id) && Sanguosha->getCard(card_id)->getSuit() == judge.card->getSuit())
                             langgu_discard << card_id;
                         else
                             other << card_id;
@@ -1776,12 +1775,7 @@ public:
 
             if (card)
                 room->retrial(card, simazhao, judge, objectName());
-        } else if (triggerEvent == FinishJudge) {
-            JudgeStruct *judge = data.value<JudgeStruct *>();
-            if (judge->reason != objectName()) return false;
-            judge->pattern = QString::number(int(judge->card->getSuit()));
         }
-
         return false;
     }
 };
@@ -1848,7 +1842,10 @@ public:
     FuluanForbid() : TriggerSkill("#fuluan-forbid")
     {
         events << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

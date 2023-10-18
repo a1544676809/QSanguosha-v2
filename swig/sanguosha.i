@@ -317,7 +317,8 @@ public:
     void removeTag(const char *tag_name) {
         $self->tag.remove(tag_name);
     }
-};
+	
+%-----};
 
 class ServerPlayer: public Player {
 public:
@@ -448,7 +449,7 @@ public:
     void removePileByName(const char *pile_name) {
         $self->clearOnePrivatePile(pile_name);
     }
-};
+%-----};
 
 class ClientPlayer: public Player {
 public:
@@ -1056,7 +1057,7 @@ public:
     QVariant getTag(const char *key) const{
         return $self->tag[key];
     }
-};
+%-----};
 
 class WrappedCard: public Card {
 public:
@@ -1218,7 +1219,7 @@ public:
     const TriggerSkill *toTriggerSkill() const{
         return qobject_cast<const TriggerSkill *>($self);
     }
-};
+%-----};
 
 class TriggerSkill: public Skill {
 public:
@@ -1568,7 +1569,7 @@ public:
         Q_UNUSED($self);
         throw event;
     }
-};
+%-----};
 
 %{
 

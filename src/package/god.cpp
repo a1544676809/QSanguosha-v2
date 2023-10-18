@@ -1399,7 +1399,10 @@ public:
     LianpoCount() : TriggerSkill("#lianpo-count")
     {
         events << Death << TurnStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

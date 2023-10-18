@@ -1005,8 +1005,11 @@ public:
     DevZhuajiMark() : TriggerSkill("#dev_zhuaji-mark")
     {
         frequency = Compulsory;
-        global = true;
         events << PreCardUsed << PreCardResponded;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1032,8 +1035,11 @@ public:
     Dev110() : TriggerSkill("dev_110")
     {
         frequency = Compulsory;
-        global = true;
         events << EventPhaseStart << DamageInflicted;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent event) const
@@ -1069,8 +1075,11 @@ public:
     Dev119() : TriggerSkill("dev_119")
     {
         frequency = Compulsory;
-        global = true;
         events << DamageInflicted;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -2627,7 +2636,10 @@ public:
     {
         events << CardFinished << EventAcquireSkill << EventLoseSkill << PreCardUsed << EventPhaseChanging;
         view_as_skill = new DevJuanlaoVS;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -2700,7 +2712,6 @@ public:
     DevYegeng() : PhaseChangeSkill("dev_yegeng")
     {
         frequency = Compulsory;
-        global = true;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const

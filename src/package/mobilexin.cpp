@@ -1312,7 +1312,10 @@ public:
     SecondMobileXinZifuRecord() : TriggerSkill("#secondmobilexinzifu-record")
     {
         events << EventPhaseStart << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     /*int getPriority(TriggerEvent triggerEvent) const

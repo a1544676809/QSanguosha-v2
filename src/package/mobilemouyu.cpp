@@ -374,7 +374,10 @@ public:
     MobileMouXiayuanRecord() : TriggerSkill("#mobilemouxiayuan")
     {
         events << DamageDone;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const

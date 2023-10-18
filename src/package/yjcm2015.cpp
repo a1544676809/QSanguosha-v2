@@ -724,12 +724,10 @@ public:
     QinwangDraw() : TriggerSkill("qinwang-draw")
     {
         events << CardResponded;
-        global = true;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
@@ -1755,7 +1753,10 @@ public:
     ZuodingRecord() : TriggerSkill("#zuoding")
     {
         events << DamageDone << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const

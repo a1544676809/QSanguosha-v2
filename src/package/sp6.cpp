@@ -975,7 +975,10 @@ public:
     TongxieRecord() : TriggerSkill("#tongxie-record")
     {
         events << HpLost;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -1497,7 +1500,10 @@ public:
     FupingArea() : TriggerSkill("#fuping")
     {
         events << ThrowEquipArea;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2462,7 +2468,10 @@ public:
     TenyearXiecui() : TriggerSkill("tenyearxiecui")
     {
         events << DamageCaused;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3273,8 +3282,11 @@ public:
     Jiaofeng() : TriggerSkill("jiaofeng")
     {
         events << DamageCaused;
-        global = true;
         frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3841,7 +3853,10 @@ public:
     GengzhanRecord() : TriggerSkill("#gengzhan-record")
     {
         events << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4972,8 +4987,11 @@ public:
     TenyearHuace() : TriggerSkill("tenyearhuace")
     {
         events << RoundStart << PreCardUsed;
-        global = true;
         view_as_skill = new TenyearHuaceVS;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     QDialog *getDialog() const
@@ -5528,7 +5546,10 @@ public:
     ChongwangRecord() : TriggerSkill("#chongwang")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

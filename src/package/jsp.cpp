@@ -420,12 +420,11 @@ public:
     {
         events << PreCardUsed << EventPhaseEnd;
         view_as_skill = new Chixin;
-        global = true;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target;
     }
 
     int getPriority(TriggerEvent) const

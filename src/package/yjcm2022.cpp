@@ -165,7 +165,10 @@ public:
     BiejunDamage() : TriggerSkill("#biejun-damage")
     {
         events << DamageInflicted;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -270,7 +273,10 @@ public:
     SanguRecord() : TriggerSkill("#sangu-record")
     {
         events << PreCardUsed; //PreCardResponded
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

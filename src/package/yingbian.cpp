@@ -532,7 +532,10 @@ public:
     SuijiyingbianSkill() : TriggerSkill("suijiyingbian")
     {
         events << PreCardUsed << PreCardResponded << EventPhaseChanging << GameStart << Revived;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const

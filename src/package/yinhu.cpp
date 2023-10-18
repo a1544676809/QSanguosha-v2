@@ -2060,7 +2060,10 @@ public:
     YHBoben() : TriggerSkill("yhboben")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2323,7 +2326,10 @@ public:
     YHJuantuNumber() : TriggerSkill("#yhjuantu")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2995,7 +3001,10 @@ public:
     YHChuzhuMark() : TriggerSkill("#yhchuzhu")
     {
         events << ChoiceMade << EventAcquireSkill;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3934,7 +3943,10 @@ public:
     YHBozhiRecord() : TriggerSkill("#yhbozhi")
     {
         events << PreCardUsed << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

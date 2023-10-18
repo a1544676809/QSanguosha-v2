@@ -466,8 +466,11 @@ public:
     JinJianhui() : TriggerSkill("jinjianhui")
     {
         events << Damage << Damaged;
-        global = true;
         frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

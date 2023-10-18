@@ -244,7 +244,10 @@ public:
     YongjueRecord() : TriggerSkill("#yongjue-record")
     {
         events << PreCardUsed << CardResponded << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const

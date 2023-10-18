@@ -337,7 +337,10 @@ public:
     {
         events << PreCardUsed << PreCardResponded;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -590,7 +593,10 @@ public:
     TenyearQingrenRecord() : TriggerSkill("#tenyearqingren")
     {
         events << PreCardUsed << PreCardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -1572,7 +1578,10 @@ public:
     {
         events << TargetConfirmed;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1905,7 +1914,10 @@ public:
     ZhanmengRecord() : TriggerSkill("#zhanmeng-record")
     {
         events << PreCardUsed << PreCardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
@@ -2153,7 +2165,10 @@ public:
     AnzhiRecord() : TriggerSkill("#anzhi")
     {
         events << CardsMoveOneTime << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -2439,7 +2454,10 @@ public:
     TenyearJinjieTurn() : TriggerSkill("#tenyearjinjie")
     {
         events << EventPhaseStart;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -3094,7 +3112,10 @@ public:
     TenyearSigongRecord() : TriggerSkill("#tenyearsigong")
     {
         events << PreCardUsed << PreCardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const
@@ -4561,7 +4582,10 @@ public:
     {
         events << PreCardUsed << CardsMoveOneTime;
         frequency = Limited;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -5191,7 +5215,10 @@ public:
     DailiRecord() : TriggerSkill("#daili")
     {
         events << ShowCards << CardsMoveOneTime;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -5420,7 +5447,7 @@ public:
         return false;
     }
 };
-
+/*
 KanjiCard::KanjiCard()
 {
     target_fixed = true;
@@ -5501,7 +5528,7 @@ public:
         return false;
     }
 };
-
+*/
 SP7Package::SP7Package()
     : Package("sp7")
 {
@@ -5653,8 +5680,8 @@ SP7Package::SP7Package()
     zhangshiping->addSkill(new Hongji);
     zhangshiping->addSkill(new Xinggu);
 
-    General *xianglang = new General(this, "xianglang", "shu", 3);
-    xianglang->addSkill(new Kanji);
+    //General *xianglang = new General(this, "xianglang", "shu", 3);
+    //xianglang->addSkill(new Kanji);
 
     addMetaObject<XiaosiCard>();
     addMetaObject<XiaosiUseCard>();
@@ -5674,7 +5701,7 @@ SP7Package::SP7Package()
     addMetaObject<LibangCard>();
     addMetaObject<QiangzhiZHCard>();
     addMetaObject<XingguCard>();
-    addMetaObject<KanjiCard>();
+    //addMetaObject<KanjiCard>();
 
     skills << new Zuojian << new Shouze;
 }

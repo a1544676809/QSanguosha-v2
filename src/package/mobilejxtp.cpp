@@ -688,7 +688,6 @@ public:
     {
         events << CardsMoveOneTime << EventPhaseEnd;
         view_as_skill = new MobileZaiqiVS;
-        global = true;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2144,8 +2143,10 @@ public:
     MobileChengzhangRecord() : TriggerSkill("#mobilechengzhang")
     {
         events << Damaged << Damage;
-        //frequency = Wake;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2542,7 +2543,10 @@ public:
     MobileJueceRecord() : TriggerSkill("#mobilejuece-record")
     {
         events << CardsMoveOneTime;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -3300,7 +3304,10 @@ public:
     MobileDanshouRecord() : TriggerSkill("#mobiledanshou-record")
     {
         events << CardFinished;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3498,7 +3505,10 @@ public:
     MobileJingceRecord() : TriggerSkill("#mobilejingce-record")
     {
         events << CardsMoveOneTime << EventPhaseChanging;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     int getPriority(TriggerEvent) const

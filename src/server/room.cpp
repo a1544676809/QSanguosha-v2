@@ -450,6 +450,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
                 expose_roles = false;
                 break;
             }
+			notifyProperty(victim, player, "role");
         }
 
         if (expose_roles) {
@@ -460,8 +461,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
                         role = Sanguosha->getGeneral(player->property("basara_generals").toString().split("+").at(0))->getKingdom();
                     role = BasaraMode::getMappedRole(role);
                     broadcastProperty(player, "role", role);
-                } else
-                    broadcastProperty(player, "role");
+                }
             }
 
             static QStringList continue_list;
@@ -1236,6 +1236,8 @@ bool Room::isCanceled(const CardEffectStruct &effect)
     setTag("NullifyingSource", decisionData);
     decisionData = QVariant::fromValue(effect.card);
     setTag("NullifyingCard", decisionData);
+    decisionData = QVariant::fromValue(effect);
+    setTag("NullifyingToCardEffect", decisionData);
     setTag("NullifyingTimes", 0);
     return askForNullification(effect.card, effect.from, effect.to, true);
 }
@@ -1321,8 +1323,10 @@ bool Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPla
             trickEffect.no_offset = no_offset;
             trickEffect.no_respond = no_respond;
             QVariant data = QVariant::fromValue(trickEffect);
-
-            if (!thread->trigger(TrickCardCanceling, this, player, data)) {
+			no_offset = thread->trigger(TrickCardCanceling, this, player, data);
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			no_offset = (no_offset || effect.no_offset);
+            if (!no_offset) {
                 if (player->isOnline()) {
                     player->m_commandArgs = arg;
                     validHumanPlayers << player;
@@ -1369,14 +1373,10 @@ bool Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPla
 
     if (card == NULL)
         return _askForNullification(trick, from, to, positive, aiHelper);
-
-    LogMessage log;
-    log.type = "#NullificationDetails";
-    log.from = from;
-    log.to << to;
-    log.arg = trick_name;
-    sendLog(log);
-
+	
+    QVariant trickData = QVariant::fromValue(trickEffect);
+    setTag("NullifyingEffect", trickData);
+	
     CardUseStruct use;
     use.from = repliedPlayer;
     use.card = card;
@@ -1384,9 +1384,11 @@ bool Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPla
     use.who = from;
     use.to = QList<ServerPlayer *>();
     useCard(use);
-
+	
+    CardUseStruct card_use = getTag("cardUseStruct"+card->toString()).value<CardUseStruct>();
+	
     QVariant _card = QVariant::fromValue(card);
-    if (thread->trigger(NullificationEffect, this, repliedPlayer, _card))
+    if (thread->trigger(NullificationEffect, this, repliedPlayer, _card)||card_use.nullified_list.contains("_ALL_TARGETS"))
         return _askForNullification(trick, from, to, positive, aiHelper);
 
 #define TOOBJECTNAME ((to ? to->objectName() : repliedPlayer->objectName()))
@@ -3140,13 +3142,13 @@ void Room::addRobotCommand(ServerPlayer *player, const QVariant &arg)
 
         m_players << robot;
 
-        const QString robot_name = tr("Computer %1").arg(QChar('A' + n));
+        //const QString robot_name = tr("Computer %1").arg(QChar('A' + n));
         n++;
         const QString robot_avatar = Sanguosha->getRandomGeneralName();
-        signup(robot, robot_name, robot_avatar, true);
+        signup(robot, "QsgsAI:0" + QString::number(n), robot_avatar, true);
 
-        QString greeting = tr("Hello, I'm a robot").toUtf8().toBase64();
-        speakCommand(robot, greeting);
+        //QString greeting = tr("Hello, I'm a robot").toUtf8().toBase64();
+        //speakCommand(robot, greeting);
 
         broadcastProperty(robot, "state");
     }
@@ -5130,6 +5132,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
                 i++;
                 continue;
             }
+			
             QVariant data = QVariant::fromValue(moveOneTime);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTime = data.value<CardsMoveOneTimeStruct>();
@@ -6043,7 +6046,6 @@ void Room::setEmotion(ServerPlayer *target, const QString &emotion)
     arg << (emotion.isEmpty() ? QString(".") : emotion);
     doBroadcastNotify(S_COMMAND_SET_EMOTION, arg);
 }
-
 
 void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
 {
@@ -7387,6 +7389,8 @@ void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const QString &skill_n
         else
             broadcastSkillInvoke(skill_name, player);
     }
+    QVariant decisionData = QVariant::fromValue("compulsoryTrigger:" + skill_name + ":" + player->objectName());
+    thread->trigger(ChoiceMade, this, player, decisionData);
 }
 
 void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const Skill *skill, int type)
@@ -7463,7 +7467,6 @@ void Room::showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *onl
     QVariant data = IntList2VariantList(card_idss);
     thread->trigger(ShowCards, this, player, data);
 }
-
 
 void Room::showCard(ServerPlayer *player, int card_id, ServerPlayer *only_viewer, bool self_can_see)
 {
@@ -8173,22 +8176,26 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
     if (!skill || !skill->isVisible()) return;
-
+	
     const char *new_translation_char = new_translation.toStdString().c_str();
     QString str = ":" + skill_name;
     const char *_skill = str.toStdString().c_str();
     Sanguosha->addTranslationEntry(_skill, new_translation_char);
     if (!player->hasSkill(skill_name, true)) return;
-    //handleAcquireDetachSkills(player, "-" + skill_name + "|" + skill_name, false, false, false); //由于changeHero不失去获得的技能，故而会有bug
-
-    //更新武将图上的技能描述
-    if (player->getAcquiredSkills().contains(skill_name))
-        handleAcquireDetachSkills(player, "-" + skill_name + "|" + skill_name, true, false, false);
-    else {
-        player->loseSkill(skill_name);
-        player->addSkill(skill_name);
-    }
-
+	
+	//通过切换势力来更新武将框，以达到更新技能描述的效果
+	QStringList kingdoms = Sanguosha->getKingdoms();
+	QString kingdom = player->getKingdom();
+	QString real_value = kingdoms[1];
+	if (kingdom==real_value)
+		real_value = kingdoms[2];
+    JsonArray arg;
+    arg << player->objectName() << "kingdom" << real_value;
+    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
+    JsonArray arg2;
+    arg2 << player->objectName() << "kingdom" << kingdom;
+    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
+	
     //更新技能图标上的技能描述
     doNotify(player, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }

@@ -34,30 +34,10 @@ public:
         judge.play_animation = false;
         room->judge(judge);
 
-        Card::Color color = (Card::Color)(judge.pattern.toInt());
-
-        if (color == Card::Red)
+        if (judge.card->getColor() == Card::Red)
             room->recover(player, RecoverStruct(objectName(), player));
-        else if (color == Card::Black)
+        else if (judge.card->getColor() == Card::Black)
             player->drawCards(2, objectName());
-        return false;
-    }
-};
-
-class HongduanqiangJudge : public TriggerSkill
-{
-public:
-    HongduanqiangJudge() : TriggerSkill("#_hongduanqiang-judge")
-    {
-        events << FinishJudge;
-        global = true;
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
-    {
-        JudgeStruct *judge = data.value<JudgeStruct *>();
-        if (judge->reason != "_hongduanqiang") return false;
-        judge->pattern = QString::number(int(judge->card->getColor()));
         return false;
     }
 };
@@ -421,12 +401,10 @@ public:
             if (weapon_id > 0)
                 room->setCardFlag(weapon_id, "-using");
 
-            Card::Suit suit = (Card::Suit)(judge.pattern.toInt());
-
-            if (suit == Card::Spade) {
+            if (judge.card->getSuit() == Card::Spade) {
                 if (p->isAlive())
                     room->damage(DamageStruct(objectName(), NULL, p, 3, DamageStruct::Thunder));
-            } else if (suit == Card::Club) {
+            } else if (judge.card->getSuit() == Card::Club) {
                 if (p->isAlive())
                     room->damage(DamageStruct(objectName(), NULL, p, 1, DamageStruct::Thunder));
                 if (player->isAlive()) {
@@ -435,29 +413,6 @@ public:
                 }
             }
         }
-        return false;
-    }
-};
-
-class TianleirenJudge : public TriggerSkill
-{
-public:
-    TianleirenJudge() : TriggerSkill("#_tianleiren-judge")
-    {
-        events << FinishJudge;
-        global = true;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
-    {
-        JudgeStruct *judge = data.value<JudgeStruct *>();
-        if (judge->reason != "_tianleiren") return false;
-        judge->pattern = QString::number(int(judge->card->getSuit()));
         return false;
     }
 };
@@ -655,7 +610,10 @@ public:
     FeilunzhanyuRecord() : TriggerSkill("#_feilunzhanyu-record")
     {
         events << PreCardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1036,8 +994,8 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
 
     addMetaObject<ShuibojianCard>();
 
-    skills << new HongduanqiangSkill << new HongduanqiangJudge << new LiecuidaoTargetMod << new LiecuidaoSkill << new ShuibojianSkill
-           << new HunduwanbiSkill << new TianleirenSkill << new TianleirenJudge << new PilicheSkill << new SecondPilicheSkill
+    skills << new HongduanqiangSkill << new LiecuidaoTargetMod << new LiecuidaoSkill << new ShuibojianSkill
+           << new HunduwanbiSkill << new TianleirenSkill << new PilicheSkill << new SecondPilicheSkill
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new FeilunzhanyuRecord << new QiongshuSkill
            << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill;
 

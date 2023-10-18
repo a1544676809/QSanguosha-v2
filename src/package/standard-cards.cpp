@@ -354,49 +354,43 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         }
     }
 
-    int slash_targets = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     bool distance_limit = ((1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500);
     if (Self->hasFlag("slashNoDistanceLimit"))
         distance_limit = false;
-
+	
     int rangefix = 0;
     if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
         const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
         rangefix += weapon->getRange() - Self->getAttackRange(false);
     }
-
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
         const Horse *horse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
         rangefix -= horse->getCorrect();
     }
 
-    bool has_specific_assignee = false;
     foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
-            has_specific_assignee = true;
+			if (targets.isEmpty())
+				return Slash::IsSpecificAssignee(to_select, Self, this) && Self->canSlash(to_select, this, distance_limit, rangefix);
+			else {
+				if (Self->hasFlag("slashDisableExtraTarget")) return false;
+				bool canSelect = false;
+				foreach (const Player *p, targets) {
+					if (Slash::IsSpecificAssignee(p, Self, this)) {
+						canSelect = true;
+						break;
+					}
+				}
+				if (!canSelect) return false;
+			}
             break;
         }
     }
+	
+    int slash_targets = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 
-    if (has_specific_assignee) {
-        if (targets.isEmpty())
-            return Slash::IsSpecificAssignee(to_select, Self, this) && Self->canSlash(to_select, this, distance_limit, rangefix);
-        else {
-            if (Self->hasFlag("slashDisableExtraTarget")) return false;
-            bool canSelect = false;
-            foreach (const Player *p, targets) {
-                if (Slash::IsSpecificAssignee(p, Self, this)) {
-                    canSelect = true;
-                    break;
-                }
-            }
-            if (!canSelect) return false;
-        }
-    }
-
-    if (!Self->canSlash(to_select, this, distance_limit, rangefix, targets)) return false;
     if (targets.length() >= slash_targets) {
-        if (Self->hasSkill("duanbing") && targets.length() == slash_targets) {
+        if (targets.length() == slash_targets && Self->hasSkill("duanbing")) {
             QList<const Player *> duanbing_targets;
             bool no_other_assignee = true;
             foreach (const Player *p, targets) {
@@ -411,16 +405,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         } else
             return false;
     }
-
-    /*int used = Self->getSlashCount();
-    int valid = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
-    if (Self->hasWeapon("crossbow"))
-        valid += 10000;
-    if (Self->hasWeapon("vscrossbow"))
-        valid += 3;
-    if (used >= valid)
-        return false;*/
-    return true;
+    return Self->canSlash(to_select, this, distance_limit, rangefix, targets);
 }
 
 Jink::Jink(Suit suit, int number) : BasicCard(suit, number)
@@ -627,7 +612,10 @@ public:
     SpearEmotion() : TriggerSkill("#spear-emotion")
     {
         events << PreCardUsed << CardResponded;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -982,57 +970,49 @@ Collateral::Collateral(Card::Suit suit, int number)
 
 bool Collateral::isAvailable(const Player *player) const
 {
-    bool canUse = false;
     foreach (const Player *p, player->getAliveSiblings()) {
         if (p->getWeapon()) {
-            canUse = true;
-            break;
+			return SingleTargetTrick::isAvailable(player);
         }
     }
-    return canUse && SingleTargetTrick::isAvailable(player);
+	return false;
 }
 
 bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    return targets.length() == 2;
+    return (targets.length()>1&&targets.length()%2==0);
 }
 
 bool Collateral::targetFilter(const QList<const Player *> &targets,
     const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty()) {
-        // @todo: fix this. We should probably keep the codes here, but change the code in
-        // roomscene such that if it is collateral, then targetFilter's result is overrode
-        Q_ASSERT(targets.length() <= 2);
-        if (targets.length() == 2) return false;
-        const Player *slashFrom = targets[0];
-        /* @todo: develop a new mechanism of filtering targets
-                    to remove the coupling here and to fix the similar bugs caused by TongJi */
+    int collateral_targets = (1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this))*2;
+	if (targets.length()>=collateral_targets)
+		return false;
+	if (targets.length()%2==1) {//感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
         if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
             return false;
-        return slashFrom->canSlash(to_select);
+        const Player *slashFrom = targets[targets.length()-1];
+        return slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select);
     } else {
-        if (!to_select->getWeapon() || to_select == Self)
-            return false;
-        foreach (const Player *p, to_select->getAliveSiblings()) {
-            if (to_select->canSlash(p)
-                && (!(p == Self && p->hasSkill("kongcheng") && Self->isLastHandCard(this, true))))
-                return true;
-        }
+		return to_select->getWeapon()&&to_select!=Self;
     }
     return false;
 }
 
 void Collateral::onUse(Room *room, const CardUseStruct &card_use) const
 {
-    Q_ASSERT(card_use.to.length() == 2);
-    ServerPlayer *killer = card_use.to.at(0);
-    ServerPlayer *victim = card_use.to.at(1);
-
+    Q_ASSERT(card_use.to.length()%2==0);
     CardUseStruct new_use = card_use;
-    new_use.to.removeAt(1);
-    killer->tag["collateralVictim"] = QVariant::fromValue(victim);
-
+	int n = 1;
+    foreach (ServerPlayer *p, card_use.to) {
+		if (n%2==1){
+			p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
+		} else {
+			new_use.to.removeOne(p);
+		}
+		n++;
+	}
     SingleTargetTrick::onUse(room, new_use);
 }
 
@@ -1090,50 +1070,34 @@ Nullification::Nullification(Suit suit, int number)
 
 void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QStringList no_respond_list = room->getTag("CardUseNoRespondList").toStringList();
-    bool all_no_respond = no_respond_list.contains("_ALL_TARGETS");
-
-    QStringList no_offset_list = room->getTag("CardUseNoOffsetList").toStringList();
-    bool all_no_offset = no_offset_list.contains("_ALL_TARGETS");
-
-    foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-        if (all_no_respond || no_respond_list.contains(target->objectName()))
-            room->setPlayerMark(target, "no_respond_" + toString() + "-Clear", 1);
-        if (all_no_offset || no_offset_list.contains(target->objectName()))
-            room->setPlayerMark(target, "no_offset_" + toString() + "-Clear", 1);
-    }
+    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
 
     if (source) {
+        foreach (ServerPlayer *target, room->getAllPlayers(true)) {
+            if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
+                room->setCardFlag(this, "no_respond_" + source->objectName() + target->objectName());
+            if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
+                room->setCardFlag(this, "no_offset_" + source->objectName() + target->objectName());
+        }
         QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
         users << source->objectName();
         room->setTag("CurrentCardUsers_" + toString(), users);
     }
 
-    if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable) {
-        // does nothing, just throw it
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName());
-        const Card *card = getRealCard();
-        if (card) {
-            reason.m_extraData = QVariant::fromValue(card);
-            CardUseStruct card_use;
-            card_use.from = source;
-            card_use.card = card;
-            card_use.no_offset_list = no_offset_list;
-            card_use.no_respond_list = no_respond_list;
-            reason.m_useStruct = card_use;
-        }
-        QList<int> ids;
-        if (isVirtualCard())
-            ids = subcards;
-        else
-            ids << getId();
-        QList<CardsMoveStruct> moves;
-        foreach (int id, ids) {
-            CardsMoveStruct move(id, NULL, Player::DiscardPile, reason);
-            moves << move;
-        }
-        room->moveCardsAtomic(moves, true);
-    }
+    foreach (ServerPlayer *target, room->getAllPlayers(true)) {
+		if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
+			room->setPlayerMark(target, "no_respond_" + toString() + "-Clear", 1);
+		if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
+			room->setPlayerMark(target, "no_offset_" + toString() + "-Clear", 1);
+	}
+	
+	CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
+    LogMessage log;
+    log.type = "#NullificationDetails";
+    log.from = effect.from;
+    log.to << effect.to;
+    log.arg = effect.card->objectName();
+    room->sendLog(log);
 }
 
 bool Nullification::isAvailable(const Player *) const
@@ -1515,16 +1479,7 @@ public:
     {
         int oh_correct = 0, dh_correct = 0;
         const Horse *horse = NULL;
-        /*if (from->getOffensiveHorse() && from->getMark("Equips_Nullified_to_Yourself") == 0) {
-            horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
-            correct += horse->getCorrect();
-        }
-        if (to->getDefensiveHorse() && to->getMark("Equips_Nullified_to_Yourself") == 0) {
-            horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
-            correct += horse->getCorrect();
-        }*/
-
-        if (from->getMark("Equips_Nullified_to_Yourself") == 0) {
+        if (from->getMark("Equips_Nullified")+from->getMark("OffensiveHorse_Nullified")==0) {
             if (from->getOffensiveHorse()) {
                 horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
                 oh_correct = qMin(horse->getCorrect(), oh_correct);
@@ -1551,7 +1506,7 @@ public:
             }
         }
 
-        if (to->getMark("Equips_Nullified_to_Yourself") == 0) {
+        if (to->getMark("Equips_Nullified")+to->getMark("DefensiveHorse_Nullified")==0) {
             if (to->getDefensiveHorse()) {
                 horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
                 dh_correct = qMax(dh_correct, horse->getCorrect());
@@ -1593,7 +1548,6 @@ WoodenOxCard::WoodenOxCard()
 void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     source->addToPile("wooden_ox", subcards, false);
-    if (source->getMark("Equips_Nullified_to_Yourself") > 0) return;
 
     QList<ServerPlayer *> targets;
     foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
@@ -1612,17 +1566,17 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-class WoodenOxSkill : public OneCardViewAsSkill
+class WoodenOxViewAsSkill : public OneCardViewAsSkill
 {
 public:
-    WoodenOxSkill() : OneCardViewAsSkill("wooden_ox")
+    WoodenOxViewAsSkill() : OneCardViewAsSkill("wooden_ox")
     {
         filter_pattern = ".|.|.|hand";
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return !player->hasUsed("WoodenOxCard") && player->getMark("Equips_Nullified_to_Yourself") <= 0;
+        return !player->hasUsed("WoodenOxCard") && player->hasTreasure("wooden_ox");
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -1634,57 +1588,62 @@ public:
     }
 };
 
-class WoodenOxTriggerSkill : public TreasureSkill
+class WoodenOxSkill : public TreasureSkill
 {
 public:
-    WoodenOxTriggerSkill() : TreasureSkill("wooden_ox_trigger")
+    WoodenOxSkill() : TreasureSkill("wooden_ox")
     {
-        events << CardsMoveOneTime;
-        global = true;
+        events << CardsMoveOneTime << BeforeCardsMove;
+        view_as_skill = new WoodenOxViewAsSkill;
     }
-
-    bool triggerable(const ServerPlayer *target) const
+    int getPriority(TriggerEvent triggerEvent) const
     {
-        return target != NULL && target->isAlive();
+        if (triggerEvent == BeforeCardsMove)
+            return 0;
+        return TriggerSkill::getPriority(triggerEvent);
     }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!player->isAlive() || !move.from || move.from != player)
-            return false;
-        if (player->hasTreasure("wooden_ox")) {
-            int count = 0;
-            for (int i = 0; i < move.card_ids.size(); i++) {
-                if (move.from_pile_names[i] == "wooden_ox") count++;
-            }
-            if (count > 0) {
-                LogMessage log;
-                log.type = "#WoodenOx";
-                log.from = player;
-                log.arg = QString::number(count);
-                log.arg2 = "wooden_ox";
-                room->sendLog(log);
-            }
-        }
-        if (player->getPile("wooden_ox").isEmpty())
-            return false;
-        for (int i = 0; i < move.card_ids.size(); i++) {
-            if (move.from_places[i] != Player::PlaceEquip && move.from_places[i] != Player::PlaceTable) continue;
-            const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-            if (card->objectName() == "wooden_ox" || room->ZhizheCardViewAsEquip(card) == "wooden_ox") {
-                ServerPlayer *to = (ServerPlayer *)move.to;
-                if (to && to->getTreasure() && to->getTreasure()->objectName() == "wooden_ox"
-                    && move.to_place == Player::PlaceEquip) {
-                    QList<ServerPlayer *> p_list;
-                    p_list << to;
-                    to->addToPile("wooden_ox", player->getPile("wooden_ox"), false, p_list);
-                } else {
-                    player->clearOnePrivatePile("wooden_ox");
-                }
-                return false;
-            }
-        }
+		if (event==CardsMoveOneTime) {
+			if (move.to_place==Player::PlaceEquip&&move.to==player&&move.from&&!move.from->getPile("wooden_ox").isEmpty()){
+				foreach (int id, move.card_ids) {
+					if (Sanguosha->getCard(id)->objectName()=="wooden_ox"){
+						if (player->isAlive()){
+							QList<ServerPlayer *> p_list;
+							p_list << player;
+							player->addToPile("wooden_ox", move.from->getPile("wooden_ox"), false, p_list);
+						}else{
+							room->throwCard(move.from->getPile("wooden_ox"),"wooden_ox",NULL);
+						}
+					}
+				}
+			}
+			if (move.from==player&&player->hasTreasure("wooden_ox")&&move.from_pile_names.contains("wooden_ox")
+				&& (move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE||(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)){
+				int count = 0;
+				for (int i = 0; i < move.card_ids.size(); i++) {
+					if (move.from_pile_names[i] == "wooden_ox") count++;
+				}
+				if (count > 0) {
+					LogMessage log;
+					log.type = "#WoodenOx";
+					log.from = player;
+					log.arg = QString::number(count);
+					log.arg2 = "wooden_ox";
+					log.arg3 = move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE ? "response" : "use";
+					room->sendLog(log);
+				}
+			}
+		}else if (move.from==player&&move.to_place!=Player::PlaceEquip&&move.from_places.contains(Player::PlaceEquip)){
+			int i = 0;
+			foreach (int id, move.card_ids) {
+				if (move.from_places.at(i) == Player::PlaceEquip && Sanguosha->getCard(id)->objectName()=="wooden_ox"){
+					room->throwCard(player->getPile("wooden_ox"),"wooden_ox",NULL);
+				}
+				i++;
+			}
+		}
         return false;
     }
 };
@@ -1867,7 +1826,7 @@ LimitationBrokenPackage::LimitationBrokenPackage()
     QList<Card *> cards;
     cards << new WoodenOx(Card::Diamond, 5);
 
-    skills << new WoodenOxSkill << new WoodenOxTriggerSkill;
+    skills << new WoodenOxSkill;
 
     foreach(Card *card, cards)
         card->setParent(this);

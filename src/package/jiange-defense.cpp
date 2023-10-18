@@ -517,7 +517,7 @@ class JGBiantian : public TriggerSkill
 public:
     JGBiantian() : TriggerSkill("jgbiantian")
     {
-        events << EventPhaseStart << FinishJudge;
+        events << EventPhaseStart;
         frequency = Compulsory;
     }
 
@@ -526,7 +526,7 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (triggerEvent == EventPhaseStart && TriggerSkill::triggerable(player)
             && player->getPhase() == Player::Start) {
@@ -543,8 +543,7 @@ public:
 
             if (!player->isAlive()) return false;
             player->tag["Qixing_user"] = true;
-            Card::Color color = (Card::Color)(judge.pattern.toInt());
-            if (color == Card::Red) {
+            if (judge.card->getColor() == Card::Red) {
                 const TriggerSkill *kuangfeng = Sanguosha->getTriggerSkill("kuangfeng");
                 room->getThread()->addTriggerSkill(kuangfeng);
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -553,7 +552,7 @@ public:
                         p->gainMark("&kuangfeng");
                     }
                 }
-            } else if (color == Card::Black) {
+            } else if (judge.card->getColor() == Card::Black) {
                 const TriggerSkill *dawu = Sanguosha->getTriggerSkill("dawu");
                 room->getThread()->addTriggerSkill(dawu);
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -563,10 +562,6 @@ public:
                     }
                 }
             }
-        } else if (triggerEvent == FinishJudge) {
-            JudgeStruct *judge = data.value<JudgeStruct *>();
-            if (judge->reason != objectName()) return false;
-            judge->pattern = QString::number(int(judge->card->getColor()));
         }
         return false;
     }

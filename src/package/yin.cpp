@@ -894,7 +894,6 @@ public:
     YinShicai() : TriggerSkill("yinshicai")
     {
         events << CardFinished;
-        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -908,7 +907,6 @@ public:
         room->addPlayerMark(player, "yinshicai" + n + "-Clear");
         if (use.card->isKindOf("DelayedTrick")) return false;
         if (use.card->isVirtualCard() && use.card->subcardsLength() == 0) return false;
-        if (!player->hasSkill(this)) return false;
 
         bool invoke = false;
         QList<int> ids;

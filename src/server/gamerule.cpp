@@ -663,9 +663,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
                 card_use = data.value<CardUseStruct>();
 
-                room->setTag("CardUseNullifiedList", QVariant::fromValue(card_use.nullified_list));
-                room->setTag("CardUseNoRespondList", QVariant::fromValue(card_use.no_respond_list));
-                room->setTag("CardUseNoOffsetList", QVariant::fromValue(card_use.no_offset_list));
+                room->setTag("cardUseStruct" + card_use.card->toString(), QVariant::fromValue(card_use));
 
                 card_use.card->use(room, card_use.from, card_use.to);
                 if (!jink_list_backup.isEmpty())
@@ -1286,11 +1284,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case StartJudge: {
-        int card_id = room->drawCard();
-
+		
         JudgeStruct *judge = data.value<JudgeStruct *>();
-        judge->card = Sanguosha->getCard(card_id);
-
+		if (!judge->card)
+			judge->card = Sanguosha->getCard(room->drawCard());
+		
         LogMessage log;
         log.type = "$InitialJudge";
         log.from = player;
@@ -1320,12 +1318,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->sendJudgeResult(judge);
             room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
         }
-
+		judge->card = Sanguosha->cloneCard(judge->card);
+        judge->updateResult();//克隆判定牌以达到保留判定牌信息
         break;
     }
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
-
+		
         if (room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
             CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(),
                 judge->reason, QString());

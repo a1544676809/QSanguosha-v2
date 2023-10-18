@@ -17,7 +17,10 @@ public:
     Wanglie() : TriggerSkill("wanglie")
     {
         events << PreCardUsed << PreCardResponded << CardResponded << CardUsed;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -73,7 +76,6 @@ public:
     Zuilun() : TriggerSkill("zuilun")
     {
         events << CardsMoveOneTime << EventPhaseStart;
-        global = true;
     }
 
     int ZuilunGetNum(ServerPlayer *player) const
@@ -1269,7 +1271,10 @@ public:
     {
         events << PreCardUsed << CardUsed << PreCardResponded;
         frequency = Compulsory;
-        global = true;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
