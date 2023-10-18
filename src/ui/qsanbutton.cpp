@@ -174,7 +174,7 @@ bool QSanButton::isDown()
 void QSanButton::redraw()
 {
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; ++i)
-        _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(_m_groupName, _m_buttonName, (const ButtonState &)i);
+        _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(_m_groupName, _m_buttonName, (QSanButton::ButtonState)i);
 
     setSize(_m_bgPixmap[0].size());
 }

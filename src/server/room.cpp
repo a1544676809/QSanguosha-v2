@@ -450,6 +450,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
                 expose_roles = false;
                 break;
             }
+			notifyProperty(victim, player, "role");
         }
 
         if (expose_roles) {
@@ -460,8 +461,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
                         role = Sanguosha->getGeneral(player->property("basara_generals").toString().split("+").at(0))->getKingdom();
                     role = BasaraMode::getMappedRole(role);
                     broadcastProperty(player, "role", role);
-                } else
-                    broadcastProperty(player, "role");
+                }
             }
 
             static QStringList continue_list;
@@ -6044,7 +6044,6 @@ void Room::setEmotion(ServerPlayer *target, const QString &emotion)
     doBroadcastNotify(S_COMMAND_SET_EMOTION, arg);
 }
 
-
 void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
 {
     tryPause();
@@ -7387,6 +7386,8 @@ void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const QString &skill_n
         else
             broadcastSkillInvoke(skill_name, player);
     }
+    QVariant decisionData = QVariant::fromValue("compulsoryTrigger:" + skill_name + ":" + player->objectName());
+    thread->trigger(ChoiceMade, this, player, decisionData);
 }
 
 void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const Skill *skill, int type)
@@ -8173,22 +8174,25 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
     if (!skill || !skill->isVisible()) return;
-
+	
     const char *new_translation_char = new_translation.toStdString().c_str();
     QString str = ":" + skill_name;
     const char *_skill = str.toStdString().c_str();
     Sanguosha->addTranslationEntry(_skill, new_translation_char);
     if (!player->hasSkill(skill_name, true)) return;
-    //handleAcquireDetachSkills(player, "-" + skill_name + "|" + skill_name, false, false, false); //由于changeHero不失去获得的技能，故而会有bug
-
-    //更新武将图上的技能描述
-    if (player->getAcquiredSkills().contains(skill_name))
-        handleAcquireDetachSkills(player, "-" + skill_name + "|" + skill_name, true, false, false);
-    else {
-        player->loseSkill(skill_name);
-        player->addSkill(skill_name);
-    }
-
+	
+	QStringList kingdoms = Sanguosha->getKingdoms();
+	QString kingdom = player->getKingdom();
+	QString real_value = kingdoms[1];
+	if (kingdom==real_value)
+		real_value = kingdoms[2];
+    JsonArray arg;
+    arg << player->objectName() << "kingdom" << real_value;
+    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
+    JsonArray arg2;
+    arg2 << player->objectName() << "kingdom" << kingdom;
+    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
+	
     //更新技能图标上的技能描述
     doNotify(player, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }

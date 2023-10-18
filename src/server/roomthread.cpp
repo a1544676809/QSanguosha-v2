@@ -737,7 +737,6 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
             foreach(AI *ai, room->ais)
                 ai->filterEvent(triggerEvent, target, data);
         }
-
         // pop event stack
         event_stack.pop_back();
     }

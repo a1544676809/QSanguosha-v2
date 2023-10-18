@@ -872,8 +872,8 @@ QGroupBox *GuhuoDialog::createLeft()
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c || !c->isKindOf("BasicCard")) continue;
-            c->setParent(this);
             c->setSkillName(object_name);
+            c->setParent(this);
             layout->addWidget(createButton(c));
         }
     } else if (objectName() == "wuxinghelingshan") {
@@ -882,8 +882,8 @@ QGroupBox *GuhuoDialog::createLeft()
             if (card->objectName().startsWith("_")) continue;
             if (!map.contains(card->objectName()) && !ServerInfo.Extensions.contains("!" + card->getPackage())) {
                 Card *c = Sanguosha->cloneCard(card->objectName());
-                c->setParent(this);
                 c->setSkillName(object_name);
+                c->setParent(this);
                 layout->addWidget(createButton(c));
             }
         }
@@ -892,8 +892,8 @@ QGroupBox *GuhuoDialog::createLeft()
         cards << "slash" << "jink" << "peach" << "analeptic";
         foreach (QString card, cards) {
             Card *c = Sanguosha->cloneCard(card);
-            c->setParent(this);
             c->setSkillName(object_name);
+            c->setParent(this);
             layout->addWidget(createButton(c));
         }
     } else if (objectName() == "fengying") {
@@ -902,8 +902,8 @@ QGroupBox *GuhuoDialog::createLeft()
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c || !c->isKindOf("BasicCard")) continue;
-            c->setParent(this);
             c->setSkillName(object_name);
+            c->setParent(this);
             layout->addWidget(createButton(c));
         }
     } else if (objectName() == "tenyeargue") {
@@ -912,30 +912,31 @@ QGroupBox *GuhuoDialog::createLeft()
             if (card->objectName().startsWith("_")) continue;
             if (!map.contains(card->objectName()) && !ServerInfo.Extensions.contains("!" + card->getPackage())) {
                 Card *c = Sanguosha->cloneCard(card->objectName());
-                c->setParent(this);
                 c->setSkillName(object_name);
+                c->setParent(this);
                 layout->addWidget(createButton(c));
             }
         }
     } else {
         QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
         foreach (const Card *card, cards) {
-            if (card->objectName().startsWith("_")) continue;
-            if (card->getTypeId() == Card::TypeBasic && !map.contains(card->objectName())
-                && !ServerInfo.Extensions.contains("!" + card->getPackage())
-                && !(slash_combined && map.contains("slash") && card->objectName().contains("slash"))) {
-                Card *c = Sanguosha->cloneCard(card->objectName());
-                c->setParent(this);
-                c->setSkillName(object_name);
-                layout->addWidget(createButton(c));
-
-                if (!slash_combined && card->objectName() == "slash"
-                    && !ServerInfo.Extensions.contains("!maneuvering")) {
-                    Card *c2 = Sanguosha->cloneCard(card->objectName());
-                    c2->setParent(this);
-                    c2->setSkillName(object_name);
-                    layout->addWidget(createButton(c2));
-                }
+            if (card->objectName().startsWith("_")
+			|| card->getTypeId() != Card::TypeBasic
+			|| map.contains(card->objectName())
+			|| ServerInfo.Extensions.contains("!" + card->getPackage())
+			|| (slash_combined && map.contains("slash"))) continue;
+			
+			Card *c = Sanguosha->cloneCard(card->objectName());
+			if (!c) continue;
+			c->setSkillName(object_name);
+			c->setParent(this);
+			layout->addWidget(createButton(c));
+			if (!slash_combined && card->objectName() == "slash"&& !map.contains("normal_slash")) {
+				Card *c2 = Sanguosha->cloneCard(card->objectName());
+				c2->setObjectName("normal_slash");
+				c2->setSkillName(object_name);
+				c2->setParent(this);
+				layout->addWidget(createButton(c2));
             }
         }
     }
@@ -965,8 +966,8 @@ QGroupBox *GuhuoDialog::createRight()
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c || !c->isKindOf("TrickCard")) continue;
-            c->setParent(this);
             c->setSkillName(object_name);
+            c->setParent(this);
             QVBoxLayout *layout;
             if (c->isKindOf("DelayedTrick"))
                 layout = layout3;
@@ -982,8 +983,8 @@ QGroupBox *GuhuoDialog::createRight()
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c || !c->isKindOf("TrickCard")) continue;
-            c->setParent(this);
             c->setSkillName(object_name);
+            c->setParent(this);
             QVBoxLayout *layout;
             if (c->isKindOf("DelayedTrick"))
                 layout = layout3;
@@ -1019,14 +1020,14 @@ QGroupBox *GuhuoDialog::createRight()
         if (objectName().endsWith("jingong")) {
             Card *c = Sanguosha->cloneCard("__meirenji");
             if (c) {
-                c->setParent(this);
                 c->setSkillName(object_name);
+                c->setParent(this);
                 layout1->addWidget(createButton(c));
             }
             Card *c2 = Sanguosha->cloneCard("__xiaolicangdao");
             if (c2) {
-                c2->setParent(this);
                 c2->setSkillName(object_name);
+                c2->setParent(this);
                 layout1->addWidget(createButton(c2));
             }
 
@@ -1051,25 +1052,13 @@ QGroupBox *GuhuoDialog::createRight()
 
 QAbstractButton *GuhuoDialog::createButton(const Card *card)
 {
-    if (card->objectName() == "slash" && map.contains(card->objectName()) && !map.contains("normal_slash")) {
-        QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate("normal_slash"));
-        button->setObjectName("normal_slash");
-        button->setToolTip(card->getDescription());
+	QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(card->objectName()));
+	button->setObjectName(card->objectName());
+	button->setToolTip(card->getDescription());
 
-        map.insert("normal_slash", card);
-        group->addButton(button);
-
-        return button;
-    } else {
-        QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(card->objectName()));
-        button->setObjectName(card->objectName());
-        button->setToolTip(card->getDescription());
-
-        map.insert(card->objectName(), card);
-        group->addButton(button);
-
-        return button;
-    }
+	map.insert(card->objectName(), card);
+	group->addButton(button);
+	return button;
 }
 
 GuhuoCard::GuhuoCard()

@@ -261,6 +261,8 @@ private:
     Dashboard *dashboard;
     TablePile *m_tablePile;
     QMainWindow *main_window;
+    // re-layout attempts
+    bool game_started;
     QSanButton *ok_button, *cancel_button, *discard_button;
     QSanButton *trust_button;
     QMenu *miscellaneous_menu, *change_general_menu;
@@ -385,8 +387,6 @@ private:
     EffectAnimation *animations;
     bool pindian_success;
 
-    // re-layout attempts
-    bool game_started;
     void _dispersePhotos(QList<Photo *> &photos, QRectF disperseRegion, Qt::Orientation orientation, Qt::Alignment align);
 
     void _cancelAllFocus();

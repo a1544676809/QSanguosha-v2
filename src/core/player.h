@@ -301,7 +301,6 @@ public:
 protected:
     QMap<QString, int> marks;
     QMap<QString, QList<int> > piles;
-    QMap<QString, QStringList> pile_open;
     QStringList acquired_skills;
     QStringList skills;
     QHash<QString, int> history;
@@ -330,6 +329,7 @@ private:
     bool hastreasurearea;
     bool hasjudgearea;
     bool role_shown;
+    QMap<QString, QStringList> pile_open;
 
     QList<int> judging_area;
     QMultiHash<const Player *, int> fixed_distance;

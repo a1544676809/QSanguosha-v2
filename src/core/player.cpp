@@ -209,14 +209,11 @@ int Player::getAttackRange(bool include_weapon) const
     if (hasFlag("InfinityAttackRange") || getMark("InfinityAttackRange") > 0)
         return 1000;
 
-    //include_weapon = include_weapon && weapon != NULL;
-
     int fixeddis = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (fixeddis > 0)
+    if (fixeddis >= 0)
         return fixeddis;
 
-    int original_range = 1, weapon_range = 0;
-    bool has_weapon = false;
+    int original_range = 1;
 
     if (hasSkill("benshi"))
         include_weapon = false;
@@ -225,8 +222,7 @@ int Player::getAttackRange(bool include_weapon) const
         if (weapon) {
             const Weapon *card = qobject_cast<const Weapon *>(weapon->getRealCard());
             Q_ASSERT(card);
-            weapon_range = card->getRange();
-            has_weapon = true;
+            original_range = card->getRange();
         }
 
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
@@ -234,8 +230,7 @@ int Player::getAttackRange(bool include_weapon) const
 
         foreach (const Weapon *card, weapons) {
             if (view_as_equips.contains(card->objectName()) || view_as_equips.contains(card->getClassName())) {
-                weapon_range = qMax(weapon_range, card->getRange());
-                has_weapon = true;
+                original_range = qMax(original_range, card->getRange());
             } else {
                 foreach (const Skill *skill, getSkillList(false, false)) {
                     if (!skill->inherits("ViewAsEquipSkill") || !hasSkill(skill)) continue;
@@ -243,8 +238,7 @@ int Player::getAttackRange(bool include_weapon) const
                     if (!vaes) continue;
                     if (vaes->viewAsEquip(this).split(",").contains(card->objectName()) ||
                             vaes->viewAsEquip(this).split(",").contains(card->getClassName())) {
-                        weapon_range = qMax(weapon_range, card->getRange());
-                        has_weapon = true;
+                        original_range = qMax(original_range, card->getRange());
                         break;
                     }
                 }
@@ -252,15 +246,9 @@ int Player::getAttackRange(bool include_weapon) const
         }
     }
 
-    if (has_weapon)
-        original_range = weapon_range;
+    original_range += Sanguosha->correctAttackRange(this, include_weapon, false);
 
-    int real_range = original_range + Sanguosha->correctAttackRange(this, include_weapon, false);
-
-    //if (real_range < 0)
-        //real_range = 0;
-
-    return real_range;
+    return qMax(original_range, 0);
 }
 
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
@@ -296,23 +284,20 @@ bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chen
 {
     int distance_fix = 0;
 
-    if (getWeapon() && card_ids.contains(getWeapon()->getEffectiveId())) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
-        distance_fix += weapon->getRange() - getAttackRange(false);
+    if (weapon && card_ids.contains(weapon->getEffectiveId())) {
+        const Weapon *w = qobject_cast<const Weapon *>(weapon->getRealCard());
+        distance_fix += w->getRange() - getAttackRange(false);
     }
-    if (getOffensiveHorse() && card_ids.contains(getOffensiveHorse()->getEffectiveId())) {
-        const Horse *OffensiveHorse = qobject_cast<const Horse *>(getOffensiveHorse()->getRealCard());
-        distance_fix -= OffensiveHorse->getCorrect();
+    if (offensive_horse && card_ids.contains(offensive_horse->getEffectiveId())) {
+        const Horse *oh = qobject_cast<const Horse *>(offensive_horse->getRealCard());
+        distance_fix -= oh->getCorrect();
     }
     return inMyAttackRange(other, distance_fix, chengwu);
 }
 
 void Player::setFixedDistance(const Player *player, int distance)
 {
-    if (distance < 0)
-        fixed_distance.remove(player, -distance);
-    else
-        fixed_distance.insert(player, distance);
+    fixed_distance.insert(player, distance);
 }
 
 void Player::removeFixedDistance(const Player *player, int distance)
@@ -332,10 +317,7 @@ void Player::removeAttackRangePair(const Player *player)
 
 int Player::distanceTo(const Player *other, int distance_fix) const
 {
-    if (other == NULL)
-        return 0;
-
-    if (this == other)
+    if (other == NULL || this == other)
         return 0;
 
     if (hasSkill("zhuiji") && other->getHp() < getHp())
@@ -669,23 +651,17 @@ void Player::removeEquip(WrappedCard *equip)
 bool Player::hasEquip(const Card *card) const
 {
     Q_ASSERT(card != NULL);
-    int weapon_id = -1, armor_id = -1, def_id = -1, off_id = -1, tr_id = -1;
-    if (weapon) weapon_id = weapon->getEffectiveId();
-    if (armor) armor_id = armor->getEffectiveId();
-    if (defensive_horse) def_id = defensive_horse->getEffectiveId();
-    if (offensive_horse) off_id = offensive_horse->getEffectiveId();
-    if (treasure) tr_id = treasure->getEffectiveId();
     QList<int> ids;
     if (card->isVirtualCard())
         ids << card->getSubcards();
     else
         ids << card->getId();
     if (ids.isEmpty()) return false;
-    foreach (int id, ids) {
-        if (id != weapon_id && id != armor_id && id != def_id && id != off_id && id != tr_id)
-            return false;
+    foreach (int id, getEquipsId()) {
+        if (ids.contains(id))
+            return true;
     }
-    return true;
+    return false;
 }
 
 bool Player::hasEquip() const
@@ -788,7 +764,7 @@ bool Player::viewAsEquip(const QString &equip_name) const
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
-    if (getMark("Equips_Nullified_to_Yourself") > 0) return false;
+    if (getMark("Equips_Nullified") || getMark("Weapon_Nullified") > 0) return false;
     if (!alive || (need_area && !hasEquipArea(0))) return false;
     if (!weapon)
         return viewAsEquip(weapon_name);
@@ -802,35 +778,27 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-    if (!tag["Qinggang"].toStringList().isEmpty() || getMark("Armor_Nullified") > 0
-        || getMark("Equips_Nullified_to_Yourself") > 0)
+    if (!alive || !tag["Qinggang"].toStringList().isEmpty() || getMark("Armor_Nullified") || getMark("Equips_Nullified") > 0)
         return false;
 
-    if (armor) {
-        if (armor->isRed() && getMark("&tenyearqianxi+red-Clear") > 0) return false;
-        if (armor->isBlack() && getMark("&tenyearqianxi+black-Clear") > 0) return false;
+    if (armor && getMark("&tenyearqianxi+" + armor->getColorString() + "-Clear") > 0) {
+        return false;
     }
 
-    const Player *current = NULL;
     foreach (const Player *p, getAliveSiblings()) {
-        if (p->getPhase() != Player::NotActive) {
-            current = p;
-            break;
+        if (p->getPhase() != Player::NotActive && p->hasSkill("benxi")) {
+			bool alladj = true;
+			foreach (const Player *p2, p->getAliveSiblings()) {
+				if (p->distanceTo(p2) > 1) {
+					alladj = false;
+					break;
+				}
+			}
+			if (alladj) return false;
         }
     }
-    if (current && current->hasSkill("benxi")) {
-        bool alladj = true;
-        foreach (const Player *p, current->getAliveSiblings()) {
-            if (current->distanceTo(p) != 1) {
-                alladj = false;
-                break;
-            }
-        }
-        if (alladj) return false;
-    }
-
+	
     if (!armor_name.isEmpty()) {
-        if (!alive) return false;
 
         if (!need_area) {
             if (!armor) return false;
@@ -849,7 +817,7 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
         const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
         return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
     } else {
-        if (!alive || !hasEquipArea(1)) return false;
+        if (!hasEquipArea(1)) return false;
         if (armor != NULL) return true;
         foreach (const Skill *skill, getSkillList(false, false)) {
             if (!skill->inherits("ViewAsEquipSkill") || !hasSkill(skill)) continue;
@@ -864,7 +832,7 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
-    if (getMark("Equips_Nullified_to_Yourself") > 0) return false;
+    if (getMark("Equips_Nullified") >0 || getMark("Treasure_Nullified") > 0) return false;
     if (!alive || (need_area && !hasEquipArea(4))) return false;
     if (!treasure)
         return viewAsEquip(treasure_name);
@@ -1080,10 +1048,7 @@ QStringList Player::getMarkNames() const
 bool Player::canSlash(const Player *other, const Card *slash, bool distance_limit,
     int rangefix, const QList<const Player *> &others) const
 {
-    if (other == NULL)
-        return false;
-
-    if (other == this || !other->isAlive())
+    if (other == NULL || !other->isAlive())
         return false;
 
     Slash *newslash = new Slash(Card::NoSuit, 0);
@@ -1108,11 +1073,7 @@ int Player::getCardCount(bool include_equip, bool include_judging) const
 {
     int count = getHandcardNum();
     if (include_equip) {
-        if (weapon) count++;
-        if (armor) count++;
-        if (defensive_horse) count++;
-        if (offensive_horse) count++;
-        if (treasure) count++;
+        count += getEquips().length();
     }
     if (include_judging)
         count += judging_area.length();

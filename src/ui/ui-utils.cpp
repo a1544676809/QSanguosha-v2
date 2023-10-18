@@ -193,7 +193,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
 #error("macro _NEW_PIXEL or _FONT_PIXEL already in use")
 #endif
 #define _NEW_PIXEL(x, y, channel) (newImage[((y) * cols + (x)) * 4 + channel])
-#define _FONT_PIXEL(x, y) (bitmap.buffer[(y) * rowStep + (x)])
+#define _FONT_PIXEL(x, y) (bitmap.buffer[(y) * bitmap.pitch + (x)])
     // we do not do kerning for vertical layout for now
     bool useKerning = ((orient == Qt::Horizontal) && !(align & Qt::AlignJustify));
 
@@ -227,13 +227,8 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
 
         bitmap = slot->bitmap;
         Q_ASSERT(bitmap.pitch == bitmap.width || bitmap.pitch == (bitmap.width - 1) / 8 + 1);
-        bool mono = true;
-        if (bitmap.pitch == bitmap.width)
-            mono = false;
-
         int fontRows = bitmap.rows;
         int fontCols = bitmap.width;
-        int rowStep = bitmap.pitch;
         int tmpYOffset = fontSize.height() - slot->bitmap_top;
         currentY = currentY + tmpYOffset;
 
@@ -253,7 +248,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
                 fontClippedCols = fontCols;
             else
                 fontClippedCols = cols - 1 - currentX;
-            if (!mono) {
+            if (bitmap.pitch == bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;
                     fontPtr++;
@@ -413,15 +408,10 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
         FT_Bitmap bitmap = slot->bitmap;
         int fontRows = bitmap.rows;
         int fontCols = bitmap.width;
-        int rowStep = bitmap.pitch;
         int tmpYOffset = fontSize.height() - slot->bitmap_top;
         currentY = currentY + tmpYOffset;
 
         Q_ASSERT(bitmap.pitch == bitmap.width || bitmap.pitch == (bitmap.width - 1) / 8 + 1);
-        //@todo put it back
-        bool mono = true;
-        if (bitmap.pitch == bitmap.width)
-            mono = false;
         // now paint the bitmap to the new region;
         Q_ASSERT(currentX >= 0 && currentY >= 0);
         for (int y = 0; y < fontRows; y++) {
@@ -431,7 +421,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
 #error("macro _NEW_PIXEL or _FONT_PIXEL already in use")
 #endif
 #define _NEW_PIXEL(x, y, channel) (newImage[((y) * cols + (x)) * 4 + channel])
-#define _FONT_PIXEL(x, y) (bitmap.buffer[(y) * rowStep + (x)])
+#define _FONT_PIXEL(x, y) (bitmap.buffer[(y) * bitmap.pitch + (x)])
             uchar *fontPtr = &_FONT_PIXEL(0, y);
             uchar *imagePtr = &_NEW_PIXEL(currentX, currentY + y, 3);
 #undef _NEW_PIXEL
@@ -441,7 +431,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
                 fontClippedCols = fontCols;
             else
                 fontClippedCols = cols - 1 - currentX;
-            if (!mono) {
+            if (bitmap.pitch == bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;
                     fontPtr++;

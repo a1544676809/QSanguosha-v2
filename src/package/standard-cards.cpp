@@ -982,35 +982,30 @@ Collateral::Collateral(Card::Suit suit, int number)
 
 bool Collateral::isAvailable(const Player *player) const
 {
-    bool canUse = false;
     foreach (const Player *p, player->getAliveSiblings()) {
         if (p->getWeapon()) {
-            canUse = true;
-            break;
+			return SingleTargetTrick::isAvailable(player);
         }
     }
-    return canUse && SingleTargetTrick::isAvailable(player);
+	return false;
 }
 
 bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    return targets.length() == 2;
+    return (targets.length()>1&&targets.length()%2==0);
 }
 
 bool Collateral::targetFilter(const QList<const Player *> &targets,
     const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty()) {
-        // @todo: fix this. We should probably keep the codes here, but change the code in
-        // roomscene such that if it is collateral, then targetFilter's result is overrode
-        Q_ASSERT(targets.length() <= 2);
-        if (targets.length() == 2) return false;
-        const Player *slashFrom = targets[0];
-        /* @todo: develop a new mechanism of filtering targets
-                    to remove the coupling here and to fix the similar bugs caused by TongJi */
+    int collateral_targets = (1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this))*2;
+	if (targets.length()>=collateral_targets)
+		return false;
+	if (targets.length()%2==1) {
         if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
             return false;
-        return slashFrom->canSlash(to_select);
+        const Player *slashFrom = targets[targets.length()-1];
+        return (slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select));
     } else {
         if (!to_select->getWeapon() || to_select == Self)
             return false;
@@ -1025,14 +1020,17 @@ bool Collateral::targetFilter(const QList<const Player *> &targets,
 
 void Collateral::onUse(Room *room, const CardUseStruct &card_use) const
 {
-    Q_ASSERT(card_use.to.length() == 2);
-    ServerPlayer *killer = card_use.to.at(0);
-    ServerPlayer *victim = card_use.to.at(1);
-
+    Q_ASSERT(card_use.to.length()%2==0);
     CardUseStruct new_use = card_use;
-    new_use.to.removeAt(1);
-    killer->tag["collateralVictim"] = QVariant::fromValue(victim);
-
+	int n = 1;
+    foreach (ServerPlayer *p, card_use.to) {
+		if (n%2==1){
+			p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
+		} else {
+			new_use.to.removeOne(p);
+		}
+		n++;
+	}
     SingleTargetTrick::onUse(room, new_use);
 }
 
@@ -1515,16 +1513,7 @@ public:
     {
         int oh_correct = 0, dh_correct = 0;
         const Horse *horse = NULL;
-        /*if (from->getOffensiveHorse() && from->getMark("Equips_Nullified_to_Yourself") == 0) {
-            horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
-            correct += horse->getCorrect();
-        }
-        if (to->getDefensiveHorse() && to->getMark("Equips_Nullified_to_Yourself") == 0) {
-            horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
-            correct += horse->getCorrect();
-        }*/
-
-        if (from->getMark("Equips_Nullified_to_Yourself") == 0) {
+        if (from->getMark("Equips_Nullified")+from->getMark("OffensiveHorse_Nullified")==0) {
             if (from->getOffensiveHorse()) {
                 horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
                 oh_correct = qMin(horse->getCorrect(), oh_correct);
@@ -1551,7 +1540,7 @@ public:
             }
         }
 
-        if (to->getMark("Equips_Nullified_to_Yourself") == 0) {
+        if (to->getMark("Equips_Nullified")+to->getMark("DefensiveHorse_Nullified")==0) {
             if (to->getDefensiveHorse()) {
                 horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
                 dh_correct = qMax(dh_correct, horse->getCorrect());

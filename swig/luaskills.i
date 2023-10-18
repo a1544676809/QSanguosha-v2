@@ -785,7 +785,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
     SWIG_NewPointerObj(l, target, SWIGTYPE_p_Player, 0);
     lua_pushboolean(l, include_weapon);
 
-    int error = lua_pcall(l, 3, 1, 0);
+    int error = lua_pcall(l, 2, 1, 0);
     if (error) {
         Error(l);
         return AttackRangeSkill::getFixed(target, include_weapon);
