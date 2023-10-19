@@ -216,7 +216,7 @@ int Player::getAttackRange(bool include_weapon) const
         return 1000;
 
     int fixeddis = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (fixeddis > 0)
+    if (fixeddis >= 0)
         return fixeddis;
 
     int original_range = 1;
