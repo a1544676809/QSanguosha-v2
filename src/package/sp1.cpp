@@ -2899,46 +2899,44 @@ public:
             }
         } else {
             if (choice == "add") {
-                QStringList tos;
-                foreach(ServerPlayer *t, use.to)
-                    tos.append(t->objectName());
-
-                room->setPlayerProperty(player, "extra_collateral", use.card->toString());
-                room->setPlayerProperty(player, "extra_collateral_current_targets", tos);
+				QStringList tos;
+				tos.append(use.card->toString());
+				foreach (ServerPlayer *t, use.to)
+					tos.append(t->objectName());
+				room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                 room->askForUseCard(player, "@@sheyan!", "@sheyan:" + use.card->objectName());
                 room->setPlayerProperty(player, "extra_collateral", QString());
-                room->setPlayerProperty(player, "extra_collateral_current_targets", QString("+"));
                 room->setCardFlag(use.card, "-sheyan_distance");
 
                 bool extra = false;
-                foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                    if (p->hasFlag("ExtraCollateralTarget")) {
-                        room->setPlayerFlag(p,"-ExtraCollateralTarget");
-                        extra = true;
-                        LogMessage log;
-                        log.type = "#QiaoshuiAdd";
-                        log.from = player;
-                        log.to << p;
-                        log.card_str = use.card->toString();
-                        log.arg = "sheyan";
-                        room->sendLog(log);
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
-                        room->notifySkillInvoked(player, objectName());
-                        room->broadcastSkillInvoke(objectName());
+				ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+				player->tag.remove("ExtraCollateralTarget");
+				if (p) {
+					room->setPlayerFlag(p,"-ExtraCollateralTarget");
+					extra = true;
+					LogMessage log;
+					log.type = "#QiaoshuiAdd";
+					log.from = player;
+					log.to << p;
+					log.card_str = use.card->toString();
+					log.arg = "sheyan";
+					room->sendLog(log);
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+					room->notifySkillInvoked(player, objectName());
+					room->broadcastSkillInvoke(objectName());
 
-                        use.to.append(p);
-                        room->sortByActionOrder(use.to);
-                        ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-                        if (victim) {
-                            LogMessage log;
-                            log.type = "#CollateralSlash";
-                            log.from = player;
-                            log.to << victim;
-                            room->sendLog(log);
-                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-                        }
-                    }
-                }
+					use.to.append(p);
+					room->sortByActionOrder(use.to);
+					ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
+					if (victim) {
+						LogMessage log;
+						log.type = "#CollateralSlash";
+						log.from = player;
+						log.to << victim;
+						room->sendLog(log);
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
+					}
+				}
 
                 if (!extra) {
                     ServerPlayer *target = ava.at(qrand() % ava.length());
@@ -5552,23 +5550,15 @@ public:
             target = room->askForPlayerChosen(player, ava, objectName(), "@yidian-invoke:" + name, true);
             player->tag.remove("YidianData");
         } else {
-            QStringList tos;
-            foreach(ServerPlayer *t, use.to)
-                tos.append(t->objectName());
-
-            room->setPlayerProperty(player, "extra_collateral", use.card->toString());
-            room->setPlayerProperty(player, "extra_collateral_current_targets", tos.join("+"));
+			QStringList tos;
+			tos.append(use.card->toString());
+			foreach (ServerPlayer *t, use.to)
+				tos.append(t->objectName());
+			room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
             room->askForUseCard(player, "@@yidian", "@yidian:" + name);
             room->setPlayerProperty(player, "extra_collateral", QString());
-            room->setPlayerProperty(player, "extra_collateral_current_targets", QString("+"));
-
-            foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasFlag("ExtraCollateralTarget")) {
-                    room->setPlayerFlag(p,"-ExtraCollateralTarget");
-                    target = p;
-                    break;
-                }
-            }
+			target = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+			player->tag.remove("ExtraCollateralTarget");
         }
         if (!target) return false;
         LogMessage log;

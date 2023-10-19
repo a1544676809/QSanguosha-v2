@@ -3071,21 +3071,15 @@ public:
                     if (!use.card->isKindOf("Collateral"))
                         extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
                     else {
-                        QStringList tos;
-                        foreach(ServerPlayer *t, use.to)
-                            tos.append(t->objectName());
-                        room->setPlayerProperty(jianyong, "extra_collateral", use.card->toString());
-                        room->setPlayerProperty(jianyong, "extra_collateral_current_targets", tos.join("+"));
+						QStringList tos;
+						tos.append(use.card->toString());
+						foreach (ServerPlayer *t, use.to)
+							tos.append(t->objectName());
+						room->setPlayerProperty(jianyong, "extra_collateral", tos);
                         room->askForUseCard(jianyong, "@@mobileqiaoshui!", "@qiaoshui-add:::collateral");
                         room->setPlayerProperty(jianyong, "extra_collateral", QString());
-                        room->setPlayerProperty(jianyong, "extra_collateral_current_targets", QString("+"));
-                        foreach (ServerPlayer *p, room->getOtherPlayers(jianyong)) {
-                            if (p->hasFlag("ExtraCollateralTarget")) {
-                                p->setFlags("-ExtraCollateralTarget");
-                                extra = p;
-                                break;
-                            }
-                        }
+                        extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+						jianyong->tag.remove("ExtraCollateralTarget");
                         if (extra == NULL) {
                             extra = available_targets.at(qrand() % available_targets.length());
                             QList<ServerPlayer *> victims;

@@ -165,6 +165,7 @@ public:
     virtual QString getSubtype() const;
 
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
 };
 
 class Collateral : public SingleTargetTrick
@@ -175,7 +176,7 @@ public:
     Q_INVOKABLE Collateral(Card::Suit suit, int number);
     bool isAvailable(const Player *player) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     void onUse(Room *room, const CardUseStruct &card_use) const;
     void onEffect(const CardEffectStruct &effect) const;
 

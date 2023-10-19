@@ -1044,7 +1044,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         int new_hp = damage.to->getHp() - damage.damage;
         int lose_hujia = damage.ignore_hujia ? 0 : qMin(damage.to->getHujia(), damage.damage);
         new_hp += lose_hujia;
-
+/*
         QString change_str = QString("%1:%2").arg(damage.to->objectName()).arg(-damage.damage);
         switch (damage.nature) {
         case DamageStruct::Fire: change_str.append("F"); break;
@@ -1053,7 +1053,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         case DamageStruct::Poison: change_str.append("P"); break;
         default: break;
         }  //这一段有啥用？
-
+*/
         JsonArray arg;
         arg << damage.to->objectName() << -damage.damage << damage.nature;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
@@ -1067,9 +1067,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (damage.nature != DamageStruct::Normal && player->isChained()) {
             room->setPlayerChained(player);
             if (!damage.chain) {
-                int n = room->getTag("is_chained").toInt();  //AI里用到了这个tag，所以暂时保留
-                n++;
-                room->setTag("is_chained", n);
                 damage.tips << "need_chain_damage";
                 data = QVariant::fromValue(damage);
             }
@@ -1090,10 +1087,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (damage.tips.contains("need_chain_damage") && !damage.tips.contains("not_need_chain_damage")) {
             if (damage.nature != DamageStruct::Normal && !damage.chain) {
                 // iron chain effect
-                int n = room->getTag("is_chained").toInt();  //AI里用到了这个tag，所以暂时保留
-                n--;
-                room->setTag("is_chained", qMax(0, n));
-
+				
                 QList<ServerPlayer *> chained_players;
                 if (room->getCurrent()->isDead())
                     chained_players = room->getOtherPlayers(room->getCurrent());

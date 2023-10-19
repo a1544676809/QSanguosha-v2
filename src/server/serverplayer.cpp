@@ -1823,9 +1823,6 @@ void ServerPlayer::throwEquipArea(int i)
 
 void ServerPlayer::throwEquipArea(QList<int> list)
 {
-    foreach (int i, list) {
-        Q_ASSERT(i > -1 && i < 5);
-    }
 
     QVariantList newlist;
     DummyCard *card = new DummyCard;
@@ -1937,9 +1934,6 @@ void ServerPlayer::obtainEquipArea(int i)
 
 void ServerPlayer::obtainEquipArea(QList<int> list)
 {
-    foreach (int i, list) {
-        Q_ASSERT(i > -1 && i < 5);
-    }
 
     QVariantList newlist;
     foreach (int i, list) {

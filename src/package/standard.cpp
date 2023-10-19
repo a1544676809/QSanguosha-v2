@@ -359,6 +359,14 @@ bool SingleTargetTrick::targetFilter(const QList<const Player *> &, const Player
     return true;
 }
 
+bool SingleTargetTrick::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self,
+    int &maxVotes) const
+{
+    bool canSelect = targetFilter(targets, to_select, Self);
+    maxVotes = canSelect ? 1 : 0;
+    return canSelect;
+}
+
 DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
     : TrickCard(suit, number), movable(movable)
 {

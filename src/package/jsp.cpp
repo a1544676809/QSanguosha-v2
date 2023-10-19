@@ -99,6 +99,21 @@ public:
     }
 };
 
+class Zhuiji : public DistanceSkill
+{
+public:
+    Zhuiji() : DistanceSkill("zhuiji")
+    {
+    }
+
+    int getFixed(const Player *from, const Player *to) const
+    {
+        if (from->hasSkill(this) && to->getHp()<from->getHp())
+            return 1;
+        return 0;
+    }
+};
+
 class CihuaiVS : public ZeroCardViewAsSkill
 {
 public:
@@ -694,7 +709,7 @@ JSPPackage::JSPPackage()
     jsp_sunshangxiang->addSkill(new Fanxiang);
 
     General *jsp_machao = new General(this, "jsp_machao", "qun"); // JSP 002
-    jsp_machao->addSkill(new Skill("zhuiji", Skill::Compulsory));
+    jsp_machao->addSkill(new Zhuiji);
     jsp_machao->addSkill(new Cihuai);
 
     General *jsp_guanyu = new General(this, "jsp_guanyu", "wei"); // JSP 003

@@ -796,20 +796,6 @@ public:
     }
 };
 
-class NosMiejiViewAsSkill : public ZeroCardViewAsSkill
-{
-public:
-    NosMiejiViewAsSkill() : ZeroCardViewAsSkill("nosmieji")
-    {
-        response_pattern = "@@nosmieji";
-    }
-
-    const Card *viewAs() const
-    {
-        return new ExtraCollateralCard;
-    }
-};
-
 class NosMiejiForExNihiloAndCollateral : public TriggerSkill
 {
 public:
@@ -817,47 +803,21 @@ public:
     {
         events << PreCardUsed;
         frequency = Compulsory;
-        view_as_skill = new NosMiejiViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isBlack() && (use.card->isKindOf("ExNihilo") || use.card->isKindOf("Collateral"))) {
+        if (use.card->isBlack() && use.card->isNDTrick()) {
+			int et = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, player, use.card);
+			if (use.to.length()>=et) return false;
             QList<ServerPlayer *> targets;
-            ServerPlayer *extra = NULL;
-            if (use.card->isKindOf("ExNihilo")) {
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (!use.to.contains(p) && !room->isProhibited(player, p, use.card))
-                        targets << p;
+            foreach (ServerPlayer *p, room->getAlivePlayers()) {
+                if (!use.to.contains(p) && player->canUse(use.card, p))
+                    targets << p;
                 }
-                if (targets.isEmpty()) return false;
-                extra = room->askForPlayerChosen(player, targets, objectName(), "@qiaoshui-add:::" + use.card->objectName(), true);
-            } else if (use.card->isKindOf("Collateral")) {
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                    if (use.card->targetFilter(QList<const Player *>(), p, player))
-                        targets << p;
-                }
-                if (targets.isEmpty()) return false;
-
-                QStringList tos;
-                foreach(ServerPlayer *t, use.to)
-                    tos.append(t->objectName());
-                room->setPlayerProperty(player, "extra_collateral", use.card->toString());
-                room->setPlayerProperty(player, "extra_collateral_current_targets", tos.join("+"));
-                bool used = room->askForUseCard(player, "@@nosmieji", "@qiaoshui-add:::collateral");
-                room->setPlayerProperty(player, "extra_collateral", QString());
-                room->setPlayerProperty(player, "extra_collateral_current_targets", QString());
-                if (!used) return false;
-                foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                    if (p->hasFlag("ExtraCollateralTarget")) {
-                        p->setFlags("-ExtraCollateralTarget");
-                        extra = p;
-                        break;
-                    }
-                }
-            }
+            if (targets.isEmpty()) return false;
+            ServerPlayer *extra = room->askForPlayerChosen(player, targets, objectName(), "@qiaoshui-add:::" + use.card->objectName(), true);
             if (!extra) return false;
             room->broadcastSkillInvoke(objectName());
             use.to.append(extra);

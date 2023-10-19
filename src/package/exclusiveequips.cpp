@@ -173,7 +173,7 @@ class ShuibojianSkill : public WeaponSkill
 public:
     ShuibojianSkill() : WeaponSkill("_shuibojian")
     {
-        events << PreCardUsed << CardsMoveOneTime;
+        events << PreCardUsed;
         view_as_skill = new ShuibojianVS;
     }
 
@@ -188,10 +188,60 @@ public:
             if (!room->hasCurrent()) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             int n = player->getMark("_shuibojian-Clear");
-            if (n >= 2) return false;
+            if (n >= 2 || use.to.isEmpty()) return false;
             if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
-                if (use.card->isKindOf("Nullification")) return false;
-                if (!use.card->isKindOf("Collateral")) {
+				if (use.card->isKindOf("Collateral")) {
+                    for (int i = 1; i <= n; i++) {
+                        bool canextra = false;
+                        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+                            if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
+                            if (use.card->targetFilter(QList<const Player *>(), p, player)) {
+                                canextra = true;
+                                break;
+                            }
+                        }
+                        if (canextra == false) break;
+						QStringList tos;
+						tos.append(use.card->toString());
+						foreach (ServerPlayer *t, use.to)
+							tos.append(t->objectName());
+						room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
+                        room->setPlayerFlag(player, "_shuibojian_now_use_collateral");
+                        room->askForUseCard(player, "@@_shuibojian", "@_shuibojian:" + use.card->objectName());
+                        room->setPlayerFlag(player, "-_shuibojian_now_use_collateral");
+                        room->setPlayerProperty(player, "extra_collateral", QString());
+						ServerPlayer *extra = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+						player->tag.remove("ExtraCollateralTarget");
+						if (extra) {
+							room->setEmotion(player, "weapon/_shuibojian");
+							room->addPlayerMark(player, "_shuibojian-Clear");
+							room->setPlayerFlag(extra, "-ExtraCollateralTarget");
+							LogMessage log;
+							log.type = "#QiaoshuiAdd";
+							log.from = player;
+							log.to << extra;
+							log.card_str = use.card->toString();
+							log.arg = "_shuibojian";
+							room->sendLog(log);
+							room->notifySkillInvoked(player, "_shuibojian");
+							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
+							
+							use.to.append(extra);
+							ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();
+							Q_ASSERT(victim != NULL);
+							if (victim) {
+								LogMessage log;
+								log.type = "#CollateralSlash";
+								log.from = player;
+								log.to << victim;
+								room->sendLog(log);
+								room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, extra->objectName(), victim->objectName());
+							}
+						}
+                        room->sortByActionOrder(use.to);
+                        data = QVariant::fromValue(use);
+                    }
+                }else{
                     bool canextra = false;
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
                         if (use.card->isKindOf("AOE") && p == player) continue;
@@ -240,81 +290,6 @@ public:
 
                     room->sortByActionOrder(use.to);
                     data = QVariant::fromValue(use);
-                } else if (use.card->isKindOf("Collateral")) {
-                    for (int i = 1; i <= n; i++) {
-                        bool canextra = false;
-                        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                            if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                            if (use.card->targetFilter(QList<const Player *>(), p, player)) {
-                                canextra = true;
-                                break;
-                            }
-                        }
-                        if (canextra == false) break;
-                        QStringList toss;
-                        QString tos;
-                        foreach(ServerPlayer *t, use.to)
-                            toss.append(t->objectName());
-                        tos = toss.join("+");
-                        room->setPlayerProperty(player, "extra_collateral", use.card->toString());
-                        room->setPlayerProperty(player, "extra_collateral_current_targets", tos);
-                        room->setPlayerFlag(player, "_shuibojian_now_use_collateral");
-                        room->askForUseCard(player, "@@_shuibojian", "@_shuibojian:" + use.card->objectName());
-                        room->setPlayerFlag(player, "-_shuibojian_now_use_collateral");
-                        room->setPlayerProperty(player, "extra_collateral", QString());
-                        room->setPlayerProperty(player, "extra_collateral_current_targets", QString());
-                        foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                            if (p->hasFlag("ExtraCollateralTarget")) {
-                                room->setEmotion(player, "weapon/_shuibojian");
-                                room->addPlayerMark(player, "_shuibojian-Clear");
-                                room->setPlayerFlag(p, "-ExtraCollateralTarget");
-                                LogMessage log;
-                                log.type = "#QiaoshuiAdd";
-                                log.from = player;
-                                log.to << p;
-                                log.card_str = use.card->toString();
-                                log.arg = "_shuibojian";
-                                room->sendLog(log);
-                                room->notifySkillInvoked(player, "_shuibojian");
-                                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
-
-                                use.to.append(p);
-                                ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-                                Q_ASSERT(victim != NULL);
-                                if (victim) {
-                                    LogMessage log;
-                                    log.type = "#CollateralSlash";
-                                    log.from = player;
-                                    log.to << victim;
-                                    room->sendLog(log);
-                                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-                                }
-                            }
-                        }
-                        room->sortByActionOrder(use.to);
-                        data = QVariant::fromValue(use);
-                    }
-                }
-            }
-        } else if (player->hasFlag("_shuibojianRecover")) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from != player || !move.from_places.contains(Player::PlaceEquip))
-                return false;
-            for (int i = 0; i < move.card_ids.size(); i++) {
-                if (move.from_places[i] != Player::PlaceEquip) continue;
-                const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
-                    player->setFlags("-_shuibojianRecover");
-                    if (player->isWounded()) {
-                        LogMessage log;
-                        log.type = "#TriggerEquipSkill";
-                        log.from = player;
-                        log.arg = objectName();
-                        room->sendLog(log);
-                        room->notifySkillInvoked(player, "_shuibojian");
-                        room->setEmotion(player, "weapon/_shuibojian");
-                    }
-                    room->recover(player, RecoverStruct(NULL, card, 1, objectName()));
                 }
             }
         }
@@ -330,8 +305,19 @@ Shuibojian::Shuibojian(Suit suit, int number)
 
 void Shuibojian::onUninstall(ServerPlayer *player) const
 {
-    if (player->isAlive() && player->hasWeapon(objectName(), false))
-        player->setFlags("_shuibojianRecover");
+    if (player->isAlive() && player->hasWeapon(objectName(), false)){
+		Room *room = player->getRoom();
+		if (player->isWounded()) {
+			LogMessage log;
+			log.type = "#TriggerEquipSkill";
+			log.from = player;
+			log.arg = objectName();
+			room->sendLog(log);
+			room->notifySkillInvoked(player, "_shuibojian");
+			room->setEmotion(player, "weapon/_shuibojian");
+		}
+		room->recover(player, RecoverStruct(NULL, this, 1, objectName()));
+	}
 }
 
 class HunduwanbiSkill : public WeaponSkill

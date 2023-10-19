@@ -1607,15 +1607,20 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
     return NULL;
 }
 
-int Engine::correctDistance(const Player *from, const Player *to) const
+int Engine::correctDistance(const Player *from, const Player *to, bool fixed) const
 {
-    int correct = 0;
-
-    foreach (const DistanceSkill *skill, distance_skills) {
-        correct += skill->getCorrect(from, to);
-    }
-
-    return correct;
+	int correct = 0;
+	if (fixed){
+		foreach (const DistanceSkill *skill, distance_skills) {
+            int f = skill->getFixed(from, to);
+            if (f > correct) correct = f;
+		}
+	}else{
+		foreach (const DistanceSkill *skill, distance_skills) {
+			correct += skill->getCorrect(from, to);
+		}
+	}
+	return correct;
 }
 
 int Engine::correctMaxCards(const Player *target, bool fixed) const

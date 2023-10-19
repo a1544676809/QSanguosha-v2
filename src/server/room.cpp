@@ -138,26 +138,24 @@ QList<ServerPlayer *> Room::getPlayers() const
 QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 {
     QList<ServerPlayer *> count_players = m_players;
-    if (current == NULL)
-        return count_players;
+	
+    if (!current) return count_players;
 
-    ServerPlayer *starter = current;
-    int index = count_players.indexOf(starter);
-    if (index == -1)
-        return count_players;
+    int index = count_players.indexOf(current);
+    if (index < 0) return count_players;
 
     QList<ServerPlayer *> all_players;
+	
     for (int i = index; i < count_players.length(); i++) {
         if (include_dead || count_players[i]->isAlive())
             all_players << count_players[i];
     }
-
     for (int i = 0; i < index; i++) {
         if (include_dead || count_players[i]->isAlive())
             all_players << count_players[i];
     }
 
-    if (current->getPhase() == Player::NotActive && all_players.contains(current)) {
+    if (current->getPhase() == Player::NotActive) {
         all_players.removeOne(current);
         all_players.append(current);
     }
@@ -167,12 +165,10 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 
 QList<ServerPlayer *> Room::getOtherPlayers(ServerPlayer *except, bool include_dead) const
 {
-    QList<ServerPlayer *> other_players;
-    if (!include_dead)
-        other_players = getAlivePlayers();
-    else
+    QList<ServerPlayer *> other_players = m_alivePlayers;
+    if (include_dead)
         other_players = getAllPlayers(true);
-    //if (except && (except->isAlive() || include_dead))
+	
     if (except && other_players.contains(except))
         other_players.removeOne(except);
     if (!other_players.isEmpty())
@@ -4445,13 +4441,11 @@ void Room::damage(const DamageStruct &data)
 
             thread->trigger(PreDamageDone, this, damage_data.to, qdata);
             
-            if (damage_data.from != NULL) {
+            if (damage_data.from) {
                 int d = qdata.value<DamageStruct>().damage;
-                int f = damage_data.from->getMark("damage_point_round");
-                setPlayerMark(damage_data.from, "damage_point_round", d + f);
+                addPlayerMark(damage_data.from, "damage_point_round", d);
                 if (damage_data.from->getPhase() == Player::Play) {
-                    f = damage_data.from->getMark("damage_point_play_phase");
-                    setPlayerMark(damage_data.from, "damage_point_play_phase", d + f);
+                    addPlayerMark(damage_data.from, "damage_point_play_phase", d);
                 }
                 if (damage_data.from != damage_data.to)
                     addPlayerMark(damage_data.from, "damage_point_turn-Clear", d);
@@ -5372,9 +5366,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QStrin
 void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n, bool forceMoveVisible)
 {
     Q_ASSERT(!card_ids.isEmpty());
-    foreach (int id, card_ids) {
-        Q_ASSERT(id >= 0);
-    }
+	
     int length = getDrawPile().length();
     if (n <= 0) n = (qrand() % length) + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
@@ -5475,9 +5467,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible)
 {
     Q_ASSERT(!card_ids.isEmpty());
-    foreach (int id, card_ids) {
-        Q_ASSERT(id >= 0);
-    }
 
     if (getDrawPile().isEmpty()) {
         DummyCard *dummy = new DummyCard;
@@ -7559,9 +7548,7 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
 
     move1.card_ids.append(card->getEffectiveId());
     int reasonType = exchange ? CardMoveReason::S_REASON_OVERRIDE : CardMoveReason::S_REASON_JUDGEDONE;
-    CardMoveReason reason(reasonType,
-        player->objectName(),
-        exchange ? skill_name : QString(), QString());
+    CardMoveReason reason(reasonType, player->objectName(), exchange ? skill_name : QString(), QString());
     if (rebyre)
         reason.m_extraData = QVariant::fromValue(rebyre);
     CardsMoveStruct move2(QList<int>(),

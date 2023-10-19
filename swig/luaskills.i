@@ -51,6 +51,7 @@ public:
     DistanceSkill(const QString &name);
 
     virtual int getCorrect(const Player *from, const Player *to) const = 0;
+    virtual int getFixed(const Player *from, const Player *to) const;
 };
 
 class MaxCardsSkill: public Skill {

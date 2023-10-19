@@ -596,6 +596,16 @@ DistanceSkill::DistanceSkill(const QString &name)
 {
 }
 
+int DistanceSkill::getCorrect(const Player *, const Player *) const
+{
+    return 0;
+}
+
+int DistanceSkill::getFixed(const Player *, const Player *) const
+{
+    return 0;
+}
+
 MaxCardsSkill::MaxCardsSkill(const QString &name)
     : Skill(name, Skill::Compulsory)
 {

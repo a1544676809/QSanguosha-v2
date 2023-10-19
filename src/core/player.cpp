@@ -216,7 +216,7 @@ int Player::getAttackRange(bool include_weapon) const
         return 1000;
 
     int fixeddis = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (fixeddis > 0)
+    if (fixeddis >= 0)
         return fixeddis;
 
     int original_range = 1;
@@ -323,9 +323,10 @@ int Player::distanceTo(const Player *other, int distance_fix) const
 {
     if (other == NULL || this == other)
         return 0;
-
-    if (hasSkill("zhuiji") && other->getHp() < getHp())
-        return 1;
+	
+	int right = Sanguosha->correctDistance(this, other, true);
+	if (right>0) return right;
+	
     if (hasSkills("newzhuiji|olnewzhuiji") && other->getHp() <= getHp())
         return 1;
 
@@ -342,17 +343,15 @@ int Player::distanceTo(const Player *other, int distance_fix) const
         return mark;
 
     if (fixed_distance.contains(other)) {
-        QList<int> distance_list = fixed_distance.values(other);
         int min = 10000;
-        foreach (int d, distance_list) {
+        foreach (int d, fixed_distance.values(other)) {
             if (min > d)
                 min = d;
         }
-
         return min;
     }
 
-    int right = qAbs(seat - other->seat);
+    right = qAbs(seat - other->seat);
     int distance = qMin(aliveCount() - right, right);
 
     distance += Sanguosha->correctDistance(this, other);

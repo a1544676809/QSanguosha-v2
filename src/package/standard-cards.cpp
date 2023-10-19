@@ -978,26 +978,27 @@ bool Collateral::isAvailable(const Player *player) const
 	return false;
 }
 
-bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+bool Collateral::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
 {
-    return (targets.length()>1&&targets.length()%2==0);
-}
-
-bool Collateral::targetFilter(const QList<const Player *> &targets,
-    const Player *to_select, const Player *Self) const
-{
-    int collateral_targets = (1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this))*2;
-	if (targets.length()>=collateral_targets)
+    int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	if (targets.length()>=collateral_targets*2)
 		return false;
 	if (targets.length()%2==1) {//感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
         if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
             return false;
         const Player *slashFrom = targets[targets.length()-1];
-        return slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select);
+        if (slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select))
+			maxVotes = collateral_targets;
     } else {
-		return to_select->getWeapon()&&to_select!=Self;
+		if (to_select->getWeapon()&&to_select!=Self)
+			maxVotes = collateral_targets;
     }
     return false;
+}
+
+bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return (targets.length()>1&&targets.length()%2==0);
 }
 
 void Collateral::onUse(Room *room, const CardUseStruct &card_use) const

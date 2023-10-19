@@ -2018,44 +2018,40 @@ public:
                     }
                     if (canextra == false) break;
 
-                    QStringList toss;
-                    QString tos;
-                    foreach(ServerPlayer *t, use.to)
-                        toss.append(t->objectName());
-                    tos = toss.join("+");
-                    room->setPlayerProperty(player, "extra_collateral", use.card->toString());
-                    room->setPlayerProperty(player, "extra_collateral_current_targets", tos);
-                    room->setPlayerFlag(player, "jieyingh_now_use_collateral");
+					QStringList tos;
+					tos.append(use.card->toString());
+					foreach (ServerPlayer *t, use.to)
+						tos.append(t->objectName());
+					room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
+					room->setPlayerFlag(player, "jieyingh_now_use_collateral");
                     room->askForUseCard(player, "@@jieyingh", "@jieyingh:" + use.card->objectName());
                     room->setPlayerFlag(player, "-jieyingh_now_use_collateral");
                     room->setPlayerProperty(player, "extra_collateral", QString());
-                    room->setPlayerProperty(player, "extra_collateral_current_targets", QString());
 
-                    foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                        if (p->hasFlag("ExtraCollateralTarget")) {
-                            room->setPlayerFlag(p,"-ExtraCollateralTarget");
-                            LogMessage log;
-                            log.type = "#QiaoshuiAdd";
-                            log.from = player;
-                            log.to << p;
-                            log.card_str = use.card->toString();
-                            log.arg = "jieyingh";
-                            room->sendLog(log);
-                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+					ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+					player->tag.remove("ExtraCollateralTarget");
+					if (p) {
+						LogMessage log;
+						log.type = "#QiaoshuiAdd";
+						log.from = player;
+						log.to << p;
+						log.card_str = use.card->toString();
+						log.arg = "jieyingh";
+						room->sendLog(log);
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 
-                            use.to.append(p);
-                            ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-                            Q_ASSERT(victim != NULL);
-                            if (victim) {
-                                LogMessage log;
-                                log.type = "#CollateralSlash";
-                                log.from = player;
-                                log.to << victim;
-                                room->sendLog(log);
-                                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-                            }
-                        }
-                    }
+						use.to.append(p);
+						ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
+						Q_ASSERT(victim != NULL);
+						if (victim) {
+							LogMessage log;
+							log.type = "#CollateralSlash";
+							log.from = player;
+							log.to << victim;
+							room->sendLog(log);
+							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
+						}
+					}
                     room->sortByActionOrder(use.to);
                     data = QVariant::fromValue(use);
                 }
