@@ -2927,15 +2927,6 @@ public:
 
 					use.to.append(p);
 					room->sortByActionOrder(use.to);
-					ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-					if (victim) {
-						LogMessage log;
-						log.type = "#CollateralSlash";
-						log.from = player;
-						log.to << victim;
-						room->sendLog(log);
-						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-					}
 				}
 
                 if (!extra) {

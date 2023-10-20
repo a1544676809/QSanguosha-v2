@@ -3,6 +3,8 @@
 
 //#include "skill.h"
 #include "standard.h"
+#include "scenario.h"
+#include "skill.h"
 
 struct lua_State;
 typedef int LuaFunction;
@@ -62,6 +64,61 @@ protected:
     QString guhuo_type;
     QString juguan_type;
     QString tiansuan_type;
+};
+
+class LuaScenarioRule : public ScenarioRule
+{
+    Q_OBJECT
+
+public:
+    static const char *S_EXTRA_OPTION_RANDOM_ROLES;
+    static const char *S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
+
+    LuaScenarioRule(Scenario *scenario);
+	
+    inline void addEvent(TriggerEvent triggerEvent)
+    {
+        events << triggerEvent;
+    }
+	
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
+	
+    inline void setScenarioLord(const char *type)
+    {
+        lord = type;
+    }
+    inline void addScenarioLoyalists(const char *type)
+    {
+        loyalists << type;
+    }
+    inline void addScenarioRebels(const char *type)
+    {
+        rebels << type;
+    }
+    inline void addScenarioRenegades(const char *type)
+    {
+        renegades << type;
+    }
+    LuaFunction on_trigger;
+
+protected:
+    QString lord;
+    QStringList loyalists, rebels, renegades;
+};
+
+class LuaScenario : public Scenario
+{
+    Q_OBJECT
+
+public:
+    static const char *S_KEY_LuaScenario;
+    LuaScenario(const QString &name);
+    int getPlayerCount() const
+    {
+        QStringList generals, roles;
+        assign(generals, roles);
+        return roles.length();
+    }
 };
 
 class LuaProhibitSkill : public ProhibitSkill

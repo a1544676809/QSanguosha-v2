@@ -3230,18 +3230,6 @@ public:
                     log.arg = "tenyearbenxi";
                     room->sendLog(log);
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
-
-                    if (use.card->isKindOf("Collateral")) {
-                        ServerPlayer *victim = target->tag["collateralVictim"].value<ServerPlayer *>();
-                        if (victim) {
-                            LogMessage log;
-                            log.type = "#CollateralSlash";
-                            log.from = player;
-                            log.to << victim;
-                            room->sendLog(log);
-                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, target->objectName(), victim->objectName());
-                        }
-                    }
                     data = QVariant::fromValue(use);
                 } else if (choice == "ignore") {
                     room->setCardFlag(use.card, "tenyearbenxi_ignore");

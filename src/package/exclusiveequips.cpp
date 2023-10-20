@@ -225,18 +225,7 @@ public:
 							room->sendLog(log);
 							room->notifySkillInvoked(player, "_shuibojian");
 							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
-							
 							use.to.append(extra);
-							ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();
-							Q_ASSERT(victim != NULL);
-							if (victim) {
-								LogMessage log;
-								log.type = "#CollateralSlash";
-								log.from = player;
-								log.to << victim;
-								room->sendLog(log);
-								room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, extra->objectName(), victim->objectName());
-							}
 						}
                         room->sortByActionOrder(use.to);
                         data = QVariant::fromValue(use);

@@ -3104,18 +3104,6 @@ public:
                     log.arg = "mobileqiaoshui";
                     room->sendLog(log);
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
-
-                    if (use.card->isKindOf("Collateral")) {
-                        ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();
-                        if (victim) {
-                            LogMessage log;
-                            log.type = "#CollateralSlash";
-                            log.from = jianyong;
-                            log.to << victim;
-                            room->sendLog(log);
-                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, extra->objectName(), victim->objectName());
-                        }
-                    }
                 } else {
                     ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
                     use.to.removeOne(removed);

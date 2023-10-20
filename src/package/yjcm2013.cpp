@@ -308,7 +308,7 @@ bool ExtraCollateralCard::targetFilter(const QList<const Player *> &targets, con
         return coll->targetFilter(targets, to_select, Self);
 }
 
-void ExtraCollateralCard::onUse(Room *, const CardUseStruct &card_use) const
+void ExtraCollateralCard::onUse(Room *room, const CardUseStruct &card_use) const
 {
     Q_ASSERT(card_use.to.length() == 2);
     ServerPlayer *killer = card_use.to.first();
@@ -316,7 +316,37 @@ void ExtraCollateralCard::onUse(Room *, const CardUseStruct &card_use) const
 
     card_use.from->tag["ExtraCollateralTarget"] = QVariant::fromValue(killer);
     killer->tag["collateralVictim"] = QVariant::fromValue(victim);
+	
+	LogMessage log;
+	log.type = "#CollateralSlash";
+	log.from = card_use.from;
+	log.to << victim;
+	room->sendLog(log);
+	room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, killer->objectName(), victim->objectName());
 }
+
+class ExtraCollateral : public ZeroCardViewAsSkill
+{
+public:
+    ExtraCollateral() : ZeroCardViewAsSkill("extraCollateral")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.startsWith("@@extra_collateral");
+    }
+
+    const Card *viewAs() const
+    {
+        return new ExtraCollateralCard;
+    }
+};
 
 QiaoshuiCard::QiaoshuiCard()
 {
@@ -473,19 +503,7 @@ public:
                 log.arg = "qiaoshui";
                 room->sendLog(log);
                 room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
-
-                if (use.card->isKindOf("Collateral")) {
-                    ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();
-                    if (victim) {
-                        LogMessage log;
-                        log.type = "#CollateralSlash";
-                        log.from = jianyong;
-                        log.to << victim;
-                        room->sendLog(log);
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, extra->objectName(), victim->objectName());
-                    }
-                }
-            } else {
+           } else {
                 ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
                 use.to.removeOne(removed);
 
@@ -1676,7 +1694,7 @@ YJCM2013Package::YJCM2013Package()
     addMetaObject<ExtraCollateralCard>();
     addMetaObject<DanshouCard>();
 
-    skills << new XiansiSlashViewAsSkill << new MiejiDiscard;
+    skills << new XiansiSlashViewAsSkill << new MiejiDiscard << new ExtraCollateral;
 }
 
 ADD_PACKAGE(YJCM2013)

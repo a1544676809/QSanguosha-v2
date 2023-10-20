@@ -301,30 +301,28 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case EventPhaseEnd: {
+        ServerPlayer *current = room->getCurrent();
         if (player->getPhase() == Player::Play) {
             int ana = player->usedTimes("Analeptic");
             room->addPlayerHistory(player, ".");
             if (ana > 0)
                 room->addPlayerHistory(player, "Analeptic", ana);
-            //room->setPlayerMark(player, "damage_point_play_phase", 0);
 
-            ServerPlayer *current = room->getCurrent();
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-PlayClear") && p->getMark(mark) > 0)
+                    if (mark.endsWith("-PlayClear"))
                         room->setPlayerMark(p, mark, 0);
-                    else if (mark.endsWith("-SelfPlayClear") && p->getMark(mark) > 0 && current != NULL && current == p)
+                    else if (current == p && mark.endsWith("-SelfPlayClear"))
                         room->setPlayerMark(p, mark, 0);
                 }
             }
         }
-        ServerPlayer *current = room->getCurrent();
         QString phase = QString::number(player->getPhase());
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-" + phase + "Clear") && p->getMark(mark) > 0)
+                if (mark.endsWith("-" + phase + "Clear"))
                     room->setPlayerMark(p, mark, 0);
-                else if (mark.endsWith("-Self" + phase + "Clear") && p->getMark(mark) > 0 && current != NULL && current == p)
+                else if (current == p && mark.endsWith("-Self" + phase + "Clear") && p->getMark(mark) > 0)
                     room->setPlayerMark(p, mark, 0);
             }
         }
@@ -383,13 +381,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             ServerPlayer *current = room->getCurrent();
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-Clear") && p->getMark(mark) > 0)
+                    if (mark.endsWith("-Clear"))
                         room->setPlayerMark(p, mark, 0);
-                    else if (mark.endsWith("-PlayClear") && p->getMark(mark) > 0)
+                    else if (mark.endsWith("-PlayClear"))
                         room->setPlayerMark(p, mark, 0);
-                    else if (mark.endsWith("-SelfClear") && p->getMark(mark) > 0 && current != NULL && current == p)
+                    else if (current == p && mark.endsWith("-SelfClear"))
                         room->setPlayerMark(p, mark, 0);
-                    else if (mark.endsWith("-SelfPlayClear") && p->getMark(mark) > 0 && current != NULL && current == p)
+                    else if (current == p && mark.endsWith("-SelfPlayClear"))
                         room->setPlayerMark(p, mark, 0);
                 }
 
@@ -399,26 +397,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     foreach (const QString &tip, tips) {
                         if (tip.endsWith("-Clear"))
                             room->setCardTip(id, "-" + tip);
-                        else if (tip.endsWith("-SelfClear") && current != NULL && current == p)
+                        else if (current == p && tip.endsWith("-SelfClear"))
                             room->setCardTip(id, "-" + tip);
                     }
                 }
             }
-
-            /*QList<int> phases;
-            phases << (int)Player::RoundStart << (int)Player::Start << (int)Player::Judge << (int)Player::Draw << (int)Player::Play
-                   << (int)Player::Discard << (int)Player::Finish; //<< (int)Player::NotActive;
-            foreach (int pha, phases) {
-                QString phase = QString::number(pha);
-                foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                    foreach (QString mark, p->getMarkNames()) {
-                        if (mark.endsWith("-" + phase + "Clear") && p->getMark(mark) > 0)
-                            room->setPlayerMark(p, mark, 0);
-                        else if (mark.endsWith("-Self" + phase + "Clear") && p->getMark(mark) > 0 && current != NULL && current == p)
-                            room->setPlayerMark(p, mark, 0);
-                    }
-                }
-            }*/
 
             QStringList skilllist = player->property("OneTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
@@ -451,7 +434,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         } else if (change.from == Player::Play) {
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-PlayClear") && p->getMark(mark) > 0)
+                    if (mark.endsWith("-PlayClear"))
                         room->setPlayerMark(p, mark, 0);
                 }
             }
@@ -461,9 +444,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         ServerPlayer *current = room->getCurrent();
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-" + phase + "Clear") && p->getMark(mark) > 0)
+                if (mark.endsWith("-" + phase + "Clear"))
                     room->setPlayerMark(p, mark, 0);
-                else if (mark.endsWith("-Self" + phase + "Clear") && p->getMark(mark) > 0 && current != NULL && current == p)
+                else if ( current == p && mark.endsWith("-Self" + phase + "Clear"))
                     room->setPlayerMark(p, mark, 0);
             }
         }
@@ -484,7 +467,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 card_use.from->broadcastSkillInvoke(card_use.card->objectName());
             } else
                 card_use.from->broadcastSkillInvoke(card_use.card);
-            if (!card_use.card->getSkillName().isNull() && card_use.card->getSkillName(true) == card_use.card->getSkillName(false)
+            if (!card_use.card->getSkillName().isNull() && card_use.card->getSkillName() == card_use.card->getSkillName(false)
                 && card_use.m_isOwnerUse && card_use.from->hasSkill(card_use.card->getSkillName()))
                 room->notifySkillInvoked(card_use.from, card_use.card->getSkillName());
             if (card_use.card->hasFlag("RemoveFromHistory")) {
@@ -506,145 +489,149 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (card_use.card->hasPreAction())
                 card_use.card->doPreAction(room, card_use);
 
-            if (!card_use.card->isVirtualCard() && !card_use.card->isKindOf("SkillCard")) {
-                //QString yingbian = card_use.card->property("YingBianEffects").toString();
-                //if (!Sanguosha->getCard(card_use.card->getEffectiveId())->isModified()) {导致所有应变效果的卡牌都无法触发应变效果
-                //if (!card_use.card->isModified()) {
-                if (card_use.card->getSkillName().isEmpty()) {
-                    QString yingbian = Sanguosha->getEngineCard(card_use.card->getEffectiveId())->property("YingBianEffects").toString();
-                    if (!yingbian.isEmpty()) {
-                        if (yingbian.startsWith("yb_fujia")) {
-                            int hand_num = player->getHandcardNum();
-                            bool fujia = true;
-                            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                                if (p->getHandcardNum() > hand_num) {
-                                    fujia = false;
-                                    break;
-                                }
-                            }
-                            if (fujia || player->getMark("YingBianDirectlyEffective") > 0) {
-                                if (yingbian == "yb_fujia1") {
-                                    LogMessage log;
-                                    log.type = "#FuJia1NoRespond";
-                                    log.from = player;
-                                    log.card_str = card_use.card->toString();
-                                    log.arg = "yb_fujia1";
-                                    room->sendLog(log);
+            if (!card_use.card->isVirtualCard() && !card_use.card->isKindOf("SkillCard") && card_use.card->getSkillName().isEmpty()) {
+				QString yingbian = Sanguosha->getEngineCard(card_use.card->getEffectiveId())->property("YingBianEffects").toString();
+				if (yingbian.startsWith("yb_fujia")) {
+					bool fujia = true;
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						if (p->getHandcardNum() > player->getHandcardNum()) {
+							fujia = false;
+							break;
+						}
+					}
+					if (fujia || player->getMark("YingBianDirectlyEffective") > 0) {
+						if (yingbian == "yb_fujia1") {
+							LogMessage log;
+							log.type = "#FuJia1NoRespond";
+							log.from = player;
+							log.card_str = card_use.card->toString();
+							log.arg = "yb_fujia1";
+							room->sendLog(log);
 
-                                    card_use.no_respond_list << "_ALL_TARGETS";
-                                    data = QVariant::fromValue(card_use);
-                                } else if (yingbian == "yb_fujia2") {
-                                    if (card_use.to.length() > 1) {
-                                        player->tag["yb_fujia2_data"] = data;
-                                        ServerPlayer *reduce = room->askForPlayerChosen(player, card_use.to, "yb_fujia2",
-                                                               "yb_fujia2-reduce:" + card_use.card->objectName(), true);
-                                        player->tag.remove("yb_fujia2_data");
-                                        if (reduce) {
-                                            LogMessage log;
-                                            log.type = "#QiaoshuiRemove";
-                                            log.from = player;
-                                            log.to << reduce;
-                                            log.card_str = card_use.card->toString();
-                                            log.arg = "yb_fujia2";
-                                            room->sendLog(log);
-                                            room->doAnimate(1, player->objectName(), reduce->objectName());
-                                            card_use.to.removeOne(reduce);
-                                            data = QVariant::fromValue(card_use);
-                                        }
-                                    }
-                                }
-                            }
-                        } else if (yingbian.startsWith("yb_kongchao")) {
-                            if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
-                                if (yingbian == "yb_kongchao1")
-                                    player->drawCards(1, "yb_kongchao1");
-                                else if (yingbian == "yb_kongchao2") {
-                                    const Card *tocard = card_use.whocard;
-                                    if (tocard && !tocard->isKindOf("SkillCard")) {
-                                        Player::Place place = Player::PlaceTable;
-                                        if (tocard->isKindOf("Nullification"))
-                                            place = Player::DiscardPile;
-                                        if (room->CardInPlace(tocard, place)) {
-                                            if (card_use.card->isKindOf("Nullification")) {
-                                                if (!tocard->isKindOf("DelayedTrick"))
-                                                    room->obtainCard(player, tocard);
-                                            } else
-                                                room->obtainCard(player, tocard);
-                                        }
-                                    }
-                                } else if (yingbian == "yb_kongchao3") {
-                                    if (!card_use.card->isKindOf("Collateral")) {  //借刀杀人太恶心，不处理
-                                        QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
-                                        if (!adds.isEmpty()) {
-                                            player->tag["yb_kongchao3_data"] = data;
-                                            ServerPlayer *add = room->askForPlayerChosen(player, adds, "yb_kongchao3",
-                                                                "yb_kongchao3-add:" + card_use.card->objectName(), true);
-                                            player->tag.remove("yb_kongchao3_data");
-                                            if (add) {
-                                                LogMessage log;
-                                                log.type = "#QiaoshuiAdd";
-                                                log.from = player;
-                                                log.to << add;
-                                                log.card_str = card_use.card->toString();
-                                                log.arg = "yb_kongchao3";
-                                                room->sendLog(log);
-                                                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
-                                                card_use.to.append(add);
-                                                room->sortByActionOrder(card_use.to);
-                                                data = QVariant::fromValue(card_use);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else if (yingbian.startsWith("yb_canqu")) {
-                            if (player->getHp() == 1 || player->getMark("YingBianDirectlyEffective") > 0) {
-                                if (yingbian == "yb_canqu1")
-                                    room->setCardFlag(card_use.card, "yb_canqu1_add_damage");
-                                else if (yingbian == "yb_canqu2") {
-                                    if (!card_use.card->isKindOf("Collateral")) {  //借刀杀人太恶心，不处理
-                                        QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
-                                        if (!adds.isEmpty()) {
-                                            player->tag["yb_canqu2_data"] = data;
-                                            ServerPlayer *add = room->askForPlayerChosen(player, adds, "yb_canqu2",
-                                                                "yb_canqu2-add:" + card_use.card->objectName(), true);
-                                            player->tag.remove("yb_canqu2_data");
-                                            if (add) {
-                                                LogMessage log;
-                                                log.type = "#QiaoshuiAdd";
-                                                log.from = player;
-                                                log.to << add;
-                                                log.card_str = card_use.card->toString();
-                                                log.arg = "yb_canqu2";
-                                                room->sendLog(log);
-                                                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
-                                                card_use.to.append(add);
-                                                room->sortByActionOrder(card_use.to);
-                                                data = QVariant::fromValue(card_use);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+							card_use.no_respond_list << "_ALL_TARGETS";
+						} else if (yingbian == "yb_fujia2") {
+							if (card_use.to.length() > 1) {
+								player->tag["yb_fujia2_data"] = data;
+								ServerPlayer *reduce = room->askForPlayerChosen(player, card_use.to, "yb_fujia2",
+													"yb_fujia2-reduce:" + card_use.card->objectName(), true);
+								player->tag.remove("yb_fujia2_data");
+								if (reduce) {
+									LogMessage log;
+									log.type = "#QiaoshuiRemove";
+									log.from = player;
+									log.to << reduce;
+									log.card_str = card_use.card->toString();
+									log.arg = "yb_fujia2";
+									room->sendLog(log);
+									room->doAnimate(1, player->objectName(), reduce->objectName());
+									card_use.to.removeOne(reduce);
+								}
+							}
+						}
+					}
+				} else if (yingbian.startsWith("yb_kongchao")) {
+					if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
+						if (yingbian == "yb_kongchao1")
+							player->drawCards(1, "yb_kongchao1");
+						else if (yingbian == "yb_kongchao2") {
+							if (card_use.whocard && !card_use.whocard->isKindOf("SkillCard")) {
+								if (room->CardInPlace(card_use.whocard, Player::PlaceTable)) {
+									if (card_use.card->isKindOf("Nullification")) {
+										if (!card_use.whocard->isKindOf("DelayedTrick"))
+											room->obtainCard(player, card_use.whocard);
+									} else
+										room->obtainCard(player, card_use.whocard);
+								}
+							}
+						} else if (yingbian == "yb_kongchao3") {
+							player->tag["yb_kongchao3_data"] = data;
+							ServerPlayer *add;
+							if (card_use.card->isKindOf("Collateral")) {
+								QStringList tos;
+								tos.append(card_use.card->toString());
+								foreach(ServerPlayer *t, card_use.to)
+									tos.append(t->objectName());
+								room->setPlayerProperty(card_use.from, "extra_collateral", tos.join("+"));
+								room->askForUseCard(card_use.from, "@@extra_collateral", "@qiaoshui-add:::collateral");
+								room->setPlayerProperty(card_use.from, "extra_collateral", QString());
+								add = card_use.from->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+								card_use.from->tag.remove("ExtraCollateralTarget");
+							} else {
+								QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
+								if (!adds.isEmpty()) {
+									add = room->askForPlayerChosen(player, adds, "yb_kongchao3",
+														"yb_kongchao3-add:" + card_use.card->objectName(), true);
+								}
+							}
+							player->tag.remove("yb_kongchao3_data");
+							if (add) {
+								LogMessage log;
+								log.type = "#QiaoshuiAdd";
+								log.from = player;
+								log.to << add;
+								log.card_str = card_use.card->toString();
+								log.arg = "yb_kongchao3";
+								room->sendLog(log);
+								room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
+								card_use.to.append(add);
+								room->sortByActionOrder(card_use.to);
+							}
+						}
+					}
+				} else if (yingbian.startsWith("yb_canqu")) {
+					if (player->getHp() == 1 || player->getMark("YingBianDirectlyEffective") > 0) {
+						if (yingbian == "yb_canqu1")
+							room->setCardFlag(card_use.card, "yb_canqu1_add_damage");
+						else if (yingbian == "yb_canqu2") {
+							player->tag["yb_canqu2_data"] = data;
+							ServerPlayer *add;
+							if (card_use.card->isKindOf("Collateral")) {
+								QStringList tos;
+								tos.append(card_use.card->toString());
+								foreach(ServerPlayer *t, card_use.to)
+									tos.append(t->objectName());
+								room->setPlayerProperty(card_use.from, "extra_collateral", tos.join("+"));
+								room->askForUseCard(card_use.from, "@@extra_collateral", "@qiaoshui-add:::collateral");
+								room->setPlayerProperty(card_use.from, "extra_collateral", QString());
+								add = card_use.from->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+								card_use.from->tag.remove("ExtraCollateralTarget");
+							} else {
+								QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
+								if (!adds.isEmpty()) {
+									add = room->askForPlayerChosen(player, adds, "yb_canqu2",
+														"yb_canqu2-add:" + card_use.card->objectName(), true);
+								}
+							}
+							player->tag.remove("yb_canqu2_data");
+							if (add) {
+								LogMessage log;
+								log.type = "#QiaoshuiAdd";
+								log.from = player;
+								log.to << add;
+								log.card_str = card_use.card->toString();
+								log.arg = "yb_canqu2";
+								room->sendLog(log);
+								room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
+								card_use.to.append(add);
+								room->sortByActionOrder(card_use.to);
+							}
+						}
+					}
                 }
             }
-
-            card_use = data.value<CardUseStruct>();
+			
             if (card_use.from && !card_use.to.isEmpty()) {
+				data = QVariant::fromValue(card_use);
                 thread->trigger(TargetSpecifying, room, card_use.from, data);
-                CardUseStruct card_use = data.value<CardUseStruct>();
+                card_use = data.value<CardUseStruct>();
                 QList<ServerPlayer *> targets = card_use.to;
                 foreach (ServerPlayer *to, card_use.to) {
                     if (targets.contains(to)) {
                         thread->trigger(TargetConfirming, room, to, data);
-                        CardUseStruct new_use = data.value<CardUseStruct>();
-                        targets = new_use.to;
+                        targets = data.value<CardUseStruct>().to;
                     }
                 }
             }
-            card_use = data.value<CardUseStruct>();
 
             try {
                 QVariantList jink_list_backup;
@@ -660,11 +647,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     foreach(ServerPlayer *p, room->getAllPlayers())
                         thread->trigger(TargetConfirmed, room, p, data);
                 }
-
-                card_use = data.value<CardUseStruct>();
-
+				
                 room->setTag("cardUseStruct" + card_use.card->toString(), QVariant::fromValue(card_use));
-
                 card_use.card->use(room, card_use.from, card_use.to);
                 if (!jink_list_backup.isEmpty())
                     card_use.from->tag["Jink_" + card_use.card->toString()] = QVariant::fromValue(jink_list_backup);
@@ -681,66 +665,65 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case TargetSpecified: {
         CardUseStruct use = data.value<CardUseStruct>();
 
-        if (!use.card->isVirtualCard() && !use.card->isKindOf("SkillCard")) {
-            //if (!Sanguosha->getCard(use.card->getEffectiveId())->isModified()) {
-            if (use.card->getSkillName().isEmpty()) {
-                //QString yingbian = use.card->property("YingBianEffects").toString();
-                QString yingbian = Sanguosha->getEngineCard(use.card->getEffectiveId())->property("YingBianEffects").toString();
-                if (!yingbian.isEmpty() && yingbian.startsWith("yb_zhuzhan")) {
-                    if (yingbian != "yb_zhuzhan2" || !use.card->isKindOf("Collateral")) {  //借刀杀人太恶心，不处理
-
-                        bool buff = use.from->getMark("YingBianDirectlyEffective") > 0;
-                        if (!buff) {
-                            const Card *discard = NULL;
-                            QString pattern = QString();
-                            if (use.card->isKindOf("BasicCard"))
-                                pattern = "BasicCard";
-                            else if (use.card->isKindOf("TrickCard"))
-                                pattern = "TrickCard";
-                            else if (use.card->isKindOf("EquipCard"))
-                                pattern = "EquipCard";
-                            if (!pattern.isEmpty()) {
-                                foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
-                                    if (use.to.contains(p) || !p->canDiscard(p, "h")) continue;
-                                    p->tag["yb_zhuzhan_data"] = data;
-                                    discard = room->askForDiscard(p, yingbian, 1, 1, true, false, "yb_zhuzhan-discard:" + use.card->objectName(),
-                                                                  pattern);
-                                    p->tag.remove("yb_zhuzhan_data");
-                                    if (discard) break;
-                                }
-                                if (discard)
-                                    buff = true;
-                            }
-                        }
-                        if (buff) {
-                            if (yingbian == "yb_zhuzhan1")
-                                room->setCardFlag(use.card, "yb_zhuzhan1_buff");
-                            else if (yingbian == "yb_zhuzhan2") {
-                                if (use.from->isAlive()) {
-                                    QList<ServerPlayer *> adds = room->getCardTargets(use.from, use.card, use.to);
-                                    if (!adds.isEmpty()) {
-                                        player->tag["yb_zhuzhan2_data"] = data;
-                                        ServerPlayer *add = room->askForPlayerChosen(player, adds, "yb_zhuzhan2",
-                                                            "yb_zhuzhan2-add:" + use.card->objectName(), true);
-                                        player->tag.remove("yb_zhuzhan2_data");
-                                        if (add) {
-                                            LogMessage log;
-                                            log.type = "#QiaoshuiAdd";
-                                            log.from = player;
-                                            log.to << add;
-                                            log.card_str = use.card->toString();
-                                            log.arg = "yb_zhuzhan2";
-                                            room->sendLog(log);
-                                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
-                                            use.to.append(add);
-                                            room->sortByActionOrder(use.to);
-                                            data = QVariant::fromValue(use);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+        if (!use.card->isVirtualCard() && !use.card->isKindOf("SkillCard") && use.card->getSkillName().isEmpty()) {
+			QString yingbian = Sanguosha->getEngineCard(use.card->getEffectiveId())->property("YingBianEffects").toString();
+			if (yingbian.startsWith("yb_zhuzhan")) {
+				bool buff = use.from->getMark("YingBianDirectlyEffective") > 0;
+				if (!buff) {
+					QString pattern = "BasicCard";
+					if (use.card->isKindOf("TrickCard"))
+						pattern = "TrickCard";
+					else if (use.card->isKindOf("EquipCard"))
+						pattern = "EquipCard";
+					foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
+						if (use.to.contains(p) || !p->canDiscard(p, "h")) continue;
+						p->tag["yb_zhuzhan_data"] = data;
+						const Card *discard = room->askForDiscard(p, yingbian, 1, 1, true, false, "yb_zhuzhan-discard:" + use.card->objectName(),
+														pattern);
+						p->tag.remove("yb_zhuzhan_data");
+						if (discard) {
+							buff = true;
+							break;
+						}
+					}
+				}
+				if (buff) {
+					if (yingbian == "yb_zhuzhan1")
+						room->setCardFlag(use.card, "yb_zhuzhan1_buff");
+					else if (yingbian == "yb_zhuzhan2" && use.from->isAlive()) {
+						QList<ServerPlayer *> adds = room->getCardTargets(use.from, use.card, use.to);
+						if (!adds.isEmpty()) {
+							player->tag["yb_zhuzhan2_data"] = data;
+							ServerPlayer *add;
+							if (use.card->isKindOf("Collateral")) {
+								QStringList tos;
+								tos.append(use.card->toString());
+								foreach(ServerPlayer *t, use.to)
+									tos.append(t->objectName());
+								room->setPlayerProperty(use.from, "extra_collateral", tos.join("+"));
+								room->askForUseCard(use.from, "@@extra_collateral", "@qiaoshui-add:::collateral");
+								room->setPlayerProperty(use.from, "extra_collateral", QString());
+								add = use.from->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+								use.from->tag.remove("ExtraCollateralTarget");
+							} else {
+								add = room->askForPlayerChosen(player, adds, "yb_zhuzhan2", "yb_zhuzhan2-add:" + use.card->objectName(), true);
+							}
+							player->tag.remove("yb_zhuzhan2_data");
+							if (add) {
+								LogMessage log;
+								log.type = "#QiaoshuiAdd";
+								log.from = player;
+								log.to << add;
+								log.card_str = use.card->toString();
+								log.arg = "yb_zhuzhan2";
+								room->sendLog(log);
+								room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
+								use.to.append(add);
+								room->sortByActionOrder(use.to);
+								data = QVariant::fromValue(use);
+							}
+						}
+					}
                 }
             }
         }
@@ -780,25 +763,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         if (use.card->isKindOf("Slash"))
             use.from->tag.remove("Jink_" + use.card->toString());
-
-        /*foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-            room->setPlayerMark(target, "no_respond_" + use.card->toString() + "-Clear", 0);
-            room->setPlayerMark(target, "no_offset_" + use.card->toString() + "-Clear", 0);
-        }*/
-
         break;
     }
     case PreCardResponded:
     {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (resp.m_isRetrial == false) {
+        if (!resp.m_isRetrial) {
             if (resp.m_card->hasFlag("JINGYIN"))
                 resp.m_card->setFlags("-JINGYIN");
             else if (resp.m_card->hasFlag("YUANBEN")) {
                 resp.m_card->setFlags("-YUANBEN");
                 player->broadcastSkillInvoke(resp.m_card->objectName());
             }
-            else
+			else
                 player->broadcastSkillInvoke(resp.m_card);
         }
 
@@ -807,33 +784,26 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case CardResponded:
     {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (resp.m_isUse) {
-            if (!resp.m_card->isVirtualCard() && !resp.m_card->isKindOf("SkillCard")) {
-                //if (!Sanguosha->getCard(resp.m_card->getEffectiveId())->isModified()) {
-                if (resp.m_card->getSkillName().isEmpty()) {
-                    QString yingbian = Sanguosha->getEngineCard(resp.m_card->getEffectiveId())->property("YingBianEffects").toString();
-                    if (!yingbian.isEmpty()) {
-                        if (yingbian.startsWith("yb_kongchao")) {
-                            if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
-                                if (yingbian == "yb_kongchao1")
-                                    player->drawCards(1, "yb_kongchao1");
-                                else if (yingbian == "yb_kongchao2") {
-                                    const Card *tocard = resp.m_toCard;
-                                    if (tocard && !tocard->isKindOf("SkillCard")) {
-                                        Player::Place place = Player::PlaceTable;
-                                        if (tocard->isKindOf("Nullification"))
-                                            place = Player::DiscardPile;
-                                        if (room->CardInPlace(tocard, place)) {
-                                            if (resp.m_card->isKindOf("Nullification")) {
-                                                if (!tocard->isKindOf("DelayedTrick"))
-                                                    room->obtainCard(player, tocard);
-                                            } else
-                                                room->obtainCard(player, tocard);
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        if (resp.m_isUse && !resp.m_card->isVirtualCard() && !resp.m_card->isKindOf("SkillCard") && resp.m_card->getSkillName().isEmpty()) {
+			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getEffectiveId())->property("YingBianEffects").toString();
+			if (yingbian.startsWith("yb_kongchao")) {
+				if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
+					if (yingbian == "yb_kongchao1")
+						player->drawCards(1, "yb_kongchao1");
+					else if (yingbian == "yb_kongchao2") {
+						const Card *tocard = resp.m_toCard;
+						if (tocard && !tocard->isKindOf("SkillCard")) {
+							Player::Place place = Player::PlaceTable;
+							if (tocard->isKindOf("Nullification"))
+								place = Player::DiscardPile;
+							if (room->CardInPlace(tocard, place)) {
+								if (resp.m_card->isKindOf("Nullification")) {
+									if (!tocard->isKindOf("DelayedTrick"))
+										room->obtainCard(player, tocard);
+								} else
+									room->obtainCard(player, tocard);
+							}
+						}
                     }
                 }
             }
@@ -919,7 +889,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         RoomThread *thread = room->getThread();
 
         while (dying.who->getHp() <= 0) {
-            peach = NULL;
 
             thread->trigger(PreventPeach, room, player, data);
 
@@ -928,9 +897,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
             thread->trigger(AfterPreventPeach, room, player, data);
 
-            if (peach == NULL)
-                break;
+            if (peach == NULL) break;
             room->useCard(CardUseStruct(peach, player, dying.who));
+            peach = NULL;
         }
         break;
     }
@@ -1185,11 +1154,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->slashResult(effect, room->isJinkEffected(effect.to, jink) ? jink : NULL);
         } else {
             DummyCard *jink = new DummyCard;
-            const Card *asked_jink = NULL;
             for (int i = effect.jink_num; i > 0; i--) {
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i == effect.jink_num ? "-start" : QString())
                     .arg(slasher).arg(i);
-                asked_jink = room->askForCard(effect.to, "jink", prompt, data, Card::MethodUse, effect.from, false, QString(), false, effect.slash);
+				const Card *asked_jink = room->askForCard(effect.to, "jink", prompt, data, Card::MethodUse, effect.from, false, QString(), false, effect.slash);
                 if (!room->isJinkEffected(effect.to, asked_jink)) {
                     delete jink;
                     room->slashResult(effect, NULL);

@@ -698,10 +698,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 
     try {
         QList<const TriggerSkill *> &skills = skill_table[triggerEvent];
+		QList<ServerPlayer *> players = room->getAllPlayers(true);
         foreach (const TriggerSkill *skill, skills) {
             double priority = skill->getPriority(triggerEvent);
             int len = room->getPlayers().length();
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+            foreach (ServerPlayer *p, players) {
                 if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
                     priority += (double)len / 100;
                     break;
@@ -713,8 +714,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
         }
         qStableSort(skills.begin(), skills.end(), CompareByPriority);
 
-        for (int i = 0; i < skills.size(); i++) {
-            const TriggerSkill *skill = skills[i];
+        foreach (const TriggerSkill *skill, skills) {
 			if (skill->triggerable(target, room)) {
 				if (skill->getFrequency(target) == Skill::Wake && !skill->canWake(triggerEvent, target, data, room))
 					continue;
@@ -724,14 +724,15 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
             }
         }
 
-        foreach(AI *ai, room->ais)
-            ai->filterEvent(triggerEvent, target, data);
+        if (target)
+            target->getSmartAI()->filterEvent(triggerEvent, target, data);
+		
         // pop event stack
         event_stack.pop_back();
     }
     catch (TriggerEvent throwed_event) {
-        foreach(AI *ai, room->ais)
-            ai->filterEvent(triggerEvent, target, data);
+        if (target)
+            target->getSmartAI()->filterEvent(triggerEvent, target, data);
 
         // pop event stack
         event_stack.pop_back();
@@ -760,7 +761,8 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
         return;
 
     skillSet << skill->objectName();
-
+	
+	QList<ServerPlayer *> players = room->getAllPlayers(true);
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
         QList<const TriggerSkill *> &table = skill_table[triggerEvent];
 		if (table.contains(skill)) continue;
@@ -768,7 +770,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
         foreach (const TriggerSkill *askill, table) {
             double priority = askill->getPriority(triggerEvent);
             int len = room->getPlayers().length();
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+            foreach (ServerPlayer *p, players) {
                 if (p->hasSkill(askill)) {
                     priority += (double)len / 100;
                     break;

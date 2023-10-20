@@ -469,18 +469,7 @@ public:
 					log.arg = "guowu";
 					room->sendLog(log);
 					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
-
 					use.to.append(p);
-					ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-					Q_ASSERT(victim != NULL);
-					if (victim) {
-						LogMessage log;
-						log.type = "#CollateralSlash";
-						log.from = player;
-						log.to << victim;
-						room->sendLog(log);
-						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-					}
 				}
                 room->sortByActionOrder(use.to);
                 data = QVariant::fromValue(use);

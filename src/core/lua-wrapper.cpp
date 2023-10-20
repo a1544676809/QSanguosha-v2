@@ -381,3 +381,16 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
 
     return new_card;
 }
+
+LuaScenarioRule::LuaScenarioRule(Scenario *scenario)
+    : ScenarioRule(scenario)
+{
+    //events << GameReady << EventPhaseStart << FetchDrawPileCard;
+}
+
+LuaScenario::LuaScenario(const QString &name)
+    : Scenario(name)
+{
+    rule = new LuaScenarioRule(this);
+}
+
