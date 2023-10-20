@@ -1378,7 +1378,8 @@ bool Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPla
     use.whocard = trick;
     use.who = from;
     use.to = QList<ServerPlayer *>();
-    useCard(use);
+    if (!useCard(use))
+        return _askForNullification(trick, from, to, positive, aiHelper);
 	
     CardUseStruct card_use = getTag("cardUseStruct"+card->toString()).value<CardUseStruct>();
 	
@@ -1520,10 +1521,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
     else if (method == Card::MethodUse)
         reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
     _m_roomState.setCurrentCardUseReason(reason);
-	
-    if (player->hasFlag("continuing"))
-        setPlayerFlag(player, "-continuing");
-	
+		
     const Card *card = NULL;
 	
     if (provided || !player->isAlive()) {
@@ -1571,15 +1569,10 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
                 broadcastResetCard(getPlayers(), card->getEffectiveId());
 		}
 		
-        if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial) {
-            LogMessage log;
-            log.card_str = card->toString();
-            log.from = player;
-            log.type = "#UseCard";
-            if (method == Card::MethodResponse)
-                log.type += "_Resp";
-            sendLog(log);
-        } else if (method == Card::MethodDiscard) {
+        QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_%3_").arg(pattern).arg(prompt).arg(card->toString()));
+        thread->trigger(ChoiceMade, this, player, decisionData);
+		
+        if (method == Card::MethodDiscard) {
             LogMessage log;
             log.type = skill_name.isEmpty() ? "$DiscardCard" : "$DiscardCardWithSkill";
             log.from = player;
@@ -1589,12 +1582,6 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
             sendLog(log);
             if (!skill_name.isEmpty())
                 notifySkillInvoked(player, skill_name);
-        }
-		
-        QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_%3_").arg(pattern).arg(prompt).arg(card->toString()));
-        thread->trigger(ChoiceMade, this, player, decisionData);
-		
-        if (method == Card::MethodDiscard) {
             CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
             QList<CardsMoveStruct> moves;
             foreach (int id, ids) {
@@ -1603,6 +1590,13 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
             }
             moveCardsAtomic(moves, true);
         } else if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial) {
+            LogMessage log;
+            log.card_str = card->toString();
+            log.from = player;
+            log.type = "#UseCard";
+            if (method == Card::MethodResponse)
+                log.type += "_Resp";
+            sendLog(log);
             if (!card->getSkillName().isNull() && card->getSkillName() == card->getSkillName(false) && player->hasSkill(card->getSkillName()))
                 notifySkillInvoked(player, card->getSkillName());
             CardResponseStruct resp(card, to, method == Card::MethodUse);
@@ -1615,8 +1609,12 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			}
             resp.m_toCard = m_toCard;
             QVariant data = QVariant::fromValue(resp);
-            thread->trigger(PreCardResponded, this, player, data);
-
+			if (thread->trigger(PreCardResponded, this, player, data)) {
+				setPlayerFlag(player, "continuing");//响应前被阻止需要重新询问
+				card = askForCard(player, pattern, prompt, data, method, to, isRetrial);
+				setPlayerFlag(player, "-continuing");
+				return card;
+			}
             if (method == Card::MethodUse) {
                 CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), QString(), card->getSkillName(), QString());
                 reason.m_extraData = QVariant::fromValue(card);
@@ -1639,6 +1637,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
             }
 			
             thread->trigger(CardResponded, this, player, data);
+			
             if (method == Card::MethodUse) {
                 QList<CardsMoveStruct> moves;
                 CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(),
@@ -1656,12 +1655,18 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
                 card_use.from = player;
                 QVariant data2 = QVariant::fromValue(card_use);
                 thread->trigger(CardFinished, this, player, data2);
-            } else
+				card_use = data2.value<CardUseStruct>();
+				if (card_use.nullified_list.contains("_ALL_TARGETS")) card = NULL;
+            } else {
                 thread->trigger(PostCardResponded, this, player, data);
+				resp = data.value<CardResponseStruct>();
+				if (resp.nullified) card = NULL;
+			}
         }
     } else {
         setPlayerFlag(player, "continuing");
         card = askForCard(player, pattern, prompt, data, method, to, isRetrial);
+        setPlayerFlag(player, "-continuing");
 	}
 
     return card;
@@ -1723,7 +1728,6 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
         QVariant decisionData = QVariant::fromValue("cardUsed:" + pattern + ":" + prompt + ":nil");
         thread->trigger(ChoiceMade, this, player, decisionData);
     }
-
     return NULL;
 }
 
@@ -4001,7 +4005,11 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
                 wrapped->takeOver(trick);
                 broadcastUpdateCard(getPlayers(), wrapped->getId(), wrapped);
                 card_use.card = wrapped;
-                wrapped->onUse(this, card_use);
+				wrapped->onUse(this, card_use);
+				if (card_use.from->hasFlag("PreCardUsedCancel")){
+					card_use.from->setFlags("-PreCardUsedCancel");
+					return false;
+				}
                 return true;
             }
             if (card_use.card->isKindOf("Slash") && add_history && slash_count > 0)
@@ -4013,7 +4021,11 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
                 else
                     broadcastResetCard(getPlayers(), card_use.card->getEffectiveId());
             }
-            card_use.card->onUse(this, card_use);
+			card_use.card->onUse(this, card_use);
+			if (card_use.from->hasFlag("PreCardUsedCancel")){
+				card_use.from->setFlags("-PreCardUsedCancel");
+				return false;
+			}
         } else if (card) {
             CardUseStruct new_use = card_use;
             new_use.card = card;
@@ -7451,20 +7463,12 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
 {
     if (card == NULL) return;
 
-    bool triggerResponded = getCardOwner(card->getEffectiveId()) == player;
-    bool isHandcard = (triggerResponded && getCardPlace(card->getEffectiveId()) == Player::PlaceHand);
-
-    const Card *oldJudge = judge->card;
-    judge->card = Sanguosha->getCard(card->getEffectiveId());
-    ServerPlayer *rebyre = judge->retrial_by_response;
-    judge->retrial_by_response = player;
-
     CardResponseStruct resp(card, judge->who);
-    resp.m_isHandcard = isHandcard;
+    resp.m_isHandcard = player->handCards().contains(card->getEffectiveId());
     resp.m_isRetrial = true;
     QVariant data = QVariant::fromValue(resp);
 
-    if (triggerResponded)
+    if (resp.m_isHandcard)
         thread->trigger(PreCardResponded, this, player, data);
 
     CardsMoveStruct move1(QList<int>(),
@@ -7474,20 +7478,24 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
         player->objectName(),
         skill_name,
         QString()));
-
     move1.card_ids.append(card->getEffectiveId());
+	
     int reasonType = exchange ? CardMoveReason::S_REASON_OVERRIDE : CardMoveReason::S_REASON_JUDGEDONE;
     CardMoveReason reason(reasonType, player->objectName(), exchange ? skill_name : QString(), QString());
-    if (rebyre)
-        reason.m_extraData = QVariant::fromValue(rebyre);
+    if (judge->retrial_by_response)
+        reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
     CardsMoveStruct move2(QList<int>(),
         judge->who,
         exchange ? player : NULL,
         Player::PlaceUnknown,
         exchange ? Player::PlaceHand : Player::DiscardPile,
         reason);
-
-    move2.card_ids.append(oldJudge->getEffectiveId());
+		
+    judge->retrial_by_response = player;
+	
+    move2.card_ids.append(judge->card->getEffectiveId());
+	
+    judge->card = Sanguosha->getCard(card->getEffectiveId());
 
     LogMessage log;
     log.type = "$ChangedJudge";
@@ -7503,7 +7511,7 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
     moveCardsAtomic(moves, true);
     judge->updateResult();
 
-    if (triggerResponded) {
+    if (resp.m_isHandcard) {
         thread->trigger(CardResponded, this, player, data);
         thread->trigger(PostCardResponded, this, player, data);
     }

@@ -299,7 +299,7 @@ bool ExtraCollateralCard::targetFilter(const QList<const Player *> &targets, con
 {
     QStringList tos = Self->property("extra_collateral").toString().split("+");
     const Card *coll = Card::Parse(tos[0]);
-    if (!coll) return false;
+    if (!coll||targets.length()>1) return false;
     if (targets.isEmpty())
         return !tos.contains(to_select->objectName())
 			&& !Self->isProhibited(to_select, coll)

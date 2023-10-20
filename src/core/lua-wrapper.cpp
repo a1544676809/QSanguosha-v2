@@ -328,6 +328,7 @@ LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_nam
     setObjectName(obj_name);
     this->class_name = class_name;
     this->is_gift = is_gift;
+    this->target_fixed = target_fixed;
 }
 
 LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
@@ -338,6 +339,7 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
 
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->target_fixed = target_fixed;
 
     return new_card;
 }
@@ -348,6 +350,7 @@ LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char
     setObjectName(obj_name);
     this->class_name = class_name;
     this->is_gift = is_gift;
+    this->target_fixed = target_fixed;
 }
 
 LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
@@ -358,6 +361,7 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
 
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->target_fixed = target_fixed;
 
     return new_card;
 }
@@ -368,6 +372,7 @@ LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, cons
     setObjectName(obj_name);
     this->class_name = class_name;
     this->is_gift = is_gift;
+    this->target_fixed = target_fixed;
 }
 
 LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
@@ -378,6 +383,7 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
 
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->target_fixed = target_fixed;
 
     return new_card;
 }

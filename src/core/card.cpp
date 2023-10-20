@@ -724,7 +724,10 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
 
     QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
-    thread->trigger(PreCardUsed, room, card_use.from, data);
+	if (thread->trigger(PreCardUsed, room, card_use.from, data)){
+		card_use.from->setFlags("PreCardUsedCancel");
+		return;
+	}
     card_use = data.value<CardUseStruct>();
 
     LogMessage log;
@@ -869,8 +872,7 @@ void Card::clearSubcards()
 
 bool Card::isAvailable(const Player *player) const
 {
-    return !player->isCardLimited(this, handling_method)
-        || (can_recast && !player->isCardLimited(this, Card::MethodRecast));
+	return !player->isCardLimited(this, handling_method)||(can_recast && !player->isCardLimited(this, Card::MethodRecast));
 }
 
 const Card *Card::validate(CardUseStruct &) const

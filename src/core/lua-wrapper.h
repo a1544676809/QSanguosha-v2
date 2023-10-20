@@ -438,7 +438,8 @@ public:
     bool isCancelable(const CardEffectStruct &effect) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
+//    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool isAvailable(const Player *player) const;
 
     inline QString getClassName() const
@@ -520,8 +521,14 @@ public:
         else
             return Card::isKindOf(cardType);
     }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
 
     // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -554,8 +561,14 @@ public:
         else
             return Card::isKindOf(cardType);
     }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
 
     // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -588,8 +601,14 @@ public:
         else
             return Card::isKindOf(cardType);
     }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
 
     // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
