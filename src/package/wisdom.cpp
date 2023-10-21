@@ -382,13 +382,13 @@ public:
     Bawang() :TriggerSkill("bawang")
     {
         view_as_skill = new BawangViewAsSkill;
-        events << SlashMissed;
+        events << CardOffset;
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *sunce, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
-        if (!effect.to->isNude() && !sunce->isKongcheng() && !effect.to->isKongcheng()) {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (effect.card->isKindOf("Slash")||(!effect.to->isNude()&&!sunce->isKongcheng()&&!effect.to->isKongcheng())) {
             if (room->askForSkillInvoke(sunce, objectName(), data)) {
                 room->broadcastSkillInvoke(objectName(), 1);
                 room->notifySkillInvoked(sunce, objectName());

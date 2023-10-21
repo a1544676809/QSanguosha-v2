@@ -23,7 +23,7 @@ const int ServerPlayer::S_NUM_SEMAPHORES = 6;
 
 ServerPlayer::ServerPlayer(Room *room)
     : Player(room), m_isClientResponseReady(false), m_isWaitingReply(false),
-    socket(NULL), room(room),
+    socket(NULL), room(room),onsole_owner(NULL),
     ai(NULL), trust_ai(new TrustAI(this)), recorder(NULL),
     _m_phases_index(0), next(NULL)
 {
@@ -50,6 +50,16 @@ Room *ServerPlayer::getRoom() const
     return room;
 }
 
+void ServerPlayer::setOnsoleOwner(ServerPlayer *onsole_owner)
+{
+    this->onsole_owner = onsole_owner;
+}
+
+ServerPlayer *ServerPlayer::getOnsoleOwner() const
+{
+    return onsole_owner;
+}
+
 void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
 {
     room->broadcastSkillInvoke(card_name, isMale(), -1);
@@ -57,18 +67,10 @@ void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
 
 void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 {
-    if (card->isMute())
-        return;
-
+    if (card->isMute()) return;
     QString skill_name = card->getSkillName();
     const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill == NULL) {
-        if (card->getCommonEffectName().isNull())
-            broadcastSkillInvoke(card->objectName());
-        else
-            room->broadcastSkillInvoke(card->getCommonEffectName(), "common");
-        return;
-    } else {
+    if (skill) {
         int index = skill->getEffectIndex(this, card);
         if (index == 0) return;
 
@@ -84,6 +86,14 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
             else
                 room->broadcastSkillInvoke(skill_name, index);
         }
+    } else {
+        if (card->getCommonEffectName().isNull()){
+			if (skill_name!="suijiyingbian")
+				skill_name = card->objectName();
+			broadcastSkillInvoke(skill_name);
+		}
+        else
+            room->broadcastSkillInvoke(card->getCommonEffectName(), "common");
     }
 }
 

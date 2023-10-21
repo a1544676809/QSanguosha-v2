@@ -82,6 +82,7 @@ public:
     }
 	
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
+    void assign(QStringList &generals, QStringList &roles) const;
 	
     inline void setScenarioLord(const char *type)
     {
@@ -377,6 +378,7 @@ public:
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     bool isAvailable(const Player *player) const;
 
     inline QString getClassName() const
@@ -438,8 +440,8 @@ public:
     bool isCancelable(const CardEffectStruct &effect) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
-//    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool isAvailable(const Player *player) const;
 
     inline QString getClassName() const
@@ -506,6 +508,8 @@ public:
 
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -513,6 +517,10 @@ public:
     inline QString getClassName() const
     {
         return class_name;
+    }
+    inline int getRange() const
+    {
+        return range;
     }
     inline bool isKindOf(const char *cardType) const
     {
@@ -546,6 +554,8 @@ public:
 
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -586,6 +596,8 @@ public:
 
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;

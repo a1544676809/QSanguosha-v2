@@ -717,10 +717,8 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
     CardUseStruct card_use = use;
     room->sortByActionOrder(card_use.to);
 
-    QList<ServerPlayer *> targets = card_use.to;
     if (room->getMode() == "06_3v3" && (isKindOf("AOE") || isKindOf("GlobalEffect")))
-        room->reverseFor3v3(this, card_use.from, targets);
-    card_use.to = targets;
+        room->reverseFor3v3(this, card_use.from, card_use.to);
 
     QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
@@ -751,16 +749,13 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
     }
 
     QList<int> used_cards;
-    if (isVirtualCard())
-        used_cards = subcards;
-    else
-        used_cards << m_id;
+    if (isVirtualCard()) used_cards = subcards;
+    else used_cards << m_id;
 
     QList<CardsMoveStruct> moves;
     if (getTypeId() != TypeSkill) {
         CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
-        if (card_use.to.size() == 1)
-            reason.m_targetId = card_use.to.first()->objectName();
+        if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
         reason.m_extraData = QVariant::fromValue(card_use.card);
         reason.m_useStruct = card_use;
         CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
@@ -776,10 +771,9 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
     thread->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
 
-    if (card_use.card->isVirtualCard())
-        used_cards << card_use.card->getSubcards();
-    else
-        used_cards << card_use.card->getId();
+    if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
+    else used_cards << card_use.card->getId();
+	
     QList<int> card_ids;
     foreach (int id, used_cards) {
         if (!card_ids.contains(id)&&room->getCardPlace(id)==Player::PlaceTable)
@@ -801,38 +795,22 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
 
 void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
-
     if (source) {
-        foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-            if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
-                room->setCardFlag(this, "no_respond_" + source->objectName() + target->objectName());
-            if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
-                room->setCardFlag(this, "no_offset_" + source->objectName() + target->objectName());
-        }
         QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
         users << source->objectName();
         room->setTag("CurrentCardUsers_" + toString(), users);
     }
-
-    if (targets.isEmpty()) {
-        foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-            if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
-                room->setPlayerMark(target, "no_respond_" + toString() + "-Clear", 1);
-            if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
-                room->setPlayerMark(target, "no_offset_" + toString() + "-Clear", 1);
-        }
-    }
-
+	
+    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
     foreach (ServerPlayer *target, targets) {
         CardEffectStruct effect;
         effect.card = this;
         effect.from = source;
         effect.to = target;
         effect.multiple = (targets.length() > 1);
-        effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS") || card_use.nullified_list.contains(target->objectName()));
-        effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()));
-        effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()));
+        effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
+        effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));
+        effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains(target->objectName()));
 
         room->cardEffect(effect);
     }

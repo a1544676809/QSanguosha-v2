@@ -1989,18 +1989,19 @@ class YTZhenwei : public TriggerSkill
 public:
     YTZhenwei() : TriggerSkill("ytzhenwei")
     {
-        events << SlashMissed;
+        events << CardOffset;
         //frequency = Frequent;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
+        CardEffectStruct effect = data.value<CardEffectStruct>();
 
-        if (effect.jink && player->getRoom()->getCardPlace(effect.jink->getEffectiveId()) == Player::DiscardPile
+        if (effect.card->isKindOf("Slash")&&effect.offset_card
+			&& player->getRoom()->getCardPlace(effect.offset_card->getEffectiveId()) == Player::DiscardPile
             && player->askForSkillInvoke(this, data)) {
             room->broadcastSkillInvoke(objectName());
-            player->obtainCard(effect.jink);
+            player->obtainCard(effect.offset_card);
         }
 
         return false;

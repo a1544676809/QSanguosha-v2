@@ -3024,34 +3024,19 @@ class Zengou : public TriggerSkill
 public:
     Zengou() : TriggerSkill("zengou")
     {
-        events  << CardUsed << CardResponded << JinkEffect;
+        events  << CardUsed << CardResponded;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        const Card *jink = NULL;
-        if (event == JinkEffect) {
-            jink = data.value<const Card *>();
-            if (jink && room->getTag("zengou_" + jink->toString()).toBool()) {
-                room->removeTag("zengou_" + jink->toString());
-                return true;
-            }
-        } else {
-            if (event == CardUsed) {
-                CardUseStruct use = data.value<CardUseStruct>();
-                jink = use.card;
-            } else if (event == CardResponded) {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                jink = res.m_card;
-            }
-            if (!jink || !jink->isKindOf("Jink")) return false;
-
+        if (event == CardUsed) {
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (!use.card->isKindOf("Jink")) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->isDead()) return false;
                 if (p->isDead() || !p->hasSkill(this) || !p->inMyAttackRange(player)) continue;
@@ -3068,6 +3053,8 @@ public:
 
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), data);
                 if (choice == "cancel") continue;
+				use.nullified_list << "_ALL_TARGETS";
+				data = QVariant::fromValue(use);
 
                 if (choice.startsWith("lose")) {
                     LogMessage log;
@@ -3084,11 +3071,50 @@ public:
                     else
                         p->peiyin(this);
                 }
-
-                room->setTag("zengou_" + jink->toString(), true);
-                if (p->isAlive() && room->CardInTable(jink))
-                    room->obtainCard(p, jink);
+                if (p->isAlive() && room->CardInTable(use.card))
+                    room->obtainCard(p, use.card);
             }
+		} else if (event == CardResponded) {
+			CardResponseStruct res = data.value<CardResponseStruct>();
+			if (!res.m_isUse||!res.m_card->isKindOf("Jink")) return false;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (player->isDead()) return false;
+                if (p->isDead() || !p->hasSkill(this) || !p->inMyAttackRange(player)) continue;
+
+                QStringList choices;
+                foreach (const Card *c, p->getCards("he")) {
+                    if (!c->isKindOf("BasicCard") && p->canDiscard(p, c->getEffectiveId())) {
+                        choices << "discard=" + player->objectName();
+                        break;
+                    }
+                }
+                choices << "lose=" + player->objectName();
+                choices << "cancel";
+
+                QString choice = room->askForChoice(p, objectName(), choices.join("+"), data);
+                if (choice == "cancel") continue;
+				res.nullified = true;
+				data = QVariant::fromValue(res);
+
+                if (choice.startsWith("lose")) {
+                    LogMessage log;
+                    log.type = "#InvokeSkill";
+                    log.from = p;
+                    log.arg = objectName();
+                    room->sendLog(log);
+                    room->notifySkillInvoked(p, objectName());
+                    p->peiyin(this);
+                    room->loseHp(HpLostStruct(p, 1, objectName(), p));
+                } else {
+                    if (!room->askForCard(p, "^BasicCard", "@zengou-discard", data, objectName()))
+                        continue;
+                    else
+                        p->peiyin(this);
+                }
+                if (p->isAlive() && room->CardInTable(res.m_card))
+                    room->obtainCard(p, res.m_card);
+            }
+
         }
         return false;
     }

@@ -12,7 +12,7 @@ class Moukui : public TriggerSkill
 public:
     Moukui() : TriggerSkill("moukui")
     {
-        events << TargetSpecified << SlashMissed << CardFinished;
+        events << TargetSpecified << CardOffset << CardFinished;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -46,16 +46,16 @@ public:
                     room->addPlayerMark(p, objectName() + use.card->toString());
                 }
             }
-        } else if (triggerEvent == SlashMissed) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            if (effect.to->isDead() || effect.to->getMark(objectName() + effect.slash->toString()) <= 0)
+        } else if (triggerEvent == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->isKindOf("Slash")||effect.to->isDead()||effect.to->getMark(objectName()+effect.card->toString())<1)
                 return false;
             if (!effect.from->isAlive() || !effect.to->isAlive() || !effect.to->canDiscard(effect.from, "he"))
                 return false;
             int disc = room->askForCardChosen(effect.to, effect.from, "he", objectName(), false, Card::MethodDiscard);
             room->broadcastSkillInvoke(objectName(), 3);
             room->throwCard(disc, effect.from, effect.to);
-            room->removePlayerMark(effect.to, objectName() + effect.slash->toString());
+            room->removePlayerMark(effect.to, objectName() + effect.card->toString());
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash"))

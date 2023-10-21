@@ -57,6 +57,9 @@ struct CardEffectStruct
     CardEffectStruct();
 
     const Card *card;
+	
+    const Card *offset_card;//抵消这张即将生效牌的牌
+    int offset_num;//需要用多少张牌抵消
 
     ServerPlayer *from;
     ServerPlayer *to;
@@ -352,7 +355,8 @@ struct CardsMoveStruct
     QStringList last_hand_suits;
     inline bool isRelevant(const Player *player)
     {
-        return player != NULL && (from == player || (to == player && to_place != Player::PlaceSpecial));
+        return from == player//(from == player && to_place != Player::DrawPile)
+		|| (to == player && to_place != Player::PlaceSpecial);
     }
 };
 
@@ -632,8 +636,9 @@ enum TriggerEvent
     PostCardEffected,
     CardFinished,
     TrickCardCanceling,
-    TrickEffect,
-
+    CardOnEffect,
+	CardOffset,
+	
     ChoiceMade,
 
     MarkChange,

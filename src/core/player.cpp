@@ -766,7 +766,7 @@ bool Player::viewAsEquip(const QString &equip_name) const
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
-    if (getMark("Equips_Nullified") || getMark("Weapon_Nullified") > 0) return false;
+    if (getMark("Equips_Nullified")>0 || getMark("Weapon_Nullified") > 0) return false;
     if (!alive || (need_area && !hasEquipArea(0))) return false;
     if (!weapon)
         return viewAsEquip(weapon_name);
@@ -780,7 +780,7 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-    if (!alive || !tag["Qinggang"].toStringList().isEmpty() || getMark("Armor_Nullified") || getMark("Equips_Nullified") > 0)
+    if (!alive || !tag["Qinggang"].toStringList().isEmpty() || getMark("Armor_Nullified")>0 || getMark("Equips_Nullified") > 0)
         return false;
 
     if (armor && getMark("&tenyearqianxi+" + armor->getColorString() + "-Clear") > 0) {

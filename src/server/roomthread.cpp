@@ -155,8 +155,7 @@ bool JudgeStruct::isEffected() const
 
 void JudgeStruct::updateResult()
 {
-    bool effected = (good == ExpPattern(pattern).match(who, card));
-    if (effected)
+    if (good == ExpPattern(pattern).match(who, card))
         _m_result = TRIAL_RESULT_GOOD;
     else
         _m_result = TRIAL_RESULT_BAD;

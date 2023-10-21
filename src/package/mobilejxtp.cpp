@@ -19,19 +19,20 @@ class MobileLiyong : public TriggerSkill
 public:
     MobileLiyong() : TriggerSkill("mobileliyong")
     {
-        events << SlashMissed << TargetSpecified << ConfirmDamage << Damage;
+        events << CardOffset << TargetSpecified << ConfirmDamage << Damage;
         frequency = Compulsory;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == SlashMissed) {
-            if (player->getPhase() != Player::Play || !player->hasSkill(this)) return false;
+        if (event == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->isKindOf("Slash")||player->getPhase()!=Player::Play||!player->hasSkill(this)) return false;
             room->setPlayerMark(player, "&mobileliyong-PlayClear", 1);
         } else if (event == TargetSpecified) {
             if (player->getPhase() != Player::Play || player->getMark("&mobileliyong-PlayClear") <= 0) return false;
@@ -3604,7 +3605,7 @@ class MobileZhongyong : public TriggerSkill
 public:
     MobileZhongyong() : TriggerSkill("mobilezhongyong")
     {
-        events << SlashMissed << CardFinished << CardsMoveOneTime;
+        events << CardOffset << CardFinished << CardsMoveOneTime;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3620,13 +3621,14 @@ public:
                 room->setPlayerCardLimitation(player, "use", str, true);
             }
             player->tag["mobilezhongyong_limited"] = limited;
-        } else if (event == SlashMissed) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            QStringList jink = player->tag["mobilezhongyong_" + effect.slash->toString()].toStringList();
-            QString str = effect.jink->toString();
+        } else if (event == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if (!effect.card->isKindOf("Slash")) return false;
+            QStringList jink = player->tag["mobilezhongyong_" + effect.card->toString()].toStringList();
+            QString str = effect.offset_card->toString();
             if (!jink.contains(str)) {
                 jink << str;
-                player->tag["mobilezhongyong_" + effect.slash->toString()] = jink;
+                player->tag["mobilezhongyong_" + effect.card->toString()] = jink;
             }
         } else {
             if (player->getPhase() != Player::Play) return false;

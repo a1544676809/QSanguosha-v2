@@ -6207,37 +6207,38 @@ class TenyearZhongyong : public TriggerSkill
 public:
     TenyearZhongyong() : TriggerSkill("tenyearzhongyong")
     {
-        events << SlashMissed << CardFinished;
+        events << CardOffset << CardFinished;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == SlashMissed) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            QVariantList slash = player->tag["tenyearzhongyong_slash" + effect.slash->toString()].toList();
-            if (effect.slash->isVirtualCard() && effect.slash->subcardsLength() > 0) {
-                foreach (int id, effect.slash->getSubcards()) {
+        if (event == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->isKindOf("Slash")) return false;
+            QVariantList slash = player->tag["tenyearzhongyong_slash" + effect.card->toString()].toList();
+            if (effect.card->isVirtualCard() && effect.card->subcardsLength() > 0) {
+                foreach (int id, effect.card->getSubcards()) {
                     if (slash.contains(QVariant(id))) continue;
                     slash << id;
                 }
-            } else if (!effect.slash->isVirtualCard()) {
-                if (!slash.contains(QVariant(effect.slash->getEffectiveId())))
-                    slash << effect.slash->getEffectiveId();
+            } else if (!effect.card->isVirtualCard()) {
+                if (!slash.contains(QVariant(effect.card->getEffectiveId())))
+                    slash << effect.card->getEffectiveId();
             }
-            player->tag["tenyearzhongyong_slash" + effect.slash->toString()] = slash;
+            player->tag["tenyearzhongyong_slash" + effect.card->toString()] = slash;
 
-            if (!effect.jink) return false;
-            QVariantList jink = player->tag["tenyearzhongyong_jink" + effect.slash->toString()].toList();
-            if (effect.jink->isVirtualCard() && effect.jink->subcardsLength() > 0) {
-                foreach (int id, effect.jink->getSubcards()) {
+            if (!effect.offset_card) return false;
+            QVariantList jink = player->tag["tenyearzhongyong_jink" + effect.card->toString()].toList();
+            if (effect.offset_card->isVirtualCard() && effect.offset_card->subcardsLength() > 0) {
+                foreach (int id, effect.offset_card->getSubcards()) {
                     if (jink.contains(QVariant(id))) continue;
                     jink << id;
                 }
-            } else if (!effect.jink->isVirtualCard()) {
-                if (!jink.contains(QVariant(effect.jink->getEffectiveId())))
-                    jink << effect.jink->getEffectiveId();
+            } else if (!effect.offset_card->isVirtualCard()) {
+                if (!jink.contains(QVariant(effect.offset_card->getEffectiveId())))
+                    jink << effect.offset_card->getEffectiveId();
             }
-            player->tag["tenyearzhongyong_jink" + effect.slash->toString()] = jink;
+            player->tag["tenyearzhongyong_jink" + effect.card->toString()] = jink;
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash")) return false;

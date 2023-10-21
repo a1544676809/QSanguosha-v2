@@ -579,7 +579,7 @@ class JinCiwei : public TriggerSkill
 public:
     JinCiwei() : TriggerSkill("jinciwei")
     {
-        events << CardUsed << CardResponded << JinkEffect << NullificationEffect;
+        events << CardUsed << CardResponded << NullificationEffect;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -588,7 +588,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == JinkEffect || event == NullificationEffect) {
+        if (event == NullificationEffect) {
             if (!player->hasFlag("jinciwei_wuxiao")) return false;
             room->setPlayerFlag(player, "-jinciwei_wuxiao");
             return true;
@@ -626,13 +626,14 @@ public:
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.card->isKindOf("Nullification"))
                     room->setPlayerFlag(player, "jinciwei_wuxiao");
-                else {
-                    use.nullified_list << "_ALL_TARGETS";
-                    data = QVariant::fromValue(use);
-                }
-
-            } else
+				use.nullified_list << "_ALL_TARGETS";
+				data = QVariant::fromValue(use);
+            } else{
+				CardResponseStruct res = data.value<CardResponseStruct>();
+				res.nullified = true;
+				data = QVariant::fromValue(res);
                 room->setPlayerFlag(player, "jinciwei_wuxiao");
+			}
         }
 
         return false;

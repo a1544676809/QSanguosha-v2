@@ -270,13 +270,15 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         use.card->setTag("drank", use.from->getMark("drank"));
         room->setPlayerMark(use.from, "drank", 0);
     }
-
     BasicCard::onUse(room, use);
 }
 
-void Slash::onEffect(const CardEffectStruct &card_effect) const
+void Slash::onEffect(const CardEffectStruct &effect) const
 {
-    SlashEffectStruct effect;
+    effect.to->setMark("SlashIsDrank", tag["drank"].toInt());
+	effect.to->getRoom()->damage(DamageStruct(effect.card, effect.from, effect.to, 1, nature));
+	/*
+	SlashEffectStruct effect;
     effect.from = card_effect.from;
     effect.nature = nature;
     effect.slash = this;
@@ -296,8 +298,7 @@ void Slash::onEffect(const CardEffectStruct &card_effect) const
         else
             effect.from->tag["Jink_" + toString()] = QVariant::fromValue(jink_list);
     }
-
-    effect.from->getRoom()->slashEffect(effect);
+    effect.from->getRoom()->slashEffect(effect);*/
 }
 
 bool Slash::IsSpecificAssignee(const Player *player, const Player *from, const Card *slash)
@@ -537,13 +538,13 @@ class BladeSkill : public WeaponSkill
 public:
     BladeSkill() : WeaponSkill("blade")
     {
-        events << SlashMissed;
+        events << CardOffset;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
-        if (!effect.to->isAlive() || effect.to->getMark("Equips_of_Others_Nullified_to_You") > 0)
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (!effect.card->isKindOf("Slash")||!effect.to->isAlive())
             return false;
         if (!effect.from->canSlash(effect.to, NULL, false))
             return false;
@@ -554,13 +555,13 @@ public:
             room->setCardFlag(weapon_id, "using");
         }
         effect.from->setFlags("BladeUse");
-        bool use = room->askForUseSlashTo(effect.from, effect.to, QString("blade-slash:%1").arg(effect.to->objectName()), false, true);
-        if (!use) effect.from->setFlags("-BladeUse");
+        room->askForUseSlashTo(effect.from, effect.to, QString("blade-slash:%1").arg(effect.to->objectName()), false, true);
+        effect.from->setFlags("-BladeUse");
 
         if (weapon_id > 0)
             room->setCardFlag(weapon_id, "-using");
 
-        return use;
+        return false;
     }
 };
 
@@ -580,12 +581,12 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return Slash::IsAvailable(player) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+        return Slash::IsAvailable(player) && player->hasWeapon("spear");
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        return (pattern.contains("slash") || pattern.contains("Slash")) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+        return (pattern.contains("slash") || pattern.contains("Slash")) && player->hasWeapon("spear");
     }
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
@@ -668,15 +669,15 @@ class AxeSkill : public WeaponSkill
 public:
     AxeSkill() : WeaponSkill("axe")
     {
-        events << SlashMissed;
+        events << CardOffset;
         view_as_skill = new AxeViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
+        CardEffectStruct effect = data.value<CardEffectStruct>();
 
-        if (!effect.to->isAlive() || effect.to->getMark("Equips_of_Others_Nullified_to_You") > 0)
+        if (!effect.card->isKindOf("Slash")||!effect.to->isAlive())
             return false;
 
         const Card *card = NULL;
@@ -690,7 +691,7 @@ public:
         if (card) {
             room->setEmotion(player, "weapon/axe");
             room->notifySkillInvoked(player, "axe");
-            room->slashResult(effect, NULL);
+            return true;
         }
 
         return false;
@@ -1071,27 +1072,11 @@ Nullification::Nullification(Suit suit, int number)
 
 void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
-
     if (source) {
-        foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-            if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
-                room->setCardFlag(this, "no_respond_" + source->objectName() + target->objectName());
-            if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
-                room->setCardFlag(this, "no_offset_" + source->objectName() + target->objectName());
-        }
         QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
         users << source->objectName();
         room->setTag("CurrentCardUsers_" + toString(), users);
     }
-
-    foreach (ServerPlayer *target, room->getAllPlayers(true)) {
-		if (card_use.no_respond_list.contains("_ALL_TARGETS") || card_use.no_respond_list.contains(target->objectName()))
-			room->setPlayerMark(target, "no_respond_" + toString() + "-Clear", 1);
-		if (card_use.no_offset_list.contains("_ALL_TARGETS") || card_use.no_offset_list.contains(target->objectName()))
-			room->setPlayerMark(target, "no_offset_" + toString() + "-Clear", 1);
-	}
-	
 	CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
     LogMessage log;
     log.type = "#NullificationDetails";

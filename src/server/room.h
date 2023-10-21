@@ -366,8 +366,8 @@ public:
         const QString &skill_name = QString());
     const Card *askForExchange(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
         bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = ".");
-    bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
-    bool isCanceled(const CardEffectStruct &effect);
+    const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
+    const Card *isCanceled(const CardEffectStruct &effect);
     int askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QString &flags, const QString &reason,
         bool handcard_visible = false, Card::HandlingMethod method = Card::MethodNone,
         const QList<int> &disabled_ids = QList<int>(), bool can_cancel = false);
@@ -626,6 +626,7 @@ private:
     QMap<int, ServerPlayer *> owner_map;
 
     const Card *provided;
+    bool has_provided;
 
     QVariantMap tag;
     const Scenario *scenario;
@@ -675,7 +676,7 @@ private:
         ServerPlayer *m_from;
         ServerPlayer *m_to;
     };
-    bool _askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive, _NullificationAiHelper helper);
+    const Card *_askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive, _NullificationAiHelper helper);
     void _setupChooseGeneralRequestArgs(ServerPlayer *player);
 
 private slots:

@@ -427,8 +427,8 @@ bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room 
 
 bool TriggerSkill::triggerable(const ServerPlayer *target) const
 {
-    return target != NULL && (global || (target->isAlive() && (target->hasSkill(this) ||
-                                            target->property("pingjian_triggerskill").toString() == objectName())));
+    return target && (global || (target->isAlive() && (target->hasSkill(this)
+		|| target->property("pingjian_triggerskill").toString() == objectName())));
 }
 
 bool TriggerSkill::hasEvent(TriggerEvent triggerEvent) const

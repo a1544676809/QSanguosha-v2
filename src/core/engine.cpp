@@ -73,8 +73,8 @@ struct ManualSkill
         : skill(skill),
           baseName(skill->objectName().split("_").last())
     {
-        static const QString prefixes[] = { "boss", "gd", "jg", "jsp", "kof", "neo", "nos", "ol", "sp", "tw", "vs", "yt", "diy", "new", "tenyear",
-                                            "mobile", "second", "third" };
+        static const QString prefixes[] = { "boss", "gd", "jg", "jsp", "kof", "neo", "nos", "ol", "sp",
+		"tw", "vs", "yt", "diy", "new", "tenyear", "mobile", "second", "third" };
 
         for (int i = 0; i < sizeof(prefixes) / sizeof(QString); ++i) {
             QString prefix = prefixes[i];
@@ -719,7 +719,7 @@ void Engine::unregisterRoom()
 
 QObject *Engine::currentRoomObject()
 {
-    QObject *room = NULL;
+    QObject *room;
     m_mutex.lock();
     room = m_rooms[QThread::currentThread()];
     Q_ASSERT(room);
@@ -731,7 +731,7 @@ Room *Engine::currentRoom()
 {
     QObject *roomObject = currentRoomObject();
     Room *room = qobject_cast<Room *>(roomObject);
-    Q_ASSERT(room != NULL);
+    Q_ASSERT(room);
     return room;
 }
 
@@ -779,51 +779,41 @@ WrappedCard *Engine::getWrappedCard(int cardId)
 {
     Card *card = getCard(cardId);
     WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(card);
-    Q_ASSERT(wrappedCard != NULL && wrappedCard->getId() == cardId);
+    Q_ASSERT(wrappedCard && wrappedCard->getId() == cardId);
     return wrappedCard;
 }
 
 Card *Engine::getCard(int cardId, bool need_Q_ASSERT)
 {
-    Card *card = NULL;
     if (cardId < 0 || cardId >= cards.length())
         return NULL;
     QObject *room = currentRoomObject();
     Q_ASSERT(room || !need_Q_ASSERT);
     if (!room && !need_Q_ASSERT) return NULL;
     Room *serverRoom = qobject_cast<Room *>(room);
-    if (serverRoom != NULL) {
-        card = serverRoom->getCard(cardId);
+    if (serverRoom) {
+        return serverRoom->getCard(cardId);
     } else {
         Client *clientRoom = qobject_cast<Client *>(room);
-        Q_ASSERT(clientRoom != NULL || !need_Q_ASSERT);
-        if (!need_Q_ASSERT && clientRoom == NULL) return NULL;
-        card = clientRoom->getCard(cardId);
+        Q_ASSERT(clientRoom || !need_Q_ASSERT);
+        if (!need_Q_ASSERT && !clientRoom) return NULL;
+        return clientRoom->getCard(cardId);
     }
-    Q_ASSERT(card || !need_Q_ASSERT);
-    if (!need_Q_ASSERT && !card) return NULL;
-    return card;
+	return NULL;
 }
 
 const Card *Engine::getEngineCard(int cardId) const
 {
-    if (cardId == Card::S_UNKNOWN_CARD_ID)
-        return NULL;
-    else if (cardId < 0 || cardId >= cards.length()) {
-        Q_ASSERT(!(cardId < 0 || cardId >= cards.length()));
-        return NULL;
-    } else {
-        Q_ASSERT(cards[cardId] != NULL);
+    if (cardId != Card::S_UNKNOWN_CARD_ID && cardId > -1 && cardId < cards.length())
         return cards[cardId];
-    }
+    return NULL;
 }
 
 Card *Engine::cloneCard(const Card *card) const
 {
     QString name = card->getClassName();
     Card *result = cloneCard(name, card->getSuit(), card->getNumber(), card->getFlags());
-    if (result == NULL)
-        return NULL;
+    if (result == NULL) return NULL;
     result->setId(card->getEffectiveId());
     result->setSkillName(card->getSkillName(false));
     result->setObjectName(card->objectName());
@@ -835,8 +825,7 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
     Card *card = NULL;
 
     const QMetaObject *meta = metaobjects.value(name, NULL);
-    if (meta == NULL)
-        meta = metaobjects.value(className2objectName.key(name, QString()), NULL);
+    if (!meta) meta = metaobjects.value(className2objectName.key(name, QString()), NULL);
     if (meta) {
         QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
         card_obj->setObjectName(className2objectName.value(name, name));
@@ -846,52 +835,41 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
     if (!card) {
         if (luaBasicCard_className2objectName.keys().contains(name)) {
             const LuaBasicCard *lcard = luaBasicCards.value(name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaBasicCard_className2objectName.values().contains(name)) {
             QString class_name = luaBasicCard_className2objectName.key(name, name);
             const LuaBasicCard *lcard = luaBasicCards.value(class_name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaTrickCard_className2objectName.keys().contains(name)) {
             const LuaTrickCard *lcard = luaTrickCards.value(name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaTrickCard_className2objectName.values().contains(name)) {
             QString class_name = luaTrickCard_className2objectName.key(name, name);
             const LuaTrickCard *lcard = luaTrickCards.value(class_name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaWeapon_className2objectName.keys().contains(name)) {
             const LuaWeapon *lcard = luaWeapons.value(name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaWeapon_className2objectName.values().contains(name)) {
             QString class_name = luaWeapon_className2objectName.key(name, name);
             const LuaWeapon *lcard = luaWeapons.value(class_name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaArmor_className2objectName.keys().contains(name)) {
             const LuaArmor *lcard = luaArmors.value(name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaArmor_className2objectName.values().contains(name)) {
             QString class_name = luaArmor_className2objectName.key(name, name);
             const LuaArmor *lcard = luaArmors.value(class_name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaTreasure_className2objectName.keys().contains(name)) {
             const LuaTreasure *lcard = luaTreasures.value(name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         } else if (luaTreasure_className2objectName.values().contains(name)) {
             QString class_name = luaTreasure_className2objectName.key(name, name);
             const LuaTreasure *lcard = luaTreasures.value(class_name, NULL);
-            if (!lcard) return NULL;
-            card = lcard->clone(suit, number);
+            if (lcard) card = lcard->clone(suit, number);
         }
     }
-
     if (!card) return NULL;
     card->clearFlags();
     if (!flags.isEmpty()) {

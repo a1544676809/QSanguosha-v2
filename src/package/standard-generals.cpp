@@ -2124,7 +2124,7 @@ class Qianxun : public TriggerSkill
 public:
     Qianxun() : TriggerSkill("qianxun")
     {
-        events << TrickEffect << EventPhaseChanging;
+        events << CardOnEffect << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2134,11 +2134,10 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == TrickEffect && TriggerSkill::triggerable(player) && !player->isKongcheng()) {
+        if (triggerEvent == CardOnEffect && TriggerSkill::triggerable(player) && !player->isKongcheng()) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             if (!effect.multiple && effect.card->getTypeId() == Card::TypeTrick
-                && (effect.card->isKindOf("DelayedTrick") || effect.from != player)
-                && room->askForSkillInvoke(player, objectName(), data)) {
+				&& effect.from != player && room->askForSkillInvoke(player, objectName(), data)) {
                 room->broadcastSkillInvoke(objectName());
                 player->tag["QianxunEffectData"] = data;
 

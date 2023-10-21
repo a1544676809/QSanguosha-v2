@@ -701,13 +701,14 @@ class HuxiaoCount : public TriggerSkill
 public:
     HuxiaoCount() : TriggerSkill("#huxiao-count")
     {
-        events << SlashMissed << EventPhaseChanging;
+        events << CardOffset << EventPhaseChanging;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == SlashMissed) {
-            if (player->getPhase() == Player::Play)
+        if (triggerEvent == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (player->getPhase() == Player::Play&&effect.card->isKindOf("Slash"))
                 room->addPlayerMark(player, "huxiao");
         } else if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -3223,8 +3224,8 @@ public:
                     } else {
                         room->broadcastSkillInvoke(objectName(), 3);
                         QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
-                        jink_list[n] = 0;
-                        player->tag["Jink_" + use.card->toString()] = jink_list;
+                        jink_list[n] = QVariant(0);
+                        player->tag["Jink_" + use.card->toString()] = QVariant::fromValue(jink_list);
                         LogMessage log;
                         log.type = "#NoJink";
                         log.from = target;

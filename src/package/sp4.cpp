@@ -3148,24 +3148,24 @@ class Qigong : public TriggerSkill
 public:
     Qigong() : TriggerSkill("qigong")
     {
-        events << SlashMissed;
+        events << CardOffset;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct slash = data.value<SlashEffectStruct>();
-        if (slash.multiple || !slash.to->isAlive()) return false;
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (effect.card->isKindOf("Slash")||effect.multiple || !effect.to->isAlive()) return false;
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (!p->canSlash(slash.to, NULL, false)) continue;
+            if (!p->canSlash(effect.to, NULL, false)) continue;
             targets << p;
         }
         if (targets.isEmpty()) return false;
-        ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@qigong-invoke:" + slash.to->objectName(), true, true);
+        ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@qigong-invoke:" + effect.to->objectName(), true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(this);
 
-        room->askForUseSlashTo(target, slash.to, "@qigong-slash:" + slash.to->objectName(), false, false, true, NULL, NULL, "SlashNoRespond");
+        room->askForUseSlashTo(target, effect.to, "@qigong-slash:" + effect.to->objectName(), false, false, true, NULL, NULL, "SlashNoRespond");
 
         return false;
     }

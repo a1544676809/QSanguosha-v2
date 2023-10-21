@@ -30,6 +30,8 @@ public:
     void unicast(const QString &message);
     void drawCard(const Card *card);
     Room *getRoom() const;
+    void setOnsoleOwner(ServerPlayer *onsole_owner);
+    ServerPlayer *getOnsoleOwner() const;
     void broadcastSkillInvoke(const Card *card) const;
     void broadcastSkillInvoke(const QString &card_name) const;
     void peiyin(const Skill *skill, int type = -1);
@@ -223,6 +225,7 @@ private:
     ClientSocket *socket;
     QList<const Card *> handcards;
     Room *room;
+	ServerPlayer *onsole_owner;
     AI *ai;
     AI *trust_ai;
     QList<ServerPlayer *> victims;

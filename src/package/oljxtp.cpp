@@ -231,18 +231,20 @@ public:
     OLPaoxiao() : TriggerSkill("olpaoxiao")
     {
         frequency = Compulsory;
-        events << DamageCaused << SlashMissed;
+        events << DamageCaused << CardOffset;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == SlashMissed) {
+        if (event == CardOffset) {
             if (!player->hasSkill(this)) return false;
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if (!effect.card->isKindOf("Slash")) return false;
             room->addPlayerMark(player, "&olpaoxiao_missed-Clear");
         } else {
             DamageStruct damage = data.value<DamageStruct>();

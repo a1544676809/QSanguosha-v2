@@ -323,7 +323,7 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
 }
 
 LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name)
-    : Weapon(suit, number, range)
+    : Weapon(suit, number, range), filter(0), feasible(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -337,15 +337,17 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
     if (number == -1) number = this->getNumber();
     LuaWeapon *new_card = new LuaWeapon(suit, number, this->getRange(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
+    new_card->filter = filter;
+    new_card->feasible = feasible;
+    new_card->target_fixed = target_fixed;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
-    new_card->target_fixed = target_fixed;
 
     return new_card;
 }
 
 LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Armor(suit, number)
+    : Armor(suit, number), filter(0), feasible(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -359,15 +361,17 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
     if (number == -1) number = this->getNumber();
     LuaArmor *new_card = new LuaArmor(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
+    new_card->filter = filter;
+    new_card->feasible = feasible;
+    new_card->target_fixed = target_fixed;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
-    new_card->target_fixed = target_fixed;
 
     return new_card;
 }
 
 LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Treasure(suit, number)
+    : Treasure(suit, number), filter(0), feasible(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -381,9 +385,11 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
     if (number == -1) number = this->getNumber();
     LuaTreasure *new_card = new LuaTreasure(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
+    new_card->filter = filter;
+    new_card->feasible = feasible;
+    new_card->target_fixed = target_fixed;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
-    new_card->target_fixed = target_fixed;
 
     return new_card;
 }
@@ -392,6 +398,11 @@ LuaScenarioRule::LuaScenarioRule(Scenario *scenario)
     : ScenarioRule(scenario)
 {
     //events << GameReady << EventPhaseStart << FetchDrawPileCard;
+}
+void LuaScenarioRule::assign(QStringList &generals, QStringList &roles) const
+{
+    generals << lord << loyalists << rebels << renegades;
+    roles << "lord" << "rebel";
 }
 
 LuaScenario::LuaScenario(const QString &name)
