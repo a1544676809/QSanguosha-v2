@@ -76,7 +76,7 @@ struct ManualSkill
         static const QString prefixes[] = { "boss", "gd", "jg", "jsp", "kof", "neo", "nos", "ol", "sp",
 		"tw", "vs", "yt", "diy", "new", "tenyear", "mobile", "second", "third" };
 
-        for (int i = 0; i < sizeof(prefixes) / sizeof(QString); ++i) {
+        for (int i = 0; i < 18; ++i) {//sizeof(prefixes) / sizeof(QString)
             QString prefix = prefixes[i];
             if (baseName.startsWith(prefix))
                 baseName.remove(0, prefix.length());
@@ -479,8 +479,7 @@ void Engine::addPackage(Package *package)
     patterns.unite(package->getPatterns());
     related_skills.unite(package->getRelatedSkills());
 
-    QList<Skill *> all_skills = package->findChildren<Skill *>();
-    foreach (Skill *skill, all_skills) {
+    foreach (Skill *skill, package->findChildren<Skill *>()) {
         QString name = skill->objectName();
         foreach (QString sk_name, skill->getWakedSkills().split(",")) {
             if (!sk_name.startsWith("#") || related_skills.values(name).contains(sk_name)) continue;
@@ -488,8 +487,7 @@ void Engine::addPackage(Package *package)
         }
     }
 
-    QList<Card *> all_cards = package->findChildren<Card *>();
-    foreach (Card *card, all_cards) {
+    foreach (Card *card, package->findChildren<Card *>()) {
         card->setId(cards.length());
         cards << card;
 
@@ -526,15 +524,14 @@ void Engine::addPackage(Package *package)
         } else {
             QString class_name = card->metaObject()->className();
 			metaobjects.insert(class_name, card->metaObject());
-            className2objectName.insert(class_name, card->objectName());
+			className2objectName.insert(class_name, card->objectName());
 			metaobjects.insert(card->objectName(), card->metaObject());
         }
     }
 
     addSkills(package->getSkills());
 
-    QList<General *> all_generals = package->findChildren<General *>();
-    foreach (General *general, all_generals) {
+    foreach (General *general, package->findChildren<General *>()) {
         addSkills(general->findChildren<const Skill *>());
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
@@ -548,14 +545,14 @@ void Engine::addPackage(Package *package)
             general->addSkill(skill->objectName());
         }
         generals.insert(general->objectName(), general);
+        available_generals.insert(general->objectName(), general);
         if (isGeneralHidden(general->objectName())) continue;
         if ((general->isLord() && !removed_default_lords.contains(general->objectName()))
             || extra_default_lords.contains(general->objectName()))
             lord_list << general->objectName();
     }
 
-    QList<const QMetaObject *> metas = package->getMetaObjects();
-    foreach(const QMetaObject *meta, metas)
+    foreach(const QMetaObject *meta, package->getMetaObjects())
 		metaobjects.insert(meta->className(), meta);
 }
 
@@ -739,11 +736,11 @@ RoomState *Engine::currentRoomState()
 {
     QObject *roomObject = currentRoomObject();
     Room *room = qobject_cast<Room *>(roomObject);
-    if (room != NULL) {
+    if (room) {
         return room->getRoomState();
     } else {
         Client *client = qobject_cast<Client *>(roomObject);
-        Q_ASSERT(client != NULL);
+        Q_ASSERT(client);
         return client->getRoomState();
     }
 }
@@ -822,50 +819,50 @@ Card *Engine::cloneCard(const Card *card) const
 
 Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const QStringList &flags) const
 {
+	QString c_name = name;
+	if (name=="normal_slash") c_name = "slash";
+    const QMetaObject *meta = metaobjects.value(c_name, NULL);
+    if (!meta) meta = metaobjects.value(className2objectName.key(c_name, QString()), NULL);
     Card *card = NULL;
-
-    const QMetaObject *meta = metaobjects.value(name, NULL);
-    if (!meta) meta = metaobjects.value(className2objectName.key(name, QString()), NULL);
     if (meta) {
         QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
-        card_obj->setObjectName(className2objectName.value(name, name));
+        card_obj->setObjectName(className2objectName.value(c_name, c_name));
         card = qobject_cast<Card *>(card_obj);
     }
-
     if (!card) {
-        if (luaBasicCard_className2objectName.keys().contains(name)) {
-            const LuaBasicCard *lcard = luaBasicCards.value(name, NULL);
+        if (luaBasicCard_className2objectName.keys().contains(c_name)) {
+            const LuaBasicCard *lcard = luaBasicCards.value(c_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaBasicCard_className2objectName.values().contains(name)) {
-            QString class_name = luaBasicCard_className2objectName.key(name, name);
+        } else if (luaBasicCard_className2objectName.values().contains(c_name)) {
+            QString class_name = luaBasicCard_className2objectName.key(c_name, c_name);
             const LuaBasicCard *lcard = luaBasicCards.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTrickCard_className2objectName.keys().contains(name)) {
-            const LuaTrickCard *lcard = luaTrickCards.value(name, NULL);
+        } else if (luaTrickCard_className2objectName.keys().contains(c_name)) {
+            const LuaTrickCard *lcard = luaTrickCards.value(c_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTrickCard_className2objectName.values().contains(name)) {
-            QString class_name = luaTrickCard_className2objectName.key(name, name);
+        } else if (luaTrickCard_className2objectName.values().contains(c_name)) {
+            QString class_name = luaTrickCard_className2objectName.key(c_name, c_name);
             const LuaTrickCard *lcard = luaTrickCards.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaWeapon_className2objectName.keys().contains(name)) {
-            const LuaWeapon *lcard = luaWeapons.value(name, NULL);
+        } else if (luaWeapon_className2objectName.keys().contains(c_name)) {
+            const LuaWeapon *lcard = luaWeapons.value(c_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaWeapon_className2objectName.values().contains(name)) {
-            QString class_name = luaWeapon_className2objectName.key(name, name);
+        } else if (luaWeapon_className2objectName.values().contains(c_name)) {
+            QString class_name = luaWeapon_className2objectName.key(c_name, c_name);
             const LuaWeapon *lcard = luaWeapons.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaArmor_className2objectName.keys().contains(name)) {
-            const LuaArmor *lcard = luaArmors.value(name, NULL);
+        } else if (luaArmor_className2objectName.keys().contains(c_name)) {
+            const LuaArmor *lcard = luaArmors.value(c_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaArmor_className2objectName.values().contains(name)) {
-            QString class_name = luaArmor_className2objectName.key(name, name);
+        } else if (luaArmor_className2objectName.values().contains(c_name)) {
+            QString class_name = luaArmor_className2objectName.key(c_name, c_name);
             const LuaArmor *lcard = luaArmors.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTreasure_className2objectName.keys().contains(name)) {
-            const LuaTreasure *lcard = luaTreasures.value(name, NULL);
+        } else if (luaTreasure_className2objectName.keys().contains(c_name)) {
+            const LuaTreasure *lcard = luaTreasures.value(c_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTreasure_className2objectName.values().contains(name)) {
-            QString class_name = luaTreasure_className2objectName.key(name, name);
+        } else if (luaTreasure_className2objectName.values().contains(c_name)) {
+            QString class_name = luaTreasure_className2objectName.key(c_name, c_name);
             const LuaTreasure *lcard = luaTreasures.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
         }
@@ -1251,7 +1248,7 @@ QStringList Engine::getRandomLords() const
     return lords;
 }
 
-QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
+QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
     QString mode = ServerInfo.GameMode;
     bool doudizhu = mode == "03_1v2";
@@ -1268,7 +1265,10 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
     QStringList hegemony_ban =  Config.value("Banlist/Hegemony").toStringList();
 
     QStringList general_names;
-    QHashIterator<QString, const General *> itor(generals);
+	QHash<QString, const General *> Generals;
+	if (available) Generals = available_generals;
+	else Generals = generals;
+    QHashIterator<QString, const General *> itor(Generals);
     while (itor.hasNext()) {
         itor.next();
         const General *gen = itor.value();

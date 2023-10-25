@@ -91,11 +91,10 @@ QString Slash::getSubtype() const
 void Slash::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
-    ServerPlayer *player = use.from;
 
-    if (player->hasFlag("slashTargetFix")) {
-        room->setPlayerFlag(player, "-slashTargetFix");
-        room->setPlayerFlag(player, "-slashTargetFixToOne");
+    if (use.from->hasFlag("slashTargetFix")) {
+        room->setPlayerFlag(use.from, "-slashTargetFix");
+        room->setPlayerFlag(use.from, "-slashTargetFixToOne");
         foreach(ServerPlayer *target, room->getAlivePlayers())
             if (target->hasFlag("SlashAssignee"))
                 room->setPlayerFlag(target, "-SlashAssignee");
@@ -113,20 +112,20 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
             room->setCardFlag(this, skill_name + "_used_slash");
 
         QStringList flags = getFlags();
-        thread->trigger(PreChangeSlash, room, player, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
+        thread->trigger(PreChangeSlash, room, use.from, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
         use = data.value<CardUseStruct>();
         foreach (QString flag, flags)
             room->setCardFlag(use.card, flag);
 
         flags = use.card->getFlags();
 
-        thread->trigger(ChangeSlash, room, player, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
+        thread->trigger(ChangeSlash, room, use.from, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
         use = data.value<CardUseStruct>();
 
         foreach (QString flag, flags)
             room->setCardFlag(use.card, flag);
     }
-    if (((use.card->isVirtualCard() && use.card->subcardsLength() == 0) || (getSkillName().contains("guhuo") && use.card != this)) && !player->hasFlag("slashDisableExtraTarget")) {
+    if (((use.card->isVirtualCard() && use.card->subcardsLength()<1) || (getSkillName().contains("guhuo") && use.card != this)) && !use.from->hasFlag("slashDisableExtraTarget")) {
         QList<ServerPlayer *> targets_ts;
         while (true) {
             QList<const Player *> targets_const;
@@ -138,7 +137,7 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
             if (targets_ts.isEmpty())
                 break;
 
-            ServerPlayer *extra_target = room->askForPlayerChosen(player, targets_ts, "slash_extra_targets", "@slash_extra_targets", true);
+            ServerPlayer *extra_target = room->askForPlayerChosen(use.from, targets_ts, "slash_extra_targets", "@slash_extra_targets", true);
             if (extra_target) {
                 use.to.append(extra_target);
                 room->sortByActionOrder(use.to);
@@ -149,55 +148,55 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         }
     }
 
-    if (player->hasFlag("slashNoDistanceLimit"))
-        room->setPlayerFlag(player, "-slashNoDistanceLimit");
-    if (player->hasFlag("slashDisableExtraTarget"))
-        room->setPlayerFlag(player, "-slashDisableExtraTarget");
+    if (use.from->hasFlag("slashNoDistanceLimit"))
+        room->setPlayerFlag(use.from, "-slashNoDistanceLimit");
+    if (use.from->hasFlag("slashDisableExtraTarget"))
+        room->setPlayerFlag(use.from, "-slashDisableExtraTarget");
 
-    if (player->getPhase() == Player::Play && player->hasFlag("Global_MoreSlashInOneTurn")) {
+    if (use.from->getPhase() == Player::Play && use.from->hasFlag("Global_MoreSlashInOneTurn")) {
         QString name;
-        if (player->hasSkill("paoxiao"))
+        if (use.from->hasSkill("paoxiao"))
             name = "paoxiao";
-        if (player->hasSkill("tenyearpaoxiao"))
+        if (use.from->hasSkill("tenyearpaoxiao"))
             name = "tenyearpaoxiao";
-        if (player->hasSkill("olpaoxiao"))
+        if (use.from->hasSkill("olpaoxiao"))
             name = "olpaoxiao";
-        else if (player->hasSkill("huxiao") && player->getMark("huxiao") > 0)
+        else if (use.from->hasSkill("huxiao") && use.from->getMark("huxiao") > 0)
             name = "huxiao";
         if (!name.isEmpty()) {
-            player->setFlags("-Global_MoreSlashInOneTurn");
+            use.from->setFlags("-Global_MoreSlashInOneTurn");
             int index = qrand() % 2 + 1;
             if (name == "paoxiao") {
-                if (!player->hasInnateSkill("paoxiao") && player->hasSkill("baobian"))
+                if (!use.from->hasInnateSkill("paoxiao") && use.from->hasSkill("baobian"))
                     index += 4;
-                else if (Player::isNostalGeneral(player, "zhangfei"))
+                else if (Player::isNostalGeneral(use.from, "zhangfei"))
                     index += 2;
             }
             room->broadcastSkillInvoke(name, index);
-            room->notifySkillInvoked(player, name);
+            room->notifySkillInvoked(use.from, name);
         }
     }
-    if (use.to.size() > 1 && player->hasSkill("shenji")) {
+    if (use.to.size() > 1 && use.from->hasSkill("shenji")) {
         room->broadcastSkillInvoke("shenji");
-        room->notifySkillInvoked(player, "shenji");
-    } else if (use.to.size() > 1 && player->hasSkill("lihuo") && use.card->isKindOf("FireSlash") && use.card->getSkillName() != "lihuo") {
+        room->notifySkillInvoked(use.from, "shenji");
+    } else if (use.to.size() > 1 && use.from->hasSkill("lihuo") && use.card->isKindOf("FireSlash") && use.card->getSkillName() != "lihuo") {
         int n = 1;
-        if (player->isJieGeneral())
+        if (use.from->isJieGeneral())
             n = 3;
         room->broadcastSkillInvoke("lihuo", n);
-        room->notifySkillInvoked(player, "lihuo");
-    } else if (use.to.size() > 1 && player->hasSkill("duanbing")) {
+        room->notifySkillInvoked(use.from, "lihuo");
+    } else if (use.to.size() > 1 && use.from->hasSkill("duanbing")) {
         int index = 1;
-        if (player->getGeneralName().contains("heqi") || (!player->getGeneralName().contains("dingfeng") && player->getGeneral2Name().contains("heqi")))
+        if (use.from->getGeneralName().contains("heqi") || (!use.from->getGeneralName().contains("dingfeng") && use.from->getGeneral2Name().contains("heqi")))
             index++;
         room->broadcastSkillInvoke("duanbing", index);
-        room->notifySkillInvoked(player, "duanbing");
-    } else if (use.to.size() > 1 && player->hasSkill("olnewshichou")) {
+        room->notifySkillInvoked(use.from, "duanbing");
+    } else if (use.to.size() > 1 && use.from->hasSkill("olnewshichou")) {
         room->broadcastSkillInvoke("olnewshichou");
-        room->notifySkillInvoked(player, "olnewshichou");
-    } else if (use.to.size() > 1 && player->hasSkill("newshichou")) {
+        room->notifySkillInvoked(use.from, "olnewshichou");
+    } else if (use.to.size() > 1 && use.from->hasSkill("newshichou")) {
         room->broadcastSkillInvoke("newshichou");
-        room->notifySkillInvoked(player, "newshichou");
+        room->notifySkillInvoked(use.from, "newshichou");
     }
     int rangefix = 0;
     if (use.card->isVirtualCard()) {
@@ -220,7 +219,7 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
 
     if (use.from->hasFlag("BladeUse")) {
         use.from->setFlags("-BladeUse");
-        room->setEmotion(player, "weapon/blade");
+        room->setEmotion(use.from, "weapon/blade");
 
         LogMessage log;
         log.type = "#BladeUse";
@@ -238,32 +237,32 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         log.arg = "moon_spear";
         room->sendLog(log);
         room->notifySkillInvoked(use.from, "moon_spear");
-    } else if (use.to.size() > 1 && player->hasWeapon("halberd") && player->isLastHandCard(this)) {
-        room->setEmotion(player, "weapon/halberd");
-        room->notifySkillInvoked(player, "halberd");
+    } else if (use.to.size() > 1 && use.from->hasWeapon("halberd") && use.from->isLastHandCard(this)) {
+        room->setEmotion(use.from, "weapon/halberd");
+        room->notifySkillInvoked(use.from, "halberd");
     } else if (use.card->isVirtualCard() && use.card->getSkillName() == "fan")
-        room->setEmotion(player, "weapon/fan");
-    if (player->getPhase() == Player::Play
-        && player->hasFlag("Global_MoreSlashInOneTurn")
-        && player->hasWeapon("Crossbow")
-        && !player->hasSkill("paoxiao")
-        && !(player->hasSkill("huxiao") && player->getMark("huxiao") > 0)) {
-        player->setFlags("-Global_MoreSlashInOneTurn");
-        room->setEmotion(player, "weapon/crossbow");
-        room->notifySkillInvoked(player, "crossbow");
+        room->setEmotion(use.from, "weapon/fan");
+    if (use.from->getPhase() == Player::Play
+        && use.from->hasFlag("Global_MoreSlashInOneTurn")
+        && use.from->hasWeapon("Crossbow")
+        && !use.from->hasSkill("paoxiao")
+        && !(use.from->hasSkill("huxiao") && use.from->getMark("huxiao") > 0)) {
+        use.from->setFlags("-Global_MoreSlashInOneTurn");
+        room->setEmotion(use.from, "weapon/crossbow");
+        room->notifySkillInvoked(use.from, "crossbow");
     }
     if (use.card->isKindOf("ThunderSlash"))
-        room->setEmotion(player, "thunder_slash");
+        room->setEmotion(use.from, "thunder_slash");
     else if (use.card->isKindOf("FireSlash"))
-        room->setEmotion(player, "fire_slash");
+        room->setEmotion(use.from, "fire_slash");
     else if (use.card->isKindOf("IceSlash"))
-        room->setEmotion(player, "ice_slash");
+        room->setEmotion(use.from, "ice_slash");
     else if (use.card->isRed())
-        room->setEmotion(player, "slash_red");
+        room->setEmotion(use.from, "slash_red");
     else if (use.card->isBlack())
-        room->setEmotion(player, "slash_black");
+        room->setEmotion(use.from, "slash_black");
     else
-        room->setEmotion(player, "killer");
+        room->setEmotion(use.from, "killer");
 
     if (use.from->getMark("drank") > 0) {
         room->setCardFlag(use.card, "drank");

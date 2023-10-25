@@ -3021,6 +3021,7 @@ public:
             if (p->isDead() || !p->hasSkill(this) || !player->inMyAttackRange(p)) continue;
             int hp = qMin(p->getHp(), player->getHandcardNum());
             if (hp <= 0 || !p->askForSkillInvoke(this, player)) continue;
+			player->peiyin("diting");
 
             int ad = Config.AIDelay;
             Config.AIDelay = 0;
@@ -3079,13 +3080,13 @@ public:
                 if (p->isDead()) continue;
                 if (num > 0) {
                     if (use.to.contains(p)) {
-                        room->sendCompulsoryTriggerLog(p, "diting", true, true);
+                        room->sendCompulsoryTriggerLog(p, "diting", true);
                         use.nullified_list << p->objectName();
                         data = QVariant::fromValue(use);
                     } else {
                         for (int i = 0; i < num; i++) {
                             if (p->isDead()) break;
-                            room->sendCompulsoryTriggerLog(p, "diting", true, true);
+                            room->sendCompulsoryTriggerLog(p, "diting", true);
                             p->drawCards(2, "diting");
                         }
                     }
@@ -4466,9 +4467,9 @@ public:
         ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@tenyeartujue-give", true, true);
         if (!t) return false;
 
+        player->peiyin(this);
         room->removePlayerMark(player, "@tenyeartujueMark");
         room->doSuperLightbox("tenyear_huangquan", "tenyeartujue");
-        player->peiyin(this);
 
         QList<int> give = player->handCards() + player->getEquipsId();
         room->giveCard(player, t, give, objectName());
@@ -5465,7 +5466,7 @@ class Chongwang : public TriggerSkill
 public:
     Chongwang() : TriggerSkill("chongwang")
     {
-        events << CardUsed << CardResponded << JinkEffect << NullificationEffect << CardEffected << SlashEffected;
+        events << CardUsed << CardResponded << NullificationEffect << CardEffected;
         waked_skills = "#chongwang";
     }
 
@@ -5476,12 +5477,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == JinkEffect) {
-            if (player->hasFlag("chongwang")) {
-                room->setPlayerFlag(player, "-chongwang");
-                return true;
-            }
-        } else if (event == NullificationEffect) {
+        if (event == NullificationEffect) {
             if (player->hasFlag("chongwang")) {
                 room->setPlayerFlag(player, "-chongwang");
                 return true;
@@ -5489,10 +5485,6 @@ public:
         } else if (event == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             if (effect.card->hasFlag("chongwang"))
-                return true;
-        } else if (event == SlashEffected) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            if (effect.slash->hasFlag("chongwang"))
                 return true;
         } else {
             const Card *c = NULL;
@@ -5503,8 +5495,7 @@ public:
                 if (!res.m_isUse) return false;
                 c = res.m_card;
             }
-            if (!c) return false;
-            if (!c->isKindOf("BasicCard") && !c->isNDTrick()) return false;
+            if (!c||(!c->isKindOf("BasicCard") && !c->isNDTrick())) return false;
 
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->isDead() || !p->hasSkill(this)) continue;
@@ -5533,6 +5524,11 @@ public:
                 else {
                     room->setCardFlag(c, "chongwang");
                     room->setPlayerFlag(player, "chongwang");
+					if (event == CardResponded) {
+						CardResponseStruct res = data.value<CardResponseStruct>();
+						res.nullified = true;
+						data = QVariant::fromValue(res);
+					}
                 }
             }
         }

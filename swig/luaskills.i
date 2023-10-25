@@ -234,8 +234,10 @@ class LuaDistanceSkill: public DistanceSkill {
 public:
     LuaDistanceSkill(const char *name, Frequency frequency);
     virtual int getCorrect(const Player *from, const Player *to) const;
+/*    virtual int getFixed(const Player *from, const Player *to) const;*/
 
     LuaFunction correct_func;
+/*    LuaFunction fixed_func;*/
 };
 
 class LuaMaxCardsSkill: public MaxCardsSkill {
@@ -303,6 +305,7 @@ public:
 
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     virtual bool isAvailable(const Player *player) const;
 
     virtual QString getClassName() const;
@@ -337,6 +340,7 @@ public:
 
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     virtual bool isAvailable(const Player *player) const;
 
     virtual QString getClassName() const;
@@ -362,9 +366,13 @@ public:
     LuaWeapon *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     void setGift(bool flag);
+    void setTargetFixed(bool target_fixed);
 
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onInstall(ServerPlayer *player) const;
     virtual void onUninstall(ServerPlayer *player) const;
+    int getRange() const;
 
     virtual QString getClassName();
     virtual bool isKindOf(const char *cardType);
@@ -380,7 +388,10 @@ public:
     LuaArmor *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     void setGift(bool flag);
+    void setTargetFixed(bool target_fixed);
 
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onInstall(ServerPlayer *player) const;
     virtual void onUninstall(ServerPlayer *player) const;
 
@@ -388,6 +399,56 @@ public:
     virtual bool isKindOf(const char *cardType);
 
     // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
+    LuaFunction on_install;
+    LuaFunction on_uninstall;
+};
+
+class LuaOffensiveHorse: public OffensiveHorse {
+public:
+    LuaOffensiveHorse(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name);
+    LuaOffensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
+
+    void setGift(bool flag);
+    void setTargetFixed(bool target_fixed);
+
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onInstall(ServerPlayer *player) const;
+    virtual void onUninstall(ServerPlayer *player) const;
+    int getCorrect() const;
+
+    virtual QString getClassName();
+    virtual bool isKindOf(const char *cardType);
+
+    // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
+    LuaFunction on_install;
+    LuaFunction on_uninstall;
+};
+
+class LuaDefensiveHorse: public DefensiveHorse {
+public:
+    LuaDefensiveHorse(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name);
+    LuaDefensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
+
+    void setGift(bool flag);
+    void setTargetFixed(bool target_fixed);
+
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onInstall(ServerPlayer *player) const;
+    virtual void onUninstall(ServerPlayer *player) const;
+    int getCorrect() const;
+
+    virtual QString getClassName();
+    virtual bool isKindOf(const char *cardType);
+
+    // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -398,7 +459,10 @@ public:
     LuaTreasure *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     void setGift(bool flag);
+    void setTargetFixed(bool target_fixed);
 
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onInstall(ServerPlayer *player) const;
     virtual void onUninstall(ServerPlayer *player) const;
 
@@ -406,6 +470,8 @@ public:
     virtual bool isKindOf(const char *cardType);
 
     // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -622,7 +688,32 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 
     return correct;
 }
+/*
+int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
+{
+    if (fixed_func == 0)
+        return DistanceSkill::getFixed(from,to);
 
+    lua_State *L = Sanguosha->getLuaState();
+
+    lua_rawgeti(L, LUA_REGISTRYINDEX, fixed_func);
+
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDistanceSkill, 0);
+    SWIG_NewPointerObj(L, from, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return DistanceSkill::getFixed(from,to);
+    }
+
+    int extra = lua_tointeger(L, -1);
+    lua_pop(L, 1);
+
+    return extra;
+}
+*/
 int LuaMaxCardsSkill::getExtra(const Player *target) const
 {
     if (extra_func == 0)
@@ -786,7 +877,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
     SWIG_NewPointerObj(l, target, SWIGTYPE_p_Player, 0);
     lua_pushboolean(l, include_weapon);
 
-    int error = lua_pcall(l, 2, 1, 0);
+    int error = lua_pcall(l, 3, 1, 0);
     if (error) {
         Error(l);
         return AttackRangeSkill::getFixed(target, include_weapon);
@@ -1370,6 +1461,44 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
     }
 }
 
+bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
+    int &maxVotes) const
+{
+    if (filter == 0) {
+        return BasicCard::targetFilter(targets, to_select, self, maxVotes);
+    }
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); ++i) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 2, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
+            int vote = lua_tointeger(L, -1);
+            maxVotes = vote;
+            bool result = lua_toboolean(L, -2);
+            lua_pop(L, 2);
+            return result;
+        }
+    }
+    return false;
+}
+
 bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
 {
     if (feasible == 0)
@@ -1539,6 +1668,44 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
         lua_pop(L, 1);
         return result;
     }
+}
+
+bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
+    int &maxVotes) const
+{
+    if (filter == 0) {
+        return TrickCard::targetFilter(targets, to_select, self, maxVotes);
+    }
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); ++i) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 2, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
+            int vote = lua_tointeger(L, -1);
+            maxVotes = vote;
+            bool result = lua_toboolean(L, -2);
+            lua_pop(L, 2);
+            return result;
+        }
+    }
+    return false;
 }
 
 bool LuaTrickCard::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
@@ -1725,6 +1892,69 @@ void LuaWeapon::pushSelf(lua_State *L) const
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaWeapon, 0);
 }
 
+bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
+{
+    if (filter == 0)
+        return Weapon::targetFilter(targets, to_select, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
+{
+    if (feasible == 0)
+        return Weapon::targetsFeasible(targets, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
 void LuaWeapon::onInstall(ServerPlayer *player) const
 {
     if (on_install == 0)
@@ -1777,6 +2007,69 @@ void LuaArmor::pushSelf(lua_State *L) const
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaArmor, 0);
 }
 
+bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
+{
+    if (filter == 0)
+        return Armor::targetFilter(targets, to_select, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
+{
+    if (feasible == 0)
+        return Armor::targetsFeasible(targets, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
 void LuaArmor::onInstall(ServerPlayer *player) const
 {
     if (on_install == 0)
@@ -1823,10 +2116,303 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
     }
 }
 
+void LuaOffensiveHorse::pushSelf(lua_State *L) const
+{
+    LuaOffensiveHorse *self = const_cast<LuaOffensiveHorse *>(this);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaOffensiveHorse, 0);
+}
+
+bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
+{
+    if (filter == 0)
+        return OffensiveHorse::targetFilter(targets, to_select, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaOffensiveHorse::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
+{
+    if (feasible == 0)
+        return OffensiveHorse::targetsFeasible(targets, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+void LuaOffensiveHorse::onInstall(ServerPlayer *player) const
+{
+    if (on_install == 0)
+        return OffensiveHorse::onInstall(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
+
+    int error = lua_pcall(L, 2, 0, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        Room *room = player->getRoom();
+        room->output(error_msg);
+    }
+}
+
+void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
+{
+    if (on_uninstall == 0)
+        return OffensiveHorse::onUninstall(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
+
+    int error = lua_pcall(L, 2, 0, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        Room *room = player->getRoom();
+        room->output(error_msg);
+    }
+}
+
+void LuaDefensiveHorse::pushSelf(lua_State *L) const
+{
+    LuaDefensiveHorse *self = const_cast<LuaDefensiveHorse *>(this);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaDefensiveHorse, 0);
+}
+
+bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
+{
+    if (filter == 0)
+        return DefensiveHorse::targetFilter(targets, to_select, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
+{
+    if (feasible == 0)
+        return DefensiveHorse::targetsFeasible(targets, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
+{
+    if (on_install == 0)
+        return DefensiveHorse::onInstall(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
+
+    int error = lua_pcall(L, 2, 0, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        Room *room = player->getRoom();
+        room->output(error_msg);
+    }
+}
+
+void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
+{
+    if (on_uninstall == 0)
+        return DefensiveHorse::onUninstall(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
+
+    int error = lua_pcall(L, 2, 0, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        Room *room = player->getRoom();
+        room->output(error_msg);
+    }
+}
+
 void LuaTreasure::pushSelf(lua_State *L) const
 {
     LuaTreasure *self = const_cast<LuaTreasure *>(this);
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaTreasure, 0);
+}
+
+bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
+{
+    if (filter == 0)
+        return Treasure::targetFilter(targets, to_select, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Player *self) const
+{
+    if (feasible == 0)
+        return Treasure::targetsFeasible(targets, self);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
+
+    pushSelf(L);
+
+    lua_createtable(L, targets.length(), 0);
+    for (int i = 0; i < targets.length(); i++) {
+        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_Player, 0);
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
 }
 
 void LuaTreasure::onInstall(ServerPlayer *player) const

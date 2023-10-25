@@ -520,7 +520,7 @@ struct CardResponseStruct
     bool m_isHandcard;
     bool m_isRetrial;
     const Card *m_toCard;
-    bool nullified;
+    bool nullified;//œÏ”¶Œﬁ–ß
 };
 
 struct MarkStruct

@@ -531,7 +531,10 @@ void Guixin::onDamaged(ServerPlayer *shencc, const DamageStruct &damage) const
                 if (players.length() >= 4 && (shencc->getGeneralName() == "shencaocao" || shencc->getGeneral2Name() == "shencaocao"))
                 room->doLightbox("$GuixinAnimate");
                 */
-                if (objectName() == "newguixin")
+                foreach (ServerPlayer *player, players){
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shencc->objectName(), player->objectName());
+				}
+				if (objectName() == "newguixin")
                     room->doSuperLightbox("new_shencaocao", "newguixin");
                 else {
                     if (shencc->getGeneralName() != "shencaocao" && (shencc->getGeneralName() == "pr_shencaocao" || shencc->getGeneral2Name() == "pr_shencaocao"))
@@ -686,13 +689,13 @@ void ShenfenCard::use(Room *room, ServerPlayer *shenlvbu, QList<ServerPlayer *> 
     QString name = "shenlvbu";
     if (shenlvbu->getGeneralName() != "shenlvbu" && (shenlvbu->getGeneralName() == "sp_shenlvbu" || shenlvbu->getGeneral2Name() == "sp_shenlvbu"))
         name = "sp_shenlvbu";
-
+	QList<ServerPlayer *> players = room->getOtherPlayers(shenlvbu);
+	foreach (ServerPlayer *player, players){
+		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shenlvbu->objectName(), player->objectName());
+	}
     room->doSuperLightbox(name, "shenfen");
-
     shenlvbu->loseMark("&wrath", 6);
-
     try {
-        QList<ServerPlayer *> players = room->getOtherPlayers(shenlvbu);
         foreach (ServerPlayer *player, players) {
             room->damage(DamageStruct("shenfen", shenlvbu, player));
             room->getThread()->delay();
@@ -1871,6 +1874,8 @@ public:
         if (!player->askForSkillInvoke(this, QString("all"))) return false;
         room->broadcastSkillInvoke(objectName());
         player->loseAllMarks("&junlve");
+        foreach (ServerPlayer *p, room->getOtherPlayers(player))
+            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
         foreach (ServerPlayer *p, room->getOtherPlayers(player))
             room->damage(DamageStruct(objectName(), player, p));
 

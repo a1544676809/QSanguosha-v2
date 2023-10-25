@@ -2282,19 +2282,16 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == TargetSpecified) {
-            int index = qrand() % 2 + 1;
-            if (Player::isNostalGeneral(player, "lvbu")) index += 2;
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Slash") && TriggerSkill::triggerable(player)) {
-                room->broadcastSkillInvoke(objectName(), index);
+                room->broadcastSkillInvoke(objectName());
                 room->sendCompulsoryTriggerLog(player, objectName());
-
                 QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
                 for (int i = 0; i < use.to.length(); i++) {
                     if (jink_list.at(i).toInt() == 1)
@@ -2303,9 +2300,8 @@ public:
                 player->tag["Jink_" + use.card->toString()] = QVariant::fromValue(jink_list);
             } else if (use.card->isKindOf("Duel")) {
                 if (TriggerSkill::triggerable(player)) {
-                    room->broadcastSkillInvoke(objectName(), index);
+                    room->broadcastSkillInvoke(objectName());
                     room->sendCompulsoryTriggerLog(player, objectName());
-
                     QStringList wushuang_tag;
                     foreach(ServerPlayer *to, use.to)
                         wushuang_tag << to->objectName();
@@ -2313,9 +2309,8 @@ public:
                 }
                 foreach (ServerPlayer *p, use.to.toSet()) {
                     if (TriggerSkill::triggerable(p)) {
-                        room->broadcastSkillInvoke(objectName(), index);
+                        room->broadcastSkillInvoke(objectName());
                         room->sendCompulsoryTriggerLog(p, objectName());
-
                         p->tag["Wushuang_" + use.card->toString()] = QStringList(player->objectName());
                     }
                 }

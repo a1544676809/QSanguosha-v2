@@ -768,9 +768,11 @@ void LuanwuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     QString name = "jiaxu";
     if (source->getGeneralName() != "jiaxu" && (source->getGeneralName() == "sp_jiaxu" || source->getGeneral2Name() == "sp_jiaxu"))
         name = "sp_jiaxu";
-    room->doSuperLightbox(name, "luanwu");
-
     QList<ServerPlayer *> players = room->getOtherPlayers(source);
+    foreach (ServerPlayer *player, players){
+		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, source->objectName(), player->objectName());
+	}
+    room->doSuperLightbox(name, "luanwu");
     foreach (ServerPlayer *player, players) {
         if (player->isAlive())
             room->cardEffect(this, source, player);

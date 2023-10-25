@@ -215,7 +215,7 @@ CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer 
 bool CardUseStruct::isValid(const QString &pattern) const
 {
     Q_UNUSED(pattern)
-        return card != NULL;
+	return card != NULL;
     /*if (card == NULL) return false;
     if (!card->getSkillName().isEmpty()) {
     bool validSkill = false;
@@ -712,7 +712,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
             mutable_skill->setDynamicPriority(priority);
         }
         qStableSort(skills.begin(), skills.end(), CompareByPriority);
-
+		
         foreach (const TriggerSkill *skill, skills) {
 			if (skill->triggerable(target, room)) {
 				if (skill->getFrequency(target) == Skill::Wake && !skill->canWake(triggerEvent, target, data, room))
@@ -722,7 +722,23 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				if (broken) break;
             }
         }
-
+		/*暂时先注释吧，后续修改太麻烦了，1000多处......
+		QHash<ServerPlayer*, QList<const TriggerSkill *> > p_skills;
+		foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+			foreach (const TriggerSkill *skill, skill_table[triggerEvent]) {
+				if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
+					p_skills[p] << skill;
+				}
+			}
+		}
+		foreach (ServerPlayer *p, p_skills.keys()) {
+			foreach (const TriggerSkill *skill, p_skills[p]) {
+				broken = skill->trigger(triggerEvent, room, p, data);
+				if (broken) break;
+			}
+			if (broken) break;
+		}*/
+		
         if (target)
             target->getSmartAI()->filterEvent(triggerEvent, target, data);
 		
@@ -751,6 +767,7 @@ const QList<EventTriplet> *RoomThread::getEventStack() const
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target)
 {
     QVariant data;
+    //QVariant data = QVariant::fromValue(target);
     return trigger(triggerEvent, room, target, data);
 }
 
