@@ -770,7 +770,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->getMark("juexiang_buff") > 0 && from != to && card->getSuit() == Card::Club;
+        return to && from != to && to->getMark("juexiang_buff") > 0 && card->getSuit() == Card::Club;
     }
 };
 

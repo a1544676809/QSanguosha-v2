@@ -24,8 +24,7 @@ public:
     {
         if (triggerEvent == TargetSpecified && TriggerSkill::triggerable(player)) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash"))
-                return false;
+            if (!use.card->isKindOf("Slash")) return false;
             foreach (ServerPlayer *p, use.to) {
                 if (player->askForSkillInvoke(this, QVariant::fromValue(p))) {
                     QString choice;

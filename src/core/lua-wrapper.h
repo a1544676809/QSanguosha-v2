@@ -4,7 +4,6 @@
 //#include "skill.h"
 #include "standard.h"
 #include "scenario.h"
-#include "skill.h"
 
 struct lua_State;
 typedef int LuaFunction;
@@ -65,7 +64,7 @@ protected:
     QString juguan_type;
     QString tiansuan_type;
 };
-
+/*
 class LuaScenarioRule : public ScenarioRule
 {
     Q_OBJECT
@@ -121,7 +120,7 @@ public:
         return roles.length();
     }
 };
-
+*/
 class LuaProhibitSkill : public ProhibitSkill
 {
     Q_OBJECT
@@ -214,8 +213,10 @@ public:
     LuaDistanceSkill(const char *name, Frequency frequency);
 
     int getCorrect(const Player *from, const Player *to) const;
+//    int getFixed(const Player *from, const Player *to) const;
 
     LuaFunction correct_func;
+//    LuaFunction fixed_func;
 };
 
 class LuaMaxCardsSkill : public MaxCardsSkill
@@ -564,6 +565,98 @@ public:
     {
         return class_name;
     }
+    inline bool isKindOf(const char *cardType) const
+    {
+        if (strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name)
+            return true;
+        else
+            return Card::isKindOf(cardType);
+    }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
+
+    // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
+    LuaFunction on_install;
+    LuaFunction on_uninstall;
+
+private:
+    QString class_name;
+};
+
+class LuaOffensiveHorse : public OffensiveHorse
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    LuaOffensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
+
+    // member functions that do not expose to Lua interpreter
+    void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
+
+    inline QString getClassName() const
+    {
+        return class_name;
+    }/*
+    inline int getCorrect() const
+    {
+        return correct;
+    }*/
+    inline bool isKindOf(const char *cardType) const
+    {
+        if (strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name)
+            return true;
+        else
+            return Card::isKindOf(cardType);
+    }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
+
+    // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
+    LuaFunction on_install;
+    LuaFunction on_uninstall;
+
+private:
+    QString class_name;
+};
+
+class LuaDefensiveHorse : public DefensiveHorse
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LuaDefensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    LuaDefensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
+
+    // member functions that do not expose to Lua interpreter
+    void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
+
+    inline QString getClassName() const
+    {
+        return class_name;
+    }/*
+    inline int getCorrect() const
+    {
+        return correct;
+    }*/
     inline bool isKindOf(const char *cardType) const
     {
         if (strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name)

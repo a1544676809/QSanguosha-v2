@@ -84,11 +84,12 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
     case Player::Play: {
         while (player->isAlive()) {
             CardUseStruct card_use;
+			card_use.card = NULL;
             room->activate(player, card_use);
             if (card_use.card)
                 room->useCard(card_use, true);
             else
-                break;
+				break;
         }
         break;
     }
@@ -621,9 +622,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     card_use.from->tag["Jink_"+card_use.card->toString()] = QVariant::fromValue(jink_list);
                 }
                 if (card_use.from && !card_use.to.isEmpty()) {
+					data = QVariant::fromValue(card_use);
                     thread->trigger(TargetSpecified, room, card_use.from, data);
                     foreach(ServerPlayer *p, room->getAllPlayers())
                         thread->trigger(TargetConfirmed, room, p, data);
+					card_use = data.value<CardUseStruct>();
                 }
                 room->setTag("cardUseStruct"+card_use.card->toString(),QVariant::fromValue(card_use));
                 card_use.card->use(room, card_use.from, card_use.to);
@@ -1087,11 +1090,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
 			if (!effect.offset_card)
 				effect.offset_card = room->isCanceled(effect);
-			data = QVariant::fromValue(effect);
-			if (effect.offset_card&&!room->getThread()->trigger(CardOffset, room, effect.from, data)) {
-				effect.to->setFlags("Global_NonSkillNullify");
-				room->setCardFlag(effect.card, QString("NonSkillNullify_%1").arg(effect.to->objectName()));
-				return true;
+			if (effect.offset_card) {
+				data = QVariant::fromValue(effect);
+				if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
+					effect.to->setFlags("Global_NonSkillNullify");
+					room->setCardFlag(effect.card, QString("NonSkillNullify_%1").arg(effect.to->objectName()));
+					return true;
+				}
 			}
 			room->getThread()->trigger(CardOnEffect, room, effect.to, data);
             if (effect.to->isAlive()) effect.card->onEffect(effect);

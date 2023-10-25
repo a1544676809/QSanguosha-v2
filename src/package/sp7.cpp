@@ -5447,7 +5447,7 @@ public:
         return false;
     }
 };
-/*
+
 KanjiCard::KanjiCard()
 {
     target_fixed = true;
@@ -5528,7 +5528,7 @@ public:
         return false;
     }
 };
-*/
+
 SP7Package::SP7Package()
     : Package("sp7")
 {
@@ -5680,8 +5680,8 @@ SP7Package::SP7Package()
     zhangshiping->addSkill(new Hongji);
     zhangshiping->addSkill(new Xinggu);
 
-    //General *xianglang = new General(this, "xianglang", "shu", 3);
-    //xianglang->addSkill(new Kanji);
+    General *xianglang = new General(this, "xianglang", "shu", 3);
+    xianglang->addSkill(new Kanji);
 
     addMetaObject<XiaosiCard>();
     addMetaObject<XiaosiUseCard>();
@@ -5701,7 +5701,7 @@ SP7Package::SP7Package()
     addMetaObject<LibangCard>();
     addMetaObject<QiangzhiZHCard>();
     addMetaObject<XingguCard>();
-    //addMetaObject<KanjiCard>();
+    addMetaObject<KanjiCard>();
 
     skills << new Zuojian << new Shouze;
 }

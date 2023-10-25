@@ -2579,7 +2579,7 @@ class ShefuCancel : public TriggerSkill
 public:
     ShefuCancel() : TriggerSkill("#shefu-cancel")
     {
-        events << CardUsed << JinkEffect << NullificationEffect;
+        events << CardUsed << CardResponded << NullificationEffect;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2589,23 +2589,25 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == JinkEffect) {
-            bool invoked = false;
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (triggerEvent == CardResponded) {
+			CardResponseStruct res = data.value<CardResponseStruct>();
+            if (!res.m_isUse||(res.m_card->getTypeId()!=1&&res.m_card->getTypeId()!=2))
+				 return false;
+            QString card_name = res.m_card->objectName();
+            if (card_name.contains("slash")) card_name = "slash";
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (ShefuTriggerable(p, player)) {
                     room->setTag("ShefuData", data);
-                    if (!room->askForSkillInvoke(p, "shefu_cancel", "data:::jink") || p->getMark("Shefu_jink") == 0)
+                    if (!room->askForSkillInvoke(p, "shefu_cancel", "data:::"+card_name) || p->getMark("Shefu_"+card_name) == 0)
                         continue;
 
                     room->broadcastSkillInvoke("shefu", 2);
-
-                    invoked = true;
 
                     LogMessage log;
                     log.type = "#ShefuEffect";
                     log.from = p;
                     log.to << player;
-                    log.arg = "jink";
+                    log.arg = card_name;
                     log.arg2 = "shefu";
                     room->sendLog(log);
 
@@ -2613,10 +2615,12 @@ public:
                     int id = p->getMark("Shefu_jink") - 1;
                     room->setPlayerMark(p, "Shefu_jink", 0);
                     room->throwCard(Sanguosha->getCard(id), reason, NULL);
+					res.nullified = true;
+					data = QVariant::fromValue(res);
                 }
             }
-            return invoked;
-        } else if (triggerEvent == NullificationEffect) {
+		}
+		if (triggerEvent == NullificationEffect) {
             bool invoked = false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (ShefuTriggerable(p, player)) {

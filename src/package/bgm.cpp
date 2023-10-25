@@ -581,7 +581,7 @@ class Dahe : public TriggerSkill
 public:
     Dahe() :TriggerSkill("dahe")
     {
-        events << JinkEffect << EventPhaseChanging << Death;
+        events << CardUsed << CardResponded << EventPhaseChanging << Death;
         view_as_skill = new DaheViewAsSkill;
     }
 
@@ -592,21 +592,38 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == JinkEffect) {
-            const Card *jink = data.value<const Card *>();
-            ServerPlayer *bgm_zhangfei = room->findPlayerBySkillName(objectName());
-            if (bgm_zhangfei && bgm_zhangfei->isAlive() && player->hasFlag(objectName()) && jink->getSuit() != Card::Heart) {
+        if (triggerEvent == CardUsed) {
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (!use.card->isKindOf("Jink")||use.card->getSuit() != Card::Heart||!player->hasFlag(objectName())) return false;
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (player->isDead()) return false;
+                if (p->isDead() || !p->hasSkill(this)) continue;
+				use.nullified_list << "_ALL_TARGETS";
+				data = QVariant::fromValue(use);
                 LogMessage log;
                 log.type = "#DaheEffect";
-                log.from = bgm_zhangfei;
+                log.from = p;
                 log.to << player;
-                log.arg = jink->getSuitString();
+                log.arg = use.card->getSuitString();
                 log.arg2 = "dahe";
                 room->sendLog(log);
-
-                return true;
             }
-            return false;
+		} else if (triggerEvent == CardResponded) {
+			CardResponseStruct res = data.value<CardResponseStruct>();
+			if (!res.m_isUse||!res.m_card->isKindOf("Jink")||res.m_card->getSuit() != Card::Heart||!player->hasFlag(objectName())) return false;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (player->isDead()) return false;
+                if (p->isDead() || !p->hasSkill(this)) continue;
+				res.nullified = true;
+				data = QVariant::fromValue(res);
+                LogMessage log;
+                log.type = "#DaheEffect";
+                log.from = p;
+                log.to << player;
+                log.arg = res.m_card->getSuitString();
+                log.arg2 = "dahe";
+                room->sendLog(log);
+            }
         }
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
