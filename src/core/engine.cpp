@@ -515,6 +515,18 @@ void Engine::addPackage(Package *package)
             luaArmor_className2objectName.insert(lcard->getClassName(), lcard->objectName());
             if (!luaArmors.keys().contains(lcard->getClassName()))
                 luaArmors.insert(lcard->getClassName(), lcard->clone());
+        } else if (card->isKindOf("LuaOffensiveHorse")) {
+            const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
+            Q_ASSERT(lcard != NULL);
+            LuaOffensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
+            if (!LuaOffensiveHorses.keys().contains(lcard->getClassName()))
+                LuaOffensiveHorses.insert(lcard->getClassName(), lcard->clone());
+        } else if (card->isKindOf("LuaDefensiveHorse")) {
+            const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
+            Q_ASSERT(lcard != NULL);
+            LuaDefensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
+            if (!LuaDefensiveHorses.keys().contains(lcard->getClassName()))
+                LuaDefensiveHorses.insert(lcard->getClassName(), lcard->clone());
         } else if (card->isKindOf("LuaTreasure")) {
             const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
             Q_ASSERT(lcard != NULL);
@@ -857,6 +869,20 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
         } else if (luaArmor_className2objectName.values().contains(c_name)) {
             QString class_name = luaArmor_className2objectName.key(c_name, c_name);
             const LuaArmor *lcard = luaArmors.value(class_name, NULL);
+            if (lcard) card = lcard->clone(suit, number);
+        } else if (LuaOffensiveHorse_className2objectName.keys().contains(c_name)) {
+            const LuaOffensiveHorse *lcard = LuaOffensiveHorses.value(c_name, NULL);
+            if (lcard) card = lcard->clone(suit, number);
+        } else if (LuaOffensiveHorse_className2objectName.values().contains(c_name)) {
+            QString class_name = LuaOffensiveHorse_className2objectName.key(c_name, c_name);
+            const LuaOffensiveHorse *lcard = LuaOffensiveHorses.value(class_name, NULL);
+            if (lcard) card = lcard->clone(suit, number);
+        } else if (LuaDefensiveHorse_className2objectName.keys().contains(c_name)) {
+            const LuaDefensiveHorse *lcard = LuaDefensiveHorses.value(c_name, NULL);
+            if (lcard) card = lcard->clone(suit, number);
+        } else if (LuaDefensiveHorse_className2objectName.values().contains(c_name)) {
+            QString class_name = LuaDefensiveHorse_className2objectName.key(c_name, c_name);
+            const LuaDefensiveHorse *lcard = LuaDefensiveHorses.value(class_name, NULL);
             if (lcard) card = lcard->clone(suit, number);
         } else if (luaTreasure_className2objectName.keys().contains(c_name)) {
             const LuaTreasure *lcard = luaTreasures.value(c_name, NULL);

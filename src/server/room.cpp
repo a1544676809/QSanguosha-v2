@@ -4291,8 +4291,8 @@ bool Room::cardEffect(const CardEffectStruct &effect)
 		effect2 = data.value<CardEffectStruct>();
     }
     thread->trigger(PostCardEffected, this, effect2.to, data);
-	//if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
-	//	delete effect2.offset_card;
+	if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
+		delete effect2.offset_card;
     return cancel;
 }
 
@@ -5614,8 +5614,7 @@ void Room::setPlayerChained(ServerPlayer *player)
 
 void Room::setPlayerChained(ServerPlayer *player, bool is_chained)
 {
-    if (is_chained && player->isChained()) return;
-    if (!is_chained && !player->isChained()) return;
+    if (is_chained == player->isChained()) return;
     setPlayerChained(player);
 }
 

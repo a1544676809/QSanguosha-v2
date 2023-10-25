@@ -327,6 +327,8 @@ public:
     QString reportHeader() const;
     void drawCard(const Card *card);
     Room *getRoom() const;
+    void setOnsoleOwner(ServerPlayer *onsole_owner);
+    ServerPlayer *getOnsoleOwner() const;
     void broadcastSkillInvoke(const Card *card) const;
     void broadcastSkillInvoke(const char *card_name) const;
 	void peiyin(const Skill *skill, int type = -1);

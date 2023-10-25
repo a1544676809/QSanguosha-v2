@@ -370,6 +370,30 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
+LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
+    : Horse(suit, number, correct), filter(0), feasible(0)
+{
+    setObjectName(obj_name);
+    this->class_name = class_name;
+    this->is_gift = is_gift;
+    this->target_fixed = target_fixed;
+}
+
+LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
+{
+    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
+    if (number == -1) number = this->getNumber();
+    LuaHorse *new_card = new LuaHorse(suit, number, this->getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+
+    new_card->filter = filter;
+    new_card->feasible = feasible;
+    new_card->target_fixed = target_fixed;
+    new_card->on_install = on_install;
+    new_card->on_uninstall = on_uninstall;
+
+    return new_card;
+}
+
 LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
     : OffensiveHorse(suit, number, correct), filter(0), feasible(0)
 {
