@@ -91,10 +91,11 @@ public:
 class Horse: public EquipCard {
 public:
     Horse(Suit suit, int number, int correct);
+    int getCorrect() const;
 
-    virtual Location location() const;
+    virtual Location location() const;/*
     virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    virtual void onUninstall(ServerPlayer *player) const;*/
 
 private:
     int correct;

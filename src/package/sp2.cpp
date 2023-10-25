@@ -7157,7 +7157,7 @@ void WeikuiCard::onEffect(const CardEffectStruct &effect) const
         slash->deleteLater();
         if (effect.from->canSlash(effect.to, slash, false))
             room->useCard(CardUseStruct(slash, effect.from, effect.to), false);
-        room->setPlayerMark(effect.from, "fixed_distance_to_" + effect.to->objectName() + "-Clear", 1);
+        room->setPlayerMark(effect.from, effect.to->objectName() +"weikuibf-Clear", 1);
     } else {
         if (!effect.from->canDiscard(effect.to, "h")) return;
         int id = room->askForCardChosen(effect.from, effect.to, "h", "weikui", true, Card::MethodDiscard);
@@ -7180,6 +7180,21 @@ public:
     const Card *viewAs() const
     {
         return new WeikuiCard;
+    }
+};
+
+class WeikuiBf : public DistanceSkill
+{
+public:
+    WeikuiBf() : DistanceSkill("#weikuibf")
+    {
+    }
+
+    int getFixed(const Player *from, const Player *to) const
+    {
+        if (from->hasSkill(this)&&from->getMark(to->objectName()+"weikuibf-Clear")>0)
+            return 1;
+        return 0;
     }
 };
 
@@ -9404,6 +9419,8 @@ SP2Package::SP2Package()
     General *sp_caoren = new General(this, "sp_caoren", "wei", 4);
     sp_caoren->addSkill(new Lizhan);
     sp_caoren->addSkill(new Weikui);
+    sp_caoren->addSkill(new WeikuiBf);
+    related_skills.insertMulti("weikui", "#weikuibf");
 
     General *mobile_sunru = new General(this, "mobile_sunru", "wu", 3, false);
     mobile_sunru->addSkill(new Yingjian);

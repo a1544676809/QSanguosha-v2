@@ -29,7 +29,7 @@ return {
 	["#mobileyan_jiangwan"] = "方整威重",
 	["illustrator:mobileyan_jiangwan"] = "",
 	["mobileyanzhenting"] = "镇庭",
-	[":mobileyanzhenting"] = "每个回合限一次，当你攻击范围内的一名角色成为【杀】或延时类锦囊牌的目标时，若你不是此牌的使用者且不是此牌的目标，你可以代替其成为此牌的目标。" ..
+	[":mobileyanzhenting"] = "每个回合限一次，当你攻击范围内的一名角色成为【杀】或延时类锦囊牌的目标时，若此牌有使用者，且你不是此牌的使用者也不是此牌的目标，你可以代替其成为此牌的目标。" ..
 							"若如此做，你可以选择一项：弃置此牌使用者的一张手牌；或摸一张牌。",
 	["mobileyanzhenting:mobileyanzhenting_replace"] = "你是否代替 %src 成为【%arg】的目标？",
 	["mobileyanzhenting:discard"] = "弃置%src的一张手牌",

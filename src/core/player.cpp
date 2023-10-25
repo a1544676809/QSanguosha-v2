@@ -232,9 +232,8 @@ int Player::getAttackRange(bool include_weapon) const
         }
 
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-        QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
 
-        foreach (const Weapon *card, weapons) {
+        foreach (const Weapon *card, Sanguosha->findChildren<const Weapon *>()) {
             if (view_as_equips.contains(card->objectName()) || view_as_equips.contains(card->getClassName())) {
                 original_range = qMax(original_range, card->getRange());
             } else {
@@ -321,27 +320,12 @@ void Player::removeAttackRangePair(const Player *player)
 
 int Player::distanceTo(const Player *other, int distance_fix) const
 {
-    if (other == NULL || this == other)
+    if (!other || this == other)
         return 0;
 	
 	int right = Sanguosha->correctDistance(this, other, true);
 	if (right>0) return right;
 	
-    if (hasSkills("newzhuiji|olnewzhuiji") && other->getHp() <= getHp())
-        return 1;
-
-    int mark = -1;
-    foreach (QString mark_name, getMarkNames()) {
-        if (mark_name.startsWith("fixed_distance_to_" + other->objectName()) && getMark(mark_name) > 0) {
-            if (mark < 0)
-                mark = getMark(mark_name);
-            else
-                mark = qMin(mark, getMark(mark_name));
-        }
-    }
-    if (mark > 0)
-        return mark;
-
     if (fixed_distance.contains(other)) {
         int min = 10000;
         foreach (int d, fixed_distance.values(other)) {

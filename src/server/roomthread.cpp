@@ -69,7 +69,8 @@ QString DamageStruct::getReason() const
 }
 
 CardEffectStruct::CardEffectStruct()
-    : card(NULL), from(NULL), to(NULL), multiple(false), nullified(false), no_respond(false), no_offset(false)
+    : card(NULL), offset_card(NULL), offset_num(1), from(NULL), to(NULL), multiple(false),
+	nullified(false), no_respond(false), no_offset(false)
 {
 }
 
@@ -143,7 +144,7 @@ bool PindianStruct::isSuccess() const
 
 JudgeStruct::JudgeStruct()
     : who(NULL), card(NULL), pattern("."), good(true), time_consuming(false),
-    negative(false), play_animation(true), retrial_by_response(NULL),
+    negative(false), play_animation(true), throw_card(false), retrial_by_response(NULL),
     _m_result(TRIAL_RESULT_UNKNOWN)
 {
 }

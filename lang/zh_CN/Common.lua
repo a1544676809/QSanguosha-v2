@@ -89,7 +89,7 @@ CommonTranslationTable = {
 	["shuffle"] = "洗入",
 	["online"] = "在线",
 	["offline"] = "离线",
-	["robot"] = "电脑",
+	["robot"] = "    电脑",
 	["trust"] = "托管",
 	["yes"] = "是",
 	["no"] = "否",
@@ -109,6 +109,7 @@ CommonTranslationTable = {
 	["treasure_area"] = "宝物栏",
 	["judge_area"] = "判定区",
 	["luck_card"] = "手气卡",
+	["cheat"] = "作弊",
 
 	["use upon"] = "对",
 	["yourself"] = "你",

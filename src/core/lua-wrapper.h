@@ -1,9 +1,8 @@
 #ifndef _LUA_WRAPPER_H
 #define _LUA_WRAPPER_H
 
-//#include "skill.h"
+#include "skill.h"
 #include "standard.h"
-#include "scenario.h"
 
 struct lua_State;
 typedef int LuaFunction;
@@ -64,7 +63,7 @@ protected:
     QString juguan_type;
     QString tiansuan_type;
 };
-/*
+
 class LuaScenarioRule : public ScenarioRule
 {
     Q_OBJECT
@@ -72,55 +71,26 @@ class LuaScenarioRule : public ScenarioRule
 public:
     static const char *S_EXTRA_OPTION_RANDOM_ROLES;
     static const char *S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
-
+	
     LuaScenarioRule(Scenario *scenario);
 	
     inline void addEvent(TriggerEvent triggerEvent)
     {
         events << triggerEvent;
     }
+    inline void insertPriorityTable(TriggerEvent triggerEvent, int priority)
+    {
+        priority_table[triggerEvent] = priority;
+    }
 	
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-    void assign(QStringList &generals, QStringList &roles) const;
 	
-    inline void setScenarioLord(const char *type)
-    {
-        lord = type;
-    }
-    inline void addScenarioLoyalists(const char *type)
-    {
-        loyalists << type;
-    }
-    inline void addScenarioRebels(const char *type)
-    {
-        rebels << type;
-    }
-    inline void addScenarioRenegades(const char *type)
-    {
-        renegades << type;
-    }
     LuaFunction on_trigger;
-
+    int priority;
 protected:
-    QString lord;
-    QStringList loyalists, rebels, renegades;
+    QMap<TriggerEvent, int> priority_table;
 };
 
-class LuaScenario : public Scenario
-{
-    Q_OBJECT
-
-public:
-    static const char *S_KEY_LuaScenario;
-    LuaScenario(const QString &name);
-    int getPlayerCount() const
-    {
-        QStringList generals, roles;
-        assign(generals, roles);
-        return roles.length();
-    }
-};
-*/
 class LuaProhibitSkill : public ProhibitSkill
 {
     Q_OBJECT
@@ -213,10 +183,10 @@ public:
     LuaDistanceSkill(const char *name, Frequency frequency);
 
     int getCorrect(const Player *from, const Player *to) const;
-//    int getFixed(const Player *from, const Player *to) const;
+    int getFixed(const Player *from, const Player *to) const;
 
     LuaFunction correct_func;
-//    LuaFunction fixed_func;
+    LuaFunction fixed_func;
 };
 
 class LuaMaxCardsSkill : public MaxCardsSkill
@@ -565,6 +535,52 @@ public:
     {
         return class_name;
     }
+    inline bool isKindOf(const char *cardType) const
+    {
+        if (strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name)
+            return true;
+        else
+            return Card::isKindOf(cardType);
+    }
+    inline void setTargetFixed(bool target_fixed)
+    {
+        this->target_fixed = target_fixed;
+    }
+
+    // the lua callbacks
+    LuaFunction filter;
+    LuaFunction feasible;
+    LuaFunction on_install;
+    LuaFunction on_uninstall;
+
+private:
+    QString class_name;
+};
+
+class LuaHorse : public Horse
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    LuaHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
+
+    // member functions that do not expose to Lua interpreter
+    void pushSelf(lua_State *L) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
+
+    inline QString getClassName() const
+    {
+        return class_name;
+    }/*
+    inline int getCorrect() const
+    {
+        return correct;
+    }*/
     inline bool isKindOf(const char *cardType) const
     {
         if (strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name)

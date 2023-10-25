@@ -1513,13 +1513,13 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 {
     Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
 
-    if (player->isDead()) return NULL;
+    if (player->isDead()||player->getMark("continuing")>3) return NULL;
 	
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
     _m_roomState.setCurrentCardUsePattern(pattern);
 	
-    if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial && !player->hasFlag("continuing")){
+    if ((method==Card::MethodUse||method==Card::MethodResponse)&&!isRetrial&&player->getMark("continuing")<1){
 		QStringList asked;
 		asked << pattern << prompt;
 		QVariant asked_data = QVariant::fromValue(asked);
@@ -1527,10 +1527,8 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 	}
 	
     CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
-    if (method == Card::MethodResponse)
-        reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
-    else if (method == Card::MethodUse)
-        reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
+    if (method == Card::MethodResponse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
+    else if (method == Card::MethodUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
     _m_roomState.setCurrentCardUseReason(reason);
 	
     const Card *card = NULL;
@@ -1662,9 +1660,9 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			if (resp.nullified) card = NULL;
         }
     } else {
-        setPlayerFlag(player, "continuing");
+        player->addMark("continuing");
         card = askForCard(player, pattern, prompt, data, method, to, isRetrial);
-        setPlayerFlag(player, "-continuing");
+        player->setMark("continuing",0);
 	}
     return card;
 }
@@ -1674,7 +1672,7 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
 {
     Q_ASSERT(method != Card::MethodResponse);
 
-    if (!player) return NULL;
+    if (player->isDead()||player->getMark("continuing")>3) return NULL;
 
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
@@ -1683,16 +1681,14 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
     CardUseStruct card_use;
 
+	card_use.from = player;
     card_use.whocard = whocard;
     card_use.who = who;
 
-    bool isCardUsed = false;
     AI *ai = player->getAI();
     if (ai) {
         QString answer = ai->askForUseCard(pattern, prompt, method);
         if (answer != ".") {
-            isCardUsed = true;
-            card_use.from = player;
             card_use.parse(answer, this);
             if (!flag.isEmpty())
                 setCardFlag(card_use.card, flag);
@@ -1707,19 +1703,21 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
         bool success = doRequest(player, S_COMMAND_RESPONSE_CARD, ask_str, true);
         if (success) {
             const QVariant &clientReply = player->getClientReply();
-            isCardUsed = !clientReply.isNull();
-            if (isCardUsed && card_use.tryParse(clientReply, this)) {
-                card_use.from = player;
+            if (!clientReply.isNull() && card_use.tryParse(clientReply, this)) {
                 if (!flag.isEmpty())
                     setCardFlag(card_use.card, flag);
             }
         }
     }
-    if (isCardUsed && card_use.isValid(pattern)) {
+    if (card_use.card && card_use.isValid(pattern)) {
         QVariant decisionData = QVariant::fromValue(card_use);
         thread->trigger(ChoiceMade, this, player, decisionData);
-        if (!useCard(card_use, addHistory))
-            return askForUseCard(player, pattern, prompt, notice_index, method, addHistory, who, whocard, flag);
+        if (!useCard(card_use, addHistory)){
+			player->addMark("continuing");
+            const Card *c = askForUseCard(player, pattern, prompt, notice_index, method, addHistory, who, whocard, flag);
+			player->setMark("continuing",0);
+			return c;
+		}
         return card_use.card;
     } else {
         QVariant decisionData = QVariant::fromValue("cardUsed:" + pattern + ":" + prompt + ":nil");
@@ -2735,19 +2733,16 @@ void Room::prepareForStart()
             QStringList generals, roles;
             scenario->assign(generals, roles);
 
-            bool expose_roles = scenario->exposeRoles();
             for (int i = 0; i < m_players.length(); i++) {
                 ServerPlayer *player = m_players[i];
                 if (generals.size() > i && !generals[i].isNull()) {
                     player->setGeneralName(generals[i]);
                     broadcastProperty(player, "general");
                 }
-
-                player->setRole(roles.at(i));
-                if (player->isLord())
-                    broadcastProperty(player, "role");
-
-                if (expose_roles)
+				
+                player->setRole(roles[i]);
+				
+                if (scenario->exposeRoles()||roles[i]=="lord")
                     broadcastProperty(player, "role");
                 else
                     notifyProperty(player, player, "role");
@@ -3464,8 +3459,8 @@ void Room::run()
         doBroadcastNotify(S_COMMAND_START_IN_X_SECONDS, QVariant(0));
 
     if (scenario && !scenario->generalSelection())
-        startGame();
-    else if (mode == "06_3v3") {
+		startGame();
+	else if (mode == "06_3v3") {
         thread_3v3 = new RoomThread3v3(this);
         thread_3v3->start();
 
@@ -4273,8 +4268,6 @@ bool Room::cardEffect(const CardEffectStruct &effect)
 {
     bool cancel = false;
 	CardEffectStruct effect2 = effect;
-	effect2.offset_card = NULL;
-	effect2.offset_num = 1;
 	QVariant data = QVariant::fromValue(effect2);
     if (effect2.to->isAlive()) { // Be care!!!
         // No skills should be triggered here!
@@ -4291,8 +4284,8 @@ bool Room::cardEffect(const CardEffectStruct &effect)
 		effect2 = data.value<CardEffectStruct>();
     }
     thread->trigger(PostCardEffected, this, effect2.to, data);
-	//if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
-	//	delete effect2.offset_card;
+	if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
+		delete effect2.offset_card;
     return cancel;
 }
 
@@ -4513,18 +4506,19 @@ void Room::startGame()
     }
 
     foreach (ServerPlayer *player, m_players) {
-        Q_ASSERT(player->getGeneral());
-        int start_hp = player->getGeneralStartHp();
-        int max_hp = player->getGeneralMaxHp();
-        if (start_hp > max_hp) start_hp = max_hp;
+        //Q_ASSERT(player->getGeneral());
+		if (player->getGeneral()){
+			int start_hp = player->getGeneralStartHp();
+			int max_hp = player->getGeneralMaxHp();
+			if (start_hp > max_hp) start_hp = max_hp;
 
-        player->setMaxHp(max_hp);
-        player->setHp(start_hp);
+			player->setMaxHp(max_hp);
+			player->setHp(start_hp);
 
-        int hujia = player->getGeneralStartHujia();
-        if (hujia > 0)
-            addPlayerMark(player, "@HuJia", hujia);
-
+			int hujia = player->getGeneralStartHujia();
+			if (hujia > 0)
+				addPlayerMark(player, "@HuJia", hujia);
+		}
         // setup AI
         AI *ai = cloneAI(player);
         ais << ai;
@@ -5614,8 +5608,7 @@ void Room::setPlayerChained(ServerPlayer *player)
 
 void Room::setPlayerChained(ServerPlayer *player, bool is_chained)
 {
-    if (is_chained && player->isChained()) return;
-    if (!is_chained && !player->isChained()) return;
+    if (is_chained == player->isChained()) return;
     setPlayerChained(player);
 }
 
@@ -5717,15 +5710,17 @@ void Room::doAnimate(QSanProtocol::AnimateType type, const QString &arg1, const 
 void Room::preparePlayers()
 {
     foreach (ServerPlayer *player, m_players) {
-        QList<const Skill *> skills = player->getGeneral()->getSkillList();
-        foreach(const Skill *skill, skills)
-            player->addSkill(skill->objectName());
-        if (player->getGeneral2()) {
-            skills = player->getGeneral2()->getSkillList();
-            foreach(const Skill *skill, skills)
-                player->addSkill(skill->objectName());
-        }
-        player->setGender(player->getGeneral()->getGender());
+        if (player->getGeneral()){
+			QList<const Skill *> skills = player->getGeneral()->getSkillList();
+			foreach(const Skill *skill, skills)
+				player->addSkill(skill->objectName());
+			if (player->getGeneral2()) {
+				skills = player->getGeneral2()->getSkillList();
+				foreach(const Skill *skill, skills)
+					player->addSkill(skill->objectName());
+			}
+			player->setGender(player->getGeneral()->getGender());
+		}
     }
 
     JsonArray args;

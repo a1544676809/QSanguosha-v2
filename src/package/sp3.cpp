@@ -5676,7 +5676,7 @@ OLFenxunCard::OLFenxunCard()
 void OLFenxunCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->setPlayerMark(effect.from, "fixed_distance_to_" + effect.to->objectName() + "-Clear", 1);
+    room->setPlayerMark(effect.from, effect.to->objectName()+"olfenxunbf-Clear", 1);
     QStringList targets = effect.from->tag["olfenxun_targets"].toStringList();
     if (targets.contains(effect.to->objectName())) return;
     targets << effect.to->objectName();
@@ -5755,6 +5755,21 @@ public:
         if (!damage.from) return false;
         room->addPlayerMark(damage.from, "olduanbing_did_damage" + damage.to->objectName() + "-Clear");
         return false;
+    }
+};
+
+class OLFenxunBf : public DistanceSkill
+{
+public:
+    OLFenxunBf() : DistanceSkill("#olfenxunbf")
+    {
+    }
+
+    int getFixed(const Player *from, const Player *to) const
+    {
+        if (from->hasSkill(this)&&from->getMark(to->objectName()+"olfenxunbf-Clear")>0)
+            return 1;
+        return 0;
     }
 };
 
@@ -7268,7 +7283,9 @@ SP3Package::SP3Package()
     ol_dingfeng->addSkill(new OLDuanbing);
     ol_dingfeng->addSkill(new OLFenxun);
     ol_dingfeng->addSkill(new OLFenxunRecord);
+    ol_dingfeng->addSkill(new OLFenxunBf);
     related_skills.insertMulti("olfenxun", "#olfenxun-record");
+    related_skills.insertMulti("olfenxun", "#olfenxunbf");
 
     General *liuye = new General(this, "liuye", "wei", 3);
     liuye->addSkill(new Polu("polu"));

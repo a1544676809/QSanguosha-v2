@@ -8,8 +8,7 @@ class Slash;
 
 #include "serverplayer.h"
 
-struct DamageStruct
-{
+struct DamageStruct {
     enum Nature
     {
         Normal, // normal slash, duel and most damage caused by skill
@@ -40,8 +39,7 @@ struct DamageStruct
     QString getReason() const;
 };
 
-struct HpLostStruct
-{
+struct HpLostStruct {
     HpLostStruct();
     HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = QString(), ServerPlayer *from = NULL, bool ignore_hujia = true);
 
@@ -52,8 +50,7 @@ struct HpLostStruct
     bool ignore_hujia;
 };
 
-struct CardEffectStruct
-{
+struct CardEffectStruct {
     CardEffectStruct();
 
     const Card *card;
@@ -71,8 +68,7 @@ struct CardEffectStruct
     bool no_offset;
 };
 
-struct SlashEffectStruct
-{
+struct SlashEffectStruct {
     SlashEffectStruct();
 
     int jink_num;
@@ -93,8 +89,7 @@ struct SlashEffectStruct
     bool no_offset;
 };
 
-struct CardUseStruct
-{
+struct CardUseStruct {
     enum CardUseReason
     {
         CARD_USE_REASON_UNKNOWN = 0x00,
@@ -125,8 +120,7 @@ struct CardUseStruct
     QStringList no_offset_list;
 };
 
-class CardMoveReason
-{
+class CardMoveReason {
 public:
     int m_reason;
     QString m_playerId; // the cause (not the source) of the movement, such as "lusu" when "dimeng", or "zhanghe" when "qiaobian"
@@ -232,8 +226,7 @@ public:
     static const int S_MASK_BASIC_REASON = 0x0F;
 };
 
-struct CardsMoveOneTimeStruct
-{
+struct CardsMoveOneTimeStruct {
     QList<int> card_ids;
     QList<Player::Place> from_places;
     Player::Place to_place;
@@ -261,8 +254,7 @@ struct CardsMoveOneTimeStruct
     }
 };
 
-struct CardsMoveStruct
-{
+struct CardsMoveStruct {
     inline CardsMoveStruct()
     {
         from_place = Player::PlaceUnknown;
@@ -360,8 +352,7 @@ struct CardsMoveStruct
     }
 };
 
-struct DyingStruct
-{
+struct DyingStruct {
     DyingStruct();
 
     ServerPlayer *who; // who is ask for help
@@ -369,8 +360,7 @@ struct DyingStruct
     HpLostStruct *hplost;
 };
 
-struct DeathStruct
-{
+struct DeathStruct {
     DeathStruct();
 
     ServerPlayer *who; // who is dead
@@ -378,8 +368,7 @@ struct DeathStruct
     HpLostStruct *hplost;
 };
 
-struct RecoverStruct
-{
+struct RecoverStruct {
     RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1, const QString &reason = QString());
     RecoverStruct(const QString &reason, ServerPlayer *who = NULL, int recover = 1);
 
@@ -389,8 +378,7 @@ struct RecoverStruct
     QString reason;
 };
 
-struct MaxHpStruct
-{
+struct MaxHpStruct {
     MaxHpStruct();
     MaxHpStruct(ServerPlayer *who, int change, const QString &reason = QString());
 
@@ -399,8 +387,7 @@ struct MaxHpStruct
     QString reason;
 };
 
-struct PindianStruct
-{
+struct PindianStruct {
     PindianStruct();
     bool isSuccess() const;
 
@@ -414,8 +401,7 @@ struct PindianStruct
     bool success;
 };
 
-struct JudgeStruct
-{
+struct JudgeStruct {
     JudgeStruct();
     bool isGood() const;
     bool isBad() const;
@@ -432,6 +418,7 @@ struct JudgeStruct
     bool time_consuming;
     bool negative;
     bool play_animation;
+    bool throw_card;//是否将判定牌置入弃牌堆
     ServerPlayer *retrial_by_response; // record whether the current judge card is provided by a response retrial
 
 private:
@@ -443,15 +430,13 @@ private:
     } _m_result;
 };
 
-struct PhaseChangeStruct
-{
+struct PhaseChangeStruct {
     PhaseChangeStruct();
     Player::Phase from;
     Player::Phase to;
 };
 
-struct PhaseStruct
-{
+struct PhaseStruct {
     inline PhaseStruct()
     {
         phase = Player::PhaseNone;
@@ -462,8 +447,7 @@ struct PhaseStruct
     int skipped; // 0 - not skipped; 1 - skipped by effect; -1 - skipped by cost
 };
 
-struct CardResponseStruct
-{
+struct CardResponseStruct {
     inline CardResponseStruct()
     {
         m_card = NULL;
@@ -523,8 +507,7 @@ struct CardResponseStruct
     bool nullified;//响应无效
 };
 
-struct MarkStruct
-{
+struct MarkStruct {
     MarkStruct();
     ServerPlayer *who;
     QString name;
@@ -532,8 +515,7 @@ struct MarkStruct
     int gain;
 };
 
-enum TriggerEvent
-{
+enum TriggerEvent {
     NonTrigger,
 
     GameReady,

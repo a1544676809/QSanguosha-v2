@@ -29,7 +29,7 @@ return {
 	["tenyear_guanyu"] = "界关羽",
 	["illustrator:tenyear_guanyu"] = "俊西JUNC",
 	["tenyearwusheng"] = "武圣",
-	[":tenyearwusheng"] = "你可以将一张红色牌当【杀】使用或打出；你使用的方块【杀】不受攻击范围限制。",
+	[":tenyearwusheng"] = "你可以将一张红色牌当【杀】使用或打出；你使用的方块【杀】无距离限制。",
 	["tenyearyijue"] = "义绝",
 	[":tenyearyijue"] = "出牌阶段限一次，你可以弃置一张牌并令一名其他角色展示一张手牌。若此牌为黑色，其本回合非锁定技失效且不能使用或打出手牌，你对其使用的红桃【杀】伤害+1；"..
 					"若此牌为红色，则你获得之，然后你可令该角色回复1点体力。",
@@ -179,6 +179,7 @@ return {
 	["tenyearzhenjun-discard"] = "请弃置 %src 张牌，否则其摸牌",
 	
 	["second_tenyear_yujin"] = "界于禁-第二版",
+	["&second_tenyear_yujin"] = "界于禁",
 	["illustrator:second_tenyear_yujin"] = "biou09",
 	["secondtenyearzhenjun"] = "镇军",
 	[":secondtenyearzhenjun"] = "准备阶段和结束阶段开始时，你可以弃置一名角色X张牌（X为其手牌数减体力值且至少为1），若其中没有装备牌，你选择一项：1.你弃置一张牌；2.该角色摸等量的牌。",
@@ -191,6 +192,7 @@ return {
 	[":tenyearjingce"] = "结束阶段开始时，若你于此回合内使用过的牌数量大于等于你的体力值，你可以摸两张牌。",
 	
 	["second_tenyear_guohuai"] = "界郭淮-第二版",
+	["&second_tenyear_guohuai"] = "界郭淮",
 	["illustrator:second_tenyear_guohuai"] = "心中一凛",
 	["secondtenyearjingce"] = "精策",
 	[":secondtenyearjingce"] = "结束阶段开始时，若你于此回合内使用过的牌数大于等于你的体力值，你可以执行一个额外的摸牌或出牌阶段。若这些牌的花色数大于等于你的体力值，改为依次执行两项。",
@@ -210,7 +212,7 @@ return {
 	["illustrator:tenyear_chengpu"] = "zoo",
 	["tenyearchunlao"] = "醇醪",
 	[":tenyearchunlao"] = "结束阶段开始时，若你没有“醇”，你可以将任意张【杀】置于武将牌上，称为“醇”；当一名角色处于濒死状态时，你可以移去一张“醇”，视为该角色使用一张【酒】。"..
-	"若移去的“醇”为火【杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
+	"若移去的“醇”为【火杀】，你回复1点体力；若移去的“醇”为【雷杀】，你摸两张牌。",
 	["@tenyearchunlao"] = "你可以将任意张【杀】置于武将牌上，称为“醇”",
 	["~tenyearchunlao"] = "选择若干张【杀】→点“确定”",
 	
@@ -218,11 +220,11 @@ return {
 	["&second_tenyear_chengpu"] = "界程普",
 	["illustrator:second_tenyear_chengpu"] = "zoo",
 	["secondtenyearlihuo"] = "疠火",
-	[":secondtenyearlihuo"] = "你可以将一张普通【杀】当火【杀】使用。你以此法使用【杀】结算后，若此【杀】造成了伤害，你失去1点体力。你使用火【杀】可以额外选择一名目标。若你每回合使用的第一张牌是【杀】，此【杀】结算完后，你可将其置于你的武将牌上，称为“醇”。",
+	[":secondtenyearlihuo"] = "你可以将一张普通【杀】当【火杀】使用。你以此法使用【杀】结算后，若此【杀】造成了伤害，你失去1点体力。你使用【火杀】可以额外选择一名目标。若你每回合使用的第一张牌是【杀】，此【杀】结算完后，你可将其置于你的武将牌上，称为“醇”。",
 	["secondtenyearlihuo:put"] = "你是否将此【杀】置于武将牌上？",
 	["secondtenyearchunlao"] = "醇醪",
 	[":secondtenyearchunlao"] = "出牌阶段结束时，若你没有“醇”，你可以将任意张【杀】置于武将牌上，称为“醇”；当一名角色处于濒死状态时，你可以移去一张“醇”，视为该角色使用一张【酒】。"..
-	"若移去的“醇”为火【杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
+	"若移去的“醇”为【火杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
 	["@secondtenyearchunlao"] = "你可以将任意张【杀】置于武将牌上，称为“醇”",
 	["~secondtenyearchunlao"] = "选择若干张【杀】→点“确定”",
 	
@@ -603,10 +605,108 @@ return {
 	["@tenyearzhuiyi-invoke"] = "你可以令一名其他角色摸%src张牌并回复1点体力",
 	
 	["tenyear_jushou"] = "界沮授",
+	["#tenyear_jushou"] = "监军谋国",
 	["illustrator:tenyear_jushou"] = "",
 	["tenyearjianying"] = "渐营",
 	[":tenyearjianying"] = "当你使用牌时，若此牌与你使用的上一张牌点数或花色相同，你可以摸一张牌。",
 	["tenyearshibei"] = "矢北",
 	[":tenyearshibei"] = "锁定技，你每回合第一次受到伤害后，回复1点体力。你每回合第二次受到伤害后，失去1点体力。",
+	
+	["tenyear_liuchen"] = "界刘谌",
+	["illustrator:tenyear_liuchen"] = "青雨",
+	["tenyearzhanjue"] = "战绝",
+	[":tenyearzhanjue"] = "出牌阶段，你可以将所有手牌当【决斗】使用，然后你和受伤角色各摸一张牌。若你于此阶段内因此摸过三张或更多的牌，本回合“战绝”失效。",
+	["tenyearqinwang"] = "勤王",
+	[":tenyearqinwang"] = "主公技，出牌阶段限一次，你可令所有其他蜀势角色依次选择是否交给你一张【杀】，然后你可令选择是的角色摸一张牌。以此法获得的【杀】本回合不计算在“战绝”转化的牌中。",
+	["@tenyearqinwang-give"] = "你可以交给 %src 一张【杀】",
+	["tenyearqinwang:tenyearqinwang"] = "你是否令交给你【杀】的角色摸一张牌？",
+	
+	["tenyear_liufeng"] = "界刘封",
+	["illustrator:tenyear_liufeng"] = "JUJU",
+	["tenyearxiansi"] = "陷嗣",
+	[":tenyearxiansi"] = "准备阶段开始时，你可以将至多两名角色的各一张牌置于武将牌上，称为“逆”；其他角色可以将两张“逆”置入弃牌堆，视为对你使用【杀】。若“逆”数大于你的体力值，你可以将一张“逆”置入弃牌堆，视为使用一张【杀】。",
+	["@tenyearxiansi-invoke"] = "你可以将至多两名角色的各一张牌置于武将牌上，称为“逆”",
+	["tenyearxiansi_slash"] = "陷嗣(杀)",
+	
+	["tenyear_zhuhuan"] = "界朱桓",
+	["illustrator:tenyear_zhuhuan"] = "荧光笔工作室",
+	["tenyearfenli"] = "奋励",
+	[":tenyearfenli"] = "若你的手牌数全场最多，你可以跳过判定和摸牌阶段；若你的体力值全场最多，你可以跳过出牌阶段；若你的装备区里有牌且数量全场最多，你可以跳过弃牌阶段。",
+	["tenyearfenli:judge"] = "你是否发动“奋励”跳过判定和摸牌阶段？",
+	["tenyearfenli:play"] = "你是否发动“奋励”跳过出牌阶段？",
+	["tenyearfenli:discard"] = "你是否发动“奋励”跳过弃牌阶段？",
+	["tenyearpingkou"] = "平寇",
+	[":tenyearpingkou"] = "回合结束时，你可以对至多X名其他角色各造成1点伤害（X为你本回合跳过的阶段数）。若X大于你选择的角色数，你选择其中一名装备区里有牌的角色，其随机弃置装备区里的一张牌。",
+	["@tenyearpingkou-invoke"] = "你可以对至多 %src 名其他角色各造成1点伤害",
+	["@tenyearpingkou-player"] = "请选择其中一名装备区里有牌的角色，其随机弃置装备区里的一张牌",
+	
+	["tenyear_liru"] = "界李儒",
+	["illustrator:tenyear_liru"] = "胖虎饭票",
+	["tenyearfencheng"] = "焚城",
+	[":tenyearfencheng"] = "限定技，出牌阶段，你可以选择一名其他角色，从该角色起，所有其他角色依次选择一项：1.弃置任意张牌（须比上一名弃置的牌多）；2.受到你造成的2点火焰伤害。",
+	["tenyearmieji"] = "灭计",
+	[":tenyearmieji"] = "出牌阶段限一次，你可以将一张武器牌或黑色锦囊牌置于牌堆顶，然后令一名有手牌的其他角色弃置一张锦囊牌或两张非锦囊牌。",
+	["@tenyearmieji-target"] = "请令一名有手牌的其他角色弃置一张锦囊牌或两张非锦囊牌",
+	
+	["tenyear_chengong"] = "界陈宫",
+	["illustrator:tenyear_chengong"] = "青岛君桓",
+	["tenyearmingce"] = "明策",
+	[":tenyearmingce"] = "出牌阶段限一次，你可以将一张装备牌或【杀】交给一名其他角色，然后其选择一项：1.视为对你选择的另一名角色使用一张【杀】，若此杀造成伤害，执行选项2；2.你与其各摸一张牌。",
+	["tenyearmingce:use"] = "视为对攻击范围内的一名角色使用一张【杀】",
+	["tenyearmingce:draw"] = "摸一张牌",
+	
+	["tenyear_xunyou"] = "界荀攸",
+	["illustrator:tenyear_xunyou"] = "",
+	[":qice1"] = "<font color=\"green\"><b>出牌阶段限%arg1次，</b></font>你可以将所有手牌（至少一张）当任意一张非延时类锦囊牌使用。",
+	[":qice2"] = "出牌阶段限一次，你可以将所有手牌（至少一张）当任意一张非延时类锦囊牌使用。",
+	["tenyearzhiyu"] = "智愚",
+	[":tenyearzhiyu"] = "当你受到伤害后，你可以摸一张牌，然后展示所有手牌且伤害来源弃置一张手牌。若颜色均相同，你获得弃牌堆内弃置的牌且下回合“奇策”发动次数+1。",
+	["tenyearzhiyu_buff"] = "智愚",
+	[":&tenyearzhiyu_buff"] = "你下回合“奇策”发动次数+%src",
+	["#TenyearZhiyuQice"] = "%from 本回合可以额外发动 %arg 次 “%arg2",
+	
+	["tenyear_chenqun"] = "界陈群",--未完成
+	["illustrator:tenyear_chenqun"] = "",
+	["tenyearpindi"] = "品第",
+	[":tenyearpindi"] = "<font color=\"green\"><b>出牌阶段每名角色限一次，</b></font>你可以弃置一张牌并选择一名角色（同一回合内不能弃置相同类型的牌），" ..
+						"然后令其执行一项：摸X张牌；弃置X张牌（X为本回合此技能发动次数）。若其已受伤，你横置或重置武将牌。",
+	--faen
+	
+	["tenyear_caozhi"] = "界曹植",--未完成
+	["illustrator:tenyear_caozhi"] = "",
+	--luoying
+	["tenyearjiushi"] = "酒诗",
+	[":tenyearjiushi"] = "每当你需要使用【酒】时，若你的武将牌正面朝上，你可以将武将牌翻面，视为使用一张【酒】；若你因受到伤害而扣减体力前你的武将牌背面朝上，当此伤害结算完后，你可以将你背面朝上的武将牌翻面。你使用【酒】后，你使用【杀】的次数+1直到你的回合结束。",
+	
+	["tenyear_guanxingzhangbao"] = "界关兴＆张苞",--未完成
+	["&tenyear_guanxingzhangbao"] = "界关兴张苞",
+	["illustrator:tenyear_guanxingzhangbao"] = "",
+	--fuhun
+	["tenyeartongxin"] = "同心",
+	[":tenyeartongxin"] = "锁定技，你的攻击范围+2。",
+	
+	["tenyear_zhuzhi"] = "界朱治",--未完成
+	["illustrator:tenyear_zhuzhi"] = "",
+	--安国：出牌阶段限一次，你可以选择一名其他角色，若其手牌数为全场最少，其摸一张牌；体力值为全场最低，回复1点体力；装备区内牌数为全场最少，随机使用一张装备牌。然后若该角色有未执行的分支且你满足条件，你执行之。若你与其执行了全部分支，你可以重铸任意张牌。
+	
+	--[[OL神张角  神	3
+	【异兆】：锁定技，当你使用或打出牌时，你获得等同于此牌点数的“黄”标记，若“黄”的十位数变化，你获得牌堆中一张与变化后十位数点数相同的牌。
+【肆军】：准备阶段开始时，若“黄”标记数大于牌堆牌数，你可以弃置所有“黄”并获得牌堆中若干张点数和为36的牌。
+【天劫】：牌堆洗过牌的回合结束时，你可以对至多三名其他角色各造成X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。
+	
+	神张角-十周年 神	3	末世的起首
+		【异兆】锁定技，你使用或打出一张牌后，获得等于此牌点数的“黄”标记。每次“黄”的十位数因此变化时，你获得牌堆中一张与变化后十位数点数相同的牌。
+【三首】当你受到伤害时，你可以亮出牌堆顶三张牌，若其中有本回合没使用过的牌的类型，防止此伤害。
+【肆军】准备阶段开始时，若“黄”标记数大于牌堆的牌数，你可以弃置所有“黄”标记并洗牌，然后随机获得点数之和为36的牌。
+【天劫】每个回合结束时，若本回合牌堆洗过牌，你可以选择至多三名其他角色，对这些角色分别造成X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。
+	]]
+	
+	--OL李典【忘隙】当你造成或受到其他角色的1点伤害后，你可以摸两张牌并交给其一张牌。
+	
+	--OL滕芳兰修改   ol门阀士族  江山如故
+	
+	--[[ol周妃 wu 3
+	良姻 当每回合首次有牌移出/移入游戏后，你可以与一名其他角色各摸/弃置一张牌，然后你可以令其中一名手牌数为X的角色回复1点体力（X为「箜声」牌数）。
+	箜声 准备阶段，你可以将任意张牌置于你的武将牌上。结束阶段，你获得「箜声」牌中的非装备牌，然后令一名角色使用剩余「箜声」牌并失去1点体力。]]
 }
 

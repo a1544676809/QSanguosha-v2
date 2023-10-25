@@ -1,4 +1,4 @@
--- translation for YJCM2014 Package
+-- translation for YJCM2015 Package
 
 return {
 	["YJCM2015"] = "一将成名2015",

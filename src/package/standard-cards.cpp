@@ -570,10 +570,10 @@ Blade::Blade(Suit suit, int number)
     setObjectName("blade");
 }
 
-class SpearSkill : public ViewAsSkill
+class SpearViewAsSkill : public ViewAsSkill
 {
 public:
-    SpearSkill() : ViewAsSkill("spear")
+    SpearViewAsSkill() : ViewAsSkill("spear")
     {
         response_or_use = true;
     }
@@ -606,18 +606,14 @@ public:
     }
 };
 
-class SpearEmotion : public TriggerSkill
+class SpearSkill : public TriggerSkill
 {
 public:
-    SpearEmotion() : TriggerSkill("#spear-emotion")
+    SpearSkill() : TriggerSkill("spear")
     {
         events << PreCardUsed << CardResponded;
+        view_as_skill = new SpearViewAsSkill;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         const Card *card = NULL;
@@ -679,12 +675,11 @@ public:
         if (!effect.card->isKindOf("Slash")||!effect.to->isAlive())
             return false;
 
-        const Card *card = NULL;
-
         int n = 3;
         if (!player->getWeapon() || player->getWeapon()->objectName() != objectName())
             n = 2;
 
+        const Card *card = NULL;
         if (player->getCardCount() >= n) // Need 2 more cards except from the weapon itself
             card = room->askForCard(player, "@axe", "@axe:" + effect.to->objectName(), data, objectName());
         if (card) {
@@ -1471,9 +1466,8 @@ public:
             }
 
             QStringList from_view_as_equips = from->property("View_As_Equips_List").toString().split("+");
-            QList<const OffensiveHorse *> ohs = Sanguosha->findChildren<const OffensiveHorse *>();
 
-            foreach (const OffensiveHorse *card, ohs) {
+            foreach (const OffensiveHorse *card, Sanguosha->findChildren<const OffensiveHorse *>()) {
                 if (from_view_as_equips.contains(card->objectName()) || from_view_as_equips.contains(card->getClassName()))
                     oh_correct = qMin(card->getCorrect(), oh_correct);
                 else {
@@ -1497,10 +1491,9 @@ public:
                 dh_correct = qMax(dh_correct, horse->getCorrect());
             }
 
-            QList<const DefensiveHorse *> dhs = Sanguosha->findChildren<const DefensiveHorse *>();
             QStringList to_view_as_equips = to->property("View_As_Equips_List").toString().split("+");
 
-            foreach (const DefensiveHorse *card, dhs) {
+            foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
                 if (to_view_as_equips.contains(card->objectName()) || to_view_as_equips.contains(card->getClassName()))
                     dh_correct = qMax(dh_correct, card->getCorrect());
                 else {
@@ -1729,8 +1722,8 @@ StandardCardPackage::StandardCardPackage()
         << new KylinBowSkill << new EightDiagramSkill
         << new HalberdSkill;
 
-    skills << new SpearEmotion;
-    related_skills.insertMulti("spear", "#spear-emotion");
+//    skills << new SpearEmotion;
+//    related_skills.insertMulti("spear", "#spear-emotion");
 
     QList<Card *> horses;
     horses << new DefensiveHorse(Card::Spade, 5)

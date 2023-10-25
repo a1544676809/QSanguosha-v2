@@ -71,10 +71,8 @@ void EquipCard::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
 
-    ServerPlayer *player = use.from;
-
     if (use.to.isEmpty())
-        use.to << player;
+        use.to << use.from;
 
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
@@ -593,7 +591,7 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
 Weapon::Weapon(Suit suit, int number, int range)
     : EquipCard(suit, number), range(range)
 {
-    can_recast = false;
+    can_recast = true;
 }
 
 bool Weapon::isAvailable(const Player *player) const
@@ -673,13 +671,18 @@ int Horse::getCorrect() const
 {
     return correct;
 }
-
+/*
 void Horse::onInstall(ServerPlayer *) const
 {
 }
 
 void Horse::onUninstall(ServerPlayer *) const
 {
+}
+*/
+QString Horse::getSubtype() const
+{
+    return "horse";
 }
 
 QString Horse::getCommonEffectName() const

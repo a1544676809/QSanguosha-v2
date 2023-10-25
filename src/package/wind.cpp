@@ -722,7 +722,7 @@ GuhuoDialog *GuhuoDialog::getInstance(const QString &object, bool left, bool rig
     bool play_only, bool slash_combined, bool delayed_tricks, bool update)
 {
     static GuhuoDialog *instance;
-    if (instance == NULL || instance->objectName() != object || update)
+    if (!instance || instance->objectName() != object || update)
         instance = new GuhuoDialog(object, left, right, play_only, slash_combined, delayed_tricks, update);
 
     return instance;

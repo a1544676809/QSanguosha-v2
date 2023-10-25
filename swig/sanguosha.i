@@ -327,6 +327,8 @@ public:
     QString reportHeader() const;
     void drawCard(const Card *card);
     Room *getRoom() const;
+    void setOnsoleOwner(ServerPlayer *onsole_owner);
+    ServerPlayer *getOnsoleOwner() const;
     void broadcastSkillInvoke(const Card *card) const;
     void broadcastSkillInvoke(const char *card_name) const;
 	void peiyin(const Skill *skill, int type = -1);
@@ -566,8 +568,7 @@ struct DamageStruct {
     QString getReason() const;
 };
 
-struct HpLostStruct
-{
+struct HpLostStruct {
 	HpLostStruct();
     HpLostStruct(ServerPlayer *to, int lose = 1, const char *reason = NULL, ServerPlayer *from = NULL, bool ignore_hujia = true);
     ServerPlayer *from;
@@ -704,8 +705,7 @@ struct RecoverStruct {
 	QString reason;
 };
 
-struct MaxHpStruct
-{
+struct MaxHpStruct {
     MaxHpStruct();
     MaxHpStruct(ServerPlayer *who, int change, const char *reason = NULL);
 
@@ -731,6 +731,7 @@ struct JudgeStruct {
     bool good;
     QString reason;
     bool time_consuming;
+    bool throw_card;//是否将判定牌置入弃牌堆
     ServerPlayer *retrial_by_response; // record whether the current judge card is provided by a response retrial
 };
 
@@ -766,8 +767,7 @@ struct CardResponseStruct {
     bool nullified;//响应无效
 };
 
-struct MarkStruct
-{
+struct MarkStruct {
     MarkStruct();
     ServerPlayer *who;
     QString name;
@@ -1098,6 +1098,23 @@ public:
     Package(const char *name, Type pack_type = GeneralPack);
     void insertRelatedSkills(const char *main_skill, const char *related_skill);
     void insertConvertPairs(const char *from, const char *to);
+};
+
+class Scenario : public QObject {
+public:
+    Scenario(const QString &name);
+    ScenarioRule *getRule() const;
+    void setRule(ScenarioRule *scenario_rule);
+	
+    void setScenarioLord(QString lord_general);
+    void addScenarioLoyalists(QString loyalist);
+    void addScenarioRebels(QString rebel);
+    void addScenarioRenegades(QString renegade);
+	
+    virtual bool exposeRoles() const;
+    virtual void assign(QStringList &generals, QStringList &roles) const;
+    virtual int getPlayerCount() const;
+    virtual QString getRoles() const;
 };
 
 class Engine: public QObject {

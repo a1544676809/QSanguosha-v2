@@ -511,6 +511,10 @@ return {
 	["$xunxun4"] = "船也不是一天就能造出来。",
 	["~tangzi"] = "偷工减料，要不得呀！",
 	
+	--唐咨-十周年
+	["$tenyearxingzhao1"] = "拿些上好的木料来。",
+	["$tenyearxingzhao2"] = "精挑细选，方能成百年之计。",
+	
 	--张昌蒲
 	
 	--辛毗
@@ -639,11 +643,11 @@ return {
 	["~shamoke"] = "五溪蛮夷，不可能输！",
 	
 	--赵统＆赵广
-	["$yizan1"] = "继先帝之志，继兴大汉！",
+	["$yizan1"] = "继先帝之志，季兴大汉！",
 	["$yizan2"] = "承吾父之勇，翊军立阵！",
 	["$longyuan1"] = "忍时待机，今日终于可以建功立业！",
 	["$longyuan2"] = "金鳞岂是池中物，一遇风云变化龙！",
-	["~zhaotongzhaoguang"] = "受业死战...不愧...本心...",
+	["~zhaotongzhaoguang"] = "守业死战...不愧...本心...",
 	
 	--胡金定
 	["$renshi1"] = "巾帼于乱世，只能飘零如尘。",
@@ -651,6 +655,13 @@ return {
 	["$wuyuan1"] = "夫君，此次出征，还望您记挂妾身。",
     ["$wuyuan2"] = "云长，一定要平安归来呀。",
 	["~hujinding"] = "云长，重逢不久，又要相别吗...",
+	
+	--胡金定-十周年
+	["$tenyeardeshi1"] = "你我素无仇怨，何故欺之太急",
+    ["$tenyeardeshi2"] = "恃强凌弱，非大丈夫之所为",
+	["$tenyearwuyuan1"] = "生为关氏之妇，虽死亦不悔",
+    ["$tenyearwuyuan2"] = "我夫关长生，乃盖世之英雄",
+	["~tenyear_hujinding"] = "妾不畏死，唯畏君断情",
 	
 	--许靖
 	["$yuxu1"] = "誉虚之名，得保一时。",
@@ -1110,6 +1121,7 @@ return {
 	["~tenyear_new_spmachao"] = "西凉……回不去了……",
 	
 	--新sp贾诩
+	["cv:new_sp_jiaxu"] = "官方",
 	["$jianshu1"] = "纵有千军万马，离心，则难成大事。",
 	["$jianshu2"] = "来，让我看一出好戏吧。",
 	["$yongdi1"] = "臣，愿为世子，肝脑涂地。",
@@ -1117,6 +1129,7 @@ return {
 	["~new_sp_jiaxu"] = "立嫡之事，真是取祸之道！",
 	
 	--新sp贾诩-第二版
+	["cv:second_new_sp_jiaxu"] = "官方",
 	["$newyongdi1"] = "臣，愿为世子，肝脑涂地。",
 	["$newyongdi2"] = "嫡庶有别，尊卑有序。",
 	["~second_new_sp_jiaxu"] = "立嫡之事，真是取祸之道！",
@@ -1574,6 +1587,15 @@ return {
 	["$yashi2"] = "鸿儒雅士，闻见多矣",
 	["~huangchengyan"] = "皆为虚妄……",
 	
+	--黄承彦-十周年
+	["$tenyearjiezhen1"] = "八阵无破，唯解死而向生",
+	["$tenyearjiezhen2"] = "此阵，可由景门入、生门出",
+	["$tenyearzecai1"] = "诸葛良才，可为我佳婿",
+	["$tenyearzecai2"] = "梧桐亭亭，必引凤而栖",
+	["$tenyearyinshi1"] = "南阳隐世，耕读传家",
+	["$tenyearyinshi2"] = "手扶耒耜，不闻风雷",
+	["~tenyear_huangchengyan"] = "卧龙出山天伦逝，悔教吾婿离南阳",
+	
 	--陆郁生
 	["$zhente1"] = "抗声昭节，义形于色",
 	["$zhente2"] = "少履贞特之行，三从四德",
@@ -1644,6 +1666,13 @@ return {
 	["$liehou1"] = "识时务者为俊杰",
 	["$liehou2"] = "丞相有令，尔敢不从？",
 	["~lvkuanglvxiang"] = "此处可是新野？",
+	
+	--吕旷＆吕翔-十周年
+	["$tenyearshuhe1"] = "齐心共举，万事俱成",
+	["$tenyearshuhe2"] = "手足协力，天下可往",
+	["$tenyearliehou1"] = "论功行赏，加官进侯",
+	["$tenyearliehou2"] = "增班列侯，赏赐无量",
+	["~tenyear_lvkuanglvxiang"] = "不避其死，以成其忠",
 	
 	--段煨
 	["$langmie1"] = "群狼四起，灭其一威众",
@@ -1969,98 +1998,607 @@ return {
 	["~jiping"] = "今事不成，惟死而已",
 	
 	--sp孟获
-	["$manwang1"] = "",
-	["$manwang2"] = "",
-	["$panqin1"] = "",
-	["$panqin2"] = "",
-	["~sp_menghuo"] = "",
+	["cv:sp_menghuo"] = "官方",
+	["$manwang1"] = "不服王命，纵兵凶战危，也应以血相偿",
+	["$manwang2"] = "夷汉所服，据南中诸郡，当以蛮王为号",
+	["$panqin1"] = "百兽嘶鸣金鼓震，蛮王起兮万人随！",
+	["$panqin2"] = "呼勒格诗惹之名，召南中群雄复起！",
+	["~sp_menghuo"] = "有材而得生，无材而得纵",
 	
 	--骆统
-	["$jinjian1"] = "",
-	["$jinjian2"] = "",
-	["$renzheng1"] = "",
-	["$renzheng2"] = "",
-	["~luotong"] = "",
+	["$jinjian1"] = "仁政如水，可润万物",
+	["$jinjian2"] = "为官一任，当造福一方",
+	["$renzheng1"] = "臣代天子牧民，闻苛自当谏之",
+	["$renzheng2"] = "为将者死战，为臣者死谏",
+	["~luotong"] = "而立之年，奈何早逝",
 	
 	--管宁
-	["$dunshi1"] = "",
-	["$dunshi2"] = "",
-	["~guanning"] = "",
+	["$dunshi1"] = "失路青山隐，藏名白水游",
+	["$dunshi2"] = "隐居青松畔，遁走孤竹丘",
+	["~guanning"] = "高节始终，无憾矣",
 	
 	--滕胤
-	["$chenjian1"] = "",
-	["$chenjian2"] = "",
-	["$xixiu1"] = "",
-	["$xixiu2"] = "",
-	["~tengyin"] = "",
+	["$chenjian1"] = "国有其弊，上书当陈",
+	["$chenjian2"] = "食君之禄，怎可默言",
+	["$xixiu1"] = "君子如玉，德形皓白",
+	["$xixiu2"] = "木秀于身，芬芳自如",
+	["~tengyin"] = "臣好洁，不堪与之合污",
 	
 	--张媱
-	["$yuanyu1"] = "",
-	["$yuanyu2"] = "",
-	["$xiyan1"] = "",
-	["$xiyan2"] = "",
-	["~zhangyao"] = "",
+	["$yuanyu1"] = "此生最恨者，吴垣孙氏人",
+	["$yuanyu2"] = "愿为宫外柳，不做建章卿",
+	["$xiyan1"] = "夕阳绝美，只叹黄昏",
+	["$xiyan2"] = "朱颜将逝，知我何求",
+	["~zhangyao"] = "花开人赏，花败谁怜",
 	
 	--郭槐
-	["$jinzhefu1"] = "",
-	["$jinzhefu2"] = "",
-	["$jinyidu1"] = "",
-	["$jinyidu2"] = "",
-	["~jin_guohuai"] = "",
+	["$jinzhefu1"] = "非我善妒，实乃汝之过也",
+	["$jinzhefu2"] = "屡行不端者，当有此罚",
+	["$jinyidu1"] = "彼之砒霜，吾之蜜糖",
+	["$jinyidu2"] = "巧弄心思，以遗他人",
+	["~jin_guohuai"] = "我死后，切勿从粲、午之言",
 	
 	--滕公主
-	["$xingchong1"] = "",
-	["$xingchong2"] = "",
-	["$liunian1"] = "",
-	["$liunian2"] = "",
-	["~tenggongzhu"] = "",
+	["$xingchong1"] = "佳人有荣幸，好女天自怜",
+	["$xingchong2"] = "世间万般宠爱，独聚我于一身",
+	["$liunian1"] = "佳期若梦，似水流年",
+	["$liunian2"] = "逝者如流水，昼夜不将息",
+	["~tenggongzhu"] = "已过江北，再无江南",
 	
 	--蔡瑁＆张允
-	["$lianzhou1"] = "",
-	["$lianzhou2"] = "",
-	["$jinglan1"] = "",
-	["$jinglan2"] = "",
-	["~caimaozhangyun"] = "",
+	["$lianzhou1"] = "操练水军，以迎东吴",
+	["$lianzhou2"] = "连锁环舟，方能共济",
+	["$jinglan1"] = "潮升潮落，风浪不息",
+	["$jinglan2"] = "狂风骤起，巨浪滔天",
+	["~caimaozhangyun"] = "丞相，冤枉，冤枉啊",
 	
 	--阎柔
-	["$lianzhou1"] = "",
-	["$lianzhou2"] = "",
-	["$jinglan1"] = "",
-	["$jinglan2"] = "",
-	["~caimaozhangyun"] = "",
+	["$choutao1"] = "大恨深仇，此剑讨之",
+	["$choutao2"] = "是非恩怨，此役决之",
+	["$xiangshu1"] = "得道多襄，为公是瞻",
+	["$xiangshu2"] = "愿为中原，永戍北疆",
+	["~yanrou"] = "寒风折戍矛，铁衣裹枯骨",
 	
 	--刘巴
-	["$zhubi1"] = "",
-	["$zhubi2"] = "",
-	["$liuzhuan1"] = "",
-	["$liuzhuan2"] = "",
-	["~liuba"] = "",
+	["$zhubi1"] = "铸币平市，百货可居",
+	["$zhubi2"] = "做钱直百，府库皆实",
+	["$liuzhuan1"] = "身似浮萍，随波逐流",
+	["$liuzhuan2"] = "辗转四方，宦游八州",
+	["~liuba"] = "竹蕴于林，风必摧之",
 	
 	--曹华
-	["$caiyi1"] = "",
-	["$caiyi2"] = "",
-	["$guili1"] = "",
-	["$guili2"] = "",
-	["~caohua"] = "",
+	["$caiyi1"] = "凰凤化越，彩翼犹存",
+	["$caiyi2"] = "身披彩翼，心有灵犀",
+	["$guili1"] = "既离厄海，当归泸沽",
+	["$guili2"] = "山野如春，不如归去",
+	["~caohua"] = "自古忠孝难两全",
 	
 	--曹髦
-	["$qianlong1"] = "",
-	["$qianlong2"] = "",
-	["$fensi1"] = "",
-	["$fensi2"] = "",
-	["$juetao1"] = "",
-	["$juetao2"] = "",
-	["$zhushi1"] = "",
-	["$zhushi2"] = "",
-	["~caomao"] = "",
+	["$qianlong1"] = "鸟栖于林，龙潜于渊",
+	["$qianlong2"] = "游鱼惊钓，潜龙飞天",
+	["$fensi1"] = "此贼之心，路人皆知",
+	["$fensi2"] = "孤君烈忿，怒愈秋霜",
+	["$juetao1"] = "登车拔剑起，奋跃搏乱臣",
+	["$juetao2"] = "陵云决心意，登辇讨不臣",
+	["$zhushi1"] = "可有爱卿愿助朕讨贼？",
+	["$zhushi2"] = "泱泱大魏，忠臣俱亡乎？",
+	["~caomao"] = "宁作高贵乡公死，不作汉献帝生",
 	
 	--来莺儿
-	["$xiaowu1"] = "",
-	["$xiaowu2"] = "",
-	["$huaping1"] = "",
-	["$huaping2"] = "",
+	["$xiaowu1"] = "繁星临云袖，明月耀舞衣",
+	["$xiaowu2"] = "逐舞飘轻袖，传歌共绕梁",
+	["$huaping1"] = "风絮飘残，化萍而终",
+	["$huaping2"] = "莲泥刚倩，藕丝萦绕",
 	["$shawu1"] = "",
 	["$shawu2"] = "",
-	["~laiyinger"] = "",
+	["~laiyinger"] = "谷底幽兰艳，芳魂永留香",
+	
+	--高览-十周年
+	["$tenyearxizhen1"] = "今我为刀俎，尔等皆为鱼肉",
+	["$tenyearxizhen2"] = "先发可制人，后发制于人",
+	["~tenyear_gaolan"] = "郭公则害我！",
+	
+	--滕芳兰
+	["$luochong1"] = "宠至莫言非，恩移难恃貌",
+	["$luochong2"] = "君王一时情，安有恩长久",
+	["$aicheng1"] = "泪干红落面，心结发垂头",
+	["$aicheng2"] = "思君应叹息，苦泪无言垂",
+	["~tengfanglan"] = "封侯归命，夫妻同归",
+	
+	--赵俨
+	["$tongxie1"] = "分则必败，合则可胜",
+	["$tongxie2"] = "唯同心协力，方可破敌",
+	["~zhaoyanw"] = "援军不至，樊城之围难解",
+	
+	--赵俨-十周年
+	["$tenyearfuning1"] = "为国效力，不可逞一时之气",
+	["$tenyearfuning2"] = "诸将和睦，方为国家之幸",
+	["$tenyearbingji1"] = "权其轻重，而后施令",
+	["$tenyearbingji2"] = "罪而后赦，以立恩威",
+	["~tenyear_zhaoyanw"] = "背信食言，当有此劫",
+	
+	--夏侯令女
+	["$fuping1"] = "有草生清池，无根碧波上",
+	["$fuping2"] = "愿为浮萍草，托身寄清池",
+	["$weilie1"] = "好学尚贞烈，义形必沾巾",
+	["$weilie2"] = "贞烈过男子，何处弱须眉？",
+	["~xiahoulingnv"] = "心存死志，绝不肯从",
+	
+	--黄祖-十周年
+	["$tenyearjinggong1"] = "区臂发弓，亲射猛虎",
+	["$tenyearjinggong2"] = "幼习弓弩，正为此时",
+	["$tenyearxiaojun1"] = "骁锐敢斗，威震江夏",
+	["$tenyearxiaojun2"] = "得隽为雄，气贯大江",
+	["~tenyear_huangzu"] = "周瑜小儿，竟破了我的埋伏？",
+	
+	--羊祜-十周年
+	["$tenyeardeshao1"] = "名德远播，朝野俱瞻",
+	["$tenyeardeshao2"] = "增修德信，以诚服人",
+	["$tenyearmingfa1"] = "煌煌大势，无须诈取",
+	["$tenyearmingfa2"] = "开示公道，不为掩袭",
+	["~tenyear_yanghu"] = "臣死之后，杜元凯可继之",
+	
+	--卫兹
+	["$yuanzi1"] = "不过是些身外之物罢了",
+	["$yuanzi2"] = "兹之家资，将军可尽取之",
+	["$liejie1"] = "头可断，然节不可",
+	["$liejie2"] = "血可流，而志不可改",
+	["~weizi"] = "敌军势众，速退",
+	
+	--张嫙
+	["$tongli1"] = "胞妹殊礼，妾幸同之",
+	["$tongli2"] = "夫妻之礼，举案齐眉",
+	["$shezang1"] = "世间千百物，物物皆相思",
+	["$shezang2"] = "伊人将逝，何物为葬？",
+	["~zhangxuan"] = "陛下，臣妾绝无异心",
+	
+	--秦宜禄
+	["$piaoping1"] = "奔波四处，前途未明",
+	["$piaoping2"] = "辗转各地，功业难寻",
+	["$tuoxian1"] = "一贵一贱，其情乃见",
+	["$tuoxian2"] = "一死一生，乃知交情",
+	["$zhuili1"] = "近况艰难，何不忧愁？",
+	["$zhuili2"] = "形势如此，惴惕难当",
+	["~qinyilu"] = "我竟落得如此下场",
+	
+	--卞喜
+	["$dunxi1"] = "看锤",
+	["$dunxi2"] = "且吃我一锤",
+	["~bianxi"] = "以力破巧，难挡其锋",
+	
+	--孙茹-十周年
+	["$tenyearxiecui1"] = "东隅既得，亦收桑榆",
+	["$tenyearxiecui2"] = "江东多娇，锦花相簇",
+	["$tenyearyouxu1"] = "积富之家，当恤众急",
+	["$tenyearyouxu2"] = "周忧济难，请君恤之",
+	["~tenyear_sunru"] = "伯言，抗儿便托付于你了",
+	
+	--赵昂
+	["$zhongjie1"] = "气节之士，不可不救",
+	["$zhongjie2"] = "志士遭祸，应施以援手",
+	["$sushou1"] = "敌众我寡，怎可少谋？",
+	["$sushou2"] = "临城据守，当出奇计",
+	["~zhaoang"] = "援军为何迟迟不至？",
+	
+	--张勋
+	["$suizheng1"] = "屡屡随征，战皆告捷",
+	["$suizheng2"] = "将勇兵强，大举出征",
+	["~zhangxun"] = "此役死伤甚重",
+	
+	--王昶
+	["$kaiji1"] = "谋虑渊深，料远若近",
+	["$kaiji2"] = "视昧而察，筹不虚运",
+	["$pingxi1"] = "地有常险，守无常势",
+	["$pingxi2"] = "国有常众，战无常胜",
+	["~wangchang"] = "志存开济，人亡政息",
+	
+	--冯方
+	["$diting1"] = "奉命查验，还请配合",
+	["$diting2"] = "且容我查验一二",
+	["$bihuof1"] = "董卓乱政，京师不可久留",
+	["$bihuof2"] = "权臣当朝，不如早日脱身",
+	["~fengfang"] = "掌控校事，为人所忌",
+	
+	--蔡阳
+	["$xunji1"] = "待拿下你，再找丞相谢罪",
+	["$xunji2"] = "姓关的，我现在就来抓你",
+	["$jiaofeng1"] = "此击透骨，一解骨肉之痛",
+	["$jiaofeng2"] = "关羽？哼，不过如此",
+	["~caiyang"] = "何处来的鼓声？",
+	
+	--杜夔
+	["$fanyin1"] = "此音可协，此律可振",
+	["$fanyin2"] = "玄妙殊巧，可谓绝技",
+	["$peiqi1"] = "声依永，律和声",
+	["$peiqi2"] = "音律不协，不可用也",
+	["~dukui"] = "此钟不堪用，再铸",
+	
+	--牛辅
+	["$xiaoxinf1"] = "夜深枭啼，亡命夺袭",
+	["$xiaoxinf2"] = "以夜为幕，纵兵逞凶",
+	["$xiongrao1"] = "势如熊罴，威震四海",
+	["$xiongrao2"] = "啸聚熊虎，免走狐惊",
+	["~niufu"] = "胡儿安敢杀我",
+	
+	--邓忠
+	["$kanpodz1"] = "兵锋相交，便可知其玄机",
+	["$kanpodz2"] = "先发一军，以探敌营虚实",
+	["$gengzhan1"] = "将无常败，军可常胜",
+	["$gengzhan2"] = "前进可活，后退即死",
+	["~dengzhong"] = "杀身报国，死得其所",
+	
+	--夏侯玄
+	
+	--胡昭
+	["$midu1"] = "皓首穷经，其心不移",
+	["$midu2"] = "竹简册书，百读不厌",
+	["$xianwang1"] = "浩气长存，以正压邪",
+	["$xianwang2"] = "名彰千里，盗无敢侵",
+	["~huzhao"] = "纵有清名，无益于世也",
+	
+	--尹夫人
+	["$yingyu1"] = "妾身蒲柳，幸蒙将军不弃",
+	["$yingyu2"] = "妾之所有，愿尽予君",
+	["$yongbi1"] = "海誓山盟，此生不渝",
+	["$yongbi2"] = "万千宠爱，幸君怜之",
+	["~yinfuren"] = "奈何遇君何其晚乎？",
+	
+	--霍峻
+	["$qiongshou1"] = "戍守孤城，其势不侵",
+	["$qiongshou2"] = "吾头可得，而城不可得",
+	["$fenrui1"] = "待其疲敝，则可一击破之",
+	["$fenrui2"] = "覆军斩将，便在旦夕之间",
+	["~huojun"] = "主公，峻有负所托",
+	
+	--全惠解
+	["$huishu1"] = "",
+	["$huishu2"] = "",
+	["$yishu1"] = "",
+	["$yishu2"] = "",
+	["$ligong1"] = "",
+	["$ligong2"] = "",
+	["~quanhuijie"] = "",
+	
+	--黄权-十周年
+	["$tenyearquanjian1"] = "陛下宜后镇，臣请为先锋",
+	["$tenyearquanjian2"] = "吴人悍战，陛下万不可涉险",
+	["$tenyeartujue1"] = "归蜀无路，孤臣泪尽江北",
+	["$tenyeartujue2"] = "受吾主殊遇，安能降吴",
+	["~tenyear_huangquan"] = "败军之将，何言忠乎？",
+	
+	--管亥
+	["$suoliang1"] = "奉上万石粮草，吾便退兵",
+	["$suoliang2"] = "听闻北海富庶，特来借粮",
+	["$qinbao1"] = "赤箓护身，神鬼莫当",
+	["$qinbao2"] = "头裹黄巾，代天征伐",
+	["~guanhai"] = "这红脸汉子，为何如此眼熟",
+	
+	--胡班
+	["$chongyi1"] = "班虽卑微，亦知何为大义",
+	["$chongyi2"] = "大义当头，且助君一臂之力",
+	["~huban"] = "行义而亡，虽死无憾",
+	
+	--陈珪
+	["$yingtu1"] = "不过略施小计，聊戏莽夫耳",
+	["$yingtu2"] = "栖虎狼之侧，安能不图存身",
+	["$congshi1"] = "阁下奉天子以令诸侯，珪自当相从",
+	["$congshi2"] = "将军率六师以伐不臣，珪何敢相抗？",
+	["~chengui"] = "终日戏虎，竟为虎所噬",
+	
+	--丁尚涴
+	["$fengyan1"] = "",
+	["$fengyan2"] = "",
+	["$fudao1"] = "",
+	["$fudao2"] = "",
+	["~dingshangwan"] = "",
+	
+	--刘晔-十周年
+	["$tenyearpoyuan1"] = "砲石飞空，坚垣难存",
+	["$tenyearpoyuan2"] = "声若霹雳，人马俱摧",
+	["$tenyearhuace1"] = "筹画所料，无有不中",
+	["$tenyearhuace2"] = "献策破敌，所谋皆应",
+	["~tenyear_liuye"] = "功名富贵，到头来，不过黄土一抔",
+	
+	--王威
+	["$ruizhan1"] = "敌势汹汹，当急攻以挫其锐",
+	["$ruizhan2"] = "威愿领骑兵千人，以破敌前军",
+	["$shilie1"] = "荆州七郡，亦有怀义之人",
+	["$shilie2"] = "食禄半生，安能弃旧主而去",
+	["~wangwei"] = "后有追兵，主公先行",
+	
+	--芮姬
+	["$qiaoli1"] = "别跑，且吃我一斧",
+	["$qiaoli2"] = "让我看看你的能耐",
+	["$qingliang1"] = "挥斧扬清风，笑颜比朝霞",
+	["$qingliang2"] = "素手抚重斧，飞矢擦靓装",
+	["~ruiji"] = "这斧头，怎么变这么重了？",
+	
+	--卢弈
+	
+	--王烈
+	["$chongwang1"] = "乡人所崇者，烈之义行也",
+	["$chongwang2"] = "诸家争讼曲直，可质于我",
+	["$huagui1"] = "烈不才，难为君之朱紫",
+	["$huagui2"] = "一身风雨，难坐高堂",
+	["~sp_wanglie"] = "烈尚不能自断，何断人乎？",
+	
+	--穆顺
+	["$jingjian1"] = "卑微之人，脊中亦有七寸硬骨",
+	["$jingjian2"] = "目不识丁，胸中却含三分浩气",
+	["$shizhao1"] = "并无夹带，阁下多心了",
+	["$shizhao2"] = "将军多虑，顺安有忤逆之心？",
+	["~mushun"] = "这，何来的大风？",
+	
+	--公孙度
+	["$zhenze1"] = "名震千里，泽被海东",
+	["$zhenze2"] = "施威除暴，上下咸服",
+	["$anliao1"] = "地阔天高，大有可为",
+	["$anliao2"] = "水草丰沛，当展宏图",
+	["~gongsundu"] = "为何都不愿出仕",
+	
+	--雷薄
+	
+	--陈矫
+	["$xieshou1"] = "此城所能守者，在你我之协力",
+	["$xieshou2"] = "据地利而拥人和，其天时在我",
+	["$qingyan1"] = "清风盈大袖，严韵久长存",
+	["$qingyan2"] = "至清之人无徒，唯余雁阵惊寒",
+	["$qizi1"] = "",
+	["$qizi2"] = "",
+	["~chenjiao"] = "矫既死，则魏再无直臣哉",
+	
+	--李异＆谢旌
+	["$douzhen1"] = "擂鼓击柝，庆我兄弟凯旋",
+	["$douzhen2"] = "匹夫欺我江东无人乎",
+	["~liyixiejing"] = "蜀军凶猛，虽力战犹不敌",
+	
+	--庞会
+	["$yiyong1"] = "关氏鼠辈，庞令明之子来邪",
+	["$yiyong2"] = "凭一腔勇力，父仇定可报还",
+	["~panghui"] = "大仇虽报，奈何心有余创",
+	
+	--乐就
+	["$cuijin1"] = "军令如山，诸君焉敢不前",
+	["$cuijin2"] = "前攻者赏之，后靡斩之",
+	["~yuejiu"] = "此役既败，请速斩我",
+	
+	--阿会喃
+	["$jueman1"] = "",
+	["$jueman2"] = "",
+	["~ahuinan"] = "",
+	
+	--OL傅肜
+	["$xiaosi1"] = "",
+	["$xiaosi2"] = "",
+	["~ol_furong"] = "",
+	
+	--赵统＆赵广-十周年
+	["$tenyearqingren1"] = "此身忠义，可鉴天涯明月",
+	["$tenyearqingren2"] = "青釭并龙胆，试刃三千里",
+	
+	--是仪
+	["$cuichuan1"] = "老臣在，必不使吴垒倾颓",
+	["$cuichuan2"] = "舍老朽之躯，擎广厦之柱",
+	["$zhengxu1"] = "陛下怜子无序，此取祸之道",
+	["$zhengxu2"] = "古语有云，上尊而下卑",
+	["$zuojian1"] = "关羽者刘备之枭将，宜除之",
+	["$zuojian2"] = "主公虽非赵简子，然某可为周舍",
+	["~shiyi"] = "吾故后，务从省约",
+	
+	--董贵人
+	["$lianzhi1"] = "",
+	["$lianzhi2"] = "",
+	["$lingfang1"] = "",
+	["$lingfang2"] = "",
+	["$fengying1"] = "",
+	["$fengying2"] = "",
+	["$shouze1"] = "",
+	["$shouze2"] = "",
+	["~dongguiren"] = "",
+	
+	--程秉
+	["$jingzao1"] = "闭门绝韦编，造经教世人",
+	["$jingzao2"] = "著文成经，可教万世之人",
+	["$enyu1"] = "君以国士待我，我必国士报之",
+	["$enyu2"] = "吾本乡野腐儒，幸隆君之大恩",
+	["~chengbing"] = "著经未成，此憾事也",
+	
+	--OL刘巴
+	
+	--孙狼
+	["$tingxian1"] = "大争之世，当举兵行义",
+	["$tingxian2"] = "聚兵三千众，可为天下先",
+	["$benshi1"] = "今或为鱼肉，或为刀俎",
+	["$benshi2"] = "所征徭者必死，可先斩之",
+	["~sunlang"] = "为关将军死，无憾",
+	
+	--周宣
+	["$wumei1"] = "",
+	["$wumei2"] = "",
+	["$zhanmeng1"] = "",
+	["$zhanmeng2"] = "",
+	["~tenyearzhouxuan"] = "",
+	
+	--曹宪曹华
+	
+	--薛灵芸
+	["$xialei1"] = "",
+	["$xialei2"] = "",
+	["$anzhi1"] = "",
+	["$anzhi2"] = "",
+	["~xuelingyun"] = "",
+	
+	--刘辟
+	["$juying1"] = "",
+	["$juying2"] = "",
+	["~liupi"] = "",
+	
+	--杨彪-十周年
+	["$tenyearzhaohan1"] = "",
+	["$tenyearzhaohan2"] = "",
+	["$tenyearjinjie1"] = "",
+	["$tenyearjinjie2"] = "",
+	["$tenyearjue1"] = "",
+	["$tenyearjue2"] = "",
+	["~tenyear_yangbiao"] = "",
+	
+	--朱建平
+	["$xiangmian1"] = "",
+	["$xiangmian2"] = "",
+	["$tianji1"] = "",
+	["$tianji2"] = "",
+	["~zhujianping"] = "",
+	
+	--孟节
+	
+	--傅肜＆傅佥
+	["$tenyearxuewei1"] = "",
+	["$tenyearxuewei2"] = "",
+	["$tenyearyuguan1"] = "",
+	["$tenyearyuguan2"] = "",
+	["~furongfuqian"] = "",
+	
+	--霍峻-十周年
+	["$tenyeargue1"] = "",
+	["$tenyeargue2"] = "",
+	["$tenyearsigong1"] = "",
+	["$tenyearsigong2"] = "",
+	["~tenyear_huojun"] = "",
+	
+	--滕芳兰-十周年
+	["$tenyearluochong1"] = "",
+	["$tenyearluochong2"] = "",
+	["$tenyearaichen1"] = "",
+	["$tenyearaichen2"] = "",
+	["~tenyear_tengfanglan"] = "",
+	
+	--袁谭袁尚袁熙
+	
+	--张华
+	["$jinbihun1"] = "",
+	["$jinbihun2"] = "",
+	["$jinjianhe1"] = "",
+	["$jinjianhe2"] = "",
+	["$jinchuanwu1"] = "",
+	["$jinchuanwu2"] = "",
+	["~jin_zhanghua"] = "",
+	
+	--芮姬-十周年
+	["$tenyearwangyuan1"] = "",
+	["$tenyearwangyuan2"] = "",
+	["$tenyearliying1"] = "",
+	["$tenyearliying2"] = "",
+	["$tenyearlingyin1"] = "",
+	["$tenyearlingyin2"] = "",
+	["~tenyear_ruiji"] = "",
+	
+	--秦朗
+	["$haochong1"] = "",
+	["$haochong2"] = "",
+	["$jinjin1"] = "",
+	["$jinjin2"] = "",
+	["~qinlang"] = "",
+	
+	--桥蕤
+	["$aishou1"] = "",
+	["$aishou2"] = "",
+	["$saowei1"] = "",
+	["$saowei2"] = "",
+	["~qiaorui"] = "",
+	
+	--谢灵毓
+	["$yuandi1"] = "",
+	["$yuandi2"] = "",
+	["$xinyou1"] = "",
+	["$xinyou2"] = "",
+	["~xielingyu"] = "",
+	
+	--屈晃
+	
+	--笮融
+	["$cansi1"] = "",
+	["$cansi2"] = "",
+	["$fozong1"] = "",
+	["$fozong2"] = "",
+	["~zerong"] = "",
+	
+	--张闿
+	["$xiangshuzk1"] = "",
+	["$xiangshuzk2"] = "",
+	["~zhangkai"] = "",
+	
+	--杨弘
+	["$jianjiyh1"] = "",
+	["$jianjiyh2"] = "",
+	["$yuanmo1"] = "",
+	["$yuanmo2"] = "",
+	["~yanghong"] = "",
+	
+	--张瑾云
+	["$huizhi1"] = "",
+	["$huizhi2"] = "",
+	["$jijiao1"] = "",
+	["$jijiao2"] = "",
+	["~zhangjinyun"] = "",
+	
+	--段巧笑
+	["$caizhuang1"] = "",
+	["$caizhuang2"] = "",
+	["$huayi1"] = "",
+	["$huayi2"] = "",
+	["~duanqiaoxiao"] = "",
+	
+	--孟达
+	["$libang1"] = "",
+	["$libang2"] = "",
+	["$wujie1"] = "",
+	["$wujie2"] = "",
+	["~mengda"] = "",
+	
+	--郑浑
+	["$qiangzhizh1"] = "",
+	["$qiangzhizh2"] = "",
+	["$pitian1"] = "",
+	["$pitian2"] = "",
+	["~zhenghun"] = "",
+	
+	--罗宪
+	["$daili1"] = "",
+	["$daili2"] = "",
+	["~luoxian"] = "",
+	
+	--张世平
+	["$hongji1"] = "",
+	["$hongji2"] = "",
+	["$xinggu1"] = "",
+	["$xinggu2"] = "",
+	["~zhangshiping"] = "",
+	
+	--关宁
+	
+	--向朗
+	["$kanji1"] = "",
+	["$kanji2"] = "",
+	["$qianzheng1"] = "",
+	["$qianzheng2"] = "",
+	["~xianglang"] = "",
+	
+	--sp关羽-十周年
+	["$tenyeardanqi1"] = "",
+	["$tenyeardanqi2"] = "",
+	["$tenyearnuchen1"] = "",
+	["$tenyearnuchen2"] = "",
+	["~tenyear_sp_guanyu"] = "",
+	
+	--周善
+	["$miyun1"] = "",
+	["$miyun2"] = "",
+	["$danying1"] = "",
+	["$danying2"] = "",
+	["~zhoushan"] = "",
+	
+	--王瓘
+	
+	--阮籍
 	
 }

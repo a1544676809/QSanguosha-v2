@@ -12,6 +12,8 @@ class LuaBasicCard;
 class LuaTrickCard;
 class LuaWeapon;
 class LuaArmor;
+class LuaOffensiveHorse;
+class LuaDefensiveHorse;
 class LuaTreasure;
 class CardPattern;
 class RoomState;
@@ -180,6 +182,10 @@ private:
     QHash<QString, const LuaWeapon*> luaWeapons;
     QHash<QString, QString> luaArmor_className2objectName;
     QHash<QString, const LuaArmor *> luaArmors;
+    QHash<QString, const LuaOffensiveHorse*> LuaOffensiveHorses;
+    QHash<QString, QString> LuaOffensiveHorse_className2objectName;
+    QHash<QString, const LuaDefensiveHorse*> LuaDefensiveHorses;
+    QHash<QString, QString> LuaDefensiveHorse_className2objectName;
     QHash<QString, QString> luaTreasure_className2objectName;
     QHash<QString, const LuaTreasure *> luaTreasures;
 

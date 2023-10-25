@@ -59,8 +59,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
         QList<const Card *> tricks = player->getJudgingArea();
         while (!tricks.isEmpty() && player->isAlive()) {
             const Card *trick = tricks.takeLast();
-            bool on_effect = room->cardEffect(trick, NULL, player);
-            if (!on_effect)
+            if (!room->cardEffect(trick, NULL, player))
                 trick->onNullified(player);
         }
         break;
@@ -77,17 +76,18 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
         int n = data.toInt();
         if (n > 0)
             player->drawCards(n, "draw_phase");
-        QVariant _n = n;
-        room->getThread()->trigger(AfterDrawNCards, room, player, _n);
+        data = n;
+        room->getThread()->trigger(AfterDrawNCards, room, player, data);
         break;
     }
     case Player::Play: {
-        while (player->isAlive()) {
+        int continuing = 0;
+		while (player->isAlive()) {
             CardUseStruct card_use;
-			card_use.card = NULL;
             room->activate(player, card_use);
-            if (card_use.card)
-                room->useCard(card_use, true);
+            if (card_use.card&&continuing<3)
+				if (room->useCard(card_use, true)) continuing = 0;
+				else continuing++;//防止无限询问
             else
 				break;
         }
@@ -127,7 +127,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
 
     // Handle global events
-    if (player == NULL) {
+    if (!player) {
         if (triggerEvent == GameReady) {
             if (room->getMode() == "04_boss") {
                 int difficulty = Config.value("BossModeDifficulty", 0).toInt();
@@ -316,16 +316,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             QStringList skilllist = player->property("NextTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
                 room->setPlayerProperty(player, "NextTurnSkill", QVariant());
-                QString string = "NextTurnSkill_";
                 QStringList lose;
                 foreach (QString str, skilllist) {
-                    QString st = string + str;
-                    QStringList list = player->property(st.toStdString().c_str()).toStringList();
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-                    foreach (QString strr, list) {
+                    QString st = "NextTurnSkill_" + str;
+                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
                         if (player->hasSkill(strr, true))
                             lose << "-" + strr;
                     }
+                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
@@ -387,16 +385,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             QStringList skilllist = player->property("OneTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
                 room->setPlayerProperty(player, "OneTurnSkill", QVariant());
-                QString string = "OneTurnSkill_";
                 QStringList lose;
                 foreach (QString str, skilllist) {
-                    QString st = string + str;
-                    QStringList list = player->property(st.toStdString().c_str()).toStringList();
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-                    foreach (QString strr, list) {
+                    QString st = "OneTurnSkill_" + str;
+                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
                         if (player->hasSkill(strr, true))
                             lose << "-" + strr;
                     }
+                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
@@ -800,12 +796,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (triggerEvent == EventLoseSkill) {
             QStringList lose;
             QStringList skilllistone = player->property("OneTurnSkill").toStringList();
-            QStringList skilllist = player->property("NextTurnSkill").toStringList();
             if (skilllistone.contains(skill_name)) {
-                QString string = "OneTurnSkill_";
-                QString st = string + skill_name;
-                QStringList list = player->property(st.toStdString().c_str()).toStringList();
-                foreach (QString str, list) {
+                QString st = "OneTurnSkill_" + skill_name;
+                foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
                     if (player->hasSkill(str, true) && !lose.contains("-" + str))
                         lose << "-" + str;
                 }
@@ -813,12 +806,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->setPlayerProperty(player, "OneTurnSkill", skilllistone);
                 room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
             }
-
+            QStringList skilllist = player->property("NextTurnSkill").toStringList();
             if (skilllist.contains(skill_name)) {
-                QString string = "NextTurnSkill_";
-                QString st = string + skill_name;
-                QStringList list = player->property(st.toStdString().c_str()).toStringList();
-                foreach (QString str, list) {
+                QString st = "NextTurnSkill_" + skill_name;
+                foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
                     if (player->hasSkill(str, true) && !lose.contains("-" + str))
                         lose << "-" + str;
                 }
@@ -855,21 +846,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case AskForPeaches: {
         DyingStruct dying = data.value<DyingStruct>();
-        const Card *peach = NULL;
         RoomThread *thread = room->getThread();
 
         while (dying.who->getHp() <= 0) {
 
             thread->trigger(PreventPeach, room, player, data);
-
+			const Card *peach = NULL;
             if (dying.who->isAlive())
                 peach = room->askForSinglePeach(player, dying.who);
 
             thread->trigger(AfterPreventPeach, room, player, data);
 
-            if (peach == NULL) break;
+            if (!peach) break;
             room->useCard(CardUseStruct(peach, player, dying.who));
-            peach = NULL;
         }
         break;
     }
@@ -953,9 +942,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setCardFlag(damage.card, "DamageDone_" + damage.to->objectName());
         }
 
-        if (damage.from && !damage.from->isAlive())
+        if (damage.from && !damage.from->isAlive()){
             damage.from = NULL;
-        data = QVariant::fromValue(damage);
+			data = QVariant::fromValue(damage);
+		}
 
         LogMessage log;
 
@@ -1022,35 +1012,31 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (damage.nature != DamageStruct::Normal && player->isChained())
             room->setPlayerChained(player);
 
-        if (damage.tips.contains("need_chain_damage") && !damage.tips.contains("not_need_chain_damage")) {
-            if (damage.nature != DamageStruct::Normal && !damage.chain) {
-                // iron chain effect
-				
-                QList<ServerPlayer *> chained_players;
-                if (room->getCurrent()->isDead())
-                    chained_players = room->getOtherPlayers(room->getCurrent());
-                else
-                    chained_players = room->getAllPlayers();
-                chained_players.removeOne(player);
+        if (damage.tips.contains("need_chain_damage")&&!damage.tips.contains("not_need_chain_damage")&&damage.nature!=DamageStruct::Normal&&!damage.chain) {
+			// iron chain effect
+			
+			QList<ServerPlayer *> chained_players = room->getAllPlayers();
+			if (room->getCurrent()->isDead())
+				chained_players = room->getOtherPlayers(room->getCurrent());
+			chained_players.removeOne(player);
 
-                foreach (ServerPlayer *chained_player, chained_players) {
-                    if (chained_player->isChained()) {
-                        room->getThread()->delay();
-                        LogMessage log;
-                        log.type = "#IronChainDamage";
-                        log.from = chained_player;
-                        room->sendLog(log);
+			foreach (ServerPlayer *chained_player, chained_players) {
+				if (chained_player->isChained()) {
+					room->getThread()->delay();
+					LogMessage log;
+					log.type = "#IronChainDamage";
+					log.from = chained_player;
+					room->sendLog(log);
 
-                        DamageStruct chain_damage = damage;
-                        chain_damage.to = chained_player;
-                        chain_damage.chain = true;
-                        chain_damage.transfer = false;
-                        chain_damage.transfer_reason = QString();
+					DamageStruct chain_damage = damage;
+					chain_damage.to = chained_player;
+					chain_damage.chain = true;
+					chain_damage.transfer = false;
+					chain_damage.transfer_reason = QString();
 
-                        room->damage(chain_damage);
-                    }
-                }
-            }
+					room->damage(chain_damage);
+				}
+			}
         }
         if (room->getMode() == "02_1v1" || room->getMode() == "06_XMode") {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -1068,9 +1054,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             CardEffectStruct effect = data.value<CardEffectStruct>();
 			if (effect.card->isKindOf("Slash")){
 				QVariantList jink_list = effect.from->tag["Jink_"+effect.card->toString()].toList();
-				effect.offset_num = jink_list[0].toInt();
+				effect.offset_num = jink_list.takeFirst().toInt();
 				data = QVariant::fromValue(effect);
-				jink_list.removeOne(jink_list[0]);
 				effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
 			}
 		}
@@ -1271,7 +1256,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
 		
-        if (room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
+        if (judge->throw_card&&room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
             CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(),
                 judge->reason, QString());
             if (judge->retrial_by_response)

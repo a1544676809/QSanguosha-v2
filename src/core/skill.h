@@ -7,6 +7,7 @@ class QDialog;
 class Room;
 
 #include "structs.h"
+#include "scenario.h"
 
 class Skill : public QObject
 {
@@ -168,8 +169,6 @@ protected:
 private:
     mutable double dynamic_priority;
 };
-
-class Scenario;
 
 class ScenarioRule : public TriggerSkill
 {

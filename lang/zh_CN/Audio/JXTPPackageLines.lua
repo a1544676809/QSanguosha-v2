@@ -448,11 +448,54 @@ return {
 	["~tenyear_bulianshi"] = "还请至尊多保重",
 	
 	--界沮授
-	["$tenyearjianying1"] = "",
-	["$tenyearjianying2"] = "",
-	["$tenyearshibei1"] = "",
-	["$tenyearshibei2"] = "",
-	["~tenyear_jushou"] = "",
+	["$tenyearjianying1"] = "步步为营，缓缓而进",
+	["$tenyearjianying2"] = "以强击弱，何必心急？",
+	["$tenyearshibei1"] = "宁向北而死，不面南而生", --失去体力
+	["$tenyearshibei2"] = "主公在北，吾心亦在北", --回血
+	["~tenyear_jushou"] = "身处河南，魂归河北",
+	
+	--界刘谌
+	["$tenyearzhanjue1"] = "千里锦绣江山，岂能拱手相让？",
+	["$tenyearzhanjue2"] = "先帝一生心血，安可坐以待毙？",
+	["$tenyearqinwang1"] = "大江潮来，怎无忠勇之士？",
+	["$tenyearqinwang2"] = "泰山倾崩，可有坚贞之臣？",
+	["~tenyear_liuchen"] = "儿欲死战，父亲何故先降？",
+	
+	--界刘封
+	["$tenyearxiansi1"] = "此皆孟达之过也", --用杀
+	["$tenyearxiansi2"] = "非我不救，实乃孟达谗言", --放逆
+	["~tenyear_liufeng"] = "父亲，儿实无异心",
+	
+	--界朱桓
+	["$tenyearfenli1"] = "兵威已振，怎能踟蹰不前？",
+	["$tenyearfenli2"] = "敌势汹汹，自当奋勇以对",
+	["$tenyearpingkou1"] = "群寇蜂起，以军平之",
+	["$tenyearpingkou2"] = "所到之处，寇患皆平",
+	["~tenyear_zhuhuan"] = "憾老死病榻，恨未马革裹尸",
+	
+	--界李儒
+	["$juece3"] = "乏谋少计，别做无谓挣扎了",
+	["$juece4"] = "缺兵少粮，看你还能如何应对？",
+	["$tenyearfencheng1"] = "堆薪聚垛，以燃焚天之焰",
+	["$tenyearfencheng2"] = "就让这熊熊烈焰，为尔等送葬",
+	["$tenyearmieji1"] = "所谓智斗，便是以兑子入局取势，而后成杀",
+	["$tenyearmieji2"] = "欲成大事，当弃则弃，怎可优柔寡断？",
+	["~tenyear_liru"] = "多行不义，必自毙",
+	
+	--界陈宫
+	["cv:tenyear_chengong"] = "官方",
+	["$tenyearmingce1"] = "阁下若纳此谋，则大业可成也",
+	["$tenyearmingce2"] = "形势如此，将军可按计行事",
+	["$zhichi3"] = "不若先行退避，再做打算",
+	["$zhichi4"] = "敌势汹汹，不宜与其交锋",
+	["~tenyear_chengong"] = "一步迟，步步迟啊",
+	
+	--界荀攸
+	["$qice3"] = "攸已有妙计在胸，此事不足为虑",
+	["$qice4"] = "主公勿虑，攸有奇策，可解此局",
+	["$tenyearzhiyu1"] = "经达权变，大智若愚",
+	["$tenyearzhiyu2"] = "微末伎俩，让阁下见笑了",
+	["~tenyear_xunyou"] = "再不能替主公出谋了",
 	
 	
 }

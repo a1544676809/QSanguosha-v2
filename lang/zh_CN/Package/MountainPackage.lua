@@ -31,7 +31,7 @@ return {
 	[":jixi"] = "你可以将一张“田”当【顺手牵羊】使用。",
 	["@jixi-target"] = "请选择【顺手牵羊】的目标角色",
 	["~jixi"] = "选择【顺手牵羊】的目标角色→点击确定",
-	["#ZaoxianWake"] = "%from 的“田”为 %arg 张，触发“%arg2”觉醒",
+	["#ZaoxianWake"] = "%from 的“%arg3”为 %arg 张，触发“%arg2”觉醒",
 
 	["#jiangwei"] = "龙的衣钵",
 	["jiangwei"] = "姜维",
