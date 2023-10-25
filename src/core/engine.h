@@ -98,7 +98,7 @@ public:
     QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = QString()) const;
     QList<int> getRandomCards(bool derivative = false) const;
     QString getRandomGeneralName() const;
-    QStringList getLimitedGeneralNames(const QString &kingdom = QString()) const;
+    QStringList getLimitedGeneralNames(const QString &kingdom = QString() , bool available = true) const;
     QStringList getSlashNames() const;
     bool hasCard(const QString &name) const;
     inline QList<const General *> getAllGenerals() const
@@ -142,6 +142,7 @@ private:
     QMutex m_mutex;
     QHash<QString, QString> translations;
     QHash<QString, const General *> generals;
+    QHash<QString, const General *> available_generals;
     QHash<QString, const QMetaObject *> metaobjects;
     QHash<QString, QString> className2objectName;
     QHash<QString, const Skill *> skills;

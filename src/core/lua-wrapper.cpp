@@ -394,6 +394,7 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
+/*
 LuaScenarioRule::LuaScenarioRule(Scenario *scenario)
     : ScenarioRule(scenario)
 {
@@ -410,4 +411,4 @@ LuaScenario::LuaScenario(const QString &name)
 {
     rule = new LuaScenarioRule(this);
 }
-
+*/

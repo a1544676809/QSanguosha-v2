@@ -745,20 +745,9 @@ GuhuoDialog::GuhuoDialog(const QString &object, bool left, bool right, bool play
     connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(selectCard(QAbstractButton *)));
 }
 
-bool GuhuoDialog::MarkJudge(const QString &button_name) const
-{
-    QString mark = objectName() + "_guhuo_remove_" + button_name;
-    foreach (QString m, Self->getMarkNames()) {
-        if (m.startsWith(mark) && Self->getMark(m) > 0) {
-            return false;
-        }
-    }
-    return true;
-}
-
 bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
 {
-    if (!MarkJudge(button_name)) return false;
+    if (Self->getMark(objectName()+"_guhuo_remove_"+button_name)>0) return false;
     const Card *card = map[button_name];
 
     if (objectName() == "dunshi") {

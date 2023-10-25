@@ -401,8 +401,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
-    WrappedCard *wrapped = Sanguosha->getWrappedCard(this->getEffectiveId());
-    use.card = wrapped;
+    use.card = Sanguosha->getWrappedCard(this->getEffectiveId());
 
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
@@ -419,19 +418,13 @@ void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
     //CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.to.first()->objectName(), this->getSkillName(), QString());
     //room->moveCardTo(this, use.to.first(), Player::PlaceDelayedTrick, reason, true);
 
-    QList<int> used_cards;
-    used_cards << use.card->getEffectiveId();
-
     QList<CardsMoveStruct> moves;
     CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), QString(), use.card->getSkillName(), QString());
-    if (card_use.to.size() == 1)
-        reason.m_targetId = use.to.first()->objectName();
+    if (card_use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
     reason.m_extraData = QVariant::fromValue(use.card);
     reason.m_useStruct = use;
-    foreach (int id, used_cards) {
-        CardsMoveStruct move(id, NULL, Player::PlaceTable, reason);
-        moves.append(move);
-    }
+	CardsMoveStruct move(use.card->getEffectiveId(), NULL, Player::PlaceTable, reason);
+	moves.append(move);
     room->moveCardsAtomic(moves, true);
 
     thread->trigger(CardUsed, room, use.from, data);
@@ -600,7 +593,7 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
 Weapon::Weapon(Suit suit, int number, int range)
     : EquipCard(suit, number), range(range)
 {
-    can_recast = true;
+    can_recast = false;
 }
 
 bool Weapon::isAvailable(const Player *player) const

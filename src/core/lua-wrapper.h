@@ -4,7 +4,6 @@
 //#include "skill.h"
 #include "standard.h"
 #include "scenario.h"
-#include "skill.h"
 
 struct lua_State;
 typedef int LuaFunction;
@@ -65,7 +64,7 @@ protected:
     QString juguan_type;
     QString tiansuan_type;
 };
-
+/*
 class LuaScenarioRule : public ScenarioRule
 {
     Q_OBJECT
@@ -121,7 +120,7 @@ public:
         return roles.length();
     }
 };
-
+*/
 class LuaProhibitSkill : public ProhibitSkill
 {
     Q_OBJECT
@@ -214,8 +213,10 @@ public:
     LuaDistanceSkill(const char *name, Frequency frequency);
 
     int getCorrect(const Player *from, const Player *to) const;
+    int getFixed(const Player *from, const Player *to) const;
 
     LuaFunction correct_func;
+    LuaFunction fixed_func;
 };
 
 class LuaMaxCardsSkill : public MaxCardsSkill

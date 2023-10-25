@@ -317,8 +317,7 @@ public:
     void removeTag(const char *tag_name) {
         $self->tag.remove(tag_name);
     }
-	
-%-----};
+};
 
 class ServerPlayer: public Player {
 public:
@@ -449,7 +448,7 @@ public:
     void removePileByName(const char *pile_name) {
         $self->clearOnePrivatePile(pile_name);
     }
-%-----};
+};
 
 class ClientPlayer: public Player {
 public:
@@ -582,6 +581,9 @@ struct CardEffectStruct {
     CardEffectStruct();
 
     const Card *card;
+	
+    const Card *offset_card;//抵消这张即将生效牌的牌
+    int offset_num;//需要用多少张牌抵消
 
     ServerPlayer *from;
     ServerPlayer *to;
@@ -761,6 +763,7 @@ struct CardResponseStruct {
     bool m_isRetrial;
     bool m_isHandcard;
     const Card *m_toCard;  //令你使用或打出牌的牌
+    bool nullified;//响应无效
 };
 
 struct MarkStruct
@@ -874,7 +877,8 @@ enum TriggerEvent {
     PostCardEffected,
     CardFinished,
     TrickCardCanceling,
-    TrickEffect,
+    CardOnEffect,
+	CardOffset,
 
     ChoiceMade,
 
@@ -1057,7 +1061,7 @@ public:
     QVariant getTag(const char *key) const{
         return $self->tag[key];
     }
-%-----};
+};
 
 class WrappedCard: public Card {
 public:
@@ -1219,7 +1223,7 @@ public:
     const TriggerSkill *toTriggerSkill() const{
         return qobject_cast<const TriggerSkill *>($self);
     }
-%-----};
+};
 
 class TriggerSkill: public Skill {
 public:
@@ -1569,7 +1573,7 @@ public:
         Q_UNUSED($self);
         throw event;
     }
-%-----};
+};
 
 %{
 
