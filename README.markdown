@@ -1,10 +1,10 @@
 太阳神三国杀--开源三国杀
 ==========
 
-| 主页:      | https://qsanguosha.org                        |
+| 主页：      | https://qsanguosha.org                        |
 |----------------|-----------------------------------------------|
-| 参考接口: | http://gaodayihao.github.com/QSanguosha/api   |
-| 文档: | https://github.com/gaodayihao/QSanguosha/wiki (Chinese) |
+| 参考接口： | http://gaodayihao.github.com/QSanguosha/api   |
+| 文档： | https://github.com/gaodayihao/QSanguosha/wiki (Chinese) |
 
 介绍
 ----------
