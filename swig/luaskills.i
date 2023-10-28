@@ -513,9 +513,15 @@ class LuaScenarioRule: public ScenarioRule {
 public:
     LuaScenarioRule(Scenario *scenario);
     void addEvent(TriggerEvent event);
+    void setGlobal(bool global);
+    virtual bool triggerable(const ServerPlayer *target) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const;
+    void insertPriorityTable(TriggerEvent triggerEvent, int priority);
 
+    LuaFunction can_trigger;
     LuaFunction on_trigger;
+	
+    int priority;
 };
 
 %{
@@ -612,6 +618,31 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
         room->output(error_msg);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaScenarioRule::triggerable(const ServerPlayer *target) const
+{
+    if (can_trigger == 0)
+        return ScenarioRule::triggerable(target);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback function
+    lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaScenarioRule, 0);
+    SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        target->getRoom()->output(error_msg);
         return false;
     } else {
         bool result = lua_toboolean(L, -1);

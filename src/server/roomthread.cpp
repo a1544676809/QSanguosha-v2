@@ -144,7 +144,7 @@ bool PindianStruct::isSuccess() const
 
 JudgeStruct::JudgeStruct()
     : who(NULL), card(NULL), pattern("."), good(true), time_consuming(false),
-    negative(false), play_animation(true), throw_card(false), retrial_by_response(NULL),
+    negative(false), play_animation(true), throw_card(true), retrial_by_response(NULL),
     _m_result(TRIAL_RESULT_UNKNOWN)
 {
 }

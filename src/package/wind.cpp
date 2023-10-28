@@ -939,8 +939,7 @@ QGroupBox *GuhuoDialog::createRight()
     QVBoxLayout *layout3 = new QVBoxLayout;
 
     if (objectName() == "fuping") {
-        QStringList records = Self->property("SkillDescriptionRecord_fuping").toString().split("+");
-        foreach (QString rec, records) {
+        foreach (QString rec, Self->property("SkillDescriptionRecord_fuping").toString().split("+")) {
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c->isKindOf("TrickCard")) continue;
@@ -956,8 +955,7 @@ QGroupBox *GuhuoDialog::createRight()
             layout->addWidget(createButton(c));
         }
     } else if (objectName() == "fengying") {
-        QStringList records = Self->property("SkillDescriptionRecord_fengying").toString().split("+");
-        foreach (QString rec, records) {
+        foreach (QString rec, Self->property("SkillDescriptionRecord_fengying").toString().split("+")) {
             if (rec.isEmpty()) continue;
             Card *c = Sanguosha->cloneCard(rec);
             if (!c->isKindOf("TrickCard")) continue;

@@ -4,7 +4,7 @@
 #include "serverplayer.h"
 
 Scenario::Scenario(const QString &name)
-    : Package(name, Package::SpecialPack), rule(NULL)
+    : Package(name, Package::SpecialPack), rule(NULL), expose(true)
 {
 }
 
@@ -20,7 +20,7 @@ ScenarioRule *Scenario::getRule() const
 
 bool Scenario::exposeRoles() const
 {
-    return true;
+    return expose;
 }
 
 QString Scenario::getRoles() const
@@ -39,16 +39,11 @@ void Scenario::assign(QStringList &generals, QStringList &roles) const
 {
     generals << lord << loyalists << rebels << renegades;
     qShuffle(generals);
-
     foreach (QString general, generals) {
-        if (general == lord)
-            roles << "lord";
-        else if (loyalists.contains(general))
-            roles << "loyalist";
-        else if (rebels.contains(general))
-            roles << "rebel";
-        else
-            roles << "renegade";
+        if (general == lord) roles << "lord";
+        else if (loyalists.contains(general)) roles << "loyalist";
+        else if (rebels.contains(general)) roles << "rebel";
+        else roles << "renegade";
     }
 }
 

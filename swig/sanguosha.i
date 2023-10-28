@@ -1106,12 +1106,13 @@ public:
     ScenarioRule *getRule() const;
     void setRule(ScenarioRule *scenario_rule);
 	
-    void setScenarioLord(QString lord_general);
+    void setScenarioLord(QString s_lord);
     void addScenarioLoyalists(QString loyalist);
     void addScenarioRebels(QString rebel);
     void addScenarioRenegades(QString renegade);
 	
     virtual bool exposeRoles() const;
+    void setExposeRoles(bool expose);
     virtual void assign(QStringList &generals, QStringList &roles) const;
     virtual int getPlayerCount() const;
     virtual QString getRoles() const;

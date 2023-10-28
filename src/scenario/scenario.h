@@ -19,9 +19,9 @@ public:
         rule = scenario_rule;
     }
 	
-    inline void setScenarioLord(QString lord_general)
+    inline void setScenarioLord(QString s_lord)
     {
-        lord = lord_general;
+        lord = s_lord;
     }
     inline void addScenarioLoyalists(QString loyalist)
     {
@@ -34,6 +34,10 @@ public:
     inline void addScenarioRenegades(QString renegade)
     {
         renegades << renegade;
+    }
+    inline void setExposeRoles(bool expose)
+    {
+        this->expose = expose;
     }
 
     virtual bool exposeRoles() const;
@@ -48,6 +52,7 @@ protected:
     QString lord;
     QStringList loyalists, rebels, renegades;
     ScenarioRule *rule;
+    bool expose;
 };
 
 #endif

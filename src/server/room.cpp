@@ -2730,7 +2730,8 @@ void Room::prepareForStart()
         }
 
         if (!already) {
-            QStringList generals, roles;
+            
+			QStringList generals, roles;
             scenario->assign(generals, roles);
 
             for (int i = 0; i < m_players.length(); i++) {
@@ -4056,17 +4057,17 @@ void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia, ServerPlaye
     lost.to = victim;
     lost.lose = lose;
     lost.reason = reason;
-    ignore_hujia = lost.ignore_hujia;
+    lost.ignore_hujia = ignore_hujia;
     QVariant data = QVariant::fromValue(lost);
 
     if (thread->trigger(PreHpLost, this, victim, data)) return;
 
     lost = data.value<HpLostStruct>();
-    int new_lose = lost.lose;
     victim = lost.to;
     ignore_hujia = lost.ignore_hujia;
 
-    if (new_lose <= 0 || !victim || victim->isDead()) return;
+    if (lost.lose <= 0 || !victim || victim->isDead()) return;
+    int new_lose = lost.lose;
 
     int hujia = victim->getHujia();
     if (hujia > 0 && !ignore_hujia) {
@@ -4275,10 +4276,10 @@ bool Room::cardEffect(const CardEffectStruct &effect)
 		effect2 = data.value<CardEffectStruct>();
         // Make sure that effectiveness of Slash isn't judged here!
         if (thread->trigger(CardEffected, this, effect2.to, data)) {
-            if (!effect2.to->hasFlag("Global_NonSkillNullify"))
-                setEmotion(effect2.to, "skill_nullify");
-            else
+            if (effect2.to->hasFlag("Global_NonSkillNullify"))
                 effect2.to->setFlags("-Global_NonSkillNullify");
+            else
+                setEmotion(effect2.to, "skill_nullify");
         } else
             cancel = true;
 		effect2 = data.value<CardEffectStruct>();
@@ -6927,20 +6928,18 @@ QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, Q
     if (generals.length() == 1)
         return generals.first();
 
-    if (default_choice.isEmpty())
-        default_choice = generals.at(qrand() % generals.length());
-
     if (player->isOnline()) {
         JsonArray options = JsonUtils::toJsonArray(generals).value<JsonArray>();
         bool success = doRequest(player, S_COMMAND_CHOOSE_GENERAL, options, true);
 
         QVariant clientResponse = player->getClientReply();
         bool free = Config.FreeChoose || mode.startsWith("_mini_") || mode == "custom_scenario";
-        if (!success || !JsonUtils::isString(clientResponse) || (!free && !generals.contains(clientResponse.toString())))
-            return default_choice;
-        else
+        if (success && JsonUtils::isString(clientResponse) && !(free && generals.contains(clientResponse.toString())))
             return clientResponse.toString();
     }
+	
+    if (default_choice.isEmpty())
+        default_choice = generals.at(qrand() % generals.length());
 
     return default_choice;
 }

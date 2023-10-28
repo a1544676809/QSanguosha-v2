@@ -78,14 +78,21 @@ public:
     {
         events << triggerEvent;
     }
+    inline void setGlobal(bool global)
+    {
+        this->global = global;
+    }
+	
+    bool triggerable(const ServerPlayer *target) const;
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     inline void insertPriorityTable(TriggerEvent triggerEvent, int priority)
     {
         priority_table[triggerEvent] = priority;
     }
 	
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-	
+    LuaFunction can_trigger;
     LuaFunction on_trigger;
+	
     int priority;
 protected:
     QMap<TriggerEvent, int> priority_table;
