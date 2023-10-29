@@ -1227,21 +1227,20 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
     room->sendLog(log);
 
     if (guhuo(card_use.from)) {
-        const Card *card = Sanguosha->getCard(subcards.first());
-        QString user_str;
-        if (to_guhuo == "slash") {
-            if (card->isKindOf("Slash"))
-                user_str = card->objectName();
-            else
-                user_str = "slash";
-        } else if (to_guhuo == "normal_slash")
-            user_str = "slash";
-        else
-            user_str = to_guhuo;
-        Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
-        use_card->setSkillName("guhuo");
-        use_card->addSubcard(subcards.first());
-        use_card->deleteLater();
+        Card *card = Sanguosha->getCard(subcards.first());
+		Card *use_card;
+		if (to_guhuo == "slash") {
+			if (card->isKindOf("Slash"))
+				to_guhuo = card->objectName();
+		} else if (to_guhuo == "normal_slash")
+			to_guhuo = "slash";
+		if (to_guhuo.startsWith(card->objectName()))
+			use_card = card;
+		else{
+			use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
+			use_card->setSkillName("guhuo");
+			use_card->addSubcard(subcards.first());
+		}
 
         QList<ServerPlayer *> tos = card_use.to;
         foreach (ServerPlayer *to, tos) {
@@ -1345,22 +1344,25 @@ const Card *GuhuoCard::validateInResponse(ServerPlayer *yuji) const
     room->sendLog(log);
 
     if (guhuo(yuji)) {
-        const Card *card = Sanguosha->getCard(subcards.first());
-        QString user_str;
-        if (to_guhuo == "slash") {
-            if (card->isKindOf("Slash"))
-                user_str = card->objectName();
-            else
-                user_str = "slash";
-        } else if (to_guhuo == "normal_slash")
-            user_str = "slash";
-        else
-            user_str = to_guhuo;
-        Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
-        use_card->setSkillName("guhuo");
-        use_card->addSubcard(subcards.first());
-        use_card->deleteLater();
-        return use_card;
+        Card *card = Sanguosha->getCard(subcards.first());
+		if (to_guhuo == "slash") {
+			if (card->isKindOf("Slash"))
+				to_guhuo = card->objectName();
+		} else if (to_guhuo == "normal_slash")
+			to_guhuo = "slash";
+		if (to_guhuo.startsWith(card->objectName()))
+			return card;
+		else{
+			if (to_guhuo == "slash") {
+				if (card->isKindOf("Slash"))
+					to_guhuo = card->objectName();
+			} else if (to_guhuo == "normal_slash")
+				to_guhuo = "slash";
+			Card *use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
+			use_card->setSkillName("guhuo");
+			use_card->addSubcard(subcards.first());
+			return use_card;
+		}
     } else
         return NULL;
 }

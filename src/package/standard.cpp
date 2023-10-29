@@ -596,9 +596,10 @@ Weapon::Weapon(Suit suit, int number, int range)
 
 bool Weapon::isAvailable(const Player *player) const
 {
-    if (player->getGameMode() == "04_1v3" && !player->isCardLimited(this, Card::MethodRecast))
-        return true;
-    return !player->isCardLimited(this, Card::MethodUse) && EquipCard::isAvailable(player);
+    if (player->getGameMode() == "04_1v3")
+        return !(player->isCardLimited(this, Card::MethodRecast) && player->isCardLimited(this, Card::MethodUse));
+	else
+		return !player->isCardLimited(this, Card::MethodUse) && EquipCard::isAvailable(player);
 }
 
 int Weapon::getRange() const

@@ -3544,7 +3544,6 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("shouli");
     slash->addSubcards(subcards);
-    slash->deleteLater();
     if (from->isLocked(slash)) return NULL;
 
     if (room->hasCurrent() && owner) {
@@ -3570,7 +3569,6 @@ const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
         slash->setSkillName("shouli");
         slash->addSubcards(subcards);
-        slash->deleteLater();
         if (player->isCardLimited(slash, Card::MethodResponse)) return NULL;
 
         if (room->hasCurrent() && owner) {
@@ -3588,7 +3586,6 @@ const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
         Jink *jink = new Jink(Card::SuitToBeDecided, -1);
         jink->setSkillName("shouli");
         jink->addSubcards(subcards);
-        jink->deleteLater();
         Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
                     Card::MethodResponse : Card::MethodUse;
         if (player->isCardLimited(jink, method)) return NULL;

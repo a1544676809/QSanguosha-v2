@@ -3940,15 +3940,9 @@ public:
         waked_skills = "tenyearfenyin";
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == RoundStart) {
-            if (player->isDead() || !player->hasSkill(this)) return false;
 
             ServerPlayer *t = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@yuyan-target", false);
 
@@ -3972,8 +3966,7 @@ public:
         } else {
             //if (player->isDead()) return false;
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            bool fenyin = player->tag["YuyanFenyin"].toBool();
-            if (!fenyin) return false;
+            if (!player->tag["YuyanFenyin"].toBool()) return false;
             player->tag.remove("YuyanFenyin");
             room->handleAcquireDetachSkills(player, "-tenyearfenyin");
         }
@@ -3986,28 +3979,62 @@ class YuyanDying : public TriggerSkill
 public:
     YuyanDying() : TriggerSkill("#yuyan-dying")
     {
-        events  << EnterDying << RoundStart;
+        events  << EnterDying << RoundStart << Damage;
     }
     bool triggerable(const ServerPlayer *target) const
     {
-        return target && target->isAlive();
+        return target != NULL;
     }
 
     int getPriority(TriggerEvent event) const
     {
         if (event == EnterDying)
             return -1;
-        else
+		else if (event == RoundStart)
             return 5;
+        else
+            return 2;
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (event == EnterDying) {
-            int d = room->getTag("YuyanFirstDying").toInt();
-            room->setTag("YuyanFirstDying", d + 1);
-        } else
+            if (room->getTag("YuyanFirstDying").toBool()) return false;
+            room->setTag("YuyanFirstDying", true);
+            foreach (ServerPlayer *p, room->getAllPlayers()) {
+                if (player->getMark("&yuyan+#" + p->objectName() + "_lun") <= 0) continue;
+                if (player->getMark("yuyan_hide_" + p->objectName() + "_lun") > 0) {
+                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName() + "_lun", 0);
+                    room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 0);
+                    room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 1);
+                }
+                if (p->isAlive()) {
+                    room->sendCompulsoryTriggerLog(p, "yuyan", true, true);
+                    if (!p->hasSkill("tenyearfenyin", true)) {
+                        p->tag["YuyanFenyin"] = true;
+                        room->handleAcquireDetachSkills(p, "tenyearfenyin");
+                    }
+                }
+            }
+        }else if (event == Damage) {
+            if (room->getTag("YuyanFirstDamage").toBool()) return false;
+            room->setTag("YuyanFirstDamage", true);
+            foreach (ServerPlayer *p, room->getAllPlayers()) {
+                if (player->getMark("&yuyan+#" + p->objectName() + "_lun") <= 0) continue;
+                if (player->getMark("yuyan_hide_" + p->objectName() + "_lun") > 0) {
+                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName() + "_lun", 0);
+                    room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 0);
+                    room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 1);
+                }
+                if (p->isAlive()) {
+                    room->sendCompulsoryTriggerLog(p, "yuyan", true, true);
+                    p->drawCards(2, "yuyan");
+                }
+            }
+        } else{
             room->removeTag("YuyanFirstDying");
+            room->removeTag("YuyanFirstDamage");
+		}
         return false;
     }
 };
@@ -4032,7 +4059,7 @@ public:
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (player->getMark("&yuyan+#" + p->objectName() + "_lun") <= 0) continue;
                 if (player->getMark("yuyan_hide_" + p->objectName() + "_lun") > 0) {
-                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName(), 0);
+                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName() + "_lun", 0);
                     room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 0);
                     room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 1);
                 }
@@ -4046,7 +4073,7 @@ public:
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (player->getMark("&yuyan+#" + p->objectName() + "_lun") <= 0) continue;
                 if (player->getMark("yuyan_hide_" + p->objectName() + "_lun") > 0) {
-                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName(), 0);
+                    room->setPlayerMark(player, "yuyan_hide_" + p->objectName() + "_lun", 0);
                     room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 0);
                     room->setPlayerMark(player, "&yuyan+#" + p->objectName() + "_lun", 1);
                 }
@@ -5103,7 +5130,6 @@ const Card *DunshiCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(to_dunshi);
     use_card->setSkillName("dunshi");
-    use_card->deleteLater();
 
     QStringList cards;
     cards << "slash" << "jink" << "peach" << "analeptic";
@@ -5137,7 +5163,6 @@ const Card *DunshiCard::validateInResponse(ServerPlayer *player) const
 
     Card *use_card = Sanguosha->cloneCard(to_dunshi);
     use_card->setSkillName("dunshi");
-    use_card->deleteLater();
 
     QStringList cards;
     cards << "slash" << "jink" << "peach" << "analeptic";
@@ -6521,10 +6546,10 @@ SP5Package::SP5Package()
     wufan->addSkill(new TianyunInitial);
     wufan->addSkill(new Yuyan);
     wufan->addSkill(new YuyanDying);
-    wufan->addSkill(new YuyanEffect);
+//    wufan->addSkill(new YuyanEffect);
     related_skills.insertMulti("tianyun", "#tianyun");
     related_skills.insertMulti("yuyan", "#yuyan-dying");
-    related_skills.insertMulti("yuyan", "#yuyan");
+//    related_skills.insertMulti("yuyan", "#yuyan");
 
     General *maridi = new General(this, "maridi", "qun", 6);
     maridi->setStartHp(4);

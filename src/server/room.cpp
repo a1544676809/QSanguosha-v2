@@ -4004,8 +4004,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
         } else {
             card_use.card = card;
             useCard(card_use, add_history);
-            if (card->isVirtualCard())
-                delete card;
+            if (card->isVirtualCard()) delete card;
         }
     }
     catch (TriggerEvent triggerEvent) {

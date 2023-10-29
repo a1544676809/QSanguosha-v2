@@ -286,7 +286,6 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
     Card *new_card = Sanguosha->cloneCard(tl, Card::SuitToBeDecided, -1);
     new_card->addSubcard(id);
     new_card->setSkillName("_dev_lvedong");
-    new_card->deleteLater();
 
     return new_card;
 }
@@ -367,7 +366,6 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
     Card *new_card = Sanguosha->cloneCard(tl, Card::SuitToBeDecided, -1);
     new_card->addSubcard(id);
     new_card->setSkillName("_dev_lvedong");
-    new_card->deleteLater();
 
     return new_card;
 }

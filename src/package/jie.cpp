@@ -558,7 +558,6 @@ const Card *JinBingxinCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::NoSuit, 0);
     use_card->setSkillName("jinbingxin");
-    use_card->deleteLater();
 
     player->drawCards(1, "jinbingxin");
     room->addPlayerMark(player, "jinbingxin_guhuo_remove_" + to_yizan + "-Clear");
@@ -589,7 +588,6 @@ const Card *JinBingxinCard::validateInResponse(ServerPlayer *player) const
 
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::NoSuit, 0);
     use_card->setSkillName("jinbingxin");
-    use_card->deleteLater();
 
     player->drawCards(1, "jinbingxin");
     room->addPlayerMark(player, "jinbingxin_guhuo_remove_" + to_yizan + "-Clear");

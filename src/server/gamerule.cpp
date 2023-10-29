@@ -85,7 +85,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
 		while (player->isAlive()) {
             CardUseStruct card_use;
             room->activate(player, card_use);
-            if (card_use.card&&continuing<3)
+            if (card_use.card&&continuing<9)
 				if (room->useCard(card_use, true)) continuing = 0;
 				else continuing++;//防止无限询问
             else

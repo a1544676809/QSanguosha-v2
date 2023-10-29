@@ -4813,7 +4813,6 @@ const Card *FanghunCard::validate(CardUseStruct &card_use) const
             if (!player->canSlash(card_use.to.at(i)))
                 card_use.to.removeOne(card_use.to.at(i));
         }
-        slash->deleteLater();
         if (card_use.to.isEmpty()) return NULL;
         LogMessage log;
         log.type = "#InvokeSkill";
@@ -4833,7 +4832,6 @@ const Card *FanghunCard::validate(CardUseStruct &card_use) const
         jink->setSkillName("_longdan");
         jink->addSubcard(card);
         jink->setFlags("JINGYIN");
-        jink->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;
@@ -4859,7 +4857,6 @@ const Card *FanghunCard::validateInResponse(ServerPlayer *player) const
         jink->setSkillName("_longdan");
         jink->addSubcard(card);
         jink->setFlags("JINGYIN");
-        jink->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;
@@ -4876,7 +4873,6 @@ const Card *FanghunCard::validateInResponse(ServerPlayer *player) const
         slash->setSkillName("_longdan");
         slash->addSubcard(card);
         slash->setFlags("JINGYIN");
-        slash->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;

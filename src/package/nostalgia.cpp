@@ -2006,10 +2006,6 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     QList<ServerPlayer *> players = room->getOtherPlayers(yuji);
     QSet<ServerPlayer *> questioned;
 
-    QList<int> used_cards;
-    QList<CardsMoveStruct> moves;
-    foreach(int card_id, getSubcards())
-        used_cards << card_id;
     room->setTag("NosGuhuoType", user_string);
 
     foreach (ServerPlayer *player, players) {
@@ -2044,15 +2040,16 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     log.from = yuji;
     log.card_str = QString::number(subcards.first());
     room->sendLog(log);
+	foreach(ServerPlayer *player, players)
+		room->setEmotion(player, ".");
+    QList<CardsMoveStruct> moves;
 
     bool success = false;
     if (questioned.isEmpty()) {
         success = true;
-        foreach(ServerPlayer *player, players)
-            room->setEmotion(player, ".");
 
         CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
-        CardsMoveStruct move(used_cards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
+        CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
         moves.append(move);
         room->moveCardsAtomic(moves, true);
     } else {
@@ -2070,7 +2067,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
         success = real && card->getSuit() == Card::Heart;
         if (success) {
             CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
-            CardsMoveStruct move(used_cards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
+            CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
             moves.append(move);
             room->moveCardsAtomic(moves, true);
         } else {
@@ -2078,7 +2075,6 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
                 CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "nosguhuo"), true);
         }
         foreach (ServerPlayer *player, players) {
-            room->setEmotion(player, ".");
             if (questioned.contains(player)) {
                 if (real)
                     room->loseHp(HpLostStruct(player, 1, "nosguhuo", yuji));
@@ -2164,8 +2160,7 @@ const Card *NosGuhuoCard::validate(CardUseStruct &card_use) const
     if ((user_string.contains("slash") || (user_string.contains("Slash")))
         && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         QStringList nosguhuo_list;
-        QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
-        foreach (const Slash *slash, slashs) {
+        foreach (const Slash *slash, Sanguosha->findChildren<const Slash *>()) {
             QString name = slash->objectName();
             if (nosguhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
             nosguhuo_list << name;
@@ -2188,22 +2183,20 @@ const Card *NosGuhuoCard::validate(CardUseStruct &card_use) const
     room->sendLog(log);
 
     if (nosguhuo(card_use.from)) {
-        const Card *card = Sanguosha->getCard(subcards.first());
-        QString user_str;
-        if (to_nosguhuo == "slash") {
-            if (card->isKindOf("Slash"))
-                user_str = card->objectName();
-            else
-                user_str = "slash";
-        } else if (to_nosguhuo == "normal_slash")
-            user_str = "slash";
-        else
-            user_str = to_nosguhuo;
-        Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
-        use_card->setSkillName("nosguhuo");
-        use_card->addSubcard(subcards.first());
-        use_card->deleteLater();
-        return use_card;
+        Card *card = Sanguosha->getCard(subcards.first());
+		if (to_nosguhuo == "slash") {
+			if (card->isKindOf("Slash"))
+				to_nosguhuo = card->objectName();
+		} else if (to_nosguhuo == "normal_slash")
+			to_nosguhuo = "slash";
+		if (to_nosguhuo.startsWith(card->objectName()))
+			return card;
+		else{
+			Card *use_card = Sanguosha->cloneCard(to_nosguhuo, card->getSuit(), card->getNumber());
+			use_card->setSkillName("guhuo");
+			use_card->addSubcard(subcards.first());
+			return use_card;
+		}
     } else
         return NULL;
 }
@@ -2259,22 +2252,20 @@ const Card *NosGuhuoCard::validateInResponse(ServerPlayer *yuji) const
     room->sendLog(log);
 
     if (nosguhuo(yuji)) {
-        const Card *card = Sanguosha->getCard(subcards.first());
-        QString user_str;
-        if (to_nosguhuo == "slash") {
-            if (card->isKindOf("Slash"))
-                user_str = card->objectName();
-            else
-                user_str = "slash";
-        } else if (to_nosguhuo == "normal_slash")
-            user_str = "slash";
-        else
-            user_str = to_nosguhuo;
-        Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
-        use_card->setSkillName("nosguhuo");
-        use_card->addSubcard(subcards.first());
-        use_card->deleteLater();
-        return use_card;
+        Card *card = Sanguosha->getCard(subcards.first());
+		if (to_nosguhuo == "slash") {
+			if (card->isKindOf("Slash"))
+				to_nosguhuo = card->objectName();
+		} else if (to_nosguhuo == "normal_slash")
+			to_nosguhuo = "slash";
+		if (to_nosguhuo.startsWith(card->objectName()))
+			return card;
+		else{
+			Card *use_card = Sanguosha->cloneCard(to_nosguhuo, card->getSuit(), card->getNumber());
+			use_card->setSkillName("guhuo");
+			use_card->addSubcard(subcards.first());
+			return use_card;
+		}
     } else
         return NULL;
 }

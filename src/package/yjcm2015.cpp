@@ -824,7 +824,6 @@ const Card *ZhenshanCard::validate(CardUseStruct &card_use) const
 
     Card *c = Sanguosha->cloneCard(user_str, Card::NoSuit, 0);
     c->setSkillName("zhenshan");
-    c->deleteLater();
     return c;
 }
 
@@ -853,7 +852,6 @@ const Card *ZhenshanCard::validateInResponse(ServerPlayer *quancong) const
 
     Card *c = Sanguosha->cloneCard(user_str, Card::NoSuit, 0);
     c->setSkillName("zhenshan");
-    c->deleteLater();
     return c;
 }
 

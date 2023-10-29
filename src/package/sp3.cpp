@@ -3788,7 +3788,6 @@ const Card *YoulongCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName("youlong");
-    use_card->deleteLater();
 
     room->addPlayerMark(source, "youlong_" + tl);
 
@@ -3847,7 +3846,6 @@ const Card *YoulongCard::validateInResponse(ServerPlayer *source) const
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName("youlong");
-    use_card->deleteLater();
 
     room->addPlayerMark(source, "youlong_" + tl);
 
@@ -4064,7 +4062,6 @@ const Card *SecondZhanyiViewAsBasicCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
     use_card->setSkillName("secondzhanyi");
     use_card->addSubcard(subcards.first());
-    use_card->deleteLater();
     return use_card;
 }
 
@@ -4102,7 +4099,6 @@ const Card *SecondZhanyiViewAsBasicCard::validateInResponse(ServerPlayer *zhulin
     Card *use_card = Sanguosha->cloneCard(user_str, card->getSuit(), card->getNumber());
     use_card->setSkillName("secondzhanyi");
     use_card->addSubcard(subcards.first());
-    use_card->deleteLater();
     return use_card;
 }
 
@@ -6197,7 +6193,6 @@ const Card *JinzhiCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName("_" + skill_name);
-    use_card->deleteLater();
 
     return use_card;
 }
@@ -6257,7 +6252,6 @@ const Card *JinzhiCard::validateInResponse(ServerPlayer *source) const
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName("_" + skill_name);
-    use_card->deleteLater();
 
     return use_card;
 }
@@ -6599,7 +6593,6 @@ const Card *MiaoxianCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(user_string);
     use_card->setSkillName("miaoxian");
     use_card->addSubcards(subcards);
-    use_card->deleteLater();
 
     return use_card;
 }
@@ -6610,7 +6603,6 @@ const Card *MiaoxianCard::validateInResponse(ServerPlayer *source) const
     Card *use_card = Sanguosha->cloneCard(user_string);
     use_card->setSkillName("miaoxian");
     use_card->addSubcards(subcards);
-    use_card->deleteLater();
 
     return use_card;
 }

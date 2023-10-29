@@ -1285,7 +1285,6 @@ const Card *FupingCard::validate(CardUseStruct &card_use) const
     Card *c = Sanguosha->cloneCard(to_fuping, Card::SuitToBeDecided, -1);
     if (!c) return NULL;
     c->addSubcards(subcards);
-    c->deleteLater();
     c->setSkillName("fuping");
     if (source->isLocked(c) || source->getMark("fuping_guhuo_remove_" + c->objectName() + "-Clear") > 0) return NULL;
     room->addPlayerMark(source, "fuping_guhuo_remove_" + c->objectName() + "-Clear");
@@ -1337,7 +1336,6 @@ const Card *FupingCard::validateInResponse(ServerPlayer *source) const
     Card *c = Sanguosha->cloneCard(to_fuping, Card::SuitToBeDecided, -1);
     if (!c) return NULL;
     c->addSubcards(subcards);
-    c->deleteLater();
     c->setSkillName("fuping");
     Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
                 Card::MethodResponse : Card::MethodUse;

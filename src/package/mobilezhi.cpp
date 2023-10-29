@@ -1121,7 +1121,6 @@ const Card *MobileZhiMiewuCard::validate(CardUseStruct &card_use) const
     use_card->setSkillName("mobilezhimiewu");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mobilezhimiewu");
-    use_card->deleteLater();
     return use_card;
 }
 
@@ -1154,7 +1153,6 @@ const Card *MobileZhiMiewuCard::validateInResponse(ServerPlayer *player) const
     use_card->setSkillName("mobilezhimiewu");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mobilezhimiewu");
-    use_card->deleteLater();
     return use_card;
 }
 
