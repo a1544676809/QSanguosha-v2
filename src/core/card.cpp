@@ -748,22 +748,23 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
     QList<int> used_cards;
     if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
     else used_cards << card_use.card->getId();
-
-    QList<CardsMoveStruct> moves;
-    if (card_use.card->getTypeId()>0&&!used_cards.isEmpty()) {
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
-        if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
-        reason.m_extraData = QVariant::fromValue(this);
-        reason.m_useStruct = card_use;
-        CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
-        moves.append(move);
-    } else if (card_use.card->willThrow()&&!used_cards.isEmpty()){
-		CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
-		CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
-		moves.append(move);
-    }
-    if (!moves.isEmpty())
-        room->moveCardsAtomic(moves, true);
+	
+	if (!used_cards.isEmpty()){
+		QList<CardsMoveStruct> moves;
+		if (card_use.card->getTypeId()>0) {
+			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
+			if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
+			reason.m_extraData = QVariant::fromValue(this);
+			reason.m_useStruct = card_use;
+			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
+			moves.append(move);
+		} else if (card_use.card->willThrow()){
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
+			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
+			moves.append(move);
+		}
+		room->moveCardsAtomic(moves, true);
+	}
 
     thread->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
