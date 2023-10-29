@@ -66,50 +66,56 @@ end
 function sgs.CreateScenarioRule(spec)
 	assert(type(spec.on_trigger)=="function")
 	assert(spec.scenario)
-    local skill = sgs.LuaScenarioRule(spec.scenario)
+    local rule = sgs.LuaScenarioRule(spec.scenario)
 	if type(spec.events)=="number" then
-		skill:addEvent(spec.events)
+		rule:addEvent(spec.events)
 	elseif type(spec.events)=="table" then
 		for _,event in ipairs(spec.events)do
-			skill:addEvent(event)
+			rule:addEvent(event)
 		end
 	end
-	if type(spec.global)=="boolean" then skill:setGlobal(spec.global) end
-	skill.on_trigger = spec.on_trigger
+	if type(spec.global)=="boolean" then rule:setGlobal(spec.global) end
+	if spec.can_trigger then
+		rule.can_trigger = spec.can_trigger
+	end
+	rule.on_trigger = spec.on_trigger
+	spec.priority = spec.priority or 1
 	if type(spec.priority)=="number" then
-		skill.priority = spec.priority
+		rule.priority = spec.priority
 	elseif type(spec.priority)=="table" then
 		if type(spec.events)=="table" then
 			for i = 1,#spec.events,1 do
 				if i>#spec.priority then break end
-				skill:insertPriorityTable(spec.events[i],spec.priority[i])
+				rule:insertPriorityTable(spec.events[i],spec.priority[i])
 			end
 		elseif type(spec.events)=="number" then
-			skill:insertPriorityTable(spec.events,spec.priority[1])
+			rule:insertPriorityTable(spec.events,spec.priority[1])
 		end
 	end
-	return skill
+	return rule
 end
 
 function sgs.CreateScenario(spec)
 	assert(type(spec.name)=="string")
 	assert(spec.roles)
 	local scenario = sgs.Scenario(spec.name)
+	if type(spec.expose)=="boolean"
+	then scenario:setExposeRoles(spec.expose) end
 	if spec.rule then
 		scenario:setRule(spec.rule)
 	end
 	for r,g in pairs(spec.roles)do
 		if type(g)~="string" then g = "sujiang" end
-		if r=="lord"
+		if r:match("lord")
 		then
 			scenario:setScenarioLord(g)
-		elseif r=="loyalist"
+		elseif r:match("loyalist")
 		then
 			scenario:addScenarioLoyalists(g)
-		elseif r=="rebel"
+		elseif r:match("rebel")
 		then
 			scenario:addScenarioRebels(g)
-		elseif r=="renegade"
+		elseif r:match("renegade")
 		then
 			scenario:addScenarioRenegades(g)
 		end
