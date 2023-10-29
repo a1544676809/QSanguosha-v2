@@ -904,7 +904,7 @@ void NosFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     room->broadcastSkillInvoke("fencheng");
     //room->doLightbox("$NosFenchengAnimate", 3000);
 
-    room->doSuperLightbox("nos_liru", "nosfencheng");
+    room->doSuperLightbox(source, "nosfencheng");
 
     QList<ServerPlayer *> players = room->getOtherPlayers(source);
     source->setFlags("NosFenchengUsing");

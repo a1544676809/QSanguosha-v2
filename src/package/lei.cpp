@@ -406,7 +406,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("lei_lukang", "poshi");
+        room->doSuperLightbox(player, "poshi");
         room->setPlayerMark(player, "poshi", 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             if (player->getHandcardNum() < player->getMaxHp())
@@ -694,7 +694,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("guanqiujian", "hongju");
+        room->doSuperLightbox(player, "hongju");
         room->setPlayerMark(player, "hongju", 1);
         if (!player->isKongcheng())
             room->askForUseCard(player, "@@hongju", "@hongju");
@@ -959,7 +959,7 @@ void XiongluanCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->removePlayerMark(effect.from, "@xiongluanMark");
-    room->doSuperLightbox("zhangxiu", "xiongluan");
+    room->doSuperLightbox(effect.from, "xiongluan");
     effect.from->throwJudgeArea();
     effect.from->throwEquipArea();
 
@@ -1165,7 +1165,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("ol_guanqiujian", "olhongju");
+        room->doSuperLightbox(player, "olhongju");
         room->setPlayerMark(player, "olhongju", 1);
         if (!player->isKongcheng())
             room->askForUseCard(player, "@@olhongju", "@olhongju");
@@ -1421,7 +1421,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("mobile_guanqiujian", "mobilehongju");
+        room->doSuperLightbox(player, "mobilehongju");
         room->setPlayerMark(player, "mobilehongju", 1);
         player->drawCards(player->getPile("rong").length(), objectName());
         if (!player->isKongcheng())

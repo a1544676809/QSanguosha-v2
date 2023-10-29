@@ -1126,7 +1126,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZiliAnimate", 4000);
 
-        room->doSuperLightbox("zhonghui", "zili");
+        room->doSuperLightbox(zhonghui, "zili");
 
         room->setPlayerMark(zhonghui, "zili", 1);
         if (room->changeMaxHpForAwakenSkill(zhonghui, -1, objectName())) {

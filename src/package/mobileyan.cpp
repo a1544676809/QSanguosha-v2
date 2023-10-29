@@ -406,7 +406,7 @@ void MobileYanJincuiCard::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
 
-    room->doSuperLightbox("mobileyan_jiangwan", "mobileyanjincui");
+    room->doSuperLightbox(from, "mobileyanjincui");
     room->removePlayerMark(from, "@mobileyanjincuiMark");
 
     room->swapSeat(from, to);

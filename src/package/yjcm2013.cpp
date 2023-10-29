@@ -1366,10 +1366,7 @@ void FenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     room->removePlayerMark(source, "@burn");
     room->broadcastSkillInvoke("fencheng");
     //room->doLightbox("$FenchengAnimate", 3000);
-    if (source->getGeneralName() == "mobile_liru" || (source->getGeneralName() != "liru" && source->getGeneral2() && source->getGeneral2Name() == "mobile_liru"))
-        room->doSuperLightbox("mobile_liru", "fencheng");
-    else
-        room->doSuperLightbox("liru", "fencheng");
+    room->doSuperLightbox(source, "fencheng");
     room->setTag("FenchengDiscard", 0);
 
     QList<ServerPlayer *> players = room->getOtherPlayers(source);

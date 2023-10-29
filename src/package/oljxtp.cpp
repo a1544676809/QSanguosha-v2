@@ -299,7 +299,7 @@ public:
         if (player->getLostHp() <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("ol_zhangfei", "oltishen");
+        room->doSuperLightbox(player, "oltishen");
         room->removePlayerMark(player, "@oltishenMark");
         int x = player->getMaxHp() - player->getHp();
         if (x > 0) {
@@ -1071,7 +1071,7 @@ OLQimouCard::OLQimouCard()
 void OLQimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@olqimouMark");
-    room->doSuperLightbox("ol_weiyan", "olqimou");
+    room->doSuperLightbox(source, "olqimou");
     QStringList choices;
     for (int i = 1; i <= source->getHp(); i++) {
         choices << QString::number(i);
@@ -1550,7 +1550,7 @@ public:
 
         if (pangtong->askForSkillInvoke(this, data)) {
             room->broadcastSkillInvoke(objectName());
-            room->doSuperLightbox("ol_pangtong", "olniepan");
+            room->doSuperLightbox(pangtong, "olniepan");
 
             room->removePlayerMark(pangtong, "@olniepanMark");
 
@@ -1810,7 +1810,7 @@ void OLWulieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 {
     room->removePlayerMark(source, "@olwulieMark");
     room->broadcastSkillInvoke("olwulie");
-    room->doSuperLightbox("ol_sunjian", "olwulie");
+    room->doSuperLightbox(source, "olwulie");
     if (targets.isEmpty()) return;
     room->loseHp(HpLostStruct(source, targets.length(), "olwulie", source));
     foreach (ServerPlayer *p, targets) {
@@ -1999,14 +1999,10 @@ public:
         room->notifySkillInvoked(liushan, objectName());
         if (liushan->isWeidi()) {
             room->broadcastSkillInvoke("weidi");
-            QString generalName = "yuanshu";
-            if (liushan->getGeneralName() == "tw_yuanshu" || (liushan->getGeneral2() != NULL && liushan->getGeneral2Name() == "tw_yuanshu"))
-                generalName = "tw_yuanshu";
-            room->doSuperLightbox(generalName, "olruoyu");
         } else {
             room->broadcastSkillInvoke(objectName());
-            room->doSuperLightbox("ol_liushan", "olruoyu");
         }
+		room->doSuperLightbox(liushan, "olruoyu");
         room->setPlayerMark(liushan, "olruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             int recover = qMin(3, liushan->getMaxHp()) - liushan->getHp();
@@ -2979,7 +2975,7 @@ public:
 
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("ol_dengai", "olzaoxian");
+        room->doSuperLightbox(dengai, "olzaoxian");
 
         room->setPlayerMark(dengai, "olzaoxian", 1);
         if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("olzaoxian") == 1)
@@ -3240,7 +3236,7 @@ public:
 
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("ol_jiangwei", "olzhiji");
+        room->doSuperLightbox(jiangwei, "olzhiji");
 
         room->setPlayerMark(jiangwei, "olzhiji", 1);
         if (jiangwei->isWounded() && room->askForChoice(jiangwei, objectName(), "recover+draw") == "recover")

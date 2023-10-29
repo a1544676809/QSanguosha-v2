@@ -519,7 +519,7 @@ public:
         room->notifySkillInvoked(guanyu, objectName());
 
         //room->doLightbox("$DanjiAnimate", 5000);
-        room->doSuperLightbox("sp_guanyu", "danji");
+        room->doSuperLightbox(guanyu, "danji");
 
         room->setPlayerMark(guanyu, "danji", 1);
         if (room->changeMaxHpForAwakenSkill(guanyu, -1, objectName()) && guanyu->getMark("danji") == 1)
@@ -765,7 +765,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$WujiAnimate", 4000);
 
-        room->doSuperLightbox("guanyinping", "wuji");
+        room->doSuperLightbox(player, "wuji");
 
         room->setPlayerMark(player, "wuji", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
@@ -2269,7 +2269,7 @@ public:
         room->notifySkillInvoked(zhugedan, objectName());
         //room->doLightbox("$JuyiAnimate");
 
-        room->doSuperLightbox("zhugedan", "juyi");
+        room->doSuperLightbox(zhugedan, "juyi");
 
         room->setPlayerMark(zhugedan, "juyi", 1);
         if (room->changeMaxHpForAwakenSkill(zhugedan, 0, objectName())) {
@@ -2333,7 +2333,7 @@ public:
     {
         zhugedan->peiyin(objectName());
         room->notifySkillInvoked(zhugedan, objectName());
-        room->doSuperLightbox("ol_zhugedan", "oljuyi");
+        room->doSuperLightbox(zhugedan, "oljuyi");
 
         room->setPlayerMark(zhugedan, "oljuyi", 1);
         if (room->changeMaxHpForAwakenSkill(zhugedan, 0, objectName())) {
@@ -3322,7 +3322,7 @@ public:
     bool onPhaseChange(ServerPlayer *hanba, Room *room) const
     {
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("hanba", "zhiri");
+        room->doSuperLightbox(hanba, "zhiri");
 
         room->setPlayerMark(hanba, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(hanba, -1, objectName()) && hanba->getMark("zhiri") > 0)
@@ -4450,7 +4450,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("beimihu", objectName());
+        room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct("baijia", player));
@@ -5049,7 +5049,7 @@ public:
         QString num = QString::number(player->getMark("meiying") + player->getMark("&meiying"));
         if (!player->askForSkillInvoke("fuhan", QString("fuhan_invoke:%1").arg(num))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("zhaoxiang", "fuhan");
+        room->doSuperLightbox(player, "fuhan");
         room->removePlayerMark(player, "@fuhanMark");
         int meiying = player->getMark("&meiying");
         player->loseAllMarks("&meiying");
@@ -5130,7 +5130,7 @@ public:
         QString num = QString::number(nn);
         if (!player->askForSkillInvoke("olfuhan", QString("olfuhan_invoke:%1").arg(num))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("ol_zhaoxiang", "olfuhan");
+        room->doSuperLightbox(player, "olfuhan");
         room->removePlayerMark(player, "@olfuhanMark");
         player->loseAllMarks("&meiying");
         QStringList shus = Sanguosha->getLimitedGeneralNames("shu");
@@ -5201,7 +5201,7 @@ public:
         QString num = QString::number(nn);
         if (!player->askForSkillInvoke("mobilefuhan", QString("mobilefuhan_invoke:%1").arg(num))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("mobile_zhaoxiang", "mobilefuhan");
+        room->doSuperLightbox(player, "mobilefuhan");
         room->removePlayerMark(player, "@mobilefuhanMark");
         player->loseAllMarks("&meiying");
 
@@ -5281,7 +5281,7 @@ public:
                 player->getMark("&meiying") <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("tenyear_zhaoxiang", "tenyearfuhan");
+        room->doSuperLightbox(player, "tenyearfuhan");
         room->removePlayerMark(player, "@tenyearfuhanMark");
         int mark = player->getMark("&meiying");
         player->loseAllMarks("&meiying");
@@ -5421,7 +5421,7 @@ public:
         room->sendLog(log);
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("baosanniang", "xushen");
+        room->doSuperLightbox(player, "xushen");
         room->removePlayerMark(player, "@xushenMark");
         room->changeHero(saver, "guansuo", false, false);
         room->recover(player, RecoverStruct("xushen", player));
@@ -5493,7 +5493,7 @@ MobileXushenCard::MobileXushenCard()
 
 void MobileXushenCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->doSuperLightbox("mobile_baosanniang", "mobilexushen");
+    room->doSuperLightbox(source, "mobilexushen");
     room->removePlayerMark(source, "@mobilexushenMark");
     int male = 0;
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -5616,7 +5616,7 @@ public:
 
         if (!player->askForSkillInvoke(objectName(), QVariant::fromValue(saver))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("tenyear_baosanniang", "tenyearxushen");
+        room->doSuperLightbox(player, "tenyearxushen");
         room->removePlayerMark(player, "@tenyearxushenMark");
         if (saver->askForSkillInvoke("tenyearxushenChange", "guansuo"))
             room->changeHero(saver, "tenyear_guansuo", false, false);
@@ -5702,7 +5702,7 @@ public:
         if (!player->askForSkillInvoke(this)) return false;
         player->tag["secondxushen_used"] = true;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("second_tenyear_baosanniang", "secondxushen");
+        room->doSuperLightbox(player, "secondxushen");
         room->removePlayerMark(player, "@secondxushenMark");
         room->recover(player, RecoverStruct("secondxushen", player));
         if (player->isDead()) return false;
@@ -5797,7 +5797,7 @@ public:
         if (player != dying.who || player->getMark("@olxushenMark") <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("ol_baosanniang", "olxushen");
+        room->doSuperLightbox(player, "olxushen");
         room->removePlayerMark(player, "@olxushenMark");
         room->recover(player, RecoverStruct(player, NULL, qMin(1 - player->getHp(), player->getMaxHp() - player->getHp()), "olxushen"));
         if (player->isDead()) return false;
@@ -6811,7 +6811,7 @@ void ZengdaoCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@zengdaoMark");
-    room->doSuperLightbox("lvqian", "zengdao");
+    room->doSuperLightbox(effect.from, "zengdao");
     effect.to->addToPile("zengdao", this);
 }
 

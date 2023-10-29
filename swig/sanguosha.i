@@ -1400,6 +1400,7 @@ public:
     void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const char *skill_name, bool unhide = false);
 
     void doSuperLightbox(const char *heroName, const char *skillName);
+    void doSuperLightbox(ServerPlayer *player, const char *skillName);
 
     bool notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &cards_moves, bool forceVisible, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     bool notifyUpdateCard(ServerPlayer *player, int cardId, const Card *newCard);

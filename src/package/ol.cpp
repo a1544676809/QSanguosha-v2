@@ -2936,7 +2936,7 @@ public:
     {
         room->setPlayerMark(player, objectName(), 1);
 
-        room->doSuperLightbox("yuanshu", "oljixi");
+        room->doSuperLightbox(player, "oljixi");
         room->broadcastSkillInvoke("oljixi");
         room->notifySkillInvoked(player, "oljixi");
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {

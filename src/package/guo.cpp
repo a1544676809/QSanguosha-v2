@@ -408,7 +408,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("jin_duyu", "jinzhaotao");
+        room->doSuperLightbox(player, "jinzhaotao");
         room->setPlayerMark(player, "jinzhaotao", 1);
 
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))

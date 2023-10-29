@@ -478,7 +478,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        room->doSuperLightbox("mt_zhugeshang", "mtfuyi");
+        room->doSuperLightbox(player, "mtfuyi");
         room->setPlayerMark(player, "mtfuyi", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct(objectName(), player));

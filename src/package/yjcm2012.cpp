@@ -487,7 +487,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             //room->doLightbox("$FuliAnimate", 3000);
 
-            room->doSuperLightbox("liaohua", "fuli");
+            room->doSuperLightbox(liaohua, "fuli");
 
             room->removePlayerMark(liaohua, "@laoji");
             room->recover(liaohua, RecoverStruct(liaohua, NULL, getKingdoms(room) - liaohua->getHp(), "fuli"));
@@ -759,7 +759,7 @@ void JiefanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
     source->tag["JiefanTarget"] = QVariant::fromValue(target);
     room->broadcastSkillInvoke("jiefan");
     //room->doLightbox("$JiefanAnimate", 2500);
-    room->doSuperLightbox("handang", "jiefan");
+    room->doSuperLightbox(source, "jiefan");
 
     foreach (ServerPlayer *player, room->getAllPlayers()) {
         if (player->isAlive() && player->inMyAttackRange(target))

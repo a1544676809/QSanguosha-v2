@@ -421,7 +421,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lukang, objectName());
         //room->doLightbox("$KegouAnimate", 4000);
-        room->doSuperLightbox("lukang", "kegou");
+        room->doSuperLightbox(lukang, "kegou");
         room->setPlayerMark(lukang, objectName(), 1);
 
         if (room->changeMaxHpForAwakenSkill(lukang, -1, objectName()) && lukang->getMark(objectName()) > 0)

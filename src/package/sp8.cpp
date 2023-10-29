@@ -182,7 +182,7 @@ ZhizheCard::ZhizheCard()
 void ZhizheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@zhizheMark");
-    room->doSuperLightbox("wumiao_zhugeliang", "zhizhe");
+    room->doSuperLightbox(source, "zhizhe");
 
     const Card *c = Sanguosha->getEngineCard(subcards.first());
     int id = -1;

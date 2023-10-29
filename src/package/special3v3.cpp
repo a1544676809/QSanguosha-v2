@@ -283,7 +283,7 @@ void ZhongyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 {
     room->broadcastSkillInvoke("zhongyi");
     //room->doLightbox("$ZhongyiAnimate");
-    room->doSuperLightbox("vs_nos_guanyu", "zhongyi");
+    room->doSuperLightbox(source, "zhongyi");
     room->removePlayerMark(source, "@loyal");
     source->addToPile("loyal", this);
 }
@@ -443,7 +443,7 @@ public:
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZhanshenAnimate");
-        room->doSuperLightbox("vs_nos_lvbu", "zhanshen");
+        room->doSuperLightbox(player, "zhanshen");
 
         if (player->getMark("@fight") > 0)
             room->setPlayerMark(player, "@fight", 0);

@@ -373,7 +373,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZaoxianAnimate", 4000);
 
-        room->doSuperLightbox("dengai", "zaoxian");
+        room->doSuperLightbox(dengai, "zaoxian");
 
         room->setPlayerMark(dengai, "zaoxian", 1);
         if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("zaoxian") == 1)
@@ -482,12 +482,7 @@ public:
         room->broadcastSkillInvoke(objectName(), index);
         //room->doLightbox("$HunziAnimate", 5000);
 
-        QString _sunce = "sunce";
-        if (sunce->hasSkill("xiongyisy"))
-            _sunce = "sunyi";
-        else if (sunce->isJieGeneral())
-            _sunce = "ol_sunce";
-        room->doSuperLightbox(_sunce, "hunzi");
+        room->doSuperLightbox(sunce, "hunzi");
 
         room->setPlayerMark(sunce, "hunzi", 1);
         if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark("hunzi") == 1)
@@ -729,7 +724,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZhijiAnimate", 4000);
 
-        room->doSuperLightbox("jiangwei", "zhiji");
+        room->doSuperLightbox(jiangwei, "zhiji");
 
         room->setPlayerMark(jiangwei, "zhiji", 1);
         if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName())) {
@@ -1117,18 +1112,10 @@ public:
         room->notifySkillInvoked(liushan, objectName());
         if (liushan->isWeidi()) {
             room->broadcastSkillInvoke("weidi");
-            QString generalName = "yuanshu";
-            if (liushan->getGeneralName() == "tw_yuanshu" || (liushan->getGeneral2() != NULL && liushan->getGeneral2Name() == "tw_yuanshu"))
-                generalName = "tw_yuanshu";
-
-            room->doSuperLightbox(generalName, "ruoyu");
         } else {
             room->broadcastSkillInvoke(objectName());
-            QString _liushan = "liushan";
-            if (liushan->isJieGeneral())
-                _liushan = "mobile_liushan";
-            room->doSuperLightbox(_liushan, "ruoyu");
         }
+		room->doSuperLightbox(liushan, "ruoyu");
 
         room->setPlayerMark(liushan, "ruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {

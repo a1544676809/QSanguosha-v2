@@ -175,7 +175,7 @@ public:
         if (!t) return false;
         player->peiyin(this);
 
-        room->doSuperLightbox("caomao", objectName());
+        room->doSuperLightbox(player, objectName());
         room->removePlayerMark(player, "@juetaoMark");
 
         room->setPlayerMark(player, "juetao_buff", 1);
@@ -425,7 +425,7 @@ public:
         if (death.who != player) {
             if (!player->askForSkillInvoke(this, death.who)) return false;
             player->peiyin(this);
-            room->doSuperLightbox("laiyinger", "huaping");
+            room->doSuperLightbox(player, "huaping");
             room->removePlayerMark(player, "@huapingMark");
 
             QStringList skills;
@@ -446,7 +446,7 @@ public:
             ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@huaping-target", true, true);
             if (!t) return false;
             player->peiyin(this);
-            room->doSuperLightbox("laiyinger", "huaping");
+            room->doSuperLightbox(player, "huaping");
             room->removePlayerMark(player, "@huapingMark");
             room->acquireSkill(t, "shawu");
             int mark = player->getMark("&lyexwsha");
@@ -3630,7 +3630,7 @@ public:
         if (player->getPhase() != Player::Start || player->getMark("@xiongraoMark") <= 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
-        room->doSuperLightbox("niufu", "xiongrao");
+        room->doSuperLightbox(player, "xiongrao");
         room->removePlayerMark(player, "@xiongraoMark");
 
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -4070,7 +4070,7 @@ void YongbiCard::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
 
-    room->doSuperLightbox("yinfuren", "yongbi");
+    room->doSuperLightbox(from, "yongbi");
     room->removePlayerMark(from, "@yongbiMark");
 
     if (from->isKongcheng()) return;
@@ -4467,7 +4467,7 @@ public:
 
         player->peiyin(this);
         room->removePlayerMark(player, "@tenyeartujueMark");
-        room->doSuperLightbox("tenyear_huangquan", "tenyeartujue");
+        room->doSuperLightbox(player, "tenyeartujue");
 
         QList<int> give = player->handCards() + player->getEquipsId();
         room->giveCard(player, t, give, objectName());

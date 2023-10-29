@@ -159,15 +159,10 @@ public:
         if (player->askForSkillInvoke(this, data)) {
             if (!player->isLord() && player->hasSkill("weidi")) {
                 room->broadcastSkillInvoke("weidi");
-                QString generalName = "yuanshu";
-                if (player->getGeneralName() == "tw_yuanshu" || (player->getGeneral2() != NULL && player->getGeneral2Name() == "tw_yuanshu"))
-                    generalName = "tw_yuanshu";
-
-                room->doSuperLightbox(generalName, "xingshuai");
             } else {
                 room->broadcastSkillInvoke(objectName());
-                room->doSuperLightbox("caorui", "xingshuai");
             }
+			room->doSuperLightbox(player, "xingshuai");
 
             room->setPlayerMark(player, limit_mark, 0);
             player->setMark("xingshuai_act", 1);
@@ -2196,7 +2191,7 @@ bool OLzhaofuCard::targetFilter(const QList<const Player *> &targets, const Play
 void OLzhaofuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     room->removePlayerMark(source, "@olzhaofuMark");
-    room->doSuperLightbox("ol_sunxiu", "olzhaofu");
+    room->doSuperLightbox(source, "olzhaofu");
 
     foreach (ServerPlayer *player, targets) {
         if (player->isAlive()) {

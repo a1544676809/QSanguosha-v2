@@ -657,7 +657,7 @@ public:
             if (p->isDead() || p->getMark(objectName()) > 0 || !p->hasSkill(this)) continue;
             if (p->canWake("choujue") || qAbs(p->getHandcardNum() - p->getHp()) >= 3) {
                 room->sendCompulsoryTriggerLog(p, objectName(), true, true);
-                room->doSuperLightbox("wenyang", "choujue");
+                room->doSuperLightbox(p, "choujue");
                 room->setPlayerMark(p, "choujue", 1);
                 if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
                     if (!p->hasSkill("beishui", true))
@@ -704,7 +704,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("wenyang", "beishui");
+        room->doSuperLightbox(player, "beishui");
         room->setPlayerMark(player, "beishui", 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             room->acquireSkill(player, "qingjiao");
@@ -1288,7 +1288,7 @@ public:
         if (player->getMark("@wanlanMark") <= 0 || !player->canDiscard(player, "h") ||
                 !player->askForSkillInvoke(this, QVariant::fromValue(who))) return false;
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("jiakui", "wanlan");
+        room->doSuperLightbox(player, "wanlan");
         room->removePlayerMark(player, "@wanlanMark");
         player->throwAllHandCards();
         if (who->getHp() < 1) {
@@ -1798,7 +1798,7 @@ YinjuCard::YinjuCard()
 void YinjuCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->doSuperLightbox("xinpi", "yinju");
+    room->doSuperLightbox(effect.from, "yinju");
     room->removePlayerMark(effect.from, "@yinjuMark");
     if (!room->hasCurrent()) return;
     room->addPlayerMark(effect.from, "yinju_from-Clear");
@@ -3753,7 +3753,7 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
-        room->doSuperLightbox("zhaotongzhaoguang", "longyuan");
+        room->doSuperLightbox(player, "longyuan");
         room->setPlayerMark(player, "longyuan", 1);
         room->setPlayerProperty(player, "yizan_level", 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
@@ -4161,7 +4161,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("huaman", objectName());
+        room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             QList<ServerPlayer *> males;
@@ -4445,7 +4445,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("second_huaman", objectName());
+        room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct("secondzhanyuan", player));
@@ -5407,7 +5407,7 @@ public:
         if (death.who == player || !player->hasSkill(this)) return false;
         if (player->getMark("@songsangMark") <= 0 || !player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke("songsang");
-        room->doSuperLightbox("sp_pangtong", "songsang");
+        room->doSuperLightbox(player, "songsang");
         room->removePlayerMark(player, "@songsangMark");
         if (player->isWounded())
             room->recover(player, RecoverStruct("songsang", player));
@@ -6054,7 +6054,7 @@ ZhafuCard::ZhafuCard()
 void ZhafuCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->doSuperLightbox("gexuan", "zhafu");
+    room->doSuperLightbox(effect.from, "zhafu");
     room->removePlayerMark(effect.from, "@zhafuMark");
 
     QStringList names = effect.to->property("zhafu_from").toStringList();

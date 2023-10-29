@@ -346,7 +346,7 @@ public:
         room->broadcastSkillInvoke("zuixiang");
         if (player->getPile("dream").isEmpty())
             //room->doLightbox("$ZuixiangAnimate", 3000);
-            room->doSuperLightbox("bgm_pangtong", "zuixiang");
+            room->doSuperLightbox(player, "zuixiang");
 
         QList<Card::CardType> type_list;
         foreach (int card_id, player->getPile("dream")) {
@@ -994,14 +994,10 @@ void ShichouCard::onEffect(const CardEffectStruct &effect) const
 
     if (!player->isLord() && player->hasSkill("weidi")) {
         room->broadcastSkillInvoke("weidi");
-        QString generalName = "yuanshu";
-        if (player->getGeneralName() == "tw_yuanshu" || (player->getGeneral2() != NULL && player->getGeneral2Name() == "tw_yuanshu"))
-            generalName = "tw_yuanshu";
-
-        room->doSuperLightbox(generalName, "shichou");
+        room->doSuperLightbox(player, "shichou");
     } else {
         room->broadcastSkillInvoke("shichou");
-        room->doSuperLightbox("bgm_liubei", "shichou");
+        room->doSuperLightbox(player, "shichou");
     }
 
     room->removePlayerMark(player, "@hate");

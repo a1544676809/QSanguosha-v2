@@ -1156,7 +1156,7 @@ void MobileXinRongbeiCard::onEffect(const CardEffectStruct &effect) const
     Room *room = to->getRoom();
 
     room->removePlayerMark(effect.from, "@mobilexinrongbeiMark");
-    room->doSuperLightbox("mobilexin_yanghu", "mobilexinrongbei");
+    room->doSuperLightbox(effect.from, "mobilexinrongbei");
 
     QList<int> areas;
 

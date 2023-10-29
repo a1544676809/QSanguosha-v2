@@ -3957,7 +3957,7 @@ public:
         if (!player->askForSkillInvoke(this, dying.who)) return false;
 
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("wolongfengchu", "luanfeng");
+        room->doSuperLightbox(player, "luanfeng");
         room->removePlayerMark(player, "@luanfengMark");
 
         int recover = qMin(3, dying.who->getMaxHp()) - dying.who->getHp();
@@ -6973,7 +6973,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        room->doSuperLightbox("zhangmiao", "zongfan");
+        room->doSuperLightbox(player, "zongfan");
         room->setPlayerMark(player, "zongfan", 1);
 
         QList<int> ids = player->handCards();

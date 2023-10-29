@@ -1013,7 +1013,7 @@ public:
                 room->removePlayerMark(player, "@substitute");
                 room->broadcastSkillInvoke(objectName());
                 //room->doLightbox("$TishenAnimate");
-                room->doSuperLightbox("zhangfei", "tishen");
+                room->doSuperLightbox(player, "tishen");
 
                 room->recover(player, RecoverStruct(player, NULL, x, objectName()));
                 player->drawCards(x, objectName());
@@ -1500,7 +1500,7 @@ public:
         room->notifySkillInvoked(player, objectName());
         //room->doLightbox("$QianxinAnimate");
 
-        room->doSuperLightbox("st_xushu", "qianxin");
+        room->doSuperLightbox(player, "qianxin");
 
         room->setPlayerMark(player, "qianxin", 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("qianxin") == 1)
@@ -1761,7 +1761,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lvmeng, objectName());
         //room->doLightbox("$QinxueAnimate");
-        room->doSuperLightbox("lvmeng", "qinxue");
+        room->doSuperLightbox(lvmeng, "qinxue");
 
         room->setPlayerMark(lvmeng, "qinxue", 1);
         if (room->changeMaxHpForAwakenSkill(lvmeng, -1, objectName()) && lvmeng->getMark("qinxue") == 1)

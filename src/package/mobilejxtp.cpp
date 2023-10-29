@@ -357,7 +357,7 @@ MobileNiepanCard::MobileNiepanCard()
 
 void MobileNiepanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->doSuperLightbox("mobile_pangtong", "mobileniepan");
+    room->doSuperLightbox(source, "mobileniepan");
 
     room->removePlayerMark(source, "@mobileniepanMark");
 
@@ -423,7 +423,7 @@ public:
 
         if (pangtong->askForSkillInvoke(this, data)) {
             room->broadcastSkillInvoke(objectName());
-            room->doSuperLightbox("mobile_pangtong", "mobileniepan");
+            room->doSuperLightbox(pangtong, "mobileniepan");
 
             room->removePlayerMark(pangtong, "@mobileniepanMark");
 
@@ -1089,7 +1089,7 @@ public:
 
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("mobile_jiangwei", "mobilezhiji");
+        room->doSuperLightbox(jiangwei, "mobilezhiji");
 
         room->setPlayerMark(jiangwei, "mobilezhiji", 1);
 
@@ -1134,7 +1134,7 @@ public:
 
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("mobile_sunce", "mobilehunzi");
+        room->doSuperLightbox(sunce, "mobilehunzi");
 
         room->setPlayerMark(sunce, "mobilehunzi", 1);
         if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()))
@@ -1746,7 +1746,7 @@ public:
         if (liaohua->askForSkillInvoke(this, data)) {
             room->broadcastSkillInvoke(objectName());
 
-            room->doSuperLightbox("mobile_liaohua", "mobilefuli");
+            room->doSuperLightbox(liaohua, "mobilefuli");
 
             room->removePlayerMark(liaohua, "@mobilefuliMark");
             int x = getKingdoms(room);
@@ -2125,7 +2125,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("mobile_caozhi", "mobilechengzhang");
+        room->doSuperLightbox(player, "mobilechengzhang");
         room->setPlayerMark(player, "mobilechengzhang", 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
             room->recover(player, RecoverStruct("mobilechengzhang", player));

@@ -292,7 +292,7 @@ void ZaowangCard::onEffect(const CardEffectStruct &effect) const
     Room *room = to->getRoom();
 
     room->removePlayerMark(effect.from, "@zaowangMark");
-    room->doSuperLightbox("dongzhao", "zaowang");
+    room->doSuperLightbox(effect.from, "zaowang");
 
     room->gainMaxHp(to, 1, "zaowang");
     room->recover(to, RecoverStruct("zaowang", effect.from));
@@ -611,7 +611,7 @@ public:
             if (p->isDead() || !p->hasSkill(this) || p->getMark(objectName()) > 0) continue;
             if (p->canWake(objectName()) || p->getHandcardNum() == 1 || p->getHp() == 1) {
                 room->sendCompulsoryTriggerLog(p, this);
-                room->doSuperLightbox("lvlingqi", "zhuangrong");
+                room->doSuperLightbox(p, "zhuangrong");
                 room->setPlayerMark(p, objectName(), 1);
 
                 if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
@@ -2436,7 +2436,7 @@ public:
         if (!player->askForSkillInvoke(this, data)) return false;
 
         player->peiyin(this);
-        room->doSuperLightbox("sunyi", "xiongyisy");
+        room->doSuperLightbox(player, "xiongyisy");
         room->removePlayerMark(player, "@xiongyisyMark");
 
         bool xushi = false;
@@ -2947,7 +2947,7 @@ public:
             if (!use.card->isKindOf("Duel") || use.card->getSkillName() != objectName()) return false;
 
             room->removePlayerMark(player, "@jueshengMark");
-            room->doSuperLightbox("fanjiangzhangda", objectName());
+            room->doSuperLightbox(player, objectName());
 
             QStringList targets;
             foreach (ServerPlayer *p, use.to)
@@ -3345,7 +3345,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("jin_yanghu", "jindezhang");
+        room->doSuperLightbox(player, "jindezhang");
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->acquireSkill(player, "jinweishu");
@@ -6069,7 +6069,7 @@ public:
         ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@xiangshu-target:" + QString::number(mark), true, true);
         if (!t) return false;
         player->peiyin(this);
-        room->doSuperLightbox("yanrou", "xiangshu");
+        room->doSuperLightbox(player, "xiangshu");
         room->removePlayerMark(player, "@xiangshuMark");
         room->recover(t, RecoverStruct(player, NULL, qMin(mark, t->getMaxHp() - t->getHp()), "xiangshu"));
         t->drawCards(mark, objectName());

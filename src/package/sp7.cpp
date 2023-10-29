@@ -654,7 +654,7 @@ public:
 
             room->setPlayerMark(player, "&yizan", 0);
 
-            room->doSuperLightbox("tenyear_zhaotongzhaoguang", "tenyearlongyuan");
+            room->doSuperLightbox(player, "tenyearlongyuan");
             room->setPlayerMark(player, "tenyearlongyuan", 1);
 
             if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
@@ -4483,7 +4483,7 @@ void JijiaoCard::onEffect(const CardEffectStruct &effect) const
     Room *room = from->getRoom();
 
     room->removePlayerMark(from, "@jijiaoMark");
-    room->doSuperLightbox("zhangjinyun", "jijiao");
+    room->doSuperLightbox(from, "jijiao");
 
     QList<int> dis = room->getDiscardPile(), tricks = VariantList2IntList(from->tag["JijiaoRecord"].toList()), give;
     foreach (int id, tricks) {

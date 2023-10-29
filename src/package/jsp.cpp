@@ -81,10 +81,10 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("jsp_sunshangxiang", "fanxiang");
+        room->notifySkillInvoked(player, objectName());
+        room->doSuperLightbox(player, "fanxiang");
 
         //room->doLightbox("$fanxiangAnimate", 5000);
-        room->notifySkillInvoked(player, objectName());
         room->setPlayerMark(player, "fanxiang", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName()) && player->getMark("fanxiang") > 0) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -275,7 +275,7 @@ public:
     {
         room->sendCompulsoryTriggerLog(target, this);
         //room->doLightbox("$JspdanqiAnimate");
-        room->doSuperLightbox("jsp_guanyu", "jspdanqi");
+        room->doSuperLightbox(target, "jspdanqi");
         room->setPlayerMark(target, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(target, -1, objectName()) && target->getMark(objectName()) > 0)
             room->handleAcquireDetachSkills(target, "mashu|nuzhan");
@@ -371,7 +371,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("jsp_jiangwei", objectName());
+        room->doSuperLightbox(player, objectName());
 
         room->addPlayerMark(player, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark(objectName()) > 0) {
@@ -506,7 +506,7 @@ public:
             return false;
 
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("jsp_zhaoyun", "suiren");
+        room->doSuperLightbox(target, "suiren");
         room->setPlayerMark(target, "@suiren", 0);
         
         room->handleAcquireDetachSkills(target, "-yicong");

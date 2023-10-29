@@ -405,7 +405,7 @@ void MobileZhiDuojiCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@mobilezhiduojiMark");
-    room->doSuperLightbox("mobilezhi_xunchen", "mobilezhiduoji");
+    room->doSuperLightbox(effect.from, "mobilezhiduoji");
     QList<int> equiplist = effect.to->getEquipsId();
     if (equiplist.isEmpty()) return;
     DummyCard equips(equiplist);
@@ -998,7 +998,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
-        room->doSuperLightbox("mobilezhi_duyu", objectName());
+        room->doSuperLightbox(player, objectName());
         room->setPlayerMark(player, "mobilezhisanchen", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct("mobilezhisanchen", player));

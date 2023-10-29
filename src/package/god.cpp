@@ -134,7 +134,7 @@ public:
                 index = 2;
             room->broadcastSkillInvoke("wuhun", index);
             //room->doLightbox("$WuhunAnimate", 3000);
-            room->doSuperLightbox("shenguanyu", "wuhun");
+            room->doSuperLightbox(shenguanyu, "wuhun");
 
             LogMessage log;
             log.type = "#WuhunRevenge";
@@ -359,7 +359,7 @@ void GreatYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlaye
 
         room->broadcastSkillInvoke("yeyan", (totalvictim > 1) ? 2 : 3);
         //room->doLightbox("$YeyanAnimate");
-        room->doSuperLightbox("shenzhouyu", "yeyan");
+        room->doSuperLightbox(shenzhouyu, "yeyan");
 
         QList<ServerPlayer *> targets = map.keys();
         room->sortByActionOrder(targets);
@@ -388,7 +388,7 @@ void SmallYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlaye
 {
     room->broadcastSkillInvoke("yeyan", 1);
     //room->doLightbox("$YeyanAnimate");
-    room->doSuperLightbox("shenzhouyu", "yeyan");
+    room->doSuperLightbox(shenzhouyu, "yeyan");
     room->removePlayerMark(shenzhouyu, "@flame");
     Card::use(room, shenzhouyu, targets);
 }
@@ -534,14 +534,7 @@ void Guixin::onDamaged(ServerPlayer *shencc, const DamageStruct &damage) const
                 foreach (ServerPlayer *player, players){
 					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shencc->objectName(), player->objectName());
 				}
-				if (objectName() == "newguixin")
-                    room->doSuperLightbox("new_shencaocao", "newguixin");
-                else {
-                    if (shencc->getGeneralName() != "shencaocao" && (shencc->getGeneralName() == "pr_shencaocao" || shencc->getGeneral2Name() == "pr_shencaocao"))
-                        room->doSuperLightbox("pr_shencaocao", "guixin");  // todo:pr_shencaocao's avatar
-                    else
-                        room->doSuperLightbox("shencaocao", "guixin");
-                }
+				room->doSuperLightbox(shencc, "newguixin");
 
                 foreach (ServerPlayer *player, players) {
                     if (player->isAlive() && !player->isAllNude()) {
@@ -686,14 +679,11 @@ void ShenfenCard::use(Room *room, ServerPlayer *shenlvbu, QList<ServerPlayer *> 
 {
     shenlvbu->setFlags("ShenfenUsing");
     room->broadcastSkillInvoke("shenfen");
-    QString name = "shenlvbu";
-    if (shenlvbu->getGeneralName() != "shenlvbu" && (shenlvbu->getGeneralName() == "sp_shenlvbu" || shenlvbu->getGeneral2Name() == "sp_shenlvbu"))
-        name = "sp_shenlvbu";
 	QList<ServerPlayer *> players = room->getOtherPlayers(shenlvbu);
 	foreach (ServerPlayer *player, players){
 		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shenlvbu->objectName(), player->objectName());
 	}
-    room->doSuperLightbox(name, "shenfen");
+    room->doSuperLightbox(shenlvbu, "shenfen");
     shenlvbu->loseMark("&wrath", 6);
     try {
         foreach (ServerPlayer *player, players) {
@@ -1210,7 +1200,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(shensimayi, objectName());
         //room->doLightbox("$BaiyinAnimate");
-        room->doSuperLightbox("shensimayi", "baiyin");
+        room->doSuperLightbox(shensimayi, "baiyin");
 
         room->setPlayerMark(shensimayi, "baiyin", 1);
         if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()) && shensimayi->getMark("baiyin") == 1)
@@ -1894,7 +1884,7 @@ bool ZhanhuoCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ZhanhuoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    room->doSuperLightbox("shenluxun", "zhanhuo");
+    room->doSuperLightbox(source, "zhanhuo");
     room->removePlayerMark(source, "@zhanhuoMark");
     source->loseAllMarks("&junlve");
     foreach (ServerPlayer *p, targets) {
@@ -3018,7 +3008,7 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(target, objectName());
-        room->doSuperLightbox("shencaopi", "dengji");
+        room->doSuperLightbox(target, "dengji");
 
         room->setPlayerMark(target, "dengji", 1);
         if (room->changeMaxHpForAwakenSkill(target, -1, objectName())) {
@@ -3065,7 +3055,7 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(target, objectName());
-        room->doSuperLightbox("shencaopi", "tianxing");
+        room->doSuperLightbox(target, "tianxing");
 
         room->setPlayerMark(target, "tianxing", 1);
         if (room->changeMaxHpForAwakenSkill(target, -1, objectName())) {
@@ -3389,7 +3379,7 @@ PingxiangCard::PingxiangCard()
 void PingxiangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@pingxiangMark");
-    room->doSuperLightbox("shenjiangwei", "pingxiang");
+    room->doSuperLightbox(source, "pingxiang");
 
     room->loseMaxHp(source, 9, "pingxiang");
     if (source->isDead()) return;
@@ -4495,7 +4485,7 @@ public:
             if (p->isDead() || p->getMark(objectName()) > 0) continue;
             if (p->canWake(objectName()) || Tuoyu::getTuoyuAreas(p).length() >= 3) {
                 room->sendCompulsoryTriggerLog(p, this);
-                room->doSuperLightbox("shendengai", objectName());
+                room->doSuperLightbox(p, objectName());
                 room->setPlayerMark(p, objectName(), 1);
 
                 if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {

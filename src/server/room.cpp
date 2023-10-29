@@ -5684,6 +5684,13 @@ void Room::doSuperLightbox(const QString &heroName, const QString &skillName)
 	}
 }
 
+void Room::doSuperLightbox(ServerPlayer *player, const QString &skillName)
+{
+    if (player->getGeneral2()&&player->getGeneral2()->hasSkill(skillName))
+		doSuperLightbox(player->getGeneral2Name(),skillName);
+    else doSuperLightbox(player->getGeneralName(),skillName);
+}
+
 void Room::doAnimate(QSanProtocol::AnimateType type, const QString &arg1, const QString &arg2,
     QList<ServerPlayer *> players)
 {

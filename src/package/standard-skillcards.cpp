@@ -358,16 +358,7 @@ void FenweiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 {
     room->removePlayerMark(source, "@fenwei");
     //room->doLightbox("$FenweiAnimate");
-    bool ganning = false;
-    bool heqi = false;
-    if (source->getGeneralName() == "ganning" || (source->getGeneral2() && source->getGeneral2Name() == "ganning"))
-        ganning = true;
-    if (source->getGeneralName() == "heqi" || (source->getGeneral2() && source->getGeneral2Name() == "heqi"))
-        heqi = true;
-    if (heqi && !ganning)
-        room->doSuperLightbox("heqi", "fenwei");
-    else
-        room->doSuperLightbox("ganning", "fenwei");
+    room->doSuperLightbox(source, "fenwei");
 
     CardUseStruct use = source->tag["fenwei"].value<CardUseStruct>();
     foreach(ServerPlayer *p, targets)

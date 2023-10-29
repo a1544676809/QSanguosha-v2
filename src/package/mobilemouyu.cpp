@@ -326,7 +326,7 @@ public:
     {
         room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
-        room->doSuperLightbox("mobilemou_lvmeng", objectName());
+        room->doSuperLightbox(player, objectName());
 
         room->setPlayerMark(player, "mobilemoudujiang", 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName()))

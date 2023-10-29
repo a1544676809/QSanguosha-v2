@@ -1458,7 +1458,7 @@ TenyearQimouCard::TenyearQimouCard()
 void TenyearQimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@tenyearqimouMark");
-    room->doSuperLightbox("tenyear_weiyan", "tenyearqimou");
+    room->doSuperLightbox(source, "tenyearqimou");
     QStringList choices;
     for (int i = 1; i <= source->getHp(); i++) {
         choices << QString::number(i);
@@ -2205,7 +2205,7 @@ public:
         if (liaohua->askForSkillInvoke(this, data)) {
             room->broadcastSkillInvoke(objectName());
 
-            room->doSuperLightbox("tenyear_liaohua", "tenyearfuli");
+            room->doSuperLightbox(liaohua, "tenyearfuli");
 
             room->removePlayerMark(liaohua, "@tenyearfuliMark");
             int x = getKingdoms(room);
@@ -5379,7 +5379,7 @@ TenyearyongjinCard::TenyearyongjinCard()
 
 void TenyearyongjinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->doSuperLightbox("tenyear_lingtong", "tenyearyongjin");
+    room->doSuperLightbox(source, "tenyearyongjin");
     room->removePlayerMark(source, "@tenyearyongjinMark");
 
     for (int i = 1; i <= 3; i++) {
@@ -6142,7 +6142,7 @@ void TenyearJiefanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
     room->removePlayerMark(source, "@tenyearjiefanMark");
     ServerPlayer *target = targets.first();
     source->tag["TenyearJiefanTarget"] = QVariant::fromValue(target);
-    room->doSuperLightbox("tenyear_handang", "tenyearjiefan");
+    room->doSuperLightbox(source, "tenyearjiefan");
 
     foreach (ServerPlayer *player, room->getAllPlayers()) {
         if (player->isAlive() && player->inMyAttackRange(target))
@@ -6377,7 +6377,7 @@ public:
     {
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke("tenyearjiezhong");
-        room->doSuperLightbox("tenyear_guanping", "tenyearjiezhong");
+        room->doSuperLightbox(player, "tenyearjiezhong");
         room->removePlayerMark(player, "@tenyearjiezhongMark");
         player->drawCards(player->getMaxHp() - player->getHandcardNum(), objectName());
         return false;
@@ -6523,7 +6523,7 @@ void TenyearXianzhouCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@tenyearxianzhouMark");
-    room->doSuperLightbox("tenyear_caifuren", "tenyearxianzhou");
+    room->doSuperLightbox(effect.from, "tenyearxianzhou");
 
     DummyCard *dummy = new DummyCard(effect.from->getEquipsId());
     int len = dummy->subcardsLength();

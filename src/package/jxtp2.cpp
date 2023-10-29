@@ -971,7 +971,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
 
-        room->doSuperLightbox("tenyear_xushu", "tenyearqianxin");
+        room->doSuperLightbox(player, "tenyearqianxin");
 
         room->setPlayerMark(player, "tenyearqianxin", 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("tenyearqianxin") == 1)
@@ -1689,7 +1689,7 @@ TenyearFenchengCard::TenyearFenchengCard()
 void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     room->removePlayerMark(source, "@tenyearfenchengMark");
-    room->doSuperLightbox("tenyear_liru", "tenyearfencheng");
+    room->doSuperLightbox(source, "tenyearfencheng");
     room->setTag("TenyearFenchengDiscard", 0);
 
     ServerPlayer *t = targets.first();

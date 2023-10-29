@@ -120,7 +120,7 @@ QList<int> TunjunCard::removeList(QList<int> equips, QList<int> ids) const
 void TunjunCard::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->doSuperLightbox("sp_zhangji", "tunjun");
+    room->doSuperLightbox(effect.from, "tunjun");
     room->removePlayerMark(effect.from, "@tunjunMark");
 
     int n = effect.from->getMark("&lveming");
@@ -259,7 +259,7 @@ public:
         if (!player->askForSkillInvoke(this)) return false;
         room->removePlayerMark(player, "@qiaiMark");
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("wangcan", "qiai");
+        room->doSuperLightbox(player, "qiai");
 
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
@@ -345,7 +345,7 @@ public:
         if (!player->askForSkillInvoke(this)) return false;
         room->removePlayerMark(player, "@denglouMark");
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("wangcan", "denglou");
+        room->doSuperLightbox(player, "denglou");
 
         QList<int> views = room->getNCards(4);
         LogMessage log;
@@ -4902,7 +4902,7 @@ public:
         if (!player->askForSkillInvoke(this, QVariant::fromValue(who))) return false;
 
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("caoshuang", "tuogu");
+        room->doSuperLightbox(player, "tuogu");
         room->removePlayerMark(player, "@tuoguMark");
 
         QString skill = room->askForChoice(who, objectName(), list.join("+"), QVariant::fromValue(player));
@@ -6508,11 +6508,7 @@ void JianshuCard::onUse(Room *room, const CardUseStruct &card_use) const
 
 void JianshuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    if (source->getGeneralName() == "second_new_sp_jiaxu" || (source->getGeneralName() != "new_sp_jiaxu" &&
-                                                            source->getGeneral2Name() == "second_new_sp_jiaxu"))
-        room->doSuperLightbox("second_new_sp_jiaxu", "jianshu");
-    else
-        room->doSuperLightbox("new_sp_jiaxu", "jianshu");
+    room->doSuperLightbox(source, "jianshu");
 
     room->removePlayerMark(source, "@jianshuMark");
 
@@ -6603,7 +6599,7 @@ public:
         if (!male) return false;
 
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("new_sp_jiaxu", "yongdi");
+        room->doSuperLightbox(player, "yongdi");
         room->removePlayerMark(player, "@yongdiMark");
 
         room->gainMaxHp(male, 1, objectName());
@@ -6654,7 +6650,7 @@ public:
         if (!male) return;
 
         room->broadcastSkillInvoke(objectName());
-        room->doSuperLightbox("second_new_sp_jiaxu", "newyongdi");
+        room->doSuperLightbox(player, "newyongdi");
         room->removePlayerMark(player, "@newyongdiMark");
 
         room->gainMaxHp(male, 1, objectName());
@@ -6793,7 +6789,7 @@ public:
 
         room->broadcastSkillInvoke(objectName());
 
-        room->doSuperLightbox("new_guanyinping", "newwuji");
+        room->doSuperLightbox(player, "newwuji");
 
         room->setPlayerMark(player, "newwuji", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
@@ -7502,7 +7498,7 @@ public:
     {
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
-        room->doSuperLightbox("sp_zhangliao", objectName());
+        room->doSuperLightbox(player, objectName());
         room->setPlayerProperty(player, "mubing_levelup", true);
         room->setPlayerMark(player, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
@@ -8457,7 +8453,7 @@ bool BaiyiCard::targetsFeasible(const QList<const Player *> &targets, const Play
 void BaiyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     source->tag["BaiyiUsed"] = true;
-    room->doSuperLightbox("simashi", "baiyi");
+    room->doSuperLightbox(source, "baiyi");
     room->removePlayerMark(source, "@baiyiMark");
     if (targets.first()->isDead() || targets.last()->isDead()) return;
     room->swapSeat(targets.first(), targets.last());
@@ -8763,7 +8759,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox("simashi", objectName());
+        room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
 
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
@@ -8957,7 +8953,7 @@ public:
     {
         if (player->getMark(getLimitMark()) <= 0) return false;
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        room->doSuperLightbox("yanghuiyu", objectName());
+        room->doSuperLightbox(player, objectName());
         room->removePlayerMark(player, getLimitMark());
 
         DeathStruct death = data.value<DeathStruct>();
@@ -9115,7 +9111,7 @@ public:
             if (!player->hasSkill("secondhongyi")) return false;
             if (!player->askForSkillInvoke(this, death.who)) return false;
             room->broadcastSkillInvoke(objectName());
-            room->doSuperLightbox("second_yanghuiyu", "secondquanfeng");
+            room->doSuperLightbox(player, "secondquanfeng");
             room->removePlayerMark(player, "@secondquanfengMark");
             room->handleAcquireDetachSkills(player, "-secondhongyi");
 
@@ -9143,7 +9139,7 @@ public:
             if (dying.who != player) return false;
             if (!player->hasSkill(this) || !player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
-            room->doSuperLightbox("second_yanghuiyu", "secondquanfeng");
+            room->doSuperLightbox(player, "secondquanfeng");
             room->removePlayerMark(player, "@secondquanfengMark");
             room->gainMaxHp(player, 2, objectName());
             int num = qMin(4, player->getMaxHp() - player->getHp());

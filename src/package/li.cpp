@@ -76,7 +76,7 @@ JinXiongzhiCard::JinXiongzhiCard()
 void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@jinxiongzhiMark");
-    room->doSuperLightbox("jin_simayi", "jinxiongzhi");
+    room->doSuperLightbox(source, "jinxiongzhi");
 
     while (true) {
         if (source->isDead()) return;

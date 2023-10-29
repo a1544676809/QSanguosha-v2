@@ -319,7 +319,7 @@ public:
             if (p->isDead() || !p->hasSkill(this) || p->getMark(objectName()) > 0) continue;
             if (p->canWake(objectName()) || huanglongJudge(p, 1) || huanglongJudge(p, 2)) {
                 room->sendCompulsoryTriggerLog(p, this);
-                room->doSuperLightbox("yh_sunquan", "yhhuanglong");
+                room->doSuperLightbox(p, "yhhuanglong");
                 room->setPlayerMark(p, "yhhuanglong", 1);
                 if (room->changeMaxHpForAwakenSkill(p, 0, objectName())) {
                     QList<ServerPlayer *> fus = YHYingfu::getFuPlayers(p);
@@ -737,7 +737,7 @@ public:
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->doSuperLightbox("yh_chenshou", "yhshijin");
+        room->doSuperLightbox(player, "yhshijin");
         room->setPlayerMark(player, "yhshijin", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName()))
             room->changeTranslation(player, "yhzhushi", 1);
@@ -2375,7 +2375,7 @@ void YHQuanwangCard::onEffect(const CardEffectStruct &effect) const
     Room *room = from->getRoom();
 
     room->removePlayerMark(from, "@yhquanwangMark");
-    room->doSuperLightbox("yh_shenmachao", "yhquanwang");
+    room->doSuperLightbox(from, "yhquanwang");
 
     DummyCard *handcards = from->wholeHandCards();
     room->giveCard(from, to, handcards, "yhquanwang");
@@ -2905,7 +2905,7 @@ public:
         player->peiyin(this);
 
         room->removePlayerMark(player, "@yhsikuMark");
-        room->doSuperLightbox("yh_dingfuren", "yhsiku");
+        room->doSuperLightbox(player, "yhsiku");
 
         player->throwAllHandCards();
         if (!from) return false;
@@ -3797,7 +3797,7 @@ public:
                         player->peiyin(this, 1);
 
                         room->removePlayerMark(player, "@yhtanyouMark");
-                        room->doSuperLightbox("yh_liufuren", objectName());
+                        room->doSuperLightbox(player, objectName());
 
                         QStringList names = player->tag["YHTanyouPlayers"].toStringList();
                         if (!names.contains(t->objectName())) {
