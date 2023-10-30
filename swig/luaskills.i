@@ -387,6 +387,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -410,6 +411,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -434,6 +436,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -458,6 +461,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -482,6 +486,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -505,6 +510,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 };
@@ -2068,6 +2074,31 @@ bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Play
     }
 }
 
+bool LuaWeapon::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return Weapon::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
 void LuaWeapon::onInstall(ServerPlayer *player) const
 {
     if (on_install == 0)
@@ -2173,6 +2204,31 @@ bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Playe
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
     int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaArmor::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return Armor::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
     if (error) {
         Error(L);
         return false;
@@ -2298,6 +2354,31 @@ bool LuaHorse::targetsFeasible(const QList<const Player *> &targets, const Playe
     }
 }
 
+bool LuaHorse::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return Horse::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
 void LuaHorse::onInstall(ServerPlayer *player) const
 {
     if (on_install == 0)
@@ -2372,6 +2453,31 @@ bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
     int error = lua_pcall(L, 4, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaOffensiveHorse::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return OffensiveHorse::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
     if (error) {
         Error(L);
         return false;
@@ -2528,6 +2634,31 @@ bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
     }
 }
 
+bool LuaDefensiveHorse::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return DefensiveHorse::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
 void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
 {
     if (on_install == 0)
@@ -2633,6 +2764,31 @@ bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Pl
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
     int error = lua_pcall(L, 3, 1, 0);
+    if (error) {
+        Error(L);
+        return false;
+    } else {
+        bool result = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+        return result;
+    }
+}
+
+bool LuaTreasure::isAvailable(const Player *player) const
+{
+    if (available == 0)
+        return Treasure::isAvailable(player);
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    // the callback
+    lua_rawgeti(L, LUA_REGISTRYINDEX, available);
+
+    pushSelf(L);
+
+    SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
     if (error) {
         Error(L);
         return false;

@@ -4348,7 +4348,7 @@ void Room::damage(const DamageStruct &data)
             setTag("CurrentDamageStruct", qdata);
 
             thread->trigger(PreDamageDone, this, damage_data.to, qdata);
-            
+
             if (damage_data.from) {
                 int d = qdata.value<DamageStruct>().damage;
                 addPlayerMark(damage_data.from, "damage_point_round", d);

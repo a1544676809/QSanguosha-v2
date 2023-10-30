@@ -488,6 +488,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -515,6 +516,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -534,6 +536,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -557,6 +560,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -576,6 +580,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -603,6 +608,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -622,6 +628,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -649,6 +656,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -668,6 +676,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -695,6 +704,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 
@@ -714,6 +724,7 @@ public:
     void pushSelf(lua_State *L) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
@@ -737,6 +748,7 @@ public:
     // the lua callbacks
     LuaFunction filter;
     LuaFunction feasible;
+    LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
 

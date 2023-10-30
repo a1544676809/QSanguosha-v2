@@ -59,10 +59,8 @@ Card::CardType EquipCard::getTypeId() const
 
 bool EquipCard::isAvailable(const Player *player) const
 {
-    if (this->targetFixed()) {
-        const EquipCard *equip = qobject_cast<const EquipCard *>(this->getRealCard());
-        int equip_index = static_cast<int>(equip->location());
-        return !player->isProhibited(player, this) && Card::isAvailable(player) && player->hasEquipArea(equip_index);
+    if (targetFixed()) {
+        return !player->isProhibited(player, this) && Card::isAvailable(player) && player->hasEquipArea(location());
     }
     return Card::isAvailable(player);
 }
@@ -376,7 +374,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
-    use.card = Sanguosha->getWrappedCard(this->getEffectiveId());
+    use.card = Sanguosha->getWrappedCard(getEffectiveId());
 
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
@@ -564,15 +562,13 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
 Weapon::Weapon(Suit suit, int number, int range)
     : EquipCard(suit, number), range(range)
 {
-    can_recast = true;
+    can_recast = false;
 }
 
 bool Weapon::isAvailable(const Player *player) const
 {
-    if (player->getGameMode() == "04_1v3")
-        return !(player->isCardLimited(this, Card::MethodRecast) && player->isCardLimited(this, Card::MethodUse));
-	else
-		return !player->isCardLimited(this, Card::MethodUse) && EquipCard::isAvailable(player);
+    return (player->getGameMode() == "04_1v3" && !player->isCardLimited(this, Card::MethodRecast))
+		|| EquipCard::isAvailable(player);
 }
 
 int Weapon::getRange() const
