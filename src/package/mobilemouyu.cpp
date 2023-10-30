@@ -52,7 +52,6 @@ public:
             }
             if (damage > 0)
                 room->setCardFlag(use.card, "mobilemouliegongAddDamage_" + QString::number(damage));
-            room->addPlayerMark(to, "mobilemouliegongTarget-Clear");
             room->setPlayerProperty(to, "MobileMouLiegongTargetRecords", records.join(","));
         } else {
             const Card *card = NULL;
@@ -78,8 +77,8 @@ public:
             records << suit;
             room->setPlayerProperty(player, "MobileMouLiegongRecords", records.join(","));
             foreach (QString mark, player->getMarkNames()) {
-                if (!mark.startsWith("&mobilemouliegong+#record") || player->getMark(mark) <= 0) continue;
-                room->setPlayerMark(player, mark, 0);
+                if (mark.startsWith("&mobilemouliegong+#record"))
+					room->setPlayerMark(player, mark, 0);
             }
             QString mark = "&mobilemouliegong+#record";
             foreach (QString suit, records)
@@ -95,7 +94,7 @@ class MobileMouLiegongEffect : public TriggerSkill
 public:
     MobileMouLiegongEffect() : TriggerSkill("#mobilemouliegong")
     {
-        events << ConfirmDamage << CardFinished << PreCardResponded << SlashHit << EventLoseSkill; // << JinkEffect;
+        events << ConfirmDamage << CardFinished << CardOffset << CardOnEffect << EventLoseSkill; // << JinkEffect;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -105,7 +104,7 @@ public:
 
     int getPriority(TriggerEvent event) const
     {
-        if (event == PreCardResponded || event == SlashHit || event == CardFinished)
+        if (event == CardOffset || event == CardOnEffect || event == CardFinished)
             return 5;
         return TriggerSkill::getPriority(event);
     }
@@ -116,29 +115,16 @@ public:
             if (data.toString() != "mobilemouliegong") return false;
             //room->setPlayerProperty(player, "MobileMouLiegongRecords", QString());
             foreach (QString mark, player->getMarkNames()) {
-                if (!mark.startsWith("&mobilemouliegong+#record") || player->getMark(mark) <= 0) continue;
-                room->setPlayerMark(player, mark, 0);
+                if (mark.startsWith("&mobilemouliegong+#record"))
+					room->setPlayerMark(player, mark, 0);
             }
-        } else if (event == SlashHit) {
-            SlashEffectStruct slash = data.value<SlashEffectStruct>();
-            if (!slash.slash->hasFlag("mobilemouliegongUsed")) return false;
-            room->setPlayerMark(slash.to, "mobilemouliegongTarget-Clear", 0);
-            room->setPlayerProperty(slash.to, "MobileMouLiegongTargetRecords", QString());
-        } else if (event == PreCardResponded) {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥
-            if (!res.m_isUse || !res.m_toCard || !res.m_toCard->hasFlag("mobilemouliegongUsed")) return false;
-            room->setPlayerMark(player, "mobilemouliegongTarget-Clear", 0);
-            room->setPlayerProperty(player, "MobileMouLiegongTargetRecords", QString());
+        } else if (event == CardOnEffect || event == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->hasFlag("mobilemouliegongUsed")) return false;
+            room->setPlayerProperty(effect.to, "MobileMouLiegongTargetRecords", QString());
         } else if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") || !use.card->hasFlag("mobilemouliegongUsed")) return false;
-
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {   //这里没有考虑场上多个烈弓，会把其他人给的烈弓debuff一起清除掉
-                room->setPlayerMark(p, "mobilemouliegongTarget-Clear", 0);
-                room->setPlayerProperty(p, "MobileMouLiegongTargetRecords", QString());
-            }
-
             ServerPlayer *from = NULL;
             foreach (QString flag, use.card->getFlags()) {
                 if (!flag.startsWith("mobilemouliegongUsed_")) continue;
@@ -152,8 +138,8 @@ public:
             if (!from) return false;
             room->setPlayerProperty(from, "MobileMouLiegongRecords", QString());
             foreach (QString mark, from->getMarkNames()) {
-                if (!mark.startsWith("&mobilemouliegong+#record") || from->getMark(mark) <= 0) continue;
-                room->setPlayerMark(from, mark, 0);
+                if (mark.startsWith("&mobilemouliegong+#record"))
+					room->setPlayerMark(from, mark, 0);
             }
         } else if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();

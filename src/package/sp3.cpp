@@ -5235,7 +5235,7 @@ class TenyearYixiang : public TriggerSkill
 public:
     TenyearYixiang() : TriggerSkill("tenyearyixiang")
     {
-        events << PreCardUsed << PreCardResponded << DamageCaused << CardEffected << SlashEffected << CardUsed;
+        events << PreCardUsed << PreCardResponded << DamageCaused << CardEffected << CardUsed;
         frequency = Compulsory;
     }
 
@@ -5261,13 +5261,7 @@ public:
         } else if (event == CardEffected) {
             if (!player->hasSkill(this) || player->getPhase() == Player::Play) return false;
             const Card *card = data.value<CardEffectStruct>().card;
-            if (card->isKindOf("Slash") || !card->isBlack() || !card->hasFlag("tenyearyixiang_second_card")) return false;
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            return true;
-        } else if (event == SlashEffected) {
-            if (!player->hasSkill(this) || player->getPhase() == Player::Play) return false;
-            const Card *slash = data.value<SlashEffectStruct>().slash;
-            if (!slash->isBlack() || !slash->hasFlag("tenyearyixiang_second_card")) return false;
+            if (!card->isBlack() || !card->hasFlag("tenyearyixiang_second_card")) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             return true;
         } else if (event == CardUsed) {

@@ -1418,18 +1418,18 @@ class RenwangShieldSkill : public ArmorSkill
 public:
     RenwangShieldSkill() : ArmorSkill("renwang_shield")
     {
-        events << SlashEffected;
+        events << CardEffected;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
-        if (effect.slash->isBlack()) {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (effect.card->isBlack()) {
             LogMessage log;
             log.type = "#ArmorNullify";
             log.from = player;
             log.arg = objectName();
-            log.arg2 = effect.slash->objectName();
+            log.arg2 = effect.card->objectName();
             player->getRoom()->sendLog(log);
 
             room->setEmotion(player, "armor/renwang_shield");

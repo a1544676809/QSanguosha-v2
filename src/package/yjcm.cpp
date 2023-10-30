@@ -18,7 +18,7 @@ class Yizhong : public TriggerSkill
 public:
     Yizhong() : TriggerSkill("yizhong")
     {
-        events << SlashEffected;
+        events << CardEffected;
         frequency = Compulsory;
     }
 
@@ -29,8 +29,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
-        if (effect.slash->isBlack()) {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (effect.card->isKindOf("Slash")&&effect.card->isBlack()) {
             room->broadcastSkillInvoke(objectName());
             room->notifySkillInvoked(player, objectName());
 
@@ -38,7 +38,7 @@ public:
             log.type = "#SkillNullify";
             log.from = player;
             log.arg = objectName();
-            log.arg2 = effect.slash->objectName();
+            log.arg2 = effect.card->objectName();
             room->sendLog(log);
 
             return true;

@@ -2066,38 +2066,8 @@ public:
 
         if (use.card->isKindOf("EquipCard") || use.card->isKindOf("DelayedTrick")) return false;
 
-        if (use.card->isKindOf("Slash")) {
-            for (int i = 0; i < num; i++) {
-                foreach (ServerPlayer *p, use.to) {
-                    if (p->isDead()) continue;
-                    SlashEffectStruct se;
-                    se.from = player;
-                    se.slash = use.card;
-                    se.to = p;
-                    se.multiple = use.to.length() > 1;
-                    se.nullified = use.nullified_list.contains(p->objectName()) || use.nullified_list.contains("_ALL_TARGETS");
-                    se.no_respond = use.no_respond_list.contains(p->objectName()) || use.no_respond_list.contains("_ALL_TARGETS");
-                    se.no_offset = use.no_offset_list.contains(p->objectName()) || use.no_offset_list.contains("_ALL_TARGETS");
-                    se.nature = DamageStruct::Normal;
-                    if (use.card->objectName() == "fire_slash")
-                        se.nature = DamageStruct::Fire;
-                    else if (use.card->objectName() == "thunder_slash")
-                        se.nature = DamageStruct::Thunder;
-                    else if (use.card->objectName() == "ice_slash")
-                        se.nature = DamageStruct::Ice;
-                    if (player->getMark("drank") > 0) {
-                        room->setCardFlag(use.card, "drank");
-                        use.card->setTag("drank", player->getMark("drank"));
-                    }
-                    se.drank = use.card->tag["drank"].toInt();
-                    room->slashEffect(se);
-                }
-            }
-
-        } else {
-            for (int i = 0; i < num; i++)
-                use.card->use(room, player, use.to);
-        }
+        for (int i = 0; i < num; i++)
+			use.card->use(room, player, use.to);
         return false;
     }
 };

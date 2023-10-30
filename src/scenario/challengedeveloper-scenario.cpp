@@ -1649,7 +1649,7 @@ class DevMeihuo : public TriggerSkill
 public:
     DevMeihuo() : TriggerSkill("dev_meihuo")
     {
-        events << TargetConfirmed << SlashHit;
+        events << TargetConfirmed << CardOnEffect;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1688,17 +1688,17 @@ public:
                 data = QVariant::fromValue(use);
             }
         } else {
-            SlashEffectStruct slash = data.value<SlashEffectStruct>();
-            if (slash.to->isDead() || slash.to->isKongcheng()) return false;
-            if (!player->askForSkillInvoke(this, slash.to)) return false;
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->isKindOf("Slash") || effect.to->isDead() || effect.to->isKongcheng()) return false;
+            if (!player->askForSkillInvoke(this, effect.to)) return false;
             room->broadcastSkillInvoke(this);
 
-            int id = room->askForCardChosen(player, slash.to, "h", objectName(), false, Card::MethodRecast);
+            int id = room->askForCardChosen(player, effect.to, "h", objectName(), false, Card::MethodRecast);
 
             LogMessage log;
             log.type = "$DevMeihuoRecastOther";
             log.from = player;
-            log.to << slash.to;
+            log.to << effect.to;
             log.card_str = QString::number(id);
             room->sendLog(log);
 

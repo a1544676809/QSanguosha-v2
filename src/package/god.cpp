@@ -3904,7 +3904,7 @@ class Shencai : public TriggerSkill
 public:
     Shencai() : TriggerSkill("shencai")
     {
-        events << Damaged << SlashEffected << CardsMoveOneTime << EventPhaseStart << FinishJudge << EventPhaseChanging;
+        events << Damaged << CardEffected << CardsMoveOneTime << EventPhaseStart << FinishJudge << EventPhaseChanging;
         view_as_skill = new ShencaiVS;
         waked_skills = "#shencai";
     }
@@ -3946,12 +3946,12 @@ public:
                 sendLog(player, "szfscchi");
                 room->loseHp(HpLostStruct(player, damage.damage, objectName(), player));
             }
-        } else if (event == SlashEffected) {
-            if (player->getMark("&szfsczhang") <= 0) return false;
-            SlashEffectStruct slash = data.value<SlashEffectStruct>();
+        } else if (event == CardEffected) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (player->getMark("&szfsczhang") <= 0 || !effect.card->isKindOf("Slash")) return false;
             sendLog(player, "szfsczhang");
-            slash.no_respond = true;
-            data = QVariant::fromValue(slash);
+            effect.no_respond = true;
+            data = QVariant::fromValue(effect);
         } else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
             for (int i = 0; i < player->getMark("&szfscliu"); i++) {

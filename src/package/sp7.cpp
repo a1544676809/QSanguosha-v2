@@ -3014,7 +3014,7 @@ class TenyearSigong : public TriggerSkill
 public:
     TenyearSigong() : TriggerSkill("tenyearsigong")
     {
-        events << EventPhaseChanging << DamageDone << SlashProceed << ConfirmDamage;
+        events << EventPhaseChanging << DamageDone << CardEffected << ConfirmDamage;
         waked_skills = "#tenyearsigong";
     }
 
@@ -3080,10 +3080,11 @@ public:
                 damage.damage++;
                 data = QVariant::fromValue(damage);
             }
-        } else if (event == SlashProceed) {
-            SlashEffectStruct slash = data.value<SlashEffectStruct>();
+        } else if (event == CardEffected) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (!effect.card->isKindOf("Slash")) return false;
             QString x_str = QString();
-            foreach (QString flag, slash.slash->getFlags()) {
+            foreach (QString flag, effect.card->getFlags()) {
                 if (!flag.startsWith("tenyearsigong_jinkNum_")) continue;
                 QStringList flags = flag.split("_");
                 if (flags.length() != 3) continue;
@@ -3094,8 +3095,8 @@ public:
             bool ok;
             int x = x_str.toInt(&ok);
             if (ok) {
-                slash.jink_num = x;
-                data = QVariant::fromValue(slash);
+                effect.offset_num = x;
+                data = QVariant::fromValue(effect);
             }
         }
         return false;

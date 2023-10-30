@@ -331,7 +331,7 @@ class Zuixiang : public TriggerSkill
 public:
     Zuixiang() : TriggerSkill("zuixiang")
     {
-        events << EventPhaseStart << SlashEffected << CardEffected;
+        events << EventPhaseStart << CardEffected;
         frequency = Limited;
         limit_mark = "@sleep";
 
@@ -434,7 +434,6 @@ public:
                 return false;
 
             CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.card->isKindOf("Slash")) return false; // we'll judge it later
             bool eff = true;
             foreach (int card_id, zuixiang) {
                 const Card *c = Sanguosha->getCard(card_id);
@@ -451,33 +450,6 @@ public:
                 if (effect.from)
                     log.to << effect.from;
                 log.arg = effect.card->objectName();
-                log.arg2 = objectName();
-
-                room->sendLog(log);
-                room->broadcastSkillInvoke(objectName());
-                return true;
-            }
-        } else if (triggerEvent == SlashEffected && TriggerSkill::triggerable(sp_pangtong)) {
-            if (zuixiang.isEmpty())
-                return false;
-
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            bool eff = true;
-            foreach (int card_id, zuixiang) {
-                const Card *c = Sanguosha->getCard(card_id);
-                if (c->getTypeId() == Card::TypeBasic) {
-                    eff = false;
-                    break;
-                }
-            }
-
-            if (!eff) {
-                LogMessage log;
-                log.type = effect.from ? "#ZuiXiang1" : "#ZuiXiang2";
-                log.from = effect.to;
-                if (effect.from)
-                    log.to << effect.from;
-                log.arg = effect.slash->objectName();
                 log.arg2 = objectName();
 
                 room->sendLog(log);

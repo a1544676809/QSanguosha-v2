@@ -215,29 +215,16 @@ class VineSkill : public ArmorSkill
 public:
     VineSkill() : ArmorSkill("vine")
     {
-        events << DamageInflicted << SlashEffected << CardEffected;
+        events << DamageInflicted << CardEffected;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == SlashEffected) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            if (effect.nature == DamageStruct::Normal) {
-                room->setEmotion(player, "armor/vine");
-                LogMessage log;
-                log.from = player;
-                log.type = "#ArmorNullify";
-                log.arg = objectName();
-                log.arg2 = effect.slash->objectName();
-                room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
-
-                effect.to->setFlags("Global_NonSkillNullify");
-                return true;
-            }
-        } else if (triggerEvent == CardEffected) {
+        if (triggerEvent == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.card->isKindOf("SavageAssault") || effect.card->isKindOf("ArcheryAttack") || effect.card->isKindOf("Chuqibuyi")) {
+            if ((effect.card->isKindOf("Slash") && !effect.card->isKindOf("NatureSlash"))
+				|| effect.card->isKindOf("SavageAssault") || effect.card->isKindOf("ArcheryAttack")
+				|| effect.card->isKindOf("Chuqibuyi")) {
                 room->setEmotion(player, "armor/vine");
                 LogMessage log;
                 log.from = player;

@@ -1185,8 +1185,9 @@ public:
     void onDamaged(ServerPlayer *player, const DamageStruct &) const
     {
         Room *room = player->getRoom();
-        int shibei = player->getMark("shibei");
-        if (shibei > 0) {
+        player->addMark("tenyearshibei-Clear");
+		int shibei = player->getMark("tenyearshibei-Clear");
+        if (shibei < 3) {
             room->sendCompulsoryTriggerLog(player, this, shibei == 2 ? 1 : 2);
 
             if (shibei == 1)

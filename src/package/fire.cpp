@@ -302,13 +302,13 @@ class Mengjin : public TriggerSkill
 public:
     Mengjin() :TriggerSkill("mengjin")
     {
-        events << SlashMissed;
+        events << CardOffset;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *pangde, QVariant &data) const
     {
-        SlashEffectStruct effect = data.value<SlashEffectStruct>();
-        if (effect.to->isAlive() && pangde->canDiscard(effect.to, "he")) {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (effect.card->isKindOf("Slash") && effect.to->isAlive() && pangde->canDiscard(effect.to, "he")) {
             if (pangde->askForSkillInvoke(this, data)) {
                 room->broadcastSkillInvoke(objectName());
                 int to_throw = room->askForCardChosen(pangde, effect.to, "he", objectName(), false, Card::MethodDiscard);
