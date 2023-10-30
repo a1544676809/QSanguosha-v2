@@ -500,7 +500,7 @@ sgs.ai_skill_choice.kuangfu_equip = function(self,choices,data)
 			end
 		end
 		if choices:match("1") and who:hasArmorEffect("eight_diagram") and not self:needToThrowArmor(who) then return "1" end
-		if self:hasSkills("jijiu|beige|mingce|weimu|qingcheng",who) and self:doDiscard(who,"e") then
+		if self:hasSkills("jijiu|beige|mingce|weimu|qingcheng",who) and self:doDisCard(who,"e") then
 			if choices:match("2") then return "2" end
 			if choices:match("1") and who:getArmor() and not self:needToThrowArmor(who) then return "1" end
 			if choices:match("3") and (not who:hasSkill("jijiu") or who:getOffensiveHorse():isRed()) then return "3" end
@@ -515,7 +515,7 @@ sgs.ai_skill_choice.kuangfu_equip = function(self,choices,data)
 			elseif card:isKindOf("OffensiveHorse") and choices:match("3") then return "3"
 			end
 		end
-		if self:doDiscard(who,"e") then
+		if self:doDisCard(who,"e") then
 			if choices:match("3") then return "3" end
 			if choices:match("1") then return "1" end
 			if choices:match("2") then return "2" end

@@ -416,11 +416,22 @@ void Card::setSingleTargetCard(bool flag)
         this->single_target = flag;
 }
 
+void Card::addCharTag(QString tag)
+{
+    QStringList flags = property("CharTag").toStringList();
+	flags << tag;
+	setProperty("CharTag", flags);
+}
+
 QString Card::getDescription() const
 {
     QString yingbian = property("YingBianEffects").toString();
-    QString desc = !yingbian.isEmpty() ? "<br />" + Sanguosha->translate(":" + yingbian) : "";
+    QString desc = yingbian.isEmpty() ? "" : "<br />" + Sanguosha->translate(":" + yingbian);
     desc = Sanguosha->translate(":" + objectName()).append(QString("<font color=red><b>%1</b></font>").arg(desc));
+	foreach (QString tag, property("CharTag").toStringList()) {
+		tag = "<br />" + Sanguosha->translate(":" + tag);
+		desc = desc + "<font color=red><b>" + tag + "</b></font>";
+	}
     if (desc.startsWith(":"))
         desc = QString();
     else if (desc.startsWith("[NoAutoRep]"))

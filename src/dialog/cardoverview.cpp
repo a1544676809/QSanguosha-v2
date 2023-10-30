@@ -106,6 +106,9 @@ void CardOverview::addCard(int i, const Card *card)
     QString yingbian = card->property("YingBianEffects").toString();
     if (!yingbian.isEmpty())
         name.append("(").append(Sanguosha->translate(yingbian)).append(")");
+	foreach (QString tag, card->property("CharTag").toStringList()) {
+		name.append("(").append(Sanguosha->translate(tag)).append(")");
+	}
 
     QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
     QString suit_str = Sanguosha->translate(card->getSuitString());

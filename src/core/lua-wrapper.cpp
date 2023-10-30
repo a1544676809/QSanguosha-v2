@@ -31,14 +31,14 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
 QDialog *LuaTriggerSkill::getDialog() const
 {
     if (guhuo_type != "") {
-        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
+        GuhuoDialog *guhuo = GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
                      !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
         return guhuo;
     } else if (juguan_type != "") {
-        JuguanDialog *juguan = JuguanDialog::getInstance(this->objectName(), juguan_type);
+        JuguanDialog *juguan = JuguanDialog::getInstance(objectName(), juguan_type);
         return juguan;
     } else if (tiansuan_type != "") {
-        TiansuanDialog *tiansuan = TiansuanDialog::getInstance(this->objectName(), tiansuan_type);
+        TiansuanDialog *tiansuan = TiansuanDialog::getInstance(objectName(), tiansuan_type);
         return tiansuan;
     }
     return NULL;
@@ -74,14 +74,14 @@ LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, b
 QDialog *LuaViewAsSkill::getDialog() const
 {
     if (guhuo_type != "") {
-        GuhuoDialog *guhuo = GuhuoDialog::getInstance(this->objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
+        GuhuoDialog *guhuo = GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
                              !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
         return guhuo;
     } else if (juguan_type != "") {
-        JuguanDialog *juguan = JuguanDialog::getInstance(this->objectName(), juguan_type);
+        JuguanDialog *juguan = JuguanDialog::getInstance(objectName(), juguan_type);
         return juguan;
     } else if (tiansuan_type != "") {
-        TiansuanDialog *tiansuan = TiansuanDialog::getInstance(this->objectName(), tiansuan_type);
+        TiansuanDialog *tiansuan = TiansuanDialog::getInstance(objectName(), tiansuan_type);
         return tiansuan;
     }
     return NULL;
@@ -266,8 +266,8 @@ LuaBasicCard::LuaBasicCard(Card::Suit suit, int number, const char *obj_name, co
 
 LuaBasicCard *LuaBasicCard::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
     LuaBasicCard *new_card = new LuaBasicCard(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str(), subtype.toStdString().c_str());
     new_card->subtype = subtype;
 
@@ -298,8 +298,8 @@ LuaTrickCard::LuaTrickCard(Card::Suit suit, int number, const char *obj_name, co
 
 LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
     LuaTrickCard *new_card = new LuaTrickCard(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str(), subtype.toStdString().c_str());
     new_card->subclass = subclass;
     new_card->subtype = subtype;
@@ -323,7 +323,7 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
 }
 
 LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name)
-    : Weapon(suit, number, range), filter(0), feasible(0)
+    : Weapon(suit, number, range), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -333,13 +333,14 @@ LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_nam
 
 LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
-    LuaWeapon *new_card = new LuaWeapon(suit, number, this->getRange(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
+    LuaWeapon *new_card = new LuaWeapon(suit, number, getRange(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 
@@ -347,7 +348,7 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
 }
 
 LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Armor(suit, number), filter(0), feasible(0)
+    : Armor(suit, number), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -357,8 +358,8 @@ LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char
 
 LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
     LuaArmor *new_card = new LuaArmor(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
@@ -371,7 +372,7 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
 }
 
 LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : Horse(suit, number, correct), filter(0), feasible(0)
+    : Horse(suit, number, correct), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -381,13 +382,14 @@ LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_nam
 
 LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
-    LuaHorse *new_card = new LuaHorse(suit, number, this->getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
+    LuaHorse *new_card = new LuaHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 
@@ -395,7 +397,7 @@ LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
 }
 
 LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : OffensiveHorse(suit, number, correct), filter(0), feasible(0)
+    : OffensiveHorse(suit, number, correct), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -405,13 +407,14 @@ LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, c
 
 LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
-    LuaOffensiveHorse *new_card = new LuaOffensiveHorse(suit, number, this->getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
+    LuaOffensiveHorse *new_card = new LuaOffensiveHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 
@@ -419,7 +422,7 @@ LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
 }
 
 LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : DefensiveHorse(suit, number, correct), filter(0), feasible(0)
+    : DefensiveHorse(suit, number, correct), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -429,13 +432,14 @@ LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, c
 
 LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
-    LuaDefensiveHorse *new_card = new LuaDefensiveHorse(suit, number, this->getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
+    LuaDefensiveHorse *new_card = new LuaDefensiveHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 
@@ -443,7 +447,7 @@ LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
 }
 
 LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Treasure(suit, number), filter(0), feasible(0)
+    : Treasure(suit, number), filter(0), feasible(0), available(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -453,13 +457,14 @@ LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, cons
 
 LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
 {
-    if (suit == Card::SuitToBeDecided) suit = this->getSuit();
-    if (number == -1) number = this->getNumber();
+    if (suit == Card::SuitToBeDecided) suit = getSuit();
+    if (number == -1) number = getNumber();
     LuaTreasure *new_card = new LuaTreasure(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
 
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 

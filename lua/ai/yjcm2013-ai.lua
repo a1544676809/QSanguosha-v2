@@ -324,7 +324,7 @@ sgs.ai_card_intention.XiansiCard = function(self,card,from,tos)
 	local lord = self.room:getLord()
 	if sgs.ai_role[from:objectName()]=="neutral" and sgs.ai_role[tos[1]:objectName()]=="neutral"
 		and (not tos[2] or sgs.ai_role[tos[2]:objectName()]=="neutral") and lord and not lord:isNude()
-		and self:doDiscard(lord,"he",true) and from:aliveCount()>=4 then
+		and self:doDisCard(lord,"he",true) and from:aliveCount()>=4 then
 		sgs.updateIntention(from,lord,-35)
 		return
 	end
@@ -787,11 +787,11 @@ sgs.ai_skill_use_func.DanshouCard = function(card,use,self)
 				if self.player:canDiscard(p,"he") and not p:isNude() then
 					if self:isFriend(p) then
 						if(self:hasSkills(sgs.lose_equip_skill,p) and not p:getEquips():isEmpty())
-						or (self:needToThrowArmor(p) and p:getArmor()) or self:doDiscard(p,"he") then
+						or (self:needToThrowArmor(p) and p:getArmor()) or self:doDisCard(p,"he") then
 							target = p  break end
 					elseif self:isEnemy(p) then
 						if times==2 and self:needToThrowArmor(p) then continue
-						elseif (self:doDiscard(p,"he") or self:getDangerousCard(p) or self:getValuableCard(p)) then
+						elseif (self:doDisCard(p,"he") or self:getDangerousCard(p) or self:getValuableCard(p)) then
 							target = p  break end
 					end
 				end

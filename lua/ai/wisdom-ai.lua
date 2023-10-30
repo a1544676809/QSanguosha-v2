@@ -556,14 +556,14 @@ sgs.ai_skill_playerchosen.jincui = function(self,targets)
 		self:sort(self.enemies,"handcard")
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:getCards("he"):length()==3
-			  and self:doDiscard(enemy,"he",true,3) then
+			  and self:doDisCard(enemy,"he",true,3) then
 				sgs.jincui_discard = true
 				return enemy
 			end
 		end
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:getCards("he"):length()>=3
-			and self:doDiscard(enemy,"he",true,3)
+			and self:doDisCard(enemy,"he",true,3)
 			and self:hasSkills(sgs.cardneed_skill,enemy)
 			then
 				sgs.jincui_discard = true

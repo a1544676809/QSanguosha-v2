@@ -136,7 +136,7 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 				if use.from:hasSkill("nosqianxi") and use.from:distanceTo(self.player)==1 then return true end
 				if self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()==1 then return true end
 				if (not (self:hasSkills(sgs.masochism_skill) or (self.player:hasSkill("tianxiang") and getKnownCard(self.player,self.player,"heart")>0)) or use.from:hasSkill("jueqing"))
-				and self:doDiscard(use.from,"he") then
+				and self:doDisCard(use.from,"he") then
 					return true
 				end
 			end
@@ -159,10 +159,10 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 			if not self:damageIsEffective(self.player,sgs.DamageStruct_Normal,from) then return false end
 			if use.from:hasSkill("drwushuang") and self.player:getCardCount()==1 and self:hasLoseHandcardEffective() then return true end
 			if sj_num==0 and friend_null<=0 then
-				if self:isEnemy(from) and from:hasSkill("jueqing") then return self:doDiscard(from,"he") end
+				if self:isEnemy(from) and from:hasSkill("jueqing") then return self:doDisCard(from,"he") end
 				if self:isFriend(from) and self.role=="loyalist" and from:isLord() and self.player:getHp()==1 and not from:hasSkill("jueqing") then return true end
 				if (not (self:hasSkills(sgs.masochism_skill) or (self.player:hasSkill("tianxiang") and getKnownCard(self.player,self.player,"heart")>0)) or use.from:hasSkill("jueqing"))
-					and self:doDiscard(use.from,"he") then
+					and self:doDisCard(use.from,"he") then
 					return true
 				end
 			end
@@ -172,27 +172,27 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 				if not self:damageIsEffective(self.player,sgs.DamageStruct_Fire,use.from) then return false end
                 if (self.player:hasArmorEffect("vine") or self.player:getMark("&kuangfeng")>0) and use.from:getHandcardNum()>3
 				and not (use.from:hasSkill("hongyan") and getKnownCard(self.player,self.player,"spade")>0) then
-				return self:doDiscard(use.from,"he")
+				return self:doDisCard(use.from,"he")
 				elseif self.player:isChained() and not self:isGoodChainTarget(self.player,nil,use.from)
 				then
-					return self:doDiscard(use.from,"he")
+					return self:doDisCard(use.from,"he")
 				end
 			elseif (use.card:isKindOf("Snatch") or use.card:isKindOf("Dismantlement"))
 			and self:getCardsNum("Peach")==self.player:getHandcardNum() and not self.player:isKongcheng()
 			then
 				if not self:hasTrickEffective(use.card,self.player) then return false end
-				return self:doDiscard(use.from,"he")
+				return self:doDisCard(use.from,"he")
 			elseif use.card:isKindOf("Duel")
 			then
 				if self:getCardsNum("Slash")==0 or self:getCardsNum("Slash")<getCardsNum("Slash",use.from,self.player)
 				then
 					if not self:hasTrickEffective(use.card,self.player) then return false end
 					if not self:damageIsEffective(self.player,sgs.DamageStruct_Normal,use.from) then return false end
-					return self:doDiscard(use.from,"he")
+					return self:doDisCard(use.from,"he")
 				end
 			elseif use.card:isKindOf("TrickCard") and not use.card:isKindOf("AmazingGrace")
 			then
-				if self:doDiscard(use.from,"he") and self:needToLoseHp(self.player,nil,use.card)
+				if self:doDisCard(use.from,"he") and self:needToLoseHp(self.player,nil,use.card)
 				then
 					return true
 				end
@@ -829,7 +829,7 @@ sgs.ai_skill_invoke.zhiyu = function(self,data)
 			return false
 		elseif self:isEnemy(damage.from) then
 			if manjuan and self.player:isKongcheng() then return false end
-			if self:doDiscard(damage.from,"h") then return false end
+			if self:doDisCard(damage.from,"h") then return false end
 			return true
 		end
 	end

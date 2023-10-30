@@ -300,7 +300,7 @@ end
 
 sgs.ai_skill_choice.zhongjian = function(self,choices,data)
 	if not self.zhongjian_target then return "draw" end
-	if self:isEnemy(self.zhongjian_target) and self:doDiscard(self.zhongjian_target,"he") then return "discard" end
+	if self:isEnemy(self.zhongjian_target) and self:doDisCard(self.zhongjian_target,"he") then return "discard" end
 	if self:isFriend(self.zhongjian_target) and self:needToThrowCard(self.zhongjian_target,"e") then return "discard" end
 	return "draw"
 end
@@ -704,7 +704,7 @@ sgs.ai_skill_playerchosen.mobilejuexiang_discard = function(self,targets)
 	local targets = sgs.QList2Table(targets)
 	self:sort(targets,"defense")
 	for _,p in ipairs(targets)do
-		if not self:isFriend(p) and self:doDiscard(p,"ej") then
+		if not self:isFriend(p) and self:doDisCard(p,"ej") then
 			return p
 		end
 	end
@@ -1002,7 +1002,7 @@ sgs.ai_skill_playerchosen.jiexun = function(self,targets)
 	if use_time>diamond_count then
 		local n = use_time-diamond_count
 		for _,enemy in ipairs(self.enemies)do
-			if hasManjuanEffect(enemy) and self:doDiscard(enemy,"he",false,use_time) then return enemy end
+			if hasManjuanEffect(enemy) and self:doDisCard(enemy,"he",false,use_time) then return enemy end
 			if not second and not self:needToThrowCard(enemy,"he",true) and enemy:getCardCount(true)>=n 
 			and not (enemy:hasSkill("lirang") and self:findFriendsByType(sgs.Friend_Draw,enemy)) then
 				second = enemy

@@ -2872,7 +2872,7 @@
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="448"/>
         <source>Disciples dressed in blue, my heart worries for you. You are the cause, of this song without pause &lt;br/&gt;&quot;A Short Song&quot; by Cao Cao</source>
-        <translation>青青子衿　悠悠我心　但为君故　沉吟至今&lt;br/&gt;曹操 《短歌行》</translation>
+        <translation>青青子衿　悠悠我心　但为君故　沉吟至今</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="457"/>

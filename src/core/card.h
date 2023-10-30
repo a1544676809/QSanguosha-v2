@@ -88,6 +88,7 @@ public:
     QString getName() const;
     QString getSkillName(bool removePrefix = true) const;
     virtual void setSkillName(const QString &skill_name);
+    virtual void addCharTag(QString tag);
     QString getDescription() const;
     virtual bool isGift() const;
     virtual void setGift(bool flag);

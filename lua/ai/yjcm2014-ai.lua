@@ -818,7 +818,7 @@ sgs.ai_skill_playerchosen.youdi = function(self,targets)
 	self:sort(self.enemies,"defense")
 	self.enemies = sgs.reverse(self.enemies)
 	for _,enemy in ipairs(self.enemies)do
-		if self:doDiscard(enemy,"he") then
+		if self:doDisCard(enemy,"he") then
 			if (valuable and enemy:canDiscard(self.player,valuable)) or (dangerous and enemy:canDiscard(self.player,dangerous)) then
 				if (self:getValuableCard(enemy) or self:getDangerousCard(enemy)) and sgs.getDefense(enemy)>8 then return enemy end
 			elseif not enemy:isNude() then return enemy
