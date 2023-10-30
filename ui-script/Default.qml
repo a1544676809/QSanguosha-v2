@@ -65,7 +65,7 @@ Item {
 			x:-103
 			y:sceneHeight*0.4-470
             fillMode:Image.PreserveAspectFit
-            source:"../image/fullskin/generals/mvp7.png"
+            source:"../image/fullskin/generals/broadcast.png"
             scale:1.7
         }
     }

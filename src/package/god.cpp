@@ -3899,7 +3899,6 @@ public:
     }
 };
 
-
 class Shencai : public TriggerSkill
 {
 public:
@@ -4040,7 +4039,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("xunshi") && !card->isRed() && !card->isBlack())
+        if (from->hasSkill("xunshi") && card->getSuit()>5)
             return 1000;
         else
             return 0;
@@ -4048,7 +4047,7 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("xunshi") && !card->isRed() && !card->isBlack())
+        if (from->hasSkill("xunshi") && card->getSuit()>5)
             return 1000;
         else
             return 0;
@@ -4067,8 +4066,7 @@ public:
     {
         if (!player->hasSkill("xunshi")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard")) return false;
-        if (use.card->isRed() || use.card->isBlack()) return false;
+        if (use.card->isKindOf("SkillCard")||use.card->getSuit()<6) return false;
 
         if (event == CardFinished) {
             int mark = player->getMark("SkillDescriptionArg1_shencai");
@@ -4414,11 +4412,11 @@ public:
             if (areas.length() < 3) {
                 QStringList choices;
                 if (!areas.contains("sdatyfengtian"))
-                    choices << "fengtian";
+                    choices << "sdatyfengtian";
                 if (!areas.contains("sdatyqingqu"))
-                    choices << "qingqu";
+                    choices << "sdatyqingqu";
                 if (!areas.contains("sdatyjunshan"))
-                    choices << "junshan";
+                    choices << "sdatyjunshan";
                 if (choices.isEmpty()) return false;
 
                 QString choice = room->askForChoice(player, objectName(), choices.join("+"));
@@ -4428,20 +4426,13 @@ public:
                 log.arg = "xianjin:" + choice;
                 room->sendLog(log);
 
-                areas << "sdaty" + choice;
-                choices.clear();
+                areas << choice;
 
-                if (areas.contains("sdatyfengtian"))
-                    choices << "sdatyfengtian";
-                if (areas.contains("sdatyqingqu"))
-                    choices << "sdatyqingqu";
-                if (areas.contains("sdatyjunshan"))
-                    choices << "sdatyjunshan";
-                mark = "&" + choices.join("+") + "+#tuoyu";
+                mark = "&" + areas.join("+") + "+#tuoyu";
 
                 foreach (QString mark, player->getMarkNames()) {
-                    if (!mark.endsWith("+#tuoyu") || player->getMark(mark) <= 0) continue;
-                    room->setPlayerMark(player, mark, 0);
+                    if (mark.endsWith("+#tuoyu"))
+						room->setPlayerMark(player, mark, 0);
                 }
                 room->setPlayerMark(player, mark, 1);
             }
