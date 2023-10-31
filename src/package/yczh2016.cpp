@@ -1245,7 +1245,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard") || !use.card->hasFlag(objectName())) return false;
 
-        room->broadcastSkillInvoke(objectName());
+        //room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(zhangrang, objectName());
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
