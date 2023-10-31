@@ -661,7 +661,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
         pindian_struct->from_card = room->askForPindian(this, this, target, reason);
     }
 
-    if (!pindian_struct->from_card || pindian_struct->to_card) return NULL;
+    if (!pindian_struct->from_card || !pindian_struct->to_card) return NULL;
 
     pindian_struct->from_number = pindian_struct->from_card->getNumber();
     pindian_struct->to_number = pindian_struct->to_card->getNumber();
