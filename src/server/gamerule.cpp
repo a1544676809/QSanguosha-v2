@@ -20,7 +20,7 @@ GameRule::GameRule(QObject *)
     events << GameReady << TurnStart << EventPhaseStart
         << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
         << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffect << CardEffected
-        << PreCardResponded << CardResponded
+        << CardResponded
         << TrickCardCanceling
         << HpChanged
         << EventLoseSkill << EventAcquireSkill
@@ -735,8 +735,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (use.card->isKindOf("Slash"))
             use.from->tag.remove("Jink_" + use.card->toString());
         break;
-    }
-    case PreCardResponded: {/*
+    }/*
+    case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
         if (!resp.m_isRetrial) {
             room->setEmotion(player, resp.m_card->objectName());
@@ -747,10 +747,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 player->broadcastSkillInvoke(resp.m_card->objectName());
             } else
                 player->broadcastSkillInvoke(resp.m_card);
-        }*/
+        }
 
         break;
-    }
+    }*/
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
         if (!resp.m_isRetrial) {

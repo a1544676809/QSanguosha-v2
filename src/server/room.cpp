@@ -136,22 +136,22 @@ QList<ServerPlayer *> Room::getPlayers() const
 
 QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 {
-    //QList<ServerPlayer *> count_players = m_players;
+    QList<ServerPlayer *> count_players = m_players;
 	
-    if (!current) return m_players;
+    if (!current) return count_players;
 
-    int index = m_players.indexOf(current);
-    if (index < 0) return m_players;
+    int index = count_players.indexOf(current);
+    if (index < 0) return count_players;
 
     QList<ServerPlayer *> all_players;
 	
-    for (int i = index; i < m_players.length(); i++) {
-        if (include_dead || m_players[i]->isAlive())
-            all_players << m_players[i];
+    for (int i = index; i < count_players.length(); i++) {
+        if (include_dead || count_players[i]->isAlive())
+            all_players << count_players[i];
     }
     for (int i = 0; i < index; i++) {
-        if (include_dead || m_players[i]->isAlive())
-            all_players << m_players[i];
+        if (include_dead || count_players[i]->isAlive())
+            all_players << count_players[i];
     }
 
     if (current->getPhase() == Player::NotActive) {
@@ -164,13 +164,9 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 
 QList<ServerPlayer *> Room::getOtherPlayers(ServerPlayer *except, bool include_dead) const
 {
-    QList<ServerPlayer *> other_players = m_alivePlayers;
-    if (include_dead) other_players = m_players;
-	
+    QList<ServerPlayer *> other_players = getAllPlayers(include_dead);	
     if (except && other_players.contains(except))
         other_players.removeOne(except);
-    if (!other_players.isEmpty())
-        qSort(other_players.begin(), other_players.end(), ServerPlayer::CompareByActionOrder);
     return other_players;
 }
 
@@ -1661,7 +1657,17 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index,
     Card::HandlingMethod method, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
+    CardUseStruct card_use = askForUseCardStruct(player, pattern, prompt, notice_index, method, addHistory, who, whocard, flag);
+	if (card_use.card) return card_use.card;
+    return NULL;
+}
+
+CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index,
+    Card::HandlingMethod method, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
+{
     Q_ASSERT(method != Card::MethodResponse);
+
+    if (!player) return CardUseStruct();
 
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
@@ -1669,13 +1675,12 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
     _m_roomState.setCurrentCardUsePattern(pattern);
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	
-    CardUseStruct card_use;
-	card_use.from = player;
-    card_use.whocard = whocard;
-    card_use.who = who;
 	int n = 0;
 	while (n < 9 && player->isAlive()) {
-		card_use.card = NULL;
+		CardUseStruct card_use;
+		card_use.from = player;
+		card_use.whocard = whocard;
+		card_use.who = who;
 		AI *ai = player->getAI();
 		if (ai) {
 			QString answer = ai->askForUseCard(pattern, prompt, method);
@@ -1700,7 +1705,7 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
 		if (card_use.card && card_use.isValid(pattern)) {
 			QVariant decisionData = QVariant::fromValue(card_use);
 			thread->trigger(ChoiceMade, this, player, decisionData);
-			if (useCard(card_use, addHistory)) return card_use.card;
+			if (useCard(card_use, addHistory)) return card_use;
 		} else {
 			QVariant decisionData = QVariant::fromValue("cardUsed:" + pattern + ":" + prompt + ":nil");
 			thread->trigger(ChoiceMade, this, player, decisionData);
@@ -1708,98 +1713,15 @@ const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, co
 		}
 		n++;
 	}
-    return NULL;
-}
-
-CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index,
-    Card::HandlingMethod method, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
-{
-    Q_ASSERT(method != Card::MethodResponse);
-
-    if (!player) return CardUseStruct();
-
-    tryPause();
-    notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
-
-    _m_roomState.setCurrentCardUsePattern(pattern);
-    _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
-    CardUseStruct card_use;
-
-    card_use.whocard = whocard;
-    card_use.who = who;
-
-    bool isCardUsed = false;
-    AI *ai = player->getAI();
-    if (ai) {
-        QString answer = ai->askForUseCard(pattern, prompt, method);
-        if (answer != ".") {
-            isCardUsed = true;
-            card_use.from = player;
-            card_use.parse(answer, this);
-            if (!flag.isEmpty())
-                setCardFlag(card_use.card, flag);
-            thread->delay();
-        }
-    } else {
-        JsonArray ask_str;
-        ask_str << pattern;
-        ask_str << prompt;
-        ask_str << int(method);
-        ask_str << notice_index;
-        bool success = doRequest(player, S_COMMAND_RESPONSE_CARD, ask_str, true);
-        if (success) {
-            const QVariant &clientReply = player->getClientReply();
-            isCardUsed = !clientReply.isNull();
-            if (isCardUsed && card_use.tryParse(clientReply, this)) {
-                card_use.from = player;
-                if (!flag.isEmpty())
-                    setCardFlag(card_use.card, flag);
-            }
-        }
-    }
-    if (isCardUsed && card_use.isValid(pattern)) {
-        QVariant decisionData = QVariant::fromValue(card_use);
-        thread->trigger(ChoiceMade, this, player, decisionData);
-        if (!useCard(card_use, addHistory))
-            return askForUseCardStruct(player, pattern, prompt, notice_index, method, addHistory, who, whocard, flag);
-        return card_use;
-    } else {
-        QVariant decisionData = QVariant::fromValue("cardUsed:" + pattern + ":" + prompt + ":nil");
-        thread->trigger(ChoiceMade, this, player, decisionData);
-    }
-
     return CardUseStruct();
 }
 
 const Card *Room::askForUseSlashTo(ServerPlayer *slasher, QList<ServerPlayer *> victims, const QString &prompt,
     bool distance_limit, bool disable_extra, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
-    Q_ASSERT(!victims.isEmpty());
-
-    // The realization of this function in the Slash::onUse and Slash::targetFilter.
-    setPlayerFlag(slasher, "slashTargetFix");
-    if (!distance_limit)
-        setPlayerFlag(slasher, "slashNoDistanceLimit");
-    if (disable_extra)
-        setPlayerFlag(slasher, "slashDisableExtraTarget");
-    if (victims.length() == 1)
-        setPlayerFlag(slasher, "slashTargetFixToOne");
-    foreach(ServerPlayer *victim, victims)
-        setPlayerFlag(victim, "SlashAssignee");
-
-    const Card *slash = askForUseCard(slasher, "slash", prompt, -1, Card::MethodUse, addHistory, who, whocard, flag);
-    if (slash == NULL) {
-        setPlayerFlag(slasher, "-slashTargetFix");
-        setPlayerFlag(slasher, "-slashTargetFixToOne");
-        foreach(ServerPlayer *victim, victims)
-            setPlayerFlag(victim, "-SlashAssignee");
-        if (slasher->hasFlag("slashNoDistanceLimit"))
-            setPlayerFlag(slasher, "-slashNoDistanceLimit");
-        if (slasher->hasFlag("slashDisableExtraTarget"))
-            setPlayerFlag(slasher, "-slashDisableExtraTarget");
-    }
-
-    return slash;
+	CardUseStruct use = askForUseSlashToStruct(slasher, victims, prompt, distance_limit, disable_extra, addHistory, who, whocard, flag);
+	if (use.card) return use.card;
+    return NULL;
 }
 
 const Card *Room::askForUseSlashTo(ServerPlayer *slasher, ServerPlayer *victim, const QString &prompt,
@@ -3438,7 +3360,7 @@ void Room::run()
 
 	QStringList Zhinang;
 	Zhinang << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
-			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";
+			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 	foreach (QString c_name, Zhinang) {
 		Sanguosha->setZhinangCard(c_name);
 	}
@@ -3971,7 +3893,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
     }
 
     try {
-        if (card_use.card->getRealCard() == card) {
+        if (card_use.card->getRealCard() == card) {/*改到即将移入延时锦囊区再视为
             if (card->isKindOf("DelayedTrick") && card->isVirtualCard() && card->subcardsLength() == 1) {
                 Card *trick = Sanguosha->cloneCard(card);
                 Q_ASSERT(trick != NULL);
@@ -3981,7 +3903,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
                 card_use.card = wrapped;
 				wrapped->onUse(this, card_use);
                 return true;
-            }
+            }*/
             if (card_use.card->isKindOf("Slash") && add_history && slash_count > 0)
                 card_use.from->setFlags("Global_MoreSlashInOneTurn");
             if (!card_use.card->isVirtualCard()) {

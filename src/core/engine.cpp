@@ -201,8 +201,6 @@ Engine::Engine(bool isManualMode)
     lua = CreateLuaState();
     if (!DoLuaScript(lua, "lua/config.lua")) exit(1);
 
-
-
     QStringList stringlist_sp_convert = GetConfigFromLuaState(lua, "convert_pairs").toStringList();
     foreach (QString cv_pair, stringlist_sp_convert) {
         QStringList pairs = cv_pair.split("->");
@@ -835,8 +833,7 @@ const Card *Engine::getEngineCard(int cardId) const
 
 Card *Engine::cloneCard(const Card *card) const
 {
-    QString name = card->getClassName();
-    Card *result = cloneCard(name, card->getSuit(), card->getNumber(), card->getFlags());
+    Card *result = cloneCard(card->getClassName(), card->getSuit(), card->getNumber(), card->getFlags());
     if (result == NULL) return NULL;
     result->setId(card->getEffectiveId());
     result->setSkillName(card->getSkillName(false));

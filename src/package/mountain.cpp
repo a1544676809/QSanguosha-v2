@@ -87,7 +87,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         room->setTag(tag, QVariant::fromValue(from));
         ServerPlayer *to = room->askForPlayerChosen(zhanghe, tos, m_skillName, "@qiaobian-to:::" + card->objectName());
         if (to){
-			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, zhanghe->objectName(), to->objectName());
+			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, from->objectName(), to->objectName());
             room->moveCardTo(card, from, to, place,
             CardMoveReason(CardMoveReason::S_REASON_TRANSFER,
             zhanghe->objectName(), m_skillName, QString()));
