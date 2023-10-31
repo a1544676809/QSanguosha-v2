@@ -3420,9 +3420,10 @@ public:
             if (mark <= 0) return false;
             QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
             if (targets.isEmpty()) return false;
-
+            player->tag["fanyinData"] = data;
             QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, "fanyin", 0,
                                      mark, QString("@fanyin-extra:%1::%2").arg(use.card->objectName()).arg(mark), true);
+            player->tag.remove("fanyinData");
             if (adds.isEmpty()) return false;
             LogMessage log;
             log.type = "#QiaoshuiAdd";

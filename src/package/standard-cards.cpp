@@ -998,11 +998,10 @@ void Collateral::onUse(Room *room, const CardUseStruct &card_use) const
     CardUseStruct new_use = card_use;
 	int n = 1;
     foreach (ServerPlayer *p, card_use.to) {
-		if (n%2==1){
+		if (n%2==1)
 			p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
-		} else {
+		else 
 			new_use.to.removeOne(p);
-		}
 		n++;
 	}
     SingleTargetTrick::onUse(room, new_use);
@@ -1018,37 +1017,19 @@ bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *vi
 
 void Collateral::onEffect(const CardEffectStruct &effect) const
 {
-    ServerPlayer *source = effect.from;
-    Room *room = source->getRoom();
-    ServerPlayer *killer = effect.to;
+    Room *room = effect.from->getRoom();
     ServerPlayer *victim = effect.to->tag["collateralVictim"].value<ServerPlayer *>();
     effect.to->tag.remove("collateralVictim");
-    //if (!victim) return;
-    WrappedCard *weapon = killer->getWeapon();
 
-    if (effect.no_respond || !victim) {
-        if (source->isAlive() && killer->isAlive() && killer->getWeapon())
-            source->obtainCard(weapon);
+    if (effect.no_respond || !victim || victim->isDead()) {
+        if (effect.from->isAlive() && effect.to->getWeapon())
+            effect.from->obtainCard(effect.to->getWeapon());
     } else {
-        QString prompt = QString("collateral-slash:%1:%2").arg(victim->objectName()).arg(source->objectName());
+        QString prompt = QString("collateral-slash:%1:%2").arg(victim->objectName()).arg(effect.from->objectName());
 
-        if (victim->isDead()) {
-            if (source->isAlive() && killer->isAlive() && killer->getWeapon())
-                source->obtainCard(weapon);
-        } else if (source->isDead()) {
-            if (killer->isAlive())
-                doCollateral(room, killer, victim, prompt, source);
-        } else {
-            if (killer->isDead()) {
-                ; // do nothing
-            } else if (!killer->getWeapon()) {
-                doCollateral(room, killer, victim, prompt, source);
-            } else {
-                if (!doCollateral(room, killer, victim, prompt, source)) {
-                    if (killer->getWeapon())
-                        source->obtainCard(weapon);
-                }
-            }
+        if (!effect.to->isAlive() || !doCollateral(room, effect.to, victim, prompt, effect.from)) {
+            if (effect.from->isAlive() && effect.to->getWeapon())
+                effect.from->obtainCard(effect.to->getWeapon());
         }
     }
 }
