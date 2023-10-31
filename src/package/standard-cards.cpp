@@ -1424,7 +1424,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (effect.card->isBlack()) {
+        if (effect.card->isKindOf("Slash")&&effect.card->isBlack()) {
             LogMessage log;
             log.type = "#ArmorNullify";
             log.from = player;
