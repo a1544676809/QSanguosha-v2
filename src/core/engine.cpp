@@ -586,6 +586,21 @@ QList<const Package *> Engine::getPackages() const
     return findChildren<const Package *>();
 }
 
+QStringList Engine::getZhinangCards() const
+{
+    return ZhinangCards;
+}
+
+void Engine::setZhinangCard(QString flag)
+{
+    if (flag.startsWith("-")){
+		QString tag = tag.mid(1);
+		if (ZhinangCards.contains(tag))
+			ZhinangCards.removeOne(tag);
+	}else if (!ZhinangCards.contains(flag))
+		ZhinangCards << flag;
+}
+
 QString Engine::translate(const QString &to_translate) const
 {
     QStringList list = to_translate.split("\\");

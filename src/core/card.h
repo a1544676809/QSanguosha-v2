@@ -141,6 +141,7 @@ public:
     virtual void setDamageCard(bool flag);
     virtual bool isSingleTargetCard() const;
     virtual void setSingleTargetCard(bool flag);
+    virtual bool isZhinangCard() const;
 
     // card target selection
     virtual bool targetFixed() const;

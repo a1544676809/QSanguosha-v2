@@ -1018,6 +1018,7 @@ public:
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     virtual void onEffect(const CardEffectStruct &effect) const;
     virtual bool isCancelable(const CardEffectStruct &effect) const;
+    virtual bool isZhinangCard() const;
 
     virtual bool isKindOf(const char *cardType) const;
     virtual QStringList getFlags() const;
@@ -1135,6 +1136,8 @@ public:
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);
     QStringList getBanPackages() const;
+    QStringList getZhinangCards() const;
+    void setZhinangCard(QString flag);
     Card *cloneCard(const Card *card) const;
     Card *cloneCard(const char *name, Card::Suit suit = Card::SuitToBeDecided, int number = -1, QStringList flags = QStringList()) const;
     SkillCard *cloneSkillCard(const char *name) const;

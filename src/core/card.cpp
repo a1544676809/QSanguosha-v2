@@ -416,6 +416,15 @@ void Card::setSingleTargetCard(bool flag)
         this->single_target = flag;
 }
 
+bool Card::isZhinangCard() const
+{
+    foreach (QString name, Sanguosha->getZhinangCards()) {
+		if (getClassName().startsWith(name))
+			return true;
+	}
+    return false;
+}
+
 void Card::addCharTag(QString tag)
 {
     QStringList flags = property("CharTag").toStringList();

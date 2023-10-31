@@ -136,22 +136,22 @@ QList<ServerPlayer *> Room::getPlayers() const
 
 QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 {
-    QList<ServerPlayer *> count_players = m_players;
+    //QList<ServerPlayer *> count_players = m_players;
 	
-    if (!current) return count_players;
+    if (!current) return m_players;
 
-    int index = count_players.indexOf(current);
-    if (index < 0) return count_players;
+    int index = m_players.indexOf(current);
+    if (index < 0) return m_players;
 
     QList<ServerPlayer *> all_players;
 	
-    for (int i = index; i < count_players.length(); i++) {
-        if (include_dead || count_players[i]->isAlive())
-            all_players << count_players[i];
+    for (int i = index; i < m_players.length(); i++) {
+        if (include_dead || m_players[i]->isAlive())
+            all_players << m_players[i];
     }
     for (int i = 0; i < index; i++) {
-        if (include_dead || count_players[i]->isAlive())
-            all_players << count_players[i];
+        if (include_dead || m_players[i]->isAlive())
+            all_players << m_players[i];
     }
 
     if (current->getPhase() == Player::NotActive) {
@@ -165,8 +165,7 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 QList<ServerPlayer *> Room::getOtherPlayers(ServerPlayer *except, bool include_dead) const
 {
     QList<ServerPlayer *> other_players = m_alivePlayers;
-    if (include_dead)
-        other_players = getAllPlayers(true);
+    if (include_dead) other_players = m_players;
 	
     if (except && other_players.contains(except))
         other_players.removeOne(except);
@@ -266,15 +265,12 @@ ServerPlayer *Room::getCurrentDyingPlayer() const
 {
     QStringList currentdying = getTag("CurrentDying").toStringList();
     if (currentdying.isEmpty()) return NULL;
-    QString dyingobj = currentdying.last();
-    ServerPlayer *who = NULL;
     foreach (ServerPlayer *p, m_alivePlayers) {
-        if (p->objectName() == dyingobj) {
-            who = p;
-            break;
+        if (p->objectName() == currentdying.last()) {
+            return p;
         }
     }
-    return who;
+    return NULL;
 }
 
 ServerPlayer *Room::getCardUser(const Card *card) const
@@ -3440,6 +3436,12 @@ void Room::run()
     using_countdown = false;
 #endif
 
+	QStringList Zhinang;
+	Zhinang << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
+			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";
+	foreach (QString c_name, Zhinang) {
+		Sanguosha->setZhinangCard(c_name);
+	}
     if (using_countdown) {
         for (int i = Config.CountDownSeconds; i >= 0; i--) {
             doBroadcastNotify(S_COMMAND_START_IN_X_SECONDS, i);

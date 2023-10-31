@@ -38,6 +38,8 @@ public:
     void addBanPackage(const QString &package_name);
     QList<const Package *> getPackages() const;
     QStringList getBanPackages() const;
+    QStringList getZhinangCards() const;
+    void setZhinangCard(QString flag);
     Card *cloneCard(const Card *card) const;
     Card *cloneCard(const QString &name, Card::Suit suit = Card::SuitToBeDecided, int number = -1, const QStringList &flags = QStringList()) const;
     SkillCard *cloneSkillCard(const QString &name) const;
@@ -194,6 +196,7 @@ private:
     QStringList removed_hidden_generals;
     QStringList extra_default_lords;
     QStringList removed_default_lords;
+    QStringList ZhinangCards;
 #ifdef LOGNETWORK
 signals:
 	void logNetworkMessage(QString);
