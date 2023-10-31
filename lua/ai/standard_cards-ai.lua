@@ -1664,30 +1664,20 @@ function SmartAI:useCardDuel(duel,use)
 			then return end
 		end
 	end
-	local cmp = function(a,b)
-		local v1 = 0
-		if a
-		then
-			v1 = getCardsNum("Slash",a,self.player)+a:getHp()
-			if not self:isWeak(a) and a:hasSkill("jianxiong") and not hasJueqingEffect(self.player,a) then v1 = v1+10 end
-			if self:needToLoseHp(a,nil,duel) then v1 = v1+15 end
-			if self:hasSkills(sgs.masochism_skill,a) then v1 = v1+5 end
-			if not self:isWeak(a) and a:hasSkill("jiang") then v1 = v1+5 end
-			if a:hasLordSkill("jijiang") then v1 = v1+self:JijiangSlash(a)*2 end
-		end
-		local v2 = 0
-		if b
-		then
-			v2 = getCardsNum("Slash",b,self.player)+b:getHp()
-			if not self:isWeak(b) and b:hasSkill("jianxiong") and not hasJueqingEffect(self.player,b) then v2 = v2+10 end
-			if self:needToLoseHp(b,nil,duel) then v2 = v2+15 end
-			if self:hasSkills(sgs.masochism_skill,b) then v2 = v2+5 end
-			if not self:isWeak(b) and b:hasSkill("jiang") then v2 = v2+5 end
-			if b:hasLordSkill("jijiang") then v2 = v2+self:JijiangSlash(b)*2 end
-		end
-		return v1<v2 or v1==v2 and sgs.getDefense(a)<sgs.getDefense(b)
+	local bcv = {}
+	for _,p in ipairs(self.enemies)do
+		local v1 = getCardsNum("Slash",p,self.player)+p:getHp()
+		if not self:isWeak(p) and p:hasSkill("jianxiong") and not hasJueqingEffect(self.player,p) then v1 = v1+10 end
+		if self:needToLoseHp(p,nil,duel) then v1 = v1+15 end
+		if self:hasSkills(sgs.masochism_skill,p) then v1 = v1+5 end
+		if not self:isWeak(p) and p:hasSkill("jiang") then v1 = v1+5 end
+		if p:hasLordSkill("jijiang") then v1 = v1+self:JijiangSlash(p)*2 end
+		bcv[p:objectName()] = v1
 	end
-	table.sort(self.enemies,cmp)
+	local function compare_func(a,b)
+		return bcv[a:objectName()]>bcv[b:objectName()]
+	end
+	table.sort(self.enemies,compare_func)
 	for _,enemy in sgs.list(self.enemies)do
 		if isCurrent(use.current_targets,enemy) then continue end
 		if use.to and not use.to:contains(enemy) and CanToCard(duel,self.player,enemy)
@@ -2170,16 +2160,14 @@ function SmartAI:useCardCollateral(card,use)
 					for _,enemy in ipairs(toList)do
 						if fromList[i]:canSlash(enemy)
 						and fromList[i]:inMyAttackRange(enemy)
+						and use.to
 						then
 							self.player:setFlags("needCrossbow")
 							use.card = card
-							if use.to
-							then
-								use.to:append(fromList[i])
-								use.to:append(enemy)
-								if use.to:length()>extraTarget
-								then return end
-							end
+							use.to:append(fromList[i])
+							use.to:append(enemy)
+							if use.to:length()>extraTarget
+							then return end
 							break
 						end
 					end
@@ -2224,15 +2212,13 @@ function SmartAI:useCardCollateral(card,use)
 				then final_enemy = friend end
 			end
 			if final_enemy
+			and use.to
 			then
 				use.card = card
-				if use.to
-				then
-					use.to:append(enemy)
-					use.to:append(final_enemy)
-					if use.to:length()>extraTarget
-					then return end
-				end
+				use.to:append(enemy)
+				use.to:append(final_enemy)
+				if use.to:length()>extraTarget
+				then return end
 			end
 		end
 	end
@@ -2245,15 +2231,13 @@ function SmartAI:useCardCollateral(card,use)
 				and self:objectiveLevel(enemy)>2
 				and friend:inMyAttackRange(enemy)
 				and self:isGoodTarget(enemy,self.enemies)
+				and use.to
 				then
 					use.card = card
-					if use.to
-					then
-						use.to:append(friend)
-						use.to:append(enemy)
-						if use.to:length()>extraTarget
-						then return end
-					end
+					use.to:append(friend)
+					use.to:append(enemy)
+					if use.to:length()>extraTarget
+					then return end
 					break
 				end
 			end
@@ -2268,15 +2252,13 @@ function SmartAI:useCardCollateral(card,use)
 			for _,enemy in ipairs(toList)do
 				if friend:canSlash(enemy)
 				and friend:inMyAttackRange(enemy)
+				and use.to
 				then
 					use.card = card
-					if use.to
-					then
-						use.to:append(friend)
-						use.to:append(enemy)
-						if use.to:length()>extraTarget
-						then return end
-					end
+					use.to:append(friend)
+					use.to:append(enemy)
+					if use.to:length()>extraTarget
+					then return end
 					break
 				end
 			end
@@ -2410,7 +2392,7 @@ function SmartAI:playerGetRound(player,source)
 end
 
 function SmartAI:useCardIndulgence(card,use)
-	if #self.enemies<1 then return end
+	if #self.enemies<1 and self.player:getHandcardNum()-#self.toUse-self.player:getMaxCards()<1 then return end
 	local zhanghe = self.room:findPlayerBySkillName("qiaobian")
 	local zhanghe_seat = zhanghe and zhanghe:faceUp() and not zhanghe:isKongcheng() and not self:isFriend(zhanghe) and zhanghe:getSeat()
 	local sb_daqiao = self.room:findPlayerBySkillName("yanxiao")
@@ -2453,7 +2435,20 @@ function SmartAI:useCardIndulgence(card,use)
 		then
 			use.card = card
 			use.to:append(ep)
-			break
+			return
+		end
+	end
+	local aps = self.room:getOtherPlayers(self.player)
+	aps = sgs.QList2Table(aps)
+	table.sort(aps,cmp)
+	for _,ep in sgs.list(aps)do
+		if CanToCard(card,self.player,ep)
+		and getvalue(ep)>-100 and use.to
+		and not self:isFriend(ep)
+		then
+			use.card = card
+			use.to:append(ep)
+			return
 		end
 	end
 end

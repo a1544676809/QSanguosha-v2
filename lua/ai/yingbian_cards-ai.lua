@@ -403,7 +403,7 @@ end
 
 sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
 	local use = self.player:getTag("yb_zhuzhan2_data"):toCardUse()
-	if not use or use.card then return nil end
+	if type(use.card)~="userdata" then return nil end
 	local tos = self:sort(targets,"hp")
 	local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
 	if use.card:isKindOf("Peach")

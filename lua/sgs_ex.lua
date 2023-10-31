@@ -901,6 +901,7 @@ function sgs.CreateEquipCard(spec)
 			end
 		end
 	end
+	card.available = spec.available
 	card.on_install = spec.on_install
 	card.on_uninstall = spec.on_uninstall
 	

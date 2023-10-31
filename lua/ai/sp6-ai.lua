@@ -861,7 +861,7 @@ end
 
 sgs.ai_skill_playerschosen.fanyin = function(self,players,x,n)
 	local tos = {}
-	self.player:setTag("yb_zhuzhan2_data",sgs.filterData[sgs.PreCardUsed])
+	self.player:setTag("yb_zhuzhan2_data",self.player:getTag("fanyinData"))
 	while true do
 		local to = sgs.ai_skill_playerchosen.yb_zhuzhan2(self,players)
 		if to and #tos<x

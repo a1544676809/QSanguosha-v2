@@ -900,84 +900,66 @@ function SmartAI:sort(players,key,anti)
     if type(players)~="table" then players = sgs.QList2Table(players) end
 	if #players<2 then return players end
 --	local function result()
-		local func = sgs.ai_compare_funcs[key]
+		local func = function(a)
+			return sgs.getDefenseSlash(a,self)
+		end
 		if key=="hp"
 		then
-			func = function(a,b)
-				local c1 = a:getHp()+a:getHujia()
-				local c2 = b:getHp()+b:getHujia()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getHp()+a:getHujia()
 			end
 		elseif key=="HP"
 		then
-			func = function(a,b)
-				local c1 = a:getHp()
-				local c2 = b:getHp()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getHp()
 			end
 		elseif key=="handcard"
 		then
-			func = function(a,b)
-				local c1 = a:getHandcardNum()
-				local c2 = b:getHandcardNum()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getHandcardNum()
 			end
 		elseif key=="card"
 		then
-			func = function(a,b)
-				local c1 = a:getCardCount()
-				local c2 = b:getCardCount()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getCardCount()
 			end
 		elseif key=="handcard_defense"
 		then
-			func = function(a,b)
-				local c1 = a:getHandcardNum()
-				local c2 = b:getHandcardNum()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getHandcardNum()
 			end
 		elseif key=="equip"
 		then
-			func = function(a,b)
-				local c1 = a:getEquips():length()
-				local c2 = b:getEquips():length()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getEquips():length()
 			end
 		elseif key=="maxhp"
 		then
-			func = function(a,b)
-				local c1 = a:getMaxHp()
-				local c2 = b:getMaxHp()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getMaxHp()
 			end
 		elseif key=="maxcards"
 		then
-			func = function(a,b)
-				local c1 = a:getMaxCards()
-				local c2 = b:getMaxCards()
-				if c1==c2
-				then
-					c1 = a:getHp()
-					c2 = b:getHp()
-				end
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getMaxCards()
 			end
 		elseif key=="skill"
 		then
-			func = function(a,b)
-				local c1 = a:getSkillList():length()
-				local c2 = b:getSkillList():length()
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
-			end
-		elseif func==nil
-		then
-			func = function(a,b)
-				local c1 = sgs.getDefenseSlash(a,self)
-				local c2 = sgs.getDefenseSlash(b,self)
-				return c1<c2 or c1==c2 and sgs.ai_compare_funcs.chaofeng(a,b)
+			func = function(a)
+				return a:getSkillList():length()
 			end
 		end
-		table.sort(players,func)
+		local bcv = {}
+		for _,p in ipairs(players)do
+			bcv[p:objectName()] = func(p)
+		end
+		local function compare_func(a,b)
+			local va = bcv[a:objectName()]
+			local vb = bcv[b:objectName()]
+			if va==vb then return sgs.ai_compare_funcs.chaofeng(a,b) end
+			return va>vb
+		end
+		table.sort(players,compare_func)
 --	end
 --	pcall(result)
     if anti then players = sgs.reverse(players) end
@@ -4109,10 +4091,10 @@ function SmartAI:getTurnUse()
 		local cn = c:isKindOf("Slash") and "Slash" or c:getClassName()
 		useNum[cn] = useNum[cn] or 0
 		if c:getTypeId()<1 or canMethodUse(c,cn)
-		then
+		then--[[
 				local file = io.open("lua/ai/cstring", "w")
 				file:write(c:objectName()..c:toString())
-				file:close()
+				file:close()--]]
 			if self:aiUseCard(c,{to=sgs.SPlayerList()}).card
 			then
 				table.insert(turnUse,c)
@@ -4122,10 +4104,10 @@ function SmartAI:getTurnUse()
 				if self.player:isCardLimited(c,sgs.Card_MethodRecast)
 				or self.player:getHandPile():contains(c:getEffectiveId())
 				then else table.insert(turnUse,c) end
-			end
+			end--[[
 				local file = io.open("lua/ai/cstring", "w")
 				file:write("getTurnUse"..c:objectName()..c:toString())
-				file:close()
+				file:close()--]]
 		end
 		if #turnUse>=5 then break end
     end
@@ -4138,9 +4120,6 @@ function SmartAI:activate(use)
 		if c:getTypeId()<1 then self:aiUseCard(c,use)
 		elseif c:isAvailable(self.player)
 		then
-				local file = io.open("lua/ai/cstring", "w")
-				file:write("activate"..c:objectName()..c:toString())
-				file:close()
 			if self:aiUseCard(c,use).card then
 			elseif c:canRecast() then use.card = c end
 		end
@@ -7025,7 +7004,7 @@ function SmartAI:targetRevises(use)
 		local is_collateral = use.card:isKindOf("Collateral") or use.card:isKindOf("JlLianhuansr")
 		for tx,to in sgs.qlist(use.to)do
 			if is_collateral then
-				if math.mod(tx+1,2)~=1 then continue end
+				if (tx+1)%2~=1 then continue end
 				tx = use.to:length()>2
 			else tx = use.to:length()>1 end
 			if tx and use.card:isKindOf("TrickCard") and self:isEnemy(to)

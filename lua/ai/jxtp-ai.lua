@@ -4114,7 +4114,7 @@ sgs.ai_use_revises.TenyearJianying = function(self,card,use)
 end
 
 sgs.ai_can_damagehp.tenyearshibei = function(self,from,card,to)
-	return to:getMark("shibei")<1
+	return to:getMark("tenyearshibei-Clear")<1
 	and self:canLoseHp(from,card,to)
 	and to:getHp()>1
 end

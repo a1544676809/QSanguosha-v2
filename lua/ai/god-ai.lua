@@ -2194,9 +2194,107 @@ sgs.ai_skill_playerschosen["#xunshi"] = function(self,players,x,n)
 	return tos
 end
 
+sgs.ai_skill_cardask["@tuoyu1"] = function(self,data,pattern)
+	local cards = self.player:getHandcards()
+	cards = sgs.QList2Table(cards)
+    self:sortByKeepValue(cards) -- 按保留值排序
+	local d = dummyCard()
+   	for _,c in sgs.list(cards)do
+    	if c:hasTip("sdatyfengtian")
+		or c:hasTip("sdatyqingqu")
+		or c:hasTip("sdatyjunshan")
+		then continue end
+		if c:isKindOf("Peach")
+		or c:isKindOf("SingleTargetTrick")
+		then d:addSubcard(c) end
+	end
+    return d:subcardsLength()>0 and d:toString() or "."
+end
 
+sgs.ai_skill_cardask["@tuoyu2"] = function(self,data,pattern)
+	local cards = self.player:getHandcards()
+	cards = sgs.QList2Table(cards)
+    self:sortByKeepValue(cards) -- 按保留值排序
+	local d = dummyCard()
+   	for _,c in sgs.list(cards)do
+    	if c:hasTip("sdatyfengtian")
+		or c:hasTip("sdatyqingqu")
+		or c:hasTip("sdatyjunshan")
+		then continue end
+		local late = sgs.Sanguosha:translate(":"..c:objectName())
+		if string.find(late,"距离")
+		or string.find(late,"攻击范围")
+		then d:addSubcard(c) end
+	end
+    return d:subcardsLength()>0 and d:toString() or "."
+end
 
+sgs.ai_skill_cardask["@tuoyu3"] = function(self,data,pattern)
+	local cards = self.player:getHandcards()
+	cards = sgs.QList2Table(cards)
+    self:sortByKeepValue(cards) -- 按保留值排序
+	local d = dummyCard()
+   	for _,c in sgs.list(cards)do
+    	if c:hasTip("sdatyfengtian")
+		or c:hasTip("sdatyqingqu")
+		or c:hasTip("sdatyjunshan")
+		then continue end
+		if c:isKindOf("AOE") and not self:isWeak(self.friends)
+		or c:isDamageCard() and not c:targetFixed()
+		then d:addSubcard(c) end
+	end
+    return d:subcardsLength()>0 and d:toString() or "."
+end
 
+sgs.ai_skill_choice.xianjin = function(self,choices)
+	local items = choices:split("+")
+	if table.contains(items,"sdatyfengtian")
+	and sgs.ai_skill_cardask["@tuoyu1"](self)~="."
+	then return "sdatyfengtian" end
+	if table.contains(items,"sdatyqingqu")
+	and sgs.ai_skill_cardask["@tuoyu2"](self)~="."
+	then return "sdatyqingqu" end
+	if table.contains(items,"sdatyjunshan")
+	and sgs.ai_skill_cardask["@tuoyu3"](self)~="."
+	then return "sdatyjunshan" end
+end
+
+sgs.ai_skill_playerchosen.qijing = function(self,players)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist,"hp")
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target) and self:isEnemy(target:getNextAlive())
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target) and not self:isFriend(target:getNextAlive())
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target) and self:isEnemy(target:getNextAlive())
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target) and not self:isFriend(target:getNextAlive())
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target) or not self:isFriend(target)
+		then return target end
+	end
+end
+
+sgs.ai_skill_invoke.cuixin = function(self,data)
+	local items = data:toString():split(":")
+    local d = dummyCard(items[2])
+	if d
+	then
+		d:setSkillName("cuixin")
+		local to = self.player:getNextAlive()
+		if items:match("shangjia") then to = self.player:getNextAlive(self.player:aliveCount()-1) end
+		return self:canCanmou(target,{from=self.player,card=d,to={}})
+	end
+end
 
 
 
