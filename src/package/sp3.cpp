@@ -254,7 +254,8 @@ public:
                 card->setSkillName("_" + juanxia);
                 card->deleteLater();
                 if (!player->canUse(card, t, true)) continue;
-
+                QList<ServerPlayer *> tos;
+				tos << t;
                 if (card->isKindOf("Collateral")) {
                     QList<ServerPlayer *> victims;
                     foreach (ServerPlayer *p, room->getOtherPlayers(t)) {
@@ -263,19 +264,12 @@ public:
                     }
                     if (victims.isEmpty()) continue;
 
-                    ServerPlayer *collateral_victim = room->askForPlayerChosen(player, victims, "juanxia_collateral", "@zenhui-collateral:" + t->objectName());
-                    t->tag["collateralVictim"] = QVariant::fromValue((collateral_victim));
-
-                    LogMessage log;
-                    log.type = "#CollateralSlash";
-                    log.from = player;
-                    log.to << collateral_victim;
-                    room->sendLog(log);
-                    room->doAnimate(1, t->objectName(), collateral_victim->objectName());
+                    ServerPlayer *victim = room->askForPlayerChosen(player, victims, "juanxia_collateral", "@zenhui-collateral:" + t->objectName());
+					tos << victim;
                 }
 
                 num++;
-                room->useCard(CardUseStruct(card, player, t));
+                room->useCard(CardUseStruct(card, player, tos));
             }
         }
         catch (TriggerEvent triggerEvent) {

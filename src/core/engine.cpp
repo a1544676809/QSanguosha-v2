@@ -1519,8 +1519,7 @@ const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
 const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill == NULL)
-        return NULL;
+    if (!skill) return NULL;
 
     if (skill->inherits("ViewAsSkill"))
         return qobject_cast<const ViewAsSkill *>(skill);

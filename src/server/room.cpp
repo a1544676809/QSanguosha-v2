@@ -433,11 +433,10 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
     if (!victim->isAlive() && Config.EnableAI) {
         bool expose_roles = true;
         foreach (ServerPlayer *player, m_alivePlayers) {
-            if (!player->isOffline()) {
+            if (!player->isOffline())
                 expose_roles = false;
-                break;
-            }
-			notifyProperty(victim, player, "role");
+			if (victim->getState() != "robot")
+				notifyProperty(victim, player, "role");
         }
 
         if (expose_roles) {
@@ -474,8 +473,7 @@ void Room::judge(JudgeStruct &judge_struct)
     QVariant data = QVariant::fromValue(judge_star);
     thread->trigger(StartJudge, this, judge_star->who, data);
 
-    QList<ServerPlayer *> players = getAllPlayers();
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, getAllPlayers()) {
         if (thread->trigger(AskForRetrial, this, player, data))
             break;
     }
@@ -643,8 +641,7 @@ void Room::attachSkillToPlayer(ServerPlayer *player, const QString &skill_name)
 void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name, bool is_equip, bool acquire_only, bool event_and_log)
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (!skill) return;
-    if (!player->hasSkill(skill, true)) return;
+    if (!skill||!player->hasSkill(skill, true)) return;
 
     if (player->getAcquiredSkills().contains(skill_name))
         player->detachSkill(skill_name);
@@ -674,6 +671,14 @@ void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name
                 detachSkillFromPlayer(player, skill->objectName());
         }
     }
+ 	if (skill->inherits("ViewAsEquipSkill")) {
+		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+			if (vsSkill&&skill_name!=vsSkill->objectName())
+				detachSkillFromPlayer(player,vsSkill->objectName(),true);
+		}
+	}
 }
 
 void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &skill_names, bool acquire_only, bool getmark, bool event_and_log)
@@ -685,8 +690,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
         if (skill_name.startsWith("-")) {
             QString actual_skill = skill_name.mid(1);
             const Skill *skill = Sanguosha->getSkill(actual_skill);
-            if (!skill) continue;
-            if (!player->hasSkill(skill, true)) continue;
+            if (!skill||!player->hasSkill(skill, true)) continue;
             if (player->getAcquiredSkills().contains(actual_skill))
                 player->detachSkill(actual_skill);
             else if (!acquire_only)
@@ -715,16 +719,31 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                         detachSkillFromPlayer(player, skill->objectName());
                 }
             }
+ 			if (skill->inherits("ViewAsEquipSkill")) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+					if (vsSkill)
+						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+				}
+			}
         } else {
             const Skill *skill = Sanguosha->getSkill(skill_name);
-            if (!skill) continue;
-            if (player->hasSkill(skill_name, true)) continue;
+            if (!skill||player->hasSkill(skill_name, true)) continue;
             player->acquireSkill(skill_name);
 
             if (skill->inherits("TriggerSkill")) {
                 const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
                 thread->addTriggerSkill(trigger_skill);
             }
+			if (skill->inherits("ViewAsEquipSkill")) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+					if (vsSkill)
+						attachSkillToPlayer(player,vsSkill->objectName());
+				}
+			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
             if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty() && getmark)
                 setPlayerMark(player, skill->getLimitMark(), 1);
@@ -1232,7 +1251,7 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
 				const Card *jink = askForCard(effect.to,"jink",prompt,data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
                 if (jink){
-					jinks->addSubcard(jink->getEffectiveId());
+					jinks->addSubcard(jink);
 					if (i==1) return jinks;
 				}else return NULL;
             }
@@ -2476,6 +2495,14 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
                 if (invokeStart && trigger->getTriggerEvents().contains(GameStart) && trigger->triggerable(player, this))
                     game_start << trigger;
             }
+			if (skill->inherits("ViewAsEquipSkill")) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+					if (vsSkill)
+						attachSkillToPlayer(player,vsSkill->objectName());
+				}
+			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
             if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()) {
                 if (!player->tag["DontGiveLimitMark_" + skill->objectName()].toBool())
@@ -5631,13 +5658,29 @@ void Room::preparePlayers()
 {
     foreach (ServerPlayer *player, m_players) {
         if (player->getGeneral()){
-			QList<const Skill *> skills = player->getGeneral()->getSkillList();
-			foreach(const Skill *skill, skills)
+			foreach(const Skill *skill, player->getGeneral()->getSkillList()){
 				player->addSkill(skill->objectName());
+				if (skill->inherits("ViewAsEquipSkill")) {
+					const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+						const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+						if (vsSkill)
+							attachSkillToPlayer(player,vsSkill->objectName());
+					}
+				}
+			}
 			if (player->getGeneral2()) {
-				skills = player->getGeneral2()->getSkillList();
-				foreach(const Skill *skill, skills)
+				foreach(const Skill *skill, player->getGeneral2()->getSkillList()){
 					player->addSkill(skill->objectName());
+					if (skill->inherits("ViewAsEquipSkill")) {
+						const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+						foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+							const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+							if (vsSkill)
+								attachSkillToPlayer(player,vsSkill->objectName());
+						}
+					}
+				}
 			}
 			player->setGender(player->getGeneral()->getGender());
 		}
@@ -5659,7 +5702,15 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
                         setPlayerMark(player, mark, 0);
                 }
             }
-        }
+ 			if (skill->inherits("ViewAsEquipSkill")) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+					if (vsSkill)
+						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+				}
+			}
+       }
     }
     setPlayerProperty(player, "general", new_general);
     player->setGender(player->getGeneral()->getGender());
@@ -5685,6 +5736,14 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
                         setPlayerMark(player, mark, 0);
                 }
             }
+ 			if (skill->inherits("ViewAsEquipSkill")) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+					if (vsSkill)
+						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+				}
+			}
         }
     }
     setPlayerProperty(player, "general2", new_general);
@@ -5800,6 +5859,14 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
         const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
         thread->addTriggerSkill(trigger_skill);
     }
+	if (skill->inherits("ViewAsEquipSkill")) {
+		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
+			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+			if (vsSkill)
+				attachSkillToPlayer(player,vsSkill->objectName());
+		}
+	}
     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
     if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty() && getmark)
         setPlayerMark(player, skill->getLimitMark(), 1);

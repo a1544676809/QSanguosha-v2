@@ -778,10 +778,7 @@ ArmorSkill::ArmorSkill(const QString &name)
 
 bool ArmorSkill::triggerable(const ServerPlayer *target) const
 {
-    /*if (target == NULL || target->getArmor() == NULL)
-        return false;
-    return target->hasArmorEffect(objectName());*/
-    return target != NULL && target->hasArmorEffect(objectName());
+    return target && target->hasArmorEffect(objectName());
 }
 
 TreasureSkill::TreasureSkill(const QString &name)
@@ -792,10 +789,7 @@ TreasureSkill::TreasureSkill(const QString &name)
 
 bool TreasureSkill::triggerable(const ServerPlayer *target) const
 {
-    /*if (target == NULL || target->getTreasure() == NULL)
-        return false;
-    return target->hasTreasure(objectName());*/
-    return target != NULL && target->hasTreasure(objectName());
+    return target && target->hasTreasure(objectName());
 }
 
 MarkAssignSkill::MarkAssignSkill(const QString &mark, int n)

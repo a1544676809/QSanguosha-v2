@@ -1839,6 +1839,9 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
     if (!can_duplication && equips.contains(equip_name)) return;
     equips << equip_name;
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
+	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+	if (vsSkill)
+		getRoom()->attachSkillToPlayer(this,vsSkill->objectName());
 }
 
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_duplication)
@@ -1857,6 +1860,11 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
         }
     }
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
+    if (!equips.contains(equip_name)){
+		const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+		if (vsSkill)
+			getRoom()->detachSkillFromPlayer(this,vsSkill->objectName(),true,true);
+	}
 }
 
 bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)

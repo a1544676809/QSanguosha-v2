@@ -777,31 +777,29 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         QString asked = data.toStringList().first();
-        if (asked == "jink") {
-            if (room->askForSkillInvoke(player, "eight_diagram")) {
-                int armor_id = -1;
-                if (player->getArmor() && player->getArmor()->objectName() == objectName()) {
-                    armor_id = player->getArmor()->getId();
-                    room->setCardFlag(armor_id, "using");
-                }
-                JudgeStruct judge;
-                judge.pattern = ".|red";
-                judge.good = true;
-                judge.reason = objectName();
-                judge.who = player;
+        if (asked.startsWith("jink") && room->askForSkillInvoke(player, "eight_diagram")) {
+			int armor_id = -1;
+			if (player->getArmor() && player->getArmor()->objectName() == objectName()) {
+				armor_id = player->getArmor()->getId();
+				room->setCardFlag(armor_id, "using");
+			}
+			JudgeStruct judge;
+			judge.pattern = ".|red";
+			judge.good = true;
+			judge.reason = objectName();
+			judge.who = player;
 
-                room->judge(judge);
-                if (armor_id > 0)
-                    room->setCardFlag(armor_id, "-using");
+			room->judge(judge);
+			if (armor_id > 0)
+				room->setCardFlag(armor_id, "-using");
 
-                if (judge.isGood()) {
-                    room->setEmotion(player, "armor/eight_diagram");
-                    Jink *jink = new Jink(Card::NoSuit, 0);
-                    jink->setSkillName(objectName());
-                    room->provide(jink);
+			if (judge.isGood()) {
+				room->setEmotion(player, "armor/eight_diagram");
+				Jink *jink = new Jink(Card::NoSuit, 0);
+				jink->setSkillName(objectName());
+				room->provide(jink);
 
-                    return true;
-                }
+				return true;
             }
         }
         return false;
@@ -1441,25 +1439,18 @@ public:
                 horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
                 oh_correct = qMin(horse->getCorrect(), oh_correct);
             }
-
             QStringList from_view_as_equips = from->property("View_As_Equips_List").toString().split("+");
-
-            foreach (const OffensiveHorse *card, Sanguosha->findChildren<const OffensiveHorse *>()) {
-                if (from_view_as_equips.contains(card->objectName()) || from_view_as_equips.contains(card->getClassName()))
-                    oh_correct = qMin(card->getCorrect(), oh_correct);
-                else {
-                    foreach (const Skill *skill, from->getSkillList(false, false)) {
-                        if (!skill->inherits("ViewAsEquipSkill") || !from->hasSkill(skill)) continue;
-                        const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-                        if (!vaes) continue;
-                        if (vaes->viewAsEquip(from).split(",").contains(card->objectName()) ||
-                                vaes->viewAsEquip(from).split(",").contains(card->getClassName())) {
-                            oh_correct = qMin(card->getCorrect(), oh_correct);
-                            break;
-                        }
-                    }
-                }
-            }
+			foreach (const Skill *skill, from->getSkillList(false, false)) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				if (!vaes) continue;
+				from_view_as_equips << vaes->viewAsEquip(from).split(",");
+			}
+			if (!from_view_as_equips.isEmpty()){
+				foreach (const OffensiveHorse *card, Sanguosha->findChildren<const OffensiveHorse *>()) {
+					if (from_view_as_equips.contains(card->objectName()) || from_view_as_equips.contains(card->getClassName()))
+						oh_correct = qMin(card->getCorrect(), oh_correct);
+				}
+			}
         }
 
         if (to->getMark("Equips_Nullified")+to->getMark("DefensiveHorse_Nullified")==0) {
@@ -1467,25 +1458,18 @@ public:
                 horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
                 dh_correct = qMax(dh_correct, horse->getCorrect());
             }
-
             QStringList to_view_as_equips = to->property("View_As_Equips_List").toString().split("+");
-
-            foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
-                if (to_view_as_equips.contains(card->objectName()) || to_view_as_equips.contains(card->getClassName()))
-                    dh_correct = qMax(dh_correct, card->getCorrect());
-                else {
-                    foreach (const Skill *skill, to->getSkillList(false, false)) {
-                        if (!skill->inherits("ViewAsEquipSkill") || !to->hasSkill(skill)) continue;
-                        const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-                        if (!vaes) continue;
-                        if (vaes->viewAsEquip(to).split(",").contains(card->objectName()) ||
-                                vaes->viewAsEquip(to).split(",").contains(card->getClassName())) {
-                            dh_correct = qMax(dh_correct, card->getCorrect());
-                            break;
-                        }
-                    }
-                }
-            }
+			foreach (const Skill *skill, to->getSkillList(false, false)) {
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+				if (!vaes) continue;
+				to_view_as_equips << vaes->viewAsEquip(to).split(",");
+			}
+			if (!to_view_as_equips.isEmpty()){
+				foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
+					if (to_view_as_equips.contains(card->objectName()) || to_view_as_equips.contains(card->getClassName()))
+						dh_correct = qMax(dh_correct, card->getCorrect());
+				}
+			}
         }
 
         return oh_correct + dh_correct;

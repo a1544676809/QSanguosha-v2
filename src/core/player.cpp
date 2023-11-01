@@ -216,8 +216,7 @@ int Player::getAttackRange(bool include_weapon) const
         return 1000;
 
     int fixeddis = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (fixeddis >= 0)
-        return fixeddis;
+    if (fixeddis >= 0) return fixeddis;
 
     int original_range = 1;
 
@@ -232,23 +231,16 @@ int Player::getAttackRange(bool include_weapon) const
         }
 
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-
-        foreach (const Weapon *card, Sanguosha->findChildren<const Weapon *>()) {
-            if (view_as_equips.contains(card->objectName()) || view_as_equips.contains(card->getClassName())) {
-                original_range = qMax(original_range, card->getRange());
-            } else {
-                foreach (const Skill *skill, getSkillList(false, false)) {
-                    if (!skill->inherits("ViewAsEquipSkill") || !hasSkill(skill)) continue;
-                    const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-                    if (!vaes) continue;
-                    if (vaes->viewAsEquip(this).split(",").contains(card->objectName()) ||
-                            vaes->viewAsEquip(this).split(",").contains(card->getClassName())) {
-                        original_range = qMax(original_range, card->getRange());
-                        break;
-                    }
-                }
-            }
-        }
+		foreach (const Skill *skill, getSkillList(false, false)) {
+			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+			if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
+		}
+		if (!view_as_equips.isEmpty()){
+			foreach (const Weapon *card, Sanguosha->findChildren<const Weapon *>()) {
+				if (view_as_equips.contains(card->objectName()) || view_as_equips.contains(card->getClassName()))
+					original_range = qMax(original_range, card->getRange());
+			}
+		}
     }
 
     original_range += Sanguosha->correctAttackRange(this, include_weapon, false);
@@ -730,46 +722,39 @@ bool Player::viewAsEquip(const QString &equip_name) const
     if (view_as_equips.contains(equip_name)) return true;
 
     foreach (const Skill *skill, getSkillList(false, false)) {
-        if (!skill->inherits("ViewAsEquipSkill") || !hasSkill(skill)) continue;
         const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
         if (!vaes) continue;
-        if (vaes->viewAsEquip(this).split(",").contains(equip_name)) return true;
-        QList<const EquipCard *> equips = Sanguosha->findChildren<const EquipCard *>();
-        QString equip_class_name;
-        foreach (const EquipCard *equip, equips) {
-            if (equip->isKindOf(equip_name.toStdString().c_str())) {
-                equip_class_name = equip->getClassName();
-                break;
-            }
-        }
-        if (equip_class_name.isEmpty()) continue;
-        if (vaes->viewAsEquip(this).split(",").contains(equip_class_name) || view_as_equips.contains(equip_class_name)) return true;
+		view_as_equips << vaes->viewAsEquip(this).split(",");
+        if (view_as_equips.contains(equip_name)) return true;
     }
+	foreach (const EquipCard *equip, Sanguosha->findChildren<const EquipCard *>()) {
+		if (equip->isKindOf(equip_name.toStdString().c_str())) {
+			if (view_as_equips.contains(equip->getClassName())) return true;
+		}
+	}
     return false;
 }
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
-    if (getMark("Equips_Nullified")>0 || getMark("Weapon_Nullified") > 0) return false;
-    if (!alive || (need_area && !hasEquipArea(0))) return false;
-    if (!weapon)
-        return viewAsEquip(weapon_name);
-
-    if (viewAsEquip(weapon_name)) return true;
-    if (weapon->objectName() == weapon_name || weapon->isKindOf(weapon_name.toStdString().c_str())) return true;
-    const Card *real_weapon = Sanguosha->getEngineCard(weapon->getEffectiveId());
-    return real_weapon->objectName() == weapon_name || real_weapon->isKindOf(weapon_name.toStdString().c_str());
-    return false;
+    if (!alive||(need_area&&!hasEquipArea(0))||getMark("Equips_Nullified")>0||getMark("Weapon_Nullified")>0) return false;
+    
+	if (weapon){
+		if (weapon->objectName()==weapon_name||weapon->isKindOf(weapon_name.toStdString().c_str())) return true;
+		const Card *real_weapon = Sanguosha->getEngineCard(weapon->getEffectiveId());
+		return real_weapon->objectName()==weapon_name||real_weapon->isKindOf(weapon_name.toStdString().c_str());
+	}
+	return viewAsEquip(weapon_name);
+	
 }
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-    if (!alive || !tag["Qinggang"].toStringList().isEmpty() || getMark("Armor_Nullified")>0 || getMark("Equips_Nullified") > 0)
+    if (!alive||(need_area&&!hasEquipArea(1))||!tag["Qinggang"].toStringList().isEmpty()||getMark("Armor_Nullified")>0||getMark("Equips_Nullified")>0)
         return false;
 
-    if (armor && getMark("&tenyearqianxi+" + armor->getColorString() + "-Clear") > 0) {
+    if (armor && getMark("&tenyearqianxi+" + armor->getColorString() + "-Clear") > 0)
         return false;
-    }
 
     foreach (const Player *p, getAliveSiblings()) {
         if (p->getPhase() != Player::NotActive && p->hasSkill("benxi")) {
@@ -784,49 +769,32 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
         }
     }
 	
-    if (!armor_name.isEmpty()) {
-
-        if (!need_area) {
-            if (!armor) return false;
-            if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str())) return true;
-            const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
-            return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
-        }
-
-        if (!armor && hasEquipArea(1))
-            return viewAsEquip(armor_name);
-        else if (!armor && !hasEquipArea(1))
-            return false;
-
-        if (viewAsEquip(armor_name)) return true;
-        if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str())) return true;
-        const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
-        return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
-    } else {
-        if (!hasEquipArea(1)) return false;
-        if (armor != NULL) return true;
+    if (armor_name.isEmpty()) {
+        if (armor) return true;
         foreach (const Skill *skill, getSkillList(false, false)) {
-            if (!skill->inherits("ViewAsEquipSkill") || !hasSkill(skill)) continue;
             const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
             if (!vaes) continue;
             if (vaes->viewAsEquip(this) != QString()) return true;
         }
+    } else {
+        if (armor){
+			if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str())) return true;
+			const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
+			return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
+		}
+		return viewAsEquip(armor_name);
     }
-
-    return false;
+	return false;
 }
 
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
-    if (getMark("Equips_Nullified") >0 || getMark("Treasure_Nullified") > 0) return false;
-    if (!alive || (need_area && !hasEquipArea(4))) return false;
-    if (!treasure)
-        return viewAsEquip(treasure_name);
+    if (!alive||(need_area&&!hasEquipArea(4))||getMark("Equips_Nullified")>0||getMark("Treasure_Nullified")>0) return false;
+    if (!treasure) return viewAsEquip(treasure_name);
 
-    if (viewAsEquip(treasure_name)) return true;
-    if (treasure->objectName() == treasure_name || treasure->isKindOf(treasure_name.toStdString().c_str())) return true;
+    if (viewAsEquip(treasure_name)||treasure->objectName()==treasure_name||treasure->isKindOf(treasure_name.toStdString().c_str())) return true;
     const Card *real_treasure = Sanguosha->getEngineCard(treasure->getEffectiveId());
-    return real_treasure->objectName() == treasure_name || real_treasure->isKindOf(treasure_name.toStdString().c_str());
+    return real_treasure->objectName()==treasure_name||real_treasure->isKindOf(treasure_name.toStdString().c_str());
 }
 
 QList<const Card *> Player::getJudgingArea() const
