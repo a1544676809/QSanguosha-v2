@@ -4231,6 +4231,8 @@ bool Room::cardEffect(const CardEffectStruct &effect)
 		effect2 = data.value<CardEffectStruct>();
     }
     thread->trigger(PostCardEffected, this, effect2.to, data);
+	if (effect2.card->isKindOf("Slash"))
+		effect2.to->removeQinggangTag(effect2.card);
 	if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
 		delete effect2.offset_card;
     return cancel;
