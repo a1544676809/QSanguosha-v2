@@ -664,9 +664,6 @@ const Card *Card::Parse(const QString &str)
 
 Card *Card::Clone(const Card *card)
 {
-    Card::Suit suit = card->getSuit();
-    int number = card->getNumber();
-
     QObject *card_obj = NULL;
     if (card->isKindOf("LuaBasicCard")) {
         const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(card);
@@ -684,13 +681,21 @@ Card *Card::Clone(const Card *card)
         const LuaArmor *lcard = qobject_cast<const LuaArmor *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
+    } else if (card->isKindOf("LuaOffensiveHorse")) {
+        const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
+        Q_ASSERT(lcard != NULL);
+        card_obj = lcard->clone();
+    } else if (card->isKindOf("LuaDefensiveHorse")) {
+        const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
+        Q_ASSERT(lcard != NULL);
+        card_obj = lcard->clone();
     } else if (card->isKindOf("LuaTreasure")) {
         const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
     } else {
         const QMetaObject *meta = card->metaObject();
-        card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
+        card_obj = meta->newInstance(Q_ARG(Card::Suit, card->getSuit()), Q_ARG(int, card->getNumber()));
     }
     if (card_obj) {
         Card *new_card = qobject_cast<Card *>(card_obj);
@@ -698,8 +703,8 @@ Card *Card::Clone(const Card *card)
         new_card->setObjectName(card->objectName());
         new_card->addSubcard(card->getId());
         return new_card;
-    } else
-        return NULL;
+    }
+    return NULL;
 }
 
 bool Card::targetFixed() const

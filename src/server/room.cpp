@@ -6929,7 +6929,7 @@ QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, Q
 
         QVariant clientResponse = player->getClientReply();
         bool free = Config.FreeChoose || mode.startsWith("_mini_") || mode == "custom_scenario";
-        if (success && JsonUtils::isString(clientResponse) && !(free && generals.contains(clientResponse.toString())))
+        if (success && JsonUtils::isString(clientResponse) && (free || generals.contains(clientResponse.toString())))
             return clientResponse.toString();
     }
 	
