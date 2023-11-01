@@ -1302,7 +1302,6 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
 		ban << Config.value("Banlist/Basara").toStringList();
 	if (ServerInfo.EnableHegemony)
 		ban << Config.value("Banlist/Hegemony").toStringList();
-	ban << "yuji" << "nos_yuji" << "" ;
     QStringList general_names;
     QHashIterator<QString, const General *> itor(generals);
     while (itor.hasNext()) {
@@ -1311,7 +1310,6 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
         QString general_name = gen->objectName();
 
         if (ban.contains(general_name)) continue;
-
         if ((kingdom.isEmpty() || gen->getKingdoms().split("+").contains(kingdom))
             && !isGeneralHidden(general_name) && !getBanPackages().contains(gen->getPackage()))
             general_names << itor.key();
@@ -1373,8 +1371,7 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
         general_set = general_set.subtract(Config.value("Banlist/Happy2v2", "").toStringList().toSet());
 
     if ((isNormalGameMode(ServerInfo.GameMode) && ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2")
-        || ServerInfo.GameMode.contains("_mini_")
-        || ServerInfo.GameMode == "custom_scenario")
+        || ServerInfo.GameMode.contains("_mini_") || ServerInfo.GameMode == "custom_scenario")
         general_set.subtract(Config.value("Banlist/Roles", "").toStringList().toSet());
 
     godLottery(general_set);
@@ -1383,10 +1380,23 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 
     // shuffle them
     qShuffle(all_generals);
-
-    QStringList general_list = all_generals.mid(0, count);
-    Q_ASSERT(general_list.count() == count);
-
+    QStringList general_list;
+	foreach (QString general_name, all_generals.mid(0, all_generals.length())) {
+		bool can = true;
+        QString translate_name = Sanguosha->translate("&"+general_name);
+		foreach (QString gname, general_list) {
+			QString g_name = Sanguosha->translate("&"+gname);
+			if (g_name.contains(translate_name)||translate_name.contains(g_name)){
+				can = false;
+				break;
+			}
+		}
+		if (can){
+			general_list << general_name;
+			if (general_list.length()>=count)
+				break;
+		}
+	}
     return general_list;
 }
 

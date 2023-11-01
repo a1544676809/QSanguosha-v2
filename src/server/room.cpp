@@ -740,8 +740,15 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill)
+					if (vsSkill){/*
+						if (!vsSkill->objectName().startsWith("&")){
+							vsSkill->setObjectName(vsSkill->objectName()+"&");
+							QList<const Skill *> all_skills;
+							all_skills << vsSkill;
+							Sanguosha->addSkills(all_skills);
+						}*/
 						attachSkillToPlayer(player,vsSkill->objectName());
+					}
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)

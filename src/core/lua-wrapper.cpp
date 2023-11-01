@@ -365,6 +365,7 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
 
