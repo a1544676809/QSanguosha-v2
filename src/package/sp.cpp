@@ -4116,33 +4116,30 @@ public:
                 if (Sanguosha->getCard(id)->isBlack())
                     blacks << id;
             }
-            if (blacks.isEmpty()) return false;
             room->sendCompulsoryTriggerLog(player, this);
+            if (blacks.isEmpty()) return false;
             room->ignoreCards(player, blacks);
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from && move.from == player && player->isAlive() &&
-                    (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))) {
-                if (move.to && move.to->isAlive() && move.to_place == Player::PlaceHand) {
-                    ServerPlayer *to = (ServerPlayer *)move.to;
-                    if (!to || to->isDead()) return false;
-                    QString string = xiahui + "_limited" + player->objectName();
-                    QVariantList limited = to->tag[string].toList();
-                    for (int i = 0; i < move.card_ids.length(); i++) {
-                        if (!Sanguosha->getCard(move.card_ids.at(i))->isBlack()) continue;
-                        if (move.from_places.at(i) == Player::PlaceHand || move.from_places.at(i) == Player::PlaceEquip) {
-                            if (!limited.contains(QVariant(move.card_ids.at(i))))
-                                limited << move.card_ids.at(i);
-                        }
-                    }
-                    if (limited.isEmpty()) return false;
-                    room->sendCompulsoryTriggerLog(player, this);
-                    to->tag[string] = limited;
+            if ((move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))
+				&& move.to_place == Player::PlaceHand && move.from != move.to and move.from == player) {
+				ServerPlayer *to = (ServerPlayer *)move.to;
+				if (!to || to->isDead()) return false;
+				QString string = xiahui + "_limited" + player->objectName();
+				QVariantList limited = to->tag[string].toList();
+				for (int i = 0; i < move.card_ids.length(); i++) {
+					if (!Sanguosha->getCard(move.card_ids.at(i))->isBlack()) continue;
+					if (move.from_places.at(i) == Player::PlaceHand || move.from_places.at(i) == Player::PlaceEquip) {
+						if (!limited.contains(QVariant(move.card_ids.at(i))))
+							limited << move.card_ids.at(i);
+					}
+				}
+				if (limited.isEmpty()) return false;
+				room->sendCompulsoryTriggerLog(player, this);
+				to->tag[string] = limited;
 
-                    QList<int> limit_ids = VariantList2IntList(limited);
-                    foreach (int id, limit_ids)
-                        room->setPlayerCardLimitation(to, "use,response,discard", QString::number(id), false);
-                }
+				foreach (int id, VariantList2IntList(limited))
+					room->setPlayerCardLimitation(to, "use,response,discard", QString::number(id), false);
             }
         }
         return false;
@@ -7263,7 +7260,9 @@ SPPackage::SPPackage()
 
     General *ol_caochun = new General(this, "ol_caochun", "wei", 4);
     ol_caochun->addSkill(new Shanjia("olshanjia"));
+    ol_caochun->addSkill("#shanjia-record");
     ol_caochun->addSkill(new SlashNoDistanceLimitSkill("olshanjia"));
+    related_skills.insertMulti("olshanjia", "#shanjia-record");
     related_skills.insertMulti("olshanjia", "#olshanjia-slash-ndl");
 
     General *xizhicai = new General(this, "xizhicai", "wei", 3);
