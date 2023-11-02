@@ -856,7 +856,10 @@ void Card::addSubcard(int card_id)
 
 void Card::addSubcard(const Card *card)
 {
-    addSubcard(card->getEffectiveId());
+    if (card->isVirtualCard())
+		addSubcards(card->getSubcards());
+	else
+		addSubcard(card->getId());
 }
 
 QList<int> Card::getSubcards() const
