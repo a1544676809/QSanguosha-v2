@@ -342,6 +342,7 @@ class OffensiveHorse : public Horse
 public:
     Q_INVOKABLE OffensiveHorse(Card::Suit suit, int number, int correct = -1);
     QString getSubtype() const;
+    virtual Location location() const;
 };
 
 class DefensiveHorse : public Horse
@@ -351,6 +352,7 @@ class DefensiveHorse : public Horse
 public:
     Q_INVOKABLE DefensiveHorse(Card::Suit suit, int number, int correct = +1);
     QString getSubtype() const;
+    virtual Location location() const;
 };
 
 // cards of standard package

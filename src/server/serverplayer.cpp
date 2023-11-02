@@ -1840,8 +1840,7 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
     equips << equip_name;
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
 	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-	if (vsSkill)
-		getRoom()->attachSkillToPlayer(this,vsSkill->objectName());
+	if (vsSkill) getRoom()->attachSkillToPlayer(this,vsSkill->objectName());
 }
 
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_duplication)

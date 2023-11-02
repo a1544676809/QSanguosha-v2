@@ -2506,8 +2506,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill)
-						attachSkillToPlayer(player,vsSkill->objectName());
+					if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
@@ -5003,10 +5002,15 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         CardsMoveStruct &cards_move = cards_moves[i];
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
             const Card *card = Sanguosha->getCard(card_id);
+            if (forceMoveVisible) card->setFlags("visible");
+            else card->setFlags("-visible");
 
             if (cards_move.from) // Hand/Equip/Judge
                 cards_move.from->removeCard(card, cards_move.from_place);
+            if (cards_move.to) // Hand/Equip/Judge
+                cards_move.to->addCard(card, cards_move.to_place);
 
             switch (cards_move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(card_id); break;
@@ -5015,37 +5019,6 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             default:
                 break;
             }
-        }
-        if (cards_move.from_place == Player::DrawPile)
-            doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
-    }
-
-    foreach(CardsMoveStruct move, cards_moves)
-        updateCardsOnLose(move);
-
-    for (int i = 0; i < cards_moves.size(); i++) {
-        CardsMoveStruct &cards_move = cards_moves[i];
-        for (int j = 0; j < cards_move.card_ids.size(); j++) {
-            setCardMapping(cards_move.card_ids[j], (ServerPlayer *)cards_move.to, cards_move.to_place);
-        }
-    }
-    foreach(CardsMoveStruct move, cards_moves)
-        updateCardsOnGet(move);
-    notifyMoveCards(false, cards_moves, forceMoveVisible);
-
-    // Now, process add cards
-    for (int i = 0; i < cards_moves.size(); i++) {
-        CardsMoveStruct &cards_move = cards_moves[i];
-        for (int j = 0; j < cards_move.card_ids.size(); j++) {
-            int card_id = cards_move.card_ids[j];
-            clearCardTip(card_id);
-            const Card *card = Sanguosha->getCard(card_id);
-            if (forceMoveVisible) card->setFlags("visible");
-            else card->setFlags("-visible");
-			
-            if (cards_move.to) // Hand/Equip/Judge
-                cards_move.to->addCard(card, cards_move.to_place);
-
             switch (cards_move.to_place) {
             case Player::DiscardPile: m_discardPile->prepend(card_id); break;
             case Player::DrawPile: m_drawPile->prepend(card_id); break;
@@ -5053,19 +5026,23 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             default:
                 break;
             }
+            setCardMapping(card_id, (ServerPlayer *)cards_move.to, cards_move.to_place);
         }
-        ServerPlayer *from = NULL;
-        if (cards_move.from && cards_move.from->isAlive())
-            from = findChild<ServerPlayer *>(cards_move.from->objectName());
-        else if (cards_move.reason.m_playerId != QString())
-            from = findChild<ServerPlayer *>(cards_move.reason.m_playerId);
-        if (cards_move.to_place == Player::DrawPile && guanxing && from != NULL && from->isAlive() && !cards_move.card_ids.isEmpty()) {
-            int length = cards_move.card_ids.length();
-            askForGuanxing(from, getNCards(length, false), Room::GuanxingUpOnly, false);
-        }
+        if (cards_move.from_place == Player::DrawPile)
+            doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
+        updateCardsOnLose(cards_move);
+        updateCardsOnGet(cards_move);
+        if (cards_move.to_place == Player::DrawPile && guanxing && !cards_move.card_ids.isEmpty()){
+			ServerPlayer *from = NULL;
+			if (cards_move.from) from = findChild<ServerPlayer *>(cards_move.from->objectName());
+			else if (cards_move.reason.m_playerId != QString()) from = findChild<ServerPlayer *>(cards_move.reason.m_playerId);
+			if (from && from->isAlive())
+				askForGuanxing(from, getNCards(cards_move.card_ids.length(), false), Room::GuanxingUpOnly, false);
+		}
+		cards_moves[i] = cards_move;
     }
-
-    //trigger event
+    notifyMoveCards(false, cards_moves, forceMoveVisible);
+	
     moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
         foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
@@ -5673,8 +5650,7 @@ void Room::preparePlayers()
 					const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 						const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-						if (vsSkill)
-							attachSkillToPlayer(player,vsSkill->objectName());
+						if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
 					}
 				}
 			}
@@ -5685,8 +5661,7 @@ void Room::preparePlayers()
 						const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 						foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 							const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-							if (vsSkill)
-								attachSkillToPlayer(player,vsSkill->objectName());
+							if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
 						}
 					}
 				}
@@ -5872,8 +5847,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-			if (vsSkill)
-				attachSkillToPlayer(player,vsSkill->objectName());
+			if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
 		}
 	}
     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)

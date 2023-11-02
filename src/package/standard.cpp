@@ -659,6 +659,14 @@ QString Horse::getSubtype() const
     return "horse";
 }
 
+EquipCard::Location Horse::location() const
+{
+    if (correct > 0)
+        return DefensiveHorseLocation;
+    else
+        return OffensiveHorseLocation;
+}
+
 QString Horse::getCommonEffectName() const
 {
     return "horse";
@@ -674,6 +682,11 @@ QString OffensiveHorse::getSubtype() const
     return "offensive_horse";
 }
 
+EquipCard::Location OffensiveHorse::location() const
+{
+    return OffensiveHorseLocation;
+}
+
 DefensiveHorse::DefensiveHorse(Card::Suit suit, int number, int correct)
     : Horse(suit, number, correct)
 {
@@ -684,12 +697,9 @@ QString DefensiveHorse::getSubtype() const
     return "defensive_horse";
 }
 
-EquipCard::Location Horse::location() const
+EquipCard::Location DefensiveHorse::location() const
 {
-    if (correct > 0)
-        return DefensiveHorseLocation;
-    else
-        return OffensiveHorseLocation;
+    return DefensiveHorseLocation;
 }
 
 QString Treasure::getSubtype() const

@@ -3549,7 +3549,7 @@ void MobileDingpinCard::onEffect(const CardEffectStruct &effect) const
         effect.to->drawCards(qMin(3, effect.to->getHp()), "mobiledingpin");
         room->addPlayerMark(effect.to, "mobiledingpin_target-PlayClear");
     } else {
-        Card::Suit suit = (Card::Suit)(judge.pattern.toInt());
+        Card::Suit suit = judge.card->getSuit();
         if (suit == Card::Diamond)
             effect.from->turnOver();
         else if (suit == Card::Heart)
@@ -3582,20 +3582,32 @@ class MobileDingpin : public TriggerSkill
 public:
     MobileDingpin() : TriggerSkill("mobiledingpin")
     {
-        events << FinishJudge;
+        events << PreCardUsed << CardResponded << BeforeCardsMove;
         view_as_skill = new MobileDingpinVS;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
-    {
-        JudgeStruct *judge = data.value<JudgeStruct *>();
-        if (judge->reason != objectName()) return false;
-        judge->pattern = QString::number(int(judge->card->getSuit()));
+		if (!player->isAlive() || player->getPhase() == Player::NotActive) return false;
+		if (triggerEvent == PreCardUsed || triggerEvent == CardResponded) {
+			const Card *card = NULL;
+			if (triggerEvent == PreCardUsed) {
+				card = data.value<CardUseStruct>().card;
+			} else {
+				CardResponseStruct resp = data.value<CardResponseStruct>();
+				if (resp.m_isUse) card = resp.m_card;
+			}
+			if (!card || card->getTypeId() == Card::TypeSkill) return false;
+			room->addPlayerMark(player, "dingpin_" + card->getType() + "-Clear");
+		} else if (triggerEvent == BeforeCardsMove) {
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if (player != move.from || ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) != CardMoveReason::S_REASON_DISCARD))
+				return false;
+			foreach (int id, move.card_ids) {
+				const Card *c = Sanguosha->getCard(id);
+				room->addPlayerMark(player, "dingpin_" + c->getType() + "-Clear");
+			}
+		}
         return false;
     }
 };
