@@ -4899,8 +4899,8 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
 
 QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOneTimes)
 {
-    QList<_MoveSeparateClassifier> classifiers;
     QList<QList<int> > ids;
+    QList<_MoveSeparateClassifier> classifiers;
     foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
         for (int i = 0; i < moveOneTime.card_ids.size(); i++) {
             _MoveSeparateClassifier classifier(moveOneTime, i);
@@ -4916,8 +4916,8 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
         }
     }
 
-    QList<CardsMoveStruct> card_moves;
     int i = 0;
+    QList<CardsMoveStruct> card_moves;
     QMap<ServerPlayer *, QList<int> > from_handcards;
     foreach (_MoveSeparateClassifier cls, classifiers) {
         CardsMoveStruct card_move;
@@ -4997,6 +4997,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     cards_moves = _separateMoves(moveOneTimes);
 
     notifyMoveCards(true, cards_moves, forceMoveVisible);
+    notifyMoveCards(false, cards_moves, forceMoveVisible);
     // First, process remove card
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
@@ -5007,11 +5008,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             if (forceMoveVisible) card->setFlags("visible");
             else card->setFlags("-visible");
 
-            if (cards_move.from) // Hand/Equip/Judge
-                cards_move.from->removeCard(card, cards_move.from_place);
-            if (cards_move.to) // Hand/Equip/Judge
-                cards_move.to->addCard(card, cards_move.to_place);
-
+            if (cards_move.from) cards_move.from->removeCard(card, cards_move.from_place);
             switch (cards_move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(card_id); break;
             case Player::DrawPile: m_drawPile->removeOne(card_id); break;
@@ -5019,6 +5016,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             default:
                 break;
             }
+            if (cards_move.to) cards_move.to->addCard(card, cards_move.to_place);
             switch (cards_move.to_place) {
             case Player::DiscardPile: m_discardPile->prepend(card_id); break;
             case Player::DrawPile: m_drawPile->prepend(card_id); break;
@@ -5036,12 +5034,9 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
 			ServerPlayer *from = NULL;
 			if (cards_move.from) from = findChild<ServerPlayer *>(cards_move.from->objectName());
 			else if (cards_move.reason.m_playerId != QString()) from = findChild<ServerPlayer *>(cards_move.reason.m_playerId);
-			if (from && from->isAlive())
-				askForGuanxing(from, getNCards(cards_move.card_ids.length(), false), Room::GuanxingUpOnly, false);
+			if (from && from->isAlive()) askForGuanxing(from, getNCards(cards_move.card_ids.length(), false), Room::GuanxingUpOnly, false);
 		}
-		cards_moves[i] = cards_move;
     }
-    notifyMoveCards(false, cards_moves, forceMoveVisible);
 	
     moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
@@ -5422,11 +5417,9 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
 {
     for (int i = 0; i < move.card_ids.size(); i++) {
         WrappedCard *card = qobject_cast<WrappedCard *>(getCard(move.card_ids[i]));
-        if (card->isModified()) {
-            if (move.to_place == Player::DiscardPile) {
-                resetCard(move.card_ids[i]);
-                broadcastResetCard(getPlayers(), move.card_ids[i]);
-            }
+        if (card->isModified()&&move.to_place == Player::DiscardPile) {
+            resetCard(move.card_ids[i]);
+            broadcastResetCard(getPlayers(), move.card_ids[i]);
         }
     }
 }

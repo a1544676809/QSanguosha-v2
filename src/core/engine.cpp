@@ -1383,10 +1383,9 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     QStringList general_list;
 	foreach (QString general_name, all_generals.mid(0, all_generals.length())) {
 		bool can = true;
-        QString translate_name = Sanguosha->translate("&"+general_name);
+        QString translate_name = general_name.split("_").last();
 		foreach (QString gname, general_list) {
-			QString g_name = Sanguosha->translate("&"+gname);
-			if (g_name.contains(translate_name)||translate_name.contains(g_name)){
+			if (gname.contains(translate_name)){
 				can = false;
 				break;
 			}

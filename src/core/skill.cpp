@@ -760,20 +760,18 @@ void DetachEffectSkill::onSkillDetached(Room *, ServerPlayer *) const
 WeaponSkill::WeaponSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+    //global = true;
 }
 
 bool WeaponSkill::triggerable(const ServerPlayer *target) const
 {
-    if (target == NULL) return false;
-    if (target->getMark("Equips_Nullified_to_Yourself") > 0) return false;
-    return target->hasWeapon(objectName());
+    return target && target->hasWeapon(objectName());
 }
 
 ArmorSkill::ArmorSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+    //global = true;
 }
 
 bool ArmorSkill::triggerable(const ServerPlayer *target) const
@@ -784,7 +782,7 @@ bool ArmorSkill::triggerable(const ServerPlayer *target) const
 TreasureSkill::TreasureSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+    //global = true;
 }
 
 bool TreasureSkill::triggerable(const ServerPlayer *target) const

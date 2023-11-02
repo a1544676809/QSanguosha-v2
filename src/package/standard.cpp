@@ -130,18 +130,12 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 
 static bool isEquipSkillViewAsSkill(const Skill *s)
 {
-    if (s == NULL)
-        return false;
-
     if (s->inherits("ViewAsSkill"))
         return true;
 
     if (s->inherits("TriggerSkill")) {
         const TriggerSkill *ts = qobject_cast<const TriggerSkill *>(s);
-        if (ts == NULL)
-            return false;
-
-        if (ts->getViewAsSkill() != NULL)
+        if (ts && ts->getViewAsSkill())
             return true;
     }
 
@@ -152,23 +146,23 @@ void EquipCard::onInstall(ServerPlayer *player) const
 {
     const Skill *skill = Sanguosha->getSkill(this);
 
-    if (skill != NULL) {
+    if (skill) {
         Room *room = player->getRoom();
         if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             room->getThread()->addTriggerSkill(trigger_skill);
         }
 
-        if (isEquipSkillViewAsSkill(skill))
-            room->attachSkillToPlayer(player, objectName());
+        if (isEquipSkillViewAsSkill(skill)) room->attachSkillToPlayer(player, objectName());
     }
 }
 
 void EquipCard::onUninstall(ServerPlayer *player) const
-{
+{/*
     const Skill *skill = Sanguosha->getSkill(this);
     if (isEquipSkillViewAsSkill(skill))
-        player->getRoom()->detachSkillFromPlayer(player, objectName(), true);
+        player->getRoom()->detachSkillFromPlayer(player, objectName(), true);*/
+	player->getRoom()->detachSkillFromPlayer(player,objectName(),true,true);
 }
 
 QString GlobalEffect::getSubtype() const
