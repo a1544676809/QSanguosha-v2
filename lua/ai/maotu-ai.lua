@@ -366,6 +366,7 @@ sgs.ai_skill_discard.mtdianpei = function(self,x,n)
 	local cards = self.player:getCards("he")
 	cards = sgs.QList2Table(cards)
 	self:sortByKeepValue(cards)
+	local to_cards = {}
    	for _,h in sgs.list(cards)do
    		if #to_cards<n
 		then

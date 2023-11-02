@@ -196,6 +196,9 @@ function SmartAI:initialize(player)
          	    self.room:writeToConsole(method_name)
 				self.room:writeToConsole(result1)
                 self.room:outputEventStack()
+				for _,w in ipairs({...})do
+					if type(w)=="string" then self.room:writeToConsole(w) end
+				end
 			end
         end
     end
@@ -970,15 +973,13 @@ function SmartAI:sortByKeepValue(cards,inverse,jorl)
     if type(cards)~="table" then cards = sgs.QList2Table(cards) end
 	if jorl=="j"
 	then
-		for i=1,#cards do
-			if self.player:isJilei(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isJilei(c) then table.removeOne(cards,c) end
 		end
 	elseif jorl=="l"
 	then
-		for i=1,#cards do
-			if self.player:isLocked(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isLocked(c) then table.removeOne(cards,c) end
 		end
 	end
 	if #cards<2 then return cards end
@@ -997,15 +998,13 @@ function SmartAI:sortByUseValue(cards,inverse,jorl)
     if type(cards)~="table" then cards = sgs.QList2Table(cards) end
 	if jorl=="j"
 	then
-		for i=1,#cards do
-			if self.player:isJilei(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isJilei(c) then table.removeOne(cards,c) end
 		end
 	elseif jorl=="l"
 	then
-		for i=1,#cards do
-			if self.player:isLocked(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isLocked(c) then table.removeOne(cards,c) end
 		end
 	end
 	if #cards<2 then return cards end
@@ -1028,15 +1027,13 @@ function SmartAI:sortByUsePriority(cards,inverse,jorl)
     if type(cards)~="table" then cards = sgs.QList2Table(cards) end
 	if jorl=="j"
 	then
-		for i=1,#cards do
-			if self.player:isJilei(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isJilei(c) then table.removeOne(cards,c) end
 		end
 	elseif jorl=="l"
 	then
-		for i=1,#cards do
-			if self.player:isLocked(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isLocked(c) then table.removeOne(cards,c) end
 		end
 	end
 	if #cards<2 then return cards end
@@ -1059,15 +1056,13 @@ function SmartAI:sortByDynamicUsePriority(cards,inverse,jorl)
     if type(cards)~="table" then cards = sgs.QList2Table(cards) end
 	if jorl=="j"
 	then
-		for i=1,#cards do
-			if self.player:isJilei(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isJilei(c) then table.removeOne(cards,c) end
 		end
 	elseif jorl=="l"
 	then
-		for i=1,#cards do
-			if self.player:isLocked(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isLocked(c) then table.removeOne(cards,c) end
 		end
 	end
 	if #cards<2 then return cards end
@@ -1090,15 +1085,13 @@ function SmartAI:sortByCardNeed(cards,inverse,jorl)
     if type(cards)~="table" then cards = sgs.QList2Table(cards) end
 	if jorl=="j"
 	then
-		for i=1,#cards do
-			if self.player:isJilei(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isJilei(c) then table.removeOne(cards,c) end
 		end
 	elseif jorl=="l"
 	then
-		for i=1,#cards do
-			if self.player:isLocked(cards[i])
-			then table.remove(cards,i) end
+		for _,c in ipairs(table.copyFrom(cards))do
+			if self.player:isLocked(c) then table.removeOne(cards,c) end
 		end
 	end
 	if #cards<2 then return cards end
@@ -2157,7 +2150,7 @@ function SmartAI:filterEvent(event,player,data)
 				sgs.updateIntention(player,m_from,mp)
 				if #self:poisonCards({mc},m_to)>0
 				then mp = 70 else mp = -70 end
-				sgs.updateIntention(player,m_to,mc)
+				sgs.updateIntention(player,m_to,mp)
 			elseif bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 			then
 				if m_from==player and move.reason.m_playerId~=player:objectName()
@@ -2460,11 +2453,10 @@ function SmartAI:askForDiscard(reason,max_num,min_num,optional,equiped,pattern)
 		return callback
 	end
     callback = "h"
+    local to_discard,temp = {},{}
     if equiped then callback = "he" end
     callback = self.player:getCards(callback)
-    callback = self:sortByKeepValue(callback,nil,not exchange and "j")
-    local to_discard,temp = {},{}
-    for i,c in ipairs(callback)do
+    for i,c in ipairs(self:sortByKeepValue(callback,nil,not exchange and "j"))do
 		i = c:getEffectiveId()
         if pattern=="."
 		or pattern==".." and self.player:handCards():contains(i)
@@ -5490,7 +5482,7 @@ end
 
 function SmartAI:needToThrowArmor(player,reason)
     player = player or self.player
-    if not player:hasArmorEffect(nil) then return false end
+    if type(player)~="userdata" or not player:hasArmorEffect(nil) then return false end
     if player:hasSkills("bazhen|yizhong") and not player:getArmor():isKindOf("EightDiagram")
 	or self:evaluateArmor(nil,player)<=-2 then return true end
     if player:hasArmorEffect("silver_lion") and player:isWounded()
@@ -5756,7 +5748,7 @@ function SmartAI:findPlayerToDamage(damage,player,nature,targets,include_self,ba
         if return_table then return targets
         else return targets[1] end
     end
-        
+    
 	function getDamageValue(target,self_only)
         if type(target)~="userdata" then return 0 end
 		local value,count = 0,self:ajustDamage(player,target,damage,nil,nature)
@@ -5832,8 +5824,12 @@ function SmartAI:findPlayerToDamage(damage,player,nature,targets,include_self,ba
         end
         return value
     end
+	local bcv = {}
+    for _,p in sgs.list(targets)do
+		bcv[p:objectName()] = getDamageValue(p)
+	end
     local func = function(a,b)
-        return getDamageValue(a)>=getDamageValue(b)
+        return bcv[a:objectName()]>=bcv[b:objectName()]
     end
     table.sort(targets,func)
     if return_table then
@@ -7000,7 +6996,7 @@ function SmartAI:targetRevises(use)
 			elseif use.card:targetFixed()
 			then use.to:append(self.player) end
 		end
-		local utr,uc = {},use.card:toString()
+		local utr,uc = {},use.card
 		local is_collateral = use.card:isKindOf("Collateral") or use.card:isKindOf("JlLianhuansr")
 		for tx,to in sgs.qlist(use.to)do
 			if is_collateral then
@@ -7018,16 +7014,14 @@ function SmartAI:targetRevises(use)
         	end
 		   	if not use.card then return end
 		end
-		if #utr>0 and use.card:toString()==uc
+		if #utr>0 and use.card==uc
 		then
 			for _,p in ipairs(utr)do
 				p:setProperty("aiNoTo",ToData(true))
 			end
 			use.card = nil
 			use.to = sgs.SPlayerList()
-			uc = sgs.Card_Parse(uc)
-			is_collateral = self["useCard"..uc:getClassName()]
-			if is_collateral then is_collateral(self,uc,use) end
+			self["use"..sgs.ai_type_name[typeId+1]](self,uc,use)
 			for _,p in ipairs(utr)do
 				p:setProperty("aiNoTo",ToData(false))
 			end
@@ -7094,8 +7088,7 @@ function SmartAI:aiUseCard(card,use)
 	end
 	if not use.card
 	then
-		local useTypeName = self["use"..sgs.ai_type_name[typeId+1]]
-		if useTypeName then useTypeName(self,card,use) end
+		self["use"..sgs.ai_type_name[typeId+1]](self,card,use)
 	end
 	if use.card
 	then

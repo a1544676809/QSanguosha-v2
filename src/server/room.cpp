@@ -338,14 +338,12 @@ static bool CompareByRole(ServerPlayer *player1, ServerPlayer *player2)
 
 void Room::updateStateItem()
 {
-    QList<ServerPlayer *> players = this->m_players;
+    QList<ServerPlayer *> players = m_players;
     qSort(players.begin(), players.end(), CompareByRole);
     QString roles;
     foreach (ServerPlayer *p, players) {
         QChar c = "ZCFN"[p->getRoleEnum()];
-        if (p->isDead())
-            c = c.toLower();
-
+        if (p->isDead()) c = c.toLower();
         roles.append(c);
     }
 
@@ -458,8 +456,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
             if (Config.AlterAIDelayAD)
                 Config.AIDelay = Config.AIDelayAD;
-            if (victim->isOnline() && Config.SurrenderAtDeath && mode != "02_1v1" && mode != "06_XMode"
-                && askForSkillInvoke(victim, "surrender", "yes"))
+            if (victim->isOnline() && Config.SurrenderAtDeath && mode != "02_1v1"
+				&& mode != "06_XMode" && askForSkillInvoke(victim, "surrender", "yes"))
                 makeSurrender(victim);
         }
     }
@@ -740,15 +738,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill){/*
-						if (!vsSkill->objectName().startsWith("&")){
-							vsSkill->setObjectName(vsSkill->objectName()+"&");
-							QList<const Skill *> all_skills;
-							all_skills << vsSkill;
-							Sanguosha->addSkills(all_skills);
-						}*/
-						attachSkillToPlayer(player,vsSkill->objectName());
-					}
+					if (vsSkill) attachSkillToPlayer(player,equip_name);
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
@@ -2407,8 +2397,7 @@ ServerPlayer *Room::findPlayerBySkillName(const QString &skill_name) const
 
 ServerPlayer *Room::findPlayerByObjectName(const QString &objectName, bool include_dead) const
 {
-    QList<ServerPlayer *> players = getAllPlayers(include_dead);
-    foreach (ServerPlayer *p, players) {
+    foreach (ServerPlayer *p, getAllPlayers(include_dead)) {
         if (p->objectName() == objectName)
             return p;
     }

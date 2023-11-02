@@ -1106,9 +1106,8 @@ sgs.ai_skill_choice.dinghan = function(self,choices)
 	then
 		for d,c in sgs.list(self.player:getHandcards())do
 			if table.contains(cns,c:objectName())
-			then continue end
-			if c:targetFixed()
-			and not c:isDamageCard()
+			or c:isZhinangCard() then continue end
+			if c:targetFixed() and not c:isDamageCard()
 			then
 				self.ai_dinghan_choice = c:objectName()
 				d = self:aiUseCard(c)
@@ -1117,28 +1116,26 @@ sgs.ai_skill_choice.dinghan = function(self,choices)
 			end
 		end
 		for c,pn in sgs.list(patterns)do
-			if table.contains(cns,pn)
-			then continue end
+			if table.contains(cns,pn) then continue end
 			c = dummyCard(pn)
 			if c
 			then
 				if table.contains(sgs.ZhinangClassName,c:getClassName())
-				then continue end
-				self.ai_dinghan_choice = c:objectName()
+				or c:isZhinangCard() then continue end
+				self.ai_dinghan_choice = pn
 				if c:targetFixed() and not c:isDamageCard()
 				and self:getRestCardsNum(c:getClassName())>0
 				then return "add" end
 			end
 		end
 		for c,pn in sgs.list(patterns)do
-			if table.contains(cns,pn)
-			then continue end
+			if table.contains(cns,pn) then continue end
 			c = dummyCard(pn)
 			if c
 			then
 				if table.contains(sgs.ZhinangClassName,c:getClassName())
-				then continue end
-				self.ai_dinghan_choice = c:objectName()
+				or c:isZhinangCard() then continue end
+				self.ai_dinghan_choice = pn
 				if c:isKindOf("GlobalEffect") and not c:isDamageCard()
 				and self:getRestCardsNum(c:getClassName())>0
 				then return "add" end

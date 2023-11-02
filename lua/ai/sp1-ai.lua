@@ -1515,17 +1515,16 @@ sgs.ai_use_priority.YizanCard = 3
 sgs.ai_use_value.YizanCard = 3
 
 sgs.ai_cardsview_valuable.yizan = function(self,class_name,player)
-	local name = PatternsCard(class_name):objectName()
-	local basic,notbasic = {},{}
 	local HandPile = self:addHandPile("he")
 	self:sortByKeepValue(HandPile)
+	local basic,notbasic = {},{}
 	for _,c in sgs.list(HandPile)do
 		if c:isKindOf(class_name) then return end
 		if c:isKindOf("BasicCard") then table.insert(basic,c)
 		else table.insert(notbasic,c) end
 	end
 	if #basic<1 then return end
-	local c = dummyCard(name)
+	local c = dummyCard(sgs.patterns[class_name])
 	c:setSkillName("yizan")
 	c:addSubcard(basic[1])
 	if player:property("yizan_level"):toInt()<=0

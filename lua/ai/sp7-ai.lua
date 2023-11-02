@@ -1002,7 +1002,7 @@ sgs.ai_skill_use["@@tenyearzhaohan!"] = function(self,prompt)
 		if p:isKongcheng() and not self:needKongcheng(p,true)
 		then to = p break end
 	end
-    local cards = player:getCards("h")
+    local cards = self.player:getCards("h")
     cards = self:sortByUseValue(cards,true) -- 按保留值排序
 	for _,h in sgs.list(cards)do
 		if #valid>=2 then break end
@@ -1075,8 +1075,7 @@ sgs.ai_skill_invoke.xialei = function(self,data)
 end
 
 sgs.ai_skill_playerchosen.zhanmeng = function(self,players)
-	local destlist = sgs.QList2Table(destlist)
-	self:sort(destlist,"card")
+	local destlist = self:sort(players,"card")
 	for _,target in sgs.list(destlist)do
 		if self:isEnemy(target)
 		then return target end
@@ -1298,7 +1297,6 @@ sgs.ai_fill_skill.cuichuan = function(self)
   	for _,c in sgs.list(cards)do
 		if #cards>2 or self:getOverflow()>0
 		then return sgs.Card_Parse("@CuichuanCard="..c:getEffectiveId()) end
-		
 	end
 end
 
@@ -1336,6 +1334,21 @@ end
 sgs.ai_use_value.CuichuanCard = 3.4
 sgs.ai_use_priority.CuichuanCard = 4.8
 
+sgs.ai_fill_skill.kanji = function(self)
+	local suits = {}
+  	for _,c in sgs.list(self.player:getCards("h"))do
+		if table.contains(suits,c:getSuit()) then return end
+		table.insert(suits,c:getSuit())
+	end
+	return sgs.Card_Parse("@KanjiCard=.")
+end
+
+sgs.ai_skill_use_func["KanjiCard"] = function(card,use,self)
+	use.card = card
+end
+
+sgs.ai_use_value.KanjiCard = 3.4
+sgs.ai_use_priority.KanjiCard = 9.8
 
 
 

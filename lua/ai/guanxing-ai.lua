@@ -327,15 +327,13 @@ local function GuanXing(self,cards)
 	or sgs.guanXingFriend
 	then
 		for _,c in sgs.list(table.copyFrom(bottom))do
-			if self.player:getPhase()<=sgs.Player_Play
-			and (self:getCardsNum(c:getClassName())<2 or self:cardNeed(c)>6)
+			if self.player:getPhase()<=sgs.Player_Play and self:cardNeed(c)>6
 			and c:isAvailable(self.player) and self:aiUseCard(c).card
 			then table.insert(up,c) table.removeOne(bottom,c) end
 		end
 		sgs.guanXingFriend = false
 		for _,c in sgs.list(table.copyFrom(bottom))do
-			if self:cardNeed(c)>5
-			and self:getCardsNum(c:getClassName())<2
+			if self:cardNeed(c)>6
 			then
 				table.insert(up,c)
 				table.removeOne(bottom,c)

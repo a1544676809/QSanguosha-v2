@@ -718,7 +718,7 @@ end
 
 sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	local slash = dummyCard()
-	if type(data)=="userdata" then slash = data:toCardEffect().card end
+	if type(data)=="userdata" then slash = data:toCardEffect().card or slash end
 	if not target or sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)
 	or slash:isKindOf("NatureSlash") and self.player:isChained() and self:isGoodChainTarget(self.player,slash,target)
 	or self:needToLoseHp(self.player,target,slash) and self:ajustDamage(target,nil,1,slash)==1
@@ -726,14 +726,14 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	then return "." end
 	function getJink()
 		local js = self:getCard("Jink",true)
-		self.room:getThread():delay(math.random(sgs.delay*0.2,sgs.delay*2))
+		self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
 		if #js<1
 		then
 			if math.random()<0.5 and #self.friends_noself>0 and self:getCardsNum("Peach")<1
 			and self.player:getHp()<=self:ajustDamage(target,nil,1,slash)
 			then
 				self:speak("noJink")
-				self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
+				self.room:getThread():delay(math.random(sgs.delay*0.7,sgs.delay*1.7))
 			end
 			return "."
 		elseif target:hasSkill("dahe") and self.player:hasFlag("dahe")
