@@ -54,7 +54,7 @@ Item {
             scale:1.7
         }
         Image {
-			x:-70
+			x:-360
 			y:sceneHeight*0.4-510
             fillMode:Image.PreserveAspectFit
             source:"../image/fullskin/generals/bluemask.png"

@@ -227,7 +227,7 @@ public:
 
         foreach (int id, room->getDrawPile()) {
             const Card *card = Sanguosha->getCard(id);
-            if (player->getMark("mobilerensheyi_" + card->getType() + "-Clear") > 0) continue;
+            if (player->getMark("mobilerentianyin_" + card->getType() + "-Clear") > 0) continue;
             if (card->isKindOf("BasicCard"))
                 basics << id;
             else if (card->isKindOf("TrickCard"))
@@ -816,6 +816,8 @@ MobileRenPackage::MobileRenPackage()
     General *mobileren_caizhenji = new General(this, "mobileren_caizhenji", "wei", 3, false);
     mobileren_caizhenji->addSkill(new MobileRenSheyi);
     mobileren_caizhenji->addSkill(new MobileRenTianyin);
+    mobileren_caizhenji->addSkill("#tenyearjingce-record");
+    related_skills.insertMulti("mobilerentianyin", "#tenyearjingce-record");
 
     General *mobileren_xujing = new General(this, "mobileren_xujing", "shu", 3);
     mobileren_xujing->addSkill(new MobileRenBoming);

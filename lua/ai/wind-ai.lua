@@ -286,8 +286,7 @@ function SmartAI:findLeijiTarget(player,leiji_value,slasher,latest_version)
 		and sgs.card_lack[player:objectName()]["Jink"]~=1))
 		then return end
 	end
-	local getCmpValue = function(enemy)
-		if type(enemy)~="userdata" then return 0 end
+	local function getCmpValue(enemy)
 		local value = 0
 		if not self:damageIsEffective(enemy,sgs.DamageStruct_Thunder,player) then return 99 end
 		if enemy:hasSkills("hongyan|olhongyan")
@@ -309,10 +308,14 @@ function SmartAI:findLeijiTarget(player,leiji_value,slasher,latest_version)
 		if latest_version and player:isWounded() and not self:needToLoseHp(player) then value = value+15 end
 		return value
 	end
-	local cmp = function(a,b)
-		return getCmpValue(a)<getCmpValue(b)
-	end
+	local bcv = {}
 	local enemies = self:getEnemies(player)
+	for _,enemy in ipairs(enemies)do
+		bcv[enemy:objectName()] = getCmpValue(enemy)
+	end
+	local function cmp(a,b)
+		return bcv[a:objectName()]<bcv[b:objectName()]
+	end
 	table.sort(enemies,cmp)
 	for _,enemy in ipairs(enemies)do
 		if getCmpValue(enemy)<leiji_value then return enemy end

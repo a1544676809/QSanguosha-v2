@@ -2026,10 +2026,6 @@ public:
     {
         events << PreCardUsed << PreCardResponded;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
@@ -2046,7 +2042,7 @@ public:
                 Room *room = player->getRoom();
                 room->addPlayerMark(player, "tenyearjingce-Clear");
 
-                room->addPlayerMark(player, "mobilerensheyi_" + card->getType() + "-Clear");
+                room->addPlayerMark(player, "mobilerentianyin_" + card->getType() + "-Clear");
 
                 QString suit_string = card->getSuitString();
                 if (suit_string == "no_suit_black" || suit_string == "no_suit_red")
