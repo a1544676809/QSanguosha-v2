@@ -45,8 +45,8 @@ Item {
     Rectangle {
         id: heroPicBg
         color: "transparent"
-        x: sceneWidth / 2 - 360
-        y: heroPic.y
+        x: sceneWidth / 2 - 530
+        y: heroPic.y - 550 * 0.1
         opacity: 0
         Image {
             fillMode: Image.PreserveAspectFit
@@ -78,7 +78,7 @@ Item {
         font.pointSize: 900
         opacity: 0
         z: 999
-        x: sceneWidth / 3 + 200
+        x: sceneWidth / 2 + 75
         y: sceneHeight / 2 + 45
     }
 	

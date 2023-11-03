@@ -4997,12 +4997,12 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
         updateCardsOnLose(cards_move);
-        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             clearCardTip(card_id);
@@ -5102,12 +5102,12 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
         updateCardsOnLose(cards_move);
-        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             clearCardTip(card_id);
@@ -5206,6 +5206,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     // First, process remove card
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
+        if (cards_move.card_ids.size() < 1) continue;
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
 
@@ -5224,7 +5225,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
         updateCardsOnLose(cards_move);
-        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     QList<int> ncards;
@@ -5234,6 +5234,8 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     // Now, process add cards
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
+        if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
             m_drawPile->prepend(card_id);

@@ -838,7 +838,7 @@ function SmartAI:cardNeed(card)
     end
 	if card:getTypeId()<3
 	then
-		value = (2/math.max(1,self:getCardsNum(card:getClassName())))*value
+		value = value-(self:getCardsNum(card:getClassName())/4)*value
 		if sgs.ai_poison_card[card:objectName()] then value = value-10 end
 	end
     if self:isWeak() and isCard("Jink,Analeptic",card,self.player) then value = value+5

@@ -44,7 +44,7 @@ sgs.ai_skill_use["@@jueman!"] = function(self,prompt)
 			return cn:toString().."->"..table.concat(tos,"+")
 		end
 		if cn:targetFixed() then return cn:toString() end
-		local players = self.player:getAliveSiblings()
+		local players = self.room:getAlivePlayers()
 		self:sort(players,"handcard")
 		for _,p in sgs.list(players)do
 			if self:isEnemy(p) and cn:isDamageCard()

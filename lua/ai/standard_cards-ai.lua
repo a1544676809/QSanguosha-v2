@@ -2874,7 +2874,7 @@ wooden_ox_skill.getTurnUseCard = function(self)
 	local cards = self.player:getHandcards()
 	cards = self:sortByUseValue(cards,true)
 	local card,friend = self:getCardNeedPlayer(cards)
-	if card and friend and friend:objectName()~=self.player:objectName()
+	if card and friend and friend~=self.player
 	and (self:getOverflow()>0 or self:isWeak(friend))
 	then
 		self.wooden_ox_assist = not self:isEnemy(friend) and friend
