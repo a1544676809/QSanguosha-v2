@@ -2474,7 +2474,7 @@ sgs.ai_skill_invoke.guanchao = true
 sgs.ai_skill_choice.guanchao = function(self,choices,data)
 	local items = choices:split("+")
 	local choice = items[math.random(1,#items)]
-	if self.player:isKongcheng() then return choice end
+	if self.player:getHandcardNum()<2 then return choice end
 	local handcards = sgs.QList2Table(self.player:getCards("h"))
 	self:sortByDynamicUsePriority(handcards)
 	if handcards[1]:getNumber()<handcards[2]:getNumber() then

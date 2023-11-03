@@ -1940,10 +1940,10 @@ sgs.ai_skill_use_func.WaishiCard = function(card,use,self)
 	
 	local enemies = {}
     for _,enemy in ipairs(self.enemies)do
-        if hasManjuanEffect(enemy,true) and self:doDisCard(enemy,"h",true) and
-			not self:needToThrowLastHandcard(enemy,math.min(#give,enemy:getHandcardNum())) and enemy:getKingdom()==self.player:getKingdom() then
-            table.insert(enemies,friend)
-        end
+        if hasManjuanEffect(enemy,true) and self:doDisCard(enemy,"h",true)
+		and not self:needToThrowLastHandcard(enemy,math.min(#give,enemy:getHandcardNum()))
+		and enemy:getKingdom()==self.player:getKingdom()
+		then table.insert(enemies,friend) end
     end
     if #enemies>0 then
 		self:sort(enemies)
@@ -1977,8 +1977,10 @@ sgs.ai_skill_use_func.WaishiCard = function(card,use,self)
 	self:sort(self.enemies,"handcard")
 	self.enemies = sgs.reverse(self.enemies)
 	for _,enemy in ipairs(self.enemies)do
-		if not hasManjuanEffect(enemy,true) and self:doDisCard(enemy,"h",true) and
-			(enemy:getKingdom()==self.player:getKingdom() or enemy:getHandcardNum()+equip>self.player:getHandcardNum()) then
+		if not hasManjuanEffect(enemy,true) and self:doDisCard(enemy,"h",true)
+		and (enemy:getKingdom()==self.player:getKingdom() or enemy:getHandcardNum()+equip>self.player:getHandcardNum())
+		and enemy:getHandcardNum()>=#give
+		then
 			use.card = sgs.Card_Parse("@WaishiCard="..table.concat(give,"+"))
 			if use.to then use.to:append(enemy) end return
 		end
@@ -1987,22 +1989,28 @@ sgs.ai_skill_use_func.WaishiCard = function(card,use,self)
 	self:sort(self.friends_noself,"handcard")
 	self.friends_noself = sgs.reverse(self.friends_noself)
 	for _,friend in ipairs(self.friends_noself)do
-		if not hasManjuanEffect(friend) and self:doDisCard(friend,"h",true) and
-			(friend:getKingdom()==self.player:getKingdom() or friend:getHandcardNum()+equip>self.player:getHandcardNum()) then
+		if not hasManjuanEffect(friend) and self:doDisCard(friend,"h",true)
+		and (friend:getKingdom()==self.player:getKingdom() or friend:getHandcardNum()+equip>self.player:getHandcardNum())
+		and friend:getHandcardNum()>=#give
+		then
 			use.card = sgs.Card_Parse("@WaishiCard="..table.concat(give,"+"))
 			if use.to then use.to:append(friend) end return
 		end
 	end
 	
 	for _,enemy in ipairs(self.enemies)do
-		if not hasManjuanEffect(enemy,true) and not self:doDisCard(enemy,"h",true) then
+		if not hasManjuanEffect(enemy,true) and not self:doDisCard(enemy,"h",true)
+		and enemy:getHandcardNum()>=#give
+		then
 			use.card = sgs.Card_Parse("@WaishiCard="..table.concat(give,"+"))
 			if use.to then use.to:append(enemy) end return
 		end
 	end
 	
 	for _,friend in ipairs(self.friends_noself)do
-		if not hasManjuanEffect(friend) and self:doDisCard(friend,"h",true) then
+		if not hasManjuanEffect(friend) and self:doDisCard(friend,"h",true)
+		and friend:getHandcardNum()>=#give
+		then
 			use.card = sgs.Card_Parse("@WaishiCard="..table.concat(give,"+"))
 			if use.to then use.to:append(friend) end return
 		end

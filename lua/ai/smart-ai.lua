@@ -7154,25 +7154,23 @@ function SmartAI:useEquipCard(card,use)
 		local canUseSlash = self:slashIsAvailable() and self:getCard("Slash")
 		if gof<=(canUseSlash and 1 or 0)
 		then
-			if canUseSlash
-			or self.player:hasWeapon("Crossbow")
-			or self:needKongcheng()
-			then else return end
+			if canUseSlash or self.player:hasWeapon("Crossbow")
+			or self:needKongcheng() then else return end
 		end
-		if same and gof>-1 and self:evaluateWeapon(card)>self:evaluateWeapon(same)
+		if same and gof>0 and self:evaluateWeapon(card)>self:evaluateWeapon(same)
 		then use.card = card return end
     elseif card:isKindOf("Armor")
 	then
-        if card:isKindOf("SilverLion") and self.player:isWounded()
-		and not self.player:hasArmorEffect(nil)
-		then use.card = card return end
-		if self.player:hasArmorEffect("silver_lion")
-		and ea>0 and self:aiUseCard(dummyCard("peach")).card
-		then use.card = card return end
+        if card:isKindOf("SilverLion") and self.player:isWounded() and not self.player:hasArmorEffect(nil)
+		or self.player:hasArmorEffect("silver_lion") and ea>0 and self:aiUseCard(dummyCard("peach")).card
+		or not same and self:isWeak() and ea>0 then use.card = card return end
     elseif card:isKindOf("OffensiveHorse")
 	then
-        if same and not(self:loseEquipEffect() or self:getCard("Slash") and self:slashIsAvailable() or self:getCard("Snatch"))
-		then return end
+        if same and not(self:getCard("Slash") and self:slashIsAvailable() or self:getCard("Snatch")) then return end
+    elseif card:isKindOf("DefensiveHorse")
+	then
+        if not same and self:isWeak() and ea>0
+		then use.card = card return end
     elseif card:isKindOf("Treasure")
 	then
 		for _,friend in sgs.list(self.friends_noself)do

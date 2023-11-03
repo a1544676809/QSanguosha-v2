@@ -3263,16 +3263,17 @@ public:
         } else {
             if (triggerEvent == MarkChanged) {
                 MarkStruct mark = data.value<MarkStruct>();
-                if (mark.name != "&tianren") return false;
+                if (mark.name != "&tianren" || mark.gain < 1) return false;
             }
-
             int n = player->getMark("&tianren"), max = player->getMaxHp();
-            if (n < max) return false;
-            room->sendCompulsoryTriggerLog(player, this);
-
-            player->loseMark("&tianren", max);
-            room->gainMaxHp(player, 1, objectName());
-            player->drawCards(2, objectName());
+			while (n >= max) {
+				room->sendCompulsoryTriggerLog(player, this);
+				player->loseMark("&tianren", max);
+				room->gainMaxHp(player, 1, objectName());
+				player->drawCards(2, objectName());
+				n = player->getMark("&tianren");
+				max = player->getMaxHp();
+			}
         }
         return false;
     }

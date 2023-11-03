@@ -2132,9 +2132,7 @@ function SmartAI:useCardCollateral(card,use)
 		al = getCardsNum("Slash",a,self.player)
 		bl = getCardsNum("Slash",b,self.player)
 		if al~=bl then return al<bl end
-		al = a:getHandcardNum()
-		bl = b:getHandcardNum()
-		return al<bl
+		return a:getHandcardNum()<b:getHandcardNum()
 	end
 	table.sort(fromList,cmp)
 	function useToCard(to)
@@ -2198,7 +2196,7 @@ function SmartAI:useCardCollateral(card,use)
 			for _,friend in ipairs(toList)do
 				if final_enemy then break end
 				if enemy:canSlash(friend)
-				and enemy:inMyAttackRange(enemy2)
+				and enemy:inMyAttackRange(friend)
 				and self:objectiveLevel(friend)<0
 				and self:needToLoseHp(friend,enemy,dummyCard(),true)
 				then final_enemy = friend end
@@ -2206,7 +2204,7 @@ function SmartAI:useCardCollateral(card,use)
 			for _,friend in ipairs(toList)do
 				if final_enemy then break end
 				if enemy:canSlash(friend)
-				and enemy:inMyAttackRange(enemy2)
+				and enemy:inMyAttackRange(friend)
 				and self:objectiveLevel(friend)<0
 				and (getCardsNum("Jink",friend,self.player)>1 or getCardsNum("Slash",enemy,self.player)<1)
 				then final_enemy = friend end

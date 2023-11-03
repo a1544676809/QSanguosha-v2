@@ -2077,8 +2077,7 @@ void Room::slotSetProperty(ServerPlayer *player, const char *property_name, cons
 void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, QList<ServerPlayer *> only_viewers)
 {
     //if (player->isDead()) return;
-    if (mark.endsWith("-Clear") && !hasCurrent() && value != 0) return;
-    if (mark.endsWith("-PlayClear") && !hasCurrent() && value != 0) return;
+    if ((mark.endsWith("-PlayClear")||mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
 
     int gain = value - player->getMark(mark);
     if (gain == 0) return;
@@ -2215,7 +2214,7 @@ void Room::clearCardFlag(const Card *card, ServerPlayer *who)
     card->clearFlags();
 
     if (!card->isVirtualCard())
-        clearCardFlag(card->getEffectiveId(), who);
+        clearCardFlag(card->getId(), who);
 }
 
 void Room::clearCardFlag(int card_id, ServerPlayer *who)
@@ -2234,13 +2233,9 @@ void Room::clearCardFlag(int card_id, ServerPlayer *who)
 void Room::setCardTip(int card_id, const QString &tip)
 {
     if (tip.isEmpty()) return;
-    QString new_tip;
-    if (!tip.startsWith("-"))
-        new_tip = "cardTip:" + tip;
-    else {
-        new_tip = tip.mid(1);
-        new_tip = "-cardTip:" + new_tip;
-    }
+    QString new_tip = "cardTip:" + tip;
+    if (tip.startsWith("-"))
+        new_tip = "-cardTip:" + tip.mid(1);
     setCardFlag(card_id, new_tip);
 }
 
@@ -2248,8 +2243,7 @@ void Room::clearCardTip(int card_id)
 {
     const Card *card = Sanguosha->getCard(card_id);
     if (!card) return;
-    QStringList flags = card->getFlags();
-    foreach (const QString &flag, flags) {
+    foreach (const QString &flag, card->getFlags()) {
         if (!flag.startsWith("cardTip:")) continue;
         setCardFlag(card_id, "-" + flag);
     }

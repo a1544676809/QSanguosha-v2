@@ -594,8 +594,7 @@ sgs.ai_skill_askforag.fozong = function(self,card_ids)
 end
 
 sgs.ai_skill_playerchosen.cansi = function(self,players)
-	local destlist = sgs.QList2Table(destlist)
-	self:sort(destlist,"card")
+	local destlist = self:sort(players,"card")
 	for _,target in sgs.list(destlist)do
 		if self:isEnemy(target)
 		and self:hasTrickEffective(dummyCard(),target,self.player)
@@ -1046,8 +1045,7 @@ sgs.ai_skill_choice.juying = function(self,choices,data)
 end
 
 sgs.ai_skill_playerchosen.anzhi = function(self,players)
-	local destlist = sgs.QList2Table(destlist)
-	self:sort(destlist,"card")
+	local destlist = self:sort(players,"card")
 	for _,target in sgs.list(destlist)do
 		if self:isFriend(target)
 		then return target end
@@ -1113,9 +1111,7 @@ sgs.ai_skill_choice.zhanmeng = function(self,choices,data)
 end
 
 sgs.ai_skill_playerchosen.wumei = function(self,players)
-	local destlist = players
-    destlist = sgs.QList2Table(destlist) -- 将列表转换为表
-	self:sort(destlist,"handcard",true)
+	local destlist = self:sort(players,"handcard",true)	
 	for _,target in sgs.list(destlist)do
 		if self:isFriend(target)
 		then return target end
@@ -1123,9 +1119,7 @@ sgs.ai_skill_playerchosen.wumei = function(self,players)
 end
 
 sgs.ai_skill_playerschosen.tingxian = function(self,players,x,n)
-	local destlist = players
-    destlist = sgs.QList2Table(destlist) -- 将列表转换为表
-	self:sort(destlist,"hp")
+	local destlist = self:sort(players,"hp")	
 	local tos = {}
 	for _,to in sgs.list(destlist)do
 		if #tos<x and self:isFriend(to)
@@ -1229,9 +1223,7 @@ sgs.ai_use_value.FengyingCard = 3.4
 sgs.ai_use_priority.FengyingCard = 9.8
 
 sgs.ai_skill_playerchosen.lianzhi_shouze = function(self,players)
-	local destlist = players
-    destlist = sgs.QList2Table(destlist) -- 将列表转换为表
-	self:sort(destlist,"hp",true)
+	local destlist = self:sort(players,"hp",true)	
 	for _,to in sgs.list(destlist)do
 		if self:isFriend(to)
 		then return to end
@@ -1244,9 +1236,7 @@ sgs.ai_skill_playerchosen.lianzhi_shouze = function(self,players)
 end
 
 sgs.ai_skill_playerchosen.lianzhi = function(self,players)
-	local destlist = players
-    destlist = sgs.QList2Table(destlist) -- 将列表转换为表
-	self:sort(destlist,"hp",true)
+	local destlist = self:sort(players,"hp",true)	
 	for _,to in sgs.list(destlist)do
 		if self:isFriend(to)
 		then return to end
