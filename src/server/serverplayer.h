@@ -39,10 +39,10 @@ public:
     int getRandomHandCardId() const;
     const Card *getRandomHandCard() const;
     void obtainCard(const Card *card, bool unhide = true);
-    void throwAllEquips();
-    void throwAllHandCards();
-    void throwAllHandCardsAndEquips();
-    void throwAllCards();
+    void throwAllEquips(const QString &reason = QString());
+    void throwAllHandCards(const QString &reason = QString());
+    void throwAllHandCardsAndEquips(const QString &reason = QString());
+    void throwAllCards(const QString &reason = QString());
     void bury();
     void throwAllMarks(bool visible_only = true);
     void clearOnePrivatePile(QString pile_name);

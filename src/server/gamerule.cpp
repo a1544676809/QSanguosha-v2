@@ -438,8 +438,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 card_use.from->broadcastSkillInvoke(card_use.card->objectName());
             } else
                 card_use.from->broadcastSkillInvoke(card_use.card);
-            if (!card_use.card->getSkillName().isNull() && card_use.card->getSkillName() == card_use.card->getSkillName(false)
-                && card_use.m_isOwnerUse && card_use.from->hasSkill(card_use.card->getSkillName()))
+            if (card_use.m_isOwnerUse && card_use.from->hasSkill(card_use.card->getSkillName()))
                 room->notifySkillInvoked(card_use.from, card_use.card->getSkillName());
             if (card_use.card->hasFlag("RemoveFromHistory")) {
                 room->setCardFlag(card_use.card, "-RemoveFromHistory");
@@ -494,8 +493,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						} else if (yingbian == "yb_fujia2") {
 							if (card_use.to.length() > 1) {
 								player->tag["yb_fujia2_data"] = data;
-								ServerPlayer *reduce = room->askForPlayerChosen(player, card_use.to, "yb_fujia2",
-													"yb_fujia2-reduce:" + card_use.card->objectName(), true);
+								ServerPlayer *reduce = room->askForPlayerChosen(player, card_use.to, "yb_fujia2", "yb_fujia2-reduce:" + card_use.card->objectName(), true);
 								player->tag.remove("yb_fujia2_data");
 								if (reduce) {
 									LogMessage log;
@@ -525,8 +523,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							}
 						}
 					} else if (yingbian == "yb_kongchao3") {
+						ServerPlayer *add = NULL;
 						player->tag["yb_kongchao3_data"] = data;
-						ServerPlayer *add;
 						if (card_use.card->isKindOf("Collateral")) {
 							QStringList tos;
 							tos.append(card_use.card->toString());
@@ -539,10 +537,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							card_use.from->tag.remove("ExtraCollateralTarget");
 						} else {
 							QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
-							if (!adds.isEmpty()) {
-								add = room->askForPlayerChosen(player, adds, "yb_kongchao3",
-													"yb_kongchao3-add:" + card_use.card->objectName(), true);
-							}
+							if (!adds.isEmpty())
+								add = room->askForPlayerChosen(player, adds, "yb_kongchao3", "yb_kongchao3-add:" + card_use.card->objectName(), true);
 						}
 						player->tag.remove("yb_kongchao3_data");
 						if (add) {
@@ -562,8 +558,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					if (yingbian == "yb_canqu1")
 						room->setCardFlag(card_use.card, "yb_canqu1_add_damage");
 					else if (yingbian == "yb_canqu2") {
+						ServerPlayer *add = NULL;
 						player->tag["yb_canqu2_data"] = data;
-						ServerPlayer *add;
 						if (card_use.card->isKindOf("Collateral")) {
 							QStringList tos;
 							tos.append(card_use.card->toString());
@@ -576,10 +572,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							card_use.from->tag.remove("ExtraCollateralTarget");
 						} else {
 							QList<ServerPlayer *> adds = room->getCardTargets(card_use.from, card_use.card, card_use.to);
-							if (!adds.isEmpty()) {
-								add = room->askForPlayerChosen(player, adds, "yb_canqu2",
-													"yb_canqu2-add:" + card_use.card->objectName(), true);
-							}
+							if (!adds.isEmpty())
+								add = room->askForPlayerChosen(player, adds, "yb_canqu2", "yb_canqu2-add:" + card_use.card->objectName(), true);
 						}
 						player->tag.remove("yb_canqu2_data");
 						if (add) {
@@ -664,8 +658,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					else if (yingbian == "yb_zhuzhan2" && use.from->isAlive()) {
 						QList<ServerPlayer *> adds = room->getCardTargets(use.from, use.card, use.to);
 						if (!adds.isEmpty()) {
+							ServerPlayer *add = NULL;
 							player->tag["yb_zhuzhan2_data"] = data;
-							ServerPlayer *add;
 							if (use.card->isKindOf("Collateral")) {
 								QStringList tos;
 								tos.append(use.card->toString());
@@ -676,9 +670,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 								room->setPlayerProperty(use.from, "extra_collateral", QString());
 								add = use.from->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 								use.from->tag.remove("ExtraCollateralTarget");
-							} else {
+							} else
 								add = room->askForPlayerChosen(player, adds, "yb_zhuzhan2", "yb_zhuzhan2-add:" + use.card->objectName(), true);
-							}
 							player->tag.remove("yb_zhuzhan2_data");
 							if (add) {
 								LogMessage log;
@@ -739,7 +732,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
         if (!resp.m_isRetrial) {
-            room->setEmotion(player, resp.m_card->objectName());
+			if (resp.m_card->objectName()=="slash")
+				room->setEmotion(player, "killer");
+			else
+				room->setEmotion(player, resp.m_card->objectName());
 			if (resp.m_card->hasFlag("JINGYIN"))
                 resp.m_card->setFlags("-JINGYIN");
             else if (resp.m_card->hasFlag("YUANBEN")) {
@@ -787,9 +783,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case EventLoseSkill: {
         QString skill_name = data.toString();
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        bool refilter = skill->inherits("FilterSkill");
 
-        if (refilter)
+        if (skill->inherits("FilterSkill"))
             room->filterCards(player, player->getCards("he"), triggerEvent == EventLoseSkill);
 
         if (triggerEvent == EventLoseSkill) {

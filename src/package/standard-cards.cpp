@@ -31,28 +31,24 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
     if (player->isCardLimited(THIS_SLASH, Card::MethodUse))
         return false;
 
-    if (player->getPhase() == Player::Play && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
         QList<int> ids;
         if (slash) {
-            if (slash->isVirtualCard()) {
-                if (slash->subcardsLength() > 0)
-                    ids = slash->getSubcards();
-            } else {
-                ids << slash->getEffectiveId();
-            }
+            if (slash->isVirtualCard())
+				ids << slash->getSubcards();
+            else ids << slash->getId();
         }
-        bool has_weapon = player->hasWeapon("crossbow") && player->getWeapon() && player->getWeapon()->objectName() == "crossbow" &&
-                ids.contains(player->getWeapon()->getEffectiveId());
+        bool has_weapon = player->hasWeapon("crossbow") && player->getWeapon() && player->getWeapon()->objectName() == "crossbow"
+			&& ids.contains(player->getWeapon()->getId());
         if (!has_weapon)
-            has_weapon = player->hasWeapon("vscrossbow") && player->getWeapon() && player->getWeapon()->objectName() == "vscrossbow" &&
-                    ids.contains(player->getWeapon()->getEffectiveId());
+            has_weapon = player->hasWeapon("vscrossbow") && player->getWeapon() && player->getWeapon()->objectName() == "vscrossbow"
+			&& ids.contains(player->getWeapon()->getId());
 
         if ((!has_weapon && player->hasWeapon("crossbow")) || player->canSlashWithoutCrossbow(THIS_SLASH))
             return true;
 
         int used = player->getSlashCount();
-        QList<const Player *> all_players = player->getAliveSiblings();
-        foreach (const Player *p, all_players) {
+        foreach (const Player *p, player->getAliveSiblings()) {
             int valid = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, THIS_SLASH, p);
             if (!has_weapon && player->hasWeapon("vscrossbow"))
                 valid += 3;
@@ -96,8 +92,7 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         room->setPlayerFlag(use.from, "-slashTargetFix");
         room->setPlayerFlag(use.from, "-slashTargetFixToOne");
         foreach(ServerPlayer *target, room->getAlivePlayers())
-            if (target->hasFlag("SlashAssignee"))
-                room->setPlayerFlag(target, "-SlashAssignee");
+            room->setPlayerFlag(target, "-SlashAssignee");
     }
 
     /* actually it's not proper to put the codes here.
@@ -125,33 +120,26 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         foreach (QString flag, flags)
             room->setCardFlag(use.card, flag);
     }
-    if (((use.card->isVirtualCard() && use.card->subcardsLength()<1) || (getSkillName().contains("guhuo") && use.card != this)) && !use.from->hasFlag("slashDisableExtraTarget")) {
-        QList<ServerPlayer *> targets_ts;
-        while (true) {
+    if ((use.card->isVirtualCard() && use.card->subcardsLength()<1) || (getSkillName().contains("guhuo") && use.card != this)) {
+        while (!use.from->hasFlag("slashDisableExtraTarget")) {
+			QList<ServerPlayer *> targets_ts;
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
                 targets_const << qobject_cast<const Player *>(p);
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.card->targetFilter(targets_const, p, use.from))
                     targets_ts << p;
-            if (targets_ts.isEmpty())
-                break;
-
+            if (targets_ts.isEmpty()) break;
             ServerPlayer *extra_target = room->askForPlayerChosen(use.from, targets_ts, "slash_extra_targets", "@slash_extra_targets", true);
             if (extra_target) {
                 use.to.append(extra_target);
                 room->sortByActionOrder(use.to);
-            } else
-                break;
-            targets_ts.clear();
-            targets_const.clear();
+            } else break;
         }
     }
 
-    if (use.from->hasFlag("slashNoDistanceLimit"))
-        room->setPlayerFlag(use.from, "-slashNoDistanceLimit");
-    if (use.from->hasFlag("slashDisableExtraTarget"))
-        room->setPlayerFlag(use.from, "-slashDisableExtraTarget");
+    room->setPlayerFlag(use.from, "-slashNoDistanceLimit");
+    room->setPlayerFlag(use.from, "-slashDisableExtraTarget");
 
     if (use.from->getPhase() == Player::Play && use.from->hasFlag("Global_MoreSlashInOneTurn")) {
         QString name;
@@ -304,7 +292,7 @@ bool Slash::IsSpecificAssignee(const Player *player, const Player *from, const C
 {
     if (from->hasFlag("slashTargetFix") && player->hasFlag("SlashAssignee"))
         return true;
-    else if (from->getPhase() == Player::Play && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && !Slash::IsAvailable(from, slash, false)) {
+    else if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && !Slash::IsAvailable(from, slash, false)) {
         QStringList assignee_list = from->property("extra_slash_specific_assignee").toString().split("+");
         if (assignee_list.contains(player->objectName())) return true;
         QStringList chixin_list = from->property("chixin").toString().split("+");
@@ -325,23 +313,17 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->getPhase() == Player::Play && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
         if (Slash::IsAvailable(Self, this)) {
-            int slash_times = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
-
-            QList<int> ids;
-            if (isVirtualCard())
-                ids = subcards;
-            else
-                ids << getEffectiveId();
+            int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
 
             bool has_weapon = Self->hasWeapon("crossbow") && Self->getWeapon() && Self->getWeapon()->objectName() == "crossbow" &&
-                    ids.contains(Self->getWeapon()->getEffectiveId());
+                    subcards.contains(Self->getWeapon()->getId());
             if ((!has_weapon && Self->hasWeapon("crossbow")))
                 slash_times += 1000;
 
             bool has_weapon2 = Self->hasWeapon("vscrossbow") && Self->getWeapon() && Self->getWeapon()->objectName() == "vscrossbow" &&
-                    ids.contains(Self->getWeapon()->getEffectiveId());
+                    subcards.contains(Self->getWeapon()->getId());
             if (!has_weapon2 && Self->hasWeapon("vscrossbow"))
                 slash_times += 3;
 
@@ -349,15 +331,13 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
             if (assignee_list.contains(to_select->objectName()))
                 slash_times += 1000;
 
-            int used = Self->getSlashCount();
-            if (used >= slash_times) return false;
+            if (Self->getSlashCount() > slash_times) return false;
         }
     }
 
-    bool distance_limit = ((1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500);
-    if (Self->hasFlag("slashNoDistanceLimit"))
-        distance_limit = false;
-	
+    bool distance_limit = (1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500;
+    if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
+
     int rangefix = 0;
     if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
         const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
@@ -386,7 +366,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
             break;
         }
     }
-	
+
     int slash_targets = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 
     if (targets.length() >= slash_targets) {
@@ -455,6 +435,21 @@ bool Peach::isAvailable(const Player *player) const
 {
     return player->isWounded() && !player->isProhibited(player, this) && BasicCard::isAvailable(player);
 }
+
+class CrossbowSkill : public TargetModSkill
+{
+public:
+    CrossbowSkill() : TargetModSkill("crossbow")
+    {
+    }
+/*
+    int getResidueNum(const Player *from, const Card *) const
+    {
+        if (from->hasWeapon("crossbow"))
+            return 999;
+        return 0;
+    }*/
+};
 
 Crossbow::Crossbow(Suit suit, int number)
     : Weapon(suit, number, 1)
@@ -1121,8 +1116,7 @@ void Duel::onEffect(const CardEffectStruct &effect) const
 
     if (!effect.no_respond) {  // && !effect.no_offset) {
         forever{
-            if (!first->isAlive())
-            break;
+            if (!first->isAlive()) break;
             if (second->tag["Wushuang_" + toString()].toStringList().contains(first->objectName())) {
                 const Card *slash = room->askForCard(first,
                     "slash",
@@ -1681,10 +1675,7 @@ StandardCardPackage::StandardCardPackage()
     skills << new DoubleSwordSkill << new QinggangSwordSkill
         << new BladeSkill << new SpearSkill << new AxeSkill
         << new KylinBowSkill << new EightDiagramSkill
-        << new HalberdSkill;
-
-//    skills << new SpearEmotion;
-//    related_skills.insertMulti("spear", "#spear-emotion");
+        << new HalberdSkill << new CrossbowSkill;
 
     QList<Card *> horses;
     horses << new DefensiveHorse(Card::Spade, 5)

@@ -6348,6 +6348,8 @@ SP4Package::SP4Package()
     zhouyi->addSkill(new Mengqing);
     zhouyi->addRelateSkill("yuyun");
     related_skills.insertMulti("zhukou", "#zhukou");
+    zhouyi->addSkill("#jingce-record");
+    related_skills.insertMulti("zhukou", "#jingce-record");
 
     General *wanniangongzhu = new General(this, "wanniangongzhu", "qun", 3, false);
     wanniangongzhu->addSkill(new Zhenge);

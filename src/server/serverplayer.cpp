@@ -126,7 +126,7 @@ void ServerPlayer::obtainCard(const Card *card, bool unhide)
     room->obtainCard(this, card, reason, unhide);
 }
 
-void ServerPlayer::throwAllEquips()
+void ServerPlayer::throwAllEquips(const QString &reason)
 {
     QList<const Card *> equips = getEquips();
 
@@ -138,20 +138,20 @@ void ServerPlayer::throwAllEquips()
             card->addSubcard(equip);
     }
     if (card->subcardsLength() > 0)
-        room->throwCard(card, this);
+        room->throwCard(card, reason, this);
     delete card;
 }
 
-void ServerPlayer::throwAllHandCards()
+void ServerPlayer::throwAllHandCards(const QString &reason)
 {
     int card_length = getHandcardNum();
-    room->askForDiscard(this, QString(), card_length, card_length);
+    room->askForDiscard(this, reason, card_length, card_length);
 }
 
-void ServerPlayer::throwAllHandCardsAndEquips()
+void ServerPlayer::throwAllHandCardsAndEquips(const QString &reason)
 {
     int card_length = getCardCount();
-    room->askForDiscard(this, QString(), card_length, card_length, false, true);
+    room->askForDiscard(this, reason, card_length, card_length, false, true);
 }
 
 void ServerPlayer::throwAllMarks(bool visible_only)
@@ -200,19 +200,18 @@ void ServerPlayer::bury()
     room->clearPlayerCardLimitation(this, false);
 }
 
-void ServerPlayer::throwAllCards()
+void ServerPlayer::throwAllCards(const QString &reason)
 {
     DummyCard *card = isKongcheng() ? new DummyCard : wholeHandCards();
     foreach(const Card *equip, getEquips())
         card->addSubcard(equip);
-    if (card->subcardsLength() != 0)
-        room->throwCard(card, this);
+    if (card->subcardsLength() > 0)
+        room->throwCard(card, reason, this);
     delete card;
 
-    QList<const Card *> tricks = getJudgingArea();
-    foreach (const Card *trick, tricks) {
-        CardMoveReason reason(CardMoveReason::S_REASON_THROW, this->objectName());
-        room->throwCard(trick, reason, NULL);
+    foreach (const Card *trick, getJudgingArea()) {
+        CardMoveReason reason2(CardMoveReason::S_REASON_THROW, objectName(), QString(), reason);
+        room->throwCard(trick, reason2, NULL);
     }
 }
 
@@ -1373,8 +1372,7 @@ void ServerPlayer::addToPile(const QString &pile_name, const Card *card, bool op
     QList<int> card_ids;
     if (card->isVirtualCard())
         card_ids = card->getSubcards();
-    else
-        card_ids << card->getEffectiveId();
+    else card_ids << card->getId();
     return addToPile(pile_name, card_ids, open, open_players);
 }
 
@@ -1401,9 +1399,9 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
                     open_players << owner;
             }
         }
-    } else {
+    } else
         open_players = room->getAllPlayers();
-    }
+	
     foreach(ServerPlayer *p, open_players)
         setPileOpen(pile_name, p->objectName());
     piles[pile_name].append(card_ids);

@@ -1661,10 +1661,17 @@ int Engine::correctMaxCards(const Player *target, bool fixed) const
 int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *from, const Card *card, const Player *to) const
 {
     int x = 0;
+	QStringList subcardNames;
+	if (card->isVirtualCard()){
+        foreach (int id, card->getSubcards()) {
+            subcardNames << Sanguosha->getCard(id)->objectName();
+		}
+	}
 
     if (type == TargetModSkill::Residue) {
         foreach (const TargetModSkill *skill, targetmod_skills) {
-            ExpPattern p(skill->getPattern());
+            if (subcardNames.contains(skill->objectName())) continue;
+			ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 int residue = skill->getResidueNum(from, card, to);
                 if (residue >= 998) return residue;
@@ -1673,6 +1680,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
         }
     } else if (type == TargetModSkill::DistanceLimit) {
         foreach (const TargetModSkill *skill, targetmod_skills) {
+            if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 int distance_limit = skill->getDistanceLimit(from, card, to);
@@ -1682,10 +1690,10 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
         }
     } else if (type == TargetModSkill::ExtraTarget) {
         foreach (const TargetModSkill *skill, targetmod_skills) {
+            if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
-            if (p.match(from, card)) {
+            if (p.match(from, card))
                 x += skill->getExtraTargetNum(from, card);
-            }
         }
     }
 

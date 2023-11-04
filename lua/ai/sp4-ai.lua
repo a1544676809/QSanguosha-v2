@@ -667,7 +667,7 @@ sgs.ai_skill_playerchosen.wanggui = function(self,targets)
 		if target then return target end
 		if self:canDraw() then return self.player end
 	else
-		return self:findPlayerToDamage(1,self.player,sgs.DamageStruct_Normal,targets)
+		return self:findPlayerToDamage(1,self.player,nil,targets)
 	end
 	return nil
 end

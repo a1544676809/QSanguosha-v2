@@ -153,9 +153,8 @@ bool AI::isEnemy(const ServerPlayer *other) const
 
 QList<ServerPlayer *> AI::getEnemies() const
 {
-    QList<ServerPlayer *> players = room->getOtherPlayers(self);
     QList<ServerPlayer *> enemies;
-    foreach(ServerPlayer *p, players)
+    foreach(ServerPlayer *p, room->getOtherPlayers(self))
         if (isEnemy(p)) enemies << p;
 
     return enemies;
@@ -163,9 +162,8 @@ QList<ServerPlayer *> AI::getEnemies() const
 
 QList<ServerPlayer *> AI::getFriends() const
 {
-    QList<ServerPlayer *> players = room->getOtherPlayers(self);
     QList<ServerPlayer *> friends;
-    foreach(ServerPlayer *p, players)
+    foreach(ServerPlayer *p, room->getOtherPlayers(self))
         if (isFriend(p)) friends << p;
 
     return friends;
@@ -185,8 +183,7 @@ TrustAI::TrustAI(ServerPlayer *player)
 
 void TrustAI::activate(CardUseStruct &card_use)
 {
-    QList<const Card *> cards = self->getHandcards();
-    foreach (const Card *card, cards) {
+    foreach (const Card *card, self->getHandcards()) {
         if (card->targetFixed()) {
             if (useCard(card)) {
                 card_use.card = card;

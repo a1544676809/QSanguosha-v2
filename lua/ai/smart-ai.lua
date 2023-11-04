@@ -954,7 +954,7 @@ function SmartAI:sort(players,key,anti)
 		end
 		local bcv = {}
 		for _,p in ipairs(players)do
-			bcv[p:objectName()] = func(p)
+			bcv[p:objectName()] = func(p) or 0
 		end
 		local function compare_func(a,b)
 			local va = bcv[a:objectName()]
@@ -1011,7 +1011,7 @@ function SmartAI:sortByUseValue(cards,inverse,jorl)
 --	local function result()
 		local bcv = {}
 		for _,c in ipairs(cards)do
-			bcv[c:toString()] = self:getUseValue(c)
+			bcv[c:toString()] = self:getUseValue(c) or 0
 		end
 		local function compare_func(a,b)
 			return bcv[a:toString()]>bcv[b:toString()]
@@ -1040,7 +1040,7 @@ function SmartAI:sortByUsePriority(cards,inverse,jorl)
 --	local function result()
 		local bcv = {}
 		for _,c in ipairs(cards)do
-			bcv[c:toString()] = self:getUsePriority(c)
+			bcv[c:toString()] = self:getUsePriority(c) or 0
 		end
 		local function compare_func(a,b)
 			return bcv[a:toString()]>bcv[b:toString()]
@@ -1069,7 +1069,7 @@ function SmartAI:sortByDynamicUsePriority(cards,inverse,jorl)
 --	local function result()
 		local bcv = {}
 		for _,c in ipairs(cards)do
-			bcv[c:toString()] = self:getDynamicUsePriority(c)
+			bcv[c:toString()] = self:getDynamicUsePriority(c) or 0
 		end
 		local function compare_func(a,b)
 			return bcv[a:toString()]>bcv[b:toString()]
@@ -1098,7 +1098,7 @@ function SmartAI:sortByCardNeed(cards,inverse,jorl)
 --	local function result()
 		local bcv = {}
 		for _,c in ipairs(cards)do
-			bcv[c:toString()] = self:cardNeed(c)
+			bcv[c:toString()] = self:cardNeed(c) or 0
 		end
 		local function compare_func(a,b)
 			return bcv[a:toString()]<bcv[b:toString()]
@@ -5750,7 +5750,6 @@ function SmartAI:findPlayerToDamage(damage,player,nature,targets,include_self,ba
     end
     
 	function getDamageValue(target,self_only)
-        if type(target)~="userdata" then return 0 end
 		local value,count = 0,self:ajustDamage(player,target,damage,nil,nature)
         if count>0
 		then
@@ -5826,7 +5825,7 @@ function SmartAI:findPlayerToDamage(damage,player,nature,targets,include_self,ba
     end
 	local bcv = {}
     for _,p in sgs.list(targets)do
-		bcv[p:objectName()] = getDamageValue(p)
+		bcv[p:objectName()] = getDamageValue(p) or 0
 	end
     local func = function(a,b)
         return bcv[a:objectName()]>=bcv[b:objectName()]

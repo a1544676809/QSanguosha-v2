@@ -1002,7 +1002,7 @@ QStringList Player::getMarkNames() const
 bool Player::canSlash(const Player *other, const Card *slash, bool distance_limit,
     int rangefix, const QList<const Player *> &others) const
 {
-    if (other == NULL || !other->isAlive())
+    if (!other || !other->isAlive())
         return false;
 
     Slash *newslash = new Slash(Card::NoSuit, 0);

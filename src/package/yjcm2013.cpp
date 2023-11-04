@@ -132,11 +132,6 @@ public:
     {
         events << PreCardUsed << PreCardResponded << EventPhaseStart;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if ((triggerEvent == PreCardUsed || triggerEvent == PreCardResponded) && player->getPhase() <= Player::Play) {
@@ -155,7 +150,7 @@ public:
                     room->addPlayerMark(player, "zuojian_num-PlayClear");
                 }
             }
-        } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::RoundStart) {
+        } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::NotActive) {
             player->setMark("jingce", 0);
         }
         return false;

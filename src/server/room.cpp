@@ -1243,14 +1243,14 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 		if (effect.offset_num==1) {
             return askForCard(effect.to,"jink","slash-jink:"+effect.from->objectName(),data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
         } else {
-            DummyCard *jinks = new DummyCard;
+            Card *jinks = Sanguosha->cloneCard("jink");
             for (int i=effect.offset_num;i>0;i--) {
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
 				const Card *jink = askForCard(effect.to,"jink",prompt,data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
                 if (jink){
 					jinks->addSubcard(jink);
 					if (i==1) return jinks;
-				}else return NULL;
+				}else break;
             }
 			delete jinks;
         }

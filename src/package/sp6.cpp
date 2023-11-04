@@ -2051,8 +2051,7 @@ public:
             if (suits.contains(suit)) continue;
             suits << suit;
         }
-        int suit_num = suits.length();
-        if (num != suit_num) return false;
+        if (num != suits.length()) return false;
 
         QString prompt = QString("tongli:%1::%2").arg(use.card->objectName()).arg(num);
         if (!player->askForSkillInvoke(this, prompt)) return false;
@@ -2065,9 +2064,12 @@ public:
         room->sendLog(log);
 
         if (use.card->isKindOf("EquipCard") || use.card->isKindOf("DelayedTrick")) return false;
-
-        for (int i = 0; i < num; i++)
+        QVariantList jink_list = use.from->tag["Jink_"+use.card->toString()].toList();
+        for (int i = 0; i < num; i++){
 			use.card->use(room, player, use.to);
+			if (use.card->isKindOf("Slash"))
+				use.from->tag["Jink_"+use.card->toString()] = QVariant::fromValue(jink_list);
+		}
         return false;
     }
 };
@@ -6243,6 +6245,8 @@ SP6Package::SP6Package()
     General *zhangxuan = new General(this, "zhangxuan", "wu", 4, false);
     zhangxuan->addSkill(new Tongli);
     zhangxuan->addSkill(new Shezang);
+    zhangxuan->addSkill("#jingce-record");
+    related_skills.insertMulti("tongli", "#jingce-record");
 
     General *qinyilu = new General(this, "qinyilu", "qun", 3);
     qinyilu->addSkill(new Piaoping);
