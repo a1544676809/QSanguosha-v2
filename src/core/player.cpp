@@ -1281,9 +1281,7 @@ bool Player::canSlashWithoutCrossbow(const Card *slash) const
 #define THIS_SLASH (slash == NULL ? newslash : slash)
     int slash_count = getSlashCount();
     foreach (const Player *p, getAliveSiblings()) {
-        int valid_slash_count = 1;
-        valid_slash_count += Sanguosha->correctCardTarget(TargetModSkill::Residue, this, THIS_SLASH, p);
-        if (slash_count < valid_slash_count)
+        if (slash_count < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, this, THIS_SLASH, p))
             return true;
     }
     return false;

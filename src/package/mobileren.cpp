@@ -205,7 +205,6 @@ public:
             room->broadcastSkillInvoke(this);
 
             room->giveCard(p, player, card, objectName());
-            delete card;
             return true;
         }
         return false;
@@ -680,7 +679,6 @@ public:
         if (player->isAlive() && !player->isNude() && num > 0) {
             const Card *ex = room->askForExchange(player, objectName(), num, num, true, "@mobilerenjutu-put:" + QString::number(num));
             player->addToPile("mrlzsheng", ex);
-            delete ex;
         }
         return false;
     }
@@ -771,16 +769,13 @@ public:
                 if (player->getCardCount() < 2) {
                     use.to.removeOne(p);
                     data = QVariant::fromValue(use);
-                    //break;
                 } else {
                     const Card *ex = room->askForExchange(player, "mobilerenyaohu", 2, 2, true, "@mobilerenyaohu-give:" + p->objectName(), true);
-                    if (!ex) {
+                    if (ex) {
+                        room->giveCard(player, p, ex, "mobilerenyaohu");
+                    } else {
                         use.to.removeOne(p);
                         data = QVariant::fromValue(use);
-                        //break;
-                    } else {
-                        room->giveCard(player, p, ex, "mobilerenyaohu");
-                        delete ex;
                     }
                 }
             }

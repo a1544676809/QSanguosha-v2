@@ -269,7 +269,6 @@ void JinShiduCard::onEffect(const CardEffectStruct &effect) const
     const Card *card = room->askForExchange(effect.from, "jinshidu", give, give, false, QString("jinshidu-give:%1::%2").arg(effect.to->objectName())
                                             .arg(QString::number(give)));
     room->giveCard(effect.from, effect.to, card, "jinshidu");
-    delete card;
 }
 
 class JinShidu : public ZeroCardViewAsSkill

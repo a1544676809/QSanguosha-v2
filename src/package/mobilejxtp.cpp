@@ -2238,7 +2238,6 @@ public:
             } else {
                 const Card *card = room->askForExchange(player, "quanji", 1, 1, false, "QuanjiPush");
                 card_id = card->getEffectiveId();
-                delete card;
             }
             player->addToPile("power", card_id);
         }
@@ -4251,7 +4250,6 @@ void MobileXingxueCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
             if (choice == "put") {
                 const Card *c = room->askForExchange(t, "mobilexingxue", 1, 1, true, "@xingxue-put");
                 int id = c->getSubcards().first();
-                delete c;
 
                 CardsMoveStruct m(id, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT, t->objectName()));
                 room->setPlayerFlag(t, "Global_GongxinOperator");
@@ -4500,7 +4498,7 @@ MobileJXTPPackage::MobileJXTPPackage()
     mobile_fuhuanghou->addSkill(new MobileZhuikong);
     mobile_fuhuanghou->addSkill(new MobileZhuikongProhibit);
     mobile_fuhuanghou->addSkill(new MobileQiuyuan);
-    related_skills.insertMulti("mobiledanshou", "#mobilezhuikong");
+    related_skills.insertMulti("mobilezhuikong", "#mobilezhuikong");
 
     General *mobile_guohuai = new General(this, "mobile_guohuai", "wei", 4);
     mobile_guohuai->addSkill(new MobileJingce);

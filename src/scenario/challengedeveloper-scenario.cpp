@@ -1939,8 +1939,7 @@ public:
         room->broadcastSkillInvoke(this);
 
         room->giveCard(player, damage.from, card, objectName(), true);
-        delete card;
-
+        
         if (damage.from->isDead()) return false;
         damage.to = damage.from;
         damage.transfer = true;

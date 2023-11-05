@@ -721,7 +721,6 @@ public:
             const Card *c = room->askForExchange(player, "tunchu", 1, 1, false, "@tunchu-put");
             if (c != NULL) {
                 player->addToPile("food", c);
-                delete c;
             }
         }
 
@@ -1832,7 +1831,6 @@ public:
                             dummy = room->askForExchange(player, objectName(), 2, 2, true, "@yishe");
 
                         player->addToPile("rice", dummy);
-                        delete dummy;
                     }
                 }
             }
@@ -2053,7 +2051,6 @@ public:
                 suit.insert(c->getSuit());
             }
             room->throwCard(card, target);
-            delete card;
 
             if (suit.count() == 4 && room->getCurrentDyingPlayer() == dying.who) {
                 Peach *peach = new Peach(Card::NoSuit, 0);
@@ -2861,7 +2858,6 @@ private:
                 suit.insert(c->getSuit());
             }
             room->throwCard(to_discard, target);
-            delete to_discard;
 
             if (suit.count() == 4 && room->getCurrentDyingPlayer() == victim) {
                 Card *peach = Sanguosha->cloneCard("peach");

@@ -568,7 +568,6 @@ public:
 
                 const Card *card = room->askForExchange(player, objectName(), 1, 1, true, "@_feilunzhanyu-give:" + p->objectName());
                 room->giveCard(player, p, card, objectName());
-                delete card;
 
                 if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName() &&
                         p->canDiscard(p, p->getTreasure()->getEffectiveId()))

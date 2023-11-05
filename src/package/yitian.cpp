@@ -1293,12 +1293,8 @@ public:
 
             room->moveCardTo(to_exchange, zhongshiji, Player::PlaceHand, false);
 
-            delete to_exchange;
-
             to_exchange = room->askForExchange(zhongshiji, "gongmou", x, x);
             room->moveCardTo(to_exchange, player, Player::PlaceHand, false);
-
-            delete to_exchange;
 
             LogMessage log;
             log.type = "#GongmouExchange";

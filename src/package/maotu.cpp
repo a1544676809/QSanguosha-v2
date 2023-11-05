@@ -1034,7 +1034,6 @@ public:
             player->drawCards(player->getHp() - player->getHandcardNum());
         else
             room->giveCard(t, player, ex, objectName());
-        delete ex;
 
         QList<int> pile = t->getPile(objectName());
         if (t->isAlive() && !pile.isEmpty()) {  //偷懒处理成获得全部，不管是不是player扣置的

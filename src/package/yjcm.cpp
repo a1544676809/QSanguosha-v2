@@ -333,7 +333,6 @@ public:
                             player->objectName(), objectName(), QString());
                         reason.m_playerId = player->objectName();
                         room->moveCardTo(card, source, player, Player::PlaceHand, reason);
-                        delete card;
                     } else {
                         room->loseHp(HpLostStruct(source, 1, objectName(), player));
                     }
@@ -1068,7 +1067,6 @@ public:
                     } else {
                         const Card *card = room->askForExchange(zhonghui, "quanji", 1, 1, false, "QuanjiPush");
                         card_id = card->getEffectiveId();
-                        delete card;
                     }
                     zhonghui->addToPile("power", card_id);
                 }

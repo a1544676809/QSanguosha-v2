@@ -444,7 +444,6 @@ public:
         if (t->isAlive() && !t->isNude() && player->isAlive()) {
             const Card *ex = room->askForExchange(t, objectName(), 2, 2, true, "@mobilemoujieyue-give:" + player->objectName());
             room->giveCard(t, player, ex, objectName());
-            delete ex;
         }
         return false;
     }

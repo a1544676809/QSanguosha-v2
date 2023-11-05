@@ -708,7 +708,6 @@ public:
             const Card *c = room->askForExchange(player, "newtunchu", 999, 1, false, "@newtunchu-put", true);
             if (c != NULL) {
                 player->addToPile("food", c);
-                delete c;
             }
         }
         return false;
@@ -3186,7 +3185,6 @@ void LiehouCard::onEffect(const CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     const Card *card = room->askForExchange(effect.to, "liehou", 1, 1, false, "@liehou-give1:" + effect.from->objectName());
     room->giveCard(effect.to, effect.from, card, "liehou");
-    delete card;
 
     if (effect.from->isDead() || effect.from->isKongcheng()) return;
 
@@ -3955,7 +3953,6 @@ void CuijianCard::onEffect(const CardEffectStruct &effect) const
             const Card *ex = room->askForExchange(effect.from, "cuijian", give, give, true,
                                                   "@cuijian-give:" + effect.to->objectName() + "::" + QString::number(give));
             room->giveCard(effect.from, effect.to, ex, "cuijian");
-            delete ex;
         }
     } else {
         if (effect.from->isDead()) return;
@@ -4129,7 +4126,6 @@ void SecondCuijianCard::onEffect(const CardEffectStruct &effect) const
             const Card *ex = room->askForExchange(effect.from, "secondcuijian", give, give, true,
                                                   "@cuijian-give:" + effect.to->objectName() + "::" + QString::number(give));
             room->giveCard(effect.from, effect.to, ex, "secondcuijian");
-            delete ex;
         }
     }
 }
@@ -4814,7 +4810,6 @@ public:
                     if (p->isDead() || p->isKongcheng() || player->isDead()) continue;
                     const Card *cards = room->askForExchange(p, objectName(), 2, 2, false, "@huantu-give:" + player->objectName());
                     room->giveCard(p, player, cards, objectName());
-                    delete cards;
                 }
             }
         }

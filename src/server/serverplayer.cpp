@@ -176,7 +176,7 @@ void ServerPlayer::clearOnePrivatePile(QString pile_name)
     if (pile.isEmpty()) return;
 
     DummyCard *dummy = new DummyCard(pile);
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, this->objectName());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
     room->throwCard(dummy, reason, NULL);
     delete dummy;
     piles.remove(pile_name);
@@ -1446,7 +1446,6 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
     if (n == 0) return;
     const Card *exchange_card = room->askForExchange(this, skill_name, n, n, include_equip);
     will_to_pile = exchange_card->getSubcards();
-    delete exchange_card;
 
     QList<int> will_to_handcard_x = will_to_handcard, will_to_pile_x = will_to_pile;
     QList<int> duplicate;

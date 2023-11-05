@@ -705,7 +705,6 @@ void YingruiCard::onEffect(const CardEffectStruct &effect) const
         const Card *card = room->askForExchange(to, "yingrui", 99999, 2, true, "@yingrui-give:" + from->objectName(), true, "EquipCard");
         if (card) {
            room->giveCard(to, from, card, "yingrui", true);
-           delete card;
         } else
             room->damage(DamageStruct("yingrui", from->isAlive() ? from : NULL, to));
     }
@@ -5909,7 +5908,6 @@ public:
         const Card *card = room->askForExchange(to, objectName(), 1, 1, true, "@choulve-give:" + player->objectName(), true);
         if (!card) return false;
         room->giveCard(to, player, card, objectName());
-        delete card;
 
         QString name = player->property("choulve_damage_card").toString();
         if (name.isEmpty()) return false;

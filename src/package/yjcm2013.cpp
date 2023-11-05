@@ -1038,7 +1038,6 @@ void DanshouCard::onEffect(const CardEffectStruct &effect) const
             if (card) {
                 CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.to->objectName(), effect.from->objectName(), "danshou", QString());
                 room->obtainCard(effect.from, card, reason, false);
-                delete card;
             }
         }
         break;

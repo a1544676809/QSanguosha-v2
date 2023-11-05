@@ -4672,7 +4672,6 @@ public:
         player->tag.remove("YingtuAdjacentPlayer");
         room->giveCard(player, adjacent, c, objectName());
         const Card *card = Sanguosha->getCard(c->getEffectiveId());
-        delete c;
 
         if (card->isKindOf("EquipCard") && adjacent->canUse(card, adjacent, true) && !adjacent->getEquipsId().contains(card->getEffectiveId()))
             room->useCard(CardUseStruct(card, adjacent, adjacent));
@@ -4745,7 +4744,6 @@ void FengyanCard::onEffect(const CardEffectStruct &effect) const
         if (to->isKongcheng()) return;
         const Card *c = room->askForExchange(to, "fengyan", 1, 1, false, "@fengyan-give");
         room->giveCard(to, from, c, "fengyan");
-        delete c;
     } else {
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->deleteLater();
@@ -5092,7 +5090,6 @@ void ShilieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
         if (source->isAlive() && !source->isNude()) {
             const Card * c = room->askForExchange(source, "shilie", 2, 2, true, "@shilie-put");
             source->addToPile("shilie", c);
-            delete c;
 
             DummyCard *dummy = new DummyCard();
             QList<int> pile = source->getPile("shilie");
@@ -5599,7 +5596,6 @@ public:
             QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
             const Card *c = room->askForExchange(p, objectName(), 1, 1, true, "@huagui-card");
             hash[p] = c->getEffectiveId();
-            delete c;
             if (choice.startsWith("give"))
                 hash2[p] = true;
             else

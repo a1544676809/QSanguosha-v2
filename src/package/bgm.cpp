@@ -153,7 +153,6 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, diaochan->objectName(),
                 target->objectName(), objectName(), QString());
             room->moveCardTo(to_goback, diaochan, target, Player::PlaceHand, reason);
-            delete to_goback;
         } else if (triggerEvent == EventPhaseStart && diaochan->getPhase() == Player::NotActive) {
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->hasFlag("LihunTarget"))

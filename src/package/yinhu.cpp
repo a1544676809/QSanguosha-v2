@@ -705,7 +705,6 @@ public:
             const Card *card = room->askForExchange(player, "yhzhushi", num, num, true, prompt);
             int length = card->subcardsLength();
             p->addToPile("yhzsshi", card);
-            delete card;
             player->drawCards(length, "yhzhushi");
         }
         return false;
@@ -3088,7 +3087,6 @@ public:
             if (player->isNude()) return false;
             const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@yhhuairen-put");
             int id = c->getSubcards().first();
-            delete c;
             player->addToPile("yhlmren", id);
         } else if (event == HpRecover) {
             int n = data.value<RecoverStruct>().recover;

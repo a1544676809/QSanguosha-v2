@@ -1412,8 +1412,7 @@ public:
     bool onPhaseChange(ServerPlayer *, Room *room) const
     {
         QStringList names;
-        QList<int> dispile = room->getDiscardPile();
-        foreach (int id, dispile) {
+        foreach (int id, room->getDiscardPile()) {
             const Card *c = Sanguosha->getCard(id);
             if (!c->isBlack() || names.contains(c->objectName())) continue;
             if (c->isKindOf("BasicCard") || c->isNDTrick())
@@ -1430,7 +1429,7 @@ public:
             log.arg = objectName();
             room->sendLog(log);
             room->notifySkillInvoked(p, objectName());
-            p->peiyin(this);
+            //p->peiyin(this);女BB机~~~
 
             room->setPlayerProperty(p, "SkillDescriptionRecord_fengying", names.join("+"));
             room->changeTranslation(p, objectName(), 1);
@@ -3396,7 +3395,6 @@ void JinJianheCard::onEffect(const CardEffectStruct &effect) const
             CardMoveReason reason(CardMoveReason::S_REASON_RECAST, to->objectName());
             reason.m_skillName = "jinjianhe";
             room->moveCardTo(ex, to, NULL, Player::DiscardPile, reason);
-            delete ex;
             //to->broadcastSkillInvoke("@recast");
 
             to->drawCards(num, "recast");
@@ -4112,7 +4110,6 @@ public:
 
         const Card *c = room->askForExchange(player, objectName(), put, put, false, "@fozong-put:" + QString::number(put));
         player->addToPile(objectName(), c);
-        delete c;
 
         QList<int> pile = player->getPile(objectName());
         if (pile.length() < 7) return false;

@@ -72,7 +72,6 @@ public:
             room->broadcastSkillInvoke(objectName());
 
             player->addToPile("spzhxuan", card);
-            delete card;
         } else if (event == EventPhaseEnd) {
             if (player->getPhase() != Player::Play || player->getPile("spzhxuan").isEmpty()) return false;
             room->sendCompulsoryTriggerLog(player, objectName());
@@ -1187,7 +1186,6 @@ void HeqiaCard::onEffect(const CardEffectStruct &effect) const
         geter = from;
         num = card->subcardsLength();
         room->giveCard(to, from, card, "heqia");
-        delete card;
     } else {
         geter = to;
         room->giveCard(from, to, this, "heqia");
@@ -2720,7 +2718,6 @@ void WeimengCard::onEffect(const CardEffectStruct &effect) const
     room->giveCard(from, to, ex, "weimeng");
     foreach (int id, ex->getSubcards())
         all_give += Sanguosha->getCard(id)->getNumber();
-    delete ex;
 
     if (all_give > all_get)
         from->drawCards(1, "weimeng");
@@ -5606,7 +5603,6 @@ void YuanyuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     if (!source->isKongcheng()) {
         const Card * c = room->askForExchange(source, "yuanyu", 1, 1, false, "@yuanyu-put");
         source->addToPile("zyyyyuan", c);
-        delete c;
     }
     if (source->isDead()) return;
     ServerPlayer *t = room->askForPlayerChosen(source, room->getOtherPlayers(source), "yuanyu", "@yuanyu-target");
@@ -5658,7 +5654,6 @@ public:
                 if (player->isDead() || player->isKongcheng()) return false;
                 const Card * c = room->askForExchange(player, "yuanyu", 1, 1, false, "@yuanyu-put2:" + p->objectName());
                 p->addToPile("zyyyyuan", c);
-                delete c;
             }
         }
         return false;
@@ -5871,7 +5866,6 @@ public:
         foreach (int id, subcards)
             room->setPlayerMark(player, "xingchong_" + QString::number(id) + "_lun", 1);
         room->showCard(player, subcards);
-        delete ex;
         return false;
     }
 };

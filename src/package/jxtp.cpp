@@ -2736,8 +2736,6 @@ void TenyearWurongCard::onEffect(const CardEffectStruct &effect) const
             room->obtainCard(effect.from, id, false);
         }
     }
-
-    delete c;
 }
 
 class TenyearWurong : public OneCardViewAsSkill
@@ -3715,7 +3713,6 @@ void TenyearXingxueCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &
         if (p->isDead() || p->getHandcardNum() <= p->getHp()) continue;
         const Card *c = room->askForExchange(p, "tenyearxingxue", 1, 1, true, "@tenyearxingxue-put");
         int id = c->getSubcards().first();
-        delete c;
         CardsMoveStruct m(id, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName()));
         room->setPlayerFlag(p, "Global_GongxinOperator");
         room->moveCardsAtomic(m, false);
@@ -5458,7 +5455,6 @@ public:
                         room->moveCardTo(card, source, player, Player::PlaceHand, reason, true);
                         if (card->getSuit() != Card::Heart)
                             player->drawCards(1, objectName());
-                        delete card;
                     } else {
                         room->loseHp(HpLostStruct(source, 1, objectName(), player));
                     }

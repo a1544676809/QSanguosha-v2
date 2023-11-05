@@ -542,7 +542,6 @@ public:
             if (damage.to->isDead() || damage.to->isNude()) return true;
             const Card *card = room->askForExchange(damage.to, objectName(), 1, 1, true, "@qiaoyan-put");
             damage.to->addToPile("qyzhu", card);
-            delete card;
             return true;
         } else {
             DummyCard get(zhu);

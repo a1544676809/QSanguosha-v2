@@ -31,7 +31,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
     if (player->isCardLimited(THIS_SLASH, Card::MethodUse))
         return false;
 
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {/*
         QList<int> ids;
         if (slash) {
             if (slash->isVirtualCard())
@@ -44,16 +44,17 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
             has_weapon = player->hasWeapon("vscrossbow") && player->getWeapon() && player->getWeapon()->objectName() == "vscrossbow"
 			&& ids.contains(player->getWeapon()->getId());
 
-        if ((!has_weapon && player->hasWeapon("crossbow")) || player->canSlashWithoutCrossbow(THIS_SLASH))
+        if ((!has_weapon && player->hasWeapon("crossbow")) || player->canSlashWithoutCrossbow(THIS_SLASH))*/
+        if (player->canSlashWithoutCrossbow(THIS_SLASH))
             return true;
 
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            int valid = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, THIS_SLASH, p);
+            int valid = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, THIS_SLASH, p);/*
             if (!has_weapon && player->hasWeapon("vscrossbow"))
                 valid += 3;
             if (!has_weapon && player->hasWeapon("crossbow"))
-                valid += 1000;
+                valid += 1000;*/
             if (used < valid)
                 return true;
         }
@@ -186,39 +187,29 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         room->broadcastSkillInvoke("newshichou");
         room->notifySkillInvoked(use.from, "newshichou");
     }
-    int rangefix = 0;
-    if (use.card->isVirtualCard()) {
-        if (use.from->getWeapon() && use.card->getSubcards().contains(use.from->getWeapon()->getId())) {
-            const Weapon *weapon = qobject_cast<const Weapon *>(use.from->getWeapon()->getRealCard());
-            rangefix += weapon->getRange() - use.from->getAttackRange(false);
-        }
-        if (use.from->getOffensiveHorse() && use.card->getSubcards().contains(use.from->getOffensiveHorse()->getId())) {
-            const Horse *OffensiveHorse = qobject_cast<const Horse *>(use.from->getOffensiveHorse()->getRealCard());
-            rangefix -= OffensiveHorse->getCorrect();
-        }
-    }
     foreach (ServerPlayer *p, use.to) {
-        if (p->hasSkill("tongji") && p->getHandcardNum() > p->getHp() && use.from->inMyAttackRange(p, rangefix)) {
-            room->broadcastSkillInvoke("tongji");
-            room->notifySkillInvoked(p, "tongji");
-            break;
+        if (p->hasSkill("tongji") && p->getHandcardNum() > p->getHp()) {
+			int rangefix = 0;
+			if (use.card->isVirtualCard()) {
+				if (use.from->getWeapon() && use.card->getSubcards().contains(use.from->getWeapon()->getId())) {
+					const Weapon *weapon = qobject_cast<const Weapon *>(use.from->getWeapon()->getRealCard());
+					rangefix += weapon->getRange() - use.from->getAttackRange(false);
+				}
+				if (use.from->getOffensiveHorse() && use.card->getSubcards().contains(use.from->getOffensiveHorse()->getId())) {
+					const Horse *OffensiveHorse = qobject_cast<const Horse *>(use.from->getOffensiveHorse()->getRealCard());
+					rangefix -= OffensiveHorse->getCorrect();
+				}
+			}
+			if (use.from->inMyAttackRange(p, rangefix)){
+				room->broadcastSkillInvoke("tongji");
+				room->notifySkillInvoked(p, "tongji");
+			}
         }
     }
 
-    if (use.from->hasFlag("BladeUse")) {
-        use.from->setFlags("-BladeUse");
-        room->setEmotion(use.from, "weapon/blade");
-
-        LogMessage log;
-        log.type = "#BladeUse";
-        log.from = use.from;
-        log.to << use.to;
-        room->sendLog(log);
-        room->notifySkillInvoked(use.from, "blade");
-    } else if (use.from->hasFlag("MoonspearUse")) {
+    if (use.from->hasFlag("MoonspearUse")) {
         use.from->setFlags("-MoonspearUse");
         room->setEmotion(use.from, "weapon/moonspear");
-
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = use.from;
@@ -313,26 +304,23 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
-        if (Slash::IsAvailable(Self, this)) {
-            int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
+    if (Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY&&Slash::IsAvailable(Self,this)) {
+		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
+/*
+		bool has_weapon = Self->getWeapon() && Self->getWeapon()->objectName() == "crossbow"
+			&& subcards.contains(Self->getWeapon()->getId());
+		if (!has_weapon && Self->hasWeapon("crossbow"))
+			slash_times += 1000;
+		bool has_weapon2 = Self->getWeapon() && Self->getWeapon()->objectName() == "vscrossbow"
+			&& subcards.contains(Self->getWeapon()->getId());
+		if (!has_weapon2 && Self->hasWeapon("vscrossbow"))
+			slash_times += 3;
+*/
+		QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
+		if (assignee_list.contains(to_select->objectName()))
+			slash_times += 1000;
 
-            bool has_weapon = Self->hasWeapon("crossbow") && Self->getWeapon() && Self->getWeapon()->objectName() == "crossbow" &&
-                    subcards.contains(Self->getWeapon()->getId());
-            if ((!has_weapon && Self->hasWeapon("crossbow")))
-                slash_times += 1000;
-
-            bool has_weapon2 = Self->hasWeapon("vscrossbow") && Self->getWeapon() && Self->getWeapon()->objectName() == "vscrossbow" &&
-                    subcards.contains(Self->getWeapon()->getId());
-            if (!has_weapon2 && Self->hasWeapon("vscrossbow"))
-                slash_times += 3;
-
-            QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
-            if (assignee_list.contains(to_select->objectName()))
-                slash_times += 1000;
-
-            if (Self->getSlashCount() > slash_times) return false;
-        }
+		if (Self->getSlashCount() > slash_times) return false;
     }
 
     bool distance_limit = (1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500;
@@ -441,14 +429,16 @@ class CrossbowSkill : public TargetModSkill
 public:
     CrossbowSkill() : TargetModSkill("crossbow")
     {
+        frequency = Compulsory;
     }
-/*
-    int getResidueNum(const Player *from, const Card *) const
+
+    int getResidueNum(const Player *from, const Card *, const Player *) const
     {
         if (from->hasWeapon("crossbow"))
             return 999;
-        return 0;
-    }*/
+        else
+            return 0;
+    }
 };
 
 Crossbow::Crossbow(Suit suit, int number)
@@ -532,15 +522,27 @@ class BladeSkill : public WeaponSkill
 public:
     BladeSkill() : WeaponSkill("blade")
     {
-        events << CardOffset;
+        events << CardOffset << PreCardUsed;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (!effect.card->isKindOf("Slash")||!effect.to->isAlive())
-            return false;
-        if (!effect.from->canSlash(effect.to, NULL, false))
+        if (triggerEvent == PreCardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->isKindOf("Slash") && player->hasFlag("BladeUse")){
+				player->setFlags("-BladeUse");
+				LogMessage log;
+				log.type = "#BladeUse";
+				log.from = use.from;
+				log.to << use.to;
+				room->sendLog(log);
+				room->setEmotion(player, "weapon/blade");
+				room->notifySkillInvoked(player, "blade");
+			}
+			return false;
+		}
+		CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (!(effect.card->isKindOf("Slash")&&effect.to->isAlive()&&effect.from->canSlash(effect.to, NULL, false)))
             return false;
 
         int weapon_id = -1;
@@ -730,17 +732,12 @@ public:
         QList<int> horses;
         if (damage.card && damage.card->isKindOf("Slash") && damage.by_user && !damage.chain && !damage.transfer
             && damage.to->getMark("Equips_of_Others_Nullified_to_You") == 0) {
-            if (damage.to->getDefensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getDefensiveHorse()->getEffectiveId()))
-                horses << damage.to->getDefensiveHorse()->getEffectiveId();
-            if (damage.to->getOffensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getOffensiveHorse()->getEffectiveId()))
-                horses << damage.to->getOffensiveHorse()->getEffectiveId();
+            if (damage.to->getDefensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getDefensiveHorse()->getId()))
+                horses << damage.to->getDefensiveHorse()->getId();
+            if (damage.to->getOffensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getOffensiveHorse()->getId()))
+                horses << damage.to->getOffensiveHorse()->getId();
 
-            if (horses.isEmpty())
-                return false;
-
-            if (player == NULL) return false;
-            if (!player->askForSkillInvoke(this, data))
-                return false;
+            if (!player||horses.isEmpty()||!player->askForSkillInvoke(this, data)) return false;
 
             room->setEmotion(player, "weapon/kylin_bow");
 
@@ -1428,7 +1425,7 @@ public:
     {
         int oh_correct = 0, dh_correct = 0;
         const Horse *horse = NULL;
-        if (from->getMark("Equips_Nullified")+from->getMark("OffensiveHorse_Nullified")==0) {
+        if (from->getMark("Equips_Nullified")<1&&from->getMark("OffensiveHorse_Nullified")<1) {
             if (from->getOffensiveHorse()) {
                 horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
                 oh_correct = qMin(horse->getCorrect(), oh_correct);
@@ -1447,7 +1444,7 @@ public:
 			}
         }
 
-        if (to->getMark("Equips_Nullified")+to->getMark("DefensiveHorse_Nullified")==0) {
+        if (to->getMark("Equips_Nullified")<1&&to->getMark("DefensiveHorse_Nullified")<1) {
             if (to->getDefensiveHorse()) {
                 horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
                 dh_correct = qMax(dh_correct, horse->getCorrect());

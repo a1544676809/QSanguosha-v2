@@ -589,7 +589,6 @@ public:
             card->takeOver(c);
             room->notifyUpdateCard(player, id, card);
         }
-        delete c;
         return false;
     }
 };

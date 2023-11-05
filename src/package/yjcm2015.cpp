@@ -1071,8 +1071,6 @@ void XingxueCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets
         if (t->isAlive() && !t->isNude()) {
             const Card *c = room->askForExchange(t, "xingxue", 1, 1, true, "@xingxue-put");
             int id = c->getSubcards().first();
-            delete c;
-
             CardsMoveStruct m(id, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT, t->objectName()));
             room->setPlayerFlag(t, "Global_GongxinOperator");
             room->moveCardsAtomic(m, false);
@@ -1280,8 +1278,6 @@ void WurongCard::onEffect(const CardEffectStruct &effect) const
             room->obtainCard(effect.from, id, false);
         }
     }
-
-    delete c;
 }
 
 class Wurong : public OneCardViewAsSkill

@@ -598,6 +598,23 @@ public:
     }
 };
 
+class VSCrossbowSkill : public TargetModSkill
+{
+public:
+    VSCrossbowSkill() : TargetModSkill("vscrossbow")
+    {
+        frequency = Compulsory;
+    }
+
+    int getResidueNum(const Player *from, const Card *, const Player *) const
+    {
+        if (from->hasWeapon("vscrossbow"))
+            return 2;
+        else
+            return 0;
+    }
+};
+
 VSCrossbow::VSCrossbow(Suit suit, int number)
     : Crossbow(suit, number)
 {
@@ -635,6 +652,7 @@ New3v3_2013CardPackage::New3v3_2013CardPackage()
     QList<Card *> cards;
     cards << new VSCrossbow(Card::Club)
         << new VSCrossbow(Card::Diamond);
+    skills << new VSCrossbowSkill;
 
     foreach(Card *card, cards)
         card->setParent(this);

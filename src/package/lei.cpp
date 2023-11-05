@@ -242,7 +242,6 @@ public:
             room->broadcastSkillInvoke(objectName());
             room->notifySkillInvoked(player, objectName());
             player->addToPile(objectName(), card);
-            delete card;
         } else if (player->getPhase() == Player::Finish) {
             QList<int> pile = player->getPile(objectName());
             if (pile.isEmpty()) return false;
