@@ -1742,3 +1742,10 @@ bool Player::canSeeHandcard(const Player *player) const
     }
     return false;
 }
+
+void Player::setSkillDescriptionHash(QString skill, QString key, QString value)
+{
+	Skill *rs = Sanguosha->getRealSkill(skill);
+	if (rs)
+		rs->setSkillDescriptionHash(objectName()+"_"+key,value);
+}

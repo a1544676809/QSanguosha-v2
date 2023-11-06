@@ -77,6 +77,7 @@ public:
     const Skill *getSkill(const QString &skill_name) const;
     const Skill *getSkill(const EquipCard *card) const;
     QStringList getSkillNames() const;
+    Skill *getRealSkill(const QString &skill_name);
     const TriggerSkill *getTriggerSkill(const QString &skill_name) const;
     const ViewAsSkill *getViewAsSkill(const QString &skill_name) const;
     const ViewAsEquipSkill *getViewAsEquipSkill(const QString &skill_name) const;

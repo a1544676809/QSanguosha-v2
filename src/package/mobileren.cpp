@@ -104,7 +104,7 @@ public:
         if (event == Dying) {
             if (rens.length() < 2) return false;
             DyingStruct dying = data.value<DyingStruct>();
-            if (dying.who == player) return false;
+            //if (dying.who == player) return false;
             room->sendCompulsoryTriggerLog(player, this);
 
             DummyCard *dummy = new DummyCard;

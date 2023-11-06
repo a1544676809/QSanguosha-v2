@@ -207,20 +207,10 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         }
     }
 
-    if (use.from->hasFlag("MoonspearUse")) {
-        use.from->setFlags("-MoonspearUse");
-        room->setEmotion(use.from, "weapon/moonspear");
-        LogMessage log;
-        log.type = "#InvokeSkill";
-        log.from = use.from;
-        log.arg = "moon_spear";
-        room->sendLog(log);
-        room->notifySkillInvoked(use.from, "moon_spear");
-    } else if (use.to.size() > 1 && use.from->hasWeapon("halberd") && use.from->isLastHandCard(this)) {
+    if (use.to.size() > 1 && use.from->hasWeapon("halberd") && use.from->isLastHandCard(this)) {
         room->setEmotion(use.from, "weapon/halberd");
         room->notifySkillInvoked(use.from, "halberd");
-    } else if (use.card->isVirtualCard() && use.card->getSkillName() == "fan")
-        room->setEmotion(use.from, "weapon/fan");
+    }
     if (use.from->getPhase() == Player::Play
         && use.from->hasFlag("Global_MoreSlashInOneTurn")
         && use.from->hasWeapon("Crossbow")
@@ -740,6 +730,7 @@ public:
             if (!player||horses.isEmpty()||!player->askForSkillInvoke(this, data)) return false;
 
             room->setEmotion(player, "weapon/kylin_bow");
+			room->notifySkillInvoked(player, "kylin_bow");
 
             room->fillAG(horses, player);
             int horse = room->askForAG(player, horses, false, objectName(), "@kylin_bow_horse");
@@ -1016,7 +1007,6 @@ void Collateral::onEffect(const CardEffectStruct &effect) const
             effect.from->obtainCard(effect.to->getWeapon());
     } else {
         QString prompt = QString("collateral-slash:%1:%2").arg(victim->objectName()).arg(effect.from->objectName());
-
         if (!effect.to->isAlive() || !doCollateral(room, effect.to, victim, prompt, effect.from)) {
             if (effect.from->isAlive() && effect.to->getWeapon())
                 effect.from->obtainCard(effect.to->getWeapon());
@@ -1121,15 +1111,13 @@ void Duel::onEffect(const CardEffectStruct &effect) const
                     QVariant::fromValue(effect),
                     Card::MethodResponse,
                     second, false, QString(), false, this);
-                if (slash == NULL)
-                    break;
+                if (slash == NULL) break;
 
                 QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
                 QList<int> list;
                 if (slash->isVirtualCard())
-                    list = list + slash->getSubcards();
-                else
-                    list << slash->getEffectiveId();
+                    list = slash->getSubcards();
+                else list << slash->getId();
                 foreach (int id, list) {
                     if (slash_list_first.contains(QVariant(id))) continue;
                     slash_list_first << id;
@@ -1141,12 +1129,10 @@ void Duel::onEffect(const CardEffectStruct &effect) const
                     QVariant::fromValue(effect),
                     Card::MethodResponse,
                     second, false, QString(), false, this);
-                if (slash == NULL)
-                    break;
+                if (slash == NULL) break;
                 if (slash->isVirtualCard())
-                    list = list + slash->getSubcards();
-                else
-                    list << slash->getEffectiveId();
+                    list = slash->getSubcards();
+                else list << slash->getId();
                 foreach (int id, list) {
                     if (slash_list_first.contains(QVariant(id))) continue;
                     slash_list_first << id;
@@ -1159,21 +1145,18 @@ void Duel::onEffect(const CardEffectStruct &effect) const
                     QVariant::fromValue(effect),
                     Card::MethodResponse,
                     second, false, QString(), false, this);
-                if (slash == NULL)
-                    break;
+                if (slash == NULL) break;
                 QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
                 QList<int> list;
                 if (slash->isVirtualCard())
                     list = slash->getSubcards();
-                else
-                    list << slash->getEffectiveId();
+                else list << slash->getId();
                 foreach (int id, list) {
                     if (slash_list_first.contains(QVariant(id))) continue;
                     slash_list_first << id;
                 }
                 first->tag["DuelSlash" + toString()] = slash_list_first;
             }
-
             qSwap(first, second);
         }
     }
@@ -1358,6 +1341,7 @@ public:
             && !damage.to->isNude() && damage.by_user
             && !damage.chain && !damage.transfer && player->askForSkillInvoke("ice_sword", data)) {
             room->setEmotion(player, "weapon/ice_sword");
+			room->notifySkillInvoked(player, "ice_sword");
             if (damage.from->canDiscard(damage.to, "he")) {
                 int card_id = room->askForCardChosen(player, damage.to, "he", "ice_sword", false, Card::MethodDiscard);
                 room->throwCard(Sanguosha->getCard(card_id), damage.to, damage.from);
@@ -1543,18 +1527,16 @@ public:
 							QList<ServerPlayer *> p_list;
 							p_list << player;
 							player->addToPile("wooden_ox", move.from->getPile("wooden_ox"), false, p_list);
-						}else{
+						}else
 							room->throwCard(move.from->getPile("wooden_ox"),"wooden_ox",NULL);
-						}
 					}
 				}
 			}
 			if (move.from==player&&player->hasTreasure("wooden_ox")&&move.from_pile_names.contains("wooden_ox")
 				&& (move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE||(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)){
 				int count = 0;
-				for (int i = 0; i < move.card_ids.size(); i++) {
+				for (int i = 0; i < move.card_ids.size(); i++)
 					if (move.from_pile_names[i] == "wooden_ox") count++;
-				}
 				if (count > 0) {
 					LogMessage log;
 					log.type = "#WoodenOx";
@@ -1568,9 +1550,8 @@ public:
 		}else if (move.from==player&&move.to_place!=Player::PlaceEquip&&move.from_places.contains(Player::PlaceEquip)){
 			int i = 0;
 			foreach (int id, move.card_ids) {
-				if (move.from_places.at(i) == Player::PlaceEquip && Sanguosha->getCard(id)->objectName()=="wooden_ox"){
+				if (move.from_places.at(i) == Player::PlaceEquip && Sanguosha->getCard(id)->objectName()=="wooden_ox")
 					room->throwCard(player->getPile("wooden_ox"),"wooden_ox",NULL);
-				}
 				i++;
 			}
 		}

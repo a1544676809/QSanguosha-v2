@@ -1516,6 +1516,13 @@ QStringList Engine::getSkillNames() const
     return skills.keys();
 }
 
+Skill *Engine::getRealSkill(const QString &skill_name)
+{
+    const Skill *skill = getSkill(skill_name);
+	if (skill) return const_cast<Skill *>(skill);
+	return NULL;
+}
+
 const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);

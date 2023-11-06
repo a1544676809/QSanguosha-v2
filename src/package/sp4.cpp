@@ -5451,6 +5451,7 @@ public:
                 if (!p->canDiscard(p, "he")) continue;
                 const Card *card = room->askForCard(p, ".|black", "@tianze-discard:" + player->objectName(), data, objectName());
                 if (!card) continue;
+				p->peiyin(this);
                 room->addPlayerMark(p, "tianze-Clear");
                 room->damage(DamageStruct("tianze", p, player));
             }

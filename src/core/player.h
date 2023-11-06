@@ -270,6 +270,7 @@ public:
     bool hasHideSkill(int general = 1) const;
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
+    void setSkillDescriptionHash(QString skill, QString key, QString value);
 
     inline bool isJilei(const Card *card, bool isHandcard = false) const
     {

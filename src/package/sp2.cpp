@@ -6845,7 +6845,7 @@ public:
         if (event == CardsMoveOneTime) {
             if (room->getTag("FirstRound").toBool() || !room->hasCurrent() || room->getCurrent() == player) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to && move.to->isAlive() && move.to_place == Player::PlaceHand) {
+            if (move.to_place == Player::PlaceHand) {
                 QVariantList ids = player->tag["Zishu_ids"].toList();
                 foreach (int id, move.card_ids) {
                     if (ids.contains(QVariant(id))) continue;
@@ -6898,7 +6898,7 @@ public:
         } else {
             if (player->getPhase() == Player::NotActive || !player->hasSkill(this)) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (!move.to || move.to != player || move.to_place != Player::PlaceHand || move.reason.m_skillName == objectName()) return false;
+            if (move.to_place != Player::PlaceHand || move.to != player || move.reason.m_skillName == objectName()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true, 1);
             player->drawCards(1, objectName());
         }
@@ -9402,7 +9402,7 @@ SP2Package::SP2Package()
     new_maliang->addSkill(new Zishu);
     new_maliang->addSkill(new ZishuGet);
     new_maliang->addSkill(new Yingyuan);
-    related_skills.insertMulti("newhuxiao", "#zishu-get");
+    related_skills.insertMulti("zishu", "#zishu-get");
 
     General *new_mobile_maliang = new General(this, "new_mobile_maliang", "shu", 3);
     new_mobile_maliang->addSkill("zishu");

@@ -4131,7 +4131,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
     if (thread->trigger(StartHpRecover, this, player, data)) return;
 
     if (player->getLostHp() <= 0)
-         return;
+        return;
     if (thread->trigger(PreHpRecover, this, player, data))
         return;
 
@@ -4562,16 +4562,14 @@ QList<int> Room::drawCardsList(ServerPlayer *player, int n, const QString &reaso
             foreach (QString mark, player->getMarkNames()) {
                 if (mark.endsWith("_DrawFromEnd") && player->getMark(mark) > 0) {
                     QStringList mark_list = mark.split("_");
-                    QString skill_name = mark_list.at(0);
-                    const Skill *sk = Sanguosha->getMainSkill(skill_name);
+                    const Skill *sk = Sanguosha->getMainSkill(mark_list.at(0));
                     if (sk && player->hasSkill(sk) && sk->isVisible())
                         sendCompulsoryTriggerLog(player, sk);
                     new_isTop = false;
                     break;
                 } else if (mark.endsWith("_DrawFromEnd!") && player->getMark(mark) > 0) {
                     QStringList mark_list = mark.split("_");
-                    QString skill_name = mark_list.at(0);
-                    const Skill *sk = Sanguosha->getMainSkill(skill_name);
+                    const Skill *sk = Sanguosha->getMainSkill(mark_list.at(0));
                     if (sk && player->hasSkill(sk) && sk->isVisible()) {
                         sendCompulsoryTriggerLog(player, sk);
                         new_isTop = false;
@@ -4631,16 +4629,14 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
                 foreach (QString mark, player->getMarkNames()) {
                     if (mark.endsWith("_DrawFromEnd") && player->getMark(mark) > 0) {
                         QStringList mark_list = mark.split("_");
-                        QString skill_name = mark_list.at(0);
-                        const Skill *sk = Sanguosha->getMainSkill(skill_name);
+                        const Skill *sk = Sanguosha->getMainSkill(mark_list.at(0));
                         if (sk && player->hasSkill(sk) && sk->isVisible())
                             sendCompulsoryTriggerLog(player, sk);
                         new_isTop = false;
                         break;
                     } else if (mark.endsWith("_DrawFromEnd!") && player->getMark(mark) > 0) {
                         QStringList mark_list = mark.split("_");
-                        QString skill_name = mark_list.at(0);
-                        const Skill *sk = Sanguosha->getMainSkill(skill_name);
+                        const Skill *sk = Sanguosha->getMainSkill(mark_list.at(0));
                         if (sk && player->hasSkill(sk) && sk->isVisible()) {
                             sendCompulsoryTriggerLog(player, sk);
                             new_isTop = false;
@@ -4651,10 +4647,8 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
             }
         }
 
-        QList<int> card_ids = getNCards(n, false, new_isTop);
-
         CardsMoveStruct move;
-        move.card_ids = card_ids;
+        move.card_ids = getNCards(n, false, new_isTop);
         move.from = NULL;
         move.to = player;
         move.to_place = Player::PlaceHand;
@@ -4688,7 +4682,7 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
     if (card->isVirtualCard())
         to_discard.append(card->getSubcards());
     else
-        to_discard << card->getEffectiveId();
+        to_discard << card->getId();
 
     LogMessage log;
     if (who) {
@@ -4779,7 +4773,7 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
     CardsMoveStruct move;
     if (card->isVirtualCard()) {
         move.card_ids = card->getSubcards();
-        if (move.card_ids.size() == 0) return;
+        if (move.card_ids.isEmpty()) return;
     } else
         move.card_ids.append(card->getId());
     move.to = dstPlayer;
@@ -5430,11 +5424,11 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &cards_moves
                 || cards_moves[i].from_place == Player::PlaceTable
                 || cards_moves[i].to_place == Player::PlaceTable
                 // any card from/to place table should be visible
-                || (cards_moves[i].to_place == Player::PlaceSpecial
-                && cards_moves[i].to->pileOpen(cards_moves[i].to_pile_name, player->objectName()))
+                || (cards_moves[i].to_place == Player::PlaceSpecial && cards_moves[i].to->pileOpen(cards_moves[i].to_pile_name, player->objectName()))
+                //|| (cards_moves[i].to_place == Player::PlaceHand && cards_moves[i].to->getMark("HandcardVisible_ALL-PlayClear")>0);
+                //|| (cards_moves[i].from_place == Player::PlaceHand && cards_moves[i].from->getMark("HandcardVisible_ALL-PlayClear")>0);
                 // pile open to specific players
                 || player->hasFlag("Global_GongxinOperator");
-                //|| (cards_moves[i].from && cards_moves[i].from->getMark("HandcardVisible_ALL-PlayClear")>0);
             // the player put someone's cards to the drawpile
             arg << cards_moves[i].toVariant();
         }
@@ -7782,10 +7776,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
     const Skill *skill = Sanguosha->getSkill(skill_name);
     if (!skill || !skill->isVisible()) return;
 	
-    const char *new_translation_char = new_translation.toStdString().c_str();
-    QString str = ":" + skill_name;
-    const char *_skill = str.toStdString().c_str();
-    Sanguosha->addTranslationEntry(_skill, new_translation_char);
+    Sanguosha->addTranslationEntry((":"+skill_name).toStdString().c_str(),new_translation.toStdString().c_str());
     if (!player->hasSkill(skill_name, true)) return;
 	
 	//通过切换势力来更新武将框，以达到更新技能描述的效果
@@ -7802,7 +7793,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
     doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
 	
     //更新技能图标上的技能描述
-    doNotify(player, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
+    doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)

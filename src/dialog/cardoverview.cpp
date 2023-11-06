@@ -145,9 +145,7 @@ void CardOverview::on_tableWidget_itemSelectionChanged()
     int card_id = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toInt();
     const Card *card = Sanguosha->getEngineCard(card_id);
 
-    QString name = card->objectName();
-
-    QString pixmap_path = QString("image/big-card/%1.png").arg(name);
+    QString pixmap_path = QString("image/card/%1.png").arg(card->objectName());
     ui->cardLabel->setPixmap(pixmap_path);
 
     ui->cardDescriptionBox->setText(card->getDescription());

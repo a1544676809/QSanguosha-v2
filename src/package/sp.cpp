@@ -2460,24 +2460,16 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to_place != Player::DiscardPile) return false;
-        const Card *to_obtain = NULL;
+        if (move.to_place != Player::DiscardPile || player == move.from) return false;
         if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_RESPONSE) {
-            if (move.from && player->objectName() == move.from->objectName())
+            const Card *to_obtain = move.reason.m_extraData.value<const Card *>();
+            if (!to_obtain || !to_obtain->isKindOf("Slash") || !room->askForSkillInvoke(player, objectName(), data))
                 return false;
-            to_obtain = move.reason.m_extraData.value<const Card *>();
-            if (!to_obtain || !to_obtain->isKindOf("Slash"))
-                return false;
-        } else {
-            return false;
-        }
-        if (to_obtain && room->askForSkillInvoke(player, objectName(), data)) {
             room->broadcastSkillInvoke(objectName());
-            room->obtainCard(player, to_obtain);
             move.removeCardIds(move.card_ids);
             data = QVariant::fromValue(move);
+            room->obtainCard(player, to_obtain);
         }
-
         return false;
     }
 };

@@ -134,12 +134,15 @@ public:
         view_as_skill = new FanVSSkill;
     }
 
-    bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->objectName() != "slash") return false;
-        bool has_changed = false;
         QString skill_name = use.card->getSkillName();
+		if (skill_name=="fan"){
+			room->setEmotion(player, "weapon/fan");
+			return false;
+		} else if (use.card->objectName() != "slash") return false;
+        bool has_changed = false;
         if (!skill_name.isEmpty()) {
             const Skill *skill = Sanguosha->getSkill(skill_name);
             if (skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
@@ -157,9 +160,11 @@ public:
                     break;
                 }
             }
-            if (can_use && player->askForSkillInvoke(this, data)) {
+            if (can_use && player->askForSkillInvoke(this, data ,false)) {
                 use.card = fire_slash;
                 data = QVariant::fromValue(use);
+				room->setEmotion(player, "weapon/fan");
+				room->notifySkillInvoked(player, "fan");
             }
         }
         return false;
@@ -268,7 +273,7 @@ class SilverLionSkill : public ArmorSkill
 public:
     SilverLionSkill() : ArmorSkill("silver_lion")
     {
-        events << DamageInflicted << CardsMoveOneTime;
+        events << DamageInflicted;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -293,23 +298,6 @@ public:
                 damage.damage = 1;
                 data = QVariant::fromValue(damage);
             }
-        } else if (player->hasFlag("SilverLionRecover")) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from != player || !move.from_places.contains(Player::PlaceEquip))
-                return false;
-            for (int i = 0; i < move.card_ids.size(); i++) {
-                if (move.from_places[i] != Player::PlaceEquip) continue;
-                const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
-                    player->setFlags("-SilverLionRecover");
-                    if (player->isWounded()) {
-                        room->setEmotion(player, "armor/silver_lion");
-                        room->notifySkillInvoked(player, objectName());
-                    }
-                    room->recover(player, RecoverStruct(NULL, card));
-                    return false;
-                }
-            }
         }
         return false;
     }
@@ -323,8 +311,13 @@ SilverLion::SilverLion(Suit suit, int number)
 
 void SilverLion::onUninstall(ServerPlayer *player) const
 {
-    if (player->isAlive() && player->hasArmorEffect(objectName(), false))
-        player->setFlags("SilverLionRecover");
+    EquipCard::onUninstall(player);
+	if (player->isAlive()&&player->hasArmorEffect(objectName(),false)&&player->isWounded()){
+		Room *room = player->getRoom();
+		room->setEmotion(player, "armor/silver_lion");
+		room->notifySkillInvoked(player, objectName());
+		room->recover(player, RecoverStruct(NULL, this));
+	}
 }
 
 FireAttack::FireAttack(Card::Suit suit, int number)

@@ -70,6 +70,11 @@ bool Skill::shouldBeVisible(const Player *Self) const
     return Self != NULL;
 }
 
+void Skill::setSkillDescriptionHash(QString key, QString value)
+{
+    description_hash.insert(key, value);
+}
+
 QString Skill::getDescription() const
 {
     bool normal_game = ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode);
@@ -83,7 +88,7 @@ QString Skill::getDescription() const
         return des_src.mid(11);
 
     if (Self) {
-        QString name = objectName();
+        name = objectName();
 
         QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
                 choice_record2 = "SkillDescriptionChoiceRecord2_" + name;
@@ -139,7 +144,6 @@ QString Skill::getDescription() const
         des_src.replace("%arg5", QString::number(mark5));
         des_src.replace("%arg6", QString::number(mark6));
 
-
         QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
                 suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
 
@@ -156,6 +160,11 @@ QString Skill::getDescription() const
             des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
         if (!s4.isEmpty())
             des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
+		foreach (QString key, description_hash.keys()) {
+			QStringList keys = key.split("_");
+			if (keys.at(0)==Self->objectName())
+				des_src.replace("%"+keys.at(1), description_hash[key]);
+		}
     }
 
     if (isLimitedSkill() && getLimitMark() != QString()) {

@@ -112,7 +112,7 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
         exchangeMove.push_back(move1);
 		if (to->getEquip(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
-				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName()));
+				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), getSkillName(), "change equip"));
 			exchangeMove.push_back(move2);
 		}
 		if (exchangeMove.isEmpty()) continue;

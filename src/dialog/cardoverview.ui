@@ -81,14 +81,14 @@
          <widget class="QLabel" name="cardLabel">
           <property name="minimumSize">
            <size>
-            <width>211</width>
-            <height>301</height>
+            <width>217</width>
+            <height>290</height>
            </size>
           </property>
           <property name="maximumSize">
            <size>
             <width>217</width>
-            <height>16777215</height>
+            <height>300</height>
            </size>
           </property>
           <property name="text">
