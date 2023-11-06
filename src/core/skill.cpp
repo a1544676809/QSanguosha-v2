@@ -75,7 +75,7 @@ void Skill::setSkillDescriptionHash(QString key, QString value)
     description_hash.insert(key, value);
 }
 
-QString Skill::getDescription() const
+QString Skill::getDescription(const Player *target) const
 {
     bool normal_game = ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode);
     QString name = QString("%1%2").arg(objectName()).arg(normal_game ? "_p" : "");
@@ -86,6 +86,14 @@ QString Skill::getDescription() const
         return QString();
     if (des_src.startsWith("[NoAutoRep]"))
         return des_src.mid(11);
+	
+	if (target){
+		foreach (QString key, description_hash.keys()) {
+			QStringList keys = key.split("_");
+			if (keys.at(0)==target->objectName())
+				des_src.replace("%"+keys.at(1), description_hash[key]);
+		}
+	}
 
     if (Self) {
         name = objectName();
@@ -160,13 +168,7 @@ QString Skill::getDescription() const
             des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
         if (!s4.isEmpty())
             des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
-		foreach (QString key, description_hash.keys()) {
-			QStringList keys = key.split("_");
-			if (keys.at(0)==Self->objectName())
-				des_src.replace("%"+keys.at(1), description_hash[key]);
-		}
     }
-
     if (isLimitedSkill() && getLimitMark() != QString()) {
         QString limitmark = "<img src=\"image/mark/" + getLimitMark() + ".png\">";
         if (!des_src.startsWith(limitmark))

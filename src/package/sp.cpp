@@ -403,7 +403,7 @@ QAbstractButton *WeidiDialog::createSkillButton(const QString &skill_name)
 
     QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(skill_name));
     button->setObjectName(skill_name);
-    button->setToolTip(skill->getDescription());
+    button->setToolTip(skill->getDescription(Self));
 
     group->addButton(button);
     return button;

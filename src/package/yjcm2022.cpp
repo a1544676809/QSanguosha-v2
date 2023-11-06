@@ -437,6 +437,7 @@ public:
 
                     QString property = "SkillDescriptionSuit" + QString::number(i) + "_bushilk";
                     room->setPlayerProperty(player, property.toStdString().c_str(), suit);
+					player->setSkillDescriptionHash("bushilk","suit"+QString::number(i),Sanguosha->translate(suit+"_char"));
                 }
 
                 room->changeTranslation(player, objectName(), 1);

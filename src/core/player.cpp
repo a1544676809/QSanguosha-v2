@@ -1228,7 +1228,7 @@ QString Player::getSkillDescription() const
         if (skill->isAttachedLordSkill() || (!hasSkill(skill) && !basara_list.contains(skill)))
             continue;
         QString skill_name = Sanguosha->translate(skill->objectName());
-        QString desc = skill->getDescription();
+        QString desc = skill->getDescription(this);
         desc.replace("\n", "<br/>");
         description.append(QString("<b>%1</b>: %2 <br/> <br/>").arg(skill_name).arg(desc));
 
@@ -1242,7 +1242,7 @@ QString Player::getSkillDescription() const
                 const Skill *sk = Sanguosha->getSkill(sk_name);
                 if (sk) {
                     if (!sk->isVisible() || hasSkill(sk, true)) continue;
-                    new_desc = sk->getDescription();
+                    new_desc = sk->getDescription(this);
                 } else {
                     QString tran = Sanguosha->translate(":" + sk_name);
                     if (tran == ":" + sk_name) continue;

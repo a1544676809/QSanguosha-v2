@@ -284,6 +284,7 @@ public:
 	bool hasHideSkill(int general = 1) const;
 	bool inYinniState() const;
 	bool canSeeHandcard(const Player *player) const;
+    void setSkillDescriptionHash(QString skill, QString key, QString value);
 
     bool isJilei(const Card *card, bool isHandcard = false) const;
     bool isLocked(const Card *card, bool isHandcard = false) const;
@@ -1235,7 +1236,8 @@ public:
 	bool isLimitedSkill() const;
 	bool isHideSkill() const;
 	bool isShiMingSkill() const;
-    QString getDescription() const;
+    QString getDescription(const Player *target = NULL) const;
+    void setSkillDescriptionHash(QString key, QString value);
     bool isVisible() const;
 
     virtual int getEffectIndex(const ServerPlayer *player, const Card *card) const;
