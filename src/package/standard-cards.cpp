@@ -888,11 +888,11 @@ SavageAssault::SavageAssault(Suit suit, int number)
 
 void SavageAssault::onEffect(const CardEffectStruct &effect) const
 {
-    Room *room = effect.to->getRoom();
+    Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
         room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
         room->getThread()->delay();
-    } else {
+    } else {*/
         const Card *slash = room->askForCard(effect.to,
                 "slash",
                 "savage-assault-slash:" + effect.from->objectName(),
@@ -903,7 +903,7 @@ void SavageAssault::onEffect(const CardEffectStruct &effect) const
             room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
             room->getThread()->delay();
         }
-    }
+    //}
 }
 
 ArcheryAttack::ArcheryAttack(Card::Suit suit, int number)
@@ -915,11 +915,11 @@ ArcheryAttack::ArcheryAttack(Card::Suit suit, int number)
 
 void ArcheryAttack::onEffect(const CardEffectStruct &effect) const
 {
-    Room *room = effect.to->getRoom();
+    Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
         room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
         room->getThread()->delay();
-    } else {
+    } else {*/
         const Card *jink = room->askForCard(effect.to,
             "jink",
             "archery-attack-jink:" + effect.from->objectName(),
@@ -930,7 +930,7 @@ void ArcheryAttack::onEffect(const CardEffectStruct &effect) const
             room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
             room->getThread()->delay();
         }
-    }
+    //}
 }
 
 Collateral::Collateral(Card::Suit suit, int number)
@@ -1000,17 +1000,12 @@ void Collateral::onEffect(const CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     ServerPlayer *victim = effect.to->tag["collateralVictim"].value<ServerPlayer *>();
     effect.to->tag.remove("collateralVictim");
-
-    if (effect.no_respond || !victim || victim->isDead()) {
-        if (effect.from->isAlive() && effect.to->getWeapon())
-            effect.from->obtainCard(effect.to->getWeapon());
-    } else {
+    if (victim && victim->isAlive() && effect.to->isAlive()) {
         QString prompt = QString("collateral-slash:%1:%2").arg(victim->objectName()).arg(effect.from->objectName());
-        if (!effect.to->isAlive() || !doCollateral(room, effect.to, victim, prompt, effect.from)) {
-            if (effect.from->isAlive() && effect.to->getWeapon())
-                effect.from->obtainCard(effect.to->getWeapon());
-        }
+        if (doCollateral(room, effect.to, victim, prompt, effect.from)) return;
     }
+	if (effect.from->isAlive() && effect.to->getWeapon())
+		effect.from->obtainCard(effect.to->getWeapon());
 }
 
 Nullification::Nullification(Suit suit, int number)
@@ -1100,7 +1095,7 @@ void Duel::onEffect(const CardEffectStruct &effect) const
     room->setEmotion(first, "duel");
     room->setEmotion(second, "duel");
 
-    if (!effect.no_respond) {  // && !effect.no_offset) {
+    //if (!effect.no_respond) {  // && !effect.no_offset) {
         forever{
             if (!first->isAlive()) break;
             if (second->tag["Wushuang_" + toString()].toStringList().contains(first->objectName())) {
@@ -1158,7 +1153,7 @@ void Duel::onEffect(const CardEffectStruct &effect) const
             }
             qSwap(first, second);
         }
-    }
+    //}
 
     DamageStruct damage(this, second->isAlive() ? second : NULL, first);
     if (second != effect.from)
