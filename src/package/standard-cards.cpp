@@ -312,10 +312,6 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 
 		if (Self->getSlashCount() > slash_times) return false;
     }
-
-    bool distance_limit = (1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500;
-    if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
-
     int rangefix = 0;
     if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
         const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
@@ -325,6 +321,9 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         const Horse *horse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
         rangefix -= horse->getCorrect();
     }
+
+    bool distance_limit = (1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500;
+    if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
 
     foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {

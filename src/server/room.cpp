@@ -515,13 +515,24 @@ void Room::gameOver(const QString &winner)
     /*foreach (QString skill_name, Sanguosha->getSkillNames()) {  //把修改的描述改回来
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && skill->isVisible()) {
-            foreach (ServerPlayer *p, getAllPlayers(true)) {
+            foreach (ServerPlayer *p, m_players) {
                 if (!p->hasSkill(skill, true)) continue;
-                QString new_translation = ":" + skill_name;
-                const char *new_translation_char = new_translation.toStdString().c_str();
-                Sanguosha->addTranslationEntry(new_translation_char, new_translation_char);
-                p->loseSkill(skill_name);
-                p->addSkill(skill_name);
+                const char *new_translation_char = (":" + skill_name).toStdString().c_str();
+				for (int i = 0; i < 9; i++)
+					Sanguosha->addTranslationEntry((":"+skill_name+QString::number(i)).toStdString().c_str(),new_translation_char);
+				
+				QStringList kingdoms = Sanguosha->getKingdoms();
+				QString kingdom = p->getKingdom();
+				QString real_value = kingdoms[1];
+				if (kingdom==real_value)
+					real_value = kingdoms[2];
+				JsonArray arg;
+				arg << p->objectName() << "kingdom" << real_value;
+				doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
+				JsonArray arg2;
+				arg2 << p->objectName() << "kingdom" << kingdom;
+				doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
+				
                 doNotify(p, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant(skill_name));
             }
         }
@@ -1234,15 +1245,14 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 {
     if (effect.offset_num<1) return NULL;
 	if (effect.card->isKindOf("TrickCard")&&effect.card->isCancelable(effect)) {
-		setTag("TrickEffectData", QVariant::fromValue(effect));
+		//setTag("TrickEffectData", QVariant::fromValue(effect));
 		return askForNullification(effect.card, effect.from, effect.to, true);
 	}else if (effect.card->isKindOf("Slash")){
-		if (effect.no_offset||effect.no_respond)
-			return NULL;
+		if (effect.no_offset) return NULL;
 		QVariant data = QVariant::fromValue(effect);
-		if (effect.offset_num==1) {
+		if (effect.offset_num==1)
             return askForCard(effect.to,"jink","slash-jink:"+effect.from->objectName(),data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
-        } else {
+        else {
             Card *jinks = Sanguosha->cloneCard("jink");
             for (int i=effect.offset_num;i>0;i--) {
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
@@ -1296,8 +1306,6 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     trickEffect.card = trick;
     trickEffect.from = from;
     trickEffect.to = to;
-    trickEffect.no_offset = false;
-    trickEffect.no_respond = false;
 	
     CardUseStruct card_use = getTag("cardUseStruct"+trick->toString()).value<CardUseStruct>();
     foreach (ServerPlayer *player, m_alivePlayers) {
@@ -1308,8 +1316,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
         if (player->hasNullification()) {
             QVariant data = QVariant::fromValue(trickEffect);
 			bool no_offset = thread->trigger(TrickCardCanceling, this, player, data);
-			CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (!(no_offset || effect.no_offset)) {
+            if (!(no_offset || data.value<CardEffectStruct>().no_offset)) {
                 if (player->isOnline()) {
                     player->m_commandArgs = arg;
                     validHumanPlayers << player;
@@ -1520,14 +1527,17 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
     bool isRetrial, const QString &skill_name, bool isProvision, const Card *m_toCard)
 {
     Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
-
     if (!player->isAlive()) return NULL;
-	
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
     _m_roomState.setCurrentCardUsePattern(pattern);
 	
     if ((method==Card::MethodUse||method==Card::MethodResponse)&&!isRetrial){
+		if (m_toCard){
+			CardUseStruct use = getTag("cardUseStruct"+m_toCard->toString()).value<CardUseStruct>();
+			if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
+				return NULL;
+		}
 		QStringList asked;
 		asked << pattern << prompt;
 		QVariant asked_data = QVariant::fromValue(asked);
@@ -1682,15 +1692,17 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
     Card::HandlingMethod method, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
     Q_ASSERT(method != Card::MethodResponse);
-
     if (!player) return CardUseStruct();
-
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
-
     _m_roomState.setCurrentCardUsePattern(pattern);
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	
+	if (whocard){
+		CardUseStruct use = getTag("cardUseStruct"+whocard->toString()).value<CardUseStruct>();
+		if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
+			return CardUseStruct();
+	}
 	int n = 0;
 	while (n < 9 && player->isAlive()) {
 		CardUseStruct card_use;
@@ -1860,36 +1872,31 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
     if (ai)
         card = ai->askForSinglePeach(dying);
     else {
-        int peaches = 1 - dying->getHp();
         JsonArray arg;
         arg << dying->objectName();
-        arg << peaches;
+        arg << 1 - dying->getHp();
         bool success = doRequest(player, S_COMMAND_ASK_PEACH, arg, true);
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
-        if (!success || clientReply.isEmpty() || !JsonUtils::isString(clientReply[0]))
-            return NULL;
-
-        card = Card::Parse(clientReply[0].toString());
+        if (success && !clientReply.isEmpty() && JsonUtils::isString(clientReply[0]))
+			card = Card::Parse(clientReply[0].toString());
     }
 
     if (card && player->isCardLimited(card, Card::MethodUse))
         card = NULL;
-    if (card != NULL)
+    if (card)
         card = card->validateInResponse(player);
     else
         return NULL;
 
-    const Card *result = NULL;
     if (card) {
         QVariant decisionData = QVariant::fromValue(QString("peach:%1:%2:%3")
             .arg(dying->objectName())
             .arg(1 - dying->getHp())
             .arg(card->toString()));
         thread->trigger(ChoiceMade, this, player, decisionData);
-        result = card;
     } else
-        result = askForSinglePeach(player, dying);
-    return result;
+        card = askForSinglePeach(player, dying);
+    return card;
 }
 
 void Room::addPlayerHistory(ServerPlayer *player, const QString &key, int times)
@@ -2471,8 +2478,8 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
     } else {
         if (!isSecondaryHero && gen->getKingdoms().split("+").length() > 1)
             setPlayerProperty(player, "kingdom", askForKingdom(player, gen->objectName() + "_ChooseKingdom"));
-        else if (!isSecondaryHero && gen->getKingdom() == "god" && player->getGeneralName() != "anjiang" &&
-                !player->getGeneralName().startsWith("boss_") && !getScenario())
+        else if (!isSecondaryHero && gen->getKingdom() == "god" && player->getGeneralName() != "anjiang"
+			&& !player->getGeneralName().startsWith("boss_") && !getScenario())
             setPlayerProperty(player, "kingdom", old_kingdom == "god" ? askForKingdom(player) : old_kingdom);
     }
 
@@ -3894,16 +3901,16 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
     if (card_use.card->inherits("LuaSkillCard"))
         key = "#" + card_use.card->objectName();
 	
-    int slash_count = card_use.from->getSlashCount();
-    if (key == "Analeptic" && add_history) {
-        if (hasCurrent()) addPlayerHistory(card_use.from, key);
+    //int slash_count = card_use.from->getSlashCount();
+    if (key == "Analeptic" && add_history && hasCurrent()) {
+        addPlayerHistory(card_use.from, key);
     } else if (card_use.from->getPhase() == Player::Play && add_history) {
 		//&& (card_use.from->hasWeapon("crossbow")
         //|| Sanguosha->correctCardTarget(TargetModSkill::Residue, card_use.from, card, NULL) > 500);
-        if (!(key.contains("Slash") && slash_count > 0 && card_use.from->hasWeapon("crossbow"))) {
-            card_use.m_addHistory = true;
-            addPlayerHistory(card_use.from, key);
-        }
+        //if (!(key.contains("Slash") && slash_count > 0 && card_use.from->hasWeapon("crossbow"))) {
+        card_use.m_addHistory = true;
+        addPlayerHistory(card_use.from, key);
+        //}
         addPlayerHistory(NULL, "pushPile");
     }
 
@@ -3919,7 +3926,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
 				wrapped->onUse(this, card_use);
                 return true;
             }*/
-            if (card_use.card->isKindOf("Slash") && add_history && slash_count > 0)
+            if (card_use.card->isKindOf("Slash") && add_history && card_use.from->getSlashCount() > 0)
                 card_use.from->setFlags("Global_MoreSlashInOneTurn");
             if (!card_use.card->isVirtualCard()) {
                 WrappedCard *wrapped = Sanguosha->getWrappedCard(card_use.card->getEffectiveId());
@@ -6837,17 +6844,15 @@ QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, Q
     if (player->isOnline()) {
         JsonArray options = JsonUtils::toJsonArray(generals).value<JsonArray>();
         bool success = doRequest(player, S_COMMAND_CHOOSE_GENERAL, options, true);
-
         QVariant clientResponse = player->getClientReply();
         bool free = Config.FreeChoose || mode.startsWith("_mini_") || mode == "custom_scenario";
         if (success && JsonUtils::isString(clientResponse) && (free || generals.contains(clientResponse.toString())))
             return clientResponse.toString();
     }
-	
     if (default_choice.isEmpty())
-        default_choice = generals.at(qrand() % generals.length());
+        return generals.at(qrand() % generals.length());
 
-    return default_choice;
+	return generals.first();
 }
 
 QString Room::askForGeneral(ServerPlayer *player, const QString &generals, QString default_choice)

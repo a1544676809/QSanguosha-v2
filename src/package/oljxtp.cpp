@@ -3578,7 +3578,7 @@ public:
 
                     QString suit = judge.pattern.split("+").first();
                     QString number = judge.pattern.split("+").last();
-                    caiwenji->tag["OLbeigeTag"] = QVariant::fromValue(&judge);
+                    caiwenji->tag["OLbeigeTag"] = QVariant::fromValue(judge.pattern);
                     const Card *card = room->askForDiscard(caiwenji, objectName(), 1, 1, true, true,
                         "@olbeige-discard:" + player->objectName() + ":" + number + ":" + "<img src='image/system/cardsuit/" + suit + ".png' height = 17/>");
                     caiwenji->tag.remove("OLbeigeTag");

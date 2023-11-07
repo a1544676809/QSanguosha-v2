@@ -61,3 +61,7 @@ AI::Relation Scenario::relationTo(const ServerPlayer *a, const ServerPlayer *b) 
     return AI::GetRelation(a, b);
 }
 
+LuaScenario::LuaScenario(const QString &name)
+    : Scenario(name)
+{
+}

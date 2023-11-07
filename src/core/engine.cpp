@@ -1385,7 +1385,7 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 		bool can = true;
         QString translate_name = general_name.split("_").last();
 		foreach (QString gname, general_list) {
-			if (gname.startsWith(translate_name)){
+			if (gname.endsWith(translate_name)){
 				can = false;
 				break;
 			}

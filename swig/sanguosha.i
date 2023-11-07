@@ -1129,6 +1129,11 @@ public:
     virtual QString getRoles() const;
 };
 
+class LuaScenario : public Scenario {
+public:
+    LuaScenario(const QString &name);
+};
+
 class Engine: public QObject {
 public:
     void addTranslationEntry(const char *key, const char *value);

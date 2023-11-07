@@ -55,5 +55,13 @@ protected:
     bool expose;
 };
 
+class LuaScenario : public Scenario
+{
+    Q_OBJECT
+
+public:
+    explicit LuaScenario(const QString &name);
+};
+
 #endif
 
