@@ -271,7 +271,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->getThread()->trigger(TurnStarted, room, player, rsdata);
             player->play();
         }
-
         break;
     }
     case EventPhaseStart: {
@@ -422,7 +421,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->setPlayerMark(p, mark, 0);
             }
         }
-
         break;
     }
     case PreCardUsed: {
@@ -628,7 +626,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 throw triggerEvent;
             }
         }
-
         break;
     }
     case TargetSpecified: {
@@ -692,7 +689,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
             }
         }
-
         if (use.card->isKindOf("Slash")) {
             if (use.card->hasFlag("SlashIgnoreArmor")) {
                 room->setCardFlag(use.card, "-SlashIgnoreArmor");
@@ -770,14 +766,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
             }
         }
-
         break;
     }
     case TrickCardCanceling: {
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.no_respond || effect.no_offset)
             return true;
-
         break;
     }
     case EventAcquireSkill:
@@ -816,7 +810,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (!lose.isEmpty())
                 room->handleAcquireDetachSkills(player, lose.join("|"));
         }
-
         break;
     }
     case HpChanged: {
@@ -836,7 +829,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         } else {
             room->enterDying(player, NULL);
         }
-
         break;
     }
     case AskForPeaches: {
@@ -862,7 +854,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             DyingStruct dying = data.value<DyingStruct>();
             room->killPlayer(player, dying.damage, dying.hplost);
         }
-
         break;
     }
     case ConfirmDamage: {
@@ -882,7 +873,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
             data = QVariant::fromValue(damage);
         }
-
         break;
     }
     case DamageCaused: {
@@ -926,7 +916,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 return true;
             }
         }
-
         break;
     }
     case DamageDone: {
@@ -997,7 +986,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
         if (new_hp < damage.to->getHp())
             room->setPlayerProperty(damage.to, "hp", new_hp);
-
         break;
     }
     case DamageComplete: {
@@ -1081,7 +1069,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->getThread()->trigger(CardOnEffect, room, effect.to, data);
             if (effect.to->isAlive()) effect.card->onEffect(effect);
         }
-
         break;
     }
     case SlashEffected: {
@@ -1105,7 +1092,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             else
                 room->slashResult(effect, NULL);
         }
-
         break;
     }
     case SlashProceed: {
@@ -1132,7 +1118,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
             room->slashResult(effect, jink);
         }
-
         break;
     }
     case SlashHit: {
@@ -1140,7 +1125,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
         if (effect.drank > 0) effect.to->setMark("SlashIsDrank", effect.drank);
         room->damage(DamageStruct(effect.slash, effect.from, effect.to, 1, effect.nature));
-
         break;
     }
     case GameOverJudge: {
@@ -1158,7 +1142,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->gameOver(winner);
             return true;
         }
-
         break;
     }
     case BuryVictim: {
@@ -1206,7 +1189,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->doLightbox(QString("BossLevelA\\ %1 \\BossLevelB").arg(level + 1), 2000, 100);
             return false;
         }
-
         break;
     }
     case StartJudge: {
@@ -1261,7 +1243,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             reason.m_useStruct = use;  //这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, judge->who, NULL, Player::DiscardPile, reason, true);
         }
-
         break;
     }
     case ChoiceMade: {
@@ -1301,7 +1282,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 			}
 		}
-		
         if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
             QStringList hands_str = player->property("InitialHandCards").toString().split("+");
             foreach (int id, move.card_ids) {
@@ -1316,7 +1296,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     default:
         break;
     }
-
     return false;
 }
 

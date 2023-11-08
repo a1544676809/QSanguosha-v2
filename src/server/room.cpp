@@ -692,7 +692,6 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                     log.from = player;
                     log.arg = actual_skill;
                     sendLog(log);
-
                 }
 
                 triggerList << actual_skill;
@@ -734,7 +733,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
             if (skill->isVisible()) {
                 JsonArray args;
                 args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
-                doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+                doNotify(player, QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
                 if (event_and_log) {
                     LogMessage log;

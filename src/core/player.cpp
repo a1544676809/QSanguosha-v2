@@ -452,17 +452,12 @@ bool Player::isLord() const
 bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill && !skill->isVisible())
-        include_lose = true;
-
-    if (!include_lose) {
-        if (!hasEquipSkill(skill_name)) {
-            if (skill && !Sanguosha->correctSkillValidity(this, skill))
-                return false;
-        }
-    }
-    return skills.contains(skill_name)
-        || acquired_skills.contains(skill_name)
+	if (skill){
+		if (!skill->isVisible()) include_lose = true;
+		if (!include_lose && !hasEquipSkill(skill_name) && !Sanguosha->correctSkillValidity(this, skill))
+			return false;
+	}
+    return skills.contains(skill_name) || acquired_skills.contains(skill_name)
 		|| property("pingjian_triggerskill").toString() == skill_name;
 }
 
@@ -1160,8 +1155,7 @@ bool Player::hasEquipSkill(const QString &skill_name) const
 QSet<const TriggerSkill *> Player::getTriggerSkills() const
 {
     QSet<const TriggerSkill *> skillList;
-    QStringList skill_list = skills + acquired_skills;
-    foreach (QString skill_name, skill_list.toSet()) {
+    foreach (QString skill_name, (skills + acquired_skills).toSet()) {
         const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
         if (skill && !hasEquipSkill(skill->objectName()))
             skillList << skill;
@@ -1178,8 +1172,7 @@ QSet<const Skill *> Player::getSkills(bool include_equip, bool visible_only) con
 QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only) const
 {
     QList<const Skill *> skillList;
-    QStringList skill_list = skills + acquired_skills;
-    foreach (QString skill_name, skill_list) {
+    foreach (QString skill_name, skills + acquired_skills) {
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && !skillList.contains(skill)
             && (include_equip || !hasEquipSkill(skill->objectName()))

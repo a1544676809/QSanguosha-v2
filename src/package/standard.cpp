@@ -368,7 +368,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
-    //use.card = Sanguosha->getWrappedCard(getEffectiveId());
+    use.card = Sanguosha->getWrappedCard(getEffectiveId());
 
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
