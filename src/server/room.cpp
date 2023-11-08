@@ -512,31 +512,6 @@ QStringList Room::aliveRoles(ServerPlayer *except) const
 
 void Room::gameOver(const QString &winner)
 {
-    /*foreach (QString skill_name, Sanguosha->getSkillNames()) {  //把修改的描述改回来
-        const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && skill->isVisible()) {
-            foreach (ServerPlayer *p, m_players) {
-                if (!p->hasSkill(skill, true)) continue;
-                const char *new_translation_char = (":" + skill_name).toStdString().c_str();
-				for (int i = 0; i < 9; i++)
-					Sanguosha->addTranslationEntry((":"+skill_name+QString::number(i)).toStdString().c_str(),new_translation_char);
-				
-				QStringList kingdoms = Sanguosha->getKingdoms();
-				QString kingdom = p->getKingdom();
-				QString real_value = kingdoms[1];
-				if (kingdom==real_value)
-					real_value = kingdoms[2];
-				JsonArray arg;
-				arg << p->objectName() << "kingdom" << real_value;
-				doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
-				JsonArray arg2;
-				arg2 << p->objectName() << "kingdom" << kingdom;
-				doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
-				
-                doNotify(p, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant(skill_name));
-            }
-        }
-    }*/
     QVariant data = winner;
     thread->trigger(GameOver, this, getAlivePlayers().first(), data);
 
@@ -1585,15 +1560,15 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		
 		if (card) {
 			QList<int> ids;
-			if (card->isVirtualCard()) {
+			if (card->isVirtualCard())
 				ids = card->getSubcards();
-			}else{
+			else{
 				ids << card->getId();
-				WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getEffectiveId());
+				WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getId());
 				if (wrapped->isModified())
-					broadcastUpdateCard(getPlayers(), card->getEffectiveId(), wrapped);
+					broadcastUpdateCard(getPlayers(), card->getId(), wrapped);
 				else
-					broadcastResetCard(getPlayers(), card->getEffectiveId());
+					broadcastResetCard(getPlayers(), card->getId());
 			}
 			
 			QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_%3_").arg(pattern).arg(prompt).arg(card->toString()));
@@ -1601,29 +1576,21 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			
 			if (method == Card::MethodDiscard) {
 				LogMessage log;
-				log.type = skill_name.isEmpty() ? "$DiscardCard" : "$DiscardCardWithSkill";
+				log.type = "$DiscardCard";
 				log.from = player;
 				log.card_str = IntList2StringList(ids).join("+");
-				if (!skill_name.isEmpty())
-					log.arg = skill_name;
-				sendLog(log);
-				if (!skill_name.isEmpty())
+				log.arg = skill_name;
+				if (!skill_name.isEmpty()){
 					notifySkillInvoked(player, skill_name);
+					log.type = "$DiscardCardWithSkill";
+				}
+				sendLog(log);
 				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
 				QList<CardsMoveStruct> moves;
 				CardsMoveStruct move(ids, NULL, Player::DiscardPile, reason);
 				moves << move;
 				moveCardsAtomic(moves, true);
 			} else if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial) {
-				LogMessage log;
-				log.card_str = card->toString();
-				log.from = player;
-				log.type = "#UseCard";
-				if (method == Card::MethodResponse)
-					log.type += "_Resp";
-				sendLog(log);
-				if (!card->getSkillName().isNull() && card->getSkillName() == card->getSkillName(false) && player->hasSkill(card->getSkillName()))
-					notifySkillInvoked(player, card->getSkillName());
 				CardResponseStruct resp(card, to, method == Card::MethodUse);
 				resp.m_isHandcard = !ids.isEmpty();
 				foreach (int id, ids) {
@@ -1635,16 +1602,36 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				resp.m_toCard = m_toCard;
 				QVariant data = QVariant::fromValue(resp);
 				thread->trigger(PreCardResponded, this, player, data);
+				LogMessage log;
+				log.from = player;
+				log.type = "#UseCard";
+				log.card_str = card->toString();
+				if (method == Card::MethodResponse)
+					log.type += "_Resp";
+				sendLog(log);
+				if (player->hasSkill(card->getSkillName()))
+					notifySkillInvoked(player, card->getSkillName());
+				if (card->isKindOf("Slash"))
+					setEmotion(player, "killer");
+				else
+					setEmotion(player, card->objectName());
+				if (card->hasFlag("JINGYIN"))
+					card->setFlags("-JINGYIN");
+				else if (card->hasFlag("YUANBEN")) {
+					card->setFlags("-YUANBEN");
+					player->broadcastSkillInvoke(card->objectName());
+				} else
+					player->broadcastSkillInvoke(card);
+
 				if (method == Card::MethodUse) {
-					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), QString(), card->getSkillName(), QString());
+					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					QList<CardsMoveStruct> moves;
 					CardsMoveStruct move(ids, NULL, Player::PlaceTable, reason);
 					moves << move;
 					moveCardsAtomic(moves, true);
 				} else {
-					CardMoveReason reason(CardMoveReason::S_REASON_RESPONSE, player->objectName());
-					reason.m_skillName = card->getSkillName();
+					CardMoveReason reason(CardMoveReason::S_REASON_RESPONSE, player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					QList<CardsMoveStruct> moves;
 					CardsMoveStruct move(ids, NULL, isProvision ? Player::PlaceTable : Player::DiscardPile, reason);
@@ -1655,7 +1642,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				resp = data.value<CardResponseStruct>();
 				if (method == Card::MethodUse) {
 					QList<CardsMoveStruct> moves;
-					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE,player->objectName(),QString(),card->getSkillName(),QString());
+					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE,player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					foreach (int id, ids) {
 						if (getCardPlace(id) == Player::PlaceTable) {
@@ -5802,7 +5789,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
             args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL;
             args << player->objectName();
             args << skill_name;
-            doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+            doNotify(player, QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
             if (event_and_log) {
                 LogMessage log;
@@ -7613,25 +7600,27 @@ void Room::addDistance(ServerPlayer *player, int num, bool player_isfrom ,bool o
 
 QList<int> Room::getAvailableCardList(ServerPlayer *player, const QString &flags, const QString &skill_name, const Card *card, bool except_delayedtrick)
 {
-    QStringList names;
     QList<int> list;
-    foreach (int id, Sanguosha->getRandomCards()) {
-        const Card *c = Sanguosha->getCard(id);
-		if (names.contains(c->objectName())||(except_delayedtrick&&c->isKindOf("DelayedTrick"))) continue;
+    QStringList names;
+    for (int id = 0; id < Sanguosha->getCardCount(); id++) {
+        const Card *c = Sanguosha->getEngineCard(id);
+		if (names.contains(c->objectName())
+			||c->objectName().startsWith("_")
+			||Sanguosha->getBanPackages().contains(c->getPackage())
+			||(except_delayedtrick&&c->isKindOf("DelayedTrick"))) continue;
 		
-        if ((flags.contains("basic") && c->isKindOf("BasicCard"))
-			||(flags.contains("trick") && c->isKindOf("TrickCard"))
-			||(flags.contains("equip") && c->isKindOf("EquipCard"))){
+        if ((flags.contains("basic")&&c->isKindOf("BasicCard"))
+			||(flags.contains("trick")&&c->isKindOf("TrickCard"))
+			||(flags.contains("equip")&&c->isKindOf("EquipCard"))){
 			
 			Card *cc = Sanguosha->cloneCard(c->objectName());
+			if (skill_name != QString()) cc->setSkillName(skill_name);
+			if (card != NULL) cc->addSubcard(card);
 			cc->deleteLater();
-			if (card != NULL)
-				cc->addSubcard(card);
-			if (skill_name != QString())
-				cc->setSkillName(skill_name);
-			if (!player->canUse(cc)) continue;
-			names << c->objectName();
-			list << id;
+			if (player->canUse(cc)){
+				names << c->objectName();
+				list << id;
+			}
 		}
     }
     return list;

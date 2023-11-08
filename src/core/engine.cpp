@@ -354,7 +354,9 @@ lua_State *Engine::getLuaState() const
 
 void Engine::addTranslationEntry(const char *key, const char *value)
 {
-    translations.insert(key, QString::fromUtf8(value));
+    if (translations.value(key).isNull())
+		engine_translations.insert(key, QString::fromUtf8(value));
+	translations.insert(key, QString::fromUtf8(value));
 }
 
 Engine::~Engine()
@@ -601,10 +603,19 @@ void Engine::setZhinangCard(QString flag)
 
 QString Engine::translate(const QString &to_translate) const
 {
-    QStringList list = to_translate.split("\\");
     QString res;
-    foreach(QString str, list)
-        res.append(translations.value(str, str));
+    foreach(QString str, to_translate.split("\\")){
+		res.append(translations.value(str, str));
+	}
+    return res;
+}
+
+QString Engine::initialTranslate(const QString &to_translate) const
+{
+    QString res;
+    foreach(QString str, to_translate.split("\\")){
+		res.append(engine_translations.value(str, str));
+	}
     return res;
 }
 

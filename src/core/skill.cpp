@@ -96,6 +96,18 @@ QString Skill::getDescription(const Player *target) const
 	}
 
     if (Self) {
+		foreach (QString key, description_hash.keys()) {
+			QStringList keys = key.split("_");
+			if (keys.at(0)==Self->objectName())
+				des_src.replace("%"+keys.at(1), description_hash[key]);
+		}//不得已而为之.......
+        foreach (const Player *p, Self->getSiblings()) {
+			foreach (QString key, description_hash.keys()) {
+				QStringList keys = key.split("_");
+				if (keys.at(0)==p->objectName())
+					des_src.replace("%"+keys.at(1), description_hash[key]);
+			}
+		}
         name = objectName();
 
         QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,

@@ -1137,7 +1137,7 @@ public:
 class Engine: public QObject {
 public:
     void addTranslationEntry(const char *key, const char *value);
-    QString translate(const char *to_translate) const;
+    QString translate(const QString &to_translate) const;
 
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);

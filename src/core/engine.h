@@ -30,6 +30,7 @@ public:
 
     void addTranslationEntry(const char *key, const char *value);
     QString translate(const QString &to_translate) const;
+    QString initialTranslate(const QString &to_translate) const;
     lua_State *getLuaState() const;
 
     int getMiniSceneCounts();
@@ -146,6 +147,7 @@ private:
 
     QMutex m_mutex;
     QHash<QString, QString> translations;
+    QHash<QString, QString> engine_translations;
     QHash<QString, const General *> generals;
     QHash<QString, const General *> available_generals;
     QHash<QString, const QMetaObject *> metaobjects;

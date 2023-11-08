@@ -499,7 +499,7 @@ void Dashboard::setWidth(int width)
     _updateDeathIcon();
 }
 
-QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
+QSanSkillButton *Dashboard::addSkillButton(const QString &skillName, const ClientPlayer *target)
 {
     // if it's a equip skill, add it to equip bar
     _mutexEquipAnim.lock();
@@ -533,7 +533,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 #endif
     if (skillName == "shefu")
         m_btnShefu->show();
-    return _m_skillDock->addSkillButtonByName(skillName);
+    return _m_skillDock->addSkillButtonByName(skillName, target);
 }
 
 QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)

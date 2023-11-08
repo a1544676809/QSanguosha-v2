@@ -2415,11 +2415,11 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, QStringList(), IntList2StringList(move.card_ids).join("+"));
 }
 
-void RoomScene::addSkillButton(const Skill *skill)
+void RoomScene::addSkillButton(const Skill *skill, const ClientPlayer *target)
 {
     if (skill->inherits("SPConvertSkill")) return;
     // check duplication
-    QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
+    QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName(), target);
     if (btn == NULL) return;
 
     if (btn->getViewAsSkill() != NULL  && !m_replayControl) {
@@ -2450,7 +2450,7 @@ void RoomScene::acquireSkill(const ClientPlayer *player, const QString &skill_na
     QString arg = skill_name;
     log_box->appendLog(type, from_general, QStringList(), QString(), arg);*/
 
-    if (player == Self) addSkillButton(Sanguosha->getSkill(skill_name));
+    addSkillButton(Sanguosha->getSkill(skill_name), player);
 }
 
 void RoomScene::updateSkillButtons(bool isPrepare)

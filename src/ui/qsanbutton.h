@@ -1,5 +1,6 @@
 #ifndef _QSAN_BUTTON_H
 #define _QSAN_BUTTON_H
+#include "clientplayer.h"
 
 //#include "skill.h"
 class Skill;
@@ -96,7 +97,7 @@ public:
         else if (type == QSanSkillButton::S_SKILL_CHANGE) arg1 = "change";
         return arg1;
     }
-    virtual void setSkill(const Skill *skill);
+    virtual void setSkill(const Skill *skill, const ClientPlayer *target = NULL);
     inline virtual const Skill *getSkill() const
     {
         return _m_skill;
@@ -188,7 +189,7 @@ public:
     }
     // Any one who call the following functions are responsible for
     // destroying the buttons returned
-    QSanSkillButton *addSkillButtonByName(const QString &skillName);
+    QSanSkillButton *addSkillButtonByName(const QString &skillName, const ClientPlayer *target = NULL);
     inline QSanSkillButton *removeSkillButtonByName(const QString &skillName)
     {
         QSanInvokeSkillButton *button = getSkillButtonByName(skillName);

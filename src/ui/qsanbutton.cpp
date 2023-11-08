@@ -210,7 +210,7 @@ void QSanSkillButton::onMouseClick()
     }
 }
 
-void QSanSkillButton::setSkill(const Skill *skill)
+void QSanSkillButton::setSkill(const Skill *skill, const ClientPlayer *target)
 {
     Q_ASSERT(skill != NULL);
     _m_skill = skill;
@@ -296,7 +296,7 @@ void QSanSkillButton::setSkill(const Skill *skill)
         _m_canEnable = true;
         _m_canDisable = true;
     } else Q_ASSERT(false);
-    setToolTip(skill->getDescription());
+    setToolTip(skill->getDescription(target));
 
     Q_ASSERT((int)_m_skillType <= 6 && _m_state <= 3);
     _repaint();
@@ -376,13 +376,13 @@ void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsI
     }
 }
 
-QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillName)
+QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillName, const ClientPlayer *target)
 {
     Q_ASSERT(getSkillButtonByName(skillName) == NULL);
     QSanInvokeSkillButton *button = new QSanInvokeSkillButton(this);
 
     const Skill *skill = Sanguosha->getSkill(skillName);
-    button->setSkill(skill);
+    button->setSkill(skill, target);
     connect(button, SIGNAL(skill_activated(const Skill *)), this, SIGNAL(skill_activated(const Skill *)));
     connect(button, SIGNAL(skill_deactivated(const Skill *)), this, SIGNAL(skill_deactivated(const Skill *)));
     _m_buttons.append(button);

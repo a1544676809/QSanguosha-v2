@@ -428,7 +428,7 @@ private slots:
     void showPlayerCards();
     void updateRolesBox();
     void updateRoles(const QString &roles);
-    void addSkillButton(const Skill *skill);
+    void addSkillButton(const Skill *skill, const ClientPlayer *target = NULL);
 
     void resetPiles();
     void removeLightBox();
