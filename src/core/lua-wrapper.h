@@ -63,7 +63,7 @@ protected:
     QString juguan_type;
     QString tiansuan_type;
 };
-
+/*
 class LuaScenarioRule : public ScenarioRule
 {
     Q_OBJECT
@@ -97,7 +97,7 @@ public:
 protected:
     QMap<TriggerEvent, int> priority_table;
 };
-
+*/
 class LuaProhibitSkill : public ProhibitSkill
 {
     Q_OBJECT

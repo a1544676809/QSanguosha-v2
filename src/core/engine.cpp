@@ -1297,7 +1297,7 @@ QStringList Engine::getRandomLords() const
     return lords;
 }
 
-QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
+QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
 	QStringList ban;
     QString mode = ServerInfo.GameMode;
@@ -1314,7 +1314,10 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom) const
 	if (ServerInfo.EnableHegemony)
 		ban << Config.value("Banlist/Hegemony").toStringList();
     QStringList general_names;
-    QHashIterator<QString, const General *> itor(generals);
+	QHash<QString, const General *> Generals;
+	if (available) Generals = available_generals;
+	else Generals = generals;
+    QHashIterator<QString, const General *> itor(Generals);
     while (itor.hasNext()) {
         itor.next();
         const General *gen = itor.value();

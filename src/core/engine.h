@@ -104,7 +104,7 @@ public:
     QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = QString()) const;
     QList<int> getRandomCards(bool derivative = false) const;
     QString getRandomGeneralName() const;
-    QStringList getLimitedGeneralNames(const QString &kingdom = QString()) const;
+    QStringList getLimitedGeneralNames(const QString &kingdom = QString() , bool available = true) const;
     QStringList getSlashNames() const;
     bool hasCard(const QString &name) const;
     inline QList<const General *> getAllGenerals() const
