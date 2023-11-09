@@ -2454,22 +2454,24 @@ class Naman : public TriggerSkill
 public:
     Naman() : TriggerSkill("naman")
     {
-        events << BeforeCardsMove;
+        events << CardResponded;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to_place != Player::DiscardPile || player == move.from) return false;
-        if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_RESPONSE) {
-            const Card *to_obtain = move.reason.m_extraData.value<const Card *>();
-            if (!to_obtain || !to_obtain->isKindOf("Slash") || !room->askForSkillInvoke(player, objectName(), data))
-                return false;
-            room->broadcastSkillInvoke(objectName());
-            move.removeCardIds(move.card_ids);
-            data = QVariant::fromValue(move);
-            room->obtainCard(player, to_obtain);
-        }
+        CardResponseStruct response = data.value<CardResponseStruct>();
+		if (response.m_isUse||!response.m_card->isKindOf("Slash")) return false;
+		foreach (ServerPlayer *p, room->getAlivePlayers()) {
+			if (p->hasSkill(this) && room->getCardPlace(response.m_card->getEffectiveId()) == Player::DiscardPile
+			&&room->askForSkillInvoke(p, objectName(), data)){
+				room->broadcastSkillInvoke(objectName());
+				room->obtainCard(p, response.m_card);
+			}
+		}
         return false;
     }
 };

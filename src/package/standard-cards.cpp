@@ -729,7 +729,6 @@ public:
             if (!player||horses.isEmpty()||!player->askForSkillInvoke(this, data)) return false;
 
             room->setEmotion(player, "weapon/kylin_bow");
-			room->notifySkillInvoked(player, "kylin_bow");
 
             room->fillAG(horses, player);
             int horse = room->askForAG(player, horses, false, objectName(), "@kylin_bow_horse");

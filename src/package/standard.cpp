@@ -368,7 +368,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
-    use.card = Sanguosha->getWrappedCard(getEffectiveId());
+    //use.card = Sanguosha->getWrappedCard(getEffectiveId());
 
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
@@ -410,14 +410,12 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
         reason.m_extraData = QVariant::fromValue(getRealCard());
         CardUseStruct card_use(this, source, targets);
         reason.m_useStruct = card_use;
+		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 		if (isVirtualCard()){
-            Card *trick = Sanguosha->cloneCard(this);
-            WrappedCard *wrapped = Sanguosha->getWrappedCard(getSubcards().first());
-            wrapped->takeOver(trick);
+            wrapped->takeOver(Sanguosha->cloneCard(this));
             room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
-			//room->moveCardTo(wrapped, to, Player::PlaceDelayedTrick, reason, true);
 		}
-		room->moveCardTo(this, to, Player::PlaceDelayedTrick, reason, true);
+		room->moveCardTo(wrapped, to, Player::PlaceDelayedTrick, reason, true);
 		return;
 	}
 	if (movable) {

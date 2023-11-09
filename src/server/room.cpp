@@ -274,8 +274,7 @@ ServerPlayer *Room::getCardUser(const Card *card) const
     if (!card) return NULL;
     QStringList users = getTag("CurrentCardUsers_" + card->toString()).toStringList();
     if (users.isEmpty()) return NULL;
-    QString user = users.last();
-    return findChild<ServerPlayer *>(user);
+    return findChild<ServerPlayer *>(users.last());
 }
 
 void Room::revivePlayer(ServerPlayer *player, bool sendlog, bool throw_mark, bool visible_only)
@@ -1908,10 +1907,8 @@ void Room::addPlayerHistory(ServerPlayer *player, const QString &key, int times)
 
 void Room::setPlayerFlag(ServerPlayer *player, const QString &flag)
 {
-    if (flag.startsWith("-")) {
-        QString set_flag = flag.mid(1);
-        if (!player->hasFlag(set_flag)) return;
-    }
+    if (flag.startsWith("-")&&!player->hasFlag(flag.mid(1)))
+        return;
     player->setFlags(flag);
     broadcastProperty(player, "flags", flag);
 }
@@ -1942,14 +1939,11 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         old = player->getMaxHp();
 
 #ifdef QT_DEBUG
-    if(currentThread()!=player->thread())
-    {
+    if(currentThread()!=player->thread()){
 		playerPropertySet = false;
         emit signalSetProperty(player,property_name,value);
 		while (!playerPropertySet) {}
-    }
-    else
-    {
+    }else{
         player->setProperty(property_name, value);
     }
 #else
@@ -2069,27 +2063,17 @@ void Room::slotSetProperty(ServerPlayer *player, const char *property_name, cons
 void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, QList<ServerPlayer *> only_viewers)
 {
     //if (player->isDead()) return;
-    if ((mark.endsWith("-PlayClear")||mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
+    if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
 
     int gain = value - player->getMark(mark);
     if (gain == 0) return;
 
-    MarkStruct m;
-    m.who = player;
-    m.name = mark;
-    m.count = value;
-    m.gain = gain;
-    QVariant data = QVariant::fromValue(m);
-
     bool trigger = game_started;
 
     if (trigger) {
-        if (mark.endsWith("-Clear") || mark.endsWith("-PlayClear") || mark.endsWith("_lun") || mark.endsWith("-Keep") ||
-                mark.startsWith("no_respond_") || mark.startsWith("no_offset_"))
+        if (mark.endsWith("-Clear") || mark.endsWith("-PlayClear") || mark.endsWith("_lun") || mark.endsWith("-Keep")
+			|| mark.startsWith("no_respond_") || mark.startsWith("no_offset_"))
             trigger = false;
-    }
-
-    if (trigger) {
         QStringList special_marks;
         special_marks << "@Equip0lose" << "@Equip1lose" << "@Equip2lose" << "@Equip3lose" << "@Equip4lose" << "@Equip5lose" << "@HuJia"
                       << "damage_point_round" << "damage_point_play_phase";
@@ -2097,29 +2081,30 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
             trigger = false;
     }
 	
-    bool invoke = false;
-    if (trigger)
-        invoke = thread->trigger(MarkChange, this, player, data);
-
-    if (!invoke) {
-        m = data.value<MarkStruct>();
-        //if (m.gain == 0 || !m.who || m.who->isDead()) return;
-        if (m.gain == 0 || !m.who) return;
-        m.who->setMark(m.name, m.count);
-
-        JsonArray arg;
-        arg << m.who->objectName();
-        arg << m.name;
-        arg << m.count;
-
-        if (only_viewers.isEmpty())
-            doBroadcastNotify(S_COMMAND_SET_MARK, arg);
-        else
-            doBroadcastNotify(only_viewers, S_COMMAND_SET_MARK, arg);
-
-        if (trigger)
-            thread->trigger(MarkChanged, this, m.who, data);
-    }
+    MarkStruct m;
+    m.who = player;
+    m.name = mark;
+    m.count = value;
+    m.gain = gain;
+    QVariant data = QVariant::fromValue(m);
+    if (trigger && thread->trigger(MarkChange, this, player, data))
+		return;
+	m = data.value<MarkStruct>();
+	if (m.gain == 0 || !m.who) return;
+	m.who->setMark(m.name, m.count);
+	
+	JsonArray arg;
+	arg << m.who->objectName();
+	arg << m.name;
+	arg << m.count;
+	
+	if (only_viewers.isEmpty())
+		doBroadcastNotify(S_COMMAND_SET_MARK, arg);
+	else
+		doBroadcastNotify(only_viewers, S_COMMAND_SET_MARK, arg);
+	
+	if (trigger)
+		thread->trigger(MarkChanged, this, m.who, data);
 }
 
 void Room::addPlayerMark(ServerPlayer *player, const QString &mark, int add_num, QList<ServerPlayer *> only_viewers)
@@ -3912,7 +3897,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
 				wrapped->onUse(this, card_use);
                 return true;
             }*/
-            if (card_use.card->isKindOf("Slash") && add_history && card_use.from->getSlashCount() > 0)
+            if (add_history && card_use.card->isKindOf("Slash") && card_use.from->getSlashCount() > 0)
                 card_use.from->setFlags("Global_MoreSlashInOneTurn");
             if (!card_use.card->isVirtualCard()) {
                 WrappedCard *wrapped = Sanguosha->getWrappedCard(card_use.card->getEffectiveId());
@@ -4121,12 +4106,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
     RecoverStruct recover_struct = recover;
     QVariant data = QVariant::fromValue(recover_struct);
 
-    if (thread->trigger(StartHpRecover, this, player, data)) return;
-
-    if (player->getLostHp() <= 0)
-        return;
-    if (thread->trigger(PreHpRecover, this, player, data))
-        return;
+    if (thread->trigger(StartHpRecover,this,player,data)||player->getLostHp()<=0||thread->trigger(PreHpRecover,this,player,data)) return;
 
     if (player->hasFlag("Global_Dying")) {
         QStringList list;
@@ -4137,17 +4117,15 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
 
     recover_struct = data.value<RecoverStruct>();
     recover_struct.recover = qMin(player->getMaxHp() - player->getHp(), recover_struct.recover);
-    int recover_num = recover_struct.recover;
 
     JsonArray arg;
     arg << player->objectName();
-    arg << recover_num;
+    arg << recover_struct.recover;
     arg << 0;
     doBroadcastNotify(S_COMMAND_CHANGE_HP, arg);
 
-    int new_hp = qMin(player->getHp() + recover_num, player->getMaxHp());
     setTag("HpChangedData", data);
-    setPlayerProperty(player, "hp", new_hp);
+    setPlayerProperty(player, "hp", qMin(player->getHp() + recover_struct.recover, player->getMaxHp()));
 
     if (set_emotion)
         setEmotion(player, "recover");
@@ -4166,9 +4144,8 @@ ServerPlayer *Room::getSaver(ServerPlayer *player) const
 {
     QStringList list = player->property("My_Dying_Saver").toStringList();
     if (list.isEmpty()) return NULL;
-    QString name = list.first();
     foreach (ServerPlayer *p, m_alivePlayers) {
-        if (p->objectName() == name)
+        if (p->objectName() == list.first())
             return p;
     }
     return NULL;
@@ -5414,8 +5391,8 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &cards_moves
                 || cards_moves[i].from_place == Player::DiscardPile
                 || cards_moves[i].to_place == Player::DiscardPile
                 // any card from/to discard pile should be visible
-                || cards_moves[i].from_place == Player::PlaceTable
-                || cards_moves[i].to_place == Player::PlaceTable
+                //|| cards_moves[i].from_place == Player::PlaceTable
+                //|| cards_moves[i].to_place == Player::PlaceTable
                 // any card from/to place table should be visible
                 || (cards_moves[i].to_place == Player::PlaceSpecial && cards_moves[i].to->pileOpen(cards_moves[i].to_pile_name, player->objectName()))
                 //|| (cards_moves[i].to_place == Player::PlaceHand && cards_moves[i].to->getMark("HandcardVisible_ALL-PlayClear")>0);
@@ -5447,7 +5424,7 @@ void Room::giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, c
 
 void Room::setPlayerChained(ServerPlayer *player)
 {
-    if (!getThread()->trigger(ChainStateChange, this, player)) {
+    if (!thread->trigger(ChainStateChange, this, player)) {
         player->setChained(!player->isChained());
 
         LogMessage log;
@@ -5457,7 +5434,7 @@ void Room::setPlayerChained(ServerPlayer *player)
 
         broadcastProperty(player, "chained");
         setEmotion(player, "chain");
-        getThread()->trigger(ChainStateChanged, this, player);
+        thread->trigger(ChainStateChanged, this, player);
     }
 }
 
@@ -7827,7 +7804,7 @@ bool Room::CardInPlace(const Card *card, Player::Place place)
     if (card->isVirtualCard())
         list = card->getSubcards();
     else
-        list << card->getEffectiveId();
+        list << card->getId();
 
     if (list.isEmpty()) return false;
 
@@ -7900,11 +7877,9 @@ void Room::ignoreCards(ServerPlayer *player, const Card *card)
     if (!card) return;
     QList<int> ids;
     if (card->isVirtualCard()) {
-        if (card->subcardsLength() <= 0)
-            return;
         ids = card->getSubcards();
     } else
-        ids << card->getEffectiveId();
+        ids << card->getId();
     return ignoreCards(player, ids);
 }
 

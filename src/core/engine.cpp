@@ -1434,9 +1434,8 @@ QList<int> Engine::getRandomCards(bool derivative) const
 
         card->clearFlags();
 
-        QStringList banned_patterns = Config.value("Banlist/Cards").toStringList();
         bool removed = false;
-        foreach (QString banned_pattern, banned_patterns) {
+        foreach (QString banned_pattern, Config.value("Banlist/Cards").toStringList()) {
             if (matchExpPattern(banned_pattern, NULL, card)) {
                 removed = true;
                 break;
@@ -1618,8 +1617,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         foreach (int card_id, card->getSubcards()) {
             const Card *c = Sanguosha->getCard(card_id);
             foreach (const CardLimitSkill *skill, card_limit_skills) {
-                QStringList limit_lists = skill->limitList(player).split(",");
-                if (!limit_lists.contains(method_name)) continue;
+                if (!skill->limitList(player).split(",").contains(method_name)) continue;
                 QString pattern = skill->limitPattern(player);
                 if (isHandcard)
                     pattern.replace("hand", ".");
@@ -1629,8 +1627,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         }
     } else {
         foreach (const CardLimitSkill *skill, card_limit_skills) {
-            QStringList limit_lists = skill->limitList(player).split(",");
-            if (!limit_lists.contains(method_name)) continue;
+            if (!skill->limitList(player).split(",").contains(method_name)) continue;
             QString pattern = skill->limitPattern(player);
             if (isHandcard)
                 pattern.replace("hand", ".");
@@ -1688,7 +1685,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 
     if (type == TargetModSkill::Residue) {
         foreach (const TargetModSkill *skill, targetmod_skills) {
-            if (subcardNames.contains(skill->objectName())) continue;
+            const Skill *ms = getMainSkill(skill->objectName());
+			if (subcardNames.contains(ms->objectName())) continue;
 			ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 int residue = skill->getResidueNum(from, card, to);
@@ -1698,7 +1696,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
         }
     } else if (type == TargetModSkill::DistanceLimit) {
         foreach (const TargetModSkill *skill, targetmod_skills) {
-            if (subcardNames.contains(skill->objectName())) continue;
+            const Skill *ms = getMainSkill(skill->objectName());
+			if (subcardNames.contains(ms->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 int distance_limit = skill->getDistanceLimit(from, card, to);
@@ -1707,8 +1706,9 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
             }
         }
     } else if (type == TargetModSkill::ExtraTarget) {
-        foreach (const TargetModSkill *skill, targetmod_skills) {
-            if (subcardNames.contains(skill->objectName())) continue;
+		foreach (const TargetModSkill *skill, targetmod_skills) {
+			const Skill *ms = getMainSkill(skill->objectName());
+			if (subcardNames.contains(ms->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card))
                 x += skill->getExtraTargetNum(from, card);

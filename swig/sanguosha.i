@@ -1045,11 +1045,11 @@ public:
         return qobject_cast<Weapon *>($self);
     }
 /*
-    Weapon *toOffensiveHorse() {
+    OffensiveHorse *toOffensiveHorse() {
         return qobject_cast<OffensiveHorse *>($self);
     }
 
-    Weapon *toDefensiveHorse() {
+    DefensiveHorse *toDefensiveHorse() {
         return qobject_cast<DefensiveHorse *>($self);
     }
 */
@@ -1059,6 +1059,10 @@ public:
 
     TrickCard *toTrick() {
         return qobject_cast<TrickCard *>($self);
+    }
+
+    DelayedTrick *toDelayedTrick() {
+        return qobject_cast<DelayedTrick *>($self);
     }
 
     void cardOnUse(Room *room, const CardUseStruct &card_use) const{

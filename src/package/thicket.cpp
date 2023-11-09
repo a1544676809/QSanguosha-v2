@@ -674,64 +674,58 @@ class Wansha : public TriggerSkill
 public:
     Wansha() : TriggerSkill("wansha")
     {
-        events << AskForPeaches << PreventPeach << AfterPreventPeach;
+        events << Dying;
         frequency = Compulsory;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    int getPriority(TriggerEvent event) const
-    {
-        if (event == AskForPeaches)
-            return 7;
-        return TriggerSkill::getPriority(event);
     }
 
     bool trigger(TriggerEvent event , Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == AskForPeaches) {
-            if (player == room->getAllPlayers().first()) {
-                DyingStruct dying = data.value<DyingStruct>();
-                ServerPlayer *jiaxu = room->getCurrent();
-                if (!jiaxu || !TriggerSkill::triggerable(jiaxu) || jiaxu->getPhase() == Player::NotActive)
-                    return false;
-                if (jiaxu->hasInnateSkill("wansha") || !jiaxu->hasSkill("jilve"))
-                    room->broadcastSkillInvoke(objectName());
-                else
-                    room->broadcastSkillInvoke("jilve", 3);
+        if (event == Dying) {
+			if (player->getPhase() == Player::NotActive) return false;
+			
+			if (player->hasInnateSkill("wansha") || !player->hasSkill("jilve"))
+				room->broadcastSkillInvoke(objectName());
+			else
+				room->broadcastSkillInvoke("jilve", 3);
 
-                room->notifySkillInvoked(jiaxu, objectName());
+			room->notifySkillInvoked(player, objectName());
+			DyingStruct dying = data.value<DyingStruct>();
 
-                LogMessage log;
-                log.from = jiaxu;
-                log.arg = objectName();
-                if (jiaxu != dying.who) {
-                    log.type = "#WanshaTwo";
-                    log.to << dying.who;
-                } else {
-                    log.type = "#WanshaOne";
-                }
-                room->sendLog(log);
-            }
-        } else if (event == PreventPeach) {
-            ServerPlayer *current = room->getCurrent();
-            DyingStruct dying = data.value<DyingStruct>();
-            if (current && current->isAlive() && current->getPhase() != Player::NotActive && current->hasSkill("wansha")) {
-                if (player != current && player != dying.who) {
-                    player->setFlags("wansha");
-                    room->addPlayerMark(player, "Global_PreventPeach");
-                }
-            }
-        } else {
-            if (player->hasFlag("wansha") && player->getMark("Global_PreventPeach") > 0) {
-                player->setFlags("-wansha");
-                room->removePlayerMark(player, "Global_PreventPeach");
-            }
+			LogMessage log;
+			log.from = player;
+			log.arg = objectName();
+			log.type = "#WanshaOne";
+			if (player != dying.who) {
+				log.type = "#WanshaTwo";
+				log.to << dying.who;
+			}
+			room->sendLog(log);
         }
         return false;
+    }
+};
+
+class WanshaLimit : public CardLimitSkill
+{
+public:
+    WanshaLimit() : CardLimitSkill("#wansha-limit")
+    {
+    }
+
+    QString limitList(const Player *target) const
+    {
+        if (target->hasFlag("Global_Dying")) return QString();
+		
+		foreach (const Player *p, target->getAliveSiblings()) {
+			if (p->getPhase() != Player::NotActive && p->hasSkill("wansha"))
+				return "use";
+		}
+		return QString();
+    }
+
+    QString limitPattern(const Player *) const
+    {
+        return "Peach";
     }
 };
 
@@ -1057,8 +1051,10 @@ ThicketPackage::ThicketPackage()
 
     General *jiaxu = new General(this, "jiaxu", "qun", 3); // QUN 007
     jiaxu->addSkill(new Wansha);
+    jiaxu->addSkill(new WanshaLimit);
     jiaxu->addSkill(new Luanwu);
     jiaxu->addSkill(new Weimu);
+    related_skills.insertMulti("wansha", "#wansha-limit");
 
     addMetaObject<DimengCard>();
     addMetaObject<LuanwuCard>();
