@@ -478,3 +478,4 @@ LuaScenarioRule::LuaScenarioRule(Scenario *scenario)
 {
     //events << GameReady << EventPhaseStart << FetchDrawPileCard;
 }
+*/
