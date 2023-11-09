@@ -327,21 +327,16 @@ public:
         return limits.join(",");
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (!limitIds(target, true).isEmpty())
-            return "use,response";
-        else
-            return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
     {
         QString limit = limitIds(target, false);
-        if (!limit.isEmpty())
-            return limit;
-        else
-            return QString();
+        if (!limit.isEmpty()) return limit;
+        return QString();
     }
 };
 

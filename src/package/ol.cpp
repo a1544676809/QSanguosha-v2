@@ -735,20 +735,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->hasSkill("tunchu") && !target->getPile("food").isEmpty())
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
         if (target->hasSkill("tunchu") && !target->getPile("food").isEmpty())
             return "Slash,Duel";
-        else
-            return QString();
+        return QString();
     }
 };
 

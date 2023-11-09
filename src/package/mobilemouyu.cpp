@@ -178,19 +178,15 @@ public:
         frequency = NotFrequent;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        QString record = target->property("MobileMouLiegongTargetRecords").toString();
-        if (!record.isEmpty())
-            return "use";
-        return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
         QString record = target->property("MobileMouLiegongTargetRecords").toString();
-        if (!record.isEmpty())
-            return "Jink|" + record;
+        if (!record.isEmpty()) return "Jink|" + record;
         return QString();
     }
 };
@@ -268,16 +264,14 @@ public:
         frequency = NotFrequent;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->hasSkill("mobilemoukeji") && !target->hasFlag("Global_Dying"))
-            return "use";
-        return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasSkill("mobilemoukeji") && !target->hasFlag("Global_Dying"))
+        if (!target->hasFlag("Global_Dying") && target->hasSkill("mobilemoukeji"))
             return "Peach";
         return QString();
     }

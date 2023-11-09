@@ -388,28 +388,17 @@ public:
         frequency = NotFrequent;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        foreach (QString mark, target->getMarkNames()) {
-            if (target->getMark(mark) <= 0) continue;
-            if (mark == "&tenyearqianxi+red-Clear") return "use,response";
-            if (mark == "&tenyearqianxi+black-Clear") return "use,response";
-        }
-        return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
     {
         QStringList colors;
-        foreach (QString mark, target->getMarkNames()) {
-            if (target->getMark(mark) <= 0) continue;
-            if (mark == "&tenyearqianxi+red-Clear" && !colors.contains("red"))
-                colors << "red";
-            else if (mark == "&tenyearqianxi+black-Clear" && !colors.contains("black"))
-                colors << "black";
-        }
-        if (!colors.isEmpty())
-            return ".|" + colors.join(",") + "|.|hand";
+		if (target->getMark("&tenyearqianxi+red-Clear") > 0) colors << "red";
+		if (target->getMark("&tenyearqianxi+black-Clear") > 0) colors << "black";
+        if (!colors.isEmpty()) return ".|" + colors.join(",") + "|.|hand";
         return QString();
     }
 };

@@ -1622,8 +1622,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
             foreach (const CardLimitSkill *skill, card_limit_skills) {
                 if (!skill->limitList(player).split(",").contains(method_name)) continue;
                 QString pattern = skill->limitPattern(player);
-                if (isHandcard)
-                    pattern.replace("hand", ".");
+                if (isHandcard) pattern.replace("hand", ".");
                 ExpPattern p(pattern);
                 if (p.match(player, c)) return skill;
             }
@@ -1632,8 +1631,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         foreach (const CardLimitSkill *skill, card_limit_skills) {
             if (!skill->limitList(player).split(",").contains(method_name)) continue;
             QString pattern = skill->limitPattern(player);
-            if (isHandcard)
-                pattern.replace("hand", ".");
+            if (isHandcard) pattern.replace("hand", ".");
             ExpPattern p(pattern);
             if (p.match(player, card)) return skill;
         }

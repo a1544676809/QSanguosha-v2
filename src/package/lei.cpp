@@ -1020,20 +1020,16 @@ public:
         frequency = Limited;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getMark("xiongluan_to-Clear") > 0)
-            return "use,response";
-        else
-            return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
     {
         if (target->getMark("xiongluan_to-Clear") > 0)
             return ".|.|.|hand";
-        else
-            return QString();
+        return QString();
     }
 };
 

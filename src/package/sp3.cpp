@@ -2709,20 +2709,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getMark("tenyeardaoji_limit-Clear") > 0)
-            return "use,response";
-        else
-            return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
     {
         if (target->getMark("tenyeardaoji_limit-Clear") > 0)
             return "Slash";
-        else
-            return QString();
+        return QString();
     }
 };
 
@@ -3544,26 +3540,21 @@ public:
 
     bool hasShoufuPlayer(const Player *target) const
     {
-        QList<const Player *> as = target->getAliveSiblings();
-        as << target;
-        foreach (const Player *p, as) {
+        foreach (const Player *p, target->getAliveSiblings()) {
             if (p->hasSkill("shoufu"))
                 return true;
         }
         return false;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (hasShoufuPlayer(target) && !target->getPile("sflu").isEmpty())
-            return "use,response";
-        else
-            return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
     {
-        if (hasShoufuPlayer(target) && !target->getPile("sflu").isEmpty()) {
+        if (!target->getPile("sflu").isEmpty() && hasShoufuPlayer(target)) {
             QStringList patterns;
             foreach (int id, target->getPile("sflu")) {
                 const Card *card = Sanguosha->getCard(id);
@@ -3575,8 +3566,8 @@ public:
                     patterns << "EquipCard";
             }
             return patterns.join(",");
-        } else
-            return QString();
+        }
+		return QString();
     }
 };
 

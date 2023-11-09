@@ -294,7 +294,7 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY&&Slash::IsAvailable(Self,this)) {
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self,this)) {
 		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
 /*
 		bool has_weapon = Self->getWeapon() && Self->getWeapon()->objectName() == "crossbow"
@@ -307,8 +307,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 			slash_times += 3;
 */
 		QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
-		if (assignee_list.contains(to_select->objectName()))
-			slash_times += 1000;
+		if (assignee_list.contains(to_select->objectName())) slash_times += 1000;
 
 		if (Self->getSlashCount() > slash_times) return false;
     }
@@ -332,8 +331,8 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 			else {
 				if (Self->hasFlag("slashDisableExtraTarget")) return false;
 				bool canSelect = false;
-				foreach (const Player *p, targets) {
-					if (Slash::IsSpecificAssignee(p, Self, this)) {
+				foreach (const Player *tp, targets) {
+					if (Slash::IsSpecificAssignee(tp, Self, this)) {
 						canSelect = true;
 						break;
 					}

@@ -102,12 +102,9 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getPhase() != Player::NotActive && target->getMark("&yhshecuo1") > 0)
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
@@ -121,8 +118,8 @@ public:
                     patterns << str;
             }
             return patterns.join(",");
-        } else
-            return QString();
+        }
+		return QString();
     }
 };
 
@@ -2245,24 +2242,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        int phase = (int)Player::RoundStart;
-        QString mark = "&yhhankai-Self" + QString::number(phase) + "Clear";
-        if (target->getMark(mark) > 0)
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
         int phase = (int)Player::RoundStart;
-        QString mark = "&yhhankai-Self" + QString::number(phase) + "Clear";
-        if (target->getMark(mark) > 0)
-            return "Analeptic|.|.|.";
-        else
-            return QString();
+        if (target->getMark("&yhhankai-Self" + QString::number(phase) + "Clear") > 0) return "Analeptic|.|.|.";
+        return QString();
     }
 };
 
@@ -3134,20 +3123,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->hasSkill("yhhuairen") && !target->getPile("yhlmren").isEmpty())
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
         if (target->hasSkill("yhhuairen") && !target->getPile("yhlmren").isEmpty())
             return "Slash|black";
-        else
-            return QString();
+        return QString();
     }
 };
 
@@ -4717,21 +4702,9 @@ public:
         frequency = NotCompulsory;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        QString color;
-        foreach (QString mark, target->getMarkNames()) {
-            if (!mark.startsWith("&yhqupaicolor+") || !mark.endsWith("-PlayClear") || target->getMark(mark) <= 0) continue;
-            QStringList marks = mark.split("+");
-            if (marks.length() != 2) continue;
-            QStringList colors = marks.last().split("-");
-            color = colors.first();
-            break;
-        }
-        if (!color.isEmpty())
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
@@ -4751,8 +4724,8 @@ public:
             colors << "red" << "black" << "no_color";
             colors.removeOne(color);
             return ".|" + colors.join(",");
-        } else
-            return QString();
+        }
+		return QString();
     }
 };
 

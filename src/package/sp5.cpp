@@ -2839,11 +2839,9 @@ public:
         frequency = NotFrequent;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getMark("boyan-Clear") > 0)
-            return "use,response";
-        return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const

@@ -250,12 +250,9 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getPhase() == Player::Play && target->hasSkill("mobileyongzaoli"))
-            return "use,response";
-        else
-            return QString();
+        return "use,response";
     }
 
     QString limitPattern(const Player *target) const
@@ -269,8 +266,8 @@ public:
                     patterns << str;
             }
             return patterns.join(",");
-        } else
-            return QString();
+        }
+		return QString();
     }
 };
 

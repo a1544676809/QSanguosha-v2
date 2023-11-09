@@ -279,20 +279,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->hasSkill(name) && target->getMark(name + "_used-PlayClear") >= target->getMaxHp() && target->getPhase() == Player::Play)
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasSkill(name) && target->getMark(name + "_used-PlayClear") >= target->getMaxHp() && target->getPhase() == Player::Play)
+        if (target->getPhase() == Player::Play && target->hasSkill(name) && target->getMark(name + "_used-PlayClear") >= target->getMaxHp())
             return ".|.|.|hand";
-        else
-            return QString();
+        return QString();
     }
 private:
     QString name;

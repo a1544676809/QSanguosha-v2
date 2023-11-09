@@ -4402,20 +4402,16 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (target->getMark("tenyearquanjianLimit-Clear") > 0)
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
         if (target->getMark("tenyearquanjianLimit-Clear") > 0)
             return ".|.|.|hand";
-        else
-            return QString();
+		return QString();
     }
 };
 

@@ -712,20 +712,20 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
+    {
+        return "use";
+    }
+
+    QString limitPattern(const Player *target) const
     {
         if (target->hasFlag("Global_Dying")) return QString();
 		
 		foreach (const Player *p, target->getAliveSiblings()) {
 			if (p->getPhase() != Player::NotActive && p->hasSkill("wansha"))
-				return "use";
+				return "Peach";
 		}
 		return QString();
-    }
-
-    QString limitPattern(const Player *) const
-    {
-        return "Peach";
     }
 };
 

@@ -5010,29 +5010,23 @@ public:
 
     bool gaoshun(const Player *target) const
     {
-        QList<const Player *> as = target->getAliveSiblings();
-        as << target;
-        foreach (const Player *p, as) {
-            if (p->hasSkill("secondtenyearjinjiu") && p->getPhase() != Player::NotActive)
+        foreach (const Player *p, target->getAliveSiblings()) {
+            if (p->getPhase() != Player::NotActive && p->hasSkill("secondtenyearjinjiu"))
                 return true;
         }
         return false;
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
-        if (gaoshun(target) && target->getPhase() == Player::NotActive)
-            return "use";
-        else
-            return QString();
+        return "use";
     }
 
     QString limitPattern(const Player *target) const
     {
-        if (gaoshun(target) && target->getPhase() == Player::NotActive)
+        if (target->getPhase() == Player::NotActive && gaoshun(target))
             return "Analeptic";
-        else
-            return QString();
+        return QString();
     }
 };
 

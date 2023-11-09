@@ -294,10 +294,7 @@ public:
 
     QString limitList(const Player *target) const
     {
-        if (!target->getPile("jinwanyi").isEmpty() && target->hasSkill("jinwanyi"))
-            return "use,response,discard";
-        else
-            return QString();
+        return "use,response,discard";
     }
 
     QString limitPattern(const Player *target) const
@@ -305,14 +302,13 @@ public:
         if (!target->getPile("jinwanyi").isEmpty() && target->hasSkill("jinwanyi")) {
             QStringList suits;
             foreach (int id, target->getPile("jinwanyi")) {
-                const Card *c = Sanguosha->getCard(id);
-                QString str = c->getSuitString();
+                QString str = Sanguosha->getCard(id)->getSuitString();
                 if (suits.contains(str)) continue;
                 suits << str;
             }
             return ".|" + suits.join(",");
-        } else
-            return QString();
+        }
+        return QString();
     }
 };
 
