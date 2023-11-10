@@ -19,9 +19,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return to_select->getSuit() == Card::Heart && place == Player::PlaceHand;
+        Player::Place place = Sanguosha->currentRoom()->getCardPlace(to_select->getId());
+        return place == Player::PlaceHand && to_select->getSuit() == Card::Heart;
     }
 
     const Card *viewAs(const Card *originalCard) const

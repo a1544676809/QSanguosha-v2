@@ -724,7 +724,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
-            if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty() && getmark)
+            if (getmark && skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
                 setPlayerMark(player, skill->getLimitMark(), 1);
 
             if (skill->isVisible()) {
@@ -5329,11 +5329,11 @@ void Room::removeDerivativeCards()
 void Room::updateCardsOnLose(const CardsMoveStruct &move)
 {
     if (move.to_place != Player::DiscardPile) return;
-    for (int i = 0; i < move.card_ids.size(); i++) {
-        WrappedCard *card = qobject_cast<WrappedCard *>(getCard(move.card_ids[i]));
+	foreach(int cardId, move.card_ids) {
+        WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cardId));
         if (card->isModified()) {
-            resetCard(move.card_ids[i]);
-            broadcastResetCard(getPlayers(), move.card_ids[i]);
+            resetCard(cardId);
+            broadcastResetCard(m_players, cardId);
         }
     }
 }
@@ -5342,15 +5342,15 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
 {
     if (move.card_ids.isEmpty()) return;
     if (move.to_place == Player::PlaceDelayedTrick) {
-        for (int i = 0; i < move.card_ids.size(); i++) {
-            const Card *engine_card = Sanguosha->getEngineCard(move.card_ids[i]);
-            WrappedCard *card = qobject_cast<WrappedCard *>(getCard(move.card_ids[i]));
+        foreach(int cardId, move.card_ids) {
+            const Card *engine_card = Sanguosha->getEngineCard(cardId);
+            WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cardId));
             if (card->getSuit() != engine_card->getSuit() || card->getNumber() != engine_card->getNumber()) {
                 Card *trick = Sanguosha->cloneCard(card->getRealCard());
 				trick->setNumber(engine_card->getNumber());
 				trick->setSuit(engine_card->getSuit());
                 card->takeOver(trick);
-                broadcastUpdateCard(getPlayers(), move.card_ids[i], card);
+                broadcastUpdateCard(m_players, cardId, card);
             }
         }
         return;
@@ -5665,27 +5665,55 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
                         }
                     }
                     broadcastResetCard(players, cardId);
-                } else {
+                } else
                     notifyResetCard(player, cardId);
-                }
             }
         }
     }
 
+    QList<const FilterSkill *> filterSkills;
+    foreach (const Skill *skill, player->getSkills(true, false)) {
+        if (skill->inherits("FilterSkill") && player->hasSkill(skill))
+            filterSkills.append(qobject_cast<const FilterSkill *>(skill));
+    }
+    if (filterSkills.size() < 1) return;
+    for (int i = 0; i < cards.size(); i++) {
+        const Card *card = cards[i];
+        int cardId = card->getId();
+		bool cardChanged = false;
+        Player::Place place = getCardPlace(cardId);
+        for (int fTime = 0; fTime < filterSkills.size(); fTime++) {
+            setTag("CurrentFilterCardsPlayer", QVariant::fromValue(player));
+            bool converged = true;
+            foreach (const FilterSkill *skill, filterSkills) {
+                if (place != Player::PlaceSpecial && skill->viewFilter(cards[i])) {
+                    card = skill->viewAs(card);
+                    cardChanged = true;
+                    converged = false;
+                }
+            }
+            removeTag("CurrentFilterCardsPlayer");
+            if (converged) break;
+        }
+        if (!cardChanged) continue;
+        if (place == Player::PlaceHand)
+            notifyUpdateCard(player, cardId, card);
+        else {
+            broadcastUpdateCard(m_players, cardId, card);
+            if (place == Player::PlaceJudge) {
+                LogMessage log;
+                log.type = "#FilterJudge";
+                log.arg = card->getSkillName();
+                log.from = player;
+                sendLog(log);
+                broadcastSkillInvoke(cards[i]->getSkillName());
+            }
+        }
+	}/*
+
     QList<bool> cardChanged;
     for (int i = 0; i < cards.size(); i++)
         cardChanged.append(false);
-
-    QList<const FilterSkill *> filterSkills;
-
-    foreach (const Skill *skill, player->getSkills(false, false)) {
-        if (player->hasSkill(skill) && skill->inherits("FilterSkill")) {
-            const FilterSkill *filter = qobject_cast<const FilterSkill *>(skill);
-            Q_ASSERT(filter);
-            filterSkills.append(filter);
-        }
-    }
-    if (filterSkills.size() == 0) return;
 
     for (int i = 0; i < cards.size(); i++) {
         const Card *card = cards[i];
@@ -5695,12 +5723,11 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
             bool converged = true;
             setTag("CurrentFilterCardsPlayer", QVariant::fromValue(player));
             foreach (const FilterSkill *skill, filterSkills) {
-                Q_ASSERT(skill);
                 if (place != Player::PlaceSpecial && skill->viewFilter(cards[i])) {
                     cards[i] = skill->viewAs(card);
                     Q_ASSERT(cards[i] != NULL);
-                    converged = false;
                     cardChanged[i] = true;
+                    converged = false;
                 }
             }
             removeTag("CurrentFilterCardsPlayer");
@@ -5709,9 +5736,9 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
     }
 
     for (int i = 0; i < cards.size(); i++) {
+        if (!cardChanged[i]) continue;
         int cardId = cards[i]->getId();
         Player::Place place = getCardPlace(cardId);
-        if (!cardChanged[i]) continue;
         if (place == Player::PlaceHand)
             notifyUpdateCard(player, cardId, cards[i]);
         else {
@@ -5721,12 +5748,11 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
                 log.type = "#FilterJudge";
                 log.arg = cards[i]->getSkillName();
                 log.from = player;
-
                 sendLog(log);
                 broadcastSkillInvoke(cards[i]->getSkillName());
             }
         }
-    }
+    }*/
 }
 
 ServerPlayer *Room::getCurrentFilterCardsPlayer() const

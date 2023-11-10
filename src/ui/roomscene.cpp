@@ -576,7 +576,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         ClientPlayer *player = ClientInstance->getPlayer(player_name);
         player->acquireSkill(skill_name);
-        acquireSkill(player, skill_name);
+        if (player == Self) acquireSkill(player, skill_name);
 
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
         container->updateAvatarTooltip();
@@ -2415,11 +2415,11 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, QStringList(), IntList2StringList(move.card_ids).join("+"));
 }
 
-void RoomScene::addSkillButton(const Skill *skill, const ClientPlayer *target)
+void RoomScene::addSkillButton(const Skill *skill)
 {
     if (skill->inherits("SPConvertSkill")) return;
     // check duplication
-    QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName(), target);
+    QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
     if (btn == NULL) return;
 
     if (btn->getViewAsSkill() != NULL  && !m_replayControl) {
@@ -2443,14 +2443,14 @@ void RoomScene::addSkillButton(const Skill *skill, const ClientPlayer *target)
     m_skillButtons.append(btn);
 }
 
-void RoomScene::acquireSkill(const ClientPlayer *player, const QString &skill_name)
+void RoomScene::acquireSkill(const ClientPlayer *, const QString &skill_name)
 {
     /*QString type = "#AcquireSkill";
     QString from_general = player->objectName();
     QString arg = skill_name;
     log_box->appendLog(type, from_general, QStringList(), QString(), arg);*/
 
-    addSkillButton(Sanguosha->getSkill(skill_name), player);
+    addSkillButton(Sanguosha->getSkill(skill_name));
 }
 
 void RoomScene::updateSkillButtons(bool isPrepare)
