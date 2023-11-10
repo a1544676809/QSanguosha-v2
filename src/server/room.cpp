@@ -4817,8 +4817,6 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
         moveOneTime.to = cls.m_to;
         moveOneTime.to_place = cls.m_to_place;
         moveOneTime.to_pile_name = cls.m_to_pile_name;
-        moveOneTime.is_last_handcard = false;
-        moveOneTime.last_hand_suits = QStringList();
         foreach (CardsMoveStruct move, moveMap[cls]) {
             moveOneTime.card_ids.append(move.card_ids);
             for (int i = 0; i < move.card_ids.size(); i++) {
@@ -4826,10 +4824,8 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
                 moveOneTime.from_pile_names.append(move.from_pile_name);
                 moveOneTime.open.append(move.open);
             }
-            if (move.is_last_handcard)
-                moveOneTime.is_last_handcard = true;
-            foreach (QString suit, move.last_hand_suits)
-                moveOneTime.last_hand_suits << suit;
+			moveOneTime.is_last_handcard = move.is_last_handcard;
+			moveOneTime.last_hand_suits << move.last_hand_suits;
         }
         result.append(moveOneTime);
     }
@@ -5257,16 +5253,11 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
     // First, process remove card
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
+        if (cards_move.card_ids.size() < 1) continue;
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
-            clearCardTip(card_id);
-            const Card *card = Sanguosha->getCard(card_id);
-			if (forceMoveVisible) card->setFlags("visible");
-			else card->setFlags("-visible");
-
             if (cards_move.from) // Hand/Equip/Judge
-                cards_move.from->removeCard(card, cards_move.from_place);
-
+                cards_move.from->removeCard(Sanguosha->getCard(card_id), cards_move.from_place);
             switch (cards_move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(card_id); break;
             case Player::DrawPile: m_drawPile->removeOne(card_id); break;
@@ -5279,16 +5270,20 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
         updateCardsOnLose(cards_move);
-        updateCardsOnGet(cards_move);
     }
-
     notifyMoveCards(false, cards_moves, forceMoveVisible);
-
     // Now, process add cards
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
+        if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
-            int length = getDrawPile().length();
+            int card_id = cards_move.card_ids[j];
+            clearCardTip(card_id);
+            const Card *card = Sanguosha->getCard(card_id);
+			if (forceMoveVisible) card->setFlags("visible");
+			else card->setFlags("-visible");
+			int length = getDrawPile().length();
             int n = (qrand() % length) + 1;
             QList<int> ncards;
             if (n > 1) {
@@ -5296,12 +5291,11 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
                    ncards << m_drawPile->takeFirst();
                 }
             }
-            m_drawPile->prepend(cards_move.card_ids[j]);
+            m_drawPile->prepend(card_id);
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
             if (!ncards.isEmpty()) returnToTopDrawPile(ncards);
         }
     }
-
     //trigger event
     moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
@@ -5340,7 +5334,6 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
 
 void Room::updateCardsOnGet(const CardsMoveStruct &move)
 {
-    if (move.card_ids.isEmpty()) return;
     if (move.to_place == Player::PlaceDelayedTrick) {
         foreach(int cardId, move.card_ids) {
             const Card *engine_card = Sanguosha->getEngineCard(cardId);
