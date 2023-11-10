@@ -732,7 +732,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
             if (skill->isVisible()) {
                 JsonArray args;
                 args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
-                doNotify(player, QSanProtocol::S_COMMAND_LOG_EVENT, args);
+                doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
                 if (event_and_log) {
                     LogMessage log;
@@ -5756,16 +5756,14 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 		}
 	}
     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
-    if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty() && getmark)
+    if (getmark && skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
         setPlayerMark(player, skill->getLimitMark(), 1);
 
     if (skill->isVisible()) {
         if (open) {
             JsonArray args;
-            args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL;
-            args << player->objectName();
-            args << skill_name;
-            doNotify(player, QSanProtocol::S_COMMAND_LOG_EVENT, args);
+			args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
+            doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
             if (event_and_log) {
                 LogMessage log;

@@ -292,7 +292,7 @@ public:
     {
     }
 
-    QString limitList(const Player *target) const
+    QString limitList(const Player *) const
     {
         return "use,response,discard";
     }

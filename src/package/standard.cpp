@@ -78,7 +78,7 @@ void EquipCard::onUse(Room *room, const CardUseStruct &card_use) const
 
     use = data.value<CardUseStruct>();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), QString(), use.card->getSkillName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
     if (card_use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
     reason.m_extraData = QVariant::fromValue(use.card);
     reason.m_useStruct = use;
@@ -88,7 +88,7 @@ void EquipCard::onUse(Room *room, const CardUseStruct &card_use) const
     room->moveCardsAtomic(moves, true);
 
     if (thread->trigger(CardUsed, room, use.from, data) && room->getCardPlace(card_use.card->getEffectiveId()) == Player::PlaceTable) {
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), QString(), use.card->getSkillName(), QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
         if (card_use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
         reason.m_extraData = QVariant::fromValue(use.card);
         reason.m_useStruct = use;
@@ -747,14 +747,14 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        DummyCard *dummy = new DummyCard;
-        dummy->deleteLater();
         if (!move.to) return false;
         QString str = move.from ? move.from->objectName() : QString();
         CardMoveReason reason(move.reason.m_reason, str , "" , "");
+        DummyCard *dummy = new DummyCard;
+        dummy->deleteLater();
         if (move.to_place == Player::PlaceEquip) {
             foreach (int id, move.card_ids) {
-                const Card *card = Sanguosha->getEngineCard(id);
+                const Card *card = Sanguosha->getCard(id);
                 if (!card->isKindOf("EquipCard")) continue;
                 const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
                 int equip_index = static_cast<int>(equip->location());

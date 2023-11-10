@@ -6029,9 +6029,14 @@ JinzhiCard::JinzhiCard(QString skill_name): skill_name(skill_name)
 bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+		if (card){
+			card->addSubcards(subcards);
+			card->setSuit(Card::NoSuit);
+			card->setNumber(0);
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         if (card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets)) {
             if (!card->isKindOf("Slash"))
                 return true;
@@ -6058,6 +6063,9 @@ bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player
         return false;
 
     Card *card = Sanguosha->cloneCard(_card);
+	card->addSubcards(subcards);
+	card->setSuit(Card::NoSuit);
+	card->setNumber(0);
     card->setCanRecast(false);
     card->deleteLater();
     if (card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets)) {
@@ -6115,6 +6123,9 @@ bool JinzhiCard::targetsFeasible(const QList<const Player *> &targets, const Pla
         return false;
 
     Card *card = Sanguosha->cloneCard(_card);
+	card->addSubcards(subcards);
+	card->setSuit(Card::NoSuit);
+	card->setNumber(0);
     card->setCanRecast(false);
     card->deleteLater();
     return card && card->targetsFeasible(targets, Self);
@@ -6146,7 +6157,7 @@ const Card *JinzhiCard::validate(CardUseStruct &card_use) const
 
     room->broadcastSkillInvoke(skill_name);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, source->objectName(), QString(), "jinzhi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, source->objectName(), QString(), skill_name, QString());
     QList<CardsMoveStruct> moves;
     foreach (int id, subcards) {
         CardsMoveStruct move(id, NULL, Player::DiscardPile, reason);

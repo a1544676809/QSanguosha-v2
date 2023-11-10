@@ -24,38 +24,22 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
 
 bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSpecificAssignee)
 {
-    Slash *newslash = new Slash(Card::NoSuit, 0);
-    newslash->setFlags("Global_SlashAvailabilityChecker");
-    newslash->deleteLater();
-#define THIS_SLASH (slash == NULL ? newslash : slash)
-    if (player->isCardLimited(THIS_SLASH, Card::MethodUse))
+    const Card *c = slash;
+	if (!slash){
+		c = new Slash(Card::NoSuit, 0);
+		c->setFlags("Global_SlashAvailabilityChecker");
+		//c->deleteLater();
+	}
+	if (player->isCardLimited(c, Card::MethodUse))
         return false;
 
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {/*
-        QList<int> ids;
-        if (slash) {
-            if (slash->isVirtualCard())
-				ids << slash->getSubcards();
-            else ids << slash->getId();
-        }
-        bool has_weapon = player->hasWeapon("crossbow") && player->getWeapon() && player->getWeapon()->objectName() == "crossbow"
-			&& ids.contains(player->getWeapon()->getId());
-        if (!has_weapon)
-            has_weapon = player->hasWeapon("vscrossbow") && player->getWeapon() && player->getWeapon()->objectName() == "vscrossbow"
-			&& ids.contains(player->getWeapon()->getId());
-
-        if ((!has_weapon && player->hasWeapon("crossbow")) || player->canSlashWithoutCrossbow(THIS_SLASH))*/
-        if (player->canSlashWithoutCrossbow(THIS_SLASH))
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+        if (player->canSlashWithoutCrossbow(c))
             return true;
 
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            int valid = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, THIS_SLASH, p);/*
-            if (!has_weapon && player->hasWeapon("vscrossbow"))
-                valid += 3;
-            if (!has_weapon && player->hasWeapon("crossbow"))
-                valid += 1000;*/
-            if (used < valid)
+            if (used < 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, c, p))
                 return true;
         }
 
@@ -63,16 +47,14 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
             QStringList assignee_list = player->property("extra_slash_specific_assignee").toString().split("+");
             if (!assignee_list.isEmpty()) {
                 foreach (const Player *p, player->getAliveSiblings()) {
-                    if (assignee_list.contains(p->objectName()) && player->canSlash(p, THIS_SLASH))
+                    if (assignee_list.contains(p->objectName()) && player->canSlash(p, c))
                         return true;
                 }
             }
         }
         return false;
-    } else {
-        return true;
     }
-#undef THIS_SLASH
+	return true;
 }
 
 bool Slash::isAvailable(const Player *player) const
@@ -294,18 +276,9 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self,this)) {
+    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self, this)) {
 		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
-/*
-		bool has_weapon = Self->getWeapon() && Self->getWeapon()->objectName() == "crossbow"
-			&& subcards.contains(Self->getWeapon()->getId());
-		if (!has_weapon && Self->hasWeapon("crossbow"))
-			slash_times += 1000;
-		bool has_weapon2 = Self->getWeapon() && Self->getWeapon()->objectName() == "vscrossbow"
-			&& subcards.contains(Self->getWeapon()->getId());
-		if (!has_weapon2 && Self->hasWeapon("vscrossbow"))
-			slash_times += 3;
-*/
+		
 		QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
 		if (assignee_list.contains(to_select->objectName())) slash_times += 1000;
 
@@ -321,13 +294,14 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         rangefix -= horse->getCorrect();
     }
 
-    bool distance_limit = (1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select)) < 500;
+    bool distance_limit = 1+Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select) < 500;
     if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
 
     foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
 			if (targets.isEmpty())
-				return Slash::IsSpecificAssignee(to_select, Self, this) && Self->canSlash(to_select, this, distance_limit, rangefix);
+				return Slash::IsSpecificAssignee(to_select, Self, this)
+				&& Self->canSlash(to_select, this, distance_limit, rangefix);
 			else {
 				if (Self->hasFlag("slashDisableExtraTarget")) return false;
 				bool canSelect = false;
@@ -355,7 +329,8 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
                 else if (no_other_assignee && Slash::IsSpecificAssignee(p, Self, this))
                     no_other_assignee = false;
             }
-            if (no_other_assignee && duanbing_targets.length() == 1 && Slash::IsSpecificAssignee(duanbing_targets.first(), Self, this))
+            if (no_other_assignee && duanbing_targets.length() == 1
+				&& Slash::IsSpecificAssignee(duanbing_targets.first(), Self, this))
                 return Self->distanceTo(to_select, rangefix) == 1;
             return !duanbing_targets.isEmpty() || Self->distanceTo(to_select, rangefix) == 1;
         } else

@@ -71,10 +71,9 @@ int Card::getEffectiveId() const
     if (isVirtualCard()) {
         if (subcards.isEmpty())
             return -1;
-        else
-            return subcards.first();
-    } else
-        return m_id;
+        return subcards.first();
+    }
+	return m_id;
 }
 
 int Card::getNumber() const

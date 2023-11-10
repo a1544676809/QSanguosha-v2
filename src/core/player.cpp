@@ -310,19 +310,18 @@ void Player::removeAttackRangePair(const Player *player)
     attack_range_pair.removeOne(player);
 }
 
-int Player::distanceTo(const Player *other, int distance_fix) const
+int Player::distanceTo(const Player *other, int distance_fix, const Card *card) const
 {
     if (!other || this == other)
         return 0;
-	
+
 	int right = Sanguosha->correctDistance(this, other, true);
 	if (right>0) return right;
-	
+
     if (fixed_distance.contains(other)) {
         int min = 10000;
         foreach (int d, fixed_distance.values(other)) {
-            if (min > d)
-                min = d;
+            if (min > d) min = d;
         }
         return min;
     }
@@ -332,10 +331,12 @@ int Player::distanceTo(const Player *other, int distance_fix) const
 
     distance += Sanguosha->correctDistance(this, other);
     distance += distance_fix;
+	if (card)
+		distance -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, card, other);
 
 	if (distance<1)
 		return 1;
-	
+
     return distance;
 }
 
@@ -610,7 +611,8 @@ void Player::setEquip(WrappedCard *equip)
 
 void Player::removeEquip(WrappedCard *equip)
 {
-    const EquipCard *card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(equip->getId()));
+    //const EquipCard *card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(equip->getId()));
+    const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     Q_ASSERT(card != NULL);
     switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = NULL; break;
@@ -890,7 +892,7 @@ bool Player::isAllNude() const
 
 bool Player::canDiscard(const Player *to, const QString &flags) const
 {
-    if (to == NULL || isDead() || to->isDead()) return false;
+    if (!to || isDead() || to->isDead()) return false;
     static QChar handcard_flag('h');
     static QChar equip_flag('e');
     static QChar judging_flag('j');
@@ -906,10 +908,8 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
 
 bool Player::canDiscard(const Player *to, int card_id) const
 {
-    if (to == NULL)
-        return false;
 
-    if (isDead() || to->isDead()) return false;
+    if (!to || isDead() || to->isDead()) return false;
 
     if (to->hasSkill("qicai") && this != to) {
         if ((to->getWeapon() && card_id == to->getWeapon()->getEffectiveId())

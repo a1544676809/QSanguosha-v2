@@ -856,7 +856,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from || move.from != player) return false;
+        if (move.from != player) return false;
 
         QList<int> destroy;
         QStringList destroy_when_goto_discardpile, destroy_when_leave_equiparea, destroy_when_not_into_equiparea;
