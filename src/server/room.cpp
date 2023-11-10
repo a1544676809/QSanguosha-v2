@@ -697,16 +697,14 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                 isLost << true;
 
                 foreach (const Skill *skill, Sanguosha->getRelatedSkills(actual_skill)) {
-                    if (!skill->isVisible())
-                        detachSkillFromPlayer(player, skill->objectName());
+                    if (!skill->isVisible()) detachSkillFromPlayer(player, skill->objectName());
                 }
             }
  			if (skill->inherits("ViewAsEquipSkill")) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill)
-						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
 				}
 			}
         } else {
@@ -743,8 +741,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                 }
 
                 foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
-                    if (!related_skill->isVisible())
-                        acquireSkill(player, related_skill);
+                    if (!related_skill->isVisible()) acquireSkill(player, related_skill);
                 }
 
                 triggerList << skill_name;
@@ -5775,8 +5772,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
         }
 
         foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
-            if (!related_skill->isVisible())
-                acquireSkill(player, related_skill);
+            if (!related_skill->isVisible()) acquireSkill(player, related_skill);
         }
 
         if (event_and_log) {

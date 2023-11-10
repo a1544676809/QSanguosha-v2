@@ -52,7 +52,6 @@ public:
 protected:
     Frequency frequency;
     QString limit_mark;
-    bool lord_skill;
     bool attached_lord_skill;
     bool change_skill;
     bool limited_skill;
@@ -62,6 +61,7 @@ protected:
     QHash<QString, QString> description_hash;
 
 private:
+    bool lord_skill;
     QStringList sources;
 };
 

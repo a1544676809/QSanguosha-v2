@@ -12,8 +12,8 @@
 #include "exppattern.h"
 
 Skill::Skill(const QString &name, Frequency frequency)
-    : frequency(frequency), limit_mark(QString()), lord_skill(false), attached_lord_skill(false), change_skill(false), limited_skill(false),
-      hide_skill(false), shiming_skill(false), waked_skills(QString())
+    : frequency(frequency), limit_mark(QString()), attached_lord_skill(false), change_skill(false), limited_skill(false),
+      hide_skill(false), shiming_skill(false), waked_skills(QString()), lord_skill(false)
 {
     static QChar lord_symbol('$');
     static QChar attached_lord_symbol('&');

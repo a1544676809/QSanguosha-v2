@@ -701,7 +701,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		QList<ServerPlayer *> players = room->getAllPlayers(true);
         foreach (const TriggerSkill *skill, skills) {
             double priority = skill->getPriority(triggerEvent);
-            int len = room->getPlayers().length();
+            int len = players.length();
             foreach (ServerPlayer *p, players) {
                 if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
                     priority += (double)len / 100;
@@ -786,7 +786,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
         table << skill;
         foreach (const TriggerSkill *askill, table) {
             double priority = askill->getPriority(triggerEvent);
-            int len = room->getPlayers().length();
+            int len = players.length();
             foreach (ServerPlayer *p, players) {
                 if (p->hasSkill(askill)) {
                     priority += (double)len / 100;
@@ -803,8 +803,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
     if (skill->isVisible()) {
         foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill->objectName())) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-            if (trigger_skill)
-                addTriggerSkill(trigger_skill);
+            if (trigger_skill) addTriggerSkill(trigger_skill);
         }
     }
 }
