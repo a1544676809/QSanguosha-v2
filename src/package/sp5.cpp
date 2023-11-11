@@ -6425,6 +6425,8 @@ SP5Package::SP5Package()
     caojinyu->addSkill(new Yuqi);
     caojinyu->addSkill(new Shanshen);
     caojinyu->addSkill(new Xianjing);
+    caojinyu->addSkill("#kuimang-record");
+    related_skills.insertMulti("shanshen", "#kuimang-record");
 
     General *wangtao = new General(this, "wangtao", "shu", 3, false);
     wangtao->addSkill(new Huguan);

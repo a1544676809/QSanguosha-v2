@@ -205,9 +205,9 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
     if (use.card->isKindOf("ThunderSlash"))
         room->setEmotion(use.from, "thunder_slash");
     else if (use.card->isKindOf("FireSlash"))
-        room->setEmotion(use.from, "fire_slash");
+        room->setEmotion(use.from, "fire_slash");/*
     else if (use.card->isKindOf("IceSlash"))
-        room->setEmotion(use.from, "ice_slash");
+        room->setEmotion(use.from, "ice_slash");*/
     else if (use.card->isRed())
         room->setEmotion(use.from, "slash_red");
     else if (use.card->isBlack())

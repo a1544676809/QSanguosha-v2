@@ -6004,7 +6004,7 @@ public:
         Indulgence *indulgence = new Indulgence(Card::NoSuit, 0);
         indulgence->setSkillName("limu");
         indulgence->deleteLater();
-        return player->hasJudgeArea() && !player->containsTrick("indulgence") && !Self->isProhibited(Self, indulgence);
+        return player->hasJudgeArea() && !player->containsTrick("indulgence") && !player->isProhibited(player, indulgence);
     }
 
     const Card *viewAs(const Card *originalcard) const
