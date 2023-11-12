@@ -68,7 +68,7 @@ public:
             log.to << target;
             room->sendLog(log);
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(p, objectName());
+            room->notifySkillInvoked(p, "jintuishi");
 
             if (room->askForUseSlashTo(player, target, "@jintuishi_slash:" + target->objectName(), true, false, true, p)) continue;
             room->damage(DamageStruct("jintuishi", p, player));

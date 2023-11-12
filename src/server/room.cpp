@@ -4938,6 +4938,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnLose(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             if (cards_move.from) cards_move.from->removeCard(Sanguosha->getCard(card_id), cards_move.from_place);
@@ -4952,13 +4953,12 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         }
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
-        updateCardsOnLose(cards_move);
+        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
-        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             clearCardTip(card_id);
@@ -4997,7 +4997,6 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> &cards_m
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &move = cards_moves[i];
         if (move.card_ids.size() < 1) continue;
-
         QMap<_MoveSourceClassifier, QList<int> > moveMap;
         // reassemble move sources
         for (int j = 0; j < move.card_ids.size(); j++) {
@@ -5043,6 +5042,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnLose(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             if (cards_move.from) cards_move.from->removeCard(Sanguosha->getCard(card_id), cards_move.from_place);
@@ -5057,13 +5057,12 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
         }
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
-        updateCardsOnLose(cards_move);
+        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     for (int i = 0; i < cards_moves.size(); i++) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
-        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); j++) {
             int card_id = cards_move.card_ids[j];
             clearCardTip(card_id);
@@ -5163,6 +5162,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
+        updateCardsOnLose(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
 
@@ -5180,7 +5180,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
         }
         if (cards_move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
-        updateCardsOnLose(cards_move);
+        updateCardsOnGet(cards_move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     QList<int> ncards;
@@ -5191,7 +5191,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     for (int i = 0; i < cards_moves.size(); ++i) {
         CardsMoveStruct &cards_move = cards_moves[i];
         if (cards_move.card_ids.size() < 1) continue;
-        updateCardsOnGet(cards_move);
         for (int j = 0; j < cards_move.card_ids.size(); ++j) {
             int card_id = cards_move.card_ids[j];
             m_drawPile->prepend(card_id);
@@ -7760,7 +7759,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
     if (!skill || !skill->isVisible()) return;
 	
     Sanguosha->addTranslationEntry((":"+skill_name).toStdString().c_str(),new_translation.toStdString().c_str());
-    if (!player->hasSkill(skill_name, true)) return;
+    if (!player->hasSkill(skill_name, true)) return;/*
 	
 	//通过切换势力来更新武将框，以达到更新技能描述的效果
 	QStringList kingdoms = Sanguosha->getKingdoms();
@@ -7773,8 +7772,13 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
     doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
     JsonArray arg2;
     arg2 << player->objectName() << "kingdom" << kingdom;
-    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);
-	
+    doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg2);*/
+	JsonArray args1;
+	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name;
+	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
+	JsonArray args2;
+	args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
+	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
     //更新技能图标上的技能描述
     doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }

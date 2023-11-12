@@ -86,28 +86,17 @@ QString Skill::getDescription(const Player *target) const
         return QString();
     if (des_src.startsWith("[NoAutoRep]"))
         return des_src.mid(11);
-	
+
 	if (target){
 		foreach (QString key, description_hash.keys()) {
-			QStringList keys = key.split("_");
+			QStringList keys = key.split("+");
 			if (keys.at(0)==target->objectName())
 				des_src.replace("%"+keys.at(1), description_hash[key]);
 		}
-	}
+	}else
+        des_src = Sanguosha->initialTranslate(":" + objectName());
 
     if (Self) {
-		foreach (QString key, description_hash.keys()) {
-			QStringList keys = key.split("_");
-			if (keys.at(0)==Self->objectName())
-				des_src.replace("%"+keys.at(1), description_hash[key]);
-		}//不得已而为之.......
-        foreach (const Player *p, Self->getSiblings()) {
-			foreach (QString key, description_hash.keys()) {
-				QStringList keys = key.split("_");
-				if (keys.at(0)==p->objectName())
-					des_src.replace("%"+keys.at(1), description_hash[key]);
-			}
-		}
         name = objectName();
 
         QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
@@ -186,7 +175,6 @@ QString Skill::getDescription(const Player *target) const
         if (!des_src.startsWith(limitmark))
             des_src = limitmark + des_src;
     }
-
     if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
         QMap<QString, QColor> skilltype_color_map = Sanguosha->getSkillTypeColorMap();
         foreach (QString skill_type, skilltype_color_map.keys()) {
