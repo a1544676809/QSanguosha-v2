@@ -578,7 +578,7 @@ class JinCiwei : public TriggerSkill
 public:
     JinCiwei() : TriggerSkill("jinciwei")
     {
-        events << CardUsed << CardResponded << NullificationEffect;
+        events << CardUsed;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -587,54 +587,25 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == NullificationEffect) {
-            if (!player->hasFlag("jinciwei_wuxiao")) return false;
-            room->setPlayerFlag(player, "-jinciwei_wuxiao");
-            return true;
-        }
-
         if (player->getPhase() == Player::NotActive) return false;
-        const Card *card = NULL;
         if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("SkillCard"))
+            if (use.card->isKindOf("BasicCard") || use.card->isNDTrick()){
                 room->addPlayerMark(player, "jinciwei_use_time-Clear");
-            if (use.card->isKindOf("BasicCard") || use.card->isNDTrick())
-                card = use.card;
-        } else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse) return false;
-            if (!res.m_card->isKindOf("SkillCard"))
-                room->addPlayerMark(player, "jinciwei_use_time-Clear");
-            if (res.m_card->isKindOf("BasicCard") || res.m_card->isNDTrick())
-                card = res.m_card;
-        }
-        if (!card || card->isKindOf("SkillCard") || !(card->isKindOf("BasicCard") || card->isNDTrick())) return false;
-
-        if (player->getMark("jinciwei_use_time-Clear") != 2) return false;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
-            p->tag["jinciwei-player"] = QVariant::fromValue(player);
-            const Card *_card = room->askForCard(p, "..", QString("@jinciwei-discard:%1::%2").arg(player->objectName()).arg(card->objectName()),
-                               data, objectName());
-            p->tag.remove("jinciwei-player");
-            if (!_card) continue;
-            room->broadcastSkillInvoke(objectName());
-            if (event == CardUsed) {
-                CardUseStruct use = data.value<CardUseStruct>();
-                if (use.card->isKindOf("Nullification"))
-                    room->setPlayerFlag(player, "jinciwei_wuxiao");
-				use.nullified_list << "_ALL_TARGETS";
-				data = QVariant::fromValue(use);
-            } else{
-				CardResponseStruct res = data.value<CardResponseStruct>();
-				res.nullified = true;
-				data = QVariant::fromValue(res);
-                room->setPlayerFlag(player, "jinciwei_wuxiao");
+				if (player->getMark("jinciwei_use_time-Clear") != 2) return false;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (player->isDead()) return false;
+					if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
+					p->tag["jinciwei-player"] = QVariant::fromValue(player);
+					const Card *_card = room->askForCard(p, "..", QString("@jinciwei-discard:%1::%2").arg(player->objectName()).arg(use.card->objectName()),
+									data, objectName());
+					p->tag.remove("jinciwei-player");
+					if (!_card) continue;
+					use.nullified_list << "_ALL_TARGETS";
+					data = QVariant::fromValue(use);
+				}
 			}
         }
-
         return false;
     }
 };

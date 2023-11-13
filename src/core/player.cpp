@@ -1211,13 +1211,13 @@ QString Player::getSkillDescription() const
 
     QStringList waked_skillList;
     QString waked_skills_description;
-    QList<const Skill *> skill_list = getVisibleSkillList();
-    foreach (const Skill *skill, skill_list + basara_list) {
-        if (skill->isAttachedLordSkill() || !(hasSkill(skill) || basara_list.contains(skill)))
+    foreach (const Skill *skill, getVisibleSkillList()) {
+        if (skill->isAttachedLordSkill() || basara_list.contains(skill))
             continue;
         QString desc = skill->getDescription(this);
         desc.replace("\n", "<br/>");
-        description.append(QString("<b>%1</b>: %2 <br/> <br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
+		if (!hasSkill(skill)) desc = "<font color=\"#bab8ba\">"+desc+"</font>";
+        description.append(QString("<b>%1</b>: %2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
 
         foreach (QString sk_name, skill->getWakedSkills().split(",")) {
 			if (waked_skillList.contains(sk_name)) continue;
@@ -1236,9 +1236,9 @@ QString Player::getSkillDescription() const
 			if (new_desc.isEmpty()) continue;
 
 			new_desc.replace("\n", "<br/>");
-			QString _desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font> <br/> <br/>")
+			new_desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>")
 					.arg(Sanguosha->translate(sk_name)).arg(new_desc);
-			waked_skills_description.append(_desc);
+			waked_skills_description.append(new_desc);
         }
     }
 

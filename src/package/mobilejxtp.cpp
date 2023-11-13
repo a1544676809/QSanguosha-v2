@@ -3575,21 +3575,15 @@ class MobileDingpin : public TriggerSkill
 public:
     MobileDingpin() : TriggerSkill("mobiledingpin")
     {
-        events << PreCardUsed << CardResponded << BeforeCardsMove;
+        events << PreCardUsed << BeforeCardsMove;
         view_as_skill = new MobileDingpinVS;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
 		if (!player->isAlive() || player->getPhase() == Player::NotActive) return false;
-		if (triggerEvent == PreCardUsed || triggerEvent == CardResponded) {
-			const Card *card = NULL;
-			if (triggerEvent == PreCardUsed) {
-				card = data.value<CardUseStruct>().card;
-			} else {
-				CardResponseStruct resp = data.value<CardResponseStruct>();
-				if (resp.m_isUse) card = resp.m_card;
-			}
+		if (triggerEvent == PreCardUsed) {
+			const Card *card = data.value<CardUseStruct>().card;
 			if (!card || card->getTypeId() == Card::TypeSkill) return false;
 			room->addPlayerMark(player, "dingpin_" + card->getType() + "-Clear");
 		} else if (triggerEvent == BeforeCardsMove) {

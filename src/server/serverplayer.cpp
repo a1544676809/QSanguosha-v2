@@ -1480,7 +1480,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
     room->setPlayerFlag(this, "-" + tempMovingFlag);
 
     DummyCard *dummy = new DummyCard(will_to_handcard_x);
-    CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, this->objectName());
+    CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName());
     room->obtainCard(this, dummy, reason, false);
     delete dummy;
 }
@@ -1490,9 +1490,9 @@ void ServerPlayer::gainAnExtraTurn()
     ServerPlayer *current = room->getCurrent();
     try {
         room->setCurrent(this);
-        room->setTag("Global_ExtraTurn" + this->objectName(), true);
+        room->setTag("Global_ExtraTurn" + objectName(), true);
         room->getThread()->trigger(TurnStart, room, this);
-        room->removeTag("Global_ExtraTurn" + this->objectName());
+        room->removeTag("Global_ExtraTurn" + objectName());
         room->setCurrent(current);
     }
     catch (TriggerEvent triggerEvent) {

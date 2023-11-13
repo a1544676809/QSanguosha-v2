@@ -16,11 +16,7 @@ class Wanglie : public TriggerSkill
 public:
     Wanglie() : TriggerSkill("wanglie")
     {
-        events << PreCardUsed << PreCardResponded << CardResponded << CardUsed;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        events << PreCardUsed << CardUsed;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -29,24 +25,12 @@ public:
         if (event == PreCardUsed) {
             if (data.value<CardUseStruct>().card->isKindOf("SkillCard")) return false;
             room->addPlayerMark(player, "wanglie-PlayClear");
-        } else if (event == PreCardResponded) {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_card->isKindOf("SkillCard") || !resp.m_isUse) return false;
-            room->addPlayerMark(player, "wanglie-PlayClear");
         } else if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard")) return false;
-            if (player->isDead() || !player->hasSkill(this) || !player->askForSkillInvoke(this, data)) return false;
+            if (use.card->isKindOf("SkillCard")||!player->askForSkillInvoke(this, data)) return false;
             room->broadcastSkillInvoke(objectName());
             use.no_respond_list << "_ALL_TARGETS";
             data = QVariant::fromValue(use);
-            room->setPlayerCardLimitation(player, "use", ".", true);
-        } else {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_card->isKindOf("SkillCard") || !resp.m_isUse) return false;
-            if (player->isDead() || !player->hasSkill(this) || !player->askForSkillInvoke(this, data)) return false;
-            room->broadcastSkillInvoke(objectName());
-            room->setCardFlag(resp.m_card, "no_respond_" + player->objectName() + "_ALL_TARGETS");
             room->setPlayerCardLimitation(player, "use", ".", true);
         }
         return false;
@@ -1264,12 +1248,8 @@ class MobileZhengrong : public TriggerSkill
 public:
     MobileZhengrong() : TriggerSkill("mobilezhengrong")
     {
-        events << PreCardUsed << CardUsed << PreCardResponded;
+        events << PreCardUsed << CardUsed;
         frequency = Compulsory;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1281,10 +1261,8 @@ public:
             room->addPlayerMark(player, "mobilezhengrong_usedtimes-PlayClear");
         } else if (event == CardUsed) {
             if (player->getMark("mobilezhengrong_usedtimes-PlayClear") % 2 != 0) return false;
-            if (!player->hasSkill(this)) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
-            //if (use.to.isEmpty() || (use.to.length() == 1 && use.to.first() == player)) return false;
 
             bool has_other = false;
             foreach (ServerPlayer *p, use.to) {
@@ -1305,10 +1283,6 @@ public:
             room->broadcastSkillInvoke(objectName());
             const Card * card = target->getCards("he").at(qrand() % target->getCards("he").length());
             player->addToPile("rong", card);
-        } else {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_card->isKindOf("SkillCard") || !resp.m_isUse) return false;
-            room->addPlayerMark(player, "mobilezhengrong_usedtimes-PlayClear");
         }
         return false;
     }

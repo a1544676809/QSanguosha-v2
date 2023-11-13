@@ -1158,7 +1158,7 @@ class XingwuRecord : public TriggerSkill
 public:
     XingwuRecord() : TriggerSkill("#xingwu")
     {
-        events << PreCardUsed << CardResponded;
+        events << PreCardUsed;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -1170,11 +1170,7 @@ public:
         const Card *card = NULL;
         if (triggerEvent == PreCardUsed)
             card = data.value<CardUseStruct>().card;
-        else {
-            CardResponseStruct response = data.value<CardResponseStruct>();
-            if (response.m_isUse)
-            card = response.m_card;
-        }
+        
         if (card && card->getTypeId() != Card::TypeSkill && card->getHandlingMethod() == Card::MethodUse) {
             int n = player->getMark("xingwu");
             if (card->isBlack())
@@ -2573,7 +2569,7 @@ class ShefuCancel : public TriggerSkill
 public:
     ShefuCancel() : TriggerSkill("#shefu-cancel")
     {
-        events << CardUsed << CardResponded << NullificationEffect;
+        events << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2583,69 +2579,9 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == CardResponded) {
-			CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse||(res.m_card->getTypeId()!=1&&res.m_card->getTypeId()!=2))
-				 return false;
-            QString card_name = res.m_card->objectName();
-            if (card_name.contains("slash")) card_name = "slash";
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (ShefuTriggerable(p, player)) {
-                    room->setTag("ShefuData", data);
-                    if (!room->askForSkillInvoke(p, "shefu_cancel", "data:::"+card_name) || p->getMark("Shefu_"+card_name) == 0)
-                        continue;
-
-                    room->broadcastSkillInvoke("shefu", 2);
-
-                    LogMessage log;
-                    log.type = "#ShefuEffect";
-                    log.from = p;
-                    log.to << player;
-                    log.arg = card_name;
-                    log.arg2 = "shefu";
-                    room->sendLog(log);
-
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "shefu", QString());
-                    int id = p->getMark("Shefu_jink") - 1;
-                    room->setPlayerMark(p, "Shefu_jink", 0);
-                    room->throwCard(Sanguosha->getCard(id), reason, NULL);
-					res.nullified = true;
-					data = QVariant::fromValue(res);
-                }
-            }
-		}
-		if (triggerEvent == NullificationEffect) {
-            bool invoked = false;
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (ShefuTriggerable(p, player)) {
-                    room->setTag("ShefuData", data);
-                    if (!room->askForSkillInvoke(p, "shefu_cancel", "data:::nullification") || p->getMark("Shefu_nullification") == 0)
-                        continue;
-
-                    room->broadcastSkillInvoke("shefu", 2);
-
-                    invoked = true;
-
-                    LogMessage log;
-                    log.type = "#ShefuEffect";
-                    log.from = p;
-                    log.to << player;
-                    log.arg = "nullification";
-                    log.arg2 = "shefu";
-                    room->sendLog(log);
-
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "shefu", QString());
-                    int id = p->getMark("Shefu_nullification") - 1;
-                    room->setPlayerMark(p, "Shefu_nullification", 0);
-                    room->throwCard(Sanguosha->getCard(id), reason, NULL);
-                }
-            }
-            return invoked;
-        } else if (triggerEvent == CardUsed) {
+        if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getTypeId() != Card::TypeBasic && use.card->getTypeId() != Card::TypeTrick)
-                return false;
-            if (use.card->isKindOf("Nullification"))
                 return false;
             QString card_name = use.card->objectName();
             if (card_name.contains("slash")) card_name = "slash";
@@ -3085,7 +3021,7 @@ class Canshi : public TriggerSkill
 public:
     Canshi() : TriggerSkill("canshi")
     {
-        events << EventPhaseStart << CardUsed << CardResponded;
+        events << EventPhaseStart << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -3115,11 +3051,6 @@ public:
                 const Card *card = NULL;
                 if (triggerEvent == CardUsed)
                     card = data.value<CardUseStruct>().card;
-                else {
-                    CardResponseStruct resp = data.value<CardResponseStruct>();
-                    if (resp.m_isUse)
-                        card = resp.m_card;
-                }
                 if (card != NULL && (card->isKindOf("BasicCard") || card->isKindOf("TrickCard"))) {
                     room->sendCompulsoryTriggerLog(player, objectName());
                     if (!room->askForDiscard(player, objectName(), 1, 1, false, true, "@canshi-discard")) {

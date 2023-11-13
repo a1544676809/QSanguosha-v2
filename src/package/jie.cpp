@@ -394,7 +394,7 @@ class JinXiongshuEffect : public TriggerSkill
 public:
     JinXiongshuEffect() : TriggerSkill("#jinxiongshu")
     {
-        events << PreCardResponded << PreCardUsed << EventPhaseEnd;
+        events << PreCardUsed << EventPhaseEnd;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -440,11 +440,6 @@ public:
             const Card *card = NULL;
             if (event == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                card = res.m_card;
-            }
             if (!card || card->isKindOf("SkillCard")) return false;
 
             QString name = card->objectName();

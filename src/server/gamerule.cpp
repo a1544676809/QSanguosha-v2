@@ -201,77 +201,71 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
     switch (triggerEvent) {
     case TurnStart: {
-        player = room->getCurrent();
+        //player = room->getCurrent();
         if (room->getTag("FirstRound").toBool()) {
             room->setTag("FirstRound", false);
             room->setPlayerFlag(player, "Global_FirstRound");
             foreach(ServerPlayer *p, room->getAllPlayers())
                 room->getThread()->trigger(GameStart, room, p);
         }
-
         LogMessage log;
         log.type = "$AppendSeparator";
-        room->sendLog(log);
         room->addPlayerMark(player, "Global_TurnCount");
         room->setPlayerMark(player, "damage_point_round", 0);
-        if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()) {
+        if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool())
             room->setPlayerMark(player, "@extra_turn", 1);
-        } else {
-            if ((room->getLord() && player == room->getLord()) || (!room->getLord() && player == room->getAlivePlayers().first())) {
-                int n = room->getTag("TurnLengthCount").toInt();
-                QVariant rsdata = n;
-                if (n > 0) {
-                    foreach(ServerPlayer *p, room->getAllPlayers())
-                        room->getThread()->trigger(RoundEnd, room, p, rsdata);
-                }
-                room->setTag("TurnLengthCount", n + 1);
-                rsdata = n + 1;
-                room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
-                foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                    foreach (QString mark, p->getMarkNames()) {
-                        if (mark.endsWith("_lun"))
-                            room->setPlayerMark(p, mark, 0);
-                    }
-
-                    foreach (const Card *c, p->getHandcards() + p->getEquips()) {
-                        foreach (const QString &tip, c->getTips(false)) {
-                            if (tip.endsWith("_lun"))
-                                room->setCardTip(c->getId(), "-" + tip);
-                        }
-                    }
-                }
-                foreach(ServerPlayer *p, room->getAllPlayers())
-                    room->getThread()->trigger(RoundStart, room, p, rsdata);
-            }
+        else if (player == room->getAlivePlayers().first()) {
+			//room->sendLog(log);
+			int n = room->getTag("TurnLengthCount").toInt()+1;
+			room->setTag("TurnLengthCount", n);
+			QVariant rsdata = n;
+			room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
+			foreach(ServerPlayer *p, room->getAllPlayers())
+				room->getThread()->trigger(RoundStart, room, p, rsdata);
         }
+        room->sendLog(log);
         if (room->getMode() == "04_boss" && player->isLord()) {
             int turn = player->getMark("Global_TurnCount");
             if (turn == 1)
                 room->doLightbox("BossLevelA\\ 1 \\BossLevelB", 2000, 100);
-
             LogMessage log2;
             log2.type = "#BossTurnCount";
             log2.from = player;
             log2.arg = QString::number(turn);
             room->sendLog(log2);
-
-            int limit = Config.value("BossModeTurnLimit", 70).toInt();
             int level = room->getTag("BossModeLevel").toInt();
+            int limit = Config.value("BossModeTurnLimit", 70).toInt();
             if (limit >= 0 && level < Config.BossLevel && player->getMark("Global_TurnCount") > limit)
                 room->gameOver("lord");
         }
-
-        if (!player->faceUp()) {
-            room->removeTag("Global_ExtraTurn" + player->objectName());
-            room->setPlayerMark(player, "@extra_turn", 0);
-            player->turnOver();
-        } else {
+        if (player->faceUp()) {
             room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
-            int n = room->getTag("TurnLengthCount").toInt();
-            QVariant rsdata = n;
+            QVariant rsdata = room->getTag("TurnLengthCount").toInt();
             room->getThread()->trigger(TurnStarted, room, player, rsdata);
             player->play();
-        }
+        } else
+            player->turnOver();
+		
+        if (room->getTag("Global_ExtraTurn"+player->objectName()).toBool())
+            room->setPlayerMark(player, "@extra_turn", 0);
+        else if (player->getNextAlive()==room->getAlivePlayers().first()){
+			//room->sendLog(log);
+			QVariant rsdata = room->getTag("TurnLengthCount").toInt();
+			foreach(ServerPlayer *p, room->getAllPlayers())
+				room->getThread()->trigger(RoundEnd, room, p, rsdata);
+			foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+				foreach (QString mark, p->getMarkNames()) {
+					if (mark.endsWith("_lun"))
+						room->setPlayerMark(p, mark, 0);
+				}
+				foreach (const Card *c, p->getHandcards() + p->getEquips()) {
+					foreach (const QString &tip, c->getTips(false)) {
+						if (tip.endsWith("_lun"))
+							room->setCardTip(c->getId(), "-" + tip);
+					}
+				}
+			}
+		}
         break;
     }
     case EventPhaseStart: {
@@ -461,6 +455,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 				player->tag["Suijiyingbian"] = QVariant::fromValue(card_use.card->objectName());
 			}
+			if (!QFile::exists("image/system/emotion/"+card_use.card->objectName()+"/0.png")
+				&&QFile::exists("image/system/emotion/wujie/"+card_use.card->objectName()+"/0.png"))
+				room->setEmotion(player, "wujie/"+card_use.card->objectName());
         }
         break;
     }
@@ -2076,16 +2073,15 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 }
             }
 
-            if (!player->faceUp()) {
+            if (player->faceUp()) {
+                room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
+                QVariant rsdata = room->getTag("TurnLengthCount").toInt();
+                room->getThread()->trigger(TurnStarted, room, player, rsdata);
+                player->play();
+            } else {
                 room->removeTag("Global_ExtraTurn" + player->objectName());
                 room->setPlayerMark(player, "@extra_turn", 0);
                 player->turnOver();
-            } else {
-                room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
-                int n = room->getTag("TurnLengthCount").toInt();
-                QVariant rsdata = n;
-                room->getThread()->trigger(TurnStarted, room, player, rsdata);
-                player->play();
             }
         }
 

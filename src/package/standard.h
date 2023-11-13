@@ -404,6 +404,7 @@ class Jink : public BasicCard
 public:
     Q_INVOKABLE Jink(Card::Suit suit, int number);
     QString getSubtype() const;
+    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
     bool isAvailable(const Player *player) const;
 };
 

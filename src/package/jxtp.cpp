@@ -2024,20 +2024,15 @@ class TenyearJingceRecord : public TriggerSkill
 public:
     TenyearJingceRecord() : TriggerSkill("#tenyearjingce-record")
     {
-        events << PreCardUsed << PreCardResponded;
+        events << PreCardUsed;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
-        if ((triggerEvent == PreCardUsed || triggerEvent == PreCardResponded) && player->getPhase() != Player::NotActive) {
+        if (triggerEvent == PreCardUsed && player->getPhase() != Player::NotActive) {
             const Card *card = NULL;
             if (triggerEvent == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct response = data.value<CardResponseStruct>();
-                if (response.m_isUse)
-                    card = response.m_card;
-            }
             if (card && card->getTypeId() != Card::TypeSkill) {
                 Room *room = player->getRoom();
                 room->addPlayerMark(player, "tenyearjingce-Clear");
@@ -2461,7 +2456,7 @@ class SecondTenyearLihuoRecord : public TriggerSkill
 public:
     SecondTenyearLihuoRecord() : TriggerSkill("#secondtenyearlihuo-record")
     {
-        events << PreCardResponded << PreCardUsed;
+        events << PreCardUsed;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -2479,11 +2474,6 @@ public:
         const Card *card = NULL;
         if (triggerEvent == PreCardUsed)
             card = data.value<CardUseStruct>().card;
-        else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse) return false;
-            card = res.m_card;
-        }
         if (!card || card->isKindOf("SkillCard")) return false;
         if (player->getMark("secondtenyearlihuo-Clear") > 0 ) return false;
         room->setCardFlag(card, "first_card_in_one_turn");
@@ -3122,7 +3112,7 @@ class TenyearBenxi : public TriggerSkill
 public:
     TenyearBenxi() : TriggerSkill("tenyearbenxi")
     {
-        events << CardUsed << DamageCaused << PreCardUsed << CardResponded;
+        events << CardUsed << DamageCaused << PreCardUsed;
         view_as_skill = new TenyearBenxiVS;
     }
 
@@ -3135,14 +3125,7 @@ public:
             room->notifySkillInvoked(player, objectName());
             room->addDistance(player, -1);
             room->addPlayerMark(player, "&tenyearbenxi-Clear");
-        } else if (event == CardResponded) {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (player->getPhase() == Player::NotActive || res.m_card->isKindOf("SkillCard")) return false;
-            if (!res.m_isUse) return false;
-            room->notifySkillInvoked(player, objectName());
-            room->addDistance(player, -1);
-            room->addPlayerMark(player, "&tenyearbenxi-Clear");
-        } else if (event == PreCardUsed) {
+        }else if (event == PreCardUsed) {
             if (player->getPhase() == Player::NotActive) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") && !use.card->isNDTrick()) return false;
@@ -3527,7 +3510,7 @@ class TenyearCanshi : public TriggerSkill
 public:
     TenyearCanshi() : TriggerSkill("tenyearcanshi")
     {
-        events << DrawNCards << CardUsed << CardResponded;
+        events << DrawNCards << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -3556,12 +3539,7 @@ public:
                 const Card *card = NULL;
                 if (triggerEvent == CardUsed)
                     card = data.value<CardUseStruct>().card;
-                else {
-                    CardResponseStruct resp = data.value<CardResponseStruct>();
-                    if (resp.m_isUse)
-                        card = resp.m_card;
-                }
-                if (card != NULL && (card->isKindOf("Slash") || card->isNDTrick())) {
+                if (card && (card->isKindOf("Slash") || card->isNDTrick())) {
                     room->sendCompulsoryTriggerLog(player, objectName());
                     room->askForDiscard(player, objectName(), 1, 1, false, true, "@tenyearcanshi-discard");
                 }
@@ -4175,7 +4153,7 @@ class TenyearQiaoshui : public TriggerSkill
 public:
     TenyearQiaoshui() : TriggerSkill("tenyearqiaoshui")
     {
-        events << PreCardUsed << PreCardResponded << EventPhaseProceeding;
+        events << PreCardUsed << EventPhaseProceeding;
         view_as_skill = new TenyearQiaoshuiVS;
     }
 
@@ -4197,11 +4175,7 @@ public:
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             card = use.card;
-        } else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse) return false;
-            card = res.m_card;
-        }
+		}
         if (card == NULL || (!card->isKindOf("BasicCard") && !card->isNDTrick())) return false;
 
         int n = player->getMark("&tenyearqiaoshui-Clear");
@@ -4209,10 +4183,10 @@ public:
         room->setPlayerMark(player, "&tenyearqiaoshui-Clear", 0);
         room->setPlayerMark(player, "tenyearqiaoshui_max_target-Clear", n);
 
-        if (event == PreCardResponded || card->isKindOf("Nullification")) return false;
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.to.isEmpty()) return false;
         room->setCardFlag(card, "tenyearqiaoshui_distance");
 
-        CardUseStruct use = data.value<CardUseStruct>();
         bool canextra = false;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (use.card->isKindOf("AOE") && p == player) continue;

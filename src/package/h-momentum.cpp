@@ -243,7 +243,7 @@ class YongjueRecord : public TriggerSkill
 public:
     YongjueRecord() : TriggerSkill("#yongjue-record")
     {
-        events << PreCardUsed << CardResponded << EventPhaseStart;
+        events << PreCardUsed << EventPhaseStart;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -260,15 +260,10 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if ((triggerEvent == PreCardUsed || triggerEvent == CardResponded) && player->getPhase() == Player::Play) {
+        if (triggerEvent == PreCardUsed && player->getPhase() == Player::Play) {
             const Card *card = NULL;
             if (triggerEvent == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct response = data.value<CardResponseStruct>();
-                if (response.m_isUse)
-                    card = response.m_card;
-            }
             if (card && card->getHandlingMethod() == Card::MethodUse
                 && player->getPhase() == Player::Play && player->getMark("yongjue") == 0) {
                 player->addMark("yongjue");

@@ -552,7 +552,7 @@ class Dahe : public TriggerSkill
 public:
     Dahe() :TriggerSkill("dahe")
     {
-        events << CardUsed << CardResponded << EventPhaseChanging << Death;
+        events << CardUsed << EventPhaseChanging << Death;
         view_as_skill = new DaheViewAsSkill;
     }
 
@@ -579,23 +579,7 @@ public:
                 log.arg2 = "dahe";
                 room->sendLog(log);
             }
-		} else if (triggerEvent == CardResponded) {
-			CardResponseStruct res = data.value<CardResponseStruct>();
-			if (!res.m_isUse||!res.m_card->isKindOf("Jink")||res.m_card->getSuit() != Card::Heart||!player->hasFlag(objectName())) return false;
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (player->isDead()) return false;
-                if (p->isDead() || !p->hasSkill(this)) continue;
-				res.nullified = true;
-				data = QVariant::fromValue(res);
-                LogMessage log;
-                log.type = "#DaheEffect";
-                log.from = p;
-                log.to << player;
-                log.arg = res.m_card->getSuitString();
-                log.arg2 = "dahe";
-                room->sendLog(log);
-            }
-        }
+		}
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive)

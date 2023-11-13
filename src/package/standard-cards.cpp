@@ -350,6 +350,12 @@ QString Jink::getSubtype() const
     return "defense_card";
 }
 
+void Jink::onUse(Room *room, const CardUseStruct &card_use) const
+{
+    room->setEmotion(card_use.from, "jink");
+    BasicCard::onUse(room, card_use);
+}
+
 bool Jink::isAvailable(const Player *) const
 {
     return false;

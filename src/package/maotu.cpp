@@ -2548,7 +2548,7 @@ class MTZhihe : public TriggerSkill
 public:
     MTZhihe() : TriggerSkill("mtzhihe")
     {
-        events << CardFinished << CardResponded;
+        events << CardFinished;
         view_as_skill = new MTZhiheVS;
     }
 
@@ -2572,11 +2572,6 @@ public:
         const Card *card = NULL;
         if (event == CardFinished)
             card = data.value<CardUseStruct>().card;
-        else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (res.m_isUse) return false;
-            card = res.m_card;
-        }
         if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mtzhihe") && card->getSkillName() != objectName())) return false;
 
         QList<int> remove;

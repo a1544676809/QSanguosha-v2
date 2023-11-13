@@ -628,7 +628,7 @@ class Fenyin : public TriggerSkill
 public:
     Fenyin() : TriggerSkill("fenyin")
     {
-        events << EventPhaseStart << CardUsed << CardResponded;
+        events << EventPhaseStart << CardUsed;
         frequency = Frequent;
     }
 
@@ -659,12 +659,8 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (player == use.from)
                 c = use.card;
-        } else {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_isUse)
-                c = resp.m_card;
         }
-
+		
         if (c == NULL || c->isKindOf("SkillCard") || player->getPhase() == Player::NotActive)
             return false;
 
@@ -2066,7 +2062,7 @@ class MozhiRecord : public TriggerSkill
 public:
     MozhiRecord() : TriggerSkill("#mozhi-record")
     {
-        events << PreCardResponded << PreCardUsed;
+        events << PreCardUsed;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -2079,11 +2075,7 @@ public:
         const Card *card = NULL;
         if (e == PreCardUsed)
             card = data.value<CardUseStruct>().card;
-        else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse) return false;
-            card = res.m_card;
-        }
+        
         if (!card || card->isKindOf("SkillCard") || card->isKindOf("EquipCard")) return false;
 
         QStringList list = player->tag["OldMozhiRecord"].toStringList();
@@ -2240,7 +2232,7 @@ class FengpoRecord : public TriggerSkill
 public:
     FengpoRecord() : TriggerSkill("#fengpo-record")
     {
-        events << EventPhaseChanging << PreCardUsed << CardResponded;
+        events << EventPhaseChanging << PreCardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2260,11 +2252,6 @@ public:
             const Card *c = NULL;
             if (triggerEvent == PreCardUsed)
                 c = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct resp = data.value<CardResponseStruct>();
-                if (resp.m_isUse)
-                    c = resp.m_card;
-            }
 
             if (c == NULL || c->isKindOf("SkillCard"))
                 return false;

@@ -8541,7 +8541,7 @@ class Jinglve : public TriggerSkill
 public:
     Jinglve() : TriggerSkill("jinglve")
     {
-        events << CardUsed << CardsMoveOneTime << EventPhaseChanging << Death << CardResponded << NullificationEffect;
+        events << CardUsed << CardsMoveOneTime << EventPhaseChanging << Death;
         view_as_skill = new JinglveVS;
     }
 
@@ -8552,89 +8552,10 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-		if (event == CardResponded) {
-			CardResponseStruct res = data.value<CardResponseStruct>();
-			if (!res.m_isUse || res.m_card->isKindOf("SkillCard")) return false;
-            QList<int> subcards;
-            if (res.m_card->isVirtualCard())
-                subcards = res.m_card->getSubcards();
-            else
-                subcards << res.m_card->getEffectiveId();
-            if (subcards.isEmpty()) return false;
-
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->isAlive() && p->hasSkill(this)) {
-                    QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
-                    if (sishi.isEmpty()) continue;
-                    QList<int> sishi_ids = VariantList2IntList(sishi);
-                    QList<int> sishi_subcards;
-                    foreach (int id, subcards) {
-                        if (sishi_ids.contains(id)) {
-                            sishi_subcards << id;
-                            sishi.removeOne(id);
-                            player->tag["Sishi" + p->objectName()] = sishi;
-                            SishiRemoveMark(id, player);
-                        }
-                    }
-                    if (sishi_subcards.isEmpty()) continue;
-                    LogMessage log;
-                    log.type = "#JinglveUse";
-                    log.from = p;
-                    log.to << player;
-                    log.arg = objectName();
-                    log.arg2 = res.m_card->objectName();
-                    log.card_str = IntList2StringList(sishi_subcards).join("+");
-                    room->sendLog(log);
-                    room->notifySkillInvoked(p, objectName());
-                    room->broadcastSkillInvoke(objectName());
-					res.nullified = true;
-					data = QVariant::fromValue(res);
-                }
-            }
-		}
-		if (event == NullificationEffect) {
-            const Card *c = data.value<const Card *>();
-            if (!c || c->isKindOf("SkillCard")) return false;
-            QList<int> subcards;
-            if (c->isVirtualCard())
-                subcards = c->getSubcards();
-            else
-                subcards << c->getEffectiveId();
-            if (subcards.isEmpty()) return false;
-
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->isAlive() && p->hasSkill(this)) {
-                    QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
-                    if (sishi.isEmpty()) continue;
-                    QList<int> sishi_ids = VariantList2IntList(sishi);
-                    QList<int> sishi_subcards;
-                    foreach (int id, subcards) {
-                        if (sishi_ids.contains(id)) {
-                            sishi_subcards << id;
-                            sishi.removeOne(id);
-                            player->tag["Sishi" + p->objectName()] = sishi;
-                            SishiRemoveMark(id, player);
-                        }
-                    }
-                    if (sishi_subcards.isEmpty()) continue;
-                    LogMessage log;
-                    log.type = "#JinglveUse";
-                    log.from = p;
-                    log.to << player;
-                    log.arg = objectName();
-                    log.arg2 = c->objectName();
-                    log.card_str = IntList2StringList(sishi_subcards).join("+");
-                    room->sendLog(log);
-                    room->notifySkillInvoked(p, objectName());
-                    room->broadcastSkillInvoke(objectName());
-                    return true;
-                }
-            }
-        } else if (event == CardUsed) {
+		if (event == CardUsed) {
             if (player->isDead()) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
-            if (use.card->isKindOf("Nullification")) return false;
             QList<int> subcards;
             if (use.card->isVirtualCard())
                 subcards = use.card->getSubcards();

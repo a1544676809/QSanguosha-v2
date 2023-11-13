@@ -17,7 +17,7 @@ class MobileMouLiegong : public TriggerSkill
 public:
     MobileMouLiegong() : TriggerSkill("mobilemouliegong")
     {
-        events << TargetSpecified << CardUsed << CardResponded << TargetConfirmed;
+        events << TargetSpecified << CardUsed << TargetConfirmed;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -58,10 +58,6 @@ public:
             if (event == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 card = use.card;
-            } else if (event == CardResponded) {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                card = res.m_card;
             } else if (event == TargetConfirmed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.from == player || !use.to.contains(player)) return false;

@@ -1220,7 +1220,7 @@ class SecondMobileXinXingqi : public TriggerSkill
 public:
     SecondMobileXinXingqi() : TriggerSkill("secondmobilexinxingqi")
     {
-        events << CardUsed << CardResponded << EventPhaseStart;
+        events << CardUsed << EventPhaseStart;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1259,11 +1259,6 @@ public:
             const Card *card = NULL;
             if (event == CardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                card = res.m_card;
-            }
             if (!card || card->isKindOf("DelayedTrick") || card->isKindOf("SkillCard")) return false;
 
             QString name = card->objectName();

@@ -5430,7 +5430,7 @@ class Chongwang : public TriggerSkill
 public:
     Chongwang() : TriggerSkill("chongwang")
     {
-        events << CardUsed << CardResponded << NullificationEffect << CardEffected;
+        events << CardUsed;
         waked_skills = "#chongwang";
     }
 
@@ -5441,35 +5441,18 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == NullificationEffect) {
-            if (player->hasFlag("chongwang")) {
-                room->setPlayerFlag(player, "-chongwang");
-                return true;
-            }
-        } else if (event == CardEffected) {
-            CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.card->hasFlag("chongwang"))
-                return true;
-        } else {
-            const Card *c = NULL;
-            if (event == CardUsed)
-                c = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                c = res.m_card;
-            }
-            if (!c||(!c->isKindOf("BasicCard") && !c->isNDTrick())) return false;
-
+        if (event == CardUsed) {
+			CardUseStruct use = data.value<CardUseStruct>();
+            if ((!use.card->isKindOf("BasicCard") && !use.card->isNDTrick())) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->isDead() || !p->hasSkill(this)) continue;
                 ServerPlayer *last = room->getTag("ChongwangLastUser").value<ServerPlayer *>();
                 if (last != p) continue;
 
                 QStringList choices;
-                if (room->CardInTable(c) && player->isAlive())
-                    choices << QString("get=%1=%2").arg(player->objectName()).arg(c->objectName());
-                choices << QString("wuxiao=%1=%2").arg(player->objectName()).arg(c->objectName());
+                if (room->CardInTable(use.card) && player->isAlive())
+                    choices << QString("get=%1=%2").arg(player->objectName()).arg(use.card->objectName());
+                choices << QString("wuxiao=%1=%2").arg(player->objectName()).arg(use.card->objectName());
                 choices << "cancel";
 
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), data);
@@ -5484,15 +5467,11 @@ public:
                 p->peiyin(this);
 
                 if (choice.startsWith("get"))
-                    room->obtainCard(player, c);
+                    room->obtainCard(player, use.card);
                 else {
-                    room->setCardFlag(c, "chongwang");
                     room->setPlayerFlag(player, "chongwang");
-					if (event == CardResponded) {
-						CardResponseStruct res = data.value<CardResponseStruct>();
-						res.nullified = true;
-						data = QVariant::fromValue(res);
-					}
+					use.nullified_list << "_ALL_TARGETS";
+					data =  QVariant::fromValue(use);
                 }
             }
         }

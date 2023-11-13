@@ -3050,7 +3050,7 @@ class Fuman : public TriggerSkill
 public:
     Fuman() : TriggerSkill("fuman")
     {
-        events << CardUsed << CardResponded << EventPhaseChanging;
+        events << CardUsed << EventPhaseChanging;
         view_as_skill = new FumanVS;
     }
 
@@ -3070,13 +3070,9 @@ public:
             }
         } else {
             const Card *card = NULL;
-            if (event == CardUsed) {
+            if (event == CardUsed)
                 card = data.value<CardUseStruct>().card;
-            } else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                card = res.m_card;
-            }
+            
             if (card == NULL || card->isKindOf("SkillCard")) return false;
 
             QList<int> ids;
@@ -3913,7 +3909,7 @@ class Yuxu : public TriggerSkill
 public:
     Yuxu() : TriggerSkill("yuxu")
     {
-        events << PreCardUsed << PreCardResponded << CardFinished;
+        events << PreCardUsed << CardFinished;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -3942,11 +3938,7 @@ public:
             const Card *card = NULL;
             if (event == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct resp = data.value<CardResponseStruct>();
-                if (!resp.m_isUse) return false;
-                card = data.value<CardResponseStruct>().m_card;
-            }
+            
             if (card == NULL || card->isKindOf("SkillCard")) return false;
             room->addPlayerMark(player, "yuxu_jiou-PlayClear");
             int n = player->getMark("yuxu_jiou-PlayClear") % 2;
@@ -3964,7 +3956,7 @@ class Shijian : public TriggerSkill
 public:
     Shijian() : TriggerSkill("shijian")
     {
-        events << PreCardUsed << PreCardResponded << CardFinished;
+        events << PreCardUsed << CardFinished;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -3992,11 +3984,7 @@ public:
             const Card *card = NULL;
             if (event == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct resp = data.value<CardResponseStruct>();
-                if (!resp.m_isUse) return false;
-                card = data.value<CardResponseStruct>().m_card;
-            }
+            
             if (card == NULL || card->isKindOf("SkillCard")) return false;
             room->addPlayerMark(player, "shijian-PlayClear");
             int n = player->getMark("shijian-PlayClear");
@@ -4189,7 +4177,6 @@ public:
         return false;
     }
 };
-
 
 class ZhanyuanRecord : public TriggerSkill
 {
@@ -5656,7 +5643,7 @@ class Guanchao : public TriggerSkill
 public:
     Guanchao() : TriggerSkill("guanchao")
     {
-        events << EventPhaseStart << CardUsed << CardResponded << EventPhaseChanging;
+        events << EventPhaseStart << CardUsed << EventPhaseChanging;
         frequency = Frequent;
     }
 
@@ -5683,15 +5670,11 @@ public:
                 room->setPlayerFlag(player, "-guanchao_down");
         } else {
             const Card *card = NULL;
-            if (event == CardUsed) {
+            if (event == CardUsed){
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.card->isKindOf("SkillCard")) return false;
                 card = use.card;
-            } else {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse || res.m_card->isKindOf("SkillCard")) return false;
-                card = res.m_card;
-            }
+			}
             if (!card) return false;
 
             int mark = player->getMark("guanchao-PlayClear");

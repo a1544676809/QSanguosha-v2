@@ -3027,7 +3027,7 @@ class Zengou : public TriggerSkill
 public:
     Zengou() : TriggerSkill("zengou")
     {
-        events  << CardUsed << CardResponded;
+        events  << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const

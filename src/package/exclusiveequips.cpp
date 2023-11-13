@@ -701,7 +701,7 @@ class TenyearPilicheSkill : public TreasureSkill
 public:
     TenyearPilicheSkill() : TreasureSkill("_tenyearpiliche")
     {
-        events << ConfirmDamage << PreHpRecover << CardUsed << CardResponded;
+        events << ConfirmDamage << PreHpRecover << CardUsed;
         frequency = Compulsory;
     }
 
@@ -740,11 +740,6 @@ public:
             const Card *c = NULL;
             if (event == CardUsed)
                 c = data.value<CardUseStruct>().card;
-            else if (event == CardResponded) {
-                CardResponseStruct res = data.value<CardResponseStruct>();
-                if (!res.m_isUse) return false;
-                c = res.m_card;
-            }
             if (!c || !c->isKindOf("BasicCard")) return false;
             room->sendCompulsoryTriggerLog(player, this);
             //room->setEmotion(player, "treasure/_tenyearpiliche");
