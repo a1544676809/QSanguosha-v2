@@ -526,9 +526,14 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
                 }
                 continue;
             }
-
-            CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, target->objectName(), QString(), this->getSkillName(), QString());
-            room->moveCardTo(this, target, player, Player::PlaceDelayedTrick, reason, true);
+			WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
+			if (isVirtualCard()){
+				wrapped->takeOver(Sanguosha->cloneCard(this));
+				room->broadcastUpdateCard(players, wrapped->getId(), wrapped);
+			}
+            CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, target->objectName(), QString(), getSkillName(), QString());
+			reason.m_extraData = this;
+            room->moveCardTo(wrapped, target, player, Player::PlaceDelayedTrick, reason, true);
 
             if (target == player) break;
 
@@ -550,6 +555,7 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
         }
     } else {
         CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName());
+		reason.m_extraData = this;
         room->throwCard(this, reason, NULL);
     }
 }

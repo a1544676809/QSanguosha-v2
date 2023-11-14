@@ -1059,7 +1059,7 @@ class Lingfang : public TriggerSkill
 public:
     Lingfang() : TriggerSkill("lingfang")
     {
-        events << CardFinished;
+        events << CardFinished << CardOnEffect;
         frequency = Compulsory;
     }
 
@@ -1068,9 +1068,14 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
+		if (event==CardOnEffect){
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			room->setCardFlag(effect.card, "lingfangTo"+effect.to->objectName());
+			return false;
+		}
+		CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isBlack() || use.card->isKindOf("SkillCard")) return false;
         foreach (ServerPlayer *player, room->getAllPlayers()) {
             if (player->isDead() || !player->hasSkill(this)) continue;
@@ -1078,9 +1083,8 @@ public:
             if (player == use.from) {
                 bool effected = false;
                 foreach (ServerPlayer *p, use.to) {
-                    if (p == use.from) continue;
-                    if (use.card->hasFlag(QString("NonSkillNullify_%1").arg(p->objectName()))) continue;
-                    if (use.nullified_list.contains(p->objectName())) continue;
+                    if (p == use.from||use.nullified_list.contains(p->objectName())
+						||!use.card->hasFlag("lingfangTo"+p->objectName())) continue;
                     effected = true;
                     break;
                 }
@@ -1088,8 +1092,8 @@ public:
                     room->sendCompulsoryTriggerLog(player, this);
                     player->gainMark("&dgrlzjiao");
                 }
-            } else if (player != use.from && use.to.contains(player)) {
-                if (use.card->hasFlag(QString("NonSkillNullify_%1").arg(player->objectName()))) continue;
+            } else if (use.to.contains(player)) {
+                if (!use.card->hasFlag("lingfangTo"+player->objectName())) continue;
                 if (use.nullified_list.contains(player->objectName())) continue;
                 room->sendCompulsoryTriggerLog(player, this);
                 player->gainMark("&dgrlzjiao");

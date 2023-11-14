@@ -1204,6 +1204,7 @@ void Room::obtainCard(ServerPlayer *target, const Card *card, bool unhide)
 {
     if (card == NULL) return;
     CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, target->objectName());
+	reason.m_extraData = card;
     obtainCard(target, card, reason, unhide);
 }
 
@@ -1596,6 +1597,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				}
 				sendLog(log);
 				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				reason.m_extraData = card;
 				QList<CardsMoveStruct> moves;
 				CardsMoveStruct move(ids, NULL, Player::DiscardPile, reason);
 				moves << move;
@@ -1778,10 +1780,8 @@ CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPl
         setPlayerFlag(slasher, "-slashTargetFixToOne");
         foreach(ServerPlayer *victim, victims)
             setPlayerFlag(victim, "-SlashAssignee");
-        if (slasher->hasFlag("slashNoDistanceLimit"))
-            setPlayerFlag(slasher, "-slashNoDistanceLimit");
-        if (slasher->hasFlag("slashDisableExtraTarget"))
-            setPlayerFlag(slasher, "-slashDisableExtraTarget");
+        setPlayerFlag(slasher, "-slashNoDistanceLimit");
+        setPlayerFlag(slasher, "-slashDisableExtraTarget");
     }
 
     return use;
@@ -2472,7 +2472,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
             if (skill->inherits("TriggerSkill")) {
                 const TriggerSkill *trigger = qobject_cast<const TriggerSkill *>(skill);
                 thread->addTriggerSkill(trigger);
-                if (invokeStart && trigger->getTriggerEvents().contains(GameStart) && trigger->triggerable(player, this))
+                if (invokeStart && trigger->getTriggerEvents().contains(GameStart) && trigger->triggerable(player, this, GameStart))
                     game_start << trigger;
             }
 			if (skill->inherits("ViewAsEquipSkill")) {
@@ -4655,14 +4655,14 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
 void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
 {
     CardMoveReason reason;
-    if (thrower == NULL) {
-        reason.m_reason = CardMoveReason::S_REASON_THROW;
-        reason.m_playerId = who ? who->objectName() : QString();
-    } else {
+	reason.m_reason = CardMoveReason::S_REASON_THROW;
+	reason.m_playerId = who ? who->objectName() : QString();
+	if (thrower) {
         reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
         reason.m_targetId = who ? who->objectName() : QString();
         reason.m_playerId = thrower->objectName();
     }
+	reason.m_extraData = card;
     reason.m_skillName = card->getSkillName();
     throwCard(card, reason, who, thrower);
 }
@@ -4719,14 +4719,14 @@ void Room::throwCard(int card_id, const QString &skill_name, ServerPlayer *who, 
 void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
     CardMoveReason reason;
-    if (thrower == NULL) {
-        reason.m_reason = CardMoveReason::S_REASON_THROW;
-        reason.m_playerId = who ? who->objectName() : QString();
-    } else {
+	reason.m_reason = CardMoveReason::S_REASON_THROW;
+	reason.m_playerId = who ? who->objectName() : QString();
+    if (thrower) {
         reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
         reason.m_targetId = who ? who->objectName() : QString();
         reason.m_playerId = thrower->objectName();
     }
+	reason.m_extraData = card;
     reason.m_skillName = skill_name;
     throwCard(card, reason, who, thrower);
 }
@@ -5427,8 +5427,9 @@ void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, cons
 {
     if (!from || !to || !card) return;
     if (card->isVirtualCard() && card->subcardsLength() <= 0) return;
-    CardMoveReason r(CardMoveReason::S_REASON_GIVE, from->objectName(), to->objectName(), reason, QString());
-    obtainCard(to, card, r, unhide);
+    CardMoveReason reason1(CardMoveReason::S_REASON_GIVE, from->objectName(), to->objectName(), reason, QString());
+	reason1.m_extraData = card;
+    obtainCard(to, card, reason1, unhide);
 }
 
 void Room::giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool unhide)

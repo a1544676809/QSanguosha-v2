@@ -264,7 +264,7 @@ class Nullification : public SingleTargetTrick
 public:
     Q_INVOKABLE Nullification(Card::Suit suit, int number);
 
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+//    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
     bool isAvailable(const Player *player) const;
 };
 

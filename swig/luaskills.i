@@ -12,7 +12,7 @@ public:
     
     virtual Frequency getFrequency(const Player *target) const;
 
-    virtual bool triggerable(const ServerPlayer *target, Room *room) const;
+    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const;
     virtual bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *room) const;
 
@@ -535,20 +535,23 @@ public:
 #include "lua-wrapper.h"
 #include "clientplayer.h"
 
-bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room) const
+bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const
 {
     if (can_trigger == 0)
-        return TriggerSkill::triggerable(target, room);
+        return TriggerSkill::triggerable(target, room, event);
 
     lua_State *L = room->getLuaState();
 
+    int e = static_cast<int>(event);
+	
     // the callback function
     lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
+    lua_pushinteger(L, e);
 
-    int error = lua_pcall(L, 3, 1, 0);
+    int error = lua_pcall(L, 4, 1, 0);
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);

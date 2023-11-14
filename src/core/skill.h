@@ -143,7 +143,7 @@ public:
     QList<TriggerEvent> getTriggerEvents() const;
 
     virtual int getPriority(TriggerEvent triggerEvent) const;
-    virtual bool triggerable(const ServerPlayer *target, Room *room) const;
+    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent triggerEvent) const;
     virtual bool triggerable(const ServerPlayer *target) const;
     virtual bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;
     virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const = 0;

@@ -426,7 +426,7 @@ int TriggerSkill::getPriority(TriggerEvent) const
     return 2;
 }
 
-bool TriggerSkill::triggerable(const ServerPlayer *target, Room *) const
+bool TriggerSkill::triggerable(const ServerPlayer *target, Room *, TriggerEvent) const
 {
     return triggerable(target);
 }

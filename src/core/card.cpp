@@ -767,12 +767,20 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
             room->sendLog(log);
             room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
 		}
-    }
+    }else if (card_use.card->isKindOf("Nullification")) {
+		CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
+		LogMessage log;
+		log.type = "#NullificationDetails";
+		log.from = effect.from;
+		log.to << effect.to;
+		log.arg = effect.card->objectName();
+		room->sendLog(log);
+	}
 
     QList<int> used_cards;
     if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
     else used_cards << card_use.card->getId();
-	
+
 	if (!used_cards.isEmpty()){
 		QList<CardsMoveStruct> moves;
 		if (card_use.card->getTypeId()>0) {

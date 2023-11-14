@@ -1035,12 +1035,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             CardEffectStruct effect = data.value<CardEffectStruct>();
 			if (effect.card->isKindOf("Slash")){
 				QVariantList jink_list = effect.from->tag["Jink_"+effect.card->toString()].toList();
-				effect.offset_num = jink_list.takeFirst().toInt();
-				data = QVariant::fromValue(effect);
-				effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
+				if (!jink_list.isEmpty()){
+					effect.offset_num = jink_list.takeFirst().toInt();
+					data = QVariant::fromValue(effect);
+					effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
+				}
 			}
 		}
-
         break;
 	}
     case CardEffected: {
@@ -1060,7 +1061,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				data = QVariant::fromValue(effect);
 				if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
 					effect.to->setFlags("Global_NonSkillNullify");
-					room->setCardFlag(effect.card, QString("NonSkillNullify_%1").arg(effect.to->objectName()));
 					return true;
 				}
 			}

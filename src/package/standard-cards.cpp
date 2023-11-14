@@ -994,22 +994,6 @@ Nullification::Nullification(Suit suit, int number)
     setObjectName("nullification");
 }
 
-void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
-{
-    if (source) {
-        QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
-        users << source->objectName();
-        room->setTag("CurrentCardUsers_" + toString(), users);
-    }
-	CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
-    LogMessage log;
-    log.type = "#NullificationDetails";
-    log.from = effect.from;
-    log.to << effect.to;
-    log.arg = effect.card->objectName();
-    room->sendLog(log);
-}
-
 bool Nullification::isAvailable(const Player *) const
 {
     return false;

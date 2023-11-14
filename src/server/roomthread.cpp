@@ -272,7 +272,7 @@ bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
     foreach(const QVariant &target, targets)
     {
         if (!JsonUtils::isString(target)) return false;
-        this->to << room->findChild<ServerPlayer *>(target.toString());
+        to << room->findChild<ServerPlayer *>(target.toString());
     }
     return true;
 }
@@ -282,17 +282,13 @@ void CardUseStruct::parse(const QString &str, Room *room)
     QStringList words = str.split("->", QString::KeepEmptyParts);
     Q_ASSERT(words.length() == 1 || words.length() == 2);
 
-    QString card_str = words.at(0);
-    QString target_str = ".";
+    card = Card::Parse(words.at(0));
 
+    QString target_str = ".";
     if (words.length() == 2 && !words.at(1).isEmpty())
         target_str = words.at(1);
-
-    card = Card::Parse(card_str);
-
     if (target_str != ".") {
-        QStringList target_names = target_str.split("+");
-        foreach(const QString &target_name, target_names)
+        foreach(const QString &target_name, target_str.split("+"))
             to << room->findChild<ServerPlayer *>(target_name);
     }
 }
@@ -683,9 +679,9 @@ void RoomThread::run()
 
 static bool CompareByPriority(const TriggerSkill *a, const TriggerSkill *b)
 {
-    if (a->getDynamicPriority() == b->getDynamicPriority())
-        return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("GameRule");
-    return a->getDynamicPriority() > b->getDynamicPriority();
+    int va = a->getDynamicPriority(), vb = b->getDynamicPriority();
+	if (va != vb) return va > vb;
+	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("GameRule");
 }
 
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data)
@@ -714,13 +710,18 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
         }
         qStableSort(skills.begin(), skills.end(), CompareByPriority);
 		
-        foreach (const TriggerSkill *skill, skills) {
-			if (skill->triggerable(target, room)) {
+        QList<const TriggerSkill *> triggered;
+        for (int i = 0; i < skills.size(); i++) {
+            const TriggerSkill *skill = skills[i];
+			if (triggered.contains(skill)) continue;
+			triggered.append(skill);
+			if (skill->triggerable(target, room, triggerEvent)) {
 				if (skill->getFrequency(target) == Skill::Wake && !skill->canWake(triggerEvent, target, data, room))
 					continue;
 				room->tryPause();
 				broken = skill->trigger(triggerEvent, room, target, data);
 				if (broken) break;
+				i = 0;
             }
         }
 		/*暂时先注释吧，后续修改太麻烦了，1000多处......

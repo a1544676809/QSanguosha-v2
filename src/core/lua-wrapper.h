@@ -44,7 +44,7 @@ public:
     }
 
     int getPriority(TriggerEvent triggerEvent) const;
-    bool triggerable(const ServerPlayer *target, Room *room) const;
+    bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     QDialog *getDialog() const;
     Frequency getFrequency(const Player *target) const;
