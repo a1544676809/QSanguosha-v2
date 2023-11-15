@@ -70,36 +70,40 @@ class Leiji : public TriggerSkill
 public:
     Leiji() : TriggerSkill("leiji")
     {
-        events << CardResponded << DamageCaused;
+        events << CardResponded << DamageCaused << CardUsed;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *zhangjiao, QVariant &data) const
     {
-        if (triggerEvent == CardResponded) {
-            const Card *card_star = data.value<CardResponseStruct>().m_card;
-            if (card_star->isKindOf("Jink")) {
-                ServerPlayer *target = room->askForPlayerChosen(zhangjiao, room->getAlivePlayers(), objectName(), "leiji-invoke", true, true);
-                if (target) {
-                    room->broadcastSkillInvoke(objectName());
-
-                    JudgeStruct judge;
-                    judge.pattern = ".|black";
-                    judge.good = false;
-                    judge.negative = true;
-                    judge.reason = objectName();
-                    judge.who = target;
-
-                    room->judge(judge);
-
-                    if (judge.isBad())
-                        room->damage(DamageStruct(objectName(), zhangjiao, target, 1, DamageStruct::Thunder));
-                }
-            }
-        } else if (triggerEvent == DamageCaused && zhangjiao->isAlive()) {
+		if (triggerEvent == DamageCaused && zhangjiao->isAlive()) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.reason == objectName() && !damage.chain)
                 room->recover(zhangjiao, RecoverStruct("leiji", zhangjiao));
+			return false;
         }
+        const Card *jink = NULL;
+        if (triggerEvent == CardUsed)
+            jink = data.value<CardUseStruct>().card;
+        else
+            jink = data.value<CardResponseStruct>().m_card;
+		if (jink && jink->isKindOf("Jink")) {
+			ServerPlayer *target = room->askForPlayerChosen(zhangjiao, room->getAlivePlayers(), objectName(), "leiji-invoke", true, true);
+			if (target) {
+				room->broadcastSkillInvoke(objectName());
+
+				JudgeStruct judge;
+				judge.pattern = ".|black";
+				judge.good = false;
+				judge.negative = true;
+				judge.reason = objectName();
+				judge.who = target;
+
+				room->judge(judge);
+
+				if (judge.isBad())
+					room->damage(DamageStruct(objectName(), zhangjiao, target, 1, DamageStruct::Thunder));
+			}
+		}
         return false;
     }
 };

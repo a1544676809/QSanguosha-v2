@@ -461,9 +461,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         const Card *card = Sanguosha->findChild<const Card *>(skillName);
 
-        if (Sanguosha->getSkill(skillName) && !card && player) {
+        if (player && !card) {
             QString general_name = player->getGeneralName();
-            if (Sanguosha->getGeneral(general_name)) {
+			const General *general = Sanguosha->getGeneral(general_name);
+            if (general&&general->hasSkill(skillName)) {
                 int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
                 if (skin_index > 0) {
                     QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
@@ -481,7 +482,6 @@ void RoomScene::handleGameEvent(const QVariant &args)
                             if (Sanguosha->removeNumberInQString(_file) == skillName)
                                 broadcast_files << file;
                         }
-
                         QString broadcast_file;
                         if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
                             broadcast_file = skillName + QString::number(type) + ".ogg";
@@ -503,47 +503,48 @@ void RoomScene::handleGameEvent(const QVariant &args)
                 }
             }
 
-            if (player->getGeneral2() && Sanguosha->getGeneral(player->getGeneral2Name())) {
+            if (player->getGeneral2()) {
                 general_name = player->getGeneral2Name();
-                int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-                if (skin_index > 0) {
-                    QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
-                    if (QFile::exists(heroskin)) {
-                        QDir dir(heroskin);
-                        QStringList oggs;
-                        oggs << "*.ogg";
-                        QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
-                        QStringList broadcast_files;
-                        QString ogg = ".ogg";
-                        foreach (QString file, files) {
-                            QString _file = file;
-                            if (_file.endsWith(".ogg"))
-                                _file.chop(ogg.length());
-                            if (Sanguosha->removeNumberInQString(_file) == skillName)
-                                broadcast_files << file;
-                        }
-
-                        QString broadcast_file;
-                        if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
-                            broadcast_file = skillName + QString::number(type) + ".ogg";
-                        if (broadcast_file.isEmpty()) {
-                            if (type < 0)
-                                broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-                            else {
-                                if (type > broadcast_files.length())
-                                    broadcast_file = broadcast_files.last();
-                                else
-                                   broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-                            }
-                        }
-                        if (!broadcast_file.isEmpty()) {
-                            Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
-                            break;
-                        }
-                    }
+				const General *general = Sanguosha->getGeneral(general_name);
+				if (general&&general->hasSkill(skillName)) {
+					int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+					if (skin_index > 0) {
+						QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+						if (QFile::exists(heroskin)) {
+							QDir dir(heroskin);
+							QStringList oggs;
+							oggs << "*.ogg";
+							QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
+							QStringList broadcast_files;
+							QString ogg = ".ogg";
+							foreach (QString file, files) {
+								QString _file = file;
+								if (_file.endsWith(".ogg"))
+									_file.chop(ogg.length());
+								if (Sanguosha->removeNumberInQString(_file) == skillName)
+									broadcast_files << file;
+							}
+							QString broadcast_file;
+							if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
+								broadcast_file = skillName + QString::number(type) + ".ogg";
+							if (broadcast_file.isEmpty()) {
+								if (type < 0)
+									broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
+								else {
+									if (type > broadcast_files.length())
+										broadcast_file = broadcast_files.last();
+									else
+									broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
+								}
+							}
+							if (!broadcast_file.isEmpty()) {
+								Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
+								break;
+							}
+						}
+					}
                 }
             }
-
         }
 
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(skillName, category, type));
@@ -3266,20 +3267,18 @@ void RoomScene::onGameOver()
 
     bool victory = Self->property("win").toBool();
 #ifdef AUDIO_SUPPORT
-    QString win_effect;
+    QString win_effect = "audio/system/lose.ogg";
     if (victory) {
-        win_effect = "win";
+        win_effect = "audio/system/win.ogg";
         foreach (const Player *player, ClientInstance->getPlayers()) {
-            if (player->property("win").toBool() && player->getGeneralName().contains("caocao")) {
+            if (player->isAlive()&&player->property("win").toBool()&&QFile::exists("audio/win/"+player->getGeneralName()+".ogg")) {
                 Audio::stop();
-                win_effect = "win-cc";
+				Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg");
                 break;
             }
         }
-    } else
-        win_effect = "lose";
-
-    Sanguosha->playSystemAudioEffect(win_effect);
+    }
+    Sanguosha->playAudioEffect(win_effect);
 #endif
     QDialog *dialog = new QDialog(main_window);
     dialog->resize(800, 600);

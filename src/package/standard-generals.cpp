@@ -2282,7 +2282,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target;
+        return target != NULL;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

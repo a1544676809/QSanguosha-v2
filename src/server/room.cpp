@@ -32,7 +32,7 @@ Room::Room(QObject *parent, const QString &mode)
     m_drawPile(&pile1), m_discardPile(&pile2),
     game_started(false), game_finished(false), game_paused(false), L(NULL), thread(NULL),
     thread_3v3(NULL), thread_xmode(NULL), thread_1v1(NULL), _m_semRaceRequest(0), _m_semRoomMutex(1),
-    _m_raceStarted(false), provided(NULL),has_provided(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
+    _m_raceStarted(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
 {
     static int s_global_room_id = 0;
     _m_Id = s_global_room_id++;
@@ -92,6 +92,7 @@ ServerPlayer *Room::getCurrent() const
 void Room::setCurrent(ServerPlayer *current)
 {
     this->current = current;
+	Sanguosha->setCurrent(current);
 }
 
 int Room::alivePlayerCount() const
@@ -722,6 +723,8 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 					if (vsSkill) attachSkillToPlayer(player,equip_name);
+					const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+					if (trigger_skill) thread->addTriggerSkill(trigger_skill);
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
@@ -1517,7 +1520,10 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
     _m_roomState.setCurrentCardUsePattern(pattern);
-	
+    CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
+    if (method == Card::MethodResponse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
+    else if (method == Card::MethodUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
+    _m_roomState.setCurrentCardUseReason(reason);
     if ((method==Card::MethodUse||method==Card::MethodResponse)&&!isRetrial){
 		if (m_toCard){
 			CardUseStruct use = getTag("cardUseStruct"+m_toCard->toString()).value<CardUseStruct>();
@@ -1525,22 +1531,17 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				return NULL;
 		}
 		QStringList asked;
-		asked << pattern << prompt;
+		asked << pattern << prompt << (method==Card::MethodUse?"use":"response");
 		QVariant asked_data = QVariant::fromValue(asked);
         thread->trigger(CardAsked, this, player, asked_data);
 	}
-	
-    CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
-    if (method == Card::MethodResponse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
-    else if (method == Card::MethodUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
-    _m_roomState.setCurrentCardUseReason(reason);
-	
 	int n = 0;
     const Card *card = NULL;
 	while (!card && n < 9 && player->isAlive()) {
-		if (has_provided) {
-			card = provided;
-			has_provided = false;
+		CardUseStruct use = getTag("provided").value<CardUseStruct>();
+		if (use.card) {
+			card = use.card;
+			tag.remove("provided");
 		} else {
 			AI *ai = player->getAI();
 			if (ai) {
@@ -1623,10 +1624,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				sendLog(log);
 				if (player->hasSkill(card->getSkillName()))
 					notifySkillInvoked(player, card->getSkillName());
-				if (card->isKindOf("Slash"))
-					setEmotion(player, "killer");
-				else
-					setEmotion(player, card->objectName());
+				setEmotion(player, card->objectName());
 				if (card->hasFlag("JINGYIN"))
 					card->setFlags("-JINGYIN");
 				else if (card->hasFlag("YUANBEN")) {
@@ -1703,27 +1701,38 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 			return CardUseStruct();
 	}
 	int n = 0;
+	QStringList asked;
+	asked << pattern << prompt << "use";
+	QVariant asked_data = QVariant::fromValue(asked);
+    thread->trigger(CardAsked, this, player, asked_data);
 	while (n < 9 && player->isAlive()) {
 		CardUseStruct card_use;
 		card_use.from = player;
 		card_use.whocard = whocard;
 		card_use.who = who;
-		AI *ai = player->getAI();
-		if (ai) {
-			QString answer = ai->askForUseCard(pattern, prompt, method);
-			if (answer != ".") {
-				card_use.parse(answer, this);
-				thread->delay();
-			}
+		CardUseStruct use = getTag("provided").value<CardUseStruct>();
+		if (use.card) {
+			card_use.card = use.card;
+			card_use.to = use.to;
+			tag.remove("provided");
 		} else {
-			JsonArray ask_str;
-			ask_str << pattern;
-			ask_str << prompt;
-			ask_str << int(method);
-			ask_str << notice_index;
-			if (doRequest(player, S_COMMAND_RESPONSE_CARD, ask_str, true)) {
-				const QVariant &clientReply = player->getClientReply();
-				if (!clientReply.isNull()) card_use.tryParse(clientReply, this);
+			AI *ai = player->getAI();
+			if (ai) {
+				QString answer = ai->askForUseCard(pattern, prompt, method);
+				if (answer != ".") {
+					card_use.parse(answer, this);
+					thread->delay();
+				}
+			} else {
+				JsonArray ask_str;
+				ask_str << pattern;
+				ask_str << prompt;
+				ask_str << int(method);
+				ask_str << notice_index;
+				if (doRequest(player, S_COMMAND_RESPONSE_CARD, ask_str, true)) {
+					const QVariant &clientReply = player->getClientReply();
+					if (!clientReply.isNull()) card_use.tryParse(clientReply, this);
+				}
 			}
 		}
 		if (card_use.card && card_use.isValid(pattern)) {
@@ -2480,6 +2489,8 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 					if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+					const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+					if (trigger_skill) thread->addTriggerSkill(trigger_skill);
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
@@ -3876,9 +3887,9 @@ void Room::processResponse(ServerPlayer *player, const Packet *packet)
 
 bool Room::useCard(const CardUseStruct &use, bool add_history)
 {
+    QList<int> ids;
     CardUseStruct card_use = use;
     card_use.m_addHistory = false;
-    QList<int> ids;
     if (card_use.card->isVirtualCard()) ids = card_use.card->getSubcards();
     else ids << card_use.card->getId();
     card_use.m_isHandcard = !ids.isEmpty();
@@ -5574,6 +5585,8 @@ void Room::preparePlayers()
 					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 						const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 						if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+						const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+						if (trigger_skill) player->acquireSkill(equip_name);
 					}
 				}
 			}
@@ -5585,6 +5598,8 @@ void Room::preparePlayers()
 						foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 							const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 							if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+							const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+							if (trigger_skill) player->acquireSkill(equip_name);
 						}
 					}
 				}
@@ -5613,8 +5628,7 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill)
-						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
 				}
 			}
        }
@@ -5647,8 +5661,7 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill)
-						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
 				}
 			}
         }
@@ -5796,6 +5809,8 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 			if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+			const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+			if (trigger_skill) thread->addTriggerSkill(trigger_skill);
 		}
 	}
     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
@@ -7134,10 +7149,12 @@ void Room::clearAG(ServerPlayer *player)
         doBroadcastNotify(S_COMMAND_CLEAR_AMAZING_GRACE, QVariant());
 }
 
-void Room::provide(const Card *card)
+void Room::provide(const Card *card, QList<ServerPlayer *> tos)
 {
-    provided = card;
-	has_provided = true;
+    CardUseStruct use;
+	use.card = card;
+	use.to = tos;
+	setTag("provided", QVariant::fromValue(use));
 }
 
 QList<ServerPlayer *> Room::getLieges(const QString &kingdom, ServerPlayer *lord) const
@@ -7929,7 +7946,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
             const Card *card = Sanguosha->getCard(id);
             QStringList info;
             info << "CardInformationHelper" << card->getSuitString() << QString::number(card->getNumber());
-            setCardFlag(card, info.join("???"));
+            setCardFlag(card, info.join("|"));
         }
 
         move = CardsMoveStruct(cards, owner, player, place, Player::PlaceSpecial,
@@ -7940,7 +7957,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         foreach (int id, cards) {
             const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
-                if (!flag.startsWith("CardInformationHelper???")) continue;
+                if (!flag.startsWith("CardInformationHelper|")) continue;
                 setCardFlag(card, "-" + flag);
             }
         }

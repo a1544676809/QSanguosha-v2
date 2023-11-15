@@ -284,13 +284,10 @@ void CardUseStruct::parse(const QString &str, Room *room)
 
     card = Card::Parse(words.at(0));
 
-    QString target_str = ".";
-    if (words.length() == 2 && !words.at(1).isEmpty())
-        target_str = words.at(1);
-    if (target_str != ".") {
-        foreach(const QString &target_name, target_str.split("+"))
+    if (words.length() == 2 && !words.at(1).isEmpty()){
+        foreach(const QString &target_name, words.at(1).split("+"))
             to << room->findChild<ServerPlayer *>(target_name);
-    }
+	}
 }
 
 QString EventTriplet::toString() const
@@ -775,11 +772,9 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 
 void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 {
-    if (skill == NULL || skillSet.contains(skill->objectName()))
+    if (!skill || skillSet.contains(skill))
         return;
-
-    skillSet << skill->objectName();
-	
+    skillSet << skill;
 	QList<ServerPlayer *> players = room->getAllPlayers(true);
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
         QList<const TriggerSkill *> &table = skill_table[triggerEvent];
@@ -800,7 +795,6 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
         }
         qStableSort(table.begin(), table.end(), CompareByPriority);
     }
-
     if (skill->isVisible()) {
         foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill->objectName())) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);

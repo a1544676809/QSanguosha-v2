@@ -79,20 +79,18 @@ int Card::getEffectiveId() const
 int Card::getNumber() const
 {
     foreach (QString flag, getFlags()) {
-        if (!flag.startsWith("CardInformationHelper")) continue;
-        QStringList info = flag.split("???");
+        if (!flag.startsWith("CardInformationHelper|")) continue;
+        QStringList info = flag.split("|");
         if (info.length() != 3) continue;
         return info.last().toInt();
     }
-
-    if (m_number > 0) return m_number;
     if (isVirtualCard()) {
         if (subcardsLength() == 1)
             return Sanguosha->getCard(subcards.first())->getNumber();
         else
             return 0;
-    } else
-        return m_number;
+    }
+	return m_number;
 }
 
 void Card::setNumber(int number)
@@ -117,8 +115,8 @@ QString Card::getNumberString() const
 Card::Suit Card::getSuit() const
 {
     foreach (QString flag, getFlags()) {
-        if (!flag.startsWith("CardInformationHelper")) continue;
-        QStringList info = flag.split("???");
+        if (!flag.startsWith("CardInformationHelper|")) continue;
+        QStringList info = flag.split("|");
         if (info.length() != 3) continue;
         QString suit_str = info.at(1);
 
@@ -130,9 +128,6 @@ Card::Suit Card::getSuit() const
         if (suit_str == "no_suit_red") return NoSuitRed;
         return NoSuit;
     }
-
-    if (m_suit != NoSuit && m_suit != SuitToBeDecided)
-        return m_suit;
     if (isVirtualCard()) {
         if (subcardsLength() == 0)
             return NoSuit;
@@ -149,8 +144,8 @@ Card::Suit Card::getSuit() const
             }
             return (color == Red) ? NoSuitRed : NoSuitBlack;
         }
-    } else
-        return m_suit;
+    }
+	return m_suit;
 }
 
 void Card::setSuit(Suit suit)
@@ -195,7 +190,7 @@ QString Card::getColorString() const
 
 bool Card::hasSuit() const
 {
-    return getSuit() == Spade || getSuit() == Heart || getSuit() == Club || getSuit() == Diamond;
+    return getSuit() <= 3;
 }
 
 bool Card::isEquipped() const

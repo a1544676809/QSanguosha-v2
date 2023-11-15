@@ -6966,7 +6966,7 @@ public:
 
         QList<int> ids = player->handCards();
         int n = room->askForyiji(player, ids, objectName()).length();
-        if (n <= 0 || player->isDead()) return false;
+        if (player->isDead()) return false;
 
         n = qMin(n, 5);
         if (room->changeMaxHpForAwakenSkill(player, n, objectName())) {

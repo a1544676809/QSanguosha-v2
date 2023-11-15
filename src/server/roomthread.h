@@ -70,7 +70,7 @@ private:
     QString order;
 
     QList<const TriggerSkill *> skill_table[NumOfEvents];
-    QSet<QString> skillSet;
+    QList<const TriggerSkill *> skillSet;
 
     QList<EventTriplet> event_stack;
 };

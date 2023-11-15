@@ -874,10 +874,9 @@ void MTZhilieCard::onEffect(const CardEffectStruct &effect) const
     if (usecard) {
         usecard->setSkillName("_mtzhilie");
         usecard->deleteLater();
+		if ((usecard->isKindOf("BasicCard")||usecard->isNDTrick())&&from->canUse(usecard, to, true))
+			choices << "use=" + to->objectName() + "=" + show->objectName();
     }
-
-    if (usecard && from->canUse(usecard, to, true))
-        choices << "use=" + to->objectName() + "=" + show->objectName();
 
     choices << "cancel";
 

@@ -20,8 +20,7 @@ GameRule::GameRule(QObject *)
     events << GameReady << TurnStart << EventPhaseStart
         << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
         << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffect << CardEffected
-        //<< PreCardResponded
-		<< CardResponded
+        << PreCardResponded << CardResponded
         << TrickCardCanceling
         << HpChanged
         << EventLoseSkill << EventAcquireSkill
@@ -455,9 +454,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 				player->tag["Suijiyingbian"] = QVariant::fromValue(card_use.card->objectName());
 			}
-			if (!QFile::exists("image/system/emotion/"+card_use.card->objectName()+"/0.png")
-				&&QFile::exists("image/system/emotion/wujie/"+card_use.card->objectName()+"/0.png"))
-				room->setEmotion(player, "wujie/"+card_use.card->objectName());
+			if (QFile::exists("image/system/emotion/"+card_use.card->objectName()+"/0.png"))
+				room->setEmotion(player, card_use.card->objectName());
         }
         break;
     }
@@ -723,24 +721,24 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (use.card->isKindOf("Slash"))
             use.from->tag.remove("Jink_" + use.card->toString());
         break;
-    }/*
+    }
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (!resp.m_isRetrial) {
-			if (resp.m_card->objectName()=="slash")
-				room->setEmotion(player, "killer");
-			else
-				room->setEmotion(player, resp.m_card->objectName());
-			if (resp.m_card->hasFlag("JINGYIN"))
-                resp.m_card->setFlags("-JINGYIN");
-            else if (resp.m_card->hasFlag("YUANBEN")) {
-                resp.m_card->setFlags("-YUANBEN");
-                player->broadcastSkillInvoke(resp.m_card->objectName());
-            } else
-                player->broadcastSkillInvoke(resp.m_card);
-        }
+		if (player->getPhase()!=Player::NotActive&&resp.m_card->getSkillName()!="suijiyingbian"
+			&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
+			foreach (const Card *c, player->getHandcards()) {
+				if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
+					Card *clone = Sanguosha->cloneCard(resp.m_card->objectName(),c->getSuit(),c->getNumber());
+					clone->setSkillName("suijiyingbian");
+					WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
+					w_card->takeOver(clone);
+					room->notifyUpdateCard(player,c->getId(),w_card);
+				}
+			}
+			player->tag["Suijiyingbian"] = QVariant::fromValue(resp.m_card->objectName());
+		}
         break;
-    }*/
+    }
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
         if (resp.m_isUse && !resp.m_card->isVirtualCard() && resp.m_card->getTypeId()>0 && resp.m_card->getSkillName().isEmpty()) {
@@ -1007,6 +1005,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					LogMessage log;
 					log.type = "#IronChainDamage";
 					log.from = chained_player;
+					log.arg = QString::number(damage.damage);
 					room->sendLog(log);
 
 					DamageStruct chain_damage = damage;

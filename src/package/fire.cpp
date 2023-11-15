@@ -396,6 +396,7 @@ public:
     Huoji() : OneCardViewAsSkill("huoji")
     {
         filter_pattern = ".|red|.|hand";
+        //response_pattern = "fire_attack";
         response_or_use = true;
     }
 
@@ -563,10 +564,10 @@ FirePackage::FirePackage()
     pangtong->addSkill(new Niepan);
 
     General *wolong = new General(this, "wolong", "shu", 3); // SHU 011
-    wolong->addSkill(new Huoji);
-    wolong->addSkill(new Kanpo);
     wolong->addSkill(new Bazhen);
     wolong->addSkill(new BazhenTrigger);
+    wolong->addSkill(new Huoji);
+    wolong->addSkill(new Kanpo);
     related_skills.insertMulti("bazhen", "#bazhen");
 
     General *taishici = new General(this, "taishici", "wu"); // WU 012

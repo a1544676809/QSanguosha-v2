@@ -84,7 +84,7 @@ void Analeptic::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 void Analeptic::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-    room->setEmotion(effect.to, "analeptic");
+    //room->setEmotion(effect.to, "analeptic");
 
     if (effect.to->hasFlag("Global_Dying") && Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
         room->recover(effect.to, RecoverStruct(effect.from, this));

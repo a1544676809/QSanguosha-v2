@@ -359,6 +359,16 @@ void Engine::addTranslationEntry(const char *key, const char *value)
 	translations.insert(key, QString::fromUtf8(value));
 }
 
+void Engine::setCurrent(Player *player)
+{
+    current_player = player;
+}
+
+Player *Engine::getCurrent() const
+{
+    return current_player;
+}
+
 Engine::~Engine()
 {
     lua_close(lua);

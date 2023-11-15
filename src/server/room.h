@@ -124,7 +124,7 @@ public:
     void fillAG(const QList<int> &card_ids, ServerPlayer *who = NULL, const QList<int> &disabled_ids = QList<int>());
     void takeAG(ServerPlayer *player, int card_id, bool move_cards = true, QList<ServerPlayer *> to_notify = QList<ServerPlayer *>());
     void clearAG(ServerPlayer *player = NULL);
-    void provide(const Card *card);
+    void provide(const Card *card, QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     QList<ServerPlayer *> getLieges(const QString &kingdom, ServerPlayer *lord) const;
     void sendLog(const LogMessage &log, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void sendLog(const LogMessage &log, ServerPlayer *player);
@@ -626,9 +626,6 @@ private:
 
     QMap<int, Player::Place> place_map;
     QMap<int, ServerPlayer *> owner_map;
-
-    const Card *provided;
-    bool has_provided;
 
     QVariantMap tag;
     const Scenario *scenario;

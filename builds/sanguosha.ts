@@ -791,12 +791,12 @@
     <message>
         <location filename="../src/client/client.cpp" line="1527"/>
         <source>You are dying, please provide %1 peach(es)(or analeptic) to save yourself</source>
-        <translation>你处于濒死状态，请提供 %1 个【桃】（或【酒】）来自救</translation>
+        <translation>你处于濒死状态，请使用 %1 个【桃】或【酒】来自救</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1531"/>
         <source>%1 is dying, please provide %2 peach(es) to save him</source>
-        <translation>%1 处于濒死状态，请提供 %2 个【桃】来挽救该角色</translation>
+        <translation>%1 处于濒死状态，请使用 %2 个【桃】来挽救该角色</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1563"/>
@@ -918,7 +918,7 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="139"/>
         <source>Due to the effect of [%1], %from %4 %2 as %3</source>
-        <translation>由于“%1”的效果，%from 的 %2 被视为 %3 %4</translation>
+        <translation>由于“%1”效果，%from 的 %2 视为 %3 %4</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="141"/>
@@ -928,7 +928,7 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="143"/>
         <source>, target is %to</source>
-        <translation>，目标是 %to</translation>
+        <translation>，目标为 %to</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="182"/>

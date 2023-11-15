@@ -316,7 +316,7 @@ bool ViewAsSkill::isEnabledAtPlay(const Player *) const
 bool ViewAsSkill::isEnabledAtResponse(const Player *, const QString &pattern) const
 {
     if (!response_pattern.isEmpty())
-        return pattern == response_pattern;
+        return response_pattern.contains(pattern);//pattern == response_pattern;
     return false;
 }
 

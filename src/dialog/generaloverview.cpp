@@ -462,7 +462,6 @@ QString GeneralOverview::getIllustratorInfo(const QString &general_name)
 
 void GeneralOverview::addLines(const Skill *skill)
 {
-    QString skill_name = Sanguosha->translate(skill->objectName());
     QStringList sources = skill->getSources();
 
     bool use_hero_skin = false;
@@ -498,6 +497,7 @@ void GeneralOverview::addLines(const Skill *skill)
             }
         }
     }
+    QString skill_name = Sanguosha->translate(skill->objectName());
 
     if (sources.isEmpty()) {
         QCommandLinkButton *button = new QCommandLinkButton(skill_name);
@@ -615,7 +615,6 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         if (skill && skill->isVisible() && !skills.contains(skill)) skills << skill;
     }
 
-
     ui->skillTextEdit->clear();
 
     resetButtons();
@@ -623,38 +622,50 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
     foreach(const Skill *skill, skills)
         addLines(skill);
 
-    QString last_word = Sanguosha->translate("~" + general_name);
     QString hero_skin;
+    QString last_word = Sanguosha->translate("~" + general_name);
     int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+	QString death_audio = "audio/death/"+general_name+".ogg";
     if (skin_index > 0) {
         hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
         last_word = Sanguosha->translate(hero_skin);
+		death_audio = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
     }
     if (last_word.startsWith("~"))
         last_word = Sanguosha->translate("~" + general_name);
+	QString new_general_name = general_name;
     if (last_word.startsWith("~") && general_name.contains("_")) {
-        QString new_general_name = general_name.split("_").last();
+        new_general_name = general_name.split("_").last();
         skin_index = Config.value(QString("HeroSkin/%1").arg(new_general_name), 0).toInt();
         if (skin_index > 0) {
             hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
             last_word = Sanguosha->translate(hero_skin);
+			death_audio = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
         }
         if (last_word.startsWith("~"))
             last_word = Sanguosha->translate("~" + new_general_name);
     }
 
     if (!last_word.startsWith("~")) {
-        if (last_word == " ")
-            last_word = tr("Translation missing.");
+        if (last_word == " ") last_word = tr("Translation missing.");
         QCommandLinkButton *death_button = new QCommandLinkButton(tr("Death"), last_word);
         button_layout->addWidget(death_button);
 
-        connect(death_button, SIGNAL(clicked()), general, SLOT(lastWord()));
+        death_button->setObjectName(death_audio);
+        connect(death_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
 
         addCopyAction(death_button);
     }
+	if (QFile::exists("audio/win/"+general_name+".ogg")){
+		last_word = Sanguosha->translate("$" + general_name);
+        QCommandLinkButton *win_button = new QCommandLinkButton(tr("Victory"), last_word);
 
-    if (general_name.contains("caocao")) {
+        button_layout->addWidget(win_button);
+
+        win_button->setObjectName("audio/win/"+general_name+".ogg");
+        connect(win_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+        addCopyAction(win_button);
+	} else if (general_name.contains("caocao")) {
         QCommandLinkButton *win_button = new QCommandLinkButton(tr("Victory"),
             tr("Six dragons lead my chariot, "
             "I will ride the wind with the greatest speed."
@@ -664,7 +675,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         button_layout->addWidget(win_button);
         addCopyAction(win_button);
 
-        win_button->setObjectName("audio/system/win-cc.ogg");
+        win_button->setObjectName("audio/win/caocao.ogg");
         connect(win_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
     }
 

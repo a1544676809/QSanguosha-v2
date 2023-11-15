@@ -584,21 +584,21 @@ bool ServerPlayer::hasNullification() const
         if (Sanguosha->getCard(id)->objectName() == "nullification")
             return true;
     }
-
     foreach (const Skill *skill, getVisibleSkillList(true)) {
         if (!hasSkill(skill)) continue;
         if (skill->inherits("ViewAsSkill")) {
             const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(skill);
-            if (vsskill->isEnabledAtNullification(this)) return true;
+            //if (vsskill->isEnabledAtNullification(this)) return true;
+            if (vsskill->isEnabledAtResponse(this, "nullification")) return true;
         } else if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             if (trigger_skill && trigger_skill->getViewAsSkill()) {
                 const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(trigger_skill->getViewAsSkill());
-                if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
+                //if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
+                if (vsskill && vsskill->isEnabledAtResponse(this, "nullification")) return true;
             }
         }
     }
-
     return false;
 }
 
@@ -2059,3 +2059,27 @@ bool ServerPlayer::canWake(const QString &waked_skill_name)
 
     return true;
 }
+
+const Card *ServerPlayer::askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who, const Card *whocard, QString flag)
+{
+    CardUseStruct card_use = room->askForUseCardStruct(this, pattern, prompt, -1, Card::MethodUse, true, who, whocard, flag);
+	if (card_use.card) return card_use.card;
+    return NULL;
+}
+
+const Card *ServerPlayer::askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
+{
+    CardUseStruct card_use = room->askForUseCardStruct(this, pattern, prompt, -1, Card::MethodUse, addHistory, who, whocard, flag);
+	if (card_use.card) return card_use.card;
+    return NULL;
+}
+
+const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who, const Card *m_toCard)
+{
+    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), false, m_toCard);
+}
+const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who, bool isProvision, const Card *m_toCard)
+{
+    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), isProvision, m_toCard);
+}
+

@@ -29,6 +29,8 @@ public:
     ~Engine();
 
     void addTranslationEntry(const char *key, const char *value);
+    void setCurrent(Player *player);
+    Player *getCurrent() const;
     QString translate(const QString &to_translate) const;
     QString initialTranslate(const QString &to_translate) const;
     lua_State *getLuaState() const;
@@ -200,6 +202,8 @@ private:
     QStringList extra_default_lords;
     QStringList removed_default_lords;
     QStringList ZhinangCards;
+	Player *current_player;
+
 #ifdef LOGNETWORK
 signals:
 	void logNetworkMessage(QString);

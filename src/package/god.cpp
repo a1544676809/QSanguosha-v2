@@ -4063,11 +4063,12 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!player->hasSkill("xunshi")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard")||use.card->getSuit()<6) return false;
+        if (use.card->isKindOf("SkillCard")) return false;
 
         if (event == CardFinished) {
+			if (!player->hasFlag("xunshi"+use.card->toString())) return false;
+			player->setFlags("-xunshi"+use.card->toString());
             int mark = player->getMark("SkillDescriptionArg1_shencai");
             if (mark >= 5) return false;
             LogMessage log;
@@ -4077,14 +4078,17 @@ public:
             log.arg2 = "shencai";
             room->sendLog(log);
             room->addPlayerMark(player, "SkillDescriptionArg1_shencai", mark <= 0 ? 2 : 1);
+			mark = player->getMark("SkillDescriptionArg1_shencai");
+			player->setSkillDescriptionHash("shencai", "arg1", QString::number(mark));
             room->changeTranslation(player, "shencai", 1);
         } else {
+			if (use.card->getSuit()<6) return false;
             if (use.m_addHistory) {
                 use.m_addHistory = false;
                 data = QVariant::fromValue(use);
                 room->addPlayerHistory(player, use.card->getClassName(), -1);
             }
-
+			player->setFlags("xunshi"+use.card->toString());
             QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
             if (targets.isEmpty()) return false;
             QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, objectName(), 0, 999, "@xunshi-add:" + use.card->objectName());

@@ -693,6 +693,7 @@ return {
 	[":olzhengnan"] = "当其他角色死亡后，你可以摸三张牌，然后获得下列技能中的一个：“武圣”、“当先”、“制蛮”。",
 	
 	["tenyear_guansuo"] = "关索-十周年",
+	["&tenyear_guansuo"] = "关索",
 	["illustrator:tenyear_guansuo"] = "depp",
 	["tenyearzhengnan"] = "征南",
 	[":tenyearzhengnan"] = "<font color=\"green\"><b>每名角色限一次，</b></font>当一名角色进入濒死状态时，你可以回复1点体力且摸一张牌，然后选择获得下列技能中的一个：“武圣”、“当先”和“制蛮”（若技能都已拥有改为摸三张牌）。",

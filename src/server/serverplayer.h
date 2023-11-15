@@ -215,6 +215,10 @@ public:
 
     // static function
     static bool CompareByActionOrder(ServerPlayer *a, ServerPlayer *b);
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = QString());
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = QString());
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, const Card *m_toCard = NULL);
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, bool isProvision = false, const Card *m_toCard = NULL);
 
 protected:
     //Synchronization helpers

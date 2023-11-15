@@ -1781,13 +1781,17 @@ class NosLeiji : public TriggerSkill
 public:
     NosLeiji() : TriggerSkill("nosleiji")
     {
-        events << CardResponded;
+        events << CardResponded << CardUsed;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangjiao, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *zhangjiao, QVariant &data) const
     {
-        const Card *card_star = data.value<CardResponseStruct>().m_card;
-        if (card_star->isKindOf("Jink")) {
+        const Card *jink = NULL;
+        if (triggerEvent == CardUsed)
+            jink = data.value<CardUseStruct>().card;
+        else
+            jink = data.value<CardResponseStruct>().m_card;
+        if (jink && jink->isKindOf("Jink")) {
             ServerPlayer *target = room->askForPlayerChosen(zhangjiao, room->getAlivePlayers(), objectName(), "leiji-invoke", true, true);
             if (target) {
                 room->broadcastSkillInvoke("nosleiji");

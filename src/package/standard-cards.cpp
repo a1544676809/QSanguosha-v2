@@ -201,19 +201,19 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
         use.from->setFlags("-Global_MoreSlashInOneTurn");
         room->setEmotion(use.from, "weapon/crossbow");
         room->notifySkillInvoked(use.from, "crossbow");
-    }
+    }/*
     if (use.card->isKindOf("ThunderSlash"))
         room->setEmotion(use.from, "thunder_slash");
     else if (use.card->isKindOf("FireSlash"))
-        room->setEmotion(use.from, "fire_slash");/*
+        room->setEmotion(use.from, "fire_slash");
     else if (use.card->isKindOf("IceSlash"))
-        room->setEmotion(use.from, "ice_slash");*/
+        room->setEmotion(use.from, "ice_slash");
     else if (use.card->isRed())
         room->setEmotion(use.from, "slash_red");
     else if (use.card->isBlack())
         room->setEmotion(use.from, "slash_black");
     else
-        room->setEmotion(use.from, "killer");
+        room->setEmotion(use.from, "killer");*/
 
     if (use.from->getMark("drank") > 0) {
         room->setCardFlag(use.card, "drank");
@@ -350,11 +350,12 @@ QString Jink::getSubtype() const
     return "defense_card";
 }
 
+/*
 void Jink::onUse(Room *room, const CardUseStruct &card_use) const
 {
     room->setEmotion(card_use.from, "jink");
     BasicCard::onUse(room, card_use);
-}
+}*/
 
 bool Jink::isAvailable(const Player *) const
 {
@@ -384,7 +385,7 @@ void Peach::onUse(Room *room, const CardUseStruct &card_use) const
 void Peach::onEffect(const CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-    room->setEmotion(effect.from, "peach");
+    //room->setEmotion(effect.from, "peach");
     room->recover(effect.to, RecoverStruct(effect.from, this));
 }
 
@@ -738,7 +739,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         QString asked = data.toStringList().first();
-        if (asked.startsWith("jink") && room->askForSkillInvoke(player, "eight_diagram")) {
+        if (asked.contains("jink") && room->askForSkillInvoke(player, "eight_diagram")) {
 			int armor_id = -1;
 			if (player->getArmor() && player->getArmor()->objectName() == objectName()) {
 				armor_id = player->getArmor()->getId();
@@ -1055,8 +1056,8 @@ void Duel::onEffect(const CardEffectStruct &effect) const
     ServerPlayer *second = effect.from;
     Room *room = first->getRoom();
 
-    room->setEmotion(first, "duel");
-    room->setEmotion(second, "duel");
+    room->setEmotion(first, "duel-pk");
+    room->setEmotion(second, "duel-pk");
 
     //if (!effect.no_respond) {  // && !effect.no_offset) {
         forever{
