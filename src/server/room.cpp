@@ -3470,26 +3470,28 @@ void Room::run()
     } else
         doBroadcastNotify(S_COMMAND_START_IN_X_SECONDS, QVariant(0));
 
-    if (scenario && !scenario->generalSelection())
-		startGame();
-	else if (mode == "06_3v3") {
+    if (scenario && !scenario->generalSelection()){
+	} else if (mode == "06_3v3") {
         thread_3v3 = new RoomThread3v3(this);
         thread_3v3->start();
 
         connect(thread_3v3, SIGNAL(finished()), this, SLOT(startGame()));
         connect(thread_3v3, SIGNAL(finished()), thread_3v3, SLOT(deleteLater()));
+		return;
     } else if (mode == "06_XMode") {
         thread_xmode = new RoomThreadXMode(this);
         thread_xmode->start();
 
         connect(thread_xmode, SIGNAL(finished()), this, SLOT(startGame()));
         connect(thread_xmode, SIGNAL(finished()), thread_xmode, SLOT(deleteLater()));
+		return;
     } else if (mode == "02_1v1") {
         thread_1v1 = new RoomThread1v1(this);
         thread_1v1->start();
 
         connect(thread_1v1, SIGNAL(finished()), this, SLOT(startGame()));
         connect(thread_1v1, SIGNAL(finished()), thread_1v1, SLOT(deleteLater()));
+		return;
     } else if (mode == "04_1v3") {
         ServerPlayer *lord = m_players.first();
         setPlayerProperty(lord, "general", "shenlvbu1");
@@ -3502,12 +3504,10 @@ void Room::run()
                 QString pack_name = gen_name.mid(8);
                 const Package *pack = Sanguosha->findChild<const Package *>(pack_name);
                 if (pack) {
-                    foreach(const General *general, pack->findChildren<const General *>())
-                    {
-                        if (general->isTotallyHidden())
+                    foreach(const General *general, pack->findChildren<const General *>()) {
+                        if (general->isTotallyHidden()||names.contains(general->objectName()))
                             continue;
-                        if (!names.contains(general->objectName()))
-                            names << general->objectName();
+                        names << general->objectName();
                     }
                 }
             } else if (!names.contains(gen_name)) {
@@ -3526,8 +3526,6 @@ void Room::run()
             setPlayerProperty(player, "general", name);
             names.removeOne(name);
         }
-
-        startGame();
     } else if (mode == "04_boss") {
         ServerPlayer *lord = m_players.first();
         QStringList boss_lv_1 = Config.BossGenerals.first().split("+");
@@ -3542,7 +3540,6 @@ void Room::run()
         QList<ServerPlayer *> players = m_players;
         players.removeOne(lord);
         chooseGenerals(players);
-        startGame();
     } else if (mode == "06_ol") {
         QStringList gui_list;
         gui_list << "hundun" << "qiongqi" << "taowu" << "taotie";
@@ -3554,32 +3551,31 @@ void Room::run()
                 setPlayerProperty(player, "general", general);
             }
         }
-        QStringList god_list;
         QStringList list;
-        list << "shenguanyu" << "shenzhugeliang" << "shenlvbu" << "shenlvmeng" << "shencaocao" << "shenzhouyu" << "shensimayi" << "shenzhaoyun";
+        foreach (QString god, Sanguosha->getLimitedGeneralNames("god")) {
+			if (god.startsWith("shen")) list << god;
+		}
+        QStringList god_list;
         for (int i = 0; i < Config.value("fuck_god_spinbox", 3).toInt(); ++i) {
             QString god = list.at(qrand()%list.length());
             list.removeOne(god);
             god_list << god;
         }
         foreach (ServerPlayer *player, m_players) {
-            QStringList now_list;
             if (player->getRole() == "rebel") {
-                now_list = Sanguosha->getRandomGenerals(5);
-                foreach (const QString &name, god_list)
-                    now_list << name;
-                QString general = askForGeneral(player, now_list);
+				list = Sanguosha->getRandomGenerals(5);
+                list << god_list;
+                QString general = askForGeneral(player, list);
                 setPlayerProperty(player, "general", general);
                 if (god_list.contains(general))
                     god_list.removeOne(general);
             }
         }
-        startGame();
     } else if (mode == "05_ol") {
         QStringList jiang_list;
         QStringList bing_list;
-        jiang_list << "boss_zhangji" << "fanchou" << "niufudongxie" << "dongyue" << "lijue" << "guosi";
-        bing_list << "longxiang" << "huben" << "fengyao" << "baolve" << "feixiong_right" << "feixiong_right";
+        jiang_list << "godlai_zhangji" << "godlai_fanchou" << "godlai_niufudongxie" << "godlai_dongyue" << "godlai_lijue" << "godlai_guosi";
+        bing_list << "godlai_longxiang" << "godlai_huben" << "godlai_fengyao" << "godlai_baolve" << "godlai_feixiong_right" << "godlai_feixiong_right";
         foreach (ServerPlayer *player, m_players) {
             if (player->isLord()) {
                 QString jiang = askForGeneral(player, jiang_list);
@@ -3588,8 +3584,8 @@ void Room::run()
                 foreach (ServerPlayer *p, m_players) {
                     if (p->getRole() == "loyalist") {
                         setPlayerProperty(p, "general", bing);
-                        if (bing == "feixiong_right")
-                            bing = "feixiong_left";
+                        if (bing == "godlai_feixiong_right")
+                            bing = "godlai_feixiong_left";
                     }
                 }
             }
@@ -3600,7 +3596,6 @@ void Room::run()
                 setPlayerProperty(player, "general", general);
             }
         }
-        startGame();
     } else if (mode == "08_defense") {
         QStringList type_list;
         type_list << "machine" << "general" << "soul" << "general"
@@ -3608,11 +3603,9 @@ void Room::run()
         for (int i = 0; i < 8; i++)
             setPlayerProperty(m_players.at(i), "jiange_defense_type", type_list.at(i));
         chooseGeneralsOfJianGeDefenseMode();
-        startGame();
-    } else {
+    } else
         chooseGenerals();
-        startGame();
-    }
+	startGame();
 }
 
 void Room::assignRoles()

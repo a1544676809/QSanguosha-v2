@@ -743,6 +743,28 @@ public:
     }
 };
 
+class FutaiLimit : public CardLimitSkill
+{
+public:
+    FutaiLimit() : CardLimitSkill("#futai-limit")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "use";
+    }
+
+    QString limitPattern(const Player *target) const
+    {		
+		foreach (const Player *p, target->getAliveSiblings()) {
+			if (p->getPhase() == Player::NotActive && p->hasSkill("futai"))
+				return "Peach";
+		}
+		return QString();
+    }
+};
+
 class Yandu : public TriggerSkill
 {
 public:
@@ -840,7 +862,6 @@ public:
             if (damage.nature == DamageStruct::Fire) {
                 room->sendCompulsoryTriggerLog(player, objectName());
                 room->broadcastSkillInvoke(objectName());
-                room->notifySkillInvoked(player, objectName());
                 LogMessage log;
                 log.type = "#nitai";
                 log.from = damage.to;
@@ -872,7 +893,7 @@ public:
             bool can_invoke = false;
             if (!target->isCardLimited(aa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                    if (!room->isProhibited(target, p, aa)) {
+                    if (!target->isProhibited(p, aa)) {
                         can_invoke = true;
                         break;
                     }
@@ -891,7 +912,7 @@ public:
             bool can_invoke = false;
             if (!target->isCardLimited(sa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                    if (!room->isProhibited(target, p, sa)) {
+                    if (!target->isProhibited(p, sa)) {
                         can_invoke = true;
                         break;
                     }
@@ -1053,7 +1074,7 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
         CardUseStruct use = data.value<CardUseStruct>();
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-            if (TriggerSkill::triggerable(p) && use.from && use.from != p && use.card && use.to.contains(p) && !use.card->isKindOf("Jink"))
+            if (TriggerSkill::triggerable(p) && use.from && use.from != p && use.card && use.to.contains(p))
                 room->askForUseSlashTo(p, player, QString("@fangong-slash:%1:%2").arg(p->objectName()).arg(player->objectName()), false);
         }
         return false;
@@ -1094,7 +1115,6 @@ public:
         return false;
     }
 };
-
 
 class BossTunjun : public TriggerSkill
 {
@@ -1165,7 +1185,7 @@ KuangxiCard::KuangxiCard() {
 }
 
 bool KuangxiCard::targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const{
-     return Self != to_select;
+    return Self != to_select;
 }
 
 void KuangxiCard::onEffect(const CardEffectStruct &effect) const{
@@ -1413,7 +1433,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash") || !use.card->isRed())
             return false;
-		room->notifySkillInvoked(player, objectName());
+		room->sendCompulsoryTriggerLog(player, objectName());
         QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
         int index = 0;
         foreach (ServerPlayer *p, use.to) {
@@ -1490,7 +1510,7 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature != DamageStruct::Fire) {
-			room->notifySkillInvoked(player, objectName());
+			room->sendCompulsoryTriggerLog(player, objectName());
             room->setEmotion(player, "armor/god_qin");
 			damage.nature = DamageStruct::Fire;
             data = QVariant::fromValue(damage);
@@ -1513,8 +1533,7 @@ public:
     virtual int getExtraTargetNum(const Player *from, const Card *) const{
         if (from->hasWeapon("god_halberd"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1527,14 +1546,14 @@ GodHalberd::GodHalberd(Suit suit, int number)
 class GodHalberdSkill: public WeaponSkill {
 public:
     GodHalberdSkill(): WeaponSkill("god_halberd") {
-        events << ConfirmDamage << DamageComplete;
+        events << ConfirmDamage << Damage;
     }
 
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash")) {
 			if (event == ConfirmDamage) {
-				room->notifySkillInvoked(player, objectName());
+				room->sendCompulsoryTriggerLog(player, objectName());
 				room->setEmotion(player, "armor/god_halberd");
 				++damage.damage;
 				data = QVariant::fromValue(damage);
@@ -1553,7 +1572,7 @@ public:
     }
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
-		room->notifySkillInvoked(player, objectName());
+		room->sendCompulsoryTriggerLog(player, objectName());
         room->setEmotion(player, "armor/god_hat");
         data = QVariant::fromValue(data.toInt() + 2);
         return false;
@@ -1588,18 +1607,18 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
 		if (event == TargetSpecified) {
 			if (use.card->isKindOf("Slash")) {
-				foreach (ServerPlayer *p, use.to.toSet()) {
+				foreach (ServerPlayer *p, use.to) {
 					if (p->getMark("Equips_of_Others_Nullified_to_You") == 0) {
-						room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", true);
+						room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", false);
 						p->addMark("god_sword"+use.card->toString());
 						p->addQinggangTag(use.card);
 					}
 				}
-				room->notifySkillInvoked(use.from, objectName());
+				room->sendCompulsoryTriggerLog(use.from, objectName());
 				room->setEmotion(use.from, "weapon/god_sword");
 			}
 		} else {
-			foreach (ServerPlayer *p, use.to.toSet()) {
+			foreach (ServerPlayer *p, use.to) {
 				if (p->getMark("god_sword"+use.card->toString())>0){
 					p->removeMark("god_sword"+use.card->toString());
 					room->removePlayerCardLimitation(p, "use,response", ".|.|.|hand$1");
@@ -1687,7 +1706,7 @@ BossModePackage::BossModePackage()
     chi->addSkill(new BossDidong);
     chi->addSkill(new BossShanbeng);
 
-    General *mei = new General(this, "boss_mei", "god", 5, true, true);
+    General *mei = new General(this, "boss_mei", "god", 5, false, true);
     mei->addSkill("bossguimei");
     mei->addSkill("nosenyuan");
     mei->addSkill(new BossBeiming);
@@ -1697,7 +1716,7 @@ BossModePackage::BossModePackage()
     wang->addSkill(new BossLuolei);
     wang->addSkill("huilei");
 
-    General *liang = new General(this, "boss_liang", "god", 5, true, true);
+    General *liang = new General(this, "boss_liang", "god", 5, false, true);
     liang->addSkill("bossguimei");
     liang->addSkill(new BossGuihuo);
     liang->addSkill(new BossMingbao);
@@ -1751,11 +1770,15 @@ GodlailailaiPackage::GodlailailaiPackage()
     hundun->addSkill(new WuzangZ);
     related_skills.insertMulti("wuzang", "#wuzang");
     hundun->addSkill(new Xiangde);
+    hundun->addRelateSkill("yinzei");
 
     General *qiongqi = new General(this, "qiongqi", "qun", 16, true, true);
     qiongqi->addSkill("xiongshou");
     qiongqi->addSkill(new Zhue);
     qiongqi->addSkill(new Futai);
+    qiongqi->addSkill(new FutaiLimit);
+    related_skills.insertMulti("futai", "#futai-limit");
+    qiongqi->addRelateSkill("yandu");
 
     General *taowu = new General(this, "taowu", "qun", 16, true, true);
     taowu->addSkill("xiongshou");
@@ -1763,11 +1786,13 @@ GodlailailaiPackage::GodlailailaiPackage()
     taowu->addSkill(new MingwanZ);
     related_skills.insertMulti("mingwan", "#mingwan");
     taowu->addSkill(new Nitai);
+    taowu->addRelateSkill("luanchang");
 
     General *taotie = new General(this, "taotie", "qun", 20, true, true);
     taotie->addSkill("xiongshou");
     taotie->addSkill(new Tanyu);
     taotie->addSkill(new Cangmu);
+    taotie->addRelateSkill("jicai");
 
     General *zhangji = new General(this, "godlai_zhangji", "qun", 4, true, true);
     zhangji->addSkill(new Mojun);
@@ -1815,7 +1840,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 
     addMetaObject<KuangxiCard>();
     skills << new Yinzei << new Yandu << new Luanchang << new Jicai << new Moqu;
-	
+
     QList<Card *> cards;
     QList<Card *> horses;
     horses << new DefensiveHorse(Card::Spade, 5);

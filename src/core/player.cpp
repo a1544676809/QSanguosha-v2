@@ -1208,9 +1208,7 @@ QString Player::getSkillDescription() const
 			if (general) basara_list.append(general->getVisibleSkillList());
         }
     }
-
     QStringList waked_skillList;
-    QString waked_skills_description;
     foreach (const Skill *skill, getVisibleSkillList()) {
         if (skill->isAttachedLordSkill() || basara_list.contains(skill))
             continue;
@@ -1218,32 +1216,24 @@ QString Player::getSkillDescription() const
         desc.replace("\n", "<br/>");
 		if (!hasSkill(skill)) desc = "<font color=\"#bab8ba\">"+desc+"</font>";
         description.append(QString("<b>%1</b>: %2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
-
-        foreach (QString sk_name, skill->getWakedSkills().split(",")) {
-			if (waked_skillList.contains(sk_name)) continue;
-			waked_skillList << sk_name;
-			QString new_desc;
-
-			const Skill *sk = Sanguosha->getSkill(sk_name);
-			if (sk) {
-				if (!sk->isVisible() || hasSkill(sk, true)) continue;
-				new_desc = sk->getDescription(this);
-			} else {
-				QString tran = Sanguosha->translate(":" + sk_name);
-				if (tran == ":" + sk_name) continue;
-				new_desc = tran;
-			}
-			if (new_desc.isEmpty()) continue;
-
-			new_desc.replace("\n", "<br/>");
-			new_desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>")
-					.arg(Sanguosha->translate(sk_name)).arg(new_desc);
-			waked_skills_description.append(new_desc);
-        }
+		waked_skillList << skill->getWakedSkills().split(",");
     }
-
-    description.append(waked_skills_description);
-
+	if (getGeneral()) waked_skillList << getGeneral()->getRelatedSkillNames();
+	if (getGeneral2()) waked_skillList << getGeneral2()->getRelatedSkillNames();
+	foreach (const QString sk_name, waked_skillList) {
+		const Skill *sk = Sanguosha->getSkill(sk_name);
+		QString new_desc = Sanguosha->translate(":"+sk_name);
+		if (sk) {
+			if (!sk->isVisible() || hasSkill(sk, true)) continue;
+			new_desc = sk->getDescription(this);
+		}
+		if (new_desc==":"+sk_name) continue;
+		new_desc.replace("\n", "<br/>");
+		new_desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>")
+			.arg(Sanguosha->translate(sk_name)).arg(new_desc);
+		if (description.contains(new_desc)) continue;
+		description.append(new_desc);
+	}
     if (description.isEmpty()) description = tr("No skills");
     return description;
 }

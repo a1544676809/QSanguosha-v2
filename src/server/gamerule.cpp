@@ -151,7 +151,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 if (kingdoms.length() > 1) {
                     kingdoms.removeOne("god");
                     room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
-                } else {
+                } else if (room->getMode() != "06_ol"){
                     if (general->getKingdom() == "god" && player->getGeneralName() != "anjiang"
                         && !player->getGeneralName().startsWith("boss_") && !room->getScenario())
                         room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
@@ -164,13 +164,21 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
 			if (room->getMode() == "06_ol") {
                 room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);
-					foreach (ServerPlayer *p, room->getPlayers()) {
-						foreach (int id, room->getDrawPile()) {
-							if ((Sanguosha->getCard(id)->objectName() == "god_horse" && p->getGeneralName() == "shencaocao") || (Sanguosha->getCard(id)->objectName() == "god_sword" && p->getGeneralName() == "shenzhaoyun") || (Sanguosha->getCard(id)->objectName() == "god_hat" && p->getGeneralName() == "shensimayi") || (Sanguosha->getCard(id)->objectName() == "god_diagram" && p->getGeneralName() == "shenzhugeliang") || (Sanguosha->getCard(id)->objectName() == "god_qin" && p->getGeneralName() == "shenzhouyu") || (Sanguosha->getCard(id)->objectName() == "god_pao" && p->getGeneralName() == "shenlvmeng") || (Sanguosha->getCard(id)->objectName() == "god_halberd" && p->getGeneralName() == "shenlvbu") || (Sanguosha->getCard(id)->objectName() == "god_blade" && p->getGeneralName() == "shenguanyu")) {
-								room->moveCardTo(Sanguosha->getCard(id), NULL, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
-							}
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					foreach (int id, room->getDrawPile()) {
+						const Card *c = Sanguosha->getCard(id);
+						if ((c->objectName() == "god_horse" && p->getGeneralName().endsWith("shencaocao"))
+							|| (c->objectName() == "god_sword" && p->getGeneralName().endsWith("shenzhaoyun"))
+							|| (c->objectName() == "god_hat" && p->getGeneralName().endsWith("shensimayi"))
+							|| (c->objectName() == "god_diagram" && p->getGeneralName().endsWith("shenzhugeliang"))
+							|| (c->objectName() == "god_qin" && p->getGeneralName().endsWith("shenzhouyu"))
+							|| (c->objectName() == "god_pao" && p->getGeneralName().endsWith("shenlvmeng"))
+							|| (c->objectName() == "god_halberd" && p->getGeneralName().endsWith("shenlvbu"))
+							|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
+							room->moveCardTo(c, NULL, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
 						}
-				}
+					}
+				}/*
 				int n = 1;
 				foreach (ServerPlayer *p, room->getPlayers()) {
 					Player *peo = (Player *)p;
@@ -191,10 +199,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						peo->setSeat(n);
 						++n;
 					}
-				}
+				}*/
 			}
 			if (room->getMode() == "05_ol") {
-                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);
+                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);/*
 				int n = 1;
 				foreach (ServerPlayer *p, room->getPlayers()) {
 					Player *peo = (Player *)p;
@@ -215,7 +223,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						peo->setSeat(n);
 						++n;
 					}
-				}
+				}*/
 			}
             room->setTag("FirstRound", true);
             bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
@@ -864,7 +872,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case HpChanged: {
 
         player->breakYinniState();
-
+		if (room->getMode()=="06_ol"&&player->isLord()&&player->getHp()<(player->getMaxHp()/2)&&!player->tag["BossWake"].toBool()){
+			player->tag["BossWake"] = true;
+            foreach (const QString skillName, player->getGeneral()->getRelatedSkillNames()) {
+                const Skill *skill = Sanguosha->getSkill(skillName);
+                if (skill && skill->isVisible())
+                    room->acquireSkill(player, skill, true, true, false);
+            }
+		}
         if (player->getHp() > 0)
             break;
         if (data.isNull() || data.canConvert<RecoverStruct>())
