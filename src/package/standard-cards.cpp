@@ -922,9 +922,8 @@ Collateral::Collateral(Card::Suit suit, int number)
 bool Collateral::isAvailable(const Player *player) const
 {
     foreach (const Player *p, player->getAliveSiblings()) {
-        if (p->getWeapon()) {
+        if (p->getWeapon())
 			return SingleTargetTrick::isAvailable(player);
-        }
     }
 	return false;
 }
@@ -1365,18 +1364,18 @@ public:
 
     int getCorrect(const Player *from, const Player *to) const
     {
+        const Card *hc = NULL;
         int oh_correct = 0, dh_correct = 0;
-        const Horse *horse = NULL;
         if (from->getMark("Equips_Nullified")<1&&from->getMark("OffensiveHorse_Nullified")<1) {
-            if (from->getOffensiveHorse()) {
-                horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
+            hc = from->getOffensiveHorse();
+			if (hc) {
+                const Horse *horse = qobject_cast<const Horse *>(hc->getRealCard());
                 oh_correct = qMin(horse->getCorrect(), oh_correct);
             }
             QStringList from_view_as_equips = from->property("View_As_Equips_List").toString().split("+");
 			foreach (const Skill *skill, from->getSkillList(false, false)) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-				if (!vaes) continue;
-				from_view_as_equips << vaes->viewAsEquip(from).split(",");
+				if (vaes) from_view_as_equips << vaes->viewAsEquip(from).split(",");
 			}
 			if (!from_view_as_equips.isEmpty()){
 				foreach (const OffensiveHorse *card, Sanguosha->findChildren<const OffensiveHorse *>()) {
@@ -1387,24 +1386,50 @@ public:
         }
 
         if (to->getMark("Equips_Nullified")<1&&to->getMark("DefensiveHorse_Nullified")<1) {
-            if (to->getDefensiveHorse()) {
-                horse = qobject_cast<const Horse *>(to->getDefensiveHorse()->getRealCard());
+            hc = to->getDefensiveHorse();
+			if (hc&&hc->objectName()!="god_horse") {
+				const Horse *horse = qobject_cast<const Horse *>(hc->getRealCard());
                 dh_correct = qMax(dh_correct, horse->getCorrect());
             }
             QStringList to_view_as_equips = to->property("View_As_Equips_List").toString().split("+");
 			foreach (const Skill *skill, to->getSkillList(false, false)) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-				if (!vaes) continue;
-				to_view_as_equips << vaes->viewAsEquip(to).split(",");
+				if (vaes) to_view_as_equips << vaes->viewAsEquip(to).split(",");
 			}
 			if (!to_view_as_equips.isEmpty()){
 				foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
+					if (card->objectName()=="god_horse") continue;
 					if (to_view_as_equips.contains(card->objectName()) || to_view_as_equips.contains(card->getClassName()))
 						dh_correct = qMax(dh_correct, card->getCorrect());
 				}
 			}
         }
-
+		QString from_role = from->isLord() ? "loyalist" : from->getRole();
+		QString to_role = to->isLord() ? "loyalist" : to->getRole();
+		if (from_role!=to_role){
+			foreach (const Player *p, to->getAliveSiblings()) {
+				QString p_role = p->isLord() ? "loyalist" : p->getRole();
+				if(to_role==p_role&&p->getMark("Equips_Nullified")<1&&p->getMark("DefensiveHorse_Nullified")<1){
+					hc = p->getDefensiveHorse();
+					if (hc&&hc->objectName()=="god_horse"){
+						const Horse *horse = qobject_cast<const Horse *>(hc->getRealCard());
+						dh_correct += horse->getCorrect();
+					}else{
+						foreach (const Skill *skill, p->getSkillList(false, false)) {
+							const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
+							if (vaes && vaes->viewAsEquip(p).split(",").contains("god_horse")){
+								foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
+									if (card->objectName()=="god_horse") {
+										dh_correct += card->getCorrect();
+										break;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
         return oh_correct + dh_correct;
     }
 };

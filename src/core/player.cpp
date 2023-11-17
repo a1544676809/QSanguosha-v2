@@ -1714,8 +1714,7 @@ bool Player::inYinniState() const
 
 bool Player::canSeeHandcard(const Player *player) const
 {
-    if (this == player) return true;
-    if (ServerInfo.GameMode == "04_2v2" && isYourFriend(player)) return true;
+    if (this == player || (ServerInfo.GameMode == "04_2v2" && isYourFriend(player))) return true;
     foreach (QString mark, player->getMarkNames()) {
         if (mark.startsWith("HandcardVisible_ALL") && player->getMark(mark) > 0)
             return true;

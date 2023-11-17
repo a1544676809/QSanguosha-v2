@@ -1442,29 +1442,20 @@ const Card *YHBuqueCard::validate(CardUseStruct &card_use) const
     if ((user_string.contains("slash") || user_string.contains("Slash")))
         tl = "slash";
 
-    QVariantList list = room->getTag("YHBuqueCards").toList();
-    if (list.isEmpty()) {
-        room->setPlayerFlag(source, "Global_YHBuqueFailed");
-        return NULL;
-    }
-    QList<int> ids = VariantList2IntList(list);
-
-    QList<int> disable_ids, enable_ids;
-    foreach (int id, ids) {
+    QList<int> ids, disable_ids, enable_ids;
+    foreach (int id, room->getDrawPile()) {
         const Card *card = Sanguosha->getCard(id);
+		if (!card->hasFlag("visible")) continue;
         if ((tl.isEmpty() && card->isKindOf("Slash") && Slash::IsAvailable(source)) ||
                 (tl.isEmpty() && card->isKindOf("Analeptic") && Analeptic::IsAvailable(source)) ||
                 (tl.isEmpty() && card->isAvailable(source)) || (!tl.isEmpty() && card->sameNameWith(tl)))
             enable_ids << id;
         else
             disable_ids << id;
+		ids << id;
     }
 
     if (enable_ids.isEmpty()) {
-        JsonArray arg;
-        arg << "." << false << JsonUtils::toJsonArray(ids);
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_SHOW_ALL_CARDS, arg);
-
         room->setPlayerFlag(source, "Global_YHBuqueFailed");
         return NULL;
     }
@@ -1506,16 +1497,11 @@ const Card *YHBuqueCard::validateInResponse(ServerPlayer *source) const
     else
         tl = user_string;
 
-    QVariantList list = room->getTag("YHBuqueCards").toList();
-    if (list.isEmpty()) {
-        room->setPlayerFlag(source, "Global_YHBuqueFailed");
-        return NULL;
-    }
-    QList<int> ids = VariantList2IntList(list);
-
-    QList<int> disable_ids, enable_ids;
-    foreach (int id, ids) {
+    QList<int> ids, disable_ids, enable_ids;
+    foreach (int id, room->getDrawPile()) {
         const Card *card = Sanguosha->getCard(id);
+		if (!card->hasFlag("visible")) continue;
+        ids << id;
         if (card->sameNameWith(tl)) {
             enable_ids << id;
             continue;
@@ -1528,10 +1514,6 @@ const Card *YHBuqueCard::validateInResponse(ServerPlayer *source) const
     }
 
     if (enable_ids.isEmpty()) {
-        JsonArray arg;
-        arg << "." << false << JsonUtils::toJsonArray(ids);
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_SHOW_ALL_CARDS, arg);
-
         room->setPlayerFlag(source, "Global_YHBuqueFailed");
         return NULL;
     }
@@ -1655,10 +1637,13 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
-        QVariantList list = room->getTag("YHBuqueCards").toList();
-        if (list.isEmpty()) return false;
-        QList<int> ids = VariantList2IntList(list);
-
+        QList<int> ids;
+		foreach (int id, room->getDrawPile()) {
+			const Card *card = Sanguosha->getCard(id);
+			if (!card->hasFlag("visible")) continue;
+			ids << id;
+		}
+        if (ids.isEmpty()) return false;
         PindianStruct *pindian = data.value<PindianStruct *>();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead()) continue;
@@ -1743,23 +1728,21 @@ public:
                 choice = room->askForChoice(p, "yhchenzhen_num", choices.join("+"));
                 num = choice.toInt();
 
-                QVariantList list = room->getTag("YHBuqueCards").toList();
                 QList<int> cards = room->getNCards(num, false);
                 room->returnToTopDrawPile(cards);
 
                 QStringList ups, downs;
 
                 foreach (int id, cards) {
-                    QVariant _id = QVariant(id);
-                    if (list.contains(_id)) {
-                        list.removeOne(id);
+					const Card *card = Sanguosha->getCard(id);
+                    if (card->hasFlag("visible")) {
+                        card->setFlags("-visible");
                         downs << QString::number(id);
                     } else {
-                        list << id;
+                        card->setFlags("visible");
                         ups << QString::number(id);
                     }
                 }
-                room->setTag("YHBuqueCards", list);
 
                 LogMessage log;
                 log.from = p;

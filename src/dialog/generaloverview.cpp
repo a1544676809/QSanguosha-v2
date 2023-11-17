@@ -622,25 +622,26 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
     foreach(const Skill *skill, skills)
         addLines(skill);
 
-    QString hero_skin;
     QString last_word = Sanguosha->translate("~" + general_name);
     int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
 	QString death_audio = "audio/death/"+general_name+".ogg";
     if (skin_index > 0) {
-        hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
+        QString hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
         last_word = Sanguosha->translate(hero_skin);
-		death_audio = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
+		hero_skin = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
+		if (QFile::exists(hero_skin)) death_audio = hero_skin;
     }
     if (last_word.startsWith("~"))
         last_word = Sanguosha->translate("~" + general_name);
-	QString new_general_name = general_name;
     if (last_word.startsWith("~") && general_name.contains("_")) {
-        new_general_name = general_name.split("_").last();
+        QString new_general_name = general_name.split("_").last();
         skin_index = Config.value(QString("HeroSkin/%1").arg(new_general_name), 0).toInt();
+		death_audio = "audio/death/"+new_general_name+".ogg";
         if (skin_index > 0) {
-            hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
+            QString hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
             last_word = Sanguosha->translate(hero_skin);
-			death_audio = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
+			hero_skin = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
+			if (QFile::exists(hero_skin)) death_audio = hero_skin;
         }
         if (last_word.startsWith("~"))
             last_word = Sanguosha->translate("~" + new_general_name);

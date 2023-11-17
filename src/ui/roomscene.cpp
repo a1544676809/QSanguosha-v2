@@ -3271,9 +3271,15 @@ void RoomScene::onGameOver()
     if (victory) {
         win_effect = "audio/system/win.ogg";
         foreach (const Player *player, ClientInstance->getPlayers()) {
-            if (player->isAlive()&&player->property("win").toBool()&&QFile::exists("audio/win/"+player->getGeneralName()+".ogg")) {
+            if (!(player->isAlive()&&player->property("win").toBool())) continue;
+			if (QFile::exists("audio/win/"+player->getGeneralName()+".ogg")) {
                 Audio::stop();
 				Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg");
+                break;
+            }
+			if (player->getGeneral2()&&QFile::exists("audio/win/"+player->getGeneral2Name()+".ogg")) {
+                Audio::stop();
+				Sanguosha->playAudioEffect("audio/win/"+player->getGeneral2Name()+".ogg");
                 break;
             }
         }

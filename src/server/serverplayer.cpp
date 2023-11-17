@@ -1838,6 +1838,8 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
 	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 	if (vsSkill) getRoom()->attachSkillToPlayer(this,vsSkill->objectName());
+	const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
+	if (trigger_skill) room->getThread()->addTriggerSkill(trigger_skill);
 }
 
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_duplication)
@@ -2078,6 +2080,7 @@ const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QStri
 {
     return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), false, m_toCard);
 }
+
 const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who, bool isProvision, const Card *m_toCard)
 {
     return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), isProvision, m_toCard);

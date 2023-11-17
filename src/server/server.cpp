@@ -69,6 +69,10 @@ QWidget *ServerDialog::createBasicTab()
     lay->addWidget(timeout_spinbox);
     lay->addWidget(nolimit_checkbox);
     lay->addWidget(edit_button);
+    first_page = new QCheckBox("神武第一篇章");
+    first_page->setChecked(Config.value("first_page", true).toBool());
+    Config.setValue("first_page", first_page->isChecked());
+    lay->addWidget(first_page);
     form_layout->addRow(tr("Operation timeout"), lay);
     form_layout->addRow(createGameModeBox());
 
@@ -158,7 +162,6 @@ QWidget *ServerDialog::createPackageTab()
         }
     }
 
-    QWidget *widget = new QWidget;
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(disable_lua_checkbox);
 
@@ -171,6 +174,7 @@ QWidget *ServerDialog::createPackageTab()
     layout->addWidget(scroll1);
     layout->addWidget(scroll2);
 
+    QWidget *widget = new QWidget;
     widget->setLayout(layout);
     return widget;
 }
@@ -506,7 +510,7 @@ BanlistDialog::BanlistDialog(QWidget *parent, bool view)
     setMinimumWidth(455);
 
     if (ban_list.isEmpty())
-        ban_list << "Roles" << "1v1" << "Doudizhu" << "Happy2v2" << "BossMode" << "Basara" << "Hegemony" << "Pairs" << "Cards";
+        ban_list << "Roles" << "1v1" << "Doudizhu" << "Happy2v2" << "BossMode" << "Basara" << "Hegemony" << "Pairs" << "Cards" << "05_ol" << "06_ol";
     QVBoxLayout *layout = new QVBoxLayout;
 
     QTabWidget *tab = new QTabWidget;
@@ -1295,6 +1299,7 @@ int ServerDialog::config()
             Config.GameMode = objname;
     }
 
+    Config.setValue("first_page", first_page->isChecked());
     Config.setValue("ServerName", Config.ServerName);
     Config.setValue("GameMode", Config.GameMode);
     Config.setValue("OperationTimeout", Config.OperationTimeout);

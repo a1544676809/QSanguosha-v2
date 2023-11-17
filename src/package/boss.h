@@ -2,6 +2,89 @@
 #define _BOSS_H
 
 #include "package.h"
+#include "card.h"
+#include "standard.h"
+
+class KuangxiCard: public SkillCard {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE KuangxiCard();
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onEffect(const CardEffectStruct &effect) const;
+};
+
+class GodBlade: public Weapon {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodBlade(Card::Suit suit, int number);
+};
+
+class GodHalberd: public Weapon {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodHalberd(Card::Suit suit, int number);
+};
+
+class GodQin: public Weapon {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodQin(Card::Suit suit, int number);
+};
+
+class GodSword: public Weapon {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodSword(Card::Suit suit, int number);
+};
+
+class GodDiagram: public Armor {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodDiagram(Card::Suit suit, int number);
+};
+
+class GodPao: public Armor {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodPao(Card::Suit suit, int number);
+};
+
+class GodHat: public Treasure {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodHat(Card::Suit suit, int number);
+};
+
+class GodNihilo: public SingleTargetTrick {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodNihilo(Card::Suit suit, int number);
+
+    virtual bool isAvailable(const Player *player) const;
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
+    virtual void onEffect(const CardEffectStruct &effect) const;
+};
+
+class GodFlower: public SingleTargetTrick {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodFlower(Card::Suit suit, int number);
+
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onEffect(const CardEffectStruct &effect) const;
+};
 
 class BossModePackage : public Package
 {
@@ -9,6 +92,14 @@ class BossModePackage : public Package
 
 public:
     BossModePackage();
+};
+
+class GodlailailaiPackage: public Package
+{
+    Q_OBJECT
+
+public:
+    GodlailailaiPackage();
 };
 
 #endif

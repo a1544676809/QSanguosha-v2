@@ -142,15 +142,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         room->broadcastProperty(p, "hp");
                     }
                 }
-            }
-
-            if (room->getMode() == "03_1v2" && room->getLord())
+            }else if (room->getMode() == "03_1v2" && room->getLord())
                 room->handleAcquireDetachSkills(room->getLord(), "feiyang|bahu");
-
             foreach (ServerPlayer *player, room->getPlayers()) {
                 const General *general = player->getGeneral();
                 Q_ASSERT(general != NULL);
-
                 QStringList kingdoms = general->getKingdoms().split("+");
                 if (kingdoms.length() > 1) {
                     kingdoms.removeOne("god");
@@ -160,24 +156,81 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         && !player->getGeneralName().startsWith("boss_") && !room->getScenario())
                         room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
                 }
-
                 foreach (const Skill *skill, player->getVisibleSkillList()) {
-                    //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty()
                     if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()
                         && (!skill->isLordSkill() || player->hasLordSkill(skill->objectName())))
                         room->setPlayerMark(player, skill->getLimitMark(), 1);
                 }
             }
+			if (room->getMode() == "06_ol") {
+                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);
+					foreach (ServerPlayer *p, room->getPlayers()) {
+						foreach (int id, room->getDrawPile()) {
+							if ((Sanguosha->getCard(id)->objectName() == "god_horse" && p->getGeneralName() == "shencaocao") || (Sanguosha->getCard(id)->objectName() == "god_sword" && p->getGeneralName() == "shenzhaoyun") || (Sanguosha->getCard(id)->objectName() == "god_hat" && p->getGeneralName() == "shensimayi") || (Sanguosha->getCard(id)->objectName() == "god_diagram" && p->getGeneralName() == "shenzhugeliang") || (Sanguosha->getCard(id)->objectName() == "god_qin" && p->getGeneralName() == "shenzhouyu") || (Sanguosha->getCard(id)->objectName() == "god_pao" && p->getGeneralName() == "shenlvmeng") || (Sanguosha->getCard(id)->objectName() == "god_halberd" && p->getGeneralName() == "shenlvbu") || (Sanguosha->getCard(id)->objectName() == "god_blade" && p->getGeneralName() == "shenguanyu")) {
+								room->moveCardTo(Sanguosha->getCard(id), NULL, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
+							}
+						}
+				}
+				int n = 1;
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					Player *peo = (Player *)p;
+					if (n > 1) {
+						peo->setSeat(n);
+						++n;
+					} else if (p->getRole() == "rebel") {
+						peo->setSeat(n);
+						++n;
+					} else
+						room->addPlayerMark(p, "stop");
+				}
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					Player *peo = (Player *)p;
+					if (n == 7) {
+						break;
+					} else if (n > 1) {
+						peo->setSeat(n);
+						++n;
+					}
+				}
+			}
+			if (room->getMode() == "05_ol") {
+                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);
+				int n = 1;
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					Player *peo = (Player *)p;
+					if (n > 1) {
+						peo->setSeat(n);
+						++n;
+					} else if (p->getRole() == "rebel") {
+						peo->setSeat(n);
+						++n;
+					} else
+						room->addPlayerMark(p, "stop");
+				}
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					Player *peo = (Player *)p;
+					if (n == 6) {
+						break;
+					} else if (n > 1) {
+						peo->setSeat(n);
+						++n;
+					}
+				}
+			}
             room->setTag("FirstRound", true);
             bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
             QList<int> n_list;
             foreach (ServerPlayer *p, room->getPlayers()) {
                 int n = kof_mode ? p->getMaxHp() : 4;
+				if (room->getMode() == "06_ol")
+					n = p->isLord() ? 8 : 4;
+				else if (room->getMode() == "05_ol")
+					n = p->getRole() == "rebel" ? 5 : 4;
                 QVariant data = n;
                 room->getThread()->trigger(DrawInitialCards, room, p, data);
                 n_list << data.toInt();
             }
-            room->drawCards(room->getPlayers(), n_list, QString());
+            room->drawCards(room->getPlayers(), n_list, "InitialHandCards");
 
             int luck = Config.value("LuckCardTimes").toInt();
             if (luck != 0)
@@ -884,9 +937,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             data = QVariant::fromValue(damage);
         }
 
-        damage = data.value<DamageStruct>();
-        if (damage.card && damage.nature == DamageStruct::Ice && damage.from && damage.from->isAlive() && damage.to->isAlive() &&
-                damage.from->canDiscard(damage.to, "he") && damage.damage > 0 && !damage.chain) {
+        //damage = data.value<DamageStruct>();
+        if (damage.card && damage.nature == DamageStruct::Ice && damage.from && damage.from->isAlive() && damage.to->isAlive()
+			&& damage.from->canDiscard(damage.to, "he") && damage.damage > 0 && !damage.chain) {
 
             damage.from->tag["IceDamageData"] = data;
             bool invoke = damage.from->askForSkillInvoke("IceDamagePrevent",
@@ -928,14 +981,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 
         LogMessage log;
-
+		log.type = "#DamageNoSource";
         if (damage.from) {
             log.type = "#Damage";
             log.from = damage.from;
-        } else {
-            log.type = "#DamageNoSource";
         }
-
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
 
@@ -1152,6 +1202,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         //if (killer)
             rewardAndPunish(killer, player);
 
+		if (room->getMode() == "06_ol" && player->getGeneralName() == "zhuyin" && killer && killer->getRole() == "rebel"){
+			killer->drawCards(3, "gamerule");
+			room->recover(killer, RecoverStruct(killer));
+		}
+
+		if (room->getMode() == "05_ol" && player->getRole() == "rebel"){
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if (p->getRole() == "rebel")
+					p->drawCards(3, "gamerule");
+			}
+		}
+
         if (room->getMode() == "02_1v1") {
             QStringList list = player->tag["1v1Arrange"].toStringList();
             QString rule = Config.value("1v1/Rule", "2013").toString();
@@ -1202,8 +1264,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
         room->moveCardTo(judge->card, NULL, judge->who, Player::PlaceJudge,
             CardMoveReason(CardMoveReason::S_REASON_JUDGE,
-            judge->who->objectName(),
-            QString(), QString(), judge->reason), true);
+            judge->who->objectName(), QString(), judge->reason), true);
         judge->updateResult();
         break;
     }
@@ -1765,9 +1826,8 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
         return;
     }
 
-    if (!killer || killer->isDead() || room->getMode() == "06_XMode"
-        || room->getMode() == "04_boss"
-        || room->getMode() == "08_defense")
+    if (!killer || killer->isDead() || room->getMode() == "06_XMode" || room->getMode() == "04_boss"
+		|| room->getMode() == "06_ol" || room->getMode() == "05_ol" || room->getMode() == "08_defense")
         return;
 
     if (room->getMode() == "06_3v3") {

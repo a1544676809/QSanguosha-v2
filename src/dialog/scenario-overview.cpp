@@ -23,7 +23,7 @@ ScenarioOverview::ScenarioOverview(QWidget *parent)
     setLayout(layout);
 
     QStringList names = Sanguosha->getModScenarioNames();
-    names << "BossMode" << "Hulaopass" << "Basara" << "Hegemony" << "MiniScene";
+    names << "BossMode" << "Hulaopass" << "Basara" << "Hegemony" << "MiniScene" << "05_ol" << "06_ol";
     foreach (QString name, names) {
         QString text = Sanguosha->translate(name);
         QListWidgetItem *item = new QListWidgetItem(text, list);

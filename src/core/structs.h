@@ -347,8 +347,8 @@ struct CardsMoveStruct {
     QStringList last_hand_suits;
     inline bool isRelevant(const Player *player)
     {
-        return (from==player&&(from_place!=Player::PlaceSpecial||from->pileOpen(from_pile_name,from->objectName())))
-		|| (to == player && to_place != Player::PlaceSpecial);
+		return (to == player && to_place != Player::PlaceSpecial)
+		|| (from == player && (from_place != Player::PlaceSpecial || from->pileOpen(from_pile_name, from->objectName())));
     }
 };
 

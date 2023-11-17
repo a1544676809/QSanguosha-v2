@@ -133,7 +133,7 @@ void Settings::init()
 
     BubbleChatBoxKeepTime = value("BubbleChatboxKeepTime", 2000).toInt();
 
-    QStringList roles_ban, kof_ban, doudizhu_ban, happy2v2_ban, hulao_ban, xmode_ban, bossmode_ban, basara_ban, hegemony_ban, pairs_ban;
+    QStringList roles_ban, kof_ban, doudizhu_ban, happy2v2_ban, hulao_ban, xmode_ban, god_ban, bossmode_ban, basara_ban, hegemony_ban, pairs_ban;
 
     roles_ban = GetConfigFromLuaState(lua, "roles_ban").toStringList();
     kof_ban = GetConfigFromLuaState(lua, "kof_ban").toStringList();
@@ -142,6 +142,7 @@ void Settings::init()
     hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
     xmode_ban = GetConfigFromLuaState(lua, "xmode_ban").toStringList();
     bossmode_ban = GetConfigFromLuaState(lua, "bossmode_ban").toStringList();
+    god_ban = GetConfigFromLuaState(lua, "god_ban").toStringList();
     basara_ban = GetConfigFromLuaState(lua, "basara_ban").toStringList();
     hegemony_ban = GetConfigFromLuaState(lua, "hegemony_ban").toStringList();
     hegemony_ban.append(basara_ban);
@@ -189,6 +190,22 @@ void Settings::init()
             banlist << ban_general;
 
         setValue("Banlist/BossMode", banlist);
+    }
+
+    banlist = value("Banlist/05_ol").toStringList();
+    if (banlist.isEmpty()) {
+        foreach (const QString &ban_general, god_ban)
+            banlist << ban_general;
+
+        setValue("Banlist/05_ol", banlist);
+    }
+
+    banlist = value("Banlist/06_ol").toStringList();
+    if (banlist.isEmpty()) {
+        foreach (const QString &ban_general, god_ban)
+            banlist << ban_general;
+
+        setValue("Banlist/06_ol", banlist);
     }
 
     banlist = value("Banlist/Basara").toStringList();

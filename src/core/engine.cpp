@@ -331,6 +331,10 @@ Engine::Engine(bool isManualMode)
     modes["06pd"] = tr("6 players (2 renegades)");
     modes["06_3v3"] = tr("6 players (3v3)");
     modes["06_XMode"] = tr("6 players (XMode)");
+    if (Config.value("first_page", true).toBool())
+        modes["05_ol"] = "神武在世";
+    else
+        modes["06_ol"] = "神武在世";
     modes["07p"] = tr("7 players");
     modes["08p"] = tr("8 players");
     modes["08pd"] = tr("8 players (2 renegades)");
@@ -1123,26 +1127,27 @@ int Engine::getPlayerCount(const QString &mode) const
         Q_ASSERT(scenario);
         return scenario->getPlayerCount();
     }
-
     return -1;
 }
 
 QString Engine::getRoles(const QString &mode) const
 {
-    int n = getPlayerCount(mode);
-
-    if (mode == "02_1v1") {
+    if (mode == "02_1v1")
         return "ZN";
-    } else if (mode == "03_1v2") {
+    else if (mode == "03_1v2")
         return "ZFF";
-    } else if (mode == "04_2v2") {
+    else if (mode == "04_2v2")
         return "CFFC";
-    } else if (mode == "04_1v3" || mode == "04_boss") {
+    else if (mode == "04_1v3" || mode == "04_boss")
         return "ZFFF";
-    } else if (mode == "08_defense") {
-        return "FFFFCCCC";
-    }
+    else if (mode == "05_ol")
+        return "ZCCFF";
+    else if (mode == "06_ol")
+        return "ZCCFFF";
+    else if (mode == "08_defense")
+        return "CCCCFFFF";
 
+    int n = getPlayerCount(mode);
     if (modes.contains(mode) || isNormalGameMode(mode)) { // hidden pz settings?
         static const char *table1[] = {
             "",
@@ -1379,10 +1384,9 @@ bool Engine::hasCard(const QString &name) const
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
 {
     QStringList all_generals = getLimitedGeneralNames(kingdom);
-    QSet<QString> general_set = all_generals.toSet();
-
     Q_ASSERT(all_generals.count() >= count);
 
+    QSet<QString> general_set = all_generals.toSet();
     if (Config.EnableBasara)
         general_set = general_set.subtract(Config.value("Banlist/Basara", "").toStringList().toSet());
     if (Config.EnableHegemony)
@@ -1393,6 +1397,10 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
         general_set = general_set.subtract(Config.value("Banlist/Doudizhu", "").toStringList().toSet());
     if (ServerInfo.GameMode == "04_2v2")
         general_set = general_set.subtract(Config.value("Banlist/Happy2v2", "").toStringList().toSet());
+    if (ServerInfo.GameMode == "05_ol")
+        general_set = general_set.subtract(Config.value("Banlist/05_ol", "").toStringList().toSet());
+    if (ServerInfo.GameMode == "06_ol")
+        general_set = general_set.subtract(Config.value("Banlist/06_ol", "").toStringList().toSet());
 
     if ((isNormalGameMode(ServerInfo.GameMode) && ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2")
         || ServerInfo.GameMode.contains("_mini_") || ServerInfo.GameMode == "custom_scenario")
