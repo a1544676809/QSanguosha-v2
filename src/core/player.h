@@ -189,7 +189,8 @@ public:
     bool viewAsEquip(const QString &equip_name) const;
     bool hasWeapon(const QString &weapon_name, bool need_area = true) const;
     bool hasArmorEffect(const QString &armor_name, bool need_area = true) const;
-    bool hasHorse(const QString &horse_name, int need_area = 2) const;
+    bool hasDefensiveHorse(const QString &horse_name, bool need_area = true) const;
+    bool hasOffensiveHorse(const QString &horse_name, bool need_area = true) const;
     bool hasTreasure(const QString &treasure_name, bool need_area = true) const;
 
     bool isKongcheng() const;

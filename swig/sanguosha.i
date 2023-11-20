@@ -200,7 +200,8 @@ public:
 	bool viewAsEquip(const char *equip_name) const;
     bool hasWeapon(const char *weapon_name, bool need_area = true) const;
     bool hasArmorEffect(const char *armor_name, bool need_area = true) const;
-    bool hasHorse(const QString &horse_name, int need_area = 2) const;
+    bool hasDefensiveHorse(const char *horse_name, bool need_area = true) const;
+    bool hasOffensiveHorse(const char *horse_name, bool need_area = true) const;
     bool hasTreasure(const char *treasure_name, bool need_area = true) const;
 
     bool isKongcheng() const;
@@ -285,9 +286,9 @@ public:
 	bool hasHideSkill(int general = 1) const;
 	bool inYinniState() const;
 	bool canSeeHandcard(const Player *player) const;
-    void setSkillDescriptionHash(QString skill, QString key, QString value);
-    void addEquipsNullified(QString pattern);
-    void removeEquipsNullified(QString pattern);
+    void setSkillDescriptionHash(char *skill, char * key, char * value);
+    void addEquipsNullified(char * pattern);
+    void removeEquipsNullified(char * pattern);
     bool isEquipsNullified(const Card *card) const;
 
     bool isJilei(const Card *card, bool isHandcard = false) const;

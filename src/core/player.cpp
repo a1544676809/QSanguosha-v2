@@ -808,15 +808,31 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 	return false;
 }
 
-bool Player::hasHorse(const QString &horse_name, int need_area) const
+bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 {
-    if (!alive||(need_area>1&&!hasEquipArea(need_area))) return false;
-	const Card *horse = defensive_horse;
-	if (need_area==3) horse = offensive_horse;
-	if (horse){
-		if (horse->objectName()==horse_name||horse->isKindOf(horse_name.toStdString().c_str()))
-			return !isEquipsNullified(horse);
-		//const Card *real_treasure = Sanguosha->getEngineCard(horse->getEffectiveId());
+    if (!alive||(need_area&&!hasEquipArea(2))) return false;
+	if (defensive_horse){
+		if (defensive_horse->objectName()==horse_name||defensive_horse->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(defensive_horse);
+		//const Card *real_treasure = Sanguosha->getEngineCard(defensive_horse->getEffectiveId());
+		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
+	}
+	Card *hc = Sanguosha->cloneCard(horse_name);
+	if (hc){
+		hc->deleteLater();
+		if (isEquipsNullified(hc))
+			return false;
+	}
+	return viewAsEquip(horse_name);
+}
+
+bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
+{
+    if (!alive||(need_area&&!hasEquipArea(3))) return false;
+	if (offensive_horse){
+		if (offensive_horse->objectName()==horse_name||offensive_horse->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(offensive_horse);
+		//const Card *real_treasure = Sanguosha->getEngineCard(offensive_horse->getEffectiveId());
 		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
 	}
 	Card *hc = Sanguosha->cloneCard(horse_name);
