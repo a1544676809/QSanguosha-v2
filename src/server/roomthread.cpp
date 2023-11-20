@@ -267,10 +267,8 @@ bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
         return false;
 
     card = Card::Parse(use[0].toString());
-    JsonArray targets = use[1].value<JsonArray>();
 
-    foreach(const QVariant &target, targets)
-    {
+    foreach(const QVariant &target, use[1].value<JsonArray>()) {
         if (!JsonUtils::isString(target)) return false;
         to << room->findChild<ServerPlayer *>(target.toString());
     }

@@ -24,22 +24,22 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
 
 bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSpecificAssignee)
 {
-    const Card *c = slash;
 	if (!slash){
-		c = new Slash(Card::NoSuit, 0);
+		Card *c = new Slash(Card::NoSuit, 0);
 		c->setFlags("Global_SlashAvailabilityChecker");
-		//c->deleteLater();
+		c->deleteLater();
+    slash = c;
 	}
-	if (player->isCardLimited(c, Card::MethodUse))
+	if (player->isCardLimited(slash, Card::MethodUse))
         return false;
 
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
-        if (player->canSlashWithoutCrossbow(c))
+        if (player->canSlashWithoutCrossbow(slash))
             return true;
 
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (used < 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, c, p))
+            if (used < 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
                 return true;
         }
 
@@ -47,7 +47,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
             QStringList assignee_list = player->property("extra_slash_specific_assignee").toString().split("+");
             if (!assignee_list.isEmpty()) {
                 foreach (const Player *p, player->getAliveSiblings()) {
-                    if (assignee_list.contains(p->objectName()) && player->canSlash(p, c))
+                    if (assignee_list.contains(p->objectName()) && player->canSlash(p, slash))
                         return true;
                 }
             }
@@ -759,8 +759,8 @@ public:
 				room->setEmotion(player, "armor/eight_diagram");
 				Jink *jink = new Jink(Card::NoSuit, 0);
 				jink->setSkillName(objectName());
+				jink->deleteLater();
 				room->provide(jink);
-
 				return true;
             }
         }

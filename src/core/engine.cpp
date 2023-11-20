@@ -932,10 +932,8 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
     }
     if (!card) return NULL;
     card->clearFlags();
-    if (!flags.isEmpty()) {
-        foreach(QString flag, flags)
-            card->setFlags(flag);
-    }
+    foreach(QString flag, flags)
+        card->setFlags(flag);
     return card;
 }
 

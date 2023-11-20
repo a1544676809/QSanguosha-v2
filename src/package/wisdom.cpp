@@ -225,6 +225,7 @@ public:
                 if (jiangwei->canSlash(player, slash, false))
                     players << player;
             }
+	    			slash->deleteLater();
 
             ServerPlayer *target = NULL;
             if (!players.isEmpty())
@@ -358,7 +359,7 @@ void BawangCard::onEffect(const CardEffectStruct &effect) const
     use.card = slash;
     use.from = effect.from;
     use.to << effect.to;
-
+	  slash->deleteLater();
     room->useCard(use, false);
 }
 
@@ -439,6 +440,7 @@ const Card *WeidaiCard::validate(CardUseStruct &card_use) const
             Analeptic *ana = new Analeptic(card->getSuit(), card->getNumber());
             ana->setSkillName("weidai");
             ana->addSubcard(card);
+			ana->deleteLater();
             return ana;
         }
     }
@@ -464,6 +466,7 @@ const Card *WeidaiCard::validateInResponse(ServerPlayer *user) const
             Analeptic *ana = new Analeptic(card->getSuit(), card->getNumber());
             ana->setSkillName("weidai");
             ana->addSubcard(card);
+			ana->deleteLater();
             return ana;
         }
     }

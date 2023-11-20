@@ -721,6 +721,7 @@ void MingceCard::onEffect(const CardEffectStruct &effect) const
         if (effect.to->canSlash(target, NULL, false)) {
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName("_mingce");
+	    			slash->deleteLater();
             room->useCard(CardUseStruct(slash, effect.to, target));
         }
     } else if (choice == "draw") {

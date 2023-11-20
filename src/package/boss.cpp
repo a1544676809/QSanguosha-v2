@@ -480,6 +480,7 @@ public:
 
         SavageAssault *sa = new SavageAssault(Card::NoSuit, 0);
         sa->setSkillName("_" + objectName());
+		    sa->deleteLater();
         bool can_invoke = false;
         if (!target->isCardLimited(sa, Card::MethodUse)) {
             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
@@ -490,14 +491,11 @@ public:
             }
         }
         if (!can_invoke) {
-            delete sa;
             return false;
         }
         if (room->askForSkillInvoke(target, objectName())) {
             room->broadcastSkillInvoke(objectName());
             room->useCard(CardUseStruct(sa, target, QList<ServerPlayer *>()));
-        } else {
-            delete sa;
         }
         return false;
     }
@@ -597,6 +595,18 @@ public:
         }
 
         return false;
+    }
+};
+
+class XiongshouBf: public DistanceSkill {
+public:
+    XiongshouBf(): DistanceSkill("#xiongshoubf") {
+    }
+
+    virtual int getCorrect(const Player *from, const Player *) const{
+        if (from->hasSkill("xiongshou"))
+            return -1;
+        return 0;
     }
 };
 
@@ -890,6 +900,7 @@ public:
         if (target->getPhase() == Player::RoundStart) {
             SavageAssault *aa = new SavageAssault(Card::NoSuit, 0);
             aa->setSkillName("_" + objectName());
+		    		aa->deleteLater();
             bool can_invoke = false;
             if (!target->isCardLimited(aa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
@@ -900,7 +911,6 @@ public:
                 }
             }
             if (!can_invoke) {
-                delete aa;
                 return false;
             }
             room->sendCompulsoryTriggerLog(target, objectName());
@@ -909,6 +919,7 @@ public:
         } else if (target->getPhase() == Player::NotActive) {
             ArcheryAttack *sa = new ArcheryAttack(Card::NoSuit, 0);
             sa->setSkillName("_" + objectName());
+		    		sa->deleteLater();
             bool can_invoke = false;
             if (!target->isCardLimited(sa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
@@ -919,7 +930,6 @@ public:
                 }
             }
             if (!can_invoke) {
-                delete sa;
                 return false;
             }
             room->sendCompulsoryTriggerLog(target, objectName());
@@ -1609,7 +1619,7 @@ public:
 			if (use.card->isKindOf("Slash")) {
 				foreach (ServerPlayer *p, use.to) {
 					if (p->getMark("Equips_of_Others_Nullified_to_You") == 0) {
-						room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", false);
+						room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", true);
 						p->addMark("god_sword"+use.card->toString());
 						p->addQinggangTag(use.card);
 					}
@@ -1763,6 +1773,8 @@ GodlailailaiPackage::GodlailailaiPackage()
 {
     General *zhuyin = new General(this, "zhuyin", "qun", 4, true, true);
     zhuyin->addSkill(new Xiongshou);
+    zhuyin->addSkill(new XiongshouBf);
+    related_skills.insertMulti("xiongshou", "#xiongshoubf");
 
     General *hundun = new General(this, "hundun", "qun", 20, true, true);
     hundun->addSkill("xiongshou");

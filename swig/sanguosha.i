@@ -200,6 +200,7 @@ public:
 	bool viewAsEquip(const char *equip_name) const;
     bool hasWeapon(const char *weapon_name, bool need_area = true) const;
     bool hasArmorEffect(const char *armor_name, bool need_area = true) const;
+    bool hasHorse(const QString &horse_name, int need_area = 2) const;
     bool hasTreasure(const char *treasure_name, bool need_area = true) const;
 
     bool isKongcheng() const;
@@ -285,6 +286,9 @@ public:
 	bool inYinniState() const;
 	bool canSeeHandcard(const Player *player) const;
     void setSkillDescriptionHash(QString skill, QString key, QString value);
+    void addEquipsNullified(QString pattern);
+    void removeEquipsNullified(QString pattern);
+    bool isEquipsNullified(const Card *card) const;
 
     bool isJilei(const Card *card, bool isHandcard = false) const;
     bool isLocked(const Card *card, bool isHandcard = false) const;
@@ -851,13 +855,13 @@ enum TriggerEvent {
 
 	PreChangeSlash,
 	ChangeSlash,
-    SlashEffected,
-    SlashProceed,
-    SlashHit,
-    SlashMissed,
+    SlashEffected,//已废除，不再触发
+    SlashProceed,//已废除，不再触发
+    SlashHit,//已废除，不再触发
+    SlashMissed,//已废除，不再触发
 
-    JinkEffect,
-    NullificationEffect,
+    JinkEffect,//已废除，不再触发
+    NullificationEffect,//已废除，不再触发
 
     CardAsked,
     PreCardResponded,
@@ -878,6 +882,7 @@ enum TriggerEvent {
     PostCardEffected,
     CardFinished,
     TrickCardCanceling,
+    TrickEffect,//已废除，不再触发
     CardOnEffect,
 	CardOffset,
 
@@ -1120,12 +1125,12 @@ public:
     Scenario(const QString &name);
     ScenarioRule *getRule() const;
     void setRule(ScenarioRule *scenario_rule);
-	
+
     void setScenarioLord(QString s_lord);
     void addScenarioLoyalists(QString loyalist);
     void addScenarioRebels(QString rebel);
     void addScenarioRenegades(QString renegade);
-	
+
     virtual bool exposeRoles() const;
     void setExposeRoles(bool expose);
     virtual void assign(QStringList &generals, QStringList &roles) const;

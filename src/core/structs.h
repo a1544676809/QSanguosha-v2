@@ -591,13 +591,13 @@ enum TriggerEvent {
 
     PreChangeSlash,
     ChangeSlash,
-    SlashEffected,
-    SlashProceed,
-    SlashHit,
-    SlashMissed,
+    SlashEffected,//已废除，不再触发
+    SlashProceed,//已废除，不再触发
+    SlashHit,//已废除，不再触发
+    SlashMissed,//已废除，不再触发
 
-    JinkEffect,
-    NullificationEffect,
+    JinkEffect,//已废除，不再触发
+    NullificationEffect,//已废除，不再触发
 
     CardAsked,
     PreCardResponded,
@@ -618,9 +618,10 @@ enum TriggerEvent {
     PostCardEffected,
     CardFinished,
     TrickCardCanceling,
+    TrickEffect,//已废除，不再触发
     CardOnEffect,
 	CardOffset,
-	
+
     ChoiceMade,
 
     MarkChange,

@@ -1062,6 +1062,7 @@ void ChunlaoWineCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) c
         delete dummy;
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_chunlao");
+				analeptic->deleteLater();
         room->useCard(CardUseStruct(analeptic, who, who, false));
     }
 }

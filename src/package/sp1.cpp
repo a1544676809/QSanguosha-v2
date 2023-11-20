@@ -3568,8 +3568,9 @@ const Card *YizanCard::validate(CardUseStruct &card_use) const
         to_yizan = "slash";
 
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
-    use_card->setSkillName("yizan");
     use_card->addSubcards(getSubcards());
+    use_card->setSkillName("yizan");
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -3596,8 +3597,9 @@ const Card *YizanCard::validateInResponse(ServerPlayer *player) const
         to_yizan = "slash";
 
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
-    use_card->setSkillName("yizan");
     use_card->addSubcards(getSubcards());
+    use_card->setSkillName("yizan");
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -5894,6 +5896,7 @@ public:
             bool can_slash = false;
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName(objectName());
+		    		slash->deleteLater();
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->canSlash(p, slash, true)) {
                     can_slash = true;

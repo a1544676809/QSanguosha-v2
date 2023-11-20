@@ -7016,6 +7016,7 @@ public:
             if (room->askForCard(hetaihou, ".", "@newzhendu-discard:" + player->objectName(), QVariant::fromValue(player), objectName())) {
                 Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
                 analeptic->setSkillName("_newzhendu");
+		        		analeptic->deleteLater();
                 room->useCard(CardUseStruct(analeptic, player, QList<ServerPlayer *>()), true);
                 if (player != hetaihou && player->isAlive())
                     room->damage(DamageStruct(objectName(), hetaihou, player));

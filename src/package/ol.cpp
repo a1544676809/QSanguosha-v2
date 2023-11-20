@@ -329,6 +329,7 @@ void QingyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
     if (targets.length() > 0) {
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_qingyi");
+		  	slash->deleteLater();
         room->useCard(CardUseStruct(slash, source, targets));
     }
 }

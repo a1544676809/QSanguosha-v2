@@ -1483,6 +1483,7 @@ public:
 
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName(objectName());
+		    		slash->deleteLater();
             room->useCard(CardUseStruct(slash, xiahou, victim));
         } else {
             room->broadcastSkillInvoke(objectName(), 1);
@@ -1606,6 +1607,7 @@ void ZhaoxinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("_zhaoxin");
+		slash->deleteLater();
     room->useCard(CardUseStruct(slash, source, targets));
 }
 

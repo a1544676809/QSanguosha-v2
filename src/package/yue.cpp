@@ -155,6 +155,7 @@ const Card *JinXianwanCard::validate(CardUseStruct &cardUse) const
     Card *c = Sanguosha->cloneCard(str);
     if (!c) return NULL;
     c->setSkillName("jinxianwan");
+	c->deleteLater();
     if (source->isLocked(c)) return NULL;
 
     Room *room = source->getRoom();
@@ -179,6 +180,7 @@ const Card *JinXianwanCard::validateInResponse(ServerPlayer *user) const
     Card *c = Sanguosha->cloneCard(str);
     if (!c) return NULL;
     c->setSkillName("jinxianwan");
+	c->deleteLater();
 
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         if (user->isCardLimited(c, Card::MethodResponse))

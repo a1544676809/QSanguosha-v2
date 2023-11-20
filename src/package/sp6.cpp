@@ -1288,6 +1288,7 @@ const Card *FupingCard::validate(CardUseStruct &card_use) const
     c->setSkillName("fuping");
     if (source->isLocked(c) || source->getMark("fuping_guhuo_remove_" + c->objectName() + "-Clear") > 0) return NULL;
     room->addPlayerMark(source, "fuping_guhuo_remove_" + c->objectName() + "-Clear");
+	c->deleteLater();
     return c;
 }
 
@@ -1341,6 +1342,7 @@ const Card *FupingCard::validateInResponse(ServerPlayer *source) const
                 Card::MethodResponse : Card::MethodUse;
     if (source->isCardLimited(c, method) || source->getMark("fuping_guhuo_remove_" + c->objectName() + "-Clear") > 0) return NULL;
     room->addPlayerMark(source, "fuping_guhuo_remove_" + c->objectName() + "-Clear");
+	c->deleteLater();
     return c;
 }
 

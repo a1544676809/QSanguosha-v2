@@ -768,19 +768,16 @@ Replayer *Client::getReplayer() const
 QString Client::getPlayerName(const QString &str)
 {
     QRegExp rx("sgs\\d+");
-    QString general_name;
     if (rx.exactMatch(str)) {
         ClientPlayer *player = getPlayer(str);
         if (!player) return QString();
-        general_name = player->getGeneralName();
-        general_name = Sanguosha->translate(general_name);
-        if (player->getGeneral2())
-            general_name.append("/" + Sanguosha->translate(player->getGeneral2Name()));
-        //if (ServerInfo.EnableSame || player->getGeneralName() == "anjiang")
+		QString general_name = Sanguosha->translate(player->getGeneralName());
+        if (player->getGeneral2()) general_name.append("/" + Sanguosha->translate(player->getGeneral2Name()));
+        if (ServerInfo.EnableSame || player->getGeneralName() == "anjiang")
             general_name = QString("%1[%2]").arg(general_name).arg(player->getSeat());
         return general_name;
-    } else
-        return Sanguosha->translate(str);
+    }
+	return Sanguosha->translate(str);
 }
 
 QString Client::getSkillNameToInvoke() const

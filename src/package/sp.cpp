@@ -2502,7 +2502,6 @@ ShefuDialog *ShefuDialog::getInstance(const QString &object)
     static ShefuDialog *instance;
     if (instance == NULL || instance->objectName() != object)
         instance = new ShefuDialog(object);
-
     return instance;
 }
 
@@ -2532,7 +2531,6 @@ public:
             QString user_string = c->objectName();
             if (Self->getMark("Shefu_" + user_string) > 0)
                 return NULL;
-
             ShefuCard *card = new ShefuCard;
             card->setUserString(user_string);
             card->addSubcard(originalCard);
@@ -4730,6 +4728,7 @@ const Card *FanghunCard::validate(CardUseStruct &card_use) const
         slash->setSkillName("_longdan");
         slash->addSubcard(card);
         slash->setFlags("JINGYIN");
+		slash->deleteLater();
         for (int i = card_use.to.length() - 1; i >=0 ; i--) {
             if (!player->canSlash(card_use.to.at(i)))
                 card_use.to.removeOne(card_use.to.at(i));
@@ -4753,6 +4752,7 @@ const Card *FanghunCard::validate(CardUseStruct &card_use) const
         jink->setSkillName("_longdan");
         jink->addSubcard(card);
         jink->setFlags("JINGYIN");
+		jink->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;
@@ -4778,6 +4778,7 @@ const Card *FanghunCard::validateInResponse(ServerPlayer *player) const
         jink->setSkillName("_longdan");
         jink->addSubcard(card);
         jink->setFlags("JINGYIN");
+		jink->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;
@@ -4794,6 +4795,7 @@ const Card *FanghunCard::validateInResponse(ServerPlayer *player) const
         slash->setSkillName("_longdan");
         slash->addSubcard(card);
         slash->setFlags("JINGYIN");
+		slash->deleteLater();
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = player;
@@ -6154,6 +6156,7 @@ public:
         if (flag) {
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName("_" + shanjia);
+		    		slash->deleteLater();
 
             bool distance_limit = shanjia == "shanjia" ? true : false;
 

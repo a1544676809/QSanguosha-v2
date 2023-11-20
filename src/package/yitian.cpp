@@ -1727,7 +1727,7 @@ void TouduCard::onEffect(const CardEffectStruct &effect) const
     effect.from->turnOver();
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("toudu");
-
+	  slash->deleteLater();
     CardUseStruct use;
     use.card = slash;
     use.from = effect.from;

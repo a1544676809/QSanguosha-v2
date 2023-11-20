@@ -732,66 +732,118 @@ bool Player::viewAsEquip(const QString &equip_name) const
     return false;
 }
 
+void Player::addEquipsNullified(QString pattern)
+{
+    equip_nullified << pattern;
+}
+
+void Player::removeEquipsNullified(QString pattern)
+{
+    equip_nullified.removeOne(pattern);
+}
+
+bool Player::isEquipsNullified(const Card *card) const
+{
+    foreach (QString pattern, equip_nullified) {
+		QString _pattern = pattern.split("$").first();
+		ExpPattern p(_pattern);
+		if (p.match(this, card)) return true;
+	}
+    return false;
+}
+
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
-    if (!alive||(need_area&&!hasEquipArea(0))||getMark("Equips_Nullified")>0||getMark("Weapon_Nullified")>0) return false;
+    if (!alive||(need_area&&!hasEquipArea(0))) return false;
     
 	if (weapon){
-		if (weapon->objectName()==weapon_name||weapon->isKindOf(weapon_name.toStdString().c_str())) return true;
-		const Card *real_weapon = Sanguosha->getEngineCard(weapon->getEffectiveId());
-		return real_weapon->objectName()==weapon_name||real_weapon->isKindOf(weapon_name.toStdString().c_str());
+		if (weapon->objectName()==weapon_name||weapon->isKindOf(weapon_name.toStdString().c_str()))
+			return !isEquipsNullified(weapon);
+		//const Card *real_weapon = Sanguosha->getEngineCard(weapon->getEffectiveId());
+		//return real_weapon->objectName()==weapon_name||real_weapon->isKindOf(weapon_name.toStdString().c_str());
+	}
+	Card *wc = Sanguosha->cloneCard(weapon_name);
+	if (wc){
+		wc->deleteLater();
+		if (isEquipsNullified(wc))
+			return false;
 	}
 	return viewAsEquip(weapon_name);
-	
 }
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-    if (!alive||(need_area&&!hasEquipArea(1))||!tag["Qinggang"].toStringList().isEmpty()||getMark("Armor_Nullified")>0||getMark("Equips_Nullified")>0)
+    if (!alive||(need_area&&!hasEquipArea(1))||getMark("Armor_Nullified")>0)
         return false;
-
-    if (armor && getMark("&tenyearqianxi+" + armor->getColorString() + "-Clear") > 0)
-        return false;
-
-    foreach (const Player *p, getAliveSiblings()) {
-        if (p->getPhase() != Player::NotActive && p->hasSkill("benxi")) {
-			bool alladj = true;
-			foreach (const Player *p2, p->getAliveSiblings()) {
-				if (p->distanceTo(p2) > 1) {
-					alladj = false;
-					break;
+    if (armor_name.isEmpty()) {
+        if (armor&&!isEquipsNullified(armor)) return true;
+		foreach (QString skill_name, skills + acquired_skills) {
+            const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+            if (vaes){
+				foreach (QString an, vaes->viewAsEquip(this).split(",")) {
+					Card *ac = Sanguosha->cloneCard(an);
+					if (ac){
+						ac->deleteLater();
+						if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
+							return true;
+					}
 				}
 			}
-			if (alladj) return false;
-        }
-    }
-	
-    if (armor_name.isEmpty()) {
-        if (armor) return true;
-        foreach (const Skill *skill, getSkillList(false, false)) {
-            const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-            if (!vaes) continue;
-            if (vaes->viewAsEquip(this) != QString()) return true;
         }
     } else {
         if (armor){
-			if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str())) return true;
-			const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
-			return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
+			if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str()))
+				return !isEquipsNullified(armor);
+			//const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
+			//return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
+		}
+		Card *ac = Sanguosha->cloneCard(armor_name);
+		if (ac){
+			ac->deleteLater();
+			if (isEquipsNullified(ac))
+				return false;
 		}
 		return viewAsEquip(armor_name);
     }
 	return false;
 }
 
+bool Player::hasHorse(const QString &horse_name, int need_area) const
+{
+    if (!alive||(need_area>1&&!hasEquipArea(need_area))) return false;
+	const Card *horse = defensive_horse;
+	if (need_area==3) horse = offensive_horse;
+	if (horse){
+		if (horse->objectName()==horse_name||horse->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(horse);
+		//const Card *real_treasure = Sanguosha->getEngineCard(horse->getEffectiveId());
+		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
+	}
+	Card *hc = Sanguosha->cloneCard(horse_name);
+	if (hc){
+		hc->deleteLater();
+		if (isEquipsNullified(hc))
+			return false;
+	}
+	return viewAsEquip(horse_name);
+}
+
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
-    if (!alive||(need_area&&!hasEquipArea(4))||getMark("Equips_Nullified")>0||getMark("Treasure_Nullified")>0) return false;
-    if (!treasure) return viewAsEquip(treasure_name);
-
-    if (viewAsEquip(treasure_name)||treasure->objectName()==treasure_name||treasure->isKindOf(treasure_name.toStdString().c_str())) return true;
-    const Card *real_treasure = Sanguosha->getEngineCard(treasure->getEffectiveId());
-    return real_treasure->objectName()==treasure_name||real_treasure->isKindOf(treasure_name.toStdString().c_str());
+    if (!alive||(need_area&&!hasEquipArea(4))) return false;
+	if (treasure){
+		if (treasure->objectName()==treasure_name||treasure->isKindOf(treasure_name.toStdString().c_str()))
+			return !isEquipsNullified(treasure);
+		//const Card *real_treasure = Sanguosha->getEngineCard(treasure->getEffectiveId());
+		//return real_treasure->objectName()==treasure_name||real_treasure->isKindOf(treasure_name.toStdString().c_str());
+	}
+	Card *tc = Sanguosha->cloneCard(treasure_name);
+	if (tc){
+		tc->deleteLater();
+		if (isEquipsNullified(tc))
+			return false;
+	}
+	return viewAsEquip(treasure_name);
 }
 
 QList<const Card *> Player::getJudgingArea() const
@@ -1179,7 +1231,6 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
             && (!visible_only || skill->isVisible()))
             skillList << skill;
     }
-
     return skillList;
 }
 
@@ -1336,19 +1387,21 @@ bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool i
 void Player::addQinggangTag(const Card *card)
 {
     if (!card) return;
-    QStringList qinggang = this->tag["Qinggang"].toStringList();
+    QStringList qinggang = tag["Qinggang"].toStringList();
     qinggang.append(card->toString());
-    this->tag["Qinggang"] = QVariant::fromValue(qinggang);
+    tag["Qinggang"] = QVariant::fromValue(qinggang);
+	addEquipsNullified("Armor");
 }
 
 void Player::removeQinggangTag(const Card *card)
 {
     if (!card) return;
-    QStringList qinggang = this->tag["Qinggang"].toStringList();
+    QStringList qinggang = tag["Qinggang"].toStringList();
     if (!qinggang.isEmpty()) {
         qinggang.removeOne(card->toString());
-        this->tag["Qinggang"] = qinggang;
+        tag["Qinggang"] = qinggang;
     }
+	removeEquipsNullified("Armor");
 }
 
 void Player::copyFrom(Player *p)

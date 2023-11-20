@@ -1244,8 +1244,8 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
 			use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("guhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 		}
-
         QList<ServerPlayer *> tos = card_use.to;
         foreach (ServerPlayer *to, tos) {
             const ProhibitSkill *skill = room->isProhibited(card_use.from, to, use_card);
@@ -1293,8 +1293,8 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
             }
         }
         return use_card;
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 const Card *GuhuoCard::validateInResponse(ServerPlayer *yuji) const
@@ -1365,10 +1365,11 @@ const Card *GuhuoCard::validateInResponse(ServerPlayer *yuji) const
 			Card *use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("guhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 			return use_card;
 		}
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 class Guhuo : public OneCardViewAsSkill

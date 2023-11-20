@@ -55,10 +55,13 @@ QString Analeptic::getSubtype() const
 
 bool Analeptic::IsAvailable(const Player *player, const Card *analeptic)
 {
-	const Card *ac = analeptic;
-	if (!analeptic) ac = new Analeptic(Card::NoSuit, 0);
-    if (player->isCardLimited(ac, Card::MethodUse) || player->isProhibited(player, ac)) return false;
-    return player->usedTimes("Analeptic") <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, ac, player);
+	if (!analeptic){
+    Card *ac = new Analeptic(Card::NoSuit, 0);
+	  ac->deleteLater();
+    analeptic = ac;
+  }
+    if (player->isCardLimited(analeptic, Card::MethodUse) || player->isProhibited(player, analeptic)) return false;
+    return player->usedTimes("Analeptic") <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, analeptic, player);
 }
 
 bool Analeptic::isAvailable(const Player *player) const

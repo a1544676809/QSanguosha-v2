@@ -1361,9 +1361,11 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     use.card = card;
     use.whocard = trick;
     use.who = from;
-	
+    card = use.card->validate(use);
+    if (!card)
+        return _askForNullification(trick, from, to, positive, aiHelper);
     setTag("NullifyingEffect", QVariant::fromValue(trickEffect));
-	
+    use.card = card;
 	//QVariant data = QVariant::fromValue(card);
     if (!useCard(use)||useNullified(card))//thread->trigger(NullificationEffect, this, repliedPlayer, data)
         return _askForNullification(trick, from, to, positive, aiHelper);
@@ -1566,6 +1568,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		if (!card||player->isCardLimited(card, method)) {
 			QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_nil_").arg(pattern).arg(prompt));
 			thread->trigger(ChoiceMade, this, player, decisionData);
+			if (card&&card->isVirtualCard()) delete card;
 			return NULL;
 		}
 		card = card->validateInResponse(player);
@@ -1577,7 +1580,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			else{
 				ids << card->getId();
 				WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getId());
-				if (wrapped->isModified())
+				if (wrapped&&wrapped->isModified())
 					broadcastUpdateCard(getPlayers(), card->getId(), wrapped);
 				else
 					broadcastResetCard(getPlayers(), card->getId());
@@ -1597,7 +1600,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					log.type = "$DiscardCardWithSkill";
 				}
 				sendLog(log);
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
 				reason.m_extraData = card;
 				QList<CardsMoveStruct> moves;
 				CardsMoveStruct move(ids, NULL, Player::DiscardPile, reason);
@@ -1668,13 +1671,15 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					thread->trigger(CardFinished, this, player, data2);
 				} else
 					thread->trigger(PostCardResponded, this, player, data);
-				if (resp.nullified)
+				if (resp.nullified){
+					if (card->isVirtualCard()) delete card;
 					return NULL;
+				}
 			}
 		}
 		n++;
 	}
-    return card;
+	return card;
 }
 
 const Card *Room::askForUseCard(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index,
@@ -3308,87 +3313,68 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
             player->setProperty("basara_generals", names.join("+"));
             notifyProperty(player, player, "basara_generals");
         }
-    }
+    }/*
 
     if (Config.value("EnableSUPERConvert", true).toBool() && mode != "05_ol") {
         foreach (ServerPlayer *p, m_players) {
             QString to_cv;
             QStringList choicelist;
-            QString name = p->getGeneralName();
-            name.remove(0, name.indexOf("_") + 1);
-            foreach (const General *gen, Sanguosha->getAllGenerals()) {
-                QString na = gen->objectName();
-                QString nana = gen->objectName();
-                nana.remove(0, nana.indexOf("_") + 1);
-                if (gen && !Config.value("Banlist/Roles", "").toStringList().contains(na) && !Sanguosha->getBanPackages().contains(gen->getPackage()) && (Sanguosha->translate(nana).endsWith(Sanguosha->translate(name)) || Sanguosha->translate(nana).endsWith(Sanguosha->translate(name)) || Sanguosha->translate(name).endsWith(Sanguosha->translate(nana)) || Sanguosha->translate(name).endsWith(Sanguosha->translate(nana))) && (!Config.value("My_god", true).toBool() || !na.startsWith("shen")) && (!Config.Enable2ndGeneral || gen->getKingdom() == Sanguosha->getGeneral(name)->getKingdom()) && (!Config.Enable2ndGeneral || !Config.value("Banlist/Pairs", "").toStringList().contains(na)))
-                choicelist << na;
+            foreach (QString gen, Sanguosha->getLimitedGeneralNames()) {
+                if (p->getGeneralName().endsWith(gen.split("_").last()))
+					choicelist << gen;
             }
-            if (choicelist.length() >= 1) {
+            if (choicelist.length() > 1) {
                 AI *ai = p->getAI();
                 if (ai)
                     to_cv = askForChoice(p, "gamerule", choicelist.join("+"));
                 else
-                    to_cv = choicelist.length() == 1 ? choicelist.first() : askForGeneral(p, choicelist.join("+"));
-                
-                
+                    to_cv = askForGeneral(p, choicelist);
                 p->setGeneralName(to_cv);
                 notifyProperty(p, p, "general");
-
-                if (!Config.EnableBasara) {
+                if (!Config.EnableBasara)
                     broadcastProperty(p, "general", to_cv);
-                } else {
+                else
                     notifyProperty(p, p, "general", to_cv);
-                }
-
                 if (Config.EnableSame) {
                     foreach (ServerPlayer *p, players) {
                         if (!p->isLord())
-                    p->setGeneralName(to_cv);
+						p->setGeneralName(to_cv);
                     }
-
                     Config.Enable2ndGeneral = false;
                     return;
-                }
-            }
-            if (p->getGeneral2Name() != NULL) {
-                QStringList choicelis;
-                QString nam = p->getGeneral2Name();
-                nam.remove(0, nam.indexOf("_") + 1);
-                foreach (const General *gen, Sanguosha->getAllGenerals()) {
-                    const QString n = gen->objectName();
-                    if ((gen && !Config.value("Banlist/Roles", "").toStringList().contains(n) && !Sanguosha->getBanPackages().contains(gen->getPackage()) && (Sanguosha->translate(n).endsWith(Sanguosha->translate(nam)) || Sanguosha->translate(n).endsWith(Sanguosha->translate(nam)) || Sanguosha->translate(nam).endsWith(Sanguosha->translate(n)) || Sanguosha->translate(nam).endsWith(Sanguosha->translate(n)))) && (!Config.value("My_god", true).toBool() || !n.startsWith("shen")) && (!Config.Enable2ndGeneral || gen->getKingdom() == Sanguosha->getGeneral(nam)->getKingdom()) && (!Config.Enable2ndGeneral || (!Config.value("Banlist/Pairs", "").toStringList().contains(n) && !Config.value("Banlist/Pairs", "").toStringList().contains(n+"+"+to_cv) && !Config.value("Banlist/Pairs", "").toStringList().contains(to_cv+"+"+n))))
-                        choicelist << n;
-                }
-                if (choicelis.length() >= 1) {
-                    QString to_c;
-                    AI *ai = p->getAI();
-                    if (ai)
-                        to_c = askForChoice(p, "gamerule", choicelis.join("+"));
-                    else
-                        to_c = choicelis.length() == 1 ? choicelis.first() : askForGeneral(p, choicelis.join("+"));
-
-                    p->setGeneral2Name(to_c);
-                    notifyProperty(p, p, "general2");
-
-                    if (!Config.EnableBasara) {
-                        broadcastProperty(p, "general2", to_c);
-                    } else {
-                        notifyProperty(p, p, "general2", to_c);
-                    }
-
-                    if (Config.EnableSame) {
-                        foreach (ServerPlayer *p, players) {
-                    if (!p->isLord())
-                        p->setGeneralName(to_c);
-                        }
-                    }
                 }
             }
             const QString kingdom = Sanguosha->getGeneral(to_cv)->getKingdom();
             if (kingdom != p->getKingdom())
                 setPlayerProperty(p, "kingdom", kingdom);
+            if (p->getGeneral2()) {
+                QStringList choicelis;
+				foreach (QString gen, Sanguosha->getLimitedGeneralNames()) {
+					if (p->getGeneral2Name().endsWith(gen.split("_").last()))
+                        choicelis << gen;
+                }
+                if (choicelis.length() > 1) {
+                    AI *ai = p->getAI();
+                    if (ai)
+                        to_cv = askForChoice(p, "gamerule", choicelis.join("+"));
+                    else
+                        to_cv = askForGeneral(p, choicelis);
+                    p->setGeneral2Name(to_cv);
+                    notifyProperty(p, p, "general2");
+                    if (!Config.EnableBasara)
+                        broadcastProperty(p, "general2", to_cv);
+                    else
+                        notifyProperty(p, p, "general2", to_cv);
+                    if (Config.EnableSame) {
+                        foreach (ServerPlayer *p, players) {
+							if (!p->isLord())
+							p->setGeneralName(to_cv);
+                        }
+                    }
+                }
+            }
         }
-    }
+    }*/
 }
 
 void Room::chooseGeneralsOfJianGeDefenseMode()
@@ -4019,10 +4005,9 @@ void Room::processResponse(ServerPlayer *player, const Packet *packet)
 bool Room::useCard(const CardUseStruct &use, bool add_history)
 {
     QList<int> ids;
+    if (use.card->isVirtualCard()) ids = use.card->getSubcards();
+    else ids << use.card->getId();
     CardUseStruct card_use = use;
-    card_use.m_addHistory = false;
-    if (card_use.card->isVirtualCard()) ids = card_use.card->getSubcards();
-    else ids << card_use.card->getId();
     card_use.m_isHandcard = !ids.isEmpty();
 	foreach (int id, ids) {
 		if (!card_use.from->handCards().contains(id)) {
@@ -4030,47 +4015,29 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
 			break;
 		}
 	}
+    card_use.m_addHistory = false;
 	tag.remove("cardUseStruct"+card_use.card->toString());
-
     const Card *card = card_use.card->validate(card_use);
     if (!card) return false;
     if (card_use.from->isCardLimited(card,card->getHandlingMethod())&&(!card->canRecast()||card_use.from->isCardLimited(card,Card::MethodRecast)))
         return false;
-
     QString key = card_use.card->getClassName();
     if (card_use.card->inherits("LuaSkillCard"))
         key = "#" + card_use.card->objectName();
-
-    //int slash_count = card_use.from->getSlashCount();
     if (key == "Analeptic" && add_history && hasCurrent()) {
         addPlayerHistory(card_use.from, key);
     } else if (card_use.from->getPhase() == Player::Play && add_history) {
-		//&& (card_use.from->hasWeapon("crossbow")
-        //|| Sanguosha->correctCardTarget(TargetModSkill::Residue, card_use.from, card, NULL) > 500);
-        //if (!(key.contains("Slash") && slash_count > 0 && card_use.from->hasWeapon("crossbow"))) {
-        card_use.m_addHistory = true;
         addPlayerHistory(card_use.from, key);
-        //}
         addPlayerHistory(NULL, "pushPile");
+        card_use.m_addHistory = true;
     }
-
     try {
-        if (card_use.card->getRealCard() == card) {/*改到即将移入延时锦囊区再视为
-            if (card->isKindOf("DelayedTrick") && card->isVirtualCard() && card->subcardsLength() == 1) {
-                Card *trick = Sanguosha->cloneCard(card);
-                Q_ASSERT(trick != NULL);
-                WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getSubcards().first());
-                wrapped->takeOver(trick);
-                broadcastUpdateCard(getPlayers(), wrapped->getId(), wrapped);
-                card_use.card = wrapped;
-				wrapped->onUse(this, card_use);
-                return true;
-            }*/
+        if (card_use.card->getRealCard() == card) {
             if (add_history && card_use.card->isKindOf("Slash") && card_use.from->getSlashCount() > 0)
                 card_use.from->setFlags("Global_MoreSlashInOneTurn");
             if (!card_use.card->isVirtualCard()) {
                 WrappedCard *wrapped = Sanguosha->getWrappedCard(card_use.card->getEffectiveId());
-                if (wrapped->isModified())
+                if (wrapped&&wrapped->isModified())
                     broadcastUpdateCard(getPlayers(), card_use.card->getEffectiveId(), wrapped);
                 else
                     broadcastResetCard(getPlayers(), card_use.card->getEffectiveId());
@@ -4079,7 +4046,6 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
         } else {
             card_use.card = card;
             useCard(card_use, add_history);
-            //if (card->isVirtualCard()) delete card;
         }
     }
     catch (TriggerEvent triggerEvent) {
@@ -4099,7 +4065,6 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
             card_use.from->setFlags("Global_ProcessBroken");
             thread->trigger(CardFinished, this, card_use.from, data);
             card_use.from->setFlags("-Global_ProcessBroken");
-
             foreach (ServerPlayer *p, m_alivePlayers) {
                 p->tag.remove("Qinggang");
                 foreach (QString flag, p->getFlagList()) {
@@ -4350,8 +4315,6 @@ bool Room::cardEffect(const CardEffectStruct &effect)
     thread->trigger(PostCardEffected, this, effect2.to, data);
 	if (effect2.card->isKindOf("Slash"))
 		effect2.to->removeQinggangTag(effect2.card);
-	//if (effect2.offset_card&&effect2.offset_card->isVirtualCard())
-		//delete effect2.offset_card;
     return cancel;
 }
 
@@ -5822,7 +5785,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
     if (refilter) {
         for (int i = 0; i < cards.size(); i++) {
             WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cards[i]->getId()));
-            if (card->isModified()) {
+            if (card && card->isModified()) {
                 int cardId = card->getId();
                 resetCard(cardId);
                 Player::Place place = getCardPlace(cardId);
@@ -6264,9 +6227,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
     notifyMoveFocus(player, S_COMMAND_DISCARD_CARD);
     min_num = qMin(min_num, discard_num);
     ExpPattern exp_pattern(pattern);
-
     QStringList ignore_list;
-
     if (!optional) {
         if (reason == "gamerule") {
             QVariantList cardlist = player->tag["IgnoreCards"].toList();
@@ -6280,7 +6241,6 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
                 }
             }
         }
-
         DummyCard *dummy = new DummyCard;
         dummy->deleteLater();
         QList<int> jilei_list;
@@ -6294,18 +6254,15 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
             }
         }
         if (include_equip) {
-            QList<const Card *> equips = player->getEquips();
-            foreach (const Card *card, equips) {
+            foreach (const Card *card, player->getEquips()) {
                 if (!player->isJilei(card))
                     dummy->addSubcard(card);
             }
         }
-
         int card_num = dummy->subcardsLength();
         if (card_num <= min_num) {
             foreach (QString str, ignore_list)
                 removePlayerCardLimitation(player, "discard", str + "$1");
-
             if (card_num > 0) {
                 CardMoveReason movereason;
                 movereason.m_playerId = player->objectName();
@@ -6315,20 +6272,16 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
                     movereason.m_reason = CardMoveReason::S_REASON_RULEDISCARD;
                 else
                     movereason.m_reason = CardMoveReason::S_REASON_THROW;
-
                 throwCard(dummy, movereason, player);
-
                 QVariant data;
                 data = QString("%1:%2:%3").arg("cardDiscard").arg(reason).arg(dummy->toString());
                 thread->trigger(ChoiceMade, this, player, data);
             }
-
             if (card_num < min_num && !jilei_list.isEmpty()) {
                 JsonArray gongxinArgs;
                 gongxinArgs << player->objectName();
                 gongxinArgs << false;
                 gongxinArgs << JsonUtils::toJsonArray(jilei_list);
-
                 foreach (int cardId, jilei_list) {
                     WrappedCard *card = Sanguosha->getWrappedCard(cardId);
                     if (card->isModified())
@@ -6336,27 +6289,21 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
                     else
                         broadcastResetCard(getOtherPlayers(player), cardId);
                 }
-
                 LogMessage log;
                 log.type = "$JileiShowAllCards";
                 log.from = player;
-
                 foreach(int card_id, jilei_list)
                     Sanguosha->getCard(card_id)->setFlags("visible");
                 log.card_str = IntList2StringList(jilei_list).join("+");
                 sendLog(log);
-
                 doBroadcastNotify(S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
-
                 QVariant data = IntList2VariantList(jilei_list);
                 thread->trigger(ShowCards, this, player, data);
-
                 return NULL;
             }
             return dummy;
         }
     }
-
     AI *ai = player->getAI();
     QList<int> to_discard;
     if (ai) {
@@ -6370,7 +6317,6 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         ask_str << prompt;
         ask_str << pattern;
         bool success = doRequest(player, S_COMMAND_DISCARD_CARD, ask_str, true);
-
         //@todo: also check if the player does have that card!!!
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
         if (!success || ((int)clientReply.size() > discard_num || (int)clientReply.size() < min_num)
@@ -6380,14 +6326,10 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
             to_discard = player->forceToDiscard(discard_num, include_equip, true, pattern);
         }
     }
-
     foreach (QString str, ignore_list)
         removePlayerCardLimitation(player, "discard", str + "$1");
-
     if (to_discard.isEmpty()) return NULL;
-
     DummyCard *dummy_card = new DummyCard(to_discard);
-
     if (skill_name != QString()) {
         LogMessage log;
         log.from = player;
@@ -6397,7 +6339,6 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         sendLog(log);
         notifySkillInvoked(player, skill_name);
         player->peiyin(skill_name);
-
         CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
         QList<CardsMoveStruct> moves;
         foreach (int id, to_discard) {
@@ -6414,11 +6355,9 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
             throwCard(dummy_card, mreason, player);
         }
     }
-
     QVariant data;
     data = QString("%1:%2:%3").arg("cardDiscard").arg(reason).arg(dummy_card->toString());
     thread->trigger(ChoiceMade, this, player, data);
-
     dummy_card->deleteLater();
     return dummy_card;
 }
@@ -7571,9 +7510,8 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
     tryPause();
     notifyMoveFocus(guojia, S_COMMAND_SKILL_YIJI);
 
-    ServerPlayer *target = NULL;
-
     QList<int> ids;
+    ServerPlayer *target = NULL;
     AI *ai = guojia->getAI();
     if (ai) {
         int card_id;
@@ -7601,19 +7539,15 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         if (!prompt.isEmpty())
             arg << prompt;
         bool success = doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true);
-
         //Validate client response
         JsonArray clientReply = guojia->getClientReply().value<JsonArray>();
         if (!success || clientReply.size() != 2)
             return move;
-
         if (!JsonUtils::tryParse(clientReply[0], ids) || !JsonUtils::isString(clientReply[1]))
             return move;
-
         foreach(int id, ids)
             if (!cards.contains(id))
                 return move;
-
         ServerPlayer *who = findChild<ServerPlayer *>(clientReply[1].toString());
         if (!who)
             return move;
@@ -7621,42 +7555,34 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
             target = who;
     }
     Q_ASSERT(target != NULL);
-
     DummyCard *dummy_card = new DummyCard;
     foreach (int card_id, ids) {
         cards.removeOne(card_id);
         dummy_card->addSubcard(card_id);
     }
-
     QVariant decisionData = QVariant::fromValue(QString("Yiji:%1:%2:%3:%4")
         .arg(skill_name).arg(guojia->objectName()).arg(target->objectName())
         .arg(IntList2StringList(ids).join("+")));
     thread->trigger(ChoiceMade, this, guojia, decisionData);
-
     if (notify_skill) {
         LogMessage log;
         log.type = "#InvokeSkill";
         log.from = guojia;
         log.arg = skill_name;
         sendLog(log);
-
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill)
             broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
         notifySkillInvoked(guojia, skill_name);
     }
-
     guojia->setFlags("Global_GongxinOperator");
     if (get)
         moveCardTo(dummy_card, target, Player::PlaceHand, reason, visible);
     guojia->setFlags("-Global_GongxinOperator");
-
     move.from = guojia;
     move.card_ids = dummy_card->getSubcards();
     move.to = target;
-
     delete dummy_card;
-
     return move;
 }
 

@@ -571,8 +571,8 @@ public:
             slash->addSubcard(originalCard);
             slash->setSkillName(objectName());
             return slash;
-        } else
-            return NULL;
+        }
+        return NULL;
     }
 };
 

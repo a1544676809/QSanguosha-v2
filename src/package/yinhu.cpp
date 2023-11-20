@@ -3181,6 +3181,7 @@ const Card *YHYurenCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("yhyuren");
     use_card->addSubcards(getSubcards());
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -3206,6 +3207,7 @@ const Card *YHYurenCard::validateInResponse(ServerPlayer *player) const
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("yhyuren");
     use_card->addSubcards(getSubcards());
+	use_card->deleteLater();
     return use_card;
 }
 

@@ -1107,6 +1107,7 @@ const Card *TaoluanCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(tl, card->getSuit(), card->getNumber());
     use_card->setSkillName(this_skill_name);
     use_card->addSubcard(subcards.first());
+	use_card->deleteLater();
 
     room->setCardFlag(use_card, this_skill_name);
     room->addPlayerMark(card_use.from, this_skill_name + "_" + tl);
@@ -1149,6 +1150,7 @@ const Card *TaoluanCard::validateInResponse(ServerPlayer *zhangrang) const
     Card *use_card = Sanguosha->cloneCard(tl, card->getSuit(), card->getNumber());
     use_card->setSkillName(this_skill_name);
     use_card->addSubcard(subcards.first());
+	use_card->deleteLater();
 
     room->setCardFlag(use_card, this_skill_name);
     room->addPlayerMark(zhangrang, this_skill_name + "_" + tl);

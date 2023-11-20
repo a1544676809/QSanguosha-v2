@@ -229,6 +229,7 @@ public:
 
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName(objectName());
+		    		slash->deleteLater();
             room->useCard(CardUseStruct(slash, target, player));
         }
         return false;

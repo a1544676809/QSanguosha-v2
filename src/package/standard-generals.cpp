@@ -2722,8 +2722,8 @@ public:
             return false;
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_xiaoxi");
+				slash->deleteLater();
         if (player->isLocked(slash) || !player->canSlash(opponent, slash, false)) {
-            delete slash;
             return false;
         }
         if (room->askForSkillInvoke(player, objectName()))

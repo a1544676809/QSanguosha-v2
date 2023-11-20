@@ -3544,7 +3544,7 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
         args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
     }
-
+		slash->deleteLater();
     room->setCardFlag(slash, "RemoveFromHistory");
     return slash;
 }
@@ -3569,7 +3569,7 @@ const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
             args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
-
+		slash->deleteLater();
         return slash;
     } else if (user_string.contains("jink") || user_string.contains("Jink")) {
         Jink *jink = new Jink(Card::SuitToBeDecided, -1);
@@ -3588,7 +3588,7 @@ const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
             args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
-
+		jink->deleteLater();
         return jink;
     }
     return NULL;

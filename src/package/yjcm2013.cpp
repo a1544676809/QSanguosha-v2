@@ -742,6 +742,7 @@ const Card *XiansiSlashCard::validate(CardUseStruct &cardUse) const
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("_xiansi");
+	  slash->deleteLater();
 
     QList<ServerPlayer *> targets = cardUse.to;
     foreach (ServerPlayer *target, targets) {
@@ -751,7 +752,6 @@ const Card *XiansiSlashCard::validate(CardUseStruct &cardUse) const
     if (cardUse.to.length() > 0)
         return slash;
     else {
-        delete slash;
         return NULL;
     }
 }

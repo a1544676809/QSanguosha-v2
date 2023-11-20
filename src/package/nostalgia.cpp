@@ -299,6 +299,7 @@ public:
                     room->broadcastSkillInvoke(objectName(), 1);
                     Slash *slash = new Slash(Card::NoSuit, 0);
                     slash->setSkillName(objectName());
+		             		slash->deleteLater();
                     room->useCard(CardUseStruct(slash, lingtong, target));
                 } else if (choice == "damage") {
                     room->broadcastSkillInvoke(objectName(), 2);
@@ -2210,10 +2211,11 @@ const Card *NosGuhuoCard::validate(CardUseStruct &card_use) const
 			Card *use_card = Sanguosha->cloneCard(to_nosguhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("guhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 			return use_card;
 		}
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 const Card *NosGuhuoCard::validateInResponse(ServerPlayer *yuji) const
@@ -2279,10 +2281,11 @@ const Card *NosGuhuoCard::validateInResponse(ServerPlayer *yuji) const
 			Card *use_card = Sanguosha->cloneCard(to_nosguhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("guhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 			return use_card;
 		}
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 class NosGuhuo : public OneCardViewAsSkill

@@ -503,11 +503,11 @@ bool JinBingxinCard::targetFilter(const QList<const Player *> &targets, const Pl
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         const Card *card = NULL;
-        if (!user_string.isEmpty())
+        if (!user_string.isEmpty()){
             card = Sanguosha->cloneCard(user_string.split("+").first());
+        }
         return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
     }
-
     const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
     return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
 }
@@ -516,11 +516,11 @@ bool JinBingxinCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         const Card *card = NULL;
-        if (!user_string.isEmpty())
+        if (!user_string.isEmpty()){
             card = Sanguosha->cloneCard(user_string.split("+").first());
+		}
         return card && card->targetFixed();
     }
-
     const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
     return card && card->targetFixed();
 }
@@ -529,8 +529,9 @@ bool JinBingxinCard::targetsFeasible(const QList<const Player *> &targets, const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         const Card *card = NULL;
-        if (!user_string.isEmpty())
+        if (!user_string.isEmpty()){
             card = Sanguosha->cloneCard(user_string.split("+").first());
+		}
         return card && card->targetsFeasible(targets, Self);
     }
 
@@ -558,7 +559,7 @@ const Card *JinBingxinCard::validate(CardUseStruct &card_use) const
     room->addPlayerMark(player, "jinbingxin_guhuo_remove_" + to_yizan + "-Clear");
     if (use_card->isKindOf("Slash"))
         room->addPlayerMark(player, "jinbingxin_guhuo_remove_normal_slash-Clear");
-
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -588,7 +589,7 @@ const Card *JinBingxinCard::validateInResponse(ServerPlayer *player) const
     room->addPlayerMark(player, "jinbingxin_guhuo_remove_" + to_yizan + "-Clear");
     if (use_card->isKindOf("Slash"))
         room->addPlayerMark(player, "jinbingxin_guhuo_remove_normal_slash-Clear");
-
+	use_card->deleteLater();
     return use_card;
 }
 

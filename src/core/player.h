@@ -189,6 +189,7 @@ public:
     bool viewAsEquip(const QString &equip_name) const;
     bool hasWeapon(const QString &weapon_name, bool need_area = true) const;
     bool hasArmorEffect(const QString &armor_name, bool need_area = true) const;
+    bool hasHorse(const QString &horse_name, int need_area = 2) const;
     bool hasTreasure(const QString &treasure_name, bool need_area = true) const;
 
     bool isKongcheng() const;
@@ -271,6 +272,9 @@ public:
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
     void setSkillDescriptionHash(QString skill, QString key, QString value);
+    void addEquipsNullified(QString pattern);
+    void removeEquipsNullified(QString pattern);
+    bool isEquipsNullified(const Card *card) const;
 
     inline bool isJilei(const Card *card, bool isHandcard = false) const
     {
@@ -337,6 +341,7 @@ private:
     QList<const Player *> attack_range_pair;
 
     QMap<Card::HandlingMethod, QStringList> card_limitation;
+    QStringList equip_nullified;
 
 signals:
     void general_changed();

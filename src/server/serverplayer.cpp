@@ -1216,11 +1216,11 @@ QString ServerPlayer::getIp() const
 
 void ServerPlayer::introduceTo(ServerPlayer *player)
 {
-    QString screen_name = screenName().toUtf8().toBase64();
-    QString avatar = property("avatar").toString();
-
     JsonArray introduce_str;
-    introduce_str << objectName() << screen_name << avatar;
+    //QString screen_name = QString("[%1]%2").arg(getSeat()).arg(screenName());
+	//screen_name = screen_name.toUtf8().toBase64();
+    QString screen_name = screenName().toUtf8().toBase64();
+    introduce_str << objectName() << screen_name << property("avatar").toString();
 
     if (player)
         room->doNotify(player, S_COMMAND_ADD_PLAYER, introduce_str);

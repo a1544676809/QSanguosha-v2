@@ -410,6 +410,7 @@ public:
                     room->setTag("YonglveUser", QVariant::fromValue(hs));
                     Slash *slash = new Slash(Card::NoSuit, 0);
                     slash->setSkillName("_yonglve");
+	    	        		slash->deleteLater();
                     room->useCard(CardUseStruct(slash, hs, target));
                 }
             }
@@ -457,33 +458,70 @@ public:
         events << EventPhaseChanging << CardFinished << EventAcquireSkill << EventLoseSkill;
         frequency = Compulsory;
     }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::NotActive) {
-                room->setPlayerMark(player, "&benxi", 0);
-                room->setPlayerMark(player, "benxi", 0);
-            }
+            if (change.to >= Player::NotActive) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->hasFlag("benxiAN"+player->objectName())){
+						p->setFlags("-benxiAN"+player->objectName());
+						p->removeEquipsNullified("Armor");
+					}
+				}
+            }else{
+				bool can = true;
+				foreach (const Player *p, player->getAliveSiblings()) {
+					if (player->distanceTo(p) > 1){
+						can = false;
+						break;
+					}
+				}
+				if (can){
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+						if (p->hasFlag("benxiAN"+player->objectName())) continue;
+						p->setFlags("benxiAN"+player->objectName());
+						p->addEquipsNullified("Armor");
+					}
+				}else{
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+						if (p->hasFlag("benxiAN"+player->objectName())){
+							p->setFlags("-benxiAN"+player->objectName());
+							p->removeEquipsNullified("Armor");
+						}
+					}
+				}
+			}
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getTypeId() != Card::TypeSkill
-                && player->isAlive() && player->getPhase() != Player::NotActive) {
-                room->addPlayerMark(player, "benxi");
-                if (TriggerSkill::triggerable(player))
-                    room->setPlayerMark(player, "&benxi", player->getMark("benxi"));
+            if (use.card->getTypeId() != Card::TypeSkill && player->getPhase() != Player::NotActive) {
+                room->addPlayerMark(player, "&benxi-Clear");
+				bool can = true;
+				foreach (const Player *p, player->getAliveSiblings()) {
+					if (player->distanceTo(p) > 1){
+						can = false;
+						break;
+					}
+				}
+				if (can){
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+						if (p->hasFlag("benxiAN"+player->objectName())) continue;
+						p->setFlags("benxiAN"+player->objectName());
+						p->addEquipsNullified("Armor");
+					}
+				}else{
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+						if (p->hasFlag("benxiAN"+player->objectName())){
+							p->setFlags("-benxiAN"+player->objectName());
+							p->removeEquipsNullified("Armor");
+						}
+					}
+				}
             }
         } else if (triggerEvent == EventAcquireSkill || triggerEvent == EventLoseSkill) {
-            QString name = data.toString();
-            if (name != objectName()) return false;
-            int num = (triggerEvent == EventAcquireSkill) ? player->getMark("benxi") : 0;
-            room->setPlayerMark(player, "&benxi", num);
+            if (data.toString() != objectName()) return false;
+            int num = (triggerEvent == EventAcquireSkill) ? player->getMark("benxi-Clear") : 0;
+            room->setPlayerMark(player, "&benxi-Clear", num);
         }
         return false;
     }
@@ -502,8 +540,7 @@ public:
     {
         if (from->hasSkill("benxi") && isAllAdjacent(from, card))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 
 private:
@@ -531,7 +568,7 @@ public:
     int getCorrect(const Player *from, const Player *) const
     {
         if (from->hasSkill("benxi") && from->getPhase() != Player::NotActive)
-            return -from->getMark("benxi");
+            return -from->getMark("&benxi-Clear");
         return 0;
     }
 };

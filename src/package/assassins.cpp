@@ -163,6 +163,7 @@ void MizhaoCard::onEffect(const CardEffectStruct &effect) const
         if (winner && loser && winner->isAlive() && loser->isAlive()) {
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName("_mizhao");
+		    		slash->deleteLater();
             if (winner->canSlash(loser, slash, false))
                 room->useCard(CardUseStruct(slash, winner, loser));
         }

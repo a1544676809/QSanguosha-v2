@@ -316,6 +316,7 @@ public:
             QString name = Sanguosha->getEngineCard(id)->objectName();
             Card *card = Sanguosha->cloneCard(name);
             if (!card) return NULL;
+			card->deleteLater();
             card->setSkillName("_tenyearrende");
             return card;
         }
@@ -2248,6 +2249,7 @@ void TenyearChunlaoWineCard::use(Room *room, ServerPlayer *source, QList<ServerP
         delete dummy;
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_" + tenyearchunlao);
+	  		analeptic->deleteLater();
         room->useCard(CardUseStruct(analeptic, who, who, false));
 
         const Card *card = Sanguosha->getCard(getSubcards().first());
@@ -4481,8 +4483,9 @@ TenyearAocaiCard::TenyearAocaiCard()
 bool TenyearAocaiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     const Card *card = NULL;
-    if (!user_string.isEmpty())
+    if (!user_string.isEmpty()){
         card = Sanguosha->cloneCard(user_string.split("+").first());
+	}
     return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
 }
 
@@ -4492,16 +4495,18 @@ bool TenyearAocaiCard::targetFixed() const
         return true;
 
     const Card *card = NULL;
-    if (!user_string.isEmpty())
+    if (!user_string.isEmpty()){
         card = Sanguosha->cloneCard(user_string.split("+").first());
+	}
     return card && card->targetFixed();
 }
 
 bool TenyearAocaiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     const Card *card = NULL;
-    if (!user_string.isEmpty())
+    if (!user_string.isEmpty()){
         card = Sanguosha->cloneCard(user_string.split("+").first());
+	}
     return card && card->targetsFeasible(targets, Self);
 }
 

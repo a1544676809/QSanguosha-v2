@@ -2395,6 +2395,7 @@ const Card *MTZhiheCard::validate(CardUseStruct &card_use) const
     use_card->setSkillName("mtzhihe");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mtzhihe");
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -2438,6 +2439,7 @@ const Card *MTZhiheCard::validateInResponse(ServerPlayer *player) const
     use_card->setSkillName("mtzhihe");
     use_card->addSubcards(getSubcards());
     room->setCardFlag(use_card, "mtzhihe");
+	use_card->deleteLater();
     return use_card;
 }
 

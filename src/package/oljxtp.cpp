@@ -839,6 +839,7 @@ const Card *OLGuhuoCard::validate(CardUseStruct &card_use) const
 			use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("olguhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 		}
 
         QList<ServerPlayer *> tos = card_use.to;
@@ -888,8 +889,8 @@ const Card *OLGuhuoCard::validate(CardUseStruct &card_use) const
             }
         }
         return use_card;
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 const Card *OLGuhuoCard::validateInResponse(ServerPlayer *yuji) const
@@ -955,10 +956,11 @@ const Card *OLGuhuoCard::validateInResponse(ServerPlayer *yuji) const
 			Card *use_card = Sanguosha->cloneCard(to_guhuo, card->getSuit(), card->getNumber());
 			use_card->setSkillName("olguhuo");
 			use_card->addSubcard(subcards.first());
+			use_card->deleteLater();
 			return use_card;
 		}
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 class OLGuhuo : public OneCardViewAsSkill

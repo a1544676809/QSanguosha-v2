@@ -5133,11 +5133,10 @@ const Card *DunshiCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(to_dunshi);
     use_card->setSkillName("dunshi");
-
+	use_card->deleteLater();
     QStringList cards;
     cards << "slash" << "jink" << "peach" << "analeptic";
     room->setPlayerMark(player, "dunshi_card-Clear", cards.indexOf(to_dunshi) + 1);
-
     return use_card;
 }
 
@@ -5166,11 +5165,10 @@ const Card *DunshiCard::validateInResponse(ServerPlayer *player) const
 
     Card *use_card = Sanguosha->cloneCard(to_dunshi);
     use_card->setSkillName("dunshi");
-
+	use_card->deleteLater();
     QStringList cards;
     cards << "slash" << "jink" << "peach" << "analeptic";
     room->setPlayerMark(player, "dunshi_card-Clear", cards.indexOf(to_dunshi) + 1);
-
     return use_card;
 }
 

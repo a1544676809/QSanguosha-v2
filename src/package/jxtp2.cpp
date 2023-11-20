@@ -319,6 +319,15 @@ public:
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
+        if (player->getPhase() == Player::NotActive){
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				QString an = p->tag["tenyearqianxi"+player->objectName()].toString();
+				if (an != QString()){
+					p->removeEquipsNullified("Armor|"+an);
+					p->tag.remove("tenyearqianxi"+player->objectName());
+				}
+			}
+		}
         if (player->getPhase() != Player::Start) return false;
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(this);
@@ -345,8 +354,9 @@ public:
 
         room->addPlayerMark(t, "tenyearqianxi_target_" + player->objectName() + "-Clear");
         if (!color.isEmpty()) {
-            QString mark = "&tenyearqianxi+" + color + "-Clear";
-            room->addPlayerMark(t, mark);
+            room->addPlayerMark(t, "&tenyearqianxi+" + color + "-Clear");
+			t->addEquipsNullified("Armor|"+color);
+			t->tag["tenyearqianxi"+player->objectName()] = color;
         }
         return false;
     }
@@ -522,6 +532,7 @@ public:
                     use_card->setCanRecast(false);
                     use_card->addSubcard(originalCard);
                     use_card->setSkillName("tenyearjiaozhao");
+					use_card->deleteLater();
                     return use_card;
                 } else if (trick > -1) {
                     QString tname = Self->property("tenyearjiaozhao_trick_name").toString();
@@ -530,6 +541,7 @@ public:
                     use_card->setCanRecast(false);
                     use_card->addSubcard(originalCard);
                     use_card->setSkillName("tenyearjiaozhao");
+					use_card->deleteLater();
                     return use_card;
                 }
             } else if (choice.startsWith("basic")) {
@@ -541,6 +553,7 @@ public:
                 use_card->setCanRecast(false);
                 use_card->addSubcard(originalCard);
                 use_card->setSkillName("tenyearjiaozhao");
+				use_card->deleteLater();
                 return use_card;
             } else if (choice.startsWith("trick")) {
                 int trick = Self->getMark("tenyearjiaozhao_trick-Clear") - 1;
@@ -551,6 +564,7 @@ public:
                 use_card->setCanRecast(false);
                 use_card->addSubcard(originalCard);
                 use_card->setSkillName("tenyearjiaozhao");
+				use_card->deleteLater();
                 return use_card;
             }
         } else {
@@ -565,6 +579,7 @@ public:
                 use_card->setCanRecast(false);
                 use_card->addSubcard(trick);
                 use_card->setSkillName("tenyearjiaozhao");
+				use_card->deleteLater();
                 return use_card;
             } else {
                 int basic = Self->getMark("tenyearjiaozhao_basic-Clear") - 1;
@@ -1497,6 +1512,7 @@ const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("_tenyearxiansi");
+		slash->deleteLater();
 
     QList<ServerPlayer *> targets = cardUse.to;
     foreach (ServerPlayer *target, targets) {
@@ -1505,10 +1521,7 @@ const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
     }
     if (cardUse.to.length() > 0)
         return slash;
-    else {
-        delete slash;
-        return NULL;
-    }
+    return NULL;
 }
 
 class TenyearXiansiSlashViewAsSkill : public ViewAsSkill

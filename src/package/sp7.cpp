@@ -1225,6 +1225,7 @@ const Card *FengyingCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("fengying");
     use_card->addSubcards(getSubcards());
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -1274,6 +1275,7 @@ const Card *FengyingCard::validateInResponse(ServerPlayer *player) const
     Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
     use_card->setSkillName("fengying");
     use_card->addSubcards(getSubcards());
+	use_card->deleteLater();
     return use_card;
 }
 
@@ -2904,6 +2906,7 @@ const Card *TenyearGueCard::validate(CardUseStruct &cardUse) const
     Card *c = Sanguosha->cloneCard(str);
     if (!c) return NULL;
     c->setSkillName("tenyeargue");
+	c->deleteLater();
     if (source->isLocked(c)) return NULL;
     return c;
 }
@@ -2939,6 +2942,7 @@ const Card *TenyearGueCard::validateInResponse(ServerPlayer *user) const
     Card *c = Sanguosha->cloneCard(str);
     if (!c) return NULL;
     c->setSkillName("tenyeargue");
+	c->deleteLater();
 
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         if (user->isCardLimited(c, Card::MethodResponse))
