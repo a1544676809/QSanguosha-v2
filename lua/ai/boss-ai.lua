@@ -36,7 +36,7 @@ sgs.ai_skill_playerchosen.bossxiaoshou = function(self,targets)
 	end
 end
 
-sgs.ai_armor_value.bossmanjia = function(card,player,self)
+sgs.ai_armor_value.bossmanjia = function(player,self,card)
 	if not card then return sgs.ai_armor_value.vine(player,self,true) end
 end
 

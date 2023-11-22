@@ -4935,36 +4935,28 @@ public:
             log.from = player;
             log.to << to;
             log.card_str = card->toString();
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), to->objectName(), "shanzhuan", QString());
             if (card->isKindOf("DelayedTrick")) {
                 log.type = "$ShanzhuanPut";
             } else {
                 log.type = "$ShanzhuanViewAsPut";
-                Indulgence *indulgence = new Indulgence(card->getSuit(), card->getNumber());
-                indulgence->setSkillName("shanzhuan");
                 WrappedCard *c = Sanguosha->getWrappedCard(card->getId());
-                c->takeOver(indulgence);
-                room->broadcastUpdateCard(room->getAllPlayers(true), card->getId(), indulgence);
+				room->moveCardTo(card, to, Player::PlaceTable, reason, true);
                 if (card->isRed()) {
                     Indulgence *indulgence = new Indulgence(card->getSuit(), card->getNumber());
                     indulgence->setSkillName("shanzhuan");
-                    WrappedCard *c = Sanguosha->getWrappedCard(card->getId());
                     c->takeOver(indulgence);
                     room->broadcastUpdateCard(room->getAllPlayers(true), card->getId(), indulgence);
                 } else if (card->isBlack()) {
                     SupplyShortage *supply_shortage = new SupplyShortage(card->getSuit(), card->getNumber());
                     supply_shortage->setSkillName("shanzhuan");
-                    WrappedCard *c = Sanguosha->getWrappedCard(card->getId());
                     c->takeOver(supply_shortage);
                     room->broadcastUpdateCard(room->getAllPlayers(true), card->getId(), supply_shortage);
-                } else {
-                    return false;
                 }
                 log.arg = card->objectName();
             }
-            if (to->containsTrick(card->objectName())) return false;
             room->sendLog(log);
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), to->objectName(), "shanzhuan", QString());
-            room->moveCardTo(card, to, to, Player::PlaceDelayedTrick, reason, true);
+			room->moveCardTo(card, to, Player::PlaceDelayedTrick, reason, true);
         } else {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;

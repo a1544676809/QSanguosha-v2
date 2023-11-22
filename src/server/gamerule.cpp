@@ -147,14 +147,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             foreach (ServerPlayer *player, room->getPlayers()) {
                 const General *general = player->getGeneral();
                 Q_ASSERT(general != NULL);
-                QStringList kingdoms = general->getKingdoms().split("+");
-                if (kingdoms.length() > 1) {
-                    kingdoms.removeOne("god");
-                    room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
-                } else if (room->getMode() != "06_ol"){
+                if (general->getKingdoms().split("+").length() > 1)
+                    room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom")); 
+				if (Sanguosha->getBanPackages().contains("godlailailai")){
                     if (general->getKingdom() == "god" && player->getGeneralName() != "anjiang"
                         && !player->getGeneralName().startsWith("boss_") && !room->getScenario())
-                        room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
+                        room->setPlayerProperty(player, "kingdom", room->askForKingdom(player,"gamerule_god"));
                 }
                 foreach (const Skill *skill, player->getVisibleSkillList()) {
                     if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()
@@ -1266,32 +1264,26 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case StartJudge: {
-		
         JudgeStruct *judge = data.value<JudgeStruct *>();
-		if (!judge->card)
+		if (judge->card == NULL)
 			judge->card = Sanguosha->getCard(room->drawCard());
-		
         LogMessage log;
         log.type = "$InitialJudge";
         log.from = player;
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
-
-        room->moveCardTo(judge->card, NULL, judge->who, Player::PlaceJudge,
-            CardMoveReason(CardMoveReason::S_REASON_JUDGE,
-            judge->who->objectName(), QString(), judge->reason), true);
+        room->moveCardTo(judge->card, judge->who, Player::PlaceJudge,
+            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), QString(), judge->reason), true);
         judge->updateResult();
         break;
     }
     case FinishRetrial: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
-
         LogMessage log;
         log.type = "$JudgeResult";
         log.from = player;
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
-
         int delay = Config.AIDelay;
         if (judge->time_consuming) delay /= 1.25;
         room->getThread()->delay(delay);
@@ -1305,7 +1297,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
-		
         if (judge->throw_card&&room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
             CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(),
                 judge->reason, QString());

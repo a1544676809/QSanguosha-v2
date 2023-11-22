@@ -1837,9 +1837,8 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
     equips << equip_name;
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
 	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-	if (vsSkill) getRoom()->attachSkillToPlayer(this,vsSkill->objectName());
-	const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
-	if (trigger_skill) room->getThread()->addTriggerSkill(trigger_skill);
+	if (vsSkill) room->attachSkillToPlayer(this,equip_name);
+	else room->acquireSkill(this,equip_name,false,true,false);
 }
 
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_duplication)
@@ -1860,8 +1859,7 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
     room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
     if (!equips.contains(equip_name)){
 		const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-		if (vsSkill)
-			getRoom()->detachSkillFromPlayer(this,vsSkill->objectName(),true,true);
+		if (vsSkill) getRoom()->detachSkillFromPlayer(this,equip_name,true,true);
 	}
 }
 

@@ -651,10 +651,8 @@ void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name
             thread->trigger(EventLoseSkill, this, player, data);
         }
 
-        foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill_name)) {
-            if (skill->isVisible())
-                detachSkillFromPlayer(player, skill->objectName());
-        }
+        foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill_name))
+            if (skill->isVisible()) detachSkillFromPlayer(player, skill->objectName());
     }
  	if (skill->inherits("ViewAsEquipSkill")) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
@@ -698,9 +696,8 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                 triggerList << actual_skill;
                 isLost << true;
 
-                foreach (const Skill *skill, Sanguosha->getRelatedSkills(actual_skill)) {
-                    if (!skill->isVisible()) detachSkillFromPlayer(player, skill->objectName());
-                }
+                foreach (const Skill *skill, Sanguosha->getRelatedSkills(actual_skill))
+                    if (skill->isVisible()) detachSkillFromPlayer(player, skill->objectName());
             }
  			if (skill->inherits("ViewAsEquipSkill")) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
@@ -725,6 +722,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 					if (vsSkill) attachSkillToPlayer(player,equip_name);
 					const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
 					if (trigger_skill) thread->addTriggerSkill(trigger_skill);
+					else acquireSkill(player,equip_name,false,true,false);
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
@@ -744,9 +742,8 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
                     sendLog(log);
                 }
 
-                foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
-                    if (!related_skill->isVisible()) acquireSkill(player, related_skill);
-                }
+                foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name))
+                    acquireSkill(player, related_skill);
 
                 triggerList << skill_name;
                 isLost << false;
@@ -1171,26 +1168,23 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
     QStringList validChoices = choices.split("+");
     Q_ASSERT(!validChoices.isEmpty());
 
-    AI *ai = player->getAI();
-    QString answer;
-    if (validChoices.size() == 1)
-        answer = validChoices.first();
-    else {
+    QString answer = validChoices.first();
+    if (validChoices.size() > 1){
+		AI *ai = player->getAI();
         if (ai) {
             answer = ai->askForChoice(skill_name, choices, data);
             thread->delay();
         } else {
-            bool success = doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true);
-            QVariant clientReply = player->getClientReply();
-            if (!success || !clientReply.canConvert(QVariant::String))
-                answer = "cancel";
-            else
-                answer = clientReply.toString();
+			answer = "cancel";
+			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true)){
+				QVariant clientReply = player->getClientReply();
+				if (clientReply.canConvert(QVariant::String))
+					answer = clientReply.toString();
+			}
         }
+		if (!validChoices.contains(answer))
+			answer = validChoices.at(qrand() % validChoices.length());
     }
-
-    if (!validChoices.contains(answer))
-        answer = validChoices.at(qrand() % validChoices.length());
 
     QVariant decisionData = QVariant::fromValue("skillChoice:" + skill_name + ":" + answer);
     thread->trigger(ChoiceMade, this, player, decisionData);
@@ -1229,22 +1223,7 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 		//setTag("TrickEffectData", QVariant::fromValue(effect));
 		return askForNullification(effect.card, effect.from, effect.to, true);
 	}else if (effect.card->isKindOf("Slash")){
-		if (effect.no_offset) return NULL;/*
-		QVariant data = QVariant::fromValue(effect);
-		if (effect.offset_num==1)
-            return askForCard(effect.to,"jink","slash-jink:"+effect.from->objectName(),data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
-        else {
-            Card *jinks = Sanguosha->cloneCard("jink");
-            for (int i=effect.offset_num;i>0;i--) {
-                QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
-				const Card *jink = askForCard(effect.to,"jink",prompt,data,Card::MethodUse,effect.from,false,QString(),false,effect.card);
-                if (jink){
-					jinks->addSubcard(jink);
-					if (i==1) return jinks;
-				}else break;
-            }
-			delete jinks;
-        }*/
+		if (effect.no_offset) return NULL;
 		if (effect.offset_num==1) {
 			const Card *jink = askForUseCard(effect.to,"jink","slash-jink:"+effect.from->objectName(),-1,Card::MethodUse,true,effect.from,effect.card);
             if (jink&&!useNullified(jink))
@@ -1323,20 +1302,20 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
         }
     }
 	
+    const Card *card = NULL;
     ServerPlayer *repliedPlayer = NULL;
-	time_t timeOut = ServerInfo.getCommandTimeout(S_COMMAND_NULLIFICATION, S_SERVER_INSTANCE);
     if (!validHumanPlayers.isEmpty()) {
         if (trick->isKindOf("AOE") || trick->isKindOf("GlobalEffect")) {
             foreach(ServerPlayer *p, validHumanPlayers)
                 doNotify(p, S_COMMAND_NULLIFICATION_ASKED, QVariant(trick->objectName()));
         }
+		time_t timeOut = ServerInfo.getCommandTimeout(S_COMMAND_NULLIFICATION, S_SERVER_INSTANCE);
         repliedPlayer = doBroadcastRaceRequest(validHumanPlayers, S_COMMAND_NULLIFICATION, timeOut, &Room::verifyNullificationResponse);
-    }
-    const Card *card = NULL;
-    if (repliedPlayer) {
-        JsonArray clientReply = repliedPlayer->getClientReply().value<JsonArray>();
-        if (clientReply.size() > 0 && JsonUtils::isString(clientReply[0]))
-            card = Card::Parse(clientReply[0].toString());
+		if (repliedPlayer) {
+			JsonArray clientReply = repliedPlayer->getClientReply().value<JsonArray>();
+			if (clientReply.size() > 0 && JsonUtils::isString(clientReply[0]))
+				card = Card::Parse(clientReply[0].toString());
+		}
     }
     if (!card) {
         foreach (ServerPlayer *player, validAiPlayers) {
@@ -1407,13 +1386,11 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 		card = cards;
 	}
 */
-#define TOOBJECTNAME (to ? to->objectName() : repliedPlayer->objectName())
-    doAnimate(S_ANIMATE_NULLIFICATION, repliedPlayer->objectName(), TOOBJECTNAME);
-	
+	QString tn = repliedPlayer->objectName();
+	if (to) tn = to->objectName();
+    doAnimate(S_ANIMATE_NULLIFICATION, repliedPlayer->objectName(), tn);
     thread->delay(500);
-	
-    QVariant decisionData = QVariant::fromValue("Nullification:"+QString(trick->getClassName())+":"+TOOBJECTNAME+":"+(positive?"true":"false"));
-#undef TOOBJECTNAME
+    QVariant decisionData = QVariant::fromValue("Nullification:"+QString(trick->getClassName())+":"+tn+":"+(positive?"true":"false"));
     thread->trigger(ChoiceMade, this, repliedPlayer, decisionData);
 	
     trickEffect.card = card;
@@ -1671,10 +1648,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					thread->trigger(CardFinished, this, player, data2);
 				} else
 					thread->trigger(PostCardResponded, this, player, data);
-				if (resp.nullified){
-					if (card->isVirtualCard()) delete card;
-					return NULL;
-				}
+				if (resp.nullified) return NULL;
 			}
 		}
 		n++;
@@ -2067,9 +2041,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
             thread->trigger(ObtainJudgeArea, this, player);
         } else {
             DummyCard *card = new DummyCard;
-            foreach (const Card *trick, player->getJudgingArea()) {
-               card->addSubcard(trick);
-            }
+            card->addSubcards(player->getJudgingAreaID());
             if (card->subcardsLength() > 0) {
                 CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
                 throwCard(card, reason, NULL);
@@ -2493,9 +2465,10 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+					if (vsSkill) attachSkillToPlayer(player,equip_name);
 					const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
 					if (trigger_skill) thread->addTriggerSkill(trigger_skill);
+					else acquireSkill(player,equip_name,false,true,false);
 				}
 			}
             //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
@@ -5685,9 +5658,8 @@ void Room::preparePlayers()
 					const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 						const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-						if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
-						const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
-						if (trigger_skill) player->acquireSkill(equip_name);
+						if (vsSkill) attachSkillToPlayer(player,equip_name);
+						else player->acquireSkill(equip_name);
 					}
 				}
 			}
@@ -5698,9 +5670,8 @@ void Room::preparePlayers()
 						const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 						foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 							const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-							if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
-							const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
-							if (trigger_skill) player->acquireSkill(equip_name);
+							if (vsSkill) attachSkillToPlayer(player,equip_name);
+							else player->acquireSkill(equip_name);
 						}
 					}
 				}
@@ -5892,7 +5863,13 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
     QString skill_name = skill->objectName();
     if (player->hasSkill(skill_name, true)) return;
     player->acquireSkill(skill_name);
-
+	
+	if (Sanguosha->getSkill(skill_name)==NULL){
+		QList<const Skill *> skills;
+		skills << skill;
+		Sanguosha->addSkills(skills);
+	}
+	
     if (skill->inherits("TriggerSkill")) {
         const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
         thread->addTriggerSkill(trigger_skill);
@@ -5901,9 +5878,10 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-			if (vsSkill) attachSkillToPlayer(player,vsSkill->objectName());
+			if (vsSkill) attachSkillToPlayer(player,equip_name);
 			const TriggerSkill *trigger_skill = Sanguosha->getTriggerSkill(equip_name);
 			if (trigger_skill) thread->addTriggerSkill(trigger_skill);
+			else acquireSkill(player,equip_name,false,true,false);
 		}
 	}
     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty() && getmark)
@@ -5925,9 +5903,8 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
             }
         }
 
-        foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
-            if (!related_skill->isVisible()) acquireSkill(player, related_skill);
-        }
+        foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name))
+            acquireSkill(player, related_skill);
 
         if (event_and_log) {
             QVariant data = skill_name;
@@ -6171,8 +6148,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
     if (ends) {
         new_reason.chop(chop.length());
         const General *general = Sanguosha->getGeneral(new_reason);
-        if (general)
-            kingdoms = general->getKingdoms();
+        if (general) kingdoms = general->getKingdoms();
     }
 
     QStringList all = Sanguosha->getKingdoms(), _all = kingdoms.isEmpty() ? all : kingdoms.split("+");
@@ -6646,11 +6622,11 @@ const Card *Room::askForPindian(ServerPlayer *player, ServerPlayer *from, Server
 		if (!clientReply.isEmpty() && JsonUtils::isString(clientReply[0])){
 			const Card *card = Card::Parse(clientReply[0].toString());
 			if (card->isVirtualCard()) {
-				const Card *real_card = Sanguosha->getCard(card->getEffectiveId());
-				delete card;
-				return real_card;
-			} else
-				return card;
+				card = Sanguosha->getCard(card->getEffectiveId());
+				//delete card;
+				//return real_card;
+			}
+			return card;
 		}
     }
 	return player->getRandomHandCard();
@@ -6710,19 +6686,16 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
         const Card *c = NULL;
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
         if (!player->m_isClientResponseReady || clientReply.isEmpty() || !JsonUtils::isString(clientReply[0])) {
-            int card_id = player->getRandomHandCardId();
-            c = Sanguosha->getCard(card_id);
+            c = player->getRandomHandCard();
         } else {
-            const Card *card = Card::Parse(clientReply[0].toString());
-            if (card == NULL) {
-                int card_id = player->getRandomHandCardId();
-                c = Sanguosha->getCard(card_id);
-            } else if (card->isVirtualCard()) {
-                const Card *real_card = Sanguosha->getCard(card->getEffectiveId());
-                delete card;
-                c = real_card;
-            } else
-                c = card;
+            c = Card::Parse(clientReply[0].toString());
+            if (!c) {
+                c = player->getRandomHandCard();
+            } else if (c->isVirtualCard()) {
+                c = Sanguosha->getCard(c->getEffectiveId());
+                //delete card;
+                //c = real_card;
+            }
         }
         if (player == from)
             from_card = c;
@@ -6873,7 +6846,6 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
             copy.removeOne(p);
         while (result.length() < min_num)
             result << copy.takeAt(qrand() % copy.length());
-
     }
     if (!result.isEmpty()) {
         if (sort_ActionOrder)
@@ -7045,63 +7017,44 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
 {
     ServerPlayer *targetPlayer = findChild<ServerPlayer *>(target);
     if (targetPlayer == NULL || point == 0) return;
-
     if (nature == S_CHEAT_CHANGE_MAXCARDS) {
         addMaxCards(targetPlayer, point, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_DISTANCE) {
         addDistance(targetPlayer, point, false, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_DISTANCE_TO_OTHERS) {
         addDistance(targetPlayer, point, true, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_ATTACKRANGE) {
         addAttackRange(targetPlayer, point, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_SLASHCISHU) {
         addSlashCishu(targetPlayer, point, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_SLASHJULI) {
         addSlashJuli(targetPlayer, point, false);
-        return;
     } else if (nature == S_CHEAT_CHANGE_SLASHMUBIAO) {
         addSlashMubiao(targetPlayer, point, false);
-        return;
     } else if (nature == S_CHEAT_DrawCards) {
         drawCards(targetPlayer, point, "cheat");
-        return;
     } else if (nature == S_CHEAT_ThrowAllEquips) {
         targetPlayer->throwAllEquips();
-        return;
     } else if (nature == S_CHEAT_ThrowAllHandCards) {
         targetPlayer->throwAllHandCards();
-        return;
     } else if (nature == S_CHEAT_ThrowAllHandCardsAndEquips) {
         targetPlayer->throwAllHandCardsAndEquips();
-        return;
     } else if (nature == S_CHEAT_ThrowAllCards) {
         targetPlayer->throwAllCards();
-        return;
     } else if (nature == S_CHEAT_ThrowCards) {
         askForDiscard(targetPlayer, "cheat", point, point, false, true);
-        return;
     } else if (nature == S_CHEAT_ThrowCardsWithoutEquips) {
         askForDiscard(targetPlayer, "cheat", point, point);
-        return;
     } else if (nature == S_CHEAT_SetChained) {
         setPlayerChained(targetPlayer);
-        return;
     } else if (nature == S_CHEAT_TurnOver) {
         targetPlayer->turnOver();
-        return;
     } else if (nature == S_CHEAT_UseAnaleptic) {
         Card *ana = Sanguosha->cloneCard("analeptic");
         ana->setSkillName("cheat");
-        if (targetPlayer->isCardLimited(ana, Card::MethodUse) || targetPlayer->isProhibited(targetPlayer, ana))
-            delete ana;
-        else
-            useCard(CardUseStruct(ana, targetPlayer, targetPlayer));
-        return;
+        ana->deleteLater();
+        if (!targetPlayer->isCardLimited(ana, Card::MethodUse)&&!targetPlayer->isProhibited(targetPlayer, ana))
+			useCard(CardUseStruct(ana, targetPlayer, targetPlayer));
     }
 }
 

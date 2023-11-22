@@ -40,9 +40,10 @@ public:
     void addPackage(Package *package);
     void addBanPackage(const QString &package_name);
     QList<const Package *> getPackages() const;
+    Package *getPackage(const QString &package_name);
     QStringList getBanPackages() const;
     QStringList getZhinangCards() const;
-    void setZhinangCard(QString flag);
+    void setZhinangCard(const QString &flag);
     Card *cloneCard(const Card *card) const;
     Card *cloneCard(const QString &name, Card::Suit suit = Card::NoSuit, int number = 0, const QStringList &flags = QStringList()) const;
     SkillCard *cloneSkillCard(const QString &name) const;

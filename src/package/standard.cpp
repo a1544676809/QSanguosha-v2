@@ -642,15 +642,42 @@ int Horse::getCorrect() const
 {
     return correct;
 }
-/*
+
+class horseSkill : public DistanceSkill
+{
+public:
+    horseSkill(const QString &horse_name, const Horse *horse)
+	: DistanceSkill(horse_name), horse_name(horse_name), horse(horse)
+    {
+    }
+
+    int getCorrect(const Player *from, const Player *to) const
+    {
+        if (horse->inherits("OffensiveHorse"))
+			if (from->hasOffensiveHorse(horse_name))
+				return horse->getCorrect();
+        if (horse->inherits("DefensiveHorse"))
+			if (to->hasDefensiveHorse(horse_name))
+				return horse->getCorrect();
+		return 0;
+    }
+private:
+    QString horse_name;
+	const Horse *horse;
+};
+
 void Horse::onInstall(ServerPlayer *) const
 {
+	/*const Skill *skill = Sanguosha->getSkill(objectName());
+	if (skill==NULL) skill = new horseSkill(objectName(), this);
+	player->getRoom()->acquireSkill(player,skill,false,true,false);*/
 }
 
-void Horse::onUninstall(ServerPlayer *) const
+void Horse::onUninstall(ServerPlayer *player) const
 {
+	player->getRoom()->detachSkillFromPlayer(player,objectName(),true,true);
 }
-*/
+
 QString Horse::getSubtype() const
 {
     return "horse";

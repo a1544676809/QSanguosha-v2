@@ -1148,12 +1148,14 @@ class Engine: public QObject {
 public:
     void addTranslationEntry(const char *key, const char *value);
     QString translate(const QString &to_translate) const;
+    QString initialTranslate(const QString &to_translate) const;
 
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);
+    Package *getPackage(const char *package_name);
     QStringList getBanPackages() const;
     QStringList getZhinangCards() const;
-    void setZhinangCard(QString flag);
+    void setZhinangCard(const char *flag);
     Card *cloneCard(const Card *card) const;
     Card *cloneCard(const char *name, Card::Suit suit = Card::SuitToBeDecided, int number = -1, QStringList flags = QStringList()) const;
     SkillCard *cloneSkillCard(const char *name) const;

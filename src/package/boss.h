@@ -56,6 +56,13 @@ public:
     Q_INVOKABLE GodPao(Card::Suit suit, int number);
 };
 
+class GodHorse: public DefensiveHorse {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodHorse(Card::Suit suit, int number);
+};
+
 class GodHat: public Treasure {
     Q_OBJECT
 

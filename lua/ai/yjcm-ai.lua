@@ -99,7 +99,7 @@ sgs.jujian_keep_value = {
 	SavageAssault = 5
 }
 
-function sgs.ai_armor_value.yizhong(card)
+function sgs.ai_armor_value.yizhong(owner,self,card)
 	if not card then return 4 end
 end
 

@@ -310,9 +310,9 @@ public:
     int getCorrect() const;
     virtual QString getSubtype() const;
 
-    virtual Location location() const;/*
+    virtual Location location() const;
     virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;*/
+    virtual void onUninstall(ServerPlayer *player) const;
 
     virtual QString getCommonEffectName() const;
 

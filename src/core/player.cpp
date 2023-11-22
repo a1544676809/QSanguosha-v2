@@ -1067,18 +1067,18 @@ bool Player::canSlash(const Player *other, const Card *slash, bool distance_limi
 {
     if (!other || !other->isAlive())
         return false;
-
-    Slash *newslash = new Slash(Card::NoSuit, 0);
-    newslash->deleteLater();
-#define THIS_SLASH (slash == NULL ? newslash : slash)
-    if (isLocked(THIS_SLASH) || isProhibited(other, THIS_SLASH, others))
+	if (!slash){
+		Slash *newslash = new Slash(Card::NoSuit, 0);
+		newslash->deleteLater();
+		slash = newslash;
+	}
+    if (isLocked(slash) || isProhibited(other, slash, others))
         return false;
-
+	if (attack_range_pair.contains(other))
+		return true;
     if (distance_limit)
-        return inMyAttackRange(other, rangefix - Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, THIS_SLASH, other));
-    else
-        return this != other || attack_range_pair.contains(other);
-#undef THIS_SLASH
+        return inMyAttackRange(other, rangefix - Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other));
+	return this != other;
 }
 
 bool Player::canSlash(const Player *other, bool distance_limit, int rangefix, const QList<const Player *> &others) const
@@ -1317,27 +1317,27 @@ bool Player::isPindianProhibited(const Player *to) const
 
 bool Player::canSlashWithoutCrossbow(const Card *slash) const
 {
-    Slash *newslash = new Slash(Card::NoSuit, 0);
-    newslash->deleteLater();
-#define THIS_SLASH (slash == NULL ? newslash : slash)
+	if(!slash){
+		Slash *newslash = new Slash(Card::NoSuit, 0);
+		newslash->deleteLater();
+		slash = newslash;
+	}
     int slash_count = getSlashCount();
     foreach (const Player *p, getAliveSiblings()) {
-        if (slash_count < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, this, THIS_SLASH, p))
+        if (slash_count < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, this, slash, p))
             return true;
     }
     return false;
-#undef THIS_SLASH
 }
 
 void Player::setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn)
 {
-    QStringList limit_type = limit_list.split(",");
     QString _pattern = pattern;
     if (!pattern.endsWith("$1") && !pattern.endsWith("$0")) {
         QString symb = single_turn ? "$1" : "$0";
         _pattern = _pattern + symb;
     }
-    foreach (QString limit, limit_type) {
+    foreach (QString limit, limit_list.split(",")) {
         Card::HandlingMethod method = Sanguosha->getCardHandlingMethod(limit);
         card_limitation[method] << _pattern;
     }
@@ -1345,11 +1345,10 @@ void Player::setCardLimitation(const QString &limit_list, const QString &pattern
 
 void Player::removeCardLimitation(const QString &limit_list, const QString &pattern)
 {
-    QStringList limit_type = limit_list.split(",");
     QString _pattern = pattern;
     if (!_pattern.endsWith("$1") && !_pattern.endsWith("$0"))
         _pattern = _pattern + "$0";
-    foreach (QString limit, limit_type) {
+    foreach (QString limit, limit_list.split(",")) {
         Card::HandlingMethod method = Sanguosha->getCardHandlingMethod(limit);
         card_limitation[method].removeOne(_pattern);
     }
@@ -1372,17 +1371,13 @@ void Player::clearCardLimitation(bool single_turn)
 
 bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard) const
 {
-    if (Sanguosha->isCardLimited(this, card, method, isHandcard)) return true;
-
-    if (method == Card::MethodNone)
-        return false;
+    if (method == Card::MethodNone) return false;
     if (card->getTypeId() == Card::TypeSkill && method == card->getHandlingMethod()) {
         foreach (int card_id, card->getSubcards()) {
             const Card *c = Sanguosha->getCard(card_id);
             foreach (QString pattern, card_limitation[method]) {
                 QString _pattern = pattern.split("$").first();
-                if (isHandcard)
-                    _pattern.replace("hand", ".");
+                if (isHandcard) _pattern.replace("hand", ".");
                 ExpPattern p(_pattern);
                 if (p.match(this, c)) return true;
             }
@@ -1390,14 +1385,12 @@ bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool i
     } else {
         foreach (QString pattern, card_limitation[method]) {
             QString _pattern = pattern.split("$").first();
-            if (isHandcard)
-                _pattern.replace("hand", ".");
+            if (isHandcard) _pattern.replace("hand", ".");
             ExpPattern p(_pattern);
             if (p.match(this, card)) return true;
         }
     }
-
-    return false;
+    return Sanguosha->isCardLimited(this, card, method, isHandcard)!=NULL;
 }
 
 void Player::addQinggangTag(const Card *card)
@@ -1658,16 +1651,8 @@ bool Player::canBePindianed(bool except_self) const
 
 bool Player::isYourFriend(const Player *fri) const
 {
-    if (getRole() == "renegade") {
-        if (this == fri) return true;
-        return false;
-    }
-
-    QChar c = getRole().at(0);
-    if (fri->getRole().startsWith(c))
-        return true;
-    else
-        return false;
+    if (role == "renegade") return this == fri;
+    return fri->getRole().startsWith(role.at(0));
 }
 
 bool Player::isWeidi() const

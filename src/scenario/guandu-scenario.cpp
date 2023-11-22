@@ -263,7 +263,6 @@ public:
                     card->takeOver(shortage);
                     room->broadcastUpdateCard(room->getPlayers(), card->getId(), card);
                     room->moveCardTo(card, to, Player::PlaceDelayedTrick, true);
-                    shortage->deleteLater();
                 }
             }
             break;

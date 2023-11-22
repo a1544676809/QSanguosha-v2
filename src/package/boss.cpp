@@ -1645,6 +1645,41 @@ GodSword::GodSword(Suit suit, int number)
     setObjectName("god_sword");
 }
 
+class GodHorseSkill : public DistanceSkill
+{
+public:
+    GodHorseSkill() : DistanceSkill("god_horse") {
+    }
+
+    int getCorrect(const Player *from, const Player *to) const {
+		foreach (const Player *p, to->getAliveSiblings()) {
+			if (p->hasDefensiveHorse("god_horse")){
+				QString p_role = p->getRole();
+				if (p_role=="lord") p_role = "loyalist";
+				else if (p_role=="renegade") continue;
+				
+				QString to_role = to->getRole();
+				if (to_role=="lord") to_role = "loyalist";
+				if (p_role!=to_role) continue;
+				
+				QString from_role = from->getRole();
+				if (from_role=="lord") from_role = "loyalist";
+				if (p_role==from_role) continue;
+				
+				foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>())
+					if (card->objectName()=="god_horse") return card->getCorrect();
+			}
+		}
+        return 0;
+    }
+};
+
+GodHorse::GodHorse(Suit suit, int number)
+    : DefensiveHorse(suit, number, +1)
+{
+    setObjectName("god_horse");
+}
+
 GodNihilo::GodNihilo(Suit suit, int number)
     : SingleTargetTrick(suit, number)
 {
@@ -1854,9 +1889,6 @@ GodlailailaiPackage::GodlailailaiPackage()
     skills << new Yinzei << new Yandu << new Luanchang << new Jicai << new Moqu;
 
     QList<Card *> cards;
-    QList<Card *> horses;
-    horses << new DefensiveHorse(Card::Spade, 5);
-    horses.at(0)->setObjectName("god_horse");
     cards << new GodBlade(Card::Spade, 5)
 	      << new GodDiagram(Card::Spade, 2)
 	      << new GodPao(Card::Spade, 9)
@@ -1864,7 +1896,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 	      << new GodHalberd(Card::Diamond, 12)
 	      << new GodHat(Card::Club, 1)
 	      << new GodSword(Card::Spade, 6)
-		  << horses
+		  << new GodHorse(Card::Spade, 5)
           << new GodNihilo(Card::Heart, 7)
           << new GodNihilo(Card::Heart, 8)
           << new GodNihilo(Card::Heart, 9)
@@ -1875,7 +1907,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     foreach (Card *card, cards)
         card->setParent(this);
 
-    skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill
+    skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill << new GodHorseSkill
 		<< new GodQinSkill << new GodHatSkill << new GodHatBuff << new GodSwordSkill << new GodPaoSkill;
 }
 
