@@ -1042,6 +1042,7 @@ public:
                 room->obtainCard(player, dummy, CardMoveReason(CardMoveReason::S_REASON_EXTRACTION, player->objectName()), false);
                 room->loseHp(player);
             }
+			dummy->deleteLater();
         }
         return false;
     }
@@ -1480,7 +1481,7 @@ public:
             log.arg2 = effect.card->objectName();
             player->getRoom()->sendLog(log);
 
-            room->setEmotion(player, "armor/god_diagram");
+            room->setEmotion(player, "armor/"+objectName());
             //effect.to->setFlags("Global_NonSkillNullify");
             return true;
         }
@@ -1520,7 +1521,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature != DamageStruct::Fire) {
 			room->sendCompulsoryTriggerLog(player, objectName());
-            room->setEmotion(player, "armor/god_qin");
+            room->setEmotion(player, "weapon/"+objectName());
 			damage.nature = DamageStruct::Fire;
             data = QVariant::fromValue(damage);
 		}
@@ -1563,7 +1564,7 @@ public:
 		if (damage.card && damage.card->isKindOf("Slash")) {
 			if (event == ConfirmDamage) {
 				room->sendCompulsoryTriggerLog(player, objectName());
-				room->setEmotion(player, "armor/god_halberd");
+				room->setEmotion(player, "weapon/"+objectName());
 				++damage.damage;
 				data = QVariant::fromValue(damage);
 			} else {
@@ -1582,7 +1583,7 @@ public:
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
 		room->sendCompulsoryTriggerLog(player, objectName());
-        room->setEmotion(player, "armor/god_hat");
+        room->setEmotion(player, "treasure/"+objectName());
         data = QVariant::fromValue(data.toInt() + 2);
         return false;
     }
@@ -1624,7 +1625,7 @@ public:
 					}
 				}
 				room->sendCompulsoryTriggerLog(use.from, objectName());
-				room->setEmotion(use.from, "weapon/god_sword");
+				room->setEmotion(use.from, "weapon/"+objectName());
 			}
 		} else {
 			foreach (ServerPlayer *p, use.to) {
@@ -1679,10 +1680,13 @@ GodHorse::GodHorse(Suit suit, int number)
     setObjectName("god_horse");
 }
 
+
+
+
 class GodDoubleSwordSkill : public WeaponSkill
 {
 public:
-    GodDoubleSwordSkill() : WeaponSkill("double_sword")
+    GodDoubleSwordSkill() : WeaponSkill("god_double_sword")
     {
         events << TargetSpecified;
     }
@@ -1692,12 +1696,12 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         foreach (ServerPlayer *to, use.to) {
             if (use.card->isKindOf("ThunderSlash")||use.card->isKindOf("FireSlash")) {
-                if (use.from->askForSkillInvoke(this)) {
-                    to->getRoom()->setEmotion(use.from, "weapon/god_double_sword");
+                if (use.from->askForSkillInvoke(this,to)) {
+                    to->getRoom()->setEmotion(use.from, "weapon/"+objectName());
                     bool draw_card = true;
-                    if (to->canDiscard(to, "h")){
-                        QString prompt = "god_double_card:" + use.from->objectName();
-                        if (room->askForCard(to, ".", prompt, data)) draw_card = false;
+                    if (to->canDiscard(to, "he")){
+                        QString prompt = "god_double_card0:" + use.from->objectName();
+                        if (room->askForCard(to, "..", prompt, data)) draw_card = false;
 					}
                     if (draw_card)
                         use.from->drawCards(1, objectName());
@@ -1720,11 +1724,15 @@ public:
         events << DamageCaused;
     }
 
+    virtual bool triggerable(const ServerPlayer *target) const{
+        return target && target->hasOffensiveHorse(objectName());
+    }
+
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.nature != DamageStruct::Normal) {
 			room->sendCompulsoryTriggerLog(player, objectName());
-			room->setEmotion(player, "horse/god_deer");
+			room->setEmotion(player, "horse/"+objectName());
 			++damage.damage;
 			data = QVariant::fromValue(damage);
 		}
@@ -1738,12 +1746,221 @@ GodDeer::GodDeer(Suit suit, int number)
     setObjectName("god_deer");
 }
 
+class GodBowSkill : public WeaponSkill
+{
+public:
+    GodBowSkill() : WeaponSkill("god_bow")
+    {
+        events << CardsMoveOneTime;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if (player != move.from || player->getPhase() != Player::Play || move.from_places.contains(Player::PlaceHand))
+            return false;
+		int n = 0;
+		for (int i = 0; i < move.card_ids.length(); i++) {
+			if (move.from_places.at(i)==Player::PlaceHand)
+				n++;
+		}
+		if (n<2) return false;
+		ServerPlayer *to = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "god_bow0:"+n, true, true);
+		if (!to||to->isNude()) return false;
+		room->setEmotion(player, "weapon/"+objectName());
+		room->notifySkillInvoked(player, objectName());
+		DummyCard*dc = new DummyCard;
+		for (int i = 0; i < n; i++) {
+			if (dc->subcardsLength()<to->getCardCount()){
+				int id = room->askForCardChosen(player,to,"he",objectName(),false,Card::MethodDiscard,dc->getSubcards());
+				dc->addSubcard(id);
+			}
+		}
+		if (dc->subcardsLength()>0){
+			room->throwCard(dc,to,player);
+		}
+        dc->deleteLater();
+        return false;
+    }
+};
 
 GodBow::GodBow(Suit suit, int number)
     : Weapon(suit, number, 9)
 {
-    setObjectName("god_double");
+    setObjectName("god_bow");
 }
+
+class GodAxeViewAsSkill : public ViewAsSkill
+{
+public:
+    GodAxeViewAsSkill() : ViewAsSkill("god_axe")
+    {
+        response_pattern = "@god_axe";
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
+    {
+        if (to_select->isEquipped() && to_select->objectName() == objectName()) return false;
+        return selected.length() < 2 && !Self->isJilei(to_select);
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.length() != 2)
+            return NULL;
+        DummyCard *card = new DummyCard;
+        card->setSkillName(objectName());
+        card->addSubcards(cards);
+        return card;
+    }
+};
+
+class GodAxeSkill : public WeaponSkill
+{
+public:
+    GodAxeSkill() : WeaponSkill("god_axe")
+    {
+        events << TargetSpecified;
+        view_as_skill = new GodAxeViewAsSkill;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardUseStruct use = data.value<CardUseStruct>();
+		if (use.card->getTypeId()>0&&use.to.length()==1) {
+			const Card *card = NULL;
+			if (player->getCardCount() > 1)
+				card = room->askForCard(player, "@god_axe", "god_axe0:" + use.to.at(0)->objectName(), data, objectName());
+			if (card) {
+				room->setEmotion(player, "weapon/"+objectName());
+				room->notifySkillInvoked(player, objectName());
+				room->setPlayerCardLimitation(use.to.at(0), "use,response", "..", true);
+				use.to.at(0)->addMark("god_axeArmorNullified-Clear");
+				use.to.at(0)->addEquipsNullified("Armor");
+			}
+        }
+        return false;
+    }
+};
+
+class GodAxeSkillBf : public TriggerSkill
+{
+public:
+    GodAxeSkillBf() : TriggerSkill("#god_axebf")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        if (event == EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
+				return false;
+			foreach (ServerPlayer *to, room->getAlivePlayers()) {
+				for (int i = 0; i < to->getMark("god_axeArmorNullified-Clear"); i++) {
+					room->removePlayerCardLimitation(to, "use,response", "..$1");
+					to->removeEquipsNullified("Armor");
+				}
+			}
+		}
+        return false;
+    }
+};
+
+GodAxe::GodAxe(Suit suit, int number)
+    : Weapon(suit, number, 3)
+{
+    setObjectName("god_axe");
+}
+
+class GodEdictSkill : public TreasureSkill
+{
+public:
+    GodEdictSkill() : TreasureSkill("god_edict")
+    {
+        events << CardsMoveOneTime;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        ServerPlayer *cp = room->getCurrent();
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if (!move.to || !cp || player == move.to || move.to_place != Player::PlaceHand || move.to == cp || move.to->getMark("god_edict-Clear")>0)
+            return false;
+		move.to->addMark("god_edict-Clear");
+		ServerPlayer *to = (ServerPlayer*)move.to;
+		if (player->askForSkillInvoke(this,to)){
+			room->setEmotion(player, "treasure/"+objectName());
+			const Card *card = room->askForCard(player, ".", "god_edict0:"+to->objectName(), data);
+			if (card) room->giveCard(player,to,card,objectName());
+			else if (to->getCardCount()>0){
+				card = room->askForExchange(to, objectName(), 1, 1, true, "god_edict1:"+player->objectName());
+				room->giveCard(to, player, card, objectName());
+			}
+		}
+        return false;
+    }
+};
+
+GodEdict::GodEdict(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("god_edict");
+}
+
+class GodHeaddressSkill : public TreasureSkill
+{
+public:
+    GodHeaddressSkill() : TreasureSkill("god_headdress")
+    {
+        events << EventPhaseEnd;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if (player->getPhase()==Player::Play&&player->askForSkillInvoke(this)) {
+			room->setEmotion(player, "treasure/"+objectName());
+			const Card *card = room->askForCard(player, ".", "god_headdress0:", data);
+			if (card) player->addToPile(objectName(),card);
+			else player->drawCards(1,objectName());
+        }
+        return false;
+    }
+};
+
+class GodHeaddressBf : public TriggerSkill
+{
+public:
+    GodHeaddressBf() : TriggerSkill("#god_headdressbf")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool trigger(TriggerEvent event, Room *, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive || player->getPile("god_headdress").isEmpty())
+				return false;
+			DummyCard*dc = new DummyCard();
+			dc->addSubcards(player->getPile("god_headdress"));
+			player->obtainCard(dc);
+			dc->deleteLater();
+		}
+        return false;
+    }
+};
+
+GodHeaddress::GodHeaddress(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("god_headdress");
+}
+
+
+
+
+
+
 
 
 GodSlash::GodSlash(Suit suit, int number)
@@ -1791,7 +2008,7 @@ bool GodNihilo::isAvailable(const Player *player) const{
 }
 
 void GodNihilo::onEffect(const CardEffectStruct &effect) const{
-    effect.to->drawCards(effect.to->getKingdom() == "god" ? qMin(effect.to->getMaxHp(), 5) : qMin(effect.to->getMaxHp(), 5) - effect.to->getHandcardNum(), "god_nihilo");
+    effect.to->drawCards(effect.to->getKingdom()=="god"?qMin(effect.to->getMaxHp(),5):qMin(effect.to->getMaxHp(),5)-effect.to->getHandcardNum(),objectName());
 }
 
 GodFlower::GodFlower(Suit suit, int number)
@@ -1812,8 +2029,8 @@ void GodFlower::onEffect(const CardEffectStruct &effect) const{
 			targets << p;
     }
 	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName()) && effect.to->getCardCount()>0) {
-		const Card *card = room->askForExchange(effect.to, "god_flower", 2, 2, true, "@god_flower0:"+effect.from->objectName());
-		room->obtainCard(effect.from, card, false);
+		const Card *card = room->askForExchange(effect.to, objectName(), 2, 2, true, "@god_flower0:"+effect.from->objectName());
+		room->giveCard(effect.to, effect.from, card, objectName());
 	}
 }
 
@@ -1966,13 +2183,20 @@ GodlailailaiPackage::GodlailailaiPackage()
     slash->addCharTag("GodStructEffect");
     QList<Card *> cards;
     cards << new GodBlade(Card::Spade, 5)
-	      << new GodDiagram(Card::Spade, 2)
 	      << new GodPao(Card::Spade, 9)
 	      << new GodQin(Card::Diamond, 1)
+	      << new GodDiagram(Card::Spade, 2)
+	      << new GodDiagram(Card::Club, 2)
+	      << new GodHorse(Card::Spade, 5)
 	      << new GodHalberd(Card::Diamond, 12)
-	      << new GodHat(Card::Club, 1)
 	      << new GodSword(Card::Spade, 6)
-		  << new GodHorse(Card::Spade, 5)
+	      << new GodHat(Card::Club, 1)
+		  << new GodDoubleSword(Card::Spade, 2)
+		  << new GodDeer(Card::Heart, 13)
+		  << new GodBow(Card::Heart, 5)
+		  << new GodAxe(Card::Diamond, 5)
+		  << new GodEdict(Card::Spade, 13)
+		  << new GodHeaddress(Card::Club, 12)
           << slash
           << new GodNihilo(Card::Heart, 7)
           << new GodNihilo(Card::Heart, 8)
@@ -1984,8 +2208,13 @@ GodlailailaiPackage::GodlailailaiPackage()
     foreach (Card *card, cards)
         card->setParent(this);
 
-    skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill << new GodHorseSkill
-		<< new GodQinSkill << new GodHatSkill << new GodHatBuff << new GodSwordSkill << new GodPaoSkill;
+    skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill
+		<< new GodHorseSkill << new GodQinSkill << new GodHatSkill << new GodHatBuff << new GodSwordSkill
+		<< new GodPaoSkill << new GodDoubleSwordSkill << new GodDeerSkill << new GodBowSkill << new GodAxeSkill
+		<< new GodAxeSkillBf << new GodEdictSkill << new GodHeaddressSkill << new GodHeaddressBf;
+    related_skills.insertMulti("god_hat", "#god_hat");
+    related_skills.insertMulti("god_axe", "#god_axebf");
+    related_skills.insertMulti("god_headdress", "#god_headdressbf");
 }
 
 ADD_PACKAGE(BossMode)

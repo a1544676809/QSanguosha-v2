@@ -48,7 +48,23 @@ class GodDoubleSword : public Weapon
     Q_OBJECT
 
 public:
-    Q_INVOKABLE GodDoubleSword(Card::Suit suit = Spade, int number = 2);
+    Q_INVOKABLE GodDoubleSword(Card::Suit suit, int number);
+};
+
+class GodBow : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodBow(Card::Suit suit, int number);
+};
+
+class GodAxe : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodAxe(Card::Suit suit, int number);
 };
 
 class GodDiagram: public Armor {
@@ -84,6 +100,20 @@ class GodHat: public Treasure {
 
 public:
     Q_INVOKABLE GodHat(Card::Suit suit, int number);
+};
+
+class GodEdict: public Treasure {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodEdict(Card::Suit suit, int number);
+};
+
+class GodHeaddress: public Treasure {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodHeaddress(Card::Suit suit, int number);
 };
 
 class GodSlash : public NatureSlash
