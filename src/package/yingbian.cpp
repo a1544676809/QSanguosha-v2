@@ -348,7 +348,6 @@ Huxinjing::Huxinjing(Suit suit, int number)
     setObjectName("huxinjing");
 }
 
-
 class TaigongyinfuSkill : public TreasureSkill
 {
 public:
@@ -390,8 +389,7 @@ public:
 
             CardMoveReason reason(CardMoveReason::S_REASON_RECAST, player->objectName());
             reason.m_skillName = objectName();
-            CardsMoveStruct move(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
-            room->moveCardsAtomic(move, true);
+            room->moveCardTo(card,player,NULL,Player::DiscardPile,reason,true);
 
             player->broadcastSkillInvoke("@recast");
             player->drawCards(1, "recast");

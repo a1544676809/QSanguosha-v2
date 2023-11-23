@@ -4006,8 +4006,6 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
     }
     try {
         if (card_use.card->getRealCard() == card) {
-            if (add_history && card_use.card->isKindOf("Slash") && card_use.from->getSlashCount() > 0)
-                card_use.from->setFlags("Global_MoreSlashInOneTurn");
             if (!card_use.card->isVirtualCard()) {
                 WrappedCard *wrapped = Sanguosha->getWrappedCard(card_use.card->getEffectiveId());
                 if (wrapped&&wrapped->isModified())
@@ -7007,6 +7005,7 @@ void Room::makeDamage(const QString &source, const QString &target, QSanProtocol
         nature_map[S_CHEAT_THUNDER_DAMAGE] = DamageStruct::Thunder;
         nature_map[S_CHEAT_FIRE_DAMAGE] = DamageStruct::Fire;
         nature_map[S_CHEAT_ICE_DAMAGE] = DamageStruct::Ice;
+        nature_map[S_CHEAT_GOD_DAMAGE] = DamageStruct::God;
     }
 
     if (targetPlayer == NULL) return;

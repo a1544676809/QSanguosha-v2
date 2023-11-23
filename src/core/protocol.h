@@ -49,6 +49,7 @@ namespace QSanProtocol {
         S_CHEAT_MAX_HP_LOSE,
         S_CHEAT_MAX_HP_RESET,
         S_CHEAT_ICE_DAMAGE,
+        S_CHEAT_GOD_DAMAGE,
         S_CHEAT_HUJIA_GET,
         S_CHEAT_HUJIA_LOSE,
     };

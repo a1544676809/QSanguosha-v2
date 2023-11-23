@@ -977,7 +977,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
                 return true;
             }
-        }
+        } else if(damage.nature == DamageStruct::God && damage.from && damage.from->isAlive() && damage.to->isAlive()){
+            if(damage.from->askForSkillInvoke("GodDamage",QString("Info:%1::%2").arg(damage.to->objectName()).arg(damage.damage),false)){
+                LogMessage log;
+                log.type = "#GodDamage";
+                log.from = damage.from;
+                log.to << damage.to;
+                log.arg = "god_nature";
+                log.arg2 = QString::number(damage.damage);
+                room->sendLog(log);
+                room->loseMaxHp(damage.to,damage.damage,"GodDamage");
+				return true;
+			}
+		}
         break;
     }
     case DamageDone: {
@@ -1001,15 +1013,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
-
+		log.arg2 = "normal_nature";
         switch (damage.nature) {
-        case DamageStruct::Normal: log.arg2 = "normal_nature"; break;
         case DamageStruct::Fire: log.arg2 = "fire_nature"; break;
         case DamageStruct::Thunder: log.arg2 = "thunder_nature"; break;
         case DamageStruct::Ice: log.arg2 = "ice_nature"; break;
+        case DamageStruct::God: log.arg2 = "god_nature"; break;
         case DamageStruct::Poison: log.arg2 = "poison_nature"; break;
+        case DamageStruct::Normal: log.arg2 = "normal_nature"; break;
         }
-
         room->sendLog(log);
 
         int new_hp = damage.to->getHp() - damage.damage;

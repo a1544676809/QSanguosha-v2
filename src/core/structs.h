@@ -15,6 +15,7 @@ struct DamageStruct {
         Fire,  // fire slash, fire attack and few damage skill (Yeyan, etc)
         Thunder, // lightning, thunder slash, and few damage skill (Leiji, etc)
         Ice, //ice slash
+        God, //for godlailailai
         Poison  //for diy
     };
 

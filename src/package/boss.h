@@ -4,6 +4,7 @@
 #include "package.h"
 #include "card.h"
 #include "standard.h"
+#include "maneuvering.h"
 
 class KuangxiCard: public SkillCard {
     Q_OBJECT
@@ -42,6 +43,14 @@ public:
     Q_INVOKABLE GodSword(Card::Suit suit, int number);
 };
 
+class GodDoubleSword : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodDoubleSword(Card::Suit suit = Spade, int number = 2);
+};
+
 class GodDiagram: public Armor {
     Q_OBJECT
 
@@ -63,11 +72,26 @@ public:
     Q_INVOKABLE GodHorse(Card::Suit suit, int number);
 };
 
+class GodDeer: public OffensiveHorse {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodDeer(Card::Suit suit, int number);
+};
+
 class GodHat: public Treasure {
     Q_OBJECT
 
 public:
     Q_INVOKABLE GodHat(Card::Suit suit, int number);
+};
+
+class GodSlash : public NatureSlash
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodSlash(Card::Suit suit, int number);
 };
 
 class GodNihilo: public SingleTargetTrick {

@@ -5,7 +5,6 @@
 #include "client.h"
 #include "clientplayer.h"
 #include "engine.h"
-#include "maneuvering.h"
 #include "room.h"
 #include "roomthread.h"
 
@@ -1680,6 +1679,81 @@ GodHorse::GodHorse(Suit suit, int number)
     setObjectName("god_horse");
 }
 
+class GodDoubleSwordSkill : public WeaponSkill
+{
+public:
+    GodDoubleSwordSkill() : WeaponSkill("double_sword")
+    {
+        events << TargetSpecified;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        foreach (ServerPlayer *to, use.to) {
+            if (use.card->isKindOf("ThunderSlash")||use.card->isKindOf("FireSlash")) {
+                if (use.from->askForSkillInvoke(this)) {
+                    to->getRoom()->setEmotion(use.from, "weapon/god_double_sword");
+                    bool draw_card = true;
+                    if (to->canDiscard(to, "h")){
+                        QString prompt = "god_double_card:" + use.from->objectName();
+                        if (room->askForCard(to, ".", prompt, data)) draw_card = false;
+					}
+                    if (draw_card)
+                        use.from->drawCards(1, objectName());
+                }
+            }
+        }
+        return false;
+    }
+};
+
+GodDoubleSword::GodDoubleSword(Suit suit, int number)
+    : Weapon(suit, number, 3)
+{
+    setObjectName("god_double_sword");
+}
+
+class GodDeerSkill: public TriggerSkill {
+public:
+    GodDeerSkill(): TriggerSkill("god_deer") {
+        events << DamageCaused;
+    }
+
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+        DamageStruct damage = data.value<DamageStruct>();
+		if (damage.nature != DamageStruct::Normal) {
+			room->sendCompulsoryTriggerLog(player, objectName());
+			room->setEmotion(player, "horse/god_deer");
+			++damage.damage;
+			data = QVariant::fromValue(damage);
+		}
+		return false;
+    }
+};
+
+GodDeer::GodDeer(Suit suit, int number)
+    : OffensiveHorse(suit, number, -1)
+{
+    setObjectName("god_deer");
+}
+
+
+GodBow::GodBow(Suit suit, int number)
+    : Weapon(suit, number, 9)
+{
+    setObjectName("god_double");
+}
+
+
+GodSlash::GodSlash(Suit suit, int number)
+    : NatureSlash(suit, number, DamageStruct::God)
+{
+    setObjectName("_god_slash");
+    damage_card = true;
+    single_target = true;
+}
+
 GodNihilo::GodNihilo(Suit suit, int number)
     : SingleTargetTrick(suit, number)
 {
@@ -1888,6 +1962,8 @@ GodlailailaiPackage::GodlailailaiPackage()
     addMetaObject<KuangxiCard>();
     skills << new Yinzei << new Yandu << new Luanchang << new Jicai << new Moqu;
 
+    Card *slash = new GodSlash(Card::NoSuit, 0);
+    slash->addCharTag("GodStructEffect");
     QList<Card *> cards;
     cards << new GodBlade(Card::Spade, 5)
 	      << new GodDiagram(Card::Spade, 2)
@@ -1897,6 +1973,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 	      << new GodHat(Card::Club, 1)
 	      << new GodSword(Card::Spade, 6)
 		  << new GodHorse(Card::Spade, 5)
+          << slash
           << new GodNihilo(Card::Heart, 7)
           << new GodNihilo(Card::Heart, 8)
           << new GodNihilo(Card::Heart, 9)
