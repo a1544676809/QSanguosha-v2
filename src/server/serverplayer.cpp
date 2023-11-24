@@ -931,7 +931,8 @@ void ServerPlayer::gainMark(const QString &mark, int n)
     QString new_mark = mark;
     if (mark.startsWith("&"))
         new_mark = new_mark.mid(1);
-
+	if (new_mark.contains("+#"))
+		new_mark = new_mark.split("+").at(0);
     LogMessage log;
     log.type = "#GetMark";
     log.from = this;
@@ -954,6 +955,8 @@ void ServerPlayer::loseMark(const QString &mark, int n)
     QString new_mark = mark;
     if (mark.startsWith("&"))
         new_mark = new_mark.mid(1);
+	if (new_mark.contains("+#"))
+		new_mark = new_mark.split("+").at(0);
 
     LogMessage log;
     log.type = "#LoseMark";

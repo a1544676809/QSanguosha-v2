@@ -7,6 +7,7 @@
 #include "engine.h"
 #include "room.h"
 #include "roomthread.h"
+#include "wrapped-card.h"
 
 class BossGuimei : public ProhibitSkill
 {
@@ -866,7 +867,6 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        room->broadcastSkillInvoke(objectName());
         if (player->getPhase() == Player::NotActive) {
             if (damage.nature == DamageStruct::Fire) {
                 room->sendCompulsoryTriggerLog(player, objectName());
@@ -881,6 +881,7 @@ public:
             }
         } else {
             room->sendCompulsoryTriggerLog(player, objectName());
+			room->broadcastSkillInvoke(objectName());
             return true;
         }
         return false;
@@ -1007,6 +1008,503 @@ public:
         return target != NULL;
     }
 };
+
+
+
+class Yaoshou: public DistanceSkill {
+public:
+    Yaoshou(): DistanceSkill("yaoshou") {
+    }
+
+    virtual int getCorrect(const Player *from, const Player *) const{
+        if (from->hasSkill(objectName()))
+            return -2;
+        return 0;
+    }
+};
+
+class Fengdong : public InvaliditySkill
+{
+public:
+    Fengdong() : InvaliditySkill("fengdong")
+    {
+    }
+
+    bool isSkillValid(const Player *player, const Skill *skill) const
+    {
+        if (skill->getFrequency(player)==Skill::Compulsory)
+			return true;
+		foreach (const Player *p, player->getAliveSiblings()) {
+            if (p->getPhase()!=Player::NotActive&&p->hasSkill(objectName()))
+                return false;
+        }
+        return true;
+    }
+};
+
+class BossXunyou: public TriggerSkill {
+public:
+    BossXunyou(): TriggerSkill("boss_xunyou") {
+        events << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target != NULL;
+    }
+
+    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+        if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().from == Player::NotActive) {
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (!p->hasSkill(this)) continue;
+				room->sendCompulsoryTriggerLog(p, objectName());
+				QList<const Card *> all_cards = player->getCards("hej");
+				foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
+					if (tp!=player) all_cards << tp->getCards("hej");
+				}
+                if (all_cards.isEmpty()) continue;
+				const Card *c = all_cards.at(qrand() % all_cards.length());
+				ServerPlayer *to = room->getCardOwner(c->getId());
+				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), to->objectName());
+				CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName(),objectName(),"");
+				reason.m_targetId = to->objectName();
+                room->obtainCard(p, c, reason, false);
+				if (c->getTypeId()==3&&p->hasCard(c)&&p->canUse(c))
+					room->useCard(CardUseStruct(c, p, QList<ServerPlayer *>()));
+            }
+        }
+        return false;
+    }
+};
+
+class Sipu : public TriggerSkill {
+public:
+    Sipu() : TriggerSkill("sipu") {
+        events << CardFinished;
+        frequency = Compulsory;
+    }
+
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->getTypeId()>0&&player->getPhase()==Player::Play){
+			room->addPlayerMark(player,"sipu-PlayClear");
+		}
+        return false;
+    }
+};
+
+class SipuBf : public CardLimitSkill
+{
+public:
+    SipuBf() : CardLimitSkill("#sipubf")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "use,response";
+    }
+
+    QString limitPattern(const Player *target) const
+    {		
+		foreach (const Player *p, target->getAliveSiblings()) {
+			if (p->getPhase() == Player::Play && p->hasSkill("sipu") && p->getMark("sipu-PlayClear")<2)
+				return "..";
+		}
+		return QString();
+    }
+};
+
+class Duqu : public FilterSkill
+{
+public:
+    Duqu() : FilterSkill("duqu")
+    {
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        return to_select->isKindOf("Peach");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        Slash *slash = new Slash(originalCard->getSuit(), originalCard->getNumber());
+        slash->setSkillName(objectName());
+        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+        card->takeOver(slash);
+        return card;
+    }
+};
+
+class DuquBf : public TriggerSkill
+{
+public:
+    DuquBf() : TriggerSkill("#duqubf")
+    {
+        events << DamageInflicted << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event==EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().from != Player::NotActive)
+				return false;
+			foreach (ServerPlayer *p, room->findPlayersBySkillName("duqu")) {
+				int n = player->getMark("&boss_shendu+#"+p->objectName());
+				if (n>0){
+					room->sendCompulsoryTriggerLog(player, "boss_shendu");
+					const Card*dc = NULL;
+					if (player->getCardCount()>=n)
+						dc = room->askForDiscard(player, "duqu", n, n, true, true, "duqu0:"+n);
+					if (!dc) room->loseHp(player,n,true,p,"duqu");
+					player->loseMark("&boss_shendu+#"+p->objectName());
+				}
+			}
+			return false;
+		}
+		DamageStruct damage = data.value<DamageStruct>();
+        if (damage.from&&damage.from!=player&&player->hasSkill("duqu")) {
+			room->sendCompulsoryTriggerLog(player, "duqu");
+			room->broadcastSkillInvoke("duqu");
+			damage.from->gainMark("&boss_shendu+#"+player->objectName());
+        }
+        return false;
+    }
+};
+
+class Jiushou: public MaxCardsSkill {
+public:
+    Jiushou(): MaxCardsSkill("jiushou") {
+    }
+
+    virtual int getFixed(const Player *target) const{
+        if (target->hasSkill(objectName()))
+            return 9;
+        return -1;
+    }
+};
+
+class JiushouBf : public TriggerSkill
+{
+public:
+    JiushouBf() : TriggerSkill("#jiushoubf")
+    {
+        events << EventPhaseStart << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.to == Player::Draw){
+				room->sendCompulsoryTriggerLog(player, "jiushou");
+				room->broadcastSkillInvoke("jiushou");
+				player->skip(Player::Draw);
+			}else if (change.to == Player::NotActive){
+				room->sendCompulsoryTriggerLog(player, "jiushou");
+				room->broadcastSkillInvoke("jiushou");
+				player->drawCards(player->getMaxCards()-player->getHandcardNum(),"jiushou");
+			}
+			return false;
+		}
+        if (player->getPhase()==Player::Play) {
+			room->sendCompulsoryTriggerLog(player, "jiushou");
+			room->broadcastSkillInvoke("jiushou");
+			player->drawCards(player->getMaxCards()-player->getHandcardNum(),"jiushou");
+        }
+        return false;
+    }
+};
+
+class Echou : public TriggerSkill {
+public:
+    Echou() : TriggerSkill("echou") {
+        events << CardUsed;
+        frequency = Compulsory;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target != NULL;
+    }
+
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->isKindOf("Peach")||use.card->isKindOf("Analeptic")){
+			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+				if (p==use.from) continue;
+				room->sendCompulsoryTriggerLog(p, objectName());
+				room->broadcastSkillInvoke(objectName());
+				use.from->gainMark("&boss_shendu+#"+p->objectName());
+			}
+		}
+        return false;
+    }
+};
+
+class Bingxian : public TriggerSkill {
+public:
+    Bingxian() : TriggerSkill("bingxian") {
+        events << CardFinished << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target != NULL;
+    }
+
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
+        if (event==EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
+				return false;
+			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+				if (p!=player&&player->getMark("bingxian-Clear")<1){
+					room->sendCompulsoryTriggerLog(player, objectName());
+					room->broadcastSkillInvoke(objectName());
+					Slash *slash = new Slash(Card::NoSuit,0);
+					slash->setSkillName("_"+objectName());
+					if (p->canUse(slash,player,true))
+						room->useCard(CardUseStruct(slash, p, player));
+					slash->deleteLater();
+				}
+			}
+			return false;
+		}
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->isKindOf("Slash"))
+			use.from->addMark("bingxian-Clear");
+        return false;
+    }
+};
+
+class Juyuan: public TargetModSkill {
+public:
+    Juyuan(): TargetModSkill("juyuan") {
+    }
+
+    virtual int getExtraTargetNum(const Player *from, const Card *) const{
+        if (from->getPhase()==Player::Play&&from->hasSkill(this)&&from->getHp()<from->getMark("&juyuanHp"))
+            return 1;
+        return 0;
+    }
+};
+
+class JuyuanBf : public TriggerSkill {
+public:
+    JuyuanBf() : TriggerSkill("#juyuanbf") {
+        events << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
+        if (event==EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
+				return false;
+			room->setPlayerMark(player,"&juyuanHp",player->getHp());
+		}
+		return false;
+    }
+};
+
+class Xushi : public TriggerSkill
+{
+public:
+    Xushi() : TriggerSkill("boss_xushi")
+    {
+        events << EventPhaseEnd << TurnedOver;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (event==TurnedOver){
+			if (player->faceUp()){
+				room->sendCompulsoryTriggerLog(player, objectName());
+				room->broadcastSkillInvoke(objectName());
+				QList<int> ids;
+				ids << 1 << 2;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					int n = ids.at(qrand() % ids.length());
+					room->damage(DamageStruct(objectName(), player, p, n));
+				}
+			}
+			return false;
+		}
+        if (player->getPhase()==Player::Play) {
+			room->sendCompulsoryTriggerLog(player, objectName());
+			room->broadcastSkillInvoke(objectName());
+			player->turnOver();
+        }
+        return false;
+    }
+};
+
+class Zhaohuo : public TriggerSkill
+{
+public:
+    Zhaohuo() : TriggerSkill("boss_zhaohuo")
+    {
+        events << ConfirmDamage << DamageForseen << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.from == Player::NotActive){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					p->addMark("boss_zhaohuo-Clear");
+					p->addEquipsNullified("Armor");
+				}
+			}
+			return false;
+		}
+		
+		DamageStruct damage = data.value<DamageStruct>();
+        if (event == ConfirmDamage) {
+            if (damage.nature != DamageStruct::Fire) {
+                room->sendCompulsoryTriggerLog(player, objectName());
+                room->broadcastSkillInvoke(objectName());
+                LogMessage log;
+                log.type = "#boss_zhaohuo";
+                log.from = damage.from;
+                log.arg = "fire_nature";
+                room->sendLog(log);
+				damage.nature = DamageStruct::Fire;
+                data = QVariant::fromValue(damage);
+            }
+        } else if (event == DamageForseen&&damage.nature==DamageStruct::Fire){
+            room->sendCompulsoryTriggerLog(player, objectName());
+            room->broadcastSkillInvoke(objectName());
+            return true;
+        }
+        return false;
+    }
+};
+
+class ZhaohuoBf : public TriggerSkill
+{
+public:
+    ZhaohuoBf() : TriggerSkill("#boss_zhaohuobf")
+    {
+        events << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.to == Player::NotActive){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					for (int i = 0; i < p->getMark("boss_zhaohuo-Clear"); i++) {
+						p->removeEquipsNullified("Armor");
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Honglian : public TriggerSkill
+{
+public:
+    Honglian() : TriggerSkill("honglian")
+    {
+        events << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.from == Player::NotActive){
+                room->sendCompulsoryTriggerLog(player, objectName());
+                room->broadcastSkillInvoke(objectName());
+				QList<int> ids;
+				ids << 0 << 1 << 2 << 3;
+				int n = ids.at(qrand() % ids.length());
+				DummyCard*dc = new DummyCard;
+				foreach (int id, room->getDrawPile()) {
+					if (dc->subcardsLength()<n&&Sanguosha->getCard(id)->isRed())
+						dc->addSubcard(id);
+				}
+				if (dc->subcardsLength()>0)
+					player->obtainCard(dc);
+				n = 3-dc->subcardsLength();
+				QList<ServerPlayer *> tos = room->getOtherPlayers(player);
+				QList<ServerPlayer *> tos2;
+				for (int i = 0; i < n; i++) {
+					if (tos.isEmpty()) continue;
+					ServerPlayer *p = tos.at(qrand() % tos.length());
+					tos2 << p;
+					tos.removeOne(p);
+				}
+				if (tos2.isEmpty()) return false;
+				room->sortByActionOrder(tos2);
+				foreach (ServerPlayer *p, tos2) {
+					room->damage(DamageStruct(objectName(), player, p, 1, DamageStruct::Fire));
+				}
+			}else if (change.to == Player::Discard){
+                room->sendCompulsoryTriggerLog(player, objectName());
+                room->broadcastSkillInvoke(objectName());
+				foreach (const Card *h, player->getHandcards()) {
+					if(h->isRed()) room->ignoreCards(player,h);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Yanyu : public TriggerSkill {
+public:
+    Yanyu() : TriggerSkill("boss_yanyu") {
+        events << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target != NULL;
+    }
+
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
+        if (event==EventPhaseChanging){
+			if (data.value<PhaseChangeStruct>().from != Player::NotActive)
+				return false;
+			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+				if (p==player) continue;
+				room->sendCompulsoryTriggerLog(p, objectName());
+				room->broadcastSkillInvoke(objectName());
+				for (int i = 0; i < 3; i++) {
+					if (!player->isAlive()) break;
+					JudgeStruct judge;
+					judge.who = player;
+					judge.reason = objectName();
+					judge.good = false;
+					judge.pattern = ".|red";
+					room->judge(judge);
+					if (judge.isBad())
+						room->damage(DamageStruct(objectName(), p, player, 1, DamageStruct::Fire));
+					else break;
+				}
+			}
+		}
+        return false;
+    }
+};
+
+
+
 
 
 class Jielve : public TriggerSkill
@@ -1556,7 +2054,7 @@ GodHalberd::GodHalberd(Suit suit, int number)
 class GodHalberdSkill: public WeaponSkill {
 public:
     GodHalberdSkill(): WeaponSkill("god_halberd") {
-        events << ConfirmDamage << Damage;
+        events << ConfirmDamage;
     }
 
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -1567,9 +2065,28 @@ public:
 				room->setEmotion(player, "weapon/"+objectName());
 				++damage.damage;
 				data = QVariant::fromValue(damage);
-			} else {
-				room->recover(damage.to, RecoverStruct(damage.from));
+				damage.to->addMark("god_halberdbf-Clear");
 			}
+		}
+		return false;
+    }
+};
+
+class GodHalberdSkillBf: public TriggerSkill {
+public:
+    GodHalberdSkillBf(): TriggerSkill("#god_halberdbf") {
+        events << DamageComplete;
+    }
+
+    virtual bool triggerable(const ServerPlayer *target) const{
+        return target && target->isAlive();
+    }
+
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
+        DamageStruct damage = data.value<DamageStruct>();
+		if (damage.to->getMark("god_halberdbf-Clear")>0) {
+			damage.to->removeMark("god_halberdbf-Clear");
+			room->recover(damage.to, RecoverStruct(damage.from));
 		}
 		return false;
     }
@@ -1958,11 +2475,6 @@ GodHeaddress::GodHeaddress(Suit suit, int number)
 
 
 
-
-
-
-
-
 GodSlash::GodSlash(Suit suit, int number)
     : NatureSlash(suit, number, DamageStruct::God)
 {
@@ -2132,6 +2644,41 @@ GodlailailaiPackage::GodlailailaiPackage()
     taotie->addSkill(new Cangmu);
     taotie->addRelateSkill("jicai");
 
+    General *yingzhao = new General(this, "yingzhao", "qun", 30, true, true);
+	yingzhao->setStartHp(25);
+    yingzhao->addSkill(new Yaoshou);
+    yingzhao->addSkill(new Fengdong);
+    yingzhao->addSkill(new BossXunyou);
+    yingzhao->addRelateSkill("sipu");
+    related_skills.insertMulti("sipu", "#sipubf");
+
+    General *xiangliu = new General(this, "xiangliu", "qun", 25, true, true);
+    xiangliu->addSkill("yaoshou");
+    xiangliu->addSkill(new Duqu);
+    xiangliu->addSkill(new DuquBf);
+    xiangliu->addSkill(new Jiushou);
+    xiangliu->addSkill(new JiushouBf);
+    xiangliu->addRelateSkill("echou");
+    related_skills.insertMulti("duqu", "#duqubf");
+    related_skills.insertMulti("jiushou", "#jiushoubf");
+
+    General *zhuyan = new General(this, "zhuyan", "qun", 30, true, true);
+	zhuyan->setStartHp(25);
+    zhuyan->addSkill("yaoshou");
+    zhuyan->addSkill(new Bingxian);
+    zhuyan->addSkill(new Juyuan);
+    zhuyan->addSkill(new JuyuanBf);
+    zhuyan->addRelateSkill("boss_xushi");
+    related_skills.insertMulti("juyuan", "#juyuanbf");
+
+    General *bifang = new General(this, "bifang", "qun", 25, true, true);
+    bifang->addSkill("yaoshou");
+    bifang->addSkill(new Zhaohuo);
+    bifang->addSkill(new ZhaohuoBf);
+    bifang->addSkill(new Honglian);
+    bifang->addRelateSkill("boss_yanyu");
+    related_skills.insertMulti("boss_zhaohuo", "#boss_zhaohuobf");
+
     General *zhangji = new General(this, "godlai_zhangji", "qun", 4, true, true);
     zhangji->addSkill(new Mojun);
     zhangji->addSkill(new Jielve);
@@ -2177,7 +2724,8 @@ GodlailailaiPackage::GodlailailaiPackage()
     feixiong_right->addSkill(new Ruiqi);
 
     addMetaObject<KuangxiCard>();
-    skills << new Yinzei << new Yandu << new Luanchang << new Jicai << new Moqu;
+    skills << new Yinzei << new Yandu << new Luanchang << new Jicai
+	<< new Moqu << new Sipu << new SipuBf << new Echou << new Xushi << new Yanyu;
 
     Card *slash = new GodSlash(Card::NoSuit, 0);
     slash->addCharTag("GodStructEffect");

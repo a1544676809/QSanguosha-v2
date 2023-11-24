@@ -68,7 +68,6 @@ public:
     ServerDialog(QWidget *parent);
     int config();
 
-
 private:
     QWidget *createBasicTab();
     QWidget *createPackageTab();
@@ -83,7 +82,7 @@ private:
 
     QLineEdit *server_name_edit;
     QSpinBox *timeout_spinbox;
-    QCheckBox *first_page;
+    //QCheckBox *first_page;
     QCheckBox *nolimit_checkbox;
     QCheckBox *random_seat_checkbox;
     QCheckBox *enable_cheat_checkbox;

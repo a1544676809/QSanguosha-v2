@@ -68,11 +68,11 @@ QWidget *ServerDialog::createBasicTab()
     QHBoxLayout *lay = new QHBoxLayout;
     lay->addWidget(timeout_spinbox);
     lay->addWidget(nolimit_checkbox);
-    lay->addWidget(edit_button);
+    lay->addWidget(edit_button);/*
     first_page = new QCheckBox("神武第一篇章");
     first_page->setChecked(Config.value("first_page", true).toBool());
     Config.setValue("first_page", first_page->isChecked());
-    lay->addWidget(first_page);
+    lay->addWidget(first_page);*/
     form_layout->addRow(tr("Operation timeout"), lay);
     form_layout->addRow(createGameModeBox());
 
@@ -1299,7 +1299,7 @@ int ServerDialog::config()
             Config.GameMode = objname;
     }
 
-    Config.setValue("first_page", first_page->isChecked());
+    //Config.setValue("first_page", first_page->isChecked());
     Config.setValue("ServerName", Config.ServerName);
     Config.setValue("GameMode", Config.GameMode);
     Config.setValue("OperationTimeout", Config.OperationTimeout);

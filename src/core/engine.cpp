@@ -331,10 +331,10 @@ Engine::Engine(bool isManualMode)
     modes["06pd"] = tr("6 players (2 renegades)");
     modes["06_3v3"] = tr("6 players (3v3)");
     modes["06_XMode"] = tr("6 players (XMode)");
-    if (Config.value("first_page", true).toBool())
-        modes["05_ol"] = "神武在世";
-    else
-        modes["06_ol"] = "神武在世";
+    //if (Config.value("first_page", true).toBool())
+        modes["05_ol"] = "神武在世篇①";
+   // else
+        modes["06_ol"] = "神武在世篇②";
     modes["07p"] = tr("7 players");
     modes["08p"] = tr("8 players");
     modes["08pd"] = tr("8 players (2 renegades)");
@@ -680,6 +680,8 @@ Card::HandlingMethod Engine::getCardHandlingMethod(const QString &method_name) c
         return Card::MethodRecast;
     else if (method_name == "pindian")
         return Card::MethodPindian;
+    else if (method_name == "ignore")
+        return Card::MethodIgnore;
     else {
         Q_ASSERT(false);
         return Card::MethodNone;
@@ -1636,6 +1638,8 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         method_name = "recast";
     else if (method == Card::MethodPindian)
         method_name = "pindian";
+    else if (method == Card::MethodIgnore)
+        method_name = "ignore";
 	else return NULL;
 
     if (card->getTypeId() == Card::TypeSkill && method == card->getHandlingMethod()) {
