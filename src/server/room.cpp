@@ -2631,27 +2631,23 @@ void Room::prepareForStart()
                 }
             }
         }
-
         if (!already) {
-            
 			QStringList generals, roles;
             scenario->assign(generals, roles);
-
             for (int i = 0; i < m_players.length(); i++) {
                 ServerPlayer *player = m_players[i];
                 if (generals.size() > i && !generals[i].isNull()) {
                     player->setGeneralName(generals[i]);
                     broadcastProperty(player, "general");
                 }
-				
                 player->setRole(roles[i]);
-				
                 if (scenario->exposeRoles()||roles[i]=="lord")
                     broadcastProperty(player, "role");
                 else
                     notifyProperty(player, player, "role");
             }
         }
+		updateStateItem();
     } else if (mode == "06_3v3" || mode == "06_XMode" || mode == "02_1v1") {
         return;
     } else if (mode == "04_2v2") {
@@ -2730,7 +2726,6 @@ void Room::prepareForStart()
             qShuffle(m_players);
         assignRoles();
     }
-
     adjustSeats();
 }
 
@@ -2979,8 +2974,7 @@ void Room::addRobotCommand(ServerPlayer *player, const QVariant &arg)
         add_num = player_count - m_players.length();
 
     for (int i = 0; i < add_num; i++) {
-        if (isFull())
-            return;
+        if (isFull()) return;
         ServerPlayer *robot = new ServerPlayer(this);
         robot->setState("robot");
 
@@ -3499,9 +3493,34 @@ void Room::run()
         QList<ServerPlayer *> players = m_players;
         players.removeOne(lord);
         chooseGenerals(players);
+    } else if (mode == "05_ol") {
+        QStringList jiang_list;
+        QStringList bing_list;
+        jiang_list << "godlai_zhangji" << "godlai_fanchou" << "godlai_niufudongxie" << "godlai_dongyue" << "godlai_lijue" << "godlai_guosi";
+        bing_list << "godlai_longxiang" << "godlai_huben" << "godlai_fengyao" << "godlai_baolve" << "godlai_feixiong_right" << "godlai_feixiong_right";
+        foreach (ServerPlayer *player, m_players) {
+            if (player->isLord()) {
+                QString jiang = askForGeneral(player, jiang_list);
+                setPlayerProperty(player, "general", jiang);
+                QString bing = bing_list[jiang_list.indexOf(jiang)];
+                foreach (ServerPlayer *p, m_players) {
+                    if (p->getRole() == "loyalist") {
+                        setPlayerProperty(p, "general", bing);
+                        if (bing == "godlai_feixiong_right")
+                            bing = "godlai_feixiong_left";
+                    }
+                }
+            }
+        }
+        foreach (ServerPlayer *player, m_players) {
+            if (player->getRole() == "rebel") {
+                QString general = askForGeneral(player, Sanguosha->getRandomGenerals(5));
+                setPlayerProperty(player, "general", general);
+            }
+        }
     } else if (mode == "06_ol") {
         QStringList gui_list;
-        gui_list << "hundun" << "qiongqi" << "taowu" << "taotie";
+        gui_list << "hundun" << "qiongqi" << "taowu" << "taotie" << "yingzhao" << "xiangliu" << "zhuyan" << "bifang";
         foreach (ServerPlayer *player, m_players) {
             if (player->getRole() == "loyalist")
                 setPlayerProperty(player, "general", "zhuyin");
@@ -3530,31 +3549,6 @@ void Room::run()
                     god_list.removeOne(general);
             }
         }
-    } else if (mode == "05_ol") {
-        QStringList jiang_list;
-        QStringList bing_list;
-        jiang_list << "godlai_zhangji" << "godlai_fanchou" << "godlai_niufudongxie" << "godlai_dongyue" << "godlai_lijue" << "godlai_guosi";
-        bing_list << "godlai_longxiang" << "godlai_huben" << "godlai_fengyao" << "godlai_baolve" << "godlai_feixiong_right" << "godlai_feixiong_right";
-        foreach (ServerPlayer *player, m_players) {
-            if (player->isLord()) {
-                QString jiang = askForGeneral(player, jiang_list);
-                setPlayerProperty(player, "general", jiang);
-                QString bing = bing_list[jiang_list.indexOf(jiang)];
-                foreach (ServerPlayer *p, m_players) {
-                    if (p->getRole() == "loyalist") {
-                        setPlayerProperty(p, "general", bing);
-                        if (bing == "godlai_feixiong_right")
-                            bing = "godlai_feixiong_left";
-                    }
-                }
-            }
-        }
-        foreach (ServerPlayer *player, m_players) {
-            if (player->getRole() == "rebel") {
-                QString general = askForGeneral(player, Sanguosha->getRandomGenerals(5));
-                setPlayerProperty(player, "general", general);
-            }
-        }
     } else if (mode == "08_defense") {
         QStringList type_list;
         type_list << "machine" << "general" << "soul" << "general"
@@ -3569,27 +3563,23 @@ void Room::run()
 
 void Room::assignRoles()
 {
-    int n = m_players.count();
-
     QStringList roles = Sanguosha->getRoleList(mode);
     if (mode == "04_2v2") {
         roles.clear();
         int i = qrand() % 2;
-        if (i == 0)
-            roles << "loyalist" << "rebel" << "rebel" << "loyalist";
-        else
-            roles << "rebel" << "loyalist" << "loyalist" << "rebel";
+        if (i == 0) roles << "loyalist" << "rebel" << "rebel" << "loyalist";
+        else roles << "rebel" << "loyalist" << "loyalist" << "rebel";
     } else if (mode != "08_defense" && mode != "05_ol" && mode != "06_ol")
         qShuffle(roles);
 
+    int n = m_players.count();
     for (int i = 0; i < n; i++) {
         ServerPlayer *player = m_players[i];
         QString role = roles.at(i);
-
         player->setRole(role);
         if ((role == "lord" && !ServerInfo.EnableHegemony) || mode == "06_ol"|| mode == "05_ol"
             || mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2" || mode == "04_2v2")
-            broadcastProperty(player, "role", player->getRole());
+            broadcastProperty(player, "role", role);
         else
             notifyProperty(player, player, "role");
     }
@@ -4526,16 +4516,14 @@ void Room::startGame()
     }
 
     foreach (ServerPlayer *player, m_players) {
-        if (!Config.EnableBasara
-            && (mode == "06_3v3" || mode == "02_1v1" || mode == "06_XMode" || !player->isLord()))
+        if (!Config.EnableBasara && (mode == "06_3v3" || mode == "02_1v1" || mode == "06_XMode" || !player->isLord()))
             broadcastProperty(player, "general");
 
         if (mode == "02_1v1")
             doBroadcastNotify(getOtherPlayers(player, true), S_COMMAND_REVEAL_GENERAL, JsonArray() << player->objectName() << player->getGeneralName());
 
-        if (Config.Enable2ndGeneral
-            && mode != "02_1v1" && mode != "06_3v3" && mode != "06_XMode" && mode != "04_1v3"
-            && !Config.EnableBasara)
+        if (Config.Enable2ndGeneral && mode != "02_1v1" && mode != "06_3v3" && mode != "06_XMode"
+			&& mode != "04_1v3" && !Config.EnableBasara)
             broadcastProperty(player, "general2");
 
         broadcastProperty(player, "hp");
@@ -5677,7 +5665,6 @@ void Room::preparePlayers()
 			player->setGender(player->getGeneral()->getGender());
 		}
     }
-
     JsonArray args;
     args << (int)QSanProtocol::S_GAME_EVENT_PREPARE_SKILL;
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
@@ -6407,16 +6394,11 @@ Player::Place Room::getCardPlace(int card_id) const
 
 ServerPlayer *Room::getLord() const
 {
-    if (getMode() == "04_2v2") return NULL;
-    ServerPlayer *the_lord = m_players.first();
-    if (the_lord->getRole() == "lord")
-        return the_lord;
-
+    if (mode == "04_2v2") return NULL;
     foreach (ServerPlayer *player, m_players) {
         if (player->getRole() == "lord")
             return player;
     }
-
     return NULL;
 }
 
@@ -6892,15 +6874,16 @@ QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, Q
 
     if (player->isOnline()) {
         JsonArray options = JsonUtils::toJsonArray(generals).value<JsonArray>();
-        bool success = doRequest(player, S_COMMAND_CHOOSE_GENERAL, options, true);
-        QVariant clientResponse = player->getClientReply();
-        bool free = Config.FreeChoose || mode.startsWith("_mini_") || mode == "custom_scenario";
-        if (success && JsonUtils::isString(clientResponse) && (free || generals.contains(clientResponse.toString())))
-            return clientResponse.toString();
+		if (doRequest(player, S_COMMAND_CHOOSE_GENERAL, options, true)){
+			QVariant clientResponse = player->getClientReply();
+			if (JsonUtils::isString(clientResponse)){
+				if (generals.contains(clientResponse.toString())||Config.FreeChoose||mode.startsWith("_mini_")||mode=="custom_scenario")
+					return clientResponse.toString();
+			}
+		}
     }
     if (default_choice.isEmpty())
         return generals.at(qrand() % generals.length());
-
 	return generals.first();
 }
 

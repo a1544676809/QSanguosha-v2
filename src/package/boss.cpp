@@ -1159,9 +1159,10 @@ public:
 				int n = player->getMark("&boss_shendu+#"+p->objectName());
 				if (n>0){
 					room->sendCompulsoryTriggerLog(player, "boss_shendu");
+					room->broadcastSkillInvoke("duqu");
 					const Card*dc = NULL;
 					if (player->getCardCount()>=n)
-						dc = room->askForDiscard(player, "duqu", n, n, true, true, "duqu0:"+n);
+						dc = room->askForDiscard(player, "duqu", n, n, true, true, "duqu0:"+QString::number(n));
 					if (!dc) room->loseHp(player,n,true,p,"duqu");
 					player->loseMark("&boss_shendu+#"+p->objectName());
 				}
@@ -1241,6 +1242,7 @@ public:
 				if (p==use.from) continue;
 				room->sendCompulsoryTriggerLog(p, objectName());
 				room->broadcastSkillInvoke(objectName());
+				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), use.from->objectName());
 				use.from->gainMark("&boss_shendu+#"+p->objectName());
 			}
 		}
@@ -1329,6 +1331,8 @@ public:
 				room->broadcastSkillInvoke(objectName());
 				QList<int> ids;
 				ids << 1 << 2;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player))
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 					int n = ids.at(qrand() % ids.length());
 					room->damage(DamageStruct(objectName(), player, p, n));
@@ -1451,6 +1455,8 @@ public:
 				}
 				if (tos2.isEmpty()) return false;
 				room->sortByActionOrder(tos2);
+				foreach (ServerPlayer *p, tos2)
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 				foreach (ServerPlayer *p, tos2) {
 					room->damage(DamageStruct(objectName(), player, p, 1, DamageStruct::Fire));
 				}
@@ -1485,6 +1491,7 @@ public:
 				if (p==player) continue;
 				room->sendCompulsoryTriggerLog(p, objectName());
 				room->broadcastSkillInvoke(objectName());
+				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), player->objectName());
 				for (int i = 0; i < 3; i++) {
 					if (!player->isAlive()) break;
 					JudgeStruct judge;
@@ -2282,7 +2289,7 @@ public:
 				n++;
 		}
 		if (n<2) return false;
-		ServerPlayer *to = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "god_bow0:"+n, true, true);
+		ServerPlayer *to = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "god_bow0:"+QString::number(n), true, true);
 		if (!to||to->isNude()) return false;
 		room->setEmotion(player, "weapon/"+objectName());
 		room->notifySkillInvoked(player, objectName());
@@ -2614,7 +2621,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     zhuyin->addSkill(new XiongshouBf);
     related_skills.insertMulti("xiongshou", "#xiongshoubf");
 
-    General *hundun = new General(this, "hundun", "qun", 20, true, true);
+    General *hundun = new General(this, "hundun", "qun", 25, false, true);
     hundun->addSkill("xiongshou");
     hundun->addSkill(new Wuzang);
     hundun->addSkill(new WuzangZ);
@@ -2622,7 +2629,8 @@ GodlailailaiPackage::GodlailailaiPackage()
     hundun->addSkill(new Xiangde);
     hundun->addRelateSkill("yinzei");
 
-    General *qiongqi = new General(this, "qiongqi", "qun", 16, true, true);
+    General *qiongqi = new General(this, "qiongqi", "qun", 25, true, true);
+	qiongqi->setStartHp(20);
     qiongqi->addSkill("xiongshou");
     qiongqi->addSkill(new Zhue);
     qiongqi->addSkill(new Futai);
@@ -2630,7 +2638,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     related_skills.insertMulti("futai", "#futai-limit");
     qiongqi->addRelateSkill("yandu");
 
-    General *taowu = new General(this, "taowu", "qun", 16, true, true);
+    General *taowu = new General(this, "taowu", "qun", 20, true, true);
     taowu->addSkill("xiongshou");
     taowu->addSkill(new Mingwan);
     taowu->addSkill(new MingwanZ);
@@ -2638,7 +2646,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     taowu->addSkill(new Nitai);
     taowu->addRelateSkill("luanchang");
 
-    General *taotie = new General(this, "taotie", "qun", 20, true, true);
+    General *taotie = new General(this, "taotie", "qun", 25, false, true);
     taotie->addSkill("xiongshou");
     taotie->addSkill(new Tanyu);
     taotie->addSkill(new Cangmu);
@@ -2652,7 +2660,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     yingzhao->addRelateSkill("sipu");
     related_skills.insertMulti("sipu", "#sipubf");
 
-    General *xiangliu = new General(this, "xiangliu", "qun", 25, true, true);
+    General *xiangliu = new General(this, "xiangliu", "qun", 25, false, true);
     xiangliu->addSkill("yaoshou");
     xiangliu->addSkill(new Duqu);
     xiangliu->addSkill(new DuquBf);
@@ -2671,7 +2679,7 @@ GodlailailaiPackage::GodlailailaiPackage()
     zhuyan->addRelateSkill("boss_xushi");
     related_skills.insertMulti("juyuan", "#juyuanbf");
 
-    General *bifang = new General(this, "bifang", "qun", 25, true, true);
+    General *bifang = new General(this, "bifang", "qun", 25, false, true);
     bifang->addSkill("yaoshou");
     bifang->addSkill(new Zhaohuo);
     bifang->addSkill(new ZhaohuoBf);

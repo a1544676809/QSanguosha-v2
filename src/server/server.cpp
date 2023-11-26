@@ -830,6 +830,9 @@ QGroupBox *ServerDialog::createGameModeBox()
     QObjectList item_list;
 
     // normal modes
+	//QString n = "2";
+	//QStringList modenames;
+	//QRadioButton *button0;
     QMap<QString, QString> modes = Sanguosha->getAvailableModes();
     QMapIterator<QString, QString> itor(modes);
     while (itor.hasNext()) {
@@ -860,7 +863,21 @@ QGroupBox *ServerDialog::createGameModeBox()
             connect(boss_mode_button, SIGNAL(clicked()), this, SLOT(doBossModeCustomAssign()));
             item_list << HLay(button, boss_mode_button);
         } else {
-            item_list << button;
+            item_list << button;/*
+			if (itor.key().at(1)==n){
+				modenames << itor.key();
+				button0 = button;
+			}else{
+				n = itor.key().at(1);
+				item_list << button0;
+				prevent_ComboBox = new QComboBox;
+				foreach (QString name, modenames) {
+					prevent_ComboBox->addItem(itor.value(), name);
+				}
+				item_list << HLay(button0, prevent_ComboBox);
+				modenames.clear();
+				button0 = button;
+			}*/
         }
 
         if (itor.key() == Config.GameMode) {

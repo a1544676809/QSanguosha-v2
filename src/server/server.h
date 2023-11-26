@@ -112,6 +112,7 @@ private:
     QLabel *scheme0_subtraction_label;
     QSpinBox *scheme0_subtraction_spinbox;
     QCheckBox *prevent_awaken_below3_checkbox;
+    QComboBox *prevent_ComboBox;
     QComboBox *scenario_ComboBox;
     QComboBox *mini_scene_ComboBox;
     QPushButton *mini_scene_button;

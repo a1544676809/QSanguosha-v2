@@ -1128,10 +1128,10 @@ public:
     ScenarioRule *getRule() const;
     void setRule(ScenarioRule *scenario_rule);
 
-    void setScenarioLord(QString s_lord);
-    void addScenarioLoyalists(QString loyalist);
-    void addScenarioRebels(QString rebel);
-    void addScenarioRenegades(QString renegade);
+    void setScenarioLord(const QString &lord);
+    void addScenarioLoyalists(const QString &loyalist);
+    void addScenarioRebels(const QString &rebel);
+    void addScenarioRenegades(const QString &renegade);
 
     virtual bool exposeRoles() const;
     void setExposeRoles(bool expose);
@@ -1150,6 +1150,7 @@ public:
     void addTranslationEntry(const char *key, const char *value);
     QString translate(const QString &to_translate) const;
     QString initialTranslate(const QString &to_translate) const;
+    void addModes(const char *key, const char *value);
 
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);

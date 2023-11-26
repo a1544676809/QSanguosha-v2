@@ -65,3 +65,17 @@ LuaScenario::LuaScenario(const QString &name)
     : Scenario(name)
 {
 }
+
+void LuaScenario::assign(QStringList &generals, QStringList &roles) const
+{
+    generals << lord << loyalists << rebels << renegades;
+    qShuffle(generals);
+	if (lord!="")
+		roles << "lord";
+    for (int i = 0; i < loyalists.length(); i++)
+		roles << "loyalist";
+    for (int i = 0; i < rebels.length(); i++)
+		roles << "rebel";
+    for (int i = 0; i < renegades.length(); i++)
+		roles << "renegade";
+}

@@ -91,8 +91,7 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 			if (skill_name!="suijiyingbian")
 				skill_name = card->objectName();
 			broadcastSkillInvoke(skill_name);
-		}
-        else
+		} else
             room->broadcastSkillInvoke(card->getCommonEffectName(), "common");
     }
 }

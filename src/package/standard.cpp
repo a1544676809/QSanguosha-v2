@@ -666,11 +666,12 @@ private:
 	const Horse *horse;
 };
 
-void Horse::onInstall(ServerPlayer *) const
+void Horse::onInstall(ServerPlayer *player) const
 {
 	/*const Skill *skill = Sanguosha->getSkill(objectName());
 	if (skill==NULL) skill = new horseSkill(objectName(), this);
 	player->getRoom()->acquireSkill(player,skill,false,true,false);*/
+	EquipCard::onInstall(player);
 }
 
 void Horse::onUninstall(ServerPlayer *player) const

@@ -19,19 +19,19 @@ public:
         rule = scenario_rule;
     }
 	
-    inline void setScenarioLord(QString s_lord)
+    inline void setScenarioLord(const QString &lord)
     {
-        lord = s_lord;
+        this->lord = lord;
     }
-    inline void addScenarioLoyalists(QString loyalist)
+    inline void addScenarioLoyalists(const QString &loyalist)
     {
         loyalists << loyalist;
     }
-    inline void addScenarioRebels(QString rebel)
+    inline void addScenarioRebels(const QString &rebel)
     {
         rebels << rebel;
     }
-    inline void addScenarioRenegades(QString renegade)
+    inline void addScenarioRenegades(const QString &renegade)
     {
         renegades << renegade;
     }
@@ -61,6 +61,7 @@ class LuaScenario : public Scenario
 
 public:
     explicit LuaScenario(const QString &name);
+    virtual void assign(QStringList &generals, QStringList &roles) const;
 };
 
 #endif
