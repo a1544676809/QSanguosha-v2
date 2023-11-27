@@ -282,7 +282,7 @@ void CardUseStruct::parse(const QString &str, Room *room)
 
     card = Card::Parse(words.at(0));
 
-    if (words.length() == 2 && !words.at(1).isEmpty()){
+    if (words.length() == 2 && words.at(1).contains("sgs")){
         foreach(const QString &target_name, words.at(1).split("+"))
             to << room->findChild<ServerPlayer *>(target_name);
 	}
@@ -807,4 +807,3 @@ void RoomThread::delay(long secs)
     if (room->property("to_test").toString().isEmpty() && Config.AIDelay > 0)
         msleep(secs);
 }
-

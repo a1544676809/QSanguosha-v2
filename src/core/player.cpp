@@ -720,7 +720,7 @@ bool Player::viewAsEquip(const QString &equip_name) const
 
     foreach (const Skill *skill, getSkillList(false, false)) {
         const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-        if (!vaes) continue;
+        if (!vaes||!hasSkill(skill)) continue;
 		view_as_equips << vaes->viewAsEquip(this).split(",");
         if (view_as_equips.contains(equip_name)) return true;
     }

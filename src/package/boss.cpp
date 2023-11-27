@@ -2076,7 +2076,6 @@ public:
 				room->setEmotion(player, "weapon/"+objectName());
 				++damage.damage;
 				data = QVariant::fromValue(damage);
-				damage.to->addMark("god_halberdbf-Clear");
 			}
 		}
 		return false;
@@ -2095,8 +2094,7 @@ public:
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
-		if (damage.to->getMark("god_halberdbf-Clear")>0) {
-			damage.to->removeMark("god_halberdbf-Clear");
+		if (damage.card && damage.card->isKindOf("Slash") && damage.from && damage.from->hasWeapon("god_halberd")) {
 			room->recover(damage.to, RecoverStruct(damage.from));
 		}
 		return false;
@@ -2771,10 +2769,11 @@ GodlailailaiPackage::GodlailailaiPackage()
     skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill
 		<< new GodHorseSkill << new GodQinSkill << new GodHatSkill << new GodHatBuff << new GodSwordSkill
 		<< new GodPaoSkill << new GodDoubleSwordSkill << new GodDeerSkill << new GodBowSkill << new GodAxeSkill
-		<< new GodAxeSkillBf << new GodEdictSkill << new GodHeaddressSkill << new GodHeaddressBf;
+		<< new GodAxeSkillBf << new GodEdictSkill << new GodHeaddressSkill << new GodHeaddressBf << new GodHalberdSkillBf;
     related_skills.insertMulti("god_hat", "#god_hat");
     related_skills.insertMulti("god_axe", "#god_axebf");
     related_skills.insertMulti("god_headdress", "#god_headdressbf");
+    related_skills.insertMulti("god_halberd", "#god_halberdbf");
 }
 
 ADD_PACKAGE(BossMode)

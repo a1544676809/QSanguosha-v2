@@ -1714,7 +1714,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 				}
 			}
 		}
-		if (card_use.card && card_use.isValid(pattern)) {
+		if (card_use.card!=NULL) {//&& card_use.isValid(pattern)
 			if (!flag.isEmpty()) setCardFlag(card_use.card, flag);
 			QVariant decisionData = QVariant::fromValue(card_use);
 			thread->trigger(ChoiceMade, this, player, decisionData);
@@ -5958,13 +5958,10 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
 
         if (m_surrenderRequestReceived) {
             makeSurrender(player);
-            if (!game_finished)
-                return activate(player, card_use);
-        } else {
-            if (Config.EnableCheat && makeCheat(player)) {
-                if (player->isAlive()) return activate(player, card_use);
-                return;
-            }
+            if (!game_finished) return activate(player, card_use);
+        } else if(Config.EnableCheat && makeCheat(player)){
+			if (player->isAlive()) return activate(player, card_use);
+			return;
         }
         const QVariant &clientReply = player->getClientReply();
 
@@ -7386,7 +7383,7 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
     log.arg = skill_name;
     log.from = player;
     log.to << judge->who;
-    log.card_str = QString::number(card->getEffectiveId());
+    log.card_str = judge->card->toString();
     sendLog(log);
 
     QList<CardsMoveStruct> moves;
