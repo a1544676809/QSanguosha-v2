@@ -116,9 +116,8 @@ end
 
 sgs.ai_skill_invoke.yonglve = function(self)
 	local current = self.room:getCurrent()
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	slash:setSkillName("_yonglve")
-	slash:deleteLater()
 	if self:isFriend(current)
 	and self:askForCardChosen(current,"j","dummyReason",sgs.Card_MethodDiscard)
 	then

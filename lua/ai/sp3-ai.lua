@@ -174,6 +174,7 @@ sgs.ai_skill_choice.tenyearjuanxia = function(self,choices,data)
 	local target = data:toPlayer()
 	for c,pn in sgs.list(items)do
 		c = dummyCard(pn)
+		if not c then continue end
 		c:setSkillName("_tenyearjuanxia")
 		local d = self:aiUseCard(c)
 		if d.card and d.to
@@ -184,6 +185,7 @@ sgs.ai_skill_choice.tenyearjuanxia = function(self,choices,data)
 	then
 		for c,pn in sgs.list(items)do
 			c = dummyCard(pn)
+			if not c then continue end
 			c:setSkillName("_tenyearjuanxia")
 			if self:doDisCard(target,"ej")
 			and (c:isKindOf("Snatch") or c:isKindOf("Dismantlement") or c:isKindOf("Zhujinquyuan"))
@@ -191,6 +193,7 @@ sgs.ai_skill_choice.tenyearjuanxia = function(self,choices,data)
 		end
 		for c,pn in sgs.list(items)do
 			c = dummyCard(pn)
+			if not c then continue end
 			c:setSkillName("_tenyearjuanxia")
 			if c:targetFixed()
 			and not c:isDamageCard()
@@ -198,6 +201,7 @@ sgs.ai_skill_choice.tenyearjuanxia = function(self,choices,data)
 		end
 		for c,pn in sgs.list(items)do
 			c = dummyCard(pn)
+			if not c then continue end
 			c:setSkillName("_tenyearjuanxia")
 			if not c:isDamageCard()
 			then return pn end
@@ -205,6 +209,7 @@ sgs.ai_skill_choice.tenyearjuanxia = function(self,choices,data)
 	else
 		for c,pn in sgs.list(items)do
 			c = dummyCard(pn)
+			if not c then continue end
 			c:setSkillName("_tenyearjuanxia")
 			if not c:targetFixed()
 			or c:isDamageCard()
@@ -368,9 +373,8 @@ sgs.ai_skill_choice.olfengji = function(self,choices)
 	if table.contains(items,"slash")
 	and #self.friends_noself>0
 	then
-		local slash = sgs.Sanguosha:cloneCard("slash")
+		local slash = dummyCard("slash")
 		local n = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,slash)
-		slash:deleteLater()
 		for _,to in sgs.list(self.enemies)do
 			if self.player:canSlash(to)
 			and self:isWeak(to)
@@ -448,8 +452,7 @@ sgs.ai_skill_invoke.tenyearmumu = function(self,data)
 	if #targets2>0 then
 		local will_use_slash = false
 		if self:getCardsNum("Slash")>0 then
-			local slash = sgs.Sanguosha:cloneCard("slash")
-			slash:deleteLater()
+			local slash = dummyCard("slash")
 			local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 			for _,p in sgs.qlist(self.room:getAlivePlayers())do
 				if not self:isWeak(p) then
@@ -505,8 +508,7 @@ sgs.ai_skill_invoke.SecondTenyearMumu = function(self,data)
 	if #targets2>0 then
 		local will_use_slash = false
 		if self:getCardsNum("Slash")>0 then
-			local slash = sgs.Sanguosha:cloneCard("slash")
-			slash:deleteLater()
+			local slash = dummyCard("slash")
 			local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 			for _,p in sgs.qlist(self.room:getAlivePlayers())do
 				if not self:isWeak(p) then
@@ -689,10 +691,9 @@ sgs.ai_skill_use_func.SpNiluanCard = function(card,use,self)
 	self:sortByUseValue(allcards,true)
 	for _,c in ipairs(allcards)do
 		if not c:isBlack() then continue end
-		local slash = sgs.Sanguosha:cloneCard("slash")
+		local slash = dummyCard("slash")
 		slash:setSkillName("spniluan")
 		slash:addSubcard(c)
-		slash:deleteLater()
 		if self.player:isLocked(slash) then continue end
 		local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -760,8 +761,7 @@ sgs.ai_skill_use_func.SpNiluanCard = function(card,use,self)
 	end
 
 	for _,card in ipairs(cards)do
-		local slash = sgs.Sanguosha:cloneCard("slash")
-		slash:deleteLater()
+		local slash = dummyCard("slash")
 		if not card:isKindOf("Slash") and not (nuzhan_equip or nuzhan_trick)
 			and (not isCard("Peach",card,self.player) and not isCard("ExNihilo",card,self.player) and not useAll)
 			and (not isCard("Crossbow",card,self.player) or disCrossbow)
@@ -790,10 +790,9 @@ sgs.ai_skill_use_func.SpNiluanCard = function(card,use,self)
 	end
 
 	if black_card then
-		local slash = sgs.Sanguosha:cloneCard("slash")
+		local slash = dummyCard("slash")
 		slash:setSkillName("spniluan")
 		slash:addSubcard(black_card)
-		slash:deleteLater()
 		if self.player:isLocked(slash) then return end
 		local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -844,10 +843,9 @@ sgs.ai_skill_use_func.WeiwuCard = function(card,use,self)
 	self:sortByUseValue(allcards,true)
 	local cards = {}
 	for _,c in ipairs(allcards)do
-		local snatch = sgs.Sanguosha:cloneCard("snatch")
+		local snatch = dummyCard("snatch")
 		snatch:setSkillName("weiwu")
 		snatch:addSubcard(c)
-		snatch:deleteLater()
 		if self.player:isLocked(snatch) then continue end
 		local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -863,10 +861,9 @@ sgs.ai_skill_use_func.WeiwuCard = function(card,use,self)
 		end
 	end
 	if #cards==0 then return end
-	local snatch = sgs.Sanguosha:cloneCard("snatch")
+	local snatch = dummyCard("snatch")
 	snatch:setSkillName("weiwu")
 	snatch:addSubcard(cards[1])
-	snatch:deleteLater()
 	if self.player:isLocked(snatch) then return end
 	local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 	for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -1639,7 +1636,7 @@ mobilexiaoxi_skill.getTurnUseCard = function(self,inclusive)
 		if card:isBlack() and not card:isKindOf("Slash") and not (nuzhan_equip or nuzhan_trick)
 			and (not isCard("Peach",card,self.player) and not isCard("ExNihilo",card,self.player) and not useAll)
 			and (not isCard("Crossbow",card,self.player) or disCrossbow)
-			and (self:getUseValue(card)<sgs.ai_use_value.Slash or inclusive or sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,sgs.Sanguosha:cloneCard("slash"))>0) then
+			and (self:getUseValue(card)<sgs.ai_use_value.Slash or inclusive or sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,dummyCard("slash"))>0) then
 			red_card = card
 			break
 		end
@@ -1903,7 +1900,7 @@ sgs.ai_skill_use_func.SecondZhanyiCard = function(card,use,self)
 	((self.player:getHp()>2 or self:getCardsNum("Peach")>0 ) and self.player:getHp()>1) then
 		for _,enemy in ipairs(self.enemies)do
 			if (self:isWeak(enemy)) or (enemy:getCardCount(true)<=4 and enemy:getCardCount(true)>=1)
-				and self.player:canSlash(enemy) and self:slashIsEffective(sgs.Sanguosha:cloneCard("slash"),enemy,self.player)
+				and self.player:canSlash(enemy) and self:slashIsEffective(dummyCard("slash"),enemy,self.player)
 				and self.player:inMyAttackRange(enemy) and not self:needToThrowArmor(enemy) then
 				to_discard = EquipCards[1]
 				break
@@ -1936,9 +1933,8 @@ sgs.ai_use_priority.SecondZhanyiCard = sgs.ai_use_priority.ZhanyiCard
 sgs.ai_skill_use_func.SecondZhanyiViewAsBasicCard=function(card,use,self)
 	local userstring=card:toString()
 	userstring=(userstring:split(":"))[3]
-	local zhanyicard=sgs.Sanguosha:cloneCard(userstring,card:getSuit(),card:getNumber())
+	local zhanyicard=dummyCard(userstring,card:getSuit(),card:getNumber())
 	zhanyicard:setSkillName("secondzhanyi")
-	zhanyicard:deleteLater()
 	if zhanyicard:getTypeId()==sgs.Card_TypeBasic then
 		if not use.isDummy and use.card and zhanyicard:isKindOf("Slash") and (not use.to or use.to:isEmpty()) then return end
 		self:useBasicCard(zhanyicard,use)
@@ -2651,10 +2647,9 @@ sgs.ai_use_priority.OLFenxunCard = 8.8
 --筹略
 sgs.ai_skill_playerchosen.choulve = function(self,players)
 	local name = self.player:property("choulve_damage_card"):toString()
-	name = sgs.Sanguosha:cloneCard(name)
+	name = dummyCard(name)
 	if not name then return end
 	name:setSkillName("_choulve")
-	name:deleteLater()
 	name = self:aiUseCard(name)
 	if name.card==nil then return end
 	self.cl_to = name.to
@@ -2687,7 +2682,7 @@ end
 
 sgs.ai_skill_use["@@choulve!"] = function(self,prompt)
     local c = self.player:property("choulve_damage_card"):toString()
-	c = sgs.Sanguosha:cloneCard(c)
+	c = dummyCard(c)
 	c:setSkillName("_choulve")
    	if self.cl_to
    	then
@@ -2796,9 +2791,14 @@ addAiSkills("secondjinzhi").getTurnUseCard = function(self)
 	for _,name in sgs.list(AllCardPatterns())do
         local c = dummyCard(name)
 		if c and c:isKindOf("BasicCard")
-		and #toids>mark and c:isAvailable(self.player)
+		and c:isAvailable(self.player)
 		and self:getCardsNum(c:getClassName())<1
 		then
+         	for _,id in sgs.list(toids)do
+				c:addSubcard(id)
+			end
+			c:setSuit(6)
+			c:setNumber(0)
          	local dummy = self:aiUseCard(c)
     		if dummy.card and dummy.to
 	     	then

@@ -11,6 +11,7 @@ jiaozhao_skill.getTurnUseCard = function(self,inclusive)
 		local level = self.player:property("jiaozhao_level"):toInt()
 		if level>1 then
 			self.jiaozhao_target = self.player
+			return sgs.Card_Parse("@JiaozhaoCard=.")
 		else
 			local distance = self.player:distanceTo(self.player:getNextAlive())
 			for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -78,20 +79,19 @@ sgs.ai_skill_askforag.jiaozhao = function(self,ids)
 	local showid = source:getMark("jiaozhao_showid-Clear")-1
 	if showid<0 then return card_ids[1] end
 	
-	local can_use,can_not_use = {},{}
+	local can_use,not_use = {},{}
 	for _,id in ipairs(card_ids)do
 		local card = dummyCard(sgs.Sanguosha:getEngineCard(id):objectName())
 		card:setSkillName("jiaozhao")
         card:addSubcard(showid)
 		if source:canUse(card) then table.insert(can_use,card)
-		else table.insert(can_not_use,id) end
+		else table.insert(not_use,id) end
+	end
+	if self:isEnemy(source) then
+		return not_use[1]
 	end
 	if #can_use==0 then return card_ids[1] end
 	self:sortByUseValue(can_use)
-	
-	if self:isEnemy(source) then
-		return can_not_use[1]
-	end
 	return can_use[1]:getEffectiveId()
 end
 

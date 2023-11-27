@@ -690,7 +690,7 @@ sgs.ai_fill_skill.tenyearlingyin = function(self)
 		if h:isKindOf("Weapon")
 		or h:isKindOf("Armor")
 		then
-			d = sgs.Sanguosha:cloneCard("duel")
+			d = dummyCard("duel")
 			d:setSkillName("tenyearlingyin")
 			d:addSubcard(h)
 			table.insert(valid,d)

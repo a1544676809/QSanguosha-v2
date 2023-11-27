@@ -210,7 +210,7 @@ sgs.ai_skill_use["@@heqia1"] = function(self,prompt)
 	return string.format("@HeqiaCard=%s->%s",table.concat(valid,"+"),to:objectName())
 end
 
-sgs.ai_skill_discard.heqia = function(self)
+sgs.ai_skill_discard.heqia = function(self,x,n)
 	local to_cards = {}
 	local cards = self.player:getCards("h")
 	cards = self:sortByUseValue(cards,true)
@@ -221,6 +221,10 @@ sgs.ai_skill_discard.heqia = function(self)
 			table.insert(to_cards,c:getEffectiveId())
 		end
 	end
+	for _,c in sgs.list(cards)do
+		if #to_cards>=n then break end
+		table.insert(to_cards,c:getEffectiveId())
+	end
 	return to_cards
 end
 
@@ -229,10 +233,9 @@ sgs.ai_skill_askforag.heqia = function(self,card_ids)
 	if cards:length()<1 then return end
 	for c,id in sgs.list(card_ids)do
 		c = sgs.Sanguosha:getCard(id)
-		c = sgs.Sanguosha:cloneCard(c:objectName())
+		c = dummyCard(c:objectName())
 		c:addSubcard(cards:at(0))
 		c:setSkillName("_heqia")
-		c:deleteLater()
 		local d = self:aiUseCard(c)
 		self.heqia_use = d
 		if d.card and d.to
@@ -547,7 +550,7 @@ end
 addAiSkills("xiongmang").getTurnUseCard = function(self)
 	local cards = self:addHandPile()
 	self:sortByKeepValue(cards,nil,true)
-   	local fs = sgs.Sanguosha:cloneCard("slash")
+   	local fs = dummyCard("slash")
 	fs:setSkillName("xiongmang")
 	local suits,n = {},0
    	for i,ep in sgs.list(self.enemies)do
@@ -564,7 +567,6 @@ addAiSkills("xiongmang").getTurnUseCard = function(self)
 	if fs:isAvailable(self.player)
 	and fs:subcardsLength()>#self.enemies/2
  	then return fs end
-	fs:deleteLater()
 end
 
 sgs.ai_skill_use["@@xiongmang"] = function(self,prompt)
@@ -720,7 +722,7 @@ sgs.ai_use_value.BoyanCard = 9.4
 sgs.ai_use_priority.BoyanCard = 6.8
 
 addAiSkills("juesheng").getTurnUseCard = function(self)
-   	local fs = sgs.Sanguosha:cloneCard("duel")
+   	local fs = dummyCard("duel")
 	fs:setSkillName("juesheng")
 	local d = self:aiUseCard(fs)
 	if d.card and d.to
@@ -731,7 +733,6 @@ addAiSkills("juesheng").getTurnUseCard = function(self)
 			if i>=ep:getHp() then return fs end
 		end
 	end
-	fs:deleteLater()
 end
 
 sgs.ai_skill_choice.zengou = function(self,choices,data)
@@ -1286,6 +1287,10 @@ sgs.ai_use_priority.DunshiCard = 6.8
 sgs.ai_skill_choice.dunshi = function(self,choices,data)
 	local items = choices:split("+")
 	local damage = data:toDamage()
+	if self:isFriend(self.room:getCurrent())
+	then
+		if self.player:isWounded() or self.player:getMaxHp()>5 then return items[1] end
+	end
 	if #items>2
 	then
 		if self.player:isWounded() or self.player:getMaxHp()>5 then return items[2] end
@@ -1576,16 +1581,16 @@ sgs.ai_skill_choice.caiyi = function(self,choices,data)
 		if cho:startsWith("recover")
 		and (self.player:getLostHp()>=n or self:isWeak() and n>0)
 		then return cho end
-		if cho:startsWith(items,"draw")
+		if cho:startsWith("draw")
 		and self.player:getHandcardNum()+n<5
 		then return cho end
-		if cho:startsWith(items,"fuyuan")
+		if cho:startsWith("fuyuan")
 		and not self.player:faceUp()
 		then return cho end
-		if cho:startsWith(items,"discard")
+		if cho:startsWith("discard")
 		and self.player:getCardCount()-n>1
 		then return cho end
-		if cho:startsWith(items,"damage")
+		if cho:startsWith("damage")
 		and self.player:getHp()-n>1
 		then return cho end
 	end

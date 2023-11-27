@@ -157,14 +157,13 @@ addAiSkills("yhxinghan").getTurnUseCard = function(self)
 	local cards = self:addHandPile("he")
 	self:sortByKeepValue(cards)
   	for d,c in sgs.list(cards)do
-	   	local fs = sgs.Sanguosha:cloneCard("slash")
+	   	local fs = dummyCard("slash")
 		fs:setSkillName("yhxinghan")
 		fs:addSubcard(c)
 		if fs:isAvailable(self.player)
 		and self.player:getMark("yhxinghan-PlayClear")==1
 		and c:getTypeId()~=1
 	   	then return fs end
-		fs:deleteLater()
 	end
 end
 
@@ -385,16 +384,18 @@ sgs.ai_use_priority.YHBuquePutCard = -0.4
 
 addAiSkills("yhbuque").getTurnUseCard = function(self)
 	local cs = {}
-    for _,id in sgs.list(self.room:getTag("YHBuqueCards"):toIntList())do
-		table.insert(cs,sgs.Sanguosha:getCard(id))
+    for c,id in sgs.list(self.room:getDrawPile())do
+		c = sgs.Sanguosha:getCard(id)
+		if c:hasFlag("visible")
+		then table.insert(cs,c) end
 	end
 	return #cs>0 and cs
 end
 
 sgs.ai_guhuo_card.yhbuque = function(self,toname,class_name)
-    for c,id in sgs.list(self.room:getTag("YHBuqueCards"):toIntList())do
+    for c,id in sgs.list(self.room:getDrawPile())do
 		c = sgs.Sanguosha:getCard(id)
-		if c:isKindOf(class_name)
+		if c:hasFlag("visible") and c:isKindOf(class_name)
 		then return c:toString() end
 	end
 end
@@ -637,12 +638,11 @@ addAiSkills("yhduwei").getTurnUseCard = function(self)
 	self:sortByKeepValue(cards,nil,true)
 	for _,c in sgs.list(cards)do
 	   	if name=="" then break end
-		local fs = sgs.Sanguosha:cloneCard(name)
+		local fs = dummyCard(name)
 		fs:setSkillName("yhduwei")
 		fs:addSubcard(c)
 		if self:getCardsNum(fs:getClassName())<2
 	   	then return fs end
-		fs:deleteLater()
 	end
 end
 

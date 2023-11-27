@@ -214,7 +214,6 @@ Engine::Engine(bool isManualMode)
     extra_default_lords = GetConfigFromLuaState(lua, "extra_default_lords").toStringList();
     removed_default_lords = GetConfigFromLuaState(lua, "removed_default_lords").toStringList();
 
-
     QStringList package_names = GetConfigFromLuaState(lua, "package_names").toStringList();
     foreach (QString name, package_names)
         addPackage(name);
@@ -288,8 +287,7 @@ Engine::Engine(bool isManualMode)
                 else
                     info = translate("Manual_Index") + list.join(" ");
 
-                stream << translate("Manual_Head").arg(upper).arg(info)
-                          .arg(getVersion())
+                stream << translate("Manual_Head").arg(upper).arg(info).arg(getVersion())
                        << endl;
 
                 for (QList<ManualSkill *>::iterator it = list.begin();

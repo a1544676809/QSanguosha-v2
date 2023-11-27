@@ -367,7 +367,7 @@ end
 sgs.ai_card_intention.GaleShell = 80
 sgs.ai_use_priority.GaleShell = 0.9
 sgs.dynamic_value.control_card.GaleShell = true
-sgs.ai_armor_value["gale_shell"] = function(owner,self,card)
+sgs.ai_armor_value["gale_shell"] = function(player,self)
     return -10
 end
 function SmartAI:useCardGaleShell(card,use)

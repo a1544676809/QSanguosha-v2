@@ -65,7 +65,7 @@ fan_skill.getTurnUseCard=function(self)
 		if card:isKindOf("Slash")
 		and not card:isKindOf("NatureSlash")
 		then
-			d = sgs.Sanguosha:cloneCard("fire_slash")
+			d = dummyCard("fire_slash")
 			d:setSkillName("fan")
 			d:addSubcard(card)
 			if d:isAvailable(self.player)
@@ -644,3 +644,4 @@ sgs.dynamic_value.damage_card.FireAttack = true
 sgs.ai_card_intention.FireAttack = 80
 
 sgs.dynamic_value.damage_card.FireAttack = true
+

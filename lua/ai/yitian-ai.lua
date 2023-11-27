@@ -479,8 +479,6 @@ end
 
 sgs.ai_skill_use_func.LianliSlashCard = function(card,use,self)
 	if self.player:hasUsed("LianliSlashCard") and not sgs.lianlislash then return end
-	--local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
-	--self:useBasicCard(slash,use)
 	if use.card then use.card = card end
 	local dummy_use = { isDummy = true }
 	dummy_use.to = sgs.SPlayerList()
@@ -491,7 +489,7 @@ sgs.ai_skill_use_func.LianliSlashCard = function(card,use,self)
 			end
 		end
 	end
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	self:useCardSlash(slash,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		use.card = card
@@ -836,12 +834,11 @@ lexue_skill.getTurnUseCard = function(self)
 		for _,hcard in ipairs(self:sortByUseValue(self.player:getHandcards(),true))do
 			if hcard:getSuit()==lexuesrc:getSuit()
 			then
-				local lexuec = sgs.Sanguosha:cloneCard(lexuesrc:objectName())
+				local lexuec = dummyCard(lexuesrc:objectName())
 				lexuec:setSkillName("lexue")
 				lexuec:addSubcard(hcard)
 				if self:getUseValue(lexuec)>self:getUseValue(hcard)
 				then return lexuec end
-				lexuec:deleteLater()
 			end
 		end
 	end

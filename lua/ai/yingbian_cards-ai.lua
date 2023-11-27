@@ -247,7 +247,7 @@ addAiSkills("wuxinghelingshan").getTurnUseCard = function(self)
 	cards = self:sortByKeepValue(cards)
 	for _,c in sgs.list(cards)do
 		for _,name in sgs.list(patterns)do
-			local ns = sgs.Sanguosha:cloneCard(name)
+			local ns = dummyCard(name)
 			if ns and c:objectName()~=name
 			and ns:isKindOf("NatureSlash")
 			and c:isKindOf("NatureSlash")
@@ -257,7 +257,6 @@ addAiSkills("wuxinghelingshan").getTurnUseCard = function(self)
 				if ns:isAvailable(self.player)
 				then return ns end
 			end
-			if ns then ns:deleteLater() end
 		end
 	end
 end

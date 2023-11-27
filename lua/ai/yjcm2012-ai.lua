@@ -27,7 +27,7 @@ end
 
 sgs.ai_skill_playerchosen.qianxi = function(self,targets)
 	local enemies = {}
-	local slash = self:getCard("Slash") or sgs.Sanguosha:cloneCard("slash")
+	local slash = self:getCard("Slash") or dummyCard("slash")
 	local isRed = (self.player:getTag("qianxi"):toString()=="red")
 
 	for _,target in sgs.qlist(targets)do
@@ -312,7 +312,7 @@ sgs.ai_skill_choice.jiangchi = function(self,choices)
 
 	for _,enemy in ipairs(self.enemies)do
 		local def = sgs.getDefense(enemy)
-		local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
+		local slash = dummyCard("slash")
 		local eff = self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
 
 		if self:slashProhibit(slash,enemy) then

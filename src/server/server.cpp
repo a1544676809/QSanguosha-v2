@@ -956,7 +956,7 @@ QGroupBox *ServerDialog::createGameModeBox()
     for (int i = 0; i < item_list.length(); i++) {
         QObject *item = item_list.at(i);
 
-        QVBoxLayout *side = i <= 7 ? left : (i <= 13 ? middle : right); // WARNING: Magic Number
+        QVBoxLayout *side = i <= 10 ? left : (i <= 17 ? middle : right); // WARNING: Magic Number
 
         if (item->isWidgetType()) {
             QWidget *widget = qobject_cast<QWidget *>(item);

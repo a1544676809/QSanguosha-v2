@@ -99,7 +99,7 @@ sgs.jujian_keep_value = {
 	SavageAssault = 5
 }
 
-function sgs.ai_armor_value.yizhong(owner,self,card)
+function sgs.ai_armor_value.yizhong(card)
 	if not card then return 4 end
 end
 
@@ -710,7 +710,7 @@ sgs.ai_skill_choice.mingce = function(self,choices)
 	if not self:isFriend(chengong) then return "draw" end
 	for _,player in sgs.qlist(self.room:getAlivePlayers())do
 		if player:hasFlag("MingceTarget") and not self:isFriend(player) then
-			local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
+			local slash = dummyCard("slash")
 			if not self:slashProhibit(slash,player) then return "use" end
 		end
 	end

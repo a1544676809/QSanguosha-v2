@@ -288,7 +288,7 @@ sgs.ai_cardneed.kanpo = function(to,card,self)
 	return card:isBlack()
 end
 
-function sgs.ai_armor_value.bazhen(owner,self,card)
+function sgs.ai_armor_value.bazhen(card)
 	if not card then return 4 end
 end
 

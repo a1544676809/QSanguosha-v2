@@ -385,7 +385,7 @@ sgs.ai_skill_use["@@tuxi"] = function(self,prompt)
 		local isGood
 		for _,enemy in ipairs(self.enemies)do
 			local def = sgs.getDefenseSlash(enemy)
-			local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
+			local slash = dummyCard("slash")
 			local eff = self:slashIsEffective(slash,enemy,zhijiangwei) and self:isGoodTarget(enemy,self.enemies)
 			if zhijiangwei:canSlash(enemy,slash) and not self:slashProhibit(slash,enemy,zhijiangwei) and eff and def<4 then
 				isGood = true
@@ -490,7 +490,7 @@ end
 function sgs.ai_cardneed.luoyi(to,card,self)
 	local slash_num = 0
 	local target
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 
 	local cards = to:getHandcards()
 	local need_slash = true
@@ -1120,7 +1120,7 @@ wusheng_skill.getTurnUseCard = function(self,inclusive)
 		if card:isRed() and not card:isKindOf("Slash") and not (nuzhan_equip or nuzhan_trick)
 		and (not isCard("Peach",card,self.player) and not isCard("ExNihilo",card,self.player) and not useAll)
 		and (not isCard("Crossbow",card,self.player) or disCrossbow)
-		and (self:getUseValue(card)<sgs.ai_use_value.Slash or inclusive or sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,sgs.Sanguosha:cloneCard("slash"))>0)
+		and (self:getUseValue(card)<sgs.ai_use_value.Slash or inclusive or sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,dummyCard("slash"))>0)
 		then table.insert(red_card,card) end
 	end
 
@@ -1139,7 +1139,7 @@ wusheng_skill.getTurnUseCard = function(self,inclusive)
 	end
 
 	for _,card in ipairs(red_card)do
-		local slash = sgs.Sanguosha:cloneCard("slash")
+		local slash = dummyCard("slash")
 		slash:addSubcard(card)
 		slash:setSkillName("wusheng")
 		if slash:isAvailable(self.player)
@@ -2304,7 +2304,7 @@ sgs.ai_skill_use_func.GuoseCard = function(card,use,self)
 		end
 	end
 
-	local indulgence = sgs.Sanguosha:cloneCard("Indulgence")
+	local indulgence = dummyCard("Indulgence")
 	indulgence:addSubcard(id)
 	if not self.player:isLocked(indulgence) then
 		local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
@@ -2768,18 +2768,27 @@ end
 
 sgs.ai_skill_cardask["@multi-jink-start"] = function(self,data,pattern,target,target2,arg)
 	local rest_num = tonumber(arg)
-	if rest_num==1 then return sgs.ai_skill_cardask["slash-jink"](self,data,pattern,target) end
-	if sgs.ai_skill_cardask.nullfilter(self,data,pattern,target) then return "." end
-	if self:canUseJieyuanDecrease(target) then return "." end
-	if sgs.ai_skill_cardask["slash-jink"](self,data,pattern,target)=="." then return "." end
+	if rest_num<=1 then return sgs.ai_skill_cardask["slash-jink"](self,data,pattern,target) end
+	if sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)
+	or self:canUseJieyuanDecrease(target)
+	then return "." end
 	if self.player:hasSkill("kongcheng") then
 		if self.player:getHandcardNum()==1 and self:getCardsNum("Jink")==1 and target:hasWeapon("guding_blade") then return "." end
 	else
 		if self:getCardsNum("Jink")<rest_num and self:hasLoseHandcardEffective() then return "." end
 	end
+	return sgs.ai_skill_cardask["slash-jink"](self,data,pattern,target)
 end
 
 sgs.ai_skill_cardask["@multi-jink"] = sgs.ai_skill_cardask["@multi-jink-start"]
+
+sgs.ai_skill_use["@multi-jink-start"] = function(self,prompt)
+	local data = sgs.filterData[sgs.CardEffect]
+	local pr = prompt:split(":")
+	return sgs.ai_skill_cardask["@multi-jink-start"](self,data,"jink",data:toCardEffect().from,nil,pr[#pr])
+end
+
+sgs.ai_skill_use["@multi-jink"] = sgs.ai_skill_use["@multi-jink-start"]
 
 local function getPriorFriendsOfLiyu(self,lvbu)
 	lvbu = lvbu or self.player
@@ -2839,7 +2848,7 @@ function SmartAI:hasLiyuEffect(target,slash)
 	end
 	if not unsafe then return false end
 
-	local duel = sgs.Sanguosha:cloneCard("Duel")
+	local duel = dummyCard("Duel")
 	if self.player:isLocked(duel) then return false end
 
 	local enemy_null = 0
@@ -2884,7 +2893,7 @@ sgs.ai_skill_playerchosen.liyu = function(self,targets)
 	local damage = self.room:getTag("CurrentDamageStruct"):toDamage()
 	local lvbu = damage.from
 	if not lvbu then return nil end
-	local duel = sgs.Sanguosha:cloneCard("duel")
+	local duel = dummyCard("duel")
 	if lvbu:isLocked(duel) then
 		if self:isFriend(lvbu) and self:needToThrowArmor() and #enemies>0 then
 			return enemies[1]
@@ -2982,7 +2991,7 @@ end
 
 function SmartAI:findLijianTarget(card_name,use)
 	local lord = self.room:getLord()
-	local duel = sgs.Sanguosha:cloneCard("duel")
+	local duel = dummyCard("duel")
 
 	local findFriend_maxSlash = function(self,first)
 		self:log("Looking for the friend!")

@@ -3631,12 +3631,12 @@ void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
 
 void Room::adjustSeats()
 {
-    QList<ServerPlayer *> players;
     int i = 0;
     for (i = 0; i < m_players.length(); i++) {
         if (m_players.at(i)->getRoleEnum() == Player::Lord)
             break;
     }
+    QList<ServerPlayer *> players;
     for (int j = i; j < m_players.length(); j++)
         players << m_players.at(j);
     for (int j = 0; j < i; j++)
@@ -3644,16 +3644,15 @@ void Room::adjustSeats()
 
     m_players = players;
 
-    for (int i = 0; i < m_players.length(); i++) {
-        m_players.at(i)->setSeat(i + 1);
-        m_players.at(i)->setPlayerSeat(i + 1);
-        broadcastProperty(m_players.at(i), "player_seat");
+    QStringList player_circle;
+    for (int i = 0; i < players.length(); i++) {
+        players.at(i)->setSeat(i + 1);
+        players.at(i)->setPlayerSeat(i + 1);
+        broadcastProperty(players.at(i), "player_seat");
+        player_circle << players.at(i)->objectName();
     }
 
     // tell the players about the seat, and the first is always the lord
-    QStringList player_circle;
-    foreach(ServerPlayer *player, m_players)
-        player_circle << player->objectName();
     doBroadcastNotify(S_COMMAND_ARRANGE_SEATS, JsonUtils::toJsonArray(player_circle));
 }
 

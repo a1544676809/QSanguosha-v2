@@ -1200,6 +1200,10 @@ public:
         frequency = Compulsory;
     }
 
+    virtual bool triggerable(const ServerPlayer *target) const {
+        return target && target->hasSkill("jiushou");
+    }
+
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event==EventPhaseChanging){

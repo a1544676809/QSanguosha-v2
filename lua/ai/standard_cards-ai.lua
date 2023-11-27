@@ -466,10 +466,7 @@ function isCurrent(current,to)
 	if type(current)=="table"
 	then
 		for _,p in ipairs(current)do
-			if p==to then return true end
-		end
-		for _,p in ipairs(current)do
-			if p:objectName()==to:objectName()
+			if p==to or p==to:objectName()
 			then return true end
 		end
 	elseif type(current)=="userdata"
@@ -722,8 +719,7 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	if not target or sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)
 	or slash:isKindOf("NatureSlash") and self.player:isChained() and self:isGoodChainTarget(self.player,slash,target)
 	or self:needToLoseHp(self.player,target,slash) and self:ajustDamage(target,nil,1,slash)==1
-	or self:isFriend(target) and slash:hasFlag("nosjiefan-slash")
-	then return "." end
+	or self:isFriend(target) and slash:hasFlag("nosjiefan-slash") then return "." end
 	function getJink()
 		local js = self:getCard("Jink",true)
 		self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
@@ -810,6 +806,11 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	return getJink()
 end
 
+sgs.ai_skill_use["slash-jink"] = function(self,prompt)
+	local data = sgs.filterData[sgs.CardEffect]
+	return sgs.ai_skill_cardask["slash-jink"](self,data,"jink",data:toCardEffect().from)
+end
+
 sgs.dynamic_value.damage_card.Slash = true
 
 sgs.ai_use_value.Slash = 4.5
@@ -819,7 +820,7 @@ sgs.ai_use_priority.Slash = 2.6
 function SmartAI:canHit(to,from,conservative)
 	from = from or self.room:getCurrent()
 	to = to or self.player
-	local jink = sgs.Sanguosha:cloneCard("jink")
+	local jink = dummyCard("jink")
 	if to:isCardLimited(jink,sgs.Card_MethodUse) then return true end
 	if self:canLiegong(to,from) then return true end
 	if not self:isFriend(to,from)
@@ -1395,8 +1396,7 @@ sgs.ai_skill_invoke.eight_diagram = function(self,data)
 end
 
 function sgs.ai_armor_value.eight_diagram(player,self)
-	local haszj = self:hasSkills("guidao",self:getEnemies(player))
-	if haszj then return 2 end
+	if self:hasSkills("guidao",self:getEnemies(player)) then return 2 end
 	if player:hasSkills("tiandu|leiji|nosleiji|noszhenlie|gushou")
 	then return 6 end
 	if self.role=="loyalist" and self.player:getKingdom()=="wei"
@@ -1461,7 +1461,7 @@ sgs.ai_skill_cardask.aoe = function(self,data,pattern,target,name)
 	if sgs.getMode:find("_mini_35") and self.player:getLostHp()==1 and name=="archery_attack"
 	or sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)
 	then return "." end
-	local aoe = sgs.Sanguosha:cloneCard(name)
+	local aoe = dummyCard(name)
 	if type(data)=="userdata" then aoe = data:toCardEffect().card end
 	local menghuo = self.room:findPlayerBySkillName("huoshou")
 	if menghuo and aoe:isKindOf("SavageAssault") then target = menghuo end
@@ -1477,7 +1477,7 @@ sgs.ai_skill_cardask.aoe = function(self,data,pattern,target,name)
 	and not self:willSkipPlayPhase()
 	then
 		if self:getAoeValue(aoe)>-10 then return "." end
-		local damagecard = sgs.UsedData:toCardUse().card
+		local damagecard = sgs.UsedData.card
 		if damagecard:isVirtualCard()
 		then
 			if damagecard:subcardsLength()>2 then self.jianxiong = true return "." end

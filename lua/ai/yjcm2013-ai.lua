@@ -409,7 +409,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 end
 
 sgs.ai_card_intention.XiansiSlashCard = function(self,card,from,tos)
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	if not self:slashIsEffective(slash,tos[1],from) then
 		sgs.updateIntention(from,tos[1],-30)
 	else

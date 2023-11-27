@@ -67,10 +67,9 @@ sgs.ai_skill_invoke.fumian = function(self,data)
 end
 
 function fumianJudgeFriend(self,name,friends)
-	local card = sgs.Sanguosha:cloneCard(name)
+	local card = dummyCard(name)
 	if not card then return false end
 	self.room:setCardFlag(card,"fumian_distance")
-	card:deleteLater()
 	if not self.player:canUse(card,friends) then return false end
 	local extra_targets_and_name = {}
 	for _,c in sgs.qlist(self.player:getHandcards())do
@@ -104,10 +103,9 @@ function fumianJudgeFriend(self,name,friends)
 end
 
 function fumianJudgeEnemy(self,name,enemies)
-	local card = sgs.Sanguosha:cloneCard(name)
+	local card = dummyCard(name)
 	if not card then return false end
 	self.room:setCardFlag(card,"fumian_distance")
-	card:deleteLater()
 	if not self.player:canUse(card,enemies) then return false end
 	local extra_targets_and_name = {}
 	for _,c in sgs.qlist(self.player:getHandcards())do
@@ -256,7 +254,7 @@ sgs.ai_skill_playerchosen.daiyan = function(self,targets)
 	for _,friend in ipairs(self.friends_noself)do
 		if hasManjuanEffect(friend) then continue end 
 		if self:needKongcheng(friend,true) then continue end
-		if friend:getMark("&daiyan+#"..self.player:objectName())==0 or friend:hasSkill("zhaxiang") or self:needToLoseHp(friend,self.player,false,true) then
+		if friend:getMark("&daiyan+#"..self.player:objectName())==0 or friend:hasSkill("zhaxiang") or self:needToLoseHp(friend,self.player,nil,true) then
 			return friend
 		end
 	end
@@ -390,14 +388,14 @@ end
 function SmartAI:qingxianLose(to,from)
 	from = from or self.player
 	if self:isFriend(to,from) then
-		if to:hasSkill("zhaxiang") and not hasManjuanEffect(to) and not self:willSkipPlayPhase(to)
-			and (to:getHp()>1 or self:getAllPeachNum()>0) then
-				return true
-		end
-		if self:needToLoseHp(to,self.player,false,true) then return true end
+		if to:hasSkill("zhaxiang") and not(hasManjuanEffect(to) or self:willSkipPlayPhase(to))
+		and (to:getHp()>1 or self:getAllPeachNum()>0)
+		or self:needToLoseHp(to,self.player,nil,false,true)
+		then return true end
 	else
-		if to:hasSkill("zhaxiang") then return false end
-		if self:needToLoseHp(to,self.player,false,true) then return false end
+		if to:hasSkill("zhaxiang")
+		or self:needToLoseHp(to,self.player,nil,false,true)
+		then return false end
 	end
 	return not self:isFriend(to,from)
 end
@@ -407,7 +405,7 @@ function SmartAI:qingxianRecover(to,from)
 	if to:getLostHp()<1 then return false end
 	if self:isFriend(to,from) then
 		if self:needToThrowCard(to,"e") then return true end
-		if self:needToLoseHp(to,self.player,false,false,true) then return false end
+		if self:needToLoseHp(to,self.player,nil,false,true) then return false end
 		local can = false
 		for _,card in sgs.qlist(to:getHandcards())do
 			if card:isKindOf("EquipCard") then
@@ -424,7 +422,7 @@ function SmartAI:qingxianRecover(to,from)
 	else
 		if self:needToThrowCard(to,"e") then return false end
 		if self:isWeak(to) then return false end
-		if self:needToLoseHp(to,self.player,false,true,true) and to:getCards("e"):length()>0 then return true end
+		if self:needToLoseHp(to,self.player,nil,true,true) and to:getCards("e"):length()>0 then return true end
 		local can = false
 		for _,card in sgs.qlist(to:getHandcards())do
 			if card:isKindOf("EquipCard") then
@@ -465,13 +463,11 @@ sgs.ai_skill_invoke.qingxian = function(self,data)
 end
 
 sgs.ai_skill_playerchosen.qingxian = function(self,targets)
-	self:updatePlayers()
-	targets = sgs.QList2Table(targets)
-	self:sort(targets,"defense")
+	local tos = self:sort(targets,"defense")
 	self.qingxian_choice = nil
 	local new_data = sgs.QVariant()
 	
-	for _,to in ipairs(targets)do
+	for _,to in ipairs(tos)do
 		if self:isFriend(to) and self:qingxianRecover(to) then
 			self.qingxian_choice = "recover"
 			new_data:setValue(to)
@@ -484,8 +480,8 @@ sgs.ai_skill_playerchosen.qingxian = function(self,targets)
 			return to
 		end
 	end
-	targets = sgs.reverse(targets)
-	for _,to in ipairs(targets)do
+	tos = sgs.reverse(tos)
+	for _,to in ipairs(tos)do
 		if self:isFriend(to) and self:qingxianLose(to) then
 			new_data:setValue(to)
 			self.player:setTag("QingxianTarget_ForAi",new_data)
@@ -519,21 +515,14 @@ sgs.ai_skill_discard.qingxian = function(self,discard_num,min_num,optional,inclu
 end
 
 function sgs.ai_slash_prohibit.qingxian(self,from,to,card)
-	if self:justDamage(to,from,true) then return false end
-	if from:hasSkill("zhaxiang") then return false end
-	if not self:isFriend(to,from) and not self:qingxianLose(to,from) then return false end
-	if from:getHp()>2 then return false end
-	if from:hasSkills(sgs.need_equip_skill) and from:getHp()>1 then return false end
-	if to:getHp()<2 then return false end
+	if self:ajustDamage(to,from,1,card)>1
+	or from:hasSkill("zhaxiang")
+	or not(self:isFriend(to,from) or self:qingxianLose(to,from))
+	or from:getHp()>2
+	or from:hasSkills(sgs.need_equip_skill) and from:getHp()>1
+	or to:getHp()<2
+	then return false end
 	return not self:isFriend(to,from) and self:isWeak(from)
-end
-
-sgs.ai_need_damaged.qingxian = function (self,attacker,player)
-	if player:hasSkill("qingxian") and not self:isWeak(player) and player:getHp()>2 and attacker then
-		if self:qingxianLose(attacker,player) then return true end
-		if self:isFriend(attacker,player) and self:isWeak(attacker) and attacker:isWounded() and self:qingxianRecover(attacker,player) then return true end 
-	end
-	return false
 end
 
 sgs.ai_choicemade_filter.skillChoice.qingxian = function(self,player,promptlist)
@@ -546,7 +535,7 @@ sgs.ai_choicemade_filter.skillChoice.qingxian = function(self,player,promptlist)
 		sgs.updateIntention(player,to,10)
 	end
 	if choice=="recover" then 
-		if self:needToLoseHp(to,player,false,false,true) then return end
+		if self:needToLoseHp(to,player,nil,false,true) then return end
 		if to:hasTreasure("wooden_ox") and to:getPile("wooden_ox"):length()>0 and to:getCards("e"):length()==1 then return end
 		sgs.updateIntention(player,to,-10) 
 	end
@@ -634,12 +623,12 @@ sgs.ai_skill_use_func.MobileQingxianCard = function(card,use,self)
 	self:sort(self.enemies,"hp")
 	local targets = {}
 	for _,enemy in ipairs(self.enemies)do
-		if enemy:getEquips():length()>self.player:getEquips():length()-use_silver_lion and #targets<#useable_cards and not self:needToLoseHp(enemy,self.player,false,true) and not enemy:hasSkill("zhaxiang") then
+		if enemy:getEquips():length()>self.player:getEquips():length()-use_silver_lion and #targets<#useable_cards and not self:needToLoseHp(enemy,self.player,nil,true) and not enemy:hasSkill("zhaxiang") then
 			table.insert(targets,enemy)
 		end
 	end
 	for _,friend in ipairs(self.friends_noself)do
-		if friend:getEquips():length()<self.player:getEquips():length()-use_silver_lion and friend:isWounded() and #targets<#useable_cards and not self:needToLoseHp(friend,self.player,false,true,true) then
+		if friend:getEquips():length()<self.player:getEquips():length()-use_silver_lion and friend:isWounded() and #targets<#useable_cards and not self:needToLoseHp(friend,self.player,nil,true,true) then
 			table.insert(targets,friend)
 		end
 	end
@@ -673,13 +662,13 @@ sgs.ai_use_value.MobileQingxianCard = 3
 sgs.ai_card_intention.MobileQingxianCard = function(self,card,from,tos)
 	for _,to in ipairs(tos)do
 		if to:getEquips():length()<from:getEquips():length() then
-			if not to:isWounded() or self:needToLoseHp(to,from,false,true,true) then return end
+			if not to:isWounded() or self:needToLoseHp(to,from,nil,true,true) then return end
 			sgs.updateIntention(from,to,-10)
 		elseif to:getEquips():length()==from:getEquips():length() then
 			if not self:canDraw(to,from) then return end
 			sgs.updateIntention(from,to,-10)
 		else
-			if self:needToLoseHp(to,from,false,true) or to:hasSkill("zhaxiang") then return end
+			if self:needToLoseHp(to,from,nil,true) or to:hasSkill("zhaxiang") then return end
 			sgs.updateIntention(from,to,10)
 		end
 	end
@@ -748,13 +737,13 @@ sgs.ai_skill_use_func.MobileCanyunCard = function(card,use,self)
 	local targets = {}
 	for _,enemy in ipairs(self.enemies)do
 		if enemy:getMark("mobilecanyun_used"..self.player:objectName())>0 then continue end
-		if enemy:getEquips():length()>self.player:getEquips():length()-use_silver_lion and #targets<#useable_cards and not self:needToLoseHp(enemy,self.player,false,true) and not enemy:hasSkill("zhaxiang") then
+		if enemy:getEquips():length()>self.player:getEquips():length()-use_silver_lion and #targets<#useable_cards and not self:needToLoseHp(enemy,self.player,nil,true) and not enemy:hasSkill("zhaxiang") then
 			table.insert(targets,enemy)
 		end
 	end
 	for _,friend in ipairs(self.friends_noself)do
 		if friend:getMark("mobilecanyun_used"..self.player:objectName())>0 then continue end
-		if friend:getEquips():length()<self.player:getEquips():length()-use_silver_lion and friend:isWounded() and #targets<#useable_cards and not self:needToLoseHp(friend,self.player,false,true,true) then
+		if friend:getEquips():length()<self.player:getEquips():length()-use_silver_lion and friend:isWounded() and #targets<#useable_cards and not self:needToLoseHp(friend,self.player,nil,true,true) then
 			table.insert(targets,friend)
 		end
 	end
@@ -789,13 +778,13 @@ sgs.ai_use_value.MobileCanyunCard = 3
 sgs.ai_card_intention.MobileCanyunCard = function(self,card,from,tos)
 	for _,to in ipairs(tos)do
 		if to:getEquips():length()<from:getEquips():length() then
-			if not to:isWounded() or self:needToLoseHp(to,from,false,true,true) then return end
+			if not to:isWounded() or self:needToLoseHp(to,from,nil,true,true) then return end
 			sgs.updateIntention(from,to,-10)
 		elseif to:getEquips():length()==from:getEquips():length() then
 			if not self:canDraw(to,from) then return end
 			sgs.updateIntention(from,to,-10)
 		else
-			if self:needToLoseHp(to,from,false,true) or to:hasSkill("zhaxiang") then return end
+			if self:needToLoseHp(to,from,nil,true) or to:hasSkill("zhaxiang") then return end
 			sgs.updateIntention(from,to,10)
 		end
 	end

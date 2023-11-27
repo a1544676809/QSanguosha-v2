@@ -515,7 +515,7 @@ sgs.ai_skill_invoke.fangquan = function(self,data)
 			if target:hasSkill("dawu") then
 				local use = true
 				for _,p in ipairs(self.friends_noself)do
-                                        if p:getMark("&dawu")>0 then use = false break end
+					if p:getMark("&dawu")>0 then use = false break end
 				end
 				if use then
 					return true
@@ -555,7 +555,7 @@ sgs.ai_skill_use["@@fangquan"] = function(self,prompt)
 		if target:hasSkill("dawu") then
 			local use = true
 			for _,p in ipairs(self.friends_noself)do
-                                if p:getMark("&dawu")>0 then use = false break end
+				if p:getMark("&dawu")>0 then use = false break end
 			end
 			if use then
 				return "@FangquanCard="..cards[1]:getEffectiveId().."->"..target:objectName()

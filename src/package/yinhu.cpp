@@ -4893,8 +4893,10 @@ YinhuPackage::YinhuPackage()
     General *yh_dingfuren = new General(this, "yh_dingfuren", "wei", 3, false);
     yh_dingfuren->addSkill(new YHDuwei);
     yh_dingfuren->addSkill(new YHDuweiTargetMod);
+    yh_dingfuren->addSkill("#choulve-record");
     yh_dingfuren->addSkill(new YHSiku);
     related_skills.insertMulti("yhduwei", "#yhduwei");
+    related_skills.insertMulti("yhduwei", "#choulve-record");
 
     General *yh_cuifuren = new General(this, "yh_cuifuren", "shu", 3, false);
     yh_cuifuren->addSkill(new YHQingsi);

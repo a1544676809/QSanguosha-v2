@@ -3731,7 +3731,7 @@ addAiSkills("tenyearjiaozhao").getTurnUseCard = function(self)
 		if c:getEffectiveId()~=basic
 		and c:getEffectiveId()~=trick
 		then continue end
-		local bn = sgs.Sanguosha:cloneCard(bname)
+		local bn = dummyCard(bname)
 		if bn and bn:isAvailable(self.player)
 		then
 			bn:setSkillName("tenyearjiaozhao")
@@ -4125,7 +4125,7 @@ sgs.ai_skill_defense.tenyearshibei = function(self,to)
 end
 
 addAiSkills("tenyearzhanjue").getTurnUseCard = function(self)
-	local fs = sgs.Sanguosha:cloneCard("duel")
+	local fs = dummyCard("duel")
 	fs:setSkillName("tenyearzhanjue")
   	for i,c in sgs.list(self.player:getHandcards())do
 		i = c:getEffectiveId()
@@ -4459,7 +4459,7 @@ sgs.ai_skill_use_func["TenyearFenchengCard"] = function(card,use,self)
 		if self:isEnemy(ep:getNextAlive())
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			if use.to then use.to:append(ep) end
 			return
 		end
 	end
@@ -4467,7 +4467,7 @@ sgs.ai_skill_use_func["TenyearFenchengCard"] = function(card,use,self)
 		if not self:isEnemy(ep) and self:isEnemy(ep:getNextAlive())
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			if use.to then use.to:append(ep) end
 			return
 		end
 	end

@@ -41,7 +41,6 @@ end
 
 sgs.ai_fill_skill.mtzhihe = function(self)
     local cards = {}
-	local cs = sgs.IntList()
 	local suits = {}
 	for c,id in sgs.list(self.player:getPile("yhjyye"))do
 		c = sgs.Sanguosha:getCard(id)
@@ -52,6 +51,7 @@ sgs.ai_fill_skill.mtzhihe = function(self)
 	end
 	if #cards<1 then return end
 	suits = 4-#suits
+	local cs = sgs.IntList()
 	if suits<1 then suits = 1 end
 	for d,h in sgs.list(self:sortByKeepValue(self.player:getCards("h"),nil,"l"))do
 		if cs:length()<1 or h:getSuit()==sgs.Sanguosha:getCard(cs:at(0)):getSuit()
@@ -64,9 +64,14 @@ sgs.ai_fill_skill.mtzhihe = function(self)
 		d = dummyCard(c:objectName())
 		d:setSkillName("mtzhihe")
 		d:addSubcards(cs)
-		table.insert(suits,d)
+		local dc = self:aiUseCard(d)
+		if dc.card
+		then
+			if dc.to:length()<1 and d:canRecast()
+			then continue end
+			return d
+		end
 	end
-	return #suits>0 and suits
 end
 
 sgs.ai_skill_use["@@mtjiye"] = function(self,prompt)

@@ -78,7 +78,7 @@ addAiSkills("jingong").getTurnUseCard = function(self)
 	end
 	local tricks = self.player:property("jingong_tricks"):toString():split("+")
 	for _,name in sgs.list(tricks)do
-        local c = sgs.Sanguosha:cloneCard(name)
+        local c = dummyCard(name)
 		if c and c:isAvailable(self.player)
 		and self:getCardsNum(c:getClassName())<1
 		and #toids>0
@@ -95,7 +95,6 @@ addAiSkills("jingong").getTurnUseCard = function(self)
                 return c
 			end
 		end
-		if c then c:deleteLater() end
 	end
 end
 
@@ -111,7 +110,7 @@ addAiSkills("tenyearjingong").getTurnUseCard = function(self)
 	end
 	local tricks = self.player:property("tenyearjingong_tricks"):toString():split("+")
 	for _,name in sgs.list(tricks)do
-        local c = sgs.Sanguosha:cloneCard(name)
+        local c = dummyCard(name)
 		if c and c:isAvailable(self.player)
 		and self:getCardsNum(c:getClassName())<1
 		and #toids>0
@@ -128,7 +127,6 @@ addAiSkills("tenyearjingong").getTurnUseCard = function(self)
                 return c
 			end
 		end
-		if c then c:deleteLater() end
 	end
 end
 
@@ -741,10 +739,9 @@ addAiSkills("juguan").getTurnUseCard = function(self)
 	local cards = self:addHandPile()
 	self:sortByKeepValue(cards)
   	for d,c in sgs.list(cards)do
-		local fs = sgs.Sanguosha:cloneCard("duel")
+		local fs = dummyCard("duel")
 		fs:setSkillName("juguan")
 		fs:addSubcard(c)
-		fs:deleteLater()
 		d = self:aiUseCard(fs)
 		self.jg_to = d.to
 		sgs.ai_use_priority.JuguanCard = sgs.ai_use_priority.Duel
@@ -752,10 +749,9 @@ addAiSkills("juguan").getTurnUseCard = function(self)
 		then return sgs.Card_Parse("@JuguanCard="..c:getEffectiveId()..":duel") end
 	end
   	for d,c in sgs.list(cards)do
-		local fs = sgs.Sanguosha:cloneCard("sslash")
+		local fs = dummyCard("slash")
 		fs:setSkillName("juguan")
 		fs:addSubcard(c)
-		fs:deleteLater()
 		d = self:aiUseCard(fs)
 		self.jg_to = d.to
 		sgs.ai_use_priority.JuguanCard = sgs.ai_use_priority.Slash
@@ -774,7 +770,7 @@ sgs.ai_use_priority.JuguanCard = 4.8
 
 --驱徙
 sgs.ai_skill_invoke.quxi = function(self,data)
-    return player:getHandcardNum()>=player:getMaxCards()
+    return self.player:getHandcardNum()>=self.player:getMaxCards()
 	and sgs.ai_skill_use["@@quxi1"](self,"quxi1")
 end
 
@@ -1404,12 +1400,11 @@ end
 
 addAiSkills("jibing").getTurnUseCard = function(self)
   	for _,c in sgs.list(self.player:getPile("jbbing"))do
-	   	local fs = sgs.Sanguosha:cloneCard("slash")
+	   	local fs = dummyCard("slash")
 		fs:setSkillName("jibing")
 		fs:addSubcard(c)
 		if fs:isAvailable(self.player)
 	   	then return fs end
-		fs:deleteLater()
 	end
 end
 
@@ -1765,8 +1760,7 @@ end
 
 sgs.ai_skill_invoke.yuejian = function(self,data)
 	local use = data:toCardUse()
-    local cards = self.player:getCards("h")
-	for i,c in sgs.list(ids)do
+	for i,c in sgs.list(self.player:getCards("h"))do
 		if c:getSuit()==use.card:getSuit()
 		then return end
 	end
@@ -1814,9 +1808,8 @@ sgs.ai_use_priority.ZhuningCard = 2.8
 sgs.ai_skill_askforag.zhuning = function(self,card_ids)
 	for c,id in sgs.list(card_ids)do
 		c = sgs.Sanguosha:getCard(id)
-		c = sgs.Sanguosha:cloneCard(c:objectName())
+		c = dummyCard(c:objectName())
 		c:setSkillName("_zhuning")
-		c:deleteLater()
 		local d = self:aiUseCard(c)
 		self.zhuning_d = d
 		if d.card and d.to

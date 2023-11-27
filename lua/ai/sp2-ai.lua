@@ -2496,9 +2496,8 @@ sgs.ai_skill_playerchosen.xingzhilve_to = function(self,targets)
 end
 
 sgs.ai_skill_use["@@xingzhilve!"] = function(self,prompt)
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	slash:setSkillName("_xingzhilve")
-	slash:deleteLater()
 	local dummy_use = { isDummy = true,to = sgs.SPlayerList()}
 	self:useCardSlash(slash,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
@@ -2661,15 +2660,14 @@ end
 
 --立牧
 
-local limu_skill = {}
-limu_skill.name = "limu"
+local limu_skill = {name = "limu"}
 table.insert(sgs.ai_skills,limu_skill)
 limu_skill.getTurnUseCard = function(self)
 	local cards,peach = {},0
 	for i,c in sgs.list(self:addHandPile())do
 		if peach<2 and isCard("Peach",c,self.player)
 		then peach = peach+1
-		elseif c:getSuit()==sgs.Card_Diamond
+		elseif c:getSuit()==3
 		then
 			i = dummyCard("indulgence")
 			i:addSubcard(c)
@@ -2711,8 +2709,8 @@ sgs.ai_skill_use_func.LimuCard = function(card,use,self)
 	use.card = card
 end
 
-sgs.ai_use_priority.LimuCard = sgs.ai_use_priority.Slash-0.1
-sgs.ai_use_value.LimuCard = sgs.ai_use_value.Slash-0.1
+sgs.ai_use_priority.LimuCard = 2.5
+sgs.ai_use_value.LimuCard = 2.5
 
 sgs.ai_use_revises.limu = function(self,card,use)
 	if self.player:hasWeapon("spear")
@@ -2725,7 +2723,7 @@ sgs.ai_use_revises.limu = function(self,card,use)
 	end
 	if self:getCardsNum("BasicCard","h")<1
 	then
-		ge = self:getCard("GlobalEffect") or self:getCard("AOE")
+		local ge = self:getCard("GlobalEffect") or self:getCard("AOE")
 		if ge and ge:isAvailable(self.player)
 		then use.card = ge return true end
 	end
@@ -2755,14 +2753,13 @@ sgs.ai_use_revises.limu = function(self,card,use)
 			for _,c2 in sgs.list(cards)do
 				if c1:getEffectiveId()==c2:getEffectiveId()
 				or self.player:getEquips():contains(c2) then continue end
-				local slash = sgs.Sanguosha:cloneCard("slash")
+				local slash = dummyCard("slash")
 				slash:setSkillName("spear")
 				slash:addSubcard(c1)
 				slash:addSubcard(c2)
 				if slash:isAvailable(self.player)
 				and self:getUseValue(c2)<=self:getUseValue(slash)
 				then card = slash return end
-				slash:deleteLater()
 			end
 		end
 	end
@@ -3220,9 +3217,8 @@ end
 
 sgs.ai_skill_use_func.WeikuiCard = function(card,use,self)
 	self:sort(self.enemies)
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	slash:setSkillName("_weikui")
-	slash:deleteLater()
 	
 	for _,enemy in ipairs(self.enemies)do
 		if not self:doDisCard(enemy,"h") then continue end
@@ -3432,9 +3428,8 @@ sgs.ai_skill_playerchosen.chengzhao = function(self,targets)
 	
 	self.chengzhao_card = max_card:getEffectiveId()
 	
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	slash:setSkillName("_chengzhao");
-	slash:deleteLater()
 	
 	for _,p in ipairs(targets)do
 		if not self:isEnemy(p) or not self.player:canSlash(p,slash,false) then continue end
@@ -3702,8 +3697,7 @@ sgs.ai_skill_use_func.NewZhoufuCard = function(card,use,self)
 		end
 	end
 	if has_indulgence then
-		local indulgence = sgs.Sanguosha:cloneCard("indulgence")
-		indulgence:deleteLater()
+		local indulgence = dummyCard("indulgence")
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:getPile("incantation"):length()>0 then continue end
 			if self:hasTrickEffective(indulgence,enemy,friend) and self:playerGetRound(friend)<self:playerGetRound(enemy) and not self:willSkipPlayPhase(enemy) then
@@ -3718,8 +3712,7 @@ sgs.ai_skill_use_func.NewZhoufuCard = function(card,use,self)
 			end
 		end
 	elseif has_supplyshortage then
-		local supplyshortage = sgs.Sanguosha:cloneCard("supply_shortage")
-		supplyshortage:deleteLater()
+		local supplyshortage = dummyCard("supply_shortage")
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:getPile("incantation"):length()>0 then continue end
 			local distance = self:getDistanceLimit(supplyshortage,friend,enemy)
@@ -3788,9 +3781,8 @@ sgs.ai_skill_use_func.LiushiCard = function(card,use,self)
 	if #hearts<=0 then return end
 	if hearts[1]:isKindOf("Jink") and self:getCardsNum("Jink")==1 then return end
 	
-	local slash = sgs.Sanguosha:cloneCard("slash")
+	local slash = dummyCard("slash")
 	slash:setSkillName("_liushi")
-	slash:deleteLater()
 	if self.player:isLocked(slash) then return end
 	local dummy_use = { isDummy = true,to = sgs.SPlayerList()}
 	self:useCardSlash(slash,dummy_use)

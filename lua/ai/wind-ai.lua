@@ -610,7 +610,7 @@ sgs.ai_skill_choice.guhuo = function(self,choices)
 	local guhuoname = self.room:getTag("GuhuoType"):toString()
 	if guhuoname=="peach+analeptic" then guhuoname = "peach" end
 	if guhuoname=="normal_slash" then guhuoname = "slash" end
-	local guhuocard = sgs.Sanguosha:cloneCard(guhuoname)
+	local guhuocard = dummyCard(guhuoname)
 	local guhuotype = guhuocard:getClassName()
 	if guhuotype and self:getRestCardsNum(guhuotype,yuji)==0 and self.player:getHp()>0 then return "question" end
 	if guhuotype and guhuotype=="AmazingGrace" then return "noquestion" end

@@ -1481,7 +1481,7 @@ yizan_skill.getTurnUseCard = function(self)
 	local name = self:ZhanyiUseBasic()
 	if name and #basic>0
 	then
-		local c = sgs.Sanguosha:cloneCard(name)
+		local c = dummyCard(name)
 		c:setSkillName("yizan")
 		c:addSubcard(basic[1])
 		if self.player:property("yizan_level"):toInt()<=0

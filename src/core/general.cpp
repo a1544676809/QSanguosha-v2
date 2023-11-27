@@ -273,7 +273,7 @@ QString General::getSkillDescription(bool include_name) const
         if (information_text.startsWith("information:"))
             information_text = Sanguosha->translate("information:" + objectName().split("_").last());
         if (!information_text.startsWith("information:")) {
-            name.append(QString("<font face=\"SimHei\"><font color=\"red\"><b>%1</b></font></font>").arg(information_text));
+            name.append(QString("<font color=\"#045b58\"><b>%1</b></font>").arg(information_text));
             name.append("<br/> <br/>");
         }
 

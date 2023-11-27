@@ -355,7 +355,7 @@ end
 sgs.ai_skill_use["@@bawang"] = function(self,prompt)
 	local first_index,second_index
 	self:sort(self.enemies,"defenseSlash")
-	local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
+	local slash = dummyCard("slash")
 	for i=1,#self.enemies do
 		if not (self.enemies[i]:hasSkill("kongcheng") and self.enemies[i]:isKongcheng()) and not self:slashProhibit(slash ,self.enemies[i]) then
 			if not first_index then
@@ -646,7 +646,7 @@ sgs.ai_slash_prohibit.badao = function(self,from,to,card)
 	else
 		if has_red_slash then return card:isBlack() end
 		if getCardsNum("Slash",to,self.player)>1 then
-			local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
+			local slash = dummyCard("slash")
 			for _,target in ipairs(self:getEnemies(to))do
 				if to:canSlash(target,slash) and not self:slashProhibit(slash,target)
 				and self:slashIsEffective(slash,target)
