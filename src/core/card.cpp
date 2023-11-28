@@ -310,8 +310,8 @@ QString Card::getFullName(bool include_suit) const
     if (include_suit) {
         QString suit_name = Sanguosha->translate(getSuitString());
         return QString("%1%2 %3").arg(suit_name).arg(getNumberString()).arg(name);
-    } else
-        return QString("%1 %2").arg(getNumberString()).arg(name);
+    }
+	return QString("%1 %2").arg(getNumberString()).arg(name);
 }
 
 QString Card::getLogName() const
@@ -361,10 +361,9 @@ QString Card::getName() const
 
 QString Card::getSkillName(bool removePrefix) const
 {
-    if (m_skillName.startsWith("_") && removePrefix)
+    if (removePrefix && m_skillName.startsWith("_"))
         return m_skillName.mid(1);
-    else
-        return m_skillName;
+    return m_skillName;
 }
 
 void Card::setSkillName(const QString &name)
@@ -413,7 +412,7 @@ void Card::setSingleTargetCard(bool flag)
 bool Card::isZhinangCard() const
 {
     foreach (QString name, Sanguosha->getZhinangCards()) {
-		if (getClassName().startsWith(name))
+		if (getClassName().contains(name))
 			return true;
 	}
     return false;

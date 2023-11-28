@@ -682,6 +682,8 @@ Card::HandlingMethod Engine::getCardHandlingMethod(const QString &method_name) c
         return Card::MethodPindian;
     else if (method_name == "ignore")
         return Card::MethodIgnore;
+    else if (method_name == "effect")
+        return Card::MethodEffect;
     else {
         Q_ASSERT(false);
         return Card::MethodNone;
@@ -1637,6 +1639,8 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         method_name = "pindian";
     else if (method == Card::MethodIgnore)
         method_name = "ignore";
+    else if (method == Card::MethodEffect)
+        method_name = "effect";
 	else return NULL;
 
     if (card->getTypeId() == Card::TypeSkill && method == card->getHandlingMethod()) {

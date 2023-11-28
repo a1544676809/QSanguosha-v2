@@ -3219,9 +3219,9 @@ public:
                 pdlist << pindian->from_card->getEffectiveId();
             else if (pindian->from_number == pindian->to_number) {
                  if (room->getCardPlace(pindian->from_card->getEffectiveId()) == Player::PlaceTable)
-                     pdlist << pindian->from_card->getEffectiveId();
+                    pdlist << pindian->from_card->getEffectiveId();
                  if (room->getCardPlace(pindian->to_card->getEffectiveId()) == Player::PlaceTable && !pdlist.contains(pindian->to_card->getEffectiveId()))
-                     pdlist << pindian->to_card->getEffectiveId();
+                    pdlist << pindian->to_card->getEffectiveId();
             }
             if (!pdlist.isEmpty())
                 room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", Player::PlaceTable, true);

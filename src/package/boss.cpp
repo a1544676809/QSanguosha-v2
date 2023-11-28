@@ -586,10 +586,10 @@ public:
             room->notifySkillInvoked(player, objectName());
             LogMessage log;
             log.type = "#xiongshou";
-            log.from = player;
-            log.to << damage.to;
+            log.from = damage.from;
             log.arg = QString::number(damage.damage);
             log.arg2 = QString::number(++damage.damage);
+            log.arg3 = objectName();
             room->sendLog(log);
             data = QVariant::fromValue(damage);
         }
@@ -2068,15 +2068,19 @@ public:
         events << ConfirmDamage;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash")) {
-			if (event == ConfirmDamage) {
-				room->sendCompulsoryTriggerLog(player, objectName());
-				room->setEmotion(player, "weapon/"+objectName());
-				++damage.damage;
-				data = QVariant::fromValue(damage);
-			}
+			room->notifySkillInvoked(player, objectName());
+			room->setEmotion(player, "weapon/"+objectName());
+			LogMessage log;
+			log.type = "#xiongshou";
+			log.from = damage.from;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(++damage.damage);
+			log.arg3 = objectName();
+			room->sendLog(log);
+			data = QVariant::fromValue(damage);
 		}
 		return false;
     }
@@ -2257,9 +2261,15 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.nature != DamageStruct::Normal) {
-			room->sendCompulsoryTriggerLog(player, objectName());
+			room->notifySkillInvoked(player, objectName());
 			room->setEmotion(player, "horse/"+objectName());
-			++damage.damage;
+			LogMessage log;
+			log.type = "#xiongshou";
+			log.from = damage.from;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(++damage.damage);
+			log.arg3 = objectName();
+			room->sendLog(log);
 			data = QVariant::fromValue(damage);
 		}
 		return false;
@@ -2549,7 +2559,8 @@ void GodFlower::onEffect(const CardEffectStruct &effect) const{
 		if (effect.to->canSlash(p, NULL, false))
 			targets << p;
     }
-	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName()) && effect.to->getCardCount()>0) {
+	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName(),true,false,false,effect.from,this)
+		&& effect.to->getCardCount()>0) {
 		const Card *card = room->askForExchange(effect.to, objectName(), 2, 2, true, "@god_flower0:"+effect.from->objectName());
 		room->giveCard(effect.to, effect.from, card, objectName());
 	}
@@ -2616,7 +2627,7 @@ BossModePackage::BossModePackage()
 }
 
 GodlailailaiPackage::GodlailailaiPackage()
-    : Package("godlailailai")
+    : Package("Godlailailai")
 {
     General *zhuyin = new General(this, "zhuyin", "qun", 4, true, true);
     zhuyin->addSkill(new Xiongshou);

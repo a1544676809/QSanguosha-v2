@@ -4133,9 +4133,8 @@ function SmartAI:getOverflow(player,getMaxCards)
 		end
     end
     if getMaxCards then return MaxCards end
-	local of_ic = player:getTag("IgnoreCards"):toIntList()
 	for _,c in sgs.list(getKnownCards(player,self.player))do
-		if of_ic:contains(c:getEffectiveId())
+		if player:isCardLimited(c,sgs.Card_MethodIgnore)
 		then MaxCards = MaxCards+1 end
 	end
     return player:getHandcardNum()-MaxCards
@@ -4459,7 +4458,6 @@ end
 
 function prohibitUseDirectly(card,player)
     return player:isCardLimited(card,card:getHandlingMethod())
-	or player:getMark("Global_Prevent"..card:getClassName())>0
 end
 
 function SmartAI:cardsView(class_name,islist)
@@ -4510,8 +4508,9 @@ function SmartAI:cardsView(class_name,islist)
 	return islist and cvs
 end
 
-function string:getSkillViewCard(card,player,place)
-    for cid,skill in ipairs(sgs.getPlayerSkillList(player))do
+function string:getSkillViewCard(card,player,place,reason)
+    reason = reason or card:getHandlingMethod()
+	for cid,skill in ipairs(sgs.getPlayerSkillList(player))do
         cid = skill:objectName()
 		skill = sgs.ai_view_as[cid]
         if type(skill)=="function"
@@ -4524,9 +4523,8 @@ function string:getSkillViewCard(card,player,place)
 				if place==sgs.Player_PlaceSpecial
 				and player:getHandPile():contains(cid)
 				then
-					cid = sgs.Sanguosha:getCurrentCardUseReason()
-					if cid==sgs.CardUseStruct_CARD_USE_REASON_RESPONSE_USE
-					or cid==sgs.CardUseStruct_CARD_USE_REASON_RESPONSE
+					if reason==sgs.Card_MethodUse
+					or reason==sgs.Card_MethodResponse
 					then place = sgs.Player_PlaceHand end
 				end
 				skill = skill(card,player,place,self)
@@ -4534,7 +4532,8 @@ function string:getSkillViewCard(card,player,place)
 				then
 					cid = sgs.Card_Parse(skill)
 					if cid and cid:isKindOf(self)
-					then return skill end
+					and not player:isCardLimited(cid,reason)
+					then return cid end
 				end
 			end
         end
@@ -4556,11 +4555,10 @@ function isCard(class_name,card,player)
 		then return card
 		else
 			local cf = CardFilter(card,player,sgs.Player_PlaceHand)
-			if cf:isKindOf(class_name) and not prohibitUseDirectly(cf,player) then return card end
+			if cf:isKindOf(class_name) and not player:isCardLimited(cf,cf:getHandlingMethod()) then return card end
 			cf = global_room:getCardOwner(card:getEffectiveId())
 			cf = cf~=player and sgs.Player_PlaceHand
-			cf = class_name:getSkillViewCard(card,player,cf)
-			return cf and sgs.Card_Parse(cf)
+			return class_name:getSkillViewCard(card,player,cf)
 		end
 	end
 end
@@ -4710,12 +4708,9 @@ function SmartAI:getCard(class_name,islist)
 		self:sortByUsePriority(cardArrs)
 		return islist and cardArrs or cardArrs[1]
 	end
-	if self.player:getMark("Global_Prevent"..class_name)>0
-	then return islist and cardArrs end
 	local reason = sgs.Sanguosha:getCurrentCardUseReason()
 	if reason==sgs.CardUseStruct_CARD_USE_REASON_RESPONSE
-	then reason = sgs.Card_MethodResponse
-	else reason = sgs.Card_MethodUse end
+	then reason = sgs.Card_MethodResponse else reason = sgs.Card_MethodUse end
 	for c,cs in ipairs(self:getGuhuoCard(class_name,true))do
 		c = sgs.Card_Parse(cs)
 		if not self.player:isCardLimited(c,reason)
@@ -4735,19 +4730,14 @@ function SmartAI:getCard(class_name,islist)
     end
 	local handp = self:addHandPile({})
     for cp,c in sgs.qlist(cards)do
+		if self.player:isCardLimited(c,reason) then continue end
         cp = self.room:getCardPlace(c:getId())
         if (c:isKindOf(class_name) or class_name==".")
 		and (cp~=sgs.Player_PlaceSpecial or table.contains(handp,c))
-		and not self.player:isCardLimited(c,reason)
 		then table.insert(cardArrs,c)
 		else
-			cp = class_name:getSkillViewCard(c,self.player,cp)
-			if cp
-			then
-				cp = sgs.Card_Parse(cp)
-				if not self.player:isCardLimited(cp,reason)
-				then table.insert(cardArrs,cp) end
-			end
+			cp = class_name:getSkillViewCard(c,self.player,cp,reason)
+			if cp then table.insert(cardArrs,cp) end
 		end
 	end
 	if sgs.isSplit~=true then self:sortByUsePriority(cardArrs) end
@@ -4805,7 +4795,7 @@ function SmartAI:getCards(class_name,flags,acards)
 		and not self.player:isLocked(c) then table.insert(cards,c)
         else
             cp = class_name:getSkillViewCard(c,self.player,cp)
-            if cp then table.insert(cards,sgs.Card_Parse(cp)) end
+            if cp then table.insert(cards,cp) end
         end
     end
 	for c,cs in ipairs(self:cardsView(class_name,true))do

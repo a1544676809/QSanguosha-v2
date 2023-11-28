@@ -273,8 +273,8 @@ public:
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
     void setSkillDescriptionHash(QString skill, QString key, QString value);
-    void addEquipsNullified(QString pattern);
-    void removeEquipsNullified(QString pattern);
+    void addEquipsNullified(const QString &pattern, bool single_turn = true);
+    void removeEquipsNullified(const QString &pattern, bool single_turn = true);
     bool isEquipsNullified(const Card *card) const;
 
     inline bool isJilei(const Card *card, bool isHandcard = false) const
@@ -342,7 +342,6 @@ private:
     QList<const Player *> attack_range_pair;
 
     QMap<Card::HandlingMethod, QStringList> card_limitation;
-    QStringList equip_nullified;
 
 signals:
     void general_changed();

@@ -732,24 +732,22 @@ bool Player::viewAsEquip(const QString &equip_name) const
     return false;
 }
 
-void Player::addEquipsNullified(QString pattern)
+void Player::addEquipsNullified(const QString &pattern, bool single_turn)
 {
-    equip_nullified << pattern;
+	setCardLimitation("effect",pattern,single_turn);
 }
 
-void Player::removeEquipsNullified(QString pattern)
+void Player::removeEquipsNullified(const QString &pattern, bool single_turn)
 {
-    equip_nullified.removeOne(pattern);
+    QString _pattern = pattern;
+    if (!_pattern.endsWith("$1") && !_pattern.endsWith("$0"))
+        _pattern = single_turn?_pattern+"$1":_pattern+"$0";
+	removeCardLimitation("effect",_pattern);
 }
 
 bool Player::isEquipsNullified(const Card *card) const
 {
-    foreach (QString pattern, equip_nullified) {
-		QString _pattern = pattern.split("$").first();
-		ExpPattern p(_pattern);
-		if (p.match(this, card)) return true;
-	}
-    return false;
+    return !isCardLimited(card,Card::MethodEffect);
 }
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
@@ -1358,9 +1356,8 @@ void Player::clearCardLimitation(bool single_turn)
 {
     QList<Card::HandlingMethod> limit_type;
     limit_type << Card::MethodUse << Card::MethodResponse << Card::MethodDiscard
-        << Card::MethodRecast << Card::MethodPindian;
-    foreach(Card::HandlingMethod method, limit_type)
-    {
+        << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;
+    foreach(Card::HandlingMethod method, limit_type){
         QStringList limit_patterns = card_limitation[method];
         foreach (QString pattern, limit_patterns) {
             if (!single_turn || pattern.endsWith("$1"))
@@ -1409,8 +1406,8 @@ void Player::removeQinggangTag(const Card *card)
     if (!qinggang.isEmpty()) {
         qinggang.removeOne(card->toString());
         tag["Qinggang"] = qinggang;
+		removeEquipsNullified("Armor");
     }
-	removeEquipsNullified("Armor");
 }
 
 void Player::copyFrom(Player *p)

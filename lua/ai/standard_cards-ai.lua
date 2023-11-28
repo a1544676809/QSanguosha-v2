@@ -722,14 +722,14 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	or self:isFriend(target) and slash:hasFlag("nosjiefan-slash") then return "." end
 	function getJink()
 		local js = self:getCard("Jink",true)
-		self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
+		self.room:getThread():delay(math.random(sgs.delay*0.3,sgs.delay*1.3))
 		if #js<1
 		then
 			if math.random()<0.5 and #self.friends_noself>0 and self:getCardsNum("Peach")<1
 			and self.player:getHp()<=self:ajustDamage(target,nil,1,slash)
 			then
 				self:speak("noJink")
-				self.room:getThread():delay(math.random(sgs.delay*0.7,sgs.delay*1.7))
+				self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
 			end
 			return "."
 		elseif target:hasSkill("dahe") and self.player:hasFlag("dahe")

@@ -96,19 +96,13 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
     }
     case Player::Discard: {
         int handcard_num = player->getHandcardNum();
-        QList<int> ids = VariantList2IntList(player->tag["IgnoreCards"].toList());
-        if (!ids.isEmpty()) {
-            foreach (int id, player->handCards()) {
-                if (ids.contains(id))
-                    handcard_num--;
-            }
-        }
-
+		foreach (const Card *c, player->getHandcards()) {
+			if (player->isCardLimited(c, Card::MethodIgnore))
+				handcard_num--;
+		}
         int discard_num = handcard_num - player->getMaxCards();
         if (discard_num > 0)
             room->askForDiscard(player, "gamerule", discard_num, discard_num);
-        else
-            player->tag.remove("IgnoreCards");
         break;
     }
     case Player::Finish: {
@@ -395,8 +389,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerProperty(player, "ExtraDistance_To_OneTurn", 0);
             room->setPlayerProperty(player, "ExtraFixedMaxCards_OneTurn", 0);
 
-            player->tag.remove("IgnoreCards");
-
             room->setPlayerFlag(player, ".");
             room->clearPlayerCardLimitation(player, true);
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
@@ -468,7 +460,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             foreach (QString mark, p->getMarkNames()) {
                 if (mark.endsWith("-" + phase + "Clear"))
                     room->setPlayerMark(p, mark, 0);
-                else if ( current == p && mark.endsWith("-Self" + phase + "Clear"))
+                else if (current == p && mark.endsWith("-Self" + phase + "Clear"))
                     room->setPlayerMark(p, mark, 0);
 				if (change.from == Player::Play && mark.endsWith("-PlayClear"))
 					room->setPlayerMark(p, mark, 0);

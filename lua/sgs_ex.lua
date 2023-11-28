@@ -516,7 +516,7 @@ function onUse_GlobalEffect(self,room,card_use,tos)
 	self:cardOnUse(room,card_use)
 end
 
-function onUse_DelayedTrick(self,room,card_use)	
+function onUse_DelayedTrick(self,room,card_use)
 	local data = sgs.QVariant()
 	data:setValue(card_use)
 	local thread = room:getThread()

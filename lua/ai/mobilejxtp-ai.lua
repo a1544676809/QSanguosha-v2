@@ -1488,8 +1488,8 @@ sgs.ai_skill_invoke.mobilezongshih = true
 
 sgs.ai_skill_use["@@mobilezongshih"] = function(self,prompt,method)
 	local cards = {}
-	local draw = self.player:getTag("mobilezongshih_draw_forAI"):toString():split("+")
-	local pdlist = self.player:getTag("mobilezongshih_pindian_forAI"):toString():split("+")
+	local draw = self.player:getTag("mobilezongshih_drawForAI"):toStringList()
+	local pdlist = self.player:getTag("mobilezongshih_pindianForAI"):toStringList()
 	for _,id in ipairs(draw)do
 		local c = sgs.Sanguosha:getCard(tonumber(id))
 		if self:canDraw() then

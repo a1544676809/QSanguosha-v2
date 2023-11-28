@@ -1111,19 +1111,14 @@ public:
     {
         if (player->getPhase() != Player::Discard)
             return false;
-        QVariantList not_basics;
+		QList<int> not_basics;
         foreach (int id, player->handCards()) {
             if (!Sanguosha->getCard(id)->isKindOf("BasicCard"))
                 not_basics << id;
         }
-        if (not_basics.isEmpty()) return false;
         room->sendCompulsoryTriggerLog(player, "olyuhua", true, true);
-        QVariantList ignorelist = player->tag["IgnoreCards"].toList();
-        foreach (QVariant card_data, not_basics) {
-            if (!ignorelist.contains(card_data))
-                ignorelist << card_data;
-        }
-        player->tag["IgnoreCards"] = ignorelist;
+        if (not_basics.isEmpty()) return false;
+        room->ignoreCards(player,not_basics);
         return false;
     }
 };
