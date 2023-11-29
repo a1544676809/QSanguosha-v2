@@ -1538,7 +1538,6 @@ bool ServerPlayer::CompareByActionOrder(ServerPlayer *a, ServerPlayer *b)
 
 void ServerPlayer::throwEquipArea(int i)
 {
-    Q_ASSERT(i > -1 && i < 5);
     QVariantList list;
     if (hasEquipArea(i)) {
         setEquipArea(i, false);
@@ -1557,8 +1556,8 @@ void ServerPlayer::throwEquipArea(int i)
         room->sendLog(log);
 
         DummyCard *card = new DummyCard;
-        if (this->getEquip(i)) {
-            card->addSubcard(this->getEquip(i));
+        if (getEquip(i)) {
+            card->addSubcard(getEquip(i));
             room->throwCard(card, this);
         }
         delete card;
@@ -1594,27 +1593,23 @@ void ServerPlayer::throwEquipArea(QList<int> list)
             log.arg = areas.at(i);
             room->sendLog(log);
 
-            if (this->getEquip(i))
-                card->addSubcard(this->getEquip(i));
-            newlist << i;
+            if (getEquip(i))
+                card->addSubcard(getEquip(i));
+            room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
         }
     }
     if (card->subcardsLength() > 0) room->throwCard(card, this);
     delete card;
     if (newlist.isEmpty()) return;
-    QList<int> _newlist = VariantList2IntList(newlist);
-    foreach (int i, _newlist)
-        room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
-    RoomThread *thread = room->getThread();
     QVariant data = newlist;
-    thread->trigger(ThrowEquipArea, room, this, data);
+    room->getThread()->trigger(ThrowEquipArea, room, this, data);
 }
 
 void ServerPlayer::throwEquipArea()
 {
     QVariantList list;
     for (int i = 0; i < 5; i++) {
-        if (hasEquipArea(i)) {
+		for (int n = 0; n < getEquipArea(i); n++) {
             setEquipArea(i, false);
             list << i;
         }
@@ -1632,19 +1627,15 @@ void ServerPlayer::throwEquipArea()
         room->sendLog(log);
     }
     //this->throwAllEquips();
-    QList<const Card *> equips = getEquips();
     DummyCard *card = new DummyCard;
-    foreach (const Card *equip, equips) {
-        card->addSubcard(equip);
-    }
+	card->addSubcards(getEquips());
     if (card->subcardsLength() > 0)
         room->throwCard(card, this);
     delete card;
     room->setPlayerMark(this, "@Equip5lose", 1);
     if (!list.isEmpty()) {
-        RoomThread *thread = room->getThread();
         QVariant data = list;
-        thread->trigger(ThrowEquipArea, room, this, data);
+        room->getThread()->trigger(ThrowEquipArea, room, this, data);
     }
 }
 
@@ -1704,21 +1695,17 @@ void ServerPlayer::obtainEquipArea(QList<int> list)
             log.from = this;
             log.arg = areas.at(i);
             room->sendLog(log);
+			room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 0);
         }
     }
     if (newlist.isEmpty()) return;
     room->setPlayerMark(this, "@Equip5lose", 0);
-    QList<int> _newlist = VariantList2IntList(newlist);
-    foreach (int i, _newlist)
-        room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 0);
     for (int m = 0; m < 5; m++) {
-        if (!hasEquipArea(m)) {
+        if (!hasEquipArea(m))
             room->setPlayerMark(this, "@Equip" + QString::number(m) + "lose", 1);
-        }
     }
-    RoomThread *thread = room->getThread();
     QVariant data = newlist;
-    thread->trigger(ObtainEquipArea, room, this, data);
+    room->getThread()->trigger(ObtainEquipArea, room, this, data);
 }
 
 void ServerPlayer::obtainEquipArea()
@@ -1751,9 +1738,8 @@ void ServerPlayer::obtainEquipArea()
     room->setPlayerMark(this, "@Equip3lose", 0);
     room->setPlayerMark(this, "@Equip4lose", 0);
     if (!list.isEmpty()) {
-        RoomThread *thread = room->getThread();
         QVariant data = list;
-        thread->trigger(ObtainEquipArea, room, this, data);
+        room->getThread()->trigger(ObtainEquipArea, room, this, data);
     }
 }
 
@@ -1770,11 +1756,8 @@ void ServerPlayer::throwJudgeArea()
         log.arg = "judge_area";
         room->sendLog(log);
 
-        QList<const Card *> tricks = getJudgingArea();
         DummyCard *card = new DummyCard;
-        foreach (const Card *trick, tricks) {
-           card->addSubcard(trick);
-        }
+        card->addSubcards(getJudgingArea());
         if (card->subcardsLength() > 0) {
             CardMoveReason reason(CardMoveReason::S_REASON_THROW, this->objectName());
             room->throwCard(card, reason, NULL);
@@ -1783,10 +1766,8 @@ void ServerPlayer::throwJudgeArea()
         flag = true;
     }
     room->setPlayerMark(this, "@Judgelose", 1);
-    if (flag) {
-        RoomThread *thread = room->getThread();
-        thread->trigger(ThrowJudgeArea, room, this);
-    }
+    if (flag)
+        room->getThread()->trigger(ThrowJudgeArea, room, this);
 }
 
 void ServerPlayer::obtainJudgeArea()
@@ -1803,10 +1784,8 @@ void ServerPlayer::obtainJudgeArea()
         flag = true;
     }
     room->setPlayerMark(this, "@Judgelose", 0);
-    if (flag) {
-        RoomThread *thread = room->getThread();
-        thread->trigger(ObtainJudgeArea, room, this);
-    }
+    if (flag)
+        room->getThread()->trigger(ObtainJudgeArea, room, this);
 }
 
 ServerPlayer *ServerPlayer::getSaver() const

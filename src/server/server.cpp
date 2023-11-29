@@ -58,21 +58,20 @@ QWidget *ServerDialog::createBasicTab()
     nolimit_checkbox->setChecked(Config.OperationNoLimit);
     connect(nolimit_checkbox, SIGNAL(toggled(bool)), timeout_spinbox, SLOT(setDisabled(bool)));
 
+    QHBoxLayout *lay = new QHBoxLayout;
+    lay->addWidget(timeout_spinbox);
+    lay->addWidget(nolimit_checkbox);
+    first_page = new QCheckBox("加入神武（需重启）");
+    first_page->setChecked(Config.value("first_page", false).toBool());
+    Config.setValue("first_page", first_page->isChecked());
+    lay->addWidget(first_page);
     // add 1v1 banlist edit button
     QPushButton *edit_button = new QPushButton(tr("Banlist ..."));
     edit_button->setFixedWidth(100);
     connect(edit_button, SIGNAL(clicked()), this, SLOT(edit1v1Banlist()));
-
+    lay->addWidget(edit_button);
     QFormLayout *form_layout = new QFormLayout;
     form_layout->addRow(tr("Server name"), server_name_edit);
-    QHBoxLayout *lay = new QHBoxLayout;
-    lay->addWidget(timeout_spinbox);
-    lay->addWidget(nolimit_checkbox);
-    lay->addWidget(edit_button);/*
-    first_page = new QCheckBox("神武第一篇章");
-    first_page->setChecked(Config.value("first_page", true).toBool());
-    Config.setValue("first_page", first_page->isChecked());
-    lay->addWidget(first_page);*/
     form_layout->addRow(tr("Operation timeout"), lay);
     form_layout->addRow(createGameModeBox());
 
@@ -432,6 +431,9 @@ QWidget *ServerDialog::createMiscTab()
     ai_chat_checkbox = new QCheckBox(tr("AI Chat"));
     ai_chat_checkbox->setChecked(Config.value("AIChat", true).toBool());
 
+    ai_humanized_checkbox = new QCheckBox("人性化AI");
+    ai_humanized_checkbox->setChecked(Config.value("AIHumanized", true).toBool());
+
     ai_delay_spinbox = new QSpinBox;
     ai_delay_spinbox->setMinimum(0);
     ai_delay_spinbox->setMaximum(5000);
@@ -450,6 +452,7 @@ QWidget *ServerDialog::createMiscTab()
     connect(ai_delay_altered_checkbox, SIGNAL(toggled(bool)), ai_delay_ad_spinbox, SLOT(setEnabled(bool)));
 
     layout->addLayout(HLay(ai_enable_checkbox, ai_chat_checkbox));
+    layout->addLayout(HLay(ai_humanized_checkbox, ai_enable_checkbox));
     layout->addLayout(HLay(new QLabel(tr("AI delay")), ai_delay_spinbox));
     layout->addWidget(ai_delay_altered_checkbox);
     layout->addLayout(HLay(new QLabel(tr("AI delay After Death")), ai_delay_ad_spinbox));
@@ -1316,7 +1319,7 @@ int ServerDialog::config()
             Config.GameMode = objname;
     }
 
-    //Config.setValue("first_page", first_page->isChecked());
+    Config.setValue("first_page", first_page->isChecked());
     Config.setValue("ServerName", Config.ServerName);
     Config.setValue("GameMode", Config.GameMode);
     Config.setValue("OperationTimeout", Config.OperationTimeout);
@@ -1348,6 +1351,7 @@ int ServerDialog::config()
     Config.setValue("EnableMinimizeDialog", Config.EnableMinimizeDialog);
     Config.setValue("EnableAI", Config.EnableAI);
     Config.setValue("AIChat", ai_chat_checkbox->isChecked());
+    Config.setValue("AIHumanized", ai_humanized_checkbox->isChecked());
     Config.setValue("OriginAIDelay", Config.OriginAIDelay);
     Config.setValue("AlterAIDelayAD", ai_delay_altered_checkbox->isChecked());
     Config.setValue("AIDelayAD", Config.AIDelayAD);

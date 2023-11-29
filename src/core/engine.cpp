@@ -324,10 +324,12 @@ Engine::Engine(bool isManualMode)
     modes["04_boss"] = tr("4 players(Boss)");
     modes["04_2v2"] = tr("4 players (Happy)");
     modes["05p"] = tr("5 players");
-	modes["05_ol"] = "神武在世篇①";
+    if (Config.value("first_page", false).toBool()) {
+		modes["05_ol"] = "神武在世篇①";
+		modes["06_ol"] = "神武在世篇②";
+	}
     modes["06p"] = tr("6 players");
     modes["06pd"] = tr("6 players (2 renegades)");
-	modes["06_ol"] = "神武在世篇②";
     modes["06_3v3"] = tr("6 players (3v3)");
     modes["06_XMode"] = tr("6 players (XMode)");
     modes["07p"] = tr("7 players");
@@ -344,6 +346,9 @@ Engine::Engine(bool isManualMode)
         Skill *mutable_skill = const_cast<Skill *>(skill);
         mutable_skill->initMediaSource();
     }
+
+	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
+			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 }
 
 lua_State *Engine::getLuaState() const
@@ -1521,11 +1526,8 @@ void Engine::playSystemAudioEffect(const QString &name, bool superpose) const
 void Engine::playAudioEffect(const QString &filename, bool superpose) const
 {
 #ifdef AUDIO_SUPPORT
-    if (!Config.EnableEffects)
+    if (!Config.EnableEffects||filename.isNull()||!QFile::exists(filename))
         return;
-    if (filename.isNull())
-        return;
-
     Audio::play(filename, superpose);
 #endif
 }

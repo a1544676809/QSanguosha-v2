@@ -11,13 +11,14 @@
 Player::Player(QObject *parent)
     : QObject(parent), owner(false), general(NULL), general2(NULL),
     m_gender(General::Sexless), hp(-1), max_hp(-1), state("online"), seat(0), player_seat(0), alive(true),
-    phase(NotActive),
-    weapon(NULL), armor(NULL), defensive_horse(NULL), offensive_horse(NULL), treasure(NULL),
+    phase(NotActive), equip_area(QList<int>()), equips(QList<WrappedCard *>()),
+    //weapon(NULL), armor(NULL), defensive_horse(NULL), offensive_horse(NULL), treasure(NULL),
     face_up(true), chained(false),
-    hasweaponarea(true), hasarmorarea(true), hasdefensivehorsearea(true), hasoffensivehorsearea(true), hastreasurearea(true),
+    //hasweaponarea(true), hasarmorarea(true), hasdefensivehorsearea(true), hasoffensivehorsearea(true), hastreasurearea(true),
     hasjudgearea(true),
     role_shown(false), pile_open(QMap<QString, QStringList>())
 {
+	equip_area << 0 << 1 << 2 << 3 << 4;
 }
 
 void Player::setScreenName(const QString &screen_name)
@@ -224,25 +225,32 @@ int Player::getAttackRange(bool include_weapon) const
         include_weapon = false;
 
     if (include_weapon && hasWeaponArea()) {
-        if (weapon) {
-            const Weapon *card = qobject_cast<const Weapon *>(weapon->getRealCard());
-            Q_ASSERT(card);
-            original_range = card->getRange();
-        }
-
+		bool origin = true;
+		foreach (const Card *card, getEquips(0)){
+			const Weapon *w = qobject_cast<const Weapon *>(card->getRealCard());
+			if (origin){
+				origin = false;
+				original_range = w->getRange();
+			}else
+				original_range = qMax(original_range, w->getRange());
+		}
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
 		foreach (const Skill *skill, getSkillList(false, false)) {
 			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 			if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
 		}
 		if (!view_as_equips.isEmpty()){
-			foreach (const Weapon *card, Sanguosha->findChildren<const Weapon *>()) {
-				if (view_as_equips.contains(card->objectName()) || view_as_equips.contains(card->getClassName()))
-					original_range = qMax(original_range, card->getRange());
+			foreach (const Weapon *w, Sanguosha->findChildren<const Weapon *>()) {
+				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
+					if (origin){
+						origin = false;
+						original_range = w->getRange();
+					}else
+						original_range = qMax(original_range, w->getRange());
+				}
 			}
 		}
     }
-
     original_range += Sanguosha->correctAttackRange(this, include_weapon, false);
 
     return qMax(original_range, 0);
@@ -251,7 +259,7 @@ int Player::getAttackRange(bool include_weapon) const
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
 {
     if (attack_range_pair.contains(other)) return true;
-	
+
     if (this != other) {
         QStringList kingdoms = other->property("inMyAttackRangeKingdoms").toString().split("+");
         if (kingdoms.contains(getKingdom()))
@@ -278,13 +286,12 @@ bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu
 bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chengwu) const
 {
     int distance_fix = 0;
-
-    if (weapon && card_ids.contains(weapon->getEffectiveId())) {
-        const Weapon *w = qobject_cast<const Weapon *>(weapon->getRealCard());
+    if (getWeapon() && card_ids.contains(getWeapon()->getEffectiveId())) {
+        const Weapon *w = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
         distance_fix += w->getRange() - getAttackRange(false);
     }
-    if (offensive_horse && card_ids.contains(offensive_horse->getEffectiveId())) {
-        const Horse *oh = qobject_cast<const Horse *>(offensive_horse->getRealCard());
+    if (getOffensiveHorse() && card_ids.contains(getOffensiveHorse()->getEffectiveId())) {
+        const Horse *oh = qobject_cast<const Horse *>(getOffensiveHorse()->getRealCard());
         distance_fix -= oh->getCorrect();
     }
     return inMyAttackRange(other, distance_fix, chengwu);
@@ -462,7 +469,7 @@ bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 		|| property("pingjian_triggerskill").toString() == skill_name;
 }
 
-bool Player::hasSkill(const Skill *skill, bool include_lose /* = false */) const
+bool Player::hasSkill(const Skill *skill, bool include_lose) const
 {
     Q_ASSERT(skill != NULL);
     return hasSkill(skill->objectName(), include_lose);
@@ -598,29 +605,31 @@ void Player::setPhaseString(const QString &phase_str)
 
 void Player::setEquip(WrappedCard *equip)
 {
-    const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
-    Q_ASSERT(card != NULL);
+    //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
+    //Q_ASSERT(card != NULL);
+	equips << equip;/*
     switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = equip; break;
     case EquipCard::ArmorLocation: armor = equip; break;
     case EquipCard::DefensiveHorseLocation: defensive_horse = equip; break;
     case EquipCard::OffensiveHorseLocation: offensive_horse = equip; break;
     case EquipCard::TreasureLocation: treasure = equip; break;
-    }
+    }*/
 }
 
 void Player::removeEquip(WrappedCard *equip)
 {
     //const EquipCard *card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(equip->getId()));
-    const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
-    Q_ASSERT(card != NULL);
+    //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
+    //Q_ASSERT(card != NULL);
+	equips.removeOne(equip);/*
     switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = NULL; break;
     case EquipCard::ArmorLocation: armor = NULL; break;
     case EquipCard::DefensiveHorseLocation: defensive_horse = NULL; break;
     case EquipCard::OffensiveHorseLocation: offensive_horse = NULL; break;
     case EquipCard::TreasureLocation: treasure = NULL; break;
-    }
+    }*/
 }
 
 bool Player::hasEquip(const Card *card) const
@@ -641,37 +650,66 @@ bool Player::hasEquip(const Card *card) const
 
 bool Player::hasEquip() const
 {
-    return weapon != NULL || armor != NULL || defensive_horse != NULL || offensive_horse != NULL || treasure != NULL;
+    return !equips.isEmpty();//weapon != NULL || armor != NULL || defensive_horse != NULL || offensive_horse != NULL || treasure != NULL;
 }
 
 WrappedCard *Player::getWeapon() const
 {
-    return weapon;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==0)
+            return e;
+    }
+	return NULL;//weapon;
 }
 
 WrappedCard *Player::getArmor() const
 {
-    return armor;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==1)
+            return e;
+    }
+	return NULL;//armor;
 }
 
 WrappedCard *Player::getDefensiveHorse() const
 {
-    return defensive_horse;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==2)
+            return e;
+    }
+    return NULL;//defensive_horse;
 }
 
 WrappedCard *Player::getOffensiveHorse() const
 {
-    return offensive_horse;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==3)
+            return e;
+    }
+    return NULL;//offensive_horse;
 }
 
 WrappedCard *Player::getTreasure() const
 {
-    return treasure;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==4)
+            return e;
+    }
+    return NULL;//treasure;
 }
 
-QList<const Card *> Player::getEquips() const
+QList<const Card *> Player::getEquips(int index) const
 {
-    QList<const Card *> equips;
+    QList<const Card *> _equips;
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (index<0||card->location()==index) _equips << card;
+    }/*
     if (weapon)
         equips << weapon;
     if (armor)
@@ -681,22 +719,26 @@ QList<const Card *> Player::getEquips() const
     if (offensive_horse)
         equips << offensive_horse;
     if (treasure)
-        equips << treasure;
+        equips << treasure;*/
 
-    return equips;
+    return _equips;
 }
 
 QList<int> Player::getEquipsId() const
 {
-    QList<int> equips;
+    QList<int> _equips;
     foreach (const Card *card, getEquips())
-        equips << card->getEffectiveId();
+        _equips << card->getEffectiveId();
 
-    return equips;
+    return _equips;
 }
 
 const EquipCard *Player::getEquip(int index) const
 {
+    foreach (WrappedCard *e, equips) {
+		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
+        if (card->location()==index) return card;
+    }/*
     WrappedCard *equip;
     switch (index) {
     case 0: equip = weapon; break;
@@ -708,7 +750,7 @@ const EquipCard *Player::getEquip(int index) const
         return NULL;
     }
     if (equip != NULL)
-        return qobject_cast<const EquipCard *>(equip->getRealCard());
+        return qobject_cast<const EquipCard *>(equip->getRealCard());*/
 
     return NULL;
 }
@@ -747,17 +789,17 @@ void Player::removeEquipsNullified(const QString &pattern, bool single_turn)
 
 bool Player::isEquipsNullified(const Card *card) const
 {
-    return !isCardLimited(card,Card::MethodEffect);
+    return isCardLimited(card,Card::MethodEffect);
 }
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(0))) return false;
-    
-	if (weapon){
-		if (weapon->objectName()==weapon_name||weapon->isKindOf(weapon_name.toStdString().c_str()))
-			return !isEquipsNullified(weapon);
-		//const Card *real_weapon = Sanguosha->getEngineCard(weapon->getEffectiveId());
+    const EquipCard *card = getEquip(0);
+	if (card){
+		if (card->objectName()==weapon_name||card->isKindOf(weapon_name.toStdString().c_str()))
+			return !isEquipsNullified(card);
+		//const Card *real_weapon = Sanguosha->getEngineCard(card->getEffectiveId());
 		//return real_weapon->objectName()==weapon_name||real_weapon->isKindOf(weapon_name.toStdString().c_str());
 	}
 	Card *wc = Sanguosha->cloneCard(weapon_name);
@@ -773,8 +815,9 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(1))||getMark("Armor_Nullified")>0)
         return false;
+    const EquipCard *card = getEquip(1);
     if (armor_name.isEmpty()) {
-        if (armor&&!isEquipsNullified(armor)) return true;
+        if (card&&!isEquipsNullified(card)) return true;
 		foreach (QString skill_name, skills + acquired_skills) {
             const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
             if (vaes){
@@ -789,10 +832,10 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 			}
         }
     } else {
-        if (armor){
-			if (armor->objectName() == armor_name || armor->isKindOf(armor_name.toStdString().c_str()))
-				return !isEquipsNullified(armor);
-			//const Card *real_armor = Sanguosha->getEngineCard(armor->getEffectiveId());
+        if (card){
+			if (card->objectName() == armor_name || card->isKindOf(armor_name.toStdString().c_str()))
+				return !isEquipsNullified(card);
+			//const Card *real_armor = Sanguosha->getEngineCard(card->getEffectiveId());
 			//return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
 		}
 		Card *ac = Sanguosha->cloneCard(armor_name);
@@ -809,10 +852,11 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(2))) return false;
-	if (defensive_horse){
-		if (defensive_horse->objectName()==horse_name||defensive_horse->isKindOf(horse_name.toStdString().c_str()))
-			return !isEquipsNullified(defensive_horse);
-		//const Card *real_treasure = Sanguosha->getEngineCard(defensive_horse->getEffectiveId());
+    const EquipCard *card = getEquip(2);
+	if (card){
+		if (card->objectName()==horse_name||card->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(card);
+		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
 		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
 	}
 	Card *hc = Sanguosha->cloneCard(horse_name);
@@ -827,10 +871,11 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(3))) return false;
-	if (offensive_horse){
-		if (offensive_horse->objectName()==horse_name||offensive_horse->isKindOf(horse_name.toStdString().c_str()))
-			return !isEquipsNullified(offensive_horse);
-		//const Card *real_treasure = Sanguosha->getEngineCard(offensive_horse->getEffectiveId());
+    const EquipCard *card = getEquip(3);
+	if (card){
+		if (card->objectName()==horse_name||card->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(card);
+		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
 		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
 	}
 	Card *hc = Sanguosha->cloneCard(horse_name);
@@ -845,10 +890,11 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(4))) return false;
-	if (treasure){
-		if (treasure->objectName()==treasure_name||treasure->isKindOf(treasure_name.toStdString().c_str()))
-			return !isEquipsNullified(treasure);
-		//const Card *real_treasure = Sanguosha->getEngineCard(treasure->getEffectiveId());
+    const EquipCard *card = getEquip(4);
+	if (card){
+		if (card->objectName()==treasure_name||card->isKindOf(treasure_name.toStdString().c_str()))
+			return !isEquipsNullified(card);
+		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
 		//return real_treasure->objectName()==treasure_name||real_treasure->isKindOf(treasure_name.toStdString().c_str());
 	}
 	Card *tc = Sanguosha->cloneCard(treasure_name);
@@ -1200,21 +1246,25 @@ int Player::usedTimes(const QString &card_class, bool actual) const
 
 bool Player::hasEquipSkill(const QString &skill_name) const
 {
-    if (weapon) {
-        const Weapon *weaponc = qobject_cast<const Weapon *>(weapon->getRealCard());
+    /*if (getWeapon()) {
+        const Weapon *weaponc = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
         if (Sanguosha->getSkill(weaponc) && Sanguosha->getSkill(weaponc)->objectName() == skill_name)
             return true;
     }
-    if (armor) {
-        const Armor *armorc = qobject_cast<const Armor *>(armor->getRealCard());
+    if (getArmor()) {
+        const Armor *armorc = qobject_cast<const Armor *>(getArmor()->getRealCard());
         if (Sanguosha->getSkill(armorc) && Sanguosha->getSkill(armorc)->objectName() == skill_name)
             return true;
     }
-    if (treasure) {
-        const Treasure *treasurec = qobject_cast<const Treasure *>(treasure->getRealCard());
+    if (getTreasure()) {
+        const Treasure *treasurec = qobject_cast<const Treasure *>(getTreasure()->getRealCard());
         if (Sanguosha->getSkill(treasurec) && Sanguosha->getSkill(treasurec)->objectName() == skill_name)
             return true;
-    }
+    }*/
+    foreach (WrappedCard *e, equips) {
+		if (e->objectName()==skill_name)
+			return true;
+	}
     return false;
 }
 
@@ -1429,12 +1479,14 @@ void Player::copyFrom(Player *p)
     b->seat = a->seat;
     b->alive = a->alive;
 
-    b->phase = a->phase;
+    b->phase = a->phase;/*
     b->weapon = a->weapon;
     b->armor = a->armor;
     b->defensive_horse = a->defensive_horse;
     b->offensive_horse = a->offensive_horse;
-    b->treasure = a->treasure;
+    b->treasure = a->treasure;*/
+    b->equip_area = a->equip_area;
+    b->equips = a->equips;
     b->face_up = a->face_up;
     b->chained = a->chained;
     b->judging_area = QList<int>(a->judging_area);
@@ -1529,69 +1581,100 @@ void Player::loseAttachLordSkill(const QString &skill_name )
 
 bool Player::hasEquipArea(int i) const
 {
-    Q_ASSERT(i > -1 && i < 5);
+    /*Q_ASSERT(i > -1 && i < 5);
     if (i == 0) return hasweaponarea;
     else if (i == 1) return hasarmorarea;
     else if (i == 2) return hasdefensivehorsearea;
     else if (i == 3) return hasoffensivehorsearea;
-    else if (i == 4) return hastreasurearea;
-    return false;
+    else if (i == 4) return hastreasurearea;*/
+    return equip_area.contains(i);
 }
 
 bool Player::hasEquipArea() const
 {
-    return hasweaponarea == true || hasarmorarea == true || hasdefensivehorsearea == true || hasoffensivehorsearea == true
-            || hastreasurearea == true;
+    return !equip_area.isEmpty();/*
+	return hasweaponarea == true || hasarmorarea == true || hasdefensivehorsearea == true || hasoffensivehorsearea == true
+            || hastreasurearea == true;*/
 }
 
 bool Player::hasWeaponArea() const
 {
-    return hasweaponarea;
+    return equip_area.contains(0);
+    //return hasweaponarea;
 }
 
 void Player::setWeaponArea(bool flag)
 {
-    if (this->hasweaponarea != flag) this->hasweaponarea = flag;
+    //if (this->hasweaponarea != flag) this->hasweaponarea = flag;
+	if (flag){
+		if (!equip_area.contains(0))
+			equip_area << 0;
+	}else
+		equip_area.removeOne(0);
 }
 
 bool Player::hasArmorArea() const
 {
-    return hasarmorarea;
+    return equip_area.contains(1);
+    //return hasarmorarea;
 }
 
 void Player::setArmorArea(bool flag)
 {
-    if (this->hasarmorarea != flag) this->hasarmorarea = flag;
+    //if (this->hasarmorarea != flag) this->hasarmorarea = flag;
+	if (flag){
+		if (!equip_area.contains(1))
+			equip_area << 1;
+	}else
+		equip_area.removeOne(1);
 }
 
 bool Player::hasDefensiveHorseArea() const
 {
-    return hasdefensivehorsearea;
+    return equip_area.contains(2);
+    //return hasdefensivehorsearea;
 }
 
 void Player::setDefensiveHorseArea(bool flag)
 {
-    if (this->hasdefensivehorsearea != flag) this->hasdefensivehorsearea = flag;
+    //if (this->hasdefensivehorsearea != flag) this->hasdefensivehorsearea = flag;
+	if (flag){
+		if (!equip_area.contains(2))
+			equip_area << 2;
+	}else
+		equip_area.removeOne(2);
 }
 
 bool Player::hasOffensiveHorseArea() const
 {
-    return hasoffensivehorsearea;
+    return equip_area.contains(3);
+    //return hasoffensivehorsearea;
 }
 
 void Player::setOffensiveHorseArea(bool flag)
 {
-    if (this->hasoffensivehorsearea != flag) this->hasoffensivehorsearea = flag;
+    //if (this->hasoffensivehorsearea != flag) this->hasoffensivehorsearea = flag;
+	if (flag){
+		if (!equip_area.contains(3))
+			equip_area << 3;
+	}else
+		equip_area.removeOne(3);
 }
 
 bool Player::hasTreasureArea() const
 {
-    return hastreasurearea;
+    return equip_area.contains(4);
+    //return hastreasurearea;
 }
 
 void Player::setTreasureArea(bool flag)
 {
-    if (this->hastreasurearea != flag) this->hastreasurearea = flag;
+    //if (this->hastreasurearea != flag) this->hastreasurearea = flag;
+	if (flag){
+		if (!equip_area.contains(4))
+			equip_area << 4;
+	}else
+		equip_area.removeOne(4);
 }
 
 void Player::setEquipArea(int i, bool flag)
@@ -1601,6 +1684,26 @@ void Player::setEquipArea(int i, bool flag)
     else if (i == 2) setDefensiveHorseArea(flag);
     else if (i == 3) setOffensiveHorseArea(flag);
     else if (i == 4) setTreasureArea(flag);
+	else if (flag){
+		if (!equip_area.contains(i))
+			equip_area << i;
+	}else
+		equip_area.removeOne(i);
+}
+
+void Player::addEquipArea(int i)
+{
+    equip_area << i;
+}
+
+int Player::getEquipArea(int i)
+{
+    int n = 0;
+	foreach (int ea, equip_area) {
+		if (i<0||ea==i)
+			n++;
+	}
+	return n;
 }
 
 bool Player::hasJudgeArea() const

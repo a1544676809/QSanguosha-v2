@@ -4628,6 +4628,26 @@ public:
     }
 };
 
+class Juanjia : public GameStartSkill
+{
+public:
+    Juanjia() : GameStartSkill("juanjia")
+    {
+        frequency = Compulsory;
+    }
+
+    void onGameStart(ServerPlayer *player) const{
+        Room *room = player->getRoom();
+
+		room->sendCompulsoryTriggerLog(player, this);
+		player->throwEquipArea(1);
+		player->addEquipArea(0);
+
+    }
+};
+
+
+
 GodPackage::GodPackage()
     : Package("god")
 {
@@ -4713,12 +4733,12 @@ GodPackage::GodPackage()
     related_skills.insertMulti("longnu", "#longnu-target");
     related_skills.insertMulti("jieying", "#jieying-keep");
 
-    General *shenluxun = new General(this, "shenluxun", "god", 4);
+    General *shenluxun = new General(this, "shenluxun", "god");
     shenluxun->addSkill(new Junlve);
     shenluxun->addSkill(new Cuike);
     shenluxun->addSkill(new Zhanhuo);
 
-    General *shenzhangliao = new General(this, "shenzhangliao", "god", 4);
+    General *shenzhangliao = new General(this, "shenzhangliao", "god");
     shenzhangliao->addSkill(new Duorui);
     shenzhangliao->addSkill(new DuoruiClear);
     shenzhangliao->addSkill(new DuoruiInvalidity);
@@ -4728,7 +4748,7 @@ GodPackage::GodPackage()
     related_skills.insertMulti("duorui", "#duorui-inv");
     related_skills.insertMulti("zhiti", "#zhiti-effect");
 
-    General *ol_shenzhangliao = new General(this, "ol_shenzhangliao", "god", 4);
+    General *ol_shenzhangliao = new General(this, "ol_shenzhangliao", "god");
     ol_shenzhangliao->addSkill(new OLDuorui);
     ol_shenzhangliao->addSkill(new OLDuoruiClear);
     ol_shenzhangliao->addSkill(new OLDuoruiInvalidity);
@@ -4768,14 +4788,14 @@ GodPackage::GodPackage()
     shenlvbu3->addSkill(new Shenqu);
     shenlvbu3->addSkill(new Jiwu);
 
-    General *shenjiangwei = new General(this, "shenjiangwei", "god", 4);
+    General *shenjiangwei = new General(this, "shenjiangwei", "god");
     shenjiangwei->addSkill(new Tianren);
     shenjiangwei->addSkill(new Jiufa);
     shenjiangwei->addSkill(new Pingxiang);
     shenjiangwei->addSkill(new PingxiangMaxCards);
     related_skills.insertMulti("pingxiang", "#pingxiang");
 
-    General *shenmachao = new General(this, "shenmachao", "god", 4);
+    General *shenmachao = new General(this, "shenmachao", "god");
     shenmachao->addSkill(new Shouli);
     shenmachao->addSkill(new ShouliDebuff);
     shenmachao->addSkill(new ShouliClear);
@@ -4783,19 +4803,22 @@ GodPackage::GodPackage()
     related_skills.insertMulti("shouli", "#shouli");
     related_skills.insertMulti("shouli", "#shouli-clear");
 
-    General *shenzhangfei = new General(this, "shenzhangfei", "god", 4);
+    General *shenzhangfei = new General(this, "shenzhangfei", "god");
     shenzhangfei->addSkill(new Shencai);
     shenzhangfei->addSkill(new ShencaiKeep);
     shenzhangfei->addSkill(new Xunshi);
     shenzhangfei->addSkill(new XunshiTarget);
     shenzhangfei->addSkill(new XunshiTrigger);
 
-    General *shendengai = new General(this, "shendengai", "god", 4);
+    General *shendengai = new General(this, "shendengai", "god");
     shendengai->addSkill(new Tuoyu);
     shendengai->addSkill(new TuoyuEffect);
     shendengai->addSkill(new TuoyuTargetMod);
     shendengai->addSkill(new Xianjin);
     shendengai->addSkill(new Qijing);
+
+    //General *shendianwei = new General(this, "shendianwei", "god");
+    //shendianwei->addSkill(new Juanjia);
 
     addMetaObject<GongxinCard>();
     addMetaObject<YeyanCard>();

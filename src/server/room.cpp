@@ -3407,12 +3407,6 @@ void Room::run()
     using_countdown = false;
 #endif
 
-	QStringList Zhinang;
-	Zhinang << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
-			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
-	foreach (QString c_name, Zhinang) {
-		Sanguosha->setZhinangCard(c_name);
-	}
     if (using_countdown) {
         for (int i = Config.CountDownSeconds; i >= 0; i--) {
             doBroadcastNotify(S_COMMAND_START_IN_X_SECONDS, i);

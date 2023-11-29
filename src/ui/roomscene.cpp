@@ -449,12 +449,6 @@ void RoomScene::handleGameEvent(const QVariant &args)
     }
     case S_GAME_EVENT_PLAY_EFFECT: {
         QString skillName = arg[1].toString();
-        QString category;
-        if (JsonUtils::isBool(arg[2])) {
-            bool isMale = arg[2].toBool();
-            category = isMale ? "male" : "female";
-        } else if (JsonUtils::isString(arg[2]))
-            category = arg[2].toString();
         int type = arg[3].toInt();
 
         ClientPlayer *player = ClientInstance->getPlayer(arg[4].toString());
@@ -472,13 +466,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
                         QDir dir(heroskin);
                         QStringList oggs;
                         oggs << "*.ogg";
-                        QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
                         QStringList broadcast_files;
-                        QString ogg = ".ogg";
-                        foreach (QString file, files) {
+                        foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
                             QString _file = file;
-                            if (_file.endsWith(".ogg"))
-                                _file.chop(ogg.length());
+                            if (_file.endsWith(".ogg")) _file.chop(4);
                             if (Sanguosha->removeNumberInQString(_file) == skillName)
                                 broadcast_files << file;
                         }
@@ -489,10 +480,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
                             if (type < 0)
                                 broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
                             else {
-                                if (type > broadcast_files.length())
-                                    broadcast_file = broadcast_files.last();
-                                else
-                                   broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
+                                if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
+                                else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
                             }
                         }
                         if (!broadcast_file.isEmpty()) {
@@ -514,13 +503,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 							QDir dir(heroskin);
 							QStringList oggs;
 							oggs << "*.ogg";
-							QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
 							QStringList broadcast_files;
-							QString ogg = ".ogg";
-							foreach (QString file, files) {
+							foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
 								QString _file = file;
-								if (_file.endsWith(".ogg"))
-									_file.chop(ogg.length());
+								if (_file.endsWith(".ogg")) _file.chop(4);
 								if (Sanguosha->removeNumberInQString(_file) == skillName)
 									broadcast_files << file;
 							}
@@ -531,10 +517,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
 								if (type < 0)
 									broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
 								else {
-									if (type > broadcast_files.length())
-										broadcast_file = broadcast_files.last();
-									else
-									broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
+									if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
+									else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
 								}
 							}
 							if (!broadcast_file.isEmpty()) {
@@ -546,6 +530,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
                 }
             }
         }
+        QString category;
+        if (JsonUtils::isBool(arg[2])) {
+            bool isMale = arg[2].toBool();
+            category = isMale ? "male" : "female";
+        } else if (JsonUtils::isString(arg[2]))
+            category = arg[2].toString();
 
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(skillName, category, type));
         break;

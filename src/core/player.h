@@ -32,16 +32,17 @@ class Player : public QObject
     Q_PROPERTY(QString phase READ getPhaseString WRITE setPhaseString)
     Q_PROPERTY(bool faceup READ faceUp WRITE setFaceUp)
     Q_PROPERTY(bool alive READ isAlive WRITE setAlive)
+//    Q_PROPERTY(QList<int> equip_area READ hasEquipArea WRITE setEquipArea)
     Q_PROPERTY(QString flags READ getFlags WRITE setFlags)
     Q_PROPERTY(bool chained READ isChained WRITE setChained)
     Q_PROPERTY(bool owner READ isOwner WRITE setOwner)
     Q_PROPERTY(bool role_shown READ hasShownRole WRITE setShownRole)
     Q_PROPERTY(General::Gender gender READ getGender WRITE setGender)
-    Q_PROPERTY(bool hasweaponarea READ hasWeaponArea WRITE setWeaponArea)
-    Q_PROPERTY(bool hasarmorarea READ hasArmorArea WRITE setArmorArea)
-    Q_PROPERTY(bool hasdefensivehorsearea READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
-    Q_PROPERTY(bool hasoffensivehorsearea READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
-    Q_PROPERTY(bool hastreasurearea READ hasTreasureArea WRITE setTreasureArea)
+    //Q_PROPERTY(bool hasweaponarea READ hasWeaponArea WRITE setWeaponArea)
+    //Q_PROPERTY(bool hasarmorarea READ hasArmorArea WRITE setArmorArea)
+    //Q_PROPERTY(bool hasdefensivehorsearea READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
+    //Q_PROPERTY(bool hasoffensivehorsearea READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
+    //Q_PROPERTY(bool hastreasurearea READ hasTreasureArea WRITE setTreasureArea)
     Q_PROPERTY(bool hasjudgearea READ hasJudgeArea WRITE setJudgeArea)
 
     Q_ENUMS(Phase)
@@ -182,7 +183,7 @@ public:
     WrappedCard *getDefensiveHorse() const;
     WrappedCard *getOffensiveHorse() const;
     WrappedCard *getTreasure() const;
-    QList<const Card *> getEquips() const;
+    QList<const Card *> getEquips(int index = -1) const;
     QList<int> getEquipsId() const;
     const EquipCard *getEquip(int index) const;
 
@@ -244,6 +245,8 @@ public:
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
     void setEquipArea(int i, bool flag);
+    void addEquipArea(int i);
+    int getEquipArea(int i = -1);
     bool hasWeaponArea() const;
     bool hasArmorArea() const;
     bool hasDefensiveHorseArea() const;
@@ -325,14 +328,16 @@ private:
     bool alive;
 
     Phase phase;
-    WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
+    QList<int> equip_area;
+    QList<WrappedCard *> equips;
+    //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
     bool face_up;
-    bool chained;
+    bool chained;/*
     bool hasweaponarea;
     bool hasarmorarea;
     bool hasdefensivehorsearea;
     bool hasoffensivehorsearea;
-    bool hastreasurearea;
+    bool hastreasurearea;*/
     bool hasjudgearea;
     bool role_shown;
     QMap<QString, QStringList> pile_open;

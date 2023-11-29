@@ -6720,8 +6720,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreCardUsed && player->isAlive() && player->getPhase() == Player::Play
-            && player->getMark("tunjiang-Clear") <= 0) {
+        if (triggerEvent == PreCardUsed && player->isAlive() && player->getPhase() == Player::Play) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getTypeId() != Card::TypeSkill) {
                 foreach (ServerPlayer *p, use.to) {
@@ -6734,15 +6733,13 @@ public:
         } else if (triggerEvent == EventPhaseStart) {
             //if (!player->hasSkill(this) || player->getPhase() != Player::Finish || player->isSkipped(Player::Play)) return false;
             if (!player->hasSkill(this) || player->getPhase() != Player::Finish) return false;
-            if (player->getMark("tunjiang-Clear") > 0) return false;
-            if (player->getMark("tunjiang_skip_play-Clear") > 0) return false;
+            if (player->getMark("tunjiang-Clear") > 0 || player->getMark("tunjiang_skip_play-Clear") > 0) return false;
             if (!player->askForSkillInvoke(this)) return false;
             QStringList kingdoms;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (!kingdoms.contains(p->getKingdom()))
                     kingdoms << p->getKingdom();
             }
-            if (kingdoms.length() <= 0) return false;
             room->broadcastSkillInvoke(objectName());
             player->drawCards(kingdoms.length(), objectName());
         } else if (triggerEvent == EventPhaseSkipped) {

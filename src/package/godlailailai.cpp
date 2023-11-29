@@ -29,10 +29,10 @@ public:
             room->notifySkillInvoked(player, objectName());
             LogMessage log;
             log.type = "#xiongshou";
-            log.from = player;
-            log.to << damage.to;
+            log.from = damage.from;
             log.arg = QString::number(damage.damage);
             log.arg2 = QString::number(++damage.damage);
+            log.arg3 = objectName();
             room->sendLog(log);
             data = QVariant::fromValue(damage);
         }
@@ -552,7 +552,7 @@ public:
     {		
 		foreach (const Player *p, target->getAliveSiblings()) {
 			if (p->getPhase() == Player::Play && p->hasSkill("sipu") && p->getMark("sipu-PlayClear")<2)
-				return "..";
+				return ".";
 		}
 		return QString();
     }
@@ -1511,16 +1511,19 @@ public:
         events << ConfirmDamage;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash")) {
-			if (event == ConfirmDamage) {
-				room->sendCompulsoryTriggerLog(player, objectName());
-				room->setEmotion(player, "weapon/"+objectName());
-				++damage.damage;
-				data = QVariant::fromValue(damage);
-				damage.to->addMark("god_halberdbf-Clear");
-			}
+			room->notifySkillInvoked(player, objectName());
+			room->setEmotion(player, "weapon/"+objectName());
+			LogMessage log;
+			log.type = "#xiongshou";
+			log.from = damage.from;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(++damage.damage);
+			log.arg3 = objectName();
+			room->sendLog(log);
+			data = QVariant::fromValue(damage);
 		}
 		return false;
     }
@@ -1538,8 +1541,7 @@ public:
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
-		if (damage.to->getMark("god_halberdbf-Clear")>0) {
-			damage.to->removeMark("god_halberdbf-Clear");
+		if (damage.card && damage.card->isKindOf("Slash") && damage.from && damage.from->hasWeapon("god_halberd")) {
 			room->recover(damage.to, RecoverStruct(damage.from));
 		}
 		return false;
@@ -1672,7 +1674,7 @@ public:
                     bool draw_card = true;
                     if (to->canDiscard(to, "he")){
                         QString prompt = "god_double_card0:" + use.from->objectName();
-                        if (room->askForCard(to, "..", prompt, data)) draw_card = false;
+                        if (room->askForCard(to, ".", prompt, data)) draw_card = false;
 					}
                     if (draw_card)
                         use.from->drawCards(1, objectName());
@@ -1702,9 +1704,15 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.nature != DamageStruct::Normal) {
-			room->sendCompulsoryTriggerLog(player, objectName());
+			room->notifySkillInvoked(player, objectName());
 			room->setEmotion(player, "horse/"+objectName());
-			++damage.damage;
+			LogMessage log;
+			log.type = "#xiongshou";
+			log.from = damage.from;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(++damage.damage);
+			log.arg3 = objectName();
+			room->sendLog(log);
 			data = QVariant::fromValue(damage);
 		}
 		return false;
@@ -1805,9 +1813,10 @@ public:
 			if (card) {
 				room->setEmotion(player, "weapon/"+objectName());
 				room->notifySkillInvoked(player, objectName());
-				room->setPlayerCardLimitation(use.to.at(0), "use,response", "..", true);
+				room->setPlayerCardLimitation(use.to.at(0), "use,response", ".", true);
 				use.to.at(0)->addMark("god_axeArmorNullified-Clear");
 				use.to.at(0)->addEquipsNullified("Armor");
+				player->setFlags("god_axeArmorNullified");
 			}
         }
         return false;
@@ -1822,6 +1831,10 @@ public:
         events << EventPhaseChanging;
     }
 
+    virtual bool triggerable(const ServerPlayer *target) const{
+        return target && target->hasFlag("god_axeArmorNullified");
+    }
+
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
         if (event == EventPhaseChanging){
@@ -1829,7 +1842,7 @@ public:
 				return false;
 			foreach (ServerPlayer *to, room->getAlivePlayers()) {
 				for (int i = 0; i < to->getMark("god_axeArmorNullified-Clear"); i++) {
-					room->removePlayerCardLimitation(to, "use,response", "..$1");
+					room->removePlayerCardLimitation(to, "use,response", ".$1");
 					to->removeEquipsNullified("Armor");
 				}
 			}
@@ -1862,7 +1875,7 @@ public:
 		ServerPlayer *to = (ServerPlayer*)move.to;
 		if (player->askForSkillInvoke(this,to)){
 			room->setEmotion(player, "treasure/"+objectName());
-			const Card *card = room->askForCard(player, ".", "god_edict0:"+to->objectName(), data);
+			const Card *card = room->askForCard(player, ".", "god_edict0:"+to->objectName(), data, Card::MethodNone);
 			if (card) room->giveCard(player,to,card,objectName());
 			else if (to->getCardCount()>0){
 				card = room->askForExchange(to, objectName(), 1, 1, true, "god_edict1:"+player->objectName());
@@ -1891,7 +1904,7 @@ public:
     {
 		if (player->getPhase()==Player::Play&&player->askForSkillInvoke(this)) {
 			room->setEmotion(player, "treasure/"+objectName());
-			const Card *card = room->askForCard(player, ".", "god_headdress0:", data);
+			const Card *card = room->askForCard(player, ".", "god_headdress0:", data, Card::MethodNone);
 			if (card) player->addToPile(objectName(),card);
 			else player->drawCards(1,objectName());
         }
@@ -1907,14 +1920,18 @@ public:
         events << EventPhaseChanging;
     }
 
+    virtual bool triggerable(const ServerPlayer *target) const{
+        return target && !target->getPile("god_headdress").isEmpty();
+    }
+
     bool trigger(TriggerEvent event, Room *, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseChanging){
-			if (data.value<PhaseChangeStruct>().to != Player::NotActive || player->getPile("god_headdress").isEmpty())
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
 				return false;
-			DummyCard*dc = new DummyCard();
+			DummyCard*dc = new DummyCard;
 			dc->addSubcards(player->getPile("god_headdress"));
-			player->obtainCard(dc);
+			player->obtainCard(dc,false);
 			dc->deleteLater();
 		}
         return false;
@@ -1994,25 +2011,16 @@ void GodFlower::onEffect(const CardEffectStruct &effect) const{
 		if (effect.to->canSlash(p, NULL, false))
 			targets << p;
     }
-	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName()) && effect.to->getCardCount()>0) {
+	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName(),true,false,false,effect.from,this)
+		&& effect.to->getCardCount()>0) {
 		const Card *card = room->askForExchange(effect.to, objectName(), 2, 2, true, "@god_flower0:"+effect.from->objectName());
 		room->giveCard(effect.to, effect.from, card, objectName());
 	}
 }
 
 
-
-
-
-
-
-
-
-
-
-
 GodlailailaiPackage::GodlailailaiPackage()
-    : Package("godlailailai")
+    : Package("Godlailailai")
 {
     General *zhuyin = new General(this, "zhuyin", "qun", 4, true, true);
     zhuyin->addSkill(new Xiongshou);
@@ -2165,9 +2173,11 @@ GodlailailaiPackage::GodlailailaiPackage()
     skills << new GodDiagramSkill << new GodBladeSkill << new GodHalberdSkill << new GodHalberdsSkill
 		<< new GodHorseSkill << new GodQinSkill << new GodHatSkill << new GodHatBuff << new GodSwordSkill
 		<< new GodPaoSkill << new GodDoubleSwordSkill << new GodDeerSkill << new GodBowSkill << new GodAxeSkill
-		<< new GodAxeSkillBf << new GodEdictSkill << new GodHeaddressSkill << new GodHeaddressBf;
+		<< new GodAxeSkillBf << new GodEdictSkill << new GodHeaddressSkill << new GodHeaddressBf << new GodHalberdSkillBf;
     related_skills.insertMulti("god_hat", "#god_hat");
     related_skills.insertMulti("god_axe", "#god_axebf");
     related_skills.insertMulti("god_headdress", "#god_headdressbf");
+    related_skills.insertMulti("god_halberd", "#god_halberdbf");
 }
-ADD_PACKAGE(Godlailailai)
+
+ADD_PACKAGE(Godlailailai);

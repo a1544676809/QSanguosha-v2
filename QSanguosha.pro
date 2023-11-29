@@ -114,6 +114,7 @@ SOURCES += \
     src/package/assassins.cpp \
     src/package/bgm.cpp \
     src/package/boss.cpp \
+    src/package/godlailailai.cpp \
     src/package/fire.cpp \
     src/package/h-formation.cpp \
     src/package/h-momentum.cpp \
@@ -259,6 +260,7 @@ HEADERS += \
     src/package/assassins.h \
     src/package/bgm.h \
     src/package/boss.h \
+    src/package/godlailailai.h \
     src/package/fire.h \
     src/package/h-formation.h \
     src/package/h-momentum.h \

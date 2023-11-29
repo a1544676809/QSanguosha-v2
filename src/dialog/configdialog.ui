@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>494</width>
-    <height>534</height>
+    <width>490</width>
+    <height>530</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -342,8 +342,14 @@
        <x>10</x>
        <y>340</y>
        <width>441</width>
-       <height>91</height>
+       <height>110</height>
       </rect>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>50</width>
+       <height>30</height>
+      </size>
      </property>
      <property name="title">
       <string>Font setup</string>

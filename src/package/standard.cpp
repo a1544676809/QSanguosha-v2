@@ -110,7 +110,7 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
         CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
         exchangeMove.push_back(move1);
-		if (to->getEquip(location())){
+		if (to->getEquips(location()).length()>=to->getEquipArea(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
 				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), QString(), "change equip"));
 			exchangeMove.push_back(move2);
@@ -200,23 +200,21 @@ void GlobalEffect::onUse(Room *room, const CardUseStruct &card_use) const
 		log.to = sp;
 		log.arg = skill;
 		log.arg2 = objectName();
+		room->broadcastSkillInvoke(skill);
 		if (sp.length()==1){
 			if (sp[0]->hasSkill(skill)){
 				log.type = "#SkillAvoid";
 				room->sendLog(log);
-				room->broadcastSkillInvoke(skill);
                 room->notifySkillInvoked(sp[0], skill);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(skill);
 				if (p){
 					log.from = p;
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 					room->notifySkillInvoked(p, skill);
 				}else{
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 				}
 			}
 		}else{
@@ -224,14 +222,12 @@ void GlobalEffect::onUse(Room *room, const CardUseStruct &card_use) const
 			if (p){
 				log.from = p;
 				room->sendLog(log);
-				room->broadcastSkillInvoke(skill);
 				room->notifySkillInvoked(p, skill);
 			}else{
 				foreach (ServerPlayer *t, sp) {
 					log.from = t;
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 				}
 			}
 		}
@@ -299,23 +295,21 @@ void AOE::onUse(Room *room, const CardUseStruct &card_use) const
 		log.to = sp;
 		log.arg = skill;
 		log.arg2 = objectName();
+		room->broadcastSkillInvoke(skill);
 		if (sp.length()==1){
 			if (sp[0]->hasSkill(skill)){
 				log.type = "#SkillAvoid";
 				room->sendLog(log);
-				room->broadcastSkillInvoke(skill);
                 room->notifySkillInvoked(sp[0], skill);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(skill);
 				if (p){
 					log.from = p;
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 					room->notifySkillInvoked(p, skill);
 				}else{
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 				}
 			}
 		}else{
@@ -323,14 +317,12 @@ void AOE::onUse(Room *room, const CardUseStruct &card_use) const
 			if (p){
 				log.from = p;
 				room->sendLog(log);
-				room->broadcastSkillInvoke(skill);
 				room->notifySkillInvoked(p, skill);
 			}else{
 				foreach (ServerPlayer *t, sp) {
 					log.from = t;
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
-					room->broadcastSkillInvoke(skill);
 				}
 			}
 		}
