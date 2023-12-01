@@ -1736,7 +1736,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (player != move.from || player->getPhase() != Player::Play || move.from_places.contains(Player::PlaceHand))
+        if (player != move.from || player->getPhase() != Player::Play || !move.from_places.contains(Player::PlaceHand))
             return false;
 		int n = 0;
 		for (int i = 0; i < move.card_ids.length(); i++) {
@@ -1752,12 +1752,19 @@ public:
 		for (int i = 0; i < n; i++) {
 			if (dc->subcardsLength()<to->getCardCount()){
 				int id = room->askForCardChosen(player,to,"he",objectName(),false,Card::MethodDiscard,dc->getSubcards());
-				dc->addSubcard(id);
+				if (dc->getSubcards().contains(id))
+					foreach (int cid, to->handCards()) {
+						if (!dc->getSubcards().contains(cid)){
+							dc->addSubcard(cid);
+							break;
+						}
+					}
+				else
+					dc->addSubcard(id);
 			}
 		}
-		if (dc->subcardsLength()>0){
+		if (dc->subcardsLength()>0)
 			room->throwCard(dc,to,player);
-		}
         dc->deleteLater();
         return false;
     }
@@ -1875,7 +1882,8 @@ public:
 		ServerPlayer *to = (ServerPlayer*)move.to;
 		if (player->askForSkillInvoke(this,to)){
 			room->setEmotion(player, "treasure/"+objectName());
-			const Card *card = room->askForCard(player, ".", "god_edict0:"+to->objectName(), data, Card::MethodNone);
+			QVariant toData = QVariant::fromValue(to);
+			const Card *card = room->askForCard(player, "^GodEdict", "god_edict0:"+to->objectName(), toData, Card::MethodNone);
 			if (card) room->giveCard(player,to,card,objectName());
 			else if (to->getCardCount()>0){
 				card = room->askForExchange(to, objectName(), 1, 1, true, "god_edict1:"+player->objectName());
@@ -1904,7 +1912,7 @@ public:
     {
 		if (player->getPhase()==Player::Play&&player->askForSkillInvoke(this)) {
 			room->setEmotion(player, "treasure/"+objectName());
-			const Card *card = room->askForCard(player, ".", "god_headdress0:", data, Card::MethodNone);
+			const Card *card = room->askForCard(player, "^GodHeaddress", "god_headdress0:", data, Card::MethodNone);
 			if (card) player->addToPile(objectName(),card);
 			else player->drawCards(1,objectName());
         }

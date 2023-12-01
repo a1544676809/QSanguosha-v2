@@ -438,13 +438,13 @@ void Engine::addSkills(const QList<const Skill *> &all_skills)
             attack_range_skills << qobject_cast<const AttackRangeSkill *>(skill);
         else if (skill->inherits("ViewAsEquipSkill"))
             view_as_equip_skills << qobject_cast<const ViewAsEquipSkill *>(skill);
+		else if (skill->inherits("CardLimitSkill"))
+            card_limit_skills << qobject_cast<const CardLimitSkill *>(skill);
         else if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             if (trigger_skill && trigger_skill->isGlobal())
                 global_trigger_skills << trigger_skill;
         }
-        else if (skill->inherits("CardLimitSkill"))
-            card_limit_skills << qobject_cast<const CardLimitSkill *>(skill);
     }
 }
 
@@ -969,7 +969,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20231122";
+    return "20231222";
 }
 #endif
 

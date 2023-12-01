@@ -166,6 +166,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							|| (c->objectName() == "god_qin" && p->getGeneralName().endsWith("shenzhouyu"))
 							|| (c->objectName() == "god_pao" && p->getGeneralName().endsWith("shenlvmeng"))
 							|| (c->objectName() == "god_halberd" && p->getGeneralName().endsWith("shenlvbu"))
+							|| (c->objectName() == "god_double_sword" && p->getGeneralName().endsWith("shenliubei"))
+							|| (c->objectName() == "god_deer" && p->getGeneralName().endsWith("shenluxun"))
+							|| (c->objectName() == "god_bow" && p->getGeneralName().endsWith("shenganning"))
+							|| (c->objectName() == "god_axe" && p->getGeneralName().endsWith("shenzhangliao"))
+							|| (c->objectName() == "god_edict" && p->getGeneralName().endsWith("shencaopi"))
+							|| (c->objectName() == "god_headdress" && p->getGeneralName().endsWith("shenzhenji"))
 							|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
 							room->moveCardTo(c, NULL, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
 						}

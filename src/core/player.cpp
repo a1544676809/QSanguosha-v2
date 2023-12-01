@@ -539,7 +539,7 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
     return false;
 }
 
-bool Player::hasLordSkill(const Skill *skill, bool include_lose /* = false */) const
+bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
 {
     Q_ASSERT(skill != NULL);
     return hasLordSkill(skill->objectName(), include_lose);

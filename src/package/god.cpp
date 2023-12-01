@@ -4768,7 +4768,7 @@ GodPackage::GodPackage()
     related_skills.insertMulti("jieyingg", "#jieyingg-keep");
     related_skills.insertMulti("jieyingg", "#jieyingg-target");
 
-    General *shencaopi = new General(this, "shencaopi", "god", 6, true, true);
+    General *shencaopi = new General(this, "shencaopi", "god", 6);
     shencaopi->addSkill(new Chuyuan);
     shencaopi->addSkill(new ChuyuanKeep);
     shencaopi->addSkill(new Dengji);
@@ -4779,7 +4779,7 @@ GodPackage::GodPackage()
     shencaopi->addRelateSkill("olfangquan");
     related_skills.insertMulti("chuyuan", "#chuyuan-keep");
 
-    General *shenzhenji = new General(this, "shenzhenji", "god", 4, false, true);
+    General *shenzhenji = new General(this, "shenzhenji", "god", 4, false);
     shenzhenji->addSkill(new Shenfu);
     shenzhenji->addSkill(new Qixian);
 
