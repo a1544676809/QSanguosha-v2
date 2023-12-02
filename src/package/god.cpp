@@ -3451,7 +3451,7 @@ bool ShouliCard::targetFilter(const QList<const Player *> &targets, const Player
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         if (!user_string.isEmpty()) {
-            Card *card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
                 card->deleteLater();
                 card->addSubcards(subcards);
@@ -3473,7 +3473,7 @@ bool ShouliCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         if (!user_string.isEmpty()) {
-            Card *card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
                 card->deleteLater();
                 card->addSubcards(subcards);
@@ -3495,7 +3495,7 @@ bool ShouliCard::targetsFeasible(const QList<const Player *> &targets, const Pla
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         if (!user_string.isEmpty()) {
-            Card * card = Sanguosha->cloneCard(user_string.split("+").first(), Card::SuitToBeDecided, -1);
+            Card * card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
                 card->deleteLater();
                 card->addSubcards(subcards);

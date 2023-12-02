@@ -143,7 +143,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 Q_ASSERT(general != NULL);
                 if (general->getKingdoms().split("+").length() > 1)
                     room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom")); 
-				if (Sanguosha->getBanPackages().contains("godlailailai")){
+				if (Sanguosha->getBanPackages().contains("Godlailailai")){
                     if (general->getKingdom() == "god" && player->getGeneralName() != "anjiang"
                         && !player->getGeneralName().startsWith("boss_") && !room->getScenario())
                         room->setPlayerProperty(player, "kingdom", room->askForKingdom(player,"gamerule_god"));

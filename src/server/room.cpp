@@ -6113,7 +6113,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_KINGDOM);
 
-    QString kingdoms = QString(), new_reason = reason, chop = "_ChooseKingdom";
+    QString kingdoms = "", new_reason = reason, chop = "_ChooseKingdom";
     bool ends = reason.endsWith(chop);
     if (ends) {
         new_reason.chop(chop.length());
@@ -6123,25 +6123,20 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
 
     QStringList all = Sanguosha->getKingdoms();
     all.removeOne("god");
-	QStringList _all = kingdoms.isEmpty() ? all : kingdoms.split("+");
+	QStringList _all = (kingdoms.isEmpty()||kingdoms=="god") ? all : kingdoms.split("+");
     if (_all.isEmpty()) return "god";
 	else if (_all.length() == 1) return _all.first();
 
     QString result = ends ? _all.first() : "wei";
     AI *ai = player->getAI();
     if (ai) {
-        if (ends)
-            result = ai->askForChoice(reason, kingdoms, QVariant());
-        else if (reason.length() > 0)
-            result = ai->askForChoice(reason, all.join("+"), QVariant());
-        else
-            result = ai->askForKingdom();
+        if (ends) result = ai->askForChoice(reason, kingdoms, QVariant());
+        else if (!reason.isNull()) result = ai->askForChoice(reason, all.join("+"), QVariant());
+        else result = ai->askForKingdom();
     } else {
         JsonArray arg;
-        if (ends)
-            arg << kingdoms;
-        else
-            arg << all.join("+");
+        if (ends) arg << kingdoms;
+        else arg << all.join("+");
         if (doRequest(player, S_COMMAND_CHOOSE_KINGDOM, arg, true)) {
 			const QVariant &clientReply = player->getClientReply();
 			if (JsonUtils::isString(clientReply)){

@@ -967,11 +967,8 @@ QString Player::getKingdom() const
         QStringList kins = kingdom.split("+");
         QString kin = kins.first();
         if (kin == "god" && kins.length() > 1) {
-            foreach (QString king, kins) {
-                if (king == "god") continue;
-                kin = king;
-                break;
-            }
+            foreach (QString king, kins)
+                if (king != "god") return king;
         }
         return kin;
     }

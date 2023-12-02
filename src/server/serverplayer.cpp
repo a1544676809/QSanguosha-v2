@@ -742,7 +742,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 
     QVariant decisionData = QVariant::fromValue(QString("pindian:%1:%2:%3:%4:%5")
         .arg(reason)
-        .arg(this->objectName())
+        .arg(objectName())
         .arg(pindian_struct->from_card->getEffectiveId())
         .arg(target->objectName())
         .arg(pindian_struct->to_card->getEffectiveId()));

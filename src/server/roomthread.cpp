@@ -185,7 +185,7 @@ PhaseChangeStruct::PhaseChangeStruct()
 }
 
 CardUseStruct::CardUseStruct()
-    : card(NULL), from(NULL), m_isOwnerUse(true), m_addHistory(true), nullified_list(QStringList()), whocard(NULL), who(NULL),
+    : card(NULL), from(NULL), to(QList<ServerPlayer *>()), m_isOwnerUse(true), m_addHistory(true), nullified_list(QStringList()), whocard(NULL), who(NULL),
       no_respond_list(QStringList()), no_offset_list(QStringList())
 {
 }
@@ -278,11 +278,11 @@ bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
 void CardUseStruct::parse(const QString &str, Room *room)
 {
     QStringList words = str.split("->", QString::KeepEmptyParts);
-    Q_ASSERT(words.length() == 1 || words.length() == 2);
+    Q_ASSERT(words.length() > 0);
 
     card = Card::Parse(words.at(0));
 
-    if (words.length() == 2 && words.at(1).contains("sgs")){
+    if (words.length() > 1 && words.at(1).contains("sgs")){
         foreach(const QString &target_name, words.at(1).split("+"))
             to << room->findChild<ServerPlayer *>(target_name);
 	}

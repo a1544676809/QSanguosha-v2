@@ -95,7 +95,7 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
 
         thread->trigger(ChangeSlash, room, use.from, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
         use = data.value<CardUseStruct>();
-		if (use.from->getKingdom()=="god"&&use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("godlailailai")){
+		if (use.from->getKingdom()=="god"&&use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("Godlailailai")){
 			Card *gs = Sanguosha->cloneCard("_god_slash");
 			gs->setSkillName("_god_effect");
 			gs->addSubcard(use.card);

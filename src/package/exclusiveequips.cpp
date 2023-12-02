@@ -909,19 +909,20 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
 {
     QList<Card *> cards;
 
-    // spade
-    cards << new Hunduwanbi(Card::Spade, 1) << new Tianleiren(Card::Spade, 1) << new Feilunzhanyu(Card::Spade, 5)
-          << new Qiongshu(Card::Spade, 12);
-
-    // club
-    cards << new Shuibojian(Card::Club, 1) << new Tiejixuanyu(Card::Club, 5) << new Xishu(Card::Club, 12);
-
-    // heart
-    cards << new Hongduanqiang(Card::Heart, 1) << new Sichengliangyu(Card::Heart, 5) << new Jinshu(Card::Heart, 12);
-
-    // diamond
-    cards << new Liecuidao(Card::Diamond, 1) << new Piliche(Card::Diamond, 9) << new SecondPiliche(Card::Diamond, 9)
-          << new TenyearPiliche(Card::Diamond, 9);
+    cards << new Hunduwanbi(Card::Spade, 1)
+		<< new Tianleiren(Card::Spade, 1)
+		<< new Shuibojian(Card::Club, 1)
+		<< new Hongduanqiang(Card::Heart, 1)
+		<< new Liecuidao(Card::Diamond, 1)
+		<< new Feilunzhanyu(Card::Spade, 5)
+		<< new Tiejixuanyu(Card::Club, 5)
+		<< new Sichengliangyu(Card::Heart, 5)
+        << new Qiongshu(Card::Spade, 12)
+		<< new Xishu(Card::Club, 12)
+		<< new Jinshu(Card::Heart, 12)
+		<< new Piliche(Card::Diamond, 9)
+		<< new SecondPiliche(Card::Diamond, 9)
+        << new TenyearPiliche(Card::Diamond, 9);
 
     for (int i = 0; i < 10; i++) {
         ZhizheBasic *zhizhe = new ZhizheBasic(Card::NoSuit, 0);
