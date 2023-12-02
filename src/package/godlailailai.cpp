@@ -97,17 +97,16 @@ public:
         if (damage.from->getWeapon() && damage.to->hasSkill(objectName())) {
             room->broadcastSkillInvoke(objectName());
             room->notifySkillInvoked(damage.to, objectName());
-            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.to->objectName(), damage.from->objectName());
+            //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.to->objectName(), damage.from->objectName());
             LogMessage log;
             log.type = "#xiongshou";
-            log.from = damage.from;
-            log.to << damage.to;
+            log.from = damage.to;
             log.arg = QString::number(damage.damage);
             log.arg2 = QString::number(++damage.damage);
+            log.arg3 = objectName();
             room->sendLog(log);
             data = QVariant::fromValue(damage);
         }
-
         return false;
     }
 
@@ -1874,6 +1873,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+		if (room->getTag("FirstRound").toBool())
+			return false;
         ServerPlayer *cp = room->getCurrent();
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (!move.to || !cp || player == move.to || move.to_place != Player::PlaceHand || move.to == cp || move.to->getMark("god_edict-Clear")>0)

@@ -1097,11 +1097,14 @@ bool Room::notifyMoveFocus(ServerPlayer *player, CommandType command)
 
 bool Room::notifyMoveFocus(const QList<ServerPlayer *> &players, CommandType command, Countdown countdown)
 {
-    JsonArray arg;
+	JsonArray arg;
     JsonArray arg1;
-    int n = players.length();
-    for (int i = 0; i < n; ++i)
-        arg1 << players.value(i)->objectName();
+    for (int i = 0; i < players.length(); ++i){
+        ServerPlayer *p = players.at(i);
+		if (p->hasFlag("ignoreFocus"))
+			p->setFlags("-ignoreFocus");
+		else arg1 << p->objectName();
+	}
     arg << QVariant(arg1) << command << countdown.toVariant();
     return doBroadcastNotify(S_COMMAND_MOVE_FOCUS, arg);
 }
@@ -3486,8 +3489,7 @@ void Room::run()
         players.removeOne(lord);
         chooseGenerals(players);
     } else if (mode == "05_ol") {
-        QStringList jiang_list;
-        QStringList bing_list;
+        QStringList jiang_list, bing_list;
         jiang_list << "godlai_zhangji" << "godlai_fanchou" << "godlai_niufudongxie" << "godlai_dongyue" << "godlai_lijue" << "godlai_guosi";
         bing_list << "godlai_longxiang" << "godlai_huben" << "godlai_fengyao" << "godlai_baolve" << "godlai_feixiong_right" << "godlai_feixiong_right";
         foreach (ServerPlayer *player, m_players) {
@@ -3521,13 +3523,12 @@ void Room::run()
                 setPlayerProperty(player, "general", general);
             }
         }
-        QStringList list;
-        foreach (QString god, Sanguosha->getLimitedGeneralNames("god")) {
-			if (god.startsWith("shen")) list << god;
-		}
-        QStringList god_list;
+        QStringList list, god_list;
+        foreach (QString god, Sanguosha->getLimitedGeneralNames("god"))
+			if (god.contains("shen")) list << god;
         for (int i = 0; i < Config.value("fuck_god_spinbox", 3).toInt(); ++i) {
-            QString god = list.at(qrand()%list.length());
+            if (list.isEmpty()) continue;
+			QString god = list.at(qrand()%list.length());
             list.removeOne(god);
             god_list << god;
         }

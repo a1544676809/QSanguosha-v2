@@ -5570,7 +5570,9 @@ public:
             if (player->isAlive())
                 choices << "give=" + player->objectName();
             choices << "show";
+			p->setFlags("ignoreFocus");
             QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
+			p->setFlags("ignoreFocus");
             const Card *c = room->askForExchange(p, objectName(), 1, 1, true, "@huagui-card");
             hash[p] = c->getEffectiveId();
             if (choice.startsWith("give"))
