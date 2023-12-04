@@ -5189,7 +5189,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const Q
     else if (!card->isVirtualCard())
         card_ids << card->getEffectiveId();
     Q_ASSERT(!card_ids.isEmpty());
-    int length = getDrawPile().length();
+    int length = m_drawPile->length();
     if (n <= 0) n = (qrand() % length) + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
     if (n == 1) return moveCardTo(card, NULL, Player::DrawPile, forceMoveVisible);
@@ -5201,7 +5201,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QStrin
     Q_ASSERT(card_id >= 0);
     QList<int> card_ids;
     card_ids << card_id;
-    int length = getDrawPile().length();
+    int length = m_drawPile->length();
     if (n <= 0) n = (qrand() % length) + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
     if (n == 1) return moveCardTo(Sanguosha->getCard(card_id), NULL, Player::DrawPile, forceMoveVisible);
@@ -5212,7 +5212,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 {
     Q_ASSERT(!card_ids.isEmpty());
 	
-    int length = getDrawPile().length();
+    int length = m_drawPile->length();
     if (n <= 0) n = (qrand() % length) + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
     if (n == 1) {
@@ -5298,7 +5298,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 {
     Q_ASSERT(!card_ids.isEmpty());
 
-    if (getDrawPile().isEmpty()) {
+    if (m_drawPile->isEmpty()) {
         DummyCard *dummy = new DummyCard;
         while (!card_ids.isEmpty()) {
             int id = card_ids.at((qrand() % card_ids.length()));
@@ -5360,15 +5360,14 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 		foreach(int id, move.card_ids){
             clearCardTip(id);
             const Card *card = Sanguosha->getCard(id);
-			if (forceMoveVisible) card->setFlags("visible");
+			if (forceMoveVisible&&getTag("TurnLengthCount").toInt()>0) card->setFlags("visible");
 			else card->setFlags("-visible");
-			int length = getDrawPile().length();
+			int length = m_drawPile->length();
             int n = (qrand() % length) + 1;
             QList<int> ncards;
             if (n > 1) {
-                for (int m = 1; m < n; m++) {
+                for (int m = 1; m < n; m++)
                    ncards << m_drawPile->takeFirst();
-                }
             }
             m_drawPile->prepend(id);
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));

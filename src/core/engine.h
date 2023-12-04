@@ -118,6 +118,8 @@ public:
 
     void playSystemAudioEffect(const QString &name, bool superpose = true) const;
     void playAudioEffect(const QString &filename, bool superpose = true) const;
+    void setAudioType(const QString &general_name, const QString &filename, const QString &types);
+    int revisesAudioType(const QString &general_name, const QString &filename, int type) const;
     void playSkillAudioEffect(const QString &skill_name, int index, bool superpose = true) const;
 
     const ProhibitSkill *isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
@@ -161,6 +163,7 @@ private:
     QMap<QString, QString> modes;
     QMultiMap<QString, QString> related_skills;
     mutable QMap<QString, const CardPattern *> patterns;
+    QHash<QString, QHash<QString, QString> > audio_type;
 
     // special skills
     QList<const ProhibitSkill *> prohibit_skills;

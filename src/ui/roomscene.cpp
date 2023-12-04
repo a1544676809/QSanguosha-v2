@@ -453,9 +453,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         ClientPlayer *player = ClientInstance->getPlayer(arg[4].toString());
 
-        const Card *card = Sanguosha->findChild<const Card *>(skillName);
+        //const Card *card = Sanguosha->findChild<const Card *>(skillName);
 
-        if (player && !card) {
+        if (player) {// && !card
             QString general_name = player->getGeneralName();
 			const General *general = Sanguosha->getGeneral(general_name);
             if (general&&general->hasSkill(skillName)) {
@@ -491,7 +491,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
                     }
                 }
             }
-
+			type = Sanguosha->revisesAudioType(general_name,skillName,type);
+			
             if (player->getGeneral2()) {
                 general_name = player->getGeneral2Name();
 				const General *general = Sanguosha->getGeneral(general_name);
@@ -528,14 +529,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
 						}
 					}
                 }
+				type = Sanguosha->revisesAudioType(general_name,skillName,type);
             }
         }
         QString category;
-        if (JsonUtils::isBool(arg[2])) {
-            bool isMale = arg[2].toBool();
-            category = isMale ? "male" : "female";
-        } else if (JsonUtils::isString(arg[2]))
-            category = arg[2].toString();
+        if (JsonUtils::isBool(arg[2])) category = arg[2].toBool() ? "male" : "female";
+        else if (JsonUtils::isString(arg[2])) category = arg[2].toString();
 
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(skillName, category, type));
         break;

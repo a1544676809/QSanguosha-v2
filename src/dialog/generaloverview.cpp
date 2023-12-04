@@ -447,17 +447,15 @@ bool GeneralOverview::hasSkin(const QString &general_name)
 QString GeneralOverview::getIllustratorInfo(const QString &general_name)
 {
     int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-    QString suffix = (skin_index > 0) ? QString("_%1").arg(skin_index) : QString();
-    QString illustrator_text = Sanguosha->translate(QString("illustrator:%1%2").arg(general_name).arg(suffix));
-    if (!illustrator_text.startsWith("illustrator:"))
-        return illustrator_text;
-    else {
-        illustrator_text = Sanguosha->translate("illustrator:" + general_name);
-        if (!illustrator_text.startsWith("illustrator:"))
-            return illustrator_text;
-        else
-            return Sanguosha->translate("DefaultIllustrator");
-    }
+	if(skin_index > 0){
+		QString suffix = Sanguosha->translate(QString("illustrator:%1_%2").arg(general_name).arg(skin_index));
+		if (!suffix.startsWith("illustrator:")) return suffix;
+	}
+	
+	QString text = Sanguosha->translate("illustrator:" + general_name);
+	if (!text.startsWith("illustrator:")) return text;
+	
+	return Sanguosha->translate("DefaultIllustrator");
 }
 
 void GeneralOverview::addLines(const Skill *skill)

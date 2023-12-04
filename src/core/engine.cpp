@@ -1532,6 +1532,26 @@ void Engine::playAudioEffect(const QString &filename, bool superpose) const
 #endif
 }
 
+void Engine::setAudioType(const QString &general_name, const QString &filename, const QString &types)
+{
+    audio_type[filename][general_name] = types;
+}
+
+int Engine::revisesAudioType(const QString &general_name, const QString &filename, int type) const
+{
+    QHash<QString, QString> rats = audio_type[filename];
+	foreach (QString rat, rats.keys()) {
+		if (general_name.startsWith(rat)){
+			QStringList ras = rats.value(rat).split(",");
+			if (type<0||type>ras.length()){
+				return ras[qrand()%(ras.length()-1)].toInt();
+			}
+			return ras[type-1].toInt();
+		}
+	}
+	return type;
+}
+
 void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool superpose) const
 {
     const Skill *skill = skills.value(skill_name, NULL);
@@ -1572,8 +1592,7 @@ const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
     const Skill *skill = getSkill(skill_name);
     if (skill)
         return qobject_cast<const TriggerSkill *>(skill);
-    else
-        return NULL;
+    return NULL;
 }
 
 const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
