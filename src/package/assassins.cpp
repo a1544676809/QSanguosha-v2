@@ -1,9 +1,9 @@
 #include "assassins.h"
-#include "skill.h"
+//#include "skill.h"
 #include "standard.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "engine.h"
-#include "util.h"
+//#include "util.h"
 #include "room.h"
 #include "roomthread.h"
 

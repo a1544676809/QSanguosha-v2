@@ -1,9 +1,9 @@
 #ifndef JXTP2_H
 #define JXTP2_H
 
-#include "package.h"
-#include "card.h"
-#include "skill.h"
+//#include "package.h"
+//#include "card.h"
+//#include "skill.h"
 #include "sp4.h"
 
 class JXTP2Package : public Package

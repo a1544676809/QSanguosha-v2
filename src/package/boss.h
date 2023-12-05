@@ -2,9 +2,9 @@
 #define _BOSS_H
 
 #include "package.h"
-#include "card.h"
-#include "standard.h"
-#include "maneuvering.h"
+//#include "card.h"
+//#include "standard.h"
+//#include "maneuvering.h"
 
 class BossModePackage : public Package
 {

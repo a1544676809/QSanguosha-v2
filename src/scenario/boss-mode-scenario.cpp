@@ -1,12 +1,12 @@
 #include "boss-mode-scenario.h"
 #include "engine.h"
-#include "standard-skillcards.h"
-#include "clientplayer.h"
+//#include "standard-skillcards.h"
+//#include "clientplayer.h"
 #include "client.h"
-#include "carditem.h"
+//#include "carditem.h"
 #include "room.h"
 #include "roomthread.h"
-#include "util.h"
+//#include "util.h"
 
 class Silue : public PhaseChangeSkill
 {

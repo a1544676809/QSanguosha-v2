@@ -1,6 +1,6 @@
 %{
 
-#include "standard.h"
+//#include "standard.h"
 #include "maneuvering.h"
 
 %}

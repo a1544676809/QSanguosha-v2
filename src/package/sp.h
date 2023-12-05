@@ -1,8 +1,8 @@
 #ifndef _SP_H
 #define _SP_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 #include "wind.h"
 

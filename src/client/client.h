@@ -2,9 +2,9 @@
 #define _CLIENT_H
 
 #include "card.h"
-#include "skill.h"
+//#include "skill.h"
 #include "room-state.h"
-#include "protocol.h"
+//#include "protocol.h"
 
 class Recorder;
 class Replayer;

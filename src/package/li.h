@@ -1,9 +1,9 @@
 #ifndef LI_H
 #define LI_H
 
-#include "package.h"
-#include "card.h"
-#include "skill.h"
+//#include "package.h"
+//#include "card.h"
+//#include "skill.h"
 #include "wind.h"
 
 class LiPackage : public Package

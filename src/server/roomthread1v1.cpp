@@ -4,8 +4,8 @@
 #include "settings.h"
 #include "generalselector.h"
 #include "json.h"
-#include "package.h"
-#include "util.h"
+//#include "package.h"
+//#include "util.h"
 #include "roomthread.h"
 
 using namespace QSanProtocol;

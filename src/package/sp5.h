@@ -1,8 +1,8 @@
 #ifndef SP5_H
 #define SP5_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 
 class SP5Package : public Package

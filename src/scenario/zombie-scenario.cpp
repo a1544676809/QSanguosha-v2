@@ -1,14 +1,14 @@
 #include "zombie-scenario.h"
 #include "engine.h"
-#include "standard-skillcards.h"
-#include "clientplayer.h"
+//#include "standard-skillcards.h"
+//#include "clientplayer.h"
 #include "client.h"
-#include "carditem.h"
-#include "general.h"
+//#include "carditem.h"
+//#include "general.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "util.h"
+//#include "util.h"
 
 class ZombieRule : public ScenarioRule
 {

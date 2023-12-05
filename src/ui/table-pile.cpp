@@ -1,5 +1,5 @@
 #include "table-pile.h"
-#include "skin-bank.h"
+//#include "skin-bank.h"
 #include "pixmapanimation.h"
 #include "structs.h"
 #include "carditem.h"

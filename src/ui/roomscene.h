@@ -4,7 +4,7 @@
 //#include "photo.h"
 //#include "dashboard.h"
 //#include "table-pile.h"
-#include "card.h"
+//#include "card.h"
 #include "client.h"
 //#include "aux-skills.h"
 //#include "clientlogbox.h"

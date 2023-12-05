@@ -1,13 +1,13 @@
 #include "boss.h"
-#include "settings.h"
-#include "skill.h"
+//#include "settings.h"
+//#include "skill.h"
 #include "standard.h"
-#include "client.h"
-#include "clientplayer.h"
+//#include "client.h"
+//#include "clientplayer.h"
 #include "engine.h"
 #include "room.h"
 #include "roomthread.h"
-#include "wrapped-card.h"
+//#include "wrapped-card.h"
 
 class BossGuimei : public ProhibitSkill
 {

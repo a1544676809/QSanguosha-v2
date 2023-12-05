@@ -1,8 +1,8 @@
 #ifndef SP8_H
 #define SP8_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 
 class SP8Package : public Package

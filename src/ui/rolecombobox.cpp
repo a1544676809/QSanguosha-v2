@@ -1,5 +1,5 @@
 #include "rolecombobox.h"
-#include "photo.h"
+//#include "photo.h"
 #include "engine.h"
 #include "clientstruct.h"
 

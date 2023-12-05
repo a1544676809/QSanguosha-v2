@@ -1,7 +1,7 @@
 #ifndef _GUANDU_SCENARIO_H
 #define _GUANDU_SCENARIO_H
 
-#include "scenario.h"
+//#include "scenario.h"
 #include "card.h"
 #include "nostalgia.h"
 

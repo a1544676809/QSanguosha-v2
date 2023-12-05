@@ -1,8 +1,8 @@
 #include "general.h"
 #include "engine.h"
-#include "skill.h"
-#include "package.h"
-#include "client.h"
+//#include "skill.h"
+//#include "package.h"
+//#include "client.h"
 #include "clientstruct.h"
 #include "settings.h"
 

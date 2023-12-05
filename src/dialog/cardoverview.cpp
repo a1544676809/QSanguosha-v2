@@ -5,7 +5,7 @@
 #include "clientstruct.h"
 #include "client.h"
 #include "skin-bank.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 
 static CardOverview *Overview;
 

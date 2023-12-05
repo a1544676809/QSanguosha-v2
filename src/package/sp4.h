@@ -1,8 +1,8 @@
 #ifndef SP4_H
 #define SP4_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 
 class SP4Package : public Package

@@ -5,8 +5,8 @@
 #include "skin-bank.h"
 #include "clientstruct.h"
 #include "client.h"
-#include "clientplayer.h"
-#include "package.h"
+//#include "clientplayer.h"
+//#include "package.h"
 
 static QLayout *HLay(QWidget *left, QWidget *right)
 {

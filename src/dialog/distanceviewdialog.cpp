@@ -1,7 +1,7 @@
 #include "distanceviewdialog.h"
 
-#include "client.h"
-#include "clientplayer.h"
+//#include "client.h"
+//#include "clientplayer.h"
 #include "engine.h"
 #include "roomscene.h"
 

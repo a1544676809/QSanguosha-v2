@@ -1,7 +1,7 @@
 #ifndef _SPECIAL3V3_H
 #define _SPECIAL3V3_H
 
-#include "package.h"
+//#include "package.h"
 #include "card.h"
 #include "standard-equips.h"
 

@@ -2,12 +2,12 @@
 #define _GENERAL_CARD_CONTAINER_UI_H
 
 //#include "carditem.h"
-#include "player.h"
+//#include "player.h"
 //#include "qsan-selectable-item.h"
 //#include "skin-bank.h"
 //#include "timed-progressbar.h"
 #include "skin-bank.h"
-#include "util.h"
+//#include "util.h"
 #include "protocol.h"
 //#include "rolecombobox.h"
 

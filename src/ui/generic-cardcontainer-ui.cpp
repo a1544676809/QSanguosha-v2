@@ -1,7 +1,7 @@
 #include "generic-cardcontainer-ui.h"
 #include "engine.h"
 #include "standard.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "roomscene.h"
 #include "wrapped-card.h"
 #include "timed-progressbar.h"

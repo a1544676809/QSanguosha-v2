@@ -918,7 +918,7 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="139"/>
         <source>Due to the effect of [%1], %from %4 %2 as %3</source>
-        <translation>由于“%1”效果，%from 的 %2 视为 %3 %4</translation>
+        <translation>因“%1”效果，%from 的 %2 视为 %3 %4</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="141"/>

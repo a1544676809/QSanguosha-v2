@@ -1,7 +1,7 @@
 #include "generalselector.h"
 #include "engine.h"
-#include "serverplayer.h"
-#include "util.h"
+//#include "serverplayer.h"
+//#include "util.h"
 #include "room.h"
 
 static GeneralSelector *Selector;

@@ -1,13 +1,13 @@
 #include "card.h"
 #include "settings.h"
 #include "engine.h"
-#include "client.h"
+//#include "client.h"
 #include "room.h"
-#include "structs.h"
+//#include "structs.h"
 #include "lua-wrapper.h"
-#include "standard.h"
+//#include "standard.h"
 #include "clientplayer.h"
-#include "util.h"
+//#include "util.h"
 #include "roomthread.h"
 
 const int Card::S_UNKNOWN_CARD_ID = -1;

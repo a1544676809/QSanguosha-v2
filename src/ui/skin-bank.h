@@ -3,7 +3,7 @@
 
 #define QSAN_UI_LIBRARY_AVAILABLE
 
-#include "card.h"
+//#include "card.h"
 #include "qsanbutton.h"
 #include "util.h"
 

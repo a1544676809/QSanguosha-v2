@@ -2,7 +2,7 @@
 #define CHALLENGEDEVELOPER_H
 
 #include "scenario.h"
-#include "card.h"
+//#include "card.h"
 
 class ChallengeDeveloperScenario : public Scenario
 {

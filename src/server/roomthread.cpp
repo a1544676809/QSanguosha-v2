@@ -2,11 +2,11 @@
 #include "room.h"
 #include "engine.h"
 #include "gamerule.h"
-#include "scenario.h"
-#include "ai.h"
+//#include "scenario.h"
+//#include "ai.h"
 #include "json.h"
 #include "settings.h"
-#include "standard.h"
+//#include "standard.h"
 #include "exppattern.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE

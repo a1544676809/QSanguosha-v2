@@ -1,8 +1,8 @@
 #ifndef _YJCM2015_H
 #define _YJCM2015_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "wind.h"
 
 class HuaiyiCard : public SkillCard

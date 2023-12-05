@@ -1,9 +1,9 @@
 #ifndef YCZH2016_H
 #define YCZH2016_H
 
-#include "package.h"
+//#include "package.h"
 #include "card.h"
-#include "skill.h"
+//#include "skill.h"
 #include "wind.h"
 
 class YCZH2016Package : public Package

@@ -1,12 +1,12 @@
 #include "roleassigndialog.h"
 
-#include "general.h"
-#include "player.h"
-#include "client.h"
+//#include "general.h"
+//#include "player.h"
+//#include "client.h"
 #include "engine.h"
 #include "roomscene.h"
 #include "settings.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "clientstruct.h"
 
 using namespace QSanProtocol;

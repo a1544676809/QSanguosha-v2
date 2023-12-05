@@ -1,8 +1,8 @@
 #include "carditem.h"
 #include "engine.h"
-#include "skill.h"
-#include "clientplayer.h"
-#include "settings.h"
+//#include "skill.h"
+//#include "clientplayer.h"
+//#include "settings.h"
 #include "skin-bank.h"
 
 void CardItem::_initialize()

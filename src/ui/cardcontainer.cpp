@@ -1,5 +1,5 @@
 #include "cardcontainer.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "carditem.h"
 #include "engine.h"
 #include "client.h"

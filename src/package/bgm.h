@@ -1,8 +1,8 @@
 #ifndef _BGM_H
 #define _BGM_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 
 class BGMPackage : public Package

@@ -1,7 +1,7 @@
 #ifndef YITIANPACKAGE_H
 #define YITIANPACKAGE_H
 
-#include "package.h"
+//#include "package.h"
 #include "standard.h"
 
 class YitianPackage : public Package

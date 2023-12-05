@@ -1,7 +1,7 @@
 #ifndef ZOMBIE_MODE_H
 #define ZOMBIE_MODE_H
 
-#include "scenario.h"
+//#include "scenario.h"
 #include "nostalgia.h"
 #include "maneuvering.h"
 

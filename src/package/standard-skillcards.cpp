@@ -3,9 +3,9 @@
 #include "room.h"
 #include "clientplayer.h"
 #include "engine.h"
-#include "client.h"
+//#include "client.h"
 #include "json.h"
-#include "util.h"
+//#include "util.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
 

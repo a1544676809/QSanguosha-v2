@@ -1,8 +1,8 @@
 #include "godlailailai.h"
-#include "settings.h"
-#include "skill.h"
-#include "standard.h"
-#include "client.h"
+//#include "settings.h"
+//#include "skill.h"
+//#include "standard.h"
+//#include "client.h"
 #include "clientplayer.h"
 #include "engine.h"
 #include "room.h"
@@ -717,7 +717,7 @@ public:
 					room->broadcastSkillInvoke(objectName());
 					Slash *slash = new Slash(Card::NoSuit,0);
 					slash->setSkillName("_"+objectName());
-					if (p->canUse(slash,player,true))
+					if (p->canUse(slash,player,false))
 						room->useCard(CardUseStruct(slash, p, player));
 					slash->deleteLater();
 				}

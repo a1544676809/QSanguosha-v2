@@ -12,11 +12,11 @@
 #include "server.h"
 #include "generalselector.h"
 #include "json.h"
-#include "structs.h"
+//#include "structs.h"
 #include "miniscenarios.h"
 #include "lua.hpp"
 #include "exppattern.h"
-#include "util.h"
+//#include "util.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
 #include "clientstruct.h"
@@ -5543,26 +5543,24 @@ void Room::broadcastSkillInvoke(const QString &skill_name, const QString &catego
 
 void Room::broadcastSkillInvoke(const QString &skill_name, ServerPlayer *player)
 {
-    if (!player)
-        player = findPlayerBySkillName(skill_name);
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT;
     args << skill_name;
     args << true;
     args << -1;
+    if (!player) player = findPlayerBySkillName(skill_name);
     args << (player != NULL ? player->objectName() : QString());
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 }
 
 void Room::broadcastSkillInvoke(const QString &skill_name, int type, ServerPlayer *player)
 {
-    if (!player)
-        player = findPlayerBySkillName(skill_name);
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT;
     args << skill_name;
     args << true;
     args << type;
+    if (!player) player = findPlayerBySkillName(skill_name);
     args << (player != NULL ? player->objectName() : QString());
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 }

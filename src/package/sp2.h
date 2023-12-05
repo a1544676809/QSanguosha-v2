@@ -3,9 +3,9 @@
 
 #include "package.h"
 #include "card.h"
-#include "skill.h"
-#include "standard.h"
-#include "wind.h"
+//#include "skill.h"
+//#include "standard.h"
+//#include "wind.h"
 
 class SP2Package : public Package
 {

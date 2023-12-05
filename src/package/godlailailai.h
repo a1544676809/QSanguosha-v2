@@ -1,9 +1,9 @@
 #ifndef _BOSS_H
 #define _BOSS_H
 
-#include "package.h"
-#include "card.h"
-#include "standard.h"
+//#include "package.h"
+//#include "card.h"
+//#include "standard.h"
 #include "maneuvering.h"
 
 class KuangxiCard: public SkillCard {

@@ -1,8 +1,8 @@
 #ifndef _STANDARD_H
 #define _STANDARD_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class StandardPackage : public Package

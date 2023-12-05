@@ -1,5 +1,5 @@
 #include "structs.h"
-#include "protocol.h"
+//#include "protocol.h"
 #include "json.h"
 
 bool CardsMoveStruct::tryParse(const QVariant &arg)

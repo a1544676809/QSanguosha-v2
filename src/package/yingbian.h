@@ -1,10 +1,10 @@
 #ifndef YINGBIAN_H
 #define YINGBIAN_H
 
-#include "package.h"
-#include "card.h"
-#include "skill.h"
-#include "standard.h"
+//#include "package.h"
+//#include "card.h"
+//#include "skill.h"
+//#include "standard.h"
 #include "maneuvering.h"
 
 class YingbianPackage : public Package

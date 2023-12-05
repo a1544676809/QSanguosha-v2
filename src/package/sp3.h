@@ -1,8 +1,8 @@
 #ifndef SP3_H
 #define SP3_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 #include "wind.h"
 

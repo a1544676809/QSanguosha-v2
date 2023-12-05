@@ -1,8 +1,8 @@
 #ifndef _WIND_H
 #define _WIND_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class HuangtianCard : public SkillCard

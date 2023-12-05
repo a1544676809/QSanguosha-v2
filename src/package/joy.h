@@ -1,7 +1,7 @@
 #ifndef JOYPACKAGE_H
 #define JOYPACKAGE_H
 
-#include "package.h"
+//#include "package.h"
 #include "standard.h"
 
 class JoyPackage : public Package

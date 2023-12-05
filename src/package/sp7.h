@@ -3,7 +3,7 @@
 
 #include "package.h"
 #include "card.h"
-#include "standard.h"
+//#include "standard.h"
 
 class SP7Package : public Package
 {

@@ -1,13 +1,13 @@
 #include "exclusiveequips.h"
-#include "client.h"
+//#include "client.h"
 #include "engine.h"
-#include "general.h"
+//#include "general.h"
 #include "clientplayer.h"
 #include "room.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
 #include "yjcm2013.h"
-#include "yingbian.h"
+//#include "yingbian.h"
 
 class HongduanqiangSkill : public WeaponSkill
 {

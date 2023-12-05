@@ -2,7 +2,7 @@
 #define _FANCHENG_SCENARIO_H
 
 #include "scenario.h"
-#include "card.h"
+//#include "card.h"
 
 class FanchengScenario : public Scenario
 {

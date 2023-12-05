@@ -1,8 +1,8 @@
 #ifndef _SPECIAL1V1_H
 #define _SPECIAL1V1_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "standard.h"
 
 class XiechanCard : public SkillCard

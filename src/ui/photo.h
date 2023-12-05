@@ -2,7 +2,7 @@
 #define _PHOTO_H
 
 //#include "qsan-selectable-item.h"
-#include "player.h"
+//#include "player.h"
 //#include "carditem.h"
 //#include "protocol.h"
 

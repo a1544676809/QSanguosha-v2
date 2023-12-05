@@ -1,7 +1,7 @@
 #ifndef YINHU_H
 #define YINHU_H
 
-#include "package.h"
+//#include "package.h"
 #include "standard.h"
 
 class YinhuPackage : public Package

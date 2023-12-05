@@ -1,9 +1,9 @@
 #ifndef MOBILEJXTP_H
 #define MOBILEJXTP_H
 
-#include "package.h"
-#include "card.h"
-#include "skill.h"
+//#include "package.h"
+//#include "card.h"
+//#include "skill.h"
 #include "wind.h"
 
 class MobileJXTPPackage : public Package

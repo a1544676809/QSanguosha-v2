@@ -1,10 +1,10 @@
 #include "playercarddialog.h"
-#include "carditem.h"
-#include "standard.h"
+//#include "carditem.h"
+//#include "standard.h"
 #include "engine.h"
 #include "client.h"
 #include "wrapped-card.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "skin-bank.h"
 
 QList<int> PlayerCardDialog::dummy_list;

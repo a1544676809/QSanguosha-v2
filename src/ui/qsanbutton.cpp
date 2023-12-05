@@ -1,6 +1,6 @@
 #include "qsanbutton.h"
-#include "clientplayer.h"
-#include "skin-bank.h"
+//#include "clientplayer.h"
+//#include "skin-bank.h"
 #include "engine.h"
 #include "roomscene.h"
 

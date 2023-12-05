@@ -1,9 +1,9 @@
 #include "couple-scenario.h"
-#include "skill.h"
+//#include "skill.h"
 #include "engine.h"
 #include "room.h"
 #include "roomthread.h"
-#include "util.h"
+//#include "util.h"
 
 class CoupleScenarioRule : public ScenarioRule
 {

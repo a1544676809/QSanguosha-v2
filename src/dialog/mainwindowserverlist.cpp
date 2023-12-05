@@ -5,9 +5,9 @@
 #include "engine.h"
 #include "dialogslsettings.h"
 #include "defines.h"
-#include "protocol.h"
+//#include "protocol.h"
 #include "connectiondialog.h"
-#include "package.h"
+//#include "package.h"
 
 #include <QByteArrayList>
 

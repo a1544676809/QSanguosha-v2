@@ -1,11 +1,11 @@
 #include "wisdom.h"
-#include "skill.h"
-#include "client.h"
+//#include "skill.h"
+//#include "client.h"
 #include "engine.h"
 #include "settings.h"
 #include "room.h"
 #include "maneuvering.h"
-#include "general.h"
+//#include "general.h"
 #include "roomthread.h"
 
 JuaoCard::JuaoCard()

@@ -21,7 +21,7 @@
 #include "banipdialog.h"
 #include "server.h"
 #include "room.h"
-#include "serverplayer.h"
+//#include "serverplayer.h"
 #include "settings.h"
 
 BanIpDialog::BanIpDialog(QWidget *parent, Server *server)

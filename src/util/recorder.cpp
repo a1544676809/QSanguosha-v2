@@ -1,5 +1,5 @@
 ﻿#include "recorder.h"
-#include "client.h"
+//#include "client.h"
 #include "serverplayer.h"
 
 using namespace QSanProtocol;

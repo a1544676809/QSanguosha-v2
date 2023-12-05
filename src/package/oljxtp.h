@@ -1,9 +1,9 @@
 #ifndef OLJXTP_H
 #define OLJXTP_H
 
-#include "package.h"
-#include "card.h"
-#include "skill.h"
+//#include "package.h"
+//#include "card.h"
+//#include "skill.h"
 #include "jxtp.h"
 #include "standard-skillcards.h"
 #include "mountain.h"

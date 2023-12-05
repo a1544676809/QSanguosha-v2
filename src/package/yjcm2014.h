@@ -1,8 +1,8 @@
 #ifndef _YJCM2014_H
 #define _YJCM2014_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class DingpinCard : public SkillCard

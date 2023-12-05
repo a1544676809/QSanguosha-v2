@@ -3,7 +3,7 @@
 
 #include "package.h"
 #include "card.h"
-#include "skill.h"
+//#include "skill.h"
 
 class JXTPPackage : public Package
 {

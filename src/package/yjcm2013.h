@@ -1,8 +1,8 @@
 #ifndef _YJCM2013_H
 #define _YJCM2013_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class YJCM2013Package : public Package

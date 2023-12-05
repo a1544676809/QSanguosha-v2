@@ -1,8 +1,8 @@
 #ifndef _GOD_H
 #define _GOD_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class GodPackage : public Package

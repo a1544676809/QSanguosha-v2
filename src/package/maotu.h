@@ -1,7 +1,7 @@
 #ifndef MAOTU_H
 #define MAOTU_H
 
-#include "package.h"
+//#include "package.h"
 #include "standard.h"
 
 class MaotuPackage : public Package

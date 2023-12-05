@@ -1,8 +1,8 @@
 #ifndef _YJCM2012_H
 #define _YJCM2012_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "wind.h"
 
 class YJCM2012Package : public Package

@@ -1,7 +1,7 @@
 #include "clientstruct.h"
 #include "engine.h"
 #include "settings.h"
-#include "package.h"
+//#include "package.h"
 
 ServerInfoStruct ServerInfo;
 

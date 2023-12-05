@@ -1,12 +1,12 @@
 #include "roomthread3v3.h"
 #include "room.h"
 #include "engine.h"
-#include "ai.h"
-#include "lua.hpp"
+//#include "ai.h"
+//#include "lua.hpp"
 #include "settings.h"
 #include "generalselector.h"
 #include "json.h"
-#include "util.h"
+//#include "util.h"
 #include "roomthread.h"
 
 using namespace QSanProtocol;
