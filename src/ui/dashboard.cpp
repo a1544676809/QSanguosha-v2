@@ -65,6 +65,7 @@ void Dashboard::hideControlButtons()
     m_btnReverseSelection->hide();
     m_btnSortHandcard->hide();
     m_btnShefu->hide();
+    m_btnRenPile->hide();
 }
 
 void Dashboard::showControlButtons()
@@ -578,6 +579,7 @@ void Dashboard::_createExtraButtons()
     m_btnNoNullification = new QSanButton("handcard", "nullification", this);
     m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
     m_btnShefu = new QSanButton("handcard", "shefu", this);
+    m_btnRenPile = new QSanButton("handcard", "ren_pile", this);
     // @todo: auto hide.
     qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height = -m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);
@@ -587,13 +589,17 @@ void Dashboard::_createExtraButtons()
     m_btnNoNullification->setPos(pos, height);
     pos += m_btnNoNullification->boundingRect().right();
     m_btnShefu->setPos(pos, height);
+    pos += m_btnShefu->boundingRect().right();
+    m_btnRenPile->setPos(pos, height);
 
     m_btnNoNullification->hide();
     m_btnShefu->hide();
+    m_btnRenPile->hide();
     connect(m_btnReverseSelection, SIGNAL(clicked()), this, SLOT(reverseSelection()));
     connect(m_btnSortHandcard, SIGNAL(clicked()), this, SLOT(sortCards()));
     connect(m_btnNoNullification, SIGNAL(clicked()), this, SLOT(cancelNullification()));
     connect(m_btnShefu, SIGNAL(clicked()), this, SLOT(setShefuState()));
+    connect(m_btnRenPile, SIGNAL(clicked()), this, SLOT(setRenPileState()));
 }
 
 void Dashboard::skillButtonActivated()
@@ -1058,6 +1064,29 @@ void Dashboard::changeShefuState()
     QAction *action = qobject_cast<QAction *>(sender());
     Q_ASSERT(action);
     RoomSceneInstance->m_ShefuAskState = (RoomScene::ShefuAskState)(action->data().toInt());
+}
+
+void Dashboard::setRenPileState()
+{
+    QMenu *menu = _m_renpile_menu;/*
+    menu->clear();
+    menu->setTitle("ÈÊ");
+	bool has = false;
+    foreach (QVariant qv, Self->tag["ren_pile"].toList()) {
+        const Card *c = Sanguosha->getCard(qv.toInt());
+        QAction *action = menu->addAction(c->getLogName());
+		action->setData((int)qv.toInt());
+		connect(action, SIGNAL(triggered()), this, SLOT(changeShefuState()));
+		has = true;
+    }
+	if (!has){
+        QAction *action = menu->addAction("¿Õ");
+		action->setData((int)-1);
+		connect(action, SIGNAL(triggered()), this, SLOT(changeShefuState()));
+	}*/
+	
+    QPointF posf = QCursor::pos();
+    menu->popup(QPoint(posf.x(), posf.y()));
 }
 
 void Dashboard::disableAllCards()

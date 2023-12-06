@@ -148,6 +148,7 @@ public slots:
     void reverseSelection();
     void cancelNullification();
     void setShefuState();
+    void setRenPileState();
     void skillButtonActivated();
     void skillButtonDeactivated();
     void selectAll();
@@ -223,6 +224,7 @@ protected:
     QSanButton *m_btnSortHandcard;
     QSanButton *m_btnNoNullification;
     QSanButton *m_btnShefu;
+    QSanButton *m_btnRenPile;
     QGraphicsPixmapItem *_m_leftFrame, *_m_middleFrame, *_m_rightFrame;
     // we can not draw bg directly _m_rightFrame because then it will always be
     // under avatar (since it's avatar's parent).
@@ -270,6 +272,7 @@ protected:
 
     QMenu *_m_sort_menu;
     QMenu *_m_shefu_menu;
+    QMenu *_m_renpile_menu;
 
     int m_middleFrameAndRightFrameHeightDiff;
 protected slots:

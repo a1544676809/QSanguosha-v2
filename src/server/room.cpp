@@ -166,8 +166,7 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
 QList<ServerPlayer *> Room::getOtherPlayers(ServerPlayer *except, bool include_dead) const
 {
     QList<ServerPlayer *> other_players = getAllPlayers(include_dead);	
-    if (except && other_players.contains(except))
-        other_players.removeOne(except);
+    if (except) other_players.removeOne(except);
     return other_players;
 }
 
@@ -216,10 +215,7 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
         }
 
         if (player->isAlive()) {
-            if (player->getHp() > 0) {
-                thread->trigger(AskForPeachesDone, this, player, dying_data);
-                setPlayerFlag(player, "-Global_Dying");
-            } else {
+            if (player->getHp() < 1){
                 LogMessage log;
                 log.type = "#AskForPeaches";
                 log.from = player;
@@ -236,14 +232,11 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
                     thread->trigger(AskForPeaches, this, saver, dying_data);
                     setPlayerProperty(saver, "currentdying", cd);
                 }
-                thread->trigger(AskForPeachesDone, this, player, dying_data);
-
-                setPlayerFlag(player, "-Global_Dying");
             }
+            thread->trigger(AskForPeachesDone, this, player, dying_data);
         }
-    } else {
-        setPlayerFlag(player, "-Global_Dying");
     }
+    setPlayerFlag(player, "-Global_Dying");
 
     currentdying = getTag("CurrentDying").toStringList();
     currentdying.removeOne(player->objectName());

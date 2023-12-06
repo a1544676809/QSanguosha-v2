@@ -1543,9 +1543,8 @@ int Engine::revisesAudioType(const QString &general_name, const QString &filenam
 	foreach (QString rat, rats.keys()) {
 		if (general_name.startsWith(rat)){
 			QStringList ras = rats.value(rat).split(",");
-			if (type<0||type>ras.length()){
-				return ras[qrand()%(ras.length()-1)].toInt();
-			}
+			if (type<0||type>ras.length())
+				return ras[qrand()%ras.length()].toInt();
 			return ras[type-1].toInt();
 		}
 	}

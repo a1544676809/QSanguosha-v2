@@ -409,13 +409,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->setPlayerMark(p, "drank", 0);
 				}
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-Clear"))
-                        room->setPlayerMark(p, mark, 0);
-                    else if (mark.endsWith("-PlayClear"))
-                        room->setPlayerMark(p, mark, 0);
-                    else if (current == p && mark.endsWith("-SelfClear"))
-                        room->setPlayerMark(p, mark, 0);
-                    else if (current == p && mark.endsWith("-SelfPlayClear"))
+                    if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
+						||(current == p && (mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
                 foreach (const Card *c, p->getHandcards() + p->getEquips()) {
@@ -432,23 +427,29 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
                 }
             }
+			QStringList skilllist = player->tag["god_speelSkills"].toStringList();
+			if (!skilllist.isEmpty()){
+				player->tag.remove("god_speelSkills");
+				foreach (QString sk, skilllist){
+					room->removePlayerMark(player,"Qingcheng"+sk);
+					room->removePlayerMark(player,"&god_speel+:+"+sk);
+				}
+			}
 			player->tag.remove("Suijiyingbian");
-            QStringList skilllist = player->property("OneTurnSkill").toStringList();
+            skilllist = player->property("OneTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
                 room->setPlayerProperty(player, "OneTurnSkill", QVariant());
                 QStringList lose;
                 foreach (QString str, skilllist) {
                     QString st = "OneTurnSkill_" + str;
                     foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
-                        if (player->hasSkill(strr, true))
-                            lose << "-" + strr;
+                        if (player->hasSkill(strr, true)) lose << "-" + strr;
                     }
                     room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
             }
-
             if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()) {
                 room->removeTag("Global_ExtraTurn" + player->objectName());
                 room->setPlayerMark(player, "@extra_turn", 0);
@@ -464,9 +465,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         QString phase = QString::number(int(change.from));
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-" + phase + "Clear"))
-                    room->setPlayerMark(p, mark, 0);
-                else if (current == p && mark.endsWith("-Self" + phase + "Clear"))
+                if (mark.endsWith("-"+phase+"Clear")||(current == p && mark.endsWith("-Self"+phase+"Clear")))
                     room->setPlayerMark(p, mark, 0);
 				if (change.from == Player::Play && mark.endsWith("-PlayClear"))
 					room->setPlayerMark(p, mark, 0);

@@ -2027,6 +2027,31 @@ void GodFlower::onEffect(const CardEffectStruct &effect) const{
 	}
 }
 
+GodSpeel::GodSpeel(Suit suit, int number)
+    : SingleTargetTrick(suit, number)
+{
+    setObjectName("god_speel");
+}
+
+bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
+    return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+}
+
+void GodSpeel::onEffect(const CardEffectStruct &effect) const{
+	QStringList sks;
+    Room *room = effect.to->getRoom();
+    foreach(const Skill *skill, effect.to->getVisibleSkillList())
+        if (!skill->isAttachedLordSkill()) sks << skill->objectName();
+	if (sks.isEmpty()) return;
+	QString sk = sks.at(qrand() % sks.length());
+    QStringList skills = effect.to->tag["god_speelSkills"].toStringList();
+	if (!skills.contains(sk)){
+		skills << sk;
+		effect.to->tag["god_speelSkills"] = QVariant::fromValue(skills);
+		room->addPlayerMark(effect.to,"Qingcheng"+sk);
+		room->setPlayerMark(effect.to,"&god_speel+:+"+sk,1);
+	}
+}
 
 GodlailailaiPackage::GodlailailaiPackage()
     : Package("Godlailailai")
@@ -2174,7 +2199,9 @@ GodlailailaiPackage::GodlailailaiPackage()
           << new GodNihilo(Card::Heart, 9)
           << new GodNihilo(Card::Heart, 11)
           << new GodFlower(Card::Club, 12)
-          << new GodFlower(Card::Club, 13);
+          << new GodFlower(Card::Club, 13)
+          << new GodSpeel(Card::Diamond, 7)
+          << new GodSpeel(Card::Club, 5);
 
     foreach (Card *card, cards)
         card->setParent(this);
