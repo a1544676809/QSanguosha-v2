@@ -1226,6 +1226,7 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 				return jink;
 		} else {
             Card *jinks = Sanguosha->cloneCard("jink");
+			jinks->deleteLater();
             for (int i=effect.offset_num;i>0;i--) {
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
 				const Card *jink = askForUseCard(effect.to,"jink",prompt,-1,Card::MethodUse,true,effect.from,effect.card);
@@ -1234,7 +1235,6 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 					if (i==1) return jinks;
 				}else break;
             }
-			delete jinks;
         }
 	}
 	return NULL;

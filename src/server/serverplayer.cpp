@@ -62,7 +62,7 @@ ServerPlayer *ServerPlayer::getOnsoleOwner() const
 
 void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
 {
-    room->broadcastSkillInvoke(card_name, isMale(), -1);
+    room->broadcastSkillInvoke(card_name, !isFemale(), -1);
 }
 
 void ServerPlayer::broadcastSkillInvoke(const Card *card) const
@@ -75,24 +75,26 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
         if (index == 0) return;
 
         if ((index == -1 && skill->getSources().isEmpty()) || index == -2) {
-            if (card->getCommonEffectName().isNull())
+            skill_name = card->getCommonEffectName();
+			if (skill_name.isNull())
                 broadcastSkillInvoke(card->objectName());
             else
-                room->broadcastSkillInvoke(card->getCommonEffectName(), "common");
+                room->broadcastSkillInvoke(skill_name, "common");
         } else {
             ServerPlayer *player = room->findChild<ServerPlayer *>(objectName());
             if (player)
-                player->peiyin(skill_name, index);
+                room->broadcastSkillInvoke(skill_name, index, player);
             else
                 room->broadcastSkillInvoke(skill_name, index);
         }
     } else {
-        if (card->getCommonEffectName().isNull()){
+		QString common = card->getCommonEffectName();
+        if (common.isNull()){
 			if (skill_name!="suijiyingbian")
 				skill_name = card->objectName();
 			broadcastSkillInvoke(skill_name);
 		} else
-            room->broadcastSkillInvoke(card->getCommonEffectName(), "common");
+            room->broadcastSkillInvoke(common, "common");
     }
 }
 
