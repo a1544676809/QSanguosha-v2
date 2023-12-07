@@ -23,29 +23,42 @@ public:
     {
     }
 
-    bool isEnabledAtPlay(const Player *) const
+    bool isEnabledAtPlay(const Player *player) const
     {
-        return false;
+		return !player->hasFlag("CurrentPlayer");
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        if (player->getPhase() != Player::NotActive || player->hasFlag("Global_AocaiFailed")) return false;
+        if (player->hasFlag("CurrentPlayer") || player->hasFlag("Global_AocaiFailed")) return false;/*
         if (pattern.contains("slash") || pattern.contains("Slash"))
             return Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
         else if (pattern == "peach")
             return player->getMark("Global_PreventPeach") == 0;
         else if (pattern.contains("analeptic"))
-            return true;
+            return true;*/
+		if (pattern=="@@aocai") return true;
+		foreach (QString cn, pattern.split("+")) {
+			Card *c = Sanguosha->cloneCard(cn);
+			if (c){
+				c->deleteLater();
+				if (c->getTypeId()==1)
+					return true;
+			}
+		}
         return false;
     }
 
     const Card *viewAs() const
     {
-        AocaiCard *aocai_card = new AocaiCard;
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-        if (pattern == "peach+analeptic" && Self->getMark("Global_PreventPeach") > 0)
-            pattern = "analeptic";
+		if (pattern=="@@aocai"){
+			int id = Self->getMark("aocaiId");
+			return Sanguosha->getCard(id);
+		}
+        AocaiCard *aocai_card = new AocaiCard;
+		/*if (pattern == "peach+analeptic" && Self->getMark("Global_PreventPeach") > 0)
+            pattern = "analeptic";*/
         aocai_card->setUserString(pattern);
         return aocai_card;
     }
@@ -56,14 +69,14 @@ class Aocai : public TriggerSkill
 public:
     Aocai() : TriggerSkill("aocai")
     {
-        events << CardAsked;
+        //events << CardAsked;
         view_as_skill = new AocaiViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         QString pattern = data.toStringList().first();
-        if (player->getPhase() == Player::NotActive
+        if (player!=room->getCurrent()
             && (pattern.contains("slash") || pattern.contains("Slash") || pattern == "jink")
             && room->askForSkillInvoke(player, objectName(), data)) {
             QList<int> ids = room->getNCards(2, false);
@@ -110,10 +123,7 @@ public:
             room->clearAG(player);
         }
 
-        QList<int> &drawPile = room->getDrawPile();
-        for (int i = ids.length() - 1; i >= 0; i--)
-            drawPile.prepend(ids.at(i));
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_UPDATE_PILE, QVariant(drawPile.length()));
+		room->returnToTopDrawPile(ids);
         if (result == -1)
             room->setPlayerFlag(player, "Global_AocaiFailed");
         else {
@@ -127,7 +137,6 @@ public:
         return result;
     }
 };
-
 
 AocaiCard::AocaiCard()
 {
@@ -155,7 +164,9 @@ bool AocaiCard::targetFixed() const
 bool AocaiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     const Card *card = NULL;
-    if (!user_string.isEmpty())
+    if (user_string.isEmpty())
+		return true;
+	else
         card = Sanguosha->cloneCard(user_string.split("+").first());
     return card && card->targetsFeasible(targets, Self);
 }
@@ -165,14 +176,23 @@ const Card *AocaiCard::validateInResponse(ServerPlayer *user) const
     Room *room = user->getRoom();
     QList<int> ids = room->getNCards(2, false);
     QStringList names = user_string.split("+");
-    if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
+    //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 
     QList<int> enabled, disabled;
     foreach (int id, ids) {
-        if (names.contains(Sanguosha->getCard(id)->objectName()))
-            enabled << id;
-        else
-            disabled << id;
+        const Card*c = Sanguosha->getCard(id);
+		if (user->isCardLimited(c,Card::MethodResponse)){
+			disabled << id;
+			continue;
+		}
+		foreach (QString cn, names) {
+			if (c->objectName().endsWith(cn)){
+				enabled << id;
+				break;
+			}
+		}
+		if (enabled.contains(id)) continue;
+		disabled << id;
     }
 
     LogMessage log;
@@ -188,27 +208,44 @@ const Card *AocaiCard::validateInResponse(ServerPlayer *user) const
 const Card *AocaiCard::validate(CardUseStruct &cardUse) const
 {
     cardUse.m_isOwnerUse = false;
-    ServerPlayer *user = cardUse.from;
-    Room *room = user->getRoom();
+    Room *room = cardUse.from->getRoom();
     QList<int> ids = room->getNCards(2, false);
     QStringList names = user_string.split("+");
-    if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
+    //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 
     QList<int> enabled, disabled;
     foreach (int id, ids) {
-        if (names.contains(Sanguosha->getCard(id)->objectName()))
-            enabled << id;
-        else
-            disabled << id;
+        const Card*c = Sanguosha->getCard(id);
+		if (cardUse.from->isLocked(c)){
+			disabled << id;
+			continue;
+		}
+		foreach (QString cn, names) {
+			if (user_string.isEmpty()){
+				if (c->getTypeId()==1&&c->isAvailable(cardUse.from)){
+					enabled << id;
+					break;
+				}
+			}else if (c->objectName().endsWith(cn)){
+				enabled << id;
+				break;
+			}
+		}
+		if (enabled.contains(id)) continue;
+		disabled << id;
     }
 
     LogMessage log;
     log.type = "#InvokeSkill";
-    log.from = user;
+    log.from = cardUse.from;
     log.arg = "aocai";
     room->sendLog(log);
-
-    int id = Aocai::view(room, user, ids, enabled, disabled);
+    int id = Aocai::view(room, cardUse.from, ids, enabled, disabled);
+	if (user_string.isEmpty()&&id>=0){
+		room->setPlayerMark(cardUse.from,"aocaiId",id);
+		room->askForUseCard(cardUse.from,"@@aocai","aocai0:"+Sanguosha->getCard(id)->objectName());
+		return NULL;
+	}
     return Sanguosha->getCard(id);
 }
 

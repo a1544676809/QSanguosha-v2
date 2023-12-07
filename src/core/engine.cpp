@@ -368,16 +368,6 @@ void Engine::addModes(const char *key, const char *value)
     modes[key] = value;
 }
 
-void Engine::setCurrent(Player *player)
-{
-    current_player = player;
-}
-
-Player *Engine::getCurrent() const
-{
-    return current_player;
-}
-
 Engine::~Engine()
 {
     lua_close(lua);

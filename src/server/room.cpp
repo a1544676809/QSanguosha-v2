@@ -92,7 +92,7 @@ ServerPlayer *Room::getCurrent() const
 void Room::setCurrent(ServerPlayer *current)
 {
     this->current = current;
-	Sanguosha->setCurrent(current);
+	setPlayerFlag(current,"CurrentPlayer");
 }
 
 int Room::alivePlayerCount() const
@@ -2203,10 +2203,10 @@ void Room::clearCardFlag(int card_id, ServerPlayer *who)
 void Room::setCardTip(int card_id, const QString &tip)
 {
     if (tip.isEmpty()) return;
-    QString new_tip = "cardTip:" + tip;
     if (tip.startsWith("-"))
-        new_tip = "-cardTip:" + tip.mid(1);
-    setCardFlag(card_id, new_tip);
+		setCardFlag(card_id, "-cardTip:" + tip.mid(1));
+	else
+		setCardFlag(card_id, "cardTip:" + tip);
 }
 
 void Room::clearCardTip(int card_id)
