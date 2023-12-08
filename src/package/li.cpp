@@ -530,7 +530,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.to->isDead() || !damage.to->hasSkill(this) || damage.to == damage.from || damage.to->getPhase() != Player::NotActive) return false;
+        if (damage.to->isDead() || !damage.to->hasSkill(this) || damage.to == damage.from || damage.to->hasFlag("CurrentPlayer")) return false;
         room->sendCompulsoryTriggerLog(damage.to, objectName(), true, true);
         QList<int> zhu = damage.to->getPile("qyzhu");
         if (zhu.isEmpty()) {

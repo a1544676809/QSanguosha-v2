@@ -35,7 +35,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getKingdom() == "wei" && target->getPhase() == Player::NotActive;
+        return target != NULL && target->isAlive() && target->getKingdom() == "wei" && !target->hasFlag("CurrentPlayer");
     }
 
     QList<ServerPlayer *> getCaocaos(ServerPlayer *player) const
@@ -187,7 +187,7 @@ public:
                 }
             }
         } else {
-            if (liubei->getPhase() != Player::NotActive || liubei->getKingdom() != "shu") return false;
+            if (liubei->hasFlag("CurrentPlayer") || liubei->getKingdom() != "shu") return false;
             const Card *card = NULL;
             if (event == CardUsed)
                 card = data.value<CardUseStruct>().card;
@@ -407,7 +407,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive) return false;
+        if (player->hasFlag("CurrentPlayer")) return false;
         const Card *cardstar = NULL;
         bool isHandcard = false;
         if (triggerEvent == CardUsed) {
@@ -419,7 +419,7 @@ public:
             cardstar = resp.m_card;
             isHandcard = resp.m_isHandcard;
         }
-        if (isHandcard && room->askForSkillInvoke(player, objectName(), data)) {
+        if (cardstar->getTypeId()>0 && isHandcard && room->askForSkillInvoke(player, objectName(), data)) {
             room->broadcastSkillInvoke(objectName());
             QList<int> ids = room->getNCards(1, false);
             CardsMoveStruct move(ids, NULL, Player::PlaceTable,
@@ -2896,7 +2896,7 @@ public:
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from == player) {
                 bool invoke = false;
-                if (player->getPhase() == Player::NotActive && (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))
+                if (!player->hasFlag("CurrentPlayer") && (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))
                 && !(move.to == player && (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip))
                 && player->askForSkillInvoke("oltuntian", data))
                     invoke = true;

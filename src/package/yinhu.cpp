@@ -4734,7 +4734,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive || !room->hasCurrent() || player->getMark("yhyange_used-Clear") > 0) return false;
+        if (player->hasFlag("CurrentPlayer") || !room->hasCurrent() || player->getMark("yhyange_used-Clear") > 0) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard") || !use.card->hasSuit()) return false;
         if (!player->askForSkillInvoke(this)) return false;

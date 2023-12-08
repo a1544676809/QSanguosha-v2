@@ -5911,7 +5911,7 @@ public:
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from && move.from == player && move.from_places.contains(Player::PlaceSpecial) &&
-                    move.from_pile_names.contains("&xingling") && move.from->getPhase() == Player::NotActive) {
+                    move.from_pile_names.contains("&xingling") && !move.from->hasFlag("CurrentPlayer")) {
                 for (int i = 0; i < move.card_ids.length(); i++) {
                     if (move.from_places.at(i) == Player::PlaceSpecial && move.from_pile_names.at(i) == "&xingling") {
                         QList<int> list;

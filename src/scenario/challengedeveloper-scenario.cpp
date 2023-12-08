@@ -468,7 +468,7 @@ class DevJianshiVS : public ViewAsSkill
 public:
     DevJianshiVS() : ViewAsSkill("dev_jianshi")
     {
-        response_pattern = "nullification";
+        //response_pattern = "nullification";
         expand_pile = "dev_jian";
     }
 
@@ -486,9 +486,11 @@ public:
         return ncard;
     }
 
-    bool isEnabledAtNullification(const ServerPlayer *player) const
+    bool isEnabledAtResponse(const ServerPlayer *player, const QString &pattern) const
     {
-        return player->getPhase() == Player::NotActive && player->getPile("dev_jian").length() > 1;
+        return !player->hasFlag("CurrentPlayer")
+		&& pattern.split("+").contains("nullification")
+		&& player->getPile("dev_jian").length() > 1;
     }
 };
 
@@ -592,8 +594,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardsMoveOneTime) {
-            if (room->getTag("FirstRound").toBool()) return false;
-            if (player->getPhase() != Player::NotActive) return false;
+            if (room->getTag("FirstRound").toBool()||player->hasFlag("CurrentPlayer")) return false;
 
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             int mark = 0;
@@ -1057,7 +1058,7 @@ public:
             room->setPlayerMark(player, "dev_119_first_time", 0);
         } else {
             if (player->getMark("dev_110_first_time") > 0 || player->isDead() || !player->hasSkill(this) ||
-                    player->getPhase() != Player::NotActive) return false;
+                    player == room->getCurrent()) return false;
             room->addPlayerMark(player, "dev_110_first_time");
 
             DamageStruct damage = data.value<DamageStruct>();
@@ -1089,7 +1090,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!player->hasSkill(this) || player->getPhase() != Player::NotActive) return false;
+        if (!player->hasSkill(this) || player == room->getCurrent()) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature == DamageStruct::Normal) return false;
         if (player->getMark("dev_119_first_time") > 0 || player->isDead()) return false;

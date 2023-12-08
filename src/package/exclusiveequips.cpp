@@ -715,7 +715,7 @@ public:
         if (event == PreHpRecover) {
             RecoverStruct rec = data.value<RecoverStruct>();
             if (!rec.card || !rec.card->isKindOf("BasicCard") || !rec.who ||
-                    rec.who->getPhase() == Player::NotActive || !TreasureSkill::triggerable(rec.who)) return false;
+            !rec.who->hasFlag("CurrentPlayer") || !TreasureSkill::triggerable(rec.who)) return false;
             if (rec.recover >= player->getMaxHp() - player->getHp()) return false;
             room->sendCompulsoryTriggerLog(player, this);
             //room->setEmotion(player, "treasure/_tenyearpiliche");
@@ -724,7 +724,7 @@ public:
             return false;
         }
 
-        if (player->getPhase() != Player::NotActive) {
+        if (player->hasFlag("CurrentPlayer")) {
             if (event == ConfirmDamage) {
                 if (!TreasureSkill::triggerable(player)) return false;
                 DamageStruct damage = data.value<DamageStruct>();

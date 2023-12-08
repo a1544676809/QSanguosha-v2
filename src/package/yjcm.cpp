@@ -770,11 +770,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() != Player::NotActive)
-            return false;
-
         ServerPlayer *current = room->getCurrent();
-        if (current && current->isAlive() && current->getPhase() != Player::NotActive) {
+        if (current&&current!=player) {
             int index = 1;
             if (player->isJieGeneral())
                 index = 3;

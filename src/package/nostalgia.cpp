@@ -24,7 +24,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive)
+        if (player->hasFlag("CurrentPlayer"))
             return false;
         if (triggerEvent == PreCardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -485,9 +485,9 @@ public:
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         if (!pattern.contains("peach")) return false;
-        if (player->hasFlag("Global_NosJiefanFailed")) return false;
+        if (player->hasFlag("Global_NosJiefanFailed")||player->hasFlag("CurrentPlayer")) return false;
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->getPhase() != Player::NotActive)
+            if (p->hasFlag("CurrentPlayer"))
                 return true;
         }
         return false;

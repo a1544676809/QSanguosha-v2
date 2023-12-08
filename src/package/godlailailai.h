@@ -1,10 +1,17 @@
-#ifndef _BOSS_H
-#define _BOSS_H
+#ifndef GODLAILAILAI_H
+#define GODLAILAILAI_H
 
 //#include "package.h"
 //#include "card.h"
 //#include "standard.h"
 #include "maneuvering.h"
+
+class GodlailailaiPackage: public Package {
+    Q_OBJECT
+
+public:
+    GodlailailaiPackage();
+};
 
 class KuangxiCard: public SkillCard {
     Q_OBJECT
@@ -43,24 +50,21 @@ public:
     Q_INVOKABLE GodSword(Card::Suit suit, int number);
 };
 
-class GodDoubleSword : public Weapon
-{
+class GodDoubleSword : public Weapon {
     Q_OBJECT
 
 public:
     Q_INVOKABLE GodDoubleSword(Card::Suit suit, int number);
 };
 
-class GodBow : public Weapon
-{
+class GodBow : public Weapon {
     Q_OBJECT
 
 public:
     Q_INVOKABLE GodBow(Card::Suit suit, int number);
 };
 
-class GodAxe : public Weapon
-{
+class GodAxe : public Weapon {
     Q_OBJECT
 
 public:
@@ -116,8 +120,7 @@ public:
     Q_INVOKABLE GodHeaddress(Card::Suit suit, int number);
 };
 
-class GodSlash : public NatureSlash
-{
+class GodSlash : public NatureSlash {
     Q_OBJECT
 
 public:
@@ -155,14 +158,6 @@ public:
 
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onEffect(const CardEffectStruct &effect) const;
-};
-
-class GodlailailaiPackage: public Package
-{
-    Q_OBJECT
-
-public:
-    GodlailailaiPackage();
 };
 
 #endif

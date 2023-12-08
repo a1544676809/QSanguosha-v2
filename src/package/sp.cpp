@@ -25,7 +25,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive)
+        if (player->hasFlag("CurrentPlayer"))
             return false;
 
         const Card *card = NULL;
@@ -1858,7 +1858,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (player->getPhase() == Player::NotActive && move.from && move.from->isAlive()
+        if (!player->hasFlag("CurrentPlayer") && move.from && move.from->isAlive()
             && move.from->objectName() != player->objectName()
             && (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))
             && (move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
@@ -2620,7 +2620,7 @@ public:
 private:
     bool ShefuTriggerable(ServerPlayer *chengyu, ServerPlayer *user) const
     {
-        return chengyu->getPhase() == Player::NotActive && chengyu != user
+        return !chengyu->hasFlag("CurrentPlayer") && chengyu != user
             && chengyu->hasSkill("shefu") && !chengyu->getPile("ambush").isEmpty();
     }
 };
@@ -3738,8 +3738,8 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        return pattern.contains("peach") && !player->hasFlag("Global_PreventPeach") && player->getMark("@flhoutu") > 0 &&
-                player->getPhase() == Player::NotActive;
+        return pattern.contains("peach") && !player->hasFlag("Global_PreventPeach")
+			&& player->getMark("@flhoutu") > 0 && !player->hasFlag("CurrentPlayer");
     }
 
     const Card *viewAs(const Card *originalCard) const

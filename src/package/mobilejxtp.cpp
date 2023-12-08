@@ -982,7 +982,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return TriggerSkill::triggerable(target) && target->getPhase() == Player::NotActive;
+        return TriggerSkill::triggerable(target) && !target->hasFlag("CurrentPlayer");
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

@@ -681,7 +681,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive) return false;
+        if (player->hasFlag("CurrentPlayer")) return false;
         const Card *cardstar = NULL;
         bool isHandcard = false;
         if (triggerEvent == CardUsed) {
@@ -5258,7 +5258,7 @@ class TenyearZongshiProtect : public TriggerSkill
 public:
     TenyearZongshiProtect() : TriggerSkill("#tenyearzongshi-protect")
     {
-        events << CardEffected;
+        events << TargetConfirmed;
         frequency = Compulsory;
     }
 
@@ -5267,20 +5267,20 @@ public:
         return target != NULL && target->isAlive() && target->hasSkill("tenyearzongshi") && target->getHandcardNum() >= target->getMaxCards();
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (effect.card->isKindOf("SkillCard")) return false;
-        if (effect.card->isKindOf("DelayedTrick") || (!effect.card->isBlack() && !effect.card->isRed())) {
-            room->broadcastSkillInvoke("tenyearzongshi");
-            room->notifySkillInvoked(effect.to, "tenyearzongshi");
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (!use.to.contains(player) || !player->hasSkill("tenyearzongshi") || player->getHandcardNum() < player->getMaxCards()) return false;
+        if (use.card->isKindOf("DelayedTrick") || (!use.card->isBlack() && !use.card->isRed())) {
+            room->sendCompulsoryTriggerLog(player, "tenyearzongshi", true);
             LogMessage log;
             log.type = "#TenyearzongshiAvoid";
-            log.from = effect.to;
+            log.from = player;
             log.arg = "tenyearzongshi";
-            log.card_str = effect.card->toString();
+            log.card_str = use.card->toString();
             room->sendLog(log);
-            return true;
+            use.nullified_list << player->objectName();
+            data = QVariant::fromValue(use);
         }
         return false;
     }

@@ -176,7 +176,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive) return false;
+        if (player->hasFlag("CurrentPlayer")) return false;
         if (triggerEvent == BeforeCardsMove || triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from != player) return false;

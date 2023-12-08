@@ -2736,7 +2736,7 @@ public:
         if (event == CardsMoveOneTime) {
             if (room->getTag("FirstRound").toBool()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to != player || player->getPhase() != Player::NotActive || move.to_place != Player::PlaceHand) return false;
+            if (move.to != player || player->hasFlag("CurrentPlayer") || move.to_place != Player::PlaceHand) return false;
             room->sendCompulsoryTriggerLog(player, this);
             player->gainMark("&fzzhong");
         } else if (event == DrawNCards) {
@@ -3357,7 +3357,7 @@ public:
 
     void onDamaged(ServerPlayer *target, const DamageStruct &damage) const
     {
-        if (target->getPhase() != Player::NotActive) return;
+        if (target->hasFlag("CurrentPlayer")) return;
         Room *room = target->getRoom();
         room->sendCompulsoryTriggerLog(target, objectName(), true, true);
         JudgeStruct judge;
@@ -4607,8 +4607,8 @@ public:
         } else {
             if (room->getTag("FirstRound").toBool()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to && move.to->isAlive() && move.to_place == Player::PlaceHand && move.to->getMark("cangchu-Clear") <= 0 &&
-                    move.to->getPhase() == Player::NotActive && move.to == player && room->hasCurrent()) {
+            if (move.to && move.to->isAlive() && move.to_place == Player::PlaceHand && move.to->getMark("cangchu-Clear") <= 0
+				&& !move.to->hasFlag("CurrentPlayer") && move.to == player && room->hasCurrent()) {
                 int mark = player->getMark("&ccliang");
                 if (mark >= room->alivePlayerCount()) return false;
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
@@ -5058,7 +5058,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive || !player->isKongcheng()) return false;
+        if (player->hasFlag("CurrentPlayer") || !player->isKongcheng()) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.to.contains(player)) return false;
         if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {

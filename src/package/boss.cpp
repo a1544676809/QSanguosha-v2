@@ -548,7 +548,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (player != move.from || player->getPhase() != Player::NotActive
+        if (player != move.from || player->hasFlag("CurrentPlayer")
             || (!move.from_places.contains(Player::PlaceHand) && !move.from_places.contains(Player::PlaceEquip)))
             return false;
         if (room->askForSkillInvoke(player, objectName(), data)) {

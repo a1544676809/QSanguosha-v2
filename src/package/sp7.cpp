@@ -3580,7 +3580,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player || player->getPhase() != Player::NotActive) return false;
+        if (move.from != player || player->hasFlag("CurrentPlayer")) return false;
         if (!move.from_places.contains(Player::PlaceHand) && !move.from_places.contains(Player::PlaceEquip)) return false;
         if (player->getPile("tyrjwywang").length() > Sanguosha->getPlayerCount(room->getMode())) return false;
         if (!player->askForSkillInvoke(this)) return false;
@@ -3894,7 +3894,7 @@ public:
                 delete dummy;
             }
         } else if (event == BeforeCardsMove) {
-            if (player->getPhase() != Player::NotActive) return false;
+            if (player->hasFlag("CurrentPlayer")) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
                 QList<int> ids = move.card_ids;

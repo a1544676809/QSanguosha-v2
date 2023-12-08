@@ -1099,7 +1099,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive) return false;
+        if (player->hasFlag("CurrentPlayer")) return false;
         const Card *cardstar = NULL;
         bool isHandcard = false;
         if (triggerEvent == CardUsed) {
@@ -2454,15 +2454,15 @@ public:
         response_or_use = true;
     }
 
-    bool isEnabledAtPlay(const Player *) const
+    bool isEnabledAtPlay(const Player *player) const
     {
-        return false;
+        return !player->hasFlag("CurrentPlayer");
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         return pattern.contains("peach") && !player->hasFlag("Global_PreventPeach")
-            && player->getPhase() == Player::NotActive;
+            && !player->hasFlag("CurrentPlayer");
     }
 
     const Card *viewAs(const Card *originalCard) const

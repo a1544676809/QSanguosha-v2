@@ -664,8 +664,10 @@ public:
             room->doSuperLightbox(p, "mobilemoucheng");
             room->setPlayerMark(p, "mobilemoucheng", 1);
 
-            if (room->changeMaxHpForAwakenSkill(p, 0, objectName()))
+            if (room->changeMaxHpForAwakenSkill(p, 1, objectName())){
+				room->recover(p, RecoverStruct(p, NULL, 1, "mengqing"));
                 room->handleAcquireDetachSkills(p, "-mobilelianji|jingong");
+			}
         }
         return false;
     }
@@ -2447,7 +2449,7 @@ public:
         } else {
             if (!room->hasCurrent() || player->getMark("kangge-Clear") > 0) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (!move.to || move.to->getMark("&kangge+#" + player->objectName()) <= 0 || move.to->getPhase() != Player::NotActive) return false;
+            if (!move.to || move.to->getMark("&kangge+#" + player->objectName()) <= 0 || move.to->hasFlag("CurrentPlayer")) return false;
             if (!move.from_places.contains(Player::DrawPile) || move.reason.m_reason != CardMoveReason::S_REASON_DRAW) return false;
             int num = 0;
             for (int i = 0; i < move.card_ids.length(); i++) {
@@ -4005,7 +4007,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::NotActive) return false;
+        if (player->hasFlag("CurrentPlayer")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Peach")) {
             if (player->getMark("tongyuan_peach-Keep") <= 0) {

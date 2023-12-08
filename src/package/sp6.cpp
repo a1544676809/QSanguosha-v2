@@ -5661,7 +5661,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getPhase() != Player::NotActive || player->getMark("shizhao-Clear") > 0) return false;
+        if (!room->hasCurrent() || player->hasFlag("CurrentPlayer") || player->getMark("shizhao-Clear") > 0) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.from == player && move.from_places.contains(Player::PlaceHand) && move.is_last_handcard) {
             room->sendCompulsoryTriggerLog(player, this);

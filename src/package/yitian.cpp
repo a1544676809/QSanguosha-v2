@@ -27,9 +27,8 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DamageComplete) {
-            if (WeaponSkill::triggerable(player) && player->getPhase() == Player::NotActive) {
+            if (WeaponSkill::triggerable(player) && player!=room->getCurrent())
                 room->askForUseCard(player, "slash", "@YitianSword-slash");
-            }
         } else {
             if (player->hasFlag("YitianSwordDamage")) {
                 CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();

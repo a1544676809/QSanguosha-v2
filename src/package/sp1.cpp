@@ -3342,8 +3342,8 @@ public:
             player->tag.remove("BijingIds");
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from && move.from == player && player->hasSkill(this) && player->getPhase() == Player::NotActive &&
-                    move.from_places.contains(Player::PlaceHand)) {
+            if (move.from == player && player->hasSkill(this) && !player->hasFlag("CurrentPlayer")
+				&& move.from_places.contains(Player::PlaceHand)) {
                 ServerPlayer *current = room->getCurrent();
                 if (!current || current->isDead()) return false;
                 QVariantList bijing = player->tag["BijingIds"].toList();
@@ -4226,9 +4226,9 @@ public:
     {
         if (event == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.from->isDead() || !use.from->hasSkill(this, true) || use.from->getPhase() == Player::NotActive || !use.card->isKindOf("Slash")) return false;
+            if (use.from->isDead() || !use.from->hasSkill(this, true) || !use.from->hasFlag("CurrentPlayer") || !use.card->isKindOf("Slash")) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
-                if (p->isDead() || !p->hasSkill(this, true) || !p->canDiscard(p, "h") || p->getPhase() != Player::NotActive) continue;
+                if (p->isDead() || !p->hasSkill(this, true) || !p->canDiscard(p, "h") || p->hasFlag("CurrentPlayer")) continue;
                 if (!room->askForCard(p, ".", "xili-invoke", data, objectName())) continue;
                 room->broadcastSkillInvoke(objectName());
                 //int n = use.card->tag["XiliDamage"].toInt();
@@ -4476,7 +4476,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getPhase() != Player::NotActive && target->hasSkill(this, true);
+        return target != NULL && target->isAlive() && target->hasFlag("CurrentPlayer") && target->hasSkill(this, true);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -4489,7 +4489,7 @@ public:
             if (!damage.from || damage.from->isDead() || !damage.from->hasSkill(this, true)) return false;
             if (damage.to->isDead() || damage.to->hasSkill(this, true)) return false;
 
-            if (p->isDead() || !p->hasSkill(this) || p->getPhase() != Player::NotActive) continue;
+            if (p->isDead() || !p->hasSkill(this) || p->hasFlag("CurrentPlayer")) continue;
             if (!p->canDiscard(p, "he")) continue;
             if (!room->askForCard(p, "..", "@secondxili-dis:" + damage.to->objectName(), data, objectName())) continue;
             room->broadcastSkillInvoke(objectName());
@@ -6012,7 +6012,7 @@ public:
             DamageStruct damage = data.value<DamageStruct>();
             foreach (ServerPlayer *p, room->getOtherPlayers(damage.to)) {
                 if (!damage.to || damage.to->isDead()) return false;
-                if (p->isDead() || !p->hasSkill("lianhua") || p->getPhase() != Player::NotActive) continue;
+                if (p->isDead() || !p->hasSkill("lianhua") || p->hasFlag("CurrentPlayer")) continue;
                 room->sendCompulsoryTriggerLog(p, "lianhua", true, true);
                 if (damage.to->isYourFriend(p)) {
                     int n = p->property("danxue_red").toInt();

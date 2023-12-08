@@ -1056,7 +1056,7 @@ public:
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());
             if (card->getTypeId() != ren->getTypeId()) return false;
             ServerPlayer *from = room->findPlayerByObjectName(move.reason.m_playerId);
-            if (!from || player != from || player->getPhase() != Player::NotActive) return false;
+            if (!from || player != from || player->hasFlag("CurrentPlayer")) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@zhenliang-draw", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke(objectName());
@@ -1175,7 +1175,7 @@ public:
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());
             if (!card->sameColorWith(ren)) return false;
             ServerPlayer *from = room->findPlayerByObjectName(move.reason.m_playerId);
-            if (!from || player != from || player->getPhase() != Player::NotActive) return false;
+            if (!from || player != from || player->hasFlag("CurrentPlayer")) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@zhenliang-draw", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke(objectName());
