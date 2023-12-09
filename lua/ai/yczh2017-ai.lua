@@ -560,7 +560,6 @@ end
 
 --烈弦
 sgs.ai_skill_playerchosen.liexian = function(self,targets)
-	self:updatePlayers()
 	targets = sgs.QList2Table(targets)
 	self:sort(targets,"defense")
 	
@@ -582,7 +581,6 @@ end
 
 --和弦
 sgs.ai_skill_playerchosen.hexian = function(self,targets)
-	self:updatePlayers()
 	targets = sgs.QList2Table(targets)
 	self:sort(targets,"defense")
 	

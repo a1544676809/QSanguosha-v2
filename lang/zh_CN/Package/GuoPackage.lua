@@ -1,7 +1,7 @@
 -- translation for Guo Package
 
 return {
-	["guo"] = "果包",
+	["guo"] = "文德武备·果",
 	
 	["jin_simazhao"] = "司马昭",
 	["#jin_simazhao"] = "晋文帝",

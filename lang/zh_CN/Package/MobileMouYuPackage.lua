@@ -1,7 +1,7 @@
 -- translation for MobileMouYu Package
 
 return {
-	["mobilemouyu"] = "手杀虞包",
+	["mobilemouyu"] = "谋攻篇·虞",
 	
 	["mobilemou_huangzhong"] = "谋黄忠",
 	["#mobilemou_huangzhong"] = "没金铩羽",

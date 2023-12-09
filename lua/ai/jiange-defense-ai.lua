@@ -21,14 +21,10 @@
 sgs.ai_skill_invoke.jglingfeng = true
 
 sgs.ai_skill_playerchosen.jglingfeng = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.enemies,"hp")
-	local target
 	for _,enemy in ipairs(self.enemies)do
-			target = enemy
-			break
+		return enemy
 	end
-	return target
 end
 
 sgs.ai_playerchosen_intention.jglingfeng = 80
@@ -41,7 +37,6 @@ sgs.ai_slash_prohibit.jgbiantian = function(self,from,enemy,card)
 end
 
 sgs.ai_skill_choice.jggongshen = function(self,choice)
-	self:updatePlayers()
 	self:sort(self.friends_noself)
 	local target = nil
 	for _,enemy in ipairs(self.enemies)do
@@ -137,7 +132,6 @@ function sgs.ai_skill_invoke.jglingyu(self,data)
 end
 
 sgs.ai_skill_playerchosen.jgleili = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.enemies,"hp")
 	local target
 	for _,enemy in ipairs(self.enemies)do
@@ -168,7 +162,6 @@ end
 sgs.ai_playerchosen_intention.jgleili = 80
 
 sgs.ai_skill_playerchosen.jgchuanyun = function(self,targets)
-	self:updatePlayers()
 	local target
 	self:sort(self.enemies,"defense")
 	for _,enemy in ipairs(self.enemies)do
@@ -222,7 +215,6 @@ sgs.ai_playerchosen_intention.jghuodi = 80
 sgs.ai_skill_invoke.jgjueji = true
 
 sgs.ai_skill_playerchosen.jgdidong = function(self,targets)
-	self:updatePlayers()
 	local target
 	self:sort(self.enemies,"defense")
 	for _,enemy in ipairs(self.enemies)do

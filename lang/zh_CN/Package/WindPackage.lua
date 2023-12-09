@@ -1,7 +1,7 @@
 -- translation for Wind Package
 
 return {
-	["wind"] = "风包",
+	["wind"] = "神话再临·风",
 
 	["#xiahouyuan"] = "疾行的猎豹",
 	["xiahouyuan"] = "夏侯渊",

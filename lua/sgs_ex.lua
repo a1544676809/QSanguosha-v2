@@ -124,41 +124,29 @@ end
 
 function sgs.CreateProhibitSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.is_prohibited)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaProhibitSkill(spec.name,frequency)
-	skill.is_prohibited = spec.is_prohibited
+  	local skill = sgs.LuaProhibitSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.is_prohibited)=="function" then skill.is_prohibited = spec.is_prohibited end
 	return skill
 end
 
 function sgs.CreateProhibitPindianSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.is_pindianprohibited)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaProhibitPindianSkill(spec.name,frequency)
-	skill.is_pindianprohibited = spec.is_pindianprohibited
+	local skill = sgs.LuaProhibitPindianSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.is_pindianprohibited)=="function" then skill.is_pindianprohibited = spec.is_pindianprohibited end
 	return skill
 end
 
 function sgs.CreateFilterSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.view_filter)=="function")
-	assert(type(spec.view_as)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaFilterSkill(spec.name,frequency)
-	skill.view_filter = spec.view_filter
-	skill.view_as = spec.view_as
+	local skill = sgs.LuaFilterSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.view_filter)=="function" then skill.view_filter = spec.view_filter end
+	if type(spec.view_as)=="function" then skill.view_as = spec.view_as end
 	return skill
 end
 
 function sgs.CreateDistanceSkill(spec)
 	assert(type(spec.name)=="string")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaDistanceSkill(spec.name,frequency)
+	local skill = sgs.LuaDistanceSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
 	if type(spec.correct_func)=="function" then skill.correct_func = spec.correct_func end
 	if type(spec.fixed_func)=="function"
 	then
@@ -172,13 +160,8 @@ end
 
 function sgs.CreateMaxCardsSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.extra_func)=="function" or type(spec.fixed_func)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaMaxCardsSkill(spec.name,frequency)
-	if spec.extra_func then
-		skill.extra_func = spec.extra_func
-	end
+	local skill = sgs.LuaMaxCardsSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.extra_func)=="function" then skill.extra_func = spec.extra_func end
 	if type(spec.fixed_func)=="function"
 	then
 		function skill:fixed_func(...)
@@ -191,42 +174,25 @@ end
 
 function sgs.CreateTargetModSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.residue_func)=="function" or type(spec.distance_limit_func)=="function" or type(spec.extra_target_func)=="function")
 	if spec.pattern then assert(type(spec.pattern)=="string") end
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaTargetModSkill(spec.name,spec.pattern or "Slash",frequency)
-	if spec.residue_func then
-		skill.residue_func = spec.residue_func
-	end
-	if spec.distance_limit_func then
-		skill.distance_limit_func = spec.distance_limit_func
-	end
-	if spec.extra_target_func then
-		skill.extra_target_func = spec.extra_target_func
-	end
+	local skill = sgs.LuaTargetModSkill(spec.name,spec.pattern or "Slash",spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.residue_func)=="function" then skill.residue_func = spec.residue_func end
+	if type(spec.distance_limit_func)=="function" then skill.distance_limit_func = spec.distance_limit_func end
+	if type(spec.extra_target_func)=="function" then skill.extra_target_func = spec.extra_target_func end
 	return skill
 end
 
 function sgs.CreateInvaliditySkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.skill_valid)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaInvaliditySkill(spec.name,frequency)
-	skill.skill_valid = spec.skill_valid
+	local skill = sgs.LuaInvaliditySkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.skill_valid)=="function" then skill.skill_valid = spec.skill_valid end
 	return skill
 end
 
 function sgs.CreateAttackRangeSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.extra_func)=="function" or type(spec.fixed_func)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaAttackRangeSkill(spec.name,frequency)
-	if spec.extra_func then
-		skill.extra_func = spec.extra_func
-	end
+	local skill = sgs.LuaAttackRangeSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.extra_func)=="function" then skill.extra_func = spec.extra_func end
 	if type(spec.fixed_func)=="function"
 	then
 		function skill:fixed_func(...)
@@ -239,11 +205,8 @@ end
 
 function sgs.CreateViewAsEquipSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.view_as_equip)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaViewAsEquipSkill(spec.name,frequency)
-	if spec.view_as_equip then
+	local skill = sgs.LuaViewAsEquipSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.view_as_equip)=="function" then
 		skill.view_as_equip = spec.view_as_equip
 	end
 	return skill
@@ -251,17 +214,9 @@ end
 
 function sgs.CreateCardLimitSkill(spec)
 	assert(type(spec.name)=="string")
-	assert(type(spec.limit_list)=="function")
-	assert(type(spec.limit_pattern)=="function")
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	local frequency = spec.frequency or sgs.Skill_Compulsory
-	local skill = sgs.LuaCardLimitSkill(spec.name,frequency)
-	if spec.limit_list then
-		skill.limit_list = spec.limit_list or ""
-	end
-	if spec.limit_pattern then
-		skill.limit_pattern = spec.limit_pattern or ""
-	end
+	local skill = sgs.LuaCardLimitSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
+	if type(spec.limit_list)=="function" then skill.limit_list = spec.limit_list end
+	if type(spec.limit_pattern)=="function" then skill.limit_pattern = spec.limit_pattern end
 	return skill
 end
 
@@ -377,8 +332,8 @@ end
 
 function sgs.CreateBasicCard(spec)
 	assert(type(spec.name)=="string" or type(spec.class_name)=="string")
-	if not spec.name then spec.name = spec.class_name
-	elseif not spec.class_name then spec.class_name = spec.name end
+	spec.name = spec.name or spec.class_name
+	spec.class_name = spec.class_name or spec.name
 	if spec.suit then assert(type(spec.suit)=="number") end
 	if spec.number then assert(type(spec.number)=="number") end
 	if spec.subtype then assert(type(spec.subtype)=="string") end
@@ -451,21 +406,25 @@ function onUse_AOE(self,room,card_use,tos)
 		else card_use.to:append(to) end
 	end
 	for s,ts in pairs(pt)do
-		for _,owner in sgs.qlist(room:getAllPlayers())do
-			if owner:hasSkill(s)
-			then
-				local logm = sgs.LogMessage()
-				logm.arg = s
-				logm.arg2 = self:objectName()
-				logm.type = "#SkillAvoidFrom"
-				logm.from = owner
-				if ts:contains(owner) and ts:length()<2
-				then logm.type = "#SkillAvoid"
-				else logm.to = ts end
+		local owner = room:findPlayerBySkillName(s)
+		local logm = sgs.LogMessage()
+		logm.arg = s
+		logm.arg2 = self:objectName()
+		logm.type = "#SkillAvoidFrom"
+		logm.from = owner
+		logm.to = ts
+		room:broadcastSkillInvoke(s)
+		if owner
+		then
+			if ts:contains(owner) and ts:length()<2
+			then logm.type = "#SkillAvoid" end
+			room:notifySkillInvoked(owner,s)
+			room:sendLog(logm)
+		else
+			logm.type = "#SkillAvoid"
+			for _,t in sgs.qlist(ts)do
+				logm.from = t
 				room:sendLog(logm)
-				room:broadcastSkillInvoke(s)
-				room:notifySkillInvoked(owner,s)
-				break
 			end
 		end
 	end
@@ -495,21 +454,25 @@ function onUse_GlobalEffect(self,room,card_use,tos)
 		else card_use.to:append(to) end
 	end
 	for s,ts in pairs(pto)do
-		for _,owner in sgs.qlist(room:getAllPlayers())do
-			if owner:hasSkill(s)
-			then
-				local logm = sgs.LogMessage()
-				logm.arg = s
-				logm.arg2 = self:objectName()
-				logm.type = "#SkillAvoidFrom"
-				logm.from = owner
-				if ts:contains(owner) and ts:length()<2
-				then logm.type = "#SkillAvoid"
-				else logm.to = ts end
+		local owner = room:findPlayerBySkillName(s)
+		local logm = sgs.LogMessage()
+		logm.arg = s
+		logm.arg2 = self:objectName()
+		logm.type = "#SkillAvoidFrom"
+		logm.from = owner
+		logm.to = ts
+		room:broadcastSkillInvoke(s)
+		if owner
+		then
+			if ts:contains(owner) and ts:length()<2
+			then logm.type = "#SkillAvoid" end
+			room:notifySkillInvoked(owner,s)
+			room:sendLog(logm)
+		else
+			logm.type = "#SkillAvoid"
+			for _,t in sgs.qlist(ts)do
+				logm.from = t
 				room:sendLog(logm)
-				room:broadcastSkillInvoke(s)
-				room:notifySkillInvoked(owner,s)
-				break
 			end
 		end
 	end
@@ -681,7 +644,7 @@ function sgs.CreateTrickCard(spec)
 	then
 		if spec.subclass==sgs.LuaTrickCard_TypeDelayedTrick
 		then
-			if not spec.about_to_use then spec.about_to_use = onUse_DelayedTrick end
+--			if not spec.about_to_use then spec.about_to_use = onUse_DelayedTrick end
 			if not spec.on_use then spec.on_use = use_DelayedTrick end
 			if not spec.on_nullified then
 				if spec.movable then spec.on_nullified = onNullified_DelayedTrick_movable

@@ -324,10 +324,10 @@ Engine::Engine(bool isManualMode)
     modes["04_boss"] = tr("4 players(Boss)");
     modes["04_2v2"] = tr("4 players (Happy)");
     modes["05p"] = tr("5 players");
-    if (Config.value("first_page", false).toBool()) {
+    //if (Config.value("first_page", false).toBool()) {
 		modes["05_ol"] = "神武在世篇①";
 		modes["06_ol"] = "神武在世篇②";
-	}
+	//}
     modes["06p"] = tr("6 players");
     modes["06pd"] = tr("6 players (2 renegades)");
     modes["06_3v3"] = tr("6 players (3v3)");

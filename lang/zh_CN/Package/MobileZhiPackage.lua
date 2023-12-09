@@ -1,7 +1,7 @@
 -- translation for MobileZhi Package
 
 return {
-	["mobilezhi"] = "手杀智包",
+	["mobilezhi"] = "始计篇·智",
 	
 	["mobilezhi_wangcan"] = "王粲",
 	["#mobilezhi_wangcan"] = "词章纵横",

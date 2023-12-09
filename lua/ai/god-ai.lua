@@ -1229,7 +1229,6 @@ sgs.ai_skill_playerchosen.cuike = function(self,targets)
 end
 
 sgs.ai_skill_invoke.cuike = function(self,data)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"hp")
 	
 	local has_weak_friend = false
@@ -1285,7 +1284,6 @@ zhanhuo_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.ZhanhuoCard = function(card,use,self)
-	self:updatePlayers()
 	local can_zhanhuo = false
 	self:sort(self.enemies,"hp")
 	for _,enemy in sgs.list(self.enemies)do
@@ -1477,7 +1475,6 @@ poxi_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.PoxiCard = function(card,use,self)
-	self:updatePlayers()
 	if #self.enemies<=0 then return end
 	local target = nil
 	self:sort(self.enemies,"handcard")
@@ -1564,7 +1561,6 @@ sgs.ai_card_intention.PoxiCard = 50
 
 --劫营
 sgs.ai_skill_playerchosen.jieyingg = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.enemies,"handcard")
 	self.enemies = sgs.reverse(self.enemies)
 	

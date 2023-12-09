@@ -372,11 +372,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 QStringList lose;
                 foreach (QString str, skilllist) {
                     QString st = "NextTurnSkill_" + str;
+                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                     foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
                         if (player->hasSkill(strr, true))
                             lose << "-" + strr;
                     }
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
@@ -409,10 +409,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->setPlayerMark(p, "drank", 0);
 				}
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
-						||(current == p && (mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
+                    if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||(current==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
+				p->tag.remove("Suijiyingbian");
                 foreach (const Card *c, p->getHandcards() + p->getEquips()) {
                     foreach (const QString &tip, c->getTips(false)) {
                         if (tip.endsWith("-Clear"))
@@ -435,17 +435,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->removePlayerMark(player,"&god_speel+:+"+sk);
 				}
 			}
-			player->tag.remove("Suijiyingbian");
             skilllist = player->property("OneTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
                 room->setPlayerProperty(player, "OneTurnSkill", QVariant());
                 QStringList lose;
                 foreach (QString str, skilllist) {
                     QString st = "OneTurnSkill_" + str;
-                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
-                        if (player->hasSkill(strr, true)) lose << "-" + strr;
-                    }
                     room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
+                        if (player->hasSkill(strr, true)) lose << "-" + strr;
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
@@ -1343,7 +1341,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				QString name = player->tag["Suijiyingbian"].toString();
 				if (!name.isEmpty()){
 					foreach (int id, move.card_ids) {
-						Card *c = Sanguosha->getCard(id);
+						const Card *c = Sanguosha->getCard(id);
 						if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
 							Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
 							clone->setSkillName("suijiyingbian");
@@ -2010,8 +2008,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         QList<const Card *> tricks = lord->getJudgingArea();
         if (!tricks.isEmpty()) {
             DummyCard *dummy = new DummyCard;
-            foreach(const Card *trick, tricks)
-                dummy->addSubcard(trick);
+            dummy->addSubcards(tricks);
             CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
             room->throwCard(dummy, reason, NULL);
             delete dummy;
@@ -2135,8 +2132,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 
                         foreach (int id, p->handCards() + p->getEquipsId()) {
                             const Card *c = Sanguosha->getCard(id);
-                            QStringList tips = c->getTips(false);
-                            foreach (const QString &tip, tips) {
+                            foreach (const QString &tip, c->getTips(false)) {
                                 if (tip.endsWith("_lun"))
                                     room->setCardTip(id, "-" + tip);
                             }

@@ -23,11 +23,9 @@ sgs.ai_event_callback[sgs.Death].stupid_lord=function(self,player,data)
 end
 
 sgs.ai_event_callback[sgs.Dying].fuck_renegade=function(self,player,data)
-	if not AIChat(player) then return end
 	local dying = data:toDying()
-	if dying.who~=player or math.random()>0.5
-	or player:aliveCount()-#self.enemies<2
-	then return end
+	if dying.who~=player or not AIChat(player) or math.random()>0.5
+	or player:aliveCount()-#self.enemies<2 then return end
 	local chat ={
 		"999...999...",
 		"来捞一下啊....",
@@ -356,7 +354,7 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 		end
 	end
 	if player:getState()~="robot" then return end
-	local chat ={
+	local chat = {
 		"有货，可以来搞一下",
 		"有闪有黑桃",
 		"看我眼色行事",
@@ -373,7 +371,7 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 	then
 		if self.role=="rebel"
 		then
-			chat ={
+			chat = {
 				"大家一起围观主公",
 				"不要一下弄死了，慢慢来",
 				"主公投降吧，免受皮肉之苦",
@@ -469,8 +467,7 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 		then p:speak(chat2[math.random(1,#chat2)])
 		else p:speak(chat1[math.random(1,#chat1)]) end
 	end
-	if isRolePredictable()
-	or sgs.GetConfig("EnableHegemony",false) then
+	if isRolePredictable() then
 	elseif player:getPhase()==sgs.Player_RoundStart
 	and math.random()<0.2
 	then
@@ -574,9 +571,10 @@ sgs.ai_event_callback[sgs.ChoiceMade].state = function(self,player,data)
 end
 
 sgs.ai_event_callback[sgs.DrawInitialCards].screen = function(self,player,data)
-	if player:screenName():match("QsgsAI")
+	local sn = player:screenName()
+	if sn:match("QsgsAI")
+	and AIChat(player)
 	then
-		local sn = player:screenName()
 		sn = sn:split(":")
 		sn[1] = sgs.Sanguosha:translate(sn[1])
 		local speaks = {

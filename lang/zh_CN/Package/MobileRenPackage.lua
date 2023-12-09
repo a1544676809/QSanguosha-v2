@@ -1,7 +1,7 @@
 -- translation for MobileRen Package
 
 return {
-	["mobileren"] = "手杀仁包",
+	["mobileren"] = "始计篇·仁",
 
 	["mobileren_huaxin"] = "华歆",
 	["#mobileren_huaxin"] = "清素拂浊",

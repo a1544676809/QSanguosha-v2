@@ -324,7 +324,6 @@ end
 
 --奇制
 sgs.ai_skill_playerchosen.qizhi = function(self,targets)
-	self:updatePlayers()
 	local targets = sgs.QList2Table(targets)
 	for _,target in ipairs(targets)do
 		if self:isEnemy(target) and hasManjuanEffect(target) and not target:isNude() then

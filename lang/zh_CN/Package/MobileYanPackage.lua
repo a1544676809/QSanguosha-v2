@@ -1,7 +1,7 @@
 -- translation for MobileYan Package
 
 return {
-	["mobileyan"] = "手杀严包",
+	["mobileyan"] = "始计篇·严",
 	
 	["mobileyan_cuiyan"] = "崔琰",
 	["#mobileyan_cuiyan"] = "伯夷之风",

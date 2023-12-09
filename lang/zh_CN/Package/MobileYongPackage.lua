@@ -1,7 +1,7 @@
 -- translation for MobileYong Package
 
 return {
-	["mobileyong"] = "手杀勇包",
+	["mobileyong"] = "始计篇·勇",
 	
 	["mobileyong_wangshuang"] = "王双",--wei 4
 	["#mobileyong_wangshuang"] = "边城猛兵",

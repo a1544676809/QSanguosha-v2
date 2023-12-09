@@ -2,15 +2,48 @@ sgs.ai_skill_invoke.aocai = function(self,data)
     return true
 end
 
+addAiSkills("aocai").getTurnUseCard = function(self)
+	local ids = self.room:getDrawPile()
+	if self.player:getMark("aocai_id-PlayClear")~=ids:at(1)
+	then return sgs.Card_Parse("@AocaiCard=.") end
+end
+
+sgs.ai_skill_use_func["AocaiCard"] = function(card,use,self)
+	use.card = card
+	local ids = self.room:getDrawPile()
+	self.player:setMark("aocai_id-PlayClear",ids:at(1))
+end
+
 sgs.ai_guhuo_card.aocai = function(self,toname,class_name)
-    if self.player:hasFlag("Global_AocaiFailed")
-	or self.player:getPhase()~=sgs.Player_NotActive
-	or toname=="" then return end
     local d = dummyCard(toname)
-	if d:isKindOf("BasicCard")
+	if d and d:isKindOf("BasicCard")
 	then
        	return "@AocaiCard=.:"..toname
     end
+end
+
+sgs.ai_skill_use["@@aocai"] = function(self,prompt)
+    local c = self.player:getMark("aocaiId")
+	c = sgs.Sanguosha:getCard(c)
+    local dummy = self:aiUseCard(c)
+   	if dummy.card and dummy.to
+   	then
+      	local tos = {}
+       	for _,p in sgs.list(dummy.to)do
+       		table.insert(tos,p:objectName())
+       	end
+       	return c:toString().."->"..table.concat(tos,"+")
+    end
+end
+
+sgs.ai_skill_askforag.aocai = function(self,card_ids)
+	local pattern = sgs.Sanguosha:getCurrentCardUsePattern()
+	if pattern~="" then return card_ids[1] end
+    for _,id in sgs.list(card_ids)do
+		local c = sgs.Sanguosha:getCard(c)
+		if self:aiUseCard(c).card
+		then return id end
+	end
 end
 
 addAiSkills("duwu").getTurnUseCard = function(self)

@@ -292,8 +292,6 @@ duliang_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.DuliangCard = function(card,use,self)
-	self:updatePlayers()
-
 	local friends,enemies,others = {},{},{}
 	for _,player in sgs.qlist(self.room:getOtherPlayers(self.player))do		
 		if not player:isKongcheng() and self:isFriend(player) then

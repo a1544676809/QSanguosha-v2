@@ -2212,4 +2212,4 @@ GodlailailaiPackage::GodlailailaiPackage()
     related_skills.insertMulti("god_halberd", "#god_halberdbf");
 }
 
-//ADD_PACKAGE(Godlailailai);
+ADD_PACKAGE(Godlailailai);

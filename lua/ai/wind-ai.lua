@@ -1,5 +1,4 @@
 sgs.ai_skill_use["@@shensu1"]=function(self,prompt)
-	self:updatePlayers()
 	self:sort(self.enemies,"defense")
 	if self.player:containsTrick("lightning") and self.player:getCards("j"):length()==1
 	  and self:hasWizard(self.friends) and not self:hasWizard(self.enemies,true) then
@@ -42,7 +41,6 @@ sgs.ai_get_cardType = function(card)
 end
 
 sgs.ai_skill_use["@@shensu2"] = function(self,prompt,method)
-	self:updatePlayers()
 	self:sort(self.enemies,"defenseSlash")
 	local selfSub = self.player:getHp()-self.player:getHandcardNum()
 	local selfDef = sgs.getDefense(self.player)
@@ -332,8 +330,6 @@ sgs.ai_skill_playerchosen.leiji = function(self,targets)
 			end
 		end
 	end
-
-	self:updatePlayers()
 	return self:findLeijiTarget(self.player,100,nil,1)
 end
 

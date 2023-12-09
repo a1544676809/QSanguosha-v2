@@ -1,7 +1,7 @@
 -- translation for Mountain Package
 
 return {
-	["mountain"] = "山包",
+	["mountain"] = "神话再临·山",
 
 	["#zhanghe"] = "料敌机先",
 	["zhanghe"] = "张郃",

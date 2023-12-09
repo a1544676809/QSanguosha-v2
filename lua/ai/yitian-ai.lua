@@ -679,7 +679,6 @@ function sgs.ai_skill_choice.shenjun(self,choices)
 	local gender
 	if isRolePredictable() then
 		local male = 0
-		self:updatePlayers()
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:getGeneral():isMale() then male = male+1 end
 		end

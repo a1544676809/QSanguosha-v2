@@ -1,7 +1,7 @@
 -- translation for MobileXin Package
 
 return {
-	["mobilexin"] = "手杀信包",
+	["mobilexin"] = "始计篇·信",
 
 	["mobilexin_xinpi"] = "辛毗",
 	["illustrator:mobilexin_xinpi"] = "",

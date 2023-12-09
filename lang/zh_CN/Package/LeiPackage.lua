@@ -1,7 +1,7 @@
 -- translation for Lei Package
 
 return {
-	["Lei"] = "雷包",
+	["Lei"] = "神话再临·雷",
 	
 	["chendao"] = "陈到",
 	["#chendao"] = "白毦督",

@@ -1,7 +1,7 @@
 -- translation for Li Package
 
 return {
-	["li"] = "理包",
+	["li"] = "文德武备·理",
 	
 	["yinni_hide"] = "隐匿",
 	

@@ -1413,7 +1413,7 @@ sgs.ai_skill_use["@@olzaiqi"] = function(self,prompt)
 	local destlist = self.room:getAllPlayers()
     destlist = sgs.QList2Table(destlist) -- 将列表转换为表
     self:sort(destlist,"hp")
-	local n = self.player:getMark("mobilezaiqi-Clear")
+	local n = self.player:getMark("olzaiqi-Clear")
 	for _,friend in sgs.list(destlist)do
 		if #valid>=n then break end
 		if self:isFriend(friend) then table.insert(valid,friend:objectName()) end

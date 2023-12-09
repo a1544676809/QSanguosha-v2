@@ -222,15 +222,14 @@ function sgs.printFEList(player)
 	for _,p in sgs.list(global_room:getAlivePlayers())do
 		if player and p:objectName()~=player:objectName() then continue end
 		global_room:writeToConsole("===="..p:getGeneralName().."  Role::"..p:getRole().." ====")
-		local sgsself = sgs.ais[p:objectName()]
-		sgsself:updatePlayers()
+		sgs.ais[p:objectName()]:updatePlayers()
 		local msge = "enemies:"
-		for _,ep in sgs.list(sgsself.enemies)do
+		for _,ep in sgs.list(sgs.ais[p:objectName()].enemies)do
 			msge = msge..ep:getGeneralName()..","
 		end
 		global_room:writeToConsole(msge)
 		local msgf = "friends:"
-		for _,fp in sgs.list(sgsself.friends)do
+		for _,fp in sgs.list(sgs.ais[p:objectName()].friends)do
 			msgf = msgf..fp:getGeneralName()..","
 		end
 		global_room:writeToConsole(msgf)

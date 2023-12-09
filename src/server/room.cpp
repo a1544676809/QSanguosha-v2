@@ -1416,7 +1416,7 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         arg << JsonUtils::toJsonArray(handcards);
         doNotify(player, S_COMMAND_SET_KNOWN_CARDS, arg);
     }
-    int card_id = Card::S_UNKNOWN_CARD_ID;
+    int card_id = -1;
 
     AI *ai = player->getAI();
     if (ai) {
@@ -1444,17 +1444,19 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         arg << (int)method;
         arg << JsonUtils::toJsonArray(disabled_ids);
         arg << can_cancel;
-        bool success = doRequest(player, S_COMMAND_CHOOSE_CARD, arg, true);
-        //@todo: check if the card returned is valid
-        const QVariant &clientReply = player->getClientReply();
-        if (!success || !JsonUtils::isNumber(clientReply)) {
-            if (can_cancel) {
-                QVariant decisionData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(-1)
-                    .arg(player->objectName()).arg(who->objectName()));
-                thread->trigger(ChoiceMade, this, player, decisionData);
+		if (doRequest(player, S_COMMAND_CHOOSE_CARD, arg, true)){
+			const QVariant &clientReply = player->getClientReply();
+			if (JsonUtils::isNumber(clientReply))
+				card_id = clientReply.toInt();
+		}
+        if (card_id == Card::S_UNKNOWN_CARD_ID)
+            card_id = who->getRandomHandCardId();
+		if (card_id<0){
+			if (can_cancel){
+                QVariant madeData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(-1).arg(player->objectName()).arg(who->objectName()));
+                thread->trigger(ChoiceMade, this, player, madeData);
                 return -1;
-            } else {
-                // randomly choose a card
+			}else{
                 QList<const Card *> cards = who->getCards(flags);
                 if (method == Card::MethodDiscard) {
                     foreach (const Card *card, cards) {
@@ -1464,19 +1466,14 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
                 }
                 Q_ASSERT(!cards.isEmpty());
                 card_id = cards.at(qrand() % cards.length())->getId();
-            }
-        } else
-            card_id = clientReply.toInt();
-
-        if (card_id == Card::S_UNKNOWN_CARD_ID)
-            card_id = who->getRandomHandCardId();
+			}
+		}
     }
 
-    Q_ASSERT(card_id != Card::S_UNKNOWN_CARD_ID);
+    //Q_ASSERT(card_id != Card::S_UNKNOWN_CARD_ID);
 
-    QVariant decisionData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(card_id)
-        .arg(player->objectName()).arg(who->objectName()));
-    thread->trigger(ChoiceMade, this, player, decisionData);
+    QVariant madeData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(card_id).arg(player->objectName()).arg(who->objectName()));
+    thread->trigger(ChoiceMade, this, player, madeData);
     return card_id;
 }
 

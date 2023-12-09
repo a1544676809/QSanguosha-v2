@@ -188,3 +188,150 @@ sgs.ai_use_value.GodHalberd = 8
 sgs.ai_use_priority.GodHalberd = 5
 sgs.ai_use_value.GodHat = 6
 sgs.ai_use_value.GodSword = 9
+
+sgs.ai_skill_invoke.god_double_sword = function(self,data)
+	local target = data:toPlayer()
+	if target
+	then
+		return not self:isFriend(target)
+	end
+end
+sgs.ai_use_value.GodDoubleSword = 4
+sgs.ai_use_priority.GodDoubleSword = 3
+
+sgs.ai_skill_playerchosen.god_bow = function(self,players)
+    for _,target in sgs.list(players)do
+		if self:doDisCard(target,"he",false,2)
+		then return target end
+	end
+end
+sgs.ai_use_value.GodBow = 4.4
+sgs.ai_use_priority.GodBow = 6.6
+
+sgs.ai_skill_cardask["god_axe0"] = function(self,data)
+    local use = data:toCardUse()
+    local cards = self.player:getCards("he")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	if #cards>2 and self:isEnemy(use.to:at(0))
+	and use.to:at(0):getMark("god_axeArmorNullified-Clear")<1
+	and use.card:isDamageCard()
+  	then
+		local dc = dummyCard()
+		for _,c in sgs.list(cards)do
+			if c:objectName()~="god_axe"
+			then dc:addSubcard(c) end
+			if dc:subcardsLength()>1
+			then return dc:toString() end
+		end
+	end
+    return "."
+end
+sgs.ai_use_value.GodAxe = 5.4
+sgs.ai_use_priority.GodAxe = 6.6
+sgs.ai_use_revises.god_axe = function(self,card,use)
+	if card:isDamageCard() and use.to:length()==1
+	and self.player:getCardCount()>3
+	then
+	   	card:setFlags("Qinggang")
+	end
+end
+
+sgs.ai_skill_invoke.god_edict = function(self,data)
+	local target = data:toPlayer()
+	if self:isFriend(target) then
+		return #self:poisonCards("he",target)>0 or self:isWeak(target)
+	end
+	return #self:poisonCards("he",target)<1
+end
+sgs.ai_use_value.GodEdict = 3
+sgs.ai_use_priority.GodEdict = 2
+
+sgs.ai_skill_cardask["god_edict0"] = function(self,data)
+	local target = data:toPlayer()
+    local cards = self.player:getCards("he")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	if self:isFriend(target)
+	then
+		local pc = self:poisonCards("e")
+		if #pc>0 then return pc[1]:getId() end
+		if #cards>target:getCardCount()
+		then
+			for i,c in sgs.list(cards)do
+				if i>#cards/2 then return c:getId() end
+			end
+		end
+	else
+		cards = self:poisonCards("h")
+		if #cards>0 then return cards[1]:getId() end
+	end
+    return "."
+end
+
+sgs.ai_skill_invoke.god_headdress = function(self,data)
+	return self:getOverflow()~=9
+end
+sgs.ai_use_value.GodEdict = 3
+sgs.ai_use_priority.GodEdict = 2
+
+sgs.ai_skill_cardask["god_headdress0"] = function(self,data)
+    local cards = self.player:getCards("h")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	local n = self.player:getMaxCards()
+	if self.player:hasSkill("shenfu")
+  	then
+		if self:getOverflow()<0
+		then
+			if #cards%2==0
+			then
+				if #self.enemies>0
+				then return "." end
+			end
+		elseif n%2==1
+		then
+			return "."
+		else
+			return cards[n]:getId()
+		end
+	end
+	if self:getOverflow()>0
+	then
+		n = n+1
+		if self:getKeepValue(cards[n])>6
+		then return cards[n]:getId() end
+	end
+    return "."
+end
+
+sgs.ai_skill_invoke.GodDamage = function(self,data)
+	local items = data:toString():split(":")
+    local target = self.room:findPlayerByObjectName(items[2])
+	if target and self:isEnemy(target)
+	then
+		return target:getLostHp()<1 or not self:isWeak(target)
+	end
+end
+
+function SmartAI:useCardGodSpeel(card,use)
+	self:sort(self.enemies,"skill",false)
+	for _,ep in sgs.list(self.enemies)do
+		if isCurrent(use.current_targets,ep) then continue end
+		if #ep:getTag("god_speelSkills"):toStringList()<1
+		and ep:getVisibleSkillList():length()>0
+	   	and CanToCard(card,self.player,ep,use.to)
+		then
+	    	use.card = card
+	    	if use.to then use.to:append(ep) end
+		end
+	end
+end
+sgs.ai_use_priority.GodSpeel = 5.4
+sgs.ai_keep_value.GodSpeel = 4
+sgs.ai_use_value.GodSpeel = 3.7
+
+sgs.ai_nullification.GodSpeel = function(self,trick,from,to,positive)
+    return self:isFriend(to) and (to:getHandcardNum()>3 or to==self.player)
+	and positive
+end

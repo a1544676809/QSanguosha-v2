@@ -1,7 +1,7 @@
 -- translation for MobileMouZhi Package
 
 return {
-	["mobilemouzhi"] = "手杀知包",
+	["mobilemouzhi"] = "谋攻篇·知",
 
 	["mobilemou_sunquan"] = "谋孙权",
 	["#mobilemou_sunquan"] = "江东大帝",

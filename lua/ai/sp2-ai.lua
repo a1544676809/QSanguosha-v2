@@ -99,7 +99,6 @@ lveming_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.LvemingCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"defense")
 	for _,friend in ipairs(self.friends_noself)do
 		if friend:getEquips():length()<self.player:getEquips():length() then
@@ -207,7 +206,6 @@ sgs.ai_skill_use_func.TunjunCard = function(card,use,self)
 		if use.to then use.to:append(self.tunjun_target) end return
 	end
 	
-	self:updatePlayers()
 	local friends = {}
 	for _,p in ipairs(self.friends)do
 		if p:hasEquipArea() then
@@ -462,7 +460,6 @@ tanbei_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.TanbeiCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.friends_noself)
 	for _,friend in ipairs(self.friends_noself)do
 		if ((friend:isNude() and not friend:isAllNude() and not friend:containsTrick("YanxiaoCard")) or
@@ -550,7 +547,6 @@ local jianjie_skill = {}
 jianjie_skill.name = "jianjie"
 table.insert(sgs.ai_skills,jianjie_skill)
 jianjie_skill.getTurnUseCard = function(self,inclusive)
-	self:updatePlayers()
 	for _,friend in ipairs(self.friends)do
 		if friend:getMark("&dragon_signet")>0 and friend:getMark("&phoenix_signet")>0 and friend:getHandcardNum()>=4 then
 			return
@@ -573,7 +569,6 @@ sgs.ai_skill_use_func.JianjieCard = function(card,use,self)
 	
 	local no_dragon_friend_players = {}
 	local no_phoenix_friend_players = {}
-	self:updatePlayers()
 	self:sort(self.friends,"handcard")
 	self.friends = sgs.reverse(self.friends)
 	for _,friend in ipairs(self.friends)do
@@ -651,7 +646,6 @@ function SmartAI:GetAskForPeachActionOrderSeat(player)
 end
 
 sgs.ai_skill_use["@@jianjie!"] = function(self,prompt,method)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"handcard")
 	self.friends_noself = sgs.reverse(self.friends_noself)
 	local targets = {}
@@ -1358,7 +1352,6 @@ jixu_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.JixuCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.enemies)
 	if #self.enemies==0 then return end
 	use.card = card
@@ -3044,7 +3037,6 @@ newxuehen_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.NewxuehenCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.enemies,"hp")
 	local targets = {}
 	local lost = self.player:getLostHp()

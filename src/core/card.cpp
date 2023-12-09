@@ -764,14 +764,14 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
 	if (!used_cards.isEmpty()){
 		QList<CardsMoveStruct> moves;
 		if (card_use.card->getTypeId()>0) {
-			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
 			if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
 			reason.m_useStruct = card_use;
 			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
 			moves.append(move);
 		} else if (card_use.card->willThrow()){
-			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), QString());
 			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
 			moves.append(move);
 		}
@@ -790,7 +790,7 @@ void Card::onUse(Room *room, const CardUseStruct &use) const
     }
     if (!card_ids.isEmpty()){
 		QList<CardsMoveStruct> moves2;
-		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), QString(), this->getSkillName(), QString());
+		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), getSkillName(), QString());
 		if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;
@@ -810,12 +810,12 @@ void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets)
     }
 	
     CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+	CardEffectStruct effect;
+	effect.card = this;
+	effect.from = source;
+	effect.multiple = targets.length() > 1;
     foreach (ServerPlayer *target, targets) {
-        CardEffectStruct effect;
-        effect.card = this;
-        effect.from = source;
         effect.to = target;
-        effect.multiple = (targets.length() > 1);
         effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
         effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));
         effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains(target->objectName()));

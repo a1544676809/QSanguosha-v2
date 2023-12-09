@@ -1,7 +1,7 @@
 -- translation for MobileMouShi Package
 
 return {
-	["mobilemoushi"] = "手杀识包",
+	["mobilemoushi"] = "谋攻篇·识",
 	
 	["mobilemou_xuhuang"] = "谋徐晃",
 	["#mobilemou_xuhuang"] = "泾行截辎",

@@ -1,7 +1,7 @@
 -- translation for Yin Package
 
 return {
-	["Yin"] = "阴包",
+	["Yin"] = "神话再临·阴",
 	
 	["yanyan"] = "严颜",
 	["#yanyan"] = "断头将军",

@@ -1,7 +1,7 @@
 -- translation for Fire Package
 
 return {
-	["fire"] = "火包",
+	["fire"] = "神话再临·火",
 
 	["#xunyu"] = "王佐之才",
 	["xunyu"] = "荀彧",

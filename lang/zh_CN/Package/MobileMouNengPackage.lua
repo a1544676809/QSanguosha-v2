@@ -1,7 +1,7 @@
 -- translation for MobileMouNeng Package
 
 return {
-	["mobilemouneng"] = "手杀能包",
+	["mobilemouneng"] = "谋攻篇·能",
 
 	["mobilemou_huaxiong"] = "谋华雄",
 	["#mobilemou_huaxiong"] = "跋扈雄狮",

@@ -35,7 +35,6 @@ function SmartAI:toTurnOver(player,n,reason) -- @todo: param of toTurnOver
 end
 
 sgs.ai_skill_playerchosen.fangzhu = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"handcard")
 	local target = nil
 	local n = self.player:getLostHp()
@@ -207,7 +206,6 @@ sgs.ai_skill_playerchosen.yinghun = function(self,targets)
 	end
 	local x = self.player:getLostHp()
 	local n = x-1
-	self:updatePlayers()
 	if x==1 and #self.friends==1 then
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasSkill("manjuan") then

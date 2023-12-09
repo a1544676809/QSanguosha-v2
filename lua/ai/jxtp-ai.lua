@@ -1116,14 +1116,10 @@ sgs.ai_skill_use["@@tenyearshensu2"] = function(self,prompt)
 end
 
 sgs.ai_skill_use["@@tenyearshensu3"] = function(self,prompt)
-	self:updatePlayers()
 	self:sort(self.enemies,"defense")
-
 	if self:needBear() then return "." end
-
 	local selfSub = self:getOverflow()
 	local selfDef = sgs.getDefense(self.player)
-
 	for _,enemy in ipairs(self.enemies)do
 		local def = sgs.getDefenseSlash(enemy,self)
 		local slash = dummyCard()
@@ -2557,31 +2553,40 @@ sgs.ai_skill_use["@@tenyearqiaoshui2"] = function(self)
 end
 
 --傲才
-function sgs.ai_cardsview_valuable.tenyearaocai(self,class_name,player)
-	if class_name=="Slash"
-	then return "@TenyearAocaiCard=.:slash"
-	elseif class_name=="Peach" or class_name=="Analeptic"
+sgs.ai_guhuo_card.tenyearaocai = function(self,toname,class_name)
+    local d = dummyCard(toname)
+	if d and d:isKindOf("BasicCard")
 	then
-		local dying = self.room:getCurrentDyingPlayer()
-		if dying and dying:objectName()==player:objectName()
-		then
-			local user_string = "peach+analeptic"
-			if player:getMark("Global_PreventPeach")>0 then user_string = "analeptic" end
-			return "@TenyearAocaiCard=.:"..user_string
-		else
-			local user_string
-			if class_name=="Analeptic" then user_string = "analeptic" else user_string = "peach" end
-			return "@TenyearAocaiCard=.:"..user_string
-		end
-	end
+       	return "@TenyearAocaiCard=.:"..toname
+    end
 end
 
 sgs.ai_skill_invoke.tenyearaocai = function(self,data)
 	return sgs.ai_skill_invoke.aocai(self,data)
 end
 
+sgs.ai_skill_use["@@tenyearaocai"] = function(self,prompt)
+    local c = self.player:getMark("tenyearaocaiId")
+	c = sgs.Sanguosha:getCard(c)
+    local dummy = self:aiUseCard(c)
+   	if dummy.card and dummy.to
+   	then
+      	local tos = {}
+       	for _,p in sgs.list(dummy.to)do
+       		table.insert(tos,p:objectName())
+       	end
+       	return c:toString().."->"..table.concat(tos,"+")
+    end
+end
+
 sgs.ai_skill_askforag.tenyearaocai = function(self,card_ids)
-	return sgs.ai_skill_askforag.aocai(self,card_ids)
+	local pattern = sgs.Sanguosha:getCurrentCardUsePattern()
+	if pattern~="" then return card_ids[1] end
+    for _,id in sgs.list(card_ids)do
+		local c = sgs.Sanguosha:getCard(c)
+		if self:aiUseCard(c).card
+		then return id end
+	end
 end
 
 --黩武

@@ -544,7 +544,6 @@ end
 
 --忠佐
 sgs.ai_skill_playerchosen.zhongzuo = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"defense")
 	self.friends_noself = sgs.reverse(self.friends_noself)
 	for _,friend in ipairs(self.friends_noself)do
@@ -732,7 +731,6 @@ spqianxin_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.SpQianxinCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.enemies,"defense")
 	self.enemies = sgs.reverse(self.enemies)
 	
@@ -1267,7 +1265,6 @@ tunan_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.TunanCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"defense")
 	self:sort(self.enemies,"defense")
 	local targets = {}
@@ -1418,7 +1415,6 @@ jianji_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.JianjiCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"handcard")
 	for _,friend in ipairs(self.friends_noself)do
 		if self:canDraw(friend) then
@@ -2251,7 +2247,6 @@ sgs.ai_use_priority.ShanxiCard = sgs.ai_use_priority.Slash+0.1
 
 --下书
 sgs.ai_skill_playerchosen.xiashu = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.enemies,"handcard")
 	self:sort(self.friends_noself,"defense")
 	self.xiashu_target = nil
@@ -2316,7 +2311,6 @@ end
 
 --宽释
 sgs.ai_skill_playerchosen.kuanshi = function(self,targets)
-	self:updatePlayers()
 	self:sort(self.friends,"defense")
 	for _,friend in ipairs(self.friends)do
 		return friend
@@ -2339,7 +2333,6 @@ guolun_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.GuolunCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.friends_noself,"handcard")
 	self:sort(self.enemies,"handcard")
 	self.guolun_target = nil

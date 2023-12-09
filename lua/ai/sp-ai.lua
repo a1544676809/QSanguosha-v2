@@ -2597,7 +2597,6 @@ xionghuo_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
-	self:updatePlayers()
 	self:sort(self.enemies,"hp")
 	local handcards = sgs.QList2Table(self.player:getCards("h"))
 	self:sortByUseValue(handcards,true)
@@ -3663,7 +3662,6 @@ sgs.ai_skill_discard.shanjia = function(self,discard_num,min_num,optional,includ
 end
 
 sgs.ai_skill_use["@@shanjia"] = function(self,prompt,method)
-	self:updatePlayers()
 	self:sort(self.enemies,"defense")
 	local slash = dummyCard()
 	slash:setSkillName("_shanjia")
@@ -3810,7 +3808,6 @@ end
 
 --说盟
 sgs.ai_skill_playerchosen.shuomeng = function(self,targets)
-	self:updatePlayers()
 	local card = self.player:getCards("h"):first()
 	if self.player:getHandcardNum()==1 and self.player:getEquips():isEmpty() and (self.player:hasSkill("kongcheng") or
 		(not card:isKindOf("Jink") and not card:isKindOf("Peach") and not card:isKindOf("Analeptic"))) then
@@ -3867,7 +3864,6 @@ end
 
 --应势
 sgs.ai_skill_playerchosen.yingshi = function(self,targets)
-	self:updatePlayers()
 	if #self.enemies==0 then return nil end
 	for _,c in sgs.qlist(self.player:getCards("he"))do
 		if c:isKindOf("Peach") and self:isWeak(self.friends) then return nil end
