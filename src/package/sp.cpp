@@ -5688,7 +5688,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getMark("olwuniang-Clear") > 0 || player->getPhase() == Player::NotActive) return false;
+        if (player->getMark("olwuniang-Clear") > 0 || !player->hasFlag("CurrentPlayer")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash") || use.to.length() != 1) return false;
         ServerPlayer *to = use.to.first();
@@ -6855,7 +6855,7 @@ SPPackage::SPPackage()
     yangxiu->addSkill(new Danlao);
     related_skills.insertMulti("jilei", "#jilei-clear");
 
-    General *sp_diaochan = new General(this, "sp_diaochan", "qun", 3, false, true); // SP 002
+    General *sp_diaochan = new General(this, "sp_diaochan", "qun", 3, false); // SP 002
     sp_diaochan->addSkill("noslijian");
     sp_diaochan->addSkill("biyue");
 
@@ -6871,11 +6871,11 @@ SPPackage::SPPackage()
     yuanshu->addSkill(new Yongsi);
     yuanshu->addSkill(new Weidi);
 
-    General *sp_sunshangxiang = new General(this, "sp_sunshangxiang", "shu", 3, false, true); // SP 005
+    General *sp_sunshangxiang = new General(this, "sp_sunshangxiang", "shu", 3, false); // SP 005
     sp_sunshangxiang->addSkill("jieyin");
     sp_sunshangxiang->addSkill("xiaoji");
 
-    General *sp_pangde = new General(this, "sp_pangde", "wei", 4, true, true); // SP 006
+    General *sp_pangde = new General(this, "sp_pangde", "wei", 4, true); // SP 006
     sp_pangde->addSkill("mashu");
     sp_pangde->addSkill("mengjin");
 
@@ -6896,15 +6896,15 @@ SPPackage::SPPackage()
     shenlvbu2->addSkill(new Shenji);
     related_skills.insertMulti("shenwei", "#shenwei-draw");
 
-    General *sp_caiwenji = new General(this, "sp_caiwenji", "wei", 3, false, true); // SP 009
+    General *sp_caiwenji = new General(this, "sp_caiwenji", "wei", 3, false); // SP 009
     sp_caiwenji->addSkill("beige");
     sp_caiwenji->addSkill("duanchang");
 
-    General *sp_machao = new General(this, "sp_machao", "qun", 4, true, true); // SP 011
+    General *sp_machao = new General(this, "sp_machao", "qun", 4, true); // SP 011
     sp_machao->addSkill("mashu");
     sp_machao->addSkill("nostieji");
 
-    General *sp_jiaxu = new General(this, "sp_jiaxu", "wei", 3, true, true); // SP 012
+    General *sp_jiaxu = new General(this, "sp_jiaxu", "wei", 3, true); // SP 012
     sp_jiaxu->addSkill("wansha");
     sp_jiaxu->addSkill("luanwu");
     sp_jiaxu->addSkill("weimu");
@@ -6921,7 +6921,7 @@ SPPackage::SPPackage()
     related_skills.insertMulti("huxiao", "#huxiao-count");
     related_skills.insertMulti("huxiao", "#huxiao-clear");
 
-    General *sp_zhenji = new General(this, "sp_zhenji", "wei", 3, false, true); // SP 015
+    General *sp_zhenji = new General(this, "sp_zhenji", "wei", 3, false); // SP 015
     sp_zhenji->addSkill("qingguo");
     sp_zhenji->addSkill("luoshen");
 
@@ -6967,7 +6967,7 @@ SPPackage::SPPackage()
     tenyear_erqiao->addRelateSkill("oltianxiang");
     tenyear_erqiao->addRelateSkill("liuli");
 
-    General *sp_shenlvbu = new General(this, "sp_shenlvbu", "god", 5, true, true); // SP 022
+    General *sp_shenlvbu = new General(this, "sp_shenlvbu", "god", 5, true); // SP 022
     sp_shenlvbu->addSkill("kuangbao");
     sp_shenlvbu->addSkill("wumou");
     sp_shenlvbu->addSkill("wuqian");

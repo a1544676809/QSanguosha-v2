@@ -379,7 +379,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardFinished) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
 
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Duel")) return false;
@@ -944,7 +944,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardUsed) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("TrickCard")) return false;
 

@@ -131,7 +131,7 @@ public:
             log.type = "#AocaiUse";
             log.from = player;
             log.arg = "aocai";
-            log.arg2 = QString("CAPITAL(%1)").arg(index + 1);
+            log.arg2 = QString::number(index + 1);
             room->sendLog(log);
         }
         return result;
@@ -3096,7 +3096,7 @@ OLPackage::OLPackage()
     zhugeguo->addSkill(new OlYuhua);
     zhugeguo->addSkill(new OlQirang);
 
-    General *ol_fazheng = new General(this, "ol_fazheng", "shu", 3, true, true);
+    General *ol_fazheng = new General(this, "ol_fazheng", "shu", 3, true);
     ol_fazheng->addSkill("enyuan");
     ol_fazheng->addSkill("xuanhuo");
 
@@ -3104,11 +3104,11 @@ OLPackage::OLPackage()
     olmasu->addSkill(new Sanyao);
     olmasu->addSkill(new Zhiman);
 
-    General *ol_xushu = new General(this, "ol_xushu", "shu", 3, true, true);
+    General *ol_xushu = new General(this, "ol_xushu", "shu", 3, true);
     ol_xushu->addSkill("wuyan");
     ol_xushu->addSkill("jujian");
 
-    General *ol_guanxingzhangbao = new General(this, "ol_guanxingzhangbao", "shu", 4, true, true);
+    General *ol_guanxingzhangbao = new General(this, "ol_guanxingzhangbao", "shu", 4, true);
     ol_guanxingzhangbao->addSkill("fuhun");
 
     General *ol_madai = new General(this, "ol_madai", "shu");

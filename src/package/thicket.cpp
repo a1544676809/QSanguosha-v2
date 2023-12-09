@@ -722,7 +722,7 @@ public:
         if (target->hasFlag("Global_Dying")) return QString();
 		
 		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->getPhase() != Player::NotActive && p->hasSkill("wansha"))
+			if (p->hasFlag("CurrentPlayer") && p->hasSkill("wansha"))
 				return "Peach";
 		}
 		return QString();

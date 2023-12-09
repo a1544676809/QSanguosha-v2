@@ -779,7 +779,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (player->getPhase() != Player::NotActive && move.from && move.from_places.contains(Player::PlaceHand)
+        if (player->hasFlag("CurrentPlayer") && move.from_places.contains(Player::PlaceHand)
             && move.is_last_handcard) {
             ServerPlayer *from = (ServerPlayer *)move.from;
             if (from->getHp() > 0 && from->isAlive() && room->askForSkillInvoke(player, objectName(), data)) {

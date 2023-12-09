@@ -89,16 +89,14 @@ int Player::getLostHp() const
 
 bool Player::isWounded() const
 {
+	if (getKingdom() == "wu"){
+		foreach (const Player *p, getAliveSiblings()) {
+			if (p->hasFlag("CurrentPlayer") && p->hasLordSkill("guiming"))
+				return true;
+		}
+	}
 
-    foreach (const Player *p, getAliveSiblings()) {
-        if (p->phase != NotActive && p->hasLordSkill("guiming") && getKingdom() == "wu")
-            return true;
-    }
-
-    if (hp < 0)
-        return true;
-    else
-        return hp < max_hp;
+    return hp < 0 || hp < max_hp;
 }
 
 General::Gender Player::getGender() const

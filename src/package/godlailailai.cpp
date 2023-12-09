@@ -254,7 +254,7 @@ public:
     {
         if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.to == player || player->getPhase() == Player::NotActive) return false;
+            if (damage.to == player || !player->hasFlag("CurrentPlayer")) return false;
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(player, objectName());
             room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), damage.to->objectName());
@@ -287,12 +287,8 @@ public:
     }
 
     virtual bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
-        bool invoke = from->getMark("@ming-Clear") > 0;
-        foreach (const Player *p, from->getAliveSiblings()) {
-            if (invoke) break;
-            invoke = p->getMark("@ming-Clear") > 0;
-        }
-        if (invoke && from->hasSkill("mingwan") && to->getMark("@ming-Clear") == 0 && to != from) return true;
+		if (from->hasSkill("mingwan")&&from->getMark("@ming-Clear")>0&&to->getMark("@ming-Clear")<1&&to!=from)
+			return true;
         return false;
     }
 };
@@ -309,7 +305,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (player->getPhase() == Player::NotActive) {
+        if (!player->hasFlag("CurrentPlayer")) {
             if (damage.nature == DamageStruct::Fire) {
                 room->sendCompulsoryTriggerLog(player, objectName());
                 room->broadcastSkillInvoke(objectName());
@@ -477,7 +473,7 @@ public:
         if (skill->getFrequency(player)==Skill::Compulsory)
 			return true;
 		foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->getPhase()!=Player::NotActive&&p->hasSkill(objectName()))
+            if (p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName()))
                 return false;
         }
         return true;
@@ -2216,4 +2212,4 @@ GodlailailaiPackage::GodlailailaiPackage()
     related_skills.insertMulti("god_halberd", "#god_halberdbf");
 }
 
-ADD_PACKAGE(Godlailailai);
+//ADD_PACKAGE(Godlailailai);

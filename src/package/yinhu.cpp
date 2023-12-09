@@ -166,7 +166,7 @@ public:
             if (player->getKingdom() != kingdom)
                 room->setPlayerProperty(player, "kingdom", kingdom);
         } else {
-            if (player->getPhase() == Player::NotActive || fus.isEmpty()) return false;
+            if (!player->hasFlag("CurrentPlayer") || fus.isEmpty()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to != player || move.to_place != Player::PlaceHand) return false;
             QList<int> hands = player->handCards(), ids;
@@ -3884,7 +3884,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
+        if (!player->hasFlag("CurrentPlayer")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("BasicCard")) return false;
         QString name = player->property("YHBozhiRecordTrick").toString();

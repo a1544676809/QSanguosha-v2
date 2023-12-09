@@ -583,7 +583,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
+        if (!player->hasFlag("CurrentPlayer")) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("BasicCard") || use.card->isKindOf("TrickCard")) {
             QList<ServerPlayer *> targets;

@@ -3122,13 +3122,13 @@ public:
     {
         if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (player->getPhase() == Player::NotActive || use.card->isKindOf("SkillCard")) return false;
+            if (!player->hasFlag("CurrentPlayer") || use.card->isKindOf("SkillCard")) return false;
             //room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             room->notifySkillInvoked(player, objectName());
             room->addDistance(player, -1);
             room->addPlayerMark(player, "&tenyearbenxi-Clear");
         }else if (event == PreCardUsed) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") && !use.card->isNDTrick()) return false;
             if (use.to.length() != 1) return false;
@@ -4477,7 +4477,7 @@ public:
             log.type = "#AocaiUse";
             log.from = player;
             log.arg = "tenyearaocai";
-            log.arg2 = QString("CAPITAL(%1)").arg(index + 1);
+            log.arg2 = QString::number(index + 1);
             room->sendLog(log);
         }
         return result;
@@ -5026,7 +5026,7 @@ public:
     bool gaoshun(const Player *target) const
     {
         foreach (const Player *p, target->getAliveSiblings()) {
-            if (p->getPhase() != Player::NotActive && p->hasSkill("secondtenyearjinjiu"))
+            if (p->hasFlag("CurrentPlayer") && p->hasSkill("secondtenyearjinjiu"))
                 return true;
         }
         return false;
@@ -5039,7 +5039,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->getPhase() == Player::NotActive && gaoshun(target))
+        if (gaoshun(target))
             return "Analeptic";
         return QString();
     }
@@ -5336,7 +5336,7 @@ public:
                 second_id = room->askForCardChosen(lingtong, second, "he", "tenyearxuanfeng", false, Card::MethodDiscard);
                 room->throwCard(second_id, second, lingtong);
             }
-            if (lingtong->isDead() || lingtong->getPhase() == Player::NotActive) return;
+            if (lingtong->isDead() || !lingtong->hasFlag("CurrentPlayer")) return;
             QList<ServerPlayer *> victims;
             if (first->isAlive())
                 victims << first;

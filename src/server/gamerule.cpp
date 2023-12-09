@@ -497,7 +497,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     data = QVariant::fromValue(card_use);
                 }
             }
-			if (player->getPhase()!=Player::NotActive&&card_use.card->getSkillName()!="suijiyingbian"
+			if (player->hasFlag("CurrentPlayer")&&card_use.card->getSkillName()!="suijiyingbian"
 				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
 				foreach (const Card *c, player->getHandcards()) {
 					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
@@ -780,7 +780,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-		if (player->getPhase()!=Player::NotActive&&resp.m_card->getSkillName()!="suijiyingbian"
+		if (player->hasFlag("CurrentPlayer")&&resp.m_card->getSkillName()!="suijiyingbian"
 			&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
 			foreach (const Card *c, player->getHandcards()) {
 				if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){

@@ -1195,7 +1195,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
+        if (!player->hasFlag("CurrentPlayer")) return false;
         ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@dev_shangyin-invoke", true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(this);
@@ -2653,7 +2653,7 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (player->getPhase() != Player::NotActive && use.card->isNDTrick()) {
+            if (player->hasFlag("CurrentPlayer") && use.card->isNDTrick()) {
                 int n = player->tag["dev_yegeng_num"].toInt();
                 player->tag["dev_yegeng_num"] = ++n;
                 if (player->hasSkill("dev_yegeng", true))
@@ -2662,7 +2662,7 @@ public:
             if (use.card->getSkillName() != objectName() || player->getPhase() != Player::Play) return false;
             room->addPlayerMark(player, "dev_juanlao-PlayClear");
         } else if (event == CardFinished) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isNDTrick() || use.card->isVirtualCard()) return false;
             QString name = use.card->objectName();

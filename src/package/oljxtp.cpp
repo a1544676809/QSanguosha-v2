@@ -2763,7 +2763,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getKingdom() == "wu" && target->getPhase() != Player::NotActive;
+        return target != NULL && target->isAlive() && target->getKingdom() == "wu" && target->hasFlag("CurrentPlayer");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -2900,7 +2900,7 @@ public:
                 && !(move.to == player && (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip))
                 && player->askForSkillInvoke("oltuntian", data))
                     invoke = true;
-                else if (player->getPhase() != Player::NotActive
+                else if (player->hasFlag("CurrentPlayer")
                 && (move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
                     bool can_invoke = false;
                     foreach (int id, move.card_ids) {
@@ -3257,7 +3257,7 @@ OLZaiqiCard::OLZaiqiCard()
 
 bool OLZaiqiCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const
 {
-    return targets.length() < Self->getMark("mobilezaiqi-Clear");
+    return targets.length() < Self->getMark("olzaiqi-Clear");
 }
 
 void OLZaiqiCard::onEffect(const CardEffectStruct &effect) const
@@ -3290,20 +3290,32 @@ public:
     }
 };
 
-class OLZaiqi : public PhaseChangeSkill
+class OLZaiqi : public TriggerSkill
 {
 public:
-    OLZaiqi() : PhaseChangeSkill("olzaiqi")
+    OLZaiqi() : TriggerSkill("olzaiqi")
     {
+        events << CardsMoveOneTime << EventPhaseEnd;
         view_as_skill = new OLZaiqiVS;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::Finish) return false;
-        int n = player->getMark("mobilezaiqi-Clear");
-        if (n <= 0) return false;
-        room->askForUseCard(player, "@@olzaiqi", "@mobilezaiqi:" + QString::number(n));
+        if (event == CardsMoveOneTime) {
+            if (!room->getCurrent()) return false;
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.to_place != Player::DiscardPile) return false;
+            foreach (int id, move.card_ids) {
+                if (Sanguosha->getCard(id)->isRed())
+                    room->addPlayerMark(player, "olzaiqi-Clear");
+            }
+        } else {
+            if (player->getPhase() != Player::Discard) return false;
+            int n = player->getMark("olzaiqi-Clear");
+            if (n <= 0) return false;
+            room->askForUseCard(player, "@@olzaiqi", "@mobilezaiqi:" + QString::number(n));
+        }
+
         return false;
     }
 };

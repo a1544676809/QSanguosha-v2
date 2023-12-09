@@ -456,9 +456,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
         //const Card *card = Sanguosha->findChild<const Card *>(skillName);
 
         if (player) {// && !card
-            QString general_name = player->getGeneralName();
-			const General *general = Sanguosha->getGeneral(general_name);
+			const General *general = player->getGeneral();
             if (general&&general->hasSkill(skillName)) {
+				QString general_name = general->objectName();
                 int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
                 if (skin_index > 0) {
                     QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
@@ -490,42 +490,39 @@ void RoomScene::handleGameEvent(const QVariant &args)
                         }
                     }
                 }
+				type = Sanguosha->revisesAudioType(general_name,skillName,type);
             }
-			type = Sanguosha->revisesAudioType(general_name,skillName,type);
-			
-            if (player->getGeneral2()) {
-                general_name = player->getGeneral2Name();
-				const General *general = Sanguosha->getGeneral(general_name);
-				if (general&&general->hasSkill(skillName)) {
-					int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-					if (skin_index > 0) {
-						QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
-						if (QFile::exists(heroskin)) {
-							QDir dir(heroskin);
-							QStringList oggs;
-							oggs << "*.ogg";
-							QStringList broadcast_files;
-							foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
-								QString _file = file;
-								if (_file.endsWith(".ogg")) _file.chop(4);
-								if (Sanguosha->removeNumberInQString(_file) == skillName)
-									broadcast_files << file;
+			general = player->getGeneral2();
+            if (general&&general->hasSkill(skillName)) {
+                QString general_name = general->objectName();
+				int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+				if (skin_index > 0) {
+					QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+					if (QFile::exists(heroskin)) {
+						QDir dir(heroskin);
+						QStringList oggs;
+						oggs << "*.ogg";
+						QStringList broadcast_files;
+						foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
+							QString _file = file;
+							if (_file.endsWith(".ogg")) _file.chop(4);
+							if (Sanguosha->removeNumberInQString(_file) == skillName)
+								broadcast_files << file;
+						}
+						QString broadcast_file;
+						if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
+							broadcast_file = skillName + QString::number(type) + ".ogg";
+						if (broadcast_file.isEmpty()) {
+							if (type < 0)
+								broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
+							else {
+								if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
+								else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
 							}
-							QString broadcast_file;
-							if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
-								broadcast_file = skillName + QString::number(type) + ".ogg";
-							if (broadcast_file.isEmpty()) {
-								if (type < 0)
-									broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-								else {
-									if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
-									else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-								}
-							}
-							if (!broadcast_file.isEmpty()) {
-								Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
-								break;
-							}
+						}
+						if (!broadcast_file.isEmpty()) {
+							Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
+							break;
 						}
 					}
                 }

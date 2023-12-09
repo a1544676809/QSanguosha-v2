@@ -421,7 +421,7 @@ public:
             player->turnOver();
             return false;
         } else if (triggerEvent == CardsMoveOneTime && !player->faceUp()) {
-            if (player->getPhase() != Player::NotActive)
+            if (!player->hasFlag("CurrentPlayer"))
                 return false;
 
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();

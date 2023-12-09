@@ -5890,7 +5890,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardFinished) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("EquipCard")) return false;
             bool can_slash = false;

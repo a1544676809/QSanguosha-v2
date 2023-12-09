@@ -694,7 +694,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardsMoveOneTime) {
-            if (!room->getCurrent() || room->getCurrent()->getPhase() == Player::NotActive) return false;
+            if (!room->getCurrent()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to_place != Player::DiscardPile) return false;
             foreach (int id, move.card_ids) {
@@ -2900,7 +2900,7 @@ public:
     bool gaoshun(const Player *target) const
     {
         foreach (const Player *p, target->getAliveSiblings()) {
-            if (p->getPhase() != Player::NotActive && p->hasSkill("mobilejinjiu"))
+            if (p->hasFlag("CurrentPlayer") && p->hasSkill("mobilejinjiu"))
                 return true;
         }
         return false;
@@ -2913,7 +2913,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->getPhase() == Player::NotActive && gaoshun(target))
+        if (gaoshun(target))
             return "Analeptic";
         return QString();
     }

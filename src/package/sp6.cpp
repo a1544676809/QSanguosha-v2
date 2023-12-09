@@ -2089,7 +2089,7 @@ public:
     {
         if (player->getMark("shezang_used_lun") > 0) return false;
         DyingStruct dying = data.value<DyingStruct>();
-        if (dying.who == player || player->getPhase() != Player::NotActive) {
+        if (dying.who == player || player->hasFlag("CurrentPlayer")) {
             if (!player->askForSkillInvoke(this)) return false;
             player->peiyin(this);
             room->addPlayerMark(player, "shezang_used_lun");
@@ -2631,7 +2631,7 @@ public:
             room->loseHp(HpLostStruct(p, 1, objectName(), p));
             p->drawCards(p->getLostHp(), objectName());
 
-            if (p->isDead() || p->getPhase() != Player::NotActive) continue;
+            if (p->isDead() || p->hasFlag("CurrentPlayer")) continue;
 
             ServerPlayer *current = room->getCurrent();
             if (!current || current->isDead()) continue;
@@ -2969,6 +2969,24 @@ public:
             if (p->isDead() || !player->canSlash(p, slash, false)) continue;
             room->useCard(CardUseStruct(slash, player, p));
         }
+        return false;
+    }
+};
+class PingxiDiscard : public TriggerSkill
+{
+public:
+    PingxiDiscard() : TriggerSkill("#pingxi_discard")
+    {
+        events << CardsMoveOneTime;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+		if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+			if (room->hasCurrent() && move.to_place == Player::DiscardPile)
+				room->addPlayerMark(player, "pingxi_discard-Clear", move.card_ids.length());
+		}
         return false;
     }
 };
@@ -6015,7 +6033,7 @@ public:
         } else if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to && move.to == player && move.to_place == Player::PlaceHand && player->hasSkill(this) &&
-                    player->getPhase() != Player::NotActive) {
+                    player->hasFlag("CurrentPlayer")) {
                 int n = player->getChangeSkillState("douzhen");
                 foreach (int id, player->handCards()) {
                     const Card *c = Sanguosha->getEngineCard(id);
@@ -6254,6 +6272,8 @@ SP6Package::SP6Package()
     General *wangchang = new General(this, "wangchang", "wei", 3);
     wangchang->addSkill(new Kaiji);
     wangchang->addSkill(new Pingxi);
+    wangchang->addSkill(new PingxiDiscard);
+    related_skills.insertMulti("pingxi", "#pingxi_discard");
 
     General *fengfang = new General(this, "fengfang", "qun", 3);
     fengfang->addSkill(new Diting);

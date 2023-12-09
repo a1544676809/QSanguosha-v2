@@ -532,7 +532,7 @@ public:
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.from == sunshangxiang || move.from == NULL)
             return false;
-        if (move.from->getPhase() != Player::NotActive && move.to_place == Player::DiscardPile) {
+        if (move.from->hasFlag("CurrentPlayer") && move.to_place == Player::DiscardPile) {
             QList<int> card_ids;
             int i = 0;
             foreach (int card_id, move.card_ids) {

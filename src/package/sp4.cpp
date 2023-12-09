@@ -1721,8 +1721,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
-        if (!player->askForSkillInvoke(this)) return false;
+        if (!player->hasFlag("CurrentPlayer")||!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(objectName());
         player->drawCards(1, objectName());
         return false;
@@ -5509,7 +5508,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive || player->getMark("difa-Clear") > 0) return false;
+        if (!player->hasFlag("CurrentPlayer") || player->getMark("difa-Clear") > 0) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to != player || !move.from_places.contains(Player::DrawPile) || move.to_place != Player::PlaceHand) return false;
 

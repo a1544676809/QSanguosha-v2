@@ -1966,13 +1966,9 @@ void Client::moveFocus(const QVariant &focus)
 void Client::setEmotion(const QVariant &set_str)
 {
     JsonArray set = set_str.value<JsonArray>();
-    if (set.size() != 2) return;
-    if (!JsonUtils::isStringArray(set, 0, 1)) return;
+    if (set.size() != 2 || !JsonUtils::isStringArray(set, 0, 1)) return;
 
-    QString target_name = set[0].toString();
-    QString emotion = set[1].toString();
-
-    emit emotion_set(target_name, emotion);
+    emit emotion_set(set[0].toString(), set[1].toString());
 }
 
 void Client::skillInvoked(const QVariant &arg)

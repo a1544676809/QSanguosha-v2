@@ -113,7 +113,7 @@ public:
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
-                if (move.from == player && player->getPhase() != Player::NotActive)
+                if (move.from == player && player->hasFlag("CurrentPlayer"))
                     room->addPlayerMark(player, "zuilun_discard-Clear");
                 if (room->hasCurrent() && move.to_place == Player::DiscardPile)
                     room->addPlayerMark(player, "pingxi_discard-Clear", move.card_ids.length());

@@ -64,7 +64,7 @@ QWidget *ServerDialog::createBasicTab()
     first_page = new QCheckBox("加入神武（需重启）");
     first_page->setChecked(Config.value("first_page", false).toBool());
     Config.setValue("first_page", first_page->isChecked());
-    lay->addWidget(first_page);
+    //lay->addWidget(first_page);
     // add 1v1 banlist edit button
     QPushButton *edit_button = new QPushButton(tr("Banlist ..."));
     edit_button->setFixedWidth(100);

@@ -205,7 +205,7 @@ class Sidi : public TriggerSkill
 public:
     Sidi() : TriggerSkill("sidi")
     {
-        events << CardResponded << EventPhaseStart << EventPhaseChanging;
+        events << CardUsed << EventPhaseStart << EventPhaseChanging;
         //frequency = Frequent;
         view_as_skill = new SidiVS;
     }
@@ -221,11 +221,11 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from == Player::Play)
                 room->setPlayerMark(player, "sidi", 0);
-        } else if (triggerEvent == CardResponded) {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_isUse && resp.m_card->isKindOf("Jink")) {
+        } else if (triggerEvent == CardUsed) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Jink")) {
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
-                    if (TriggerSkill::triggerable(p) && (p == player || p->getPhase() != Player::NotActive)
+                    if (TriggerSkill::triggerable(p) && (p == player || p->hasFlag("CurrentPlayer"))
                         && room->askForSkillInvoke(p, objectName(), data)) {
                         room->broadcastSkillInvoke(objectName(), 1);
                         QList<int> ids = room->getNCards(1, false); // For UI
@@ -494,7 +494,7 @@ public:
 			}
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getTypeId() != Card::TypeSkill && player->getPhase() != Player::NotActive) {
+            if (use.card->getTypeId() != Card::TypeSkill && player->hasFlag("CurrentPlayer")) {
                 room->addPlayerMark(player, "&benxi-Clear");
 				bool can = true;
 				foreach (const Player *p, player->getAliveSiblings()) {
@@ -1727,20 +1727,20 @@ public:
     {
         if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (player->getPhase() == Player::NotActive || use.card->isKindOf("SkillCard")) return false;
+            if (!player->hasFlag("CurrentPlayer") || use.card->isKindOf("SkillCard")) return false;
             //room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             room->notifySkillInvoked(player, objectName());
             room->addDistance(player, -1);
             room->addPlayerMark(player, "&olbenxi-Clear");
         } else if (event == CardResponded) {
             CardResponseStruct res = data.value<CardResponseStruct>();
-            if (player->getPhase() == Player::NotActive || res.m_card->isKindOf("SkillCard")) return false;
+            if (!player->hasFlag("CurrentPlayer") || res.m_card->isKindOf("SkillCard")) return false;
             if (!res.m_isUse) return false;
             room->notifySkillInvoked(player, objectName());
             room->addDistance(player, -1);
             room->addPlayerMark(player, "&olbenxi-Clear");
         } else if (event == PreCardUsed) {
-            if (player->getPhase() == Player::NotActive) return false;
+            if (!player->hasFlag("CurrentPlayer")) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") && !use.card->isNDTrick()) return false;
             if (use.to.length() != 1) return false;

@@ -2886,7 +2886,7 @@ public:
     {
         if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.from->getMark("anyong_damage-Keep") != 1 || damage.from->getPhase() == Player::NotActive) return false;
+            if (damage.from->getMark("anyong_damage-Keep") != 1 || !damage.from->hasFlag("CurrentPlayer")) return false;
             //不用damage_point_turn-Clear这个mark，因为死亡时会清零
             if (damage.damage != 1) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -6045,8 +6045,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to_place != Player::DiscardPile) return false;
-        if (player->getPhase() == Player::NotActive) return false;
+        if (move.to_place != Player::DiscardPile||!player->hasFlag("CurrentPlayer")) return false;
 
         QString mark = QString();
         foreach (QString m, player->getMarkNames()) {
@@ -6142,8 +6141,7 @@ public:
             room->setPlayerMark(player, "liji_alive_num-Clear", alive);
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to || move.to_place != Player::DiscardPile) return false;
-            if (player->getPhase() == Player::NotActive) return false;
+            if (move.to || move.to_place != Player::DiscardPile||!player->hasFlag("CurrentPlayer")) return false;
             room->addPlayerMark(player, "&liji-Clear", move.card_ids.length());
         }
         return false;
@@ -6888,7 +6886,7 @@ public:
                 delete dummy;
             }
         } else {
-            if (player->getPhase() == Player::NotActive || !player->hasSkill(this)) return false;
+            if (!player->hasFlag("CurrentPlayer") || !player->hasSkill(this)) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to_place != Player::PlaceHand || move.to != player || move.reason.m_skillName == objectName()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true, 1);
@@ -6908,7 +6906,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
+        if (!player->hasFlag("CurrentPlayer")) return false;
         const Card *card = NULL;
         if (event == CardUsed)
             card = data.value<CardUseStruct>().card;
@@ -6952,7 +6950,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::NotActive) return false;
+        if (!player->hasFlag("CurrentPlayer")) return false;
 
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to_place != Player::DiscardPile) return false;

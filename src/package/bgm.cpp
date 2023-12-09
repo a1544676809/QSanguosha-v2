@@ -313,7 +313,7 @@ public:
         log.card_str = IntList2StringList(ids).join("+");
         room->sendLog(log);
 
-        if (sp_pangtong->getPhase() == Player::NotActive || !sp_pangtong->askForSkillInvoke(this, data))
+        if (!sp_pangtong->hasFlag("CurrentPlayer") || !sp_pangtong->askForSkillInvoke(this, data))
             return false;
 
         foreach (int _card_id, ids) {

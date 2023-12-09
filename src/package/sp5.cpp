@@ -3451,18 +3451,16 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("kuangcai"))
+        if (from->hasSkill("kuangcai")&&from->hasFlag("CurrentPlayer"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("kuangcai"))
+        if (from->hasSkill("kuangcai")&&from->hasFlag("CurrentPlayer"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -6193,14 +6191,14 @@ public:
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         if (card->isVirtualCard() && card->subcardsLength() <= 0) return false;
-        if (!to->hasSkill("liuzhuan") || card->isKindOf("SkillCard") || from == to || from->getPhase() == Player::NotActive) return false;
+        if (!to->hasSkill("liuzhuan") || card->isKindOf("SkillCard") || from == to || !from->hasFlag("CurrentPlayer")) return false;
 
         QStringList liuzhuanlist = from->property("liuzhuan_list").toString().split("+");
         QList<int> ids = StringList2IntList(liuzhuanlist), subcards;
-        if (!card->isVirtualCard())
-            subcards << card->getEffectiveId();
-        else
+        if (card->isVirtualCard())
             subcards = card->getSubcards();
+        else
+            subcards << card->getEffectiveId();
 
         bool liuzhuan = false;
         foreach (int id, subcards) {
