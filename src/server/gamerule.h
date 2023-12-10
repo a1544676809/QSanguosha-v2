@@ -26,7 +26,7 @@ public:
     virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data = _dummy_variant) const;
 
 private:
-    void onPhaseProceed(ServerPlayer *player) const;
+    void onPhaseProceed(ServerPlayer *player, Room *room) const;
     void rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const;
     void changeGeneral1v1(ServerPlayer *player) const;
     void changeGeneralXMode(ServerPlayer *player) const;

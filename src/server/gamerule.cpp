@@ -42,9 +42,8 @@ int GameRule::getPriority(TriggerEvent) const
     return 0;
 }
 
-void GameRule::onPhaseProceed(ServerPlayer *player) const
+void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
 {
-    Room *room = player->getRoom();
     switch (player->getPhase()) {
     case Player::PhaseNone: {
         Q_ASSERT(false);
@@ -70,13 +69,9 @@ void GameRule::onPhaseProceed(ServerPlayer *player) const
             room->setPlayerFlag(player, "-Global_FirstRound");
             if (room->getMode() == "02_1v1") num--;
         }
-
         QVariant data = num;
         room->getThread()->trigger(DrawNCards, room, player, data);
-        int n = data.toInt();
-        if (n > 0)
-            player->drawCards(n, "draw_phase");
-        data = n;
+        if (data.toInt() > 0) player->drawCards(data.toInt(), "draw_phase");
         room->getThread()->trigger(AfterDrawNCards, room, player, data);
         break;
     }
@@ -273,9 +268,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerMark(player, "@extra_turn", 1);
         else if (player == room->getAlivePlayers().first()) {
 			//room->sendLog(log);
-			int n = room->getTag("TurnLengthCount").toInt()+1;
-			room->setTag("TurnLengthCount", n);
-			QVariant rsdata = n;
+			QVariant rsdata = room->getTag("TurnLengthCount").toInt()+1;
+			room->setTag("TurnLengthCount", rsdata);
 			room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
 			foreach(ServerPlayer *p, room->getAllPlayers())
 				room->getThread()->trigger(RoundStart, room, p, rsdata);
@@ -331,7 +325,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case EventPhaseProceeding: {
-        onPhaseProceed(player);
+        onPhaseProceed(player, room);
         break;
     }
     case EventPhaseEnd: {
@@ -445,10 +439,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
-            }
-            if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()) {
-                room->removeTag("Global_ExtraTurn" + player->objectName());
-                room->setPlayerMark(player, "@extra_turn", 0);
             }
         } else if (change.to == Player::Play) {
             int ana = player->usedTimes("Analeptic");
