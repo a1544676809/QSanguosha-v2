@@ -223,9 +223,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
 				}*/
 			}
+            QList<int> n_list;
             room->setTag("FirstRound", true);
             bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
-            QList<int> n_list;
             foreach (ServerPlayer *p, room->getPlayers()) {
                 int n = kof_mode ? p->getMaxHp() : 4;
 				if (room->getMode() == "06_ol")
@@ -239,8 +239,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->drawCards(room->getPlayers(), n_list, "InitialHandCards");
 
             int luck = Config.value("LuckCardTimes").toInt();
-            if (luck != 0)
-                room->askForLuckCard();
+            if (luck != 0) room->askForLuckCard();
 
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 QList<int> hands = p->handCards();
@@ -277,7 +276,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			int n = room->getTag("TurnLengthCount").toInt()+1;
 			room->setTag("TurnLengthCount", n);
 			QVariant rsdata = n;
-			room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
+			room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
 			foreach(ServerPlayer *p, room->getAllPlayers())
 				room->getThread()->trigger(RoundStart, room, p, rsdata);
         }
@@ -298,7 +297,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         if (player->faceUp()) {
             room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
-            QVariant rsdata = room->getTag("TurnLengthCount").toInt();
+			QVariant rsdata = room->getTag("TurnLengthCount");
             room->getThread()->trigger(TurnStarted, room, player, rsdata);
             player->play();
         } else
@@ -308,7 +307,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerMark(player, "@extra_turn", 0);
         else if (player->getNextAlive()==room->getAlivePlayers().first()){
 			//room->sendLog(log);
-			QVariant rsdata = room->getTag("TurnLengthCount").toInt();
+			QVariant rsdata = room->getTag("TurnLengthCount");
 			foreach(ServerPlayer *p, room->getAllPlayers())
 				room->getThread()->trigger(RoundEnd, room, p, rsdata);
 			foreach (ServerPlayer *p, room->getAllPlayers(true)) {
@@ -368,15 +367,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (change.to == Player::RoundStart) {
             QStringList skilllist = player->property("NextTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
-                room->setPlayerProperty(player, "NextTurnSkill", QVariant());
                 QStringList lose;
+                room->setPlayerProperty(player, "NextTurnSkill", QVariant());
                 foreach (QString str, skilllist) {
                     QString st = "NextTurnSkill_" + str;
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                     foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
-                        if (player->hasSkill(strr, true))
-                            lose << "-" + strr;
+                        if (player->hasSkill(strr, true)) lose << "-" + strr;
                     }
+                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));

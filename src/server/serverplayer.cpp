@@ -802,16 +802,12 @@ bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
 
 void ServerPlayer::play(QList<Player::Phase> set_phases)
 {
-    if (!set_phases.isEmpty()) {
-        if (!set_phases.contains(NotActive))
-            set_phases << NotActive;
-    } else {
-        set_phases << RoundStart << Start << Judge << Draw << Play
-        << Discard << Finish << NotActive;
-
-        int turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
+    if (set_phases.isEmpty()) {
+        set_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish << NotActive;
+        QVariant turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
         room->setTag("Global_AllTurnsNum", turn);
-    }
+    } else if (!set_phases.contains(NotActive))
+        set_phases << NotActive;
 
     QList<Player::Phase> all_phases;
     all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
@@ -820,11 +816,9 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
     foreach (Player::Phase pha, set_phases) {
         int n = all_phases.indexOf(pha);
         if (n < 0) continue;
-        QString phase_name = phase_names.at(n);
-        if (!phase_name.isEmpty() && getMark("LostPlayerPhase_" + phase_name) > 0)
+        if (getMark("LostPlayerPhase_" + phase_names.at(n)) > 0)
             set_phases.removeOne(pha);
     }
-
     phases = set_phases;
     _m_phases_state.clear();
     for (int i = 0; i < phases.size(); i++) {
@@ -833,6 +827,8 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
         _m_phases_state << _phase;
     }
 
+    PhaseChangeStruct phase_change;
+    RoomThread *thread = room->getThread();
     for (int i = 0; i < _m_phases_state.size(); i++) {
         if (isDead()) {
             changePhase(getPhase(), NotActive);
@@ -840,38 +836,28 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
         }
 
         _m_phases_index = i;
-        PhaseChangeStruct phase_change;
         phase_change.from = getPhase();
         phase_change.to = phases[i];
 
-        RoomThread *thread = room->getThread();
         setPhase(PhaseNone);
         QVariant data = QVariant::fromValue(phase_change);
-
         bool skip = thread->trigger(EventPhaseChanging, room, this, data);
-        phase_change = data.value<PhaseChangeStruct>();
-        _m_phases_state[i].phase = phases[i] = phase_change.to;
+        _m_phases_state[i].phase = phases[i] = data.value<PhaseChangeStruct>().to;
 
         setPhase(phases[i]);
         room->broadcastProperty(this, "phase");
 
         if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
             QVariant isCost = QVariant::fromValue(_m_phases_state[i].skipped < 0);
-            bool cancel_skip = thread->trigger(EventPhaseSkipping, room, this, isCost);
-            if (!cancel_skip) {
+            if (!thread->trigger(EventPhaseSkipping, room, this, isCost)) {
                 thread->trigger(EventPhaseSkipped, room, this);
                 continue;
             }
         }
-
-        if (!thread->trigger(EventPhaseStart, room, this)) {
-            if (getPhase() != NotActive)
-                thread->trigger(EventPhaseProceeding, room, this);
-        }
-        if (getPhase() != NotActive)
-            thread->trigger(EventPhaseEnd, room, this);
-        else
-            break;
+		skip = thread->trigger(EventPhaseStart, room, this);
+		if (getPhase() == NotActive) break;
+        if (!skip) thread->trigger(EventPhaseProceeding, room, this);
+        thread->trigger(EventPhaseEnd, room, this);
     }
 }
 
@@ -897,7 +883,7 @@ void ServerPlayer::skip(Player::Phase phase, bool isCost)
     static QStringList phase_strings;
     if (phase_strings.isEmpty())
         phase_strings << "round_start" << "start" << "judge" << "draw"
-        << "play" << "discard" << "finish" << "not_active";
+					<< "play" << "discard" << "finish" << "not_active";
     int index = static_cast<int>(phase);
 
     LogMessage log;
@@ -929,15 +915,14 @@ void ServerPlayer::gainMark(const QString &mark, int n)
     if (n == 0) return;
     int value = getMark(mark) + n;
 
-    QString new_mark = mark;
-    if (mark.startsWith("&"))
-        new_mark = new_mark.mid(1);
-	if (new_mark.contains("+#"))
-		new_mark = new_mark.split("+").at(0);
     LogMessage log;
     log.type = "#GetMark";
     log.from = this;
-    log.arg = new_mark;
+    log.arg = mark;
+    if (mark.startsWith("&"))
+        log.arg = log.arg.mid(1);
+	if (log.arg.contains("+#"))
+		log.arg = log.arg.split("+").at(0);
     log.arg2 = QString::number(n);
 
     room->sendLog(log);
