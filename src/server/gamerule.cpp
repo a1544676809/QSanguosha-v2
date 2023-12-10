@@ -254,6 +254,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     switch (triggerEvent) {
     case TurnStart: {
         //player = room->getCurrent();
+		room->setPlayerFlag(player,"CurrentPlayer");
         if (room->getTag("FirstRound").toBool()) {
             room->setTag("FirstRound", false);
             room->setPlayerFlag(player, "Global_FirstRound");

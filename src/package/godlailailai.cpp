@@ -473,7 +473,7 @@ public:
         if (skill->getFrequency(player)==Skill::Compulsory)
 			return true;
 		foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName()))
+            if (p->getPhase()!=Player::NotActive&&p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName()))
                 return false;
         }
         return true;
@@ -491,8 +491,8 @@ public:
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
-        if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().from == Player::NotActive) {
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+        if (data.value<PhaseChangeStruct>().from == Player::NotActive) {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (!p->hasSkill(this)) continue;
 				room->sendCompulsoryTriggerLog(p, objectName());
@@ -746,12 +746,9 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
-        if (event==EventPhaseChanging){
-			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
-				return false;
+    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
+        if (data.value<PhaseChangeStruct>().to == Player::NotActive)
 			room->setPlayerMark(player,"&juyuanHp",player->getHp());
-		}
 		return false;
     }
 };
@@ -844,15 +841,13 @@ public:
         frequency = Compulsory;
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event==EventPhaseChanging){
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-			if (change.to == Player::NotActive){
-				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-					for (int i = 0; i < p->getMark("boss_zhaohuo-Clear"); i++) {
-						p->removeEquipsNullified("Armor");
-					}
+		PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+		if (change.to == Player::NotActive){
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				for (int i = 0; i < p->getMark("boss_zhaohuo-Clear"); i++) {
+					p->removeEquipsNullified("Armor");
 				}
 			}
 		}
