@@ -787,16 +787,11 @@ bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
     setPhase(to);
     room->broadcastProperty(this, "phase");
 
-    if (!phases.isEmpty())
-        phases.removeFirst();
-
-    if (!thread->trigger(EventPhaseStart, room, this)) {
-        if (getPhase() != NotActive)
-            thread->trigger(EventPhaseProceeding, room, this);
-    }
-    if (getPhase() != NotActive)
-        thread->trigger(EventPhaseEnd, room, this);
-
+    if (!phases.isEmpty()) phases.removeFirst();
+	skip = thread->trigger(EventPhaseStart, room, this);
+	if (getPhase() == NotActive) return false;
+	if (!skip) thread->trigger(EventPhaseProceeding, room, this);
+	thread->trigger(EventPhaseEnd, room, this);
     return false;
 }
 
