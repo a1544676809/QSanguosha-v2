@@ -92,8 +92,6 @@ ServerPlayer *Room::getCurrent() const
 void Room::setCurrent(ServerPlayer *current)
 {
     this->current = current;
-	if (current!=NULL)
-		setPlayerFlag(current,"CurrentPlayer");
 }
 
 int Room::alivePlayerCount() const
