@@ -497,17 +497,15 @@ public:
                 if (!p->hasSkill(this)) continue;
 				room->sendCompulsoryTriggerLog(p, objectName());
 				QList<const Card *> all_cards = player->getCards("hej");
-				foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
+				foreach (ServerPlayer *tp, room->getOtherPlayers(p))
 					if (tp!=player) all_cards << tp->getCards("hej");
-				}
                 if (all_cards.isEmpty()) continue;
 				const Card *c = all_cards.at(qrand() % all_cards.length());
 				ServerPlayer *to = room->getCardOwner(c->getId());
 				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), to->objectName());
-				CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName(),objectName(),"");
-				reason.m_targetId = to->objectName();
+				CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName(),to->objectName(),objectName(),"");
                 room->obtainCard(p, c, reason, false);
-				if (c->getTypeId()==3&&p->hasCard(c)&&p->canUse(c))
+				if (c->getTypeId()==3&&p->hasCard(c)&&c->isAvailable(p))
 					room->useCard(CardUseStruct(c, p, QList<ServerPlayer *>()));
             }
         }

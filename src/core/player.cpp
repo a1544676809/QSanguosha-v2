@@ -1752,9 +1752,7 @@ bool Player::isYourFriend(const Player *fri) const
 
 bool Player::isWeidi() const
 {
-    if (!isLord() && hasSkill("weidi"))
-        return true;
-    return false;
+    return !isLord() && hasSkill("weidi");
 }
 
 int Player::getChangeSkillState(const QString &skill_name) const
@@ -1767,23 +1765,15 @@ int Player::getChangeSkillState(const QString &skill_name) const
 
 bool Player::hasCard(const Card *card) const
 {
-    if (!card) return false;
-    if (getEquips().contains(card))
-        return true;
-    if (getHandcards().contains(card))
-        return true;
-    return false;
+    return card && hasCard(card->getEffectiveId());
 }
 
 bool Player::hasCard(int id) const
 {
-    const Card *card = Sanguosha->getCard(id);
-    if (!card) return false;
-    if (getEquips().contains(card))
-        return true;
-    if (getHandcards().contains(card))
-        return true;
-    return false;
+	foreach (const Card *card, getHandcards())
+		if (card->getId() == id) return true;
+
+	return getEquipsId().contains(id);
 }
 
 QList<int> Player::getdrawPile() const

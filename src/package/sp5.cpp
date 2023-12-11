@@ -5259,12 +5259,10 @@ public:
     {
         QStringList skills, choices;
 
-        QStringList general_names = Sanguosha->getLimitedGeneralNames();
-        foreach (QString name, general_names) {
+        foreach (QString name, Sanguosha->getLimitedGeneralNames()) {
             const General *general = Sanguosha->getGeneral(name);
             if (!general) continue;
-            QList<const Skill *> sks = general->getVisibleSkillList();
-            foreach (const Skill *sk, sks) {
+            foreach (const Skill *sk, general->getVisibleSkillList()) {
                 if (skills.contains(sk->objectName())) continue;
                 QString sk_name = Sanguosha->translate(sk->objectName());
                 if (!sk_name.contains("仁") && !sk_name.contains("义") && !sk_name.contains("礼") && !sk_name.contains("智") &&
@@ -5290,7 +5288,6 @@ public:
         if (!current || player != current) return false;
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p->isDead()) continue;
             int mark = p->getMark("dunshi_card-Clear");
             if (mark <= 0) continue;
 

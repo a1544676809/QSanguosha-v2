@@ -144,7 +144,7 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
     if (index < 0) return count_players;
 
     QList<ServerPlayer *> all_players;
-	
+
     for (int i = index; i < count_players.length(); i++) {
         if (include_dead || count_players[i]->isAlive())
             all_players << count_players[i];
@@ -205,14 +205,11 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
     dying.hplost = hplost;
     QVariant dying_data = QVariant::fromValue(dying);
 
-    bool enterdying = thread->trigger(EnterDying, this, player, dying_data);
-
-    if (!(player->isDead() || player->getHp() > 0 || enterdying)) {
+    if (!(thread->trigger(EnterDying, this, player, dying_data) ||player->isDead() || player->getHp() > 0)) {
         foreach(ServerPlayer *p, getAllPlayers()) {
             if (thread->trigger(Dying, this, p, dying_data) || player->getHp() > 0 || player->isDead())
                 break;
         }
-
         if (player->isAlive()) {
             if (player->getHp() < 1){
                 LogMessage log;
@@ -222,7 +219,7 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
                 log.arg = QString::number(1 - player->getHp());
                 sendLog(log);
 
-                foreach(ServerPlayer *saver, getAllPlayers()) {
+                foreach(ServerPlayer *saver, log.to) {
                     if (player->getHp() > 0 || player->isDead())
                         break;
 
@@ -255,9 +252,8 @@ ServerPlayer *Room::getCurrentDyingPlayer() const
     QStringList currentdying = getTag("CurrentDying").toStringList();
     if (currentdying.isEmpty()) return NULL;
     foreach (ServerPlayer *p, m_alivePlayers) {
-        if (p->objectName() == currentdying.last()) {
+        if (p->objectName() == currentdying.last())
             return p;
-        }
     }
     return NULL;
 }
@@ -2583,12 +2579,9 @@ const ProhibitPindianSkill *Room::isPindianProhibited(const Player *from, const 
 int Room::drawCard(bool isTop)
 {
     thread->trigger(FetchDrawPileCard, this, NULL);
-    if (m_drawPile->isEmpty())
-        swapPile();
-    if (isTop)
-        return m_drawPile->takeFirst();
-    else
-        return m_drawPile->takeLast();
+    if (m_drawPile->isEmpty()) swapPile();
+    if (isTop) return m_drawPile->takeFirst();
+    else return m_drawPile->takeLast();
 }
 
 void Room::prepareForStart()
@@ -5008,8 +5001,10 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
+        updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5018,16 +5013,10 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
                 break;
             }
         }
+        updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
     }
-    foreach(CardsMoveStruct move, cards_moves){
-        if (move.card_ids.size() < 1) continue;
-        updateCardsOnLose(move);
-		foreach(int id, move.card_ids)
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
-        updateCardsOnGet(move);
-	}
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
@@ -5112,8 +5101,10 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
+        updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5122,16 +5113,10 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
                 break;
             }
         }
+        updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
     }
-    foreach(CardsMoveStruct move, cards_moves){
-        if (move.card_ids.size() < 1) continue;
-        updateCardsOnLose(move);
-		foreach(int id, move.card_ids)
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
-        updateCardsOnGet(move);
-	}
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
@@ -5232,9 +5217,11 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
+        updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
                 move.from->removeCard(Sanguosha->getCard(id), move.from_place);
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5243,16 +5230,10 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
                 break;
             }
         }
+        updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
     }
-    foreach(CardsMoveStruct move, cards_moves){
-        if (move.card_ids.size() < 1) continue;
-        updateCardsOnLose(move);
-		foreach(int id, move.card_ids)
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
-        updateCardsOnGet(move);
-	}
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     QList<int> ncards;
     for (int m = 1; m < n; m++) {
@@ -5321,9 +5302,11 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
         if (move.card_ids.size() < 1) continue;
+        updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
                 move.from->removeCard(Sanguosha->getCard(id), move.from_place);
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5332,16 +5315,10 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
                 break;
             }
         }
+        updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
             doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
     }
-    foreach(CardsMoveStruct move, cards_moves){
-        if (move.card_ids.size() < 1) continue;
-        updateCardsOnLose(move);
-		foreach(int id, move.card_ids)
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
-        updateCardsOnGet(move);
-	}
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     // Now, process add cards
     foreach(CardsMoveStruct move, cards_moves){
@@ -5415,9 +5392,7 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
         }
         return;
     }
-
-    if (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip
-        || move.to_place == Player::PlaceJudge || move.to_place == Player::PlaceSpecial) {
+    if (move.to) {
         QList<const Card *> cards;
         foreach(int cardId, move.card_ids)
             cards.append(getCard(cardId));
