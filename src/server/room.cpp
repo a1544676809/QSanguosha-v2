@@ -1479,7 +1479,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    const QVariant &data, Card::HandlingMethod method, ServerPlayer *to,
+    const QVariant &data, Card::HandlingMethod method, ServerPlayer *m_who,
     bool isRetrial, const QString &skill_name, bool isProvision, const Card *m_toCard)
 {
     Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
@@ -1514,10 +1514,8 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			if (ai) {
 				thread->delay();
 				card = ai->askForCard(pattern, prompt, data);
-				if (card){
-					if (card->isKindOf("DummyCard") && card->subcardsLength() == 1)
-						card = Sanguosha->getCard(card->getEffectiveId());
-				}
+				if (card && card->isKindOf("DummyCard") && card->subcardsLength() == 1)
+					card = Sanguosha->getCard(card->getEffectiveId());
 			} else {
 				JsonArray arg;
 				arg << pattern;
@@ -1533,7 +1531,6 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		if (!card||player->isCardLimited(card, method)) {
 			QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_nil_").arg(pattern).arg(prompt));
 			thread->trigger(ChoiceMade, this, player, decisionData);
-			if (card&&card->isVirtualCard()) delete card;
 			return NULL;
 		}
 		card = card->validateInResponse(player);
@@ -1572,7 +1569,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				moves << move;
 				moveCardsAtomic(moves, true);
 			} else if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial) {
-				CardResponseStruct resp(card, to, method == Card::MethodUse);
+				CardResponseStruct resp(card, m_who, method == Card::MethodUse);
 				resp.m_isHandcard = !ids.isEmpty();
 				foreach (int id, ids) {
 					if (!player->handCards().contains(id)) {
@@ -2966,7 +2963,7 @@ void Room::addRobotCommand(ServerPlayer *player, const QVariant &arg)
         //const QString robot_name = tr("Computer %1").arg(QChar('A' + n));
         n++;
         const QString robot_avatar = Sanguosha->getRandomGeneralName();
-        signup(robot, "QsgsAI:0" + QString::number(n), robot_avatar, true);
+        signup(robot, "神小杀0" + QString::number(n)+"号", robot_avatar, true);
 
         //QString greeting = tr("Hello, I'm a robot").toUtf8().toBase64();
         //speakCommand(robot, greeting);
@@ -3459,12 +3456,19 @@ void Room::run()
     } else if (mode == "04_boss") {
         ServerPlayer *lord = m_players.first();
         QStringList boss_lv_1 = Config.BossGenerals.first().split("+");
+		if (Config.value("BossYanluo", false).toBool()){
+			boss_lv_1 = getTag("BossYanluo").toStringList();
+			if (boss_lv_1.isEmpty()){
+				boss_lv_1 << "yl_qinguang" << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo"
+						<< "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng" << "yl_lunhui";
+				setTag("BossYanluo",boss_lv_1);
+			}
+		}
         if (Config.value("OptionalBoss", false).toBool()) {
             QString gen = askForGeneral(lord, boss_lv_1);
             setPlayerProperty(lord, "general", gen);
-        } else {
-            setPlayerProperty(lord, "general", boss_lv_1.at(qrand() % 4));
-        }
+        } else
+            setPlayerProperty(lord, "general", boss_lv_1.at(qrand() % boss_lv_1.length()));
         setPlayerMark(lord, "BossMode_Boss", 1);
 
         QList<ServerPlayer *> players = m_players;

@@ -102,7 +102,7 @@ struct CardUseStruct {
     CardUseStruct();
     CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse = true,
                   const Card *whocard = NULL, ServerPlayer *who = NULL);
-    CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target, bool isOwnerUse = true,
+    CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target = NULL, bool isOwnerUse = true,
                   const Card *whocard = NULL, ServerPlayer *who = NULL);
     bool isValid(const QString &pattern) const;
     void parse(const QString &str, Room *room);

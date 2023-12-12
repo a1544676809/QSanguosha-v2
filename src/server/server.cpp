@@ -1205,6 +1205,9 @@ BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
     box->setLayout(boxvlayout);
 
     // Other settings
+    yanluo_checkBox = new QCheckBox("十殿阎罗模式");
+    yanluo_checkBox->setChecked(Config.value("BossYanluo", false).toBool());
+
     experience_checkBox = new QCheckBox(tr("Boss Mode Experience Mode"));
     experience_checkBox->setChecked(Config.value("BossModeExp", false).toBool());
 
@@ -1221,6 +1224,8 @@ BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
 
     QVBoxLayout *vlayout = new QVBoxLayout;
     vlayout->addWidget(box);
+	if (Sanguosha->getPackage("BossYanluo")!=NULL)
+		vlayout->addWidget(yanluo_checkBox);
     vlayout->addWidget(experience_checkBox);
     vlayout->addWidget(optional_boss_checkBox);
     vlayout->addWidget(endless_checkBox);
@@ -1257,6 +1262,7 @@ void BossModeCustomAssignDialog::config()
         difficulty |= (1 << GameRule::BMDDecMaxHp);
     Config.setValue("BossModeDifficulty", difficulty);
 
+    Config.setValue("BossYanluo", yanluo_checkBox->isChecked());
     Config.setValue("BossModeExp", experience_checkBox->isChecked());
     Config.setValue("BossModeEndless", endless_checkBox->isChecked());
     Config.setValue("OptionalBoss", optional_boss_checkBox->isChecked());

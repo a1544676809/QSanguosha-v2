@@ -1505,23 +1505,28 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player) const
 {
     Config.AIDelay = Config.OriginAIDelay;
 
+    QString general;
     Room *room = player->getRoom();
     int level = room->getTag("BossModeLevel").toInt();
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_UPDATE_BOSS_LEVEL, QVariant(level));
-    QString general;
     if (level <= Config.BossLevel - 1) {
         QStringList boss_generals = Config.BossGenerals.at(level).split("+");
-        if (boss_generals.length() == 1)
-            general = boss_generals.first();
-        else {
-            if (Config.value("OptionalBoss", false).toBool())
-                general = room->askForGeneral(player, boss_generals);
-            else
-                general = boss_generals.at(qrand() % boss_generals.length());
-        }
-    } else {
+		if (Config.value("BossYanluo", false).toBool()){
+			boss_generals = room->getTag("BossYanluo").toStringList();
+			if (boss_generals.isEmpty()){
+				boss_generals << "yl_qinguang" << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo"
+						<< "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng" << "yl_lunhui";
+				room->setTag("BossYanluo",boss_generals);
+			}
+		}
+        if (Config.value("OptionalBoss", false).toBool())
+            general = room->askForGeneral(player, boss_generals);
+        else
+            general = boss_generals.at(qrand() % boss_generals.length());
+		boss_generals.removeOne(general);
+		room->setTag("BossYanluo",boss_generals);
+    } else
         general = (qrand() % 2 == 0) ? "sujiang" : "sujiangf";
-    }
 
     if (player->getPhase() != Player::NotActive)
         player->changePhase(player->getPhase(), Player::NotActive);
@@ -1532,13 +1537,15 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player) const
     int actualmaxhp = player->getMaxHp();
     if (level >= Config.BossLevel)
         actualmaxhp = level * 5 + 5;
-    int difficulty = Config.value("BossModeDifficulty", 0).toInt();
-    if ((difficulty & (1 << BMDDecMaxHp)) > 0) {
-        if (level == 0);
-        else if (level == 1) actualmaxhp -= 2;
-        else if (level == 2) actualmaxhp -= 4;
-        else actualmaxhp -= 5;
-    }
+	if (!Config.value("BossYanluo", false).toBool()){
+		int difficulty = Config.value("BossModeDifficulty", 0).toInt();
+		if ((difficulty & (1 << BMDDecMaxHp)) > 0) {
+			if (level == 0);
+			else if (level == 1) actualmaxhp -= 2;
+			else if (level == 2) actualmaxhp -= 4;
+			else actualmaxhp -= 5;
+		}
+	}
     if (actualmaxhp != player->getMaxHp()) {
         player->setProperty("maxhp", actualmaxhp);
         player->setProperty("hp", actualmaxhp);

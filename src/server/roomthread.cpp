@@ -205,8 +205,7 @@ CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer 
 {
     this->card = card;
     this->from = from;
-    Q_ASSERT(target != NULL);
-    this->to << target;
+	if (target) this->to << target;
     this->m_isOwnerUse = isOwnerUse;
     this->m_addHistory = true;
     this->whocard = whocard;

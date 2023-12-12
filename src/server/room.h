@@ -375,7 +375,7 @@ public:
         const QList<int> &disabled_ids = QList<int>(), bool can_cancel = false);
     const Card *askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt, const QVariant &data, const QString &skill_name);
     const Card *askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt, const QVariant &data = QVariant(),
-        Card::HandlingMethod method = Card::MethodDiscard, ServerPlayer *to = NULL, bool isRetrial = false,
+        Card::HandlingMethod method = Card::MethodDiscard, ServerPlayer *m_who = NULL, bool isRetrial = false,
         const QString &skill_name = QString(), bool isProvision = false, const Card *m_toCard = NULL);
     const Card *askForUseCard(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index = -1,
         Card::HandlingMethod method = Card::MethodUse, bool addHistory = true, ServerPlayer *who = NULL, const Card *whocard = NULL,

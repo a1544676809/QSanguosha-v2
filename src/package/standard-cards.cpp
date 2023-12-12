@@ -851,14 +851,10 @@ void SavageAssault::onEffect(const CardEffectStruct &effect) const
         room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
         room->getThread()->delay();
     } else {*/
-        const Card *slash = room->askForCard(effect.to,
-                "slash",
-                "savage-assault-slash:" + effect.from->objectName(),
-                QVariant::fromValue(effect),
-                Card::MethodResponse,
-                effect.from->isAlive() ? effect.from : NULL, false, QString(), false, this);
+        const Card *slash = room->askForCard(effect.to, "slash", "savage-assault-slash:" + effect.from->objectName(),
+            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, QString(), false, this);
         if (!slash) {
-            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
+            room->damage(DamageStruct(this, effect.from, effect.to));
             room->getThread()->delay();
         }
     //}
@@ -878,14 +874,10 @@ void ArcheryAttack::onEffect(const CardEffectStruct &effect) const
         room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
         room->getThread()->delay();
     } else {*/
-        const Card *jink = room->askForCard(effect.to,
-            "jink",
-            "archery-attack-jink:" + effect.from->objectName(),
-            QVariant::fromValue(effect),
-            Card::MethodResponse,
-            effect.from->isAlive() ? effect.from : NULL, false, QString(), false, this);
+        const Card *jink = room->askForCard(effect.to, "jink", "archery-attack-jink:" + effect.from->objectName(),
+            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, QString(), false, this);
         if (!jink) {
-            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
+            room->damage(DamageStruct(this, effect.from, effect.to));
             room->getThread()->delay();
         }
     //}
