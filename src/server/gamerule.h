@@ -30,7 +30,7 @@ private:
     void rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const;
     void changeGeneral1v1(ServerPlayer *player) const;
     void changeGeneralXMode(ServerPlayer *player) const;
-    void changeGeneralBossMode(ServerPlayer *player) const;
+    void changeGeneralBossMode(ServerPlayer *player, Room *room) const;
     void acquireBossSkills(ServerPlayer *player, int level) const;
     void doBossModeDifficultySettings(ServerPlayer *lord) const;
     QString getWinner(ServerPlayer *victim) const;

@@ -3457,12 +3457,8 @@ void Room::run()
         ServerPlayer *lord = m_players.first();
         QStringList boss_lv_1 = Config.BossGenerals.first().split("+");
 		if (Config.value("BossYanluo", false).toBool()){
-			boss_lv_1 = getTag("BossYanluo").toStringList();
-			if (boss_lv_1.isEmpty()){
-				boss_lv_1 << "yl_qinguang" << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo"
-						<< "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng" << "yl_lunhui";
-				setTag("BossYanluo",boss_lv_1);
-			}
+			boss_lv_1.clear();
+			boss_lv_1 << "yl_qinguang";
 		}
         if (Config.value("OptionalBoss", false).toBool()) {
             QString gen = askForGeneral(lord, boss_lv_1);

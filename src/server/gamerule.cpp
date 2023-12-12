@@ -1251,7 +1251,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             level++;
             room->setTag("BossModeLevel", level);
             doBossModeDifficultySettings(player);
-            changeGeneralBossMode(player);
+            changeGeneralBossMode(player,room);
             if (death.damage != NULL)
                 player->setFlags("Global_DebutFlag");
             room->doLightbox(QString("BossLevelA\\ %1 \\BossLevelB").arg(level + 1), 2000, 100);
@@ -1501,30 +1501,29 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     room->getThread()->trigger(AfterDrawInitialCards, room, player, _num);
 }
 
-void GameRule::changeGeneralBossMode(ServerPlayer *player) const
+void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 {
     Config.AIDelay = Config.OriginAIDelay;
 
     QString general;
-    Room *room = player->getRoom();
     int level = room->getTag("BossModeLevel").toInt();
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_UPDATE_BOSS_LEVEL, QVariant(level));
     if (level <= Config.BossLevel - 1) {
         QStringList boss_generals = Config.BossGenerals.at(level).split("+");
 		if (Config.value("BossYanluo", false).toBool()){
-			boss_generals = room->getTag("BossYanluo").toStringList();
-			if (boss_generals.isEmpty()){
-				boss_generals << "yl_qinguang" << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo"
-						<< "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng" << "yl_lunhui";
-				room->setTag("BossYanluo",boss_generals);
+			boss_generals.clear();
+			if (level==1)
+				boss_generals << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo";
+			else if (level==2)
+				boss_generals << "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng";
+			else if (level==2){
+				boss_generals << "yl_zhuanlun";
 			}
 		}
         if (Config.value("OptionalBoss", false).toBool())
             general = room->askForGeneral(player, boss_generals);
         else
             general = boss_generals.at(qrand() % boss_generals.length());
-		boss_generals.removeOne(general);
-		room->setTag("BossYanluo",boss_generals);
     } else
         general = (qrand() % 2 == 0) ? "sujiang" : "sujiangf";
 
@@ -1540,10 +1539,9 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player) const
 	if (!Config.value("BossYanluo", false).toBool()){
 		int difficulty = Config.value("BossModeDifficulty", 0).toInt();
 		if ((difficulty & (1 << BMDDecMaxHp)) > 0) {
-			if (level == 0);
-			else if (level == 1) actualmaxhp -= 2;
+			if (level == 1) actualmaxhp -= 2;
 			else if (level == 2) actualmaxhp -= 4;
-			else actualmaxhp -= 5;
+			else if (level>0) actualmaxhp -= 5;
 		}
 	}
     if (actualmaxhp != player->getMaxHp()) {
@@ -1559,11 +1557,8 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player) const
     if (player->getKingdom() != player->getGeneral()->getKingdom())
         room->setPlayerProperty(player, "kingdom", player->getGeneral()->getKingdom());
 
-    if (!player->faceUp())
-        player->turnOver();
-
-    if (player->isChained())
-        room->setPlayerChained(player);
+    if (!player->faceUp()) player->turnOver();
+    if (player->isChained()) room->setPlayerChained(player);
 
     room->setTag("FirstRound", true); //For Manjuan
     QVariant data(4);
@@ -1580,9 +1575,11 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player) const
             room->setTag("FirstRound", false);
         throw triggerEvent;
     }
-
-    QVariant _num = num;
-    room->getThread()->trigger(AfterDrawInitialCards, room, player, _num);
+    room->getThread()->trigger(AfterDrawInitialCards, room, player, data);
+	if (Config.value("BossYanluo", false).toBool()){
+		foreach (ServerPlayer *p, room->getAlivePlayers())
+			room->getThread()->trigger(GameStart, room, p);
+	}
 }
 
 void GameRule::acquireBossSkills(ServerPlayer *player, int level) const
