@@ -2372,11 +2372,12 @@ public:
             && target->getPhase() == Player::Finish && target->isWounded() && target->askForSkillInvoke(this)) {
             room->broadcastSkillInvoke(objectName());
             QStringList draw_num;
-            for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)) {
-
-            }
+            for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)){}
             int num = room->askForChoice(target, "olmiji_draw", draw_num.join("+")).toInt();
             target->drawCards(num, objectName());
+			QList<int> handcards = target->handCards();
+			target->assignmentCards(handcards,objectName(),room->getOtherPlayers(target),num,-1);
+			/*
             target->setMark(objectName(), 0);
             if (!target->isKongcheng()) {
                 forever {
@@ -2410,7 +2411,7 @@ public:
                             break;
                     }
                 }
-            }
+            }*/
         } else if (triggerEvent == ChoiceMade) {
             QString str = data.toString();
             if (str.startsWith("Yiji:" + objectName()))

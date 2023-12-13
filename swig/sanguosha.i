@@ -445,6 +445,7 @@ public:
 	int getDerivativeCard(const char *card_name, Player::Place place = Player::PlaceEquip, bool visible = true) const;
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
+    void assignmentCards(QList<int> &cards, const char *prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
 };
 
 %extend ServerPlayer {

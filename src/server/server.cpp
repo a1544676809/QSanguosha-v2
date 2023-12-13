@@ -861,7 +861,7 @@ QGroupBox *ServerDialog::createGameModeBox()
 
             item_list << button << box;
         } else if (itor.key() == "04_boss") {
-            boss_mode_button = new QPushButton(tr("Custom Boss Mode"));
+            boss_mode_button = new QPushButton("自定义驱鬼逐邪");//tr("Custom Boss Mode")
             boss_mode_button->setChecked(false);
             connect(boss_mode_button, SIGNAL(clicked()), this, SLOT(doBossModeCustomAssign()));
             item_list << HLay(button, boss_mode_button);
@@ -1161,7 +1161,7 @@ void ServerDialog::select3v3Generals()
 BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("Custom boss mode"));
+    setWindowTitle("自定义驱鬼逐邪");//tr("Custom boss mode")
 
     // Difficulty group box
     QGroupBox *box = new QGroupBox(tr("Difficulty options"));
@@ -1206,6 +1206,7 @@ BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
 
     // Other settings
     yanluo_checkBox = new QCheckBox("十殿阎罗模式");
+    yanluo_checkBox->setToolTip("将四关中出现的Boss改为十殿阎罗，且不受“削弱Boss”影响");
     yanluo_checkBox->setChecked(Config.value("BossYanluo", false).toBool());
 
     experience_checkBox = new QCheckBox(tr("Boss Mode Experience Mode"));

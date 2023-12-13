@@ -321,7 +321,7 @@ Engine::Engine(bool isManualMode)
     modes["03_1v2"] = tr("3 players (Dou Di Zhu)");
     modes["04p"] = tr("4 players");
     modes["04_1v3"] = tr("4 players (Hulao Pass)");
-    modes["04_boss"] = tr("4 players(Boss)");
+    modes["04_boss"] = "4人局[驱鬼逐邪]";//tr("4 players(Boss)");
     modes["04_2v2"] = tr("4 players (Happy)");
     modes["05p"] = tr("5 players");
     //if (Config.value("first_page", false).toBool()) {

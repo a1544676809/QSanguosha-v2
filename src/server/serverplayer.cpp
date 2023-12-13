@@ -2047,3 +2047,68 @@ const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QStri
     return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), isProvision, m_toCard);
 }
 
+void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QList<ServerPlayer *> players, int max_num, int min_num, bool visible)
+{
+	if (max_num<0) max_num = cards.length();
+    if (players.isEmpty()) players = room->getAlivePlayers();
+    QList<int> ids,ids2;
+    foreach(int id, cards){
+		if (!hasCard(id))
+			ids << id;
+	}
+    QList<CardsMoveStruct> moves,_moves;
+	QList<ServerPlayer *> _guojia;
+    _guojia.append(this);
+	if (!ids.isEmpty()){
+        CardsMoveStruct move(ids, NULL, this, Player::PlaceTable, Player::PlaceHand,
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+        moves.append(move);
+        room->notifyMoveCards(true, moves, false, _guojia);
+        room->notifyMoveCards(false, moves, false, _guojia);
+	}
+	int n = 0;
+	moves.clear();
+	QString prompt1;
+	if (prompt.contains(":")) prompt1 = prompt;
+	while (isAlive()&&n<max_num) {
+		bool optional = n>=min_num;
+		if (min_num<0&&n>0) optional = false;
+		CardsMoveStruct yiji_move = room->askForYijiStruct(this, cards, prompt.split(":")[0],
+			true, visible, optional, max_num-n, players, CardMoveReason(), prompt1, false, false);
+		if (!yiji_move.to || yiji_move.card_ids.isEmpty()) break;
+		yiji_move.to_place = Player::PlaceHand;
+        moves.append(yiji_move);
+		QList<int> ids3;
+		foreach (int id, yiji_move.card_ids) {
+			if (hasCard(id)) ids2.append(id);
+			ids.removeOne(id);
+			ids3.append(id);
+			n++;
+		}
+		if (ids3.isEmpty()) continue;
+        CardsMoveStruct move(ids3, this, NULL, Player::PlaceHand, Player::PlaceTable,
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+		_moves.clear();
+        _moves.append(move);
+        room->notifyMoveCards(true, _moves, false, _guojia);
+        room->notifyMoveCards(false, _moves, false, _guojia);
+	}
+	_moves.clear();
+	if (!ids2.isEmpty()){
+        CardsMoveStruct move(ids2, NULL, this, Player::PlaceTable, Player::PlaceHand,
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+        _moves.append(move);
+	}
+	if (!ids.isEmpty()){
+        CardsMoveStruct move(ids, this, NULL, Player::PlaceHand, Player::PlaceTable,
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+        _moves.append(move);
+	}
+    if (!_moves.isEmpty()){
+        room->notifyMoveCards(true, _moves, false, _guojia);
+        room->notifyMoveCards(false, _moves, false, _guojia);
+	}
+    if (moves.isEmpty()) return;
+    room->moveCardsAtomic(moves, visible);
+}
+

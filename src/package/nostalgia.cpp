@@ -1320,14 +1320,20 @@ void NosYiji::onDamaged(ServerPlayer *guojia, const DamageStruct &damage) const
             return;
         room->broadcastSkillInvoke("nosyiji");
 
-        QList<ServerPlayer *> _guojia;
-        _guojia.append(guojia);
         QList<int> yiji_cards = room->getNCards(n, false);
+		guojia->assignmentCards(yiji_cards,objectName());
+		if(!yiji_cards.isEmpty()){
+			DummyCard *dummy = new DummyCard(yiji_cards);
+			guojia->obtainCard(dummy, false);
+			delete dummy;
+		}
 
-        CardsMoveStruct move(yiji_cards, NULL, guojia, Player::PlaceTable, Player::PlaceHand,
+        /*CardsMoveStruct move(yiji_cards, NULL, guojia, Player::PlaceTable, Player::PlaceHand,
             CardMoveReason(CardMoveReason::S_REASON_PREVIEW, guojia->objectName(), objectName(), QString()));
         QList<CardsMoveStruct> moves;
         moves.append(move);
+        QList<ServerPlayer *> _guojia;
+        _guojia.append(guojia);
         room->notifyMoveCards(true, moves, false, _guojia);
         room->notifyMoveCards(false, moves, false, _guojia);
 
@@ -1372,7 +1378,7 @@ void NosYiji::onDamaged(ServerPlayer *guojia, const DamageStruct &damage) const
             moves.append(move);
         }
         if (moves.isEmpty()) return;
-        room->moveCardsAtomic(moves, false);
+        room->moveCardsAtomic(moves, false);*/
     }
 }
 

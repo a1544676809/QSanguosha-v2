@@ -5004,7 +5004,6 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5012,6 +5011,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             default:
                 break;
             }
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
@@ -5104,7 +5104,6 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
         updateCardsOnLose(move);
 		foreach(int id, move.card_ids){
             if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5112,6 +5111,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
             default:
                 break;
             }
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
@@ -5221,7 +5221,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
                 move.from->removeCard(Sanguosha->getCard(id), move.from_place);
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5229,6 +5228,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
             default:
                 break;
             }
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
@@ -5306,7 +5306,6 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
                 move.from->removeCard(Sanguosha->getCard(id), move.from_place);
-            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeOne(id); break;
             case Player::DrawPile: m_drawPile->removeOne(id); break;
@@ -5314,6 +5313,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
             default:
                 break;
             }
+            setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnGet(move);
         if (move.from_place == Player::DrawPile)
@@ -7331,27 +7331,24 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
 }
 
 ServerPlayer *Room::askForYiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name,
-    bool is_preview, bool visible, bool optional, int max_num,
-    QList<ServerPlayer *> players, CardMoveReason reason, const QString &prompt,
-    bool notify_skill)
+    bool is_preview, bool visible, bool optional, int max_num, QList<ServerPlayer *> players,
+	CardMoveReason reason, const QString &prompt, bool notify_skill)
 {
 	CardsMoveStruct yiji = askForYijiStruct(guojia,cards,skill_name,is_preview,visible,optional,max_num,players,reason,prompt,notify_skill);
     return (ServerPlayer *)yiji.to;
 }
 
 QList<int> Room::askForyiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name,
-    bool is_preview, bool visible, bool optional, int max_num,
-    QList<ServerPlayer *> players, CardMoveReason reason, const QString &prompt,
-    bool notify_skill)
+    bool is_preview, bool visible, bool optional, int max_num, QList<ServerPlayer *> players,
+	CardMoveReason reason, const QString &prompt, bool notify_skill)
 {
 	CardsMoveStruct yiji = askForYijiStruct(guojia,cards,skill_name,is_preview,visible,optional,max_num,players,reason,prompt,notify_skill);
     return yiji.card_ids;
 }
 
 CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name,
-    bool is_preview, bool visible, bool optional, int max_num,
-    QList<ServerPlayer *> players, CardMoveReason reason, const QString &prompt,
-    bool notify_skill, bool get)
+    bool is_preview, bool visible, bool optional, int max_num, QList<ServerPlayer *> players,
+	CardMoveReason reason, const QString &prompt, bool notify_skill, bool get)
 {
     if (max_num == -1)
         max_num = cards.length();
@@ -7380,14 +7377,10 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         foreach(ServerPlayer *player, players)
             player_names << player->objectName();
         guojia->tag["yijiForAI"] = player_names;
-        ServerPlayer *who = ai->askForYiji(cards, skill_name, card_id);
+        target = ai->askForYiji(cards, skill_name, card_id);
         guojia->tag.remove("yijiForAI");
-        if (!who)
-            return move;
-        else {
-            target = who;
-            ids << card_id;
-        }
+        if (!target) return move;
+        else ids << card_id;
     } else {
         JsonArray arg;
         arg << JsonUtils::toJsonArray(cards);
@@ -7397,25 +7390,15 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         foreach(ServerPlayer *player, players)
             player_names << player->objectName();
         arg << QVariant(player_names);
-        if (!prompt.isEmpty())
-            arg << prompt;
-        bool success = doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true);
-        //Validate client response
-        JsonArray clientReply = guojia->getClientReply().value<JsonArray>();
-        if (!success || clientReply.size() != 2)
-            return move;
-        if (!JsonUtils::tryParse(clientReply[0], ids) || !JsonUtils::isString(clientReply[1]))
-            return move;
-        foreach(int id, ids)
-            if (!cards.contains(id))
-                return move;
-        ServerPlayer *who = findChild<ServerPlayer *>(clientReply[1].toString());
-        if (!who)
-            return move;
-        else
-            target = who;
+        if (!prompt.isEmpty()) arg << prompt;
+		if (doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true)){
+			JsonArray clientReply = guojia->getClientReply().value<JsonArray>();
+			if (clientReply.size()==2&&JsonUtils::tryParse(clientReply[0],ids)&&JsonUtils::isString(clientReply[1]))
+				target = findChild<ServerPlayer *>(clientReply[1].toString());
+		}
+		if (!target)
+			return move;
     }
-    Q_ASSERT(target != NULL);
     DummyCard *dummy_card = new DummyCard;
     foreach (int card_id, ids) {
         cards.removeOne(card_id);
@@ -7436,12 +7419,13 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
             broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
         notifySkillInvoked(guojia, skill_name);
     }
-    guojia->setFlags("Global_GongxinOperator");
-    if (get)
+    if (get){
+		guojia->setFlags("Global_GongxinOperator");
         moveCardTo(dummy_card, target, Player::PlaceHand, reason, visible);
-    guojia->setFlags("-Global_GongxinOperator");
-    move.from = guojia;
+		guojia->setFlags("-Global_GongxinOperator");
+	}
     move.card_ids = dummy_card->getSubcards();
+    move.to_place = Player::PlaceHand;
     move.to = target;
     delete dummy_card;
     return move;

@@ -1516,7 +1516,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 				boss_generals << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo";
 			else if (level==2)
 				boss_generals << "yl_biancheng" << "yl_taishan" << "yl_dushi" << "yl_pingdeng";
-			else if (level==2){
+			else if (level==3){
 				boss_generals << "yl_zhuanlun";
 			}
 		}

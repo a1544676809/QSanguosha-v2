@@ -77,11 +77,12 @@ public:
             && target->getPhase() == Player::Finish && target->isWounded() && target->askForSkillInvoke(this)) {
             room->broadcastSkillInvoke(objectName());
             QStringList draw_num;
-            for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)) {
-
-            }
+            for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)){}
             int num = room->askForChoice(target, "miji_draw", draw_num.join("+")).toInt();
             target->drawCards(num, objectName());
+			QList<int> handcards = target->handCards();
+			target->assignmentCards(handcards,objectName(),room->getOtherPlayers(target),num,num);
+			/*
             target->setMark(objectName(), 0);
             if (!target->isKongcheng()) {
                 forever {
@@ -111,7 +112,7 @@ public:
                             break;
                     }
                 }
-            }
+            }*/
         } else if (triggerEvent == ChoiceMade) {
             QString str = data.toString();
             if (str.startsWith("Yiji:" + objectName()))
@@ -1216,9 +1217,11 @@ public:
         player->drawCards(lost, objectName());
 
         if (player->isAlive() && !player->isKongcheng()) {
+            QList<int> hands = player->handCards();
+			player->assignmentCards(hands,objectName(),room->getOtherPlayers(player),lost,-1);
+			/*
             bool optional = true;
             QHash<ServerPlayer *, QStringList> hash;
-            QList<int> hands = player->handCards();
             while (player->isAlive() && !player->isKongcheng()) {
                 if (lost <= 0) break;
 
@@ -1249,7 +1252,7 @@ public:
                 moves.append(move);
             }
             if (moves.isEmpty()) return false;
-            room->moveCardsAtomic(moves, false);
+            room->moveCardsAtomic(moves, false);*/
         }
         return false;
     }
