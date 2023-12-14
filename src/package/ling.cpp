@@ -80,7 +80,7 @@ NeoFanjianCard::NeoFanjianCard()
     handling_method = Card::MethodNone;
 }
 
-void NeoFanjianCard::onEffect(const CardEffectStruct &effect) const
+void NeoFanjianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *zhouyu = effect.from;
     ServerPlayer *target = effect.to;

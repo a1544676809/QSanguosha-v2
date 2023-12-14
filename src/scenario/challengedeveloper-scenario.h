@@ -60,7 +60,7 @@ class DevBanchengCard : public SkillCard
 
 public:
     Q_INVOKABLE DevBanchengCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DevNiniCard : public SkillCard
@@ -70,7 +70,7 @@ class DevNiniCard : public SkillCard
 public:
     Q_INVOKABLE DevNiniCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DevGengxinCard : public SkillCard
@@ -80,7 +80,7 @@ class DevGengxinCard : public SkillCard
 public:
     Q_INVOKABLE DevGengxinCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DevMeigongCard : public SkillCard
@@ -89,7 +89,7 @@ class DevMeigongCard : public SkillCard
 
 public:
     Q_INVOKABLE DevMeigongCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

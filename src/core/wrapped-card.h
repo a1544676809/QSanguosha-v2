@@ -232,7 +232,7 @@ public:
         m_card->doPreAction(room, cardUse);
     }
 
-    inline void onUse(Room *room, const CardUseStruct &cardUse) const
+    inline void onUse(Room *room, CardUseStruct &cardUse) const
     {
         Q_ASSERT(m_card != NULL);
         m_card->onUse(room, cardUse);
@@ -244,7 +244,7 @@ public:
         m_card->use(room, source, targets);
     }
 
-    inline void onEffect(const CardEffectStruct &effect) const
+    inline void onEffect(CardEffectStruct &effect) const
     {
         Q_ASSERT(m_card != NULL);
         m_card->onEffect(effect);

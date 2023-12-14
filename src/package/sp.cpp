@@ -546,7 +546,7 @@ bool YuanhuCard::targetFilter(const QList<const Player *> &targets, const Player
     return to_select->getEquip(equip_index) == NULL;
 }
 
-void YuanhuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void YuanhuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     int index = -1;
     if (card_use.to.first() == card_use.from)
@@ -566,7 +566,7 @@ void YuanhuCard::onUse(Room *room, const CardUseStruct &card_use) const
     SkillCard::onUse(room, card_use);
 }
 
-void YuanhuCard::onEffect(const CardEffectStruct &effect) const
+void YuanhuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *caohong = effect.from;
     Room *room = caohong->getRoom();
@@ -981,7 +981,7 @@ bool SongciCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select->getMark("songci" + Self->objectName()) == 0 && to_select->getHandcardNum() != to_select->getHp();
 }
 
-void SongciCard::onEffect(const CardEffectStruct &effect) const
+void SongciCard::onEffect(CardEffectStruct &effect) const
 {
     int handcard_num = effect.to->getHandcardNum();
     int hp = effect.to->getHp();
@@ -1328,7 +1328,7 @@ OLXingwuCard::OLXingwuCard()
     m_skillName = "olxingwu";
 }
 
-void OLXingwuCard::onEffect(const CardEffectStruct &effect) const
+void OLXingwuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -2977,7 +2977,7 @@ void QujiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targ
     }
 }
 
-void QujiCard::onEffect(const CardEffectStruct &effect) const
+void QujiCard::onEffect(CardEffectStruct &effect) const
 {
     RecoverStruct recover;
     recover.who = effect.from;
@@ -3266,7 +3266,7 @@ bool XintanCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty();
 }
 
-void XintanCard::onEffect(const CardEffectStruct &effect) const
+void XintanCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *hanba = effect.from;
     Room *room = hanba->getRoom();
@@ -3341,7 +3341,7 @@ bool XionghuoCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select->getMark("&brutal") <= 0 && to_select != Self;
 }
 
-void XionghuoCard::onEffect(const CardEffectStruct &effect) const
+void XionghuoCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->getMark("&brutal") < 0) return;
     effect.from->loseMark("&brutal");
@@ -3958,7 +3958,7 @@ LianzhuCard::LianzhuCard(QString lianzhu) : lianzhu(lianzhu)
     handling_method = Card::MethodNone;
 }
 
-void LianzhuCard::onEffect(const CardEffectStruct &effect) const
+void LianzhuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     int id = getSubcards().first();
@@ -4414,7 +4414,7 @@ bool SpCanshiCard::targetFilter(const QList<const Player *> &, const Player *to_
     return to_select->getMark("&kui") > 0 && names.contains(to_select->objectName());
 }
 
-void SpCanshiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void SpCanshiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     foreach (ServerPlayer *p, card_use.to) {
         room->doAnimate(1, card_use.from->objectName(), p->objectName());
@@ -5776,7 +5776,7 @@ bool OLZhennanCard::targetsFeasible(const QList<const Player *> &targets, const 
     return !targets.isEmpty();
 }
 
-void OLZhennanCard::onUse(Room *room, const CardUseStruct &card_use) const
+void OLZhennanCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->addPlayerMark(card_use.from, "olzhennan-PlayClear");
 
@@ -6081,7 +6081,7 @@ bool ShanjiaCard::targetFilter(const QList<const Player *> &targets, const Playe
     return slash->targetFilter(targets, to_select, Self);
 }
 
-void ShanjiaCard::onUse(Room *room, const CardUseStruct &card_use) const
+void ShanjiaCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
     //slash->setSkillName("_" + getSkillName());
@@ -6731,7 +6731,7 @@ ZengdaoCard::ZengdaoCard()
     handling_method = Card::MethodNone;
 }
 
-void ZengdaoCard::onEffect(const CardEffectStruct &effect) const
+void ZengdaoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@zengdaoMark");
@@ -6748,7 +6748,7 @@ ZengdaoRemoveCard::ZengdaoRemoveCard()
     handling_method = Card::MethodNone;
 }
 
-void ZengdaoRemoveCard::onUse(Room *room, const CardUseStruct &) const
+void ZengdaoRemoveCard::onUse(Room *room, CardUseStruct &) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "zengdao", QString());
     room->throwCard(this, reason, NULL);

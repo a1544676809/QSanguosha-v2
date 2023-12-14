@@ -19,7 +19,7 @@ class MobileMouZhihengCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileMouZhihengCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
     void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 

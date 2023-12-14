@@ -1285,7 +1285,7 @@ DevBanchengCard::DevBanchengCard()
     m_skillName = "dev_bancheng";
 }
 
-void DevBanchengCard::onEffect(const CardEffectStruct &effect) const
+void DevBanchengCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     QList<int> cards = room->showDrawPile(effect.from, 2 + effect.from->getLostHp(), "dev_bancheng");
@@ -1437,7 +1437,7 @@ bool DevNiniCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void DevNiniCard::onEffect(const CardEffectStruct &effect) const
+void DevNiniCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to, false)) return;
     Room *room = effect.from->getRoom();
@@ -1514,7 +1514,7 @@ bool DevGengxinCard::targetFilter(const QList<const Player *> &targets, const Pl
     return false;
 }
 
-void DevGengxinCard::onEffect(const CardEffectStruct &effect) const
+void DevGengxinCard::onEffect(CardEffectStruct &effect) const
 {
     time_t t;
     int tt = time(&t);
@@ -2158,7 +2158,7 @@ DevMeigongCard::DevMeigongCard()
     m_skillName = "dev_meigong";
 }
 
-void DevMeigongCard::onEffect(const CardEffectStruct &effect) const
+void DevMeigongCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     foreach (const Skill *skill, effect.to->getVisibleSkillList()) {

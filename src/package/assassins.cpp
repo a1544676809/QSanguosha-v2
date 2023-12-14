@@ -124,7 +124,7 @@ bool MizhaoCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self;
 }
 
-void MizhaoCard::onEffect(const CardEffectStruct &effect) const
+void MizhaoCard::onEffect(CardEffectStruct &effect) const
 {
     DummyCard *handcards = effect.from->wholeHandCards();
     CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName());
@@ -331,7 +331,7 @@ bool MixinCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select != Self;
 }
 
-void MixinCard::onEffect(const CardEffectStruct &effect) const
+void MixinCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *source = effect.from;
     ServerPlayer *target = effect.to;

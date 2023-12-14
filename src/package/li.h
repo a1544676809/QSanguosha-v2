@@ -20,7 +20,7 @@ class JinYingshiCard : public SkillCard
 
 public:
     Q_INVOKABLE JinYingshiCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class JinXiongzhiCard : public SkillCard
@@ -40,7 +40,7 @@ public:
     Q_INVOKABLE JinXiongzhiUseCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class JinQinglengCard : public SkillCard
@@ -49,7 +49,7 @@ class JinQinglengCard : public SkillCard
 
 public:
     Q_INVOKABLE JinQinglengCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class ChexuanCard : public SkillCard

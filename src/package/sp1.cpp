@@ -844,7 +844,7 @@ bool DaoshuCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && !to_select->isKongcheng();
 }
 
-void DaoshuCard::onEffect(const CardEffectStruct &effect) const
+void DaoshuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     Card::Suit suit = room->askForSuit(effect.from, "daoshu");
@@ -1354,7 +1354,7 @@ bool TongquCard::targetsFeasible(const QList<const Player *> &targets, const Pla
     return !targets.isEmpty();
 }
 
-void TongquCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TongquCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     int id = getSubcards().first();
     const Card *c = Sanguosha->getCard(id);
@@ -1795,7 +1795,7 @@ YinjuCard::YinjuCard()
 {
 }
 
-void YinjuCard::onEffect(const CardEffectStruct &effect) const
+void YinjuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->doSuperLightbox(effect.from, "yinju");
@@ -1988,7 +1988,7 @@ BusuanCard::BusuanCard()
 {
 }
 
-void BusuanCard::onEffect(const CardEffectStruct &effect) const
+void BusuanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     QStringList alllist;
@@ -2161,7 +2161,7 @@ bool SpQianxinCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty();
 }
 
-void SpQianxinCard::onEffect(const CardEffectStruct &effect) const
+void SpQianxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     int length = room->getDrawPile().length();
@@ -2683,7 +2683,7 @@ ZiyuanCard::ZiyuanCard()
     handling_method = Card::MethodNone;
 }
 
-void ZiyuanCard::onEffect(const CardEffectStruct &effect) const
+void ZiyuanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "ziyuan", QString());
@@ -3011,7 +3011,7 @@ bool FumanCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select != Self && to_select->getMark("fuman_target-PlayClear") <= 0;
 }
 
-void FumanCard::onEffect(const CardEffectStruct &effect) const
+void FumanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "fuman_target-PlayClear");
@@ -3101,7 +3101,7 @@ TunanCard::TunanCard()
 {
 }
 
-void TunanCard::onEffect(const CardEffectStruct &effect) const
+void TunanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     QList<int> ids = room->getNCards(1, false);
@@ -3426,7 +3426,7 @@ JianjiCard::JianjiCard()
 {
 }
 
-void JianjiCard::onEffect(const CardEffectStruct &effect) const
+void JianjiCard::onEffect(CardEffectStruct &effect) const
 {
     QList<int> ids = effect.to->drawCardsList(1, "jianji");
     if (ids.isEmpty()) return;
@@ -3830,7 +3830,7 @@ WuyuanCard::WuyuanCard(const QString &wuyuan) : wuyuan(wuyuan)
     handling_method = Card::MethodNone;
 }
 
-void WuyuanCard::onEffect(const CardEffectStruct &effect) const
+void WuyuanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -4260,7 +4260,7 @@ SecondMansiCard::SecondMansiCard()
     target_fixed = true;
 }
 
-void SecondMansiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void SecondMansiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (card_use.from->isKongcheng()) return;
     SavageAssault *sa = new SavageAssault(Card::SuitToBeDecided, 0);
@@ -4564,7 +4564,7 @@ bool DingpanCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && !to_select->getEquips().isEmpty();
 }
 
-void DingpanCard::onEffect(const CardEffectStruct &effect) const
+void DingpanCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(1, "dingpan");
     if (effect.to->getEquips().isEmpty() || effect.from->isDead()) return;
@@ -4961,7 +4961,7 @@ MobileShanxiCard::MobileShanxiCard()
     handling_method = Card::MethodDiscard;
 }
 
-void MobileShanxiCard::onEffect(const CardEffectStruct &effect) const
+void MobileShanxiCard::onEffect(CardEffectStruct &effect) const
 {
     int n = qMin(effect.to->getCards("he").length(), effect.from->getHp());
     if (n > 0) {
@@ -5319,7 +5319,7 @@ bool GuolunCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && !to_select->isKongcheng() && to_select != Self;
 }
 
-void GuolunCard::onEffect(const CardEffectStruct &effect) const
+void GuolunCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead() || effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
@@ -5848,7 +5848,7 @@ bool QinguoCard::targetFilter(const QList<const Player *> &targets, const Player
     return slash->targetFilter(targets, to_select, Self);
 }
 
-void QinguoCard::onUse(Room *room, const CardUseStruct &card_use) const
+void QinguoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("qinguo");
@@ -6037,7 +6037,7 @@ ZhafuCard::ZhafuCard()
 {
 }
 
-void ZhafuCard::onEffect(const CardEffectStruct &effect) const
+void ZhafuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->doSuperLightbox(effect.from, "zhafu");
@@ -6142,7 +6142,7 @@ bool SongshuCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void SongshuCard::onEffect(const CardEffectStruct &effect) const
+void SongshuCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to, false)) return;
     Room *room = effect.from->getRoom();

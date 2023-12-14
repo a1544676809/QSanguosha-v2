@@ -117,7 +117,7 @@ void FloodCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
     }
 }
 
-void FloodCard::onEffect(const CardEffectStruct &effect) const
+void FloodCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->throwAllEquips();
 

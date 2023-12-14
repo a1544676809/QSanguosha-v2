@@ -716,9 +716,8 @@ void Card::doPreAction(Room *, const CardUseStruct &) const
 {
 }
 
-void Card::onUse(Room *room, const CardUseStruct &use) const
+void Card::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct card_use = use;
     room->sortByActionOrder(card_use.to);
 
     if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
@@ -824,7 +823,7 @@ void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets)
     }
 }
 
-void Card::onEffect(const CardEffectStruct &) const
+void Card::onEffect(CardEffectStruct &) const
 {
 }
 

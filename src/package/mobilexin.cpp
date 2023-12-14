@@ -15,7 +15,7 @@ MobileXinYinjuCard::MobileXinYinjuCard()
 {
 }
 
-void MobileXinYinjuCard::onEffect(const CardEffectStruct &effect) const
+void MobileXinYinjuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (!effect.to->canSlash(effect.from, false) ||
@@ -111,7 +111,7 @@ bool MobileXinCunsiCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty();
 }
 
-void MobileXinCunsiCard::onEffect(const CardEffectStruct &effect) const
+void MobileXinCunsiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->turnOver();
     if (effect.to->isDead()) return;
@@ -397,7 +397,7 @@ MobileXinMouliCard::MobileXinMouliCard()
     will_throw = false;
 }
 
-void MobileXinMouliCard::onEffect(const CardEffectStruct &effect) const
+void MobileXinMouliCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->giveCard(effect.from, effect.to, this, "mobilexinmouli");
@@ -1150,7 +1150,7 @@ bool MobileXinRongbeiCard::targetFilter(const QList<const Player *> &targets, co
     return targets.isEmpty() && to_select->getEquips().length() < S_EQUIP_AREA_LENGTH;
 }
 
-void MobileXinRongbeiCard::onEffect(const CardEffectStruct &effect) const
+void MobileXinRongbeiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *to = effect.to;
     Room *room = to->getRoom();
@@ -1420,7 +1420,7 @@ SecondMobileXinMouliCard::SecondMobileXinMouliCard()
 {
 }
 
-void SecondMobileXinMouliCard::onEffect(const CardEffectStruct &effect) const
+void SecondMobileXinMouliCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     if (from->isDead()) return;

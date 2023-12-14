@@ -255,7 +255,7 @@ bool CangjiCard::targetFilter(const QList<const Player *> &targets, const Player
     return true;
 }
 
-void CangjiCard::onEffect(const CardEffectStruct &effect) const
+void CangjiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -609,7 +609,7 @@ bool MouzhuCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void MouzhuCard::onEffect(const CardEffectStruct &effect) const
+void MouzhuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *hejin = effect.from, *target = effect.to;
@@ -908,7 +908,7 @@ bool PujiCard::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.isEmpty() && Self->canDiscard(to_select, "he") && to_select != Self;
 }
 
-void PujiCard::onEffect(const CardEffectStruct &effect) const
+void PujiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool spade = false;
@@ -1125,7 +1125,7 @@ bool Drowning::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.length() < total_num && to_select != Self;
 }
 
-void Drowning::onEffect(const CardEffectStruct &effect) const
+void Drowning::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 

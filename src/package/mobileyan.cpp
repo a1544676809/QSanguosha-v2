@@ -22,7 +22,7 @@ bool MobileYanYajunCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void MobileYanYajunCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanYajunCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *from = effect.from, *to = effect.to;
@@ -61,7 +61,7 @@ MobileYanYajunPutCard::MobileYanYajunPutCard()
     m_skillName = "mobileyanyajun";
 }
 
-void MobileYanYajunPutCard::onUse(Room *room, const CardUseStruct &card_use) const
+void MobileYanYajunPutCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     LogMessage log;
     log.type = "$YinshicaiPut";
@@ -172,7 +172,7 @@ bool MobileYanZundiCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty();
 }
 
-void MobileYanZundiCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanZundiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     if (from->isDead()) return;
@@ -269,7 +269,7 @@ MobileYanYanjiaoCard::MobileYanYanjiaoCard()
 {
 }
 
-void MobileYanYanjiaoCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanYanjiaoCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -401,7 +401,7 @@ MobileYanJincuiCard::MobileYanJincuiCard()
 {
 }
 
-void MobileYanJincuiCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanJincuiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -506,7 +506,7 @@ bool MobileYanShangyiCard::targetFilter(const QList<const Player *> &targets, co
     return targets.isEmpty() && to_selet != Self && !to_selet->isKongcheng();
 }
 
-void MobileYanShangyiCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanShangyiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();

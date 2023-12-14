@@ -103,7 +103,7 @@ bool HuyuanCard::targetFilter(const QList<const Player *> &targets, const Player
     return to_select->getEquip(equip_index) == NULL;
 }
 
-void HuyuanCard::onEffect(const CardEffectStruct &effect) const
+void HuyuanCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *caohong = effect.from;
     Room *room = caohong->getRoom();
@@ -178,7 +178,7 @@ bool HeyiCard::targetsFeasible(const QList<const Player *> &targets, const Playe
     return targets.length() == 2;
 }
 
-void HeyiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void HeyiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
 
@@ -409,7 +409,7 @@ bool ShangyiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select != Self;
 }
 
-void ShangyiCard::onEffect(const CardEffectStruct &effect) const
+void ShangyiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *player = effect.to;

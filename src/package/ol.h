@@ -36,7 +36,7 @@ public:
     Q_INVOKABLE DuwuCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class QingyiCard : public SkillCard
@@ -58,7 +58,7 @@ public:
     Q_INVOKABLE SanyaoCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class JieyueCard : public SkillCard
@@ -68,7 +68,7 @@ class JieyueCard : public SkillCard
 public:
     Q_INVOKABLE JieyueCard();
 
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class ShuliangCard : public SkillCard
@@ -114,7 +114,7 @@ public:
     Q_INVOKABLE OlMumuCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OlMumu2Card : public SkillCard
@@ -125,7 +125,7 @@ public:
     Q_INVOKABLE OlMumu2Card();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class BushiCard : public SkillCard
@@ -134,7 +134,7 @@ class BushiCard : public SkillCard
 
 public:
     Q_INVOKABLE BushiCard();
-    void onUse(Room *room, const CardUseStruct &) const;
+    void onUse(Room *room, CardUseStruct &) const;
 };
 
 class MidaoCard : public SkillCard
@@ -163,7 +163,7 @@ class OlQingjianCard : public SkillCard
 
 public:
     Q_INVOKABLE OlQingjianCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class OlAnxuCard : public SkillCard

@@ -303,7 +303,7 @@ bool ExtraCollateralCard::targetFilter(const QList<const Player *> &targets, con
         return coll->targetFilter(targets, to_select, Self);
 }
 
-void ExtraCollateralCard::onUse(Room *room, const CardUseStruct &card_use) const
+void ExtraCollateralCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     Q_ASSERT(card_use.to.length() == 2);
     ServerPlayer *killer = card_use.to.first();
@@ -586,7 +586,7 @@ bool XiansiCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.length() < 2 && !to_select->isNude();
 }
 
-void XiansiCard::onEffect(const CardEffectStruct &effect) const
+void XiansiCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isNude()) return;
     int id = effect.from->getRoom()->askForCardChosen(effect.from, effect.to, "he", "xiansi");
@@ -1018,7 +1018,7 @@ bool DanshouCard::targetFilter(const QList<const Player *> &targets, const Playe
     return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty();
 }
 
-void DanshouCard::onEffect(const CardEffectStruct &effect) const
+void DanshouCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     int len = subcardsLength();
@@ -1145,7 +1145,7 @@ bool MiejiCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void MiejiCard::onEffect(const CardEffectStruct &effect) const
+void MiejiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), QString(), "mieji", QString());
@@ -1381,7 +1381,7 @@ void FenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void FenchengCard::onEffect(const CardEffectStruct &effect) const
+void FenchengCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 

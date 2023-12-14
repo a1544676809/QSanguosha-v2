@@ -237,7 +237,7 @@ bool GongxinCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select != Self;
 }
 
-void GongxinCard::onEffect(const CardEffectStruct &effect) const
+void GongxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (!effect.to->isKongcheng()) {
@@ -392,7 +392,7 @@ void SmallYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlaye
     Card::use(room, shenzhouyu, targets);
 }
 
-void SmallYeyanCard::onEffect(const CardEffectStruct &effect) const
+void SmallYeyanCard::onEffect(CardEffectStruct &effect) const
 {
     damage(effect.from, effect.to, 1);
 }
@@ -723,7 +723,7 @@ bool WuqianCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self;
 }
 
-void WuqianCard::onEffect(const CardEffectStruct &effect) const
+void WuqianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -799,7 +799,7 @@ QixingCard::QixingCard()
     target_fixed = true;
 }
 
-void QixingCard::onUse(Room *room, const CardUseStruct &card_use) const
+void QixingCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("stars");
     QList<int> subCards = card_use.card->getSubcards();
@@ -990,7 +990,7 @@ bool KuangfengCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty();
 }
 
-void KuangfengCard::onEffect(const CardEffectStruct &effect) const
+void KuangfengCard::onEffect(CardEffectStruct &effect) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "kuangfeng", QString());
     effect.to->getRoom()->throwCard(this, reason, NULL);
@@ -1214,7 +1214,7 @@ JilveCard::JilveCard()
     mute = true;
 }
 
-void JilveCard::onUse(Room *room, const CardUseStruct &card_use) const
+void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     ServerPlayer *shensimayi = card_use.from;
 
@@ -2474,7 +2474,7 @@ bool PoxiCard::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void PoxiCard::onEffect(const CardEffectStruct &effect) const
+void PoxiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     QList<int> hand;
@@ -3860,7 +3860,7 @@ ShencaiCard::ShencaiCard()
 {
 }
 
-void ShencaiCard::onEffect(const CardEffectStruct &effect) const
+void ShencaiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();

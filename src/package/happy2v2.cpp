@@ -49,7 +49,7 @@ KuijiCard::KuijiCard()
     handling_method = Card::MethodNone;
 }
 
-void KuijiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void KuijiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     LogMessage log;
     log.type = "#InvokeSkill";

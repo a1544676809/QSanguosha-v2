@@ -30,7 +30,7 @@ class JiyuCard : public SkillCard
 public:
     Q_INVOKABLE JiyuCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DuliangCard : public SkillCard
@@ -40,7 +40,7 @@ class DuliangCard : public SkillCard
 public:
     Q_INVOKABLE DuliangCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class QinqingCard : public SkillCard
@@ -51,7 +51,7 @@ public:
     Q_INVOKABLE QinqingCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class HuishengCard : public SkillCard
@@ -69,7 +69,7 @@ class KuangbiCard : public SkillCard
 public:
     Q_INVOKABLE KuangbiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class JisheDrawCard : public SkillCard
@@ -89,7 +89,7 @@ public:
     Q_INVOKABLE JisheCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class ZhigeCard : public SkillCard
@@ -99,7 +99,7 @@ class ZhigeCard : public SkillCard
 public:
     Q_INVOKABLE ZhigeCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TaoluanCard : public SkillCard

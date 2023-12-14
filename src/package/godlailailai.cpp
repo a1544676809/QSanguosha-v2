@@ -1138,7 +1138,7 @@ bool KuangxiCard::targetFilter(const QList<const Player *> &, const Player *to_s
     return Self != to_select;
 }
 
-void KuangxiCard::onEffect(const CardEffectStruct &effect) const{
+void KuangxiCard::onEffect(CardEffectStruct &effect) const{
     effect.from->getRoom()->damage(DamageStruct("kuangxi", effect.from, effect.to));
     effect.from->getRoom()->loseHp(effect.from);
 }
@@ -1971,7 +1971,7 @@ bool GodNihilo::targetsFeasible(const QList<const Player *> &targets, const Play
     return Self->getKingdom() == "god" || Self->getHandcardNum() < qMin(Self->getMaxHp(), 5) || targets.length() > 0;
 }
 
-void GodNihilo::onUse(Room *room, const CardUseStruct &card_use) const{
+void GodNihilo::onUse(Room *room, CardUseStruct &card_use) const{
     CardUseStruct use = card_use;
     if (use.to.isEmpty())
         use.to << use.from;
@@ -1988,7 +1988,7 @@ bool GodNihilo::isAvailable(const Player *player) const{
 	return false;
 }
 
-void GodNihilo::onEffect(const CardEffectStruct &effect) const{
+void GodNihilo::onEffect(CardEffectStruct &effect) const{
     effect.to->drawCards(effect.to->getKingdom()=="god"?qMin(effect.to->getMaxHp(),5):qMin(effect.to->getMaxHp(),5)-effect.to->getHandcardNum(),objectName());
 }
 
@@ -2002,7 +2002,7 @@ bool GodFlower::targetFilter(const QList<const Player *> &targets, const Player 
     return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
-void GodFlower::onEffect(const CardEffectStruct &effect) const{
+void GodFlower::onEffect(CardEffectStruct &effect) const{
 	QList<ServerPlayer *> targets;
     Room *room = effect.to->getRoom();
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -2026,7 +2026,7 @@ bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *
     return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
-void GodSpeel::onEffect(const CardEffectStruct &effect) const{
+void GodSpeel::onEffect(CardEffectStruct &effect) const{
 	QStringList sks;
     Room *room = effect.to->getRoom();
     foreach(const Skill *skill, effect.to->getVisibleSkillList())

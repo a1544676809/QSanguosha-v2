@@ -69,11 +69,9 @@ bool Analeptic::isAvailable(const Player *player) const
     return IsAvailable(player, this) && BasicCard::isAvailable(player);
 }
 
-void Analeptic::onUse(Room *room, const CardUseStruct &card_use) const
+void Analeptic::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    if (use.to.isEmpty()) use.to << use.from;
     BasicCard::onUse(room, use);
 }
 
@@ -84,7 +82,7 @@ void Analeptic::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     BasicCard::use(room, source, targets);
 }
 
-void Analeptic::onEffect(const CardEffectStruct &effect) const
+void Analeptic::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     //room->setEmotion(effect.to, "analeptic");
@@ -332,7 +330,7 @@ bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player
     return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
 }
 
-void FireAttack::onEffect(const CardEffectStruct &effect) const
+void FireAttack::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.to->isKongcheng())
@@ -401,7 +399,7 @@ bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Play
         return targets.length() <= total_num;
 }
 
-void IronChain::onUse(Room *room, const CardUseStruct &card_use) const
+void IronChain::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (card_use.to.isEmpty()) {
         CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName());
@@ -430,7 +428,7 @@ void IronChain::onUse(Room *room, const CardUseStruct &card_use) const
         TrickCard::onUse(room, card_use);
 }
 
-void IronChain::onEffect(const CardEffectStruct &effect) const
+void IronChain::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->setPlayerChained(effect.to);

@@ -19,7 +19,7 @@ class MobileRenRenshiCard : public SkillCard
 public:
     Q_INVOKABLE MobileRenRenshiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileRenBuqiCard : public SkillCard
@@ -27,7 +27,7 @@ class MobileRenBuqiCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileRenBuqiCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class MobileRenBomingCard : public SkillCard
@@ -35,7 +35,7 @@ class MobileRenBomingCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileRenBomingCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileRenMuzhenCard : public SkillCard
@@ -44,7 +44,7 @@ class MobileRenMuzhenCard : public SkillCard
 public:
     Q_INVOKABLE MobileRenMuzhenCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 /*class MobileRenYaohuCard : public SkillCard

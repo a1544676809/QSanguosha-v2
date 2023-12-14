@@ -19,7 +19,7 @@ bool JinXuanbeiCard::targetFilter(const QList<const Player *> &targets, const Pl
     return targets.isEmpty() && to_select != Self && !to_select->isAllNude();
 }
 
-void JinXuanbeiCard::onEffect(const CardEffectStruct &effect) const
+void JinXuanbeiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     if (to->isAllNude()) return;

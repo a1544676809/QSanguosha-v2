@@ -136,7 +136,7 @@ bool JinBolanSkillCard::targetFilter(const QList<const Player *> &targets, const
     return targets.isEmpty() && to_select->hasSkill("jinbolan") && to_select != Self && to_select->getMark("jinbolan-PlayClear") <= 0;
 }
 
-void JinBolanSkillCard::onEffect(const CardEffectStruct &effect) const
+void JinBolanSkillCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.to->hasSkill("jinbolan")) return;
 

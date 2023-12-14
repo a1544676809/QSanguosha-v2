@@ -65,7 +65,7 @@ bool EquipCard::isAvailable(const Player *player) const
     return Card::isAvailable(player);
 }
 
-void EquipCard::onUse(Room *room, const CardUseStruct &card_use) const
+void EquipCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
 
@@ -169,7 +169,7 @@ QString GlobalEffect::getSubtype() const
     return "global_effect";
 }
 
-void GlobalEffect::onUse(Room *room, const CardUseStruct &card_use) const
+void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<ServerPlayer *> targets;
     QHash<QString, QList<ServerPlayer*> > skill_players;
@@ -264,7 +264,7 @@ bool AOE::isAvailable(const Player *player) const
     return false;
 }
 
-void AOE::onUse(Room *room, const CardUseStruct &card_use) const
+void AOE::onUse(Room *room, CardUseStruct &card_use) const
 {
 	QList<ServerPlayer *> targets;
     QHash<QString, QList<ServerPlayer*> > skill_players;
@@ -356,7 +356,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
     judge.negative = true;
 }
 
-/*void DelayedTrick::onUse(Room *room, const CardUseStruct &card_use) const
+/*void DelayedTrick::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     //use.card = Sanguosha->getWrappedCard(getEffectiveId());
@@ -425,7 +425,7 @@ QString DelayedTrick::getSubtype() const
     return "delayed_trick";
 }
 
-void DelayedTrick::onEffect(const CardEffectStruct &effect) const
+void DelayedTrick::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -574,7 +574,7 @@ QString Weapon::getSubtype() const
     return "weapon";
 }
 
-void Weapon::onUse(Room *room, const CardUseStruct &card_use) const
+void Weapon::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     ServerPlayer *player = card_use.from;

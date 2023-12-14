@@ -96,7 +96,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
     }
 }
 
-void QiaobianCard::onEffect(const CardEffectStruct &effect) const
+void QiaobianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (!effect.to->isKongcheng()) {
@@ -654,7 +654,7 @@ bool TiaoxinCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select->inMyAttackRange(Self);
 }
 
-void TiaoxinCard::onEffect(const CardEffectStruct &effect) const
+void TiaoxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool use_slash = false;
@@ -757,7 +757,7 @@ bool ZhijianCard::targetFilter(const QList<const Player *> &targets, const Playe
     return to_select->getEquip(equip_index) == NULL && !Self->isProhibited(to_select, card);
 }
 
-void ZhijianCard::onEffect(const CardEffectStruct &effect) const
+void ZhijianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *erzhang = effect.from;
     erzhang->getRoom()->moveCardTo(this, erzhang, effect.to, Player::PlaceEquip,
@@ -985,7 +985,7 @@ bool FangquanCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select != Self;
 }
 
-void FangquanCard::onEffect(const CardEffectStruct &effect) const
+void FangquanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *liushan = effect.from, *player = effect.to;

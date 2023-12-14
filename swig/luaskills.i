@@ -306,8 +306,8 @@ public:
     void setGift(bool flag);
     void setDamageCard(bool flag);
 
-    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
-    virtual void onEffect(const CardEffectStruct &effect) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
+    virtual void onEffect(CardEffectStruct &effect) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
@@ -339,8 +339,8 @@ public:
     void setGift(bool flag);
     void setDamageCard(bool flag);
 
-    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
-    virtual void onEffect(const CardEffectStruct &effect) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
+    virtual void onEffect(CardEffectStruct &effect) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     virtual void onNullified(ServerPlayer *target) const;
     virtual bool isCancelable(const CardEffectStruct &effect) const;
@@ -1408,7 +1408,7 @@ bool LuaSkillCard::targetsFeasible(const QList<const Player *> &targets, const P
     }
 }
 
-void LuaSkillCard::onUse(Room *room, const CardUseStruct &card_use) const
+void LuaSkillCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (about_to_use == 0)
         return SkillCard::onUse(room, card_use);
@@ -1460,7 +1460,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void LuaSkillCard::onEffect(const CardEffectStruct &effect) const
+void LuaSkillCard::onEffect(CardEffectStruct &effect) const
 {
     if (on_effect == 0)
         return SkillCard::onEffect(effect);
@@ -1652,7 +1652,7 @@ bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const P
     }
 }
 
-void LuaBasicCard::onUse(Room *room, const CardUseStruct &card_use) const
+void LuaBasicCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (about_to_use == 0)
         return BasicCard::onUse(room, card_use);
@@ -1704,7 +1704,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void LuaBasicCard::onEffect(const CardEffectStruct &effect) const
+void LuaBasicCard::onEffect(CardEffectStruct &effect) const
 {
     if (on_effect == 0)
         return BasicCard::onEffect(effect);
@@ -1908,7 +1908,7 @@ bool LuaTrickCard::isCancelable(const CardEffectStruct &effect) const
     }
 }
 
-void LuaTrickCard::onUse(Room *room, const CardUseStruct &card_use) const
+void LuaTrickCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (about_to_use == 0)
         return TrickCard::onUse(room, card_use);
@@ -1960,7 +1960,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void LuaTrickCard::onEffect(const CardEffectStruct &effect) const
+void LuaTrickCard::onEffect(CardEffectStruct &effect) const
 {
     if (on_effect == 0)
         return TrickCard::onEffect(effect);

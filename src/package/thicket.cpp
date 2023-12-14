@@ -771,7 +771,7 @@ void LuanwuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     }
 }
 
-void LuanwuCard::onEffect(const CardEffectStruct &effect) const
+void LuanwuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 

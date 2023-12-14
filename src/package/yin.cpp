@@ -369,7 +369,7 @@ void KuizhuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
     }
 }
 
-void KuizhuCard::onEffect(const CardEffectStruct &effect) const
+void KuizhuCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->hasFlag(kuizhu + "_draw"))
         effect.to->drawCards(1, kuizhu);
@@ -673,7 +673,7 @@ bool ShenshiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select != Self && to_select->getHandcardNum() == n;
 }
 
-void ShenshiCard::onEffect(const CardEffectStruct &effect) const
+void ShenshiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->setChangeSkillState(effect.from, "shenshi", 2);
@@ -994,7 +994,7 @@ bool ZhenliangCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && n == getSubcards().length() && Self->inMyAttackRange(to_select) && to_select != Self;
 }
 
-void ZhenliangCard::onEffect(const CardEffectStruct &effect) const
+void ZhenliangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->setChangeSkillState(effect.from, "zhenliang", 2);
@@ -1116,7 +1116,7 @@ bool OLZhenliangCard::targetFilter(const QList<const Player *> &targets, const P
     return targets.isEmpty() && Self->inMyAttackRange(to_select) && to_select != Self;
 }
 
-void OLZhenliangCard::onEffect(const CardEffectStruct &effect) const
+void OLZhenliangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->setChangeSkillState(effect.from, "olzhenliang", 2);

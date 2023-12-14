@@ -30,7 +30,7 @@ class ShuibojianCard : public SkillCard
 public:
     Q_INVOKABLE ShuibojianCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class Shuibojian : public Weapon

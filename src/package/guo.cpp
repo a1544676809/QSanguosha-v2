@@ -87,7 +87,7 @@ bool JinChoufaCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void JinChoufaCard::onEffect(const CardEffectStruct &effect) const
+void JinChoufaCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isKongcheng()) return;
     const Card *card = effect.to->getRandomHandCard();
@@ -252,7 +252,7 @@ bool JinYanxiCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void JinYanxiCard::onEffect(const CardEffectStruct &effect) const
+void JinYanxiCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
@@ -337,7 +337,7 @@ bool JinSanchenCard::targetFilter(const QList<const Player *> &targets, const Pl
     return targets.isEmpty() && to_select->getMark("jinsanchen_target-Clear") <= 0;
 }
 
-void JinSanchenCard::onEffect(const CardEffectStruct &effect) const
+void JinSanchenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.from, "&jinsanchen");

@@ -69,7 +69,7 @@ class NosJujianCard : public SkillCard
 public:
     Q_INVOKABLE NosJujianCard();
 
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosXuanhuoCard : public SkillCard
@@ -79,7 +79,7 @@ class NosXuanhuoCard : public SkillCard
 public:
     Q_INVOKABLE NosXuanhuoCard();
 
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosJiefanCard : public SkillCard
@@ -110,7 +110,7 @@ public:
     Q_INVOKABLE NosFenchengCard();
 
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosTuxiCard : public SkillCard
@@ -120,7 +120,7 @@ class NosTuxiCard : public SkillCard
 public:
     Q_INVOKABLE NosTuxiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosRendeCard : public SkillCard
@@ -148,7 +148,7 @@ class NosFanjianCard : public SkillCard
 
 public:
     Q_INVOKABLE NosFanjianCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosLijianCard : public LijianCard
@@ -170,7 +170,7 @@ public:
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
 
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NosGuhuoCard : public SkillCard

@@ -23,7 +23,7 @@ public:
     Q_INVOKABLE MizhaoCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MixinCard : public SkillCard
@@ -34,7 +34,7 @@ public:
     Q_INVOKABLE MixinCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DuyiCard : public SkillCard

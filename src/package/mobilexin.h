@@ -18,7 +18,7 @@ class MobileXinYinjuCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileXinYinjuCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileXinCunsiCard : public SkillCard
@@ -27,7 +27,7 @@ class MobileXinCunsiCard : public SkillCard
 public:
     Q_INVOKABLE MobileXinCunsiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileXinMouliCard : public SkillCard
@@ -35,7 +35,7 @@ class MobileXinMouliCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileXinMouliCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileXinChuhaiCard : public SkillCard
@@ -62,7 +62,7 @@ class MobileXinRongbeiCard : public SkillCard
 public:
     Q_INVOKABLE MobileXinRongbeiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class SecondMobileXinMouliCard : public SkillCard
@@ -70,7 +70,7 @@ class SecondMobileXinMouliCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE SecondMobileXinMouliCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

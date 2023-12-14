@@ -75,7 +75,7 @@ bool BiejunCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self && to_select->getMark("biejunTarget-PlayClear") <= 0 && to_select->hasSkill("biejun");
 }
 
-void BiejunCard::onEffect(const CardEffectStruct &effect) const
+void BiejunCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();

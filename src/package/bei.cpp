@@ -252,7 +252,7 @@ bool JinShiduCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void JinShiduCard::onEffect(const CardEffectStruct &effect) const
+void JinShiduCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to, false)) return;
     bool pindian = effect.from->pindian(effect.to, "jinshidu");
@@ -465,7 +465,7 @@ bool JinRuilveGiveCard::targetFilter(const QList<const Player *> &targets, const
     return targets.isEmpty() && Self != to_select && to_select->hasLordSkill("jinruilve") && to_select->getMark("jinruilve-PlayClear") <= 0;
 }
 
-void JinRuilveGiveCard::onEffect(const CardEffectStruct &effect) const
+void JinRuilveGiveCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "jinruilve-PlayClear");

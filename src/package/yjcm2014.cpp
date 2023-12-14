@@ -21,7 +21,7 @@ bool DingpinCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select->isWounded() && !to_select->hasFlag("dingpin");
 }
 
-void DingpinCard::onEffect(const CardEffectStruct &effect) const
+void DingpinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -1096,7 +1096,7 @@ XianzhouDamageCard::XianzhouDamageCard()
     mute = true;
 }
 
-void XianzhouDamageCard::onUse(Room *room, const CardUseStruct &card_use) const
+void XianzhouDamageCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     QVariant data = QVariant::fromValue(use);
@@ -1119,7 +1119,7 @@ bool XianzhouDamageCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.length() < Self->getMark("xianzhou") && Self->inMyAttackRange(to_select);
 }
 
-void XianzhouDamageCard::onEffect(const CardEffectStruct &effect) const
+void XianzhouDamageCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->damage(DamageStruct("xianzhou", effect.from, effect.to));
 }
@@ -1133,7 +1133,7 @@ bool XianzhouCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select != Self;
 }
 
-void XianzhouCard::onEffect(const CardEffectStruct &effect) const
+void XianzhouCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@handover");
@@ -1415,7 +1415,7 @@ bool NewDingpinCard::targetFilter(const QList<const Player *> &targets, const Pl
     return targets.isEmpty() && to_select->getMark("newdingpin_to-PlayClear") <=0 && to_select != Self;
 }
 
-void NewDingpinCard::onEffect(const CardEffectStruct &effect) const
+void NewDingpinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "newdingpin_to-PlayClear");
@@ -1649,7 +1649,7 @@ bool PingkouCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.length() < Self->getMark("pingkou_phase_skipped-Clear") && to_select != Self;
 }
 
-void PingkouCard::onEffect(const CardEffectStruct &effect) const
+void PingkouCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->damage(DamageStruct("pingkou", effect.from, effect.to));
 }

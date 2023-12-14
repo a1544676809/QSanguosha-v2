@@ -259,7 +259,7 @@ bool DuwuCard::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.isEmpty() && qMax(0, to_select->getHp()) == subcardsLength() && Self->inMyAttackRange(to_select, subcards);
 }
 
-void DuwuCard::onEffect(const CardEffectStruct &effect) const
+void DuwuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -463,7 +463,7 @@ bool SanyaoCard::targetFilter(const QList<const Player *> &targets, const Player
     return to_select->getHp() == max;
 }
 
-void SanyaoCard::onEffect(const CardEffectStruct &effect) const
+void SanyaoCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->damage(DamageStruct("sanyao", effect.from, effect.to));
 }
@@ -530,7 +530,7 @@ JieyueCard::JieyueCard()
 
 }
 
-void JieyueCard::onEffect(const CardEffectStruct &effect) const
+void JieyueCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.to->isNude()) {
         Room *room = effect.to->getRoom();
@@ -1343,7 +1343,7 @@ bool OlMumuCard::targetFilter(const QList<const Player *> &targets, const Player
     return false;
 }
 
-void OlMumuCard::onEffect(const CardEffectStruct &effect) const
+void OlMumuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *target = effect.to;
     ServerPlayer *player = effect.from;
@@ -1636,7 +1636,7 @@ bool OlMumu2Card::targetFilter(const QList<const Player *> &targets, const Playe
     return false;
 }
 
-void OlMumu2Card::onEffect(const CardEffectStruct &effect) const
+void OlMumu2Card::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *target = effect.to;
     ServerPlayer *player = effect.from;
@@ -1878,7 +1878,7 @@ BushiCard::BushiCard()
     handling_method = Card::MethodNone;
 }
 
-void BushiCard::onUse(Room *, const CardUseStruct &) const
+void BushiCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2642,7 +2642,7 @@ OlQingjianCard::OlQingjianCard()
     handling_method = Card::MethodNone;
 }
 
-void OlQingjianCard::onUse(Room *, const CardUseStruct &card_use) const
+void OlQingjianCard::onUse(Room *, CardUseStruct &card_use) const
 {
     card_use.to.first()->obtainCard(this, false);
 }

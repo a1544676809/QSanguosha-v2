@@ -583,7 +583,7 @@ HongjuCard::HongjuCard()
     target_fixed = true;
 }
 
-void HongjuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void HongjuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("rong");
     QList<int> subCards = card_use.card->getSubcards();
@@ -698,7 +698,7 @@ bool QingceCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select->getCardCount(true, true) > to_select->getHandcardNum();
 }
 
-void QingceCard::onEffect(const CardEffectStruct &effect) const
+void QingceCard::onEffect(CardEffectStruct &effect) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "qingce", QString());
     Room *room = effect.to->getRoom();
@@ -938,7 +938,7 @@ bool XiongluanCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select != Self;
 }
 
-void XiongluanCard::onEffect(const CardEffectStruct &effect) const
+void XiongluanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->removePlayerMark(effect.from, "@xiongluanMark");
@@ -1052,7 +1052,7 @@ OLHongjuCard::OLHongjuCard()
     target_fixed = true;
 }
 
-void OLHongjuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void OLHongjuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("rong");
     QList<int> subCards = card_use.card->getSubcards();
@@ -1164,7 +1164,7 @@ bool OLQingceCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select->getCardCount(true, true) > to_select->getHandcardNum();
 }
 
-void OLQingceCard::onEffect(const CardEffectStruct &effect) const
+void OLQingceCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     //把顺序调整成先获得“荣”，再弃牌
@@ -1296,7 +1296,7 @@ MobileHongjuCard::MobileHongjuCard()
     target_fixed = true;
 }
 
-void MobileHongjuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void MobileHongjuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("rong");
     QList<int> subCards = card_use.card->getSubcards();

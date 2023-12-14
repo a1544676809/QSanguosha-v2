@@ -38,7 +38,7 @@ bool Chuqibuyi::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
 }
 
-void Chuqibuyi::onEffect(const CardEffectStruct &effect) const
+void Chuqibuyi::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
@@ -57,11 +57,9 @@ Dongzhuxianji::Dongzhuxianji(Suit suit, int number)
     target_fixed = true;
 }
 
-void Dongzhuxianji::onUse(Room *room, const CardUseStruct &card_use) const
+void Dongzhuxianji::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    if (use.to.isEmpty()) use.to << use.from;
     SingleTargetTrick::onUse(room, use);
 }
 
@@ -70,7 +68,7 @@ bool Dongzhuxianji::isAvailable(const Player *player) const
     return !player->isProhibited(player, this) && TrickCard::isAvailable(player);
 }
 
-void Dongzhuxianji::onEffect(const CardEffectStruct &effect) const
+void Dongzhuxianji::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     QList<int> ids = room->getNCards(2, false);
@@ -97,7 +95,7 @@ bool Zhujinqiyuan::targetFilter(const QList<const Player *> &targets, const Play
     return false;
 }
 
-void Zhujinqiyuan::onEffect(const CardEffectStruct &effect) const
+void Zhujinqiyuan::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isAllNude()) return;
     Room *room = effect.from->getRoom();

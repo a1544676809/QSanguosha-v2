@@ -18,7 +18,7 @@ YHShecuoCard::YHShecuoCard()
 {
 }
 
-void YHShecuoCard::onEffect(const CardEffectStruct &effect) const
+void YHShecuoCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -359,7 +359,7 @@ bool YHYijieCard::targetFilter(const QList<const Player *> &targets, const Playe
     return !Self->isLocked(gs) && targets.isEmpty() && !Self->isProhibited(to_select, gs, targets);
 }
 
-void YHYijieCard::onUse(Room *room, const CardUseStruct &card_use) const
+void YHYijieCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->addPlayerHistory(card_use.from, "YHYijieCard");
 
@@ -750,7 +750,7 @@ bool YHBianzhanCard::targetFilter(const QList<const Player *> &targets, const Pl
     return targets.isEmpty() && Self->canPindian(to_select) && to_select->getHandcardNum() > Self->getHandcardNum();
 }
 
-void YHBianzhanCard::onEffect(const CardEffectStruct &effect) const
+void YHBianzhanCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
 
@@ -1873,7 +1873,7 @@ bool YHXijianGiveCard::targetFilter(const QList<const Player *> &targets, const 
     return targets.isEmpty() && to_select->hasSkill("yhxijian") && to_select->getMark("yhxijian_give-PlayClear") <= 0 && Self != to_select;
 }
 
-void YHXijianGiveCard::onEffect(const CardEffectStruct &effect) const
+void YHXijianGiveCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *to = effect.to;
@@ -2340,7 +2340,7 @@ YHQuanwangCard::YHQuanwangCard()
 {
 }
 
-void YHQuanwangCard::onEffect(const CardEffectStruct &effect) const
+void YHQuanwangCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -2573,7 +2573,7 @@ YHPodiCard::YHPodiCard()
 {
 }
 
-void YHPodiCard::onEffect(const CardEffectStruct &effect) const
+void YHPodiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -3407,7 +3407,7 @@ YHMeiyingCard::YHMeiyingCard()
     handling_method = Card::MethodNone;
 }
 
-void YHMeiyingCard::onEffect(const CardEffectStruct &effect) const
+void YHMeiyingCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -3650,7 +3650,7 @@ bool YHKunmoCard::targetsFeasible(const QList<const Player *> &targets, const Pl
     return c->targetsFeasible(targets, Self);
 }
 
-void YHKunmoCard::onUse(Room *room, const CardUseStruct &card_use) const
+void YHKunmoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     ServerPlayer *from = card_use.from;
     QList<ServerPlayer *> tos = card_use.to;

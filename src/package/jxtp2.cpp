@@ -233,7 +233,7 @@ TenyearYjYanyuCard::TenyearYjYanyuCard()
     target_fixed = true;
 }
 
-void TenyearYjYanyuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearYjYanyuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->broadcastSkillInvoke("tenyearyjyanyu");
     ServerPlayer *xiahou = card_use.from;
@@ -1716,7 +1716,7 @@ void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
     }
 }
 
-void TenyearFenchengCard::onEffect(const CardEffectStruct &effect) const
+void TenyearFenchengCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -1929,7 +1929,7 @@ TenyearMingceCard::TenyearMingceCard()
     handling_method = Card::MethodNone;
 }
 
-void TenyearMingceCard::onEffect(const CardEffectStruct &effect) const
+void TenyearMingceCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     QList<ServerPlayer *> targets;

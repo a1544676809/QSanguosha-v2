@@ -18,7 +18,7 @@ class MobileZhiQiaiCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileZhiQiaiCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileZhiShamengCard : public SkillCard
@@ -26,7 +26,7 @@ class MobileZhiShamengCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileZhiShamengCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class SecondMobileZhiZuiciCard : public SkillCard
@@ -53,7 +53,7 @@ class MobileZhiDuojiCard : public SkillCard
 public:
     Q_INVOKABLE MobileZhiDuojiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileZhiJianzhanCard : public SkillCard
@@ -61,7 +61,7 @@ class MobileZhiJianzhanCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileZhiJianzhanCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class SecondMobileZhiDuojiCard : public SkillCard
@@ -69,7 +69,7 @@ class SecondMobileZhiDuojiCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE SecondMobileZhiDuojiCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class SecondMobileZhiDuojiRemove : public SkillCard
@@ -77,7 +77,7 @@ class SecondMobileZhiDuojiRemove : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE SecondMobileZhiDuojiRemove();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class MobileZhiWanweiCard : public SkillCard
@@ -85,7 +85,7 @@ class MobileZhiWanweiCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE MobileZhiWanweiCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileZhiJianyuCard : public SkillCard

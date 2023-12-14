@@ -112,7 +112,7 @@ bool QiangxiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty() && to_select != Self;
 }
 
-void QiangxiCard::onEffect(const CardEffectStruct &effect) const
+void QiangxiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = to->getRoom();

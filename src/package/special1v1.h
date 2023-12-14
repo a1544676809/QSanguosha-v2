@@ -24,7 +24,7 @@ public:
     Q_INVOKABLE CangjiCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MouzhuCard : public SkillCard
@@ -34,7 +34,7 @@ class MouzhuCard : public SkillCard
 public:
     Q_INVOKABLE MouzhuCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class PujiCard : public SkillCard
@@ -44,7 +44,7 @@ class PujiCard : public SkillCard
 public:
     Q_INVOKABLE PujiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class Drowning : public SingleTargetTrick
@@ -55,7 +55,7 @@ public:
     Q_INVOKABLE Drowning(Card::Suit suit, int number);
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class Special1v1Package : public Package

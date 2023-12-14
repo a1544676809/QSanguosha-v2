@@ -171,7 +171,7 @@ bool FumianCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.length() < Self->getMark("fumian_extra_target-Clear") && to_select->hasFlag("fumian_canchoose");
 }
 
-void FumianCard::onUse(Room *room, const CardUseStruct &card_use) const
+void FumianCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     foreach (ServerPlayer *p, card_use.to)
         room->setPlayerFlag(p, "fumian_extratarget");
@@ -431,7 +431,7 @@ bool ZhongjianCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select != Self && to_select->getHandcardNum() > to_select->getHp();
 }
 
-void ZhongjianCard::onEffect(const CardEffectStruct &effect) const
+void ZhongjianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     int selfcardid = this->getSubcards().first();
@@ -926,7 +926,7 @@ bool WenguagiveCard::targetFilter(const QList<const Player *> &targets, const Pl
     return targets.isEmpty() && to_select->hasSkill("wengua") && to_select->getMark("wengua-PlayClear") <= 0 && Self != to_select;
 }
 
-void WenguagiveCard::onEffect(const CardEffectStruct &effect) const
+void WenguagiveCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->notifySkillInvoked(effect.to, "wengua");
@@ -1347,7 +1347,7 @@ bool HuiminCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select->hasFlag("huimin_target");
 }
 
-void HuiminCard::onUse(Room *room, const CardUseStruct &card_use) const
+void HuiminCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     foreach (ServerPlayer *p, card_use.to)
         room->setPlayerFlag(p, "huimin_start_target");
@@ -1518,7 +1518,7 @@ TongboCard::TongboCard()
     target_fixed = true;
 }
 
-void TongboCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TongboCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("book");
     QList<int> subCards = card_use.card->getSubcards();
@@ -1665,7 +1665,7 @@ void MobileQingxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlaye
         source->drawCards(1, "mobileqingxian");
 }
 
-void MobileQingxianCard::onEffect(const CardEffectStruct &effect) const
+void MobileQingxianCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead() || effect.to->isDead()) return;
     Room *room = effect.from->getRoom();
@@ -1788,7 +1788,7 @@ void MobileCanyunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
         source->drawCards(1, "mobilecanyun");
 }
 
-void MobileCanyunCard::onEffect(const CardEffectStruct &effect) const
+void MobileCanyunCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead() || effect.to->isDead()) return;
     Room *room = effect.from->getRoom();
@@ -1854,7 +1854,7 @@ bool TenyearZhongjianCard::targetFilter(const QList<const Player *> &targets, co
     return targets.isEmpty();
 }
 
-void TenyearZhongjianCard::onEffect(const CardEffectStruct &effect) const
+void TenyearZhongjianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "tenyearzhongjian-PlayClear");
@@ -2072,7 +2072,7 @@ bool OLZhongjianCard::targetFilter(const QList<const Player *> &targets, const P
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void OLZhongjianCard::onEffect(const CardEffectStruct &effect) const
+void OLZhongjianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     int selfcardid = this->getSubcards().first();

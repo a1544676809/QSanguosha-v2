@@ -18,7 +18,7 @@ MobileZhiQiaiCard::MobileZhiQiaiCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileZhiQiaiCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhiQiaiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->giveCard(effect.from, effect.to, this, "mobilezhiqiai");
@@ -124,7 +124,7 @@ MobileZhiShamengCard::MobileZhiShamengCard()
 {
 }
 
-void MobileZhiShamengCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhiShamengCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(2, "mobilezhishameng");
     effect.from->drawCards(3, "mobilezhishameng");
@@ -400,7 +400,7 @@ bool MobileZhiDuojiCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty() && to_select != Self && !to_select->getEquips().isEmpty();
 }
 
-void MobileZhiDuojiCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhiDuojiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@mobilezhiduojiMark");
@@ -443,7 +443,7 @@ MobileZhiJianzhanCard::MobileZhiJianzhanCard()
 {
 }
 
-void MobileZhiJianzhanCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhiJianzhanCard::onEffect(CardEffectStruct &effect) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->deleteLater();
@@ -497,7 +497,7 @@ SecondMobileZhiDuojiCard::SecondMobileZhiDuojiCard()
     handling_method = Card::MethodNone;
 }
 
-void SecondMobileZhiDuojiCard::onEffect(const CardEffectStruct &effect) const
+void SecondMobileZhiDuojiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->addToPile("smzdjji", subcards);
 }
@@ -509,7 +509,7 @@ SecondMobileZhiDuojiRemove::SecondMobileZhiDuojiRemove()
     handling_method = Card::MethodNone;
 }
 
-void SecondMobileZhiDuojiRemove::onUse(Room *room, const CardUseStruct &card_use) const
+void SecondMobileZhiDuojiRemove::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "secondmobilezhiduoji", QString());
     room->throwCard(this, reason, NULL);
@@ -643,7 +643,7 @@ MobileZhiWanweiCard::MobileZhiWanweiCard()
 {
 }
 
-void MobileZhiWanweiCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhiWanweiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.from, "mobilezhiwanwei_lun");

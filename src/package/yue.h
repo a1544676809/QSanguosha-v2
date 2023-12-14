@@ -20,7 +20,7 @@ class JinXuanbeiCard : public SkillCard
 public:
     Q_INVOKABLE JinXuanbeiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class JinXianwanCard : public SkillCard

@@ -67,10 +67,8 @@ QString Slash::getSubtype() const
     return "attack_card";
 }
 
-void Slash::onUse(Room *room, const CardUseStruct &card_use) const
+void Slash::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-
     if (use.from->hasFlag("slashTargetFix")) {
         room->setPlayerFlag(use.from, "-slashTargetFix");
         room->setPlayerFlag(use.from, "-slashTargetFixToOne");
@@ -205,7 +203,7 @@ void Slash::onUse(Room *room, const CardUseStruct &card_use) const
     BasicCard::onUse(room, use);
 }
 
-void Slash::onEffect(const CardEffectStruct &effect) const
+void Slash::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setMark("SlashIsDrank", tag["drank"].toInt());
 	effect.to->getRoom()->damage(DamageStruct(effect.card, effect.from, effect.to, 1, nature));
@@ -333,7 +331,7 @@ QString Jink::getSubtype() const
 }
 
 /*
-void Jink::onUse(Room *room, const CardUseStruct &card_use) const
+void Jink::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->setEmotion(card_use.from, "jink");
     BasicCard::onUse(room, card_use);
@@ -356,15 +354,14 @@ QString Peach::getSubtype() const
     return "recover_card";
 }
 
-void Peach::onUse(Room *room, const CardUseStruct &card_use) const
+void Peach::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
     if (use.to.isEmpty())
         use.to << use.from;
     BasicCard::onUse(room, use);
 }
 
-void Peach::onEffect(const CardEffectStruct &effect) const
+void Peach::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     //room->setEmotion(effect.from, "peach");
@@ -801,7 +798,7 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void AmazingGrace::onEffect(const CardEffectStruct &effect) const
+void AmazingGrace::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     QVariantList ag_list = room->getTag("AmazingGrace").toList();
@@ -829,7 +826,7 @@ bool GodSalvation::isCancelable(const CardEffectStruct &effect) const
     return effect.to->isWounded() && TrickCard::isCancelable(effect);
 }
 
-void GodSalvation::onEffect(const CardEffectStruct &effect) const
+void GodSalvation::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     if (!effect.to->isWounded())
@@ -844,7 +841,7 @@ SavageAssault::SavageAssault(Suit suit, int number)
     damage_card = true;
 }
 
-void SavageAssault::onEffect(const CardEffectStruct &effect) const
+void SavageAssault::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
@@ -867,7 +864,7 @@ ArcheryAttack::ArcheryAttack(Card::Suit suit, int number)
     damage_card = true;
 }
 
-void ArcheryAttack::onEffect(const CardEffectStruct &effect) const
+void ArcheryAttack::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
@@ -921,7 +918,7 @@ bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Pla
     return (targets.length()>1&&targets.length()%2==0);
 }
 
-void Collateral::onUse(Room *room, const CardUseStruct &card_use) const
+void Collateral::onUse(Room *room, CardUseStruct &card_use) const
 {
     Q_ASSERT(card_use.to.length()%2==0);
     CardUseStruct new_use = card_use;
@@ -944,7 +941,7 @@ bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *vi
     return useSlash;
 }
 
-void Collateral::onEffect(const CardEffectStruct &effect) const
+void Collateral::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *victim = effect.to->tag["collateralVictim"].value<ServerPlayer *>();
@@ -976,11 +973,9 @@ ExNihilo::ExNihilo(Suit suit, int number)
     target_fixed = true;
 }
 
-void ExNihilo::onUse(Room *room, const CardUseStruct &card_use) const
+void ExNihilo::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    if (use.to.isEmpty()) use.to << use.from;
     SingleTargetTrick::onUse(room, use);
 }
 
@@ -989,7 +984,7 @@ bool ExNihilo::isAvailable(const Player *player) const
     return !player->isProhibited(player, this) && TrickCard::isAvailable(player);
 }
 
-void ExNihilo::onEffect(const CardEffectStruct &effect) const
+void ExNihilo::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     int extra = 0;
@@ -1019,7 +1014,7 @@ bool Duel::targetFilter(const QList<const Player *> &targets, const Player *to_s
     return targets.length() < total_num && to_select != Self;
 }
 
-void Duel::onEffect(const CardEffectStruct &effect) const
+void Duel::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *first = effect.to;
     ServerPlayer *second = effect.from;
@@ -1131,7 +1126,7 @@ bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to
     return true;
 }
 
-void Snatch::onEffect(const CardEffectStruct &effect) const
+void Snatch::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead())
         return;
@@ -1159,7 +1154,7 @@ bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.length() < total_num && to_select->getCardCount(true, include_judging) > 0 && to_select != Self;
 }
 
-void Dismantlement::onEffect(const CardEffectStruct &effect) const
+void Dismantlement::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead())
         return;
@@ -1218,11 +1213,9 @@ Disaster::Disaster(Card::Suit suit, int number)
     target_fixed = true;
 }
 
-void Disaster::onUse(Room *room, const CardUseStruct &card_use) const
+void Disaster::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    if (use.to.isEmpty()) use.to << use.from;
     DelayedTrick::onUse(room, use);
 }
 

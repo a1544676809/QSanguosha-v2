@@ -41,7 +41,7 @@ public:
     Q_INVOKABLE MTZhilieCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MTRenyiCard : public SkillCard

@@ -1023,9 +1023,9 @@ public:
     void setTag(const char *key, const QVariant &data) const;
     void removeTag(const char *key) const;
 
-    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    virtual void onEffect(const CardEffectStruct &effect) const;
+    virtual void onEffect(CardEffectStruct &effect) const;
     virtual bool isCancelable(const CardEffectStruct &effect) const;
     virtual bool isZhinangCard() const;
 
@@ -1073,7 +1073,7 @@ public:
         return qobject_cast<DelayedTrick *>($self);
     }
 
-    void cardOnUse(Room *room, const CardUseStruct &card_use) const{
+    void cardOnUse(Room *room, CardUseStruct &card_use) const{
         $self->Card::onUse(room, card_use);
     }
 
@@ -1382,7 +1382,7 @@ public:
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
 	ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
-    bool cardEffect(const CardEffectStruct &effect);
+    bool cardEffect(CardEffectStruct &effect);
     bool isJinkEffected(ServerPlayer *user, const Card *jink);
     void judge(JudgeStruct &judge_struct);
     void sendJudgeResult(const JudgeStruct *judge);

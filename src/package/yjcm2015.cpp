@@ -366,7 +366,7 @@ bool HuaiyiSnatchCard::targetFilter(const QList<const Player *> &targets, const 
     return true;
 }
 
-void HuaiyiSnatchCard::onUse(Room *room, const CardUseStruct &card_use) const
+void HuaiyiSnatchCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     ServerPlayer *player = card_use.from;
 
@@ -993,7 +993,7 @@ bool YanzhuCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self && !to_select->isNude();
 }
 
-void YanzhuCard::onEffect(const CardEffectStruct &effect) const
+void YanzhuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *target = effect.to;
     Room *r = target->getRoom();
@@ -1156,7 +1156,7 @@ YjYanyuCard::YjYanyuCard()
     target_fixed = true;
 }
 
-void YjYanyuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void YjYanyuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->broadcastSkillInvoke("yjyanyu");
     ServerPlayer *xiahou = card_use.from;
@@ -1259,7 +1259,7 @@ bool WurongCard::targetFilter(const QList<const Player *> &targets, const Player
     return !to_select->isKongcheng();
 }
 
-void WurongCard::onEffect(const CardEffectStruct &effect) const
+void WurongCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -1792,7 +1792,7 @@ bool AnguoCard::targetFilter(const QList<const Player *> &targets, const Player 
     return !to_select->getEquips().isEmpty();
 }
 
-void AnguoCard::onEffect(const CardEffectStruct &effect) const
+void AnguoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     int beforen = 0;
@@ -1897,7 +1897,7 @@ NewMingjianCard::NewMingjianCard()
     handling_method = Card::MethodNone;
 }
 
-void NewMingjianCard::onEffect(const CardEffectStruct &effect) const
+void NewMingjianCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead() || effect.from->isDead() || effect.from->isKongcheng()) return;
     DummyCard *handcards = effect.from->wholeHandCards();
@@ -2005,7 +2005,7 @@ bool NewAnguoCard::isOK(ServerPlayer *player, const QString &flag) const
     return true;
 }
 
-void NewAnguoCard::onEffect(const CardEffectStruct &effect) const
+void NewAnguoCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead()) return;
     Room *room = effect.to->getRoom();
@@ -2199,7 +2199,7 @@ void OLzhaofuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
 }
 
-void OLzhaofuCard::onEffect(const CardEffectStruct &effect) const
+void OLzhaofuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->setPlayerMark(effect.to, "&olzhaofu", 1);

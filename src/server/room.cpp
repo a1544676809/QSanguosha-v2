@@ -3674,24 +3674,20 @@ QString Room::_chooseDefaultGeneral(ServerPlayer *player) const
         return QString();
     } else {
         GeneralSelector *selector = GeneralSelector::getInstance();
-        QString choice = selector->selectFirst(player, player->getSelected());
-        return choice;
+        return selector->selectFirst(player, player->getSelected());
     }
 }
 
 bool Room::_setPlayerGeneral(ServerPlayer *player, const QString &generalName, bool isFirst)
 {
-    const General *general = Sanguosha->getGeneral(generalName);
-    if (general == NULL)
-        return false;
-    else if (!Config.FreeChoose && !player->getSelected().contains(generalName))
+    if (!Sanguosha->getGeneral(generalName) || (!Config.FreeChoose && !player->getSelected().contains(generalName)))
         return false;
 
     if (isFirst) {
-        player->setGeneralName(general->objectName());
+        player->setGeneralName(generalName);
         notifyProperty(player, player, "general");
     } else {
-        player->setGeneral2Name(general->objectName());
+        player->setGeneral2Name(generalName);
         notifyProperty(player, player, "general2");
     }
     return true;
@@ -4220,32 +4216,30 @@ bool Room::cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bo
     effect.from = from;
     effect.to = to;
     effect.multiple = multiple;
-
     return cardEffect(effect);
 }
 
-bool Room::cardEffect(const CardEffectStruct &effect)
+bool Room::cardEffect(CardEffectStruct &effect)
 {
     bool cancel = false;
-	CardEffectStruct effect2 = effect;
-	QVariant data = QVariant::fromValue(effect2);
-    if (effect2.to->isAlive()) { // Be care!!!
+	QVariant data = QVariant::fromValue(effect);
+    if (effect.to->isAlive()) { // Be care!!!
         // No skills should be triggered here!
-        thread->trigger(CardEffect, this, effect2.to, data);
-		effect2 = data.value<CardEffectStruct>();
+        thread->trigger(CardEffect, this, effect.to, data);
+		effect = data.value<CardEffectStruct>();
         // Make sure that effectiveness of Slash isn't judged here!
-        if (thread->trigger(CardEffected, this, effect2.to, data)) {
-            if (effect2.to->hasFlag("Global_NonSkillNullify"))
-                effect2.to->setFlags("-Global_NonSkillNullify");
+        if (thread->trigger(CardEffected, this, effect.to, data)) {
+            if (effect.to->hasFlag("Global_NonSkillNullify"))
+                effect.to->setFlags("-Global_NonSkillNullify");
             else
-                setEmotion(effect2.to, "skill_nullify");
+                setEmotion(effect.to, "skill_nullify");
         } else
             cancel = true;
-		effect2 = data.value<CardEffectStruct>();
+		effect = data.value<CardEffectStruct>();
     }
-    thread->trigger(PostCardEffected, this, effect2.to, data);
-	if (effect2.card->isKindOf("Slash"))
-		effect2.to->removeQinggangTag(effect2.card);
+    thread->trigger(PostCardEffected, this, effect.to, data);
+	if (effect.card->isKindOf("Slash"))
+		effect.to->removeQinggangTag(effect.card);
     return cancel;
 }
 
@@ -7037,9 +7031,8 @@ void Room::takeAG(ServerPlayer *player, int card_id, bool move_cards, QList<Serv
                 QList<const Card *> cards;
                 cards << Sanguosha->getCard(card_id);
                 filterCards(player, cards, false);
-            } else {
+            } else
                 arg[2] = false;
-            }
         }
         foreach(ServerPlayer *p, to_notify)
             doNotify(p, S_COMMAND_TAKE_AMAZING_GRACE, arg);
@@ -7776,9 +7769,7 @@ bool Room::CardInTable(const Card *card)
 
 bool Room::hasCurrent(bool need_alive)
 {
-    if (!need_alive)
-        return getCurrent(); //&& getCurrent()->getPhase() != Player::NotActive; //phasechange.to == Player::NotActive时getPhase() == Player::NotActive
-    return getCurrent() && getCurrent()->isAlive();  //&& getCurrent()->getPhase() != Player::NotActive;
+    return current!=NULL&&(!need_alive||current->isAlive());
 }
 
 QList<int> Room::showDrawPile(ServerPlayer *player, int num, const QString &skill_name, bool liangchu, bool isTop)

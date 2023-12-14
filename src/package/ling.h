@@ -27,7 +27,7 @@ class NeoFanjianCard : public SkillCard
 
 public:
     Q_INVOKABLE NeoFanjianCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

@@ -116,7 +116,7 @@ bool DuoshiCard::targetsFeasible(const QList<const Player *> &, const Player *) 
     return true;
 }
 
-void DuoshiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void DuoshiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     if (!use.to.contains(use.from))
@@ -125,7 +125,7 @@ void DuoshiCard::onUse(Room *room, const CardUseStruct &card_use) const
     SkillCard::onUse(room, use);
 }
 
-void DuoshiCard::onEffect(const CardEffectStruct &effect) const
+void DuoshiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     effect.to->drawCards(2, "duoshi");
@@ -162,7 +162,7 @@ bool FenxunCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self;
 }
 
-void FenxunCard::onEffect(const CardEffectStruct &effect) const
+void FenxunCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     effect.from->tag["FenxunTarget"] = QVariant::fromValue(effect.to);
@@ -397,7 +397,7 @@ bool ShuangrenCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void ShuangrenCard::onEffect(const CardEffectStruct &effect) const
+void ShuangrenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool success = effect.from->pindian(effect.to, "shuangren", NULL);
@@ -489,7 +489,7 @@ bool XiongyiCard::targetsFeasible(const QList<const Player *> &, const Player *)
     return true;
 }
 
-void XiongyiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void XiongyiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     if (!use.to.contains(use.from))
@@ -655,7 +655,7 @@ QingchengCard::QingchengCard()
     handling_method = Card::MethodDiscard;
 }
 
-void QingchengCard::onUse(Room *room, const CardUseStruct &use) const
+void QingchengCard::onUse(Room *room, CardUseStruct &use) const
 {
     CardUseStruct card_use = use;
     ServerPlayer *player = card_use.from, *to = card_use.to.first();

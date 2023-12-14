@@ -38,7 +38,7 @@ JinYingshiCard::JinYingshiCard()
     target_fixed = true;
 }
 
-void JinYingshiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void JinYingshiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     int maxhp = card_use.from->getMaxHp();
     if (maxhp <= 0) return;
@@ -148,7 +148,7 @@ bool JinXiongzhiUseCard::targetsFeasible(const QList<const Player *> &targets, c
     return card->targetsFeasible(targets, Self);
 }
 
-void JinXiongzhiUseCard::onUse(Room *room, const CardUseStruct &card_use) const
+void JinXiongzhiUseCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     foreach (ServerPlayer *p, card_use.to)
         room->setPlayerFlag(p, "jinxiongzhi_target");
@@ -359,7 +359,7 @@ JinQinglengCard::JinQinglengCard()
     target_fixed = true;
 }
 
-void JinQinglengCard::onUse(Room *room, const CardUseStruct &card_use) const
+void JinQinglengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QString name = card_use.from->property("jinqingleng_now_target").toString();
     if (name.isEmpty()) return;

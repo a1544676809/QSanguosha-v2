@@ -31,7 +31,7 @@ public:
     Q_INVOKABLE Chuqibuyi(Card::Suit suit, int number);
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class Dongzhuxianji : public SingleTargetTrick
@@ -40,8 +40,8 @@ class Dongzhuxianji : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Dongzhuxianji(Card::Suit suit, int number);
-    void onUse(Room *room, const CardUseStruct &card_use) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
     bool isAvailable(const Player *player) const;
 };
 
@@ -53,7 +53,7 @@ public:
     Q_INVOKABLE Zhujinqiyuan(Card::Suit suit, int number);
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class Wuxinghelingshan : public Weapon

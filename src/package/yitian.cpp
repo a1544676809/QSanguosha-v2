@@ -72,7 +72,7 @@ bool YTChengxiangCard::targetFilter(const QList<const Player *> &targets, const 
     return targets.length() < subcardsLength();
 }
 
-void YTChengxiangCard::onEffect(const CardEffectStruct &effect) const
+void YTChengxiangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -295,7 +295,7 @@ bool JuejiCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void JuejiCard::onEffect(const CardEffectStruct &effect) const
+void JuejiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *to = effect.to;
     QVariant data = QVariant::fromValue(to);
@@ -441,7 +441,7 @@ bool LianliCard::targetFilter(const QList<const Player *> &targets, const Player
 return targets.isEmpty() && to_select->isMale();
 }
 
-void LianliCard::onEffect(const CardEffectStruct &effect) const{
+void LianliCard::onEffect(CardEffectStruct &effect) const{
 Room *room = effect.from->getRoom();
 
 LogMessage log;
@@ -916,7 +916,7 @@ GuihanCard::GuihanCard()
 {
 }
 
-void GuihanCard::onEffect(const CardEffectStruct &effect) const
+void GuihanCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->swapSeat(effect.from, effect.to);
 }
@@ -1318,7 +1318,7 @@ bool LexueCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void LexueCard::onEffect(const CardEffectStruct &effect) const
+void LexueCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -1721,7 +1721,7 @@ bool TouduCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.empty() && Self->canSlash(to_select, NULL, false);
 }
 
-void TouduCard::onEffect(const CardEffectStruct &effect) const
+void TouduCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->turnOver();
     Slash *slash = new Slash(Card::NoSuit, 0);
@@ -2044,7 +2044,7 @@ bool TaichenCard::targetFilter(const QList<const Player *> &targets, const Playe
     return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty() && Self->canDiscard(to_select, "hej");
 }
 
-void TaichenCard::onEffect(const CardEffectStruct &effect) const
+void TaichenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 

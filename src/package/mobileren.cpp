@@ -22,7 +22,7 @@ bool MobileRenRenshiCard::targetFilter(const QList<const Player *> &targets, con
     return targets.isEmpty() && to_select != Self && to_select->getMark("mobilerenrenshi-PlayClear") <= 0;
 }
 
-void MobileRenRenshiCard::onEffect(const CardEffectStruct &effect) const
+void MobileRenRenshiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "mobilerenrenshi-PlayClear");
@@ -57,7 +57,7 @@ MobileRenBuqiCard::MobileRenBuqiCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileRenBuqiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void MobileRenBuqiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, card_use.from->objectName(), "mobilerenbuqi", QString());
     room->throwCard(this, reason, NULL);
@@ -262,7 +262,7 @@ MobileRenBomingCard::MobileRenBomingCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileRenBomingCard::onEffect(const CardEffectStruct &effect) const
+void MobileRenBomingCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->giveCard(effect.from, effect.to, this, "mobilerenboming");
@@ -454,7 +454,7 @@ bool MobileRenMuzhenCard::targetFilter(const QList<const Player *> &targets, con
     return false;
 }
 
-void MobileRenMuzhenCard::onEffect(const CardEffectStruct &effect) const
+void MobileRenMuzhenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     int num = subcardsLength();

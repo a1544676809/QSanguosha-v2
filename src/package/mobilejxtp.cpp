@@ -127,7 +127,7 @@ MobileQingjianCard::MobileQingjianCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileQingjianCard::onEffect(const CardEffectStruct &effect) const
+void MobileQingjianCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead() || effect.to->isDead()) return;
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "mobileqingjian", QString());
@@ -281,7 +281,7 @@ bool MobileQiangxiCard::targetFilter(const QList<const Player *> &targets, const
             to_select != Self && to_select->getMark("mobileqiangxi_used-PlayClear") <= 0;
 }
 
-void MobileQiangxiCard::onEffect(const CardEffectStruct &effect) const
+void MobileQiangxiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->addPlayerMark(effect.to, "mobileqiangxi_used-PlayClear");
@@ -647,7 +647,7 @@ bool MobileZaiqiCard::targetFilter(const QList<const Player *> &targets, const P
     return targets.length() < Self->getMark("mobilezaiqi-Clear");
 }
 
-void MobileZaiqiCard::onEffect(const CardEffectStruct &effect) const
+void MobileZaiqiCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead()) return;
     QStringList choices;
@@ -1031,7 +1031,7 @@ MobileTiaoxinCard::MobileTiaoxinCard()
 {
 }
 
-void MobileTiaoxinCard::onEffect(const CardEffectStruct &effect) const
+void MobileTiaoxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool use_slash = false;
@@ -1229,7 +1229,7 @@ bool MobileZhijianCard::targetFilter(const QList<const Player *> &targets, const
     return to_select->getEquip(equip_index) == NULL && !Self->isProhibited(to_select, card);
 }
 
-void MobileZhijianCard::onEffect(const CardEffectStruct &effect) const
+void MobileZhijianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *erzhang = effect.from;
     erzhang->getRoom()->moveCardTo(this, erzhang, effect.to, Player::PlaceEquip,
@@ -1284,7 +1284,7 @@ MobileFangquanCard::MobileFangquanCard()
 {
 }
 
-void MobileFangquanCard::onEffect(const CardEffectStruct &effect) const
+void MobileFangquanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *liushan = effect.from, *player = effect.to;
@@ -1785,7 +1785,7 @@ bool MobileAnxuCard::targetsFeasible(const QList<const Player *> &targets, const
     return targets.length() == 2;
 }
 
-void MobileAnxuCard::onUse(Room *room, const CardUseStruct &card_use) const
+void MobileAnxuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     QVariant data = QVariant::fromValue(use);
@@ -2170,7 +2170,7 @@ bool MobileGongqiCard::targetFilter(const QList<const Player *> &targets, const 
     return targets.isEmpty() && to_select != Self && Self->canDiscard(to_select, "he");
 }
 
-void MobileGongqiCard::onEffect(const CardEffectStruct &effect) const
+void MobileGongqiCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead() || effect.to->isDead()) return;
     if (!effect.from->canDiscard(effect.to, "he")) return;
@@ -2483,7 +2483,7 @@ MobileJunxingCard::MobileJunxingCard()
 {
 }
 
-void MobileJunxingCard::onEffect(const CardEffectStruct &effect) const
+void MobileJunxingCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead()) return;
     int length = subcardsLength();
@@ -2595,7 +2595,7 @@ bool MobileMiejiCard::targetFilter(const QList<const Player *> &targets, const P
     return targets.isEmpty() && to_select != Self && !to_select->isNude();
 }
 
-void MobileMiejiCard::onEffect(const CardEffectStruct &effect) const
+void MobileMiejiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->showCard(effect.from, getSubcards().first());
@@ -2733,7 +2733,7 @@ bool MobileXianzhenCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void MobileXianzhenCard::onEffect(const CardEffectStruct &effect) const
+void MobileXianzhenCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to, false)) return;
 
@@ -3526,7 +3526,7 @@ bool MobileDingpinCard::targetFilter(const QList<const Player *> &targets, const
     return targets.isEmpty() && to_select->getMark("mobiledingpin_target-PlayClear") == 0;
 }
 
-void MobileDingpinCard::onEffect(const CardEffectStruct &effect) const
+void MobileDingpinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -4156,7 +4156,7 @@ MobileYanzhuCard::MobileYanzhuCard()
 {
 }
 
-void MobileYanzhuCard::onEffect(const CardEffectStruct &effect) const
+void MobileYanzhuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     if (to->isAllNude()) return;

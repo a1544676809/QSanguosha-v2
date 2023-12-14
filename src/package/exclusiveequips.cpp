@@ -137,7 +137,7 @@ bool ShuibojianCard::targetFilter(const QList<const Player *> &targets, const Pl
     return to_select->hasFlag("_shuibojian_canchoose") && targets.isEmpty();
 }
 
-void ShuibojianCard::onUse(Room *room, const CardUseStruct &card_use) const
+void ShuibojianCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->setEmotion(card_use.from, "weapon/_shuibojian");
     room->addPlayerMark(card_use.from, "_shuibojian-Clear");

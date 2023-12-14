@@ -120,7 +120,7 @@ bool SmallTuxiCard::targetFilter(const QList<const Player *> &targets, const Pla
     return !to_select->isKongcheng();
 }
 
-void SmallTuxiCard::onEffect(const CardEffectStruct &effect) const
+void SmallTuxiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->broadcastSkillInvoke("tuxi");
     NosTuxiCard::onEffect(effect);

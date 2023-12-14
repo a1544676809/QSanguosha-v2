@@ -1821,7 +1821,7 @@ void OLWulieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     }
 }
 
-void OLWulieCard::onEffect(const CardEffectStruct &effect) const
+void OLWulieCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->gainMark("&ollie");
 }
@@ -1887,7 +1887,7 @@ OLFangquanCard::OLFangquanCard()
 {
 }
 
-void OLFangquanCard::onEffect(const CardEffectStruct &effect) const
+void OLFangquanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *liushan = effect.from, *player = effect.to;
@@ -2067,7 +2067,7 @@ bool OLZhibaCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select->getKingdom() == "wu" && Self->canPindian(to_select) && Self != to_select;
 }
 
-void OLZhibaCard::onEffect(const CardEffectStruct &effect) const
+void OLZhibaCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to)) return;
     Room *room = effect.from->getRoom();
@@ -2188,7 +2188,7 @@ bool OLZhibaPindianCard::targetFilter(const QList<const Player *> &targets, cons
             to_select->getMark("olzhiba-PlayClear") <= 0;
 }
 
-void OLZhibaPindianCard::onEffect(const CardEffectStruct &effect) const
+void OLZhibaPindianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "olzhiba-PlayClear");
@@ -3032,7 +3032,7 @@ bool OLChangbiaoCard::targetFilter(const QList<const Player *> &targets, const P
     return slash->targetFilter(targets, to_select, Self);
 }
 
-void OLChangbiaoCard::onUse(Room *room, const CardUseStruct &card_use) const
+void OLChangbiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     Slash *slash = new Slash(Card::SuitToBeDecided, 0);
     slash->addSubcards(subcards);
@@ -3130,7 +3130,7 @@ bool OLTiaoxinCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select->inMyAttackRange(Self);
 }
 
-void OLTiaoxinCard::onEffect(const CardEffectStruct &effect) const
+void OLTiaoxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     const Card *use_slash = NULL;
@@ -3260,7 +3260,7 @@ bool OLZaiqiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.length() < Self->getMark("olzaiqi-Clear");
 }
 
-void OLZaiqiCard::onEffect(const CardEffectStruct &effect) const
+void OLZaiqiCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead()) return;
     QStringList choices;
@@ -3698,7 +3698,7 @@ bool OLQiangxiCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select != Self && to_select->getMark("olqiangxiTarget-Clear") <= 0;
 }
 
-void OLQiangxiCard::onEffect(const CardEffectStruct &effect) const
+void OLQiangxiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = to->getRoom();

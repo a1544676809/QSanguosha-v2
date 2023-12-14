@@ -34,7 +34,7 @@ class TianxiangCard : public SkillCard
 public:
     Q_INVOKABLE TianxiangCard();
 
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class GuhuoCard : public SkillCard

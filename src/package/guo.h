@@ -20,7 +20,7 @@ class JinChoufaCard : public SkillCard
 public:
     Q_INVOKABLE JinChoufaCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class JinYanxiCard : public SkillCard
@@ -30,7 +30,7 @@ class JinYanxiCard : public SkillCard
 public:
     Q_INVOKABLE JinYanxiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class JinSanchenCard : public SkillCard
@@ -40,7 +40,7 @@ class JinSanchenCard : public SkillCard
 public:
     Q_INVOKABLE JinSanchenCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

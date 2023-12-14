@@ -315,9 +315,9 @@ public:
     // these functions are defined at swig/luaskills.i
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
     const Card *validate(CardUseStruct &cardUse) const;
     const Card *validateInResponse(ServerPlayer *user) const;
 
@@ -350,8 +350,8 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    void onUse(Room *room, const CardUseStruct &card_use) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
@@ -411,8 +411,8 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    void onUse(Room *room, const CardUseStruct &card_use) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     void onNullified(ServerPlayer *target) const;
     bool isCancelable(const CardEffectStruct &effect) const;

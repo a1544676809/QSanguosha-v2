@@ -19,7 +19,7 @@ class KuijiCard : public SkillCard
 
 public:
     Q_INVOKABLE KuijiCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 #endif

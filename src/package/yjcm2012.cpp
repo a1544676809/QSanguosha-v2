@@ -769,7 +769,7 @@ void JiefanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
     source->tag.remove("JiefanTarget");
 }
 
-void JiefanCard::onEffect(const CardEffectStruct &effect) const
+void JiefanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 

@@ -16,7 +16,7 @@ MobileMouDuanliangCard::MobileMouDuanliangCard()
 {
 }
 
-void MobileMouDuanliangCard::onEffect(const CardEffectStruct &effect) const
+void MobileMouDuanliangCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
@@ -80,7 +80,7 @@ MobileMouShipoCard::MobileMouShipoCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileMouShipoCard::onUse(Room *room, const CardUseStruct &use) const
+void MobileMouShipoCard::onUse(Room *room, CardUseStruct &use) const
 {
     ServerPlayer *player = use.from, *to = use.to.first();
     room->setPlayerProperty(player, "mobilemoushipo_card_ids", QString());

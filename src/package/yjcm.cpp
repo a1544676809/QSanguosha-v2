@@ -231,7 +231,7 @@ bool JujianCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self;
 }
 
-void JujianCard::onEffect(const CardEffectStruct &effect) const
+void JujianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.to->getGeneralName().contains("zhugeliang") || effect.to->getGeneralName() == "wolong")
@@ -558,7 +558,7 @@ bool XianzhenCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void XianzhenCard::onEffect(const CardEffectStruct &effect) const
+void XianzhenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.from->pindian(effect.to, "xianzhen", NULL)) {
@@ -677,7 +677,7 @@ MingceCard::MingceCard()
     handling_method = Card::MethodNone;
 }
 
-void MingceCard::onEffect(const CardEffectStruct &effect) const
+void MingceCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     QList<ServerPlayer *> targets;
@@ -1150,7 +1150,7 @@ bool PaiyiCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty();
 }
 
-void PaiyiCard::onEffect(const CardEffectStruct &effect) const
+void PaiyiCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *zhonghui = effect.from;
     ServerPlayer *target = effect.to;
@@ -1286,7 +1286,7 @@ bool OLSanyaoCard::targetFilter(const QList<const Player *> &targets, const Play
     return false;
 }
 
-void OLSanyaoCard::onEffect(const CardEffectStruct &effect) const
+void OLSanyaoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (user_string == "hp")

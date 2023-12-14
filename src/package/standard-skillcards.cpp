@@ -117,7 +117,7 @@ bool JieyinCard::targetFilter(const QList<const Player *> &targets, const Player
     return to_select->isMale() && to_select->isWounded() && to_select != Self;
 }
 
-void JieyinCard::onEffect(const CardEffectStruct &effect) const
+void JieyinCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
 
@@ -149,7 +149,7 @@ bool TuxiCard::targetFilter(const QList<const Player *> &targets, const Player *
     return !to_select->isKongcheng();
 }
 
-void TuxiCard::onEffect(const CardEffectStruct &effect) const
+void TuxiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setFlags("TuxiTarget");
 }
@@ -160,7 +160,7 @@ FanjianCard::FanjianCard()
     handling_method = Card::MethodNone;
 }
 
-void FanjianCard::onEffect(const CardEffectStruct &effect) const
+void FanjianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *zhouyu = effect.from;
     ServerPlayer *target = effect.to;
@@ -211,7 +211,7 @@ bool LianyingCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.length() < Self->getMark("lianying");
 }
 
-void LianyingCard::onEffect(const CardEffectStruct &effect) const
+void LianyingCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(1, "lianying");
 }
@@ -242,30 +242,29 @@ bool LijianCard::targetsFeasible(const QList<const Player *> &targets, const Pla
     return targets.length() == 2;
 }
 
-void LijianCard::onUse(Room *room, const CardUseStruct &card_use) const
+void LijianCard::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
 
-    thread->trigger(PreCardUsed, room, card_use.from, data);
+    thread->trigger(PreCardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
 
     room->broadcastSkillInvoke("lijian");
 
     LogMessage log;
-    log.from = card_use.from;
-    log.to << card_use.to;
+    log.from = use.from;
+    log.to << use.to;
     log.type = "#UseCard";
     log.card_str = toString();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "lijian", QString());
-    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, use.from->objectName(), QString(), "lijian", QString());
+    room->moveCardTo(this, use.from, NULL, Player::DiscardPile, reason, true);
 
-    thread->trigger(CardUsed, room, card_use.from, data);
+    thread->trigger(CardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, card_use.from, data);
+    thread->trigger(CardFinished, room, use.from, data);
 }
 
 void LijianCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets) const
@@ -339,7 +338,7 @@ bool LiuliCard::targetFilter(const QList<const Player *> &targets, const Player 
     return Self->inMyAttackRange(to_select, subcards);
 }
 
-void LiuliCard::onEffect(const CardEffectStruct &effect) const
+void LiuliCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setFlags("LiuliTarget");
 }
@@ -412,10 +411,8 @@ const Card *GuoseCard::validate(CardUseStruct &cardUse) const
     return this;
 }
 
-void GuoseCard::onUse(Room *room, const CardUseStruct &use) const
+void GuoseCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct card_use = use;
-
     QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
     thread->trigger(PreCardUsed, room, card_use.from, data);
@@ -436,7 +433,7 @@ void GuoseCard::onUse(Room *room, const CardUseStruct &use) const
     thread->trigger(CardFinished, room, card_use.from, data);
 }
 
-void GuoseCard::onEffect(const CardEffectStruct &effect) const
+void GuoseCard::onEffect(CardEffectStruct &effect) const
 {
     foreach (const Card *judge, effect.to->getJudgingArea()) {
         if (judge->isKindOf("Indulgence") && effect.from->canDiscard(effect.to, judge->getEffectiveId())) {

@@ -18,7 +18,7 @@ FeiyangCard::FeiyangCard()
     will_throw = false;
 }
 
-void FeiyangCard::onUse(Room *, const CardUseStruct &) const
+void FeiyangCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

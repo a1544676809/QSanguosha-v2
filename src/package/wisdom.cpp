@@ -19,7 +19,7 @@ bool JuaoCard::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.isEmpty() && to_select->getMark("juao") == 0;
 }
 
-void JuaoCard::onEffect(const CardEffectStruct &effect) const
+void JuaoCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->addToPile("hautain", this, false);
     effect.to->addMark("juao");
@@ -249,7 +249,7 @@ HouyuanCard::HouyuanCard()
 {
 }
 
-void HouyuanCard::onEffect(const CardEffectStruct &effect) const
+void HouyuanCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(2);
 }
@@ -349,7 +349,7 @@ bool BawangCard::targetFilter(const QList<const Player *> &targets, const Player
     return Self->canSlash(to_select, false);
 }
 
-void BawangCard::onEffect(const CardEffectStruct &effect) const
+void BawangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -550,7 +550,7 @@ bool FuzuoCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select->hasFlag("fuzuo_target");
 }
 
-void FuzuoCard::onEffect(const CardEffectStruct &effect) const
+void FuzuoCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->getRoom()->setPlayerMark(effect.to, "fuzuo", this->getNumber());
 }
@@ -878,7 +878,7 @@ bool ShouyeCard::targetFilter(const QList<const Player *> &targets, const Player
     return true;
 }
 
-void ShouyeCard::onEffect(const CardEffectStruct &effect) const
+void ShouyeCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(1);
     if (effect.from->getMark("jiehuo") == 0)

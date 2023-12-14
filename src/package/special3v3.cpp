@@ -27,7 +27,7 @@ bool HongyuanCard::targetFilter(const QList<const Player *> &targets, const Play
     return to_select != Self && targets.length() < 2;
 }
 
-void HongyuanCard::onEffect(const CardEffectStruct &effect) const
+void HongyuanCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setFlags("HongyuanTarget");
 }
@@ -531,7 +531,7 @@ bool ZhenweiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.length() < total / 2 - 1 && to_select != Self;
 }
 
-void ZhenweiCard::onEffect(const CardEffectStruct &effect) const
+void ZhenweiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->setPlayerProperty(effect.to, "zhenwei_from", QVariant::fromValue(effect.from->objectName()));

@@ -19,7 +19,7 @@ MobileMouZhihengCard::MobileMouZhihengCard()
     mute = true;
 }
 
-void MobileMouZhihengCard::onUse(Room *room, const CardUseStruct &card_use) const
+void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     QVariant data = QVariant::fromValue(use);

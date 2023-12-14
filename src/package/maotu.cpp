@@ -844,7 +844,7 @@ bool MTZhilieCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && !to_select->isKongcheng() && to_select != Self;
 }
 
-void MTZhilieCard::onEffect(const CardEffectStruct &effect) const
+void MTZhilieCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
     if (to->isKongcheng()) return;

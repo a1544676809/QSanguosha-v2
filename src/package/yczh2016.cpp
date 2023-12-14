@@ -301,7 +301,7 @@ bool JiyuCard::targetFilter(const QList<const Player *> &targets, const Player *
     return targets.isEmpty() && to_select->getMark("jiyu-PlayClear") <= 0 && !to_select->isKongcheng();
 }
 
-void JiyuCard::onEffect(const CardEffectStruct &effect) const
+void JiyuCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *source = effect.from;
     ServerPlayer *target = effect.to;
@@ -354,7 +354,7 @@ bool DuliangCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && !to_select->isKongcheng() && to_select != Self;
 }
 
-void DuliangCard::onEffect(const CardEffectStruct &effect) const
+void DuliangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.to->isKongcheng()) return;
@@ -575,7 +575,7 @@ void QinqingCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
         source->drawCards(num, "qinqing");
 }
 
-void QinqingCard::onEffect(const CardEffectStruct &effect) const
+void QinqingCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.from->canDiscard(effect.to, "he")) {
@@ -727,7 +727,7 @@ bool KuangbiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select != Self && !to_select->isNude();
 }
 
-void KuangbiCard::onEffect(const CardEffectStruct &effect) const{
+void KuangbiCard::onEffect(CardEffectStruct &effect) const{
     if (effect.to->isNude()) return;
     Room *room = effect.from->getRoom();
     const Card *card = room->askForExchange(effect.to, "kuangbi", 3, 1, true, "kuangbi-put:" + effect.from->objectName());
@@ -824,7 +824,7 @@ void JisheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     }
 }
 
-void JisheCard::onEffect(const CardEffectStruct &effect) const
+void JisheCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isChained()) return;
     effect.from->getRoom()->setPlayerChained(effect.to);
@@ -904,7 +904,7 @@ bool ZhigeCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty() && to_select->inMyAttackRange(Self) && to_select != Self;
 }
 
-void ZhigeCard::onEffect(const CardEffectStruct &effect) const
+void ZhigeCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool use_slash = false;

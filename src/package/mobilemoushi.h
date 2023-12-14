@@ -19,7 +19,7 @@ class MobileMouDuanliangCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileMouDuanliangCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MobileMouShipoCard : public SkillCard
@@ -28,7 +28,7 @@ class MobileMouShipoCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileMouShipoCard();
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 #endif

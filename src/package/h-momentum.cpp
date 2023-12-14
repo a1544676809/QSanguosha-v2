@@ -179,7 +179,7 @@ bool CunsiCard::targetFilter(const QList<const Player *> &targets, const Player 
     return targets.isEmpty();
 }
 
-void CunsiCard::onEffect(const CardEffectStruct &effect) const
+void CunsiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     //room->doLightbox("$CunsiAnimate", 3000);
@@ -296,7 +296,7 @@ bool DuanxieCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && !to_select->isChained() && to_select != Self;
 }
 
-void DuanxieCard::onEffect(const CardEffectStruct &effect) const
+void DuanxieCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (!effect.to->isChained())

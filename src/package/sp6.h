@@ -28,7 +28,7 @@ class XiaowuCard : public SkillCard
 
 public:
     Q_INVOKABLE XiaowuCard();
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *room, CardUseStruct &use) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
@@ -69,9 +69,9 @@ class WeilieCard : public SkillCard
 
 public:
     Q_INVOKABLE WeilieCard();
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *room, CardUseStruct &use) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TuoxianCard : public SkillCard
@@ -80,7 +80,7 @@ class TuoxianCard : public SkillCard
 
 public:
     Q_INVOKABLE TuoxianCard();
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 class SushouCard : public SkillCard
@@ -99,7 +99,7 @@ class SuizhengCard : public SkillCard
 public:
     Q_INVOKABLE SuizhengCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &use) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 class KaijiCard : public SkillCard
@@ -117,7 +117,7 @@ class XunjiCard : public SkillCard
 
 public:
     Q_INVOKABLE XunjiCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MiduCard : public SkillCard
@@ -136,7 +136,7 @@ class YongbiCard : public SkillCard
 public:
     Q_INVOKABLE YongbiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TenyearQuanjianCard : public SkillCard
@@ -147,7 +147,7 @@ public:
     Q_INVOKABLE TenyearQuanjianCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
@@ -158,7 +158,7 @@ class FengyanCard : public SkillCard
 public:
     Q_INVOKABLE FengyanCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TenyearHuaceCard : public SkillCard
@@ -200,7 +200,7 @@ class AnliaoCard : public SkillCard
 public:
     Q_INVOKABLE AnliaoCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

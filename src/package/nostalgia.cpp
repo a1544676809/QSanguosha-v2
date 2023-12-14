@@ -130,7 +130,7 @@ NosJujianCard::NosJujianCard()
 {
 }
 
-void NosJujianCard::onEffect(const CardEffectStruct &effect) const
+void NosJujianCard::onEffect(CardEffectStruct &effect) const
 {
     int n = subcardsLength();
     effect.to->drawCards(n, "nosjujian");
@@ -224,7 +224,7 @@ NosXuanhuoCard::NosXuanhuoCard()
     handling_method = Card::MethodNone;
 }
 
-void NosXuanhuoCard::onEffect(const CardEffectStruct &effect) const
+void NosXuanhuoCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->obtainCard(this);
 
@@ -936,7 +936,7 @@ void NosFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     }
 }
 
-void NosFenchengCard::onEffect(const CardEffectStruct &effect) const
+void NosFenchengCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -1200,7 +1200,7 @@ bool NosTuxiCard::targetFilter(const QList<const Player *> &targets, const Playe
     return !to_select->isKongcheng();
 }
 
-void NosTuxiCard::onEffect(const CardEffectStruct &effect) const
+void NosTuxiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.from->isAlive() && !effect.to->isKongcheng()) {
@@ -1610,7 +1610,7 @@ NosFanjianCard::NosFanjianCard()
 {
 }
 
-void NosFanjianCard::onEffect(const CardEffectStruct &effect) const
+void NosFanjianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *zhouyu = effect.from;
     ServerPlayer *target = effect.to;
@@ -1724,7 +1724,7 @@ void QingnangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     room->cardEffect(this, source, target);
 }
 
-void QingnangCard::onEffect(const CardEffectStruct &effect) const
+void QingnangCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->getRoom()->recover(effect.to, RecoverStruct("qingnang", effect.from));
 }

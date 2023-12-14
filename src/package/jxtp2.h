@@ -29,7 +29,7 @@ class TenyearYjYanyuCard : public SkillCard
 
 public:
     Q_INVOKABLE TenyearYjYanyuCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class TenyearJiaozhaoCard : public SkillCard
@@ -112,7 +112,7 @@ class TenyearFenchengCard : public SkillCard
 public:
     Q_INVOKABLE TenyearFenchengCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TenyearMiejiCard : public SkillCard
@@ -130,7 +130,7 @@ class TenyearMingceCard : public SkillCard
 
 public:
     Q_INVOKABLE TenyearMingceCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

@@ -21,7 +21,7 @@ TenyearZhihengCard::TenyearZhihengCard()
     mute = true;
 }
 
-void TenyearZhihengCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     QVariant data = QVariant::fromValue(use);
@@ -169,7 +169,7 @@ bool TenyearJieyinCard::targetFilter(const QList<const Player *> &targets, const
     return targets.isEmpty() && to_select->isMale();
 }
 
-void TenyearJieyinCard::onEffect(const CardEffectStruct &effect) const
+void TenyearJieyinCard::onEffect(CardEffectStruct &effect) const
 {
     const Card *card = Sanguosha->getCard(this->getSubcards().first());
     Room *room = effect.from->getRoom();
@@ -244,7 +244,7 @@ bool TenyearRendeCard::targetFilter(const QList<const Player *> &targets, const 
     return targets.isEmpty() && to_select != Self && to_select->getMark("tenyearrendetarget-PlayClear") <= 0;
 }
 
-void TenyearRendeCard::onEffect(const CardEffectStruct &effect) const
+void TenyearRendeCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "tenyearrende", QString());
@@ -398,7 +398,7 @@ bool TenyearYijueCard::targetFilter(const QList<const Player *> &targets, const 
     return targets.isEmpty() && to_select != Self && !to_select->isKongcheng();
 }
 
-void TenyearYijueCard::onEffect(const CardEffectStruct &effect) const
+void TenyearYijueCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
@@ -789,7 +789,7 @@ TenyearQingjianCard::TenyearQingjianCard()
     handling_method = Card::MethodNone;
 }
 
-void TenyearQingjianCard::onEffect(const CardEffectStruct &effect) const
+void TenyearQingjianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (room->getCurrent())
@@ -1104,7 +1104,7 @@ bool TenyearTuxiCard::targetFilter(const QList<const Player *> &targets, const P
     return !to_select->isKongcheng();
 }
 
-void TenyearTuxiCard::onEffect(const CardEffectStruct &effect) const
+void TenyearTuxiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setFlags("TenyearTuxiTarget");
 }
@@ -1206,7 +1206,7 @@ bool TenyearQingnangCard::targetFilter(const QList<const Player *> &targets, con
     return targets.isEmpty() && to_select->isWounded() && to_select->getMark("tenyearqingnang_target-PlayClear") <= 0;
 }
 
-void TenyearQingnangCard::onEffect(const CardEffectStruct &effect) const
+void TenyearQingnangCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->recover(effect.to, RecoverStruct("tenyearqingnang", effect.from));
@@ -1693,7 +1693,7 @@ TenyearTianxiangCard::TenyearTianxiangCard(QString this_skill_name) : this_skill
     handling_method = Card::MethodDiscard;
 }
 
-void TenyearTianxiangCard::onEffect(const CardEffectStruct &effect) const
+void TenyearTianxiangCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.from->isDead() || effect.to->isDead()) return;
     Room *room = effect.from->getRoom();
@@ -1801,7 +1801,7 @@ bool TenyearSanyaoCard::targetsFeasible(const QList<const Player *> &targets, co
     return targets.length() == this->getSubcards().length();
 }
 
-void TenyearSanyaoCard::onEffect(const CardEffectStruct &effect) const
+void TenyearSanyaoCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->damage(DamageStruct("tenyearsanyao", effect.from, effect.to));
 }
@@ -2703,7 +2703,7 @@ bool TenyearWurongCard::targetFilter(const QList<const Player *> &targets, const
     return !to_select->isKongcheng();
 }
 
-void TenyearWurongCard::onEffect(const CardEffectStruct &effect) const
+void TenyearWurongCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
 
@@ -3239,7 +3239,7 @@ bool TenyearKuangfuCard::targetFilter(const QList<const Player *> &targets, cons
     return targets.isEmpty() && Self->canDiscard(to_select, "e");
 }
 
-void TenyearKuangfuCard::onEffect(const CardEffectStruct &effect) const
+void TenyearKuangfuCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->getEquips().isEmpty()) return;
     Room *room = effect.from->getRoom();
@@ -3578,7 +3578,7 @@ TenyearYanzhuCard::TenyearYanzhuCard()
 {
 }
 
-void TenyearYanzhuCard::onEffect(const CardEffectStruct &effect) const
+void TenyearYanzhuCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead()) return;
     if (effect.from->isDead() && !effect.to->canDiscard(effect.to, "he")) return;
@@ -3929,7 +3929,7 @@ bool TenyearShenduanCard::targetFilter(const QList<const Player *> &targets, con
             && to_select->hasJudgeArea();
 }
 
-void TenyearShenduanCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearShenduanCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->setPlayerFlag(card_use.to.first(), "tenyearshenduan_target");
 }
@@ -4092,7 +4092,7 @@ bool TenyearQiaoshuiCard::targetFilter(const QList<const Player *> &targets, con
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void TenyearQiaoshuiCard::onEffect(const CardEffectStruct &effect) const
+void TenyearQiaoshuiCard::onEffect(CardEffectStruct &effect) const
 {
     if (!effect.from->canPindian(effect.to, false)) return;
     Room *room = effect.from->getRoom();
@@ -4114,7 +4114,7 @@ bool TenyearQiaoshuiTargetCard::targetFilter(const QList<const Player *> &target
     return targets.length() < Self->getMark("tenyearqiaoshui_max_target-Clear") && to_select->hasFlag("tenyearqiaoshui_canchoose");
 }
 
-void TenyearQiaoshuiTargetCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearQiaoshuiTargetCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->setPlayerMark(card_use.from, "tenyearqiaoshui_max_target-Clear", 0);
     foreach (ServerPlayer *p, card_use.to)
@@ -4614,7 +4614,7 @@ bool TenyearDuwuCard::targetFilter(const QList<const Player *> &targets, const P
     return targets.isEmpty() && qMax(0, to_select->getHp()) == subcardsLength() && Self->inMyAttackRange(to_select, subcards);
 }
 
-void TenyearDuwuCard::onEffect(const CardEffectStruct &effect) const
+void TenyearDuwuCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -4800,7 +4800,7 @@ bool TenyearXianzhenCard::targetFilter(const QList<const Player *> &targets, con
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void TenyearXianzhenCard::onEffect(const CardEffectStruct &effect) const
+void TenyearXianzhenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.from, m_skillName + "_Used-Clear");
@@ -5482,7 +5482,7 @@ TenyearXuanhuoCard::TenyearXuanhuoCard()
     handling_method = Card::MethodNone;
 }
 
-void TenyearXuanhuoCard::onEffect(const CardEffectStruct &effect) const
+void TenyearXuanhuoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "tenyearxuanhuo", QString());
@@ -5940,7 +5940,7 @@ bool TenyearHuaiyiSnatchCard::targetFilter(const QList<const Player *> &targets,
     return true;
 }
 
-void TenyearHuaiyiSnatchCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearHuaiyiSnatchCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     ServerPlayer *player = card_use.from;
 
@@ -6152,7 +6152,7 @@ void TenyearJiefanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
     source->tag.remove("TenyearJiefanTarget");
 }
 
-void TenyearJiefanCard::onEffect(const CardEffectStruct &effect) const
+void TenyearJiefanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
@@ -6482,7 +6482,7 @@ TenyearXianzhouDamageCard::TenyearXianzhouDamageCard()
     m_skillName = "tenyearxianzhou";
 }
 
-void TenyearXianzhouDamageCard::onUse(Room *room, const CardUseStruct &card_use) const
+void TenyearXianzhouDamageCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     //room->sortByActionOrder(card_use.to);
     CardUseStruct use = card_use;
@@ -6520,7 +6520,7 @@ bool TenyearXianzhouCard::targetFilter(const QList<const Player *> &targets, con
     return targets.isEmpty() && to_select != Self;
 }
 
-void TenyearXianzhouCard::onEffect(const CardEffectStruct &effect) const
+void TenyearXianzhouCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->removePlayerMark(effect.from, "@tenyearxianzhouMark");

@@ -646,7 +646,7 @@ TianxiangCard::TianxiangCard()
 {
 }
 
-void TianxiangCard::onEffect(const CardEffectStruct &effect) const
+void TianxiangCard::onEffect(CardEffectStruct &effect) const
 {
     DamageStruct damage = effect.from->tag.value("TianxiangDamage").value<DamageStruct>();
     damage.to = effect.to;

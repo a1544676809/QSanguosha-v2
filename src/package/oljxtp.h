@@ -84,7 +84,7 @@ public:
     Q_INVOKABLE OLWulieCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLFangquanCard : public SkillCard
@@ -93,7 +93,7 @@ class OLFangquanCard : public SkillCard
 
 public:
     Q_INVOKABLE OLFangquanCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLZhibaCard : public SkillCard
@@ -103,7 +103,7 @@ class OLZhibaCard : public SkillCard
 public:
     Q_INVOKABLE OLZhibaCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLZhibaPindianCard : public SkillCard
@@ -113,7 +113,7 @@ class OLZhibaPindianCard : public SkillCard
 public:
     Q_INVOKABLE OLZhibaPindianCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLChangbiaoCard : public SkillCard
@@ -123,7 +123,7 @@ class OLChangbiaoCard : public SkillCard
 public:
     Q_INVOKABLE OLChangbiaoCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class OLTiaoxinCard : public SkillCard
@@ -133,7 +133,7 @@ class OLTiaoxinCard : public SkillCard
 public:
     Q_INVOKABLE OLTiaoxinCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLZaiqiCard : public SkillCard
@@ -143,7 +143,7 @@ class OLZaiqiCard : public SkillCard
 public:
     Q_INVOKABLE OLZaiqiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class OLQiaobianCard : public QiaobianCard
@@ -161,7 +161,7 @@ class OLQiangxiCard : public SkillCard
 public:
     Q_INVOKABLE OLQiangxiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif
