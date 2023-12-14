@@ -1151,7 +1151,7 @@ public:
     void addTranslationEntry(const char *key, const char *value);
     QString translate(const QString &to_translate) const;
     QString initialTranslate(const QString &to_translate) const;
-    void addModes(const char *key, const char *value);
+    void addModes(const char *key, const char *value, const char *roles = "");
 
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);

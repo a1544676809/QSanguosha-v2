@@ -32,7 +32,7 @@ public:
     QString translate(const QString &to_translate) const;
     QString initialTranslate(const QString &to_translate) const;
     lua_State *getLuaState() const;
-    void addModes(const char *key, const char *value);
+    void addModes(const char *key, const char *value, const QString &roles = "");
 
     int getMiniSceneCounts();
 
@@ -159,6 +159,7 @@ private:
     QHash<QString, const Skill *> skills;
     QHash<QThread *, QObject *> m_rooms;
     QMap<QString, QString> modes;
+    QMap<QString, QString> mode_roles;
     QMultiMap<QString, QString> related_skills;
     mutable QMap<QString, const CardPattern *> patterns;
     QHash<QString, QHash<QString, QString> > audio_type;

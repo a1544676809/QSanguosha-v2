@@ -50,10 +50,15 @@ RoleAssignDialog::RoleAssignDialog(QWidget *parent)
     QVBoxLayout *vlayout = new QVBoxLayout;
 
     role_ComboBox = new QComboBox;
-    role_ComboBox->addItem(tr("Lord"), "lord");
-    role_ComboBox->addItem(tr("Loyalist"), "loyalist");
-    role_ComboBox->addItem(tr("Renegade"), "renegade");
-    role_ComboBox->addItem(tr("Rebel"), "rebel");
+	QString roles = Sanguosha->getRoles(Config.GameMode);
+	if (roles.contains("Z"))
+		role_ComboBox->addItem(tr("Lord"), "lord");
+	if (roles.contains("C"))
+		role_ComboBox->addItem(tr("Loyalist"), "loyalist");
+	if (roles.contains("N"))
+		role_ComboBox->addItem(tr("Renegade"), "renegade");
+	if (roles.contains("F"))
+		role_ComboBox->addItem(tr("Rebel"), "rebel");
 
     QPushButton *moveUpButton = new QPushButton(tr("Move up"));
     QPushButton *moveDownButton = new QPushButton(tr("Move down"));

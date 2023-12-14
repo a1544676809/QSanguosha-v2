@@ -363,9 +363,11 @@ void Engine::addTranslationEntry(const char *key, const char *value)
 	translations.insert(key, QString::fromUtf8(value));
 }
 
-void Engine::addModes(const char *key, const char *value)
+void Engine::addModes(const char *key, const char *value, const QString &roles)
 {
     modes[key] = value;
+	if (!roles.isNull())
+		mode_roles[key] = roles;
 }
 
 Engine::~Engine()
@@ -1123,7 +1125,9 @@ QString Engine::getModeName(const QString &mode) const
 int Engine::getPlayerCount(const QString &mode) const
 {
     if (modes.contains(mode) || isNormalGameMode(mode)) { // hidden pz settings?
-        QRegExp rx("(\\d+)");
+		if (mode_roles.contains(mode))
+			return mode_roles.value(mode).length();
+		QRegExp rx("(\\d+)");
         int index = rx.indexIn(mode);
         if (index != -1)
             return rx.capturedTexts().first().toInt();
@@ -1152,6 +1156,8 @@ QString Engine::getRoles(const QString &mode) const
         return "ZCCFFF";
     else if (mode == "08_defense")
         return "CCCCFFFF";
+	if (mode_roles.contains(mode))
+		return mode_roles.value(mode);
 
     int n = getPlayerCount(mode);
     if (modes.contains(mode) || isNormalGameMode(mode)) { // hidden pz settings?
@@ -1193,7 +1199,6 @@ QString Engine::getRoles(const QString &mode) const
             rolechar.replace("F", "N");
             rolechar.replace("C", "N");
         }
-
         return rolechar;
     } else if (mode.startsWith("@")) {
         if (n == 8)
@@ -1202,28 +1207,23 @@ QString Engine::getRoles(const QString &mode) const
             return "ZCCNFF";
     } else {
         const Scenario *scenario = getScenario(mode);
-        if (scenario)
-            return scenario->getRoles();
+        if (scenario) return scenario->getRoles();
     }
     return QString();
 }
 
 QStringList Engine::getRoleList(const QString &mode) const
 {
-    QString roles = getRoles(mode);
-
     QStringList role_list;
+    QString roles = getRoles(mode);
     for (int i = 0; roles[i] != '\0'; i++) {
-        QString role;
         switch (roles[i].toLatin1()) {
-        case 'Z': role = "lord"; break;
-        case 'C': role = "loyalist"; break;
-        case 'N': role = "renegade"; break;
-        case 'F': role = "rebel"; break;
+        case 'Z': role_list << "lord"; break;
+        case 'C': role_list << "loyalist"; break;
+        case 'N': role_list << "renegade"; break;
+        case 'F': role_list << "rebel"; break;
         }
-        role_list << role;
     }
-
     return role_list;
 }
 

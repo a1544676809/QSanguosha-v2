@@ -1850,21 +1850,17 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
 		}
     }
 
-    if (card && player->isCardLimited(card, Card::MethodUse))
-        card = NULL;
-    if (card)
-        card = card->validateInResponse(player);
-    else
-        return NULL;
-
-    if (card) {
-        QVariant decisionData = QVariant::fromValue(QString("peach:%1:%2:%3")
-            .arg(dying->objectName())
-            .arg(1 - dying->getHp())
-            .arg(card->toString()));
-        thread->trigger(ChoiceMade, this, player, decisionData);
-    } else
-        card = askForSinglePeach(player, dying);
+    if (card){
+		card = card->validateInResponse(player);
+		if (!card) return NULL;
+		if (player->isCardLimited(card, Card::MethodUse))
+			return askForSinglePeach(player, dying);
+		else{
+			QVariant decisionData = QVariant::fromValue(QString("peach:%1:%2:%3")
+				.arg(dying->objectName()).arg(1 - dying->getHp()).arg(card->toString()));
+			thread->trigger(ChoiceMade, this, player, decisionData);
+		}
+	}
     return card;
 }
 
@@ -2663,12 +2659,12 @@ void Room::prepareForStart()
                     QString role = roles.at(i);
 
                     player->setRole(role);
-                    if (role == "lord" && !ServerInfo.EnableHegemony)
-                        broadcastProperty(player, "role", "lord");
-                    else {
+                    if ((role == "lord" && !ServerInfo.EnableHegemony)||mode.contains("_"))
+                        broadcastProperty(player, "role", role);
+                    else {/*
                         if (mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2")
                             broadcastProperty(player, "role", role);
-                        else
+                        else*/
                             notifyProperty(player, player, "role");
                     }
                 }
@@ -3552,8 +3548,8 @@ void Room::assignRoles()
         ServerPlayer *player = m_players[i];
         QString role = roles.at(i);
         player->setRole(role);
-        if ((role == "lord" && !ServerInfo.EnableHegemony) || mode == "06_ol"|| mode == "05_ol"
-            || mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2" || mode == "04_2v2")
+        if ((role == "lord" && !ServerInfo.EnableHegemony) || mode.contains("_"))
+			//|| mode == "06_ol"|| mode == "05_ol" || mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2" || mode == "04_2v2")
             broadcastProperty(player, "role", role);
         else
             notifyProperty(player, player, "role");
@@ -3764,11 +3760,11 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
         QString sentence = QString::fromUtf8(QByteArray::fromBase64(arg.toString().toLatin1()));
         if (sentence == ".BroadcastRoles") {
             _NO_BROADCAST_SPEAKING
-                foreach(ServerPlayer *p, m_alivePlayers)
+			foreach(ServerPlayer *p, m_alivePlayers)
                 broadcastProperty(p, "role", p->getRole());
         } else if (sentence.startsWith(".BroadcastRoles=")) {
             _NO_BROADCAST_SPEAKING
-                QString name = sentence.mid(12);
+			QString name = sentence.mid(12);
             foreach (ServerPlayer *p, m_alivePlayers) {
                 if (p->objectName() == name || p->getGeneralName() == name) {
                     broadcastProperty(p, "role", p->getRole());
@@ -3777,7 +3773,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence == ".ShowHandCards") {
             _NO_BROADCAST_SPEAKING
-                QString split("----------");
+			QString split("----------");
             split = split.toUtf8().toBase64();
 
             JsonArray body;
@@ -3801,7 +3797,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             doNotify(player, S_COMMAND_SPEAK, body);
         } else if (sentence.startsWith(".ShowHandCards=")) {
             _NO_BROADCAST_SPEAKING
-                QString name = sentence.mid(15);
+			QString name = sentence.mid(15);
             foreach (ServerPlayer *p, m_alivePlayers) {
                 if (p->objectName() == name || p->getGeneralName() == name) {
                     if (!p->isKongcheng()) {
@@ -3821,7 +3817,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence.startsWith(".ShowPrivatePile=")) {
             _NO_BROADCAST_SPEAKING
-                QStringList arg = sentence.mid(17).split(":");
+			QStringList arg = sentence.mid(17).split(":");
             if (arg.length() == 2) {
                 QString name = arg.first();
                 QString pile_name = arg.last();
@@ -3844,7 +3840,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence == ".ShowHuashen") {
             _NO_BROADCAST_SPEAKING
-                QList<ServerPlayer *> zuocis = findPlayersBySkillName("huashen");
+			QList<ServerPlayer *> zuocis = findPlayersBySkillName("huashen");
             zuocis = zuocis + findPlayersBySkillName("olhuashen");
             QStringList huashen_name;
             foreach (ServerPlayer *zuoci, zuocis) {
@@ -3861,7 +3857,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence.startsWith(".SetAIDelay=")) {
             _NO_BROADCAST_SPEAKING
-                bool ok = false;
+			bool ok = false;
             int delay = sentence.mid(12).toInt(&ok);
             if (ok) {
                 Config.AIDelay = Config.OriginAIDelay = delay;
@@ -3869,18 +3865,18 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence.startsWith(".SetGameMode=")) {
             _NO_BROADCAST_SPEAKING
-                QString name = sentence.mid(13);
+			QString name = sentence.mid(13);
             setTag("NextGameMode", name);
         } else if (sentence.startsWith(".SecondGeneral=")) {
             _NO_BROADCAST_SPEAKING
-                QString prop = sentence.mid(15);
+			QString prop = sentence.mid(15);
             setTag("NextGameSecondGeneral", !prop.isEmpty() && prop != "0" && prop != "false");
         } else if (sentence == ".Pause") {
             _NO_BROADCAST_SPEAKING
-                pauseCommand(player, true);
+			pauseCommand(player, true);
         } else if (sentence == ".Resume") {
             _NO_BROADCAST_SPEAKING
-                pauseCommand(player, false);
+			pauseCommand(player, false);
         }
     }
     if (broadcast && player != NULL) {
@@ -4503,8 +4499,8 @@ void Room::startGame()
         broadcastProperty(player, "hp");
         broadcastProperty(player, "maxhp");
 
-        if (mode == "06_3v3" || mode == "06_XMode")
-            broadcastProperty(player, "role");
+        //if (mode == "06_3v3" || mode == "06_XMode")
+            //broadcastProperty(player, "role");
     }
 
     preparePlayers();
@@ -5326,7 +5322,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 		foreach(int id, move.card_ids){
             clearCardTip(id);
             const Card *card = Sanguosha->getCard(id);
-			if (forceMoveVisible&&getTag("TurnLengthCount").toInt()>0) card->setFlags("visible");
+			if (forceMoveVisible) card->setFlags("visible");
 			else card->setFlags("-visible");
 			int length = m_drawPile->length();
             int n = (qrand() % length) + 1;

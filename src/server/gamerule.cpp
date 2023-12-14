@@ -17,8 +17,8 @@ GameRule::GameRule(QObject *)
     // a way to do it.
     //setParent(parent);
 
-    events << GameReady << TurnStart << EventPhaseStart
-        << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
+    events << GameReady
+		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
         << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffect << CardEffected
         << PreCardResponded << CardResponded
         << TrickCardCanceling
@@ -119,7 +119,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     // Handle global events
     if (!player) {
         if (triggerEvent == GameReady) {
-            if (room->getMode() == "04_boss") {
+            ServerPlayer *lord = room->getLord();
+			if (room->getMode() == "04_boss") {
                 int difficulty = Config.value("BossModeDifficulty", 0).toInt();
                 if ((difficulty & (1 << GameRule::BMDIncMaxHp)) > 0) {
                     foreach (ServerPlayer *p, room->getPlayers()) {
@@ -131,8 +132,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         room->broadcastProperty(p, "hp");
                     }
                 }
-            }else if (room->getMode() == "03_1v2" && room->getLord())
-                room->handleAcquireDetachSkills(room->getLord(), "feiyang|bahu");
+            }else if (room->getMode() == "03_1v2" && lord)
+                room->handleAcquireDetachSkills(lord, "feiyang|bahu");
             foreach (ServerPlayer *player, room->getPlayers()) {
                 const General *general = player->getGeneral();
                 Q_ASSERT(general != NULL);
@@ -150,7 +151,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
             }
 			if (room->getMode() == "06_ol") {
-                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);
+                room->setPlayerProperty(lord, "hp", lord->getHp() - 1);
+                room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);
 				foreach (ServerPlayer *p, room->getPlayers()) {
 					foreach (int id, room->getDrawPile()) {
 						const Card *c = Sanguosha->getCard(id);
@@ -168,7 +170,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							|| (c->objectName() == "god_edict" && p->getGeneralName().endsWith("shencaopi"))
 							|| (c->objectName() == "god_headdress" && p->getGeneralName().endsWith("shenzhenji"))
 							|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
-							room->moveCardTo(c, NULL, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
+							room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
 						}
 					}
 				}/*
@@ -195,7 +197,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}*/
 			}
 			if (room->getMode() == "05_ol") {
-                room->setPlayerProperty(room->getLord(), "maxhp", room->getLord()->getMaxHp() - 1);/*
+                room->setPlayerProperty(lord, "hp", lord->getHp() - 1);
+                room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);/*
 				int n = 1;
 				foreach (ServerPlayer *p, room->getPlayers()) {
 					Player *peo = (Player *)p;
@@ -247,6 +250,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->getThread()->trigger(AfterDrawInitialCards, room, p, _nlistati);
                 i++;
             }
+			
         }
         return false;
     }
@@ -259,6 +263,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerFlag(player, "Global_FirstRound");
             foreach(ServerPlayer *p, room->getAllPlayers())
                 room->getThread()->trigger(GameStart, room, p);
+			foreach (int id, room->getDrawPile())
+				Sanguosha->getCard(id)->setFlags("-visible");
         }
         LogMessage log;
         log.type = "$AppendSeparator";
