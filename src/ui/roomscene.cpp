@@ -3481,29 +3481,29 @@ void DamageMakerDialog::disableSource()
 StateEditorDialog::StateEditorDialog(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("State editor"));
+    setWindowTitle("状态编辑器");//(tr("State editor"));
 
     target = new QComboBox;
     RoomScene::FillPlayerNames(target, false);
 
     type = new QComboBox;
-    type->addItem(tr("Change maxcards"), S_CHEAT_CHANGE_MAXCARDS);
-    type->addItem(tr("Change distance"), S_CHEAT_CHANGE_DISTANCE);
-    type->addItem(tr("Change distance to others"), S_CHEAT_CHANGE_DISTANCE_TO_OTHERS);
-    type->addItem(tr("Change attack range"), S_CHEAT_CHANGE_ATTACKRANGE);
-    type->addItem(tr("Change slash cishu"), S_CHEAT_CHANGE_SLASHCISHU);
-    type->addItem(tr("Change slash juli"), S_CHEAT_CHANGE_SLASHJULI);
-    type->addItem(tr("Change slash mubiao"), S_CHEAT_CHANGE_SLASHMUBIAO);
-    type->addItem(tr("Draw Cards"), S_CHEAT_DrawCards);
-    type->addItem(tr("Throw All Equips"), S_CHEAT_ThrowAllEquips);
-    type->addItem(tr("Throw All HandCards"), S_CHEAT_ThrowAllHandCards);
-    type->addItem(tr("Throw All HandCardsAndEquips"), S_CHEAT_ThrowAllHandCardsAndEquips);
-    type->addItem(tr("Throw All Cards"), S_CHEAT_ThrowAllCards);
-    type->addItem(tr("Throw Cards"), S_CHEAT_ThrowCards);
-    type->addItem(tr("Throw Cards Without Equips"), S_CHEAT_ThrowCardsWithoutEquips);
-    type->addItem(tr("Set Chained"), S_CHEAT_SetChained);
-    type->addItem(tr("Turn Over"), S_CHEAT_TurnOver);
-    type->addItem(tr("Use Analeptic"), S_CHEAT_UseAnaleptic);
+    type->addItem(QString("改变手牌上限"), S_CHEAT_CHANGE_MAXCARDS);//tr("Change maxcards")
+    type->addItem(QString("改变其余角色到目标的距离"), S_CHEAT_CHANGE_DISTANCE);//tr("Change distance")
+    type->addItem(QString("改变目标到其余角色的距离"), S_CHEAT_CHANGE_DISTANCE_TO_OTHERS);//tr("Change distance to others")
+    type->addItem(QString("改变攻击范围"), S_CHEAT_CHANGE_ATTACKRANGE);//tr("Change attack range")
+    type->addItem(QString("改变【杀】上限"), S_CHEAT_CHANGE_SLASHCISHU);//tr("Change slash cishu")
+    type->addItem(QString("改变【杀】范围"), S_CHEAT_CHANGE_SLASHJULI);//tr("Change slash juli")
+    type->addItem(QString("改变【杀】目标数"), S_CHEAT_CHANGE_SLASHMUBIAO);//tr("Change slash mubiao")
+    type->addItem(QString("摸牌"), S_CHEAT_DrawCards);//tr("Draw Cards")
+    type->addItem(QString("弃置所有牌"), S_CHEAT_ThrowAllHandCardsAndEquips);//tr("Throw All HandCardsAndEquips")
+    type->addItem(QString("弃置所有手牌"), S_CHEAT_ThrowAllHandCards);//tr("Throw All HandCards")
+    type->addItem(QString("弃置所有装备区牌"), S_CHEAT_ThrowAllEquips);//tr("Throw All Equips")
+    type->addItem(QString("弃置区域内所有牌"), S_CHEAT_ThrowAllCards);//tr("Throw All Cards")
+    type->addItem(QString("弃置牌"), S_CHEAT_ThrowCards);//tr("Throw Cards")
+    type->addItem(QString("弃置手牌"), S_CHEAT_ThrowCardsWithoutEquips);//tr("Throw Cards Without Equips")
+    type->addItem(QString("横置或重置"), S_CHEAT_SetChained);//tr("Set Chained")
+    type->addItem(QString("翻面"), S_CHEAT_TurnOver);//tr("Turn Over")
+    type->addItem(QString("视为使用【酒】（不计次）"), S_CHEAT_UseAnaleptic);//tr("Use Analeptic")
 
     point = new QSpinBox;
     point->setRange(INT_MIN, INT_MAX);
@@ -3517,9 +3517,9 @@ StateEditorDialog::StateEditorDialog(QWidget *parent)
 
     QFormLayout *layout = new QFormLayout;
 
-    layout->addRow(tr("Editor target"), target);
-    layout->addRow(tr("Editor type"), type);
-    layout->addRow(tr("Editor point"), point);
+    layout->addRow(QString("目标"), target);//tr("Editor target")
+    layout->addRow(QString("类型"), type);//tr("Editor type")
+    layout->addRow(QString("数量"), point);//tr("Editor point")
     layout->addRow(hlayout);
 
     setLayout(layout);

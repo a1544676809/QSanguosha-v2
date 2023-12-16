@@ -999,7 +999,7 @@ bool Player::isAllNude() const
 
 bool Player::canDiscard(const Player *to, const QString &flags) const
 {
-    if (!to || isDead() || to->isDead()) return false;
+    if (!to || isDead() || to->isDead()) return false;/*
     static QChar handcard_flag('h');
     static QChar equip_flag('e');
     static QChar judging_flag('j');
@@ -1009,25 +1009,37 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
     if (flags.contains(equip_flag)) {
         if (to->getDefensiveHorse() || to->getOffensiveHorse()) return true;
         if ((to->getWeapon() || to->getArmor() || to->getTreasure()) && (!to->hasSkill("qicai") || this == to)) return true;
-    }
+    }*/
+    if (flags.contains("h")){
+		foreach (const Card *card, to->getHandcards())
+			if (canDiscard(to,card->getId())) return true;
+		if (to->getHandcardNum()>0) return true;
+	}
+    if (flags.contains("e")){
+		foreach (int id, to->getEquipsId())
+			if (canDiscard(to,id)) return true;
+	}
+    if (flags.contains("j")){
+		foreach (int id, to->getJudgingAreaID())
+			if (canDiscard(to,id)) return true;
+	}
     return false;
 }
 
 bool Player::canDiscard(const Player *to, int card_id) const
 {
-
-    if (!to || isDead() || to->isDead()) return false;
-
+	const Card *c = Sanguosha->getCard(card_id);/*
     if (to->hasSkill("qicai") && this != to) {
         if ((to->getWeapon() && card_id == to->getWeapon()->getEffectiveId())
             || (to->getArmor() && card_id == to->getArmor()->getEffectiveId())
             || (to->getTreasure() && card_id == to->getTreasure()->getEffectiveId()))
             return false;
     } else if (this == to) {
-        if (!getJudgingAreaID().contains(card_id) && isJilei(Sanguosha->getCard(card_id)))
+        if (!getJudgingArea().contains(c) && isJilei(c))
             return false;
-    }
-    return true;
+    }*/
+	if (this==to) return !isCardLimited(c,Card::MethodDiscard);
+	return Sanguosha->isCardLimited(this,c,Card::MethodDiscard)==NULL;
 }
 
 void Player::addDelayedTrick(const Card *trick)
@@ -1038,8 +1050,7 @@ void Player::addDelayedTrick(const Card *trick)
 void Player::removeDelayedTrick(const Card *trick)
 {
     int index = judging_area.indexOf(trick->getId());
-    if (index >= 0)
-        judging_area.removeAt(index);
+    if (index >= 0) judging_area.removeAt(index);
 }
 
 bool Player::containsTrick(const QString &trick_name) const
@@ -1772,7 +1783,6 @@ bool Player::hasCard(int id) const
 {
 	foreach (const Card *card, getHandcards())
 		if (card->getId() == id) return true;
-
 	return getEquipsId().contains(id);
 }
 

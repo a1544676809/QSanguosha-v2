@@ -56,10 +56,11 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
     }
     case Player::Judge: {
         QList<const Card *> tricks = player->getJudgingArea();
-        while (!tricks.isEmpty() && player->isAlive()) {
+        while (tricks.length()>0 && player->isAlive()) {
             const Card *trick = tricks.takeLast();
             if (!room->cardEffect(trick, NULL, player))
                 trick->onNullified(player);
+			tricks = player->getJudgingArea();
         }
         break;
     }

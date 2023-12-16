@@ -300,18 +300,14 @@ QString Card::getPackage() const
 {
     if (parent())
         return parent()->objectName();
-    else
-        return QString();
+    return QString();
 }
 
 QString Card::getFullName(bool include_suit) const
 {
-    QString name = getName();
-    if (include_suit) {
-        QString suit_name = Sanguosha->translate(getSuitString());
-        return QString("%1%2 %3").arg(suit_name).arg(getNumberString()).arg(name);
-    }
-	return QString("%1 %2").arg(getNumberString()).arg(name);
+    if (include_suit)
+        return QString("%1%2 %3").arg(Sanguosha->translate(getSuitString())).arg(getNumberString()).arg(getName());
+	return QString("%1 %2").arg(getNumberString()).arg(getName());
 }
 
 QString Card::getLogName() const

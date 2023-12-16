@@ -720,7 +720,6 @@ public:
     QString limitPattern(const Player *target) const
     {
         if (target->hasFlag("Global_Dying")) return QString();
-		
 		foreach (const Player *p, target->getAliveSiblings()) {
 			if (p->hasFlag("CurrentPlayer") && p->hasSkill("wansha"))
 				return "Peach";

@@ -138,8 +138,8 @@ class CardLimitSkill : public Skill
 public:
     CardLimitSkill(const QString &name);
 
-    virtual QString limitList(const Player *target) const;
-    virtual QString limitPattern(const Player *target) const;
+    virtual QString limitList(const Player *target, const Card *card = NULL) const;
+    virtual QString limitPattern(const Player *target, const Card *card = NULL) const;
 };
 
 class LuaCardLimitSkill : public CardLimitSkill
@@ -147,8 +147,8 @@ class LuaCardLimitSkill : public CardLimitSkill
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    QString limitList(const Player *target) const;
-    QString limitPattern(const Player *target) const;
+    QString limitList(const Player *target, const Card *card = NULL) const;
+    QString limitPattern(const Player *target, const Card *card = NULL) const;
 
     LuaFunction limit_list;
     LuaFunction limit_pattern;
@@ -1110,7 +1110,7 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
     return QString(result);
 }
 
-QString LuaCardLimitSkill::limitList(const Player *target) const
+QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) const
 {
     if (limit_list == 0)
         return QString();
@@ -1121,8 +1121,9 @@ QString LuaCardLimitSkill::limitList(const Player *target) const
 
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 
-    int error = lua_pcall(L, 2, 1, 0);
+    int error = lua_pcall(L, 3, 1, 0);
     if (error) {
         Error(L);
         return QString();
@@ -1133,7 +1134,7 @@ QString LuaCardLimitSkill::limitList(const Player *target) const
     return QString(result);
 }
 
-QString LuaCardLimitSkill::limitPattern(const Player *target) const
+QString LuaCardLimitSkill::limitPattern(const Player *target, const Card *card) const
 {
     if (limit_pattern == 0)
         return QString();
@@ -1144,8 +1145,9 @@ QString LuaCardLimitSkill::limitPattern(const Player *target) const
 
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
+    SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 
-    int error = lua_pcall(L, 2, 1, 0);
+    int error = lua_pcall(L, 3, 1, 0);
     if (error) {
         Error(L);
         return QString();

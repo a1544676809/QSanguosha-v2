@@ -9,14 +9,20 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1007</width>
-    <height>611</height>
+    <width>968</width>
+    <height>620</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>945</width>
+    <width>900</width>
     <height>550</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>1000</width>
+    <height>16777215</height>
    </size>
   </property>
   <property name="baseSize">
@@ -31,6 +37,12 @@
   <layout class="QHBoxLayout" name="horizontalLayout_2">
    <item>
     <widget class="QTableWidget" name="tableWidget">
+     <property name="minimumSize">
+      <size>
+       <width>460</width>
+       <height>0</height>
+      </size>
+     </property>
      <property name="frameShadow">
       <enum>QFrame::Sunken</enum>
      </property>
@@ -82,18 +94,24 @@
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
       <widget class="QFrame" name="frame">
+       <property name="maximumSize">
+        <size>
+         <width>230</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <layout class="QVBoxLayout" name="verticalLayout_2">
         <item>
          <widget class="QLabel" name="generalPhoto">
           <property name="minimumSize">
            <size>
-            <width>211</width>
+            <width>210</width>
             <height>20</height>
            </size>
           </property>
           <property name="maximumSize">
            <size>
-            <width>211</width>
+            <width>210</width>
             <height>290</height>
            </size>
           </property>
@@ -146,6 +164,12 @@
         </item>
         <item>
          <widget class="QPushButton" name="changeHeroSkinButton">
+          <property name="maximumSize">
+           <size>
+            <width>220</width>
+            <height>16777215</height>
+           </size>
+          </property>
           <property name="text">
            <string>changeHeroSkin</string>
           </property>
@@ -162,7 +186,7 @@
          <widget class="QTextEdit" name="skillTextEdit">
           <property name="maximumSize">
            <size>
-            <width>211</width>
+            <width>210</width>
             <height>16777215</height>
            </size>
           </property>
@@ -187,13 +211,13 @@
          <widget class="QFrame" name="frame1">
           <property name="minimumSize">
            <size>
-            <width>241</width>
+            <width>240</width>
             <height>80</height>
            </size>
           </property>
           <property name="maximumSize">
            <size>
-            <width>271</width>
+            <width>270</width>
             <height>200</height>
            </size>
           </property>
@@ -262,7 +286,7 @@
          <widget class="QScrollArea" name="scrollArea">
           <property name="maximumSize">
            <size>
-            <width>271</width>
+            <width>270</width>
             <height>16777215</height>
            </size>
           </property>
@@ -280,8 +304,8 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>241</width>
-             <height>419</height>
+             <width>230</width>
+             <height>428</height>
             </rect>
            </property>
           </widget>

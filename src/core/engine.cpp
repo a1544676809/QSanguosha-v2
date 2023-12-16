@@ -1635,43 +1635,35 @@ const ProhibitPindianSkill *Engine::isPindianProhibited(const Player *from, cons
 
 const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *card, Card::HandlingMethod method, bool isHandcard) const
 {
-
     QString method_name;
-    if (method == Card::MethodUse)
-        method_name = "use";
-    else if (method == Card::MethodResponse)
-        method_name = "response";
-    else if (method == Card::MethodDiscard)
-        method_name = "discard";
-    else if (method == Card::MethodRecast)
-        method_name = "recast";
-    else if (method == Card::MethodPindian)
-        method_name = "pindian";
-    else if (method == Card::MethodIgnore)
-        method_name = "ignore";
-    else if (method == Card::MethodEffect)
-        method_name = "effect";
+    if (method == Card::MethodUse) method_name = "use";
+    else if (method == Card::MethodResponse) method_name = "response";
+    else if (method == Card::MethodDiscard) method_name = "discard";
+    else if (method == Card::MethodRecast) method_name = "recast";
+    else if (method == Card::MethodPindian) method_name = "pindian";
+    else if (method == Card::MethodIgnore) method_name = "ignore";
+    else if (method == Card::MethodEffect) method_name = "effect";
 	else return NULL;
 
-    if (card->getTypeId() == Card::TypeSkill && method == card->getHandlingMethod()) {
+    if (card->inherits("SkillCard") && method == card->getHandlingMethod()) {
         foreach (int card_id, card->getSubcards()) {
             const Card *c = Sanguosha->getCard(card_id);
             foreach (const CardLimitSkill *skill, card_limit_skills) {
-                if (skill->limitList(player).contains(method_name)){
-					QString pattern = skill->limitPattern(player);
+                if (skill->limitList(player,c).contains(method_name)){
+					QString pattern = skill->limitPattern(player,c);
 					if (isHandcard) pattern.replace("hand", ".");
 					ExpPattern p(pattern);
-					if (p.match(player, c)) return skill;
+					if (p.match(player,c)) return skill;
 				}
             }
         }
     } else {
         foreach (const CardLimitSkill *skill, card_limit_skills) {
-            if (skill->limitList(player).contains(method_name)){
-				QString pattern = skill->limitPattern(player);
+            if (skill->limitList(player,card).contains(method_name)){
+				QString pattern = skill->limitPattern(player,card);
 				if (isHandcard) pattern.replace("hand", ".");
 				ExpPattern p(pattern);
-				if (p.match(player, card)) return skill;
+				if (p.match(player,card)) return skill;
 			}
         }
     }

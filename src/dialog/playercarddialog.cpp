@@ -19,7 +19,6 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
     : player(player), handcard_visible(handcard_visible), method(method), disabled_ids(disabled_ids), can_cancel(can_cancel)
 {
     QVBoxLayout *vlayout1 = new QVBoxLayout, *vlayout2 = new QVBoxLayout;
-    QHBoxLayout *layout = new QHBoxLayout;
 
     static QChar handcard_flag('h');
     static QChar equip_flag('e');
@@ -37,6 +36,7 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
     if (flags.contains(judging_flag))
         vlayout2->addWidget(createJudgingArea());
 
+    QHBoxLayout *layout = new QHBoxLayout;
     layout->addLayout(vlayout1);
     layout->addLayout(vlayout2);
 
@@ -73,14 +73,16 @@ QWidget *PlayerCardDialog::createAvatar()
 
 QWidget *PlayerCardDialog::createHandcardButton()
 {
-    if (!player->isKongcheng() && (Self == player || handcard_visible)) {
+    int n = player->getHandcardNum();
+    if (n>0 && (Self == player || handcard_visible)) {
         QGroupBox *area = new QGroupBox(tr("Handcard area"));
         QVBoxLayout *layout = new QVBoxLayout;
-        QList<const Card *> cards = player->getHandcards();
+		QList<const Card *> cards = player->getHandcards();
         for (int i = 0; i < cards.length(); i += 2) {
             const Card *card = Sanguosha->getEngineCard(cards.at(i)->getId());
             PlayerCardButton *button1 = new PlayerCardButton(card->getFullName());
             button1->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+			button1->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
 
             mapper.insert(button1, card->getId());
             connect(button1, SIGNAL(clicked()), this, SLOT(emitId()));
@@ -90,6 +92,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
                 card = Sanguosha->getEngineCard(cards.at(i + 1)->getId());;
                 button2 = new PlayerCardButton(card->getFullName());
                 button2->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+				button2->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
 
                 mapper.insert(button2, card->getId());
                 connect(button2, SIGNAL(clicked()), this, SLOT(emitId()));
@@ -106,38 +109,35 @@ QWidget *PlayerCardDialog::createHandcardButton()
                 layout->addWidget(button1);
             }
         }
-
         area->setLayout(layout);
         return area;
     }
 
     PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
     button->setObjectName("handcard_button");
-    int num = player->getHandcardNum();
-    if (num == 0) {
+    if (n == 0) {
         button->setDescription(tr("This guy has no any hand cards"));
         button->setEnabled(false);
     } else {
-        button->setDescription(tr("This guy has %1 hand card(s)").arg(num));
+        button->setDescription(tr("This guy has %1 hand card(s)").arg(n));
         button->setEnabled(method != Card::MethodDiscard || Self->canDiscard(player, "h"));
         mapper.insert(button, -1);
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
     }
-
     return button;
 }
 
 QWidget *PlayerCardDialog::createEquipArea()
 {
     QGroupBox *area = new QGroupBox(tr("Equip area"));
-    QVBoxLayout *layout = new QVBoxLayout;
+    QVBoxLayout *layout = new QVBoxLayout;/*
 
     WrappedCard *weapon = player->getWeapon();
     if (weapon) {
         PlayerCardButton *button = new PlayerCardButton(weapon->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(Sanguosha->getEngineCard(weapon->getId())->getSuit()));
-        button->setEnabled(!disabled_ids.contains(weapon->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, weapon->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(weapon->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, weapon->getId())));
         mapper.insert(button, weapon->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
@@ -147,8 +147,8 @@ QWidget *PlayerCardDialog::createEquipArea()
     if (armor) {
         PlayerCardButton *button = new PlayerCardButton(armor->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(Sanguosha->getEngineCard(armor->getId())->getSuit()));
-        button->setEnabled(!disabled_ids.contains(armor->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, armor->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(armor->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, armor->getId())));
         mapper.insert(button, armor->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
@@ -158,8 +158,8 @@ QWidget *PlayerCardDialog::createEquipArea()
     if (horse) {
         PlayerCardButton *button = new PlayerCardButton(horse->getFullName() + tr("(+1 horse)"));
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(Sanguosha->getEngineCard(horse->getId())->getSuit()));
-        button->setEnabled(!disabled_ids.contains(horse->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, horse->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(horse->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, horse->getId())));
         mapper.insert(button, horse->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
@@ -169,8 +169,8 @@ QWidget *PlayerCardDialog::createEquipArea()
     if (horse) {
         PlayerCardButton *button = new PlayerCardButton(horse->getFullName() + tr("(-1 horse)"));
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(Sanguosha->getEngineCard(horse->getId())->getSuit()));
-        button->setEnabled(!disabled_ids.contains(horse->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, horse->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(horse->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, horse->getId())));
         mapper.insert(button, horse->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
@@ -180,51 +180,56 @@ QWidget *PlayerCardDialog::createEquipArea()
     if (treasure) {
         PlayerCardButton *button = new PlayerCardButton(treasure->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(Sanguosha->getEngineCard(treasure->getId())->getSuit()));
-        button->setEnabled(!disabled_ids.contains(treasure->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, treasure->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(treasure->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, treasure->getId())));
         mapper.insert(button, treasure->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
-    }
-
+    }*/
+    for (int i=0;i<5;i++) {
+		foreach (const Card *card, player->getEquips(i)) {
+			PlayerCardButton *button = new PlayerCardButton(card->getFullName());
+			button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+			button->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
+			mapper.insert(button, card->getId());
+			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+			layout->addWidget(button);
+		}
+	}
     if (layout->count() == 0) {
         delete layout;
         PlayerCardButton *no_equip = new PlayerCardButton(tr("No equip"));
         no_equip->setEnabled(false);
         no_equip->setObjectName("noequip_button");
         return no_equip;
-    } else {
-        area->setLayout(layout);
-        return area;
     }
+	area->setLayout(layout);
+	return area;
 }
 
 QWidget *PlayerCardDialog::createJudgingArea()
 {
-    QGroupBox *area = new QGroupBox(tr("Judging Area"));
     QVBoxLayout *layout = new QVBoxLayout;
-    QList<const Card *> cards = player->getJudgingArea();
-    foreach (const Card *card, cards) {
+    QGroupBox *area = new QGroupBox(tr("Judging Area"));
+    foreach (const Card *card, player->getJudgingArea()) {
         const Card *real = Sanguosha->getEngineCard(card->getId());
         PlayerCardButton *button = new PlayerCardButton(real->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(real->getSuit()));
         layout->addWidget(button);
-        button->setEnabled(!disabled_ids.contains(card->getEffectiveId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, card->getEffectiveId())));
+        button->setEnabled(!disabled_ids.contains(card->getId())
+            && (method != Card::MethodDiscard || Self->canDiscard(player, card->getId())));
         mapper.insert(button, card->getId());
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
     }
-
     if (layout->count() == 0) {
         delete layout;
         PlayerCardButton *button = new PlayerCardButton(tr("No judging cards"));
         button->setEnabled(false);
         button->setObjectName("nojuding_button");
         return button;
-    } else {
-        area->setLayout(layout);
-        return area;
     }
+	area->setLayout(layout);
+	return area;
 }
 
 void PlayerCardDialog::emitId()
@@ -233,4 +238,3 @@ void PlayerCardDialog::emitId()
     if (id != -2)
         emit card_id_chosen(id);
 }
-

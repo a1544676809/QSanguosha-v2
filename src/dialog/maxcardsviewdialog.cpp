@@ -23,7 +23,7 @@ public:
 MaxCardsViewDialog::MaxCardsViewDialog(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("MaxCards view"));
+    setWindowTitle("查看手牌上限");//(tr("MaxCards view"));
 
     QFormLayout *layout = new QFormLayout;
 
@@ -33,9 +33,9 @@ MaxCardsViewDialog::MaxCardsViewDialog(QWidget *parent)
 
     connect(ui->player, SIGNAL(currentIndexChanged(int)), this, SLOT(showMaxCards()));
 
-    layout->addRow(tr("Player"), ui->player);
+    layout->addRow(QString("玩家"), ui->player);//tr("Player")
 
-    layout->addRow(tr("MaxCards"), ui->final);
+    layout->addRow(QString("手牌上限"), ui->final);//tr("MaxCards")
     setLayout(layout);
 
     showMaxCards();

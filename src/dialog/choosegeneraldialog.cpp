@@ -181,15 +181,13 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
     if (!view_only && !ServerInfo.EnableHegemony) {
         // role prompt
         QLabel *role_label = new QLabel(tr("Your role is %1").arg(Sanguosha->translate(Self->getRole())));
-        if (lord_name.size()) role_label->setText(tr("The lord has chosen %1. Your seat is %2. %3")
+        if (lord_name.size()>0) role_label->setText(tr("The lord has chosen %1. Your seat is %2. %3")
             .arg(Sanguosha->translate(lord_name))
-            .arg(Sanguosha->translate("CAPITAL("
-            + QString::number(Self->getSeat())
-            + ")"))
+            .arg(Sanguosha->translate("CAPITAL("+QString::number(Self->getSeat())+ ")"))
             .arg(role_label->text()));
         else
-            role_label->setText(tr("Your seat is %1. %2").arg(Sanguosha->translate("CAPITAL(" + QString::number(Self->getSeat()) + ")"))
-                                                            .arg(role_label->text()));
+            role_label->setText(tr("Your seat is %1. %2").arg(Sanguosha->translate("CAPITAL("+QString::number(Self->getSeat())+")"))
+				.arg(role_label->text()));
         dialog_layout->addWidget(role_label);
     }
 

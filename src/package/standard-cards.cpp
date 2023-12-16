@@ -1156,13 +1156,10 @@ bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Pla
 
 void Dismantlement::onEffect(CardEffectStruct &effect) const
 {
-    if (effect.from->isDead())
-        return;
-
     Room *room = effect.to->getRoom();
     bool using_2013 = (room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical");
     QString flag = using_2013 ? "he" : "hej";
-    if (!effect.from->canDiscard(effect.to, flag))
+    if (effect.from->isDead()||!effect.from->canDiscard(effect.to, flag))
         return;
 
     int card_id = -1;

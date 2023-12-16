@@ -1421,8 +1421,29 @@ public:
     {
         if (from->hasSkill(this))
             return 1000;
-        else
-            return 0;
+        return 0;
+    }
+};
+
+class QicaiLimit : public CardLimitSkill
+{
+public:
+    QicaiLimit() : CardLimitSkill("#qicai-limit")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "discard";
+    }
+
+    QString limitPattern(const Player *target, const Card *card) const
+    {
+		foreach (const Player *p, target->getAliveSiblings()) {
+			if (p->hasSkill("qicai")&&!card->isKindOf("Horse")&&p->getEquips().contains(card))
+				return card->toString();
+		}
+		return QString();
     }
 };
 
@@ -2803,6 +2824,8 @@ void StandardPackage::addGenerals()
     General *huangyueying = new General(this, "huangyueying", "shu", 3, false); // SHU 007
     huangyueying->addSkill(new Jizhi);
     huangyueying->addSkill(new Qicai);
+    huangyueying->addSkill(new QicaiLimit);
+    related_skills.insertMulti("qicai", "#qicai-limit");
 
     General *st_xushu = new General(this, "st_xushu", "shu"); // SHU 017
     st_xushu->addSkill(new Zhuhai);

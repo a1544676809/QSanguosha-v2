@@ -649,7 +649,7 @@
         <translation>选择武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="180"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="183"/>
         <source>Your role is %1</source>
         <translation>你的身份是 %1</translation>
     </message>
@@ -657,6 +657,11 @@
         <location filename="../src/dialog/choosegeneraldialog.cpp" line="181"/>
         <source>The lord has chosen %1. Your seat is %2. %3</source>
         <translation>主公选择了 %1，你处于 %2号位，%3</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="189"/>
+        <source>Your seat is %1. %2</source>
+        <translation>你处于 %1号位，%2</translation>
     </message>
     <message>
         <location filename="../src/dialog/choosegeneraldialog.cpp" line="207"/>
@@ -667,7 +672,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../src/client/client.cpp" line="601"/>
+        <location filename="../src/client/client.cpp" line="613"/>
         <source>Your role is %1</source>
         <translation>你的身份是 %1</translation>
     </message>
@@ -1736,6 +1741,24 @@
     </message>
 </context>
 <context>
+    <name>MaxcardsViewDialog</name>
+    <message>
+        <location filename="../src/dalog/maxcardsviewdialog.cpp" line="26"/>
+        <source>MaxCards view</source>
+        <translation>查看手牌上限</translation>
+    </message>
+    <message>
+        <location filename="../src/dalog/maxcardsviewdialog.cpp" line="36"/>
+        <source>Player</source>
+        <translation>玩家</translation>
+    </message>
+    <message>
+        <location filename="../src/dalog/maxcardsviewdialog.cpp" line="38"/>
+        <source>MaxCards</source>
+        <translation>手牌上限</translation>
+    </message>
+</context>
+<context>
     <name>DistanceViewDialog</name>
     <message>
         <location filename="../src/dialog/distanceviewdialog.cpp" line="62"/>
@@ -2472,6 +2495,11 @@
         <translation>复活魔杖 ...</translation>
     </message>
     <message>
+        <location filename="../src/dialog/mainwindow.ui" line="431"/>
+        <source>State editor</source>
+        <translation>状态编辑器</translation>
+    </message>
+    <message>
         <location filename="../src/dialog/mainwindow.ui" line="309"/>
         <source>Card editor ...</source>
         <translation>卡牌编辑器 ...</translation>
@@ -2880,6 +2908,11 @@
         <translation>这是游卡&lt;b&gt;三国杀&lt;/b&gt;的开源克隆，使用 C++ Qt GUI 框架 &lt;br/&gt;我的 Email: &lt;a href=&apos;mailto:%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;我的 QQ: 365840793 &lt;br/&gt;我的微博: http://weibo.com/moligaloo&lt;br/&gt;</translation>
     </message>
     <message>
+        <location filename="../src/dialog/mainwindow.cpp" line="459"/>
+        <source>QSanguosha for gamerule</source>
+        <translation>QSanguosha遵循着免费和开源的原则，在相关的百度贴吧和QQ群均可直接下载游玩，禁止将QSanguosha用于谋利或其他商业用途。</translation>
+    </message>
+    <message>
         <location filename="../src/dialog/mainwindow.cpp" line="484"/>
         <source>Forum: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</source>
         <translation>论坛: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</translation>
@@ -2933,6 +2966,11 @@
         <location filename="../src/dialog/mainwindow.cpp" line="559"/>
         <source>Game is minimized</source>
         <translation>游戏已经最小化到系统托盘</translation>
+    </message>
+    <message>
+        <location filename="../src/dalog/mainwindow.ui" line="439"/>
+        <source>View Maxcards</source>
+        <translation>查看手牌上限</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="252"/>
@@ -3567,6 +3605,11 @@
         <location filename="../src/ui/roomscene.cpp" line="1536"/>
         <source>View distance</source>
         <translation>查看距离</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/roomscene.cpp" line="1662"/>
+        <source>View Maxcards</source>
+        <translation>查看手牌上限</translation>
     </message>
     <message>
         <location filename="../src/ui/roomscene.cpp" line="1538"/>
