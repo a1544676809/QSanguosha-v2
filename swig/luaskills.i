@@ -138,8 +138,10 @@ class CardLimitSkill : public Skill
 public:
     CardLimitSkill(const QString &name);
 
-    virtual QString limitList(const Player *target, const Card *card = NULL) const;
-    virtual QString limitPattern(const Player *target, const Card *card = NULL) const;
+    virtual QString limitList(const Player *target) const;
+    virtual QString limitPattern(const Player *target) const;
+    virtual QString limitList(const Player *target, const Card *card) const;
+    virtual QString limitPattern(const Player *target, const Card *card) const;
 };
 
 class LuaCardLimitSkill : public CardLimitSkill
@@ -147,8 +149,10 @@ class LuaCardLimitSkill : public CardLimitSkill
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    QString limitList(const Player *target, const Card *card = NULL) const;
-    QString limitPattern(const Player *target, const Card *card = NULL) const;
+    QString limitList(const Player *target) const;
+    QString limitPattern(const Player *target) const;
+    QString limitList(const Player *target, const Card *card) const;
+    QString limitPattern(const Player *target, const Card *card) const;
 
     LuaFunction limit_list;
     LuaFunction limit_pattern;
@@ -1097,6 +1101,52 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_as_equip);
 
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsEquipSkill, 0);
+    SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        Error(L);
+        return QString();
+    }
+
+    const char *result = lua_tostring(L, -1);
+    lua_pop(L, 1);
+    return QString(result);
+}
+
+QString LuaCardLimitSkill::limitList(const Player *target) const
+{
+    if (limit_list == 0)
+        return QString();
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    lua_rawgeti(L, LUA_REGISTRYINDEX, limit_list);
+
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
+    SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
+
+    int error = lua_pcall(L, 2, 1, 0);
+    if (error) {
+        Error(L);
+        return QString();
+    }
+
+    const char *result = lua_tostring(L, -1);
+    lua_pop(L, 1);
+    return QString(result);
+}
+
+QString LuaCardLimitSkill::limitPattern(const Player *target) const
+{
+    if (limit_pattern == 0)
+        return QString();
+
+    lua_State *L = Sanguosha->getLuaState();
+
+    lua_rawgeti(L, LUA_REGISTRYINDEX, limit_pattern);
+
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
     int error = lua_pcall(L, 2, 1, 0);

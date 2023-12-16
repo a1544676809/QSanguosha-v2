@@ -376,8 +376,10 @@ class CardLimitSkill : public Skill
 public:
     CardLimitSkill(const QString &name);
 
-    virtual QString limitList(const Player *target, const Card *card = NULL) const;
-    virtual QString limitPattern(const Player *target, const Card *card = NULL) const;
+    virtual QString limitList(const Player *target) const;
+    virtual QString limitPattern(const Player *target) const;
+    virtual QString limitList(const Player *target, const Card *card) const;
+    virtual QString limitPattern(const Player *target, const Card *card) const;
 };
 
 // a nasty way for 'fake moves', usually used in the process of multi-card chosen

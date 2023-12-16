@@ -1440,7 +1440,7 @@ public:
     QString limitPattern(const Player *target, const Card *card) const
     {
 		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->hasSkill("qicai")&&!card->isKindOf("Horse")&&p->getEquips().contains(card))
+			if (p->hasSkill("qicai")&&!card->isKindOf("Horse")&&p->getEquipsId().contains(card->getId()))
 				return card->toString();
 		}
 		return QString();

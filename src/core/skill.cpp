@@ -706,14 +706,24 @@ CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compuls
 
 }
 
-QString CardLimitSkill::limitList(const Player *, const Card *) const
+QString CardLimitSkill::limitList(const Player *) const
 {
     return QString();
 }
 
-QString CardLimitSkill::limitPattern(const Player *, const Card *) const
+QString CardLimitSkill::limitPattern(const Player *) const
 {
     return QString();
+}
+
+QString CardLimitSkill::limitList(const Player *player, const Card *) const
+{
+    return limitList(player);
+}
+
+QString CardLimitSkill::limitPattern(const Player *player, const Card *) const
+{
+    return limitPattern(player);
 }
 
 FakeMoveSkill::FakeMoveSkill(const QString &name)
