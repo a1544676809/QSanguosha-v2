@@ -803,13 +803,12 @@ void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets)
         users << source->objectName();
         room->setTag("CurrentCardUsers_" + toString(), users);
     }
-	
     CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
-	CardEffectStruct effect;
-	effect.card = this;
-	effect.from = source;
-	effect.multiple = targets.length() > 1;
     foreach (ServerPlayer *target, targets) {
+		CardEffectStruct effect;
+		effect.card = this;
+		effect.from = source;
+		effect.multiple = targets.length() > 1;
         effect.to = target;
         effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
         effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));

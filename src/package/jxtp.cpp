@@ -4413,11 +4413,18 @@ public:
     TenyearAocai() : TriggerSkill("tenyearaocai")
     {
         //events << CardAsked;
+        events << CardUsed;
         view_as_skill = new TenyearAocaiViewAsSkill;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        if (triggerEvent == CardUsed) {
+            foreach (ServerPlayer *p, room->getPlayers()) {
+				room->setPlayerFlag(p, "-Global_TenyearAocaiFailed");
+			}
+			return false;
+        }
         QString pattern = data.toStringList().first();
         if (player!=room->getCurrent()
             && (pattern.contains("slash") || pattern.contains("Slash") || pattern == "jink")

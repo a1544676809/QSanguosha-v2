@@ -70,11 +70,22 @@ public:
     Aocai() : TriggerSkill("aocai")
     {
         //events << CardAsked;
+        events << CardUsed;
         view_as_skill = new AocaiViewAsSkill;
     }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardUsed) {
+            foreach (ServerPlayer *p, room->getPlayers()) {
+				room->setPlayerFlag(p, "-Global_AocaiFailed");
+			}
+			return false;
+        }
         QString pattern = data.toStringList().first();
         if (player!=room->getCurrent()
             && (pattern.contains("slash") || pattern.contains("Slash") || pattern == "jink")

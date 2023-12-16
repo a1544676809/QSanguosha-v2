@@ -210,7 +210,7 @@ public:
     QString limitPattern(const Player *target) const
     {		
 		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->getPhase() == Player::NotActive && p->hasSkill("futai"))
+			if (!p->hasFlag("CurrentPlayer") && p->hasSkill("futai"))
 				return "Peach";
 		}
 		return QString();
