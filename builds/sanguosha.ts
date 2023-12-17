@@ -860,6 +860,16 @@
         <source>Setup string can not be parsed: %1</source>
         <translation>设置字符串没能成功解析: %1</translation>
     </message>
+    <message>
+        <location filename="../src/client/client.cpp" line="1627"/>
+        <source>you can choose a card</source>
+        <translation>你可以选择一张牌</translation>
+    </message>
+    <message>
+        <location filename="../src/client/client.cpp" line="1627"/>
+        <source>please choose a card</source>
+        <translation>请选择一张牌</translation>
+    </message>
 </context>
 <context>
     <name>ClientLogBox</name>
