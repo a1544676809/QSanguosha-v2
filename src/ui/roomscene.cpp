@@ -457,7 +457,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         if (player) {// && !card
 			const General *general = player->getGeneral();
-            if (general&&general->hasSkill(skillName)) {
+            if (general&&general->hasSkill(skillName,true)) {
 				QString general_name = general->objectName();
                 int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
                 if (skin_index > 0) {
@@ -493,7 +493,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 				type = Sanguosha->revisesAudioType(general_name,skillName,type);
             }
 			general = player->getGeneral2();
-            if (general&&general->hasSkill(skillName)) {
+            if (general&&general->hasSkill(skillName,true)) {
                 QString general_name = general->objectName();
 				int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
 				if (skin_index > 0) {

@@ -47,7 +47,7 @@ public:
 
     void addSkill(Skill *skill);
     void addSkill(const QString &skill_name);
-    bool hasSkill(const QString &skill_name) const;
+    bool hasSkill(const QString &skill_name, bool related = false) const;
     bool hasHideSkill() const;
     QList<const Skill *> getSkillList() const;
     QList<const Skill *> getVisibleSkillList() const;

@@ -3562,7 +3562,7 @@ class OLBeige : public TriggerSkill
 public:
     OLBeige() : TriggerSkill("olbeige")
     {
-        events << Damaged << FinishJudge;
+        events << Damaged;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -3590,9 +3590,9 @@ public:
                     judge.reason = objectName();
                     room->judge(judge);
 
-                    QString suit = judge.pattern.split("+").first();
-                    QString number = judge.pattern.split("+").last();
-                    caiwenji->tag["OLbeigeTag"] = QVariant::fromValue(judge.pattern);
+                    QString suit = judge.card->getSuitString();
+                    QString number = judge.card->getNumberString();
+                    caiwenji->tag["OLbeigeTag"] = QVariant::fromValue(suit+"+"+number);
                     const Card *card = room->askForDiscard(caiwenji, objectName(), 1, 1, true, true,
                         "@olbeige-discard:" + player->objectName() + ":" + number + ":" + "<img src='image/system/cardsuit/" + suit + ".png' height = 17/>");
                     caiwenji->tag.remove("OLbeigeTag");
@@ -3622,10 +3622,6 @@ public:
                     }
                 }
             }
-        } else {
-            JudgeStruct *judge = data.value<JudgeStruct *>();
-            if (judge->reason != objectName()) return false;
-            judge->pattern = judge->card->getSuitString() + "+" + judge->card->getNumberString();
         }
         return false;
     }

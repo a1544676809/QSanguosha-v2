@@ -2919,7 +2919,7 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="459"/>
-        <source>QSanguosha for gamerule</source>
+        <source>QSanguosha to gamerule</source>
         <translation>QSanguosha遵循着免费和开源的原则，在相关的百度贴吧和QQ群均可直接下载游玩，禁止将QSanguosha用于谋利或其他商业用途。</translation>
     </message>
     <message>

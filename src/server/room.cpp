@@ -1513,15 +1513,13 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				}
 			}
 		}
-		
-		if (!card||player->isCardLimited(card, method)) {
+		if (!card) {
 			QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_nil_").arg(pattern).arg(prompt));
 			thread->trigger(ChoiceMade, this, player, decisionData);
 			return NULL;
 		}
 		card = card->validateInResponse(player);
-		
-		if (card) {
+		if (card&&!player->isCardLimited(card, method)) {
 			QList<int> ids;
 			if (card->isVirtualCard())
 				ids = card->getSubcards();
@@ -1529,9 +1527,9 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				ids << card->getId();
 				WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getId());
 				if (wrapped&&wrapped->isModified())
-					broadcastUpdateCard(getPlayers(), card->getId(), wrapped);
+					broadcastUpdateCard(m_players, card->getId(), wrapped);
 				else
-					broadcastResetCard(getPlayers(), card->getId());
+					broadcastResetCard(m_players, card->getId());
 			}
 			
 			QVariant decisionData = QVariant::fromValue(QString("cardResponded:%1:%2:_%3_").arg(pattern).arg(prompt).arg(card->toString()));
@@ -3953,9 +3951,9 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
             if (!card_use.card->isVirtualCard()) {
                 WrappedCard *wrapped = Sanguosha->getWrappedCard(card_use.card->getEffectiveId());
                 if (wrapped&&wrapped->isModified())
-                    broadcastUpdateCard(getPlayers(), card_use.card->getEffectiveId(), wrapped);
+                    broadcastUpdateCard(m_players, card_use.card->getEffectiveId(), wrapped);
                 else
-                    broadcastResetCard(getPlayers(), card_use.card->getEffectiveId());
+                    broadcastResetCard(m_players, card_use.card->getEffectiveId());
             }
 			card_use.card->onUse(this, card_use);
         } else {
@@ -4213,6 +4211,14 @@ bool Room::cardEffect(CardEffectStruct &effect)
 	QVariant data = QVariant::fromValue(effect);
     if (effect.to->isAlive()) { // Be care!!!
         // No skills should be triggered here!
+		if (effect.card->isKindOf("Slash")){
+			QVariantList jink_list = effect.from->tag["Jink_"+effect.card->toString()].toList();
+			if (!jink_list.isEmpty()){
+				effect.offset_num = jink_list.takeFirst().toInt();
+				data = QVariant::fromValue(effect);
+				effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
+			}
+		}
         thread->trigger(CardEffect, this, effect.to, data);
 		effect = data.value<CardEffectStruct>();
         // Make sure that effectiveness of Slash isn't judged here!
@@ -4761,8 +4767,7 @@ RoomThread *Room::getThread() const
 
 void Room::moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible, bool guanxin)
 {
-    moveCardTo(card, dstPlayer, dstPlace,
-        CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, QString()), forceMoveVisible, guanxin);
+    moveCardTo(card, dstPlayer, dstPlace, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, QString()), forceMoveVisible, guanxin);
 }
 
 void Room::moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace,
@@ -5538,7 +5543,7 @@ void Room::doSuperLightbox(const QString &heroName, const QString &skillName)
 	if (QFile::exists("image/animate/"+heroName+".png")){
 		doAnimate(S_ANIMATE_LIGHTBOX,"skill=Animate:"+heroName,skillName);
 		thread->delay(4500);
-	}else if (QFile::exists("image/fullskin/generals/full/"+heroName+".png")){
+	}else if (QFile::exists("image/fullskin/generals/full/"+heroName+".jpg")){
 		doAnimate(S_ANIMATE_LIGHTBOX,"skill="+heroName,skillName);
 		thread->delay(4500);
 	}

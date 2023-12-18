@@ -74,7 +74,6 @@ void Button::init()
             else if (y >= (th - pad))
                 y = h - (th - y);
 
-
             QRgb rgb = bgimg.pixel(x, y);
             outimg.setPixel(i, j, rgb);
         }

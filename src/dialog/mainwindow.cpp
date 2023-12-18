@@ -457,7 +457,7 @@ void MainWindow::on_actionAbout_triggered()
     // Cao Cao's signature
     QString signature = tr("\"A Short Song\" by Cao Cao");
     content.append(QString("<p align='right'><i>%1</i></p>").arg(signature));
-    content.append(QString("QSanguosha遵循着免费和开源的原则，在相关的百度贴吧和QQ群均可直接下载游玩，禁止将QSanguosha用于谋利或其他商业用途。 <br/>"));
+    content.append(tr("QSanguosha to gamerule")+QString("<br/>"));
 
     QString email = "moligaloo@gmail.com";
     content.append(tr("This is the open source clone of the popular <b>Sanguosha</b> game,"

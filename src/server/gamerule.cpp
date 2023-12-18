@@ -19,7 +19,7 @@ GameRule::GameRule(QObject *)
 
     events << GameReady
 		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
-        << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffect << CardEffected
+        << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffected
         << PreCardResponded << CardResponded
         << TrickCardCanceling
         << HpChanged
@@ -767,8 +767,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (use.card->isKindOf("AOE") || use.card->isKindOf("GlobalEffect")) {
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
-        }
-        if (use.card->isKindOf("Slash"))
+        }else if (use.card->isKindOf("Slash"))
             use.from->tag.remove("Jink_" + use.card->toString());
         break;
     }
@@ -792,7 +791,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
         if (resp.m_isUse && !resp.m_card->isVirtualCard() && resp.m_card->getTypeId()>0 && resp.m_card->getSkillName().isEmpty()) {
-			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getEffectiveId())->property("YingBianEffects").toString();
+			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getId())->property("YingBianEffects").toString();
 			if (yingbian.startsWith("yb_kongchao")) {
 				if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
 					if (yingbian == "yb_kongchao1")
@@ -869,9 +868,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     room->acquireSkill(player, skill, true, true, false);
             }
 		}
-        if (player->getHp() > 0)
-            break;
-        if (data.isNull() || data.canConvert<RecoverStruct>())
+        if (player->getHp() > 0 || data.isNull() || data.canConvert<RecoverStruct>())
             break;
         if (data.canConvert<DamageStruct>()) {
             DamageStruct damage = data.value<DamageStruct>();
@@ -941,7 +938,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             data = QVariant::fromValue(damage);
         }
 
-        //damage = data.value<DamageStruct>();
         if (damage.card && damage.nature == DamageStruct::Ice && damage.from && damage.from->isAlive() && damage.to->isAlive()
 			&& damage.from->canDiscard(damage.to, "he") && damage.damage > 0 && !damage.chain) {
 
@@ -1046,7 +1042,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
         }
 
-        if (new_hp < damage.to->getHp())
+        if (new_hp != damage.to->getHp())
             room->setPlayerProperty(damage.to, "hp", new_hp);
         break;
     }
@@ -1095,20 +1091,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         break;
     }
-    case CardEffect: {
-        if (data.canConvert<CardEffectStruct>()){
-            CardEffectStruct effect = data.value<CardEffectStruct>();
-			if (effect.card->isKindOf("Slash")){
-				QVariantList jink_list = effect.from->tag["Jink_"+effect.card->toString()].toList();
-				if (!jink_list.isEmpty()){
-					effect.offset_num = jink_list.takeFirst().toInt();
-					data = QVariant::fromValue(effect);
-					effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
-				}
-			}
-		}
-        break;
-	}
     case CardEffected: {
         if (data.canConvert<CardEffectStruct>()) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
@@ -1294,21 +1276,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->sendJudgeResult(judge);
             room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
         }
-		judge->card = Sanguosha->cloneCard(judge->card);
+		Card*card = Sanguosha->cloneCard(judge->card);
+		card->deleteLater();
+		judge->card = card;
 		data = QVariant::fromValue(judge);//克隆判定牌以达到保留判定牌信息
         break;
     }
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         if (judge->throw_card&&room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
-            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(),
-                judge->reason, QString());
-            if (judge->retrial_by_response)
-                reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
-            CardUseStruct use;
-            use.card = judge->card;
-            reason.m_useStruct = use;  //这样可以知道这是生效后的判定牌
-            room->moveCardTo(judge->card, judge->who, NULL, Player::DiscardPile, reason, true);
+            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, QString());
+            if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
+            reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
+            room->moveCardTo(judge->card, NULL, Player::DiscardPile, reason, true);
         }
         break;
     }
