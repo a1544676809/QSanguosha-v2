@@ -620,7 +620,7 @@ public:
         if (!player->canDiscard(player, "he") || player->getCardCount() < num) return false;
         if (!room->askForDiscard(player, objectName(), num, num, true, true, "@_qiongshu-discard:" + QString::number(num), "^Qiongshu", objectName()))
             return false;
-        //room->setEmotion(player, "treasure/_qiongshu");
+        room->setEmotion(player, "treasure/_qiongshu");
         room->broadcastSkillInvoke(this);
         return true;
     }
@@ -653,7 +653,7 @@ public:
         if (choices.isEmpty()) return false;
 
         if (!player->askForSkillInvoke(this)) return false;
-        //room->setEmotion(player, "treasure/_xishu");
+        room->setEmotion(player, "treasure/_xishu");
         room->broadcastSkillInvoke(this);
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
         if (choice == "judge")
@@ -684,7 +684,7 @@ public:
         int hand = player->getHandcardNum(), max = qMin(5, player->getMaxCards());
         if (hand >= max) return false;
         room->sendCompulsoryTriggerLog(player, this);
-        //room->setEmotion(player, "treasure/_jinshu");
+        room->setEmotion(player, "treasure/_jinshu");
         player->drawCards(max - hand, objectName());
         return false;
     }

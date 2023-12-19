@@ -23,6 +23,7 @@ Meirenji::Meirenji(Suit suit, int number)
 
 bool Meirenji::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     return targets.length() < total_num && to_select->isMale() && !to_select->isKongcheng() && to_select != Self;
 }
@@ -58,6 +59,7 @@ Xiaolicangdao::Xiaolicangdao(Suit suit, int number)
 
 bool Xiaolicangdao::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     return targets.length() < total_num && to_select != Self;
 }

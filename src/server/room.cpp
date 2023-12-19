@@ -5895,21 +5895,18 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
             if (!game_finished) return activate(player, card_use);
         } else if(Config.EnableCheat && makeCheat(player)){
 			if (player->isAlive()) return activate(player, card_use);
-			return;
-        }
-        const QVariant &clientReply = player->getClientReply();
-
-        if (!success || clientReply.isNull()) return;
-
-        if (!card_use.tryParse(clientReply, this)) {
-            JsonArray use = clientReply.value<JsonArray>();
-            emit room_message(tr("Card cannot be parsed:\n %1").arg(use[0].toString()));
-            return;
-        }
+        }else if(success){
+			const QVariant &clientReply = player->getClientReply();
+			if (clientReply.isNull()) return;
+			if (!card_use.tryParse(clientReply, this)) {
+				JsonArray use = clientReply.value<JsonArray>();
+				emit room_message(tr("Card cannot be parsed:\n %1").arg(use[0].toString()));
+			}
+		}
     }
-    //if (!card_use.isValid(QString())) return;
+    /*if (!card_use.isValid(QString())) return;
     QVariant data = QVariant::fromValue(card_use);
-    thread->trigger(ChoiceMade, this, player, data);
+    thread->trigger(ChoiceMade, this, player, data);*/
 }
 
 void Room::askForLuckCard()
@@ -6040,15 +6037,10 @@ Card::Suit Room::askForSuit(ServerPlayer *player, const QString &reason)
     Card::Suit suit = Card::AllSuits[qrand() % 4];
     if (doRequest(player, S_COMMAND_CHOOSE_SUIT, QVariant(), true)) {
         const QVariant &clientReply = player->getClientReply();
-        QString suitStr = clientReply.toString();
-        if (suitStr == "spade")
-            suit = Card::Spade;
-        else if (suitStr == "club")
-            suit = Card::Club;
-        else if (suitStr == "heart")
-            suit = Card::Heart;
-        else if (suitStr == "diamond")
-            suit = Card::Diamond;
+        if (clientReply.toString() == "spade") suit = Card::Spade;
+        else if (clientReply.toString() == "club") suit = Card::Club;
+        else if (clientReply.toString() == "heart") suit = Card::Heart;
+        else if (clientReply.toString() == "diamond") suit = Card::Diamond;
     }
     return suit;
 }
@@ -6269,15 +6261,13 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
         exchange_str << prompt;
         exchange_str << optional;
         exchange_str << pattern;
-
-        bool success = doRequest(player, S_COMMAND_EXCHANGE_CARD, exchange_str, true);
-        //@todo: also check if the player does have that card!!!
-        JsonArray clientReply = player->getClientReply().value<JsonArray>();
-        if (!success || (int)clientReply.size() > discard_num || (int)clientReply.size() < min_num
-            || !JsonUtils::tryParse(clientReply, to_exchange)) {
-            if (optional) return NULL;
-            to_exchange = player->forceToDiscard(discard_num, include_equip, false, pattern);
-        }
+		if (doRequest(player, S_COMMAND_EXCHANGE_CARD, exchange_str, true)){
+			JsonArray clientReply = player->getClientReply().value<JsonArray>();
+			if ((int)clientReply.size()<min_num||!JsonUtils::tryParse(clientReply, to_exchange)){
+				if (optional) return NULL;
+				to_exchange = player->forceToDiscard(discard_num, include_equip, false, pattern);
+			}
+		}
     }
 
     if (to_exchange.isEmpty()) return NULL;

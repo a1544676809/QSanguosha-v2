@@ -691,8 +691,6 @@ end
 
 sgs.ai_cardneed.nosleiji = sgs.ai_cardneed.leiji
 
-table.insert(sgs.ai_global_flags,"questioner")
-
 sgs.ai_skill_choice.nosguhuo = function(self,choices)
 	local yuji = self.room:findPlayerBySkillName("nosguhuo")
 	local nosguhuoname = self.room:getTag("NosGuhuoType"):toString()

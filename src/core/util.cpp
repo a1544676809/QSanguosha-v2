@@ -89,11 +89,10 @@ QStringList IntList2StringList(const QList<int> &intlist)
 QList<int> StringList2IntList(const QStringList &stringlist)
 {
     QList<int> intlist;
-    for (int i = 0; i < stringlist.size(); i++) {
-        QString n = stringlist.at(i);
+	foreach (QString st, stringlist) {
         bool ok;
-        intlist.append(n.toInt(&ok));
-        if (!ok) return QList<int>();
+		int n = st.toInt(&ok);
+        if (ok) intlist << n;
     }
     return intlist;
 }

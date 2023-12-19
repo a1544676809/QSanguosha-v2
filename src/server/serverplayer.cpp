@@ -62,7 +62,7 @@ ServerPlayer *ServerPlayer::getOnsoleOwner() const
 
 void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
 {
-    room->broadcastSkillInvoke(card_name, !isFemale(), -1);
+    room->broadcastSkillInvoke(card_name, getGender()!=General::Female, -1);
 }
 
 void ServerPlayer::broadcastSkillInvoke(const Card *card) const

@@ -445,93 +445,66 @@ class Fulin :public TriggerSkill
 public:
     Fulin() : TriggerSkill("fulin")
     {
-        events << EventPhaseProceeding << CardsMoveOneTime << EventPhaseChanging << EventAcquireSkill;
+        events << EventPhaseChanging << EventAcquireSkill;
         frequency = Compulsory;
     }
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target && target->isAlive();
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::Discard) return false;
+            QStringList fulinlist = player->property("fulin_list").toString().split("+");
+            if (fulinlist.isEmpty()) return false;
+            room->sendCompulsoryTriggerLog(player, "fulin", true, true);
+			room->ignoreCards(player, StringList2IntList(fulinlist));
+        } else if (triggerEvent == EventAcquireSkill) {
+            if (data.toString() != objectName()) return false;
+            QStringList fulinlist = player->property("fulin_list").toString().split("+");
+            if (fulinlist.isEmpty()) return false;
+            QList<int> ids = StringList2IntList(fulinlist);
+            foreach (int id, player->handCards()) {
+                if (!ids.contains(id)) continue;
+                room->setCardTip(id, objectName()+"-Clear");
+            }
+        }
+        return false;
     }
+};
 
+class FulinBF :public TriggerSkill
+{
+public:
+    FulinBF() : TriggerSkill("#fulinbf")
+    {
+        events << CardsMoveOneTime << EventPhaseChanging;
+        frequency = Compulsory;
+    }
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                room->setPlayerProperty(p, "fulin_list", QString());
-                room->setPlayerProperty(p, "liuzhuan_list", QString());
-                foreach (int id, p->handCards() + p->getEquipsId()) {
-                    room->setCardTip(id, "-fulin");
-                    room->setCardTip(id, "-liuzhuan");
-                }
-            }
+			room->setPlayerProperty(player, "fulin_list", QString());
         } else if(triggerEvent == CardsMoveOneTime) {
-            QStringList fulinlist, liuzhuanlist;
-            QString fulin = player->property("fulin_list").toString();
-            QString liuzhuan = player->property("liuzhuan_list").toString();
-
-            if (!fulin.isEmpty())
-                fulinlist = fulin.split("+");
-            if (!liuzhuan.isEmpty())
-                liuzhuanlist = liuzhuan.split("+");
-
-            QList<int> hands = player->handCards();
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-
-            if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
-                for (int i = 0; i < move.card_ids.length(); i++) {
-                    int id = move.card_ids.at(i);
+            QStringList fulinlist = player->property("fulin_list").toString().split("+");
+            if (fulinlist.length()>0 && move.from == player && move.from_places.contains(Player::PlaceHand)) {
+				QList<int> hands = player->handCards();
+                foreach (int id, move.card_ids) {
                     QString str = QString::number(id);
                     if (fulinlist.contains(str) && !hands.contains(id))
                         fulinlist.removeOne(str);
-                    if (liuzhuanlist.contains(str)&& !hands.contains(id))
-                        liuzhuanlist.removeOne(str);
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
-                room->setPlayerProperty(player, "liuzhuan_list", liuzhuanlist.join("+"));
             }
-
-            if (!room->getTag("FirstRound").toBool() && move.to == player && move.to_place == Player::PlaceHand) {
+            if (player->hasFlag("CurrentPlayer") && move.to == player && move.to_place == Player::PlaceHand) {
                 foreach (int id, move.card_ids) {
-                    if (player->hasSkill("fulin", true))
-                        room->setCardTip(id, "fulin");
+					room->setCardTip(id, "fulin-Clear");
                     QString str = QString::number(id);
                     if (fulinlist.contains(str)) continue;
                     fulinlist << str;
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
-
-                if (player->getPhase() != Player::NotActive && player->getPhase() != Player::Draw) {
-                    foreach (int id, move.card_ids) {
-                        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                            if (p->hasSkill("liuzhuan", true)) {
-                                room->setCardTip(id, "liuzhuan");
-                                break;
-                            }
-                        }
-                        QString str = QString::number(id);
-                        if (liuzhuanlist.contains(str)) continue;
-                        liuzhuanlist << str;
-                    }
-                    room->setPlayerProperty(player, "liuzhuan_list", liuzhuanlist.join("+"));
-                }
-            }
-        } else if (triggerEvent == EventPhaseProceeding) {
-            if (!player->hasSkill(this) || player->getPhase() != Player::Discard) return false;
-            QString fulin = player->property("fulin_list").toString();
-            if (fulin.isEmpty()) return false;
-            room->sendCompulsoryTriggerLog(player, "fulin", true, true);
-            QList<int> ids = StringList2IntList(fulin.split("+"));
-            room->ignoreCards(player, ids);
-        } else if (triggerEvent == EventAcquireSkill) {
-            if (data.toString() != objectName() || !player->hasSkill(this, true)) return false;
-            QString fulin = player->property("fulin_list").toString();
-            if (fulin.isEmpty()) return false;
-            QList<int> ids = StringList2IntList(fulin.split("+"));
-            foreach (int id, player->handCards()) {
-                if (!ids.contains(id)) continue;
-                room->setCardTip(id, objectName());
             }
         }
         return false;
@@ -1562,6 +1535,8 @@ YCZH2016Package::YCZH2016Package()
     General *liyan = new General(this, "liyan", "shu", 3);
     liyan->addSkill(new Duliang);
     liyan->addSkill(new Fulin);
+    liyan->addSkill(new FulinBF);
+    related_skills.insertMulti("fulin", "#fulinbf");
 
     General *huanghao = new General(this, "huanghao", "shu", 3);
     huanghao->addSkill(new Qinqing);

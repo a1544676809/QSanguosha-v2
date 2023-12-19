@@ -256,6 +256,7 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self, this)) {
 		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
 		
@@ -898,8 +899,7 @@ bool Collateral::isAvailable(const Player *player) const
 bool Collateral::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
 {
     int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-	if (targets.length()>=collateral_targets*2)
-		return false;
+	if (targets.length()>=collateral_targets*2) return false;
 	if (targets.length()%2==1) {//感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
         if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
             return false;
@@ -907,6 +907,7 @@ bool Collateral::targetFilter(const QList<const Player *> &targets, const Player
         if (slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select))
 			maxVotes = collateral_targets;
     } else {
+		if (Self->isProhibited(to_select, this)) return false;
 		if (to_select->getWeapon()&&to_select!=Self)
 			maxVotes = collateral_targets;
     }
@@ -1010,6 +1011,7 @@ Duel::Duel(Suit suit, int number)
 
 bool Duel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     return targets.length() < total_num && to_select != Self;
 }
@@ -1108,19 +1110,19 @@ Snatch::Snatch(Suit suit, int number)
 
 bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     bool include_judging = !(ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical");
     if (targets.length() >= total_num || to_select->getCardCount(true, include_judging) == 0 || to_select == Self)
         return false;
 
-    int distance_limit = 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
     int rangefix = 0;
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
         rangefix += 1;
     if (getSkillName() == "jixi")
         rangefix += 1;
 
-    if (Self->distanceTo(to_select, rangefix) > distance_limit)
+    if (Self->distanceTo(to_select, rangefix) > 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select))
         return false;
 
     return true;
@@ -1149,6 +1151,7 @@ Dismantlement::Dismantlement(Suit suit, int number)
 
 bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     bool include_judging = !(ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical");
     return targets.length() < total_num && to_select->getCardCount(true, include_judging) > 0 && to_select != Self;
@@ -1195,6 +1198,7 @@ Indulgence::Indulgence(Suit suit, int number)
 
 bool Indulgence::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     return targets.isEmpty() && !to_select->containsTrick(objectName()) && to_select != Self && to_select->hasJudgeArea();
 }
 

@@ -56,10 +56,10 @@ QString Analeptic::getSubtype() const
 bool Analeptic::IsAvailable(const Player *player, const Card *analeptic)
 {
 	if (!analeptic){
-    Card *ac = new Analeptic(Card::NoSuit, 0);
-	  ac->deleteLater();
-    analeptic = ac;
-  }
+		Card *ac = new Analeptic(Card::NoSuit, 0);
+		ac->deleteLater();
+		analeptic = ac;
+	}
     if (player->isCardLimited(analeptic, Card::MethodUse) || player->isProhibited(player, analeptic)) return false;
     return player->usedTimes("Analeptic") <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, analeptic, player);
 }
@@ -326,7 +326,8 @@ FireAttack::FireAttack(Card::Suit suit, int number)
 
 bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    if (Self->isProhibited(to_select, this)) return false;
+	int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
 }
 
@@ -368,8 +369,9 @@ QString IronChain::getSubtype() const
     return "damage_spread";
 }
 
-bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const
+bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+    if (Self->isProhibited(to_select, this)) return false;
     int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
     return targets.length() < total_num && !Self->isCardLimited(this, Card::MethodUse);
 }
@@ -448,13 +450,13 @@ bool SupplyShortage::targetFilter(const QList<const Player *> &targets, const Pl
 {
     if (!targets.isEmpty() || to_select->containsTrick(objectName()) || to_select == Self || !to_select->hasJudgeArea())
         return false;
+    if (Self->isProhibited(to_select, this)) return false;
 
-    int distance_limit = 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
     int rangefix = 0;
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
         rangefix += 1;
 
-    if (Self->distanceTo(to_select, rangefix) > distance_limit)
+    if (Self->distanceTo(to_select, rangefix) > 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select))
         return false;
 
     return true;

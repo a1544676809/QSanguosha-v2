@@ -206,18 +206,42 @@ public:
     }
 };
 
-class MobileYongZaoli : public TriggerSkill
+class MobileYongZaoliBf : public TriggerSkill
 {
 public:
-    MobileYongZaoli() : TriggerSkill("mobileyongzaoli")
+    MobileYongZaoliBf() : TriggerSkill("#mobileyongzaolibf")
     {
-        events << CardUsed << CardResponded << EventPhaseStart;
+        events << CardUsed << CardResponded << EventPhaseStart << CardsMoveOneTime << EventPhaseChanging;
         frequency = Compulsory;
     }
-
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == EventPhaseStart) {
+        if (event == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::NotActive||change.from == Player::NotActive){
+				room->setPlayerProperty(player, "zaoli_list", QString());
+			}
+        } else if(event == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            QStringList zaoli_list = player->property("zaoli_list").toString().split("+");
+            if (zaoli_list.length()>0 && move.from == player && move.from_places.contains(Player::PlaceHand)) {
+				QList<int> hands = player->handCards();
+                foreach (int id, move.card_ids) {
+                    QString str = QString::number(id);
+                    if (zaoli_list.contains(str) && !hands.contains(id))
+                        zaoli_list.removeOne(str);
+                }
+                room->setPlayerProperty(player, "zaoli_list", zaoli_list.join("+"));
+            }
+            if (move.to == player && move.to_place == Player::PlaceHand) {
+                foreach (int id, move.card_ids) {
+                    QString str = QString::number(id);
+                    if (zaoli_list.contains(str)) continue;
+                    zaoli_list << str;
+                }
+                room->setPlayerProperty(player, "zaoli_list", zaoli_list.join("+"));
+            }
+        }else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::RoundStart || player->getMark("&myzlli") <= 0) return false;
             room->sendCompulsoryTriggerLog(player, this);
             int mark = player->getMark("&myzlli");
@@ -243,10 +267,10 @@ public:
     }
 };
 
-class MobileYongZaoliLimit : public CardLimitSkill
+class MobileYongZaoli : public CardLimitSkill
 {
 public:
-    MobileYongZaoliLimit() : CardLimitSkill("#mobileyongzaoli-limit")
+    MobileYongZaoli() : CardLimitSkill("mobileyongzaoli")
     {
     }
 
@@ -257,12 +281,12 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->getPhase() == Player::Play && target->hasSkill("mobileyongzaoli")) {
-            QStringList fulin_list = target->property("fulin_list").toString().split("+");
+        if (target->getPhase() == Player::Play && target->hasSkill(this)) {
+            QStringList zaoli_list = target->property("zaoli_list").toString().split("+");
             QStringList patterns;
             foreach (const Card *card, target->getHandcards()) {
                 QString str = card->toString();
-                if (!fulin_list.contains(str))
+                if (!zaoli_list.contains(str))
                     patterns << str;
             }
             return patterns.join(",");
@@ -462,8 +486,8 @@ MobileYongPackage::MobileYongPackage()
 
     General *mobileyong_sunyi = new General(this, "mobileyong_sunyi", "wu", 4);
     mobileyong_sunyi->addSkill(new MobileYongZaoli);
-    mobileyong_sunyi->addSkill(new MobileYongZaoliLimit);
-    related_skills.insertMulti("mobileyongzaoli", "#mobileyongzaoli-limit");
+    mobileyong_sunyi->addSkill(new MobileYongZaoliBf);
+    related_skills.insertMulti("mobileyongzaoli", "#mobileyongzaolibf");
 
     General *mobileyong_gaolan = new General(this, "mobileyong_gaolan", "qun", 4);
     mobileyong_gaolan->addSkill(new MobileYongJungong);

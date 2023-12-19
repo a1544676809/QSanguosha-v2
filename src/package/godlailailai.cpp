@@ -1999,6 +1999,7 @@ GodFlower::GodFlower(Suit suit, int number)
 }
 
 bool GodFlower::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
+    if (Self->isProhibited(to_select, this)) return false;
     return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
@@ -2023,7 +2024,8 @@ GodSpeel::GodSpeel(Suit suit, int number)
 }
 
 bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
-    return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    if (Self->isProhibited(to_select, this)) return false;
+	return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void GodSpeel::onEffect(CardEffectStruct &effect) const{

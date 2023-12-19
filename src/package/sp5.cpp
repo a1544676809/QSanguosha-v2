@@ -6152,60 +6152,88 @@ public:
     }
 };
 
-class Liuzhuan : public TriggerSkill
+class Liuzhuan : public ProhibitSkill
 {
 public:
-    Liuzhuan() : TriggerSkill("liuzhuan")
-    {
-        events << CardsMoveOneTime;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from || move.from == player || move.from->getPhase() == Player::NotActive || move.to_place != Player::DiscardPile) return false;
-        QStringList liuzhuanlist = move.from->property("liuzhuan_list").toString().split("+");
-        QList<int> ids = StringList2IntList(liuzhuanlist), get;
-        foreach (int id, move.card_ids) {
-            if (!ids.contains(id) || room->getCardPlace(id) != Player::DiscardPile) continue;
-            get << id;
-        }
-        if (get.isEmpty()) return false;
-        room->sendCompulsoryTriggerLog(player, this);
-        DummyCard getd(get);
-        room->obtainCard(player, &getd);
-        return false;
-    }
-};
-
-class LiuzhuanPro : public ProhibitSkill
-{
-public:
-    LiuzhuanPro() : ProhibitSkill("#liuzhuan")
+    Liuzhuan() : ProhibitSkill("liuzhuan")
     {
     }
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         if (card->isVirtualCard() && card->subcardsLength() <= 0) return false;
-        if (!to->hasSkill("liuzhuan") || card->isKindOf("SkillCard") || from == to || !from->hasFlag("CurrentPlayer")) return false;
+        if (!to->hasSkill(this) || card->isKindOf("SkillCard") || from == to || !from->hasFlag("CurrentPlayer")) return false;
 
         QStringList liuzhuanlist = from->property("liuzhuan_list").toString().split("+");
         QList<int> ids = StringList2IntList(liuzhuanlist), subcards;
-        if (card->isVirtualCard())
-            subcards = card->getSubcards();
-        else
-            subcards << card->getEffectiveId();
+        if (card->isVirtualCard()) subcards = card->getSubcards();
+        else subcards << card->getEffectiveId();
 
-        bool liuzhuan = false;
         foreach (int id, subcards) {
-            if (ids.contains(id)) {
-                liuzhuan = true;
-                break;
-            }
+            if (ids.contains(id))
+                return true;
         }
+        return false;
+    }
+};
 
-        return liuzhuan;
+class Liuzhuanbf : public TriggerSkill
+{
+public:
+    Liuzhuanbf() : TriggerSkill("#liuzhuan")
+    {
+        events << CardsMoveOneTime << EventPhaseChanging;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::NotActive) return false;
+            foreach (ServerPlayer *p, room->getPlayers())
+                room->setPlayerProperty(p, "liuzhuan_list", QString());
+			return false;
+        }
+		if (!player->hasSkill("liuzhuan",true)) return false;
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+
+		if (move.from_places.contains(Player::PlaceHand)) {
+			ServerPlayer *from = (ServerPlayer *)move.from;
+			QStringList liuzhuanlist = from->property("liuzhuan_list").toString().split("+");
+			QList<int> hands = from->handCards();
+			foreach (int id, move.card_ids) {
+				QString str = QString::number(id);
+				if (liuzhuanlist.contains(str)&& !hands.contains(id))
+					liuzhuanlist.removeOne(str);
+			}
+			room->setPlayerProperty(from, "liuzhuan_list", liuzhuanlist.join("+"));
+		}
+		if (!room->getTag("FirstRound").toBool()&&move.to_place==Player::PlaceHand&&move.to->hasFlag("CurrentPlayer")&&move.to->getPhase()!=Player::Draw) {
+			ServerPlayer *to = (ServerPlayer *)move.to;
+			QStringList liuzhuanlist = to->property("liuzhuan_list").toString().split("+");
+			foreach (int id, move.card_ids) {
+				QString str = QString::number(id);
+				room->setCardTip(id, "liuzhuan-Clear");
+				if (liuzhuanlist.contains(str)) continue;
+				liuzhuanlist << str;
+			}
+			room->setPlayerProperty(to, "liuzhuan_list", liuzhuanlist.join("+"));
+		}
+		if (!player->hasSkill("liuzhuan")) return false;
+        if (!move.from || move.from == player || !move.from->hasFlag("CurrentPlayer") || move.to_place != Player::DiscardPile) return false;
+        QStringList liuzhuanlist = move.from->property("liuzhuan_list").toString().split("+");
+        QList<int> ids = StringList2IntList(liuzhuanlist), get;
+        foreach (int id, move.card_ids)
+            if (ids.contains(id) && room->getCardPlace(id) == Player::DiscardPile) get << id;
+        if (get.isEmpty()) return false;
+        room->sendCompulsoryTriggerLog(player, "liuzhuan");
+        DummyCard getd(get);
+        room->obtainCard(player, &getd);
+        return false;
     }
 };
 
@@ -6614,7 +6642,7 @@ SP5Package::SP5Package()
     General *liuba = new General(this, "liuba", "shu", 3);
     liuba->addSkill(new Zhubi);
     liuba->addSkill(new Liuzhuan);
-    liuba->addSkill(new LiuzhuanPro);
+    liuba->addSkill(new Liuzhuanbf);
     related_skills.insertMulti("liuzhuan", "#liuzhuan");
 
     General *caohua = new General(this, "caohua", "wei", 3, false);
