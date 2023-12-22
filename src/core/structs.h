@@ -107,6 +107,7 @@ struct CardUseStruct {
     bool isValid(const QString &pattern) const;
     void parse(const QString &str, Room *room);
     bool tryParse(const QVariant &usage, Room *room);
+    void clientReply();
 
     const Card *card;
     ServerPlayer *from;

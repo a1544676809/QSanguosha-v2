@@ -301,9 +301,8 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         }
 		yingbians << card->property("CharTag").toStringList();
         if (!yingbians.isEmpty()) {
-			foreach (QString tag, yingbians) {
+			foreach (QString tag, yingbians)
 				setYingbiannote(Sanguosha->translate(":" + tag));
-			}
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
         } else if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
             setYingbiannote(Sanguosha->translate("zhizhe"));
@@ -313,8 +312,8 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
 
         if (card_now && !_m_showFootnote) {
-            QStringList tips = card_now->getTips(), footnotes;
-            foreach (const QString &tip, tips)
+            QStringList footnotes;
+            foreach (const QString &tip, card_now->getTips())
                 footnotes << Sanguosha->translate(tip);
             if (!card->objectName().startsWith("_zhizhe_")) {
                 if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {

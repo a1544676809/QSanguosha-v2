@@ -28,7 +28,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
 		Card *c = new Slash(Card::NoSuit, 0);
 		c->setFlags("Global_SlashAvailabilityChecker");
 		c->deleteLater();
-    slash = c;
+		slash = c;
 	}
 	if (player->isCardLimited(slash, Card::MethodUse))
         return false;

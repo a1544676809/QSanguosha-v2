@@ -253,16 +253,16 @@ const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, con
     SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
 
     int error = lua_pcall(L, 4, 1, 0);
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
     if (error) {
         room->output(result);
         return TrustAI::askForCard(pattern, prompt, data);
     }
 
-    if (result == NULL)
+    if (result.isNull())
         return TrustAI::askForCard(pattern, prompt, data);
-
+	room->setTag("AiResult",result);
     return Card::Parse(result);
 }
 

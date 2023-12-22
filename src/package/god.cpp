@@ -3457,7 +3457,7 @@ bool ShouliCard::targetFilter(const QList<const Player *> &targets, const Player
                 card->addSubcards(subcards);
                 card->setSkillName("shouli");
             }
-            return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+            return card && card->targetFilter(targets, to_select, Self);
         }
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return false;
@@ -3466,7 +3466,7 @@ bool ShouliCard::targetFilter(const QList<const Player *> &targets, const Player
     slash->setSkillName("shouli");
     slash->addSubcards(subcards);
     slash->deleteLater();
-    return slash->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, slash, targets);
+    return slash->targetFilter(targets, to_select, Self);
 }
 
 bool ShouliCard::targetFixed() const

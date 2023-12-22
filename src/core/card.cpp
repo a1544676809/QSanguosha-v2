@@ -20,10 +20,8 @@ const Card::Suit Card::AllSuits[4] = {
 };
 
 Card::Card(Suit suit, int number, bool target_fixed, bool damage_card, bool is_gift, bool single_target)
-    :target_fixed(target_fixed), mute(false),
-    will_throw(true), has_preact(false), can_recast(false),
-    m_suit(suit), m_number(number), m_id(-1),
-    is_gift(is_gift), damage_card(damage_card), single_target(single_target)
+    :target_fixed(target_fixed), mute(false), will_throw(true), has_preact(false), can_recast(false),
+    m_suit(suit), m_number(number), m_id(-1), is_gift(is_gift), damage_card(damage_card), single_target(single_target)
 {
     handling_method = will_throw ? Card::MethodDiscard : Card::MethodUse;
 }
@@ -200,8 +198,7 @@ bool Card::isEquipped() const
 
 bool Card::match(const QString &pattern) const
 {
-    QStringList patterns = pattern.split("+");
-    foreach(QString ptn, patterns)
+    foreach(QString ptn, pattern.split("+"))
         if (objectName() == ptn || getType() == ptn || getSubtype() == ptn)
             return true;
     return false;
@@ -393,8 +390,8 @@ void Card::setDamageCard(bool flag)
 
 bool Card::isSingleTargetCard() const
 {
-    if (isKindOf("EquipCard") || isKindOf("DelayedTrick") ||
-            (isKindOf("SingleTargetTrick") && !isKindOf("Nullification"))) return true;
+    if (isKindOf("EquipCard") || isKindOf("DelayedTrick")
+		|| (isKindOf("SingleTargetTrick") && !isKindOf("Nullification"))) return true;
     const Card *c = qobject_cast<const Card *>(getRealCard());
     return c && c->single_target;
 }
@@ -518,6 +515,8 @@ const Card *Card::Parse(const QString &str)
         suit_map.insert("no_suit_black", Card::NoSuitBlack);
         suit_map.insert("no_suit", Card::NoSuit);
     }
+	QString copy = str;
+	if (copy.contains("->")) copy = copy.split("->").first();
 
     if (str.startsWith(QChar('@'))) {
         // skill card
@@ -530,12 +529,12 @@ const Card *Card::Parse(const QString &str)
         QString subcard_str;
         QString user_string;
 
-        if (pattern.exactMatch(str)) {
+        if (pattern.exactMatch(copy)) {
             texts = pattern.capturedTexts();
             card_name = texts.at(1);
             subcard_str = texts.at(2);
             user_string = texts.at(3);
-        } else if (ex_pattern.exactMatch(str)) {
+        } else if (ex_pattern.exactMatch(copy)) {
             texts = ex_pattern.capturedTexts();
             card_name = texts.at(1);
             card_suit = texts.at(2);
@@ -581,18 +580,17 @@ const Card *Card::Parse(const QString &str)
         card->deleteLater();
         return card;
     } else if (str.startsWith(QChar('$'))) {
-        QString copy = str;
         copy.remove(QChar('$'));
         DummyCard *dummy = new DummyCard(StringList2IntList(copy.split("+")));
         dummy->deleteLater();
         return dummy;
     } else if (str.startsWith(QChar('#'))) {
-        LuaSkillCard *new_card = LuaSkillCard::Parse(str);
+        LuaSkillCard *new_card = LuaSkillCard::Parse(copy);
         new_card->deleteLater();
         return new_card;
     } else if (str.contains(QChar('='))) {
         QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
-        if (!pattern.exactMatch(str)) return NULL;
+        if (!pattern.exactMatch(copy)) return NULL;
 
         QStringList texts = pattern.capturedTexts();
         QString card_name = texts.at(1);
@@ -611,16 +609,11 @@ const Card *Card::Parse(const QString &str)
         delete dummy;
 
         int number = 0;
-        if (number_string == "A")
-            number = 1;
-        else if (number_string == "J")
-            number = 11;
-        else if (number_string == "Q")
-            number = 12;
-        else if (number_string == "K")
-            number = 13;
-        else
-            number = number_string.toInt();
+        if (number_string == "A") number = 1;
+        else if (number_string == "J") number = 11;
+        else if (number_string == "Q") number = 12;
+        else if (number_string == "K") number = 13;
+        else number = number_string.toInt();
 
         Card *card = Sanguosha->cloneCard(card_name, suit, number);
         if (!card) return NULL;
@@ -631,7 +624,7 @@ const Card *Card::Parse(const QString &str)
         return card;
     } else {
         bool ok;
-        int card_id = str.toInt(&ok);
+        int card_id = copy.toInt(&ok);
         if (ok) return Sanguosha->getCard(card_id)->getRealCard();
     }
     return NULL;
@@ -689,10 +682,7 @@ bool Card::targetFixed() const
 
 bool Card::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    if (target_fixed)
-        return true;
-    else
-        return !targets.isEmpty();
+    return target_fixed || !targets.isEmpty();
 }
 
 bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -735,6 +725,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     if (card_use.card->isKindOf("Collateral")) { // put it here for I don't wanna repeat these codes in Card::onUse
         foreach (ServerPlayer *p, card_use.to) {
 			ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
+			if (!victim) continue;
             LogMessage log;
             log.type = "#CollateralSlash";
             log.from = card_use.from;

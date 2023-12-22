@@ -414,15 +414,13 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
     lua_pushinteger(L, method);
 
     int error = lua_pcall(L, 4, 1, 0);
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
 
     if (error) {
-        const char *error_msg = result;
-        room->output(error_msg);
+        room->output(result);
         return ".";
     }
-
     return result;
 }
 

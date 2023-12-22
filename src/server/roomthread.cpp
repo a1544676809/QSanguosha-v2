@@ -287,6 +287,19 @@ void CardUseStruct::parse(const QString &str, Room *room)
 	}
 }
 
+void CardUseStruct::clientReply()
+{
+    if (from){
+        if (from->getAI()){
+			QString answer = from->getRoom()->getTag("AiResult").toString();
+			parse(answer, from->getRoom());
+		}else{
+			const QVariant &clientReply = from->getClientReply();
+			if (!clientReply.isNull()) tryParse(clientReply, from->getRoom());
+		}
+	}
+}
+
 QString EventTriplet::toString() const
 {
     return QString("event[%1], room[%2], target = %3[%4]\n")

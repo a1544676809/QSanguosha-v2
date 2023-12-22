@@ -852,10 +852,8 @@ bool Room::doRequest(ServerPlayer *player, QSanProtocol::CommandType command, co
     onsole_owner->invoke(&packet);
     onsole_owner->releaseLock(ServerPlayer::SEMA_MUTEX);
 
-    if (wait)
-        return getResult(onsole_owner, timeOut);
-    else
-        return true;
+    if (wait) return getResult(onsole_owner, timeOut);
+    return true;
 }
 
 bool Room::doBroadcastRequest(QList<ServerPlayer *> &players, QSanProtocol::CommandType command)
@@ -1156,8 +1154,11 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
     if (validChoices.size() > 1){
 		AI *ai = player->getAI();
         if (ai) {
+			QElapsedTimer timer;
+			timer.start();
             answer = ai->askForChoice(skill_name, choices, data);
-            thread->delay();
+			qint64 diff = Config.AIDelay - timer.elapsed();
+			if (diff > 0) thread->delay(diff);
         } else {
 			answer = "cancel";
 			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true)){
@@ -1169,7 +1170,6 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
 		if (!validChoices.contains(answer))
 			answer = validChoices.at(qrand() % validChoices.length());
     }
-
     QVariant decisionData = QVariant::fromValue("skillChoice:" + skill_name + ":" + answer);
     thread->trigger(ChoiceMade, this, player, decisionData);
     return answer;
@@ -1403,7 +1403,8 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 
     AI *ai = player->getAI();
     if (ai) {
-        thread->delay();
+		QElapsedTimer timer;
+		timer.start();
         player->tag["cardChosenForAI"] = IntList2VariantList(disabled_ids);
         card_id = ai->askForCardChosen(who, flags, reason, method);
         player->tag.remove("cardChosenForAI");
@@ -1418,6 +1419,8 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
             Q_ASSERT(!cards.isEmpty());
             card_id = cards.at(qrand() % cards.length())->getId();
         }
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
     } else {
         JsonArray arg;
         arg << who->objectName();
@@ -1459,16 +1462,16 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    const QVariant &data, const QString &skill_name)
+    QVariant data, const QString &skill_name)
 {
     return askForCard(player, pattern, prompt, data, Card::MethodDiscard, NULL, false, skill_name, false);
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    const QVariant &data, Card::HandlingMethod method, ServerPlayer *m_who,
+    QVariant data, Card::HandlingMethod method, ServerPlayer *m_who,
     bool isRetrial, const QString &skill_name, bool isProvision, const Card *m_toCard)
 {
-    Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
+    //Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
     if (!player->isAlive()) return NULL;
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
@@ -1498,10 +1501,20 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		} else {
 			AI *ai = player->getAI();
 			if (ai) {
-				thread->delay();
+				QElapsedTimer timer;
+				timer.start();
 				card = ai->askForCard(pattern, prompt, data);
-				if (card && card->isKindOf("DummyCard") && card->subcardsLength() == 1)
-					card = Sanguosha->getCard(card->getEffectiveId());
+				if(card){
+					if(card->isKindOf("DummyCard") && card->subcardsLength() == 1)
+						card = Sanguosha->getCard(card->getEffectiveId());
+					if (data.canConvert<CardUseStruct>()) {
+						use = data.value<CardUseStruct>();
+						use.parse(getTag("AiResult").toString(), this);
+						data = QVariant::fromValue(use);
+					}
+				}
+				qint64 diff = Config.AIDelay - timer.elapsed();
+				if (diff > 0) thread->delay(diff);
 			} else {
 				JsonArray arg;
 				arg << pattern;
@@ -1509,7 +1522,14 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				arg << int(method);
 				if (doRequest(player, S_COMMAND_RESPONSE_CARD, arg, true)){
 					JsonArray clientReply = player->getClientReply().value<JsonArray>();
-					if (!clientReply.isEmpty()) card = Card::Parse(clientReply[0].toString());
+					if (!clientReply.isEmpty()){
+						card = Card::Parse(clientReply[0].toString());
+						if (data.canConvert<CardUseStruct>()) {
+							use = data.value<CardUseStruct>();
+							use.tryParse(clientReply, this);
+							data = QVariant::fromValue(use);
+						}
+					}
 				}
 			}
 		}
@@ -1666,9 +1686,12 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 		} else {
 			AI *ai = player->getAI();
 			if (ai) {
-				thread->delay();
+				QElapsedTimer timer;
+				timer.start();
 				QString answer = ai->askForUseCard(pattern, prompt, method);
 				if (answer != ".") card_use.parse(answer, this);
+				qint64 diff = Config.AIDelay - timer.elapsed();
+				if (diff > 0) thread->delay(diff);
 			} else {
 				JsonArray ask_str;
 				ask_str << pattern;
@@ -1763,8 +1786,11 @@ int Room::askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusa
     else {
         AI *ai = player->getAI();
         if (ai) {
-            thread->delay();
+			QElapsedTimer timer;
+			timer.start();
             card_id = ai->askForAG(card_ids, refusable, reason);
+			qint64 diff = Config.AIDelay - timer.elapsed();
+			if (diff > 0) thread->delay(diff);
         } else {
             if (doRequest(player, S_COMMAND_AMAZING_GRACE, JsonArray() << refusable << reason << prompt, true)){
 				const QVariant &clientReply = player->getClientReply();
@@ -1821,9 +1847,13 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
     const Card *card = NULL;
 
     AI *ai = player->getAI();
-    if (ai)
+    if (ai){
+		QElapsedTimer timer;
+		timer.start();
         card = ai->askForSinglePeach(dying);
-    else {
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
+    }else {
         JsonArray arg;
         arg << dying->objectName();
         arg << 1 - dying->getHp();
@@ -1833,7 +1863,6 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
 				card = Card::Parse(clientReply[0].toString());
 		}
     }
-
     if (card){
 		card = card->validateInResponse(player);
 		if (!card) return NULL;
@@ -3938,8 +3967,7 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
     if (card_use.card->inherits("LuaSkillCard"))
         key = "#" + card_use.card->objectName();
 	if (add_history && hasCurrent()){
-		if (key == "Analeptic")
-			addPlayerHistory(card_use.from, key);
+		if (key == "Analeptic") addPlayerHistory(card_use.from, key);
 		else if (card_use.from->getPhase() == Player::Play) {
 			addPlayerHistory(card_use.from, key);
 			addPlayerHistory(NULL, "pushPile");
@@ -6176,7 +6204,11 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
     AI *ai = player->getAI();
     QList<int> to_discard;
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         to_discard = ai->askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
     } else {
         JsonArray ask_str;
         ask_str << discard_num;
@@ -6250,9 +6282,13 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
     AI *ai = player->getAI();
     if (ai) {
         // share the same callback interface
+		QElapsedTimer timer;
+		timer.start();
         player->setFlags("Global_AIDiscardExchanging");
         to_exchange = ai->askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
         player->setFlags("-Global_AIDiscardExchanging");
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
     } else {
         JsonArray exchange_str;
         exchange_str << discard_num;
@@ -6630,11 +6666,11 @@ ServerPlayer *Room::askForPlayerChosen(ServerPlayer *player, const QList<ServerP
         req << prompt;
         req << 1;
         req << (optional ? 0 : 1);
-        bool success = doRequest(player, S_COMMAND_CHOOSE_PLAYER, req, true);
-
-        const QVariant &clientReply = player->getClientReply();
-        if (success && JsonUtils::isString(clientReply))
-            choice = findChild<ServerPlayer *>(clientReply.toString());
+		if(doRequest(player, S_COMMAND_CHOOSE_PLAYER, req, true)){
+			const QVariant &clientReply = player->getClientReply();
+			if(JsonUtils::isString(clientReply))
+				choice = findChild<ServerPlayer *>(clientReply.toString());
+		}
     }
     if (choice && !targets.contains(choice))
         choice = NULL;
@@ -6696,8 +6732,11 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
     AI *ai = player->getAI();
     QList<ServerPlayer *> result;
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         result = ai->askForPlayersChosen(targets, skillName, max_num, min_num);
-        thread->delay();
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
     } else {
         JsonArray req;
         JsonArray req_targets;
@@ -7344,6 +7383,8 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
     ServerPlayer *target = NULL;
     AI *ai = guojia->getAI();
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         int card_id;
         QStringList player_names;
         foreach(ServerPlayer *player, players)
@@ -7351,6 +7392,8 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         guojia->tag["yijiForAI"] = player_names;
         target = ai->askForYiji(cards, skill_name, card_id);
         guojia->tag.remove("yijiForAI");
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff > 0) thread->delay(diff);
         if (!target) return move;
         else ids << card_id;
     } else {

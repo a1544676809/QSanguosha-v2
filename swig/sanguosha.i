@@ -437,8 +437,8 @@ public:
 	bool isLowestHpPlayer(bool only = false);
 	void ViewAsEquip(const char *equip_name, bool can_duplication = false);
     void removeViewAsEquip(const char *equip_name, bool remove_all_duplication = true);
-	bool canUse(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>(), bool player_must_be_target = false);
-	bool canUse(const Card *card, ServerPlayer *player, bool player_must_be_target = false);
+    bool canUse(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>(), bool player_must_be_target = false);
+    bool canUse(const Card *card, ServerPlayer *player, bool player_must_be_target = false);
 	void endPlayPhase(bool sendLog = true);
 	void breakYinniState();
 	void enterYinniState(int type = 0);
@@ -446,6 +446,8 @@ public:
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
     void assignmentCards(QList<int> &cards, const char *prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
+    QString getClientReplyString();
+    QVariant &getClientReply() const;
 };
 
 %extend ServerPlayer {
@@ -639,6 +641,7 @@ struct CardUseStruct {
                   const Card *whocard = NULL, ServerPlayer *who = NULL);
     bool isValid(const QString &pattern) const;
     void parse(const QString &str, Room *room);
+    void clientReply();
 
     const Card *card;
     ServerPlayer *from;

@@ -1522,12 +1522,12 @@ void ServerPlayer::throwEquipArea(int i)
 {
     QVariantList list;
     if (hasEquipArea(i)) {
-        setEquipArea(i, false);
+        setEquipArea(i, false);/*
         if (i == 0) room->broadcastProperty(this, "hasweaponarea");
         else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
         else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
         else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");
+        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
 
         QStringList areas;
         areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
@@ -1560,12 +1560,12 @@ void ServerPlayer::throwEquipArea(QList<int> list)
     DummyCard *card = new DummyCard;
     foreach (int i, list) {
         if (hasEquipArea(i)) {
-            setEquipArea(i, false);
+            setEquipArea(i, false);/*
             if (i == 0) room->broadcastProperty(this, "hasweaponarea");
             else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
             else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
             else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");
+            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
 
             QStringList areas;
             areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
@@ -1595,12 +1595,12 @@ void ServerPlayer::throwEquipArea()
             setEquipArea(i, false);
             list << i;
         }
-    }
+    }/*
     room->broadcastProperty(this, "hasweaponarea");
     room->broadcastProperty(this, "hasarmorarea");
     room->broadcastProperty(this, "hasdefensivehorsearea");
     room->broadcastProperty(this, "hasoffensivehorsearea");
-    room->broadcastProperty(this, "hastreasurearea");
+    room->broadcastProperty(this, "hastreasurearea");*/
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ThrowArea";
@@ -1626,12 +1626,12 @@ void ServerPlayer::obtainEquipArea(int i)
     Q_ASSERT(i > -1 && i < 5);
     QVariantList list;
     if (!hasEquipArea(i)) {
-        setEquipArea(i, true);
+        setEquipArea(i, true);/*
         if (i == 0) room->broadcastProperty(this, "hasweaponarea");
         else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
         else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
         else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");
+        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
 
         QStringList areas;
         areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
@@ -1658,16 +1658,15 @@ void ServerPlayer::obtainEquipArea(int i)
 
 void ServerPlayer::obtainEquipArea(QList<int> list)
 {
-
     QVariantList newlist;
     foreach (int i, list) {
         if (!hasEquipArea(i)) {
-            setEquipArea(i, true);
+            setEquipArea(i, true);/*
             if (i == 0) room->broadcastProperty(this, "hasweaponarea");
             else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
             else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
             else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");
+            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
             newlist << i;
 
             QStringList areas;
@@ -1698,12 +1697,12 @@ void ServerPlayer::obtainEquipArea()
             setEquipArea(i, true);
             list << i;
         }
-    }
+    }/*
     room->broadcastProperty(this, "hasweaponarea");
     room->broadcastProperty(this, "hasarmorarea");
     room->broadcastProperty(this, "hasdefensivehorsearea");
     room->broadcastProperty(this, "hasoffensivehorsearea");
-    room->broadcastProperty(this, "hastreasurearea");
+    room->broadcastProperty(this, "hastreasurearea");*/
 
     if (!list.isEmpty()) {
         LogMessage log;
@@ -1828,24 +1827,18 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
 
 bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)
 {
+    if (!card || !card->isAvailable(this)) return false;
     QList<ServerPlayer *> new_players = players;
     if (new_players.isEmpty()) new_players = room->getAlivePlayers();
 
-    if (player_must_be_target && new_players.length() == 1 && isProhibited(new_players.first(), card))
-        return false;
-
-    if (!card || new_players.isEmpty() || !card->isAvailable(this)) return false;
-    if (card->isKindOf("Slash") && !Slash::IsAvailable(this)) return false;
-    if (card->isKindOf("Analeptic") && !Analeptic::IsAvailable(this)) return false;
-
-    if (card->targetFixed()) {
-        if (!isLocked(card)) {
-            if (card->isKindOf("AOE") || card->isKindOf("GlobalEffect") || !isProhibited(this, card))
+    if (player_must_be_target||card->targetFixed()) {
+        foreach (ServerPlayer *p, new_players) {
+            if (!isProhibited(p, card))
                 return true;
         }
     } else {
         foreach (ServerPlayer *p, new_players) {
-            if (!isLocked(card) && !isProhibited(p, card) && card->targetFilter(QList<const Player *>(), p, this))
+            if (card->targetFilter(QList<const Player *>(), p, this))
                 return true;
         }
     }
@@ -1854,10 +1847,8 @@ bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool 
 
 bool ServerPlayer::canUse(const Card *card, ServerPlayer *player, bool player_must_be_target)
 {
-    if (!player)
-        return canUse(card);
-    else
-        return canUse(card, QList<ServerPlayer *>() << player, player_must_be_target);
+    if (!player) return canUse(card);
+    return canUse(card, QList<ServerPlayer *>() << player, player_must_be_target);
 }
 
 void ServerPlayer::endPlayPhase(bool sendLog)
@@ -2003,7 +1994,7 @@ bool ServerPlayer::canWake(const QString &waked_skill_name)
 {
     QStringList names = tag[waked_skill_name + "_SKILLCANWAKE"].toStringList();
     if (names.isEmpty()) return false;
-    this->tag.remove(waked_skill_name + "_SKILLCANWAKE");
+    tag.remove(waked_skill_name + "_SKILLCANWAKE");
 
     LogMessage log;
     log.type = "#WakeSkillCanWake";
