@@ -1644,13 +1644,17 @@ class TenyearPingkou : public TriggerSkill
 public:
     TenyearPingkou() : TriggerSkill("tenyearpingkou")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << EventPhaseSkipped;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        int max = player->getMark("pingkou_phase_skipped-Clear");
+        if (event==EventPhaseSkipped){
+			room->addPlayerMark(player, "tenyearpingkouSkipped-Clear", 1);
+			return false;
+		}
+		if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+        int max = player->getMark("tenyearpingkouSkipped-Clear");
         if (max <= 0) return false;
         QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getOtherPlayers(player), objectName(), 0,
                                max, "@tenyearpingkou-invoke:" + QString::number(max), true);

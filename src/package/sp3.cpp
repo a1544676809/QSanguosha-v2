@@ -6940,17 +6940,22 @@ class Zongfan : public TriggerSkill
 public:
     Zongfan() : TriggerSkill("zongfan")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << EventPhaseSkipped;
         frequency = Wake;
         waked_skills = "zhangu";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &data, Room *) const
+    bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *) const
     {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+        if (event==EventPhaseSkipped){
+            if (player->getPhase() != Player::Play) return false;
+            player->addMark("zongfanSkipPlay-Clear");
+			return false;
+		}
+		if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
         if (player->getMark("zongfan") > 0) return false;
         if (player->canWake(objectName())) return true;
-        if (player->getMark("tunjiang_skip_play-Clear") > 0) return false;
+        if (player->getMark("zongfanSkipPlay-Clear") > 0) return false;
         if (player->getMark("mouni-Clear") <= 0) return false;
         return true;
     }
@@ -7157,6 +7162,7 @@ SP3Package::SP3Package()
     mobile_hansui->addSkill(new MobileXiaoxi);
     related_skills.insertMulti("mobileniluan", "#mobileniluan-log");
     related_skills.insertMulti("mobileniluan", "#mobileniluan-damage");
+    related_skills.insertMulti("mobileniluan", "#qieting-record");
 
     General *xushao = new General(this, "xushao", "qun", 4);
     xushao->addSkill(new Pingjian);

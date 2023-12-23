@@ -3178,6 +3178,7 @@ OLPackage::OLPackage()
     olDB->addSkill(new Mozhi);
     olDB->addSkill(new MozhiRecord);
     related_skills.insertMulti("mozhi", "#mozhi-record");
+    related_skills.insertMulti("Omozhi", "#mozhi-record");
 
     /*General *olliubei = new General(this, "ol_liubei$", "shu");
     olliubei->addSkill(new OlRende);

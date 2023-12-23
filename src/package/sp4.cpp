@@ -2422,13 +2422,17 @@ class Kangge : public TriggerSkill
 public:
     Kangge() : TriggerSkill("kangge")
     {
-        events << EventPhaseStart << CardsMoveOneTime << Dying << Death;
+        events << EventPhaseStart << TurnStart << CardsMoveOneTime << Dying << Death;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == EventPhaseStart) {
-            if (player->getMark("jianjie_Round-Keep") != 1 || player->getPhase() != Player::RoundStart) return false;
+        if (event == TurnStart) {
+            if (!player->faceUp()) return false;
+            if (player->getMark("kanggeRound-Keep") >= 2) return false;
+            room->addPlayerMark(player, "kanggeRound-Keep");
+        } else if (event == EventPhaseStart) {
+            if (player->getMark("kanggeRound-Keep") != 1 || player->getPhase() != Player::RoundStart) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@kangge-target", false, true);
             room->broadcastSkillInvoke(this);
             room->setPlayerMark(target, "&kangge+#" + player->objectName(), 1);
@@ -6249,9 +6253,11 @@ SP4Package::SP4Package()
 
     General *duanwei = new General(this, "duanwei", "qun", 4);
     duanwei->addSkill(new Langmie);
+    related_skills.insertMulti("langmie", "#dingpinbf");
 
     General *second_duanwei = new General(this, "second_duanwei", "qun", 4);
     second_duanwei->addSkill(new SecondLangmie);
+    related_skills.insertMulti("secondlangmie", "#dingpinbf");
 
     General *tenyear_zoushi = new General(this, "tenyear_zoushi", "qun", 3, false);
     tenyear_zoushi->addSkill(new TenyearHuoshui);

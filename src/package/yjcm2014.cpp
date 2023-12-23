@@ -41,10 +41,10 @@ void DingpinCard::onEffect(CardEffectStruct &effect) const
     }
 }
 
-class DingpinViewAsSkill : public OneCardViewAsSkill
+class Dingpin : public OneCardViewAsSkill
 {
 public:
-    DingpinViewAsSkill() : OneCardViewAsSkill("dingpin")
+    Dingpin() : OneCardViewAsSkill("dingpin")
     {
     }
 
@@ -73,13 +73,13 @@ public:
     }
 };
 
-class Dingpin : public TriggerSkill
+class DingpinBf : public TriggerSkill
 {
 public:
-    Dingpin() : TriggerSkill("dingpin")
+    DingpinBf() : TriggerSkill("#dingpinbf")
     {
         events << EventPhaseChanging << PreCardUsed << CardResponded << BeforeCardsMove;
-        view_as_skill = new DingpinViewAsSkill;
+        //view_as_skill = new DingpinViewAsSkill;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -1874,6 +1874,8 @@ YJCM2014Package::YJCM2014Package()
     General *chenqun = new General(this, "chenqun", "wei", 3); // YJ 303
     chenqun->addSkill(new Dingpin);
     chenqun->addSkill(new Faen);
+    chenqun->addSkill(new DingpinBf);
+    related_skills.insertMulti("dingpin", "#dingpinbf");
 
     General *new_chenqun = new General(this, "new_chenqun", "wei", 3);
     new_chenqun->addSkill(new NewDingpin);

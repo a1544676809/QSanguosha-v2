@@ -690,6 +690,7 @@ YJCM2022Package::YJCM2022Package()
     liwan->addSkill(new Biejun);
     liwan->addSkill(new BiejunMove);
     liwan->addSkill(new BiejunDamage);
+    related_skills.insertMulti("liandui", "#chongwang");
 
     General *zhugeshang = new General(this, "zhugeshang", "shu", 3);
     zhugeshang->addSkill(new Sangu);

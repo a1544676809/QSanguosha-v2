@@ -1158,7 +1158,7 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
 			timer.start();
             answer = ai->askForChoice(skill_name, choices, data);
 			qint64 diff = Config.AIDelay - timer.elapsed();
-			if (diff > 0) thread->delay(diff);
+			if (diff>0&&AIHumanized) thread->delay(diff);
         } else {
 			answer = "cancel";
 			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true)){
@@ -1420,7 +1420,7 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
             card_id = cards.at(qrand() % cards.length())->getId();
         }
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray arg;
         arg << who->objectName();
@@ -1514,7 +1514,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					}
 				}
 				qint64 diff = Config.AIDelay - timer.elapsed();
-				if (diff > 0) thread->delay(diff);
+				if (diff>0&&AIHumanized) thread->delay(diff);
 			} else {
 				JsonArray arg;
 				arg << pattern;
@@ -1691,7 +1691,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 				QString answer = ai->askForUseCard(pattern, prompt, method);
 				if (answer != ".") card_use.parse(answer, this);
 				qint64 diff = Config.AIDelay - timer.elapsed();
-				if (diff > 0) thread->delay(diff);
+				if (diff>0&&AIHumanized) thread->delay(diff);
 			} else {
 				JsonArray ask_str;
 				ask_str << pattern;
@@ -1790,7 +1790,7 @@ int Room::askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusa
 			timer.start();
             card_id = ai->askForAG(card_ids, refusable, reason);
 			qint64 diff = Config.AIDelay - timer.elapsed();
-			if (diff > 0) thread->delay(diff);
+			if (diff>0&&AIHumanized) thread->delay(diff);
         } else {
             if (doRequest(player, S_COMMAND_AMAZING_GRACE, JsonArray() << refusable << reason << prompt, true)){
 				const QVariant &clientReply = player->getClientReply();
@@ -1852,7 +1852,7 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
 		timer.start();
         card = ai->askForSinglePeach(dying);
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
     }else {
         JsonArray arg;
         arg << dying->objectName();
@@ -3380,6 +3380,7 @@ void Room::run()
 {
     // initialize random seed for later use
     qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+    AIHumanized = Config.value("AIHumanized", true).toBool();
     Config.AIDelay = Config.OriginAIDelay;
 
     foreach (ServerPlayer *player, m_players) {
@@ -6208,7 +6209,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 		timer.start();
         to_discard = ai->askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray ask_str;
         ask_str << discard_num;
@@ -6288,7 +6289,7 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
         to_exchange = ai->askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
         player->setFlags("-Global_AIDiscardExchanging");
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray exchange_str;
         exchange_str << discard_num;
@@ -6736,7 +6737,7 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
 		timer.start();
         result = ai->askForPlayersChosen(targets, skillName, max_num, min_num);
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray req;
         JsonArray req_targets;
@@ -7393,7 +7394,7 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         target = ai->askForYiji(cards, skill_name, card_id);
         guojia->tag.remove("yijiForAI");
 		qint64 diff = Config.AIDelay - timer.elapsed();
-		if (diff > 0) thread->delay(diff);
+		if (diff>0&&AIHumanized) thread->delay(diff);
         if (!target) return move;
         else ids << card_id;
     } else {

@@ -412,14 +412,15 @@ QWidget *ServerDialog::createMiscTab()
     surrender_at_death_checkbox->setChecked(Config.SurrenderAtDeath);
 
     luck_card_label = new QLabel(tr("Enable the luck card"));
-    luck_card_label->setToolTip(tr("-1 means no limit"));
+    //luck_card_label->setToolTip(tr("-1 means no limit"));
     luck_card_spinbox = new QSpinBox;
     luck_card_spinbox->setRange(-1, 10);
     luck_card_spinbox->setValue(Config.value("LuckCardTimes", -1).toInt());
+    luck_card_spinbox->setSuffix(QString(" 次"));
 
     QVBoxLayout *layout = new QVBoxLayout;
 
-    layout->addLayout(HLay(luck_card_label, luck_card_spinbox));
+    //layout->addLayout(HLay(luck_card_label, luck_card_spinbox));
 
     QGroupBox *ai_groupbox = new QGroupBox(tr("Artificial intelligence"));
     ai_groupbox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -430,18 +431,27 @@ QWidget *ServerDialog::createMiscTab()
 
     ai_chat_checkbox = new QCheckBox(tr("AI Chat"));
     ai_chat_checkbox->setChecked(Config.value("AIChat", true).toBool());
+    ai_chat_checkbox->setEnabled(ai_enable_checkbox->isChecked());
+    connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_chat_checkbox, SLOT(setEnabled(bool)));
 
     ai_humanized_checkbox = new QCheckBox("人性化AI");
     ai_humanized_checkbox->setChecked(Config.value("AIHumanized", true).toBool());
+    ai_humanized_checkbox->setToolTip(QString("AI开启聊天并出现小概率决策错误，在AI被询问操作时会加入延迟"));
+    ai_humanized_checkbox->setEnabled(ai_enable_checkbox->isChecked());
+    connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_humanized_checkbox, SLOT(setEnabled(bool)));
 
     ai_delay_spinbox = new QSpinBox;
     ai_delay_spinbox->setMinimum(0);
     ai_delay_spinbox->setMaximum(5000);
     ai_delay_spinbox->setValue(Config.OriginAIDelay);
     ai_delay_spinbox->setSuffix(tr(" millisecond"));
+    ai_delay_spinbox->setEnabled(ai_enable_checkbox->isChecked());
+    connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_delay_spinbox, SLOT(setEnabled(bool)));
 
     ai_delay_altered_checkbox = new QCheckBox(tr("Alter AI Delay After Death"));
     ai_delay_altered_checkbox->setChecked(Config.AlterAIDelayAD);
+    ai_delay_altered_checkbox->setEnabled(ai_enable_checkbox->isChecked());
+    connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_delay_altered_checkbox, SLOT(setEnabled(bool)));
 
     ai_delay_ad_spinbox = new QSpinBox;
     ai_delay_ad_spinbox->setMinimum(0);
@@ -451,8 +461,8 @@ QWidget *ServerDialog::createMiscTab()
     ai_delay_ad_spinbox->setEnabled(ai_delay_altered_checkbox->isChecked());
     connect(ai_delay_altered_checkbox, SIGNAL(toggled(bool)), ai_delay_ad_spinbox, SLOT(setEnabled(bool)));
 
-    layout->addLayout(HLay(ai_enable_checkbox, ai_chat_checkbox));
-    layout->addLayout(HLay(ai_humanized_checkbox, ai_enable_checkbox));
+    //layout->addLayout(HLay(ai_enable_checkbox, ai_chat_checkbox));
+    layout->addLayout(HLay(ai_enable_checkbox, ai_humanized_checkbox));
     layout->addLayout(HLay(new QLabel(tr("AI delay")), ai_delay_spinbox));
     layout->addWidget(ai_delay_altered_checkbox);
     layout->addLayout(HLay(new QLabel(tr("AI delay After Death")), ai_delay_ad_spinbox));
@@ -462,6 +472,7 @@ QWidget *ServerDialog::createMiscTab()
     QVBoxLayout *tablayout = new QVBoxLayout;
     tablayout->addLayout(HLay(new QLabel(tr("Game start count down")), game_start_spinbox));
     tablayout->addLayout(HLay(new QLabel(tr("Nullification count down")), nullification_spinbox));
+    tablayout->addLayout(HLay(luck_card_label, luck_card_spinbox));
     tablayout->addWidget(minimize_dialog_checkbox);
     tablayout->addWidget(surrender_at_death_checkbox);
     tablayout->addWidget(ai_groupbox);

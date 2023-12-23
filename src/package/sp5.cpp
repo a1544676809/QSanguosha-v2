@@ -6367,7 +6367,7 @@ public:
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        if (player->getPhase() != Player::RoundStart || player->getMark("jianjie_Round-Keep") != 1) return false;
+        if (player->getPhase() != Player::RoundStart || player->getMark("guiliRound-Keep") != 1) return false;
         ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@guili-target", false, true);
         player->peiyin(this);
         room->addPlayerMark(t, "&guili_target+#" + player->objectName());
@@ -6375,40 +6375,38 @@ public:
     }
 };
 
-class GuiliEffect : public PhaseChangeSkill
+class GuiliEffect : public TriggerSkill
 {
 public:
-    GuiliEffect() : PhaseChangeSkill("#guili")
+    GuiliEffect() : TriggerSkill("#guili")
     {
+        events << EventPhaseStart << TurnStart;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
-        return target != NULL && target->isAlive() && target->getMark("damage_point_round") <= 0 &&
-                target->getPhase() == Player::NotActive && target->getMark("guili_first_turn_lun") <= 0;
-    }
-
-    int getPriority(TriggerEvent triggerEvent) const
-    {
-        return TriggerSkill::getPriority(triggerEvent) + 1;
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        room->addPlayerMark(player, "guili_first_turn_lun");
-
-        QList<ServerPlayer *> players;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            int mark = player->getMark("&guili_target+#" + p->objectName());
-            for (int i = 0; i < mark; i++)
-                players << p;
-        }
-        if (players.isEmpty()) return false;
-
-        foreach (ServerPlayer *p, players) {
-            if (p->isDead()) continue;
-            room->sendCompulsoryTriggerLog(p, "guili", true, true);
-            p->gainAnExtraTurn();
+        if (event == TurnStart) {
+            if (!player->faceUp()) return false;
+            if (player->getMark("guiliRound-Keep") >= 2) return false;
+            room->addPlayerMark(player, "guiliRound-Keep");
+        } else if (event == EventPhaseStart) {
+            if (player->getMark("damage_point_round") > 0 || player->getPhase() != Player::NotActive
+			|| player->getMark("guili_first_turn_lun") > 0) return false;
+			room->addPlayerMark(player, "guili_first_turn_lun");
+	
+			QList<ServerPlayer *> players;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				int mark = player->getMark("&guili_target+#" + p->objectName());
+				for (int i = 0; i < mark; i++)
+					players << p;
+			}
+			if (players.isEmpty()) return false;
+	
+			foreach (ServerPlayer *p, players) {
+				if (p->isDead()) continue;
+				room->sendCompulsoryTriggerLog(p, "guili", true, true);
+				p->gainAnExtraTurn();
+			}
         }
         return false;
     }
@@ -6532,6 +6530,7 @@ SP5Package::SP5Package()
     General *qinghegongzhu = new General(this, "qinghegongzhu", "wei", 3, false);
     qinghegongzhu->addSkill(new Zengou);
     qinghegongzhu->addSkill(new Zhangji);
+    related_skills.insertMulti("zhangji", "#zhongzuo-record");
 
     General *jin_yanghu = new General(this, "jin_yanghu", "jin", 4);
     jin_yanghu->addSkill(new JinHuaiyuan);

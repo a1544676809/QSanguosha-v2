@@ -4289,7 +4289,7 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="404"/>
         <source>Enable the luck card</source>
-        <translation>启用手气卡</translation>
+        <translation>分发起始手牌时加入手气卡</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="444"/>
@@ -4429,17 +4429,17 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="425"/>
         <source>Alter AI Delay After Death</source>
-        <translation>单机游戏阵亡后改变电脑延迟</translation>
+        <translation>单机游戏阵亡后改变AI延迟</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="437"/>
         <source>AI delay</source>
-        <translation>电脑延迟</translation>
+        <translation>AI延迟</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="439"/>
         <source>AI delay After Death</source>
-        <translation>单机游戏阵亡后电脑延迟</translation>
+        <translation>单机游戏阵亡后AI延迟</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="707"/>

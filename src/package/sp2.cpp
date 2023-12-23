@@ -1253,8 +1253,7 @@ public:
             if (!player->faceUp()) return false;
             if (player->getMark("jianjie_Round-Keep") >= 2) return false;
             room->addPlayerMark(player, "jianjie_Round-Keep");
-        }
-        else if (event == EventPhaseStart) {
+        } else if (event == EventPhaseStart) {
             if (player->isDead()) return false;
             if (player->getPhase() != Player::Start || player->getMark("jianjie-Keep") > 0) return false;
             room->addPlayerMark(player, "jianjie-Keep");
@@ -1997,8 +1996,7 @@ public:
     {
         if (from->hasSkill("luanzhan") && (card->isKindOf("Slash") || (card->isBlack() && card->isNDTrick())))
             return from->getMark("&luanzhanMark") + from->getMark("luanzhanMark");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -9140,6 +9138,7 @@ SP2Package::SP2Package()
     ol_tadun->addSkill(new OLLuanzhan);
     ol_tadun->addSkill(new OLLuanzhanTargetMod);
     related_skills.insertMulti("olluanzhan", "#olluanzhan-target");
+    related_skills.insertMulti("olluanzhan", "#luanzhan-mark");
 
     General *yuantanyuanshang = new General(this, "yuantanyuanshang", "qun", 4);
     yuantanyuanshang->addSkill(new Neifa);

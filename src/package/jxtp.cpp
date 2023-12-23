@@ -531,8 +531,7 @@ public:
     {
         if (from->getMark("tenyearpaoxiao-PlayClear") > 0 && from->hasSkill(this))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -6969,6 +6968,7 @@ JXTPPackage::JXTPPackage()
     tenyear_liubiao->addSkill(new TenyearZongshi);
     tenyear_liubiao->addSkill(new TenyearZongshiProtect);
     related_skills.insertMulti("tenyearzongshi", "#tenyearzongshi-protect");
+    related_skills.insertMulti("tenyearzishou", "#qieting-record");
 
     General *tenyear_lingtong = new General(this, "tenyear_lingtong", "wu", 4);
     tenyear_lingtong->addSkill(new TenyearXuanfeng);
@@ -7022,6 +7022,7 @@ JXTPPackage::JXTPPackage()
     General *tenyear_caifuren = new General(this, "tenyear_caifuren", "qun", 3, false);
     tenyear_caifuren->addSkill(new TenyearQieting);
     tenyear_caifuren->addSkill(new TenyearXianzhou);
+    related_skills.insertMulti("tenyearqieting", "#qieting-record");
 
     General *tenyear_guyong = new General(this, "tenyear_guyong", "wu", 3);
     tenyear_guyong->addSkill(new TenyearShenxing);

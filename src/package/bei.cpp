@@ -603,6 +603,7 @@ public:
 					if (!_card) continue;
 					use.nullified_list << "_ALL_TARGETS";
 					data = QVariant::fromValue(use);
+					room->broadcastSkillInvoke(objectName());
 				}
 			}
         }
@@ -615,27 +616,20 @@ class JinCaiyuan : public TriggerSkill
 public:
     JinCaiyuan() : TriggerSkill("jincaiyuan")
     {
-        events << HpChanged << EventPhaseStart << EventPhaseChanging;
+        events << HpChanged << EventPhaseStart;
         frequency = Compulsory;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (event == HpChanged)
-            room->setPlayerMark(player, "jincaiyuan_hpchanged", 1);
+            room->addPlayerMark(player, "jincaiyuan_hpchanged-SelfClear");
         else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
-            if (player->getMark("jincaiyuan_hpchanged") > 0) return false;
-            if (!player->hasSkill(this) || !player->tag["FengjiLastTurn"].toBool()) return false;
+			room->addPlayerMark(player, "jincaiyuanBf");
+            if (player->getMark("jincaiyuanBf") < 2) return false;
+            if (player->getMark("jincaiyuan_hpchanged-SelfClear") > 0) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             player->drawCards(2, objectName());
-        } else {
-            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->setPlayerMark(player, "jincaiyuan_hpchanged", 0);
         }
         return false;
     }

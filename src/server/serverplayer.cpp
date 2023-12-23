@@ -1072,8 +1072,7 @@ AI *ServerPlayer::getAI() const
         return NULL;
     else if (getState() == "trust" && !Config.EnableCheat)
         return trust_ai;
-    else
-        return ai;
+    return ai;
 }
 
 AI *ServerPlayer::getSmartAI() const
