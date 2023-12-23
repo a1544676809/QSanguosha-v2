@@ -233,17 +233,14 @@ public:
                 break;
             }
         }
-
         int x = human - zombies + 1;
-        if (x < 0)
-            return 0;
-        else
-            return x;
+        if (x < 0) return 0;
+        return x;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *zombie, QVariant &) const
+    bool trigger(TriggerEvent, Room *, ServerPlayer *zombie, QVariant &) const
     {
-        if (triggerEvent == EventPhaseStart && zombie->getPhase() == Player::Play) {
+        if (zombie->getPhase() == Player::Play) {
             int x = getNumDiff(zombie);
             if (x > 0) {
                 Room *room = zombie->getRoom();
@@ -253,9 +250,8 @@ public:
                 log.arg = QString::number(x);
                 log.arg2 = objectName();
                 room->sendLog(log);
-                zombie->drawCards(x);
+                zombie->drawCards(x, objectName());
             }
-
         }
         return false;
     }
@@ -326,13 +322,6 @@ public:
     }
 };
 
-GanranEquip::GanranEquip(Card::Suit suit, int number)
-    :IronChain(suit, number)
-{
-
-}
-
-
 class Ganran : public FilterSkill
 {
 public:
@@ -342,16 +331,18 @@ public:
 
     bool viewFilter(const Card* to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return place == Player::PlaceHand && to_select->getTypeId() == Card::TypeEquip;
+        if (to_select->getTypeId() == Card::TypeEquip){
+			Room *room = Sanguosha->currentRoom();
+			return room->getCardPlace(to_select->getId()) != Player::PlaceEquip;
+		}
+        return false;
     }
 
-    const Card *viewAs(const Card *originalCard) const
+    const Card *viewAs(const Card *c) const
     {
-        GanranEquip *ironchain = new GanranEquip(originalCard->getSuit(), originalCard->getNumber());
+        IronChain *ironchain = new IronChain(c->getSuit(), c->getNumber());
         ironchain->setSkillName(objectName());
-        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getEffectiveId());
+        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
         card->takeOver(ironchain);
         return card;
     }
@@ -373,6 +364,5 @@ ZombieScenario::ZombieScenario()
     zombie->addSkill("wansha");
 
     addMetaObject<PeachingCard>();
-    addMetaObject<GanranEquip>();
 }
 

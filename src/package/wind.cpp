@@ -1214,8 +1214,7 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
             guhuo_list << name;
         }
 
-        if (guhuo_list.isEmpty())
-            guhuo_list << "slash";
+        if (guhuo_list.isEmpty()) guhuo_list << "slash";
         to_guhuo = room->askForChoice(yuji, "guhuo_slash", guhuo_list.join("+"));
         yuji->tag["GuhuoSlash"] = QVariant(to_guhuo);
     }

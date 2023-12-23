@@ -782,8 +782,7 @@ public:
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->hasFlag("WuqianTarget")) {
                 p->setFlags("-WuqianTarget");
-                if (p->getMark("Armor_Nullified") > 0)
-                    room->removePlayerMark(p, "Armor_Nullified");
+                room->removePlayerMark(p, "Armor_Nullified");
             }
         }
         room->detachSkillFromPlayer(player, "wushuang", false, true);
@@ -3533,7 +3532,24 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
     Room *room = from->getRoom();
     ServerPlayer *owner = room->getCardOwner(subcards.first());
 
-    if (user_string.contains("slash") || user_string.contains("Slash")) {
+    if (user_string.contains("jink") || user_string.contains("Jink")) {
+        Jink *jink = new Jink(Card::SuitToBeDecided, -1);
+        jink->setSkillName("shouli");
+        jink->addSubcards(subcards);
+		if (from->isLocked(jink)) return NULL;
+
+        if (room->hasCurrent() && owner) {
+            addMark(from, owner);
+            room->addPlayerMark(owner, "@skill_invalidity");
+            foreach(ServerPlayer *p, room->getAllPlayers())
+                room->filterCards(p, p->getCards("he"), true);
+            JsonArray args;
+            args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
+            room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+        }
+		jink->deleteLater();
+        return jink;
+    }else{
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
         slash->setSkillName("shouli");
         slash->addSubcards(subcards);
@@ -3551,24 +3567,7 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
 		room->setCardFlag(slash, "RemoveFromHistory");
 		slash->deleteLater();
         return slash;
-    } else if (user_string.contains("jink") || user_string.contains("Jink")) {
-        Jink *jink = new Jink(Card::SuitToBeDecided, -1);
-        jink->setSkillName("shouli");
-        jink->addSubcards(subcards);
-		if (from->isLocked(jink)) return NULL;
-
-        if (room->hasCurrent() && owner) {
-            addMark(from, owner);
-            room->addPlayerMark(owner, "@skill_invalidity");
-            foreach(ServerPlayer *p, room->getAllPlayers())
-                room->filterCards(p, p->getCards("he"), true);
-            JsonArray args;
-            args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
-            room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
-        }
-		jink->deleteLater();
-        return jink;
-    }
+	}
     return NULL;
 }
 

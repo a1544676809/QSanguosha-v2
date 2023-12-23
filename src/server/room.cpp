@@ -1104,10 +1104,12 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
     bool invoked = false;
     AI *ai = player->getAI();
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         invoked = ai->askForSkillInvoke(skill_name, data);
+		qint64 diff = Config.AIDelay - timer.elapsed();
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (invoked && !(skill && (skill->getFrequency(player) == Skill::Frequent || skill->getFrequency(player) == Skill::Limited)))
-            thread->delay();
+		if (invoked&&!(skill&&(skill->getFrequency(player)==Skill::Frequent||skill->getFrequency(player)==Skill::Limited))&&diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray skillCommand;
         if (data.type() == QVariant::String)
@@ -1468,8 +1470,8 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    QVariant data, Card::HandlingMethod method, ServerPlayer *m_who,
-    bool isRetrial, const QString &skill_name, bool isProvision, const Card *m_toCard)
+    QVariant data, Card::HandlingMethod method, ServerPlayer *m_who, bool isRetrial, const QString &skill_name,
+	bool isProvision, const Card *m_toCard)
 {
     //Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
     if (!player->isAlive()) return NULL;
@@ -1514,7 +1516,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					}
 				}
 				qint64 diff = Config.AIDelay - timer.elapsed();
-				if (diff>0&&AIHumanized) thread->delay(diff);
+				if (diff>0) thread->delay(diff);
 			} else {
 				JsonArray arg;
 				arg << pattern;
@@ -1691,7 +1693,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 				QString answer = ai->askForUseCard(pattern, prompt, method);
 				if (answer != ".") card_use.parse(answer, this);
 				qint64 diff = Config.AIDelay - timer.elapsed();
-				if (diff>0&&AIHumanized) thread->delay(diff);
+				if (diff>0) thread->delay(diff);
 			} else {
 				JsonArray ask_str;
 				ask_str << pattern;
@@ -1704,10 +1706,10 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 				}
 			}
 		}
-		if (card_use.card!=NULL) {//&& card_use.isValid(pattern)
-			if (!flag.isEmpty()) setCardFlag(card_use.card, flag);
+		if (card_use.card!=NULL) {/*&& card_use.isValid(pattern)
 			QVariant decisionData = QVariant::fromValue(card_use);
-			thread->trigger(ChoiceMade, this, player, decisionData);
+			thread->trigger(ChoiceMade, this, player, decisionData);*/
+			if (!flag.isEmpty()) setCardFlag(card_use.card, flag);
 			if (useCard(card_use, addHistory)) return card_use;
 		} else {
 			QVariant decisionData = QVariant::fromValue("cardUsed:" + pattern + ":" + prompt + ":nil");
@@ -1790,7 +1792,7 @@ int Room::askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusa
 			timer.start();
             card_id = ai->askForAG(card_ids, refusable, reason);
 			qint64 diff = Config.AIDelay - timer.elapsed();
-			if (diff>0&&AIHumanized) thread->delay(diff);
+			if (diff>0) thread->delay(diff);
         } else {
             if (doRequest(player, S_COMMAND_AMAZING_GRACE, JsonArray() << refusable << reason << prompt, true)){
 				const QVariant &clientReply = player->getClientReply();
@@ -5911,9 +5913,7 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
     if (ai) {
         QElapsedTimer timer;
         timer.start();
-
         ai->activate(card_use);
-
         qint64 diff = Config.AIDelay - timer.elapsed();
         if (diff > 0) thread->delay(diff);
     } else {
@@ -6351,7 +6351,11 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 
     AI *ai = zhuge->getAI();
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         ai->askForGuanxing(cards, top_cards, bottom_cards, (int)guanxing_type);
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff>0&&AIHumanized) thread->delay(diff);
     } else if (guanxing_type == GuanxingUpOnly && cards.length() == 1) {
         top_cards = cards;
     } else if (guanxing_type == GuanxingDownOnly && cards.length() == 1) {
@@ -6529,26 +6533,23 @@ const Card *Room::askForPindian(ServerPlayer *player, ServerPlayer *from, Server
 
     if (player->getHandcardNum() == 1)
         return player->getHandcards().first();
-
+	const Card *card = player->getRandomHandCard();
     AI *ai = player->getAI();
     if (ai) {
-        thread->delay();
-        return ai->askForPindian(from, reason);
-    }
-
-    if (doRequest(player, S_COMMAND_PINDIAN, JsonArray() << from->objectName() << to->objectName(), true)) {
+		QElapsedTimer timer;
+		timer.start();
+        card = ai->askForPindian(from, reason);
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (diff>0&&AIHumanized) thread->delay(diff);
+    }else if (doRequest(player, S_COMMAND_PINDIAN, JsonArray() << from->objectName() << to->objectName(), true)) {
 		JsonArray clientReply = player->getClientReply().value<JsonArray>();
 		if (!clientReply.isEmpty() && JsonUtils::isString(clientReply[0])){
-			const Card *card = Card::Parse(clientReply[0].toString());
-			if (card->isVirtualCard()) {
+			card = Card::Parse(clientReply[0].toString());
+			if (card->isVirtualCard())
 				card = Sanguosha->getCard(card->getEffectiveId());
-				//delete card;
-				//return real_card;
-			}
-			return card;
 		}
     }
-	return player->getRandomHandCard();
+	return card;
 }
 
 QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to, const QString &reason)
@@ -6569,6 +6570,8 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
     if (to->getHandcardNum() == 1)
         to_card = to->getHandcards().first();
 
+	QElapsedTimer timer;
+	timer.start();
     AI *ai;
     if (!from_card) {
         ai = from->getAI();
@@ -6580,8 +6583,9 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
         if (ai)
             to_card = ai->askForPindian(from, reason);
     }
+	qint64 diff = Config.AIDelay - timer.elapsed();
+	if (diff>0&&AIHumanized) thread->delay(diff);
     if (from_card && to_card) {
-        thread->delay();
         return QList<const Card *>() << from_card << to_card;
     }
 
@@ -6655,8 +6659,11 @@ ServerPlayer *Room::askForPlayerChosen(ServerPlayer *player, const QList<ServerP
     AI *ai = player->getAI();
     ServerPlayer *choice = NULL;
     if (ai) {
+		QElapsedTimer timer;
+		timer.start();
         choice = ai->askForPlayerChosen(targets, skillName);
-        if (choice && notify_skill) thread->delay();
+		qint64 diff = Config.AIDelay - timer.elapsed();
+		if (choice && notify_skill&&diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray req;
         JsonArray req_targets;
