@@ -250,8 +250,6 @@ bool ServerPlayer::askForSkillInvoke(const Skill *skill, ServerPlayer *player, b
 
 QList<int> ServerPlayer::forceToDiscard(int discard_num, bool include_equip, bool is_discard, const QString &pattern)
 {
-    QList<int> to_discard;
-
     QString flags = "h";
     if (include_equip)
         flags.append("e");
@@ -260,12 +258,12 @@ QList<int> ServerPlayer::forceToDiscard(int discard_num, bool include_equip, boo
     qShuffle(all_cards);
     ExpPattern exp_pattern(pattern);
 
-    for (int i = 0; i < all_cards.length(); i++) {
-        if (!exp_pattern.match(this, all_cards.at(i)))
+    QList<int> to_discard;
+    foreach (const Card *c, all_cards){
+        if ((is_discard&&isJilei(c))||!exp_pattern.match(this, c))
             continue;
-        if (!is_discard || !isJilei(all_cards.at(i)))
-            to_discard << all_cards.at(i)->getId();
-        if (to_discard.length() == discard_num)
+        to_discard << c->getId();
+        if (to_discard.length() >= discard_num)
             break;
     }
 
@@ -1519,67 +1517,37 @@ bool ServerPlayer::CompareByActionOrder(ServerPlayer *a, ServerPlayer *b)
 
 void ServerPlayer::throwEquipArea(int i)
 {
-    QVariantList list;
-    if (hasEquipArea(i)) {
-        setEquipArea(i, false);/*
-        if (i == 0) room->broadcastProperty(this, "hasweaponarea");
-        else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
-        else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
-        else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
-
-        QStringList areas;
-        areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
-        LogMessage log;
-        log.type = "#ThrowArea";
-        log.from = this;
-        log.arg = areas.at(i);
-        room->sendLog(log);
-
-        DummyCard *card = new DummyCard;
-        if (getEquip(i)) {
-            card->addSubcard(getEquip(i));
-            room->throwCard(card, this);
-        }
-        delete card;
-        list << i;
-        room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
-    }
-    if (!list.isEmpty()) {
-        RoomThread *thread = room->getThread();
-        QVariant data = list;
-        thread->trigger(ThrowEquipArea, room, this, data);
-    }
+    QList<int> list;
+	list << i;
+	throwEquipArea(list);
 }
 
 void ServerPlayer::throwEquipArea(QList<int> list)
 {
-
     QVariantList newlist;
     DummyCard *card = new DummyCard;
+	QStringList areas;
+	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
     foreach (int i, list) {
-        if (hasEquipArea(i)) {
-            setEquipArea(i, false);/*
-            if (i == 0) room->broadcastProperty(this, "hasweaponarea");
-            else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
-            else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
-            else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
+        if (i<0||i>4) continue;
+		if (hasEquipArea(i)) {
+            setEquipArea(i, false);
+			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+			newlist << i;
 
-            QStringList areas;
-            areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
             LogMessage log;
             log.type = "#ThrowArea";
             log.from = this;
             log.arg = areas.at(i);
             room->sendLog(log);
-
-            if (getEquip(i))
-                card->addSubcard(getEquip(i));
+            if (getEquip(i)) card->addSubcard(getEquip(i));
             room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
         }
     }
-    if (card->subcardsLength() > 0) room->throwCard(card, this);
+    if (card->subcardsLength() > 0){
+		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
+		room->throwCard(card, reason, NULL);
+	}
     delete card;
     if (newlist.isEmpty()) return;
     QVariant data = newlist;
@@ -1589,17 +1557,17 @@ void ServerPlayer::throwEquipArea(QList<int> list)
 void ServerPlayer::throwEquipArea()
 {
     QVariantList list;
+	QStringList areas;
+	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
     for (int i = 0; i < 5; i++) {
 		for (int n = 0; n < getEquipArea(i); n++) {
             setEquipArea(i, false);
+			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+			room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
-    }/*
-    room->broadcastProperty(this, "hasweaponarea");
-    room->broadcastProperty(this, "hasarmorarea");
-    room->broadcastProperty(this, "hasdefensivehorsearea");
-    room->broadcastProperty(this, "hasoffensivehorsearea");
-    room->broadcastProperty(this, "hastreasurearea");*/
+    }
+    room->setPlayerMark(this, "@Equip5lose", 1);
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ThrowArea";
@@ -1607,13 +1575,13 @@ void ServerPlayer::throwEquipArea()
         log.arg = "equip_area";
         room->sendLog(log);
     }
-    //this->throwAllEquips();
     DummyCard *card = new DummyCard;
 	card->addSubcards(getEquips());
-    if (card->subcardsLength() > 0)
-        room->throwCard(card, this);
+    if (card->subcardsLength() > 0){
+		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
+		room->throwCard(card, reason, NULL);
+	}
     delete card;
-    room->setPlayerMark(this, "@Equip5lose", 1);
     if (!list.isEmpty()) {
         QVariant data = list;
         room->getThread()->trigger(ThrowEquipArea, room, this, data);
@@ -1622,54 +1590,23 @@ void ServerPlayer::throwEquipArea()
 
 void ServerPlayer::obtainEquipArea(int i)
 {
-    Q_ASSERT(i > -1 && i < 5);
-    QVariantList list;
-    if (!hasEquipArea(i)) {
-        setEquipArea(i, true);/*
-        if (i == 0) room->broadcastProperty(this, "hasweaponarea");
-        else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
-        else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
-        else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-        else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
-
-        QStringList areas;
-        areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
-        LogMessage log;
-        log.type = "#ObtainArea";
-        log.from = this;
-        log.arg = areas.at(i);
-        room->sendLog(log);
-
-        room->setPlayerMark(this, "@Equip5lose", 0);
-        room->setPlayerMark(this, "@Equip"+ QString::number(i) + "lose", 0);
-        for (int m = 0; m < 5; m++) {
-            if (!hasEquipArea(m))
-                room->setPlayerMark(this, "@Equip"+ QString::number(m) + "lose", 1);
-        }
-        list << i;
-    }
-    if (!list.isEmpty()) {
-        RoomThread *thread = room->getThread();
-        QVariant data = list;
-        thread->trigger(ObtainEquipArea, room, this, data);
-    }
+    QList<int> list;
+	list << i;
+	obtainEquipArea(list);
 }
 
 void ServerPlayer::obtainEquipArea(QList<int> list)
 {
+	QStringList areas;
+	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
     QVariantList newlist;
     foreach (int i, list) {
+        if (i<0||i>4) continue;
         if (!hasEquipArea(i)) {
-            setEquipArea(i, true);/*
-            if (i == 0) room->broadcastProperty(this, "hasweaponarea");
-            else if (i == 1) room->broadcastProperty(this, "hasarmorarea");
-            else if (i == 2) room->broadcastProperty(this, "hasdefensivehorsearea");
-            else if (i == 3) room->broadcastProperty(this, "hasoffensivehorsearea");
-            else if (i == 4) room->broadcastProperty(this, "hastreasurearea");*/
+            setEquipArea(i, true);
             newlist << i;
+			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
 
-            QStringList areas;
-            areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
             LogMessage log;
             log.type = "#ObtainArea";
             log.from = this;
@@ -1691,33 +1628,23 @@ void ServerPlayer::obtainEquipArea(QList<int> list)
 void ServerPlayer::obtainEquipArea()
 {
     QVariantList list;
+	QStringList areas;
+	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
     for (int i = 0; i < 5; i++) {
         if (!hasEquipArea(i)) {
             setEquipArea(i, true);
+			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+			room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
-    }/*
-    room->broadcastProperty(this, "hasweaponarea");
-    room->broadcastProperty(this, "hasarmorarea");
-    room->broadcastProperty(this, "hasdefensivehorsearea");
-    room->broadcastProperty(this, "hasoffensivehorsearea");
-    room->broadcastProperty(this, "hastreasurearea");*/
-
+    }
+    room->setPlayerMark(this, "@Equip5lose", 0);
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ObtainArea";
         log.from = this;
         log.arg = "equip_area";
         room->sendLog(log);
-    }
-
-    room->setPlayerMark(this, "@Equip5lose", 0);
-    room->setPlayerMark(this, "@Equip0lose", 0);
-    room->setPlayerMark(this, "@Equip1lose", 0);
-    room->setPlayerMark(this, "@Equip2lose", 0);
-    room->setPlayerMark(this, "@Equip3lose", 0);
-    room->setPlayerMark(this, "@Equip4lose", 0);
-    if (!list.isEmpty()) {
         QVariant data = list;
         room->getThread()->trigger(ObtainEquipArea, room, this, data);
     }

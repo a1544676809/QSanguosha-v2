@@ -32,17 +32,17 @@ class Player : public QObject
     Q_PROPERTY(QString phase READ getPhaseString WRITE setPhaseString)
     Q_PROPERTY(bool faceup READ faceUp WRITE setFaceUp)
     Q_PROPERTY(bool alive READ isAlive WRITE setAlive)
-//    Q_PROPERTY(QList<int> equip_area READ hasEquipArea WRITE setEquipArea)
     Q_PROPERTY(QString flags READ getFlags WRITE setFlags)
     Q_PROPERTY(bool chained READ isChained WRITE setChained)
     Q_PROPERTY(bool owner READ isOwner WRITE setOwner)
     Q_PROPERTY(bool role_shown READ hasShownRole WRITE setShownRole)
     Q_PROPERTY(General::Gender gender READ getGender WRITE setGender)
-    //Q_PROPERTY(bool hasweaponarea READ hasWeaponArea WRITE setWeaponArea)
-    //Q_PROPERTY(bool hasarmorarea READ hasArmorArea WRITE setArmorArea)
-    //Q_PROPERTY(bool hasdefensivehorsearea READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
-    //Q_PROPERTY(bool hasoffensivehorsearea READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
-    //Q_PROPERTY(bool hastreasurearea READ hasTreasureArea WRITE setTreasureArea)
+    //Q_PROPERTY(QList<int> equip_area READ getEquipAreas WRITE setEquipAreas)
+    Q_PROPERTY(bool weapon_area READ hasWeaponArea WRITE setWeaponArea)
+    Q_PROPERTY(bool armor_area READ hasArmorArea WRITE setArmorArea)
+    Q_PROPERTY(bool defensive_horse_area READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
+    Q_PROPERTY(bool offensive_horse_area READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
+    Q_PROPERTY(bool treasure_area READ hasTreasureArea WRITE setTreasureArea)
     Q_PROPERTY(bool hasjudgearea READ hasJudgeArea WRITE setJudgeArea)
 
     Q_ENUMS(Phase)
@@ -245,8 +245,8 @@ public:
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
     void setEquipArea(int i, bool flag);
-    void addEquipArea(int i);
     int getEquipArea(int i = -1);
+    void addEquipArea(int i);
     bool hasWeaponArea() const;
     bool hasArmorArea() const;
     bool hasDefensiveHorseArea() const;
@@ -332,12 +332,12 @@ private:
     QList<WrappedCard *> equips;
     //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
     bool face_up;
-    bool chained;/*
-    bool hasweaponarea;
-    bool hasarmorarea;
-    bool hasdefensivehorsearea;
-    bool hasoffensivehorsearea;
-    bool hastreasurearea;*/
+    bool chained;
+    bool weapon_area;
+    bool armor_area;
+    bool defensive_horse_area;
+    bool offensive_horse_area;
+    bool treasure_area;
     bool hasjudgearea;
     bool role_shown;
     QMap<QString, QStringList> pile_open;

@@ -19,6 +19,9 @@ Player::Player(QObject *parent)
     role_shown(false), pile_open(QMap<QString, QStringList>())
 {
 	equip_area << 0 << 1 << 2 << 3 << 4;
+	QStringList areas;
+	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
+    foreach (int i, equip_area) setProperty(areas.at(i).toStdString().c_str(), true);
 }
 
 void Player::setScreenName(const QString &screen_name)
@@ -1587,114 +1590,83 @@ void Player::loseAttachLordSkill(const QString &skill_name )
 
 bool Player::hasEquipArea(int i) const
 {
-    /*Q_ASSERT(i > -1 && i < 5);
-    if (i == 0) return hasweaponarea;
-    else if (i == 1) return hasarmorarea;
-    else if (i == 2) return hasdefensivehorsearea;
-    else if (i == 3) return hasoffensivehorsearea;
-    else if (i == 4) return hastreasurearea;*/
-    return equip_area.contains(i);
+    if (i == 0) return hasWeaponArea();
+    else if (i == 1) return hasArmorArea();
+    else if (i == 2) return hasDefensiveHorseArea();
+    else if (i == 3) return hasOffensiveHorseArea();
+    else if (i == 4) return hasTreasureArea();
+    return false;
 }
 
 bool Player::hasEquipArea() const
 {
-    return !equip_area.isEmpty();/*
-	return hasweaponarea == true || hasarmorarea == true || hasdefensivehorsearea == true || hasoffensivehorsearea == true
-            || hastreasurearea == true;*/
+    foreach (int i, equip_area) {
+		if(hasEquipArea(i))
+			return true;
+	}
+	return false;
 }
 
 bool Player::hasWeaponArea() const
 {
-    return equip_area.contains(0);
-    //return hasweaponarea;
+    return equip_area.contains(0)&&weapon_area;
 }
 
 void Player::setWeaponArea(bool flag)
 {
-    //if (this->hasweaponarea != flag) this->hasweaponarea = flag;
-	if (flag){
-		if (!equip_area.contains(0))
-			equip_area << 0;
-	}else
-		equip_area.removeOne(0);
+	setEquipArea(0,flag);
 }
 
 bool Player::hasArmorArea() const
 {
-    return equip_area.contains(1);
-    //return hasarmorarea;
+    return equip_area.contains(1)&&armor_area;
 }
 
 void Player::setArmorArea(bool flag)
 {
-    //if (this->hasarmorarea != flag) this->hasarmorarea = flag;
-	if (flag){
-		if (!equip_area.contains(1))
-			equip_area << 1;
-	}else
-		equip_area.removeOne(1);
+	setEquipArea(1,flag);
 }
 
 bool Player::hasDefensiveHorseArea() const
 {
-    return equip_area.contains(2);
-    //return hasdefensivehorsearea;
+    return equip_area.contains(2)&&defensive_horse_area;
 }
 
 void Player::setDefensiveHorseArea(bool flag)
 {
-    //if (this->hasdefensivehorsearea != flag) this->hasdefensivehorsearea = flag;
-	if (flag){
-		if (!equip_area.contains(2))
-			equip_area << 2;
-	}else
-		equip_area.removeOne(2);
+	setEquipArea(2,flag);
 }
 
 bool Player::hasOffensiveHorseArea() const
 {
-    return equip_area.contains(3);
-    //return hasoffensivehorsearea;
+    return equip_area.contains(3)&&offensive_horse_area;
 }
 
 void Player::setOffensiveHorseArea(bool flag)
 {
-    //if (this->hasoffensivehorsearea != flag) this->hasoffensivehorsearea = flag;
-	if (flag){
-		if (!equip_area.contains(3))
-			equip_area << 3;
-	}else
-		equip_area.removeOne(3);
+	setEquipArea(3,flag);
 }
 
 bool Player::hasTreasureArea() const
 {
-    return equip_area.contains(4);
-    //return hastreasurearea;
+    return equip_area.contains(4)&&treasure_area;
 }
 
 void Player::setTreasureArea(bool flag)
 {
-    //if (this->hastreasurearea != flag) this->hastreasurearea = flag;
-	if (flag){
-		if (!equip_area.contains(4))
-			equip_area << 4;
-	}else
-		equip_area.removeOne(4);
+	setEquipArea(4,flag);
 }
 
 void Player::setEquipArea(int i, bool flag)
 {
-    if (i == 0) setWeaponArea(flag);
-    else if (i == 1) setArmorArea(flag);
-    else if (i == 2) setDefensiveHorseArea(flag);
-    else if (i == 3) setOffensiveHorseArea(flag);
-    else if (i == 4) setTreasureArea(flag);
-	else if (flag){
-		if (!equip_area.contains(i))
-			equip_area << i;
-	}else
-		equip_area.removeOne(i);
+    if (flag){
+		if (!equip_area.contains(i)) equip_area << i;
+	}else equip_area.removeOne(i);
+    if (i == 0) weapon_area = equip_area.contains(0);
+    else if (i == 1) armor_area = equip_area.contains(1);
+    else if (i == 2) defensive_horse_area = equip_area.contains(2);
+    else if (i == 3) offensive_horse_area = equip_area.contains(3);
+    else if (i == 4) treasure_area = equip_area.contains(4);
 }
 
 void Player::addEquipArea(int i)
@@ -1706,8 +1678,7 @@ int Player::getEquipArea(int i)
 {
     int n = 0;
 	foreach (int ea, equip_area) {
-		if (i<0||ea==i)
-			n++;
+		if (i<0||ea==i) n++;
 	}
 	return n;
 }
@@ -1719,7 +1690,7 @@ bool Player::hasJudgeArea() const
 
 void Player::setJudgeArea(bool flag)
 {
-    if (this->hasjudgearea != flag) this->hasjudgearea = flag;
+    this->hasjudgearea = flag;
 }
 
 bool Player::canPindian(const Player *target, bool except_self) const

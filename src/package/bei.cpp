@@ -616,12 +616,12 @@ class JinCaiyuan : public TriggerSkill
 public:
     JinCaiyuan() : TriggerSkill("jincaiyuan")
     {
-        events << HpChanged << EventPhaseStart;
+        events << HpLost << DamageDone << EventPhaseStart;
         frequency = Compulsory;
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (event == HpChanged)
+        if (event == HpLost || event == DamageDone)
             room->addPlayerMark(player, "jincaiyuan_hpchanged-SelfClear");
         else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;

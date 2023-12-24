@@ -869,10 +869,11 @@ const Card *Engine::getEngineCard(int cardId) const
 Card *Engine::cloneCard(const Card *card) const
 {
     Card *result = cloneCard(card->getClassName(), card->getSuit(), card->getNumber(), card->getFlags());
-    if (result == NULL) return NULL;
-    result->setId(card->getEffectiveId());
-    result->setSkillName(card->getSkillName(false));
-    result->setObjectName(card->objectName());
+    if (result){
+		result->setId(card->getEffectiveId());
+		result->setSkillName(card->getSkillName(false));
+		result->setObjectName(card->objectName());
+	}
     return result;
 }
 
@@ -940,10 +941,11 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
             if (lcard) card = lcard->clone(suit, number);
         }
     }
-    if (!card) return NULL;
-    card->clearFlags();
-    foreach(QString flag, flags)
-        card->setFlags(flag);
+    if (card){
+		card->clearFlags();
+		foreach(QString flag, flags)
+			card->setFlags(flag);
+	}
     return card;
 }
 

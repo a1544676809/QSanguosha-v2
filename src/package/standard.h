@@ -68,7 +68,8 @@ public:
 
     EquipCard(Suit suit, int number) : Card(suit, number, true)
     {
-        handling_method = MethodUse;
+        handling_method = Card::MethodUse;
+		target_fixed = true;
     }
 
     virtual QString getType() const;

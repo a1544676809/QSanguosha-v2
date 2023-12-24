@@ -152,12 +152,12 @@ QList<ServerPlayer *> Room::getAllPlayers(bool include_dead) const
     for (int i = 0; i < index; i++) {
         if (include_dead || count_players[i]->isAlive())
             all_players << count_players[i];
-    }
+    }/*
 
     if (current->getPhase() == Player::NotActive) {
         all_players.removeOne(current);
         all_players.append(current);
-    }
+    }*/
 
     return all_players;
 }
@@ -1964,7 +1964,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         thread->trigger(ChainStateChanged, this, player);
     }
 
-    if (strcmp(property_name, "hasweaponarea") == 0) {
+    if (strcmp(property_name, "weapon_area") == 0) {
         QList<int> list;
         list << 0;
         QVariant data = QVariant::fromValue(list);
@@ -1977,7 +1977,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         }
     }
 
-    if (strcmp(property_name, "hasarmorarea") == 0) {
+    if (strcmp(property_name, "armor_area") == 0) {
         QList<int> list;
         list << 1;
         QVariant data = QVariant::fromValue(list);
@@ -1990,7 +1990,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         }
     }
 
-    if (strcmp(property_name, "hasdefensivehorsearea") == 0) {
+    if (strcmp(property_name, "defensive_horse_area") == 0) {
         QList<int> list;
         list << 2;
         QVariant data = QVariant::fromValue(list);
@@ -2003,7 +2003,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         }
     }
 
-    if (strcmp(property_name, "hasoffensivehorsearea") == 0) {
+    if (strcmp(property_name, "offensive_horse_area") == 0) {
         QList<int> list;
         list << 3;
         QVariant data = QVariant::fromValue(list);
@@ -2016,7 +2016,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         }
     }
 
-    if (strcmp(property_name, "hastreasurearea") == 0) {
+    if (strcmp(property_name, "treasure_area") == 0) {
         QList<int> list;
         list << 4;
         QVariant data = QVariant::fromValue(list);
@@ -6219,12 +6219,9 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         ask_str << prompt;
         ask_str << pattern;
         bool success = doRequest(player, S_COMMAND_DISCARD_CARD, ask_str, true);
-        //@todo: also check if the player does have that card!!!
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
-        if (!success// || ((int)clientReply.size() > discard_num || (int)clientReply.size() < min_num)
-            || !JsonUtils::tryParse(clientReply, to_discard)) {
-            // time is up, and the server choose the cards to discard
-            if (!optional&&to_discard.isEmpty()) to_discard = player->forceToDiscard(discard_num, include_equip, true, pattern);
+        if (!success||(int)clientReply.size()<min_num||!JsonUtils::tryParse(clientReply,to_discard)) {
+            if (!optional) to_discard = player->forceToDiscard(discard_num, include_equip, true, pattern);
         }
     }
     foreach (QString str, ignore_list)

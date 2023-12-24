@@ -269,36 +269,22 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         LogMessage log;
         log.type = "$AppendSeparator";
+		room->sendLog(log);
         room->addPlayerMark(player, "Global_TurnCount");
         room->setPlayerMark(player, "damage_point_round", 0);
         if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()){
             room->setPlayerMark(player, "@extra_turn", 1);
-			room->sendLog(log);
 		} else if (player == room->getAlivePlayers().first()) {
 			QVariant rsdata = room->getTag("TurnLengthCount");
-			if(rsdata.toInt()>0){
-				foreach(ServerPlayer *p, room->getAllPlayers())
-					room->getThread()->trigger(RoundEnd, room, p, rsdata);
-				foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-					foreach (QString mark, p->getMarkNames()) {
-						if (mark.endsWith("_lun"))
-							room->setPlayerMark(p, mark, 0);
-					}
-					foreach (const Card *c, p->getHandcards() + p->getEquips()) {
-						foreach (const QString &tip, c->getTips(false)) {
-							if (tip.endsWith("_lun"))
-								room->setCardTip(c->getId(), "-" + tip);
-						}
-					}
+			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
+				rsdata = rsdata.toInt()+1;
+				room->setTag("TurnLengthCount", rsdata);
+				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
+				foreach(ServerPlayer *p, room->getAllPlayers()){
+					room->getThread()->trigger(RoundStart, room, p, rsdata);
+					p->addMark("TurnLengthCount");
 				}
-				room->sendLog(log);
-			}else
-				room->sendLog(log);
-			rsdata = rsdata.toInt()+1;
-			room->setTag("TurnLengthCount", rsdata);
-			room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
-			foreach(ServerPlayer *p, room->getAllPlayers())
-				room->getThread()->trigger(RoundStart, room, p, rsdata);
+			}
         }
         if (room->getMode() == "04_boss" && player->isLord()) {
             int turn = player->getMark("Global_TurnCount");
@@ -325,6 +311,25 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
         if (room->getTag("Global_ExtraTurn"+player->objectName()).toBool())
             room->setPlayerMark(player, "@extra_turn", 0);
+		else if (player->getNextAlive() == room->getAlivePlayers().first()) {
+			QVariant rsdata = room->getTag("TurnLengthCount");
+			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
+				foreach(ServerPlayer *p, room->getAllPlayers())
+					room->getThread()->trigger(RoundEnd, room, p, rsdata);
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					foreach (QString mark, p->getMarkNames()) {
+						if (mark.endsWith("_lun"))
+							room->setPlayerMark(p, mark, 0);
+					}
+					foreach (const Card *c, p->getHandcards() + p->getEquips()) {
+						foreach (const QString &tip, c->getTips(false)) {
+							if (tip.endsWith("_lun"))
+								room->setCardTip(c->getId(), "-" + tip);
+						}
+					}
+				}
+			}
+		}
         break;
     }
     case EventPhaseStart: {
@@ -1050,12 +1055,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.prevented)
             break;
-        if (damage.nature != DamageStruct::Normal && player->isChained())
-            room->setPlayerChained(player);
+        /*if (damage.nature != DamageStruct::Normal && player->isChained())
+            room->setPlayerChained(player);*/
 
         if (damage.tips.contains("need_chain_damage")&&!damage.tips.contains("not_need_chain_damage")&&damage.nature!=DamageStruct::Normal&&!damage.chain) {
 			// iron chain effect
-			
+
 			QList<ServerPlayer *> chained_players = room->getAllPlayers();
 			if (room->getCurrent()->isDead())
 				chained_players = room->getOtherPlayers(room->getCurrent());
@@ -1277,6 +1282,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
         }
 		Card*card = Sanguosha->cloneCard(judge->card);
+		card->setId(-1);
 		card->deleteLater();
 		judge->card = card;
 		data = QVariant::fromValue(judge);//克隆判定牌以达到保留判定牌信息

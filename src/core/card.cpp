@@ -62,6 +62,8 @@ int Card::getId() const
 void Card::setId(int id)
 {
 	this->m_id = id;
+	if (id>=0&&subcards.isEmpty())
+		subcards << id;
 }
 
 int Card::getEffectiveId() const
@@ -836,7 +838,7 @@ void Card::addSubcard(const Card *card)
 
 QList<int> Card::getSubcards() const
 {
-    return subcards;
+	return subcards;
 }
 
 void Card::clearSubcards()
