@@ -751,10 +751,10 @@ public:
     }
 };
 
-class Xushi : public TriggerSkill
+class BossXushi : public TriggerSkill
 {
 public:
-    Xushi() : TriggerSkill("boss_xushi")
+    BossXushi() : TriggerSkill("boss_xushi")
     {
         events << EventPhaseEnd << TurnedOver;
         frequency = Compulsory;
@@ -786,10 +786,10 @@ public:
     }
 };
 
-class Zhaohuo : public TriggerSkill
+class BossZhaohuo : public TriggerSkill
 {
 public:
-    Zhaohuo() : TriggerSkill("boss_zhaohuo")
+    BossZhaohuo() : TriggerSkill("boss_zhaohuo")
     {
         events << ConfirmDamage << DamageForseen << EventPhaseChanging;
         frequency = Compulsory;
@@ -907,9 +907,9 @@ public:
     }
 };
 
-class Yanyu : public TriggerSkill {
+class BossYanyu : public TriggerSkill {
 public:
-    Yanyu() : TriggerSkill("boss_yanyu") {
+    BossYanyu() : TriggerSkill("boss_yanyu") {
         events << EventPhaseChanging;
         frequency = Compulsory;
     }
@@ -2112,7 +2112,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 
     General *bifang = new General(this, "bifang", "qun", 25, false, true);
     bifang->addSkill("yaoshou");
-    bifang->addSkill(new Zhaohuo);
+    bifang->addSkill(new BossZhaohuo);
     bifang->addSkill(new ZhaohuoBf);
     bifang->addSkill(new Honglian);
     bifang->addRelateSkill("boss_yanyu");
@@ -2164,7 +2164,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 
     addMetaObject<KuangxiCard>();
     skills << new Yinzei << new Yandu << new Luanchang << new Jicai
-	<< new Moqu << new Sipu << new SipuBf << new Echou << new Xushi << new Yanyu;
+	<< new Moqu << new Sipu << new SipuBf << new Echou << new BossXushi << new BossYanyu;
 
     Card *slash = new GodSlash(Card::NoSuit, 0);
     slash->addCharTag("GodStructEffect");
