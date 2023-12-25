@@ -15,6 +15,10 @@ public:
         $self->setValue(QVariant::fromValue(value));
     }
 
+    void setStringList(QString value) {
+        $self->setValue(QVariant::fromValue(value.split("+")));
+    }
+
     void setValue(DamageStruct *damage) {
         $self->setValue(QVariant::fromValue(*damage));
     }
@@ -129,17 +133,16 @@ public:
 
     void setValue(QList<int> intlist) {
         QVariantList varlist;
-        for (int i = 0; i < intlist.length(); i++)
-            varlist.append(QVariant::fromValue(intlist.at(i)));
+		foreach (int n, intlist)
+            varlist.append(QVariant::fromValue(n));
         $self->setValue(QVariant::fromValue(varlist));
     }
 
     QList<int> toIntList() const{
         QList<int> result;
         if ($self->canConvert<QVariantList>()) {
-            QVariantList res_var = $self->toList();
-            for (int i = 0; i < res_var.length(); i++)
-                result.append(res_var.at(i).toInt());
+			foreach (QVariant qv, $self->toList())
+                result.append(qv.toInt());
         }
         return result;
     }

@@ -645,19 +645,10 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
         QList<const Card *> cards = room->askForPindianRace(this, target, reason);
         pindian_struct->from_card = cards.first();
         pindian_struct->to_card = cards.last();
-    } else if (!pindian_struct->to_card) {
-        if (pindian_struct->from_card->isVirtualCard()) {
-            int card_id = pindian_struct->from_card->getEffectiveId();
-            pindian_struct->from_card = Sanguosha->getCard(card_id);
-        }
+    } else if (!pindian_struct->to_card)
         pindian_struct->to_card = room->askForPindian(target, this, target, reason);
-    } else if (!pindian_struct->from_card) {
-        if (pindian_struct->to_card->isVirtualCard()) {
-            int card_id = pindian_struct->to_card->getEffectiveId();
-            pindian_struct->to_card = Sanguosha->getCard(card_id);
-        }
+    else if (!pindian_struct->from_card)
         pindian_struct->from_card = room->askForPindian(this, this, target, reason);
-    }
 
     if (!pindian_struct->from_card || !pindian_struct->to_card) return NULL;
 

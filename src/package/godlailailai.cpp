@@ -1113,21 +1113,23 @@ public:
     }
 
     virtual bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
-        int min = 1000;
-        foreach (const Player *p, to->getAliveSiblings()) {
-            if ((p->hasSkill(objectName()) || to->hasSkill(objectName())) && p->isYourFriend(to)) {
-                if (min > p->getHp())
-                    min = p->getHp();
-                else if (min > to->getHp())
-                    min = to->getHp();
-            }
-        }
-        int invoke = to->getHp() == min ? 1 : 0;
-        foreach (const Player *p, to->getAliveSiblings()) {
-            if ((p->hasSkill(objectName()) || to->hasSkill(objectName())) && min == p->getHp())
-                ++invoke;
-        }
-        return invoke == 1 && !from->isYourFriend(to);
+        if (!from->isYourFriend(to)){
+			bool can = false;
+			foreach (const Player *p, to->getAliveSiblings()) {
+				if (p->isYourFriend(to)) {
+					if (to->getHp()>=p->getHp()) return false;
+					can = true;
+				}
+			}
+			if (can){
+				if (to->hasSkill(objectName())) return true;
+				foreach (const Player *p, to->getAliveSiblings()) {
+					if (p->isYourFriend(to)&&p->hasSkill(objectName()))
+						return true;
+				}
+			}
+		}
+        return false;
     }
 };
 

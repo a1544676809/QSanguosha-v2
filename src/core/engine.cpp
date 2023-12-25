@@ -1343,12 +1343,10 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
     QHashIterator<QString, const General *> itor(Generals);
     while (itor.hasNext()) {
         itor.next();
+        if (ban.contains(itor.key())) continue;
         const General *gen = itor.value();
-        QString general_name = gen->objectName();
-
-        if (ban.contains(general_name)) continue;
         if ((kingdom.isEmpty() || gen->getKingdoms().split("+").contains(kingdom))
-            && !isGeneralHidden(general_name) && !getBanPackages().contains(gen->getPackage()))
+            && !isGeneralHidden(itor.key()) && !getBanPackages().contains(gen->getPackage()))
             general_names << itor.key();
     }
 

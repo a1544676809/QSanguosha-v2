@@ -3543,6 +3543,32 @@ void Room::run()
     } else
         chooseGenerals();
 	startGame();
+
+	if (QFile::exists("aiHandCardVisible.txt")){
+		foreach (QString pn, Sanguosha->getLimitedGeneralNames()) {
+			if (!QFile::exists("image/fullskin/generals/full/"+pn+".jpg")){
+				output(pn+"-full");
+			}
+			if (!QFile::exists("image/generals/card/"+pn+".jpg")){
+				output(pn+"-card");
+			}
+			if (!QFile::exists("audio/death/"+pn+".ogg")){
+				output(pn+"-death");
+			}
+		}
+		foreach (QString pn, Sanguosha->getSkillNames()) {
+			if (pn.contains("#")) continue;
+			if (!QFile::exists("audio/skill/"+pn+"1.ogg")){
+				output(pn+"-ogg1");
+			}
+			if (!QFile::exists("audio/skill/"+pn+"2.ogg")){
+				output(pn+"-ogg2");
+			}
+			QString t = Sanguosha->translate("$"+pn+"1");
+			if(t.contains(pn))
+				output(pn+"-translate");
+		}
+	}
 }
 
 void Room::assignRoles()
@@ -4998,11 +5024,9 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     cards_moves = _breakDownCardMoves(cards_moves);
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
-        int i = -1;
-        foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
-			i++;
-            if (moveOneTime.card_ids.size() < 1) continue;
-            QVariant data = QVariant::fromValue(moveOneTime);
+        for (int i = 0; i < moveOneTimes.size(); i++) {
+            if (moveOneTimes[i].card_ids.size() < 1) continue;
+            QVariant data = QVariant::fromValue(moveOneTimes[i]);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
         }
@@ -5098,11 +5122,9 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     QList<CardsMoveStruct> cards_moves = _breakDownCardMoves(moves);
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
-        int i = -1;
-        foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
-			i++;
-            if (moveOneTime.card_ids.size() < 1) continue;
-            QVariant data = QVariant::fromValue(moveOneTime);
+        for (int i = 0; i < moveOneTimes.size(); i++) {
+            if (moveOneTimes[i].card_ids.size() < 1) continue;
+            QVariant data = QVariant::fromValue(moveOneTimes[i]);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
         }
@@ -5214,11 +5236,9 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     QList<CardsMoveStruct> cards_moves = _breakDownCardMoves(moves);
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
-        int i = -1;
-        foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
-            i++;
-            if (moveOneTime.card_ids.size() < 1) continue;
-            QVariant data = QVariant::fromValue(moveOneTime);
+        for (int i = 0; i < moveOneTimes.size(); i++) {
+            if (moveOneTimes[i].card_ids.size() < 1) continue;
+            QVariant data = QVariant::fromValue(moveOneTimes[i]);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
         }
@@ -5298,11 +5318,9 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
-        int i = -1;
-        foreach (CardsMoveOneTimeStruct moveOneTime, moveOneTimes) {
-            i++;
-            if (moveOneTime.card_ids.size() < 1) continue;
-            QVariant data = QVariant::fromValue(moveOneTime);
+        for (int i = 0; i < moveOneTimes.size(); i++) {
+            if (moveOneTimes[i].card_ids.size() < 1) continue;
+            QVariant data = QVariant::fromValue(moveOneTimes[i]);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
         }
@@ -5411,7 +5429,7 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
     }
 }
 
-bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &cards_moves, bool forceVisible, QList<ServerPlayer *> players)
+bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool forceVisible, QList<ServerPlayer *> players)
 {
     if (players.isEmpty()) players = m_players;
     // Notify clients
@@ -5423,36 +5441,36 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &cards_moves
         if (player->isOffline()) continue;
         JsonArray arg;
         arg << moveId;
-		foreach(CardsMoveStruct move, cards_moves){
-			bool visibles = move.from_place == Player::DrawPile;
+        for (int i = 0; i < moves.size(); i++) {
+			bool visibles = moves[i].from_place == Player::DrawPile;
 			if (visibles){
-				foreach(int id, move.card_ids){
+				foreach(int id, moves[i].card_ids){
 					if (!Sanguosha->getCard(id)->hasFlag("visible")){
 						visibles = false;
 						break;
 					}//只能先这样了
 				}
 			}
-            move.open = forceVisible || visibles || move.isRelevant(player)
+            moves[i].open = forceVisible || visibles || moves[i].isRelevant(player)
                 // forceVisible will override cards to be visible
-                || move.to_place == Player::PlaceEquip
-                || move.from_place == Player::PlaceEquip
-                || move.to_place == Player::PlaceDelayedTrick
-                || move.from_place == Player::PlaceDelayedTrick
+                || moves[i].to_place == Player::PlaceEquip
+                || moves[i].from_place == Player::PlaceEquip
+                || moves[i].to_place == Player::PlaceDelayedTrick
+                || moves[i].from_place == Player::PlaceDelayedTrick
                 // only cards moved to hand/special can be invisible
-                || move.to_place == Player::DiscardPile
-                || move.from_place == Player::DiscardPile
+                || moves[i].to_place == Player::DiscardPile
+                || moves[i].from_place == Player::DiscardPile
                 // any card from/to discard pile should be visible
-                //|| move.to_place == Player::PlaceTable
-                //|| move.from_place == Player::PlaceTable
+                //|| moves[i].to_place == Player::PlaceTable
+                //|| moves[i].from_place == Player::PlaceTable
                 // any card from/to place table should be visible
-                || (move.to_place == Player::PlaceSpecial && move.to->pileOpen(move.to_pile_name, player->objectName()))
-                || (move.to_place == Player::PlaceHand && player->canSeeHandcard(move.to))
-                || (move.from_place == Player::PlaceHand && player->canSeeHandcard(move.from))
+                || (moves[i].to_place == Player::PlaceSpecial && moves[i].to->pileOpen(moves[i].to_pile_name, player->objectName()))
+                || (moves[i].to_place == Player::PlaceHand && player->canSeeHandcard(moves[i].to))
+                || (moves[i].from_place == Player::PlaceHand && player->canSeeHandcard(moves[i].from))
                 // pile open to specific players
                 || player->hasFlag("Global_GongxinOperator");
             // the player put someone's cards to the drawpile
-            arg << move.toVariant();
+            arg << moves[i].toVariant();
         }
 		player->setFlags("-Global_GongxinOperator");
         doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
@@ -6134,8 +6152,8 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
             foreach (const Card *card, handcards) {
                 if (player->isCardLimited(card, Card::MethodIgnore)) {
                     QString str = card->toString();
-                    ignore_list << str;
                     setPlayerCardLimitation(player, "discard", str, true);
+                    ignore_list << str;
                 }
             }
         //}
@@ -6295,8 +6313,7 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 		if (doRequest(player, S_COMMAND_EXCHANGE_CARD, exchange_str, true)){
 			JsonArray clientReply = player->getClientReply().value<JsonArray>();
 			if ((int)clientReply.size()<min_num||!JsonUtils::tryParse(clientReply, to_exchange)){
-				if (optional) return NULL;
-				to_exchange = player->forceToDiscard(discard_num, include_equip, false, pattern);
+				if (!optional) to_exchange = player->forceToDiscard(discard_num, include_equip, false, pattern);
 			}
 		}
     }
