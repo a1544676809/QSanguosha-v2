@@ -446,9 +446,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 QStringList lose;
                 foreach (QString str, skilllist) {
                     QString st = "OneTurnSkill_" + str;
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                     foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
                         if (player->hasSkill(strr, true)) lose << "-" + strr;
+                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
                 }
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));

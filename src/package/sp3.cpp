@@ -885,7 +885,7 @@ public:
                 room->addPlayerMark(p, mark);
             }
 
-            room->acquireOneTurnSkills(player, QString(), "tenyearzhixi");
+            room->acquireOneTurnSkills(player, meibu, "tenyearzhixi");
         }
         return false;
     }

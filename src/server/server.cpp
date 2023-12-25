@@ -100,8 +100,7 @@ QWidget *ServerDialog::createPackageTab()
     box1->setLayout(layout1);
     box2->setLayout(layout2);
 
-    int i = 0, j = 0;
-    int row = 0, column = 0;
+    int i = 0, j = 0, row = 0, column = 0;
     select_all_generals_button = new QPushButton(tr("Select All"));
     layout1->addWidget(select_all_generals_button, 0, 1);
     connect(select_all_generals_button, &QPushButton::clicked, this, &ServerDialog::selectAllGenerals);
@@ -123,8 +122,7 @@ QWidget *ServerDialog::createPackageTab()
 
     foreach (QString extension, extensions) {
         const Package *package = Sanguosha->findChild<const Package *>(extension);
-        if (package == NULL)
-            continue;
+        if (package == NULL) continue;
 
         bool forbid_package = Config.value("ForbidPackages").toStringList().contains(extension);
         QCheckBox *checkbox = new QCheckBox;
@@ -133,16 +131,36 @@ QWidget *ServerDialog::createPackageTab()
         checkbox->setChecked(!ban_packages.contains(extension) && !forbid_package);
         checkbox->setEnabled(!forbid_package);
 
-
         switch (package->getType()) {
         case Package::GeneralPack: {
             extension_group->addButton(checkbox);
             row = i / 5;
             column = i % 5;
             i++;
-
             layout1->addWidget(checkbox, row + 1, column + 1);
             m_generalPackages << checkbox;
+
+			QString cardNames;
+			foreach (General *general, package->findChildren<General *>()) {
+				QString trn = Sanguosha->translate(general->objectName());
+				if (cardNames.contains(trn)||general->isTotallyHidden()) continue;
+				if (!cardNames.contains("<b>武将</b>："))
+					cardNames += "<b>武将</b>：";
+				else
+					cardNames += "，";
+				cardNames += trn;
+			}
+			if (cardNames.length()>0) cardNames += "<br /><br />";
+			foreach (Card *card, package->findChildren<Card *>()) {
+				QString trn = Sanguosha->translate(card->objectName());
+				if (cardNames.contains(trn)||trn==card->objectName()) continue;
+				if (!cardNames.contains("<b>卡牌</b>："))
+					cardNames += "<b>卡牌</b>：";
+				else
+					cardNames += "，";
+				cardNames += trn;
+			}
+			checkbox->setToolTip(cardNames);
             break;
         }
         case Package::CardPack: {
@@ -150,9 +168,20 @@ QWidget *ServerDialog::createPackageTab()
             row = j / 5;
             column = j % 5;
             j++;
-
             layout2->addWidget(checkbox, row + 1, column + 1);
             m_cardPackages << checkbox;
+
+			QString cardNames;
+			foreach (Card *card, package->findChildren<Card *>()) {
+				QString trn = Sanguosha->translate(card->objectName());
+				if (cardNames.contains(trn)||trn==card->objectName()) continue;
+				if (!cardNames.contains("<b>卡牌</b>："))
+					cardNames += "<b>卡牌</b>：";
+				else
+					cardNames += "，";
+				cardNames += trn;
+			}
+			checkbox->setToolTip(cardNames);
             break;
         }
         default:

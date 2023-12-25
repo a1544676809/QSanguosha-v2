@@ -1801,7 +1801,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
 		CardUseStruct use = data.value<CardUseStruct>();
-		if (use.card->getTypeId()>0&&use.to.length()==1) {
+		if (use.card->getTypeId()>0&&use.to.length()==1&&player->getPhase()==Player::Play) {
 			const Card *card = NULL;
 			if (player->getCardCount() > 1)
 				card = room->askForCard(player, "@god_axe", "god_axe0:" + use.to.at(0)->objectName(), data, objectName());

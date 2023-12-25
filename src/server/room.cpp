@@ -751,16 +751,13 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QString &skill_
 
 void Room::acquireOneTurnSkills(ServerPlayer *player,const QString &skill_name, const QStringList &skill_names)
 {
-    QStringList skilllist = player->property("OneTurnSkill").toStringList();
-    QStringList get;
-    QString string = "OneTurnSkill_";
-    QString st = string + skill_name;
+    QStringList get,skilllist = player->property("OneTurnSkill").toStringList();
+    QString st = "OneTurnSkill_" + skill_name;
 
     if (skilllist.contains(skill_name)) {
         QStringList list = player->property(st.toStdString().c_str()).toStringList();
         foreach (QString str, skill_names) {
-            if (list.contains(str) || !Sanguosha->getSkill(str)) continue;
-            if (player->hasSkill(str, true)) continue;
+            if (list.contains(str)||player->hasSkill(str, true)) continue;
             get << str;
             list << str;
         }
@@ -772,7 +769,7 @@ void Room::acquireOneTurnSkills(ServerPlayer *player,const QString &skill_name, 
         skilllist << skill_name;
         setPlayerProperty(player, "OneTurnSkill", skilllist);
         foreach (QString str, skill_names) {
-            if (!Sanguosha->getSkill(str) || player->hasSkill(str, true)) continue;
+            if (player->hasSkill(str, true)) continue;
             get << str;
         }
         if (!get.isEmpty()) {
