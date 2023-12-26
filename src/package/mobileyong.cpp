@@ -243,7 +243,8 @@ public:
             }
         }else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::RoundStart || player->getMark("&myzlli") <= 0) return false;
-            room->sendCompulsoryTriggerLog(player, this);
+            if (!player->hasSkill("mobileyongzaoli")) return false;
+            room->sendCompulsoryTriggerLog(player, "mobileyongzaoli");
             int mark = player->getMark("&myzlli");
             player->loseAllMarks("&myzlli");
             int num = 0;
@@ -253,6 +254,7 @@ public:
             room->loseHp(HpLostStruct(player, 1, "mobileyongzaoli", player));
         } else {
             if (player->getMark("&myzlli") >= 4) return false;
+            if (!player->hasSkill("mobileyongzaoli")) return false;
             if (event == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.card->isKindOf("SkillCard") || !use.m_isHandcard) return false;
@@ -260,7 +262,7 @@ public:
                 CardResponseStruct res = data.value<CardResponseStruct>();
                 if (res.m_card->isKindOf("SkillCard") || !res.m_isHandcard) return false;
             }
-            room->sendCompulsoryTriggerLog(player, this);
+            room->sendCompulsoryTriggerLog(player, "mobileyongzaoli");
             player->gainMark("&myzlli");
         }
         return false;

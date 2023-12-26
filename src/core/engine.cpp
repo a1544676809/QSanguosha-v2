@@ -840,11 +840,11 @@ WrappedCard *Engine::getWrappedCard(int cardId)
     return wrappedCard;
 }
 
-Card *Engine::getCard(int cardId, bool need_Q_ASSERT)
+Card *Engine::getCard(int cardId, bool )
 {
     if (cardId < 0 || cardId >= cards.length())
         return NULL;
-    QObject *room = currentRoomObject();
+    QObject *room = currentRoomObject();/*
     Q_ASSERT(room || !need_Q_ASSERT);
     if (!room && !need_Q_ASSERT) return NULL;
     Room *serverRoom = qobject_cast<Room *>(room);
@@ -855,7 +855,13 @@ Card *Engine::getCard(int cardId, bool need_Q_ASSERT)
         Q_ASSERT(clientRoom || !need_Q_ASSERT);
         if (!need_Q_ASSERT && !clientRoom) return NULL;
         return clientRoom->getCard(cardId);
-    }
+    }*/
+	if(room){
+		Room *serverRoom = qobject_cast<Room *>(room);
+		if(serverRoom) return serverRoom->getCard(cardId);
+        Client *clientRoom = qobject_cast<Client *>(room);
+		if(clientRoom) return clientRoom->getCard(cardId);
+	}
 	return NULL;
 }
 
@@ -871,8 +877,8 @@ Card *Engine::cloneCard(const Card *card) const
     Card *result = cloneCard(card->getClassName(), card->getSuit(), card->getNumber(), card->getFlags());
     if (result){
 		result->setId(card->getEffectiveId());
-		result->setSkillName(card->getSkillName(false));
 		result->setObjectName(card->objectName());
+		result->setSkillName(card->getSkillName(false));
 	}
     return result;
 }

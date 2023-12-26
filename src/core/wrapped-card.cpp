@@ -41,11 +41,11 @@ void WrappedCard::copyEverythingFrom(Card *card)
     }
     setObjectName(card->objectName());
     m_card = card;
-    Card::setId(card->getEffectiveId());
+    Card::setId(card->getId());
     Card::setSuit(card->getSuit());
     Card::setNumber(card->getNumber());
-    flags = card->getFlags();
     m_skillName = card->getSkillName(false);
+    flags = card->getFlags();
 }
 
 void WrappedCard::setFlags(const QString &flag) const

@@ -1078,28 +1078,25 @@ YanxiaoCard::YanxiaoCard(Suit suit, int number)
     mute = true;
     handling_method = Card::MethodNone;
     setObjectName("YanxiaoCard");
+    will_throw = false;
 }
 
 bool YanxiaoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-    if (!targets.isEmpty())
-        return false;
-
     if (to_select->containsTrick(objectName()))
         return false;
-
-    return true;
+    return targets.isEmpty();
 }
 
 void YanxiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    bool has_sunce = false;
+    int has_sunce = 1;
     foreach(ServerPlayer *to, card_use.to)
-        if (to->getGeneralName().contains("sunce")) {
-            has_sunce = true;
-            break;
-        }
-    room->broadcastSkillInvoke("yanxiao", has_sunce ? 2 : 1);
+        if (to->getGeneralName().contains("sunce"))
+            has_sunce = 2;
+    room->broadcastSkillInvoke("yanxiao", has_sunce);
+    CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, card_use.from->objectName(), "yanxiao", QString());
+	room->moveCardTo(this,NULL,Player::PlaceTable,reason,true);
     DelayedTrick::onUse(room, card_use);
 }
 
@@ -1115,11 +1112,11 @@ public:
         filter_pattern = ".|diamond";
     }
 
-    const Card *viewAs(const Card *originalCard) const
+    const Card *viewAs(const Card *c) const
     {
-        YanxiaoCard *yanxiao = new YanxiaoCard(originalCard->getSuit(), originalCard->getNumber());
-        yanxiao->addSubcard(originalCard->getId());
+        YanxiaoCard *yanxiao = new YanxiaoCard(c->getSuit(), c->getNumber());
         yanxiao->setSkillName(objectName());
+        yanxiao->addSubcard(c);
         return yanxiao;
     }
 };

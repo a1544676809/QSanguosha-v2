@@ -342,19 +342,14 @@ void FireAttack::onEffect(CardEffectStruct &effect) const
 
     QString suit_str = card->getSuitString();
     QString suit_str_png = suit_str;
-    if (card->hasSuit())
-        suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height = 17/>";
-    QString pattern = QString(".%1").arg(suit_str.at(0).toUpper());
+    if (card->hasSuit()) suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height = 17/>";
     QString prompt = QString("@fire-attack:%1::%2").arg(effect.to->objectName()).arg(suit_str_png);
     if (effect.from->isAlive()) {
-        if (room->askForCard(effect.from, pattern, prompt))
+        if (room->askForCard(effect.from, QString(".%1").arg(suit_str.at(0).toUpper()), prompt, QVariant::fromValue(effect)))
             room->damage(DamageStruct(this, effect.from, effect.to, 1, DamageStruct::Fire));
         else
             effect.from->setFlags("FireAttackFailed_" + effect.to->objectName()); // For AI
     }
-
-    if (card->isVirtualCard())
-        delete card;
 }
 
 IronChain::IronChain(Card::Suit suit, int number)

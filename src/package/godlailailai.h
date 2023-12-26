@@ -133,7 +133,6 @@ class GodNihilo: public SingleTargetTrick {
 public:
     Q_INVOKABLE GodNihilo(Card::Suit suit, int number);
 
-    virtual bool isAvailable(const Player *player) const;
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;

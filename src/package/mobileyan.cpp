@@ -467,6 +467,7 @@ public:
             room->clearAG(p);
             room->obtainCard(p, id);
         }
+		room->removeTag("MobileYanJianyiRecord");
         return false;
     }
 

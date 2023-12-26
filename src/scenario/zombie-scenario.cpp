@@ -23,7 +23,7 @@ public:
     {
         Room *room = player->getRoom();
 
-        room->changeHero(player, "zombie", false, false, true, false);
+        room->changeHero(player, "zombie", false, false, true);
 
         int maxhp = killer ? (killer->getMaxHp() + 1) / 2 : 5;
         room->setPlayerProperty(player, "maxhp", maxhp);
@@ -172,8 +172,8 @@ void ZombieScenario::assign(QStringList &generals, QStringList &roles) const
 {
     Q_UNUSED(generals);
 
-    roles << "lord";
     int i;
+    roles << "lord";
     for (i = 0; i < 7; i++)
         roles << "loyalist";
 
@@ -202,10 +202,9 @@ bool ZombieScenario::generalSelection() const
 
 AI::Relation ZombieScenario::relationTo(const ServerPlayer *a, const ServerPlayer *b) const
 {
-    bool aZombie = true;
-    bool bZombie = true;
-    if (a->isLord() || a->getRoleEnum() == Player::Loyalist)aZombie = false;
-    if (b->isLord() || b->getRoleEnum() == Player::Loyalist)bZombie = false;
+    bool aZombie = true, bZombie = true;
+    if (a->isLord() || a->getRoleEnum() == Player::Loyalist) aZombie = false;
+    if (b->isLord() || b->getRoleEnum() == Player::Loyalist) bZombie = false;
     if (aZombie == bZombie)
         return AI::Friend;
     return AI::Enemy;
@@ -365,4 +364,3 @@ ZombieScenario::ZombieScenario()
 
     addMetaObject<PeachingCard>();
 }
-

@@ -241,8 +241,7 @@ bool GlobalEffect::isAvailable(const Player *player) const
     QList<const Player *> players = player->getAliveSiblings();
     players << player;
     foreach (const Player *p, players) {
-        if (player->isProhibited(p, this))
-            continue;
+        if (player->isProhibited(p, this)) continue;
 		return TrickCard::isAvailable(player);
     }
 	return false;
@@ -256,8 +255,7 @@ QString AOE::getSubtype() const
 bool AOE::isAvailable(const Player *player) const
 {
     foreach (const Player *p, player->getAliveSiblings()) {
-        if (player->isProhibited(p, this))
-            continue;
+        if (player->isProhibited(p, this)) continue;
 		return TrickCard::isAvailable(player);
     }
     return false;

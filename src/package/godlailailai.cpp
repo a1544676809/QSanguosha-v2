@@ -1961,7 +1961,7 @@ GodNihilo::GodNihilo(Suit suit, int number)
 }
 
 bool GodNihilo::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
-	if ((to_select->getKingdom() == "god") || to_select->getHandcardNum() - 1 < qMin(to_select->getMaxHp(), 5)) {
+	if (to_select->getKingdom() == "god" || to_select->getHandcardNum() <= qMin(to_select->getMaxHp(), 5)) {
 		if (Self->isProhibited(to_select, this)) return false;
 		if (targets.isEmpty()) return to_select == Self;
 		return targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
@@ -1970,24 +1970,13 @@ bool GodNihilo::targetFilter(const QList<const Player *> &targets, const Player 
 }
 
 bool GodNihilo::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const{
-    return Self->getKingdom() == "god" || Self->getHandcardNum() < qMin(Self->getMaxHp(), 5) || targets.length() > 0;
+    return Self->getKingdom() == "god" || Self->getHandcardNum() <= qMin(Self->getMaxHp(), 5) || targets.length() > 0;
 }
 
 void GodNihilo::onUse(Room *room, CardUseStruct &card_use) const{
     CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    if (use.to.isEmpty()) use.to << use.from;
     SingleTargetTrick::onUse(room, use);
-}
-
-bool GodNihilo::isAvailable(const Player *player) const{
-    QList<const Player *> tos = player->getAliveSiblings();
-	tos << player;
-    foreach (const Player *p, tos) {
-		if (targetFilter(QList<const Player *>(), p, player))
-			return TrickCard::isAvailable(player);
-	}
-	return false;
 }
 
 void GodNihilo::onEffect(CardEffectStruct &effect) const{

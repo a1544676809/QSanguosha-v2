@@ -150,9 +150,7 @@ public:
 
     const Card *viewAs() const
     {
-        int id = Self->getMark("juetao_card_id") - 1;
-        if (id < 0) return NULL;
-        return Sanguosha->getCard(id);
+        return Sanguosha->getCard(Self->getMark("juetao_card_id"));
     }
 };
 
@@ -202,22 +200,27 @@ public:
 
                 if (card->targetFixed()) {
                     room->clearAG(player);
-                    room->useCard(CardUseStruct(card, player, player), true);
+                    room->useCard(CardUseStruct(card, player), true);
                 } else {
-                    room->setPlayerMark(player, "juetao_card_id", id + 1);
+                    room->setPlayerMark(player, "juetao_card_id", id);
                     if (!room->askForUseCard(player, "@@juetao!", "@juetao:" + card->objectName())) {
-                        room->clearAG(player);
                         QList<ServerPlayer *> players;
                         foreach (ServerPlayer *p, room->getAllPlayers()) {
-                            if ((card->isKindOf("Slash") && player->canSlash(p, card)) || (!card->isKindOf("Slash") && player->canUse(card, p, true)))
-                                players << p;
+							if(card->isKindOf("Slash")){
+								if(player->canSlash(p, card))
+									players << p;
+							}else if(player->canUse(card, p, true))
+								players << p;
                         }
+						room->clearAG(player);
+						room->setCardFlag(card, "-juetao_card");
                         if (players.isEmpty()) break;
                         ServerPlayer *to = players.at(qrand() % players.length());
                         room->useCard(CardUseStruct(card, player, to), true);
-                    } else
-                        room->clearAG(player);
+                    }else
+						room->clearAG(player);
                 }
+                room->setCardFlag(card, "-juetao_card");
             }
         }
         catch (TriggerEvent triggerEvent) {
@@ -227,10 +230,8 @@ public:
             }
             throw triggerEvent;
         }
-
         room->setPlayerMark(player, "juetao_buff", 0);
         room->setPlayerMark(t, "juetao_buff", 0);
-
         return false;
     }
 };

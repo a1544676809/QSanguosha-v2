@@ -901,10 +901,8 @@ void Card::setFlags(const QString &flag) const
 {
     static char symbol_c = '-';
 
-    if (flag.isEmpty())
-        return;
-    else if (flag == ".")
-        flags.clear();
+    if (flag.isEmpty()) return;
+    else if (flag == ".") flags.clear();
     else if (flag.startsWith(symbol_c)) {
         QString copy = flag, new_copy;
         //copy.remove(symbol_c);  为了getTips里的“-Clear”的“-”不被移除而这样改动

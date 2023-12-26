@@ -103,8 +103,8 @@ bool Room::notifyUpdateCard(ServerPlayer *player, int cardId, const Card *newCar
 {
     JsonArray val;
     Q_ASSERT(newCard);
-    QString className = newCard->getClassName();
-    val << cardId << newCard->getSuit() << newCard->getNumber() << className << newCard->getSkillName() << newCard->objectName() << JsonUtils::toJsonArray(newCard->getFlags());
+    val << cardId << newCard->getSuit() << newCard->getNumber() << newCard->getClassName() << newCard->getSkillName()
+		<< newCard->objectName() << JsonUtils::toJsonArray(newCard->getFlags());
     doNotify(player, S_COMMAND_UPDATE_CARD, val);
     return true;
 }
@@ -1827,11 +1827,9 @@ const Card *Room::askForCardShow(ServerPlayer *player, ServerPlayer *requestor, 
 				if (clientReply.size() > 0 && JsonUtils::isString(clientReply[0]))
 					card = Card::Parse(clientReply[0].toString());
 			}
-            if (card == NULL)
-                card = player->getRandomHandCard();
         }
     }
-
+	if (!card&&player->getHandcardNum()>0) card = player->getRandomHandCard();
     QVariant decisionData = QVariant::fromValue("cardShow:" + reason + ":_" + card->toString() + "_");
     thread->trigger(ChoiceMade, this, player, decisionData);
     return card;
@@ -2170,10 +2168,8 @@ void Room::setCardFlag(int card_id, const QString &flag, ServerPlayer *who)
     JsonArray arg;
     arg << card_id;
     arg << flag;
-    if (who)
-        doNotify(who, S_COMMAND_CARD_FLAG, arg);
-    else
-        doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
+    if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
+    else doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
 }
 
 void Room::clearCardFlag(const Card *card, ServerPlayer *who)
@@ -2404,16 +2400,13 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 
     QString old_kingdom = player->getKingdom();
-    if (isSecondaryHero)
-        changePlayerGeneral2(player, new_general);
-    else
-        changePlayerGeneral(player, new_general);
+    if (isSecondaryHero) changePlayerGeneral2(player, new_general);
+    else changePlayerGeneral(player, new_general);
 
     int maxhp = player->getGeneralMaxHp();
     int max_hp = player->property("ChangeHeroMaxHp").toInt() - 1;
     setPlayerProperty(player, "ChangeHeroMaxHp", 0);
-    if (max_hp >= 0)
-        maxhp = max_hp;
+    if (max_hp >= 0) maxhp = max_hp;
 
     player->setMaxHp(maxhp);
 
@@ -2428,15 +2421,13 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
     broadcastProperty(player, "hp");
     broadcastProperty(player, "maxhp");
 
-    QVariant void_data;
-    QList<const TriggerSkill *> game_start;
     const General *gen = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
 
     QString kingdom = player->property("yinni_general_kingdom").toString();
     if (!kingdom.isEmpty()) {
         setPlayerProperty(player, "yinni_general_kingdom", QString());
         setPlayerProperty(player, "kingdom", kingdom);
-    } else {
+    } else if(gen) {
         if (!isSecondaryHero && gen->getKingdoms().split("+").length() > 1)
             setPlayerProperty(player, "kingdom", askForKingdom(player, gen->objectName() + "_ChooseKingdom"));
         else if (!isSecondaryHero && gen->getKingdom() == "god" && player->getGeneralName() != "anjiang"
@@ -2445,6 +2436,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
     }
 
     if (gen) {
+		QList<const TriggerSkill *> game_start;
         foreach (const Skill *skill, gen->getSkillList()) {
             if (skill->inherits("TriggerSkill")) {
                 const TriggerSkill *trigger = qobject_cast<const TriggerSkill *>(skill);
@@ -2462,21 +2454,20 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 					else acquireSkill(player,equip_name,false,true,false);
 				}
 			}
-            //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
             if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()) {
                 if (!player->tag["DontGiveLimitMark_" + skill->objectName()].toBool())
                     setPlayerMark(player, skill->getLimitMark(), 1);
                 else
                     player->tag["DontGiveLimitMark_" + skill->objectName()] = false;
             }
-
             QVariant _skillobjectName = skill->objectName();
             thread->trigger(EventAcquireSkill, this, player, _skillobjectName);
         }
-    }
-    if (invokeStart) {
-        foreach(const TriggerSkill *skill, game_start)
-            skill->trigger(GameStart, this, player, void_data);
+		if (invokeStart) {
+			QVariant void_data;
+			foreach(const TriggerSkill *skill, game_start)
+				skill->trigger(GameStart, this, player, void_data);
+		}
     }
     resetAI(player);
 }
@@ -5605,12 +5596,11 @@ void Room::doSuperLightbox(ServerPlayer *player, const QString &skillName)
 void Room::doAnimate(QSanProtocol::AnimateType type, const QString &arg1, const QString &arg2,
     QList<ServerPlayer *> players)
 {
-    if (players.isEmpty())
-        players = m_players;
     JsonArray arg;
     arg << (int)type;
     arg << arg1;
     arg << arg2;
+    if (players.isEmpty()) players = m_players;
     doBroadcastNotify(players, S_COMMAND_ANIMATE, arg);
 }
 
@@ -5652,12 +5642,13 @@ void Room::preparePlayers()
 
 void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 {
-    if (player->getGeneral() != NULL) {
-        foreach(const Skill *skill, player->getGeneral()->getSkillList()) {
+    const General *gen = player->getGeneral();
+	if (gen) {
+        foreach(const Skill *skill, gen->getSkillList()) {
             player->loseSkill(skill->objectName());
             if (skill->isChangeSkill()) {
                 foreach (QString mark, player->getMarkNames()) {
-                    if (mark.startsWith("&" + skill->objectName()) && mark.endsWith("_num") && player->getMark(mark) > 0)
+                    if (mark.startsWith("&" + skill->objectName()) && mark.endsWith("_num"))
                         setPlayerMark(player, mark, 0);
                 }
             }
@@ -5671,12 +5662,13 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
        }
     }
     setPlayerProperty(player, "general", new_general);
-    player->setGender(player->getGeneral()->getGender());
-    setPlayerProperty(player,"kingdom",player->getGeneral()->getKingdom());
+	gen = player->getGeneral();
+    player->setGender(gen->getGender());
+    setPlayerProperty(player,"kingdom",gen->getKingdom());
     foreach(const Skill *skill, player->getVisibleSkillList())
         if (skill->isAttachedLordSkill())
             player->loseAttachLordSkill(skill->objectName());
-    foreach(const Skill *skill, player->getGeneral()->getSkillList()) {
+    foreach(const Skill *skill, gen->getSkillList()) {
         if (skill->isLordSkill() && !player->isLord()) continue;
         player->addSkill(skill->objectName());
     }
@@ -5685,12 +5677,13 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 
 void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general)
 {
-    if (player->getGeneral2() != NULL) {
-        foreach(const Skill *skill, player->getGeneral2()->getSkillList()) {
+    const General *gen = player->getGeneral2();
+    if (gen) {
+        foreach(const Skill *skill, gen->getSkillList()) {
             player->loseSkill(skill->objectName());
             if (skill->isChangeSkill()) {
                 foreach (QString mark, player->getMarkNames()) {
-                    if (mark.startsWith("&" + skill->objectName()) && mark.endsWith("_num") && player->getMark(mark) > 0)
+                    if (mark.startsWith("&" + skill->objectName()) && mark.endsWith("_num"))
                         setPlayerMark(player, mark, 0);
                 }
             }
@@ -5707,8 +5700,9 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
     foreach(const Skill *skill, player->getVisibleSkillList())
         if (skill->isAttachedLordSkill())
             player->loseAttachLordSkill(skill->objectName());
-    if (player->getGeneral2()) {
-        foreach(const Skill *skill, player->getGeneral2()->getSkillList()) {
+	gen = player->getGeneral2();
+    if (gen) {
+        foreach(const Skill *skill, gen->getSkillList()) {
             if (skill->isLordSkill() && !player->isLord()) continue;
             player->addSkill(skill->objectName());
         }
@@ -5767,7 +5761,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
                 log.arg = card->getSkillName();
                 log.from = player;
                 sendLog(log);
-                broadcastSkillInvoke(card->getSkillName());
+                broadcastSkillInvoke(log.arg);
             }
         }
 	}/*

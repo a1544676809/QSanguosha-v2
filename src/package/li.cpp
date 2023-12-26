@@ -85,73 +85,33 @@ void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
         room->returnToTopDrawPile(list);
         const Card *card = Sanguosha->getCard(list.first());
 
-        room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, true);
-
         LogMessage log;
         log.type = "$ViewDrawPile";
         log.from = source;
         log.card_str = card->toString();
         room->sendLog(log, source);
 
-        if (!source->canUse(card)) {
-            room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, false);
-            room->fillAG(list, source);
-            room->askForAG(source, list, true, "jinxiongzhi");
-            room->clearAG(source);
-            break;
-        } else {
+        if(source->canUse(card)) {
             if (card->targetFixed()) {
                 room->useCard(CardUseStruct(card, source, source), true);
             } else {
-                QList<ServerPlayer *> targets;
-                room->setPlayerMark(source, "jinxiongzhi_id-PlayClear", list.first() + 1);
-                if (room->askForUseCard(source, "@@jinxiongzhi!", "@jinxiongzhi:" + card->objectName())) {
-                    room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, false);
-                    foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (!p->hasFlag("jinxiongzhi_target")) continue;
-                        room->setPlayerFlag(p, "-jinxiongzhi_target");
-                        targets << p;
-                    }
-                } else {
-                    room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, false);
+                room->setPlayerMark(source, "jinxiongzhi_id-PlayClear", list.first());
+				room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, true);
+				const Card *use_card = room->askForUseCard(source, "@@jinxiongzhi!", "@jinxiongzhi:" + card->objectName());
+                room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, false);
+                if (!use_card) {
+					QList<ServerPlayer *> targets;
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
                         if (source->canUse(card, QList<ServerPlayer *>() << p))
                             targets << p;
                     }
+					if (targets.isEmpty()) break;
+					room->useCard(CardUseStruct(card, source, targets), true);
                 }
-                if (targets.isEmpty()) break;
-                room->useCard(CardUseStruct(card, source, targets), true);
             }
-        }
+        }else
+			break;
     }
-}
-
-JinXiongzhiUseCard::JinXiongzhiUseCard()
-{
-    m_skillName = "jinxiongzhi";
-    handling_method = Card::MethodUse;
-}
-
-bool JinXiongzhiUseCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    int id = Self->getMark("jinxiongzhi_id-PlayClear") - 1;
-    if (id < 0) return false;
-    const Card *card = Sanguosha->getCard(id);
-    return card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card);
-}
-
-bool JinXiongzhiUseCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
-{
-    int id = Self->getMark("jinxiongzhi_id-PlayClear") - 1;
-    if (id < 0) return false;
-    const Card *card = Sanguosha->getCard(id);
-    return card->targetsFeasible(targets, Self);
-}
-
-void JinXiongzhiUseCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    foreach (ServerPlayer *p, card_use.to)
-        room->setPlayerFlag(p, "jinxiongzhi_target");
 }
 
 class JinXiongzhi : public ViewAsSkill
@@ -173,20 +133,17 @@ public:
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
         if (Sanguosha->getCurrentCardUsePattern() == "@@jinxiongzhi!" && selected.isEmpty())
-            return to_select->getId() == Self->getMark("jinxiongzhi_id-PlayClear") - 1;
+            return to_select->getId() == Self->getMark("jinxiongzhi_id-PlayClear");
         return false;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (Sanguosha->getCurrentCardUsePattern() == "@@jinxiongzhi!" && cards.length() == 1) {
-            JinXiongzhiUseCard *c = new JinXiongzhiUseCard;
-            c->addSubcards(cards);
-            return c;
+        if (Sanguosha->getCurrentCardUsePattern() == "@@jinxiongzhi!") {
+            if (cards.isEmpty()) return NULL;
+            return cards.first();
         }
-        if (cards.isEmpty())
-            return new JinXiongzhiCard;
-        return NULL;
+        return new JinXiongzhiCard;
     }
 };
 
@@ -1155,7 +1112,6 @@ LiPackage::LiPackage()
 
     addMetaObject<JinYingshiCard>();
     addMetaObject<JinXiongzhiCard>();
-    addMetaObject<JinXiongzhiUseCard>();
     addMetaObject<JinQinglengCard>();
     addMetaObject<ChexuanCard>();
     addMetaObject<CaozhaoCard>();

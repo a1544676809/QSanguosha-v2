@@ -24,22 +24,15 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
 
 bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSpecificAssignee)
 {
-	if (!slash){
-		Card *c = new Slash(Card::NoSuit, 0);
-		c->setFlags("Global_SlashAvailabilityChecker");
-		c->deleteLater();
-		slash = c;
-	}
-	if (player->isCardLimited(slash, Card::MethodUse))
-        return false;
-
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
-        if (player->canSlashWithoutCrossbow(slash))
-            return true;
-
+		if (!slash){
+			Card *c = new Slash(Card::NoSuit, 0);
+			c->deleteLater();
+			slash = c;
+		}
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (used < 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
+            if (used < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
                 return true;
         }
 
@@ -47,7 +40,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
             QStringList assignee_list = player->property("extra_slash_specific_assignee").toString().split("+");
             if (!assignee_list.isEmpty()) {
                 foreach (const Player *p, player->getAliveSiblings()) {
-                    if (assignee_list.contains(p->objectName()) && player->canSlash(p, slash))
+                    if (assignee_list.contains(p->objectName()))
                         return true;
                 }
             }
@@ -59,7 +52,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
 
 bool Slash::isAvailable(const Player *player) const
 {
-    return IsAvailable(player, this) && BasicCard::isAvailable(player);
+    return BasicCard::isAvailable(player)&&IsAvailable(player, this);
 }
 
 QString Slash::getSubtype() const
@@ -235,12 +228,10 @@ bool Slash::IsSpecificAssignee(const Player *player, const Player *from, const C
 {
     if (from->hasFlag("slashTargetFix") && player->hasFlag("SlashAssignee"))
         return true;
-    else if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && !Slash::IsAvailable(from, slash, false)) {
-        QStringList assignee_list = from->property("extra_slash_specific_assignee").toString().split("+");
-        if (assignee_list.contains(player->objectName())) return true;
+    else if (!Slash::IsAvailable(from, slash, true)) {
         QStringList chixin_list = from->property("chixin").toString().split("+");
         if (from->hasSkill("chixin") && from->inMyAttackRange(player) && !chixin_list.contains(player->objectName())) return true;
-        if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && from->inMyAttackRange(player) && from != player) return true;
+        if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && from->inMyAttackRange(player)) return true;
     } else {
         const Slash *s = qobject_cast<const Slash *>(slash);
         if (s && s->hasSpecificAssignee(player))
@@ -259,10 +250,8 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
     if (Self->isProhibited(to_select, this)) return false;
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self, this)) {
 		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
-		
 		QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
 		if (assignee_list.contains(to_select->objectName())) slash_times += 1000;
-
 		if (Self->getSlashCount() > slash_times) return false;
     }
     int rangefix = 0;
@@ -887,15 +876,6 @@ Collateral::Collateral(Card::Suit suit, int number)
     setObjectName("collateral");
 }
 
-bool Collateral::isAvailable(const Player *player) const
-{
-    foreach (const Player *p, player->getAliveSiblings()) {
-        if (p->getWeapon())
-			return SingleTargetTrick::isAvailable(player);
-    }
-	return false;
-}
-
 bool Collateral::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
 {
     int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
@@ -1222,10 +1202,8 @@ void Disaster::onUse(Room *room, CardUseStruct &use) const
 
 bool Disaster::isAvailable(const Player *player) const
 {
-    if (player->containsTrick(objectName()) || !player->hasJudgeArea())
-        return false;
-
-    return !player->isProhibited(player, this) && DelayedTrick::isAvailable(player);
+    return player->hasJudgeArea()&&DelayedTrick::isAvailable(player)
+		&&!player->isProhibited(player,this)&&!player->containsTrick(objectName());
 }
 
 Lightning::Lightning(Suit suit, int number) :Disaster(suit, number)
