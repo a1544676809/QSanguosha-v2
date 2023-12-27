@@ -18,7 +18,7 @@ class ZhouxuanzCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE ZhouxuanzCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class ZaowangCard : public SkillCard
@@ -46,7 +46,7 @@ class YuqiCard : public SkillCard
 
 public:
     Q_INVOKABLE YuqiCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class HeqiaCard : public SkillCard
@@ -86,7 +86,7 @@ class JinhuiUseCard : public SkillCard
 
 public:
     Q_INVOKABLE JinhuiUseCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class JiqiaosyCard : public SkillCard
@@ -95,7 +95,7 @@ class JiqiaosyCard : public SkillCard
 
 public:
     Q_INVOKABLE JiqiaosyCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class XiongmangCard : public SkillCard
@@ -183,7 +183,7 @@ class XunliPutCard : public SkillCard
 
 public:
     Q_INVOKABLE XunliPutCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class XunliCard : public SkillCard

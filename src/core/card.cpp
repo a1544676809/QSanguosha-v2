@@ -751,7 +751,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
 	if (!used_cards.isEmpty()){
 		QList<CardsMoveStruct> moves;
-		if (card_use.card->getTypeId()>0) {
+		if (card_use.card->getTypeId()!=TypeSkill) {
 			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
 			if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
@@ -1017,7 +1017,7 @@ QString SkillCard::getSubtype() const
 
 Card::CardType SkillCard::getTypeId() const
 {
-    return Card::TypeSkill;
+    return TypeSkill;
 }
 
 QString SkillCard::toString(bool hidden) const

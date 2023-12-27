@@ -68,7 +68,7 @@ class SidaoCard : public SkillCard
 
 public:
     Q_INVOKABLE SidaoCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class JianjieCard : public SkillCard
@@ -171,7 +171,7 @@ class FenglveCard : public SkillCard
 
 public:
     Q_INVOKABLE FenglveCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MoushiCard : public SkillCard
@@ -200,7 +200,7 @@ class TenyearFenglveGiveCard : public SkillCard
 
 public:
     Q_INVOKABLE TenyearFenglveGiveCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class JixuCard : public SkillCard
@@ -229,7 +229,7 @@ class FangtongCard : public SkillCard
 
 public:
     Q_INVOKABLE FangtongCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class FenyueCard : public SkillCard
@@ -248,7 +248,7 @@ class SpKuizhuCard : public SkillCard
 
 public:
     Q_INVOKABLE SpKuizhuCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class ZhiyiCard : public SkillCard
@@ -468,7 +468,7 @@ class MubingCard : public SkillCard
 
 public:
     Q_INVOKABLE MubingCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class ZiquCard : public SkillCard
@@ -477,7 +477,7 @@ class ZiquCard : public SkillCard
 
 public:
     Q_INVOKABLE ZiquCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class SpMouzhuCard : public SkillCard

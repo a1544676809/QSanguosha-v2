@@ -577,7 +577,7 @@ YHZhushiCard::YHZhushiCard()
     handling_method = Card::MethodNone;
 }
 
-void YHZhushiCard::onUse(Room *, const CardUseStruct &) const
+void YHZhushiCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

@@ -1592,7 +1592,7 @@ MobileJieyueCard::MobileJieyueCard()
     handling_method = Card::MethodNone;
 }
 
-void MobileJieyueCard::onUse(Room *, const CardUseStruct &) const
+void MobileJieyueCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2661,7 +2661,7 @@ MobileMiejiDiscardCard::MobileMiejiDiscardCard()
     m_skillName = "mobilemieji";
 }
 
-void MobileMiejiDiscardCard::onUse(Room *, const CardUseStruct &) const
+void MobileMiejiDiscardCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -3147,7 +3147,7 @@ MobileZongshihCard::MobileZongshihCard()
     target_fixed = true;
 }
 
-void MobileZongshihCard::onUse(Room *, const CardUseStruct &) const
+void MobileZongshihCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

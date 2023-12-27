@@ -692,7 +692,7 @@ public:
     mute = true;
 }
 
-void MobileRenYaohuCard::onUse(Room *, const CardUseStruct &) const
+void MobileRenYaohuCard::onUse(Room *, CardUseStruct &) const
 {
 }*/
 

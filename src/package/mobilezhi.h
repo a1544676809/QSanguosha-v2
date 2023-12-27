@@ -44,7 +44,7 @@ public:
     Q_INVOKABLE SecondMobileZhiZuiciMarkCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
-    void onUse(Room *, const CardUseStruct &card_use) const;
+    void onUse(Room *, CardUseStruct &card_use) const;
 };
 
 class MobileZhiDuojiCard : public SkillCard

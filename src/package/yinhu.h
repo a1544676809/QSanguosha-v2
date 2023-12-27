@@ -37,7 +37,7 @@ class YHZhushiCard : public SkillCard
 
 public:
     Q_INVOKABLE YHZhushiCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class YHBianzhanCard : public SkillCard

@@ -23,7 +23,7 @@ QianlongCard::QianlongCard()
     target_fixed = true;
 }
 
-void QianlongCard::onUse(Room *, const CardUseStruct &) const
+void QianlongCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2563,7 +2563,7 @@ SushouCard::SushouCard()
     target_fixed = true;
 }
 
-void SushouCard::onUse(Room *, const CardUseStruct &) const
+void SushouCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -4591,9 +4591,11 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardUsed) {
-            if (player->getMark("wanglie-PlayClear") != 1) return false;
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash")) return false;
+            if (use.card->getTypeId()<1) return false;
+			player->addMark("chongyi-PlayClear");
+			player->tag["chongyiCard"] = QVariant::fromValue(use.card);
+            if (!use.card->isKindOf("Slash")||player->getMark("chongyi-PlayClear")>1) return false;
 
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill(this)) continue;
@@ -4603,7 +4605,9 @@ public:
                 room->addPlayerMark(player, "chongyiSlash-PlayClear");
             }
         } else {
-            if (player->getMark("chongyiCardRecord-PlayClear") <= 0) return false;
+            const Card *c = player->tag["chongyiCard"].value<const Card*>();
+			if (!c||!c->isKindOf("Slash")) return false;
+			player->tag.remove("chongyiCard");
 
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill(this)) continue;
@@ -4628,8 +4632,7 @@ public:
     {
         if (from->getPhase() == Player::Play)
             return from->getMark("chongyiSlash-PlayClear");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -5163,7 +5166,7 @@ ShilieGetCard::ShilieGetCard()
     m_skillName = "shilie";
 }
 
-void ShilieGetCard::onUse(Room *, const CardUseStruct &) const
+void ShilieGetCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

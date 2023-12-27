@@ -161,7 +161,7 @@ JinYishiCard::JinYishiCard()
     handling_method = Card::MethodNone;
 }
 
-void JinYishiCard::onUse(Room *, const CardUseStruct &) const
+void JinYishiCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

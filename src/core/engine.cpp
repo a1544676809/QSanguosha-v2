@@ -1328,7 +1328,7 @@ QStringList Engine::getRandomLords() const
 
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
-	QStringList ban;
+	QStringList ban, general_names;
     QString mode = ServerInfo.GameMode;
 	if (mode == "03_1v2")
 		ban << Config.value("Banlist/Doudizhu").toStringList();
@@ -1342,7 +1342,6 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
 		ban << Config.value("Banlist/Basara").toStringList();
 	if (ServerInfo.EnableHegemony)
 		ban << Config.value("Banlist/Hegemony").toStringList();
-    QStringList general_names;
 	QHash<QString, const General *> Generals;
 	if (available) Generals = available_generals;
 	else Generals = generals;
@@ -1421,24 +1420,15 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     godLottery(general_set);
 
     all_generals = general_set.subtract(ban_set).toList();
-
-    // shuffle them
     qShuffle(all_generals);
+
+	QString general_names;
     QStringList general_list;
 	foreach (QString general_name, all_generals.mid(0, all_generals.length())) {
-		bool can = true;
-        QString translate_name = general_name.split("_").last();
-		foreach (QString gname, general_list) {
-			if (gname.endsWith(translate_name)){
-				can = false;
-				break;
-			}
-		}
-		if (can){
-			general_list << general_name;
-			if (general_list.length()>=count)
-				break;
-		}
+		if(general_names.contains(general_name.split("_").last())) continue;
+		general_list << general_name;
+		if (general_list.length()>=count) break;
+		general_names = general_list.join("|");
 	}
     return general_list;
 }

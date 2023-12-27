@@ -30,7 +30,7 @@ class MTWeiqieCard : public SkillCard
 public:
     Q_INVOKABLE MTWeiqieCard();
 
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MTZhilieCard : public SkillCard

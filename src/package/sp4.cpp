@@ -952,7 +952,7 @@ GuanxuChooseCard::GuanxuChooseCard()
     m_skillName = "guanxu";
 }
 
-void GuanxuChooseCard::onUse(Room *, const CardUseStruct &) const
+void GuanxuChooseCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -965,7 +965,7 @@ GuanxuDiscardCard::GuanxuDiscardCard()
     m_skillName = "guanxu";
 }
 
-void GuanxuDiscardCard::onUse(Room *, const CardUseStruct &) const
+void GuanxuDiscardCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

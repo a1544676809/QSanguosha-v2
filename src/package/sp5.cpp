@@ -23,7 +23,7 @@ ZhouxuanzCard::ZhouxuanzCard()
     handling_method = Card::MethodNone;
 }
 
-void ZhouxuanzCard::onUse(Room *, const CardUseStruct &) const
+void ZhouxuanzCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -737,7 +737,7 @@ YuqiCard::YuqiCard()
     will_throw = false;
 }
 
-void YuqiCard::onUse(Room *, const CardUseStruct &) const
+void YuqiCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2073,7 +2073,7 @@ JinhuiUseCard::JinhuiUseCard()
     mute = true;
 }
 
-void JinhuiUseCard::onUse(Room *, const CardUseStruct &) const
+void JinhuiUseCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2314,7 +2314,7 @@ JiqiaosyCard::JiqiaosyCard()
     mute = true;
 }
 
-void JiqiaosyCard::onUse(Room *, const CardUseStruct &) const
+void JiqiaosyCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -4340,7 +4340,7 @@ XunliPutCard::XunliPutCard()
     handling_method = Card::MethodNone;
 }
 
-void XunliPutCard::onUse(Room *, const CardUseStruct &) const
+void XunliPutCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

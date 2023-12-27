@@ -146,7 +146,6 @@ public:
             if (card && card->getTypeId() != Card::TypeSkill) {
                 player->addMark("jingce");
                 if (player->getPhase() == Player::Play) {
-                    room->setPlayerMark(player, "chongyiCardRecord-PlayClear", card->isKindOf("Slash") ? 1 : 0);
                     room->addPlayerMark(player, "zuojian_num-PlayClear");
                 }
             }

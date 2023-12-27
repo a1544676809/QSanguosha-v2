@@ -161,7 +161,7 @@ class PoxiDisCard : public SkillCard
 
 public:
     Q_INVOKABLE PoxiDisCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class JiwuCard : public SkillCard
@@ -218,7 +218,7 @@ class TuoyuCard : public SkillCard
 
 public:
     Q_INVOKABLE TuoyuCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 #endif

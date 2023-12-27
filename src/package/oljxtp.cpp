@@ -1678,7 +1678,7 @@ SecondOLHanzhanCard::SecondOLHanzhanCard()
     target_fixed = true;
 }
 
-void SecondOLHanzhanCard::onUse(Room *, const CardUseStruct &) const
+void SecondOLHanzhanCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

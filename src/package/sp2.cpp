@@ -1047,7 +1047,7 @@ SidaoCard::SidaoCard()
     handling_method = Card::MethodUse;
 }
 
-void SidaoCard::onUse(Room *, const CardUseStruct &) const
+void SidaoCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2480,7 +2480,7 @@ FenglveCard::FenglveCard()
     handling_method = Card::MethodNone;
 }
 
-void FenglveCard::onUse(Room *, const CardUseStruct &) const
+void FenglveCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -2808,7 +2808,7 @@ TenyearFenglveGiveCard::TenyearFenglveGiveCard()
     target_fixed = true;
 }
 
-void TenyearFenglveGiveCard::onUse(Room *, const CardUseStruct &) const
+void TenyearFenglveGiveCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -3227,7 +3227,7 @@ FangtongCard::FangtongCard()
     handling_method = Card::MethodNone;
 }
 
-void FangtongCard::onUse(Room *, const CardUseStruct &) const
+void FangtongCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -3647,7 +3647,7 @@ SpKuizhuCard::SpKuizhuCard()
     handling_method = Card::MethodNone;
 }
 
-void SpKuizhuCard::onUse(Room *, const CardUseStruct &) const
+void SpKuizhuCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -7231,7 +7231,7 @@ MubingCard::MubingCard()
     will_throw = false;
 }
 
-void MubingCard::onUse(Room *, const CardUseStruct &) const
+void MubingCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -7382,7 +7382,7 @@ ZiquCard::ZiquCard()
     handling_method = Card::MethodNone;
 }
 
-void ZiquCard::onUse(Room *, const CardUseStruct &) const
+void ZiquCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

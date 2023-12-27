@@ -1993,7 +1993,7 @@ MidaoCard::MidaoCard()
     handling_method = Card::MethodNone;
 }
 
-void MidaoCard::onUse(Room *, const CardUseStruct &card_use) const
+void MidaoCard::onUse(Room *, CardUseStruct &card_use) const
 {
     card_use.from->tag["midao"] = subcards.first();
 }

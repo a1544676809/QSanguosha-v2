@@ -19,7 +19,7 @@ class QianlongCard : public SkillCard
 
 public:
     Q_INVOKABLE QianlongCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class XiaowuCard : public SkillCard
@@ -89,7 +89,7 @@ class SushouCard : public SkillCard
 
 public:
     Q_INVOKABLE SushouCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class SuizhengCard : public SkillCard
@@ -190,7 +190,7 @@ class ShilieGetCard : public SkillCard
 
 public:
     Q_INVOKABLE ShilieGetCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class AnliaoCard : public SkillCard

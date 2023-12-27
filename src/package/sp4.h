@@ -85,7 +85,7 @@ class GuanxuChooseCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE GuanxuChooseCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class GuanxuDiscardCard : public SkillCard
@@ -93,7 +93,7 @@ class GuanxuDiscardCard : public SkillCard
     Q_OBJECT
 public:
     Q_INVOKABLE GuanxuDiscardCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class TenyearJiezhenCard : public SkillCard

@@ -144,7 +144,7 @@ class MidaoCard : public SkillCard
 public:
     Q_INVOKABLE MidaoCard();
 
-    void onUse(Room *, const CardUseStruct &card_use) const;
+    void onUse(Room *, CardUseStruct &card_use) const;
 };
 
 class OlRendeCard : public SkillCard

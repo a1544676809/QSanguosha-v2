@@ -2278,7 +2278,7 @@ JijingCard::JijingCard()
     target_fixed = true;
 }
 
-void JijingCard::onUse(Room *, const CardUseStruct &) const
+void JijingCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -3417,8 +3417,8 @@ void ShoufuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 
 ShoufuPutCard::ShoufuPutCard()
 {
-    will_throw = false;
     mute = true;
+    will_throw = false;
     handling_method = Card::MethodNone;
     m_skillName = "shoufu";
 }
@@ -3428,9 +3428,9 @@ bool ShoufuPutCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && to_select->getPile("sflu").isEmpty();
 }
 
-void ShoufuPutCard::onUse(Room *, const CardUseStruct &card_use) const
+void ShoufuPutCard::onUse(Room *, CardUseStruct &card_use) const
 {
-    card_use.to.first()->addToPile("sflu", getSubcards());
+    card_use.to.first()->addToPile("sflu", this);
 }
 
 class ShoufuVS : public ViewAsSkill
@@ -3457,7 +3457,7 @@ public:
         } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
             if (cards.length() != 1) return NULL;
             ShoufuPutCard *c = new ShoufuPutCard;
-            c->addSubcard(cards.first());
+            c->addSubcards(cards);
             return c;
         }
         return NULL;
@@ -6355,7 +6355,7 @@ XingzuoCard::XingzuoCard()
     handling_method = Card::MethodNone;
 }
 
-void XingzuoCard::onUse(Room *, const CardUseStruct &) const
+void XingzuoCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

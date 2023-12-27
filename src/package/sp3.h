@@ -118,7 +118,7 @@ class JijingCard : public SkillCard
 
 public:
     Q_INVOKABLE JijingCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class DaojiCard : public SkillCard
@@ -180,7 +180,7 @@ class ShoufuPutCard : public SkillCard
 public:
     Q_INVOKABLE ShoufuPutCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onUse(Room *, const CardUseStruct &card_use) const;
+    void onUse(Room *, CardUseStruct &card_use) const;
 };
 
 class TenyearSongciCard : public SkillCard
@@ -337,7 +337,7 @@ class XingzuoCard : public SkillCard
 
 public:
     Q_INVOKABLE XingzuoCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MiaoxianCard : public SkillCard

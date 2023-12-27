@@ -52,7 +52,7 @@ public:
     Q_OBJECT
 public:
     Q_INVOKABLE MobileRenYaohuCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };*/
 
 #endif

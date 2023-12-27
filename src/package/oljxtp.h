@@ -73,7 +73,7 @@ class SecondOLHanzhanCard : public SkillCard
 
 public:
     Q_INVOKABLE SecondOLHanzhanCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class OLWulieCard : public SkillCard

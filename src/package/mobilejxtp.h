@@ -108,7 +108,7 @@ class MobileJieyueCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileJieyueCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MobileAnxuCard : public SkillCard
@@ -176,7 +176,7 @@ class MobileMiejiDiscardCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileMiejiDiscardCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MobileXianzhenCard : public SkillCard
@@ -205,7 +205,7 @@ class MobileZongshihCard : public SkillCard
 
 public:
     Q_INVOKABLE MobileZongshihCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MobileDingpinCard : public SkillCard

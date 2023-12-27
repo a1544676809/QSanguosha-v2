@@ -690,7 +690,7 @@ MTWeiqieCard::MTWeiqieCard()
     handling_method = Card::MethodNone;
 }
 
-void MTWeiqieCard::onUse(Room *, const CardUseStruct &) const
+void MTWeiqieCard::onUse(Room *, CardUseStruct &) const
 {
 }
 

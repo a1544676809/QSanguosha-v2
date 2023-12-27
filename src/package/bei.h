@@ -19,7 +19,7 @@ class JinYishiCard : public SkillCard
 
 public:
     Q_INVOKABLE JinYishiCard();
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class JinShiduCard : public SkillCard

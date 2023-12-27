@@ -319,7 +319,7 @@ bool SecondMobileZhiZuiciMarkCard::targetsFeasible(const QList<const Player *> &
     return targets.length() == 2;
 }
 
-void SecondMobileZhiZuiciMarkCard::onUse(Room *, const CardUseStruct &card_use) const
+void SecondMobileZhiZuiciMarkCard::onUse(Room *, CardUseStruct &card_use) const
 {
     if (card_use.to.length() != 2 || card_use.to.first()->getMark("&mobilezhifu") <= 0) return;
     card_use.to.first()->loseMark("&mobilezhifu");

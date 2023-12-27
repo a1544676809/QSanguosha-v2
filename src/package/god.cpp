@@ -2565,7 +2565,7 @@ PoxiDisCard::PoxiDisCard()
     m_skillName = "poxi";
 }
 
-void PoxiDisCard::onUse(Room *, const CardUseStruct &) const
+void PoxiDisCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
@@ -4034,10 +4034,9 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return place == Player::PlaceHand && to_select->isKindOf("TrickCard") &&
-                !to_select->isKindOf("SingleTargetTrick") && !to_select->isKindOf("DelayedTrick");
+        Player::Place place = Sanguosha->currentRoom()->getCardPlace(to_select->getId());
+        return place == Player::PlaceHand && to_select->isKindOf("TrickCard")
+		&& !to_select->isKindOf("SingleTargetTrick") && !to_select->isKindOf("DelayedTrick");
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -4062,16 +4061,14 @@ public:
     {
         if (from->hasSkill("xunshi") && card->getSuit()>5)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (from->hasSkill("xunshi") && card->getSuit()>5)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4142,7 +4139,7 @@ TuoyuCard::TuoyuCard()
     handling_method = Card::MethodNone;
 }
 
-void TuoyuCard::onUse(Room *, const CardUseStruct &) const
+void TuoyuCard::onUse(Room *, CardUseStruct &) const
 {
 }
 
