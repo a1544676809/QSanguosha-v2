@@ -125,7 +125,7 @@ function SmartAI:useCardAnaleptic(card,use)
 		if #cs<1 then return end
 		local tm = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card)
 		for i,d in ipairs(cs)do
-			if #cs-i>tm then continue end
+			if #cs-i>tm then return end
 			for _,to in sgs.qlist(d.to)do
 				if self:isFriend(to)
 				or to:hasSkill("zhenlie")
@@ -154,7 +154,7 @@ function SmartAI:useCardAnaleptic(card,use)
 	then
 		for _,c in ipairs(self.toUse)do
 			if c:isKindOf("Slash")
-			or c:isKindOf("SkillCard") and c:toString():match("slash")
+			or c:toString():match("slash")
 			then use.card = card break end
 		end
 	end
@@ -403,7 +403,7 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 	if card and the_enemy
 	then
 		for _,c in sgs.list(self:getCards("Slash"))do
-			if not (c:isKindOf("NatureSlash") or self:slashProhibit(c,the_enemy,source)) then return end
+			if not(c:isKindOf("NatureSlash") or self:slashProhibit(c,the_enemy,source)) then return end
 		end
 	end
 	return e_num>0 and e_num>=f_num and good>bad

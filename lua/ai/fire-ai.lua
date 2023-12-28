@@ -60,13 +60,10 @@ sgs.ai_skill_use_func.QuhuCard = function(card,use,self)
 		end
 	end
 end
-local quhu_filter = function(self,player,carduse)
-	if carduse.card:isKindOf("QuhuCard") then
-		sgs.ai_quhu_effect = true
-	end
-end
 
-table.insert(sgs.ai_choicemade_filter.cardUsed,quhu_filter)
+sgs.ai_choicemade_filter.QuhuCard = function(self,player,carduse)
+	sgs.ai_quhu_effect = true
+end
 
 sgs.ai_cardneed.quhu = sgs.ai_cardneed.bignumber
 sgs.ai_skill_playerchosen.quhu = sgs.ai_skill_playerchosen.damage

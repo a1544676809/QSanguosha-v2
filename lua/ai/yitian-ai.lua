@@ -419,8 +419,6 @@ end
 sgs.ai_playerchosen_intention.lianli = -10
 sgs.ai_card_intention.LianliCard = -80
 
-table.insert(sgs.ai_global_flags,"lianlisource")
-
 sgs.ai_skill_invoke["lianli_jink"] = function(self,data)
 	local tied
 	for _,player in sgs.qlist(self.room:getOtherPlayers(self.player))do
@@ -499,13 +497,9 @@ sgs.ai_skill_use_func.LianliSlashCard = function(card,use,self)
 	end
 end
 
-local lianli_slash_filter = function(self,player,carduse)
-	if carduse.card:isKindOf("LianliSlashCard") then
-		sgs.lianlislash = false
-	end
+sgs.ai_choicemade_filter.LianliSlashCard = function(self,player,carduse)
+	sgs.lianlislash = false
 end
-
-table.insert(sgs.ai_choicemade_filter.cardUsed,lianli_slash_filter)
 
 sgs.ai_choicemade_filter.cardResponded["@lianli-slash"] = function(self,player,promptlist)
 	if promptlist[#promptlist]~="_nil_" then

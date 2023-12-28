@@ -2,7 +2,7 @@ sgs.ai_chat = {}
 
 function AIChat(p)
 	if p and p:getState()~="robot" then return end
-	return sgs.delay>0 and sgs.AIChat
+	return sgs.delay>0 and sgs.AIHumanized--sgs.AIChat
 end
 
 sgs.ai_event_callback[sgs.Death].stupid_lord=function(self,player,data)
@@ -572,17 +572,15 @@ end
 
 sgs.ai_event_callback[sgs.DrawInitialCards].screen = function(self,player,data)
 	local sn = player:screenName()
-	if sn:match("QsgsAI")
+	if sn:match("神小杀")
 	and AIChat(player)
 	then
-		sn = sn:split(":")
-		sn[1] = sgs.Sanguosha:translate(sn[1])
 		local speaks = {
-			sn[1]..sn[2].."号准备就绪",
-			sn[1]..sn[2].."号随时可以开始",
-			sn[2].."号程序加载完成",
-			sn[2].."号准备好了",
-			sn[1]..sn[2].."号进入游戏成功"
+			sn.."准备就绪",
+			sn.."随时可以开始",
+			sn.."程序加载完成",
+			sn.."准备好了",
+			sn.."进入游戏成功"
 		}
 		player:speak(speaks[math.random(1,#speaks)])
 	end

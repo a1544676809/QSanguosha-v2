@@ -150,14 +150,16 @@ sgs.ai_skill_askforyiji.huying = function(self,card_ids)
 end
 
 function SmartAI:useCardGodNihilo(card, use)
-	local xiahou = self.room:findPlayerBySkillName("yanyu")
-	if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2") > 0 then return end
-	use.card = card
-	if use.to then
-		use.to:append(self.player)
-		for _,p in sgs.list(self.friends_noself)do
-			if CanToCard(card,self.player,p,use.to)
-			then use.to:append(p) end
+	if CanToCard(card,self.player,self.player) then
+		local xiahou = self.room:findPlayerBySkillName("yanyu")
+		if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2") > 0 then return end
+		use.card = card
+		if use.to then
+			use.to:append(self.player)
+			for _,p in sgs.list(self.friends_noself)do
+				if CanToCard(card,self.player,p,use.to)
+				then use.to:append(p) end
+			end
 		end
 	end
 end

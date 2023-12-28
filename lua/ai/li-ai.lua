@@ -37,19 +37,16 @@ end
 sgs.ai_use_priority.JinXiongzhiCard = 0
 
 sgs.ai_skill_use["@@jinxiongzhi!"] = function(self,prompt,method)
-	local id = self.player:getMark("jinxiongzhi_id-PlayClear")-1
-    if id<0 then return "." end
+	local id = self.player:getMark("jinxiongzhi_id-PlayClear")
     local card = sgs.Sanguosha:getCard(id)
-	if not self.player:canUse(card) then return "." end
 	local dummy = self:aiUseCard(card)
-	if dummy.card
-	and dummy.to
+	if dummy.card and dummy.to
 	then
 		local tos = {}
 		for _,p in sgs.qlist(dummy.to)do
 			table.insert(tos,p:objectName())
 		end
-		return "@JinXiongzhiUseCard="..id.."->"..table.concat(tos,"+")
+		return id.."->"..table.concat(tos,"+")
 	end
 	return "."
 end

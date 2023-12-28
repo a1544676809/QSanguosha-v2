@@ -45,6 +45,8 @@
 "tableBgshu": "image/system/backdrop/shu.jpg",
 "tableBgwu" : "image/system/backdrop/wu.jpg",
 "tableBgqun": "image/system/backdrop/qun.jpg",
+"tableBgjin": "image/system/backdrop/jin.jpg",
+"tableBggod": "image/system/backdrop/god.jpg",
 "magatamas0": "image/fullskin/system/magatamas/0.png",
 "magatamas1": "image/fullskin/system/magatamas/1.png",
 "magatamas2": "image/fullskin/system/magatamas/2.png",
@@ -201,7 +203,7 @@
 
 // 0: Default skin
 "heroSkinContainerGeneralIcon-default-0": ["image/fullskin/generals/full/%1.jpg", [55, 0, 155, 292]],
-"heroSkinContainerGeneralIcon-default": ["image/heroskin/fullskin/generals/full/%1_%2.jpg", [45, 0, 155, 292]],
+"heroSkinContainerGeneralIcon-default": ["image/heroskin/fullskin/generals/full/%1_%2.png", [45, 0, 155, 292]],
 
 "heroSkinContainerGeneralIcon-erzhang-0": ["image/fullskin/generals/full/erzhang.png", [52, 0, 170, 292]],
 "heroSkinContainerGeneralIcon-erzhang": ["image/heroskin/fullskin/generals/full/erzhang_%1.png", [52, 0, 170, 292]],
@@ -240,7 +242,7 @@
 "photoEquip-jueying": "image/fullskin/small-equips/defensivehorse.png",
 "photoEquip-hualiu": "image/fullskin/small-equips/defensivehorse.png",
 "photoEquip-zhuahuangfeidian": "image/fullskin/small-equips/defensivehorse.png",
-"dashboardEquip-default": "image/equips/%1.png",
+"dashboardEquip-default": "image/equips/%1.jpg",
 
 // kingdoms
 "kingdomColorMask-default": "image/fullskin/kingdom/frame/%1.png",

@@ -35,10 +35,9 @@ cihuai_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_invoke.kunfen = function(self,data)
-	if not self:isWeak() and (self.player:getHp()>2 or (self:getCardsNum("Peach")>0 and self.player:getHp()>1)) then
+	if not self:isWeak() and (self:getCardsNum("Peach")+self.player:getHp()>1 or hasZhaxiangEffect(self.player)) then
 		return true
 	end
-return false
 end
 
 local chixin_skill={}

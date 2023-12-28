@@ -598,8 +598,6 @@ function sgs.ai_cardneed.tianxiang(to,card,self)
 end
 
 
-table.insert(sgs.ai_global_flags,"questioner")
-
 sgs.ai_skill_choice.guhuo = function(self,choices)
 	local yuji = self.room:findPlayerBySkillName("guhuo")
 	if not self:isEnemy(yuji) then return "noquestion" end

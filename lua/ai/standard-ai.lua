@@ -11,8 +11,6 @@ sgs.ai_skill_choice.jianxiong = function(self,choices,data)
 	return "obtain"
 end
 
-table.insert(sgs.ai_global_flags,"hujiasource")
-
 sgs.ai_skill_invoke.hujia = function(self,data)
 	local asked = data:toStringList()
 	local prompt = asked[2]
@@ -891,17 +889,9 @@ sgs.ai_use_revises.rende = function(self,card,use)
 	end
 end
 
-table.insert(sgs.ai_global_flags,"jijiangsource")
-local jijiang_filter = function(self,player,carduse)
-	if not carduse then self.room:writeToConsole(debug.traceback()) end
-	if carduse.card:isKindOf("JijiangCard") then
-		sgs.jijiangsource = player
-	else
-		sgs.jijiangsource = nil
-	end
+sgs.ai_choicemade_filter.JijiangCard = function(self,player,carduse)
+	sgs.jijiangsource = player
 end
-
-table.insert(sgs.ai_choicemade_filter.cardUsed,jijiang_filter)
 
 sgs.ai_skill_invoke.jijiang = function(self,data)
 	if not self.player:isLord() then return end

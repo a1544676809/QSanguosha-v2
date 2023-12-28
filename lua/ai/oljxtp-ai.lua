@@ -1,15 +1,7 @@
 --激将
-table.insert(sgs.ai_global_flags,"oljijiangsource")
-local jijiang_filter = function(self,player,carduse)
-	if not carduse then self.room:writeToConsole(debug.traceback()) end
-	if carduse.card:isKindOf("OLJijiangCard") then
-		sgs.oljijiangsource = player
-	else
-		sgs.oljijiangsource = nil
-	end
+sgs.ai_choicemade_filter.OLJijiangCard = function(self,player,carduse)
+	sgs.oljijiangsource = player
 end
-
-table.insert(sgs.ai_choicemade_filter.cardUsed,jijiang_filter)
 
 sgs.ai_skill_invoke.jijiang = function(self,data)
 	if not self.player:isLord() then return end
@@ -64,10 +56,7 @@ end
 
 sgs.ai_skill_use_func.OLJijiangCard = function(card,use,self)
 	self:sort(self.enemies,"defenseSlash")
-
-	if not sgs.oljijiangtarget then table.insert(sgs.ai_global_flags,"oljijiangtarget") end
 	sgs.oljijiangtarget = {}
-
 	local dummy_use = { isDummy = true }
 	dummy_use.to = sgs.SPlayerList()
 	if self.player:hasFlag("slashTargetFix") then

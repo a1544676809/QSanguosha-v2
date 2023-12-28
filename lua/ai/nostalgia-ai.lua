@@ -481,13 +481,9 @@ end
 sgs.ai_use_value.NosLijianCard = sgs.ai_use_value.LijianCard
 sgs.ai_use_priority.NosLijianCard = sgs.ai_use_priority.LijianCard
 
-noslijian_filter = function(self,player,carduse)
-	if carduse.card:isKindOf("NosLijianCard") then
-		sgs.ai_lijian_effect = true
-	end
+sgs.ai_choicemade_filter.NosLijianCard = function(self,player,carduse)
+	sgs.ai_lijian_effect = true
 end
-
-table.insert(sgs.ai_choicemade_filter.cardUsed,noslijian_filter)
 
 sgs.ai_card_intention.NosLijianCard = sgs.ai_card_intention.LijianCard
 
@@ -745,6 +741,8 @@ sgs.ai_choicemade_filter.skillChoice.nosguhuo = function(self,player,promptlist)
 				return
 			end
 		end
+	else
+		sgs.questioner = nil
 	end
 end
 

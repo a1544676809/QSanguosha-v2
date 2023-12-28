@@ -5,30 +5,14 @@ package.path = package.path .. ";./lua/lib/?.lua"
 dofile "lua/utilities.lua"
 dofile "lua/sgs_ex.lua"
 
-function load_translation(file)
-	local t = dofile(file)
-	if type(t) ~= "table" then
-		error(("file %s is should return a table!"):format(file))
-	end
-	sgs.LoadTranslationTable(t)
-end
+dofile "extensions/addFunction.lua"
 
-function load_translations()
-	local lang = sgs.GetConfig("Language", "zh_CN")
-	for _, dir in ipairs({ "", "Audio", "Package" }) do
-		local lang_dir = "lang/" .. lang .. "/" .. dir
-		for _, file in ipairs(sgs.GetFileNames(lang_dir)) do
-			load_translation(("%s/%s"):format(lang_dir, file))
-		end
-	end
-end
-
-function load_extensions()
+if not sgs.GetConfig("DisableLua", false) then
 	local package_names = {}
 	for _, script in ipairs(sgs.GetFileNames("extensions")) do
 		if script:match(".+%.lua$") and not script:match("addFunction") then
 			local loaded = require("extensions." .. script:sub(script:find("%w+")))
-			if loaded and type(loaded) == "table" and loaded.hidden ~= true then -- need to consider the compatibility of 'module'
+			if type(loaded) == "table" and loaded.hidden ~= true then -- need to consider the compatibility of 'module'
 				if #loaded > 0 then
 					for _, extension in ipairs(loaded) do
 						if type(extension) == "userdata" and extension:inherits("Package") then
@@ -49,26 +33,19 @@ function load_extensions()
 	sgs.SetConfig("LuaPackages", table.concat(package_names, "+"))
 end
 
-dofile "extensions/addFunction.lua"
-
-if not sgs.GetConfig("DisableLua", false) then
-	load_extensions()
-end
-
-bossModeExpMult = function(level)
+local bossModeExpMult = function(level)
 	return math.floor(math.log(level) / math.log(2)) + 1
 end
 
 BossModeExperience = sgs.CreateTriggerSkill {
 	name = "#bossModeExperience",
-	events = { sgs.PreCardUsed, sgs.CardResponded, sgs.CardsMoveOneTime, sgs.PreDamageDone,
-				sgs.HpLost, sgs.GameOverJudge },
+	events = {sgs.PreCardUsed, sgs.CardResponded, sgs.CardsMoveOneTime,
+	sgs.PreDamageDone, sgs.HpLost, sgs.GameOverJudge},
 	global = true,
 	priority = 15,
 	can_trigger = function(self, target)
 		if target == nil then return false end
-		local room = target:getRoom()
-		return room:getMode() == "04_boss" and sgs.GetConfig("BossModeExp", false)
+		return target:getRoom():getMode() == "04_boss" and sgs.GetConfig("BossModeExp", false)
 	end,
 	on_trigger = function(self, triggerEvent, player, data)
 		local room = player:getRoom()
@@ -134,11 +111,9 @@ BossModeMaxCards = sgs.CreateMaxCardsSkill {
 	name = "#bossMaxCards",
 	fixed_func = function(self, target)
 		if target:isLord() and target:getMark("BossMode_Boss") == 1
-			and (target:getGeneralName() == "sujiang" or target:getGeneralName() == "sujiangf") then
-			return 20
-		else
-			return -1
-		end
+		and (target:getGeneralName() == "sujiang" or target:getGeneralName() == "sujiangf")
+		then return 20 end
+		return -1
 	end
 }
 
@@ -147,9 +122,20 @@ if not sgs.Sanguosha:getSkill("#bossModeExperience") then skillList:append(BossM
 if not sgs.Sanguosha:getSkill("#bossMaxCards") then skillList:append(BossModeMaxCards) end
 if not skillList:isEmpty() then sgs.Sanguosha:addSkills(skillList) end
 
-local done_loading = sgs.Sanguosha:property("DoneLoading"):toBool()
-if not done_loading then
-	load_translations()
-	done_loading = sgs.QVariant(true)
-	sgs.Sanguosha:setProperty("DoneLoading", done_loading)
+if not sgs.Sanguosha:property("DoneLoading"):toBool() then
+	function load_translation(file)
+		local t = dofile(file)
+		if type(t) ~= "table" then
+			error(("file %s is should return a table!"):format(file))
+		end
+		sgs.LoadTranslationTable(t)
+	end
+	local lang = sgs.GetConfig("Language", "zh_CN")
+	for _, dir in ipairs({ "", "Audio", "Package" }) do
+		local lang_dir = "lang/" .. lang .. "/" .. dir
+		for _, file in ipairs(sgs.GetFileNames(lang_dir)) do
+			load_translation(("%s/%s"):format(lang_dir, file))
+		end
+	end
+	sgs.Sanguosha:setProperty("DoneLoading", sgs.QVariant(true))
 end
