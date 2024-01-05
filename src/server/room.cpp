@@ -786,10 +786,8 @@ void Room::acquireOneTurnSkills(ServerPlayer *player, const QString &skill_name,
 
 void Room::acquireNextTurnSkills(ServerPlayer *player,const QString &skill_name, const QStringList &skill_names)
 {
-    QStringList skilllist = player->property("NextTurnSkill").toStringList();
-    QStringList get;
-    QString string = "NextTurnSkill_";
-    QString st = string + skill_name;
+    QStringList get, skilllist = player->property("NextTurnSkill").toStringList();
+    QString st = "NextTurnSkill_" + skill_name;
 
     if (skilllist.contains(skill_name)) {
         QStringList list = player->property(st.toStdString().c_str()).toStringList();
@@ -1392,10 +1390,9 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         handcard_visible = true;
 
     if (handcard_visible && !who->isKongcheng()) {
-        QList<int> handcards = who->handCards();
         JsonArray arg;
         arg << who->objectName();
-        arg << JsonUtils::toJsonArray(handcards);
+        arg << JsonUtils::toJsonArray(who->handCards());
         doNotify(player, S_COMMAND_SET_KNOWN_CARDS, arg);
     }
     int card_id = -1;
@@ -1434,23 +1431,20 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 			if (JsonUtils::isNumber(clientReply))
 				card_id = clientReply.toInt();
 		}
-        if (card_id == Card::S_UNKNOWN_CARD_ID)
-            card_id = who->getRandomHandCardId();
 		if (card_id<0){
-			if (can_cancel){
-                QVariant madeData = QVariant::fromValue(QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(-1).arg(player->objectName()).arg(who->objectName()));
-                thread->trigger(ChoiceMade, this, player, madeData);
-                return -1;
-			}else{
+			if (can_cancel) card_id = -1;
+			else if(card_id==Card::S_UNKNOWN_CARD_ID&&!who->isKongcheng())
+				card_id = who->getRandomHandCardId();
+			else{
                 QList<const Card *> cards = who->getCards(flags);
                 if (method == Card::MethodDiscard) {
-                    foreach (const Card *card, cards) {
-                        if (!player->canDiscard(who, card->getEffectiveId()) || disabled_ids.contains(card->getEffectiveId()))
-                            cards.removeOne(card);
+                    foreach (const Card *c, cards) {
+                        if (!player->canDiscard(who, c->getId()) || disabled_ids.contains(c->getId()))
+                            cards.removeOne(c);
                     }
                 }
-                Q_ASSERT(!cards.isEmpty());
-                card_id = cards.at(qrand() % cards.length())->getId();
+                if(!cards.isEmpty())
+					card_id = cards.at(qrand() % cards.length())->getId();
 			}
 		}
     }
@@ -2176,21 +2170,18 @@ void Room::clearCardFlag(const Card *card, ServerPlayer *who)
 {
     card->clearFlags();
 
-    if (!card->isVirtualCard())
-        clearCardFlag(card->getId(), who);
+    if (!card->isVirtualCard()){
+		JsonArray arg;
+		arg << card->getId();
+		arg << ".";
+		if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
+		else doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
+	}
 }
 
 void Room::clearCardFlag(int card_id, ServerPlayer *who)
 {
-    Sanguosha->getCard(card_id)->clearFlags();
-
-    JsonArray arg;
-    arg << card_id;
-    arg << ".";
-    if (who)
-        doNotify(who, S_COMMAND_CARD_FLAG, arg);
-    else
-        doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
+	clearCardFlag(Sanguosha->getCard(card_id),who);
 }
 
 void Room::setCardTip(int card_id, const QString &tip)
@@ -2305,8 +2296,10 @@ void Room::swapPile()
     doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
 
     qShuffle(*m_drawPile);
-    foreach(int card_id, *m_drawPile)
+    foreach(int card_id, *m_drawPile){
         setCardMapping(card_id, NULL, Player::DrawPile);
+		Sanguosha->getCard(card_id)->setFlags("-visible");
+	}
 
     foreach (ServerPlayer *p, getAllPlayers())
         thread->trigger(SwappedPile, this, p, data);
@@ -5393,6 +5386,7 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
             resetCard(cardId);
             broadcastResetCard(m_players, cardId);
         }
+		clearCardFlag(cardId);
     }
 }
 
@@ -5444,21 +5438,6 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 			}
             moves[i].open = forceVisible || visibles || moves[i].isRelevant(player)
                 // forceVisible will override cards to be visible
-                || moves[i].to_place == Player::PlaceEquip
-                || moves[i].from_place == Player::PlaceEquip
-                || moves[i].to_place == Player::PlaceDelayedTrick
-                || moves[i].from_place == Player::PlaceDelayedTrick
-                // only cards moved to hand/special can be invisible
-                || moves[i].to_place == Player::DiscardPile
-                || moves[i].from_place == Player::DiscardPile
-                // any card from/to discard pile should be visible
-                //|| moves[i].to_place == Player::PlaceTable
-                //|| moves[i].from_place == Player::PlaceTable
-                // any card from/to place table should be visible
-                || (moves[i].to_place == Player::PlaceSpecial && moves[i].to->pileOpen(moves[i].to_pile_name, player->objectName()))
-                || (moves[i].to_place == Player::PlaceHand && player->canSeeHandcard(moves[i].to))
-                || (moves[i].from_place == Player::PlaceHand && player->canSeeHandcard(moves[i].from))
-                // pile open to specific players
                 || player->hasFlag("Global_GongxinOperator");
             // the player put someone's cards to the drawpile
             arg << moves[i].toVariant();

@@ -349,9 +349,21 @@ struct CardsMoveStruct {
     QStringList last_hand_suits;
     inline bool isRelevant(const Player *player)
     {
-		return (to == player && to_place != Player::PlaceSpecial)
-		|| (from == player && (from_place != Player::PlaceSpecial || from->pileOpen(from_pile_name, from->objectName())));
-    }
+		if(player == to)
+			return to_place != Player::PlaceSpecial || to->pileOpen(to_pile_name, to->objectName());
+		if(player == from)
+			return from_place != Player::PlaceSpecial || from->pileOpen(from_pile_name, from->objectName());
+		return to_place == Player::PlaceEquip || from_place == Player::PlaceEquip
+		|| to_place == Player::PlaceDelayedTrick || from_place == Player::PlaceDelayedTrick
+		// only cards moved to hand/special can be invisible
+		|| to_place == Player::DiscardPile || from_place == Player::DiscardPile
+		// any card from/to discard pile should be visible
+		//|| to_place == Player::PlaceTable || from_place == Player::PlaceTable
+		// any card from/to place table should be visible
+		|| (to_place == Player::PlaceHand && player->canSeeHandcard(to))
+		|| (from_place == Player::PlaceHand && player->canSeeHandcard(from));
+		// pile open to specific players
+	}
 };
 
 struct DyingStruct {

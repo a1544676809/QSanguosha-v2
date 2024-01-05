@@ -122,7 +122,20 @@ QWidget *PlayerCardDialog::createHandcardButton()
         button->setDescription(tr("This guy has %1 hand card(s)").arg(n));
         button->setEnabled(method != Card::MethodDiscard || Self->canDiscard(player, "h"));
         mapper.insert(button, -1);
-        connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+        connect(button, SIGNAL(clicked()), this, SLOT(emitId()));/*
+
+		QVBoxLayout *layout = new QVBoxLayout;
+		QGroupBox *area = new QGroupBox(tr("Handcard area"));
+		foreach (int id, player->handCard()) {
+			PlayerCardButton *button = new PlayerCardButton("手牌");
+			button->setIcon(QIcon("image/system/card-back.png"));
+			layout->addWidget(button);
+			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
+			mapper.insert(button, id);
+			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+		}
+		area->setLayout(layout);
+		return area;*/
     }
     return button;
 }
@@ -211,14 +224,13 @@ QWidget *PlayerCardDialog::createJudgingArea()
 {
     QVBoxLayout *layout = new QVBoxLayout;
     QGroupBox *area = new QGroupBox(tr("Judging Area"));
-    foreach (const Card *card, player->getJudgingArea()) {
-        const Card *real = Sanguosha->getEngineCard(card->getId());
+    foreach (int id, player->getJudgingAreaID()) {
+        const Card *real = Sanguosha->getEngineCard(id);
         PlayerCardButton *button = new PlayerCardButton(real->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(real->getSuit()));
         layout->addWidget(button);
-        button->setEnabled(!disabled_ids.contains(card->getId())
-            && (method != Card::MethodDiscard || Self->canDiscard(player, card->getId())));
-        mapper.insert(button, card->getId());
+        button->setEnabled(!disabled_ids.contains(id) && (method != Card::MethodDiscard || Self->canDiscard(player, id)));
+        mapper.insert(button, id);
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
     }
     if (layout->count() == 0) {

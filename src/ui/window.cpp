@@ -7,10 +7,10 @@ Window::Window(const QString &title, const QSizeF &size, const QString &path)
 {
     setFlags(ItemIsMovable);
 
-    if (!path.isEmpty())
-        bg = new QPixmap(path);
-    else
-        bg = size.width() > size.height() ? new QPixmap("image/system/tip.png") : new QPixmap("image/system/about.png");
+    if (!path.isEmpty()) bg = new QPixmap(path);
+    else if(size.width() > size.height()) bg = new QPixmap("image/system/tip.png");
+	else bg = new QPixmap("image/system/about.png");
+
     QImage bgimg = bg->toImage();
     outimg = new QImage(size.toSize(), QImage::Format_ARGB32);
 
@@ -94,7 +94,7 @@ Button *Window::addCloseButton(const QString &label)
 void Window::shift(int pos_x, int pos_y)
 {
     resetTransform();
-    setTransform(QTransform::fromTranslate((pos_x - size.width()) / 2, (pos_y - size.height()) / 2), true);
+    setTransform(QTransform::fromTranslate(pos_x - size.width(), pos_y - size.height()), true);
 }
 
 void Window::keepWhenDisappear()
@@ -130,7 +130,6 @@ void Window::appear()
     group->addAnimation(opacity);
 
     group->start(QAbstractAnimation::DeleteWhenStopped);
-
 }
 
 void Window::disappear()

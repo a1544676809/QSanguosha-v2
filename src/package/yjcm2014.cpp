@@ -1201,7 +1201,7 @@ Jianying::Jianying() : TriggerSkill("jianying")
     frequency = Frequent;
     events << CardUsed << CardResponded << EventPhaseChanging << EventLoseSkill;
     jianying = "Jianying";
-	global = true;
+	  global = true;
 }
 
 bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

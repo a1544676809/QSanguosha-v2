@@ -187,6 +187,7 @@ public:
     virtual void removeCard(const Card *card, Place place) = 0;
     virtual void addCard(const Card *card, Place place) = 0;
     virtual QList<const Card *> getHandcards() const = 0;
+    QList<int> handCards() const;
 
     WrappedCard *getWeapon() const;
     WrappedCard *getArmor() const;
@@ -358,7 +359,6 @@ public:
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
 	
     QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = ".");
-    QList<int> handCards() const;
     virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const char *flags) const;
     DummyCard *wholeHandCards() const;

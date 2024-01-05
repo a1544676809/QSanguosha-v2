@@ -54,7 +54,6 @@ public:
     bool askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
     QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const QString &pattern = ".");
-    QList<int> handCards() const;
     virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;

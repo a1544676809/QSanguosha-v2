@@ -5348,12 +5348,11 @@ public:
 
                         delete_list << card;
                         room->setPlayerProperty(p, "SkillDescriptionRecord_dunshi", delete_list.join("+"));
+						
                     }
-
                     room->changeTranslation(p, objectName(), 1);
                 }
             }
-
             if (prevent)
                 return true;
         }

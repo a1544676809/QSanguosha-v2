@@ -15,7 +15,7 @@ public:
         $self->setValue(QVariant::fromValue(value));
     }
 
-    void setStringList(QString value) {
+    void setStringList(const QString &value) {
         $self->setValue(QVariant::fromValue(value.split("+")));
     }
 

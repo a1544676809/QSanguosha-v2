@@ -523,14 +523,6 @@ bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
     return false;
 }
 
-QList<int> ServerPlayer::handCards() const
-{
-    QList<int> cardIds;
-    foreach(const Card *card, handcards)
-        cardIds << card->getId();
-    return cardIds;
-}
-
 QList<const Card *> ServerPlayer::getHandcards() const
 {
     return handcards;
@@ -569,7 +561,6 @@ QList<int> ServerPlayer::getHandPile() const
         if (ok && !handpile.contains(id))
             handpile << id;
     }
-
     return handpile;
 }
 

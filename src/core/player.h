@@ -177,6 +177,7 @@ public:
     virtual void removeCard(const Card *card, Place place) = 0;
     virtual void addCard(const Card *card, Place place) = 0;
     virtual QList<const Card *> getHandcards() const = 0;
+    QList<int> handCards() const;
 
     WrappedCard *getWeapon() const;
     WrappedCard *getArmor() const;

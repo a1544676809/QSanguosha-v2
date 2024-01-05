@@ -16,11 +16,6 @@ int ClientPlayer::aliveCount() const
     return ClientInstance->alivePlayerCount();
 }
 
-int ClientPlayer::getHandcardNum() const
-{
-    return handcard_num;
-}
-
 void ClientPlayer::addCard(const Card *card, Place place)
 {
     switch (place) {
@@ -98,7 +93,12 @@ void ClientPlayer::removeCard(const Card *card, Place place)
 
 QList<const Card *> ClientPlayer::getHandcards() const
 {
-    return known_cards;
+	return known_cards;
+}
+
+int ClientPlayer::getHandcardNum() const
+{
+    return handcard_num;
 }
 
 void ClientPlayer::setCards(const QList<int> &card_ids)

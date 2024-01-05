@@ -1,6 +1,6 @@
 #include "player.h"
 #include "engine.h"
-//#include "room.h"
+#include "room.h"
 //#include "client.h"
 #include "standard.h"
 #include "settings.h"
@@ -527,7 +527,7 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
     if (acquired_skills.contains(skill_name))
         return true;
 
-    QString mode = getGameMode();
+    QString mode = ServerInfo.GameMode;
     if (mode == "06_3v3" || mode == "06_XMode" || mode == "02_1v1" || mode == "03_1v2" || Config.value("WithoutLordskill", false).toBool())
         return false;
 
@@ -1757,14 +1757,32 @@ bool Player::hasCard(int id) const
 	return getEquipsId().contains(id);
 }
 
+QList<int> Player::handCards() const
+{
+    QList<int> cardIds;
+    foreach(const Card *card, getHandcards())
+        cardIds << card->getId();
+    return cardIds;
+}
+
 QList<int> Player::getdrawPile() const
 {
-    return StringList2IntList(property("PlayerWantToGetDrawPile").toString().split("+"));
+    QObject *room = Sanguosha->currentRoomObject();
+	if(room){
+		Room *serverRoom = qobject_cast<Room *>(room);
+		if(serverRoom) return serverRoom->getDrawPile();
+	}
+	return QList<int>();//StringList2IntList(property("PlayerWantToGetDrawPile").toString().split("+"));
 }
 
 QList<int> Player::getdiscardPile() const
 {
-    return StringList2IntList(property("PlayerWantToGetDiscardPile").toString().split("+"));
+    QObject *room = Sanguosha->currentRoomObject();
+	if(room){
+		Room *serverRoom = qobject_cast<Room *>(room);
+		if(serverRoom) return serverRoom->getDiscardPile();
+	}
+	return QList<int>();// StringList2IntList(property("PlayerWantToGetDiscardPile").toString().split("+"));
 }
 
 QString Player::getDeathReason() const

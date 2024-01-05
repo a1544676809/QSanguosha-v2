@@ -1311,7 +1311,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case CardsMoveOneTime: {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();/*
         if ((!move.from && move.from_places.contains(Player::DrawPile)) || (!move.to && move.to_place == Player::DrawPile)) {
             foreach (ServerPlayer *p, room->getAllPlayers(true))
                 room->setPlayerProperty(p, "PlayerWantToGetDrawPile", IntList2StringList(room->getDrawPile()).join("+"));
@@ -1322,18 +1322,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         if ((move.from == player && move.from_places.contains(Player::PlaceHand)) || (move.to == player && move.to_place == Player::PlaceHand)){
             room->setPlayerProperty(player, "My_Visible_HandCards", IntList2StringList(player->handCards()).join("+"));
-			if (move.to == player && move.to_place == Player::PlaceHand){
-				QString name = player->tag["Suijiyingbian"].toString();
-				if (!name.isEmpty()){
-					foreach (int id, move.card_ids) {
-						const Card *c = Sanguosha->getCard(id);
-						if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
-							Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
-							clone->setSkillName("suijiyingbian");
-							WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
-							w_card->takeOver(clone);
-							room->notifyUpdateCard(player,c->getId(),w_card);
-						}
+		}*/
+		if (move.to == player && move.to_place == Player::PlaceHand){
+			QString name = player->tag["Suijiyingbian"].toString();
+			if (!name.isEmpty()){
+				foreach (int id, move.card_ids) {
+					const Card *c = Sanguosha->getCard(id);
+					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
+						Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
+						clone->setSkillName("suijiyingbian");
+						WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
+						w_card->takeOver(clone);
+						room->notifyUpdateCard(player,c->getId(),w_card);
 					}
 				}
 			}

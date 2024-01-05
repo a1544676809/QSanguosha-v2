@@ -3412,27 +3412,16 @@ void YHMeiyingCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
     room->giveCard(from, to, this, "yhmeiying");
-    if (to->isDead()) return;
     int id = subcards.first();
-    if (!to->handCards().contains(id)) {
-        room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
-        room->addPlayerMark(from, "yhmeiying_used-PlayClear");
-        return;
-    }
-    const Card *c = Sanguosha->getCard(id);
-    if (!to->canUse(c)) {
-        room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
-        room->addPlayerMark(from, "yhmeiying_used-PlayClear");
-    } else {
-        room->setPlayerMark(to, "yhmeiying_id-PlayClear", id + 1);
-        const Card *use = room->askForUseCard(to, "@@yhmeiying", "@yhmeiying:" + c->objectName());
-        room->setPlayerMark(to, "yhmeiying_id-PlayClear", 0);
-        if (!use) {
-            room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
-            room->addPlayerMark(from, "yhmeiying_used-PlayClear");
-        } else
+    if (to->handCards().contains(id)&&to->canUse(Sanguosha->getCard(id))) {
+        room->setPlayerMark(to, "yhmeiying_id-PlayClear", id);
+        if (room->askForUseCard(to, "@@yhmeiying", "@yhmeiying:" + Sanguosha->getCard(id)->objectName())) {
             from->drawCards(1, "yhmeiying");
+			return;
+        }
     }
+	room->loseHp(HpLostStruct(to, 1, "yhmeiying", from));
+	room->addPlayerMark(from, "yhmeiying_used-PlayClear");
 }
 
 class YHMeiying : public OneCardViewAsSkill
@@ -3447,7 +3436,7 @@ public:
     {
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         if (pattern == "@@yhmeiying")
-            return to_select->getEffectiveId() == Self->getMark("yhmeiying_id-PlayClear") - 1;
+            return to_select->getId() == Self->getMark("yhmeiying_id-PlayClear");
         return !to_select->isAvailable(Self) && !to_select->isEquipped();
     }
 
@@ -3460,10 +3449,8 @@ public:
     {
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         if (pattern == "@@yhmeiying") {
-            int id = Self->getMark("yhmeiying_id-PlayClear") - 1;
-            if (id < 0) return NULL;
-            const Card *card = Sanguosha->getCard(id);
-            return card;
+            int id = Self->getMark("yhmeiying_id-PlayClear");
+            return Sanguosha->getCard(id);
         }
         YHMeiyingCard *c = new YHMeiyingCard();
         c->addSubcard(card);
