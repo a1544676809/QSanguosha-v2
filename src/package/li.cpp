@@ -4,7 +4,7 @@
 #include "clientplayer.h"
 #include "engine.h"
 #include "settings.h"
-//#include "standard-skillcards.h"
+//#include "standard-generals.h"
 //#include "util.h"
 #include "wrapped-card.h"
 #include "room.h"

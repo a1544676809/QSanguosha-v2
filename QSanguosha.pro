@@ -57,7 +57,6 @@ SOURCES += \
 	src/package/exclusiveequips.cpp \
 	src/package/yingbian.cpp \
     src/package/standard-generals.cpp \
-    src/package/standard-skillcards.cpp \
     src/package/thicket.cpp \
     src/package/wind.cpp \
 	src/package/yin.cpp \
@@ -212,10 +211,10 @@ HEADERS += \
     src/package/nostalgia.h \
     src/package/package.h \
     src/package/standard.h \
-    src/package/standard-equips.h \
+    src/package/standard-cards.h \
 	src/package/exclusiveequips.h \
 	src/package/yingbian.h \
-    src/package/standard-skillcards.h \
+    src/package/standard-generals.h \
     src/scenario/boss-mode-scenario.h \
     src/scenario/couple-scenario.h \
     src/scenario/guandu-scenario.h \

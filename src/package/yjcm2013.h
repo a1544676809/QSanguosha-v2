@@ -120,4 +120,25 @@ protected:
     int total_point;
 };
 
+class NosRenxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosRenxinCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NosFenchengCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosFenchengCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
 #endif

@@ -3,7 +3,7 @@
 
 //#include "package.h"
 #include "card.h"
-#include "standard-equips.h"
+#include "standard-cards.h"
 
 class HongyuanCard : public SkillCard
 {

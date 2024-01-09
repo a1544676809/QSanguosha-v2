@@ -4,7 +4,7 @@
 #include "engine.h"
 //#include "general.h"
 #include "room.h"
-//#include "standard-skillcards.h"
+//#include "standard-generals.h"
 #include "json.h"
 //#include "util.h"
 #include "standard.h"

@@ -2,7 +2,7 @@
 //#include "client.h"
 //#include "general.h"
 //#include "skill.h"
-//#include "standard-skillcards.h"
+//#include "standard-generals.h"
 #include "engine.h"
 #include "maneuvering.h"
 #include "json.h"
@@ -62,11 +62,65 @@ SPMoonSpear::SPMoonSpear(Suit suit, int number)
     setObjectName("sp_moonspear");
 }
 
+class MoonSpearSkill : public WeaponSkill
+{
+public:
+    MoonSpearSkill() : WeaponSkill("moon_spear")
+    {
+        events << PreCardUsed << CardUsed << CardResponded;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (player->hasFlag("CurrentPlayer"))
+            return false;
+        if (triggerEvent == PreCardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->isKindOf("Slash")&&player->hasFlag("MoonspearUse")){
+				player->setFlags("-MoonspearUse");
+				room->setEmotion(player, "weapon/moonspear");
+				LogMessage log;
+				log.type = "#InvokeSkill";
+				log.from = player;
+				log.arg = "moon_spear";
+				room->sendLog(log);
+				room->notifySkillInvoked(player, "moon_spear");
+			}
+            return false;
+		}
+
+        const Card *card = NULL;
+        if (triggerEvent == CardUsed)
+            card = data.value<CardUseStruct>().card;
+        else if (triggerEvent == CardResponded)
+            card = data.value<CardResponseStruct>().m_card;
+
+        if (!card || !card->isBlack() || (card->getHandlingMethod() != Card::MethodUse && card->getHandlingMethod() != Card::MethodResponse))
+            return false;
+
+        player->setFlags("MoonspearUse");
+        room->askForUseCard(player, "slash", "@moon-spear-slash", -1, Card::MethodUse, false);
+        player->setFlags("-MoonspearUse");
+
+        return false;
+    }
+};
+
+MoonSpear::MoonSpear(Suit suit, int number)
+    : Weapon(suit, number, 3)
+{
+    setObjectName("moon_spear");
+}
+
 SPCardPackage::SPCardPackage()
     : Package("sp_cards")
 {
     (new SPMoonSpear)->setParent(this);
-    skills << new SPMoonSpearSkill;
+
+    Card *moon_spear = new MoonSpear;
+    moon_spear->setParent(this);
+
+    skills << new SPMoonSpearSkill << new MoonSpearSkill;
 
     type = CardPack;
 }
@@ -1044,112 +1098,6 @@ public:
                 room->setPlayerMark(p, "songci" + player->objectName(), 0);
         }
         return false;
-    }
-};
-
-class Xiuluo : public PhaseChangeSkill
-{
-public:
-    Xiuluo() : PhaseChangeSkill("xiuluo")
-    {
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return PhaseChangeSkill::triggerable(target)
-            && target->getPhase() == Player::Start
-            && target->canDiscard(target, "h")
-            && hasDelayedTrick(target);
-    }
-
-    bool onPhaseChange(ServerPlayer *target, Room *room) const
-    {
-        while (hasDelayedTrick(target) && target->canDiscard(target, "h")) {
-            QStringList suits;
-            foreach (const Card *jcard, target->getJudgingArea()) {
-                if (!suits.contains(jcard->getSuitString()))
-                    suits << jcard->getSuitString();
-            }
-
-            const Card *card = room->askForCard(target, QString(".|%1|.|hand").arg(suits.join(",")),
-                "@xiuluo", QVariant(), objectName());
-            if (!card || !hasDelayedTrick(target)) break;
-            room->broadcastSkillInvoke(objectName());
-
-            QList<int> avail_list, other_list;
-            foreach (const Card *jcard, target->getJudgingArea()) {
-                if (jcard->isKindOf("SkillCard")) continue;
-                if (jcard->getSuit() == card->getSuit())
-                    avail_list << jcard->getEffectiveId();
-                else
-                    other_list << jcard->getEffectiveId();
-            }
-            room->fillAG(avail_list + other_list, NULL, other_list);
-            int id = room->askForAG(target, avail_list, false, objectName());
-            room->clearAG();
-            room->throwCard(id, NULL);
-        }
-
-        return false;
-    }
-
-private:
-    static bool hasDelayedTrick(const ServerPlayer *target)
-    {
-        foreach(const Card *card, target->getJudgingArea())
-            if (!card->isKindOf("SkillCard")) return true;
-        return false;
-    }
-};
-
-class Shenwei : public DrawCardsSkill
-{
-public:
-    Shenwei() : DrawCardsSkill("#shenwei-draw")
-    {
-        frequency = Compulsory;
-    }
-
-    int getDrawNum(ServerPlayer *player, int n) const
-    {
-        Room *room = player->getRoom();
-
-        room->broadcastSkillInvoke("shenwei");
-        room->sendCompulsoryTriggerLog(player, "shenwei");
-
-        return n + 2;
-    }
-};
-
-class ShenweiKeep : public MaxCardsSkill
-{
-public:
-    ShenweiKeep() : MaxCardsSkill("shenwei")
-    {
-    }
-
-    int getExtra(const Player *target) const
-    {
-        if (target->hasSkill(this))
-            return 2;
-        else
-            return 0;
-    }
-};
-
-class Shenji : public TargetModSkill
-{
-public:
-    Shenji() : TargetModSkill("shenji")
-    {
-    }
-
-    int getExtraTargetNum(const Player *from, const Card *) const
-    {
-        if (from->hasSkill(this) && from->getWeapon() == NULL)
-            return 2;
-        else
-            return 0;
     }
 };
 
@@ -6883,18 +6831,6 @@ SPPackage::SPPackage()
     sp_guanyu->addSkill("wusheng");
     sp_guanyu->addSkill(new Danji);
 
-    General *shenlvbu1 = new General(this, "shenlvbu1", "god", 8, true, true); // SP 008 (2-1)
-    shenlvbu1->addSkill("mashu");
-    shenlvbu1->addSkill("wushuang");
-
-    General *shenlvbu2 = new General(this, "shenlvbu2", "god", 4, true, true); // SP 008 (2-2)
-    shenlvbu2->addSkill("mashu");
-    shenlvbu2->addSkill("wushuang");
-    shenlvbu2->addSkill(new Xiuluo);
-    shenlvbu2->addSkill(new ShenweiKeep);
-    shenlvbu2->addSkill(new Shenwei);
-    shenlvbu2->addSkill(new Shenji);
-    related_skills.insertMulti("shenwei", "#shenwei-draw");
 
     General *sp_caiwenji = new General(this, "sp_caiwenji", "wei", 3, false); // SP 009
     sp_caiwenji->addSkill("beige");

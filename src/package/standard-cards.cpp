@@ -1,5 +1,5 @@
 //#include "standard.h"
-#include "standard-equips.h"
+#include "standard-cards.h"
 //#include "maneuvering.h"
 //#include "general.h"
 #include "engine.h"
@@ -1633,4 +1633,3 @@ LimitationBrokenPackage::LimitationBrokenPackage()
 ADD_PACKAGE(StandardCard)
 ADD_PACKAGE(StandardExCard)
 ADD_PACKAGE(LimitationBroken)
-

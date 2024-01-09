@@ -1,5 +1,4 @@
 #include "thicket.h"
-//#include "general.h"
 //#include "skill.h"
 #include "room.h"
 #include "maneuvering.h"
@@ -1006,6 +1005,292 @@ public:
     }
 };
 
+class Guixin : public MasochismSkill
+{
+public:
+    Guixin() : MasochismSkill("guixin")
+    {
+    }
+
+    void onDamaged(ServerPlayer *shencc, const DamageStruct &damage) const
+    {
+		Room *room = shencc->getRoom();
+		int n = shencc->getMark(objectName() + "Times"); // mark for AI
+		shencc->setMark(objectName() + "Times", 0);
+		QVariant data = QVariant::fromValue(damage);
+		QList<ServerPlayer *> players = room->getOtherPlayers(shencc);
+		try {
+			for (int i = 0; i < damage.damage; i++) {
+				shencc->addMark(objectName() + "Times");
+				if (shencc->askForSkillInvoke(this, data)) {
+					room->broadcastSkillInvoke(objectName());
+	
+					shencc->setFlags(objectName() + "Using");
+					/*
+					if (players.length() >= 4 && (shencc->getGeneralName() == "shencaocao" || shencc->getGeneral2Name() == "shencaocao"))
+					room->doLightbox("$GuixinAnimate");
+					*/
+					foreach (ServerPlayer *player, players){
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shencc->objectName(), player->objectName());
+					}
+					room->doSuperLightbox(shencc, "newguixin");
+	
+					foreach (ServerPlayer *player, players) {
+						if (player->isAlive() && !player->isAllNude()) {
+							CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, shencc->objectName());
+							int card_id = -1;
+							if (objectName() == "guixin")
+								card_id = room->askForCardChosen(shencc, player, "hej", objectName());
+							else if (objectName() == "newguixin")
+								card_id = player->getCards("hej").at(qrand() % player->getCards("hej").length())->getEffectiveId();
+							if (card_id > 0)
+								room->obtainCard(shencc, Sanguosha->getCard(card_id), reason, room->getCardPlace(card_id) != Player::PlaceHand);
+	
+							if (shencc->isDead()) {
+								shencc->setFlags("-" + objectName() + "Using");
+								shencc->setMark(objectName() + "Times", 0);
+								return;
+							}
+	
+						}
+					}
+	
+					shencc->turnOver();
+					shencc->setFlags("-" + objectName() + "Using");
+				} else
+					break;
+			}
+			shencc->setMark(objectName() + "Times", n);
+		}
+		catch (TriggerEvent triggerEvent) {
+			if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
+				shencc->setFlags("-" + objectName() + "Using");
+				shencc->setMark(objectName() + "Times", n);
+			}
+			throw triggerEvent;
+		}
+    }
+};
+
+class NewGuixin : public Guixin
+{
+public:
+    NewGuixin() : Guixin()
+    {
+        setObjectName("newguixin");
+    }
+};
+
+class Feiying : public DistanceSkill
+{
+public:
+    Feiying() : DistanceSkill("feiying")
+    {
+    }
+
+    int getCorrect(const Player *, const Player *to) const
+    {
+        if (to->hasSkill(this))
+            return +1;
+        else
+            return 0;
+    }
+};
+
+class Kuangbao : public TriggerSkill
+{
+public:
+    Kuangbao() : TriggerSkill("kuangbao")
+    {
+        events << Damage << Damaged;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+
+        LogMessage log;
+        log.type = triggerEvent == Damage ? "#KuangbaoDamage" : "#KuangbaoDamaged";
+        log.from = player;
+        log.arg = QString::number(damage.damage);
+        log.arg2 = objectName();
+        room->sendLog(log);
+        room->notifySkillInvoked(player, objectName());
+
+        room->addPlayerMark(player, "&wrath", damage.damage);
+        room->broadcastSkillInvoke(objectName());
+        return false;
+    }
+};
+
+class Wumou : public TriggerSkill
+{
+public:
+    Wumou() : TriggerSkill("wumou")
+    {
+        frequency = Compulsory;
+        events << CardUsed;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->isNDTrick()) {
+            room->broadcastSkillInvoke(objectName());
+            room->sendCompulsoryTriggerLog(player, objectName());
+
+            int num = player->getMark("&wrath");
+            if (num >= 1 && room->askForChoice(player, objectName(), "discard+losehp") == "discard") {
+                player->loseMark("&wrath");
+            } else
+                room->loseHp(HpLostStruct(player, 1, "wumou", player));
+        }
+
+        return false;
+    }
+};
+
+class Shenfen : public ZeroCardViewAsSkill
+{
+public:
+    Shenfen() : ZeroCardViewAsSkill("shenfen")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("&wrath") >= 6 && !player->hasUsed("ShenfenCard");
+    }
+
+    const Card *viewAs() const
+    {
+        return new ShenfenCard;
+    }
+};
+
+ShenfenCard::ShenfenCard()
+{
+    target_fixed = true;
+    mute = true;
+}
+
+void ShenfenCard::use(Room *room, ServerPlayer *shenlvbu, QList<ServerPlayer *> &) const
+{
+    shenlvbu->setFlags("ShenfenUsing");
+    room->broadcastSkillInvoke("shenfen");
+	QList<ServerPlayer *> players = room->getOtherPlayers(shenlvbu);
+	foreach (ServerPlayer *player, players)
+		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shenlvbu->objectName(), player->objectName());
+    room->doSuperLightbox(shenlvbu, "shenfen");
+    shenlvbu->loseMark("&wrath", 6);
+    try {
+        foreach (ServerPlayer *player, players) {
+            room->damage(DamageStruct("shenfen", shenlvbu, player));
+            room->getThread()->delay();
+        }
+
+        foreach (ServerPlayer *player, players) {
+            QList<const Card *> equips = player->getEquips();
+            player->throwAllEquips();
+            if (!equips.isEmpty())
+                room->getThread()->delay();
+        }
+
+        foreach (ServerPlayer *player, players) {
+            bool delay = !player->isKongcheng();
+            room->askForDiscard(player, "shenfen", 4, 4);
+            if (delay)
+                room->getThread()->delay();
+        }
+
+        shenlvbu->turnOver();
+        shenlvbu->setFlags("-ShenfenUsing");
+    }
+    catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
+            shenlvbu->setFlags("-ShenfenUsing");
+        throw triggerEvent;
+    }
+}
+
+WuqianCard::WuqianCard()
+{
+}
+
+bool WuqianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select != Self;
+}
+
+void WuqianCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+
+    effect.from->loseMark("&wrath", 2);
+    room->acquireSkill(effect.from, "wushuang");
+    effect.from->setFlags("WuqianSource");
+    effect.to->setFlags("WuqianTarget");
+    room->addPlayerMark(effect.to, "Armor_Nullified");
+}
+
+class WuqianViewAsSkill : public ZeroCardViewAsSkill
+{
+public:
+    WuqianViewAsSkill() : ZeroCardViewAsSkill("wuqian")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("&wrath") >= 2;
+    }
+
+    const Card *viewAs() const
+    {
+        return new WuqianCard;
+    }
+};
+
+class Wuqian : public TriggerSkill
+{
+public:
+    Wuqian() : TriggerSkill("wuqian")
+    {
+        events << EventPhaseChanging << Death;
+        view_as_skill = new WuqianViewAsSkill;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->hasFlag("WuqianSource");
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::NotActive)
+                return false;
+        }
+        if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.who != player)
+                return false;
+        }
+
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            if (p->hasFlag("WuqianTarget")) {
+                p->setFlags("-WuqianTarget");
+                room->removePlayerMark(p, "Armor_Nullified");
+            }
+        }
+        room->detachSkillFromPlayer(player, "wushuang", false, true);
+
+        return false;
+    }
+};
+
 ThicketPackage::ThicketPackage()
     : Package("thicket")
 {
@@ -1054,6 +1339,24 @@ ThicketPackage::ThicketPackage()
     jiaxu->addSkill(new Luanwu);
     jiaxu->addSkill(new Weimu);
     related_skills.insertMulti("wansha", "#wansha-limit");
+
+    General *shencaocao = new General(this, "shencaocao", "god", 3); // LE 005
+    shencaocao->addSkill(new Guixin);
+    shencaocao->addSkill(new Feiying);
+
+    General *new_shencaocao = new General(this, "new_shencaocao", "god", 3);
+    new_shencaocao->addSkill(new NewGuixin);
+    new_shencaocao->addSkill("feiying");
+
+    General *shenlvbu = new General(this, "shenlvbu", "god", 5); // LE 006
+    shenlvbu->addSkill(new Kuangbao);
+    shenlvbu->addSkill(new MarkAssignSkill("&wrath", 2));
+    shenlvbu->addSkill(new Wumou);
+    shenlvbu->addSkill(new Wuqian);
+    shenlvbu->addSkill(new Shenfen);
+    related_skills.insertMulti("kuangbao", "#&wrath-2");
+    addMetaObject<ShenfenCard>();
+    addMetaObject<WuqianCard>();
 
     addMetaObject<DimengCard>();
     addMetaObject<LuanwuCard>();

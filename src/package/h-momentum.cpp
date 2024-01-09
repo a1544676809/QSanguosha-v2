@@ -1,7 +1,7 @@
 #include "h-momentum.h"
 //#include "general.h"
 //#include "standard.h"
-//#include "standard-equips.h"
+//#include "standard-cards.h"
 //#include "maneuvering.h"
 //#include "skill.h"
 #include "engine.h"

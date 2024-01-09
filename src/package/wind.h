@@ -98,6 +98,33 @@ protected:
     virtual int getJushouDrawNum(ServerPlayer *caoren) const;
 };
 
+class NosGuhuoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosGuhuoCard();
+    bool nosguhuo(ServerPlayer *yuji) const;
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
+};
+
+class GongxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GongxinCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
 class WindPackage : public Package
 {
     Q_OBJECT
@@ -105,6 +132,5 @@ class WindPackage : public Package
 public:
     WindPackage();
 };
-
 #endif
 

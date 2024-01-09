@@ -100,5 +100,24 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-#endif
+class NosXuanhuoCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE NosXuanhuoCard();
+
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class NosJujianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosJujianCard();
+
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+#endif

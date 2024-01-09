@@ -3,7 +3,7 @@
 //#include "client.h"
 //#include "general.h"
 //#include "skill.h"
-//#include "standard-skillcards.h"
+//#include "standard-generals.h"
 #include "engine.h"
 //#include "maneuvering.h"
 //#include "json.h"

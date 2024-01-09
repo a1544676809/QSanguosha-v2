@@ -46,6 +46,14 @@ public:
     Q_INVOKABLE SPMoonSpear(Card::Suit suit = Diamond, int number = 12);
 };
 
+class MoonSpear : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MoonSpear(Card::Suit suit = Diamond, int number = 12);
+};
+
 class Yongsi : public TriggerSkill
 {
 public:

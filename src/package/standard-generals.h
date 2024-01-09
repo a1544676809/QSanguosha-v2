@@ -4,6 +4,82 @@
 #include "skill.h"
 #include "card.h"
 
+class BreakthroughPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    BreakthroughPackage();
+};
+
+class TestPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    TestPackage();
+};
+
+class NosTuxiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosTuxiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+class NosYiji : public MasochismSkill
+{
+public:
+    NosYiji();
+    void onDamaged(ServerPlayer *target, const DamageStruct &damage) const;
+
+protected:
+    int n;
+};
+class NosRendeCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosRendeCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NosKurouCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosKurouCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NosFanjianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosFanjianCard();
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class QingnangCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE QingnangCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
 class Hujia : public TriggerSkill
 {
 public:
@@ -107,6 +183,14 @@ public:
 
 private:
     bool duel_cancelable;
+};
+
+class NosLijianCard : public LijianCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosLijianCard();
 };
 
 class ChuliCard : public SkillCard

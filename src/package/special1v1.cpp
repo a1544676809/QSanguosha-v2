@@ -1,7 +1,7 @@
 #include "special1v1.h"
 //#include "general.h"
 //#include "standard.h"
-#include "standard-equips.h"
+#include "standard-cards.h"
 //#include "skill.h"
 #include "engine.h"
 //#include "client.h"

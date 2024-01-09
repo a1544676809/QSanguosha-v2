@@ -1,9 +1,8 @@
 #ifndef _MOUNTAIN_H
 #define _MOUNTAIN_H
 
-#include "package.h"
-#include "card.h"
 #include "generaloverview.h"
+#include "skill.h"
 
 class QiaobianCard : public SkillCard
 {
@@ -89,6 +88,31 @@ class MountainPackage : public Package
 
 public:
     MountainPackage();
+};
+
+class JilveCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JilveCard();
+
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class Longhun : public ViewAsSkill
+{
+public:
+    Longhun();
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const;
+    bool isEnabledAtPlay(const Player *player) const;
+    bool viewFilter(const QList<const Card *> &selected, const Card *card) const;
+    const Card *viewAs(const QList<const Card *> &cards) const;
+    int getEffectIndex(const ServerPlayer *player, const Card *card) const;
+    bool isEnabledAtNullification(const ServerPlayer *player) const;
+
+protected:
+    virtual int getEffHp(const Player *zhaoyun) const;
 };
 
 #endif

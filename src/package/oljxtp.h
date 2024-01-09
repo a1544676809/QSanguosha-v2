@@ -5,7 +5,7 @@
 //#include "card.h"
 //#include "skill.h"
 #include "jxtp.h"
-#include "standard-skillcards.h"
+#include "standard-generals.h"
 #include "mountain.h"
 
 class OLJXTPPackage : public Package

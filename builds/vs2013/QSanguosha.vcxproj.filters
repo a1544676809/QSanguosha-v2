@@ -155,7 +155,7 @@
     <ClCompile Include="..\..\src\package\standard-generals.cpp">
       <Filter>package</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\package\standard-skillcards.cpp">
+    <ClCompile Include="..\..\src\package\standard-generals.cpp">
       <Filter>package</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\package\standard.cpp">
@@ -1131,10 +1131,10 @@
     <CustomBuild Include="..\..\src\dialog\scenario-overview.h">
       <Filter>dialog</Filter>
     </CustomBuild>
-    <CustomBuild Include="..\..\src\package\standard-equips.h">
+    <CustomBuild Include="..\..\src\package\standard-cards.h">
       <Filter>package</Filter>
     </CustomBuild>
-    <CustomBuild Include="..\..\src\package\standard-skillcards.h">
+    <CustomBuild Include="..\..\src\package\standard-generals.h">
       <Filter>package</Filter>
     </CustomBuild>
     <CustomBuild Include="..\..\src\package\standard.h">

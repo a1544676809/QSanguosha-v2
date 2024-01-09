@@ -88,4 +88,23 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
+class PoxiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE PoxiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class PoxiDisCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE PoxiDisCard();
+    void onUse(Room *, CardUseStruct &) const;
+};
+
 #endif

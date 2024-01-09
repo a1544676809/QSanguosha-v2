@@ -1,6 +1,6 @@
 #include "joy.h"
 #include "engine.h"
-//#include "standard-skillcards.h"
+//#include "standard-generals.h"
 #include "nostalgia.h"
 #include "clientplayer.h"
 //#include "util.h"

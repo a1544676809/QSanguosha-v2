@@ -1,6 +1,6 @@
 #include "yingbian.h"
 //#include "standard.h"
-#include "standard-equips.h"
+#include "standard-cards.h"
 //#include "maneuvering.h"
 //#include "general.h"
 #include "engine.h"

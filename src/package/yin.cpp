@@ -5,9 +5,9 @@
 //#include "client.h"
 #include "clientplayer.h"
 #include "engine.h"
-//#include "maneuvering.h"
+#include "maneuvering.h"
 //#include "util.h"
-//#include "wrapped-card.h"
+#include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
 
@@ -1187,6 +1187,289 @@ public:
     }
 };
 
+class Longnu : public TriggerSkill
+{
+public:
+    Longnu() : TriggerSkill("longnu")
+    {
+        events << EventPhaseStart << CardsMoveOneTime << EventPhaseChanging;
+        change_skill = true;
+        frequency = Compulsory;
+    }
+
+    int getPriority(TriggerEvent triggerEvent) const
+    {
+        if (triggerEvent == CardsMoveOneTime)
+            return 6;
+        return TriggerSkill::getPriority(triggerEvent);
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseStart) {
+            if (player->getPhase() != Player::Play || !player->hasSkill(this)) return false;
+            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+            if (player->getChangeSkillState("longnu") <= 1) {
+                room->setPlayerFlag(player, "longnu1");
+                room->setChangeSkillState(player, "longnu", 2);
+                room->loseHp(HpLostStruct(player, 1, "longnu", player));
+                if (player->isDead()) return false;
+                player->drawCards(1, "longnu");
+                foreach (int id, player->handCards()) {
+                    const Card *c = Sanguosha->getCard(id);
+                    if (c->isRed()) {
+                        FireSlash *fire_slash = new FireSlash(c->getSuit(), c->getNumber());
+                        fire_slash->setSkillName("longnu");
+                        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                        card->takeOver(fire_slash);
+                        room->notifyUpdateCard(player, id, card);
+                    }
+                }
+            } else if (player->getChangeSkillState("longnu") == 2) {
+                room->setPlayerFlag(player, "longnu2");
+                room->setChangeSkillState(player, "longnu", 1);
+                room->loseMaxHp(player, 1, "longnu");
+                if (player->isDead()) return false;
+                player->drawCards(1, "longnu");
+                foreach (int id, player->handCards()) {
+                    const Card *c = Sanguosha->getCard(id);
+                    if (c->isKindOf("TrickCard")) {
+                        ThunderSlash *thunder_slash = new ThunderSlash(c->getSuit(), c->getNumber());
+                        thunder_slash->setSkillName("longnu");
+                        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                        card->takeOver(thunder_slash);
+                        room->notifyUpdateCard(player, id, card);
+                    }
+                }
+            }
+        } else if (event == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::NotActive) return false;
+            room->filterCards(player, player->getCards("he"), true);
+        } else if (event == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.to && move.to == player && move.to_place == Player::PlaceHand && player->hasSkill(this) &&
+                    player->getPhase() != Player::NotActive) {
+                if (player->hasFlag("longnu2")) {
+                    foreach (int id, move.card_ids) {
+                        const Card *c = Sanguosha->getCard(id);
+                        if (c->isKindOf("TrickCard")) {
+                            ThunderSlash *thunder_slash = new ThunderSlash(c->getSuit(), c->getNumber());
+                            thunder_slash->setSkillName("longnu");
+                            WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                            card->takeOver(thunder_slash);
+                            room->notifyUpdateCard(player, id, card);
+                        }
+                    }
+                } else if (player->hasFlag("longnu1")) {
+                    foreach (int id, move.card_ids) {
+                        const Card *c = Sanguosha->getCard(id);
+                        if (c->isRed()) {
+                            FireSlash *fire_slash = new FireSlash(c->getSuit(), c->getNumber());
+                            fire_slash->setSkillName("longnu");
+                            WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+                            card->takeOver(fire_slash);
+                            room->notifyUpdateCard(player, id, card);
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+};
+
+class LongnuTarget : public TargetModSkill
+{
+public:
+    LongnuTarget() : TargetModSkill("#longnu-target")
+    {
+    }
+
+    int getResidueNum(const Player *from, const Card *card, const Player *) const
+    {
+        if (from->hasSkill("longnu") && card->isKindOf("ThunderSlash") && card->getSkillName() == "longnu")
+            return 1000;
+        else
+            return 0;
+    }
+
+    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
+    {
+        if (from->hasSkill("longnu") && card->isKindOf("FireSlash") && card->getSkillName() == "longnu")
+            return 1000;
+        else
+            return 0;
+    }
+};
+
+class Jieying : public TriggerSkill
+{
+public:
+    Jieying() : TriggerSkill("jieying")
+    {
+        events << EventPhaseStart << ChainStateChange << EventAcquireSkill << GameStart << Debut << Revived;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == GameStart || event == Debut || event == Revived || (event == EventAcquireSkill && data.toString() == objectName())) {
+            if (player->isChained()) return false;
+            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+            room->setPlayerChained(player);
+        } else if (event == ChainStateChange) {
+            if (!player->isChained()) return false;
+            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+            return true;
+        } else if (event == EventPhaseStart) {
+            if (player->getPhase() != Player::Finish) return false;
+            ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@jieying-invoke", false, true);
+            room->broadcastSkillInvoke(objectName());
+            if (target->isChained()) return false;
+            room->setPlayerChained(target);
+        }
+        return false;
+    }
+};
+
+class JieyingKeep : public MaxCardsSkill
+{
+public:
+    JieyingKeep() : MaxCardsSkill("#jieying-keep")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->isChained()) {
+            int x = 0;
+            QList<const Player *> players = target->getAliveSiblings();
+            players << target;
+            foreach (const Player *p, players) {
+                if (p->hasSkill("jieying"))
+                    x++;
+            }
+            return 2 * x;
+        } else
+            return 0;
+    }
+};
+
+class Junlve : public TriggerSkill
+{
+public:
+    Junlve() : TriggerSkill("junlve")
+    {
+        events << Damage << Damaged;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+        DamageStruct damage = data.value<DamageStruct>();
+        player->gainMark("&junlve", damage.damage);
+        return false;
+    }
+};
+
+class Cuike : public PhaseChangeSkill
+{
+public:
+    Cuike() : PhaseChangeSkill("cuike")
+    {
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        if (player->getPhase() != Player::Play) return false;
+        int mark = player->getMark("&junlve");
+        if (mark % 2 == 1) {
+            ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@junlve-invoke", true, true);
+            if (!target) return false;
+            room->broadcastSkillInvoke(objectName());
+            room->damage(DamageStruct(objectName(), player, target));
+        } else {
+            ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@junlve-invoke2", true, true);
+            if (!target) return false;
+            room->broadcastSkillInvoke(objectName());
+            if (!target->isChained())
+                room->setPlayerChained(target);
+            if (player->canDiscard(target, "hej")) {
+                int card_id = room->askForCardChosen(player, target, "hej", objectName(), false, Card::MethodDiscard);
+                room->throwCard(card_id, room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? NULL : target, player);
+            }
+        }
+
+        if (player->getMark("&junlve") <= 7) return false;
+        if (!player->askForSkillInvoke(this, QString("all"))) return false;
+        room->broadcastSkillInvoke(objectName());
+        player->loseAllMarks("&junlve");
+        foreach (ServerPlayer *p, room->getOtherPlayers(player))
+            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+        foreach (ServerPlayer *p, room->getOtherPlayers(player))
+            room->damage(DamageStruct(objectName(), player, p));
+
+        return false;
+    }
+};
+
+ZhanhuoCard::ZhanhuoCard()
+{
+}
+
+bool ZhanhuoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.length() < Self->getMark("&junlve") && to_select->isChained();
+}
+
+void ZhanhuoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    room->doSuperLightbox(source, "zhanhuo");
+    room->removePlayerMark(source, "@zhanhuoMark");
+    source->loseAllMarks("&junlve");
+    foreach (ServerPlayer *p, targets) {
+        if (p->isDead()) continue;
+        p->throwAllEquips();
+    }
+    if (source->isDead()) return;
+    QList<ServerPlayer *> alives;
+    foreach (ServerPlayer *p, targets) {
+        if (p->isDead()) continue;
+        alives << p;
+    }
+    if (alives.isEmpty()) return;
+    ServerPlayer *target = room->askForPlayerChosen(source, alives, "zhanhuo", "@zhanhuo-damage");
+    room->doAnimate(1, source->objectName(), target->objectName());
+    room->damage(DamageStruct("zhanhuo", source, target, 1, DamageStruct::Fire));
+}
+
+class Zhanhuo : public ZeroCardViewAsSkill
+{
+public:
+    Zhanhuo() : ZeroCardViewAsSkill("zhanhuo")
+    {
+        frequency = Limited;
+        limit_mark = "@zhanhuoMark";
+    }
+
+    const Card *viewAs() const
+    {
+        return new ZhanhuoCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("&junlve") > 0 && player->getMark("@zhanhuoMark") > 0;
+    }
+};
+
 YinPackage::YinPackage()
     : Package("Yin")
 {
@@ -1246,6 +1529,20 @@ YinPackage::YinPackage()
     General *ol_luzhi = new General(this, "ol_luzhi", "qun", 3);
     ol_luzhi->addSkill(new OLMingren);
     ol_luzhi->addSkill(new OLZhenliang);
+
+    General *shenliubei = new General(this, "shenliubei", "god", 6);
+    shenliubei->addSkill(new Longnu);
+    shenliubei->addSkill(new LongnuTarget);
+    shenliubei->addSkill(new Jieying);
+    shenliubei->addSkill(new JieyingKeep);
+    related_skills.insertMulti("longnu", "#longnu-target");
+    related_skills.insertMulti("jieying", "#jieying-keep");
+
+    General *shenluxun = new General(this, "shenluxun", "god");
+    shenluxun->addSkill(new Junlve);
+    shenluxun->addSkill(new Cuike);
+    shenluxun->addSkill(new Zhanhuo);
+    addMetaObject<ZhanhuoCard>();
 
     addMetaObject<FeijunCard>();
     addMetaObject<KuizhuCard>();

@@ -11,8 +11,8 @@
 #include "settings.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
-#include "standard-equips.h"
-#include "standard-skillcards.h"
+#include "standard-cards.h"
+#include "standard-generals.h"
 //#include "json.h"
 
 class Huituo : public MasochismSkill
