@@ -1,6 +1,7 @@
 #include "lua-wrapper.h"
 #include "util.h"
 #include "wind.h"
+#include "sp.h"
 #include "sp4.h"
 
 LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark, bool change_skill, bool limited_skill,

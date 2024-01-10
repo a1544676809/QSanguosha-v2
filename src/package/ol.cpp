@@ -1728,117 +1728,6 @@ public:
     }
 };
 
-class Biluan : public PhaseChangeSkill
-{
-public:
-    Biluan() : PhaseChangeSkill("biluan")
-    {
-
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
-    bool onPhaseChange(ServerPlayer *target, Room *room) const
-    {
-        switch (target->getPhase()) {
-        case (Player::Draw) :
-            if (PhaseChangeSkill::triggerable(target) && target->askForSkillInvoke(this)) {
-                room->broadcastSkillInvoke(objectName());
-                room->setPlayerMark(target, "biluan", 1);
-                return true;
-            }
-            break;
-        case (Player::RoundStart) :
-            room->setPlayerMark(target, "biluan", 0);
-            break;
-        default:
-
-            break;
-        }
-
-        return false;
-    }
-};
-
-class BiluanDist : public DistanceSkill
-{
-public:
-    BiluanDist() : DistanceSkill("#biluan-dist")
-    {
-
-    }
-
-    int getCorrect(const Player *, const Player *to) const
-    {
-        if (to->getMark("biluan") == 1) {
-            QList<const Player *> sib = to->getAliveSiblings();
-            sib << to;
-            QSet<QString> kingdoms;
-            foreach (const Player *p, sib)
-                kingdoms.insert(p->getKingdom());
-
-            return kingdoms.count();
-        }
-
-        return 0;
-    }
-};
-
-class Lixia : public PhaseChangeSkill
-{
-public:
-    Lixia() : PhaseChangeSkill("lixia")
-    {
-
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
-    bool onPhaseChange(ServerPlayer *target, Room *room) const
-    {
-        switch (target->getPhase()) {
-        case (Player::Finish) : {
-            QList<ServerPlayer *> misterious1s = room->getOtherPlayers(target);
-            foreach (ServerPlayer *misterious1, misterious1s) {
-                if (TriggerSkill::triggerable(misterious1) && !target->inMyAttackRange(misterious1) && misterious1->askForSkillInvoke(this, QVariant::fromValue(target))) {
-                    room->broadcastSkillInvoke(objectName());
-                    misterious1->drawCards(1, objectName());
-                    room->addPlayerMark(misterious1, "lixia", 1);
-                }
-            }
-        }
-            break;
-        case (Player::RoundStart) :
-            room->setPlayerMark(target, "lixia", 0);
-            break;
-        default:
-
-            break;
-        }
-
-        return false;
-    }
-};
-
-class LixiaDist : public DistanceSkill
-{
-public:
-    LixiaDist() : DistanceSkill("#lixia-dist")
-    {
-
-    }
-
-    int getCorrect(const Player *, const Player *to) const
-    {
-        return -to->getMark("lixia");
-    }
-};
 
 class Yishe : public TriggerSkill
 {
@@ -2271,98 +2160,6 @@ public:
     }
 };
 
-class FengpoRecord : public TriggerSkill
-{
-public:
-    FengpoRecord() : TriggerSkill("#fengpo-record")
-    {
-        events << EventPhaseChanging << PreCardUsed;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == EventPhaseChanging) {
-            if (data.value<PhaseChangeStruct>().to == Player::Play)
-                room->setPlayerFlag(player, "-fengporec");
-        } else {
-            if (player->getPhase() != Player::Play)
-                return false;
-
-            const Card *c = NULL;
-            if (triggerEvent == PreCardUsed)
-                c = data.value<CardUseStruct>().card;
-
-            if (c == NULL || c->isKindOf("SkillCard"))
-                return false;
-            
-            if (triggerEvent == PreCardUsed && !player->hasFlag("fengporec"))
-                room->setCardFlag(c, "fengporecc");
-
-            room->setPlayerFlag(player, "fengporec");
-        }
-
-        return false;
-    }
-};
-
-class Fengpo : public TriggerSkill
-{
-public:
-    Fengpo() : TriggerSkill("fengpo")
-    {
-        events << TargetSpecified << DamageCaused << CardFinished;
-    }
-
-    bool trigger(TriggerEvent e, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (e == TargetSpecified) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.to.length() != 1) return false;
-            if (use.card == NULL) return false;
-            if (!use.card->isKindOf("Slash") && !use.card->isKindOf("Duel")) return false;
-            if (!use.card->hasFlag("fengporecc")) return false;
-
-            int n = 0;
-            foreach (const Card *card, use.to.first()->getHandcards()) {
-                if (card->getSuit() == Card::Diamond)
-                    ++n;
-            }
-
-            QStringList choices;
-            choices << "drawCards" << "addDamage" << "cancel";
-            QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
-            if (choice == "cancel") return false;
-            room->broadcastSkillInvoke(objectName());
-            if (choice == "drawCards") {
-                if (n > 0)
-                    player->drawCards(n, objectName());
-            } else if (choice == "addDamage")
-                player->tag["fengpoaddDamage" + use.card->toString()] = n;
-        } else if (e == DamageCaused) {
-            DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || damage.from == NULL)
-                return false;
-            if (damage.from->tag.contains("fengpoaddDamage" + damage.card->toString()) && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel"))) {
-                damage.damage += damage.from->tag.value("fengpoaddDamage" + damage.card->toString()).toInt();
-                data = QVariant::fromValue(damage);
-                damage.from->tag.remove("fengpoaddDamage" + damage.card->toString());
-            }
-        } else if (e == CardFinished) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.to.length() != 1) return false;
-            if (use.to.first()->isKongcheng()) return false;
-            if (!use.card->isKindOf("Slash") || !use.card->isKindOf("Duel")) return false;
-            if (player->tag.contains("fengpoaddDamage" + use.card->toString()))
-                player->tag.remove("fengpoaddDamage" + use.card->toString());
-        }
-        return false;
-    }
-};
 
 class OlMiji : public TriggerSkill
 {
@@ -3154,24 +2951,12 @@ OLPackage::OLPackage()
     ol_x1aohu->addSkill(new OlMumu2);
     ol_x1aohu->addRelateSkill("olzhixi");
 
-    General *shixie = new General(this, "shixie", "qun", 3);
-    shixie->addSkill(new Biluan);
-    shixie->addSkill(new BiluanDist);
-    shixie->addSkill(new Lixia);
-    shixie->addSkill(new LixiaDist);
-    related_skills.insertMulti("biluan", "#biluan-dist");
-    related_skills.insertMulti("lixia", "#lixia-dist");
 
     General *zhanglu = new General(this, "zhanglu", "qun", 3);
     zhanglu->addSkill(new Yishe);
     zhanglu->addSkill(new Bushi);
     zhanglu->addSkill(new Midao);
 
-    General *mayl = new General(this, "mayunlu", "shu", 4, false);
-    mayl->addSkill("mashu");
-    mayl->addSkill(new Fengpo);
-    mayl->addSkill(new FengpoRecord);
-    related_skills.insertMulti("fengpo", "#fengpo-record");
 
     General *olDB = new General(this, "ol_caiwenji", "wei", 3, false);
     olDB->addSkill(new Chenqing);
