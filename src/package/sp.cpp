@@ -7322,7 +7322,7 @@ public:
 
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@spdushi-invoke", false, true);
         room->broadcastSkillInvoke(objectName());
-        /*if (!target) {  askForPlayerChosen»á×Ô¶¯Ëæ»úÑ¡Ôñ
+        /*if (!target) {  askForPlayerChosenï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
             if (death.damage && death.damage->from && death.damage->from->isAlive())
                 target = death.damage->from;
             else
@@ -9950,7 +9950,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®é¢?
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®ï¿½?
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -10175,7 +10175,7 @@ bool QuxiCard::targetFilter(const QList<const Player *> &targets, const Player *
                 return false;
         }
         QString death_name = Self->property("QuxiDeathPlayer").toString();
-        //const Player *death = Self->findChild<const Player *>(death_name);  ÕÒ²»µ½death
+        //const Player *death = Self->findChild<const Player *>(death_name);  ï¿½Ò²ï¿½ï¿½ï¿½death
         const Player *death = NULL;
         foreach (const Player *p, Self->getSiblings()) {
             if (p->objectName() == death_name) {
@@ -11576,7 +11576,7 @@ public:
             card = use.whocard;
         } else {
             CardResponseStruct res = data.value<CardResponseStruct>();
-            if (res.m_isRetrial) return false;  //²»¼Ó¸ÄÅĞ»á±À£¬²»ÖªÎªÉ¶
+            if (res.m_isRetrial) return false;  //ï¿½ï¿½ï¿½Ó¸ï¿½ï¿½Ğ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖªÎªÉ¶
             my_card = res.m_card;
             card = res.m_toCard;
         }
@@ -13627,7 +13627,7 @@ public:
                 }
             }
 
-            room->removeTag("JuemanFirstUser");  //ÉÏÊöÁ÷³ÌÊ¹ÓÃµÄÅÆÒ²»á±»¼ÇÂ¼£¬ĞèÒªÇå³ıtag
+            room->removeTag("JuemanFirstUser");  //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ãµï¿½ï¿½ï¿½Ò²ï¿½á±»ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½tag
             room->removeTag("JuemanSecondUser");
             room->removeTag("JuemanThirdCard");
         }
@@ -14430,7 +14430,7 @@ public:
         } else {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead()) return false;
-            //int n = damage.card->tag["XiliDamage"].toInt(); //ai²Ù×÷Ê±ÎŞ·¨»ñÈ¡Õâ¸ötag
+            //int n = damage.card->tag["XiliDamage"].toInt(); //aiï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ş·ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½tag
             int n = room->getTag("XiliDamage" + damage.card->toString()).toInt();
             if (n <= 0) return false;
             damage.damage += n;
