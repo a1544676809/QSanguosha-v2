@@ -21,6 +21,14 @@ public:
     void onUse(Room *, CardUseStruct &) const;
 };
 
+class ZaowangCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ZaowangCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 class GuowuCard : public SkillCard
 {
@@ -130,6 +138,15 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class JinChongxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JinChongxinCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 class ChanniCard : public SkillCard
 {

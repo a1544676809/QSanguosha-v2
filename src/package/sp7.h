@@ -125,6 +125,16 @@ public:
     const Card *validateInResponse(ServerPlayer *user) const;
 };
 
+class JinJianheCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JinJianheCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 class TenyearLingyinCard : public SkillCard
 {
