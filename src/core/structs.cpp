@@ -30,9 +30,8 @@ bool CardsMoveStruct::tryParse(const QVariant &arg)
 QVariant CardsMoveStruct::toVariant() const
 {
     JsonArray arg;
-	arg << JsonUtils::toJsonArray(card_ids);
-    //if (open) arg << JsonUtils::toJsonArray(card_ids);
-    //else arg << card_ids.size();
+    if (open) arg << JsonUtils::toJsonArray(card_ids);
+    else arg << card_ids.size();
 
     arg << (int)from_place;
     arg << (int)to_place;
@@ -42,6 +41,7 @@ QVariant CardsMoveStruct::toVariant() const
     arg << to_pile_name;
     arg << reason.toVariant();
     arg << (bool)open;
+	arg << JsonUtils::toJsonArray(card_ids);
     return arg;
 }
 

@@ -124,15 +124,31 @@ QWidget *PlayerCardDialog::createHandcardButton()
         mapper.insert(button, -1);
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));*/
 
+		int m = 0;
+		QHBoxLayout *hlayout = new QHBoxLayout;
 		QVBoxLayout *layout = new QVBoxLayout;
 		QGroupBox *area = new QGroupBox(tr("Handcard area"));
-		foreach (const Card *c, player->getHands()) {
+		foreach (int id, player->getHandIds()) {
 			PlayerCardButton *button = new PlayerCardButton("手牌");
 			button->setIcon(QIcon("image/system/card-back.png"));
-			layout->addWidget(button);
-			button->setEnabled(!disabled_ids.contains(c->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,c->getId())));
-			mapper.insert(button, c->getId());
+			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+			//layout->addWidget(button);
+			mapper.insert(button, id);
+			m++;
+			if(m>=n){
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+                layout->addLayout(hlayout);
+			}else if(m%4>=3){
+                layout->addLayout(hlayout);
+				hlayout = new QHBoxLayout;
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+			}else{
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+			}
 		}
 		area->setLayout(layout);
 		return area;

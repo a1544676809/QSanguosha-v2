@@ -392,9 +392,7 @@ bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
     const Card *card = Sanguosha->getCard(card_id);
 	if (move.to){
-        if(move.open) card->setFlags("move_open");
 		move.to->addCard(card, move.to_place);
-		card->setFlags("-move_open");
 	}else {
         if (move.to_place == Player::DrawPile)
             pile_num++;
@@ -421,6 +419,12 @@ void Client::getCards(const QVariant &arg)
         else {
             foreach(int card_id, move.card_ids)
                 _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+			if(move.to_place == Player::PlaceHand){
+				JsonArray args1 = args[i].value<JsonArray>();
+				QList<int> ids;
+				JsonUtils::tryParse(args1[9], ids);
+				((ClientPlayer *)move.to)->addHandIds(ids);
+			}
         }
         moves.append(move);
     }
@@ -445,6 +449,12 @@ void Client::loseCards(const QVariant &arg)
         else {
             foreach (int card_id, move.card_ids)
                 _loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+			if(move.from_place == Player::PlaceHand){
+				JsonArray args1 = args[i].value<JsonArray>();
+				QList<int> ids;
+				JsonUtils::tryParse(args1[9], ids);
+				((ClientPlayer *)move.from)->removeHandIds(ids);
+			}
         }
         moves.append(move);
     }

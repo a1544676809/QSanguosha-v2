@@ -1632,7 +1632,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
                 if (Self->canSeeHandcard(player)) {
                     known.clear();
                     //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
-                    foreach (int id, player->handCards())
+                    foreach (int id, player->getHandIds())
                         known << Sanguosha->getEngineCard(id);
                 }
                 if (!ServerInfo.EnableCheat && !Self->canSeeHandcard(player))
@@ -4045,7 +4045,7 @@ void RoomScene::showPlayerCards()
             if (Self->canSeeHandcard(player)) {
                 known.clear();
                 //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
-				foreach (int id, player->handCards())
+				foreach (int id, player->getHandIds())
                     known << Sanguosha->getEngineCard(id);
             }
             foreach (const Card *card, known) {
