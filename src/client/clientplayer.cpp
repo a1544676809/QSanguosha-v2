@@ -20,8 +20,8 @@ void ClientPlayer::addCard(const Card *card, Place place)
 {
     switch (place) {
     case PlaceHand: {
-        if (card) known_cards << card;
         handcard_num++;
+        if (card) known_cards << card;
         break;
     }
     case PlaceEquip: {
@@ -73,8 +73,7 @@ void ClientPlayer::removeCard(const Card *card, Place place)
     switch (place) {
     case PlaceHand: {
         handcard_num--;
-        if (card)
-            known_cards.removeOne(card);
+        if (card) known_cards.removeOne(card);
         break;
     }
     case PlaceEquip:{
@@ -94,6 +93,22 @@ void ClientPlayer::removeCard(const Card *card, Place place)
 QList<const Card *> ClientPlayer::getHandcards() const
 {
 	return known_cards;
+}
+
+QList<int> ClientPlayer::getHandIds() const
+{
+	return hand_ids;
+}
+
+void ClientPlayer::addHandIds(QList<int> ids)
+{
+    hand_ids << ids;
+}
+
+void ClientPlayer::removeHandIds(QList<int> ids)
+{
+    foreach(int id, ids)
+        hand_ids.removeOne(id);
 }
 
 int ClientPlayer::getHandcardNum() const

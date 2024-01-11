@@ -118,24 +118,40 @@ QWidget *PlayerCardDialog::createHandcardButton()
     if (n == 0) {
         button->setDescription(tr("This guy has no any hand cards"));
         button->setEnabled(false);
-    } else {
+    } else {/*
         button->setDescription(tr("This guy has %1 hand card(s)").arg(n));
         button->setEnabled(method != Card::MethodDiscard || Self->canDiscard(player, "h"));
         mapper.insert(button, -1);
-        connect(button, SIGNAL(clicked()), this, SLOT(emitId()));/*
+        connect(button, SIGNAL(clicked()), this, SLOT(emitId()));*/
 
+		int m = 0;
+		QHBoxLayout *hlayout = new QHBoxLayout;
 		QVBoxLayout *layout = new QVBoxLayout;
 		QGroupBox *area = new QGroupBox(tr("Handcard area"));
-		foreach (int id, player->handCard()) {
+		foreach (int id, player->getHandIds()) {
 			PlayerCardButton *button = new PlayerCardButton("手牌");
 			button->setIcon(QIcon("image/system/card-back.png"));
-			layout->addWidget(button);
 			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
-			mapper.insert(button, id);
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+			//layout->addWidget(button);
+			mapper.insert(button, id);
+			m++;
+			if(m>=n){
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+                layout->addLayout(hlayout);
+			}else if(m%4>=3){
+                layout->addLayout(hlayout);
+				hlayout = new QHBoxLayout;
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+			}else{
+                button->setScale(0.33);
+                hlayout->addWidget(button);
+			}
 		}
 		area->setLayout(layout);
-		return area;*/
+		return area;
     }
     return button;
 }

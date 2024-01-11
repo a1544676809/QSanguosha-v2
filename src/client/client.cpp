@@ -391,9 +391,9 @@ bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
 bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
     const Card *card = Sanguosha->getCard(card_id);
-    if (move.to)
-        move.to->addCard(card, move.to_place);
-    else {
+	if (move.to){
+		move.to->addCard(card, move.to_place);
+	}else {
         if (move.to_place == Player::DrawPile)
             pile_num++;
         else if (move.to_place == Player::DiscardPile)
@@ -413,13 +413,18 @@ void Client::getCards(const QVariant &arg)
         if (!move.tryParse(args[i])) return;
         move.from = getPlayer(move.from_player_name);
         move.to = getPlayer(move.to_player_name);
-        Player::Place dstPlace = move.to_place;
 
-        if (dstPlace == Player::PlaceSpecial)
+        if (move.to_place == Player::PlaceSpecial)
             ((ClientPlayer *)move.to)->changePile(move.to_pile_name, true, move.card_ids);
         else {
             foreach(int card_id, move.card_ids)
                 _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+			if(move.to_place == Player::PlaceHand){
+				JsonArray args1 = args[i].value<JsonArray>();
+				QList<int> ids;
+				JsonUtils::tryParse(args1[9], ids);
+				((ClientPlayer *)move.to)->addHandIds(ids);
+			}
         }
         moves.append(move);
     }
@@ -438,13 +443,18 @@ void Client::loseCards(const QVariant &arg)
         if (!move.tryParse(args[i])) return;
         move.from = getPlayer(move.from_player_name);
         move.to = getPlayer(move.to_player_name);
-        Player::Place srcPlace = move.from_place;
 
-        if (srcPlace == Player::PlaceSpecial)
+        if (move.from_place == Player::PlaceSpecial)
             ((ClientPlayer *)move.from)->changePile(move.from_pile_name, false, move.card_ids);
         else {
             foreach (int card_id, move.card_ids)
                 _loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+			if(move.from_place == Player::PlaceHand){
+				JsonArray args1 = args[i].value<JsonArray>();
+				QList<int> ids;
+				JsonUtils::tryParse(args1[9], ids);
+				((ClientPlayer *)move.from)->removeHandIds(ids);
+			}
         }
         moves.append(move);
     }

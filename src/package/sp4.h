@@ -43,13 +43,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class OLLianjiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE OLLianjiCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class MobileLianjiCard : public SkillCard
 {
@@ -157,54 +150,6 @@ public:
     bool targetsFeasible(const QList<const Player *> &, const Player *) const;
     bool targetFilter(const QList<const Player *> &, const Player *, const Player *) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-class JuguanDialog : public QDialog
-{
-    Q_OBJECT
-
-public:
-    static JuguanDialog *getInstance(const QString &object, const QString &card_names);
-
-public slots:
-    void popup();
-    void selectCard(QAbstractButton *button);
-
-private:
-    explicit JuguanDialog(const QString &object, const QString &card_names);
-
-    virtual bool MarkJudge(const QString &button_name) const;
-    virtual bool isButtonEnabled(const QString &button_name) const;
-    QAbstractButton *createButton(const Card *card);
-    QHash<QString, const Card *> map;
-    QButtonGroup *group;
-    QVBoxLayout *button_layout;
-    QString cards;
-
-signals:
-    void onButtonClick();
-};
-
-class JuguanCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE JuguanCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
-class QuxiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE QuxiCard();
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
 class LiehouCard : public SkillCard

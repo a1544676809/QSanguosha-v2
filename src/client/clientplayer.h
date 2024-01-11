@@ -15,6 +15,9 @@ class ClientPlayer : public Player
 public:
     explicit ClientPlayer(Client *client);
     QList<const Card *> getHandcards() const;
+    QList<int> getHandIds() const;
+    void addHandIds(QList<int> ids);
+    void removeHandIds(QList<int> ids);
     void setCards(const QList<int> &card_ids);
     QTextDocument *getMarkDoc() const;
     void changePile(const QString &name, bool add, QList<int> card_ids);
@@ -34,6 +37,7 @@ public:
 private:
     int handcard_num;
     QList<const Card *> known_cards;
+    QList<int> hand_ids;
     QTextDocument *mark_doc;
 
 signals:

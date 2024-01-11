@@ -42,24 +42,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class YujueCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE YujueCard(QString zhihu = "zhihu");
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-private:
-    QString zhihu;
-};
-
-class SecondYujueCard : public YujueCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SecondYujueCard();
-};
 
 class SpNiluanCard : public SkillCard
 {
@@ -270,14 +252,6 @@ public:
     Q_INVOKABLE SecondBazhanCard();
 };
 
-class LiluCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE LiluCard();
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
 
 class TianjiangCard : public SkillCard
 {
