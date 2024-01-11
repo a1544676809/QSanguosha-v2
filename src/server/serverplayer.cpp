@@ -514,7 +514,7 @@ bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
             return handcards.length() == card->getSubcards().length();
         } else {
             foreach (const Card *ncard, handcards) {
-                if (!card->getSubcards().contains(ncard->getId()))
+                if (!card->getSubcards().contains(ncard->getEffectiveId()))
                     return false;
             }
             return true;
@@ -567,11 +567,11 @@ QList<int> ServerPlayer::getHandPile() const
 bool ServerPlayer::hasNullification() const
 {
     foreach (const Card *card, handcards) {
-        if (card->isKindOf("Nullification"))
+        if (card->objectName() == "nullification")
             return true;
     }
     foreach (int id, getHandPile()) {
-        if (Sanguosha->getCard(id)->isKindOf("Nullification"))
+        if (Sanguosha->getCard(id)->objectName() == "nullification")
             return true;
     }
     foreach (const Skill *skill, getVisibleSkillList(true)) {
