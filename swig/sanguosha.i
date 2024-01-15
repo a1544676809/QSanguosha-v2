@@ -1159,6 +1159,7 @@ public:
     void addPackage(Package *package);
     void addBanPackage(const char *package_name);
     Package *getPackage(const char *package_name);
+    void setPackage(Package *package);
     QStringList getBanPackages() const;
     QStringList getZhinangCards() const;
     void setZhinangCard(const char *flag);

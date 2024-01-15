@@ -73,7 +73,7 @@
      </column>
      <column>
       <property name="text">
-       <string>Package</string>
+       <string>CardPackage</string>
       </property>
      </column>
     </widget>

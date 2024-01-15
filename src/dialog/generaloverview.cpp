@@ -318,6 +318,8 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->setIconSize(QSize(20, 20));
     QIcon lord_icon("image/system/roles/lord.png");
 
+	QStringList LuaPackages = Config.value("LuaPackages", QString()).toString().split("+");
+
     for (int i = 0; i < copy_generals.length(); i++) {
         const General *general = copy_generals[i];
         QString general_name = general->objectName();
@@ -389,7 +391,7 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 
         QTableWidgetItem *package_item = new QTableWidgetItem(package);
         package_item->setTextAlignment(Qt::AlignCenter);
-        if (Config.value("LuaPackages", QString()).toString().split("+").contains(general->getPackage())) {
+        if (LuaPackages.contains(general->getPackage())) {
             package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
             package_item->setToolTip(tr("This is an Lua extension"));
         }
@@ -400,14 +402,26 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
         ui->tableWidget->setItem(i, 3, gender_item);
         ui->tableWidget->setItem(i, 4, max_hp_item);
         ui->tableWidget->setItem(i, 5, package_item);
+		
+		package = general->getSubPackage();
+		if(!package.isEmpty()){
+			package_item = new QTableWidgetItem(Sanguosha->translate(package));
+			package_item->setTextAlignment(Qt::AlignCenter);
+			if (LuaPackages.contains(general->getPackage())) {
+				package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
+				package_item->setToolTip(tr("This is an Lua extension"));
+			}
+			ui->tableWidget->setItem(i, 6, package_item);
+		}
     }
 
     ui->tableWidget->setColumnWidth(0, 80);
     ui->tableWidget->setColumnWidth(1, 95);
     ui->tableWidget->setColumnWidth(2, 40);
-    ui->tableWidget->setColumnWidth(3, 50);
-    ui->tableWidget->setColumnWidth(4, 60);
-    ui->tableWidget->setColumnWidth(5, 85);
+    ui->tableWidget->setColumnWidth(3, 40);
+    ui->tableWidget->setColumnWidth(4, 40);
+    ui->tableWidget->setColumnWidth(5, 99);
+    ui->tableWidget->setColumnWidth(6, 66);
 
     ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 }

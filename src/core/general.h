@@ -66,6 +66,8 @@ public:
         return extra_set;
     }
 
+    QString getSubPackage() const;
+
 public slots:
     void lastWord() const;
 
@@ -81,6 +83,7 @@ private:
     bool never_shown;
     int start_hp;
     int start_hujia;
+    QString sub_package;
 };
 
 #endif

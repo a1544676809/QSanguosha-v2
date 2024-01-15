@@ -11,16 +11,19 @@ General::General(Package *package, const QString &name, const QString &kingdom,
     : QObject(package), kingdom(kingdom), max_hp(max_hp), gender(male ? Male : Female),
     hidden(hidden), never_shown(never_shown), start_hp(start_hp), start_hujia(start_hujia)
 {
+    lord = false;
+	QString copy = name;
     static QChar lord_symbol('$');
-    if (name.endsWith(lord_symbol)) {
-        QString copy = name;
+    if (copy.contains(lord_symbol)) {
         copy.remove(lord_symbol);
         lord = true;
-        setObjectName(copy);
-    } else {
-        lord = false;
-        setObjectName(name);
     }
+	if (copy.contains("*")){
+		QStringList copys = copy.split("*");
+		sub_package = copys[1];
+		copy = copys[0];
+	}
+    setObjectName(copy);
 }
 
 int General::getMaxHp() const
@@ -334,3 +337,9 @@ bool General::hasHideSkill() const
     }
     return false;
 }
+
+QString General::getSubPackage() const
+{
+    return sub_package;
+}
+

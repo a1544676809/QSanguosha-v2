@@ -85,7 +85,12 @@
      </column>
      <column>
       <property name="text">
-       <string>Package</string>
+       <string>GeneralPackage</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>SubPackage</string>
       </property>
      </column>
     </widget>

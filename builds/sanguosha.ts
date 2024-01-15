@@ -598,6 +598,11 @@
         <translation>包</translation>
     </message>
     <message>
+        <location filename="../src/dialog/cardoverview.ui" line="76"/>
+        <source>CardPackage</source>
+        <translation>卡包</translation>
+    </message>
+    <message>
         <location filename="../src/dialog/cardoverview.ui" line="149"/>
         <source>Play audio effect</source>
         <translation>音效</translation>
@@ -2043,12 +2048,22 @@
     <message>
         <location filename="../src/dialog/generaloverview.ui" line="68"/>
         <source>MaxHP</source>
-        <translation>体力上限</translation>
+        <translation>体力</translation>
     </message>
     <message>
         <location filename="../src/dialog/generaloverview.ui" line="73"/>
         <source>Package</source>
         <translation>包</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/generaloverview.ui" line="73"/>
+        <source>GeneralPackage</source>
+        <translation>将包</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/generaloverview.ui" line="93"/>
+        <source>SubPackage</source>
+        <translation>子将包</translation>
     </message>
     <message>
         <location filename="../src/dialog/generaloverview.ui" line="107"/>

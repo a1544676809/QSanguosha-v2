@@ -2,7 +2,7 @@
 #define ZOMBIE_MODE_H
 
 //#include "scenario.h"
-#include "nostalgia.h"
+#include "standard-generals.h"
 #include "maneuvering.h"
 
 class ZombieScenario : public Scenario

@@ -40,6 +40,7 @@ public:
     void addBanPackage(const QString &package_name);
     QList<const Package *> getPackages() const;
     Package *getPackage(const QString &package_name);
+    void setPackage(Package *package);
     QStringList getBanPackages() const;
     QStringList getZhinangCards() const;
     void setZhinangCard(const QString &flag);

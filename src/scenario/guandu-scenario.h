@@ -3,7 +3,7 @@
 
 //#include "scenario.h"
 #include "card.h"
-#include "nostalgia.h"
+#include "standard-generals.h"
 
 class ZhanShuangxiongCard : public SkillCard
 {

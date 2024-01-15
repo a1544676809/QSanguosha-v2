@@ -50,7 +50,6 @@ SOURCES += \
     src/package/exppattern.cpp \
     src/package/god.cpp \
     src/package/maneuvering.cpp \
-    src/package/nostalgia.cpp \
     src/package/package.cpp \
     src/package/standard.cpp \
     src/package/standard-cards.cpp \
@@ -208,7 +207,6 @@ HEADERS += \
     src/package/exppattern.h \
     src/package/god.h \
     src/package/maneuvering.h \
-    src/package/nostalgia.h \
     src/package/package.h \
     src/package/standard.h \
     src/package/standard-cards.h \

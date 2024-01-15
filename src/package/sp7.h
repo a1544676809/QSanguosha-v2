@@ -13,28 +13,6 @@ public:
     SP7Package();
 };
 
-class XiaosiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XiaosiCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class XiaosiUseCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XiaosiUseCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
 
 class CuichuanCard : public SkillCard
 {
@@ -125,16 +103,6 @@ public:
     const Card *validateInResponse(ServerPlayer *user) const;
 };
 
-class JinJianheCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE JinJianheCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class TenyearLingyinCard : public SkillCard
 {
@@ -202,16 +170,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class XingguCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XingguCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class KanjiCard : public SkillCard
 {

@@ -4176,82 +4176,82 @@ void StandardPackage::addGenerals()
 BreakthroughPackage::BreakthroughPackage()
     : Package("breakthrough")
 {
-    General *caocao = new General(this, "caocao$", "wei"); // WEI 001
+    General *caocao = new General(this, "caocao$*standard", "wei"); // WEI 001
     caocao->addSkill(new Jianxiong);
     caocao->addSkill(new Hujia);
 
-    General *simayi = new General(this, "simayi", "wei", 3); // WEI 002
+    General *simayi = new General(this, "simayi*standard", "wei", 3); // WEI 002
     simayi->addSkill(new Fankui);
     simayi->addSkill(new Guicai);
 
-    General *xiahoudun = new General(this, "xiahoudun", "wei"); // WEI 003
+    General *xiahoudun = new General(this, "xiahoudun*standard", "wei"); // WEI 003
     xiahoudun->addSkill(new Ganglie);
     xiahoudun->addSkill(new Qingjian);
 
-    General *zhangliao = new General(this, "zhangliao", "wei"); // WEI 004
+    General *zhangliao = new General(this, "zhangliao*standard", "wei"); // WEI 004
     zhangliao->addSkill(new Tuxi);
     zhangliao->addSkill(new TuxiAct);
     related_skills.insertMulti("tuxi", "#tuxi");
 
-    General *xuchu = new General(this, "xuchu", "wei"); // WEI 005
+    General *xuchu = new General(this, "xuchu*standard", "wei"); // WEI 005
     xuchu->addSkill(new Luoyi);
     xuchu->addSkill(new LuoyiBuff);
     related_skills.insertMulti("luoyi", "#luoyi");
 
-    General *guojia = new General(this, "guojia", "wei", 3); // WEI 006
+    General *guojia = new General(this, "guojia*standard", "wei", 3); // WEI 006
     guojia->addSkill(new Tiandu);
     guojia->addSkill(new Yiji);
     guojia->addSkill(new YijiObtain);
     related_skills.insertMulti("yiji", "#yiji");
 	
-    General *lidian = new General(this, "lidian", "wei", 3); // WEI 017
+    General *lidian = new General(this, "lidian*standard", "wei", 3); // WEI 017
     lidian->addSkill(new Xunxun);
     lidian->addSkill(new Wangxi);
 
-    General *liubei = new General(this, "liubei$", "shu"); // SHU 001
+    General *liubei = new General(this, "liubei$*standard", "shu"); // SHU 001
     liubei->addSkill(new Rende);
     liubei->addSkill(new Jijiang);
 
-    General *guanyu = new General(this, "guanyu", "shu"); // SHU 002
+    General *guanyu = new General(this, "guanyu*standard", "shu"); // SHU 002
     guanyu->addSkill(new Wusheng);
     guanyu->addSkill(new Yijue);
 
-    General *zhangfei = new General(this, "zhangfei", "shu"); // SHU 003
+    General *zhangfei = new General(this, "zhangfei*standard", "shu"); // SHU 003
     zhangfei->addSkill(new Paoxiao);
     zhangfei->addSkill(new Tishen);
 
 
-    General *zhaoyun = new General(this, "zhaoyun", "shu"); // SHU 005
+    General *zhaoyun = new General(this, "zhaoyun*standard", "shu"); // SHU 005
     zhaoyun->addSkill(new Longdan);
     zhaoyun->addSkill(new Yajiao);
 
-    General *machao = new General(this, "machao", "shu"); // SHU 006
+    General *machao = new General(this, "machao*standard", "shu"); // SHU 006
     machao->addSkill(new Mashu);
     machao->addSkill(new Tieji);
     machao->addSkill(new TiejiClear);
     related_skills.insertMulti("tieji", "#tieji-clear");
 
-    General *huangyueying = new General(this, "huangyueying", "shu", 3, false); // SHU 007
+    General *huangyueying = new General(this, "huangyueying*standard", "shu", 3, false); // SHU 007
     huangyueying->addSkill(new Jizhi);
     huangyueying->addSkill(new Qicai);
     huangyueying->addSkill(new QicaiLimit);
     related_skills.insertMulti("qicai", "#qicai-limit");
 
-    General *st_xushu = new General(this, "st_xushu", "shu"); // SHU 017
+    General *st_xushu = new General(this, "st_xushu*standard", "shu"); // SHU 017
     st_xushu->addSkill(new Zhuhai);
     st_xushu->addSkill(new Qianxin);
     st_xushu->addRelateSkill("jianyan");
 
 
-    General *ganning = new General(this, "ganning", "wu"); // WU 002
+    General *ganning = new General(this, "ganning*standard", "wu"); // WU 002
     ganning->addSkill(new Qixi);
     ganning->addSkill(new Fenwei);
 
-    General *lvmeng = new General(this, "lvmeng", "wu"); // WU 003
+    General *lvmeng = new General(this, "lvmeng*standard", "wu"); // WU 003
     lvmeng->addSkill(new Keji);
     lvmeng->addSkill(new Qinxue);
 
-    General *huanggai = new General(this, "huanggai", "wu"); // WU 004
+    General *huanggai = new General(this, "huanggai*standard", "wu"); // WU 004
     huanggai->addSkill(new Kurou);
     huanggai->addSkill(new Zhaxiang);
     huanggai->addSkill(new ZhaxiangRedSlash);
@@ -4259,41 +4259,41 @@ BreakthroughPackage::BreakthroughPackage()
     related_skills.insertMulti("zhaxiang", "#zhaxiang");
     related_skills.insertMulti("zhaxiang", "#zhaxiang-target");
 
-    General *zhouyu = new General(this, "zhouyu", "wu", 3); // WU 005
+    General *zhouyu = new General(this, "zhouyu*standard", "wu", 3); // WU 005
     zhouyu->addSkill(new Yingzi);
     zhouyu->addSkill(new YingziMaxCards);
     zhouyu->addSkill(new Fanjian);
     related_skills.insertMulti("yingzi", "#yingzi");
 
-    General *daqiao = new General(this, "daqiao", "wu", 3, false); // WU 006
+    General *daqiao = new General(this, "daqiao*standard", "wu", 3, false); // WU 006
     daqiao->addSkill(new Guose);
     daqiao->addSkill(new Liuli);
 
-    General *luxun = new General(this, "luxun", "wu", 3); // WU 007
+    General *luxun = new General(this, "luxun*standard", "wu", 3); // WU 007
     luxun->addSkill(new Qianxun);
     luxun->addSkill(new Lianying);
 
 
-    General *huatuo = new General(this, "huatuo", "qun", 3); // QUN 001
+    General *huatuo = new General(this, "huatuo*standard", "qun", 3); // QUN 001
     huatuo->addSkill(new Chuli);
     huatuo->addSkill(new Jijiu);
 
-    General *lvbu = new General(this, "lvbu", "qun", 5); // QUN 002
+    General *lvbu = new General(this, "lvbu*standard", "qun", 5); // QUN 002
     lvbu->addSkill(new Wushuang);
     lvbu->addSkill(new Liyu);
 
-    General *diaochan = new General(this, "diaochan", "qun", 3, false); // QUN 003
+    General *diaochan = new General(this, "diaochan*standard", "qun", 3, false); // QUN 003
     diaochan->addSkill(new Lijian);
     diaochan->addSkill(new Biyue);
 
-    General *st_huaxiong = new General(this, "st_huaxiong", "qun", 6); // QUN 019
+    General *st_huaxiong = new General(this, "st_huaxiong*standard", "qun", 6); // QUN 019
     st_huaxiong->addSkill(new Yaowu);
 
-    General *st_yuanshu = new General(this, "st_yuanshu", "qun"); // QUN 021
+    General *st_yuanshu = new General(this, "st_yuanshu*standard", "qun"); // QUN 021
     st_yuanshu->addSkill(new Wangzun);
     st_yuanshu->addSkill(new Tongji);
 
-    General *st_gongsunzan = new General(this, "st_gongsunzan", "qun"); // QUN 026
+    General *st_gongsunzan = new General(this, "st_gongsunzan*standard", "qun"); // QUN 026
     st_gongsunzan->addSkill(new Qiaomeng);
     st_gongsunzan->addSkill("yicong");
 

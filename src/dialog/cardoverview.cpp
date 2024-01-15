@@ -104,34 +104,39 @@ void CardOverview::addCard(int i, const Card *card)
     QString name = Sanguosha->translate(card->objectName());
 
     QString yingbian = card->property("YingBianEffects").toString();
-    if (!yingbian.isEmpty())
-        name.append("(").append(Sanguosha->translate(yingbian)).append(")");
-	foreach (QString tag, card->property("CharTag").toStringList()) {
+    if (!yingbian.isEmpty()) name.append("(").append(Sanguosha->translate(yingbian)).append(")");
+	foreach (QString tag, card->property("CharTag").toStringList())
 		name.append("(").append(Sanguosha->translate(tag)).append(")");
-	}
 
-    QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
-    QString suit_str = Sanguosha->translate(card->getSuitString());
-    QString point = card->getNumberString();
-    QString type = Sanguosha->translate(card->getType());
-    QString subtype = Sanguosha->translate(card->getSubtype());
-    QString package = Sanguosha->translate(card->getPackage());
+    QTableWidgetItem *item = new QTableWidgetItem(name);
+    item->setData(Qt::UserRole, card->getId());
+    item->setTextAlignment(Qt::AlignCenter);
 
-    QTableWidgetItem *name_item = new QTableWidgetItem(name);
-    name_item->setData(Qt::UserRole, card->getId());
+    ui->tableWidget->setItem(i, 0, item);
+	item = new QTableWidgetItem(QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString())), Sanguosha->translate(card->getSuitString()));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 1, item);
 
-    ui->tableWidget->setItem(i, 0, name_item);
-    ui->tableWidget->setItem(i, 1, new QTableWidgetItem(suit_icon, suit_str));
-    ui->tableWidget->setItem(i, 2, new QTableWidgetItem(point));
-    ui->tableWidget->setItem(i, 3, new QTableWidgetItem(type));
-    ui->tableWidget->setItem(i, 4, new QTableWidgetItem(subtype));
+	item = new QTableWidgetItem(card->getNumberString());
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 2, item);
+    ui->tableWidget->setColumnWidth(2, 40);
 
-    QTableWidgetItem *package_item = new QTableWidgetItem(package);
+	item = new QTableWidgetItem(Sanguosha->translate(card->getType()));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 3, item);
+
+	item = new QTableWidgetItem(Sanguosha->translate(card->getSubtype()));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 4, item);
+
+    item = new QTableWidgetItem(Sanguosha->translate(card->getPackage()));
     if (Config.value("LuaPackages", QString()).toString().split("+").contains(card->getPackage())) {
-        package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-        package_item->setToolTip(tr("This is an Lua extension"));
+        item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
+        item->setToolTip(tr("This is an Lua extension"));
     }
-    ui->tableWidget->setItem(i, 5, package_item);
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 5, item);
 }
 
 CardOverview::~CardOverview()

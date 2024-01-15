@@ -1,7 +1,7 @@
 #include "joy.h"
 #include "engine.h"
 //#include "standard-generals.h"
-#include "nostalgia.h"
+#include "standard-generals.h"
 #include "clientplayer.h"
 //#include "util.h"
 #include "wrapped-card.h"
