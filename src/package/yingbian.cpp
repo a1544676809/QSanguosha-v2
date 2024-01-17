@@ -32,11 +32,20 @@ Chuqibuyi::Chuqibuyi(Card::Suit suit, int number)
     damage_card = true;
 }
 
+bool Chuqibuyi::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Chuqibuyi::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
+    return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
+	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void Chuqibuyi::onEffect(CardEffectStruct &effect) const
@@ -83,16 +92,21 @@ Zhujinqiyuan::Zhujinqiyuan(Suit suit, int number)
     setObjectName("zhujinqiyuan");
 }
 
+bool Zhujinqiyuan::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Zhujinqiyuan::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    if (targets.length() < total_num && to_select != Self && !to_select->isAllNude()) {
-        int distance = Self->distanceTo(to_select);
-        if (distance <= 1)
-            return true;
-        else if (distance > 1)
-            return Self->canDiscard(to_select, "hej");
+    if (to_select!=Self&&!to_select->isAllNude()&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)) {
+        if (Self->distanceTo(to_select) <= 1) return true;
+        else return Self->canDiscard(to_select, "hej");
     }
     return false;
 }

@@ -167,6 +167,7 @@ class Collateral : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Collateral(Card::Suit suit, int number);
+    bool isAvailable(const Player *player) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
@@ -193,6 +194,7 @@ class Duel : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Duel(Card::Suit suit, int number);
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };
@@ -224,7 +226,7 @@ class Indulgence : public DelayedTrick
 
 public:
     Q_INVOKABLE Indulgence(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void takeEffect(ServerPlayer *target) const;
 };
@@ -375,6 +377,7 @@ public:
 
     virtual QString getSubtype() const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
+    virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     virtual void onEffect(CardEffectStruct &effect) const;
 
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
@@ -418,7 +421,7 @@ class Snatch :public SingleTargetTrick
 
 public:
     Q_INVOKABLE Snatch(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };
@@ -429,7 +432,7 @@ class Dismantlement : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Dismantlement(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };

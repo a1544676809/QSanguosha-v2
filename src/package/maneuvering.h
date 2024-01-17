@@ -86,7 +86,7 @@ public:
     Q_INVOKABLE IronChain(Card::Suit suit, int number);
 
     QString getSubtype() const;
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
 
@@ -100,7 +100,7 @@ class FireAttack : public SingleTargetTrick
 
 public:
     Q_INVOKABLE FireAttack(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };
@@ -111,7 +111,7 @@ class SupplyShortage : public DelayedTrick
 
 public:
     Q_INVOKABLE SupplyShortage(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void takeEffect(ServerPlayer *target) const;
 };

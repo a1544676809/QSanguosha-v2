@@ -29,7 +29,7 @@ class Chuqibuyi : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Chuqibuyi(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };
@@ -51,7 +51,7 @@ class Zhujinqiyuan : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Zhujinqiyuan(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };

@@ -295,8 +295,7 @@ const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, c
     Q_UNUSED(data);
 
     response_skill->setPattern(pattern);
-    QList<const Card *> cards = self->getHandcards();
-    foreach(const Card *card, cards)
+    foreach(const Card *card, self->getHandcards())
         if (response_skill->matchPattern(self, card)) return card;
 
     return NULL;

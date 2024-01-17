@@ -324,11 +324,22 @@ FireAttack::FireAttack(Card::Suit suit, int number)
     damage_card = true;
 }
 
+bool FireAttack::isAvailable(const Player *player) const
+{
+    QList<const Player *> targets = player->getAliveSiblings();
+	targets << player;
+	foreach (const Player *p, targets) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-	int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
+    return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
+	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void FireAttack::onEffect(CardEffectStruct &effect) const
@@ -364,36 +375,41 @@ QString IronChain::getSubtype() const
     return "damage_spread";
 }
 
+bool IronChain::isAvailable(const Player *player) const
+{
+    QList<const Player *> targets = player->getAliveSiblings();
+	targets << player;
+	foreach (const Player *p, targets) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return TrickCard::isAvailable(player);
+	}
+	return !player->isCardLimited(this, Card::MethodRecast);
+}
+
 bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && !Self->isCardLimited(this, Card::MethodUse);
+    return targets.length() < 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isCardLimited(this, Card::MethodUse);
 }
 
 bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    bool rec = (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) && can_recast &&
-            getSkillName() != "sangu"; //暂时先这样解决吧
+    bool rec = (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
+			&& can_recast && getSkillName() != "sangu"; //暂时先这样解决吧
     QList<int> sub;
-    if (isVirtualCard())
-        sub = subcards;
-    else
-        sub << getEffectiveId();
+    if (isVirtualCard()) sub = subcards;
+    else sub << getEffectiveId();
     foreach (int id, sub) {
         if (Self->getHandPile().contains(id)) {
             rec = false;
             break;
         }
     }
-
-    if (rec && Self->isCardLimited(this, Card::MethodUse))
-        return targets.length() == 0;
+    if (rec && Self->isCardLimited(this, Card::MethodUse)) return targets.length() == 0;
     int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    if (!rec)
-        return targets.length() > 0 && targets.length() <= total_num;
-    else
-        return targets.length() <= total_num;
+    if (!rec) return targets.length() > 0 && targets.length() <= total_num;
+    else return targets.length() <= total_num;
 }
 
 void IronChain::onUse(Room *room, CardUseStruct &card_use) const
@@ -441,9 +457,18 @@ SupplyShortage::SupplyShortage(Card::Suit suit, int number)
     judge.reason = objectName();
 }
 
+bool SupplyShortage::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return DelayedTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool SupplyShortage::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty() || to_select->containsTrick(objectName()) || to_select == Self || !to_select->hasJudgeArea())
+    if (!targets.isEmpty() || to_select == Self || !to_select->hasJudgeArea() || to_select->containsTrick(objectName()))
         return false;
     if (Self->isProhibited(to_select, this)) return false;
 

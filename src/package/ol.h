@@ -134,12 +134,12 @@ public:
 
 
 
-class XhccTjPackage : public Package
+class OLXhccPackage : public Package
 {
     Q_OBJECT
 
 public:
-    XhccTjPackage();
+    OLXhccPackage();
 };
 
 class LiluCard : public SkillCard
@@ -160,16 +160,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 private:
     QString zhihu;
-};
-
-
-
-class XhccSbPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccSbPackage();
 };
 
 class QujiCard : public SkillCard
@@ -363,14 +353,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class XhccTzPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccTzPackage();
-};
-
 class LvemingCard : public SkillCard
 {
     Q_OBJECT
@@ -466,14 +448,6 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
-class XhccNsPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccNsPackage();
-};
-
 class QiangwuCard : public SkillCard
 {
     Q_OBJECT
@@ -490,14 +464,6 @@ class SecondMansiCard : public SkillCard
 public:
     Q_INVOKABLE SecondMansiCard();
     void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
-class XhccSwPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccSwPackage();
 };
 
 class BushiCard : public SkillCard
@@ -653,14 +619,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class XhccHbPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccHbPackage();
-};
-
 class YinbingCard : public SkillCard
 {
     Q_OBJECT
@@ -767,14 +725,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class XhccLsPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    XhccLsPackage();
-};
-
 class ZiyuanCard : public SkillCard
 {
     Q_OBJECT
@@ -792,14 +742,6 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
-};
-
-class OLQifuPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    OLQifuPackage();
 };
 
 class NeifaCard : public SkillCard

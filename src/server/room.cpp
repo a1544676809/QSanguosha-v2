@@ -1406,14 +1406,12 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         player->tag.remove("cardChosenForAI");
         if (card_id == -1) {
             QList<const Card *> cards = who->getCards(flags);
-            if (method == Card::MethodDiscard) {
-                foreach (const Card *card, cards) {
-                    if (!player->canDiscard(who, card->getEffectiveId()) || disabled_ids.contains(card->getEffectiveId()))
-                        cards.removeOne(card);
-                }
+            foreach (const Card *card, cards) {
+				if ((method==Card::MethodDiscard&&!player->canDiscard(who,card->getId()))||disabled_ids.contains(card->getId()))
+                    cards.removeOne(card);
             }
-            Q_ASSERT(!cards.isEmpty());
-            card_id = cards.at(qrand() % cards.length())->getId();
+            if(!cards.isEmpty())
+				card_id = cards.at(qrand() % cards.length())->getId();
         }
 		qint64 diff = Config.AIDelay - timer.elapsed();
 		if (diff>0&&AIHumanized) thread->delay(diff);
@@ -1736,12 +1734,9 @@ CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPl
 
     // The realization of this function in the Slash::onUse and Slash::targetFilter.
     setPlayerFlag(slasher, "slashTargetFix");
-    if (!distance_limit)
-        setPlayerFlag(slasher, "slashNoDistanceLimit");
-    if (disable_extra)
-        setPlayerFlag(slasher, "slashDisableExtraTarget");
-    if (victims.length() == 1)
-        setPlayerFlag(slasher, "slashTargetFixToOne");
+    if (!distance_limit) setPlayerFlag(slasher, "slashNoDistanceLimit");
+    if (disable_extra) setPlayerFlag(slasher, "slashDisableExtraTarget");
+    if (victims.length() == 1) setPlayerFlag(slasher, "slashTargetFixToOne");
     foreach(ServerPlayer *victim, victims)
         setPlayerFlag(victim, "SlashAssignee");
 
@@ -4249,14 +4244,6 @@ bool Room::cardEffect(CardEffectStruct &effect)
 	QVariant data = QVariant::fromValue(effect);
     if (effect.to->isAlive()) { // Be care!!!
         // No skills should be triggered here!
-		if (effect.card->isKindOf("Slash")){
-			QVariantList jink_list = effect.from->tag["Jink_"+effect.card->toString()].toList();
-			if (!jink_list.isEmpty()){
-				effect.offset_num = jink_list.takeFirst().toInt();
-				data = QVariant::fromValue(effect);
-				effect.from->tag["Jink_"+effect.card->toString()] = QVariant::fromValue(jink_list);
-			}
-		}
         thread->trigger(CardEffect, this, effect.to, data);
 		effect = data.value<CardEffectStruct>();
         // Make sure that effectiveness of Slash isn't judged here!
@@ -4270,8 +4257,6 @@ bool Room::cardEffect(CardEffectStruct &effect)
 		effect = data.value<CardEffectStruct>();
     }
     thread->trigger(PostCardEffected, this, effect.to, data);
-	if (effect.card->isKindOf("Slash"))
-		effect.to->removeQinggangTag(effect.card);
     return cancel;
 }
 

@@ -22,7 +22,7 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
     single_target = true;
 }
 
-bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSpecificAssignee)
+bool Slash::IsAvailable(const Player *player, const Card *slash, bool)
 {
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
 		if (!slash){
@@ -32,18 +32,8 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
 		}
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (used < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
+            if (used <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
                 return true;
-        }
-
-        if (considerSpecificAssignee) {
-            QStringList assignee_list = player->property("extra_slash_specific_assignee").toString().split("+");
-            if (!assignee_list.isEmpty()) {
-                foreach (const Player *p, player->getAliveSiblings()) {
-                    if (assignee_list.contains(p->objectName()))
-                        return true;
-                }
-            }
         }
         return false;
     }
@@ -52,7 +42,11 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool considerSp
 
 bool Slash::isAvailable(const Player *player) const
 {
-    return BasicCard::isAvailable(player)&&IsAvailable(player, this);
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return BasicCard::isAvailable(player);
+	}
+	return false;
 }
 
 QString Slash::getSubtype() const
@@ -196,6 +190,33 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
     BasicCard::onUse(room, use);
 }
 
+void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    if (source) {
+        QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
+        users << source->objectName();
+        room->setTag("CurrentCardUsers_" + toString(), users);
+    }
+	int i = 0;
+    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+	QVariantList jink_list = source->tag["Jink_"+toString()].toList();
+    foreach (ServerPlayer *target, targets) {
+		CardEffectStruct effect;
+		effect.card = this;
+		effect.from = source;
+        effect.to = target;
+		effect.multiple = targets.length() > 1;
+		effect.offset_num = jink_list[i].toInt();
+        effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
+        effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));
+        effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains(target->objectName()));
+
+        room->cardEffect(effect);
+		target->removeQinggangTag(effect.card);
+		i++;
+    }
+}
+
 void Slash::onEffect(CardEffectStruct &effect) const
 {
     effect.to->setMark("SlashIsDrank", tag["drank"].toInt());
@@ -242,18 +263,27 @@ bool Slash::IsSpecificAssignee(const Player *player, const Player *from, const C
 
 bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    return !targets.isEmpty();
+    return targets.length()>0;
 }
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY && Slash::IsAvailable(Self, this)) {
-		int slash_times = Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select);
-		QStringList assignee_list = Self->property("extra_slash_specific_assignee").toString().split("+");
-		if (assignee_list.contains(to_select->objectName())) slash_times += 1000;
-		if (Self->getSlashCount() > slash_times) return false;
-    }
+	if (Self->hasFlag("slashDisableExtraTarget")){
+		if (!to_select->hasFlag("SlashAssignee"))
+			return false;
+	}else if(Self->hasFlag("slashTargetFix")){
+		int n = 0;
+		foreach (const Player *p, Self->getAliveSiblings())
+			if (p->hasFlag("SlashAssignee")) n++;
+		if (n>targets.length()&&!to_select->hasFlag("SlashAssignee"))
+			return false;
+	}
+
+    if (Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY
+		&& Self->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select))
+		return false;
+
     int rangefix = 0;
     if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
         const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
@@ -266,7 +296,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 
     bool distance_limit = 1+Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select) < 500;
     if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
-
+/*
     foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
 			if (targets.isEmpty())
@@ -285,26 +315,13 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 			}
             break;
         }
-    }
-
-    int slash_targets = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    }*/
+    int slash_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 
     if (targets.length() >= slash_targets) {
-        if (targets.length() == slash_targets && Self->hasSkill("duanbing")) {
-            QList<const Player *> duanbing_targets;
-            bool no_other_assignee = true;
-            foreach (const Player *p, targets) {
-                if (Self->distanceTo(p, rangefix) == 1)
-                    duanbing_targets << p;
-                else if (no_other_assignee && Slash::IsSpecificAssignee(p, Self, this))
-                    no_other_assignee = false;
-            }
-            if (no_other_assignee && duanbing_targets.length() == 1
-				&& Slash::IsSpecificAssignee(duanbing_targets.first(), Self, this))
-                return Self->distanceTo(to_select, rangefix) == 1;
-            return !duanbing_targets.isEmpty() || Self->distanceTo(to_select, rangefix) == 1;
-        } else
-            return false;
+        if (targets.length()>0&&targets.length()==slash_targets&&Self->hasSkill("duanbing"))
+            return Self->distanceTo(to_select, rangefix) == 1;
+		return false;
     }
     return Self->canSlash(to_select, this, distance_limit, rangefix, targets);
 }
@@ -876,6 +893,16 @@ Collateral::Collateral(Card::Suit suit, int number)
     setObjectName("collateral");
 }
 
+bool Collateral::isAvailable(const Player *player) const
+{
+	int maxVotes = 1;
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player, maxVotes))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Collateral::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
 {
     int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
@@ -989,6 +1016,15 @@ Duel::Duel(Suit suit, int number)
     damage_card = true;
 }
 
+bool Duel::isAvailable(const Player *player) const
+{
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Duel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
@@ -1088,14 +1124,21 @@ Snatch::Snatch(Suit suit, int number)
     setObjectName("snatch");
 }
 
+bool Snatch::isAvailable(const Player *player) const
+{
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    bool include_judging = !(ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical");
-    if (targets.length() >= total_num || to_select->getCardCount(true, include_judging) == 0 || to_select == Self)
+	if (to_select==Self||to_select->getCardCount(true,!(ServerInfo.GameMode=="02_1v1"&&ServerInfo.GameRuleMode!="Classical"))<1
+		||targets.length()>=1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this))
         return false;
-
     int rangefix = 0;
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
         rangefix += 1;
@@ -1110,17 +1153,13 @@ bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to
 
 void Snatch::onEffect(CardEffectStruct &effect) const
 {
-    if (effect.from->isDead())
+    if (effect.from->isDead() || effect.to->isAllNude())
         return;
-    if (effect.to->isAllNude())
-        return;
-
     Room *room = effect.to->getRoom();
-    bool using_2013 = (room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical");
-    QString flag = using_2013 ? "he" : "hej";
+    QString flag = (room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical") ? "he" : "hej";
     int card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName());
     CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
-    room->obtainCard(effect.from, Sanguosha->getCard(card_id), reason, room->getCardPlace(card_id) != Player::PlaceHand);
+    room->obtainCard(effect.from, Sanguosha->getCard(card_id), reason, false);
 }
 
 Dismantlement::Dismantlement(Suit suit, int number)
@@ -1129,12 +1168,20 @@ Dismantlement::Dismantlement(Suit suit, int number)
     setObjectName("dismantlement");
 }
 
+bool Dismantlement::isAvailable(const Player *player) const
+{
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    bool include_judging = !(ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical");
-    return targets.length() < total_num && to_select->getCardCount(true, include_judging) > 0 && to_select != Self;
+    return to_select != Self && targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& to_select->getCardCount(true, !(ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical")) > 0;
 }
 
 void Dismantlement::onEffect(CardEffectStruct &effect) const
@@ -1176,10 +1223,19 @@ Indulgence::Indulgence(Suit suit, int number)
     judge.reason = objectName();
 }
 
+bool Indulgence::isAvailable(const Player *player) const
+{
+    foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return DelayedTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Indulgence::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-    return targets.isEmpty() && !to_select->containsTrick(objectName()) && to_select != Self && to_select->hasJudgeArea();
+    return targets.isEmpty() && to_select != Self && to_select->hasJudgeArea() && !to_select->containsTrick(objectName());
 }
 
 void Indulgence::takeEffect(ServerPlayer *target) const

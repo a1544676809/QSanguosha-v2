@@ -416,11 +416,11 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     }
 
     ui->tableWidget->setColumnWidth(0, 80);
-    ui->tableWidget->setColumnWidth(1, 95);
+    ui->tableWidget->setColumnWidth(1, 88);
     ui->tableWidget->setColumnWidth(2, 40);
     ui->tableWidget->setColumnWidth(3, 40);
     ui->tableWidget->setColumnWidth(4, 40);
-    ui->tableWidget->setColumnWidth(5, 99);
+    ui->tableWidget->setColumnWidth(5, 90);
     ui->tableWidget->setColumnWidth(6, 66);
 
     ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));

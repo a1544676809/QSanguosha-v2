@@ -1960,6 +1960,17 @@ GodNihilo::GodNihilo(Suit suit, int number)
     setObjectName("god_nihilo");
 }
 
+bool GodNihilo::isAvailable(const Player *player) const
+{
+	QList<const Player *> targets = player->getAliveSiblings();
+	targets << player;
+	foreach (const Player *p, targets) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool GodNihilo::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
 	if (to_select->getKingdom() == "god" || to_select->getHandcardNum() <= qMin(to_select->getMaxHp(), 5)) {
 		if (Self->isProhibited(to_select, this)) return false;
@@ -1989,6 +2000,15 @@ GodFlower::GodFlower(Suit suit, int number)
     setObjectName("god_flower");
 }
 
+bool GodFlower::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool GodFlower::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
     if (Self->isProhibited(to_select, this)) return false;
     return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
@@ -2012,6 +2032,15 @@ GodSpeel::GodSpeel(Suit suit, int number)
     : SingleTargetTrick(suit, number)
 {
     setObjectName("god_speel");
+}
+
+bool GodSpeel::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
 }
 
 bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{

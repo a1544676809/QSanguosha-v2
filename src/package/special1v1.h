@@ -53,7 +53,7 @@ class Drowning : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Drowning(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };

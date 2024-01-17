@@ -132,7 +132,7 @@ class GodNihilo: public SingleTargetTrick {
 
 public:
     Q_INVOKABLE GodNihilo(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
@@ -144,7 +144,7 @@ class GodFlower: public SingleTargetTrick {
 
 public:
     Q_INVOKABLE GodFlower(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onEffect(CardEffectStruct &effect) const;
 };
@@ -154,7 +154,7 @@ class GodSpeel: public SingleTargetTrick {
 
 public:
     Q_INVOKABLE GodSpeel(Card::Suit suit, int number);
-
+    bool isAvailable(const Player *player) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onEffect(CardEffectStruct &effect) const;
 };

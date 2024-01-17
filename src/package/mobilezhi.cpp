@@ -107,11 +107,8 @@ public:
                     room->loseHp(HpLostStruct(player, 1, "mobilezhishanxi", p));
                 else {
                     const Card *card = room->askForExchange(player, objectName(), 2, 2, true, "mobilezhishanxi-give:" + p->objectName(), true);
-                    if (!card)
-                        room->giveCard(player, p, card, objectName());
-                    else {
-                        room->loseHp(HpLostStruct(player, 1, "mobilezhishanxi", p));
-                    }
+                    if (card) room->giveCard(player, p, card, objectName());
+                    else room->loseHp(HpLostStruct(player, 1, "mobilezhishanxi", p));
                 }
             }
 

@@ -477,11 +477,10 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         QStringList chixin_list = from->property("chixin").toString().split("+");
-        if (from->hasSkill("chixin") && from->getPhase() == Player::Play && to &&
-                from->inMyAttackRange(to) && !chixin_list.contains(to->objectName()))
+        if (from->hasSkill("chixin") && from->getPhase() == Player::Play && to
+			&& from->inMyAttackRange(to) && !chixin_list.contains(to->objectName()))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

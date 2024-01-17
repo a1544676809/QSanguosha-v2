@@ -3671,16 +3671,14 @@ public:
     {
         if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && to && from->inMyAttackRange(to))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && to && from->inMyAttackRange(to))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

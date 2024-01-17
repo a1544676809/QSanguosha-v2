@@ -562,19 +562,12 @@ void XianzhenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.from->pindian(effect.to, "xianzhen", NULL)) {
-        ServerPlayer *target = effect.to;
-        effect.from->tag["XianzhenTarget"] = QVariant::fromValue(target);
+        effect.from->tag["XianzhenTarget"] = QVariant::fromValue(effect.to);
         room->setPlayerFlag(effect.from, "XianzhenSuccess");
-
-        QStringList assignee_list = effect.from->property("extra_slash_specific_assignee").toString().split("+");
-        assignee_list << target->objectName();
-        room->setPlayerProperty(effect.from, "extra_slash_specific_assignee", assignee_list.join("+"));
-
-        room->setFixedDistance(effect.from, effect.to, 1);
+        room->addPlayerMark(effect.from, effect.to->objectName()+"xianzhen-Clear");
         room->addPlayerMark(effect.to, "Armor_Nullified");
-    } else {
+    } else
         room->setPlayerCardLimitation(effect.from, "use", "Slash", true);
-    }
 }
 
 class XianzhenViewAsSkill : public ZeroCardViewAsSkill
@@ -613,8 +606,7 @@ public:
     {
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to != Player::NotActive)
-                return false;
+            if (change.to != Player::NotActive) return false;
         }
         ServerPlayer *target = gaoshun->tag["XianzhenTarget"].value<ServerPlayer *>();
         if (triggerEvent == Death) {
@@ -632,12 +624,35 @@ public:
             QStringList assignee_list = gaoshun->property("extra_slash_specific_assignee").toString().split("+");
             assignee_list.removeOne(target->objectName());
             room->setPlayerProperty(gaoshun, "extra_slash_specific_assignee", assignee_list.join("+"));
-
             room->removeFixedDistance(gaoshun, target, 1);
             gaoshun->tag.remove("XianzhenTarget");
             room->removePlayerMark(target, "Armor_Nullified");
         }
         return false;
+    }
+};
+
+class XianzhenTargetMod : public TargetModSkill
+{
+public:
+    XianzhenTargetMod() : TargetModSkill("#xianzhen_target")
+    {
+        frequency = NotFrequent;
+        pattern = "^SkillCard";
+    }
+
+    int getResidueNum(const Player *from, const Card *card, const Player *to) const
+    {
+        if (card->isKindOf("Slash")&&to&&from->getMark(to->objectName()+"xianzhen-Clear") > 0)
+            return 1000;
+        return 0;
+    }
+
+    int getDistanceLimit(const Player *from, const Card *, const Player *to) const
+    {
+        if (to&&from->getMark(to->objectName()+"xianzhen-Clear")>0)
+            return 1000;
+        return 0;
     }
 };
 
@@ -1646,6 +1661,8 @@ YJCMPackage::YJCMPackage()
     General *gaoshun = new General(this, "gaoshun", "qun"); // YJ 004
     gaoshun->addSkill(new Xianzhen);
     gaoshun->addSkill(new Jinjiu);
+    gaoshun->addSkill(new XianzhenTargetMod);
+    related_skills.insertMulti("xianzhen", "#xianzhen_target");
 
     General *nos_lingtong = new General(this, "nos_lingtong", "wu");
     nos_lingtong->addSkill(new NosXuanfeng);

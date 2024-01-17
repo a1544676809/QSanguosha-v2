@@ -1119,11 +1119,20 @@ Drowning::Drowning(Suit suit, int number)
     damage_card = true;
 }
 
+bool Drowning::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool Drowning::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Self->isProhibited(to_select, this)) return false;
-	int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && to_select != Self;
+    return to_select != Self
+	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void Drowning::onEffect(CardEffectStruct &effect) const
