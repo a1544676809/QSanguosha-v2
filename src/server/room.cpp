@@ -4167,12 +4167,10 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude, const 
             && Config.MaxHpScheme > 0 && Config.PreventAwakenBelow3
             && player->getMaxHp() <= 3) {
             setPlayerMark(player, "AwakenLostMaxHp", 1);
-        } else {
+        } else
             loseMaxHp(player, -magnitude, reason);
-        }
-    } else if (magnitude > 0) {
+    } else if (magnitude > 0)
         gainMaxHp(player, magnitude, reason);
-    }
     return (player->getMark("@waked") >= n);
 }
 
@@ -4187,8 +4185,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
 
     if (player->hasFlag("Global_Dying")) {
         QStringList list;
-        if (recover.who)
-            list << recover.who->objectName();
+        if (recover.who) list << recover.who->objectName();
         setPlayerProperty(player, "My_Dying_Saver", list);
     }
 
@@ -6684,7 +6681,7 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
         foreach (ServerPlayer *p, copys)
             names.append(p->objectName());
         if (notify_skill) {
-            if (player->getAI()) thread->delay();
+            //if (player->getAI()) thread->delay();
             notifySkillInvoked(player, skillName);
             QVariant decisionData = QVariant::fromValue("skillInvoke:" + skillName + ":yes");
             thread->trigger(ChoiceMade, this, player, decisionData);

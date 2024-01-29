@@ -438,18 +438,12 @@ void DelayedTrick::onEffect(CardEffectStruct &effect) const
 
     if (judge_struct.isBad()) {
         takeEffect(effect.to);
-        if (room->getCardPlace(getEffectiveId()) == Player::PlaceDelayedTrick) {
+        if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable) {
             CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
             room->throwCard(this, reason, NULL);
         }
-    } else if (movable) {
+    } else
         onNullified(effect.to);
-    } else {
-        if (room->getCardPlace(getEffectiveId()) == Player::PlaceDelayedTrick) {
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
-            room->throwCard(this, reason, NULL);
-        }
-    }
 }
 
 void DelayedTrick::onNullified(ServerPlayer *target) const

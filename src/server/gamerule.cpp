@@ -19,6 +19,7 @@ GameRule::GameRule(QObject *)
 
     events << GameReady
 		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
+        << ChangeSlash
         << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffected
         << PreCardResponded << CardResponded
         << TrickCardCanceling
@@ -61,8 +62,10 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
             const Card *trick = tricks.takeLast();
 			if (jids.contains(trick->getEffectiveId())) continue;
 			jids << trick->getEffectiveId();
-            if (!room->cardEffect(trick, NULL, player))
-                trick->onNullified(player);
+            CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, QString(), player->objectName(), trick->getSkillName(), QString());
+			reason.m_extraData = trick;
+            room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
+            if (!room->cardEffect(trick, NULL, player)) trick->onNullified(player);
 			tricks = player->getJudgingArea();
         }
         break;
@@ -472,6 +475,25 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				if (change.from == Player::Play && mark.endsWith("-PlayClear"))
 					room->setPlayerMark(p, mark, 0);
             }
+        }
+        break;
+    }
+    case ChangeSlash: {
+        if (data.canConvert<CardUseStruct>()) {
+            CardUseStruct card_use = data.value<CardUseStruct>();
+			if (card_use.from->getKingdom()=="god"&&card_use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("Godlailailai")){
+				Card *gs = Sanguosha->cloneCard("_god_slash");
+				gs->setSkillName("_god_effect");
+				gs->addSubcard(card_use.card);
+				gs->deleteLater();
+				card_use.card = gs;
+                data = QVariant::fromValue(card_use);
+			}
+			if (card_use.from->getMark("drank") > 0) {
+				room->setCardFlag(card_use.card, "drank");
+				card_use.card->setTag("drank", card_use.from->getMark("drank"));
+				room->setPlayerMark(card_use.from, "drank", 0);
+			}
         }
         break;
     }
@@ -916,15 +938,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case ConfirmDamage: {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card && damage.to->getMark("SlashIsDrank") > 0) {
+        if (damage.card && damage.card->hasFlag("drank")) {
             LogMessage log;
             log.type = "#AnalepticBuff";
             log.from = damage.from;
             log.to << damage.to;
             log.arg = QString::number(damage.damage);
 
-            damage.damage += damage.to->getMark("SlashIsDrank");
-            damage.to->setMark("SlashIsDrank", 0);
+            damage.damage += damage.card->tag["drank"].toInt();
 
             log.arg2 = QString::number(damage.damage);
             room->sendLog(log);

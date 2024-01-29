@@ -73,38 +73,32 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
         QStringList flags = getFlags();
         thread->trigger(PreChangeSlash, room, use.from, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
         use = data.value<CardUseStruct>();
-        foreach (QString flag, flags)
-            room->setCardFlag(use.card, flag);
-
-        flags = use.card->getFlags();
+		if(this!=use.card){
+			foreach (QString flag, flags)
+				room->setCardFlag(use.card, flag);
+			flags = use.card->getFlags();
+		}
 
         thread->trigger(ChangeSlash, room, use.from, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
         use = data.value<CardUseStruct>();
-		if (use.from->getKingdom()=="god"&&use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("Godlailailai")){
-			Card *gs = Sanguosha->cloneCard("_god_slash");
-			gs->setSkillName("_god_effect");
-			gs->addSubcard(use.card);
-			gs->deleteLater();
-			use.card = gs;
-		}
-        foreach (QString flag, flags)
-            room->setCardFlag(use.card, flag);
+		foreach (QString flag, flags)
+			room->setCardFlag(use.card, flag);
     }
-    if ((use.card->isVirtualCard() && use.card->subcardsLength()<1) || (getSkillName().contains("guhuo") && use.card != this)) {
-        while (!use.from->hasFlag("slashDisableExtraTarget")) {
-			QList<ServerPlayer *> targets_ts;
+    if (this != use.card && !use.from->hasFlag("slashDisableExtraTarget")) {
+		int extra = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
+        if (extra>0) {
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
                 targets_const << qobject_cast<const Player *>(p);
+			QList<ServerPlayer *> targets_ts;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.card->targetFilter(targets_const, p, use.from))
                     targets_ts << p;
-            if (targets_ts.isEmpty()) break;
-            ServerPlayer *extra_target = room->askForPlayerChosen(use.from, targets_ts, "slash_extra_targets", "@slash_extra_targets", true);
-            if (extra_target) {
-                use.to.append(extra_target);
+            QList<ServerPlayer *> tos = room->askForPlayersChosen(use.from, targets_ts, "slash_extra_targets", 0, extra, "@slash_extra_targets", false, false);
+            if (!tos.isEmpty()){
+                use.to << tos;
                 room->sortByActionOrder(use.to);
-            } else break;
+            }
         }
     }
 
@@ -131,7 +125,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             }
             room->broadcastSkillInvoke(name, index);
             room->notifySkillInvoked(use.from, name);
-        }else if (use.from->hasWeapon("Crossbow")){
+        }else if (use.from->hasWeapon("Crossbow")) {
 			room->setEmotion(use.from, "weapon/crossbow");
 			room->notifySkillInvoked(use.from, "crossbow");
 		}
@@ -182,11 +176,6 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			}
         }
     }
-    if (use.from->getMark("drank") > 0) {
-        room->setCardFlag(use.card, "drank");
-        use.card->setTag("drank", use.from->getMark("drank"));
-        room->setPlayerMark(use.from, "drank", 0);
-    }
     BasicCard::onUse(room, use);
 }
 
@@ -219,7 +208,6 @@ void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets
 
 void Slash::onEffect(CardEffectStruct &effect) const
 {
-    effect.to->setMark("SlashIsDrank", tag["drank"].toInt());
 	effect.to->getRoom()->damage(DamageStruct(effect.card, effect.from, effect.to, 1, nature));
 	/*
 	SlashEffectStruct effect;
@@ -228,7 +216,7 @@ void Slash::onEffect(CardEffectStruct &effect) const
     effect.slash = this;
 
     effect.to = card_effect.to;
-    effect.drank = this->tag["drank"].toInt();
+    effect.drank = tag["drank"].toInt();
     effect.nullified = card_effect.nullified;
     effect.no_offset = card_effect.no_offset;
     effect.no_respond = card_effect.no_respond;
