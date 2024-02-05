@@ -708,6 +708,28 @@ public:
     }
 };
 
+class YHQubi : public TriggerSkill
+{
+public:
+    YHQubi() : TriggerSkill("yhqubi")
+    {
+        events << BeforeCardsMove;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if(move.top_draw_card&&move.card_ids.length()>1&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW&&move.reason.m_skillName!="InitialHandCards"){
+			room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+			room->returnToTopDrawPile(move.card_ids);
+			move.card_ids = room->getNCards(move.card_ids.length(), false, false);
+			move.top_draw_card = false;
+			data = QVariant::fromValue(move);
+		}
+        return false;
+    }
+};
+
 class YHShijin : public PhaseChangeSkill
 {
 public:
@@ -4803,7 +4825,8 @@ YinhuPackage::YinhuPackage()
     General *yh_chenshou = new General(this, "yh_chenshou", "shu", 3);
     yh_chenshou->addSkill(new YHZhushi);
     yh_chenshou->addSkill(new YHZhushiPut);
-    yh_chenshou->addSkill(new Skill("yhqubi", Skill::Compulsory)); //耦合进了Room::drawCards
+    yh_chenshou->addSkill(new YHQubi);
+    //yh_chenshou->addSkill(new Skill("yhqubi", Skill::Compulsory)); //耦合进了Room::drawCards
     yh_chenshou->addSkill(new YHShijin);
     related_skills.insertMulti("yhzhushi", "#yhzhushi");
 

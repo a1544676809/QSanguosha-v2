@@ -944,6 +944,28 @@ public:
     }
 };
 
+class Cunmu : public TriggerSkill
+{
+public:
+    Cunmu() : TriggerSkill("cunmu")
+    {
+        events << BeforeCardsMove;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if(move.top_draw_card&&move.to==player&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW&&move.reason.m_skillName!="InitialHandCards"){
+			room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+			room->returnToTopDrawPile(move.card_ids);
+			move.card_ids = room->getNCards(move.card_ids.length(), false, false);
+			move.top_draw_card = false;
+			data = QVariant::fromValue(move);
+		}
+        return false;
+    }
+};
+
 class Mingren : public TriggerSkill
 {
 public:
@@ -1519,7 +1541,8 @@ YinPackage::YinPackage()
     yin_xuyou->addSkill(new Chenglve);
     yin_xuyou->addSkill(new ChenglveTargetMod);
     yin_xuyou->addSkill(new YinShicai);
-    yin_xuyou->addSkill(new Skill("cunmu", Skill::Compulsory)); //耦合进了Room::drawCards
+    yin_xuyou->addSkill(new Cunmu);
+    //yin_xuyou->addSkill(new Skill("cunmu", Skill::Compulsory)); //耦合进了Room::drawCards
     related_skills.insertMulti("chenglve", "#chenglve-target");
 
     General *luzhi = new General(this, "luzhi", "qun", 3);

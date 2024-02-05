@@ -901,18 +901,18 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="105"/>
         <source>carry out</source>
-        <translation>执行了</translation>
+        <translation>执行</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="105"/>
         <location filename="../src/ui/clientlogbox.cpp" line="137"/>
         <source>use skill</source>
-        <translation>发动了</translation>
+        <translation>发动</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="106"/>
         <source>effect</source>
-        <translation>的效果</translation>
+        <translation>效果</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="119"/>
@@ -922,18 +922,18 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="121"/>
         <source>%from %3 [%1] %4, and the cost is %2</source>
-        <translation>%from %3“%1”%4弃置了 %2</translation>
+        <translation>%from %3“%1”%4弃置 %2</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="124"/>
         <source>%from %4 [%1] %5, %3 [%2]</source>
-        <translation>%from %4“%1”%5，%3了 %2</translation>
+        <translation>%from %4“%1”%5，%3 %2</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="126"/>
         <location filename="../src/ui/clientlogbox.cpp" line="137"/>
         <source>%from %5 [%1] %6 %4 %2 as %3</source>
-        <translation>%from %5“%1”%6将 %2 当成 %3 %4</translation>
+        <translation>%from %5“%1”%6将 %2 当做 %3 %4</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="139"/>
@@ -943,7 +943,7 @@
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="141"/>
         <source>%from %2 %1</source>
-        <translation>%from %2了 %1</translation>
+        <translation>%from %2 %1</translation>
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="143"/>
@@ -4279,12 +4279,12 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="244"/>
         <source>Upperlimit for lord</source>
-        <translation>主公选择上限（主公选将）</translation>
+        <translation>主公选将出现主公将数</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="338"/>
         <source>Upperlimit for non-lord</source>
-        <translation>非主公选择上限（主公选将）</translation>
+        <translation>主公选将出现非主公将数</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="298"/>
@@ -4408,7 +4408,7 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="336"/>
         <source>Upperlimit for general</source>
-        <translation>选将上限</translation>
+        <translation>其余身份选将数</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="266"/>

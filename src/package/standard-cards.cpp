@@ -883,9 +883,9 @@ Collateral::Collateral(Card::Suit suit, int number)
 
 bool Collateral::isAvailable(const Player *player) const
 {
-	int maxVotes = 1;
+	int maxVotes = 0;
     foreach (const Player *p, player->getAliveSiblings()) {
-		if(targetFilter(QList<const Player *>(), p, player, maxVotes))
+		if(targetFilter(QList<const Player *>(), p, player, maxVotes)||maxVotes>0)
 			return SingleTargetTrick::isAvailable(player);
 	}
 	return false;

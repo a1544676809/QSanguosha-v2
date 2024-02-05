@@ -589,8 +589,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isNDTrick()) return false;
-        if (use.to.length() <= 1) return false;
+        if (!use.card->isNDTrick()||use.to.length() <= 1) return false;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             ServerPlayer *target = room->askForPlayerChosen(p, room->getOtherPlayers(p), objectName(), "@tenyearzhennan-invoke", true, true);

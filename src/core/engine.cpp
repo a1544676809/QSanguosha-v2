@@ -1396,8 +1396,7 @@ int Engine::getCardCount() const
 
 QStringList Engine::getLords(bool contain_banned) const
 {
-    QStringList lords;
-    QStringList general_names = getLimitedGeneralNames();
+    QStringList lords, general_names = getLimitedGeneralNames();
 
     // add intrinsic lord
     foreach (QString lord, lord_list) {
@@ -1422,7 +1421,7 @@ QStringList Engine::getLords(bool contain_banned) const
 
 QStringList Engine::getRandomLords() const
 {
-    QStringList banlist_ban;
+    QStringList banlist_ban, lords, nonlord_list;
     if (Config.EnableBasara)
         banlist_ban = Config.value("Banlist/Basara").toStringList();
 
@@ -1435,8 +1434,6 @@ QStringList Engine::getRandomLords() const
     else if (isNormalGameMode(Config.GameMode))
         banlist_ban.append(Config.value("Banlist/Roles").toStringList());
 
-    QStringList lords;
-
     foreach (QString alord, getLords()) {
         if (banlist_ban.contains(alord)) continue;
         lords << alord;
@@ -1444,21 +1441,16 @@ QStringList Engine::getRandomLords() const
 
     int lord_num = Config.value("LordMaxChoice", -1).toInt();
     if (lord_num != -1 && lord_num < lords.length()) {
-        int to_remove = lords.length() - lord_num;
-        for (int i = 0; i < to_remove; i++) {
+        lord_num = lords.length() - lord_num;
+        for (int i = 0; i < lord_num; i++)
             lords.removeAt(qrand() % lords.length());
-        }
     }
 
-    QStringList nonlord_list;
     foreach (QString nonlord, generals.keys()) {
         if (isGeneralHidden(nonlord) || lord_list.contains(nonlord)) continue;
-        const General *general = generals.value(nonlord);
-        if (getBanPackages().contains(general->getPackage()))
+        if (banlist_ban.contains(nonlord)||getBanPackages().contains(generals.value(nonlord)->getPackage()))
             continue;
-        if (Config.Enable2ndGeneral && BanPair::isBanned(general->objectName()))
-            continue;
-        if (banlist_ban.contains(general->objectName()))
+        if (Config.Enable2ndGeneral && BanPair::isBanned(nonlord))
             continue;
 
         nonlord_list << nonlord;
@@ -1468,14 +1460,10 @@ QStringList Engine::getRandomLords() const
 
     qShuffle(nonlord_list);
 
-    int i;
     int extra = Config.value("NonLordMaxChoice", 2).toInt();
-    if (lord_num == 0 && extra == 0)
-        extra = 1;
-    for (i = 0; i < extra; i++) {
+    if (lord_num < 1 && extra < 1) extra = 1;
+    for (int i = 0; i < extra; i++)
         lords << nonlord_list.at(i);
-        if (i == nonlord_list.length() - 1) break;
-    }
 
     return lords;
 }

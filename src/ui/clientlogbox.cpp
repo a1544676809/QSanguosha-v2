@@ -95,11 +95,10 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         return;*/
     }else if (type.startsWith("#UseCard") && !card_str.isEmpty() && !from_general.isEmpty()) {
         // do Indicator animation
-        foreach(QString to, tos)
-            RoomSceneInstance->showIndicator(from_general, to);
-
         const Card *card = Card::Parse(card_str);
         if (card == NULL) return;
+        foreach(QString to, tos)
+            RoomSceneInstance->showIndicator(from_general, to);
 
         QString card_name = card->getLogName();
         card_name = bold(card_name, Qt::yellow);
@@ -108,8 +107,10 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         if (type.endsWith("_Resp")) reason = tr("playing");
         if (type.endsWith("_Recast")) reason = tr("recasting");
 
+		QString skill_name = card->getSkillName();
+
         if (card->isVirtualCard()) {
-            QString skill_name = Sanguosha->translate(card->getSkillName());
+            skill_name = Sanguosha->translate(skill_name);
             skill_name = bold(skill_name, Qt::yellow);
             bool eff = (card->getSkillName(false) != card->getSkillName(true));
             QString meth = eff ? tr("carry out") : tr("use skill");
@@ -136,15 +137,14 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
             }
 
             //delete card;
-        } else if (card->getSkillName() != QString()) {
-            const Card *real = Sanguosha->getEngineCard(card->getEffectiveId());
-            QString skill_name = Sanguosha->translate(card->getSkillName());
+        } else if (skill_name != QString()) {
+            skill_name = Sanguosha->translate(skill_name);
             skill_name = bold(skill_name, Qt::yellow);
 
-            QString subcard_str = bold(real->getLogName(), Qt::yellow);
+            QString subcard_str = bold(Sanguosha->getEngineCard(card->getId())->getLogName(), Qt::yellow);/*
             if (card->isKindOf("DelayedTrick"))
                 log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg(QString());
-            else
+            else*/
                 log = QString("因“%1”效果，%from 的 %2 视为 %3 %4").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
                 //log = tr("Due to the effect of [%1], %from %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
         } else

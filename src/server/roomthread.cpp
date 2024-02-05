@@ -621,9 +621,7 @@ void RoomThread::run()
 
     // start game
     try {
-        QString order;
-        QList<ServerPlayer *> warm, cool;
-        QList<ServerPlayer *> first, second;
+        QList<ServerPlayer *> warm, cool, first, second;
         if (room->getMode() == "06_3v3") {
             foreach (ServerPlayer *player, room->m_players) {
                 switch (player->getRoleEnum()) {
@@ -633,8 +631,7 @@ void RoomThread::run()
                 case Player::Rebel: cool.append(player); break;
                 }
             }
-            order = room->askForOrder(cool.first(), "cool");
-            if (order == "warm") {
+            if (room->askForOrder(cool.first(), "cool") == "warm") {
                 first = warm;
                 second = cool;
             } else {

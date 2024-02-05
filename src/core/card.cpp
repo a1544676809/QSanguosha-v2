@@ -7,7 +7,7 @@
 #include "lua-wrapper.h"
 //#include "standard.h"
 #include "clientplayer.h"
-//#include "util.h"
+#include "wrapped-card.h"
 #include "roomthread.h"
 
 const int Card::S_UNKNOWN_CARD_ID = -1;
@@ -708,7 +708,9 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->sortByActionOrder(card_use.to);
 
-    if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
+	if (card_use.card->isKindOf("DelayedTrick"))
+		card_use.card = Sanguosha->getWrappedCard(getEffectiveId());
+    else if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
         room->reverseFor3v3(card_use.card, card_use.from, card_use.to);
 
     QVariant data = QVariant::fromValue(card_use);

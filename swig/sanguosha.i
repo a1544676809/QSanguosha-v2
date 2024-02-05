@@ -790,6 +790,7 @@ enum TriggerEvent {
     NonTrigger,
 
     GameReady,
+	GeneralChoice,
     GameStart,
     TurnStart,
     EventPhaseStart,

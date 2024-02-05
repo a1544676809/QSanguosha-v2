@@ -239,7 +239,7 @@ struct CardsMoveOneTimeStruct {
 
     QList<bool> open; // helper to prevent sending card_id to unrelevant clients
     bool is_last_handcard;
-    bool from_end;
+    bool top_draw_card;
     QStringList last_hand_suits;
 
     inline void removeCardIds(const QList<int> &to_remove)
@@ -265,6 +265,7 @@ struct CardsMoveStruct {
         to = NULL;
         is_last_handcard = false;
         last_hand_suits = QStringList();
+        top_draw_card = true;
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *from, Player *to, Player::Place from_place,
@@ -280,6 +281,7 @@ struct CardsMoveStruct {
         this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
+        this->top_draw_card = true;
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -293,6 +295,7 @@ struct CardsMoveStruct {
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
+        this->top_draw_card = true;
     }
 
     inline CardsMoveStruct(int id, Player *from, Player *to, Player::Place from_place,
@@ -308,6 +311,7 @@ struct CardsMoveStruct {
         this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
+        this->top_draw_card = true;
     }
 
     inline CardsMoveStruct(int id, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -321,6 +325,7 @@ struct CardsMoveStruct {
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
+        this->top_draw_card = true;
     }
 
     inline bool operator == (const CardsMoveStruct &other) const
@@ -337,15 +342,14 @@ struct CardsMoveStruct {
 
     QList<int> card_ids;
     Player::Place from_place, to_place;
-    QString from_player_name, to_player_name;
-    QString from_pile_name, to_pile_name;
+    QString from_player_name, to_player_name, from_pile_name, to_pile_name;
     Player *from, *to;
     CardMoveReason reason;
     bool open; // helper to prevent sending card_id to unrelevant clients
     bool is_last_handcard;
     bool tryParse(const QVariant &arg);
     QVariant toVariant() const;
-    bool from_end;
+    bool top_draw_card;
     QStringList last_hand_suits;
     inline bool isRelevant(const Player *player)
     {
@@ -533,6 +537,7 @@ enum TriggerEvent {
     NonTrigger,
 
     GameReady,
+	GeneralChoice,
     GameStart,
     TurnStart,
     TurnStarted,
