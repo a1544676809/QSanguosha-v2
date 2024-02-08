@@ -46,7 +46,7 @@ Room::Room(QObject *parent, const QString &mode)
     if (!DoLuaScript(L, "lua/sanguosha.lua") || !DoLuaScript(L, "lua/ai/smart-ai.lua"))
         L = NULL;
     connect(this,SIGNAL(signalSetProperty(ServerPlayer*,const char*,QVariant)),this,
-            SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
+		SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
 }
 
 Room::~Room()
@@ -105,8 +105,7 @@ bool Room::notifyUpdateCard(ServerPlayer *player, int cardId, const Card *newCar
     Q_ASSERT(newCard);
     val << cardId << newCard->getSuit() << newCard->getNumber() << newCard->getClassName() << newCard->getSkillName()
 		<< newCard->objectName() << JsonUtils::toJsonArray(newCard->getFlags());
-    doNotify(player, S_COMMAND_UPDATE_CARD, val);
-    return true;
+    return doNotify(player, S_COMMAND_UPDATE_CARD, val);
 }
 
 bool Room::broadcastUpdateCard(const QList<ServerPlayer *> &players, int cardId, const Card *newCard)
@@ -205,7 +204,7 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
     dying.hplost = hplost;
     QVariant dying_data = QVariant::fromValue(dying);
 
-    if (!(thread->trigger(EnterDying, this, player, dying_data) ||player->isDead() || player->getHp() > 0)) {
+    if (!(thread->trigger(EnterDying, this, player, dying_data) || player->isDead() || player->getHp() > 0)) {
         foreach(ServerPlayer *p, getAllPlayers()) {
             if (thread->trigger(Dying, this, p, dying_data) || player->getHp() > 0 || player->isDead())
                 break;
@@ -318,8 +317,7 @@ static bool CompareByRole(ServerPlayer *player1, ServerPlayer *player2)
 
     if (role1 != role2)
         return role1 < role2;
-    else
-        return player1->isAlive();
+    return player1->isAlive();
 }
 
 void Room::updateStateItem()
@@ -1090,8 +1088,8 @@ bool Room::notifyMoveFocus(const QList<ServerPlayer *> &players, CommandType com
 
 bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, const QVariant &data, bool notify)
 {
-    QVariant skill_name_data = skill_name;
-    thread->trigger(InvokeSkill, this, player, skill_name_data);
+    QVariant skill_data = skill_name;
+    thread->trigger(InvokeSkill, this, player, skill_data);
 
     tryPause();
     notifyMoveFocus(player, S_COMMAND_INVOKE_SKILL);
@@ -1104,7 +1102,7 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
         invoked = ai->askForSkillInvoke(skill_name, data);
 		qint64 diff = Config.AIDelay - timer.elapsed();
         const Skill *skill = Sanguosha->getSkill(skill_name);
-		if (invoked&&!(skill&&(skill->getFrequency(player)==Skill::Frequent||skill->getFrequency(player)==Skill::Limited))&&diff>0&&AIHumanized) thread->delay(diff);
+		if (!(skill&&(skill->getFrequency(player)==Skill::Frequent||skill->getFrequency(player)==Skill::Limited))&&diff>0&&AIHumanized) thread->delay(diff);
     } else {
         JsonArray skillCommand;
         if (data.type() == QVariant::String)
@@ -1133,8 +1131,8 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
     ServerPlayer *p = data.value<ServerPlayer *>();
     if (p != NULL) decisionString = decisionString + ":" + p->objectName();
     decisionString = decisionString + ":" + (invoked ? "yes" : "no");
-    QVariant decisionData = QVariant::fromValue(decisionString);
-    thread->trigger(ChoiceMade, this, player, decisionData);
+    skill_data = QVariant::fromValue(decisionString);
+    thread->trigger(ChoiceMade, this, player, skill_data);
     return invoked;
 }
 
@@ -2052,8 +2050,8 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
 			|| mark.startsWith("no_respond_") || mark.startsWith("no_offset_"))
             trigger = false;
         QStringList special_marks;
-        special_marks << "@Equip0lose" << "@Equip1lose" << "@Equip2lose" << "@Equip3lose" << "@Equip4lose" << "@Equip5lose" << "@HuJia"
-                      << "damage_point_round" << "damage_point_play_phase";
+        special_marks << "@Equip0lose" << "@Equip1lose" << "@Equip2lose" << "@Equip3lose" << "@Equip4lose" << "@Equip5lose"
+				<< "@HuJia" << "damage_point_round" << "damage_point_play_phase";
         if (special_marks.contains(mark))
             trigger = false;
     }
@@ -2096,8 +2094,7 @@ void Room::removePlayerMark(ServerPlayer *player, const QString &mark, int remov
     int value = player->getMark(mark);
     if (value == 0) return;
     value -= remove_num;
-    value = qMax(0, value);
-    setPlayerMark(player, mark, value);
+    setPlayerMark(player, mark, qMax(0, value));
 }
 
 void Room::setPlayerCardLimitation(ServerPlayer *player, const QString &limit_list,
@@ -4031,61 +4028,49 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
 
 void Room::loseHp(ServerPlayer *victim, int lose, bool ignore_hujia, ServerPlayer *from, const QString &reason)
 {
-    if (victim->isDead())
-        return;
-
     HpLostStruct lost;
     lost.from = from;
     lost.to = victim;
     lost.lose = lose;
     lost.reason = reason;
     lost.ignore_hujia = ignore_hujia;
-    QVariant data = QVariant::fromValue(lost);
+	loseHp(lost);
+}
 
-    if (thread->trigger(PreHpLost, this, victim, data)) return;
+void Room::loseHp(const HpLostStruct &lost_data)
+{
+    QVariant data = QVariant::fromValue(lost_data);
 
-    lost = data.value<HpLostStruct>();
-    victim = lost.to;
-    ignore_hujia = lost.ignore_hujia;
+    if (lost_data.to->isDead()||thread->trigger(PreHpLost, this, lost_data.to, data)) return;
 
-    if (lost.lose <= 0 || !victim || victim->isDead()) return;
-    int new_lose = lost.lose;
+    HpLostStruct lost = data.value<HpLostStruct>();
+    if (lost.lose <= 0 || !lost.to || lost.to->isDead()) return;
 
-    int hujia = victim->getHujia();
-    if (hujia > 0 && !ignore_hujia) {
-        int need_lose = new_lose;
-        new_lose -= hujia;
-        victim->loseHujia(new_lose >= 0 ? hujia : need_lose);
+	int hujia = lost.to->getHujia();
+    if (hujia > 0 && !lost.ignore_hujia) {
+        int need_lose = lost.lose;
+        lost.lose -= hujia;
+        lost.to->loseHujia(lost.lose >= 0 ? hujia : need_lose);
     }
 
-    if (new_lose > 0) {
+    if (lost.lose > 0) {
         LogMessage log;
         log.type = "#LoseHp";
-        log.from = victim;
-        log.arg = QString::number(new_lose);
+        log.from = lost.to;
+        log.arg = QString::number(lost.lose);
         sendLog(log);
 
         JsonArray arg;
-        arg << victim->objectName();
-        arg << -new_lose;
+        arg << lost.to->objectName();
+        arg << -lost.lose;
         arg << -1;
         doBroadcastNotify(S_COMMAND_CHANGE_HP, arg);
 
         setTag("HpChangedData", data);
-        setPlayerProperty(victim, "hp", victim->getHp() - new_lose);
+        setPlayerProperty(lost.to, "hp", lost.to->getHp() - lost.lose);
     }
 
-    thread->trigger(HpLost, this, victim, data);
-}
-
-void Room::loseHp(const HpLostStruct &data)
-{
-    HpLostStruct lost_data = data;
-    ServerPlayer *from = lost_data.from, *victim = lost_data.to;
-    QString reason = lost_data.reason;
-    int lose = lost_data.lose;
-    bool ignore_hujia = lost_data.ignore_hujia;
-    loseHp(victim, lose, ignore_hujia, from, reason);
+    thread->trigger(HpLost, this, lost.to, data);
 }
 
 void Room::changePlayerMaxHp(ServerPlayer *player, int change, const QString &reason)
@@ -4098,51 +4083,46 @@ void Room::changePlayerMaxHp(ServerPlayer *player, int change, const QString &re
     if (thread->trigger(MaxHpChange, this, player, data)) return;
 
     maxhp = data.value<MaxHpStruct>();
-    int new_change = maxhp.change;
-    ServerPlayer *who = maxhp.who;
-    if (new_change == 0  || !who || who->isDead()) return;
+    if (maxhp.change == 0  || !maxhp.who || maxhp.who->isDead()) return;
 
-    if (new_change > 0) {
-        who->setMaxHp(who->getMaxHp() + new_change);
+    if (maxhp.change > 0) {
+        maxhp.who->setMaxHp(maxhp.who->getMaxHp() + maxhp.change);
 
-        broadcastProperty(who, "maxhp");
+        broadcastProperty(maxhp.who, "maxhp");
 
         LogMessage log;
         log.type = "#GainMaxHp";
-        log.from = who;
-        log.arg = QString::number(new_change);
+        log.from = maxhp.who;
+        log.arg = QString::number(maxhp.change);
         sendLog(log);
 
         LogMessage log2;
         log2.type = "#GetHp";
-        log2.from = who;
-        log2.arg = QString::number(who->getHp());
-        log2.arg2 = QString::number(who->getMaxHp());
+        log2.from = maxhp.who;
+        log2.arg = QString::number(maxhp.who->getHp());
+        log2.arg2 = QString::number(maxhp.who->getMaxHp());
         sendLog(log2);
 
-        thread->trigger(MaxHpChanged, this, who, data);
+        thread->trigger(MaxHpChanged, this, maxhp.who, data);
     } else {
-        int new_lose = qAbs(new_change);
-        who->setMaxHp(qMax(who->getMaxHp() - new_lose, 0));
+        maxhp.who->setMaxHp(qMax(maxhp.who->getMaxHp() + maxhp.change, 0));
 
-        broadcastProperty(who, "maxhp");
-        broadcastProperty(who, "hp");
+        broadcastProperty(maxhp.who, "maxhp");
+        broadcastProperty(maxhp.who, "hp");
 
         LogMessage log;
         log.type = "#LoseMaxHp";
-        log.from = who;
-        log.arg = QString::number(new_lose);
+        log.from = maxhp.who;
+        log.arg = QString::number(qAbs(maxhp.change));
         sendLog(log);
 
         JsonArray arg;
-        arg << who->objectName();
-        arg << -new_lose;
+        arg << maxhp.who->objectName();
+        arg << maxhp.change;
         doBroadcastNotify(S_COMMAND_CHANGE_MAXHP, arg);
 
-        if (who->getMaxHp() <= 0)
-            killPlayer(who);
-        else
-            thread->trigger(MaxHpChanged, this, who, data);
+        if (maxhp.who->getMaxHp() <= 0) killPlayer(maxhp.who);
+        else thread->trigger(MaxHpChanged, this, maxhp.who, data);
     }
 }
 
@@ -4178,8 +4158,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
 {
     if (player->isDead() || recover.recover <= 0) return;
 
-    RecoverStruct recover_struct = recover;
-    QVariant data = QVariant::fromValue(recover_struct);
+    QVariant data = QVariant::fromValue(recover);
 
     if (thread->trigger(StartHpRecover,this,player,data)||player->getLostHp()<=0||thread->trigger(PreHpRecover,this,player,data)) return;
 
@@ -4189,7 +4168,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
         setPlayerProperty(player, "My_Dying_Saver", list);
     }
 
-    recover_struct = data.value<RecoverStruct>();
+    RecoverStruct recover_struct = data.value<RecoverStruct>();
     recover_struct.recover = qMin(player->getMaxHp() - player->getHp(), recover_struct.recover);
 
     JsonArray arg;
@@ -4266,95 +4245,90 @@ bool Room::isJinkEffected(ServerPlayer *user, const Card *jink)
     return !thread->trigger(JinkEffect, this, user, jink_data);
 }
 
-void Room::damage(const DamageStruct &data)
+void Room::damage(const DamageStruct &damage)
 {
-    DamageStruct damage_data = data;
-    if (damage_data.damage < 1 || !damage_data.to || damage_data.to->isDead()) return;
-
-    QVariant qdata = QVariant::fromValue(damage_data);
+    if (damage.damage < 1 || !damage.to || damage.to->isDead()) return;
 
 #define REMOVE_QINGGANG_TAG \
     do { \
-        if (damage_data.card) \
-            damage_data.to->removeQinggangTag(damage_data.card); \
+        if (damage.card) \
+            damage.to->removeQinggangTag(damage.card); \
     } while (false) // ;
 
     try {
         bool enter_stack = false;
+		DamageStruct damage_struct = damage;
+		QVariant data = QVariant::fromValue(damage);
         do {
-            if (!damage_data.chain && !damage_data.transfer) {
-                damage_data.tips << "STARTDAMAGE:" + QString::number(damage_data.damage);
-                qdata = QVariant::fromValue(damage_data);
-                if (thread->trigger(ConfirmDamage, this, damage_data.from, qdata)) {
+            if (!damage_struct.chain && !damage_struct.transfer) {
+                damage_struct.tips << "STARTDAMAGE:" + QString::number(damage_struct.damage);
+                data = QVariant::fromValue(damage_struct);
+                if (thread->trigger(ConfirmDamage, this, damage_struct.from, data)) {
                     REMOVE_QINGGANG_TAG;
                     break;
                 }
-                damage_data = qdata.value<DamageStruct>();
+                damage_struct = data.value<DamageStruct>();
             }
 
-            if (thread->trigger(Predamage, this, damage_data.from, qdata)) {
+            if (thread->trigger(Predamage, this, damage_struct.from, data)) {
                 REMOVE_QINGGANG_TAG;
                 break;
             }
-            damage_data = qdata.value<DamageStruct>();
+            damage_struct = data.value<DamageStruct>();
 
-            if (thread->trigger(DamageForseen, this, damage_data.to, qdata)) {
+            if (thread->trigger(DamageForseen, this, damage_struct.to, data)) {
                 REMOVE_QINGGANG_TAG;
                 break;
             }
-            damage_data = qdata.value<DamageStruct>();
+            damage_struct = data.value<DamageStruct>();
 
-            if (damage_data.from) {
-                if (thread->trigger(DamageCaused, this, damage_data.from, qdata)) {
-                    REMOVE_QINGGANG_TAG;
-                    break;
-                }
+            if (damage_struct.from && thread->trigger(DamageCaused, this, damage_struct.from, data)) {
+				REMOVE_QINGGANG_TAG;
+				break;
             }
 
-            damage_data = qdata.value<DamageStruct>();
-            damage_data.to->tag.remove("TransferDamage");
-            if (thread->trigger(DamageInflicted, this, damage_data.to, qdata)) {
+            damage_struct = data.value<DamageStruct>();
+            damage_struct.to->tag.remove("TransferDamage");
+            if (thread->trigger(DamageInflicted, this, damage_struct.to, data)) {
                 REMOVE_QINGGANG_TAG;
                 // Make sure that the trigger in which 'TransferDamage' tag is set returns TRUE
-                DamageStruct transfer_damage_data = damage_data.to->tag["TransferDamage"].value<DamageStruct>();
-                if (transfer_damage_data.to)
-                    damage(transfer_damage_data);
+                DamageStruct transfer_damage = damage_struct.to->tag["TransferDamage"].value<DamageStruct>();
+                if (transfer_damage.to) this->damage(transfer_damage);
                 break;
             }
 
             enter_stack = true;
-            m_damageStack.push_back(damage_data);
-            setTag("CurrentDamageStruct", qdata);
+            m_damageStack.push_back(damage_struct);
+            setTag("CurrentDamageStruct", data);
 
-            thread->trigger(PreDamageDone, this, damage_data.to, qdata);
+            thread->trigger(PreDamageDone, this, damage_struct.to, data);
 
-            if (damage_data.from) {
-                int d = qdata.value<DamageStruct>().damage;
-                addPlayerMark(damage_data.from, "damage_point_round", d);
-                if (damage_data.from->getPhase() == Player::Play) {
-                    addPlayerMark(damage_data.from, "damage_point_play_phase", d);
-                }
-                if (damage_data.from != damage_data.to)
-                    addPlayerMark(damage_data.from, "damage_point_turn-Clear", d);
+            if (damage_struct.from) {
+                int d = data.value<DamageStruct>().damage;
+                addPlayerMark(damage_struct.from, "damage_point_round", d);
+                if (damage_struct.from->getPhase() == Player::Play)
+                    addPlayerMark(damage_struct.from, "damage_point_play_phase", d);
+                if (damage_struct.from != damage_struct.to)
+                    addPlayerMark(damage_struct.from, "damage_point_turn-Clear", d);
             }
 
             REMOVE_QINGGANG_TAG;
-            thread->trigger(DamageDone, this, damage_data.to, qdata);
+            thread->trigger(DamageDone, this, damage_struct.to, data);
 
-            if (damage_data.from && !damage_data.from->hasFlag("Global_DebutFlag"))
-                thread->trigger(Damage, this, damage_data.from, qdata);
+            if (damage_struct.from && !damage_struct.from->hasFlag("Global_DebutFlag"))
+                thread->trigger(Damage, this, damage_struct.from, data);
 
-            if (!damage_data.to->hasFlag("Global_DebutFlag"))
-                thread->trigger(Damaged, this, damage_data.to, qdata);
+            if (!damage_struct.to->hasFlag("Global_DebutFlag"))
+                thread->trigger(Damaged, this, damage_struct.to, data);
         } while (false);
 #undef REMOVE_QINGGANG_TAG
 
-        damage_data = qdata.value<DamageStruct>();
+        damage_struct = data.value<DamageStruct>();
         if (!enter_stack) {
-            damage_data.prevented = true;
-            qdata = QVariant::fromValue(damage_data);
+            damage_struct.prevented = true;
+            data = QVariant::fromValue(damage_struct);
         }
-        thread->trigger(DamageComplete, this, damage_data.to, qdata);
+        thread->trigger(DamageComplete, this, damage_struct.to, data);
 
         if (enter_stack) {
             m_damageStack.pop();
@@ -4545,29 +4519,24 @@ void Room::startGame()
 bool Room::notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const QString &value)
 {
     if (propertyOwner == NULL) return false;
-    QString real_value = value;
-    if (real_value.isNull()) real_value = propertyOwner->property(propertyName).toString();
     JsonArray arg;
     if (propertyOwner == playerToNotify)
         arg << QSanProtocol::S_PLAYER_SELF_REFERENCE_ID;
-    else
-        arg << propertyOwner->objectName();
+    else arg << propertyOwner->objectName();
     arg << propertyName;
-    arg << real_value;
+    arg << (value.isNull()?propertyOwner->property(propertyName).toString():value);
     return doNotify(playerToNotify, S_COMMAND_SET_PROPERTY, arg);
 }
 
 bool Room::broadcastProperty(ServerPlayer *player, const char *property_name, const QString &value)
 {
     if (player == NULL) return false;
-    QString real_value = value;
-    if (real_value.isNull()) real_value = player->property(property_name).toString();
 
     if (strcmp(property_name, "role") == 0)
         player->setShownRole(true);
 
     JsonArray arg;
-    arg << player->objectName() << property_name << real_value;
+    arg << player->objectName() << property_name << (value.isNull()?player->property(property_name).toString():value);
     return doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
 }
 
@@ -4711,9 +4680,6 @@ void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
 
 void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower)
 {
-    if (card == NULL)
-        return;
-
     QList<int> to_discard;
     if (card->isVirtualCard())
         to_discard.append(card->getSubcards());
@@ -4730,9 +4696,8 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
             log.from = thrower;
             log.to << who;
         }
-    } else {
+    } else
         log.type = "$EnterDiscardPile";
-    }
     log.card_str = IntList2StringList(to_discard).join("+");
     sendLog(log);
 
@@ -5435,7 +5400,6 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool unhide)
 {
     if (!from || !to || !card) return;
-    if (card->isVirtualCard() && card->subcardsLength() <= 0) return;
     CardMoveReason reason1(CardMoveReason::S_REASON_GIVE, from->objectName(), to->objectName(), reason, QString());
 	reason1.m_extraData = card;
     obtainCard(to, card, reason1, unhide);
@@ -6997,10 +6961,8 @@ void Room::fillAG(const QList<int> &card_ids, ServerPlayer *who, const QList<int
 
     m_fillAGarg = arg;
 
-    if (who)
-        doNotify(who, S_COMMAND_FILL_AMAZING_GRACE, arg);
-    else
-        doBroadcastNotify(S_COMMAND_FILL_AMAZING_GRACE, arg);
+    if (who) doNotify(who, S_COMMAND_FILL_AMAZING_GRACE, arg);
+    else doBroadcastNotify(S_COMMAND_FILL_AMAZING_GRACE, arg);
 }
 
 void Room::takeAG(ServerPlayer *player, int card_id, bool move_cards, QList<ServerPlayer *> to_notify)
@@ -7110,10 +7072,8 @@ void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const QString &skill_n
     if (notify_skill)
         notifySkillInvoked(player, skill_name);
     if (broadcast) {
-        if (type > 0)
-            broadcastSkillInvoke(skill_name, type, player);
-        else
-            broadcastSkillInvoke(skill_name, player);
+        if (type > 0) broadcastSkillInvoke(skill_name, type, player);
+        else broadcastSkillInvoke(skill_name, player);
     }
     QVariant decisionData = QVariant::fromValue("compulsoryTrigger:" + skill_name + ":" + player->objectName());
     thread->trigger(ChoiceMade, this, player, decisionData);
@@ -7335,20 +7295,15 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
     bool is_preview, bool visible, bool optional, int max_num, QList<ServerPlayer *> players,
 	CardMoveReason reason, const QString &prompt, bool notify_skill, bool get)
 {
-    if (max_num == -1)
-        max_num = cards.length();
-    if (players.isEmpty())
-        players = getOtherPlayers(guojia);
     CardsMoveStruct move;
-    if (cards.isEmpty() || max_num == 0)
-        return move;
+    if (max_num == -1) max_num = cards.length();
+    if (cards.isEmpty() || max_num == 0) return move;
+    if (players.isEmpty()) players = getOtherPlayers(guojia);
     if (reason.m_reason == CardMoveReason::S_REASON_UNKNOWN) {
         reason.m_playerId = guojia->objectName();
         // when we use ? : here, compiling error occurs under debug mode...
-        if (is_preview)
-            reason.m_reason = CardMoveReason::S_REASON_PREVIEWGIVE;
-        else
-            reason.m_reason = CardMoveReason::S_REASON_GIVE;
+        if (is_preview) reason.m_reason = CardMoveReason::S_REASON_PREVIEWGIVE;
+        else reason.m_reason = CardMoveReason::S_REASON_GIVE;
     }
     tryPause();
     notifyMoveFocus(guojia, S_COMMAND_SKILL_YIJI);
@@ -7404,8 +7359,7 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         log.arg = skill_name;
         sendLog(log);
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill)
-            broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
+        if (skill) broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
         notifySkillInvoked(guojia, skill_name);
     }
     if (get){
@@ -7548,7 +7502,6 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
     if (card->isKindOf("Nullification")) return targets;
 
     //if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
-
     //这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
 
     foreach (ServerPlayer *p, getAlivePlayers()) {
@@ -7557,10 +7510,8 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
         if (card->targetFixed()) {
             if (!card->isKindOf("Peach") || p->isWounded())
                 targets << p;
-        } else {
-            if (card->targetFilter(QList<const Player *>(), p, from))
-                targets << p;
-        }
+        } else if (card->targetFilter(QList<const Player *>(), p, from))
+            targets << p;
     }
 
     sortByActionOrder(targets);
@@ -7675,9 +7626,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 
 bool Room::isWeidi(ServerPlayer *player)
 {
-    if (player && !player->isLord() && player->hasSkill("weidi"))
-        return true;
-    return false;
+    return player && !player->isLord() && player->hasSkill("weidi");
 }
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation)
@@ -7753,9 +7702,8 @@ bool Room::CardInPlace(const Card *card, Player::Place place)
     if (list.isEmpty()) return false;
 
     foreach (int id, list) {
-        if (getCardPlace(id) != place) {
+        if (getCardPlace(id) != place)
             return false;
-        }
     }
 
     return true;

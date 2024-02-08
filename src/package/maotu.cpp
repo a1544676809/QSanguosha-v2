@@ -1908,7 +1908,7 @@ public:
         if (!records.contains(to_select->getSuitString())) return false;
 
         foreach (const Card *c, selected) {
-            if (c->getSuitString() == to_select->getSuitString())
+            if (c->getSuit() == to_select->getSuit())
                 return false;
         }
         return true;

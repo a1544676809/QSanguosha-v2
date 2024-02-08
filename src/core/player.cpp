@@ -604,6 +604,12 @@ void Player::setPhaseString(const QString &phase_str)
     setPhase(phase_map.value(phase_str, NotActive));
 }
 
+static bool CompareByLocation(WrappedCard *a, WrappedCard *b)
+{
+    return qobject_cast<const EquipCard *>(a->getRealCard())->location()
+	<= qobject_cast<const EquipCard *>(b->getRealCard())->location();
+}
+
 void Player::setEquip(WrappedCard *equip)
 {
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
@@ -616,6 +622,8 @@ void Player::setEquip(WrappedCard *equip)
     case EquipCard::OffensiveHorseLocation: offensive_horse = equip; break;
     case EquipCard::TreasureLocation: treasure = equip; break;
     }*/
+	if (equips.length()>1)
+		qStableSort(equips.begin(), equips.end(), CompareByLocation);
 }
 
 void Player::removeEquip(WrappedCard *equip)
@@ -639,8 +647,7 @@ bool Player::hasEquip(const Card *card) const
     QList<int> ids;
     if (card->isVirtualCard())
         ids << card->getSubcards();
-    else
-        ids << card->getId();
+    else ids << card->getId();
     if (ids.isEmpty()) return false;
     foreach (int id, getEquipsId()) {
         if (ids.contains(id))
@@ -658,8 +665,7 @@ WrappedCard *Player::getWeapon() const
 {
     foreach (WrappedCard *e, equips) {
 		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
-        if (card->location()==0)
-            return e;
+        if (card->location()==0) return e;
     }
 	return NULL;//weapon;
 }
@@ -668,8 +674,7 @@ WrappedCard *Player::getArmor() const
 {
     foreach (WrappedCard *e, equips) {
 		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
-        if (card->location()==1)
-            return e;
+        if (card->location()==1) return e;
     }
 	return NULL;//armor;
 }
@@ -678,8 +683,7 @@ WrappedCard *Player::getDefensiveHorse() const
 {
     foreach (WrappedCard *e, equips) {
 		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
-        if (card->location()==2)
-            return e;
+        if (card->location()==2) return e;
     }
     return NULL;//defensive_horse;
 }
@@ -688,8 +692,7 @@ WrappedCard *Player::getOffensiveHorse() const
 {
     foreach (WrappedCard *e, equips) {
 		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
-        if (card->location()==3)
-            return e;
+        if (card->location()==3) return e;
     }
     return NULL;//offensive_horse;
 }
@@ -698,8 +701,7 @@ WrappedCard *Player::getTreasure() const
 {
     foreach (WrappedCard *e, equips) {
 		const EquipCard *card = qobject_cast<const EquipCard *>(e->getRealCard());
-        if (card->location()==4)
-            return e;
+        if (card->location()==4) return e;
     }
     return NULL;//treasure;
 }
@@ -728,8 +730,8 @@ QList<const Card *> Player::getEquips(int index) const
 QList<int> Player::getEquipsId() const
 {
     QList<int> _equips;
-    foreach (const Card *card, getEquips())
-        _equips << card->getEffectiveId();
+    foreach (WrappedCard *e, equips)
+        _equips << e->getEffectiveId();
 
     return _equips;
 }

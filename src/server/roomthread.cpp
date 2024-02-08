@@ -186,7 +186,7 @@ PhaseChangeStruct::PhaseChangeStruct()
 
 CardUseStruct::CardUseStruct()
     : card(NULL), from(NULL), to(QList<ServerPlayer *>()), m_isOwnerUse(true), m_addHistory(true), nullified_list(QStringList()), whocard(NULL), who(NULL),
-      no_respond_list(QStringList()), no_offset_list(QStringList())
+    no_respond_list(QStringList()), no_offset_list(QStringList())
 {
 }
 
@@ -316,7 +316,6 @@ RoomThread::RoomThread(Room *room)
 
 void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
 {
-    QVariant void_data;
     bool invoke_verify = false;
 
     foreach (const TriggerSkill *skill, player->getTriggerSkills()) {
@@ -328,6 +327,7 @@ void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
 
     //We should make someone trigger a whole GameReady event instead of trigger a skill only.
     if (invoke_verify) {
+		QVariant void_data;
         room->removeDerivativeCards();
         trigger(GameReady, room, player, void_data);
     }
@@ -784,7 +784,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 	QList<ServerPlayer *> players = room->getAllPlayers(true);
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
         QList<const TriggerSkill *> &table = skill_table[triggerEvent];
-		if (table.contains(skill)) continue;
+		if (table.contains(skill)) break;
         table << skill;
         foreach (const TriggerSkill *askill, table) {
             double priority = askill->getPriority(triggerEvent);

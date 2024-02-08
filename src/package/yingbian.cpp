@@ -45,7 +45,7 @@ bool Chuqibuyi::targetFilter(const QList<const Player *> &targets, const Player 
 {
     if (Self->isProhibited(to_select, this)) return false;
     return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
-	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void Chuqibuyi::onEffect(CardEffectStruct &effect) const

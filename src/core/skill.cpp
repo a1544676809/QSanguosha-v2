@@ -20,19 +20,15 @@ Skill::Skill(const QString &name, Frequency frequency)
 
     if (frequency == Limited)
         limited_skill = true;
+    QString copy = name;
     if (name.endsWith(lord_symbol)) {
-        QString copy = name;
         copy.remove(lord_symbol);
-        setObjectName(copy);
         lord_skill = true;
     } else if (name.endsWith(attached_lord_symbol)) {
-        QString copy = name;
         copy.remove(attached_lord_symbol);
-        setObjectName(copy);
         attached_lord_skill = true;
-    } else {
-        setObjectName(name);
     }
+    setObjectName(copy);
 }
 
 bool Skill::isLordSkill() const

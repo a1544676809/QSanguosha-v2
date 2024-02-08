@@ -77,8 +77,7 @@ void Analeptic::onUse(Room *room, CardUseStruct &use) const
 
 void Analeptic::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    if (targets.isEmpty())
-        return; //targets << source;
+    if (targets.isEmpty()) return; //targets << source;
     BasicCard::use(room, source, targets);
 }
 

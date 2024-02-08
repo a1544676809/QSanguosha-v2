@@ -137,8 +137,7 @@ void Deluge::takeEffect(ServerPlayer *target) const
 
     Room *room = target->getRoom();
     int n = qMin(cards.length(), target->aliveCount());
-    if (n == 0)
-        return;
+    if (n < 1) return;
 
     qShuffle(cards);
     cards = cards.mid(0, n);
@@ -146,28 +145,22 @@ void Deluge::takeEffect(ServerPlayer *target) const
     QList<int> card_ids;
     foreach (const Card *card, cards) {
         card_ids << card->getEffectiveId();
-        room->throwCard(card, NULL);
+		room->moveCardTo(card, NULL, Player::PlaceTable, true);
     }
 
     room->fillAG(card_ids);
 
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    players.removeAll(target);
+    QList<ServerPlayer *> players = room->getOtherPlayers(target);
     players << target;
-    players = players.mid(0, n);
     foreach (ServerPlayer *player, players) {
-        if (player->isAlive()) {
+        if (player->isAlive()&&card_ids.length()>0) {
             int card_id = room->askForAG(player, card_ids, false, "deluge");
+            room->takeAG(player, card_id);
             card_ids.removeOne(card_id);
-
-            room->takeAG(player, card_id, false);
-            
-            room->moveCardTo(Sanguosha->getCard(card_id), player, Player::PlaceHand, true);
         }
     }
-
     foreach(int card_id, card_ids)
-        room->takeAG(NULL, card_id, false);
+        room->takeAG(NULL, card_id);
 
     room->clearAG();
 }
@@ -187,14 +180,11 @@ Typhoon::Typhoon(Card::Suit suit, int number)
 void Typhoon::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, room->getAllPlayers()) {
         if (target->distanceTo(player) == 1) {
             int discard_num = qMin(6, player->getHandcardNum());
-            if (discard_num != 0) {
+            if (discard_num > 0)
                 room->askForDiscard(player, objectName(), discard_num, discard_num);
-            }
-
             room->getThread()->delay();
         }
     }
@@ -215,14 +205,10 @@ Earthquake::Earthquake(Card::Suit suit, int number)
 void Earthquake::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, room->getAllPlayers()) {
         bool plus1Horse = (player->getOffensiveHorse() != NULL);
-        int distance = 2 - target->distanceTo(player, plus1Horse ? -1 : 0); // ignore plus 1 horse
-        if (distance <= 1) {
-            if (!player->getEquips().isEmpty())
-                player->throwAllEquips();
-
+        if (2 - target->distanceTo(player, plus1Horse ? -1 : 0) <= 1) {// ignore plus 1 horse
+            if (!player->getEquips().isEmpty()) player->throwAllEquips(objectName());
             room->getThread()->delay();
         }
     }
@@ -252,13 +238,9 @@ void Volcano::takeEffect(ServerPlayer *target) const
     damage.nature = DamageStruct::Fire;
     room->damage(damage);
 
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    players.removeAll(target);
-
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, room->getOtherPlayers(target)) {
         bool plus1Horse = (player->getOffensiveHorse() != NULL);
-        int distance = target->distanceTo(player, plus1Horse ? -1 : 0); // ignore plus 1 horse
-        if (distance == 1) {
+        if (target->distanceTo(player, plus1Horse ? -1 : 0) == 1) {// ignore plus 1 horse
             DamageStruct damage;
             damage.card = this;
             damage.damage = 1;
@@ -283,26 +265,24 @@ MudSlide::MudSlide(Card::Suit suit, int number)
 
 void MudSlide::takeEffect(ServerPlayer *target) const
 {
-    Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
     int to_destroy = 4;
-    foreach (ServerPlayer *player, players) {
+    Room *room = target->getRoom();
+    foreach (ServerPlayer *player, room->getAllPlayers()) {
         QList<const Card *> equips = player->getEquips();
+		room->getThread()->delay();
         if (equips.isEmpty()) {
             DamageStruct damage;
             damage.card = this;
             damage.to = player;
             room->damage(damage);
         } else {
-            int n = qMin(equips.length(), to_destroy);
-            for (int i = 0; i < n; i++) {
-                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, QString(), QString(), "mudslide");
-                room->throwCard(equips.at(i), reason, player);
+			foreach (const Card *e, equips) {
+                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, player->objectName(), "mudslide", QString());
+                room->throwCard(e, reason, player);
+				to_destroy--;
+				if (to_destroy<=0) return;
+				room->getThread()->delay();
             }
-
-            to_destroy -= n;
-            if (to_destroy == 0)
-                break;
         }
     }
 }
@@ -325,9 +305,8 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Peach")) {
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
 
-            foreach (ServerPlayer *p, players) {
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->getOffensiveHorse() != NULL && p->getOffensiveHorse()->isKindOf("Monkey") && p->getMark("Equips_Nullified") == 0 &&
                     p->askForSkillInvoke("grab_peach", data)) {
                     room->throwCard(p->getOffensiveHorse(), p);
@@ -338,7 +317,6 @@ public:
                 }
             }
         }
-
         return false;
     }
 };
@@ -348,7 +326,6 @@ Monkey::Monkey(Card::Suit suit, int number)
 {
     setObjectName("monkey");
 }
-
 
 class GaleShellSkill : public ArmorSkill
 {
@@ -410,17 +387,12 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        const Card *armor = Self->getArmor();
-        if (armor != NULL) {
-            if (to_select->getId() == armor->getId())
-                return false;
-        }
+        if (Self->getArmor() == to_select)
+			return false;
 
         int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
+        if (hp <= 0) hp = 1;
+        else if (hp > 5) hp = 5;
 
         switch (hp) {
         case 1: {
@@ -450,10 +422,8 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
+        if (hp <= 0) hp = 1;
+        else if (hp > 5) hp = 5;
 
         switch (hp) {
         case 1:
@@ -462,10 +432,9 @@ public:
                 rd->addSubcards(cards);
                 return rd;
             }
-            return NULL;
             break;
         case 2:
-            return NULL; // Trigger Skill
+            // Trigger Skill
             break;
         case 3:
             if (cards.length() == 2) {
@@ -473,7 +442,6 @@ public:
                 jy->addSubcards(cards);
                 return jy;
             }
-            return NULL;
             break;
         case 4:
             if (cards.length() == 1) {
@@ -482,27 +450,22 @@ public:
                 indulgence->setSkillName("nosguose");
                 return indulgence;
             }
-            return NULL;
             break;
         case 5:
             if (cards.isEmpty()) {
                 NosKurouCard *kr = new NosKurouCard;
                 return kr;
             }
-            return NULL;
             break;
         }
-
         return NULL;
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
         int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
+        if (hp <= 0) hp = 1;
+        else if (hp > 5) hp = 5;
 
         switch (hp) {
         case 1: {
@@ -511,7 +474,7 @@ public:
             break;
         }
         case 2:
-            return false; // Trigger Skill
+            // Trigger Skill
             break;
         case 3: {
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
@@ -527,7 +490,6 @@ public:
             break;
         }
         }
-
         return false;
     }
 };
@@ -550,7 +512,7 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         const TriggerSkill *jz = Sanguosha->getTriggerSkill("jizhi");
-        if (use.card != NULL && use.card->isKindOf("TrickCard") && jz != NULL)
+        if (use.card->isKindOf("TrickCard") && jz)
             return jz->trigger(triggerEvent, room, player, data);
 
         return false;
@@ -565,13 +527,8 @@ FiveLines::FiveLines(Card::Suit suit, int number)
 
 void FiveLines::onInstall(ServerPlayer *player) const
 {
-    QList<const TriggerSkill *> skills;
-    skills << Sanguosha->getTriggerSkill("nosrende");
-
-    foreach (const TriggerSkill *s, skills) {
-        if (s != NULL)
-            player->getRoom()->getThread()->addTriggerSkill(s);
-    }
+    const TriggerSkill *rd = Sanguosha->getTriggerSkill("nosrende");
+    if (rd) player->getRoom()->getThread()->addTriggerSkill(rd);
 
     Armor::onInstall(player);
 }
