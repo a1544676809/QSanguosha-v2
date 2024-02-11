@@ -941,7 +941,7 @@ void WenguagiveCard::onEffect(CardEffectStruct &effect) const
     if (!sp.contains(effect.to))
         sp << effect.to;
     room->sortByActionOrder(sp);
-    int id = this->getSubcards().first();
+    int id = getSubcards().first();
 
     if (room->getCardOwner(id) != effect.to) return;
     if (effect.from != effect.to && room->getCardPlace(id) != Player::PlaceHand) return;
@@ -958,7 +958,7 @@ void WenguagiveCard::onEffect(CardEffectStruct &effect) const
     room->sendLog(log);*/
     if (choice == "top") {
         CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.to->objectName(), "wengua", QString());
-        room->moveCardTo(Sanguosha->getCard(id), NULL, Player::DrawPile, reason);
+        room->moveCardTo(this, NULL, Player::DrawPile, reason);
         room->drawCards(sp, 1, "wengua", false);
     } else {
         QList<int> card_ids;

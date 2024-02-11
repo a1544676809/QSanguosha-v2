@@ -1211,10 +1211,9 @@ int Player::getSlashCount() const
         + history.value("ThunderSlash", 0)
         + history.value("FireSlash", 0)
         + history.value("IceSlash", 0);*/
-    QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
-    QStringList classnames;
     int count = 0;
-    foreach (const Slash *slash, slashs) {
+    QStringList classnames;
+    foreach (const Slash *slash, Sanguosha->findChildren<const Slash *>()) {
         QString classname = slash->getClassName();
         if (classnames.contains(classname)) continue;
         classnames << classname;
@@ -1858,6 +1857,5 @@ bool Player::canSeeHandcard(const Player *player) const
 
 void Player::setSkillDescriptionHash(QString skill, QString key, QString value)
 {
-	Skill *rs = Sanguosha->getRealSkill(skill);
-	if (rs) rs->setSkillDescriptionHash(objectName()+"+"+key,value);
+	Sanguosha->setSkillDescriptionHash(objectName()+":"+skill+":"+key,value);
 }

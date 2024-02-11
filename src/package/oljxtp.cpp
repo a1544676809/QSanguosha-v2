@@ -1203,9 +1203,8 @@ public:
                 if (c->getSuit() == Card::Heart)
                     return target->getMaxHp();
             }
-            return -1;
-        } else
-            return -1;
+        }
+		return -1;
     }
 };
 
@@ -1232,10 +1231,16 @@ public:
 
         if (judge.isBad() || player->isDead()) return false;
         if (!room->CardInPlace(judge.card, Player::DiscardPile)) return false;
-        player->setMark("olpiaoling", judge.card->getEffectiveId()); // For AI
+        player->tag["olpiaoling"] = QVariant::fromValue(judge.card); // For AI
         ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(),
             "@olpiaoling-invoke:" + judge.card->objectName(), true);
-        if (!target) {
+        if (target) {
+            room->doAnimate(1, player->objectName(), target->objectName());
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olpiaoling", QString());
+            room->obtainCard(target, judge.card, reason, true);
+            if (player->isDead() || target != player || !player->canDiscard(player, "he")) return false;
+            room->askForDiscard(player, objectName(), 1, 1, false, true);
+        } else {
             LogMessage log;
             log.type = "$PutCard2";
             log.from = player;
@@ -1244,12 +1249,6 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olpiaoling", QString());
             CardsMoveStruct move(judge.card->getEffectiveId(), NULL, NULL, Player::PlaceJudge, Player::DrawPile, reason);
             room->moveCardsAtomic(move, true);
-        } else {
-            room->doAnimate(1, player->objectName(), target->objectName());
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olpiaoling", QString());
-            room->obtainCard(target, judge.card, reason, true);
-            if (player->isDead() || target != player || !player->canDiscard(player, "he")) return false;
-            room->askForDiscard(player, objectName(), 1, 1, false, true);
         }
         return false;
     }

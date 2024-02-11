@@ -215,22 +215,21 @@ QWidget *PlayerCardDialog::createEquipArea()
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
         layout->addWidget(button);
     }*/
-    for (int i=0;i<5;i++) {
-		foreach (const Card *card, player->getEquips(i)) {
-			PlayerCardButton *button = new PlayerCardButton(card->getFullName());
-			button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-			button->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
-			mapper.insert(button, card->getId());
-			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
-			layout->addWidget(button);
-		}
+	foreach (const Card *card, player->getEquips()) {
+		PlayerCardButton *button = new PlayerCardButton(card->getFullName());
+		button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+		button->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
+		button->setToolTip(Sanguosha->translate(":" + card->objectName()));
+		mapper.insert(button, card->getId());
+		connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+		layout->addWidget(button);
 	}
     if (layout->count() == 0) {
         delete layout;
-        PlayerCardButton *no_equip = new PlayerCardButton(tr("No equip"));
-        no_equip->setEnabled(false);
-        no_equip->setObjectName("noequip_button");
-        return no_equip;
+        PlayerCardButton *button = new PlayerCardButton(tr("No equip"));
+        button->setObjectName("noequip_button");
+        button->setEnabled(false);
+        return button;
     }
 	area->setLayout(layout);
 	return area;
@@ -244,6 +243,7 @@ QWidget *PlayerCardDialog::createJudgingArea()
         const Card *real = Sanguosha->getEngineCard(id);
         PlayerCardButton *button = new PlayerCardButton(real->getFullName());
         button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(real->getSuit()));
+		button->setToolTip(Sanguosha->translate(":" + Sanguosha->getCard(id)->objectName()));
         layout->addWidget(button);
         button->setEnabled(!disabled_ids.contains(id) && (method != Card::MethodDiscard || Self->canDiscard(player, id)));
         mapper.insert(button, id);
@@ -252,8 +252,8 @@ QWidget *PlayerCardDialog::createJudgingArea()
     if (layout->count() == 0) {
         delete layout;
         PlayerCardButton *button = new PlayerCardButton(tr("No judging cards"));
-        button->setEnabled(false);
         button->setObjectName("nojuding_button");
+        button->setEnabled(false);
         return button;
     }
 	area->setLayout(layout);

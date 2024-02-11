@@ -101,6 +101,8 @@ public:
     // @todo: consider making this const Card *
     Card *getCard(int cardId, bool need_Q_ASSERT = true);
     WrappedCard *getWrappedCard(int cardId);
+    void setSkillDescriptionHash(QString key, QString value);
+	QHash<QString, QString> getSkillDescriptionHash();
 
     QStringList getLords(bool contain_banned = false) const;
     QStringList getRandomLords() const;
@@ -207,6 +209,7 @@ private:
     QStringList extra_default_lords;
     QStringList removed_default_lords;
     QStringList ZhinangCards;
+    QHash<QString, QString> description_hash;
 
 #ifdef LOGNETWORK
 signals:

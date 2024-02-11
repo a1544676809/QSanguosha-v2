@@ -1899,15 +1899,13 @@ int Engine::correctAttackRange(const Player *target, bool include_weapon, bool f
 		int extra = -1;
 		foreach (const AttackRangeSkill *skill, attack_range_skills) {
             int f = skill->getFixed(target, include_weapon);
-            if (f > extra)
-                extra = f;
+            if (f > extra) extra = f;
 		}
 		return extra;
 	} else {
 		int extra = 0;
-		foreach (const AttackRangeSkill *skill, attack_range_skills) {
+		foreach (const AttackRangeSkill *skill, attack_range_skills)
             extra += skill->getExtra(target, include_weapon);
-        }
 		return extra;
     }
 }
@@ -1916,10 +1914,8 @@ QString Engine::removeNumberInQString(const QString &str) const
 {
     QString _str;
     for (int i = 0; i < str.length(); i++) {
-        if (QString(str[i]).toInt() > 0)
-            break;
-        else
-            _str.append(str[i]);
+        if (QString(str[i]).toInt() > 0) break;
+        else _str.append(str[i]);
     }
     return _str;
 }
@@ -1966,3 +1962,14 @@ void Engine::godLottery(QSet<QString> &generalSet) const
 	godLottery(list);
 	generalSet = list.toSet();
 }
+
+void Engine::setSkillDescriptionHash(QString key, QString value)
+{
+    description_hash.insert(key, value);
+}
+
+QHash<QString, QString> Engine::getSkillDescriptionHash()
+{
+    return description_hash;
+}
+

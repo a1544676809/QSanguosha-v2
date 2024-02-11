@@ -1264,7 +1264,6 @@ public:
 	bool isHideSkill() const;
 	bool isShiMingSkill() const;
     QString getDescription(const Player *target = NULL) const;
-    void setSkillDescriptionHash(QString key, QString value);
     bool isVisible() const;
 
     virtual int getEffectIndex(const ServerPlayer *player, const Card *card) const;
@@ -1594,9 +1593,10 @@ public:
 	void ignoreCards(ServerPlayer *player, int id);
 	void ignoreCards(ServerPlayer *player, const Card *card);
 	void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place, bool in, bool is_visible = true);
-	
 	QString ZhizheCardViewAsEquip(const Card *card);
-	
+    ServerPlayer *beMan(Player *p) const;
+    ServerPlayer *beMan(const QString &name) const;
+
     void broadcastInvoke(const char *method, const char *arg = ".", ServerPlayer *except = NULL);
     bool doNotify(ServerPlayer *player, int command, const char *arg);
     bool doBroadcastNotify(int command, const char *arg);

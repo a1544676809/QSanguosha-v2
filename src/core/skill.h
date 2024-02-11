@@ -34,7 +34,6 @@ public:
     bool isHideSkill() const;
     bool isShiMingSkill() const;
     virtual bool shouldBeVisible(const Player *Self) const; // usually for attached skill
-    void setSkillDescriptionHash(QString key, QString value);
     QString getDescription(const Player *target = NULL) const;
     QString getNotice(int index) const;
     bool isVisible() const;
@@ -58,7 +57,6 @@ protected:
     bool hide_skill;
     bool shiming_skill;
     QString waked_skills;
-    QHash<QString, QString> description_hash;
 
 private:
     bool lord_skill;

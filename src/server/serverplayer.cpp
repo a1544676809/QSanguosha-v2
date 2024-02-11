@@ -129,15 +129,9 @@ void ServerPlayer::obtainCard(const Card *card, bool unhide)
 
 void ServerPlayer::throwAllEquips(const QString &reason)
 {
-    QList<const Card *> equips = getEquips();
-
-    if (equips.isEmpty()) return;
-
     DummyCard *card = new DummyCard;
-    foreach (const Card *equip, equips) {
-        if (!isJilei(card))
-            card->addSubcard(equip);
-    }
+    foreach (const Card *equip, getEquips())
+        if (!isJilei(card)) card->addSubcard(equip);
     if (card->subcardsLength() > 0)
         room->throwCard(card, reason, this);
     delete card;
@@ -162,8 +156,7 @@ void ServerPlayer::throwAllMarks(bool visible_only)
         if (mark_name == "@bossExp" || (visible_only && !mark_name.startsWith("@") && !mark_name.startsWith("&")) || mark_name.endsWith("-Keep"))
             continue;
 
-        int n = marks.value(mark_name, 0);
-        if (n != 0)
+        if (marks.value(mark_name, 0) != 0)
             room->setPlayerMark(this, mark_name, 0);
     }
 }
@@ -504,7 +497,7 @@ void ServerPlayer::addCard(const Card *card, Place place)
 bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
 {
     if (!card->isVirtualCard()) {
-        return handcards.length() == 1 && handcards.first()->getEffectiveId() == card->getEffectiveId();
+        return handcards.length() == 1 && handcards.first()->getId() == card->getId();
     } else if (card->getSubcards().length() > 0) {
         if (!contain) {
             foreach (int card_id, card->getSubcards()) {
@@ -1001,10 +994,11 @@ void ServerPlayer::loseAllHujias()
 
 void ServerPlayer::addSkill(const QString &skill_name)
 {
-    const Skill *skill = Sanguosha->getMainSkill(skill_name);
-    if (!skill)
-        skill = Sanguosha->getSkill(skill_name);
-    if (room->getMode() == "03_1v2" && skill && skill->isLordSkill()) return;
+    if(room->getMode() == "03_1v2"){
+		const Skill *skill = Sanguosha->getMainSkill(skill_name);
+		if (!skill) skill = Sanguosha->getSkill(skill_name);
+		if (skill && skill->isLordSkill()) return;
+	}
 
     Player::addSkill(skill_name);
     JsonArray args;
@@ -1153,14 +1147,9 @@ int ServerPlayer::getGeneralStartHp() const
 
 int ServerPlayer::getGeneralStartHujia() const
 {
-    int start_hujia = 0;
-    if (getGeneral2() == NULL)
-        start_hujia = getGeneral()->getStartHujia();
-    else {
-        int first = getGeneral()->getStartHujia();
-        int second = getGeneral2()->getStartHujia();
-        start_hujia = first + second;
-    }
+    int start_hujia = getGeneral()->getStartHujia();
+    if (getGeneral2())
+        start_hujia += getGeneral2()->getStartHujia();
     return start_hujia;
 }
 
@@ -1364,7 +1353,7 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
         }
     } else
         open_players = room->getAllPlayers();
-	
+
     foreach(ServerPlayer *p, open_players)
         setPileOpen(pile_name, p->objectName());
     piles[pile_name].append(card_ids);
@@ -2010,4 +1999,3 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QLis
     if (moves.isEmpty()) return;
     room->moveCardsAtomic(moves, visible);
 }
-

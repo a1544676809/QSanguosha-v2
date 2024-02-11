@@ -1190,9 +1190,9 @@ public:
                 judge.pattern = ".|black";
                 judge.good = true;
                 judge.reason = objectName();
-                judge.play_animation = false;
+                //judge.play_animation = false;
                 judge.who = zhenji;
-                judge.time_consuming = true;
+                //judge.time_consuming = true;
 
                 if (canRetrial)
                     zhenji->setFlags("LuoshenRetrial");

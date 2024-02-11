@@ -1862,8 +1862,7 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
                 if (!options.contains(option))
                     button->setEnabled(false);
 
-                QString tooltip = Sanguosha->translate(":" + skill);
-                button->setToolTip(tooltip);
+                button->setToolTip(Sanguosha->translate(":" + skill));
 
                 Q_ASSERT(box && gridlayout);
                 row = index / 6;

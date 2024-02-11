@@ -525,11 +525,9 @@ const Card *Card::Parse(const QString &str)
         QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
         QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
 
-        QStringList texts;
+        QStringList texts, subcard_ids;
         QString card_name, card_suit, card_number;
-        QStringList subcard_ids;
-        QString subcard_str;
-        QString user_string;
+        QString subcard_str, user_string;
 
         if (pattern.exactMatch(copy)) {
             texts = pattern.capturedTexts();
@@ -546,19 +544,15 @@ const Card *Card::Parse(const QString &str)
         } else
             return NULL;
 
-        if (subcard_str != ".")
-            subcard_ids = subcard_str.split("+");
-
         SkillCard *card = Sanguosha->cloneSkillCard(card_name);
         if (!card) return NULL;
+        if (subcard_str != ".") subcard_ids = subcard_str.split("+");
         card->addSubcards(StringList2IntList(subcard_ids));
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
-        QString skillName = card->getSkillName();
-        if (skillName.isNull()) {
-            skillName = card_name.remove("Card").toLower();
-            card->setSkillName(skillName);
-        }
+        if (card->getSkillName().isNull())
+            card->setSkillName(card_name.remove("Card").toLower());
+
         if (!card_suit.isEmpty())
             card->setSuit(suit_map.value(card_suit, Card::NoSuit));
         if (!card_number.isEmpty()) {
@@ -599,16 +593,16 @@ const Card *Card::Parse(const QString &str)
         QString m_skillName = texts.at(2);
         QString suit_string = texts.at(3);
         QString number_string = texts.at(4);
-        QString subcard_str = texts.at(5);
         QStringList subcard_ids;
-        if (subcard_str != ".")
-            subcard_ids = subcard_str.split("+");
+        if (texts.at(5) != ".")
+            subcard_ids = texts.at(5).split("+");
 
         Suit suit = Card::NoSuit;
-        DummyCard *dummy = new DummyCard(StringList2IntList(subcard_ids));
-        if (suit_string == "to_be_decided") suit = dummy->getSuit();
-        else suit = suit_map.value(suit_string, Card::NoSuit);
-        delete dummy;
+        if (suit_string == "to_be_decided"){
+			DummyCard *dummy = new DummyCard(StringList2IntList(subcard_ids));
+			suit = dummy->getSuit();
+			delete dummy;
+		} else suit = suit_map.value(suit_string, Card::NoSuit);
 
         int number = 0;
         if (number_string == "A") number = 1;
@@ -708,9 +702,9 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 {
     room->sortByActionOrder(card_use.to);
 
-	if (card_use.card->isKindOf("DelayedTrick"))
+	/*if (card_use.card->isKindOf("DelayedTrick"))
 		card_use.card = Sanguosha->getWrappedCard(getEffectiveId());
-    else if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
+    else */if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
         room->reverseFor3v3(card_use.card, card_use.from, card_use.to);
 
     QVariant data = QVariant::fromValue(card_use);

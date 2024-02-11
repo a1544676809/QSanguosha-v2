@@ -408,13 +408,13 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	}
 	if (movable) {
 		onNullified(source);
-		if (room->getCardOwner(getEffectiveId()) != source) return;
+		if (!room->CardInTable(this)) return;
 	}
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
 	reason.m_extraData = QVariant::fromValue(getRealCard());
 	CardUseStruct card_use(this, source, targets);
 	reason.m_useStruct = card_use;
-	room->moveCardTo(this, source, NULL, Player::DiscardPile, reason, true);
+	room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
 }
 
 QString DelayedTrick::getSubtype() const
