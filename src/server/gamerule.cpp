@@ -845,7 +845,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case TrickCardCanceling: {
         CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (effect.no_respond || effect.no_offset)
+        if (effect.no_respond || effect.no_offset || (effect.card && effect.card->hasFlag("TrickCardCanceling")))
             return true;
 
         break;
