@@ -994,8 +994,7 @@ bool Engine::isGeneralHidden(const QString &general_name) const
 
 WrappedCard *Engine::getWrappedCard(int cardId)
 {
-    Card *card = getCard(cardId);
-    WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(card);
+    WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(getCard(cardId));
     Q_ASSERT(wrappedCard && wrappedCard->getId() == cardId);
     return wrappedCard;
 }
@@ -1027,7 +1026,7 @@ Card *Engine::getCard(int cardId, bool )
 
 const Card *Engine::getEngineCard(int cardId) const
 {
-    if (cardId != Card::S_UNKNOWN_CARD_ID && cardId > -1 && cardId < cards.length())
+    if (cardId > -1 && cardId < cards.length() && cardId != Card::S_UNKNOWN_CARD_ID)
         return cards[cardId];
     return NULL;
 }
@@ -1118,12 +1117,8 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
 SkillCard *Engine::cloneSkillCard(const QString &name) const
 {
     const QMetaObject *meta = metaobjects.value(name, NULL);
-    if (meta) {
-        QObject *card_obj = meta->newInstance();
-        SkillCard *card = qobject_cast<SkillCard *>(card_obj);
-        return card;
-    } else
-        return NULL;
+    if (meta) return qobject_cast<SkillCard *>(meta->newInstance());
+	return NULL;
 }
 
 #ifndef USE_BUILDBOT

@@ -311,8 +311,7 @@ QString Card::getFullName(bool include_suit) const
 
 QString Card::getLogName() const
 {
-    QString suit_char;
-    QString number_string;
+    QString suit_char, number_string;
 
     switch (getSuit()) {
     case Spade:

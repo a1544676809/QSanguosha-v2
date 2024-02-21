@@ -103,6 +103,8 @@ QList<int> ClientPlayer::getHandIds() const
 void ClientPlayer::addHandIds(QList<int> ids)
 {
     hand_ids << ids;
+	if(hand_ids.length()>1)
+		qShuffle(hand_ids);
 }
 
 void ClientPlayer::removeHandIds(QList<int> ids)
@@ -155,9 +157,9 @@ QString ClientPlayer::getDeathPixmapPath() const
             basename = "marshal";
         else
             basename = "guard";
-    } else if (ServerInfo.EnableHegemony) {
+    } else if (ServerInfo.EnableHegemony)
         basename.clear();
-    } else
+    else
         basename = getRole();
 
     if (basename.isEmpty())
@@ -216,18 +218,15 @@ void ClientPlayer::setMark(const QString &mark, int value)
             if (key.startsWith("@") && marks[key] > 0) {
                 int val = marks[key];
                 QString mark_text = QString("<img src='image/mark/%1.png' />").arg(key);
-                if (val != 1)
-                    mark_text.append(QString("%1").arg(val));
-                if (this != Self)
-                    mark_text.append("<br>");
+                if (val != 1) mark_text.append(QString("%1").arg(val));
+                if (this != Self) mark_text.append("<br>");
                 text.append(mark_text);
                 if (key == "@substitute") {
                     QString hp_str = this->property("tishen_hp").toString();
                     if (hp_str.isEmpty()) continue;
                     int tishen_hp = hp_str.toInt();
                     QString mark_text = QString("<img src='image/mark/%1.png' />%2").arg("@substitute_hp").arg(tishen_hp);
-                    if (this != Self)
-                        mark_text.append("<br>");
+                    if (this != Self) mark_text.append("<br>");
                     text.append(mark_text);
                 }
             }

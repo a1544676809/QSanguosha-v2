@@ -890,9 +890,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         } else if (data.canConvert<HpLostStruct>()) {
             HpLostStruct hplost = data.value<HpLostStruct>();
             room->enterDying(player, NULL, &hplost);
-        } else {
+        } else
             room->enterDying(player, NULL);
-        }
         break;
     }
     case AskForPeaches: {

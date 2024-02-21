@@ -299,6 +299,7 @@ public:
     void removeCardLimitation(const char *limit_list, const char *pattern);
     void clearCardLimitation(bool single_turn = false);
     bool isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
+    QString getLogName() const;
 
     // just for convenience
     void addQinggangTag(const Card *card);
@@ -1594,8 +1595,6 @@ public:
 	void ignoreCards(ServerPlayer *player, const Card *card);
 	void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place, bool in, bool is_visible = true);
 	QString ZhizheCardViewAsEquip(const Card *card);
-    ServerPlayer *beMan(Player *p) const;
-    ServerPlayer *beMan(const QString &name) const;
 
     void broadcastInvoke(const char *method, const char *arg = ".", ServerPlayer *except = NULL);
     bool doNotify(ServerPlayer *player, int command, const char *arg);

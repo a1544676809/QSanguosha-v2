@@ -779,12 +779,7 @@ QString Client::getPlayerName(const QString &str)
     QRegExp rx("sgs\\d+");
     if (rx.exactMatch(str)) {
         ClientPlayer *player = getPlayer(str);
-        if (!player) return QString();
-		QString general_name = Sanguosha->translate(player->getGeneralName());
-        if (player->getGeneral2()) general_name.append("/" + Sanguosha->translate(player->getGeneral2Name()));
-        if (ServerInfo.EnableSame || player->getGeneralName() == "anjiang")
-            general_name = QString("%1[%2]").arg(general_name).arg(player->getSeat());
-        return general_name;
+        if (player) return player->getLogName();
     }
 	return Sanguosha->translate(str);
 }

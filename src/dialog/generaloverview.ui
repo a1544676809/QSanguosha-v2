@@ -9,7 +9,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1001</width>
+    <width>967</width>
     <height>652</height>
    </rect>
   </property>
@@ -116,8 +116,8 @@
           </property>
           <property name="maximumSize">
            <size>
-            <width>210</width>
-            <height>290</height>
+            <width>16777215</width>
+            <height>16777215</height>
            </size>
           </property>
           <property name="frameShape">
@@ -191,7 +191,7 @@
          <widget class="QTextEdit" name="skillTextEdit">
           <property name="maximumSize">
            <size>
-            <width>210</width>
+            <width>220</width>
             <height>16777215</height>
            </size>
           </property>
@@ -211,7 +211,27 @@
      </item>
      <item>
       <widget class="QFrame" name="frame2">
+       <property name="maximumSize">
+        <size>
+         <width>250</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <widget class="QPushButton" name="searchButton">
+          <property name="text">
+           <string>Search...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="returnButton">
+          <property name="text">
+           <string>Return...</string>
+          </property>
+         </widget>
+        </item>
         <item>
          <widget class="QFrame" name="frame1">
           <property name="minimumSize">
@@ -222,24 +242,11 @@
           </property>
           <property name="maximumSize">
            <size>
-            <width>270</width>
-            <height>200</height>
+            <width>240</width>
+            <height>180</height>
            </size>
           </property>
           <layout class="QGridLayout" name="gridLayout">
-           <item row="1" column="1">
-            <widget class="QLineEdit" name="cvLineEdit">
-             <property name="frame">
-              <bool>true</bool>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-             </property>
-             <property name="readOnly">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
            <item row="1" column="0">
             <widget class="QLabel" name="cvLabel">
              <property name="text">
@@ -247,8 +254,11 @@
              </property>
             </widget>
            </item>
-           <item row="0" column="1">
-            <widget class="QLineEdit" name="designerLineEdit">
+           <item row="1" column="1">
+            <widget class="QLineEdit" name="cvLineEdit">
+             <property name="frame">
+              <bool>true</bool>
+             </property>
              <property name="alignment">
               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
              </property>
@@ -268,6 +278,16 @@
             <widget class="QLabel" name="illustratorLabel">
              <property name="text">
               <string>Illustrator</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="designerLineEdit">
+             <property name="alignment">
+              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+             </property>
+             <property name="readOnly">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
@@ -291,7 +311,7 @@
          <widget class="QScrollArea" name="scrollArea">
           <property name="maximumSize">
            <size>
-            <width>270</width>
+            <width>240</width>
             <height>16777215</height>
            </size>
           </property>
@@ -309,25 +329,11 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>240</width>
+             <width>232</width>
              <height>460</height>
             </rect>
            </property>
           </widget>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="searchButton">
-          <property name="text">
-           <string>Search...</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="returnButton">
-          <property name="text">
-           <string>Return...</string>
-          </property>
          </widget>
         </item>
        </layout>

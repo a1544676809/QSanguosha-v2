@@ -395,7 +395,7 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		if (use.nullified_list.contains("_ALL_TARGETS")) break;
 		if (to->isDead()||!to->hasJudgeArea()||to->containsTrick(objectName())||use.nullified_list.contains(to->objectName())) continue;
 		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
-		if (isVirtualCard()){
+		if (isVirtualCard()||!getSkillName().isNull()){
             wrapped->takeOver(Sanguosha->cloneCard(this));
             room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
 		}
@@ -510,24 +510,20 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
                 continue;
             }
 			WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
-			if (isVirtualCard()){
+			if (isVirtualCard()||!getSkillName().isNull()){
 				wrapped->takeOver(Sanguosha->cloneCard(this));
 				room->broadcastUpdateCard(players, wrapped->getId(), wrapped);
 			}
             CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, target->objectName(), QString(), getSkillName(), QString());
 			reason.m_extraData = this;
+			reason.m_useStruct = CardUseStruct(this,NULL,player);
             room->moveCardTo(wrapped, target, player, Player::PlaceDelayedTrick, reason, true);
 
             if (target == player) break;
 
-            CardUseStruct use;
-            use.from = NULL;
-            use.to << player;
-            use.card = this;
-            QVariant data = QVariant::fromValue(use);
+            QVariant data = QVariant::fromValue(reason.m_useStruct);
             thread->trigger(TargetConfirming, room, player, data);
-            use = data.value<CardUseStruct>();
-            if (use.to.isEmpty()) {
+            if (data.value<CardUseStruct>().to.isEmpty()) {
                 onNullified(player);
                 break;
             }

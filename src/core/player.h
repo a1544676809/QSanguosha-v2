@@ -294,6 +294,7 @@ public:
     void removeCardLimitation(const QString &limit_list, const QString &pattern);
     void clearCardLimitation(bool single_turn = false);
     bool isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
+    QString getLogName() const;
 
     // just for convenience
     void addQinggangTag(const Card *card);

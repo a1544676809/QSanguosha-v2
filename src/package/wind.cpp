@@ -1756,17 +1756,12 @@ public:
                 int need = 1 - zhoutai->getHp(); // the buqu cards that should be turned over
                 int n = need - nosbuqu.length();
                 if (n > 0) {
-                    QList<int> card_ids = room->getNCards(n, false);
-                    zhoutai->addToPile("nosbuqu", card_ids);
+                    zhoutai->addToPile("nosbuqu", room->getNCards(n, false));
                 }
-                const QList<int> &nosbuqunew = zhoutai->getPile("nosbuqu");
-                QList<int> duplicate_numbers;
-
                 QSet<int> numbers;
-                foreach (int card_id, nosbuqunew) {
-                    const Card *card = Sanguosha->getCard(card_id);
-                    int number = card->getNumber();
-
+                QList<int> duplicate_numbers;
+                foreach (int card_id, zhoutai->getPile("nosbuqu")) {
+                    int number = Sanguosha->getCard(card_id)->getNumber();
                     if (numbers.contains(number))
                         duplicate_numbers << number;
                     else
@@ -1779,7 +1774,6 @@ public:
                 }
             }
         } else if (triggerEvent == AskForPeachesDone) {
-            const QList<int> &nosbuqu = zhoutai->getPile("nosbuqu");
 
             if (zhoutai->getHp() > 0)
                 return false;
@@ -1787,11 +1781,11 @@ public:
                 return false;
             room->setTag("NosBuqu", QVariant());
 
-            QList<int> duplicate_numbers;
             QSet<int> numbers;
+            QList<int> duplicate_numbers;
+            const QList<int> &nosbuqu = zhoutai->getPile("nosbuqu");
             foreach (int card_id, nosbuqu) {
-                const Card *card = Sanguosha->getCard(card_id);
-                int number = card->getNumber();
+                int number = Sanguosha->getCard(card_id)->getNumber();
 
                 if (numbers.contains(number) && !duplicate_numbers.contains(number))
                     duplicate_numbers << number;
@@ -1826,8 +1820,7 @@ public:
                     room->sendLog(log);
 
                     foreach (int card_id, nosbuqu) {
-                        const Card *card = Sanguosha->getCard(card_id);
-                        if (card->getNumber() == number) {
+                        if (Sanguosha->getCard(card_id)->getNumber() == number) {
                             LogMessage log;
                             log.type = "$NosBuquDuplicateItem";
                             log.from = zhoutai;
@@ -2256,12 +2249,12 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 
         if (damage.from && damage.from != player) {
-            damage.from->gainMark("&nightmare", damage.damage);
+            room->sendCompulsoryTriggerLog(player, objectName());
+            damage.from->gainMark("&nightmare+#"+player->objectName(), damage.damage);
             int index = qrand() % 2 + 4;
             if (player->getGeneralName() == "shenguanyu" || (player->getGeneral2() && player->getGeneral2Name() == "shenguanyu"))
                 index = 1;
-            damage.from->getRoom()->broadcastSkillInvoke(objectName(), index);
-            room->notifySkillInvoked(player, objectName());
+            room->broadcastSkillInvoke(objectName(), index);
         }
 
         return false;
@@ -2284,19 +2277,18 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *shenguanyu, QVariant &data) const
     {
         DeathStruct death = data.value<DeathStruct>();
-        if (death.who != shenguanyu)
-            return false;
+        if (death.who != shenguanyu) return false;
 
         QList<ServerPlayer *> players = room->getOtherPlayers(shenguanyu);
 
         int max = 0;
         foreach(ServerPlayer *player, players)
-            max = qMax(max, player->getMark("&nightmare"));
+            max = qMax(max, player->getMark("&nightmare+#"+shenguanyu->objectName()));
         if (max == 0) return false;
 
         QList<ServerPlayer *> foes;
         foreach (ServerPlayer *player, players) {
-            if (player->getMark("&nightmare") == max)
+            if (player->getMark("&nightmare+#"+shenguanyu->objectName()) >= max)
                 foes << player;
         }
 
@@ -2304,12 +2296,10 @@ public:
             return false;
 
         ServerPlayer *foe;
-        if (foes.length() == 1)
-            foe = foes.first();
-        else
-            foe = room->askForPlayerChosen(shenguanyu, foes, "wuhun", "@wuhun-revenge");
+        if (foes.length() == 1) foe = foes.first();
+        else foe = room->askForPlayerChosen(shenguanyu, foes, "wuhun", "@wuhun-revenge");
 
-        room->notifySkillInvoked(shenguanyu, "wuhun");
+		room->sendCompulsoryTriggerLog(shenguanyu, "wuhun");
 
         JudgeStruct judge;
         judge.pattern = "Peach,GodSalvation";
@@ -2325,7 +2315,6 @@ public:
             if (shenguanyu->getGeneralName() == "shenguanyu" || (shenguanyu->getGeneral2() && shenguanyu->getGeneral2Name() == "shenguanyu"))
                 index = 2;
             room->broadcastSkillInvoke("wuhun", index);
-            //room->doLightbox("$WuhunAnimate", 3000);
             room->doSuperLightbox(shenguanyu, "wuhun");
 
             LogMessage log;
@@ -2343,9 +2332,8 @@ public:
                 index = 3;
             room->broadcastSkillInvoke("wuhun", index);
         }
-        QList<ServerPlayer *> killers = room->getAllPlayers();
-        foreach(ServerPlayer *player, killers)
-            player->loseAllMarks("&nightmare");
+        foreach(ServerPlayer *player, room->getAllPlayers())
+            player->loseAllMarks("&nightmare+#"+shenguanyu->objectName());
 
         return false;
     }
