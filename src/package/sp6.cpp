@@ -1373,23 +1373,14 @@ public:
         if (dis <= 0 || !player->askForSkillInvoke(this, QString("tenyearxiaojun:%1::%2").arg(to->objectName()).arg(dis))) return false;
         player->peiyin(this);
 
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
         QList<int> cards;
-        to->setFlags("tenyearxiaojun_InTempMoving");
 
         for (int i = 0; i < dis; ++i) {
-            if (!player->canDiscard(to, "h")) break;
-            int id = room->askForCardChosen(player, to, "h", objectName(), false, Card::MethodDiscard);
+            if (to->getCardCount()<=i) break;
+            int id = room->askForCardChosen(player, to, "h", objectName(), false, Card::MethodDiscard, cards);
+			if(id<0) break;
             cards << id;
-            to->addToPile("#tenyearxiaojun", id, false);
         }
-        for (int i = 0; i < cards.length(); ++i)
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), to, Player::PlaceHand, false);
-
-        to->setFlags("-tenyearxiaojun_InTempMoving");
-        Config.AIDelay = ad;
-
         if (cards.isEmpty()) return false;
         DummyCard dummy(cards);
         room->throwCard(&dummy, to, player);
@@ -2179,40 +2170,30 @@ public:
             hand = current->getHandcardNum() / 2;
             if (hand <= 0) continue;
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
             QList<int> cards;
-            current->setFlags("sushou_InTempMoving");
 
             for (int i = 0; i < hand; ++i) {
-                int id = room->askForCardChosen(p, current, "h", objectName());
+				int id = room->askForCardChosen(p, current, "h", objectName(), false, Card::MethodNone, cards);
+				if(id<0) break;
                 cards << id;
-                current->addToPile("#sushou", id, false);
             }
 
-            for (int i = 0; i < hand; ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), current, Player::PlaceHand, false);
-
-            current->setFlags("-sushou_InTempMoving");
-            Config.AIDelay = ad;
-
-            int length = cards.length();
+            hand = cards.length();
 
             LogMessage log;
             log.type = "$SushouWatch";
             log.from = p;
             log.to << current;
-            log.arg = QString::number(length);
+            log.arg = QString::number(hand);
             log.card_str = IntList2StringList(cards).join("+");
             room->sendLog(log, p);
 
             log.type = "#SushouWatch";
             room->sendLog(log, room->getOtherPlayers(p, true));
 
-            length = qMin(length, p->getLostHp());
+            hand = qMin(hand, p->getLostHp());
             room->notifyMoveToPile(p, cards, objectName(), Player::PlaceHand, true);
-            const Card *c = room->askForUseCard(p, "@@sushou", "@sushou:" + QString::number(length));
+            const Card *c = room->askForUseCard(p, "@@sushou", "@sushou:" + QString::number(hand));
             room->notifyMoveToPile(p, cards, objectName(), Player::PlaceHand, false);
             if (!c || c->subcardsLength() <= 0) continue;
 
@@ -2554,23 +2535,14 @@ public:
             if (hp <= 0 || !p->askForSkillInvoke(this, player)) continue;
 			player->peiyin("diting");
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
             QList<int> cards;
-            player->setFlags("diting_InTempMoving");
 
             for (int i = 0; i < hp; ++i) {
-                if (player->isKongcheng()) break;
-                int id = room->askForCardChosen(p, player, "h", objectName(), false, Card::MethodNone);
+                if (player->getHandcardNum()<=i) break;
+                int id = room->askForCardChosen(p, player, "h", objectName(), false, Card::MethodNone, cards);
+				if(id<0) break;
                 cards << id;
-                player->addToPile("#diting", id, false);
             }
-
-            for (int i = 0; i < cards.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), player, Player::PlaceHand, false);
-
-            player->setFlags("-diting_InTempMoving");
-            Config.AIDelay = ad;
 
             if (cards.isEmpty()) continue;
 
@@ -3106,27 +3078,14 @@ public:
 
             ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@xiaoxinf-obtain");
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
-            QList<Player::Place> orig_places;
             QList<int> cards;
-            t->setFlags("xiaoxinf_InTempMoving");
 
             for (int i = 0; i < num; ++i) {
-                if (t->isNude()) break;
-                int id = room->askForCardChosen(player, t, "he", objectName(), false, Card::MethodNone);
-                Player::Place place = room->getCardPlace(id);
-                orig_places << place;
+                if (t->getCardCount()<=i) break;
+                int id = room->askForCardChosen(player, t, "he", objectName(), false, Card::MethodNone, cards);
+				if(id<0) break;
                 cards << id;
-                t->addToPile("#xiaoxinf", id, false);
             }
-
-            for (int i = 0; i < cards.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-
-            t->setFlags("-xiaoxinf_InTempMoving");
-            Config.AIDelay = ad;
 
             if (cards.isEmpty()) return false;
             DummyCard dummy(cards);
@@ -3733,29 +3692,13 @@ public:
         player->peiyin(this);
         room->addPlayerMark(player, "suoliangUsed-Clear");
 
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
-
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        damage.to->setFlags("suoliang_InTempMoving");
-
         for (int i = 0; i < maxhp; ++i) {
-            if (damage.to->isNude()) break;
-            int id = room->askForCardChosen(player, damage.to, "he", objectName(), false, Card::MethodNone, QList<int>(), i != 0);
+            if (damage.to->getCardCount()<=i) break;
+            int id = room->askForCardChosen(player, damage.to, "he", objectName(), false, Card::MethodNone, cards, i > 0);
             if (id < 0) break;
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
             cards << id;
-            damage.to->addToPile("#suoliang", id, false);
         }
-
-        for (int i = 0; i < cards.length(); ++i)
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), damage.to, orig_places.value(i), false);
-
-        damage.to->setFlags("-suoliang_InTempMoving");
-        Config.AIDelay = ad;
-
         room->showCard(damage.to, cards);
 
         QList<int> gets;
@@ -3764,11 +3707,7 @@ public:
             if (suit == Card::Heart || suit == Card::Club)
                 gets << id;
         }
-        if (!gets.isEmpty()) {
-            DummyCard dummy(gets);
-            CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
-            room->obtainCard(player, &dummy, reason);
-        } else {
+        if (gets.isEmpty()) {
             foreach (int id, cards) {
                 if (player->canDiscard(damage.to, id))
                     gets << id;
@@ -3777,6 +3716,10 @@ public:
                 DummyCard dummy(gets);
                 room->throwCard(&dummy, damage.to, player);
             }
+        } else {
+            DummyCard dummy(gets);
+            CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
+            room->obtainCard(player, &dummy, reason);
         }
         return false;
     }
@@ -4089,25 +4032,13 @@ public:
             if (!t) return false;
             player->peiyin(this);
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
             QList<int> cards;
-            t->setFlags("tenyearpoyuan_InTempMoving");
-
             for (int i = 0; i < 2; ++i) {
-                if (!player->canDiscard(t, "e")) break;
-                int id = room->askForCardChosen(player, t, "e", objectName(), false, Card::MethodDiscard);
+                if (t->getEquips().length()<=i) break;
+                int id = room->askForCardChosen(player, t, "e", objectName(), false, Card::MethodDiscard, cards);
+				if(id<0) break;
                 cards << id;
-                t->addToPile("#tenyearpoyuan", id, false);
             }
-
-            for (int i = 0; i < cards.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, Player::PlaceEquip, false);
-
-            t->setFlags("-tenyearpoyuan_InTempMoving");
-            Config.AIDelay = ad;
-
             DummyCard dummy(cards);
             room->throwCard(&dummy, t, player);
         }

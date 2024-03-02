@@ -871,35 +871,20 @@ void DevXiaohunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *>
             p->drawCards(2, "dev_xiaohun");
         else {
             if (source->isDead()) continue;
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
-            QList<Player::Place> orig_places;
             QList<int> cards;
-            p->setFlags("dev_xiaohun_InTempMoving");
-
             for (int i = 0; i < 2; ++i) {
-                if (!source->canDiscard(p, "he")) break;
-                int id = room->askForCardChosen(source, p, "he", "dev_xiaohun", false, Card::MethodDiscard);
-                Player::Place place = room->getCardPlace(id);
-                orig_places << place;
+                if (p->getCardCount()<=i) break;
+                int id = room->askForCardChosen(source, p, "he", "dev_xiaohun", false, Card::MethodDiscard, cards);
+				if(id<0) break;
                 cards << id;
-                p->addToPile("#dev_xiaohun", id, false);
             }
-
-            p->setFlags("-dev_xiaohun_InTempMoving");
-            Config.AIDelay = ad;
-
             if (!cards.isEmpty()) {
-                for (int i = 0; i < orig_places.length(); ++i)
-                    room->moveCardTo(Sanguosha->getCard(cards.value(i)), p, orig_places.value(i), false);
-
                 DummyCard dummy(cards);
                 room->throwCard(&dummy, p, source);
             }
 
             if (p->isDead()) continue;
-            room->damage(DamageStruct("dev_xiaohun", source->isAlive() ? source : NULL, p, 1, DamageStruct::Fire));
+            room->damage(DamageStruct("dev_xiaohun", source, p, 1, DamageStruct::Fire));
         }
     }
 }

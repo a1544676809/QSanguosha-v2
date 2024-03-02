@@ -2618,42 +2618,19 @@ void MobileShanxiCard::onEffect(CardEffectStruct &effect) const
 {
     int n = qMin(effect.to->getCards("he").length(), effect.from->getHp());
     if (n > 0) {
-        QStringList dis_num;
-        for (int i = 1; i <= n; ++i)
-            dis_num << QString::number(i);
-
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
-
-        bool ok = false;
         Room *room = effect.from->getRoom();
-        int discard_n = room->askForChoice(effect.from, "mobileshanxi", dis_num.join("+"), QVariant::fromValue(effect.to)).toInt(&ok);
-        if (!ok || discard_n == 0) {
-            Config.AIDelay = ad;
-            return;
-        }
 
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        // fake move skill needed!!!
-        effect.to->setFlags("mobileshanxi_InTempMoving");
 
-        for (int i = 0; i < discard_n; ++i) {
-            int id = room->askForCardChosen(effect.from, effect.to, "he", "mobileshanxi", false, Card::MethodNone);
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
-            cards << id;
-            effect.to->addToPile("#mobileshanxi", id, false);
+        for (int i = 0; i < n; ++i) {
+			if(effect.to->getCardCount()<=i) break;
+            int id = room->askForCardChosen(effect.from, effect.to, "he", "mobileshanxi", false, Card::MethodNone, cards, i>0);
+            if(id<0) break;
+			cards << id;
         }
-
-        for (int i = 0; i < discard_n; ++i)
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), effect.to, orig_places.value(i), false);
-
-        effect.to->setFlags("-mobileshanxi_InTempMoving");
-        Config.AIDelay = ad;
 
         DummyCard dummy(cards);
-        effect.to->addToPile("mobileshanxi", &dummy, false, QList<ServerPlayer *>() << effect.to);
+        effect.to->addToPile("mobileshanxi", &dummy, false);
 
         // for record
         if (!effect.to->tag.contains("mobileshanxi") || !effect.to->tag.value("mobileshanxi").canConvert(QVariant::Map))

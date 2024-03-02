@@ -60,9 +60,8 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
                     log_name += ", " + card->getLogName();
             }
         }
-        log_name = bold(log_name, Qt::yellow);
 
-        log.replace("%card", log_name);/*
+        log.replace("%card", bold(log_name, Qt::yellow));/*
 
         if (!arg5.isEmpty()) {
             arg5 = bold(Sanguosha->translate(arg5), Qt::yellow);

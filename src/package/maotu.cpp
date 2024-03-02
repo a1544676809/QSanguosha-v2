@@ -2131,22 +2131,12 @@ public:
         if (t->getHandcardNum() <= 4)
             show_ids = t->handCards();
         else {
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-            t->setFlags("mtlunhuan_InTempMoving");
-
             for (int i = 0; i < 4; ++i) {
-                if (t->isKongcheng()) break;
-                int id = room->askForCardChosen(player, t, "h", objectName(), false, Card::MethodNone);
+                if (t->getHandcardNum()<=i) break;
+                int id = room->askForCardChosen(player, t, "h", objectName(), false, Card::MethodNone, show_ids);
+				if(id<0) break;
                 show_ids << id;
-                t->addToPile("#mtlunhuan", id, false);
             }
-
-            for (int i = 0; i < show_ids.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(show_ids.value(i)), t, Player::PlaceHand, false);
-
-            t->setFlags("-mtlunhuan_InTempMoving");
-            Config.AIDelay = ad;
         }
         if (show_ids.isEmpty()) return false;
         room->showCard(t, show_ids);

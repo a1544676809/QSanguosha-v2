@@ -3,6 +3,7 @@
 
 #include "player.h"
 //#include "clientstruct.h"
+#include "json.h"
 
 class Client;
 class QTextDocument;
@@ -16,8 +17,8 @@ public:
     explicit ClientPlayer(Client *client);
     QList<const Card *> getHandcards() const;
     QList<int> getHandIds() const;
-    void addHandIds(QList<int> ids);
-    void removeHandIds(QList<int> ids);
+    void addHandIds(JsonArray args);
+    void removeHandIds(JsonArray args);
     void setCards(const QList<int> &card_ids);
     QTextDocument *getMarkDoc() const;
     void changePile(const QString &name, bool add, QList<int> card_ids);

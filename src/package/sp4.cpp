@@ -2285,24 +2285,14 @@ public:
             num = damage.to->getLostHp();
         if (num <= 0) return false;
 
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
-        damage.to->setFlags(koulve + "_InTempMoving");
-
         QList<int> show_ids;
         for (int i = 0; i < num; i++) {
-            if (player->isDead() || damage.to->isDead() || damage.to->isKongcheng()) break;
-            int id = room->askForCardChosen(player, damage.to, "h", objectName());
+            if (player->isDead() || damage.to->getHandcardNum()<=i) break;
+            int id = room->askForCardChosen(player, damage.to, "h", objectName(), false, Card::MethodNone, show_ids);
+			if(id<0) break;
             show_ids << id;
             room->showCard(damage.to, id);
-            damage.to->addToPile("#" + koulve, id, false);
         }
-
-        for (int i = 0; i < show_ids.length(); ++i)
-            room->moveCardTo(Sanguosha->getCard(show_ids.value(i)), damage.to, Player::PlaceHand, false);
-
-        damage.to->setFlags("-" + koulve + "_InTempMoving");
-        Config.AIDelay = ad;
 
         DummyCard *dummy = new DummyCard();
         dummy->deleteLater();

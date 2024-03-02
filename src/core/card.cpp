@@ -87,8 +87,7 @@ int Card::getNumber() const
     if (isVirtualCard()) {
         if (subcardsLength() == 1)
             return Sanguosha->getCard(subcards.first())->getNumber();
-        else
-            return 0;
+        return 0;
     }
 	return m_number;
 }
@@ -101,15 +100,9 @@ void Card::setNumber(int number)
 QString Card::getNumberString() const
 {
     int number = getNumber();
-    if (isVirtualCard()) {
-        if (subcardsLength() == 0 || subcardsLength() >= 2) number = 0;
-    }
-    if (number == 10)
-        return "10";
-    else {
-        static const char *number_string = "-A23456789-JQK";
-        return QString(number_string[number]);
-    }
+    if (number == 10) return "10";
+    static const char *number_string = "0A23456789-JQK";
+	return QString(number_string[number]);
 }
 
 Card::Suit Card::getSuit() const
@@ -137,10 +130,8 @@ Card::Suit Card::getSuit() const
             Color color = Colorless;
             foreach (int id, subcards) {
                 Color color2 = Sanguosha->getCard(id)->getColor();
-                if (color == Colorless)
-                    color = color2;
-                else if (color != color2)
-                    return NoSuit;
+                if (color == Colorless) color = color2;
+                else if (color != color2) return NoSuit;
             }
             return (color == Red) ? NoSuitRed : NoSuitBlack;
         }
@@ -155,9 +146,7 @@ void Card::setSuit(Suit suit)
 
 bool Card::sameColorWith(const Card *other) const
 {
-    Q_ASSERT(other != NULL);
-    if (other == NULL) return false;
-    return getColor() == other->getColor();
+    return other != NULL && getColor() == other->getColor();
 }
 
 Card::Color Card::getColor() const
@@ -464,11 +453,9 @@ QString Card::toString(bool hidden) const
 {
     Q_UNUSED(hidden);
     if (isVirtualCard())
-        return QString("%1:%2[%3:%4]=%5")
-        .arg(objectName()).arg(m_skillName)
+        return QString("%1:%2[%3:%4]=%5").arg(objectName()).arg(m_skillName)
         .arg(getSuitString()).arg(getNumberString()).arg(subcardString());
-    else
-        return QString::number(m_id);
+    return QString::number(m_id);
 }
 
 QString Card::subcardString() const
@@ -499,9 +486,9 @@ int Card::subcardsLength() const
     return subcards.length();
 }
 
-bool Card::isVirtualCard() const
+bool Card::isVirtualCard(bool include_filter) const
 {
-    return m_id < 0;
+    return m_id < 0 || (include_filter && getFullName(true) != Sanguosha->getEngineCard(m_id)->getFullName(true));
 }
 
 const Card *Card::Parse(const QString &str)
@@ -620,7 +607,10 @@ const Card *Card::Parse(const QString &str)
     } else {
         bool ok;
         int card_id = copy.toInt(&ok);
-        if (ok) return Sanguosha->getCard(card_id)->getRealCard();
+        if (ok){
+			const Card *card = Sanguosha->getCard(card_id);
+			if (card != NULL) return card->getRealCard();
+		}
     }
     return NULL;
 }
@@ -663,7 +653,6 @@ Card *Card::Clone(const Card *card)
     if (card_obj) {
         Card *new_card = qobject_cast<Card *>(card_obj);
         new_card->setObjectName(card->objectName());
-        new_card->addSubcard(card->getId());
         new_card->setId(card->getId());
         return new_card;
     }
@@ -959,28 +948,24 @@ void Card::removeTag(const QString &key) const
 
 bool Card::sameNameWith(const Card *card, bool different_slash) const
 {
-    Q_ASSERT(card != NULL);
+    //Q_ASSERT(card != NULL);
     if (card == NULL) return false;
-    if (different_slash && objectName() != card->objectName())
-        return false;
-    if (isKindOf("Slash") && card->isKindOf("Slash"))
+    if (!different_slash && isKindOf("Slash") && card->isKindOf("Slash"))
         return true;
     return objectName() == card->objectName();
 }
 
 bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 {
-    Q_ASSERT(card_name != QString());
-    if (card_name == QString()) return false;
-    if (different_slash && objectName() != card_name)
-        return false;
+    if (!different_slash && isKindOf("Slash")){
+		Card *card = Sanguosha->cloneCard(card_name);
+		if(card){
+			card->deleteLater();
+			if (card->isKindOf("Slash"))
+				return true;
+		}
+	}
 
-    Card *card = Sanguosha->cloneCard(card_name);
-    if (!card) return objectName() == card_name;
-    card->deleteLater();
-
-    if (card && isKindOf("Slash") && card->isKindOf("Slash"))
-        return true;
     return objectName() == card_name;
 }
 
@@ -1018,16 +1003,13 @@ Card::CardType SkillCard::getTypeId() const
 QString SkillCard::toString(bool hidden) const
 {
     QString str;
-    if (hidden)
-        str = QString("@%1[no_suit:0]=.").arg(metaObject()->className());
-    else
-        str = QString("@%1[%2:%3]=%4")
-        .arg(metaObject()->className()).arg(getSuitString())
-        .arg(getNumberString()).arg(subcardString());
-    if (hidden||user_string.isEmpty())
-        return str;
-    else
-        return QString("%1:%2").arg(str).arg(user_string);
+    if (hidden) str = QString("@%1[no_suit:0]=.").arg(metaObject()->className());
+    else str = QString("@%1[%2:%3]=%4").arg(metaObject()->className())
+		.arg(getSuitString()).arg(getNumberString()).arg(subcardString());
+
+    if (hidden||user_string.isEmpty()) return str;
+
+    return QString("%1:%2").arg(str).arg(user_string);
 }
 
 // ---------- Dummy card      -------------------

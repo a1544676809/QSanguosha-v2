@@ -5,7 +5,7 @@
 bool CardsMoveStruct::tryParse(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() < 8) return false;
+    if (args.size() < 8) return false;/*
 
     if ((!JsonUtils::isNumber(args[0]) && !args[0].canConvert<JsonArray>())
 	|| !JsonUtils::isNumberArray(args, 1, 2) || !JsonUtils::isStringArray(args, 3, 6)) return false;
@@ -14,8 +14,9 @@ bool CardsMoveStruct::tryParse(const QVariant &arg)
         for (int i = 0; i < args[0].toInt(); i++)
             card_ids.append(Card::S_UNKNOWN_CARD_ID);
     } else if (!JsonUtils::tryParse(args[0], card_ids))
-        return false;
+        return false;*/
 
+	JsonUtils::tryParse(args[0], card_ids);
     from_place = (Player::Place)args[1].toInt();
     to_place = (Player::Place)args[2].toInt();
     from_player_name = args[3].toString();
@@ -24,15 +25,22 @@ bool CardsMoveStruct::tryParse(const QVariant &arg)
     to_pile_name = args[6].toString();
     reason.tryParse(args[7]);
 	open = args[8].toBool();
+	if (!open){
+		int n = card_ids.size();
+		card_ids.clear();
+        for (int i = 0; i < n; i++)
+            card_ids.append(Card::S_UNKNOWN_CARD_ID);
+	}
     return true;
 }
 
 QVariant CardsMoveStruct::toVariant() const
 {
-    JsonArray arg;
+    JsonArray arg;/*
     if (open) arg << JsonUtils::toJsonArray(card_ids);
-    else arg << card_ids.size();
+    else arg << card_ids.size();*/
 
+	arg << JsonUtils::toJsonArray(card_ids);
     arg << (int)from_place;
     arg << (int)to_place;
     arg << from_player_name;
@@ -41,15 +49,13 @@ QVariant CardsMoveStruct::toVariant() const
     arg << to_pile_name;
     arg << reason.toVariant();
     arg << (bool)open;
-	arg << JsonUtils::toJsonArray(card_ids);
     return arg;
 }
 
 bool CardMoveReason::tryParse(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 5 || !args[0].canConvert<int>() || !JsonUtils::isStringArray(args, 1, 4))
-        return false;
+    if (args.size() < 5) return false;
 
     m_reason = args[0].toInt();
     m_playerId = args[1].toString();

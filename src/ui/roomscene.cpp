@@ -2131,31 +2131,28 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
     int count = 0;
     for (int i = 0; i < card_moves.size(); i++) {
         CardsMoveStruct &movement = card_moves[i];
-        bool skipMove = _processCardsMove(movement, false);
-        if (skipMove) continue;
-        if (_shouldIgnoreDisplayMove(movement)) continue;
+        if (_processCardsMove(movement, false)||_shouldIgnoreDisplayMove(movement)) continue;
         card_container->m_currentPlayer = (ClientPlayer *)movement.to;
         GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
         QList<CardItem *> cards = _m_cardsMoveStash[moveId][count];
-        count++;
         for (int j = 0; j < cards.size(); j++) {
             CardItem *card = cards[j];
             card->setFlag(QGraphicsItem::ItemIsMovable, false);
-            int card_id = card->getId();
-            if (!card_moves[i].card_ids.contains(card_id)) {
+            if (card_moves[i].card_ids.contains(card->getId()))
+                card->setEnabled(true);
+            else{
                 card->setVisible(false);
                 card->deleteLater();
                 cards.removeAt(j);
                 j--;
-            } else {
-                card->setEnabled(true);
-            }
+			}
             card->setFootnote(_translateMovement(movement));
             card->hideFootnote();
         }
         bringToFront(to_container);
         to_container->addCardItems(cards, movement);
         keepGetCardLog(movement);
+        count++;
     }
     _m_cardsMoveStash[moveId].clear();
 }
@@ -2164,9 +2161,7 @@ void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
     for (int i = 0; i < card_moves.size(); i++) {
         CardsMoveStruct &movement = card_moves[i];
-        bool skipMove = _processCardsMove(movement, true);
-        if (skipMove) continue;
-        if (_shouldIgnoreDisplayMove(movement)) continue;
+        if (_processCardsMove(movement, true)||_shouldIgnoreDisplayMove(movement)) continue;
         card_container->m_currentPlayer = (ClientPlayer *)movement.to;
         GenericCardContainer *from_container = _getGenericCardContainer(movement.from_place, movement.from);
         QList<CardItem *> cards = from_container->removeCardItems(movement.card_ids, movement.from_place);
@@ -2274,14 +2269,13 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
                 break;
             }
         }
-        QString type;
+        QString type = hidden ? "#PutCard" : "$PutCard";
         if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE)
             type = hidden ? "#ShuffleCard" : "$ShuffleCard";
         else if (move.reason.m_reason == CardMoveReason::S_REASON_PUT_END)
             type = hidden ? "#PutCardEnd" : "$PutCardEnd";
-        else
-            type = hidden ? "#PutCard" : "$PutCard";
-        QString from_general = move.from != NULL ? move.from->objectName() : NULL;
+		
+        QString from_general = move.from != NULL ? move.from->objectName() : "";
         if (hidden)
             log_box->appendLog(type, from_general, QStringList(), QString(), QString::number(move.card_ids.length()));
         else
@@ -2292,113 +2286,85 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
 void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 {
     if (move.card_ids.isEmpty()) return;
-    if (move.to
-        && (move.to_place == Player::PlaceHand
-        || move.to_place == Player::PlaceEquip
-        || move.to_place == Player::PlaceSpecial)
-        && move.from_place != Player::DrawPile) {
+    if (move.from_place != Player::DrawPile
+	&& (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip || move.to_place == Player::PlaceSpecial)) {
         foreach(QString flag, move.to->getFlagList())
             if (flag.endsWith("_InTempMoving"))
                 return;
     }
-
+	QStringList tos;
+	tos << move.to_player_name;
     // private pile
     if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.isNull() && !move.to_pile_name.startsWith('#')) {
-        bool hidden = (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID));
-        if (hidden)
-            log_box->appendLog("#RemoveFromGame", QString(), QStringList(), QString(), move.to_pile_name, QString::number(move.card_ids.length()));
+        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+            log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$AddToPile", QString(), QStringList(), IntList2StringList(move.card_ids).join("+"), move.to_pile_name);
+            log_box->appendLog("$AddToPile", QString(), tos, IntList2StringList(move.card_ids).join("+"), move.to_pile_name);
     }
     if (move.from_place == Player::PlaceSpecial && move.to
         && move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE) {
-        bool hidden = (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID));
-        if (!hidden)
-            log_box->appendLog("$GotCardFromPile", move.to->objectName(), QStringList(), IntList2StringList(move.card_ids).join("+"), move.from_pile_name);
+        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+            log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("#GotNCardFromPile", move.to->objectName(), QStringList(), QString(), move.from_pile_name, QString::number(move.card_ids.length()));
+            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"), move.from_pile_name);
     }
     //DrawNCards
     if (move.from_place == Player::DrawPile && move.to_place == Player::PlaceHand) {
-        QString to_general = move.to->objectName();
-        bool hidden = (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID));
-        if (!hidden)
-            log_box->appendLog("$DrawCards", to_general, QStringList(), IntList2StringList(move.card_ids).join("+"),
-            QString::number(move.card_ids.length()));
+        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+            log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("#DrawNCards", to_general, QStringList(), QString(),
-            QString::number(move.card_ids.length()));
-
+            log_box->appendLog("$DrawCards", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"), QString::number(move.card_ids.length()));
     }
     if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
         && move.to_place == Player::PlaceHand
         && move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
-        QString to_general = move.to->objectName();
         QList<int> ids = move.card_ids;
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
         if (!ids.isEmpty()) {
-            QString card_str = IntList2StringList(ids).join("+");
             if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-                log_box->appendLog("$GotCardBack", to_general, QStringList(), card_str);
+                log_box->appendLog("$GotCardBack", move.to_player_name, tos, IntList2StringList(ids).join("+"));
             else
-                log_box->appendLog("$TakeAG", to_general, QStringList(), card_str);
+                log_box->appendLog("$TakeAG", move.to_player_name, tos, IntList2StringList(ids).join("+"));
         }
     }
-    if (move.from_place == Player::DiscardPile && move.to_place == Player::PlaceHand) {
-        QString to_general = move.to->objectName();
-        QString card_str = IntList2StringList(move.card_ids).join("+");
-        log_box->appendLog("$RecycleCard", to_general, QStringList(), card_str);
-    }
+    if (move.from_place == Player::DiscardPile && move.to_place == Player::PlaceHand)
+        log_box->appendLog("$RecycleCard", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"));
+
     if (move.from && move.from_place != Player::PlaceHand && move.from_place != Player::PlaceJudge
         && move.to_place != Player::PlaceDelayedTrick && move.to_place != Player::PlaceJudge
         && move.to && move.from != move.to) {
-        QString from_general = move.from->objectName();
-        QStringList tos;
-        tos << move.to->objectName();
         QList<int> ids = move.card_ids;
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
+        if (!ids.isEmpty())
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, IntList2StringList(ids).join("+"));
         int hide = move.card_ids.length() - ids.length();
-        if (!ids.isEmpty()) {
-            QString card_str = IntList2StringList(ids).join("+");
-            log_box->appendLog("$MoveCard", from_general, tos, card_str);
-        }
         if (hide > 0)
-            log_box->appendLog("#MoveNCards", from_general, tos, QString(), QString::number(hide));
+            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(hide));
     }
     if (move.from_place == Player::PlaceHand && move.to_place == Player::PlaceHand) {
-        QString from_general = move.from->objectName();
-        QStringList tos;
-        tos << move.to->objectName();
-        bool hidden = (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID));
-        if (hidden)
-            log_box->appendLog("#MoveNCards", from_general, tos, QString(), QString::number(move.card_ids.length()));
+        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$MoveCard", from_general, tos, IntList2StringList(move.card_ids).join("+"));
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, IntList2StringList(move.card_ids).join("+"));
     }
-    if (move.from && move.to) {
+    if (move.from && move.to_place == Player::PlaceDelayedTrick) {
         // both src and dest are player
         QString type;
-        if (move.to_place == Player::PlaceDelayedTrick) {
-            if (move.from_place == Player::PlaceDelayedTrick && move.from != move.to)
-                type = "$LightningMove";
-            else
-                type = "$PasteCard";
-        }
-        if (!type.isNull()) {
-            QString from_general = move.from->objectName();
-            QStringList tos;
-            tos << move.to->objectName();
-            log_box->appendLog(type, from_general, tos, QString::number(move.card_ids.first()));
-        }
+		if (move.from_place == Player::PlaceDelayedTrick && move.from != move.to){
+			type = "$LightningMove";
+			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				type = "#LightningMove";
+		} else
+			type = "$PasteCard";
+        if (!type.isNull())
+			log_box->appendLog(type, move.from_player_name, tos, IntList2StringList(move.card_ids).join("+"), QString::number(move.card_ids.length()));
     }
-    if (move.from && move.to && move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
-        QString type = "$Install";
-        QString to_general = move.to->objectName();
+    if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
         foreach(int card_id, move.card_ids)
-            log_box->appendLog(type, to_general, QStringList(), QString::number(card_id));
+            log_box->appendLog("$Install", move.to_player_name, tos, QString::number(card_id));
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
-        log_box->appendLog("$TurnOver", move.reason.m_playerId, QStringList(), IntList2StringList(move.card_ids).join("+"));
+        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, IntList2StringList(move.card_ids).join("+"));
 }
 
 void RoomScene::addSkillButton(const Skill *skill)

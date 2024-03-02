@@ -595,35 +595,29 @@ bool GreatYeyanCard::targetFilter(const QList<const Player *> &targets, const Pl
     return maxVotes > 0;
 }
 
+void GreatYeyanCard::onUse(Room *room, CardUseStruct &card_use) const
+{
+    QList<ServerPlayer *> targets;
+	foreach(ServerPlayer *sp, card_use.to){
+		sp->addMark("yeyan_damage");
+		if(!targets.contains(sp))
+			targets << sp;
+	}
+	card_use.to = targets;
+    YeyanCard::onUse(room, card_use);
+}
+
 void GreatYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlayer *> &targets) const
 {
-    int criticaltarget = 0;
-    int totalvictim = 0;
-    QMap<ServerPlayer *, int> map;
+    room->removePlayerMark(shenzhouyu, "@flame");
+	room->broadcastSkillInvoke("yeyan", (targets.length() > 1) ? 2 : 3);
+	room->doSuperLightbox(shenzhouyu, "yeyan");
+	room->loseHp(HpLostStruct(shenzhouyu, 3, "yeyan", shenzhouyu));
 
-    foreach(ServerPlayer *sp, targets)
-        map[sp]++;
-
-    if (targets.size() == 1)
-        map[targets.first()] += 2;
-
-    foreach (ServerPlayer *sp, map.keys()) {
-        if (map[sp] > 1) criticaltarget++;
-        totalvictim++;
-    }
-    if (criticaltarget > 0) {
-        room->removePlayerMark(shenzhouyu, "@flame");
-        room->loseHp(HpLostStruct(shenzhouyu, 3, "yeyan", shenzhouyu));
-
-        room->broadcastSkillInvoke("yeyan", (totalvictim > 1) ? 2 : 3);
-        //room->doLightbox("$YeyanAnimate");
-        room->doSuperLightbox(shenzhouyu, "yeyan");
-
-        QList<ServerPlayer *> targets = map.keys();
-        room->sortByActionOrder(targets);
-        foreach(ServerPlayer *sp, targets)
-            damage(shenzhouyu, sp, map[sp]);
-    }
+	foreach(ServerPlayer *sp, targets){
+		damage(shenzhouyu, sp, sp->getMark("yeyan_damage"));
+		sp->setMark("yeyan_damage",0);
+	}
 }
 
 SmallYeyanCard::SmallYeyanCard()
@@ -644,11 +638,10 @@ bool SmallYeyanCard::targetFilter(const QList<const Player *> &targets, const Pl
 
 void SmallYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlayer *> &targets) const
 {
-    room->broadcastSkillInvoke("yeyan", 1);
-    //room->doLightbox("$YeyanAnimate");
-    room->doSuperLightbox(shenzhouyu, "yeyan");
     room->removePlayerMark(shenzhouyu, "@flame");
-    Card::use(room, shenzhouyu, targets);
+    room->broadcastSkillInvoke("yeyan", 1);
+    room->doSuperLightbox(shenzhouyu, "yeyan");
+    YeyanCard::use(room, shenzhouyu, targets);
 }
 
 void SmallYeyanCard::onEffect(CardEffectStruct &effect) const

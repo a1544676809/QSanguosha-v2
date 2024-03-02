@@ -2850,29 +2850,13 @@ public:
 
             room->doAnimate(1, player->objectName(), t->objectName());
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
-            QList<Player::Place> orig_places;
             QList<int> cards;
-            // fake move skill needed!!!
-            t->setFlags("tenyearluochong_InTempMoving");
-
             for (int i = 0; i < all_num; ++i) {
-                if (!player->canDiscard(t, "hej")) break;
-                int id = room->askForCardChosen(player, t, "hej", objectName(), false, Card::MethodDiscard, QList<int>(), i != 0);
+                if (t->getCardCount(true, true)<=i) break;
+                int id = room->askForCardChosen(player, t, "hej", objectName(), false, Card::MethodDiscard, cards, i != 0);
                 if (id < 0) break;
-                Player::Place place = room->getCardPlace(id);
-                orig_places << place;
                 cards << id;
-                t->addToPile("#tenyearluochong", id, false);
             }
-
-            for (int i = 0; i < cards.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-
-            t->setFlags("-tenyearluochong_InTempMoving");
-            Config.AIDelay = ad;
 
             if (!cards.isEmpty()) {
                 if (cards.length() > 2)
@@ -4486,27 +4470,13 @@ void QiangzhiZHCard::onEffect(CardEffectStruct &effect) const
         return;
     }
 
-    int ad = Config.AIDelay;
-    Config.AIDelay = 0;
-    QList<Player::Place> orig_places;
     QList<int> cards;
-    to->setFlags("qiangzhizh_InTempMoving");
-
     for (int i = 0; i < dis_num; ++i) {
-        if (!from->canDiscard(to, "he")) break;
-        int id = room->askForCardChosen(from, to, "he", "qiangzhizh", false, Card::MethodDiscard);
-        Player::Place place = room->getCardPlace(id);
-        orig_places << place;
+        if (from->getCardCount()<=i) break;
+        int id = room->askForCardChosen(from, to, "he", "qiangzhizh", false, Card::MethodDiscard, cards);
+		if(id<0) break;
         cards << id;
-        to->addToPile("#qiangzhizh", id, false);
     }
-
-    for (int i = 0; i < orig_places.length(); ++i)
-        room->moveCardTo(Sanguosha->getCard(cards.value(i)), to, orig_places.value(i), false);
-
-    to->setFlags("-qiangzhizh_InTempMoving");
-    Config.AIDelay = ad;
-
     room->throwCard(cards, "qiangzhizh", to, from);
 
     if (cards.length() >= 3)

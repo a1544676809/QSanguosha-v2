@@ -1014,73 +1014,25 @@ public:
                 foreach (ServerPlayer *t, use.to) {
                     int n = qMin(t->getCards("he").length(), t->getHp());
                     if (n > 0 && player->askForSkillInvoke(this, QVariant::fromValue(t))) {
-                        QStringList dis_num;
-                        for (int i = 1; i <= n; ++i)
-                            dis_num << QString::number(i);
+                        DummyCard *dummy = new DummyCard;
 
-                        int ad = Config.AIDelay;
-                        Config.AIDelay = 0;
-
-                        bool ok = false;
-                        int discard_n = room->askForChoice(player, objectName() + "_num", dis_num.join("+")).toInt(&ok);
-                        if (!ok || discard_n == 0) {
-                            Config.AIDelay = ad;
-                            continue;
+                        for (int i = 0; i < n; ++i) {
+							int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone, dummy->getSubcards(), i>0);
+                            if (id<0) break;
+							dummy->addSubcard(id);
                         }
 
-                        QList<Player::Place> orig_places;
-                        QList<int> cards;
-                        // fake move skill needed!!!
-                        t->setFlags("olpojun_InTempMoving");
-
-                        for (int i = 0; i < discard_n; ++i) {
-                            int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone);
-                            Player::Place place = room->getCardPlace(id);
-                            orig_places << place;
-                            cards << id;
-                            t->addToPile("#olpojun", id, false);
-                        }
-
-                        for (int i = 0; i < discard_n; ++i)
-                            room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-
-                        t->setFlags("-olpojun_InTempMoving");
-                        Config.AIDelay = ad;
-
-                        DummyCard dummy(cards);
-                        t->addToPile("olpojun", &dummy, false, QList<ServerPlayer *>() << t);
-
-                        // for record
-                        if (!t->tag.contains("olpojun") || !t->tag.value("olpojun").canConvert(QVariant::Map))
-                            t->tag["olpojun"] = QVariantMap();
-
-                        QVariantMap vm = t->tag["olpojun"].toMap();
-                        foreach (int id, cards)
-                            vm[QString::number(id)] = player->objectName();
-
-                        t->tag["olpojun"] = vm;
+                        t->addToPile("olpojun", dummy, false);
+						dummy->deleteLater();
                     }
                 }
             }
         } else if (cardGoBack(triggerEvent, player, data)) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->tag.contains("olpojun")) {
-                    QVariantMap vm = p->tag.value("olpojun", QVariantMap()).toMap();
-                    if (vm.values().contains(player->objectName())) {
-                        QList<int> to_obtain;
-                        foreach (const QString &key, vm.keys()) {
-                            if (vm.value(key) == player->objectName())
-                                to_obtain << key.toInt();
-                        }
-
-                        DummyCard dummy(to_obtain);
-                        room->obtainCard(p, &dummy, false);
-
-                        foreach (int id, to_obtain)
-                            vm.remove(QString::number(id));
-
-                        p->tag["olpojun"] = vm;
-                    }
+				QList<int> to_obtain = p->getPile("olpojun");
+				if (!to_obtain.isEmpty()) {
+					DummyCard dummy(to_obtain);
+					room->obtainCard(p, &dummy, false);
                 }
             }
         }
@@ -5732,24 +5684,13 @@ public:
         else if (choice == "draw")
             t->drawCards(2, objectName());
         else {
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-            QList<Player::Place> orig_places;
             QList<int> cards;
-            t->setFlags("luochong_InTempMoving");
             for (int i = 0; i < 2; ++i) {
-                if (!player->canDiscard(t, "he")) break;
-                int id = room->askForCardChosen(player, t, "he", objectName(), false, Card::MethodDiscard, QList<int>(), i != 0);
+                if (t->getCardCount()<=i) break;
+                int id = room->askForCardChosen(player, t, "he", objectName(), false, Card::MethodDiscard, cards, i > 0);
                 if (id < 0) break;
-                Player::Place place = room->getCardPlace(id);
-                orig_places << place;
                 cards << id;
-                t->addToPile("#luochong", id, false);
             }
-            for (int i = 0; i < orig_places.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-            t->setFlags("-luochong_InTempMoving");
-            Config.AIDelay = ad;
             if (!cards.isEmpty()) {
                 DummyCard dummy(cards);
                 room->throwCard(&dummy, t, player);
@@ -14328,24 +14269,13 @@ public:
             if (!player->askForSkillInvoke(this, to)) return false;
             player->peiyin(this);
 
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-            to->setFlags("jinyidu_InTempMoving");
-
             QList<int> cards;
             for (int i = 0; i < 3; i++) {
-                if (to->isKongcheng()) break;
-                int id = room->askForCardChosen(player, to, "h", objectName(), false, Card::MethodNone, QList<int>(), i != 0);
+                if (to->getHandcardNum()<=i) break;
+                int id = room->askForCardChosen(player, to, "h", objectName(), false, Card::MethodNone, cards, i > 0);
                 if (id < 0) break;
                 cards << id;
-                to->addToPile("#jinyidu", id, false);
             }
-            foreach (int id, cards)
-                room->moveCardTo(Sanguosha->getCard(id), to, Player::PlaceHand, false);
-
-            to->setFlags("-jinyidu_InTempMoving");
-            Config.AIDelay = ad;
-
             room->showCard(to, cards);
 
             Card::Color color = Sanguosha->getCard(cards.first())->getColor();
@@ -16176,33 +16106,29 @@ bool GreatJianjieYeyanCard::targetFilter(const QList<const Player *> &targets, c
     return maxVotes > 0;
 }
 
+void GreatJianjieYeyanCard::onUse(Room *room, CardUseStruct &card_use) const
+{
+    QList<ServerPlayer *> targets;
+	foreach(ServerPlayer *sp, card_use.to){
+		sp->addMark("jianjieyeyan_damage");
+		if(!targets.contains(sp))
+			targets << sp;
+	}
+	card_use.to = targets;
+    JianjieYeyanCard::onUse(room, card_use);
+}
+
 void GreatJianjieYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<ServerPlayer *> &targets) const
 {
-    int criticaltarget = 0;
-    int totalvictim = 0;
-    QMap<ServerPlayer *, int> map;
+    room->broadcastSkillInvoke("jianjieyeyan");
+	shenzhouyu->loseAllMarks("&dragon_signet");
+	shenzhouyu->loseAllMarks("&phoenix_signet");
+	room->doSuperLightbox("simahui", "jianjieyeyan");
+	room->loseHp(HpLostStruct(shenzhouyu, 3, "jianjieyeyan", shenzhouyu));
 
-    foreach(ServerPlayer *sp, targets)
-        map[sp]++;
-
-    if (targets.size() == 1)
-        map[targets.first()] += 2;
-
-    foreach (ServerPlayer *sp, map.keys()) {
-        if (map[sp] > 1) criticaltarget++;
-        totalvictim++;
-    }
-    if (criticaltarget > 0) {
-        room->broadcastSkillInvoke("jianjieyeyan");
-        shenzhouyu->loseAllMarks("&dragon_signet");
-        shenzhouyu->loseAllMarks("&phoenix_signet");
-        room->doSuperLightbox("simahui", "jianjieyeyan");
-        room->loseHp(HpLostStruct(shenzhouyu, 3, "jianjieyeyan", shenzhouyu));
-
-        QList<ServerPlayer *> targets = map.keys();
-        room->sortByActionOrder(targets);
-        foreach(ServerPlayer *sp, targets)
-            damage(shenzhouyu, sp, map[sp]);
+	foreach(ServerPlayer *sp, targets){
+		damage(shenzhouyu, sp, sp->getMark("jianjieyeyan_damage"));
+		sp->setMark("jianjieyeyan_damage",0);
     }
 }
 
@@ -16228,7 +16154,7 @@ void SmallJianjieYeyanCard::use(Room *room, ServerPlayer *shenzhouyu, QList<Serv
     shenzhouyu->loseAllMarks("&dragon_signet");
     shenzhouyu->loseAllMarks("&phoenix_signet");
     room->doSuperLightbox("simahui", "jianjieyeyan");
-    Card::use(room, shenzhouyu, targets);
+    JianjieYeyanCard::use(room, shenzhouyu, targets);
 }
 
 void SmallJianjieYeyanCard::onEffect(CardEffectStruct &effect) const
@@ -19554,27 +19480,14 @@ public:
         }
         if (red == 0) return;
 
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
-
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        from->setFlags("liejie_InTempMoving");
 
         for (int i = 0; i < red; ++i) {
-            int id = room->askForCardChosen(player, from, "he", objectName(), false, Card::MethodDiscard, QList<int>(), true);
+            if(from->getCardCount()<=i) break;
+			int id = room->askForCardChosen(player, from, "he", objectName(), false, Card::MethodDiscard, cards, true);
             if (id < 0) break;
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
             cards << id;
-            from->addToPile("#liejie", id, false);
         }
-
-        for (int i = 0; i < cards.length(); ++i)
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), from, orig_places.value(i), false);
-
-        from->setFlags("-liejie_InTempMoving");
-        Config.AIDelay = ad;
 
         if (cards.isEmpty()) return;
         DummyCard dummy(cards);

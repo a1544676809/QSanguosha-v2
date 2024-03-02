@@ -1218,31 +1218,14 @@ public:
                 if (!invoke) continue;
                 player->peiyin(this);
                 room->addPlayerMark(player, "gongjian-Clear");
-
-                int ad = Config.AIDelay;
-                Config.AIDelay = 0;
-
-                QList<Player::Place> orig_places;
-                QList<int> cards;
-                p->setFlags("gongjian_InTempMoving");
+				QList<int> cards;
 
                 for (int i = 0; i < 2; ++i) {
-                    if (!player->canDiscard(p, "he")) break;
-                    int id = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard, QList<int>(), i != 0);
+                    if (p->getCardCount()<=i) break;
+                    int id = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard, cards, i > 0);
                     if (id < 0) break;
-                    Player::Place place = room->getCardPlace(id);
-                    orig_places << place;
                     cards << id;
-                    p->addToPile("#gongjian", id, false);
                 }
-
-                for (int i = 0; i < orig_places.length(); ++i) {
-                    if (orig_places.isEmpty()) break;
-                    room->moveCardTo(Sanguosha->getCard(cards.value(i)), p, orig_places.value(i), false);
-                }
-
-                p->setFlags("-gongjian_InTempMoving");
-                Config.AIDelay = ad;
 
                 if (!cards.isEmpty()) {
                     DummyCard dummy(cards);
@@ -3596,20 +3579,16 @@ void BazhanCard::onEffect(CardEffectStruct &effect) const
             num = room->askForChoice(from, bazhan, choices.join("+"), QVariant::fromValue(to)).toInt();
         };
         QList<int> cards;
-        if (bazhan == "bazhan") {
-            int id = room->askForCardChosen(from, to, "h", bazhan);
-            cards << id;
-        } else if (bazhan == "secondbazhan") {
-            to->setFlags(bazhan + "_InTempMoving");
+        if (bazhan == "bazhan")
+            cards << room->askForCardChosen(from, to, "h", bazhan);
+        else if (bazhan == "secondbazhan") {
 
             for (int i = 0; i < num; i++) {
-                int id = room->askForCardChosen(from, to, "h", bazhan);
+                if(to->getHandcardNum()<=i) break;
+				int id = room->askForCardChosen(from, to, "h", bazhan, false, Card::MethodNone, cards);
+				if(id<0) break;
                 cards << id;
-                to->addToPile("#" + bazhan, id, false);
             }
-            for (int i = 0; i < num; i++)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), to, Player::PlaceHand, false);
-            to->setFlags("-" + bazhan + "_InTempMoving");
         }
 
         if (cards.isEmpty()) return;

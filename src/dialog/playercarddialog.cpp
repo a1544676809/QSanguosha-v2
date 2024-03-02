@@ -27,14 +27,14 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
     vlayout1->addWidget(createAvatar());
     vlayout1->addStretch();
 
-    if (flags.contains(handcard_flag))
-        vlayout2->addWidget(createHandcardButton());
+    if (flags.contains(judging_flag))
+        vlayout2->addWidget(createJudgingArea());
 
     if (flags.contains(equip_flag))
         vlayout2->addWidget(createEquipArea());
 
-    if (flags.contains(judging_flag))
-        vlayout2->addWidget(createJudgingArea());
+    if (flags.contains(handcard_flag))
+        vlayout2->addWidget(createHandcardButton());
 
     QHBoxLayout *layout = new QHBoxLayout;
     layout->addLayout(vlayout1);
@@ -74,59 +74,56 @@ QWidget *PlayerCardDialog::createAvatar()
 QWidget *PlayerCardDialog::createHandcardButton()
 {
     int n = player->getHandcardNum();
-    if (n>0 && (Self == player || handcard_visible)) {
+	if (n < 1) {
+		PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
+		button->setObjectName("handcard_button");
+        button->setDescription(tr("This guy has no any hand cards"));
+        button->setEnabled(false);
+		return button;
+	}else if(Self == player || handcard_visible){
         QGroupBox *area = new QGroupBox(tr("Handcard area"));
         QVBoxLayout *layout = new QVBoxLayout;
-		QList<const Card *> cards = player->getHandcards();
-        for (int i = 0; i < cards.length(); i += 2) {
-            const Card *card = Sanguosha->getEngineCard(cards.at(i)->getId());
+		QList<int> ids = player->getHandIds();
+        for (int i = 0; i < n; i += 2) {
+            const Card *card = Sanguosha->getEngineCard(ids.at(i));
             PlayerCardButton *button1 = new PlayerCardButton(card->getFullName());
             button1->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-			button1->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
+			button1->setEnabled(!disabled_ids.contains(ids.at(i))&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids.at(i))));
 
-            mapper.insert(button1, card->getId());
+            mapper.insert(button1, ids.at(i));
             connect(button1, SIGNAL(clicked()), this, SLOT(emitId()));
 
             PlayerCardButton *button2 = NULL;
-            if (i < cards.length() - 1) {
-                card = Sanguosha->getEngineCard(cards.at(i + 1)->getId());;
+            if (i < n - 1) {
+                card = Sanguosha->getEngineCard(ids.at(i+1));;
                 button2 = new PlayerCardButton(card->getFullName());
                 button2->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-				button2->setEnabled(!disabled_ids.contains(card->getId())&&(method!=Card::MethodDiscard||Self->canDiscard(player,card->getId())));
+				button2->setEnabled(!disabled_ids.contains(ids.at(i+1))&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids.at(i+1))));
 
-                mapper.insert(button2, card->getId());
+                mapper.insert(button2, ids.at(i+1));
                 connect(button2, SIGNAL(clicked()), this, SLOT(emitId()));
             }
-            if (button1 && button2) {
+            if (button2) {
                 QHBoxLayout *hlayout = new QHBoxLayout;
                 button1->setScale(0.65);
                 button2->setScale(0.65);
                 hlayout->addWidget(button1);
                 hlayout->addWidget(button2);
                 layout->addLayout(hlayout);
-            } else {
-                Q_ASSERT(button1 != NULL);
+            } else
                 layout->addWidget(button1);
-            }
         }
         area->setLayout(layout);
         return area;
-    }
-
-    PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
-    button->setObjectName("handcard_button");
-    if (n == 0) {
-        button->setDescription(tr("This guy has no any hand cards"));
-        button->setEnabled(false);
     } else {/*
         button->setDescription(tr("This guy has %1 hand card(s)").arg(n));
         button->setEnabled(method != Card::MethodDiscard || Self->canDiscard(player, "h"));
         mapper.insert(button, -1);
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));*/
 
-		int m = 0;
-		QHBoxLayout *hlayout = new QHBoxLayout;
+		int m = 1;
 		QVBoxLayout *layout = new QVBoxLayout;
+		QHBoxLayout *hlayout = new QHBoxLayout;
 		QGroupBox *area = new QGroupBox(tr("Handcard area"));
 		foreach (int id, player->getHandIds()) {
 			PlayerCardButton *button = new PlayerCardButton("手牌");
@@ -135,25 +132,24 @@ QWidget *PlayerCardDialog::createHandcardButton()
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
 			//layout->addWidget(button);
 			mapper.insert(button, id);
-			m++;
 			if(m>=n){
-                button->setScale(0.33);
+                button->setScale(0.11);
                 hlayout->addWidget(button);
                 layout->addLayout(hlayout);
 			}else if(m%4>=3){
                 layout->addLayout(hlayout);
 				hlayout = new QHBoxLayout;
-                button->setScale(0.33);
+                button->setScale(0.11);
                 hlayout->addWidget(button);
 			}else{
-                button->setScale(0.33);
+                button->setScale(0.11);
                 hlayout->addWidget(button);
 			}
+			m++;
 		}
 		area->setLayout(layout);
 		return area;
     }
-    return button;
 }
 
 QWidget *PlayerCardDialog::createEquipArea()
@@ -263,6 +259,5 @@ QWidget *PlayerCardDialog::createJudgingArea()
 void PlayerCardDialog::emitId()
 {
     int id = mapper.value(sender(), -2);
-    if (id != -2)
-        emit card_id_chosen(id);
+    if (id != -2) emit card_id_chosen(id);
 }

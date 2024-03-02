@@ -2147,23 +2147,12 @@ void WeimengCard::onEffect(CardEffectStruct &effect) const
     Room *room = from->getRoom();
     QList<int> gets;
 
-    int ad = Config.AIDelay;
-    Config.AIDelay = 0;
-    to->setFlags("weimeng_InTempMoving");
-
     for (int i = 0; i < hp; i++) {
-        if (to->isKongcheng()) break;
-        int id = room->askForCardChosen(from, to, "h", "weimeng", false, Card::MethodNone, QList<int>(), i != 0);
+        if (to->getHandcardNum()<=i) break;
+        int id = room->askForCardChosen(from, to, "h", "weimeng", false, Card::MethodNone, gets, i > 0);
         if (id < 0) break;
         gets << id;
-        to->addToPile("#weimeng", id, false);
     }
-
-    foreach (int id, gets)
-        room->moveCardTo(Sanguosha->getCard(id), to, Player::PlaceHand, false);
-
-    to->setFlags("-weimeng_InTempMoving");
-    Config.AIDelay = ad;
 
     DummyCard dummy(gets);
     CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, from->objectName());
@@ -2402,27 +2391,14 @@ public:
         if (choice.startsWith("damage"))
             room->damage(DamageStruct(objectName(), player, from));
         else {
-            int ad = Config.AIDelay;
-            Config.AIDelay = 0;
-
-            QList<Player::Place> orig_places;
             QList<int> cards;
-            from->setFlags("shejian_InTempMoving");
 
             for (int i = 0; i < num; ++i) {
-                if (!player->canDiscard(from, "he")) break;
-                int id = room->askForCardChosen(player, from, "he", objectName(), false, Card::MethodDiscard);
-                Player::Place place = room->getCardPlace(id);
-                orig_places << place;
+                if (from->getCardCount()<=i) break;
+                int id = room->askForCardChosen(player, from, "he", objectName(), false, Card::MethodDiscard, cards);
+				if(id<0) break;
                 cards << id;
-                from->addToPile("#shejian", id, false);
             }
-
-            for (int i = 0; i < orig_places.length(); ++i)
-                room->moveCardTo(Sanguosha->getCard(cards.value(i)), from, orig_places.value(i), false);
-
-            from->setFlags("-shejian_InTempMoving");
-            Config.AIDelay = ad;
 
             if (!cards.isEmpty()) {
                 DummyCard dummy(cards);

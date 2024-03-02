@@ -911,15 +911,15 @@ bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 
 QList<const Card *> Player::getJudgingArea() const
 {
-    QList<const Card *>cards;
-    foreach(int card_id, judging_area)
-        cards.append(Sanguosha->getCard(card_id));
-    return cards;
+    return judging_area;
 }
 
 QList<int> Player::getJudgingAreaID() const
 {
-    return judging_area;
+    QList<int>ids;
+    foreach(const Card *j, judging_area)
+        ids << j->getId();
+    return ids;
 }
 
 Player::Phase Player::getPhase() const
@@ -1049,19 +1049,18 @@ bool Player::canDiscard(const Player *to, int card_id) const
 
 void Player::addDelayedTrick(const Card *trick)
 {
-    judging_area << trick->getId();
+    judging_area << trick;
 }
 
 void Player::removeDelayedTrick(const Card *trick)
 {
-    int index = judging_area.indexOf(trick->getId());
+    int index = judging_area.indexOf(trick);
     if (index >= 0) judging_area.removeAt(index);
 }
 
 bool Player::containsTrick(const QString &trick_name) const
 {
-    foreach (int trick_id, judging_area) {
-        WrappedCard *trick = Sanguosha->getWrappedCard(trick_id);
+    foreach (const Card *trick, judging_area) {
         if (trick->objectName() == trick_name)
             return true;
     }
@@ -1499,7 +1498,7 @@ void Player::copyFrom(Player *p)
     b->equips = a->equips;
     b->face_up = a->face_up;
     b->chained = a->chained;
-    b->judging_area = QList<int>(a->judging_area);
+    b->judging_area = QList<const Card*>(a->judging_area);
     b->fixed_distance = QMultiHash<const Player *, int>(a->fixed_distance);
     b->card_limitation = QMap<Card::HandlingMethod, QStringList>(a->card_limitation);
 

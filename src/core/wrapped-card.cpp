@@ -71,3 +71,4 @@ void WrappedCard::removeTag(const QString &key) const
     m_card->removeTag(key);
     m_isModified = true;
 }
+

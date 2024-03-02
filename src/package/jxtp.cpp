@@ -1894,24 +1894,14 @@ public:
         int n = qMax(target->getHandcardNum() - target->getHp(), 1);
         n = qMin(target->getCards("he").length(), n);
         if (n <= 0) return false;
-
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        target->setFlags("tenyearzhenjun_InTempMoving");
 
         for (int i = 0; i < n; ++i) {
-            if (!player->canDiscard(target, "he")) break;
-            int id = room->askForCardChosen(player, target, "he", objectName(), false, Card::MethodDiscard);
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
-            cards << id;
-            target->addToPile("#tenyearzhenjun", id, false);
+            if (target->getCardCount()<=i) break;
+            int id = room->askForCardChosen(player, target, "he", objectName(), false, Card::MethodDiscard, cards);
+            if(id<0) break;
+			cards << id;
         }
-        for (int i = 0; i < n; ++i) {
-            if (orig_places.isEmpty()) break;
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), target, orig_places.value(i), false);
-        }
-        target->setFlags("-tenyearzhenjun_InTempMoving");
 
         if (!cards.isEmpty()) {
             DummyCard dummy(cards);
@@ -1926,7 +1916,7 @@ public:
 
             int candis = 0;
             foreach (const Card *card, player->getCards("he")) {
-                if (player->canDiscard(player, card->getEffectiveId()))
+                if (player->canDiscard(player, card->getId()))
                     candis++;
             }
             if (candis < equips)
@@ -1963,30 +1953,20 @@ public:
         n = qMin(target->getCards("he").length(), n);
         if (n <= 0) return false;
 
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        target->setFlags("secondtenyearzhenjun_InTempMoving");
 
         for (int i = 0; i < n; ++i) {
-            if (!player->canDiscard(target, "he")) break;
-            int id = room->askForCardChosen(player, target, "he", objectName(), false, Card::MethodDiscard);
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
+            if (target->getCardCount()<=i) break;
+            int id = room->askForCardChosen(player, target, "he", objectName(), false, Card::MethodDiscard, cards);
+			if(id<0) break;
             cards << id;
-            target->addToPile("#secondtenyearzhenjun", id, false);
         }
-        for (int i = 0; i < n; ++i) {
-            if (orig_places.isEmpty()) break;
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), target, orig_places.value(i), false);
-        }
-        target->setFlags("-secondtenyearzhenjun_InTempMoving");
 
         if (!cards.isEmpty()) {
             DummyCard dummy(cards);
             room->throwCard(&dummy, target, player);
             foreach (int id, cards) {
-                const Card *card = Sanguosha->getCard(id);
-                if (card->isKindOf("EquipCard"))
+                if (Sanguosha->getCard(id)->isKindOf("EquipCard"))
                     return false;
             }
 
@@ -3347,45 +3327,19 @@ public:
                     int n = qMin(t->getCards("he").length(), t->getHp());
                     if (n > 0 && player->askForSkillInvoke(this, QVariant::fromValue(t))) {
                         room->broadcastSkillInvoke(objectName());
-                        QStringList dis_num;
-                        for (int i = 1; i <= n; ++i)
-                            dis_num << QString::number(i);
-
-                        int ad = Config.AIDelay;
-                        Config.AIDelay = 0;
-
-                        bool ok = false;
-                        int discard_n = room->askForChoice(player, objectName() + "_num", dis_num.join("+")).toInt(&ok);
-                        if (!ok || discard_n == 0) {
-                            Config.AIDelay = ad;
-                            continue;
+                        DummyCard *dummy = new DummyCard;
+						for (int i = 0; i < n; ++i) {
+                            int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone, dummy->getSubcards(), i>0);
+                            if (id<0) break;
+							dummy->addSubcard(id);
                         }
 
-                        QList<Player::Place> orig_places;
-                        QList<int> cards;
-                        // fake move skill needed!!!
-                        t->setFlags("tenyearpojun_InTempMoving");
-
-                        for (int i = 0; i < discard_n; ++i) {
-                            int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone);
-                            Player::Place place = room->getCardPlace(id);
-                            orig_places << place;
-                            cards << id;
-                            t->addToPile("#mobilepojun", id, false);
-                        }
-
-                        for (int i = 0; i < discard_n; ++i)
-                            room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-
-                        t->setFlags("-tenyearpojun_InTempMoving");
-                        Config.AIDelay = ad;
-
-                        DummyCard dummy(cards);
-                        t->addToPile("tenyearpojun", &dummy, false);
+                        t->addToPile("tenyearpojun", dummy, false);
+						dummy->deleteLater();
 
                         QList<int> equips;
                         bool has_trick = false;
-                        foreach (int id, cards) {
+                        foreach (int id, dummy->getSubcards()) {
                             if (Sanguosha->getCard(id)->isKindOf("EquipCard"))
                                 equips << id;
                             else if (Sanguosha->getCard(id)->isKindOf("TrickCard"))
@@ -3396,22 +3350,11 @@ public:
                             room->fillAG(equips, player);
                             int id = room->askForAG(player, equips, false, objectName());
                             room->clearAG(player);
-                            cards.removeOne(id);
                             room->throwCard(id, t, player);
                         }
 
                         if (has_trick)
                             player->drawCards(1, objectName());
-
-                        // for record
-                        if (!t->tag.contains("tenyearpojun") || !t->tag.value("tenyearpojun").canConvert(QVariant::Map))
-                            t->tag["tenyearpojun"] = QVariantMap();
-
-                        QVariantMap vm = t->tag["tenyearpojun"].toMap();
-                        foreach (int id, cards)
-                            vm[QString::number(id)] = player->objectName();
-
-                        t->tag["tenyearpojun"] = vm;
                     }
                 }
             }
@@ -3419,23 +3362,10 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->tag.contains("tenyearpojun")) {
-                    QVariantMap vm = p->tag.value("tenyearpojun", QVariantMap()).toMap();
-                    if (vm.values().contains(player->objectName())) {
-                        QList<int> to_obtain;
-                        foreach (const QString &key, vm.keys()) {
-                            if (vm.value(key) == player->objectName())
-                                to_obtain << key.toInt();
-                        }
-
-                        DummyCard dummy(to_obtain);
-                        room->obtainCard(p, &dummy, false);
-
-                        foreach (int id, to_obtain)
-                            vm.remove(QString::number(id));
-
-                        p->tag["tenyearpojun"] = vm;
-                    }
+				QList<int> to_obtain = p->getPile("tenyearpojun");
+				if (!to_obtain.isEmpty()) {
+                    DummyCard dummy(to_obtain);
+					room->obtainCard(p, &dummy, false);
                 }
             }
         }

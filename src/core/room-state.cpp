@@ -11,9 +11,9 @@ RoomState::~RoomState()
 
 Card *RoomState::getCard(int cardId) const
 {
-    if (!m_cards.contains(cardId))
-        return NULL;
-    return m_cards[cardId];
+    if (m_cards.contains(cardId))
+        return m_cards[cardId];
+    return NULL;
 }
 
 void RoomState::resetCard(int cardId)
@@ -35,8 +35,7 @@ void RoomState::reset()
         delete card;
     m_cards.clear();
 
-    int n = Sanguosha->getCardCount();
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < Sanguosha->getCardCount(); i++) {
         const Card *card = Sanguosha->getEngineCard(i);
         //Card *clonedCard = Card::Clone(card);
         //m_cards[i] = new WrappedCard(Card::Clone(clonedCard));

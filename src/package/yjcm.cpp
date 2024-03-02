@@ -379,22 +379,14 @@ public:
                 }
 
                 if (victim == NULL || !room->askForUseSlashTo(to, victim, QString("xuanhuo-slash:%1:%2").arg(fazheng->objectName()).arg(victim->objectName()))) {
-                    if (to->isNude())
-                        return true;
-                    room->setPlayerFlag(to, "xuanhuo_InTempMoving");
-                    int first_id = room->askForCardChosen(fazheng, to, "he", "xuanhuo");
-                    Player::Place original_place = room->getCardPlace(first_id);
+                    if (to->isNude()) return true;
                     DummyCard *dummy = new DummyCard;
-                    dummy->addSubcard(first_id);
-                    to->addToPile("#xuanhuo", dummy, false);
-                    if (!to->isNude()) {
-                        int second_id = room->askForCardChosen(fazheng, to, "he", "xuanhuo");
-                        dummy->addSubcard(second_id);
+					for (int i = 0; i < 2; i++) {
+						if(to->getCardCount()<i) break;
+                        int id = room->askForCardChosen(fazheng, to, "he", "xuanhuo", false, Card::MethodNone, dummy->getSubcards());
+                        if(id<0) break;
+						dummy->addSubcard(id);
                     }
-
-                    //move the first card back temporarily
-                    room->moveCardTo(Sanguosha->getCard(first_id), to, original_place, false);
-                    room->setPlayerFlag(to, "-xuanhuo_InTempMoving");
                     room->moveCardTo(dummy, fazheng, Player::PlaceHand, false);
                     delete dummy;
                 }

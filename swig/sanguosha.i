@@ -985,7 +985,7 @@ public:
 	bool isSingleTargetCard() const;
     void setSingleTargetCard(bool flag);
 
-    bool isVirtualCard() const;
+    bool isVirtualCard(bool include_filter = false) const;
     virtual bool match(const char *pattern) const;
 
     void addSubcard(int card_id);

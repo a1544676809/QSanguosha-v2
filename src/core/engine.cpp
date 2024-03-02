@@ -1252,12 +1252,12 @@ QString Engine::getSetupString() const
     }
 
     QString server_name = Config.ServerName.toUtf8().toBase64();
-    QStringList setup_items;
     QString mode = Config.GameMode;
     if (mode == "02_1v1")
         mode = mode + Config.value("1v1/Rule", "2013").toString();
     else if (mode == "06_3v3")
         mode = mode + Config.value("3v3/OfficialRule", "2013").toString();
+    QStringList setup_items;
     setup_items << server_name
         << mode
         << QString::number(timeout)
@@ -1466,22 +1466,22 @@ QStringList Engine::getRandomLords() const
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
 	QStringList ban, general_names;
-    QString mode = ServerInfo.GameMode;
-	if (mode == "03_1v2")
+	if (ServerInfo.GameMode == "03_1v2")
 		ban << Config.value("Banlist/Doudizhu").toStringList();
-	if (mode == "04_2v2")
+	if (ServerInfo.GameMode == "04_2v2")
 		ban << Config.value("Banlist/Happy2v2").toStringList();
-	if (mode == "02_1v1")
+	if (ServerInfo.GameMode == "02_1v1")
 		ban << Config.value("Banlist/1v1").toStringList();
-	if ((isNormalGameMode(mode) && mode != "03_1v2" && mode != "04_2v2") || mode.contains("_mini_") || mode == "custom_scenario")
+	if ((ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2" && isNormalGameMode(ServerInfo.GameMode))
+		|| ServerInfo.GameMode.contains("_mini_")
+		|| ServerInfo.GameMode == "custom_scenario")
 		ban << Config.value("Banlist/Roles").toStringList();
 	if (ServerInfo.EnableBasara)
 		ban << Config.value("Banlist/Basara").toStringList();
 	if (ServerInfo.EnableHegemony)
 		ban << Config.value("Banlist/Hegemony").toStringList();
-	QHash<QString, const General *> Generals;
+	QHash<QString, const General *> Generals = generals;
 	if (available) Generals = available_generals;
-	else Generals = generals;
     QHashIterator<QString, const General *> itor(Generals);
     while (itor.hasNext()) {
         itor.next();
@@ -1520,10 +1520,9 @@ QStringList Engine::getSlashNames() const
 
 bool Engine::hasCard(const QString &name) const
 {
-    if (name.isEmpty()) return false;
+    if (name.isNull()) return false;
     foreach (int id, getRandomCards()) {
-        QString card_name = getEngineCard(id)->objectName();
-        if (card_name == name)
+        if (getEngineCard(id)->objectName() == name)
             return true;
     }
     return false;
@@ -1578,12 +1577,9 @@ QList<int> Engine::getRandomCards(bool derivative) const
         using_2012_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2012");
         using_2013_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2013");
         exclude_disaters = !Config.value("3v3/UsingExtension", false).toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
-    }
-
-    if (Config.GameMode == "04_1v3")
+    }else if (Config.GameMode == "04_1v3")
         exclude_disaters = true;
-
-    if (Config.GameMode == "challengedeveloper")
+	else if (Config.GameMode == "challengedeveloper")
         challengedeveloper = true;
 
     QList<int> list;

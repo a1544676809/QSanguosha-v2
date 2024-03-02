@@ -1484,21 +1484,13 @@ public:
             room->useCard(CardUseStruct(slash, xiahou, victim));
         } else {
             room->broadcastSkillInvoke(objectName(), 1);
-            room->setPlayerFlag(player, "xuehen_InTempMoving");
             DummyCard *dummy = new DummyCard;
-            QList<int> card_ids;
-            QList<Player::Place> original_places;
             for (int i = 0; i < xiahou->getLostHp(); i++) {
-                if (!xiahou->canDiscard(player, "he"))
-                    break;
-                card_ids << room->askForCardChosen(xiahou, player, "he", objectName(), false, Card::MethodDiscard);
-                original_places << room->getCardPlace(card_ids[i]);
-                dummy->addSubcard(card_ids[i]);
-                player->addToPile("#xuehen", card_ids[i], false);
+                if (player->getCardCount()<=i) break;
+                int id = room->askForCardChosen(xiahou, player, "he", objectName(), false, Card::MethodDiscard, dummy->getSubcards(), i>0);
+                if(id<0) break;
+				dummy->addSubcard(id);
             }
-            for (int i = 0; i < dummy->subcardsLength(); i++)
-                room->moveCardTo(Sanguosha->getCard(card_ids[i]), player, original_places[i], false);
-            room->setPlayerFlag(player, "-xuehen_InTempMoving");
             if (dummy->subcardsLength() > 0)
                 room->throwCard(dummy, player, xiahou);
             dummy->deleteLater();

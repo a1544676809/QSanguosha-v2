@@ -998,27 +998,14 @@ public:
             victim = player;
         if (thrower->isDead() || victim->isDead()) return false;
 
-        int ad = Config.AIDelay;
-        Config.AIDelay = 0;
-
-        QList<Player::Place> orig_places;
         QList<int> cards;
-        victim->setFlags("olxibing_InTempMoving");
 
         for (int i = 0; i < 2; ++i) {
-            if (!thrower->canDiscard(victim, "he")) break;
-            int id = room->askForCardChosen(thrower, victim, "he", objectName(), false, Card::MethodDiscard);
-            Player::Place place = room->getCardPlace(id);
-            orig_places << place;
-            cards << id;
-            victim->addToPile("#olxibing", id, false);
+            if (victim->getCardCount()<=i) break;
+            int id = room->askForCardChosen(thrower, victim, "he", objectName(), false, Card::MethodDiscard, cards);
+            if(id<0) break;
+			cards << id;
         }
-
-        for (int i = 0; i < cards.length(); ++i)
-            room->moveCardTo(Sanguosha->getCard(cards.value(i)), victim, orig_places.value(i), false);
-
-        victim->setFlags("-olxibing_InTempMoving");
-        Config.AIDelay = ad;
 
         DummyCard dummy(cards);
         room->throwCard(&dummy, victim, thrower);

@@ -62,7 +62,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
             const Card *trick = tricks.takeLast();
 			if (jids.contains(trick->getEffectiveId())) continue;
 			jids << trick->getEffectiveId();
-            CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, QString(), player->objectName(), trick->getSkillName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName(), QString());
 			reason.m_extraData = trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
             if (!room->cardEffect(trick, NULL, player)) trick->onNullified(player);
@@ -778,7 +778,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setTag("CurrentCardUsers_" + use.card->toString(), users);
         }
 
-        if (use.card->isKindOf("AOE") || use.card->isKindOf("GlobalEffect")) {
+        if (use.card->isKindOf("TrickCard") && use.to.length()>1) {
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
         }else if (use.card->isKindOf("Slash"))
@@ -1295,7 +1295,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
-        if (judge->throw_card&&room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
+        if (judge->throw_card && room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
             CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, QString());
             if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
             reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
@@ -1333,9 +1333,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
-						WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
+						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
 						w_card->takeOver(clone);
-						room->notifyUpdateCard(player,c->getId(),w_card);
+						room->notifyUpdateCard(player,id,w_card);
 					}
 				}
 			}

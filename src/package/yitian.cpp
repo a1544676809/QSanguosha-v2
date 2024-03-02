@@ -276,9 +276,7 @@ public:
 
             if (!lord_skills.isEmpty()) {
                 QString skill_name = room->askForChoice(weiwudi, objectName(), lord_skills.join("+"));
-
-                const Skill *skill = Sanguosha->getSkill(skill_name);
-                room->acquireSkill(weiwudi, skill);
+                room->acquireSkill(weiwudi, skill_name);
             }
         }
         return false;
@@ -1515,8 +1513,7 @@ public:
     {
         switch (player->getPhase()) {
         case Player::Start:{
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-            ServerPlayer *dongchaee = room->askForPlayerChosen(player, players, objectName(), "@dongcha", true);
+            ServerPlayer *dongchaee = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@dongcha", true);
             if (dongchaee != NULL) {
                 room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
@@ -1533,30 +1530,19 @@ public:
 
                 room->doAnimate(1, player->objectName(), dongchaee->objectName(), QList<ServerPlayer *>() << player);
 
-                room->setPlayerFlag(dongchaee, "dongchaee");
-                room->setTag("Dongchaee", dongchaee->objectName());
-                room->setTag("Dongchaer", player->objectName());
+                room->addPlayerMark(player, "HandcardVisible_"+dongchaee->objectName());
+				player->setFlags("HandcardVisible_"+dongchaee->objectName());
 
                 room->showAllCards(dongchaee, player);
             }
             break;
-        }
-
-        case Player::NotActive:{
-            Room *room = player->getRoom();
-            QString dongchaee_name = room->getTag("Dongchaee").toString();
-            if (!dongchaee_name.isEmpty()) {
-                ServerPlayer *dongchaee = room->findChild<ServerPlayer *>(dongchaee_name);
-                room->setPlayerFlag(dongchaee, "-dongchaee");
-
-                room->setTag("Dongchaee", QVariant());
-                room->setTag("Dongchaer", QVariant());
+        }case Player::NotActive:{
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if(player->hasFlag("HandcardVisible_"+p->objectName()))
+					room->removePlayerMark(player, "HandcardVisible_"+p->objectName());
             }
-
             break;
-        }
-
-        default:
+        }default:
             break;
         }
 

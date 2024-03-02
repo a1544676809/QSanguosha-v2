@@ -1418,51 +1418,17 @@ public:
                     int n = qMin(t->getCards("he").length(), t->getHp());
                     if (n > 0 && player->askForSkillInvoke(this, QVariant::fromValue(t))) {
                         room->broadcastSkillInvoke(objectName());
-                        QStringList dis_num;
-                        for (int i = 1; i <= n; ++i)
-                            dis_num << QString::number(i);
 
-                        int ad = Config.AIDelay;
-                        Config.AIDelay = 0;
+                        DummyCard *dummy = new DummyCard;
 
-                        bool ok = false;
-                        int discard_n = room->askForChoice(player, objectName() + "_num", dis_num.join("+")).toInt(&ok);
-                        if (!ok || discard_n == 0) {
-                            Config.AIDelay = ad;
-                            continue;
+                        for (int i = 0; i < n; ++i) {
+                            int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone, dummy->getSubcards(), i>0);
+                            if (id<0) break;
+							dummy->addSubcard(id);
                         }
 
-                        QList<Player::Place> orig_places;
-                        QList<int> cards;
-                        // fake move skill needed!!!
-                        t->setFlags("mobilepojun_InTempMoving");
-
-                        for (int i = 0; i < discard_n; ++i) {
-                            int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone);
-                            Player::Place place = room->getCardPlace(id);
-                            orig_places << place;
-                            cards << id;
-                            t->addToPile("#mobilepojun", id, false);
-                        }
-
-                        for (int i = 0; i < discard_n; ++i)
-                            room->moveCardTo(Sanguosha->getCard(cards.value(i)), t, orig_places.value(i), false);
-
-                        t->setFlags("-mobilepojun_InTempMoving");
-                        Config.AIDelay = ad;
-
-                        DummyCard dummy(cards);
-                        t->addToPile("mobilepojun", &dummy, false, QList<ServerPlayer *>() << t);
-
-                        // for record
-                        if (!t->tag.contains("mobilepojun") || !t->tag.value("mobilepojun").canConvert(QVariant::Map))
-                            t->tag["mobilepojun"] = QVariantMap();
-
-                        QVariantMap vm = t->tag["mobilepojun"].toMap();
-                        foreach (int id, cards)
-                            vm[QString::number(id)] = player->objectName();
-
-                        t->tag["mobilepojun"] = vm;
+                        t->addToPile("mobilepojun", dummy, false);
+						dummy->deleteLater();
                     }
                 }
             }
@@ -1470,25 +1436,10 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->tag.contains("mobilepojun")) {
-                    QVariantMap vm = p->tag.value("mobilepojun", QVariantMap()).toMap();
-                    foreach (ServerPlayer *d, room->getAllPlayers()) {
-                        if (vm.values().contains(d->objectName())) {
-                            QList<int> to_obtain;
-                            foreach (const QString &key, vm.keys()) {
-                                if (vm.value(key) == d->objectName())
-                                    to_obtain << key.toInt();
-                            }
-
-                            DummyCard dummy(to_obtain);
-                            room->obtainCard(p, &dummy, false);
-
-                            foreach (int id, to_obtain)
-                                vm.remove(QString::number(id));
-
-                            p->tag["mobilepojun"] = vm;
-                        }
-                    }
+				QList<int> to_obtain = p->getPile("mobilepojun");
+				if (!to_obtain.isEmpty()) {
+					DummyCard dummy(to_obtain);
+					room->obtainCard(p, &dummy, false);
                 }
             }
         } else if (triggerEvent == DamageCaused) {
@@ -3955,25 +3906,17 @@ public:
             else if (choice.startsWith("move")) {
                 int id = room->askForCardChosen(p, player, "e", objectName(), false, Card::MethodNone, disable_ids);
                 if (id >= 0) {
-                    const Card *card = Sanguosha->getCard(id);
-                    room->moveCardTo(card, p, Player::PlaceEquip);
+                    room->moveCardTo(Sanguosha->getCard(id), p, Player::PlaceEquip);
                 }
             } else {
                 int n = qMin(player->getHandcardNum(), 2);
                 if (n <= 0) return false;
-                int ad = Config.AIDelay;
-                Config.AIDelay = 0;
                 QList<int> cards;
-                player->setFlags("mobileqieting_InTempMoving");
                 for (int i = 0; i < n; ++i) {
-                    int id = room->askForCardChosen(p, player, "h", "mobileqieting_view");
+                    int id = room->askForCardChosen(p, player, "h", "mobileqieting_view", false, Card::MethodNone, cards);
+					if(id<0) break;
                     cards << id;
-                    player->addToPile("#mobileqieting", id, false);
                 }
-                for (int i = 0; i < n; ++i)
-                    room->moveCardTo(Sanguosha->getCard(cards.value(i)), player, Player::PlaceHand, false);
-                player->setFlags("-mobileqieting_InTempMoving");
-                Config.AIDelay = ad;
                 if (cards.isEmpty() || p->isDead()) return false;
                 room->fillAG(cards, p);
                 int id = room->askForAG(p, cards, false, objectName());

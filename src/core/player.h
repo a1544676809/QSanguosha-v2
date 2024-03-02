@@ -344,7 +344,7 @@ private:
     bool role_shown;
     QMap<QString, QStringList> pile_open;
 
-    QList<int> judging_area;
+    QList<const Card *> judging_area;
     QMultiHash<const Player *, int> fixed_distance;
     QList<const Player *> attack_range_pair;
 
