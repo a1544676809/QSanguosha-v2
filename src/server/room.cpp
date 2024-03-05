@@ -1390,7 +1390,7 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         if (card_id == -1 && !can_cancel) {
             foreach (const Card *c, who->getCards(flags)) {
 				if (disabled_ids.contains(c->getId())) continue;
-				if (method!=Card::MethodDiscard||player->canDiscard(who,c->getId())){
+				if (method != Card::MethodDiscard || player->canDiscard(who, c->getId())){
                     card_id = c->getId();
 					break;
 				}
@@ -5683,9 +5683,9 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
     }
 
     notifyMoveFocus(player, S_COMMAND_PLAY_CARD);
-
     _m_roomState.setCurrentCardUsePattern(QString());
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_PLAY);
+
 	card_use.from = player;
 
     AI *ai = player->getAI();
@@ -7323,7 +7323,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 		foreach (ServerPlayer *d, new_tos) {
 			if (c->isKindOf("EquipCard")) {
 				const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-				int n  = static_cast<int>(equip->location());
+				int n = static_cast<int>(equip->location());
 				if (!d->getEquip(n) && !from->isProhibited(from, c) && d->hasEquipArea(n)){
 					add = false;
 					break;
@@ -7370,10 +7370,10 @@ bool Room::isWeidi(ServerPlayer *player)
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation)
 {
-    Sanguosha->addTranslationEntry((":"+skill_name).toStdString().c_str(),new_translation.toStdString().c_str());
+    Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
     if (!player->hasSkill(skill_name, true)) return;
 	JsonArray args1;
-	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name;
+	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name << new_translation;
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
 	JsonArray args2;
 	args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;

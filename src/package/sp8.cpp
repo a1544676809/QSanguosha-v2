@@ -1950,7 +1950,7 @@ public:
             room->sendLog(log);
             room->addPlayerMark(player, "SkillDescriptionArg1_shencai", mark <= 0 ? 2 : 1);
 			mark = player->getMark("SkillDescriptionArg1_shencai");
-			player->setSkillDescriptionHash("shencai", "arg1", QString::number(mark));
+			player->setSkillDescriptionSwap("shencai", "arg1", QString::number(mark));
             room->changeTranslation(player, "shencai", 1);
         } else {
 			if (use.card->getSuit()<6) return false;

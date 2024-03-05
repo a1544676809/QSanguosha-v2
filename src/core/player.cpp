@@ -1854,11 +1854,6 @@ bool Player::canSeeHandcard(const Player *player) const
     return false;
 }
 
-void Player::setSkillDescriptionHash(QString skill, QString key, QString value)
-{
-	Sanguosha->setSkillDescriptionHash(objectName()+":"+skill+":"+key,value);
-}
-
 QString Player::getLogName() const
 {
 	QString general_name = Sanguosha->translate(getGeneralName());
@@ -1866,5 +1861,11 @@ QString Player::getLogName() const
 	if (ServerInfo.EnableSame || getGeneralName() == "anjiang")
 		general_name = QString("%1[%2]").arg(general_name).arg(getSeat());
 	return general_name;
+}
+
+void Player::setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value)
+{
+	Skill *sk = Sanguosha->getRealSkill(skill);
+	if(sk) sk->setDescriptionSwap(objectName(),key,value);
 }
 

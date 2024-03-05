@@ -47,6 +47,7 @@ public:
     QString getLimitMark() const;
     QString getWakedSkills() const;
     QStringList getSources() const;
+    void setDescriptionSwap(const QString &player_name, const QString &key, const QString &value);
 
 protected:
     Frequency frequency;
@@ -61,6 +62,7 @@ protected:
 private:
     bool lord_skill;
     QStringList sources;
+    QMap<QString, QStringList> description_swap;
 };
 
 class ViewAsSkill : public Skill

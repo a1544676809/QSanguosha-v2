@@ -685,19 +685,19 @@ public:
             least = 1;
             number = 4;
         }
-		p->setSkillDescriptionHash("yuqi","%arg1",QString::number(p->getMark("SkillDescriptionArg1_yuqi")));
+		p->setSkillDescriptionSwap("yuqi","%arg1",QString::number(p->getMark("SkillDescriptionArg1_yuqi")));
 
-        if (p->getMark("SkillDescriptionArg2_yuqi") == 0){
+        if (p->getMark("SkillDescriptionArg2_yuqi") < 1){
             room->setPlayerMark(p, "SkillDescriptionArg2_yuqi", 3);
-			p->setSkillDescriptionHash("yuqi","%arg2",QString::number(3));
+			p->setSkillDescriptionSwap("yuqi","%arg2","3");
 		}
-        if (p->getMark("SkillDescriptionArg3_yuqi") == 0){
+        if (p->getMark("SkillDescriptionArg3_yuqi") < 1){
             room->setPlayerMark(p, "SkillDescriptionArg3_yuqi", 1);
-			p->setSkillDescriptionHash("yuqi","%arg3",QString::number(1));
+			p->setSkillDescriptionSwap("yuqi","%arg3","1");
 		}
-        if (p->getMark("SkillDescriptionArg4_yuqi") == 0){
+        if (p->getMark("SkillDescriptionArg4_yuqi") < 1){
             room->setPlayerMark(p, "SkillDescriptionArg4_yuqi", 1);
-			p->setSkillDescriptionHash("yuqi","%arg4",QString::number(1));
+			p->setSkillDescriptionSwap("yuqi","%arg4","1");
 		}
 
         QString mark_name = "SkillDescriptionArg" + QString::number(number) + "_yuqi";
@@ -706,7 +706,7 @@ public:
         mark += num;
         mark = qMin(5, mark);
         room->setPlayerMark(p, mark_name, mark);
-		p->setSkillDescriptionHash("yuqi","%arg"+QString::number(number),QString::number(mark));
+		p->setSkillDescriptionSwap("yuqi","%arg"+QString::number(number),QString::number(mark));
 
         room->changeTranslation(p, "yuqi", 2);
     }
@@ -2141,13 +2141,12 @@ bool WeimengCard::targetFilter(const QList<const Player *> &targets, const Playe
 void WeimengCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *from = effect.from, *to = effect.to;
-    int hp = from->getHp();
-    if (to->isKongcheng() || hp <= 0) return;
+    if (to->isKongcheng() || from->getHp() <= 0) return;
 
     Room *room = from->getRoom();
     QList<int> gets;
 
-    for (int i = 0; i < hp; i++) {
+    for (int i = 0; i < from->getHp(); i++) {
         if (to->getHandcardNum()<=i) break;
         int id = room->askForCardChosen(from, to, "h", "weimeng", false, Card::MethodNone, gets, i > 0);
         if (id < 0) break;

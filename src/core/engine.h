@@ -28,7 +28,7 @@ public:
 	Engine(bool isManualMode = false);
     ~Engine();
 
-    void addTranslationEntry(const char *key, const char *value);
+    void addTranslationEntry(const QString &key, const QString &value);
     QString translate(const QString &to_translate) const;
     QString initialTranslate(const QString &to_translate) const;
     lua_State *getLuaState() const;
@@ -101,8 +101,6 @@ public:
     // @todo: consider making this const Card *
     Card *getCard(int cardId, bool need_Q_ASSERT = true);
     WrappedCard *getWrappedCard(int cardId);
-    void setSkillDescriptionHash(QString key, QString value);
-	QHash<QString, QString> getSkillDescriptionHash();
 
     QStringList getLords(bool contain_banned = false) const;
     QStringList getRandomLords() const;
@@ -209,7 +207,6 @@ private:
     QStringList extra_default_lords;
     QStringList removed_default_lords;
     QStringList ZhinangCards;
-    QHash<QString, QString> description_hash;
 
 #ifdef LOGNETWORK
 signals:

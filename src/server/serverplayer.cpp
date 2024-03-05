@@ -1999,3 +1999,5 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QLis
     if (moves.isEmpty()) return;
     room->moveCardsAtomic(moves, visible);
 }
+
+

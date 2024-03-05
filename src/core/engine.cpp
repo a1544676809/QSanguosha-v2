@@ -356,11 +356,11 @@ lua_State *Engine::getLuaState() const
     return lua;
 }
 
-void Engine::addTranslationEntry(const char *key, const char *value)
+void Engine::addTranslationEntry(const QString &key, const QString &value)
 {
     if (translations.value(key).isNull())
-		engine_translations.insert(key, QString::fromUtf8(value));
-	translations.insert(key, QString::fromUtf8(value));
+		engine_translations.insert(key, value);
+	translations.insert(key, value);
 }
 
 void Engine::addModes(const char *key, const char *value, const QString &roles)
@@ -1673,8 +1673,7 @@ int Engine::revisesAudioType(const QString &general_name, const QString &filenam
 void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool superpose) const
 {
     const Skill *skill = skills.value(skill_name, NULL);
-    if (skill)
-        skill->playAudioEffect(index, superpose);
+    if (skill) skill->playAudioEffect(index, superpose);
 }
 
 const Skill *Engine::getSkill(const QString &skill_name) const
@@ -1684,13 +1683,10 @@ const Skill *Engine::getSkill(const QString &skill_name) const
 
 const Skill *Engine::getSkill(const EquipCard *equip) const
 {
-    const Skill *skill;
-    if (equip == NULL)
-        skill = NULL;
-    else
-        skill = /*Sanguosha->*/getSkill(equip->objectName());
+    if (equip)
+        return /*Sanguosha->*/getSkill(equip->objectName());
 
-    return skill;
+    return NULL;
 }
 
 QStringList Engine::getSkillNames() const
@@ -1952,15 +1948,5 @@ void Engine::godLottery(QSet<QString> &generalSet) const
 	QStringList list = generalSet.toList();
 	godLottery(list);
 	generalSet = list.toSet();
-}
-
-void Engine::setSkillDescriptionHash(QString key, QString value)
-{
-    description_hash.insert(key, value);
-}
-
-QHash<QString, QString> Engine::getSkillDescriptionHash()
-{
-    return description_hash;
 }
 

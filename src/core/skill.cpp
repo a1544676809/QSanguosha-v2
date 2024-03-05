@@ -66,6 +66,13 @@ bool Skill::shouldBeVisible(const Player *Self) const
     return Self != NULL;
 }
 
+void Skill::setDescriptionSwap(const QString &player_name, const QString &key, const QString &value)
+{
+	QStringList values;
+	values << player_name << value;
+	description_swap.insert(key, values);
+}
+
 QString Skill::getDescription(const Player *target) const
 {
     bool normal_game = ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode);
@@ -78,11 +85,9 @@ QString Skill::getDescription(const Player *target) const
         return des_src.mid(11);
 
 	if (target){
-		QHash<QString, QString> descriptions = Sanguosha->getSkillDescriptionHash();
-		foreach (QString key, descriptions.keys()) {
-			QStringList keys = key.split(":");
-			if (keys.first()==target->objectName()&&keys.at(1)==objectName())
-				des_src.replace(keys.last(), descriptions[key]);
+		foreach (QString key, description_swap.keys()) {
+			if(description_swap[key].first()==target->objectName())
+				des_src.replace(key, description_swap[key].last());
 		}
 	}else
         des_src = Sanguosha->initialTranslate(":" + objectName());

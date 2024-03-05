@@ -5618,9 +5618,8 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::Start) return false;
-        }
+        if (event == EventPhaseStart && player->getPhase() != Player::Start)
+            return false;
 
         QString chosen = player->property("SkillDescriptionRecord_luochong").toString(),
                 remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
@@ -5663,14 +5662,12 @@ public:
         if (choice == "recover") {
             players.clear();
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->isWounded())
-                    players << p;
+                if (p->isWounded()) players << p;
             }
         } else if (choice == "discard") {
             players.clear();
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (player->canDiscard(p, "he"))
-                    players << p;
+                if (player->canDiscard(p, "he")) players << p;
             }
         } else if (choice == "lose")
             players = room->getOtherPlayers(player);

@@ -549,10 +549,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
         player->detachSkill(skill_name);
         if (player == Self) detachSkill(skill_name);
 
+		if(arg.size()>3)
+			Sanguosha->addTranslationEntry(":"+skill_name,arg[3].toString());
+
         // stop huashen animation
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-        if (!player->hasSkill("huashen"))
-            container->stopHuaShen();
+        if (!player->hasSkill("huashen")) container->stopHuaShen();
         container->updateAvatarTooltip();
         break;
     }

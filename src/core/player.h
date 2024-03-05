@@ -237,6 +237,7 @@ public:
     QList<const Skill *> getVisibleSkillList(bool include_equip = false) const;
     QStringList getAcquiredSkills() const;
     QString getSkillDescription() const;
+    void setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value);
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
@@ -276,7 +277,6 @@ public:
     bool hasHideSkill(int general = 1) const;
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
-    void setSkillDescriptionHash(QString skill, QString key, QString value);
     void addEquipsNullified(const QString &pattern, bool single_turn = true);
     void removeEquipsNullified(const QString &pattern, bool single_turn = true);
     bool isEquipsNullified(const Card *card) const;
