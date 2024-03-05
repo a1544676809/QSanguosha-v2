@@ -256,7 +256,6 @@ ServerPlayer *Room::getCurrentDyingPlayer() const
 
 ServerPlayer *Room::getCardUser(const Card *card) const
 {
-    if (!card) return NULL;
     QStringList users = getTag("CurrentCardUsers_" + card->toString()).toStringList();
     if (users.isEmpty()) return NULL;
     return findChild<ServerPlayer *>(users.last());
@@ -1161,7 +1160,6 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
 
 void Room::obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool unhide)
 {
-    if (card == NULL) return;
     moveCardTo(card, target, Player::PlaceHand, reason, unhide);
 }
 
@@ -1211,15 +1209,14 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 	return NULL;
 }
 
-bool Room::verifyNullificationResponse(ServerPlayer *player, const QVariant &response, void *)
+bool Room::verifyNullificationResponse(ServerPlayer *, const QVariant &response, void *)
 {
-    const Card *card = NULL;
-    if (player != NULL && response.canConvert<JsonArray>()) {
+    if (response.canConvert<JsonArray>()) {
         JsonArray responseArray = response.value<JsonArray>();
         if (JsonUtils::isString(responseArray[0]))
-            card = Card::Parse(responseArray[0].toString());
+            return Card::Parse(responseArray[0].toString())!=NULL;
     }
-    return card != NULL;
+    return false;
 }
 
 const Card *Room::askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive)
@@ -1235,10 +1232,10 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     bool positive, _NullificationAiHelper aiHelper)
 {
     tryPause();
-
+	
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
     QList<ServerPlayer *> validHumanPlayers,validAiPlayers;
-
+	
     JsonArray arg;
     arg << trick->objectName();
     arg << (from ? QVariant(from->objectName()) : QVariant());
@@ -1284,12 +1281,15 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 		}
     }
     if (!card) {
+		QElapsedTimer timer;
+		timer.start();
         foreach (ServerPlayer *player, validAiPlayers) {
             AI *ai = player->getAI();
             if (!ai) continue;
             card = ai->askForNullification(aiHelper.m_trick, aiHelper.m_from, aiHelper.m_to, positive);
             if (card) {
-				thread->delay();
+				qint64 diff = Config.AIDelay - timer.elapsed();
+				if (diff>0&&AIHumanized) thread->delay(diff);
 				repliedPlayer = player;
 				break;
             }
@@ -1354,7 +1354,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     thread->delay(Config.AIDelay/2);
     QVariant decisionData = QVariant::fromValue("Nullification:"+trick->getClassName()+":"+tn+":"+(positive?"true":"false"));
     thread->trigger(ChoiceMade, this, repliedPlayer, decisionData);
-
+	
     trickEffect.card = card;
     trickEffect.to = repliedPlayer;
     if (card->isCancelable(trickEffect)&&_askForNullification(card, repliedPlayer, to, !positive, aiHelper))
@@ -1697,7 +1697,6 @@ const Card *Room::askForUseSlashTo(ServerPlayer *slasher, QList<ServerPlayer *> 
 const Card *Room::askForUseSlashTo(ServerPlayer *slasher, ServerPlayer *victim, const QString &prompt,
     bool distance_limit, bool disable_extra, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
-    Q_ASSERT(victim != NULL);
     QList<ServerPlayer *> victims;
     victims << victim;
     return askForUseSlashTo(slasher, victims, prompt, distance_limit, disable_extra, addHistory, who, whocard, flag);
@@ -1706,8 +1705,6 @@ const Card *Room::askForUseSlashTo(ServerPlayer *slasher, ServerPlayer *victim, 
 CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPlayer *> victims, const QString &prompt,
     bool distance_limit, bool disable_extra, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
-    Q_ASSERT(!victims.isEmpty());
-
     // The realization of this function in the Slash::onUse and Slash::targetFilter.
     setPlayerFlag(slasher, "slashTargetFix");
     if (!distance_limit) setPlayerFlag(slasher, "slashNoDistanceLimit");
@@ -1732,7 +1729,6 @@ CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPl
 CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, ServerPlayer *victim, const QString &prompt,
     bool distance_limit, bool disable_extra, bool addHistory, ServerPlayer *who, const Card *whocard, QString flag)
 {
-    Q_ASSERT(victim != NULL);
     QList<ServerPlayer *> victims;
     victims << victim;
     return askForUseSlashToStruct(slasher, victims, prompt, distance_limit, disable_extra, addHistory, who, whocard, flag);
@@ -2165,8 +2161,7 @@ bool Room::isFinished() const
 
 bool Room::canPause(ServerPlayer *player) const
 {
-    if (!isFull()) return false;
-    if (!player || !player->isOwner()) return false;
+    if (!isFull()||!player->isOwner()) return false;
     foreach (ServerPlayer *p, m_players) {
         if (!p->isAlive() || p->isOwner()) continue;
         if (p->getState() != "robot")
@@ -2236,7 +2231,7 @@ void Room::swapPile()
     qShuffle(*m_drawPile);
     foreach(int card_id, *m_drawPile){
         setCardMapping(card_id, NULL, Player::DrawPile);
-		getCard(card_id)->setFlags("-visible");
+		clearCardFlag(card_id);
 	}
 
     foreach (ServerPlayer *p, getAllPlayers())
@@ -2292,8 +2287,6 @@ ServerPlayer *Room::findPlayerByObjectName(const QString &objectName, bool inclu
 
 void Room::installEquip(ServerPlayer *player, const QString &equip_name)
 {
-    if (player == NULL) return;
-
     int card_id = getCardFromPile(equip_name);
     if (card_id == -1) return;
 
@@ -2549,7 +2542,7 @@ void Room::prepareForStart()
                 player->setRole(roles[i]);
                 if (scenario->exposeRoles()||roles[i]=="lord")
                     broadcastProperty(player, "role");
-                else
+				else
                     notifyProperty(player, player, "role");
             }
         }
@@ -2591,7 +2584,7 @@ void Room::prepareForStart()
                     player->setRole(role);
                     if ((role == "lord" && !ServerInfo.EnableHegemony)||mode.contains("_"))
                         broadcastProperty(player, "role", role);
-                    else {/*
+					else {/*
                         if (mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2")
                             broadcastProperty(player, "role", role);
                         else*/
@@ -2616,10 +2609,8 @@ void Room::prepareForStart()
             ServerPlayer *lord = m_players.at(qrand() % 4);
             for (int i = 0; i < 4; i++) {
                 ServerPlayer *player = m_players.at(i);
-                if (player == lord)
-                    player->setRole("lord");
-                else
-                    player->setRole("rebel");
+                if (player == lord) player->setRole("lord");
+                else player->setRole("rebel");
                 broadcastProperty(player, "role");
             }
         } else {
@@ -2742,8 +2733,7 @@ void Room::pauseCommand(ServerPlayer *player, const QVariant &arg)
 void Room::processRequestCheat(ServerPlayer *player, const QVariant &arg)
 {
     player->m_cheatArgs = QVariant();
-    if (!Config.EnableCheat)
-        return;
+    if (!Config.EnableCheat) return;
     if (!arg.canConvert<JsonArray>() || !arg.value<JsonArray>().value(0).canConvert(QVariant::Int))
         return;
     //@todo: synchronize this
@@ -2826,7 +2816,7 @@ void Room::processRequestSurrender(ServerPlayer *player, const QVariant &)
 {
     //@todo: Strictly speaking, the client must be in the PLAY phase
     //@todo: return false for 3v3 and 1v1!!!
-    if (player == NULL || !player->m_isWaitingReply)
+    if (!player->m_isWaitingReply)
         return;
     if (!_m_isFirstSurrenderRequest
         && _m_timeSinceLastSurrenderRequest.elapsed() <= Config.S_SURRENDER_REQUEST_MIN_INTERVAL)
@@ -3501,7 +3491,7 @@ void Room::assignRoles()
         if ((role == "lord" && !ServerInfo.EnableHegemony) || mode.contains("_"))
 			//|| mode == "06_ol"|| mode == "05_ol" || mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2" || mode == "04_2v2")
             broadcastProperty(player, "role", role);
-        else
+		else
             notifyProperty(player, player, "role");
     }
 }
@@ -4007,7 +3997,7 @@ void Room::loseHp(const HpLostStruct &lost_data)
 
 void Room::changePlayerMaxHp(ServerPlayer *player, int change, const QString &reason)
 {
-    if (!player || player->isDead() || change == 0 || player->inYinniState())
+    if (change == 0 || player->isDead() || player->inYinniState())
         return;
 
     MaxHpStruct maxhp(player, change, reason);
@@ -4060,13 +4050,11 @@ void Room::changePlayerMaxHp(ServerPlayer *player, int change, const QString &re
 
 void Room::loseMaxHp(ServerPlayer *victim, int lose, const QString &reason)
 {
-    if (lose <= 0) return;
     changePlayerMaxHp(victim, -lose, reason);
 }
 
 void Room::gainMaxHp(ServerPlayer *player, int gain, const QString &reason)
 {
-    if (gain <= 0) return;
     changePlayerMaxHp(player, gain, reason);
 }
 
@@ -4170,8 +4158,6 @@ bool Room::cardEffect(CardEffectStruct &effect)
 
 bool Room::isJinkEffected(ServerPlayer *user, const Card *jink)
 {
-    if (jink == NULL || user == NULL)
-        return false;
     Q_ASSERT(jink->isKindOf("Jink"));
     QVariant jink_data = QVariant::fromValue(jink);
     return !thread->trigger(JinkEffect, this, user, jink_data);
@@ -4444,7 +4430,6 @@ void Room::startGame()
 
 bool Room::notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const QString &value)
 {
-    if (propertyOwner == NULL) return false;
     JsonArray arg;
     if (propertyOwner == playerToNotify)
         arg << QSanProtocol::S_PLAYER_SELF_REFERENCE_ID;
@@ -4456,8 +4441,6 @@ bool Room::notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *prop
 
 bool Room::broadcastProperty(ServerPlayer *player, const char *property_name, const QString &value)
 {
-    if (player == NULL) return false;
-
     if (strcmp(property_name, "role") == 0)
         player->setShownRole(true);
 
@@ -4607,9 +4590,10 @@ void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
 void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower)
 {
     QList<int> to_discard;
-    if (card->isVirtualCard())
+    if (card->isVirtualCard()){
         to_discard = card->getSubcards();
-    else
+		if (to_discard.isEmpty()) return;
+	}else
         to_discard << card->getId();
 
     LogMessage log;
@@ -4662,7 +4646,6 @@ void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *
 
 void Room::throwCard(QList<int> card_ids, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
-    if (card_ids.isEmpty()) return;
 	DummyCard *dummy = new DummyCard(card_ids);
     throwCard(dummy, skill_name, who, thrower);
 	dummy->deleteLater();
@@ -5221,7 +5204,7 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
             resetCard(cardId);
             broadcastResetCard(m_players, cardId);
         }
-		clearCardFlag(cardId);
+		//clearCardFlag(cardId);
     }
 }
 
@@ -5283,7 +5266,6 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 
 void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool unhide)
 {
-    if (!from || !to || !card) return;
     CardMoveReason reason1(CardMoveReason::S_REASON_GIVE, from->objectName(), to->objectName(), reason, QString());
 	reason1.m_extraData = card;
     obtainCard(to, card, reason1, unhide);
@@ -5291,7 +5273,6 @@ void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, cons
 
 void Room::giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool unhide)
 {
-    if (!from || !to || give_ids.isEmpty()) return;
 	DummyCard *dummy = new DummyCard(give_ids);
 	dummy->deleteLater();
     return giveCard(from, to, dummy, reason, unhide);
@@ -5374,7 +5355,6 @@ void Room::broadcastSkillInvoke(const QString &skill_name, bool isMale, int type
 
 void Room::broadcastSkillInvoke(const Skill *skill, int type, ServerPlayer *player)
 {
-    //Q_ASSERT(skill != NULL);
     if (!skill) return;
     broadcastSkillInvoke(skill->objectName(), type, player);
 }
@@ -6305,17 +6285,22 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
 	timer.start();
     if (!from_card) {
         AI *ai = from->getAI();
-        if (ai) from_card = ai->askForPindian(from, reason);
+        if (ai){
+			from_card = ai->askForPindian(from, reason);
+			qint64 diff = Config.AIDelay - timer.elapsed();
+			if (diff>0&&AIHumanized) thread->delay(diff);
+		}
     }
     if (!to_card) {
         AI *ai = to->getAI();
-        if (ai) to_card = ai->askForPindian(from, reason);
+        if (ai){
+			to_card = ai->askForPindian(from, reason);
+			qint64 diff = Config.AIDelay - timer.elapsed();
+			if (diff>0&&AIHumanized) thread->delay(diff);
+		}
     }
-	qint64 diff = Config.AIDelay - timer.elapsed();
-	if (diff>0&&AIHumanized) thread->delay(diff);
-    if (from_card && to_card) {
+    if (from_card && to_card)
         return QList<const Card *>() << from_card << to_card;
-    }
 
     QList<ServerPlayer *> players;
     if (!from_card) {
@@ -6334,15 +6319,7 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
     doBroadcastRequest(players, S_COMMAND_PINDIAN);
 
     foreach (ServerPlayer *player, players) {
-        const Card *c = NULL;/*
-        JsonArray clientReply = player->getClientReply().value<JsonArray>();
-        if (!player->m_isClientResponseReady || clientReply.isEmpty() || !JsonUtils::isString(clientReply[0]))
-            c = player->getRandomHandCard();
-        else {
-            c = Card::Parse(clientReply[0].toString());
-            if (!c) c = player->getRandomHandCard();
-            else if (c->isVirtualCard()) c = getCard(c->getEffectiveId());
-        }*/
+        const Card *c = NULL;
 		if(player->m_isClientResponseReady){
 			JsonArray clientReply = player->getClientReply().value<JsonArray>();
 			if(clientReply.size()>0&&JsonUtils::isString(clientReply[0])){
@@ -6676,7 +6653,7 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
 
 void Room::makeKilling(const QString &killerName, const QString &victimName)
 {
-    ServerPlayer *killer = NULL, *victim = NULL;
+    ServerPlayer *killer, *victim;
 
     killer = findChild<ServerPlayer *>(killerName);
     victim = findChild<ServerPlayer *>(victimName);
@@ -6837,7 +6814,6 @@ void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const QString &skill_n
 
 void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const Skill *skill, int type)
 {
-    Q_ASSERT(skill != NULL);
     if (!skill) return;
     sendCompulsoryTriggerLog(player, skill->objectName(), true, true, type);
 }
@@ -6858,7 +6834,6 @@ void Room::sendShimingLog(ServerPlayer *player, const QString &skill_name, bool 
 
 void Room::sendShimingLog(ServerPlayer *player, const Skill *skill, bool finish_or_failed, int index)
 {
-    Q_ASSERT(skill != NULL);
     if (!skill) return;
     sendShimingLog(player, skill->objectName(), finish_or_failed, index);
 }
@@ -6959,8 +6934,6 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
 
 void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, const QString &skill_name, bool exchange)
 {
-    if (card == NULL) return;
-
     CardResponseStruct resp(card, judge->who);
     resp.m_isHandcard = player->handCards().contains(card->getEffectiveId());
     resp.m_isRetrial = true;
@@ -7239,8 +7212,7 @@ QList<int> Room::getAvailableCardList(ServerPlayer *player, const QString &flags
 QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players, bool isHandcard)
 {
     QList<ServerPlayer *> targets;
-    if (!card || !from || from->isCardLimited(card, Card::MethodUse, isHandcard)) return targets;
-    if (card->isKindOf("Nullification")) return targets;
+    if (card->isKindOf("Nullification")||from->isCardLimited(card, Card::MethodUse, isHandcard)) return targets;
 
     //if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
     //这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
@@ -7275,7 +7247,7 @@ bool Room::canMoveField(const QString &flags, const QList<ServerPlayer *> &froms
             foreach (ServerPlayer *d, new_tos) {
                 if (c->isKindOf("EquipCard")) {
                     const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-                    int n  = static_cast<int>(equip->location());
+                    int n = static_cast<int>(equip->location());
                     if (!d->getEquip(n) && !p->isProhibited(p, c) && d->hasEquipArea(n))
                         return true;
                 } else if (c->isKindOf("DelayedTrick")) {
@@ -7314,7 +7286,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 
     if (optional) prompt = prompt + "-optional";
     ServerPlayer *from = askForPlayerChosen(player, from_players, reason + "_from", prompt, optional);
-    if (!from) return false;
+
     QList<int> disabled_ids;
     QList<ServerPlayer *> new_tos = tos;
     if (tos.isEmpty()) new_tos = getOtherPlayers(from);
@@ -7368,12 +7340,13 @@ bool Room::isWeidi(ServerPlayer *player)
     return player && !player->isLord() && player->hasSkill("weidi");
 }
 
-void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation)
+void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num)
 {
     Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
     if (!player->hasSkill(skill_name, true)) return;
 	JsonArray args1;
-	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name << new_translation;
+	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name;
+	if (num>0) args1 << num;
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
 	JsonArray args2;
 	args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
@@ -7385,7 +7358,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)
 {
     QString new_translation = Sanguosha->translate(":" + skill_name + QString::number(num));
-    changeTranslation(player, skill_name, new_translation);
+    changeTranslation(player, skill_name, new_translation, num);
 }
 
 int Room::getChangeSkillState(ServerPlayer *player, const QString &skill_name)
@@ -7415,7 +7388,6 @@ void Room::setChangeSkillState(ServerPlayer *player, const QString &skill_name, 
 
 bool Room::CardInPlace(const Card *card, Player::Place place)
 {
-    Q_ASSERT(card != NULL);
     QList<int> list;
     if (card->isVirtualCard())
         list = card->getSubcards();
@@ -7472,7 +7444,6 @@ void Room::ignoreCards(ServerPlayer *player, QList<int> ids)
 
 void Room::ignoreCards(ServerPlayer *player, int id)
 {
-    if (id < 0) return;
     QList<int> ids;
     ids << id;
     return ignoreCards(player, ids);
@@ -7480,7 +7451,6 @@ void Room::ignoreCards(ServerPlayer *player, int id)
 
 void Room::ignoreCards(ServerPlayer *player, const Card *card)
 {
-    if (!card) return;
     QList<int> ids;
     if (card->isVirtualCard())
 		ids = card->getSubcards();
@@ -7529,7 +7499,6 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
 
 QString Room::ZhizheCardViewAsEquip(const Card *card)
 {
-    if (!card) return QString();
     if (card->isVirtualCard() && card->subcardsLength() != 1) return QString();
     int id = card->getEffectiveId();
     const Card *zhizhe = Sanguosha->getEngineCard(id);

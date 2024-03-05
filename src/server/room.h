@@ -457,7 +457,7 @@ public:
     bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = QString(),
                    const QList<ServerPlayer *> &froms = QList<ServerPlayer *>(), const QList<ServerPlayer *> &tos = QList<ServerPlayer *>());
     bool isWeidi(ServerPlayer *player);
-    void changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation);
+    void changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num = -1);
     void changeTranslation(ServerPlayer *player, const QString &skill_name, int num = 1);
     int getChangeSkillState(ServerPlayer *player, const QString &skill_name);
     void setChangeSkillState(ServerPlayer *player, const QString &skill_name, int n);

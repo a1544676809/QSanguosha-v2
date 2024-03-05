@@ -250,7 +250,7 @@ public:
     QList<const Skill *> getVisibleSkillList(bool include_equip = false) const;
     QStringList getAcquiredSkills() const;
     QString getSkillDescription() const;
-    void setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value);
+    virtual void setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value);
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;

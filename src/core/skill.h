@@ -34,6 +34,7 @@ public:
     bool isHideSkill() const;
     bool isShiMingSkill() const;
     virtual bool shouldBeVisible(const Player *Self) const; // usually for attached skill
+    virtual void setDescriptionSwap(const QString &player_name, const QString &key, const QString &value);
     QString getDescription(const Player *target = NULL) const;
     QString getNotice(int index) const;
     bool isVisible() const;
@@ -47,7 +48,6 @@ public:
     QString getLimitMark() const;
     QString getWakedSkills() const;
     QStringList getSources() const;
-    void setDescriptionSwap(const QString &player_name, const QString &key, const QString &value);
 
 protected:
     Frequency frequency;

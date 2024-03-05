@@ -203,8 +203,7 @@ bool Card::CompareByNumber(const Card *a, const Card *b)
 
     if (a->m_number != b->m_number)
         return a->m_number < b->m_number;
-    else
-        return suit1 < suit2;
+    return suit1 < suit2;
 }
 
 bool Card::CompareBySuit(const Card *a, const Card *b)
@@ -213,10 +212,8 @@ bool Card::CompareBySuit(const Card *a, const Card *b)
     Suit suit1 = new_suits[a->getSuit()];
     Suit suit2 = new_suits[b->getSuit()];
 
-    if (suit1 != suit2)
-        return suit1 < suit2;
-    else
-        return a->m_number < b->m_number;
+    if (suit1 != suit2) return suit1 < suit2;
+    return a->m_number < b->m_number;
 }
 
 bool Card::CompareByType(const Card *a, const Card *b)
@@ -226,11 +223,11 @@ bool Card::CompareByType(const Card *a, const Card *b)
     if (order1 != order2)
         return order1 < order2;
     else {
-        static QStringList basic;
-        if (basic.isEmpty())
-            basic << "slash" << "thunder_slash" << "fire_slash" << "jink" << "peach" << "analeptic";
         switch (a->getTypeId()) {
         case TypeBasic: {
+			static QStringList basic;
+			if (basic.isEmpty())
+				basic << "slash" << "thunder_slash" << "fire_slash" << "jink" << "peach" << "analeptic";
             foreach (QString object_name, basic) {
                 if (a->objectName() == object_name) {
                     if (b->objectName() == object_name)
@@ -268,9 +265,8 @@ bool Card::CompareByType(const Card *a, const Card *b)
                     else
                         return a->objectName() < b->objectName();
                 }
-            } else {
+            } else
                 return eq_a->location() < eq_b->location();
-            }
             break;
         }
         default:
@@ -543,16 +539,11 @@ const Card *Card::Parse(const QString &str)
             card->setSuit(suit_map.value(card_suit, Card::NoSuit));
         if (!card_number.isEmpty()) {
             int number = 0;
-            if (card_number == "A")
-                number = 1;
-            else if (card_number == "J")
-                number = 11;
-            else if (card_number == "Q")
-                number = 12;
-            else if (card_number == "K")
-                number = 13;
-            else
-                number = card_number.toInt();
+            if (card_number == "A") number = 1;
+            else if (card_number == "J") number = 11;
+            else if (card_number == "Q") number = 12;
+            else if (card_number == "K") number = 13;
+            else number = card_number.toInt();
             card->setNumber(number);
         }
         if (!user_string.isEmpty()) {
@@ -605,12 +596,10 @@ const Card *Card::Parse(const QString &str)
         card->deleteLater();
         return card;
     } else {
-        bool ok;
+        bool ok = false;
         int card_id = copy.toInt(&ok);
-        if (ok){
-			const Card *card = Sanguosha->getCard(card_id);
-			if (card != NULL) return card->getRealCard();
-		}
+        if (ok&&card_id>=0)
+			return Sanguosha->getCard(card_id)->getRealCard();
     }
     return NULL;
 }

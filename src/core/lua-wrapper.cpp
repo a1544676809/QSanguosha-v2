@@ -180,21 +180,9 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     QRegExp rx("#(\\w+):(.*):(.*)");
     QRegExp e_rx("#(\\w*)\\[(\\w+):(.+)\\]:(.*):(.*)");
 
-    static QMap<QString, Card::Suit> suit_map;
-    if (suit_map.isEmpty()) {
-        suit_map.insert("spade", Card::Spade);
-        suit_map.insert("club", Card::Club);
-        suit_map.insert("heart", Card::Heart);
-        suit_map.insert("diamond", Card::Diamond);
-        suit_map.insert("no_suit_red", Card::NoSuitRed);
-        suit_map.insert("no_suit_black", Card::NoSuitBlack);
-        suit_map.insert("no_suit", Card::NoSuit);
-    }
-
     QStringList texts;
     QString name, suit, number;
-    QString subcard_str;
-    QString user_string;
+    QString subcard_str, user_string;
 
     if (rx.exactMatch(str)) {
         texts = rx.capturedTexts();
@@ -212,36 +200,39 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
         return NULL;
 
     const LuaSkillCard *c = LuaSkillCards.value(name, NULL);
-    if (c == NULL)
-        return NULL;
+    if (c == NULL) return NULL;
 
     LuaSkillCard *new_card = c->clone();
 
     if (subcard_str != ".")
         new_card->addSubcards(StringList2IntList(subcard_str.split("+")));
 
-    if (!suit.isEmpty())
+    if (!suit.isEmpty()){
+		static QMap<QString, Card::Suit> suit_map;
+		if (suit_map.isEmpty()) {
+			suit_map.insert("spade", Card::Spade);
+			suit_map.insert("club", Card::Club);
+			suit_map.insert("heart", Card::Heart);
+			suit_map.insert("diamond", Card::Diamond);
+			suit_map.insert("no_suit_red", Card::NoSuitRed);
+			suit_map.insert("no_suit_black", Card::NoSuitBlack);
+			suit_map.insert("no_suit", Card::NoSuit);
+		}
         new_card->setSuit(suit_map.value(suit, Card::NoSuit));
+	}
     if (!number.isEmpty()) {
         int num = 0;
-        if (number == "A")
-            num = 1;
-        else if (number == "J")
-            num = 11;
-        else if (number == "Q")
-            num = 12;
-        else if (number == "K")
-            num = 13;
-        else
-            num = number.toInt();
-
+        if (number == "A") num = 1;
+        else if (number == "J") num = 11;
+        else if (number == "Q") num = 12;
+        else if (number == "K") num = 13;
+        else num = number.toInt();
         new_card->setNumber(num);
     }
 
     new_card->setUserString(user_string);
     QString skillName = LuaSkillCardsSkillName.value(name, QString());
-    if (skillName.isEmpty())
-        skillName = name.toLower().remove("card");
+    if (skillName.isEmpty()) skillName = name.toLower().remove("card");
     new_card->setSkillName(skillName);
     return new_card;
 }

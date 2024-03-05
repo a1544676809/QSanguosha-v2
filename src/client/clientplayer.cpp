@@ -77,7 +77,10 @@ void ClientPlayer::removeCard(const Card *card, Place place)
     switch (place) {
     case PlaceHand: {
         handcard_num--;
-        if (card) known_cards.removeOne(card);
+        if (card){
+			known_cards.removeOne(card);
+			hand_ids.removeOne(card->getId());
+		}
         break;
     }
     case PlaceEquip:{

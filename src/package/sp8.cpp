@@ -1951,7 +1951,7 @@ public:
             room->addPlayerMark(player, "SkillDescriptionArg1_shencai", mark <= 0 ? 2 : 1);
 			mark = player->getMark("SkillDescriptionArg1_shencai");
 			player->setSkillDescriptionSwap("shencai", "arg1", QString::number(mark));
-            room->changeTranslation(player, "shencai", 1);
+            room->changeTranslation(player, "shencai");
         } else {
 			if (use.card->getSuit()<6) return false;
             if (use.m_addHistory) {

@@ -528,7 +528,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             CardUseStruct card_use = data.value<CardUseStruct>();
 
             if (card_use.card->hasPreAction()) card_use.card->doPreAction(room, card_use);
-            if (!card_use.card->isVirtualCard() && card_use.card->getTypeId()>0 && card_use.card->getSkillName().isEmpty()) {
+            if (!card_use.card->isVirtualCard(true) && card_use.card->getTypeId()>0) {
 				QString yingbian = Sanguosha->getEngineCard(card_use.card->getId())->property("YingBianEffects").toString();
                 bool directly = player->getMark("YingBianDirectlyEffective") > 0;
 				if (yingbian.startsWith("yb_fujia")) {
@@ -651,7 +651,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
             }
             RoomThread *thread = room->getThread();
-            if (card_use.from && !card_use.to.isEmpty()) {
+            if (!card_use.to.isEmpty()) {
 				data = QVariant::fromValue(card_use);
                 thread->trigger(TargetSpecifying, room, card_use.from, data);
                 card_use = data.value<CardUseStruct>();
@@ -670,7 +670,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     for (int i=jink_list.size();i<card_use.to.length();i++) jink_list.append(QVariant(1));
                     card_use.from->tag["Jink_"+card_use.card->toString()] = QVariant::fromValue(jink_list);
                 }
-                if (card_use.from && !card_use.to.isEmpty()) {
+                if (!card_use.to.isEmpty()) {
 					data = QVariant::fromValue(card_use);
                     thread->trigger(TargetSpecified, room, card_use.from, data);
                     foreach(ServerPlayer *p, room->getAllPlayers())
@@ -691,7 +691,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case TargetSpecified: {
         CardUseStruct use = data.value<CardUseStruct>();
 
-		if (!use.card->isVirtualCard() && use.card->getTypeId()>0 && use.card->getSkillName().isEmpty()) {
+		if (!use.card->isVirtualCard(true) && use.card->getTypeId()>0) {
 			QString yingbian = Sanguosha->getEngineCard(use.card->getEffectiveId())->property("YingBianEffects").toString();
 			if (yingbian.startsWith("yb_zhuzhan")) {
 				bool buff = use.from->getMark("YingBianDirectlyEffective") > 0;
@@ -804,7 +804,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (resp.m_isUse && !resp.m_card->isVirtualCard() && resp.m_card->getTypeId()>0 && resp.m_card->getSkillName().isEmpty()) {
+        if (resp.m_isUse && !resp.m_card->isVirtualCard(true) && resp.m_card->getTypeId()>0) {
 			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getId())->property("YingBianEffects").toString();
 			if (yingbian.startsWith("yb_kongchao")) {
 				if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
