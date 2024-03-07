@@ -62,8 +62,10 @@ int Card::getId() const
 void Card::setId(int id)
 {
 	this->m_id = id;
-	if (id>=0&&subcards.isEmpty())
+	if (id>=0){
+		subcards.clear();
 		subcards << id;
+	}
 }
 
 int Card::getEffectiveId() const
@@ -431,11 +433,8 @@ QString Card::getDescription() const
                 Card::Suit suit = (Card::Suit)i;
                 QString suit_name = Sanguosha->translate(Card::Suit2String(suit));
                 QString suit_char = Sanguosha->translate(Card::Suit2String(suit) + "_char");
-                QString colored_suit_char;
-                if (i < 2)
-                    colored_suit_char = suit_char;
-                else
-                    colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
+                QString colored_suit_char = suit_char;
+                if (i > 1) colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
                 desc.replace(suit_char, colored_suit_char);
                 desc.replace(suit_name, colored_suit_char);
             }

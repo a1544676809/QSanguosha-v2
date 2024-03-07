@@ -64,10 +64,8 @@ bool EquipCard::isAvailable(const Player *player) const
     return Card::isAvailable(player);
 }
 
-void EquipCard::onUse(Room *room, CardUseStruct &card_use) const
+void EquipCard::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-
     if (use.to.isEmpty())
         use.to << use.from;
 
@@ -86,7 +84,7 @@ void EquipCard::onUse(Room *room, CardUseStruct &card_use) const
 	moves.append(move);
     room->moveCardsAtomic(moves, true);
 
-    if (thread->trigger(CardUsed, room, use.from, data) && room->getCardPlace(use.card->getEffectiveId()) == Player::PlaceTable) {
+    if (thread->trigger(CardUsed, room, use.from, data) && room->CardInTable(use.card)) {
         CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
         if (use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
         reason.m_extraData = QVariant::fromValue(use.card);
@@ -106,17 +104,17 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     foreach (ServerPlayer *to, targets) {
 		if (to->isDead()||!to->hasEquipArea(location())) continue;
 		QList<CardsMoveStruct> exchangeMove;
-        CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
-            CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
-        exchangeMove.push_back(move1);
 		if (to->getEquips(location()).length()>=to->getEquipArea(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
 				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), QString(), "change equip"));
-			exchangeMove.push_back(move2);
+			exchangeMove.append(move2);
 		}
+        CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
+            CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
+        exchangeMove.append(move1);
 		LogMessage log;
 		log.from = to;
-		log.type = "$Install";
+		log.type = "#Install";
 		log.card_str = QString::number(getEffectiveId());
 		room->sendLog(log);
 		room->moveCardsAtomic(exchangeMove, true);

@@ -25,7 +25,7 @@ bool GusheCard::targetFilter(const QList<const Player *> &targets, const Player 
 
 int GusheCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *card1, const Card *card2) const
 {
-    if (card1 == NULL || card2 == NULL || !from->canPindian(target, false)) return -2;
+    if (!card2||!from->canPindian(target, false)) return -2;
 
     Room *room = from->getRoom();
 
@@ -39,24 +39,24 @@ int GusheCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *car
     pindian_struct->reason = skill_name;
     QVariant data = QVariant::fromValue(pindian_struct);
 
+    CardsMoveStruct move1;
+    move1.card_ids << pindian_struct->from_card->getEffectiveId();
+    move1.from = pindian_struct->from;
+    move1.to = NULL;
+    move1.to_place = Player::PlaceTable;
+    move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
+        pindian_struct->to->objectName(), skill_name, QString());
+
+    CardsMoveStruct move2;
+    move2.card_ids << pindian_struct->to_card->getEffectiveId();
+    move2.from = pindian_struct->to;
+    move2.to = NULL;
+    move2.to_place = Player::PlaceTable;
+    move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(), skill_name, QString());
+
     QList<CardsMoveStruct> moves;
-    CardsMoveStruct move_table_1;
-    move_table_1.card_ids << pindian_struct->from_card->getEffectiveId();
-    move_table_1.from = pindian_struct->from;
-    move_table_1.to = NULL;
-    move_table_1.to_place = Player::PlaceTable;
-    move_table_1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-        pindian_struct->to->objectName(), pindian_struct->reason, QString());
-
-    CardsMoveStruct move_table_2;
-    move_table_2.card_ids << pindian_struct->to_card->getEffectiveId();
-    move_table_2.from = pindian_struct->to;
-    move_table_2.to = NULL;
-    move_table_2.to_place = Player::PlaceTable;
-    move_table_2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName());
-
-    moves.append(move_table_1);
-    moves.append(move_table_2);
+    moves.append(move1);
+    moves.append(move2);
     room->moveCardsAtomic(moves, true);
 
     LogMessage log;
@@ -73,11 +73,12 @@ int GusheCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *car
     RoomThread *thread = room->getThread();
     thread->trigger(PindianVerifying, room, from, data);
 
+	pindian_struct = data.value<PindianStruct *>();
+
     pindian_struct->success = pindian_struct->from_number > pindian_struct->to_number;
 
     log.type = pindian_struct->success ? "#PindianSuccess" : "#PindianFailure";
     log.from = from;
-    log.to.clear();
     log.to << target;
     log.card_str.clear();
     room->sendLog(log);
@@ -87,38 +88,36 @@ int GusheCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *car
         << pindian_struct->to_card->getEffectiveId() << pindian_struct->success << skill_name;
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 
-    thread->trigger(Pindian, room, from, data);
+    data = QVariant::fromValue(pindian_struct);
+	thread->trigger(Pindian, room, from, data);
 
     moves.clear();
     if (room->getCardPlace(pindian_struct->from_card->getEffectiveId()) == Player::PlaceTable) {
-        CardsMoveStruct move_discard_1;
-        move_discard_1.card_ids << pindian_struct->from_card->getEffectiveId();
-        move_discard_1.from = pindian_struct->from;
-        move_discard_1.to = NULL;
-        move_discard_1.to_place = Player::DiscardPile;
-        move_discard_1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-            pindian_struct->to->objectName(), pindian_struct->reason, QString());
-        moves.append(move_discard_1);
+        CardsMoveStruct move1;
+        move1.card_ids << pindian_struct->from_card->getEffectiveId();
+        move1.from = pindian_struct->from;
+        move1.to = NULL;
+        move1.to_place = Player::DiscardPile;
+        move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
+            pindian_struct->to->objectName(), skill_name, QString());
+        moves.append(move1);
     }
 
     if (room->getCardPlace(pindian_struct->to_card->getEffectiveId()) == Player::PlaceTable) {
-        CardsMoveStruct move_discard_2;
-        move_discard_2.card_ids << pindian_struct->to_card->getEffectiveId();
-        move_discard_2.from = pindian_struct->to;
-        move_discard_2.to = NULL;
-        move_discard_2.to_place = Player::DiscardPile;
-        move_discard_2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName());
-        moves.append(move_discard_2);
+        CardsMoveStruct move2;
+        move2.card_ids << pindian_struct->to_card->getEffectiveId();
+        move2.from = pindian_struct->to;
+        move2.to = NULL;
+        move2.to_place = Player::DiscardPile;
+        move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(), skill_name, QString());
+        moves.append(move2);
     }
     if (!moves.isEmpty())
         room->moveCardsAtomic(moves, true);
 
     QVariant decisionData = QVariant::fromValue(QString("pindian:%1:%2:%3:%4:%5")
-        .arg(skill_name)
-        .arg(from->objectName())
-        .arg(pindian_struct->from_card->getEffectiveId())
-        .arg(target->objectName())
-        .arg(pindian_struct->to_card->getEffectiveId()));
+        .arg(skill_name).arg(from->objectName()).arg(pindian_struct->from_card->getEffectiveId())
+        .arg(target->objectName()).arg(pindian_struct->to_card->getEffectiveId()));
     thread->trigger(ChoiceMade, room, from, decisionData);
 
     if (pindian_struct->success) return 1;
@@ -140,45 +139,39 @@ void GusheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     QHash<ServerPlayer *, const Card *> hash;
     foreach (ServerPlayer *target, targets) {
         if (!source->canPindian(target, false)) continue;
-        PindianStruct *pindian_struct = new PindianStruct;
-        pindian_struct->from = source;
-        pindian_struct->to = target;
-        pindian_struct->from_card = cardss;
-        pindian_struct->to_card = NULL;
-        pindian_struct->reason = skill_name;
+        PindianStruct *pindian = new PindianStruct;
+        pindian->from = source;
+        pindian->to = target;
+        pindian->from_card = cardss;
+        pindian->to_card = NULL;
+        pindian->reason = skill_name;
 
         RoomThread *thread = room->getThread();
-        QVariant data = QVariant::fromValue(pindian_struct);
+        QVariant data = QVariant::fromValue(pindian);
         thread->trigger(AskforPindianCard, room, source, data);
 
-        PindianStruct *new_star = data.value<PindianStruct *>();
-        cardss = new_star->from_card;
-        const Card *cardt = new_star->to_card;
+        pindian = data.value<PindianStruct *>();
 
-        if (cardss == NULL && cardt == NULL) {
+        if (!pindian->from_card && !pindian->to_card) {
             QList<const Card *> cards = room->askForPindianRace(source, target, skill_name);
-            cardss = cards.first();
-            cardt = cards.last();
-        } else if (cardt == NULL) {
-            if (cardss->isVirtualCard()) {
-                int card_id = cardss->getEffectiveId();
-                cardss = Sanguosha->getCard(card_id);
-            }
-            cardt = room->askForPindian(target, source, target, skill_name);
-        } else if (cardss == NULL) {
-            if (cardt->isVirtualCard()) {
-                int card_id = cardt->getEffectiveId();
-                cardt = Sanguosha->getCard(card_id);
-            }
-            cardss = room->askForPindian(source, source, target, skill_name);
+            pindian->from_card = cards.first();
+            pindian->to_card = cards.last();
+        } else if (!pindian->to_card) {
+            if (pindian->from_card->isVirtualCard())
+                pindian->from_card = Sanguosha->getCard(pindian->from_card->getEffectiveId());
+            pindian->to_card = room->askForPindian(target, source, skill_name);
+        } else if (!pindian->from_card) {
+            if (pindian->to_card->isVirtualCard())
+                pindian->to_card = Sanguosha->getCard(pindian->to_card->getEffectiveId());
+            pindian->from_card = room->askForPindian(source, source, skill_name);
         }
-        hash[target] = cardt;
+        cardss = pindian->from_card;
+        hash[target] = pindian->to_card;
     }
 
     if (!cardss) return;
 
     foreach (ServerPlayer *target, targets) {
-        if (!source->canPindian(target, false)) continue;
         int n = pindian(source, target, cardss, hash[target]);
         if (n == -2) continue;
 

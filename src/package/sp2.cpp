@@ -2271,50 +2271,6 @@ public:
     }
 };
 
-ZhiyiCard::ZhiyiCard()
-{
-    mute = true;
-}
-
-bool ZhiyiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    QString name = Self->property("zhiyi_card_name").toString();
-    if (name == QString()) return false;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_zhiyi");
-    c->deleteLater();
-    if (!c) return false;
-
-    return c->targetFilter(targets, to_select, Self);
-}
-
-bool ZhiyiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
-{
-    QString name = Self->property("zhiyi_card_name").toString();
-    if (name == QString()) return false;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_zhiyi");
-    c->deleteLater();
-    if (!c) return false;
-
-    return c->targetsFeasible(targets, Self);
-}
-
-void ZhiyiCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    QString name = card_use.from->property("zhiyi_card_name").toString();
-    room->setPlayerProperty(card_use.from, "zhiyi_card_name", QString());
-    if (name == QString()) return;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_zhiyi");
-    c->deleteLater();
-
-    room->useCard(CardUseStruct(c, card_use.from, card_use.to), false);
-}
-
 class ZhiyiVS : public ZeroCardViewAsSkill
 {
 public:
@@ -2330,7 +2286,10 @@ public:
 
     const Card *viewAs() const
     {
-        return new ZhiyiCard;
+		QString name = Self->property("zhiyi_card_name").toString();
+		Card *c = Sanguosha->cloneCard(name);
+		c->setSkillName("_zhiyi");
+        return c;
     }
 };
 
@@ -2354,26 +2313,13 @@ public:
             c->setSkillName("_" + objectName());
             c->deleteLater();
             if (player->isLocked(c)) return false;
-            if (c->targetFixed()) {
-                if (player->isProhibited(player, c)) return false;
-                if (!c->isKindOf("Peach") || player->isWounded())
-                    room->useCard(CardUseStruct(c, player, player), false);
-            } else {
-                room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
+            room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
 
-                if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
-
-                room->setPlayerProperty(player, "zhiyi_card_name", QString());
-                QList<ServerPlayer *> targets;
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (c->targetFilter(QList<const Player *>(), p, player)) {
-                        targets << p;
-                    }
-                }
-                if (targets.isEmpty()) return false;
-                ServerPlayer *target = targets.at(qrand() % targets.length());
-                room->useCard(CardUseStruct(c, player, target), false);
-            }
+			if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
+	
+			QList<ServerPlayer *> targets = room->getCardTargets(player,c);
+			if (targets.isEmpty()) return false;
+			room->useCard(CardUseStruct(c, player, targets.at(qrand() % targets.length())), false);
         } else if (event == CardUsed) {
             if (player->getMark("zhiyi-Clear") > 0) return false;
             const Card *card = data.value<CardUseStruct>().card;
@@ -2385,20 +2331,12 @@ public:
             QStringList choices;
             Card *c = Sanguosha->cloneCard(card);
             c->setSkillName("_" + objectName());
-            if (!player->isLocked(c)) {
-                if (c->targetFixed() && !player->isProhibited(player, c)) {
-                    if (!c->isKindOf("Peach") || player->isWounded())
-                        choices << "use";
-                } else if (!c->targetFixed()) {
-                    foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (c->targetFilter(QList<const Player *>(), p, player)) {
-                            choices << "use";
-                            break;
-                        }
-                    }
-                }
-            }
+			int n = player->usedTimes(c->getClassName());
+			player->clearHistory(c->getClassName());
+            if (c->isAvailable(player))
+                choices << "use";
             choices << "draw";
+			player->addHistory(c->getClassName(),n);
 
             QString choice = room->askForChoice(player, objectName(), choices.join("+"), QVariant::fromValue(card));
             if (choice == "use")
@@ -2417,86 +2355,26 @@ public:
             QStringList choices;
             Card *c = Sanguosha->cloneCard(card->objectName());
             c->setSkillName("_" + objectName());
-            QList<ServerPlayer *> targets;
-            if (c->targetFixed()) {
-                if (c->isAvailable(player))
-                    choices << "use";
-            } else {
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (c->targetFilter(QList<const Player *>(), p, player))
-                        targets << p;
-                }
-            }
-            if (!targets.isEmpty())
+            if (c->isAvailable(player))
                 choices << "use";
             choices << "draw";
 
             QString choice = room->askForChoice(player, objectName(), choices.join("+"), QVariant::fromValue(card));
             if (choice == "use") {
-                if (c->targetFixed())
-                    room->useCard(CardUseStruct(c, player, player), false);
-                else {
-                    room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
+                room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
 
-                    if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
+				if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
 
-                    room->setPlayerProperty(player, "zhiyi_card_name", QString());
-
-                    ServerPlayer *target = targets.at(qrand() % targets.length());
-                    room->useCard(CardUseStruct(c, player, target), false);
-                }
-            }
-            else
+				QList<ServerPlayer *> targets = room->getCardTargets(player,c);
+				if(!targets.isEmpty())
+					room->useCard(CardUseStruct(c, player, targets.at(qrand() % targets.length())), false);
+            }else
                 player->drawCards(1, objectName());
             delete c;
         }
         return false;
     }
 };
-
-SecondZhiyiCard::SecondZhiyiCard()
-{
-    mute = true;
-}
-
-bool SecondZhiyiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    QString name = Self->property("secondzhiyi_card_name").toString();
-    if (name == QString()) return false;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_secondzhiyi");
-    c->deleteLater();
-    if (!c) return false;
-
-    return c->targetFilter(targets, to_select, Self);
-}
-
-bool SecondZhiyiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
-{
-    QString name = Self->property("secondzhiyi_card_name").toString();
-    if (name == QString()) return false;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_secondzhiyi");
-    c->deleteLater();
-    if (!c) return false;
-
-    return c->targetsFeasible(targets, Self);
-}
-
-void SecondZhiyiCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    QString name = card_use.from->property("secondzhiyi_card_name").toString();
-    room->setPlayerProperty(card_use.from, "secondzhiyi_card_name", QString());
-    if (name == QString()) return;
-
-    Card *c = Sanguosha->cloneCard(name);
-    c->setSkillName("_secondzhiyi");
-    c->deleteLater();
-
-    room->useCard(CardUseStruct(c, card_use.from, card_use.to), false);
-}
 
 class SecondZhiyiVS : public ZeroCardViewAsSkill
 {
@@ -2513,7 +2391,11 @@ public:
 
     const Card *viewAs() const
     {
-        return new SecondZhiyiCard;
+		QString name = Self->property("secondzhiyi_card_name").toString();
+
+		Card *c = Sanguosha->cloneCard(name);
+		c->setSkillName("_secondzhiyi");
+        return c;
     }
 };
 
@@ -2561,17 +2443,13 @@ public:
                     room->useCard(CardUseStruct(c, p, p), false);
                 else {
                     room->setPlayerProperty(p, "secondzhiyi_card_name", choice);
-                    const Card *zhiyi_card = room->askForUseCard(p, "@@secondzhiyi!", "@secondzhiyi:" + choice);
-                    room->setPlayerProperty(p, "secondzhiyi_card_name", QString());
-                    if (!zhiyi_card) {
+                    if (!room->askForUseCard(p, "@@secondzhiyi!", "@secondzhiyi:" + choice)) {
                         QList<ServerPlayer *> targets;
                         foreach (ServerPlayer *target, room->getAlivePlayers()) {
-                            if (c->targetFilter(QList<const Player *>(), target, p) && !p->isProhibited(target, c))
+                            if (c->targetFilter(QList<const Player *>(), target, p))
                                 targets << target;
                         }
-                        if (targets.isEmpty())
-                            p->drawCards(1, objectName());
-                        else {
+                        if (!targets.isEmpty()){
                             ServerPlayer *to = targets.at(qrand() % targets.length());
                             room->useCard(CardUseStruct(c, p, to), false);
                         }
@@ -6541,8 +6419,6 @@ SP2Package::SP2Package()
     addMetaObject<FangtongCard>();
     addMetaObject<FenyueCard>();
     addMetaObject<SpKuizhuCard>();
-    addMetaObject<ZhiyiCard>();
-    addMetaObject<SecondZhiyiCard>();
     addMetaObject<PingcaiCard>();
     addMetaObject<PingcaiWolongCard>();
     addMetaObject<PingcaiFengchuCard>();

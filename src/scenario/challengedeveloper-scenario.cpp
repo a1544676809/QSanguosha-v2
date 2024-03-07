@@ -28,7 +28,7 @@ public:
         developers << "dev_chongmei" << "dev_duguanhe" << "dev_dudu" << "dev_db" << "dev_amira" << "dev_mye" << "dev_yizhiyongheng"
                    << "dev_yuanjiati" << "dev_funima" << "dev_para" << "dev_rara" << "dev_fsu" << "dev_hmqgg" << "dev_tak" << "dev_lzx"
                    << "dev_cheshen" << "dev_36li" << "dev_tan" << "dev_zhangzheng" << "dev_jiaqi" << "dev_zy" << "dev_jiaoshen";
-        //developers << "dev_xusine";
+        developers << "dev_xusine";
         return developers;
     }
 
@@ -177,43 +177,62 @@ DevLvedongCard::DevLvedongCard()
     m_skillName = "dev_lvedong";
 }
 
+bool DevLvedongCard::targetFixed() const
+{
+    const Card *card = NULL;
+	if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+        if (!user_string.isEmpty()) {
+            Card *card1 = Sanguosha->cloneCard(user_string.split("+").first());
+            if (card1) {
+                card1->deleteLater();
+                card1->addSubcards(subcards);
+                card1->setSkillName("shouli");
+				card = card1;
+            }
+        }
+		return !card || card->targetFixed();
+    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+        return true;
+
+    card = Self->tag.value("dev_lvedong").value<const Card *>();
+    return !card || card->targetFixed();
+}
+
 bool DevLvedongCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+	const Card *card = NULL;
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return false;
+        if (!user_string.isEmpty()){
+			Card *card2 = Sanguosha->cloneCard(user_string.split("+").first());
+			if(card2){
+				card2->setCanRecast(false);
+				card2->deleteLater();
+				card = card2;
+			}
+		}
+        return card && card->targetFilter(targets, to_select, Self);
     }
 
-    const Card *_card = Self->tag.value("dev_lvedong").value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    card = Self->tag.value("dev_lvedong").value<const Card *>();
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool DevLvedongCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
+	const Card *card = NULL;
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (!user_string.isEmpty()){
+			Card *card2 = Sanguosha->cloneCard(user_string.split("+").first());
+			if(card2){
+				card2->setCanRecast(false);
+				card2->deleteLater();
+				card = card2;
+			}
+		}
         return card && card->targetsFeasible(targets, Self);
     }
 
-    const Card *_card = Self->tag.value("dev_lvedong").value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
+    card = Self->tag.value("dev_lvedong").value<const Card *>();
     return card && card->targetsFeasible(targets, Self);
 }
 
@@ -231,30 +250,23 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
     room->broadcastSkillInvoke("dev_lvedong");
 
     QString tl = user_string;
-    if ((user_string.contains("slash") || user_string.contains("Slash")))
+    if (user_string.contains("slash") || user_string.contains("Slash"))
         tl = "slash";
 
     QList<int> show_ids = room->showDrawPile(source, 2 + source->getLostHp(), "dev_lvedong", false);
     QList<int> disable_ids, enable_ids;
     foreach (int id, show_ids) {
         const Card *card = Sanguosha->getCard(id);
-        if (card->sameNameWith(tl)) {
+        if (card->sameNameWith(tl))
             enable_ids << id;
-            continue;
-        }
-        if (tl == "slash" && card->getSuit() == Card::Diamond) {
+        else if (tl == "slash" && card->getSuit() == Card::Diamond)
             enable_ids << id;
-            continue;
-        }
-        if (tl == "analeptic" && card->getSuit() == Card::Spade) {
+        else if (tl == "analeptic" && card->getSuit() == Card::Spade)
             enable_ids << id;
-            continue;
-        }
-        if (tl == "jink" && card->getSuit() == Card::Club) {
+        else if (tl == "jink" && card->getSuit() == Card::Club)
             enable_ids << id;
-            continue;
-        }
-        disable_ids << id;
+        else
+			disable_ids << id;
     }
 
     if (enable_ids.isEmpty()) {
@@ -271,8 +283,7 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
     room->clearAG();
 
     const Card *card = Sanguosha->getCard(id);
-    if (card->sameNameWith(tl))
-        return card;
+    if (card->sameNameWith(tl)) return card;
 
     if (tl == "slash" && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         QStringList tl_list = Sanguosha->getSlashNames();
@@ -283,10 +294,10 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
         tl = room->askForChoice(source, "dev_lvedong_slash", tl_list.join("+"));
     }
 
-    Card *new_card = Sanguosha->cloneCard(tl, Card::SuitToBeDecided, -1);
-    new_card->addSubcard(id);
+    Card *new_card = Sanguosha->cloneCard(tl);
     new_card->setSkillName("_dev_lvedong");
-	  new_card->deleteLater();
+    new_card->addSubcard(id);
+	new_card->deleteLater();
 
     return new_card;
 }
@@ -364,10 +375,10 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
         tl = room->askForChoice(source, "dev_lvedong_slash", tl_list.join("+"));
     }
 
-    Card *new_card = Sanguosha->cloneCard(tl, Card::SuitToBeDecided, -1);
-    new_card->addSubcard(id);
+    Card *new_card = Sanguosha->cloneCard(tl);
     new_card->setSkillName("_dev_lvedong");
-	  new_card->deleteLater();
+    new_card->addSubcard(id);
+	new_card->deleteLater();
 
     return new_card;
 }
@@ -390,34 +401,20 @@ public:
         if (player->hasFlag("Global_DevLvedongFailed")) return false;
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
 
-        bool basic = false;
-        QStringList patterns = pattern.split("+");
-        foreach (QString name, patterns) {
-            name = name.toLower();
+        foreach (QString name, pattern.split("+")) {
             Card *card = Sanguosha->cloneCard(name);
             if (!card) continue;
             card->deleteLater();
             if (card->isKindOf("BasicCard"))
-                basic = true;
+                return true;
         }
-        if (!basic) {
-            patterns = pattern.split(",");
-            foreach (QString name, patterns) {
-                name = name.toLower();
-                Card *card = Sanguosha->cloneCard(name);
-                if (!card) continue;
-                card->deleteLater();
-                if (card->isKindOf("BasicCard"))
-                    basic = true;
-            }
-        }
-        return basic;
+        return false;
     }
 
     const Card *viewAs() const
     {
-        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE ||
-                Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
+			|| Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
             DevLvedongCard *card = new DevLvedongCard;
             card->setUserString(Sanguosha->getCurrentCardUsePattern());
             return card;
@@ -428,9 +425,8 @@ public:
             DevLvedongCard *card = new DevLvedongCard;
             card->setUserString(c->objectName());
             return card;
-        } else
-            return NULL;
-        return NULL;
+        }
+		return NULL;
     }
 
     QDialog *getDialog() const
@@ -452,7 +448,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash")) return false;
         foreach (ServerPlayer *p, use.to) {
-            if (p->isDead()) continue;
+            if (p->isDead()) break;
             if (!player->askForSkillInvoke(this, p)) continue;
             room->broadcastSkillInvoke(this);
             if (room->askForDiscard(p, objectName(), 1, 1, true, false, "@dev_caiyi-discard", "Slash")) continue;

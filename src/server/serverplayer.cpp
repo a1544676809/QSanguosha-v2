@@ -100,8 +100,6 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 
 void ServerPlayer::peiyin(const Skill *skill, int type)
 {
-    Q_ASSERT(skill != NULL);
-    if (!skill) return;
     room->broadcastSkillInvoke(skill, type, this);
 }
 
@@ -112,7 +110,9 @@ void ServerPlayer::peiyin(const QString &skillName, int type)
 
 int ServerPlayer::getRandomHandCardId() const
 {
-    return getRandomHandCard()->getEffectiveId();
+    const Card * c = getRandomHandCard();
+	if (c) return c->getEffectiveId();
+	return -1;
 }
 
 const Card *ServerPlayer::getRandomHandCard() const
@@ -622,17 +622,15 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     QVariant data = QVariant::fromValue(pindian_struct);
     thread->trigger(AskforPindianCard, room, this, data);
     pindian_struct = data.value<PindianStruct *>();
-    //card1 = new_star->from_card;
-    //const Card *card2 = new_star->to_card;
 
     if (!pindian_struct->from_card && !pindian_struct->to_card) {
         QList<const Card *> cards = room->askForPindianRace(this, target, reason);
         pindian_struct->from_card = cards.first();
         pindian_struct->to_card = cards.last();
     } else if (!pindian_struct->to_card)
-        pindian_struct->to_card = room->askForPindian(target, this, target, reason);
+        pindian_struct->to_card = room->askForPindian(target, this, reason);
     else if (!pindian_struct->from_card)
-        pindian_struct->from_card = room->askForPindian(this, this, target, reason);
+        pindian_struct->from_card = room->askForPindian(this, this, reason);
 
     if (!pindian_struct->from_card || !pindian_struct->to_card) return NULL;
 
@@ -640,23 +638,24 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     pindian_struct->to_number = pindian_struct->to_card->getNumber();
 
     QList<CardsMoveStruct> moves;
-    CardsMoveStruct move_table_1;
-    move_table_1.card_ids << pindian_struct->from_card->getEffectiveId();
-    move_table_1.from = room->getCardOwner(pindian_struct->from_card->getEffectiveId());
-    move_table_1.to = NULL;
-    move_table_1.to_place = Player::PlaceTable;
-    move_table_1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-        pindian_struct->to->objectName(), pindian_struct->reason, QString());
+    CardsMoveStruct move1;
+    move1.card_ids << pindian_struct->from_card->getEffectiveId();
+    move1.from = room->getCardOwner(pindian_struct->from_card->getEffectiveId());
+    move1.to = NULL;
+    move1.to_place = Player::PlaceTable;
+    move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
+        pindian_struct->to->objectName(), reason, QString());
 
-    CardsMoveStruct move_table_2;
-    move_table_2.card_ids << pindian_struct->to_card->getEffectiveId();
-    move_table_2.from = room->getCardOwner(pindian_struct->to_card->getEffectiveId());
-    move_table_2.to = NULL;
-    move_table_2.to_place = Player::PlaceTable;
-    move_table_2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName());
+    CardsMoveStruct move2;
+    move2.card_ids << pindian_struct->to_card->getEffectiveId();
+    move2.from = room->getCardOwner(pindian_struct->to_card->getEffectiveId());
+    move2.to = NULL;
+    move2.to_place = Player::PlaceTable;
+    move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
+		reason, QString());
 
-    moves.append(move_table_1);
-    moves.append(move_table_2);
+    moves.append(move1);
+    moves.append(move2);
     room->moveCardsAtomic(moves, true);
 
     log.type = "$PindianResult";
@@ -683,7 +682,8 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     room->sendLog(log);
 
     JsonArray arg;
-    arg << S_GAME_EVENT_REVEAL_PINDIAN << objectName() << pindian_struct->from_card->getEffectiveId() << target->objectName() << pindian_struct->to_card->getEffectiveId() << pindian_struct->success << reason;
+    arg << S_GAME_EVENT_REVEAL_PINDIAN << objectName() << pindian_struct->from_card->getEffectiveId()
+		<< target->objectName() << pindian_struct->to_card->getEffectiveId() << pindian_struct->success << reason;
     room->doBroadcastNotify(S_COMMAND_LOG_EVENT, arg);
 
     data = QVariant::fromValue(pindian_struct);
@@ -691,36 +691,34 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 
     moves.clear();
     if (room->getCardPlace(pindian_struct->from_card->getEffectiveId()) == Player::PlaceTable) {
-        CardsMoveStruct move_discard_1;
-        move_discard_1.card_ids << pindian_struct->from_card->getEffectiveId();
-        move_discard_1.from = pindian_struct->from;
-        move_discard_1.to = NULL;
-        move_discard_1.to_place = Player::DiscardPile;
-        move_discard_1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-            pindian_struct->to->objectName(), pindian_struct->reason, QString());
-        moves.append(move_discard_1);
+        CardsMoveStruct move1;
+        move1.card_ids << pindian_struct->from_card->getEffectiveId();
+        move1.from = pindian_struct->from;
+        move1.to = NULL;
+        move1.to_place = Player::DiscardPile;
+        move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
+            pindian_struct->to->objectName(), reason, QString());
+        moves.append(move1);
     }
 
     if (room->getCardPlace(pindian_struct->to_card->getEffectiveId()) == Player::PlaceTable) {
         if (pindian_struct->to_card->getEffectiveId() != pindian_struct->from_card->getEffectiveId()) {
-            CardsMoveStruct move_discard_2;
-            move_discard_2.card_ids << pindian_struct->to_card->getEffectiveId();
-            move_discard_2.from = pindian_struct->to;
-            move_discard_2.to = NULL;
-            move_discard_2.to_place = Player::DiscardPile;
-            move_discard_2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName());
-            moves.append(move_discard_2);
+            CardsMoveStruct move2;
+            move2.card_ids << pindian_struct->to_card->getEffectiveId();
+            move2.from = pindian_struct->to;
+            move2.to = NULL;
+            move2.to_place = Player::DiscardPile;
+            move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
+				reason, QString());
+            moves.append(move2);
         }
     }
     if (!moves.isEmpty())
         room->moveCardsAtomic(moves, true);
 
     QVariant decisionData = QVariant::fromValue(QString("pindian:%1:%2:%3:%4:%5")
-        .arg(reason)
-        .arg(objectName())
-        .arg(pindian_struct->from_card->getEffectiveId())
-        .arg(target->objectName())
-        .arg(pindian_struct->to_card->getEffectiveId()));
+        .arg(reason).arg(objectName()).arg(pindian_struct->from_card->getEffectiveId())
+        .arg(target->objectName()).arg(pindian_struct->to_card->getEffectiveId()));
     thread->trigger(ChoiceMade, room, this, decisionData);
 
     return pindian_struct;
@@ -962,12 +960,11 @@ void ServerPlayer::loseHujia(int n)
 {
     if (getHujia() == 0 || n <= 0) return;
 
-    int num = n;
+    QVariant data = n;
     RoomThread *thread = room->getThread();
-    QVariant data = num;
     if (thread->trigger(LoseHujia, room, this, data)) return;
 
-    num = data.toInt();
+    int num = data.toInt();
     if (num <= 0) return;
 
     int value = getHujia() - num;
@@ -1162,8 +1159,7 @@ QString ServerPlayer::getIp() const
 {
     if (socket)
         return socket->peerAddress();
-    else
-        return QString();
+    return QString();
 }
 
 void ServerPlayer::introduceTo(ServerPlayer *player)
@@ -1297,9 +1293,8 @@ void ServerPlayer::marshal(ServerPlayer *player) const
     }
 
     foreach (const Skill *skill, getVisibleSkillList(true)) {
-        QString skill_name = skill->objectName();
         JsonArray args1;
-        args1 << S_GAME_EVENT_ACQUIRE_SKILL << objectName() << skill_name;
+        args1 << S_GAME_EVENT_ACQUIRE_SKILL << objectName() << skill->objectName();
         room->doNotify(player, S_COMMAND_LOG_EVENT, args1);
     }
 
@@ -1455,10 +1450,8 @@ void ServerPlayer::gainAnExtraTurn()
                     game_rule = qobject_cast<const GameRule *>(Sanguosha->getTriggerSkill("hulaopass_mode"));
                 else
                     game_rule = qobject_cast<const GameRule *>(Sanguosha->getTriggerSkill("game_rule"));
-                if (game_rule) {
-                    QVariant v;
-                    game_rule->trigger(EventPhaseEnd, room, this, v);
-                }
+                if (game_rule)
+                    game_rule->trigger(EventPhaseEnd, room, this);
                 changePhase(getPhase(), Player::NotActive);
             }
             room->setCurrent(current);
@@ -1668,11 +1661,10 @@ void ServerPlayer::obtainJudgeArea()
 
 ServerPlayer *ServerPlayer::getSaver() const
 {
-    QStringList list = this->property("My_Dying_Saver").toStringList();
+    QStringList list = property("My_Dying_Saver").toStringList();
     if (list.isEmpty()) return NULL;
-    QString name = list.first();
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-        if (p->objectName() == name)
+        if (p->objectName() == list.first())
             return p;
     }
     return NULL;
@@ -1724,7 +1716,7 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
 
 bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)
 {
-    if (!card || !card->isAvailable(this)) return false;
+    if (!card->isAvailable(this)) return false;
     QList<ServerPlayer *> new_players = players;
     if (new_players.isEmpty()) new_players = room->getAlivePlayers();
 
@@ -1764,9 +1756,9 @@ void ServerPlayer::endPlayPhase(bool sendLog)
 
 void ServerPlayer::breakYinniState()
 {
-    if (property("yinni_general").toString().isEmpty() && property("yinni_general2").toString().isEmpty()) return;
     QString generalname = property("yinni_general").toString();
     QString general2name = property("yinni_general2").toString();
+    if (generalname.isEmpty() && general2name.isEmpty()) return;
     room->setPlayerProperty(this, "yinni_general", QString());
     room->setPlayerProperty(this, "yinni_general2", QString());
 

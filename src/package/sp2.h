@@ -108,29 +108,6 @@ public:
     void onUse(Room *, CardUseStruct &) const;
 };
 
-class ZhiyiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ZhiyiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
-class SecondZhiyiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SecondZhiyiCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
 class PingcaiCard : public SkillCard
 {
     Q_OBJECT

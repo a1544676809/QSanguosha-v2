@@ -371,8 +371,7 @@ QString Player::getGeneralName() const
 {
     if (general)
         return general->objectName();
-    else
-        return QString();
+    return QString();
 }
 
 void Player::setGeneral2Name(const QString &general_name)
@@ -389,8 +388,7 @@ QString Player::getGeneral2Name() const
 {
     if (general2)
         return general2->objectName();
-    else
-        return QString();
+    return QString();
 }
 
 const General *Player::getGeneral2() const
@@ -443,8 +441,8 @@ const General *Player::getAvatarGeneral() const
         return general;
 
     QString general_name = property("avatar").toString();
-    if (general_name.isEmpty())
-        return NULL;
+    if (general_name.isNull()) return NULL;
+
     return Sanguosha->getGeneral(general_name);
 }
 
@@ -478,8 +476,7 @@ bool Player::hasSkill(const Skill *skill, bool include_lose) const
 
 bool Player::hasSkills(const QString &skill_name, bool include_lose) const
 {
-    foreach(QString skill, skill_name.split("|"))
-    {
+    foreach(QString skill, skill_name.split("|")){
         bool checkpoint = true;
         foreach (QString sk, skill.split("+")) {
             if (!hasSkill(sk, include_lose)) {
@@ -527,17 +524,15 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
     if (acquired_skills.contains(skill_name))
         return true;
 
-    QString mode = ServerInfo.GameMode;
-    if (mode == "06_3v3" || mode == "06_XMode" || mode == "02_1v1" || mode == "03_1v2" || Config.value("WithoutLordskill", false).toBool())
+    if (ServerInfo.EnableHegemony
+	|| ServerInfo.GameMode == "06_3v3"
+	|| ServerInfo.GameMode == "06_XMode"
+	|| ServerInfo.GameMode == "02_1v1"
+	|| ServerInfo.GameMode == "03_1v2"
+	|| Config.value("WithoutLordskill", false).toBool())
         return false;
 
-    if (ServerInfo.EnableHegemony)
-        return false;
-
-    if (isLord())
-        return skills.contains(skill_name);
-
-    return false;
+    return isLord() && skills.contains(skill_name);
 }
 
 bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
@@ -949,8 +944,7 @@ void Player::setFaceUp(bool face_up)
 int Player::getMaxCards() const
 {
     int origin = Sanguosha->correctMaxCards(this, true);
-    if (origin < 0)
-        origin = qMax(hp, 0);
+    if (origin < 0) origin = qMax(hp, 0);
     int rule = 0, total = 0, extra = 0;
     if (Config.MaxHpScheme == 3 && general2) {
         total = general->getMaxHp() + general2->getMaxHp();
@@ -1143,9 +1137,8 @@ bool Player::canSlash(const Player *other, bool distance_limit, int rangefix, co
 int Player::getCardCount(bool include_equip, bool include_judging) const
 {
     int count = getHandcardNum();
-    if (include_equip) {
+    if (include_equip)
         count += getEquips().length();
-    }
     if (include_judging)
         count += judging_area.length();
     return count;
@@ -1563,7 +1556,6 @@ void Player::loseAttachLordSkill(const QString &skill_name )
                 remove = false;
                 break;
             }
-
         }
         if (p->getGeneral2()) {
             const General* general2 = p->getGeneral2();
@@ -1583,9 +1575,7 @@ void Player::loseAttachLordSkill(const QString &skill_name )
         }
     }
     if (remove)
-    {
         loseSkill(skill_name);
-    }
 }
 
 bool Player::hasEquipArea(int i) const
@@ -1799,14 +1789,14 @@ bool Player::isJieGeneral() const
     if (getGeneralName().startsWith("second_ol_") || getGeneral2Name().startsWith("second_ol_"))
         return true;
     if (getGeneralName().startsWith("mobile_") || getGeneral2Name().startsWith("mobile_"))
-        return true;
+        return true;/*
 
     QString translate, translate2;
     if (translate.startsWith("界") || translate2.startsWith("界")) return true;
     if (translate.startsWith("OL界") || translate2.startsWith("OL界")) return true;
     if (translate.startsWith("手杀界") || translate2.startsWith("手杀界")) return true;
     if ((translate.startsWith("界") && translate.endsWith("-手杀")) ||
-            (translate2.startsWith("界") && translate2.endsWith("-手杀"))) return true;
+            (translate2.startsWith("界") && translate2.endsWith("-手杀"))) return true;*/
 
     return false;
 }
