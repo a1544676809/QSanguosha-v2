@@ -16,7 +16,7 @@ class HappyRule : public TriggerSkill
 public:
     HappyRule() : TriggerSkill("happy_rule")
     {
-        events << DrawNCards << DrawInitialCards;
+        events << DrawNCards;
         frequency = Compulsory;
         global = true;
     }
@@ -26,17 +26,19 @@ public:
         return 10;
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (room->getMode() != "04_2v2") return false;
-        if (event == DrawNCards) {
+        if (room->getMode() != "04_2v2" || player != room->getPlayers().last()) return false;
+		DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason=="draw_phase"){
             if (player->getMark("Global_TurnCount2") != 1) return false;
-            if (player != room->getPlayers().first()) return false;
-            data = data.toInt() - 1;
-        } else if (event == DrawInitialCards) {
-            if (player != room->getPlayers().last()) return false;
-            data = data.toInt() + 1;
-        }
+			draw.num--;
+			data = QVariant::fromValue(draw);
+		}else if(draw.reason=="InitialHandCards"){
+			draw.num++;
+			data = QVariant::fromValue(draw);
+		}
+		
         return false;
     }
 };

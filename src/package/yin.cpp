@@ -161,24 +161,7 @@ class Huaiju : public TriggerSkill
 public:
     Huaiju() : TriggerSkill("huaiju")
     {
-        events << GameStart;
-        frequency = Compulsory;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        player->gainMark("&orange", 3);
-        return false;
-    }
-};
-
-class HuaijuEffect : public TriggerSkill
-{
-public:
-    HuaijuEffect() : TriggerSkill("#huaijueffect")
-    {
-        events << DamageInflicted << DrawNCards;
+        events << GameStart << DamageInflicted << DrawNCards;
         frequency = Compulsory;
     }
 
@@ -187,38 +170,45 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getMark("&orange") <= 0) return false;
-        QList<ServerPlayer *> lujis = room->findPlayersBySkillName(objectName());
-        if (lujis.isEmpty()) return false;
-        if (triggerEvent == DamageInflicted) {
-            DamageStruct damage = data.value<DamageStruct>();
-            foreach (ServerPlayer *p, lujis) {
-                room->notifySkillInvoked(p, "huaiju");
-                room->broadcastSkillInvoke("huaiju");
-            }
-            player->loseMark("&orange");
-            LogMessage log;
-            log.type = "#HuaijuPrevent";
-            log.from = player;
-            log.arg = "huaiju";
-            log.arg2 = QString::number(damage.damage);
-            room->sendLog(log);
-            return true;
-        } else {
-            foreach (ServerPlayer *p, lujis) {
-                room->notifySkillInvoked(p, "huaiju");
-                room->broadcastSkillInvoke("huaiju");
-            }
-            LogMessage log;
-            log.type = "#HuaijuDraw";
-            log.from = player;
-            log.arg = "huaiju";
-            log.arg2 = QString::number(lujis.length());
-            room->sendLog(log);
-            data.setValue(data.toInt() + lujis.length());
-        }
+        if(event==GameStart){
+			if(player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+				player->gainMark("&orange", 3);
+			}
+		}else if(player->getMark("&orange")>0){
+			if (event == DamageInflicted) {
+				DamageStruct damage = data.value<DamageStruct>();
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					room->notifySkillInvoked(p, objectName());
+					room->broadcastSkillInvoke(objectName());
+					player->loseMark("&orange");
+					LogMessage log;
+					log.type = "#HuaijuPrevent";
+					log.from = player;
+					log.arg = objectName();
+					log.arg2 = QString::number(damage.damage);
+					room->sendLog(log);
+					return true;
+				}
+			} else {
+				DrawStruct draw = data.value<DrawStruct>();
+				if (draw.reason!="draw_phase") return false;
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					room->notifySkillInvoked(p, objectName());
+					room->broadcastSkillInvoke(objectName());
+					LogMessage log;
+					log.type = "#HuaijuDraw";
+					log.from = player;
+					log.arg = objectName();
+					log.arg2 = "1";
+					room->sendLog(log);
+					draw.num++;
+					data = QVariant::fromValue(draw);
+				}
+			}
+		}
         return false;
     }
 };
@@ -242,14 +232,12 @@ public:
         DeathStruct death = data.value<DeathStruct>();
         if (death.who != player) return false;
         QList<ServerPlayer *> players;
-        if (player->getMark("&orange") > 0) players << player;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->getMark("&orange") > 0)
                 players << p;
         }
         if (players.isEmpty()) return false;
         room->sendCompulsoryTriggerLog(player, "huaiju", true, true);
-        room->sortByActionOrder(players);
         foreach (ServerPlayer *p, players) {
             if (p->getMark("&orange") > 0)
                 p->loseAllMarks("&orange");
@@ -949,18 +937,16 @@ class Cunmu : public TriggerSkill
 public:
     Cunmu() : TriggerSkill("cunmu")
     {
-        events << BeforeCardsMove;
+        events << DrawNCards;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if(move.top_draw_card&&move.to==player&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW&&move.reason.m_skillName!="InitialHandCards"){
+		DrawStruct draw = data.value<DrawStruct>();
+        if(draw.reason!="InitialHandCards"){
 			room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-			room->returnToTopDrawPile(move.card_ids);
-			move.card_ids = room->getNCards(move.card_ids.length(), false, false);
-			move.top_draw_card = false;
-			data = QVariant::fromValue(move);
+			draw.top = false;
+			data = QVariant::fromValue(draw);
 		}
         return false;
     }
@@ -1506,11 +1492,9 @@ YinPackage::YinPackage()
 
     General *luji = new General(this, "luji", "wu", 3);
     luji->addSkill(new Huaiju);
-    luji->addSkill(new HuaijuEffect);
     luji->addSkill(new HuaijuDeath);
     luji->addSkill(new Weili);
     luji->addSkill(new Zhenglun);
-    related_skills.insertMulti("huaiju", "#huaijueffect");
     related_skills.insertMulti("huaiju", "#huaijudeath");
 
     General *sunliang = new General(this, "sunliang$", "wu", 3);

@@ -764,8 +764,7 @@ public:
 
     int getPriority(TriggerEvent triggerEvent) const
     {
-        if (triggerEvent == PreCardUsed)
-            return 5;
+        if (triggerEvent == PreCardUsed) return 5;
         return TriggerSkill::getPriority(triggerEvent);
     }
 

@@ -228,22 +228,12 @@ public:
             room->setTag("Guixin2Modify", QVariant::fromValue(to_modify));
             QStringList kingdomList = Sanguosha->getKingdoms();
             kingdomList.removeOne("god");
+            kingdomList.removeOne(to_modify->getKingdom());
+            room->broadcastSkillInvoke(objectName(), index++);
             QString kingdom = room->askForChoice(weiwudi, objectName(), kingdomList.join("+"));
-            room->removeTag("Guixin2Modify");
-            QString old_kingdom = to_modify->getKingdom();
-            room->setPlayerProperty(to_modify, "kingdom", kingdom);
-
-            room->broadcastSkillInvoke(objectName(), index);
-
-            LogMessage log;
-            log.type = "#ChangeKingdom";
-            log.from = weiwudi;
-            log.to << to_modify;
-            log.arg = old_kingdom;
-            log.arg2 = kingdom;
-            room->sendLog(log);
+            room->changeKingdom(to_modify,kingdom);
         } else if (choice == "obtain") {
-            room->broadcastSkillInvoke(objectName(), index + 2);
+            room->broadcastSkillInvoke(objectName(), index+3);
             QStringList lords = Sanguosha->getLords();
             foreach (ServerPlayer *player, room->getAlivePlayers()) {
                 QString name = player->getGeneralName();

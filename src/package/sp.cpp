@@ -161,8 +161,11 @@ int Yongsi::getKingdoms(ServerPlayer *yuanshu) const
 bool Yongsi::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *yuanshu, QVariant &data) const
 {
     if (triggerEvent == DrawNCards) {
-        int x = getKingdoms(yuanshu);
-        data = data.toInt() + x;
+        DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason!="draw_phase") return false;
+		int x = getKingdoms(yuanshu);
+        draw.num += x;
+		data = QVariant::fromValue(draw);
 
         Room *room = yuanshu->getRoom();
         LogMessage log;
@@ -199,21 +202,15 @@ public:
 
     static QList<const ViewAsSkill *> getLordViewAsSkills(const Player *player)
     {
-        const Player *lord = NULL;
+        QList<const ViewAsSkill *> vs_skills;
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->isLord()) {
-                lord = p;
-                break;
-            }
-        }
-        if (!lord) return QList<const ViewAsSkill *>();
-
-        QList<const ViewAsSkill *> vs_skills;
-        foreach (const Skill *skill, lord->getVisibleSkillList()) {
-            if (skill->isLordSkill() && player->hasLordSkill(skill->objectName())) {
-                const ViewAsSkill *vs = ViewAsSkill::parseViewAsSkill(skill);
-                if (vs)
-                    vs_skills << vs;
+				foreach (const Skill *skill, p->getVisibleSkillList()) {
+					if (skill->isLordSkill() && player->hasLordSkill(skill->objectName())) {
+						const ViewAsSkill *vs = ViewAsSkill::parseViewAsSkill(skill);
+						if (vs) vs_skills << vs;
+					}
+				}
             }
         }
         return vs_skills;
@@ -221,8 +218,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        QList<const ViewAsSkill *> vs_skills = getLordViewAsSkills(player);
-        foreach (const ViewAsSkill *skill, vs_skills) {
+        foreach (const ViewAsSkill *skill, getLordViewAsSkills(player)) {
             if (skill->isEnabledAtPlay(player))
                 return true;
         }
@@ -231,8 +227,7 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        QList<const ViewAsSkill *> vs_skills = getLordViewAsSkills(player);
-        foreach (const ViewAsSkill *skill, vs_skills) {
+        foreach (const ViewAsSkill *skill, getLordViewAsSkills(player)) {
             if (skill->isEnabledAtResponse(player, pattern))
                 return true;
         }
@@ -241,8 +236,7 @@ public:
 
     bool isEnabledAtNullification(const ServerPlayer *player) const
     {
-        QList<const ViewAsSkill *> vs_skills = getLordViewAsSkills(player);
-        foreach (const ViewAsSkill *skill, vs_skills) {
+        foreach (const ViewAsSkill *skill, getLordViewAsSkills(player)) {
             if (skill->isEnabledAtNullification(player))
                 return true;
         }

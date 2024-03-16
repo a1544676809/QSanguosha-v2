@@ -2078,7 +2078,8 @@ public:
             room->sendCompulsoryTriggerLog(player, this);
             player->gainMark("&fzzhong");
         } else if (event == DrawNCards) {
-            if (player->getMark("&fzzhong") < 1) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason!="draw_phase"||player->getMark("&fzzhong") < 1) return false;
             LogMessage log;
             log.type = "#ZhenguEffect";
             log.from = player;
@@ -2086,7 +2087,8 @@ public:
             room->sendLog(log);
             room->notifySkillInvoked(player, "fuzhong");
             room->broadcastSkillInvoke("fuzhong");
-            data = data.toInt() + 1;
+			draw.num++;
+			data = QVariant::fromValue(draw);
         } else {
             if (player->getPhase() != Player::Finish) return false;
             if (player->getMark("&fzzhong") < 4) return false;

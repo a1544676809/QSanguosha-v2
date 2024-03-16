@@ -484,16 +484,18 @@ bool PhaseChangeSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, Q
 DrawCardsSkill::DrawCardsSkill(const QString &name, bool is_initial)
     : TriggerSkill(name), is_initial(is_initial)
 {
-    if (is_initial)
-        events << DrawInitialCards;
-    else
-        events << DrawNCards;
+    events << DrawNCards;
 }
 
 bool DrawCardsSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
 {
-    int n = data.toInt();
-    data = getDrawNum(player, n);
+    DrawStruct draw = data.value<DrawStruct>();
+	if(is_initial){
+		if(draw.reason!="InitialHandCards") return false;
+	}else
+		if(draw.reason!="draw_phase") return false;
+    draw.num = getDrawNum(player, draw.num);
+	data = QVariant::fromValue(draw);
     return false;
 }
 

@@ -21,8 +21,7 @@ public:
 
     int getPriority(TriggerEvent event) const
     {
-        if (event == DrawNCards)
-            return 1;
+        if (event == DrawNCards) return 1;
         return TriggerSkill::getPriority(event);
     }
 
@@ -39,25 +38,24 @@ public:
             player->gainMark("&jxjjue", damage);
         } else {
             if (player->getMark("&jxjjue") <= 0) return false;
-            QList<ServerPlayer *> targets;
+            DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason!="draw_phase") return false;
+			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getOtherPlayers(player))
                 if (p->getHandcardNum() >= player->getHandcardNum())
                     targets << p;
-            int num = qMin(targets.length(), data.toInt());
+            int num = qMin(targets.length(), draw.num);
             foreach(ServerPlayer *p, room->getOtherPlayers(player))
                 p->setFlags("-TuxiTarget");
 
             if (num > 0) {
                 room->setPlayerMark(player, "tuxi", num);
-                int count = 0;
                 if (room->askForUseCard(player, "@@tuxi", "@tuxi-card:::" + QString::number(num))) {
-                    player->loseMark("&jxjjue");
                     foreach(ServerPlayer *p, room->getOtherPlayers(player))
-                        if (p->hasFlag("TuxiTarget")) count++;
-                } else {
-                    room->setPlayerMark(player, "tuxi", 0);
+                        if (p->hasFlag("TuxiTarget")) draw.num--;
+					data = QVariant::fromValue(draw);
+                    player->loseMark("&jxjjue");
                 }
-                data = data.toInt() - count;
             }
         }
         return false;
@@ -77,7 +75,7 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
@@ -99,7 +97,8 @@ public:
                 }
             }
         } else {
-            if (player->getMark("tuxi") == 0) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason!="draw_phase"||player->getMark("tuxi")<1) return false;
             room->setPlayerMark(player, "tuxi", 0);
 
             QList<ServerPlayer *> targets;
@@ -110,8 +109,7 @@ public:
                 }
             }
             foreach (ServerPlayer *p, targets) {
-                if (!player->isAlive())
-                    break;
+                if (!player->isAlive()) break;
                 if (p->isAlive() && !p->isKongcheng()) {
                     int card_id = room->askForCardChosen(player, p, "h", "tuxi");
 

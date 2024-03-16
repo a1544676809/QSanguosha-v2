@@ -57,7 +57,7 @@ void ServerPlayer::setOnsoleOwner(ServerPlayer *onsole_owner)
 
 ServerPlayer *ServerPlayer::getOnsoleOwner() const
 {
-    return onsole_owner;
+	return onsole_owner;
 }
 
 void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
@@ -76,16 +76,12 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 
         if ((index == -1 && skill->getSources().isEmpty()) || index == -2) {
             skill_name = card->getCommonEffectName();
-			if (skill_name.isNull())
-                broadcastSkillInvoke(card->objectName());
-            else
-                room->broadcastSkillInvoke(skill_name, "common");
+			if (skill_name.isNull()) broadcastSkillInvoke(card->objectName());
+            else room->broadcastSkillInvoke(skill_name, "common");
         } else {
             ServerPlayer *player = room->findChild<ServerPlayer *>(objectName());
-            if (player)
-                room->broadcastSkillInvoke(skill_name, index, player);
-            else
-                room->broadcastSkillInvoke(skill_name, index);
+            if (player) room->broadcastSkillInvoke(skill_name, index, player);
+            else room->broadcastSkillInvoke(skill_name, index);
         }
     } else {
 		QString common = card->getCommonEffectName();

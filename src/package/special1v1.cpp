@@ -23,26 +23,21 @@ public:
     int getDrawNum(ServerPlayer *zhangliao, int n) const
     {
         Room *room = zhangliao->getRoom();
-        bool can_invoke = false;
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
             if (p->getHandcardNum() > zhangliao->getHandcardNum())
                 targets << p;
         }
-        if (!targets.isEmpty())
-            can_invoke = true;
 
-        if (can_invoke) {
+        if (!targets.isEmpty()) {
             ServerPlayer *target = room->askForPlayerChosen(zhangliao, targets, objectName(), "koftuxi-invoke", true, true);
             if (target) {
                 target->setFlags("KOFTuxiTarget");
                 zhangliao->setFlags("koftuxi");
-                return n - 1;
-            } else {
-                return n;
+                n--;
             }
-        } else
-            return n;
+        }
+		return n;
     }
 };
 
@@ -59,26 +54,21 @@ public:
         return player != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
     {
-        if (!zhangliao->hasFlag("koftuxi")) return false;
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase"||!zhangliao->hasFlag("koftuxi")) return false;
         zhangliao->setFlags("-koftuxi");
 
-        ServerPlayer *target = NULL;
         foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
             if (p->hasFlag("KOFTuxiTarget")) {
                 p->setFlags("-KOFTuxiTarget");
-                target = p;
-                break;
+				int card_id = room->askForCardChosen(zhangliao, p, "h", "koftuxi");
+				room->broadcastSkillInvoke("nostuxi");
+				CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
+				room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
             }
         }
-        if (!target) return false;
-
-        int card_id = room->askForCardChosen(zhangliao, target, "h", "koftuxi");
-        room->broadcastSkillInvoke("nostuxi");
-        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
-        room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
-
         return false;
     }
 };
@@ -377,7 +367,7 @@ public:
 
         LogMessage log;
         log.from = player;
-        log.type = "$Install";
+        log.type = "#Install";
         log.card_str = IntList2StringList(equip_list).join("+");
         room->sendLog(log);
 
@@ -950,14 +940,16 @@ class Cuorui : public TriggerSkill
 public:
     Cuorui() : TriggerSkill("cuorui")
     {
-        events << DrawInitialCards << EventPhaseChanging;
+        events << DrawNCards << EventPhaseChanging;
         frequency = Compulsory;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == DrawInitialCards) {
-            int n = 3;
+        if (triggerEvent == DrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards") return false;
+			int n = 3;
             if (room->getMode() == "02_1v1") {
                 n = player->tag["1v1Arrange"].toStringList().length();
                 if (Config.value("1v1/Rule", "2013").toString() != "2013")
@@ -965,11 +957,11 @@ public:
                 int origin = (Config.value("1v1/Rule", "2013").toString() == "Classical") ? 4 : player->getMaxHp();
                 n += (2 - origin);
             }
-
             room->broadcastSkillInvoke("cuorui");
             room->sendCompulsoryTriggerLog(player, "cuorui");
 
-            data = data.toInt() + n;
+            draw.num += n;
+			data = QVariant::fromValue(draw);
         } else if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::Judge && player->getMark("CuoruiSkipJudge") == 0) {

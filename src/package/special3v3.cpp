@@ -66,9 +66,9 @@ public:
         if (invoke) {
             room->broadcastSkillInvoke(objectName());
             zhugejin->setFlags("hongyuan");
-            return n - 1;
-        } else
-            return n;
+            n--;
+        }
+		return n;
     }
 };
 
@@ -85,10 +85,10 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!player->hasFlag("hongyuan"))
-            return false;
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase"||!player->hasFlag("hongyuan")) return false;
         player->setFlags("-hongyuan");
 
         QList<ServerPlayer *> targets;

@@ -108,6 +108,7 @@ public:
     void gainMaxHp(ServerPlayer *player, int gain = 1, const QString &reason = QString());
     bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const QString &reason = QString());
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
+    void changeKingdom(ServerPlayer *player, const QString &kingdom);
     ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
     bool cardEffect(CardEffectStruct &effect);
@@ -365,7 +366,7 @@ public:
     const Card *askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
         bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = ".",
         const QString &skill_name = QString());
-    const Card *askForExchange(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
+    const Card *askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
         bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = ".");
     const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool useNullified(const Card *use_card);

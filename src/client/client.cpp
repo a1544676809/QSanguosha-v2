@@ -417,10 +417,10 @@ void Client::getCards(const QVariant &arg)
         if (move.to_place == Player::PlaceSpecial)
             ((ClientPlayer *)move.to)->changePile(move.to_pile_name, true, move.card_ids);
         else {
-            foreach(int card_id, move.card_ids)
-                _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 			if(move.to_place == Player::PlaceHand)
 				((ClientPlayer *)move.to)->addHandIds(args[i].value<JsonArray>());
+            foreach(int card_id, move.card_ids)
+                _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
         }
         moves.append(move);
     }

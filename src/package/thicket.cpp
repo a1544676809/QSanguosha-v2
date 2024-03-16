@@ -485,11 +485,9 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        if (to_select->isEquipped())
-            return false;
+        if (to_select->isEquipped()) return false;
 
-        int length = Self->getHandcardNum() / 2;
-        return selected.length() < length;
+        return selected.length() < Self->getHandcardNum() / 2;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
@@ -511,25 +509,24 @@ public:
         events << AfterDrawNCards;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *lusu, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *lusu, QVariant &data) const
     {
-        if (lusu->hasFlag("haoshi")) {
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason=="draw_phase"&&lusu->hasFlag("haoshi")) {
             lusu->setFlags("-haoshi");
 
             if (lusu->getHandcardNum() <= 5)
                 return false;
 
-            QList<ServerPlayer *> other_players = room->getOtherPlayers(lusu);
             int least = 1000;
-            foreach(ServerPlayer *player, other_players)
+            foreach(ServerPlayer *player, room->getOtherPlayers(lusu))
                 least = qMin(player->getHandcardNum(), least);
             room->setPlayerMark(lusu, "haoshi", least);
-            bool used = room->askForUseCard(lusu, "@@haoshi!", "@haoshi", -1, Card::MethodNone);
 
-            if (!used) {
+            if (!room->askForUseCard(lusu, "@@haoshi!", "@haoshi", -1, Card::MethodNone)) {
                 // force lusu to give his half cards
                 ServerPlayer *beggar = NULL;
-                foreach (ServerPlayer *player, other_players) {
+                foreach (ServerPlayer *player, room->getOtherPlayers(lusu)) {
                     if (player->getHandcardNum() == least) {
                         beggar = player;
                         break;
@@ -554,8 +551,9 @@ public:
 class Haoshi : public DrawCardsSkill
 {
 public:
-    Haoshi() : DrawCardsSkill("#haoshi")
+    Haoshi() : DrawCardsSkill("haoshi")
     {
+		view_as_skill = new HaoshiViewAsSkill;
     }
 
     int getDrawNum(ServerPlayer *lusu, int n) const
@@ -564,9 +562,9 @@ public:
         if (lusu->hasSkill("haoshi") && room->askForSkillInvoke(lusu, "haoshi")) {
             room->broadcastSkillInvoke("haoshi");
             lusu->setFlags("haoshi");
-            return n + 2;
-        } else
-            return n;
+            n += 2;
+        }
+		return n;
     }
 };
 
@@ -802,7 +800,7 @@ public:
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         return to->hasSkill(this) && card->isKindOf("TrickCard")
-            && card->isBlack() && !card->getSkillName().contains("guhuo"); // Be care!!!!!!
+            && card->isBlack(); // Be care!!!!!!
     }
 };
 
@@ -1324,7 +1322,6 @@ ThicketPackage::ThicketPackage()
     lusu->addSkill(new HaoshiViewAsSkill);
     lusu->addSkill(new HaoshiGive);
     lusu->addSkill(new Dimeng);
-    related_skills.insertMulti("haoshi", "#haoshi");
     related_skills.insertMulti("haoshi", "#haoshi-give");
 
     General *dongzhuo = new General(this, "dongzhuo$", "qun", 8); // QUN 006

@@ -1444,7 +1444,6 @@ bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool i
 
 void Player::addQinggangTag(const Card *card)
 {
-    if (!card) return;
     QStringList qinggang = tag["Qinggang"].toStringList();
     qinggang.append(card->toString());
     tag["Qinggang"] = QVariant::fromValue(qinggang);
@@ -1453,11 +1452,10 @@ void Player::addQinggangTag(const Card *card)
 
 void Player::removeQinggangTag(const Card *card)
 {
-    if (!card) return;
     QStringList qinggang = tag["Qinggang"].toStringList();
-    if (!qinggang.isEmpty()) {
+    if (qinggang.contains(card->toString())) {
         qinggang.removeOne(card->toString());
-        tag["Qinggang"] = qinggang;
+        tag["Qinggang"] = QVariant::fromValue(qinggang);
 		removeEquipsNullified("Armor");
     }
 }

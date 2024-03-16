@@ -419,13 +419,13 @@ public:
         return target != NULL && target->isAlive() && target->hasFlag("tunchu");
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->hasFlag("tunchu") && !player->isKongcheng()) {
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason=="draw_phase"&&player->hasFlag("tunchu") && !player->isKongcheng()) {
+            player->setFlags("-tunchu");
             const Card *c = room->askForExchange(player, "tunchu", 1, 1, false, "@tunchu-put");
-            if (c != NULL) {
-                player->addToPile("food", c);
-            }
+            if (c != NULL) player->addToPile("food", c);
         }
 
         return false;
@@ -2126,7 +2126,9 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DrawNCards) {
-            room->sendCompulsoryTriggerLog(player, "olyongsi", true);
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			room->sendCompulsoryTriggerLog(player, "olyongsi", true);
             room->broadcastSkillInvoke("olyongsi");
 
             QSet<QString> kingdoms;
@@ -2136,7 +2138,8 @@ public:
                 if (!kingdoms.contains(kingdom))
                     kingdoms.insert(kingdom);
             }
-            data.setValue(kingdoms.count());
+			draw.num = kingdoms.count();
+            data = QVariant::fromValue(draw);
         }
         else {
             if (player->getPhase() == Player::Discard) {
@@ -2981,7 +2984,7 @@ bool YoulongCard::targetFilter(const QList<const Player *> &targets, const Playe
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    if (card && card->targetFixed())  //ÒòÔ´Âëbug£¬²»µÃÒÑ¶øÎªÖ®
+    if (card && card->targetFixed())  //ï¿½ï¿½Ô´ï¿½ï¿½bugï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¶ï¿½ÎªÖ®
         return targets.isEmpty() && to_select == Self && !Self->isProhibited(to_select, card, targets);
     return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
 }
@@ -5146,7 +5149,7 @@ public:
 
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@spdushi-invoke", false, true);
         room->broadcastSkillInvoke(objectName());
-        /*if (!target) {  askForPlayerChosen»á×Ô¶¯Ëæ»úÑ¡Ôñ
+        /*if (!target) {  askForPlayerChosenï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½
             if (death.damage && death.damage->from && death.damage->from->isAlive())
                 target = death.damage->from;
             else
@@ -8224,7 +8227,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®é¢?
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®ï¿½?
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -8449,7 +8452,7 @@ bool QuxiCard::targetFilter(const QList<const Player *> &targets, const Player *
                 return false;
         }
         QString death_name = Self->property("QuxiDeathPlayer").toString();
-        //const Player *death = Self->findChild<const Player *>(death_name);  ÕÒ²»µ½death
+        //const Player *death = Self->findChild<const Player *>(death_name);  ï¿½Ò²ï¿½ï¿½ï¿½death
         const Player *death = NULL;
         foreach (const Player *p, Self->getSiblings()) {
             if (p->objectName() == death_name) {
@@ -9848,7 +9851,7 @@ public:
             card = use.whocard;
         } else {
             CardResponseStruct res = data.value<CardResponseStruct>();
-            if (res.m_isRetrial) return false;  //²»¼Ó¸ÄÅĞ»á±À£¬²»ÖªÎªÉ¶
+            if (res.m_isRetrial) return false;  //ï¿½ï¿½ï¿½Ó¸ï¿½ï¿½Ğ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖªÎªÉ¶
             my_card = res.m_card;
             card = res.m_toCard;
         }
@@ -12167,16 +12170,17 @@ public:
             QString mark = "&juguan+#" + player->objectName() + "-Keep";
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 if (p->getMark(mark) > 0) {
-                    n++;
                     room->setPlayerMark(p, mark, 0);
+                    n++;
                 }
             }
             if (n > 0 && player->isAlive())
                 room->addPlayerMark(player, "juguan_draw-Clear", n);
         } else {
-            if (player->isDead()) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason!="draw_phase") return false;
             int mark = 2 * player->getMark("juguan_draw-Clear");
-            if (mark <= 0) return false;
+            if (mark < 1) return false;
             room->setPlayerMark(player, "juguan_draw-Clear", 0);
 
             LogMessage log;
@@ -12188,7 +12192,8 @@ public:
             room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(this);
 
-            data = data.toInt() + mark;
+            draw.num += mark;
+			data = QVariant::fromValue(draw);
         }
         return false;
     }
@@ -12896,7 +12901,7 @@ public:
                 }
             }
 
-            room->removeTag("JuemanFirstUser");  //ÉÏÊöÁ÷³ÌÊ¹ÓÃµÄÅÆÒ²»á±»¼ÇÂ¼£¬ĞèÒªÇå³ıtag
+            room->removeTag("JuemanFirstUser");  //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ãµï¿½ï¿½ï¿½Ò²ï¿½á±»ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½tag
             room->removeTag("JuemanSecondUser");
             room->removeTag("JuemanThirdCard");
         }
@@ -13771,7 +13776,7 @@ public:
         } else {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead()) return false;
-            //int n = damage.card->tag["XiliDamage"].toInt(); //ai²Ù×÷Ê±ÎŞ·¨»ñÈ¡Õâ¸ötag
+            //int n = damage.card->tag["XiliDamage"].toInt(); //aiï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ş·ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½tag
             int n = room->getTag("XiliDamage" + damage.card->toString()).toInt();
             if (n <= 0) return false;
             damage.damage += n;
@@ -15305,7 +15310,7 @@ void GuanxuCard::onEffect(CardEffectStruct &effect) const
     QList<int> drawpile = room->getNCards(5, false), hands = effect.to->handCards(), _drawpile;
     room->returnToTopDrawPile(drawpile);
 
-    foreach (int id, drawpile) //µ÷ÕûË³Ğò
+    foreach (int id, drawpile) //ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½
         _drawpile.prepend(id);
 
     LogMessage log;
@@ -19637,7 +19642,7 @@ class XingguVS : public OneCardViewAsSkill
 public:
     XingguVS() : OneCardViewAsSkill("xinggu")
     {
-        //filter_pattern = ".|.|.|xinggu";  //±ÜÃâÍ¨¹ı×÷±×Íù¡°ĞĞ¼Ö¡±ÅÆÀï¼Ó·Ç×°±¸ÅÆ£¬ÒıÆğbug
+        //filter_pattern = ".|.|.|xinggu";  //ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ¼Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½Ó·ï¿½×°ï¿½ï¿½ï¿½Æ£ï¿½ï¿½ï¿½ï¿½ï¿½bug
         expand_pile = "xinggu";
         response_pattern = "@@xinggu";
     }

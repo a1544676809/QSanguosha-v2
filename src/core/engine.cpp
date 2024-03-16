@@ -1683,9 +1683,7 @@ const Skill *Engine::getSkill(const QString &skill_name) const
 
 const Skill *Engine::getSkill(const EquipCard *equip) const
 {
-    if (equip)
-        return /*Sanguosha->*/getSkill(equip->objectName());
-
+    if (equip) return /*Sanguosha->*/getSkill(equip->objectName());
     return NULL;
 }
 
@@ -1704,8 +1702,7 @@ Skill *Engine::getRealSkill(const QString &skill_name)
 const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill)
-        return qobject_cast<const TriggerSkill *>(skill);
+    if (skill) return qobject_cast<const TriggerSkill *>(skill);
     return NULL;
 }
 
@@ -1719,24 +1716,21 @@ const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
     else if (skill->inherits("TriggerSkill")) {
         const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
         return trigger_skill->getViewAsSkill();
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 const ViewAsEquipSkill *Engine::getViewAsEquipSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill)
-        return qobject_cast<const ViewAsEquipSkill *>(skill);
-    else
-        return NULL;
+    if (skill) return qobject_cast<const ViewAsEquipSkill *>(skill);
+    return NULL;
 }
 
 const CardLimitSkill *Engine::getCardLimitSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill)
-        return qobject_cast<const CardLimitSkill *>(skill);
+    if (skill) return qobject_cast<const CardLimitSkill *>(skill);
     return NULL;
 }
 

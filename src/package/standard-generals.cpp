@@ -747,27 +747,24 @@ public:
 
     int getDrawNum(ServerPlayer *zhangliao, int n) const
     {
+        int num = 0;
         Room *room = zhangliao->getRoom();
-        QList<ServerPlayer *> targets;
-        foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao))
+        foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao)){
             if (p->getHandcardNum() >= zhangliao->getHandcardNum())
-                targets << p;
-        int num = qMin(targets.length(), n);
-        foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao))
+                num++;
             p->setFlags("-TuxiTarget");
+		}
+		num = qMin(num, n);
 
         if (num > 0) {
             room->setPlayerMark(zhangliao, "tuxi", num);
-            int count = 0;
             if (room->askForUseCard(zhangliao, "@@tuxi", "@tuxi-card:::" + QString::number(num))) {
                 foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao))
-                    if (p->hasFlag("TuxiTarget")) count++;
-            } else {
+                    if (p->hasFlag("TuxiTarget")) n--;
+            } else
                 room->setPlayerMark(zhangliao, "tuxi", 0);
-            }
-            return n - count;
-        } else
-            return n;
+        }
+		return n;
     }
 };
 
@@ -784,26 +781,22 @@ public:
         return player != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
     {
-        if (zhangliao->getMark("tuxi") == 0) return false;
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase"||zhangliao->getMark("tuxi") < 1) return false;
         room->setPlayerMark(zhangliao, "tuxi", 0);
 
-        QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
+            if (!zhangliao->isAlive()) break;
             if (p->hasFlag("TuxiTarget")) {
                 p->setFlags("-TuxiTarget");
-                targets << p;
-            }
-        }
-        foreach (ServerPlayer *p, targets) {
-            if (!zhangliao->isAlive())
-                break;
-            if (p->isAlive() && !p->isKongcheng()) {
-                int card_id = room->askForCardChosen(zhangliao, p, "h", "tuxi");
-
-                CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
-                room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
+				if (!p->isKongcheng()) {
+					int card_id = room->askForCardChosen(zhangliao, p, "h", "tuxi");
+	
+					CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
+					room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
+				}
             }
         }
         return false;

@@ -573,13 +573,13 @@ public:
         return target != NULL && target->isAlive() && target->hasFlag("newtunchu");
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->hasFlag("newtunchu") && !player->isKongcheng()) {
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason=="draw_phase"&&player->hasFlag("newtunchu") && !player->isKongcheng()) {
+            player->setFlags("-newtunchu");
             const Card *c = room->askForExchange(player, "newtunchu", 999, 1, false, "@newtunchu-put", true);
-            if (c != NULL) {
-                player->addToPile("food", c);
-            }
+            if (c != NULL) player->addToPile("food", c);
         }
         return false;
     }
@@ -601,8 +601,7 @@ public:
     {
         if (target->hasSkill("newtunchu") && !target->getPile("food").isEmpty())
             return "Slash";
-        else
-            return QString();
+        return QString();
     }
 };
 
@@ -1860,9 +1859,11 @@ public:
         return target != NULL && target->getMark("tenyearliehou") > 0;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        int extra = player->getMark("tenyearliehou");
+        DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason!="draw_phase") return false;
+		int extra = player->getMark("tenyearliehou");
         if (room->askForDiscard(player, "tenyearliehou", extra, extra, true, true, "@tenyearliehou-discard:" + QString::number(extra))) return false;
         room->loseHp(HpLostStruct(player, 1, "tenyearliehou", player));
         return false;

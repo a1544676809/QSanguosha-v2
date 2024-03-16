@@ -820,21 +820,17 @@ public:
     int getDrawNum(ServerPlayer *liubei, int n) const
     {
         Room *room = liubei->getRoom();
-        QList<ServerPlayer *> targets = room->getAlivePlayers();
         QList<ServerPlayer *> victims;
-        foreach (ServerPlayer *p, targets) {
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (liubei->inMyAttackRange(p))
                 victims << p;
         }
-        if (victims.isEmpty())
-            return n;
         ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie", "zhaolie-invoke", true, true);
         if (victim) {
             victim->setFlags("ZhaolieTarget");
             liubei->setFlags("zhaolie");
             return n - 1;
         }
-
         return n;
     }
 };
@@ -847,9 +843,10 @@ public:
         events << AfterDrawNCards;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *liubei, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *liubei, QVariant &data) const
     {
-        if (!liubei->hasFlag("zhaolie")) return false;
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase"||!liubei->hasFlag("zhaolie")) return false;
         liubei->setFlags("-zhaolie");
 
         ServerPlayer *victim = NULL;
@@ -862,9 +859,6 @@ public:
         }
         if (!victim) return false;
 
-        QList<const Card *> cards;
-        int no_basic = 0;
-
         QList<int> cardIds;
         for (int i = 0; i < 3; i++) {
             int id = room->drawCard();
@@ -874,18 +868,18 @@ public:
             room->moveCardsAtomic(move, true);
             room->getThread()->delay();
         }
+        int no_basic = 0;
+        QList<const Card *> cards;
         DummyCard *dummy = new DummyCard;
         dummy->deleteLater();
         for (int i = 0; i < 3; i++) {
             int card_id = cardIds[i];
             const Card *card = Sanguosha->getCard(card_id);
             if (!card->isKindOf("BasicCard") || card->isKindOf("Peach")) {
-                if (!card->isKindOf("BasicCard"))
-                    no_basic++;
+                if (!card->isKindOf("BasicCard")) no_basic++;
                 dummy->addSubcard(card_id);
-            } else {
+            } else
                 cards << card;
-            }
         }
         CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString(), "zhaolie", QString());
         if (dummy->subcardsLength() > 0)

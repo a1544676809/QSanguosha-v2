@@ -761,7 +761,7 @@ void ChexuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     room->clearAG(source);
 
     LogMessage log;
-    log.type = "$Install";
+    log.type = "#Install";
     log.from = source;
     log.card_str = QString::number(id);
     room->sendLog(log);
@@ -838,7 +838,7 @@ public:
                 int id = ids.at(qrand() % ids.length());
 
                 LogMessage log;
-                log.type = "$Install";
+                log.type = "#Install";
                 log.from = player;
                 log.card_str = QString::number(id);
                 room->sendLog(log);

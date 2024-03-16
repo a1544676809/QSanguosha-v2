@@ -1157,16 +1157,12 @@ public:
         events << DrawNCards << DamageCaused;
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            if (!player->hasSkill(this)) return false;
-            QSet<QString> kingdomSet;
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			QSet<QString> kingdomSet;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 kingdomSet.insert(p->getKingdom());
 
@@ -1174,9 +1170,9 @@ public:
             if (!player->askForSkillInvoke(this, QString("olzishou:" + QString::number(n)))) return false;
             room->broadcastSkillInvoke(objectName());
             room->setPlayerFlag(player, "olzishou");
-            data = data.toInt() + n;
-        } else {
-            if (!player->hasFlag(objectName())) return false;
+            draw.num += n;
+			data = QVariant::fromValue(draw);
+        } else if(player->hasFlag(objectName())){
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.to->isAlive() && damage.to != player) {
                 LogMessage log;

@@ -1545,9 +1545,12 @@ public:
     }
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+		DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason!="draw_phase") return false;
 		room->sendCompulsoryTriggerLog(player, objectName());
         room->setEmotion(player, "treasure/"+objectName());
-        data = QVariant::fromValue(data.toInt() + 2);
+		draw.num += 2;
+        data = QVariant::fromValue(draw);
         return false;
     }
 };

@@ -414,19 +414,6 @@ bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Play
 void IronChain::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (card_use.to.isEmpty()) {
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName());
-        reason.m_skillName = this->getSkillName();
-        QList<int> ids;
-        if (isVirtualCard())
-            ids = subcards;
-        else
-            ids << getId();
-        QList<CardsMoveStruct> moves;
-        foreach (int id, ids) {
-            CardsMoveStruct move(id, NULL, Player::DiscardPile, reason);
-            moves << move;
-        }
-        room->moveCardsAtomic(moves, true);
         card_use.from->broadcastSkillInvoke("@recast");
 
         LogMessage log;
@@ -435,6 +422,9 @@ void IronChain::onUse(Room *room, CardUseStruct &card_use) const
         log.card_str = card_use.card->toString();
         room->sendLog(log);
 
+        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName());
+        reason.m_skillName = getSkillName();
+        room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
         card_use.from->drawCards(1, "recast");
     } else
         TrickCard::onUse(room, card_use);

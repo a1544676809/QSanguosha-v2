@@ -724,7 +724,7 @@ public:
     {
 		if (event==CardOnEffect){
 			CardEffectStruct effect = data.value<CardEffectStruct>();
-			room->setCardFlag(effect.card, "lingfangTo"+effect.to->objectName());
+			room->addPlayerMark(effect.to, "lingfangTo"+effect.card->toString());
 			return false;
 		}
 		CardUseStruct use = data.value<CardUseStruct>();
@@ -733,19 +733,18 @@ public:
             if (player->isDead() || !player->hasSkill(this)) continue;
 
             if (player == use.from) {
-                bool effected = false;
                 foreach (ServerPlayer *p, use.to) {
-                    if (p == use.from||use.nullified_list.contains(p->objectName())
-						||!use.card->hasFlag("lingfangTo"+p->objectName())) continue;
-                    effected = true;
-                    break;
-                }
-                if (effected) {
+                    if (p == use.from || use.nullified_list.contains(p->objectName())
+						|| p->getMark("lingfangTo"+use.card->toString())<1) continue;
                     room->sendCompulsoryTriggerLog(player, this);
                     player->gainMark("&dgrlzjiao");
+                    break;
                 }
+                foreach (ServerPlayer *p, use.to)
+					room->setPlayerMark(p, "lingfangTo"+use.card->toString(),0);
             } else if (use.to.contains(player)) {
-                if (!use.card->hasFlag("lingfangTo"+player->objectName())) continue;
+                if (player->getMark("lingfangTo"+use.card->toString())<1) continue;
+				room->setPlayerMark(player, "lingfangTo"+use.card->toString(),0);
                 if (use.nullified_list.contains(player->objectName())) continue;
                 room->sendCompulsoryTriggerLog(player, this);
                 player->gainMark("&dgrlzjiao");
@@ -2013,7 +2012,9 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == AfterDrawNCards) {
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase") return false;
+		if (event == AfterDrawNCards) {
             if (!player->hasFlag("tenyearzhaohan")) return false;
             player->setFlags("-tenyearzhaohan");
             if (player->getHandcardNum() < 2) return false;
@@ -2060,7 +2061,8 @@ public:
             if (!player->askForSkillInvoke(this)) return false;
             player->peiyin(this);
             player->setFlags("tenyearzhaohan");
-            data = data.toInt() + 2;
+            draw.num += 2;
+			data = QVariant::fromValue(draw);
         }
         return false;
     }

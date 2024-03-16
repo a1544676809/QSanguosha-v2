@@ -449,11 +449,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
     case S_GAME_EVENT_PLAY_EFFECT: {
         QString skillName = arg[1].toString();
         int type = arg[3].toInt();
+		if(type == 0) break;
 
         ClientPlayer *player = ClientInstance->getPlayer(arg[4].toString());
-
         //const Card *card = Sanguosha->findChild<const Card *>(skillName);
-
         if (player) {// && !card
 			const General *general = player->getGeneral();
             if (general&&general->hasSkill(skillName,true)) {
@@ -462,10 +461,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
                 if (skin_index > 0) {
                     QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
                     if (QFile::exists(heroskin)) {
+                        QStringList oggs, broadcast_files;
                         QDir dir(heroskin);
-                        QStringList oggs;
                         oggs << "*.ogg";
-                        QStringList broadcast_files;
                         foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
                             QString _file = file;
                             if (_file.endsWith(".ogg")) _file.chop(4);
@@ -475,7 +473,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
                         QString broadcast_file;
                         if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
                             broadcast_file = skillName + QString::number(type) + ".ogg";
-                        if (broadcast_file.isEmpty()) {
+                        else {
                             if (type < 0)
                                 broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
                             else {
@@ -498,10 +496,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
 				if (skin_index > 0) {
 					QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
 					if (QFile::exists(heroskin)) {
+						QStringList oggs, broadcast_files;
 						QDir dir(heroskin);
-						QStringList oggs;
 						oggs << "*.ogg";
-						QStringList broadcast_files;
 						foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
 							QString _file = file;
 							if (_file.endsWith(".ogg")) _file.chop(4);
@@ -511,7 +508,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 						QString broadcast_file;
 						if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
 							broadcast_file = skillName + QString::number(type) + ".ogg";
-						if (broadcast_file.isEmpty()) {
+						else {
 							if (type < 0)
 								broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
 							else {
@@ -2363,7 +2360,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
     }
     if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
         foreach(int card_id, move.card_ids)
-            log_box->appendLog("$Install", move.to_player_name, tos, QString::number(card_id));
+            log_box->appendLog("#Install", move.to_player_name, tos, QString::number(card_id));
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, IntList2StringList(move.card_ids).join("+"));

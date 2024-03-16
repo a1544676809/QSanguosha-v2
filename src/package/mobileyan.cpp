@@ -131,8 +131,11 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            room->sendCompulsoryTriggerLog(player, this);
-            data = data.toInt() + 1;
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			room->sendCompulsoryTriggerLog(player, this);
+			draw.num++;
+            data = QVariant::fromValue(draw);
         } else {
             if (player->getPhase() != Player::Play || !player->canPindian()) return false;
             QString fulin = player->property("fulin_list").toString();

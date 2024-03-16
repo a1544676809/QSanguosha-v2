@@ -257,33 +257,31 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
     QList<int> disable_ids, enable_ids;
     foreach (int id, show_ids) {
         const Card *card = Sanguosha->getCard(id);
-        if (card->sameNameWith(tl))
+        if (card->sameNameWith(tl)||tl.contains(card->objectName()))
             enable_ids << id;
-        else if (tl == "slash" && card->getSuit() == Card::Diamond)
+        else if (tl.contains("slash") && card->getSuit() == Card::Diamond)
             enable_ids << id;
-        else if (tl == "analeptic" && card->getSuit() == Card::Spade)
+        else if (tl.contains("analeptic") && card->getSuit() == Card::Spade)
             enable_ids << id;
-        else if (tl == "jink" && card->getSuit() == Card::Club)
+        else if (tl.contains("jink") && card->getSuit() == Card::Club)
             enable_ids << id;
         else
 			disable_ids << id;
     }
 
     if (enable_ids.isEmpty()) {
-        JsonArray arg;
-        arg << "." << false << JsonUtils::toJsonArray(show_ids);
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_SHOW_ALL_CARDS, arg);
-
         room->setPlayerFlag(source, "Global_DevLvedongFailed");
         return NULL;
     }
 
-    room->fillAG(show_ids, NULL, disable_ids);
-    int id = room->askForAG(source, enable_ids, false, "dev_lvedong");
+    room->fillAG(show_ids, source, disable_ids);
+    int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
     room->clearAG();
 
+	if(id<0) id = enable_ids.first();
+
     const Card *card = Sanguosha->getCard(id);
-    if (card->sameNameWith(tl)) return card;
+    if (card->sameNameWith(tl)||tl.contains(card->objectName())) return card;
 
     if (tl == "slash" && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         QStringList tl_list = Sanguosha->getSlashNames();
@@ -292,7 +290,10 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
             return NULL;
         }
         tl = room->askForChoice(source, "dev_lvedong_slash", tl_list.join("+"));
-    }
+    }else if(tl=="peach+analeptic")
+		tl = "analeptic";
+	else if(tl.contains("+"))
+        tl = room->askForChoice(source, "dev_lvedong", tl);
 
     Card *new_card = Sanguosha->cloneCard(tl);
     new_card->setSkillName("_dev_lvedong");
@@ -314,56 +315,39 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
     room->notifySkillInvoked(source, "dev_lvedong");
     room->broadcastSkillInvoke("dev_lvedong");
 
-    QString tl;
-    if (user_string == "peach+analeptic")
-        tl = "analeptic";
-    else if ((user_string.contains("slash") || user_string.contains("Slash")))
+    QString tl = user_string;
+    if (user_string.contains("slash") || user_string.contains("Slash"))
         tl = "slash";
-    else
-        tl = user_string;
 
     QList<int> show_ids = room->showDrawPile(source, 2 + source->getLostHp(), "dev_lvedong", false);
     QList<int> disable_ids, enable_ids;
     foreach (int id, show_ids) {
         const Card *card = Sanguosha->getCard(id);
-        if (card->sameNameWith(tl)) {
+        if (card->sameNameWith(tl)||tl.contains(card->objectName()))
             enable_ids << id;
-            continue;
-        }
-        if (tl == "analeptic" && card->isKindOf("Peach")) {
+        else if (tl.contains("slash") && card->getSuit() == Card::Diamond)
             enable_ids << id;
-            continue;
-        }
-        if (tl == "slash" && card->getSuit() == Card::Diamond) {
+        else if (tl.contains("analeptic") && card->getSuit() == Card::Spade)
             enable_ids << id;
-            continue;
-        }
-        if (tl == "analeptic" && card->getSuit() == Card::Spade) {
+        else if (tl.contains("jink") && card->getSuit() == Card::Club)
             enable_ids << id;
-            continue;
-        }
-        if (tl == "jink" && card->getSuit() == Card::Club) {
-            enable_ids << id;
-            continue;
-        }
-        disable_ids << id;
+        else
+			disable_ids << id;
     }
 
     if (enable_ids.isEmpty()) {
-        JsonArray arg;
-        arg << "." << false << JsonUtils::toJsonArray(show_ids);
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_SHOW_ALL_CARDS, arg);
-
         room->setPlayerFlag(source, "Global_DevLvedongFailed");
         return NULL;
     }
 
-    room->fillAG(show_ids, NULL, disable_ids);
-    int id = room->askForAG(source, enable_ids, false, "dev_lvedong");
+    room->fillAG(show_ids, source, disable_ids);
+    int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
     room->clearAG();
 
+	if(id<0) id = enable_ids.first();
+
     const Card *card = Sanguosha->getCard(id);
-    if (card->sameNameWith(tl) || (tl == "analeptic" && card->isKindOf("Peach")))
+    if (card->sameNameWith(tl) || tl.contains(card->objectName()))
         return card;
 
     if (tl == "slash") {
@@ -373,7 +357,10 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
             return NULL;
         }
         tl = room->askForChoice(source, "dev_lvedong_slash", tl_list.join("+"));
-    }
+    }else if(tl=="peach+analeptic")
+		tl = "analeptic";
+	else if(tl.contains("+"))
+		tl = room->askForChoice(source, "dev_lvedong", tl);
 
     Card *new_card = Sanguosha->cloneCard(tl);
     new_card->setSkillName("_dev_lvedong");
@@ -383,16 +370,16 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
     return new_card;
 }
 
-class DevLvedong : public ZeroCardViewAsSkill
+class DevLvedongVs : public ZeroCardViewAsSkill
 {
 public:
-    DevLvedong() : ZeroCardViewAsSkill("dev_lvedong")
+    DevLvedongVs() : ZeroCardViewAsSkill("dev_lvedong")
     {
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        if (player->hasFlag("Global_DevLvedongFailed")) return false;
+        //if (player->hasFlag("Global_DevLvedongFailed")) return false;
         return Slash::IsAvailable(player) || player->isWounded() || Analeptic::IsAvailable(player);
     }
 
@@ -432,6 +419,29 @@ public:
     QDialog *getDialog() const
     {
         return GuhuoDialog::getInstance("dev_lvedong", true, false);
+    }
+};
+
+class DevLvedong : public TriggerSkill
+{
+public:
+    DevLvedong() : TriggerSkill("dev_lvedong")
+    {
+        events << CardFinished;
+        view_as_skill = new DevLvedongVs;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
+    {
+		foreach (ServerPlayer *p, room->getAlivePlayers()) {
+			room->setPlayerFlag(p, "-Global_DevLvedongFailed");
+		}
+        return false;
     }
 };
 

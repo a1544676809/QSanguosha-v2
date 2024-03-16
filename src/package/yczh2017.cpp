@@ -194,8 +194,7 @@ public:
     {
         if (Self->hasFlag("fumian_now_use_collateral"))
             return new ExtraCollateralCard;
-        else
-            return new FumianCard;
+        return new FumianCard;
     }
 };
 
@@ -325,16 +324,19 @@ public:
 						room->sendLog(log);
 						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 						use.to.append(p);
+						room->sortByActionOrder(use.to);
+						data = QVariant::fromValue(use);
 					}
-                    room->sortByActionOrder(use.to);
-                    data = QVariant::fromValue(use);
                 }
                 room->setCardFlag(use.card, "-fumian_distance");
             }
         } else if (event == DrawNCards) {
-            int marks = player->getMark("fumian_draw-Clear");
-            if (marks <= 0) return false;
-            data.setValue(data.toInt() + marks);
+            DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason!="draw_phase") return false;
+			int n = player->getMark("fumian_draw-Clear");
+            if (n <= 0) return false;
+			draw.num += n;
+            data = QVariant::fromValue(draw);
         } else {
             int n = player->getMark("fumian_target-Clear");
             if (n <= 0) return false;

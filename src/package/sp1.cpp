@@ -834,7 +834,8 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            if (player->getMark("&tqqu") <= 0) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason!="draw_phase"||player->getMark("&tqqu") <= 0) return false;
             int length = 0;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill("tongqu")) continue;
@@ -845,18 +846,19 @@ public:
             if (length <= 0) return false;
             room->setPlayerFlag(player, "tongqu");
             room->addPlayerMark(player, "tongqu-Clear", length);
+			draw.num += length;
             LogMessage log;
             log.type = "#HuaijuDraw";
             log.from = player;
             log.arg = "tongqu";
             log.arg2 = QString::number(length);
             room->sendLog(log);
-            data = QVariant::fromValue(data.toInt() + length);
+            data = QVariant::fromValue(draw);
         } else {
-            if (!player->hasFlag("tongqu")) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason!="draw_phase"||!player->hasFlag("tongqu")) return false;
             room->setPlayerFlag(player, "-tongqu");
             int n = player->getMark("tongqu-Clear");
-            if (n <= 0) return false;
             room->addPlayerMark(player, "tongqu-Clear", 0);
             for (int i = 0; i < n; i++) {
                 if (player->isDead() || player->isNude()) return false;

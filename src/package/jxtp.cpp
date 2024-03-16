@@ -1144,16 +1144,12 @@ public:
 
         if (num > 0) {
             room->setPlayerMark(zhangliao, "tenyeartuxi", num);
-            int count = 0;
             if (room->askForUseCard(zhangliao, "@@tenyeartuxi", "@tuxi-card:::" + QString::number(num))) {
                 foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao))
-                    if (p->hasFlag("TenyearTuxiTarget")) count++;
-            } else {
-                room->setPlayerMark(zhangliao, "tenyeartuxi", 0);
+                    if (p->hasFlag("TenyearTuxiTarget")) n--;
             }
-            return n - count;
-        } else
-            return n;
+        }
+		return n;
     }
 };
 
@@ -1170,22 +1166,16 @@ public:
         return player != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
     {
-        if (zhangliao->getMark("tenyeartuxi") == 0) return false;
+        DrawStruct draw = data.value<DrawStruct>();
+		if (draw.reason!="draw_phase"||zhangliao->getMark("tenyeartuxi") < 1) return false;
         room->setPlayerMark(zhangliao, "tenyeartuxi", 0);
 
-        QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
             if (p->hasFlag("TenyearTuxiTarget")) {
                 p->setFlags("-TenyearTuxiTarget");
-                targets << p;
-            }
-        }
-        foreach (ServerPlayer *p, targets) {
-            if (!zhangliao->isAlive())
-                break;
-            if (p->isAlive() && !p->isKongcheng()) {
+				if (zhangliao->isDead()||p->isKongcheng()) break;
                 int card_id = room->askForCardChosen(zhangliao, p, "h", "tenyeartuxi");
 
                 CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
@@ -3452,17 +3442,19 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DrawNCards) {
-            if (TriggerSkill::triggerable(player) && player->getPhase() == Player::Draw) {
+			DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason=="draw_phase"&&TriggerSkill::triggerable(player)) {
                 int n = 0;
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
                     if (p->isWounded())
                         ++n;
                 }
 
-                if (n > 0 && player->askForSkillInvoke(this)) {
+                if (n>0&&player->askForSkillInvoke(this)) {
                     room->broadcastSkillInvoke(objectName());
                     player->setFlags(objectName());
-                    data = QVariant::fromValue(data.toInt() + n);
+					draw.num += n;
+                    data = QVariant::fromValue(draw);
                 }
             }
         } else {
@@ -5129,7 +5121,8 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            if (!player->hasSkill(this)) return false;
+			DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason!="draw_phase"||!player->hasSkill(this)) return false;
             QSet<QString> kingdomSet;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 kingdomSet.insert(p->getKingdom());
@@ -5138,7 +5131,8 @@ public:
             if (!player->askForSkillInvoke(this, QString("tenyearzishou:" + QString::number(n)))) return false;
             room->broadcastSkillInvoke(objectName());
             room->setPlayerFlag(player, "tenyearzishou");
-            data = data.toInt() + n;
+			draw.num += n;
+            data = QVariant::fromValue(draw);
         } else if (event == DamageCaused) {
             if (!player->hasFlag(objectName())) return false;
             DamageStruct damage = data.value<DamageStruct>();

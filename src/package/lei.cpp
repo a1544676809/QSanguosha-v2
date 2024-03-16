@@ -743,7 +743,9 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DrawNCards) {
-            QStringList kingdoms;
+            DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason != "draw_phase") return false;
+			QStringList kingdoms;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (kingdoms.contains(p->getKingdom())) continue;
                 kingdoms << p->getKingdom();
@@ -756,7 +758,8 @@ public:
             room->sendLog(log);
             room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
-            data = QVariant::fromValue(kingdoms.length());
+			draw.num = kingdoms.length();
+            data = QVariant::fromValue(draw);
         } else {
             if (player->getPhase() != Player::Play) return false;
             int point = player->getMark("damage_point_round");
@@ -1835,6 +1838,8 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
+			DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
             int length = 0;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill("jieyingg")) continue;
@@ -1849,7 +1854,8 @@ public:
             log.arg = "jieyingg";
             log.arg2 = QString::number(length);
             room->sendLog(log);
-            data = QVariant::fromValue(data.toInt() + length);
+			draw.num += length;
+            data = QVariant::fromValue(draw);
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -2085,9 +2091,11 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            if (wounded(room) < 3) return false;
+            DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason!="draw_phase"||wounded(room) < 3) return false;
             room->sendCompulsoryTriggerLog(player, "olzhiti", true, true);
-            data = data.toInt() + 1;
+			draw.num++;
+            data = QVariant::fromValue(draw);
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             if (wounded(room) < 5) return false;
@@ -2096,7 +2104,6 @@ public:
                 if (!p->hasEquipArea()) continue;
                 targets << p;
             }
-            if (targets.isEmpty()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, targets, "olzhiti", "@olzhiti-throw", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke("olzhiti");

@@ -89,7 +89,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
         if (extra>0) {
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
-                targets_const << qobject_cast<const Player *>(p);
+                targets_const << p;//qobject_cast<const Player *>(p);
 			QList<ServerPlayer *> targets_ts;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.card->targetFilter(targets_const, p, use.from))
@@ -685,7 +685,7 @@ public:
             int horse = room->askForAG(player, horses, false, objectName(), "@kylin_bow_horse");
             room->clearAG(player);
 
-            room->throwCard(Sanguosha->getCard(horse), damage.to, damage.from);
+            room->throwCard(horse, damage.to, damage.from);
         }
 
         return false;
@@ -795,14 +795,14 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
 void AmazingGrace::onEffect(CardEffectStruct &effect) const
 {
+    QList<int> card_ids;
     Room *room = effect.from->getRoom();
     QVariantList ag_list = room->getTag("AmazingGrace").toList();
-    QList<int> card_ids;
     foreach(QVariant card_id, ag_list)
         card_ids << card_id.toInt();
+    if (card_ids.isEmpty()) return;
 
     int card_id = room->askForAG(effect.to, card_ids, false, objectName(), "amazing_grace_take_ag");
-    card_ids.removeOne(card_id);
 
     room->takeAG(effect.to, card_id);
     ag_list.removeOne(card_id);
@@ -824,9 +824,10 @@ bool GodSalvation::isCancelable(const CardEffectStruct &effect) const
 void GodSalvation::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-    if (!effect.to->isWounded())
+    if (effect.to->isWounded())
+		room->recover(effect.to, RecoverStruct(effect.from, this));
+	else
         room->setEmotion(effect.to, "skill_nullify");
-    room->recover(effect.to, RecoverStruct(effect.from, this));
 }
 
 SavageAssault::SavageAssault(Suit suit, int number)
@@ -920,10 +921,8 @@ void Collateral::onUse(Room *room, CardUseStruct &card_use) const
     CardUseStruct new_use = card_use;
 	int n = 1;
     foreach (ServerPlayer *p, card_use.to) {
-		if (n%2==1)
-			p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
-		else 
-			new_use.to.removeOne(p);
+		if (n%2==1) p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
+		else new_use.to.removeOne(p);
 		n++;
 	}
     SingleTargetTrick::onUse(room, new_use);
@@ -1033,16 +1032,12 @@ void Duel::onEffect(CardEffectStruct &effect) const
         forever{
             if (!first->isAlive()) break;
             if (second->tag["Wushuang_" + toString()].toStringList().contains(first->objectName())) {
-                const Card *slash = room->askForCard(first,
-                    "slash",
-                    "@wushuang-slash-1:" + second->objectName(),
-                    QVariant::fromValue(effect),
-                    Card::MethodResponse,
-                    second, false, QString(), false, this);
-                if (slash == NULL) break;
+                const Card *slash = room->askForCard(first,"slash","@wushuang-slash-1:"+second->objectName(),
+                    QVariant::fromValue(effect),Card::MethodResponse,second, false, QString(), false, this);
+                if (!slash) break;
 
-                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
                 QList<int> list;
+                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
                 if (slash->isVirtualCard())
                     list = slash->getSubcards();
                 else list << slash->getId();
@@ -1052,12 +1047,10 @@ void Duel::onEffect(CardEffectStruct &effect) const
                 }
                 first->tag["DuelSlash" + toString()] = slash_list_first;
 
-                slash = room->askForCard(first, "slash",
-                    "@wushuang-slash-2:" + second->objectName(),
-                    QVariant::fromValue(effect),
-                    Card::MethodResponse,
-                    second, false, QString(), false, this);
-                if (slash == NULL) break;
+                slash = room->askForCard(first,"slash","@wushuang-slash-2:" + second->objectName(),
+                    QVariant::fromValue(effect),Card::MethodResponse,second,false,QString(),false,this);
+                if (!slash) break;
+
                 if (slash->isVirtualCard())
                     list = slash->getSubcards();
                 else list << slash->getId();
@@ -1067,15 +1060,12 @@ void Duel::onEffect(CardEffectStruct &effect) const
                 }
                 first->tag["DuelSlash" + toString()] = slash_list_first;
             } else {
-                const Card *slash = room->askForCard(first,
-                    "slash",
-                    "duel-slash:" + second->objectName(),
-                    QVariant::fromValue(effect),
-                    Card::MethodResponse,
-                    second, false, QString(), false, this);
-                if (slash == NULL) break;
-                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
+                const Card *slash = room->askForCard(first,"slash","duel-slash:"+second->objectName(),
+                    QVariant::fromValue(effect),Card::MethodResponse,second,false,QString(),false,this);
+                if (!slash) break;
+
                 QList<int> list;
+                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
                 if (slash->isVirtualCard())
                     list = slash->getSubcards();
                 else list << slash->getId();
@@ -1089,13 +1079,12 @@ void Duel::onEffect(CardEffectStruct &effect) const
         }
     //}
 
-    DamageStruct damage(this, second->isAlive() ? second : NULL, first);
-    if (second != effect.from)
-        damage.by_user = false;
-    try {
+    DamageStruct damage(this, second, first);
+    if (second != effect.from) damage.by_user = false;
+
+	try {
         room->damage(damage);
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
             effect.from->tag.remove("DuelSlash" + toString());
             effect.to->tag.remove("DuelSlash" + toString());
@@ -1330,8 +1319,8 @@ public:
 
             effect.to->setFlags("Global_NonSkillNullify");
             return true;
-        } else
-            return false;
+        }
+		return false;
     }
 };
 
@@ -1400,8 +1389,7 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
         if (!p->getTreasure() && p->hasTreasureArea())
             targets << p;
     }
-    if (targets.isEmpty())
-        return;
+    if (targets.isEmpty()) return;
     ServerPlayer *target = room->askForPlayerChosen(source, targets, "wooden_ox", "@wooden_ox-move", true);
     if (target) {
         const Card *treasure = source->getTreasure();

@@ -155,6 +155,14 @@ public:
         return $self->value<MarkStruct>();
     }
 
+    void setValue(DrawStruct *draw) {
+        $self->setValue(QVariant::fromValue(*draw));
+    }
+
+    DrawStruct toDraw() const{
+        return $self->value<DrawStruct>();
+    }
+
     void setValue(HpLostStruct *lost) {
         $self->setValue(QVariant::fromValue(*lost));
     }

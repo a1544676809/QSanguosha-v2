@@ -787,6 +787,16 @@ struct MarkStruct {
     int gain;
 };
 
+struct DrawStruct {
+    DrawStruct();
+    ServerPlayer *who;
+    QString reason;
+    int num;
+    bool top;
+    bool visible;
+    QList<int> card_ids;
+};
+
 enum TriggerEvent {
     NonTrigger,
 
@@ -860,6 +870,9 @@ enum TriggerEvent {
 	
 	Revive,
     Revived,
+
+	KingdomChange,
+	KingdomChanged,
 
 	PreChangeSlash,
 	ChangeSlash,
@@ -1385,6 +1398,7 @@ public:
 	void gainMaxHp(ServerPlayer *player, int gain = 1, const char *reason = NULL);
     bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const char *reason = NULL);
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
+	void changeKingdom(ServerPlayer *player, const QString &kingdom);
 	ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
     bool cardEffect(CardEffectStruct &effect);
@@ -1521,7 +1535,7 @@ public:
 						const char *except_choices = NULL, const char *tip = NULL);
 	const Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
                        bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = ".", const char *skill_name = NULL);
-    const Card *askForExchange(ServerPlayer *player, const char *reason, int discard_num, int min_num,
+    const Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
                                bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = ".");
     bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool isCanceled(const CardEffectStruct &effect);

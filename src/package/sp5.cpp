@@ -2715,17 +2715,18 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == DrawNCards) {
+        DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason!="draw_phase") return false;
+		if (event == DrawNCards) {
             LogMessage log;
             log.type = "#ZhenguEffect";
             log.from = player;
             log.arg = "baoshu";
             room->sendLog(log);
-            int n = data.toInt(), mark = player->getMark("&fybsshu");
-            data = QVariant::fromValue(n + mark);
-        } else {
+			draw.num += player->getMark("&fybsshu");
+            data = QVariant::fromValue(draw);
+        } else
             player->loseAllMarks("&fybsshu");
-        }
         return false;
     }
 };
@@ -2779,29 +2780,25 @@ class TianyunInitial : public TriggerSkill
 public:
     TianyunInitial() : TriggerSkill("#tianyun")
     {
-        events  << AfterDrawInitialCards;
+        events  << AfterDrawNCards;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QList<int> suits;
-        foreach (const Card *c, player->getCards("h")) {
-            int suit = (int)c->getSuit();
-            suits << suit;
-        }
+        DrawStruct draw = data.value<DrawStruct>();
+		if(draw.reason!="InitialHandCards") return false;
+		QStringList suits;
+        foreach (const Card *c, player->getCards("h"))
+            suits << c->getSuitString();
         QList<const Card *> cards;
         foreach (int id, room->getDrawPile()) {
             const Card *c = Sanguosha->getCard(id);
-            int suit = (int)c->getSuit();
-            if (suits.contains(suit)) continue;
+            if (suits.contains(c->getSuitString())) continue;
             cards << c;
         }
-        if (cards.isEmpty()) return false;
-
         DummyCard *dummy = new DummyCard();
         dummy->deleteLater();
-
-        while (!cards.isEmpty()) {
+        while (cards.length()>0) {
             const Card *card = cards.at(qrand() % cards.length());
             dummy->addSubcard(card);
             foreach (const Card *c, cards) {

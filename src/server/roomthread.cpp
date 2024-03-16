@@ -106,6 +106,11 @@ MarkStruct::MarkStruct()
 {
 }
 
+DrawStruct::DrawStruct()
+    : who(NULL), reason(QString()), num(1), top(true), visible(false), card_ids(QList<int>())
+{
+}
+
 HpLostStruct::HpLostStruct()
     : from(NULL), to(NULL), reason(QString()), lose(1), ignore_hujia(true)
 {
@@ -749,8 +754,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		
         // pop event stack
         event_stack.pop_back();
-    }
-    catch (TriggerEvent throwed_event) {
+    }catch (TriggerEvent throwed_event) {
         if (target)
             target->getSmartAI()->filterEvent(triggerEvent, target, data);
 
@@ -812,7 +816,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 void RoomThread::delay(long secs)
 {
     if (secs == -1) secs = Config.AIDelay;
-    Q_ASSERT(secs >= 0);
+    //Q_ASSERT(secs >= 0);
     if (room->property("to_test").toString().isEmpty() && Config.AIDelay > 0)
         msleep(secs);
 }

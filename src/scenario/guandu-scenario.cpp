@@ -219,18 +219,18 @@ public:
         }
         case DrawNCards: {
             if (player->getPhase() == Player::Draw) {
-                bool burned = room->getTag("BurnWuchao").toBool();
-                if (!burned) {
-                    QString name = player->getGeneralName();
+                DrawStruct draw = data.value<DrawStruct>();
+				if (draw.reason=="draw_phase"&&!room->getTag("BurnWuchao").toBool()) {
+                    draw.num--;
+					QString name = player->getGeneralName();
                     if (name == "caocao" || name == "nos_guojia" || name == "guanyu")
-                        data = data.toInt() - 1;
+                        data = QVariant::fromValue(draw);
                 }
             }
             break;
         }
         case Damaged: {
-            bool burned = room->getTag("BurnWuchao").toBool();
-            if (burned) return false;
+            if (room->getTag("BurnWuchao").toBool()) return false;
 
             DamageStruct damage = data.value<DamageStruct>();
             if (player->getGeneralName() == "yuanshao" && damage.nature == DamageStruct::Fire

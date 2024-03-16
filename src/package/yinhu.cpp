@@ -713,18 +713,23 @@ class YHQubi : public TriggerSkill
 public:
     YHQubi() : TriggerSkill("yhqubi")
     {
-        events << BeforeCardsMove;
+        events << DrawNCards;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if(move.top_draw_card&&move.card_ids.length()>1&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW&&move.reason.m_skillName!="InitialHandCards"){
-			room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-			room->returnToTopDrawPile(move.card_ids);
-			move.card_ids = room->getNCards(move.card_ids.length(), false, false);
-			move.top_draw_card = false;
-			data = QVariant::fromValue(move);
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+		DrawStruct draw = data.value<DrawStruct>();
+        if(draw.reason!="InitialHandCards"&&draw.num>1){
+			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+				room->sendCompulsoryTriggerLog(p, objectName(), true, true);
+				draw.top = false;
+				data = QVariant::fromValue(draw);
+			}
 		}
         return false;
     }
@@ -2492,7 +2497,9 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DrawNCards) {
-            QStringList choices;
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			QStringList choices;
             for (int i = 0; i < 3; i++)
                 choices << "yhchenwen=" + QString::number(i + 1);
             choices << "cancel";
@@ -2500,7 +2507,8 @@ public:
             if (choice == "cancel") return false;
             int num = choice.split("=").last().toInt();
             room->loseMaxHp(player, num, objectName());
-            data = data.toInt() + num;
+            draw.num += num;
+			data = QVariant::fromValue(draw);
         } else if (event == EventPhaseEnd) {
             if (player->getPhase() != Player::Play || !player->canDiscard(player, "h")) return false;
             const Card *c = room->askForDiscard(player, objectName(), 3, 1, true, false, "@yhchenwen-discard", ".|.|.|hand", objectName());
@@ -2511,7 +2519,6 @@ public:
             if (player->getMark("damage_point_round") > 0) return false;
             QString _podi = player->property("SkillDescriptionRecord_yhpodi").toString();
             QStringList choices, podi = _podi.isEmpty() ? QStringList() : _podi.split("+");
-
 
             if (player->hasSkill("yhshouzhuang", true) && !player->tag["YHShouzhuangUnlock"].toBool())
                 choices << "yhshouzhuang";
@@ -3028,19 +3035,22 @@ class YHHuairen : public TriggerSkill
 public:
     YHHuairen() : TriggerSkill("yhhuairen")
     {
-        events << DrawInitialCards << CardUsed << CardResponded;
+        events << DrawNCards << CardUsed << CardResponded;
         frequency = Compulsory;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == DrawInitialCards) {
-            room->sendCompulsoryTriggerLog(player, this);
+        if (event == DrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards") return false;
+			room->sendCompulsoryTriggerLog(player, this);
             room->setPlayerFlag(player, "YHHuairenDrawCardsSkill");
             int max = player->getMaxHp(), hp = player->getHp();
             room->gainMaxHp(player, max, objectName());
             room->recover(player, RecoverStruct(player, NULL, qMin(hp, player->getMaxHp() - player->getHp()), "yhhuairen"));
-            data = data.toInt() * 2;
+            draw.num = draw.num*2;
+			data = QVariant::fromValue(draw);
         } else {
             if (!player->getPile("yhlmren").isEmpty()) return false;
             const Card *card = NULL;
@@ -3064,7 +3074,7 @@ class YHHuairenEffect : public TriggerSkill
 public:
     YHHuairenEffect() : TriggerSkill("#yhhuairen")
     {
-        events << AfterDrawInitialCards << HpRecover << Death;
+        events << AfterDrawNCards << HpRecover << Death;
         frequency = Compulsory;
     }
 
@@ -3075,13 +3085,13 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == AfterDrawInitialCards) {
-            if (!player->hasFlag("YHHuairenDrawCardsSkill")) return false;
+        if (event == AfterDrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards"||!player->hasFlag("YHHuairenDrawCardsSkill")) return false;
             room->setPlayerFlag(player, "-YHHuairenDrawCardsSkill");
             if (player->isNude()) return false;
             const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@yhhuairen-put");
-            int id = c->getSubcards().first();
-            player->addToPile("yhlmren", id);
+            player->addToPile("yhlmren", c);
         } else if (event == HpRecover) {
             int n = data.value<RecoverStruct>().recover;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
