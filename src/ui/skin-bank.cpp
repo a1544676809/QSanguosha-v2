@@ -334,34 +334,37 @@ QPixmap QSanRoomSkin::getGeneralPixmap(const QString &generalName, GeneralIconSi
 
 QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, const QString &category, int index) const
 {
-    QString key = QString(QSanRoomSkin::S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg(eventName);
+    QString fileName = QString(QSanRoomSkin::S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg(eventName);
 
     if (index < 1)
-        return getRandomAudioFileName(key);
+        fileName = getRandomAudioFileName(fileName);
     else {
-        QStringList fileNames = getAudioFileNames(key);
-        if (!fileNames.isEmpty()) {
-            if (index>fileNames.length())
-                return fileNames.last();
-            return fileNames[index - 1];
-        }
+        QStringList fileNames = getAudioFileNames(fileName);
+        if (fileNames.length()>0) {
+            if (index>fileNames.length()) fileName = fileNames.last();
+			else fileName = fileNames[index-1];
+        }else
+			fileName = QString();
     }
 
-	const Skill *skill = Sanguosha->getSkill(eventName);
-	if (skill){
-		QStringList fileNames = skill->getSources();
-		if (!fileNames.isEmpty()) {
-			if (index < 1)
-				return fileNames.at(qrand() % fileNames.length());
-			else {
-				if (index>fileNames.length())
-					return fileNames.last();
-				return fileNames[index - 1];
+	if(fileName.isNull()){
+		const Skill *skill = Sanguosha->getSkill(eventName);
+		if (skill){
+			QStringList fileNames = skill->getSources();
+			if (fileNames.length()>0) {
+				if (index < 1)
+					fileName = fileNames.at(qrand()%fileNames.length());
+				else {
+					if (index>fileNames.length()) fileName = fileNames.last();
+					else fileName = fileNames[index-1];
+				}
 			}
 		}
+		if(fileName.isNull())
+			fileName = _m_audioConfig[QString(S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category)
+			.arg("default").toLatin1().constData()].toString().arg(eventName);
 	}
-
-    return _m_audioConfig[QString(S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg("default").toLatin1().constData()].toString().arg(eventName);
+    return fileName;
 }
 
 QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, bool isMale, int index) const
@@ -549,12 +552,10 @@ QString IQSanComponentSkin::_readConfig(const QVariant &dict, const QString &key
     if (!dict.canConvert<JsonObject>()) return defaultValue;
     JsonObject dictMap = dict.value<JsonObject>();
     const QVariant &val = dictMap[key];
-    if (!JsonUtils::isString(val)) {
-        qWarning("Unable to read configuration: %s", key.toLatin1().constData());
-        return defaultValue;
-    } else {
+    if (JsonUtils::isString(val))
         return val.toString();
-    }
+	qWarning("Unable to read configuration: %s", key.toLatin1().constData());
+	return defaultValue;
 }
 
 QString IQSanComponentSkin::_readImageConfig(const QString &key, QRect &rect,

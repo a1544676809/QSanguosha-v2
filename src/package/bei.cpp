@@ -653,6 +653,7 @@ public:
     JinZhuosheng() : TriggerSkill("jinzhuosheng")
     {
         events << CardUsed << EventAcquireSkill;
+		view_as_skill = new JinZhuoshengVS;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -681,56 +682,44 @@ public:
                 use.m_addHistory = false;
                 data = QVariant::fromValue(use);
             } else if (use.card->isNDTrick()) {
-                if (use.card->isKindOf("Nullification")) return false;
 
                 QList<ServerPlayer *> available_targets;
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                    if (use.card->isKindOf("AOE") && p == use.from) continue;
-                    if (use.card->targetFixed())
+                foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                    if (use.to.contains(p)) continue;
+                    if (player->canUse(use.card,p))
                         available_targets << p;
-                    else {
-                        if (use.card->targetFilter(QList<const Player *>(), p, player))
-                            available_targets << p;
-                    }
                 }
                 QStringList choices;
-                choices << "cancel";
                 if (use.to.length() > 1) choices.prepend("remove");
                 if (!available_targets.isEmpty()) choices.prepend("add");
-                if (choices.length() == 1) return false;
+                if (choices.isEmpty()) return false;
+                choices << "cancel";
 
                 QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
                 if (choice == "cancel")
                     return false;
                 else if (choice == "add") {
-                    ServerPlayer *extra = NULL;
-                    if (!use.card->isKindOf("Collateral"))
-                        extra = room->askForPlayerChosen(player, available_targets, objectName(), "@qiaoshui-add:::" + use.card->objectName());
-                    else {
+                    ServerPlayer *extra;
+                    if (use.card->isKindOf("Collateral")){
                         QStringList tos;
 			            tos.append(use.card->toString());
                         foreach(ServerPlayer *t, use.to)
                             tos.append(t->objectName());
                         room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                         room->askForUseCard(player, "@@jinzhuosheng!", "@qiaoshui-add:::collateral");
-                        room->setPlayerProperty(player, "extra_collateral", QString());
-                        room->setPlayerProperty(player, "extra_collateral_current_targets", QString("+"));
 						extra = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 						player->tag.remove("ExtraCollateralTarget");
-						if (extra == NULL) {
-                            extra = available_targets.at(qrand() % available_targets.length());
+						if (!extra) {
                             QList<ServerPlayer *> victims;
+                            extra = available_targets.at(qrand() % available_targets.length());
                             foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
-                                if (extra->canSlash(p)
-                                    && (!(p == player && p->hasSkill("kongcheng") && p->isLastHandCard(use.card, true)))) {
+                                if (extra->canSlash(p))
                                     victims << p;
-                                }
                             }
-                            Q_ASSERT(!victims.isEmpty());
-                            extra->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
+                            extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
                         }
-                    }
+					}else
+                        extra = room->askForPlayerChosen(player, available_targets, objectName(), "@qiaoshui-add:::" + use.card->objectName());
                     use.to.append(extra);
                     room->sortByActionOrder(use.to);
 
@@ -744,11 +733,9 @@ public:
                     room->broadcastSkillInvoke(objectName());
                     room->notifySkillInvoked(player, objectName());
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
-
                 } else {
                     ServerPlayer *removed = room->askForPlayerChosen(player, use.to, "jinzhuosheng", "@qiaoshui-remove:::" + use.card->objectName());
                     use.to.removeOne(removed);
-
                     LogMessage log;
                     log.type = "#QiaoshuiRemove";
                     log.from = player;

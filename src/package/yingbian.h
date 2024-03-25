@@ -40,9 +40,10 @@ class Dongzhuxianji : public SingleTargetTrick
 
 public:
     Q_INVOKABLE Dongzhuxianji(Card::Suit suit, int number);
+    bool isAvailable(const Player *player) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
-    bool isAvailable(const Player *player) const;
 };
 
 class Zhujinqiyuan : public SingleTargetTrick

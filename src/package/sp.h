@@ -88,16 +88,6 @@ signals:
 };
 
 
-class XuejiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XuejiCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
 
 
 
@@ -130,16 +120,6 @@ public:
     Q_INVOKABLE TenyearXingwuCard();
 };
 
-class ZhoufuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ZhoufuCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
 
 
 class XintanCard : public SkillCard
@@ -230,23 +210,6 @@ public:
 };
 
 
-class ShanjiaCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE ShanjiaCard(QString shanjia = "shanjia");
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-private:
-    QString shanjia;
-};
-
-class OLShanjiaCard : public ShanjiaCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE OLShanjiaCard();
-};
 
 class YingshiCard : public SkillCard
 {

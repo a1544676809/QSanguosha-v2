@@ -659,7 +659,8 @@ bool Card::targetsFeasible(const QList<const Player *> &targets, const Player *)
 
 bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select != Self;
+    return targets.isEmpty() && to_select != Self
+		&& !Self->isProhibited(to_select, this);
 }
 
 bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self,
@@ -683,8 +684,8 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     else */if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
         room->reverseFor3v3(card_use.card, card_use.from, card_use.to);
 
-    QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
+    QVariant data = QVariant::fromValue(card_use);
 	thread->trigger(PreCardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
 
@@ -721,7 +722,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
     else used_cards << card_use.card->getId();
 
-	if (!used_cards.isEmpty()){
+	if (used_cards.length()>0){
 		QList<CardsMoveStruct> moves;
 		if (card_use.card->getTypeId()!=TypeSkill) {
 			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
@@ -741,22 +742,20 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     thread->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
 
+    QList<int> card_ids;
     if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
     else used_cards << card_use.card->getId();
-    QList<int> card_ids;
     foreach (int id, used_cards) {
         if (!card_ids.contains(id)&&room->getCardPlace(id)==Player::PlaceTable)
 			card_ids << id;
     }
-    if (!card_ids.isEmpty()){
-		QList<CardsMoveStruct> moves2;
+    if (card_ids.length()>0){
 		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), getSkillName(), QString());
 		if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;
 		CardsMoveStruct move(card_ids, card_use.from, NULL, Player::PlaceTable, Player::DiscardPile, reason);
-		moves2 << move;
-        room->moveCardsAtomic(moves2, true);
+        room->moveCardsAtomic(move, true);
 	}
     thread->trigger(CardFinished, room, card_use.from, data);
 }

@@ -1755,13 +1755,17 @@ public:
             QStringList choices, excepts;
             QList<ServerPlayer *> available_targets;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
+                if (use.to.contains(p) || player->isProhibited(p, use.card)) continue;
                 if (use.from == p && use.card->isKindOf("AOE")) continue;
                 if (use.card->targetFixed()) {
                     if (!use.card->isKindOf("Peach") || p->isWounded())
                         available_targets << p;
                 } else {
-                    if (use.card->targetFilter(QList<const Player *>(), p, player))
+                    if (use.card->isKindOf("Collateral")) {
+						int x = 0;
+						if (use.card->targetFilter(QList<const Player *>(), p, player, x)||x>0)
+							available_targets << p;
+					}else if (use.card->targetFilter(QList<const Player *>(), p, player))
                         available_targets << p;
                 }
             }
@@ -1781,32 +1785,27 @@ public:
                 log.arg = "olbenxi:" + choice;
                 room->sendLog(log);
                 if (choice == "extra") {
-                    ServerPlayer *target = NULL;
-                    if (!use.card->isKindOf("Collateral"))
-                        target = room->askForPlayerChosen(player, available_targets, objectName(), "@olbenxi-extra:" + use.card->objectName());
-                    else {
+                    ServerPlayer *target;
+                    if (use.card->isKindOf("Collateral")){
 						QStringList tos;
 						tos.append(use.card->toString());
 						foreach (ServerPlayer *t, use.to)
 							tos.append(t->objectName());
 						room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                         room->askForUseCard(player, "@@olbenxi!", "@olbenxi-extra:" + use.card->objectName());
-                        room->setPlayerProperty(player, "extra_collateral", QString());
                         target = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 						player->tag.remove("ExtraCollateralTarget");
-                        if (target == NULL) {
+                        if (!target) {
                             target = available_targets.at(qrand() % available_targets.length() - 1);
                             QList<ServerPlayer *> victims;
                             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                                if (target->canSlash(p)
-                                    && (!(p == player && p->hasSkill("kongcheng") && p->isLastHandCard(use.card, true)))) {
+                                if (target->canSlash(p))
                                     victims << p;
-                                }
                             }
-                            Q_ASSERT(!victims.isEmpty());
                             target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length() - 1)));
                         }
-                    }
+					}else
+                        target = room->askForPlayerChosen(player, available_targets, objectName(), "@olbenxi-extra:" + use.card->objectName());
                     use.to.append(target);
                     room->sortByActionOrder(use.to);
 
@@ -1841,9 +1840,8 @@ public:
                 } else if (choice == "noresponse") {
                     use.no_offset_list << "_ALL_TARGETS";
                     data = QVariant::fromValue(use);
-                } else {
+                } else
                     room->setCardFlag(use.card, "olbenxi_damage");
-                }
             }
         } else if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();

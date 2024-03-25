@@ -1553,16 +1553,13 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         const Card *jink = NULL;
-        if (triggerEvent == CardUsed)
-            jink = data.value<CardUseStruct>().card;
-        else
-            jink = data.value<CardResponseStruct>().m_card;
+        if (triggerEvent == CardUsed) jink = data.value<CardUseStruct>().card;
+        else jink = data.value<CardResponseStruct>().m_card;
 
         if (jink && jink->isKindOf("Jink")) {
             QList<ServerPlayer *> others = room->getOtherPlayers(player);
             ServerPlayer *victim = room->askForPlayerChosen(player, others, "tenyearleiji", "@tenyearleiji", true, true);
-            if (!victim)
-                return false;
+            if (!victim) return false;
 
             room->broadcastSkillInvoke("tenyearleiji");
             JudgeStruct judge;
@@ -1572,8 +1569,7 @@ public:
             judge.reason = "tenyearleiji";
             room->judge(judge);
 
-            Card::Suit suit = (Card::Suit)(judge.pattern.toInt());
-            if (suit == Card::Spade) {
+            if (judge.card->getSuit() == Card::Spade) {
                 DamageStruct damage;
                 damage.from = player;
                 damage.to = victim;
@@ -1581,7 +1577,7 @@ public:
                 damage.damage = 2;
                 damage.nature = DamageStruct::Thunder;
                 room->damage(damage);
-            } else if (suit == Card::Club) {
+            } else if (judge.card->getSuit() == Card::Club) {
                 RecoverStruct recover;
                 recover.who = player;
                 recover.recover = 1;
@@ -1600,29 +1596,6 @@ public:
         return false;
     }
 };
-
-class TenyearLeijiJudge : public TriggerSkill
-{
-public:
-    TenyearLeijiJudge() : TriggerSkill("#tenyearleiji-judge")
-    {
-        events << FinishJudge;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
-    {
-        JudgeStruct *judge = data.value<JudgeStruct *>();
-        if (judge->reason != "tenyearleiji") return false;
-        judge->pattern = QString::number(int(judge->card->getSuit()));
-        return false;
-    }
-};
-
 
 class NosLeiji : public TriggerSkill
 {
@@ -1696,7 +1669,7 @@ public:
                 LogMessage log;
                 log.type = "$NosBuquRemove";
                 log.from = zhoutai;
-                log.card_str = Sanguosha->getCard(card_id)->toString();
+                log.card_str = QString::number(card_id);
                 room->sendLog(log);
 
                 room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
@@ -1710,7 +1683,7 @@ public:
                 LogMessage log;
                 log.type = "$NosBuquRemove";
                 log.from = zhoutai;
-                log.card_str = Sanguosha->getCard(card_id)->toString();
+                log.card_str = QString::number(card_id);
                 room->sendLog(log);
 
                 nosbuqu.removeOne(card_id);
@@ -2599,10 +2572,8 @@ WindPackage::WindPackage()
 
     General *tenyear_zhangjiao = new General(this, "tenyear_zhangjiao$", "qun", 3);
     tenyear_zhangjiao->addSkill(new TenyearLeiji);
-    tenyear_zhangjiao->addSkill(new TenyearLeijiJudge);
     tenyear_zhangjiao->addSkill("guidao");
     tenyear_zhangjiao->addSkill("huangtian");
-    related_skills.insertMulti("tenyearleiji", "#tenyearleiji-judge");
 
     General *nos_yuji = new General(this, "nos_yuji", "qun", 3);
     nos_yuji->addSkill(new NosGuhuo);
@@ -2647,3 +2618,5 @@ WindPackage::WindPackage()
 }
 
 ADD_PACKAGE(Wind)
+
+

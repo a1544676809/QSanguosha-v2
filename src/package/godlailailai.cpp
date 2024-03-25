@@ -711,7 +711,7 @@ public:
 					room->broadcastSkillInvoke(objectName());
 					Slash *slash = new Slash(Card::NoSuit,0);
 					slash->setSkillName("_"+objectName());
-					if (p->canUse(slash,player,false))
+					if (p->canUse(slash,player))
 						room->useCard(CardUseStruct(slash, p, player));
 					slash->deleteLater();
 				}

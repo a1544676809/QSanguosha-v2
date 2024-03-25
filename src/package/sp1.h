@@ -5,6 +5,7 @@
 //#include "card.h"
 #include "standard.h"
 #include "wind.h"
+#include "ol.h"
 
 class SP1Package : public Package
 {
@@ -14,17 +15,6 @@ public:
     SP1Package();
 };
 
-class GusheCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE GusheCard(QString skill_name = "gushe");
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    int pindian(ServerPlayer *from, ServerPlayer *target, const Card *card1, const Card *card2) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-private:
-    QString skill_name;
-};
 
 class TenyearGusheCard : public GusheCard
 {
@@ -89,14 +79,6 @@ public:
 
 
 
-class FumanCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE FumanCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 
@@ -139,22 +121,7 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class MobileShanxiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE MobileShanxiCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
 
-class GuolunCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE GuolunCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 class QinguoCard : public SkillCard

@@ -197,9 +197,8 @@ void Player::setFlags(const QString &flag)
         QString copy = flag;
         copy.remove(unset_symbol);
         flags.remove(copy);
-    } else {
+    } else
         flags.insert(flag);
-    }
 }
 
 bool Player::hasFlag(const QString &flag) const
@@ -510,11 +509,8 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
     if (!isLord() && hasSkill("weidi")) {
         foreach (const Player *player, getAliveSiblings()) {
-            if (player->isLord()) {
-                if (player->hasLordSkill(skill_name, true))
-                    return true;
-                break;
-            }
+            if (player->isLord()&&player->hasLordSkill(skill_name, true))
+				return true;
         }
     }
 
@@ -913,7 +909,7 @@ QList<int> Player::getJudgingAreaID() const
 {
     QList<int>ids;
     foreach(const Card *j, judging_area)
-        ids << j->getId();
+        ids << j->getEffectiveId();
     return ids;
 }
 

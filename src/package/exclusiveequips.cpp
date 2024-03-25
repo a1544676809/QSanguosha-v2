@@ -150,7 +150,6 @@ class ShuibojianVS : public ZeroCardViewAsSkill
 public:
     ShuibojianVS() : ZeroCardViewAsSkill("_shuibojian")
     {
-        response_pattern = "@@_shuibojian";
     }
 
     bool isEnabledAtPlay(const Player *) const
@@ -158,13 +157,17 @@ public:
         return false;
     }
 
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.contains("@@_shuibojian");
+    }
+
     const Card *viewAs() const
     {
-        if (Self->hasFlag("_shuibojian_now_use_collateral"))
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern=="@@_shuibojian1")
             return new ExtraCollateralCard;
-        else
-            return new ShuibojianCard;
-        return NULL;
+        return new ShuibojianCard;
     }
 };
 
@@ -194,22 +197,20 @@ public:
                     for (int i = 1; i <= n; i++) {
                         bool canextra = false;
                         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                            if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                            if (use.card->targetFilter(QList<const Player *>(), p, player)) {
+                            if (use.to.contains(p)) continue;
+                            int x = 0;
+							if (use.card->targetFilter(QList<const Player *>(), p, player, x)||x>0) {
                                 canextra = true;
                                 break;
                             }
                         }
-                        if (canextra == false) break;
+                        if (!canextra) break;
 						QStringList tos;
 						tos.append(use.card->toString());
 						foreach (ServerPlayer *t, use.to)
 							tos.append(t->objectName());
 						room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
-                        room->setPlayerFlag(player, "_shuibojian_now_use_collateral");
-                        room->askForUseCard(player, "@@_shuibojian", "@_shuibojian:" + use.card->objectName());
-                        room->setPlayerFlag(player, "-_shuibojian_now_use_collateral");
-                        room->setPlayerProperty(player, "extra_collateral", QString());
+                        room->askForUseCard(player, "@@_shuibojian1", "@_shuibojian:" + use.card->objectName());
 						ServerPlayer *extra = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 						player->tag.remove("ExtraCollateralTarget");
 						if (extra) {
@@ -226,56 +227,40 @@ public:
 							room->notifySkillInvoked(player, "_shuibojian");
 							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
 							use.to.append(extra);
+							room->sortByActionOrder(use.to);
+							data = QVariant::fromValue(use);
 						}
-                        room->sortByActionOrder(use.to);
-                        data = QVariant::fromValue(use);
                     }
                 }else{
                     bool canextra = false;
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (use.card->isKindOf("AOE") && p == player) continue;
-                        if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                        if (use.card->targetFixed()) {
-                            canextra = true;
+                        if (use.to.contains(p)) continue;
+                        if (player->canUse(use.card,p)) {
                             room->setPlayerFlag(p, "_shuibojian_canchoose");
-                        } else {
-                            if (use.card->targetFilter(QList<const Player *>(), p, player)) {
-                                canextra = true;
-                                room->setPlayerFlag(p, "_shuibojian_canchoose");
-                            }
+                            canextra = true;
                         }
                     }
-                    if (canextra == false) return false;
+                    if (!canextra) return false;
                     player->tag["_shuibojianData"] = data;
-                    if (!room->askForUseCard(player, "@@_shuibojian", "@_shuibojian:" + use.card->objectName())) {
-                        player->tag.remove("_shuibojianData");
-                        room->setPlayerMark(player, "_shuibojian_target_num-Clear", 0);
+                    if (!room->askForUseCard(player, "@@_shuibojian", "@_shuibojian:" + use.card->objectName()))
                         return false;
-                    }
-                    player->tag.remove("_shuibojianData");
-                    room->setPlayerMark(player, "_shuibojian_target_num-Clear", 0);
-                    QList<ServerPlayer *> add;
+                    LogMessage log;
                     foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                        if (p->hasFlag("_shuibojian_canchoose"))
-                            room->setPlayerFlag(p, "-_shuibojian_canchoose");
+                        room->setPlayerFlag(p, "-_shuibojian_canchoose");
                         if (p->hasFlag("_shuibojian_extratarget")) {
                             room->setPlayerFlag(p,"-_shuibojian_extratarget");
                             use.to.append(p);
-                            add << p;
+                            log.to << p;
+							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
                         }
                     }
-                    if (add.isEmpty()) return false;
-                    room->sortByActionOrder(add);
-                    LogMessage log;
+                    if (log.to.isEmpty()) return false;
                     log.type = "#QiaoshuiAdd";
                     log.from = player;
-                    log.to = add;
                     log.card_str = use.card->toString();
                     log.arg = "_shuibojian";
                     room->sendLog(log);
                     room->notifySkillInvoked(player, "_shuibojian");
-                    foreach(ServerPlayer *p, add)
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 
                     room->sortByActionOrder(use.to);
                     data = QVariant::fromValue(use);

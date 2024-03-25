@@ -586,7 +586,7 @@ private:
     };
 
     int _m_lastMovementId;
-    void _fillMoveInfo(CardsMoveStruct &moves, int card_index) const;
+    void _fillMoveInfo(CardsMoveStruct &moves, int id) const;
     QList<CardsMoveOneTimeStruct> _mergeMoves(QList<CardsMoveStruct> cards_moves);
     QList<CardsMoveStruct> _separateMoves(QList<CardsMoveOneTimeStruct> moveOneTimes);
     QString _chooseDefaultGeneral(ServerPlayer *player) const;

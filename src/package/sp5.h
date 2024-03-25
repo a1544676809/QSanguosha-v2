@@ -196,14 +196,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class ManwangCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ManwangCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 class DunshiCard : public SkillCard
 {

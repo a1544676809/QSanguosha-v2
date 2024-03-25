@@ -50,25 +50,25 @@ void ClientPlayer::addKnownHandCard(const Card *card)
 
 bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
 {
-    if (!card->isVirtualCard()) {
-        if (known_cards.length() != 1)
-            return false;
-        return known_cards.first()->getId() == card->getEffectiveId();
-    } else if (card->getSubcards().length() > 0) {
-        if (!contain) {
-            foreach (int card_id, card->getSubcards()) {
-                if (!known_cards.contains(Sanguosha->getCard(card_id)))
-                    return false;
-            }
-            return known_cards.length() == card->getSubcards().length();
-        } else {
-            foreach (const Card *ncard, known_cards) {
-                if (!card->getSubcards().contains(ncard->getEffectiveId()))
-                    return false;
-            }
-            return true;
-        }
-    }
+	if(card->isVirtualCard()){
+		QList<int> ids = card->getSubcards();
+		if(ids.length()>0){
+			if (contain) {
+				foreach (const Card *h, known_cards) {
+					if (!ids.contains(h->getId()))
+						return false;
+				}
+				return true;
+			} else if(ids.length()>=known_cards.length()){
+				foreach (int id, ids) {
+					if (!known_cards.contains(Sanguosha->getCard(id)))
+						return false;
+				}
+				return true;
+			}
+		}
+	}else if(known_cards.length()==1)
+		return known_cards.contains(card);
     return false;
 }
 

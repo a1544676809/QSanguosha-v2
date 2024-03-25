@@ -2949,8 +2949,7 @@ public:
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         if (pattern.endsWith("!"))
             return new ExtraCollateralCard;
-        else
-            return new MobileQiaoshuiCard;
+        return new MobileQiaoshuiCard;
     }
 };
 
@@ -2991,12 +2990,16 @@ public:
                 if (!use.card->isKindOf("AOE") && !use.card->isKindOf("GlobalEffect")) {
                     room->setPlayerFlag(jianyong, "MobileQiaoshuiExtraTarget");
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (use.to.contains(p) || room->isProhibited(jianyong, p, use.card)) continue;
+                        if (use.to.contains(p) || jianyong->isProhibited(p, use.card)) continue;
                         if (use.card->targetFixed()) {
                             if (!use.card->isKindOf("Peach") || p->isWounded())
                                 available_targets << p;
                         } else {
-                            if (use.card->targetFilter(QList<const Player *>(), p, jianyong))
+							if (use.card->isKindOf("Collateral")){
+								int x = 0;
+								if (use.card->targetFilter(QList<const Player *>(), p, jianyong, x)||x>0)
+									available_targets << p;
+							}else if (use.card->targetFilter(QList<const Player *>(), p, jianyong))
                                 available_targets << p;
                         }
                     }
@@ -3009,35 +3012,28 @@ public:
                 if (choices.length() == 1) return false;
 
                 QString choice = room->askForChoice(jianyong, "mobileqiaoshui", choices.join("+"), data);
-                if (choice == "cancel")
-                    return false;
-                else if (choice == "add") {
-                    ServerPlayer *extra = NULL;
-                    if (!use.card->isKindOf("Collateral"))
-                        extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
-                    else {
+                if (choice == "add") {
+                    ServerPlayer *extra;
+                    if (use.card->isKindOf("Collateral")){
 						QStringList tos;
 						tos.append(use.card->toString());
 						foreach (ServerPlayer *t, use.to)
 							tos.append(t->objectName());
 						room->setPlayerProperty(jianyong, "extra_collateral", tos);
                         room->askForUseCard(jianyong, "@@mobileqiaoshui!", "@qiaoshui-add:::collateral");
-                        room->setPlayerProperty(jianyong, "extra_collateral", QString());
                         extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 						jianyong->tag.remove("ExtraCollateralTarget");
-                        if (extra == NULL) {
+                        if (!extra) {
                             extra = available_targets.at(qrand() % available_targets.length());
                             QList<ServerPlayer *> victims;
                             foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
-                                if (extra->canSlash(p)
-                                    && (!(p == jianyong && p->hasSkill("kongcheng") && p->isLastHandCard(use.card, true)))) {
+                                if (extra->canSlash(p))
                                     victims << p;
-                                }
                             }
-                            Q_ASSERT(!victims.isEmpty());
                             extra->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
                         }
-                    }
+					}else
+                        extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
                     use.to.append(extra);
                     room->sortByActionOrder(use.to);
 
@@ -3049,7 +3045,7 @@ public:
                     log.arg = "mobileqiaoshui";
                     room->sendLog(log);
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
-                } else {
+                } else if(choice != "cancel"){
                     ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
                     use.to.removeOne(removed);
 
@@ -3217,7 +3213,6 @@ public:
                             QString("@mobiledanshou-dis:%1::%2").arg(player->objectName()).arg(n), ".", objectName());
                 p->tag.remove("mobiledanshou_target");
                 if (!card) continue;
-                delete card;
                 room->damage(DamageStruct(objectName(), p, player));
             }
         }

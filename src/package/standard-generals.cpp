@@ -1084,7 +1084,7 @@ public:
             log.arg2 = QString::number(++damage.damage);
             room->sendLog(log);
 
-            data = QVariant::fromValue(damage);
+            data.setValue(damage);
         }
 
         return false;
@@ -2217,7 +2217,7 @@ public:
                 room->sendLog(log);
 
                 rec.recover++;
-                data = QVariant::fromValue(rec);
+                data.setValue(rec);
             }
         }
 
@@ -2706,7 +2706,7 @@ public:
                             use.to.removeOne(daqiao);
                             use.to.append(p);
                             room->sortByActionOrder(use.to);
-                            data = QVariant::fromValue(use);
+                            data.setValue(use);
                             room->getThread()->trigger(TargetConfirming, room, p, data);
                             return false;
                         }
@@ -2891,13 +2891,13 @@ class Wushuang : public TriggerSkill
 public:
     Wushuang() : TriggerSkill("wushuang")
     {
-        events << TargetSpecified << CardFinished;
+        events << TargetSpecified << CardEffected << CardResponded;
         frequency = Compulsory;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != NULL && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2905,38 +2905,62 @@ public:
         if (triggerEvent == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Slash") && TriggerSkill::triggerable(player)) {
-                room->broadcastSkillInvoke(objectName());
                 room->sendCompulsoryTriggerLog(player, objectName());
-                QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
+                room->broadcastSkillInvoke(objectName());
+				QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
                 for (int i = 0; i < use.to.length(); i++) {
                     if (jink_list.at(i).toInt() == 1)
                         jink_list.replace(i, QVariant(2));
                 }
                 player->tag["Jink_" + use.card->toString()] = QVariant::fromValue(jink_list);
+				
             } else if (use.card->isKindOf("Duel")) {
                 if (TriggerSkill::triggerable(player)) {
-                    room->broadcastSkillInvoke(objectName());
                     room->sendCompulsoryTriggerLog(player, objectName());
-                    QStringList wushuang_tag;
+                    room->broadcastSkillInvoke(objectName());
+					QStringList wushuang_tag;
                     foreach(ServerPlayer *to, use.to)
                         wushuang_tag << to->objectName();
-                    player->tag["Wushuang_" + use.card->toString()] = wushuang_tag;
-                }
-                foreach (ServerPlayer *p, use.to.toSet()) {
+                    //player->tag["Wushuang_" + use.card->toString()] = wushuang_tag;
+					room->setTag("Wushuang_"+use.card->toString(), wushuang_tag);
+                }/*
+                foreach (ServerPlayer *p, use.to) {
                     if (TriggerSkill::triggerable(p)) {
                         room->broadcastSkillInvoke(objectName());
                         room->sendCompulsoryTriggerLog(p, objectName());
                         p->tag["Wushuang_" + use.card->toString()] = QStringList(player->objectName());
                     }
-                }
+                }*/
             }
-        } else if (triggerEvent == CardFinished) {
+        } else if (triggerEvent == CardFinished) {/*
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Duel")) {
                 foreach(ServerPlayer *p, room->getAllPlayers())
                     p->tag.remove("Wushuang_" + use.card->toString());
-            }
-        }
+            }*/
+        } else if (triggerEvent == CardEffected) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->isKindOf("Duel")){
+				QStringList wushuang_tag = room->getTag("Wushuang_"+effect.card->toString()).toStringList();
+				if(wushuang_tag.contains(effect.to->objectName())) room->setTag("wushuangData",data);
+			}
+        } else if (triggerEvent == CardResponded) {
+            CardResponseStruct resp = data.value<CardResponseStruct>();
+			if(resp.m_toCard&&resp.m_toCard->isKindOf("Duel")){
+				CardEffectStruct effect = room->getTag("wushuangData").value<CardEffectStruct>();
+				if(resp.m_toCard==effect.card&&!player->hasFlag("wushuangSlash")){
+					if((effect.to==player&&effect.from->hasSkill(this))||(effect.from==player&&effect.to->hasSkill(this))){
+						room->setPlayerFlag(player,"wushuangSlash");
+						if(!room->askForCard(player,"slash","duel-slash:"+effect.from->objectName(),QVariant::fromValue(effect),
+							Card::MethodResponse,effect.from,false,QString(),false,effect.card)){
+								resp.nullified = true;
+								data.setValue(resp);
+							}
+						room->setPlayerFlag(player,"-wushuangSlash");
+					}
+				}
+			}
+		}
 
         return false;
     }
@@ -3313,7 +3337,7 @@ public:
                 const Card *card = Sanguosha->getCard(move.card_ids.first());
                 if (card->isKindOf("Horse")) {
                     move.card_ids.clear();
-                    data = QVariant::fromValue(move);
+                    data.setValue(move);
                     room->obtainCard(player, card);
                 }
             }
@@ -3423,8 +3447,7 @@ public:
 
         Room *room = player->getRoom();
         const Card *card = room->askForCard(player, ".", prompt, QVariant::fromValue(judge), Card::MethodResponse, judge->who, true);
-        if (card)
-            room->broadcastSkillInvoke(objectName());
+        if (card) room->broadcastSkillInvoke(objectName());
 
         return card;
     }
@@ -3553,7 +3576,7 @@ public:
             log.arg2 = QString::number(++damage.damage);
             room->sendLog(log);
 
-            data = QVariant::fromValue(damage);
+            data.setValue(damage);
         }
 
         return false;

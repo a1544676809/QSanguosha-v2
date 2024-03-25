@@ -81,7 +81,24 @@ public:
     void onUse(Room *, CardUseStruct &) const;
 };
 
+class FenyueCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE FenyueCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class LijiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LijiCard();
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 

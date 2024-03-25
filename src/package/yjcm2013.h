@@ -41,6 +41,7 @@ public:
     Q_INVOKABLE ExtraCollateralCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 

@@ -64,6 +64,12 @@ bool EquipCard::isAvailable(const Player *player) const
     return Card::isAvailable(player);
 }
 
+bool EquipCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if(to_select==Self||Self->isProhibited(to_select,this)) return false;
+	return targets.isEmpty()&&to_select->hasEquipArea(location());
+}
+
 void EquipCard::onUse(Room *room, CardUseStruct &use) const
 {
     if (use.to.isEmpty())
@@ -77,23 +83,12 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
 
     CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
     if (use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
-    reason.m_extraData = QVariant::fromValue(use.card);
+    reason.m_extraData = QVariant::fromValue(getRealCard());
     reason.m_useStruct = use;
-	CardsMoveStruct move(use.card->getEffectiveId(), NULL, Player::PlaceTable, reason);
-    QList<CardsMoveStruct> moves;
-	moves.append(move);
-    room->moveCardsAtomic(moves, true);
+	room->moveCardTo(use.card, NULL, Player::PlaceTable, reason, true);
 
-    if (thread->trigger(CardUsed, room, use.from, data) && room->CardInTable(use.card)) {
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
-        if (use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
-        reason.m_extraData = QVariant::fromValue(use.card);
-        reason.m_useStruct = use;
-		CardsMoveStruct move(use.card->getEffectiveId(), NULL, Player::DiscardPile, reason);
-        QList<CardsMoveStruct> moves;
-		moves.append(move);
-		room->moveCardsAtomic(moves, true);
-    }
+    if (thread->trigger(CardUsed, room, use.from, data) && room->CardInTable(use.card))
+		room->moveCardTo(use.card, NULL, Player::DiscardPile, reason, true);
     use = data.value<CardUseStruct>();
     thread->trigger(CardFinished, room, use.from, data);
 }
@@ -166,60 +161,58 @@ QString GlobalEffect::getSubtype() const
     return "global_effect";
 }
 
+bool GlobalEffect::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return !Self->isProhibited(to_select, this, targets);
+}
+
 void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 {
-    QList<ServerPlayer *> targets;
-    QHash<QString, QList<ServerPlayer*> > skill_players;
-    foreach (ServerPlayer *player, room->getAllPlayers()) {
-        const ProhibitSkill *skill = room->isProhibited(card_use.from, player, this);
+    QHash<const Skill *, QList<ServerPlayer*> > skill_players;
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        const Skill *skill = room->isProhibited(card_use.from, p, this);
         if (skill) {
-            if (skill->isVisible()) {
-				QList<ServerPlayer*> sp = skill_players[skill->objectName()];
-				sp << player;
-				skill_players[skill->objectName()] = sp;
-            } else {
-                const Skill *new_skill = Sanguosha->getMainSkill(skill->objectName());
-                if (new_skill) {
-					QList<ServerPlayer*> sp = skill_players[new_skill->objectName()];
-					sp << player;
-					skill_players[new_skill->objectName()] = sp;
-                }
+            if (skill->isVisible())
+				skill_players[skill] << p;
+            else {
+                skill = Sanguosha->getMainSkill(skill->objectName());
+                if (skill) skill_players[skill] << p;
             }
-        } else
-            targets << player;
+        } else if(!card_use.to.contains(p))
+            card_use.to << p;
     }
-	foreach (QString skill, skill_players.keys()) {
+	foreach (const Skill * skill, skill_players.keys()) {
 		QList<ServerPlayer*> sp = skill_players.value(skill);
 		if (sp.isEmpty()) continue;
 		LogMessage log;
 		log.type = "#SkillAvoidFrom";
 		log.from = sp[0];
 		log.to = sp;
-		log.arg = skill;
+		log.arg = skill->objectName();
 		log.arg2 = objectName();
-		room->broadcastSkillInvoke(skill);
+		room->broadcastSkillInvoke(log.arg);
 		if (sp.length()==1){
-			if (sp[0]->hasSkill(skill)){
+			if (sp[0]->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
 				room->sendLog(log);
-                room->notifySkillInvoked(sp[0], skill);
+                room->notifySkillInvoked(sp[0], log.arg);
 			}else{
-				ServerPlayer *p = room->findPlayerBySkillName(skill);
+				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
 					log.from = p;
 					room->sendLog(log);
-					room->notifySkillInvoked(p, skill);
+					room->notifySkillInvoked(p, log.arg);
 				}else{
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
 				}
 			}
 		}else{
-			ServerPlayer *p = room->findPlayerBySkillName(skill);
+			ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 			if (p){
 				log.from = p;
 				room->sendLog(log);
-				room->notifySkillInvoked(p, skill);
+				room->notifySkillInvoked(p, log.arg);
 			}else{
 				foreach (ServerPlayer *t, sp) {
 					log.from = t;
@@ -229,9 +222,7 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 			}
 		}
 	}
-    CardUseStruct use = card_use;
-    use.to = targets;
-    TrickCard::onUse(room, use);
+    TrickCard::onUse(room, card_use);
 }
 
 bool GlobalEffect::isAvailable(const Player *player) const
@@ -259,60 +250,58 @@ bool AOE::isAvailable(const Player *player) const
     return false;
 }
 
+bool AOE::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return to_select != Self && !Self->isProhibited(to_select, this, targets);
+}
+
 void AOE::onUse(Room *room, CardUseStruct &card_use) const
 {
-	QList<ServerPlayer *> targets;
-    QHash<QString, QList<ServerPlayer*> > skill_players;
-    foreach (ServerPlayer *player, room->getOtherPlayers(card_use.from)) {
-        const ProhibitSkill *skill = room->isProhibited(card_use.from, player, this);
+    QHash<const Skill *, QList<ServerPlayer*> > skill_players;
+    foreach (ServerPlayer *p, room->getOtherPlayers(card_use.from)) {
+        const Skill *skill = room->isProhibited(card_use.from, p, this);
         if (skill) {
-            if (skill->isVisible()) {
-				QList<ServerPlayer*> sp = skill_players[skill->objectName()];
-				sp << player;
-				skill_players[skill->objectName()] = sp;
-            } else {
-                const Skill *new_skill = Sanguosha->getMainSkill(skill->objectName());
-                if (new_skill) {
-					QList<ServerPlayer*> sp = skill_players[new_skill->objectName()];
-					sp << player;
-					skill_players[new_skill->objectName()] = sp;
-                }
+            if (skill->isVisible())
+				skill_players[skill] << p;
+            else {
+                skill = Sanguosha->getMainSkill(skill->objectName());
+                if (skill) skill_players[skill] << p;
             }
-        } else
-            targets << player;
+        } else if(!card_use.to.contains(p))
+            card_use.to << p;
     }
-	foreach (QString skill, skill_players.keys()) {
+	foreach (const Skill *skill, skill_players.keys()) {
 		QList<ServerPlayer*> sp = skill_players.value(skill);
 		if (sp.isEmpty()) continue;
 		LogMessage log;
 		log.type = "#SkillAvoidFrom";
 		log.from = sp[0];
 		log.to = sp;
-		log.arg = skill;
+		log.arg = skill->objectName();
 		log.arg2 = objectName();
-		room->broadcastSkillInvoke(skill);
+		room->broadcastSkillInvoke(log.arg);
 		if (sp.length()==1){
-			if (sp[0]->hasSkill(skill)){
+			if (sp[0]->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
 				room->sendLog(log);
-                room->notifySkillInvoked(sp[0], skill);
+                room->notifySkillInvoked(sp[0], log.arg);
 			}else{
-				ServerPlayer *p = room->findPlayerBySkillName(skill);
+				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
 					log.from = p;
 					room->sendLog(log);
-					room->notifySkillInvoked(p, skill);
+					room->notifySkillInvoked(p, log.arg);
 				}else{
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
 				}
 			}
 		}else{
-			ServerPlayer *p = room->findPlayerBySkillName(skill);
+			ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 			if (p){
 				log.from = p;
 				room->sendLog(log);
-				room->notifySkillInvoked(p, skill);
+				room->notifySkillInvoked(p, log.arg);
 			}else{
 				foreach (ServerPlayer *t, sp) {
 					log.from = t;
@@ -322,9 +311,7 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 			}
 		}
 	}
-    CardUseStruct use = card_use;
-    use.to = targets;
-    TrickCard::onUse(room, use);
+    TrickCard::onUse(room, card_use);
 }
 
 QString SingleTargetTrick::getSubtype() const
@@ -351,13 +338,12 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
     judge.negative = true;
 }
 
-/*void DelayedTrick::onUse(Room *room, CardUseStruct &card_use) const
+/*void DelayedTrick::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    //use.card = Sanguosha->getWrappedCard(getEffectiveId());
+    use.card = Sanguosha->getWrappedCard(getEffectiveId());
 
-    QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
+    QVariant data = QVariant::fromValue(use);
     thread->trigger(PreCardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
 
@@ -368,17 +354,12 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
     log.card_str = toString();
     room->sendLog(log);
 
-    //CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.to.first()->objectName(), this->getSkillName(), QString());
-    //room->moveCardTo(this, use.to.first(), Player::PlaceDelayedTrick, reason, true);
-
-    QList<CardsMoveStruct> moves;
     CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), getSkillName(), QString());
     if (use.to.size() == 1) reason.m_targetId = use.to.first()->objectName();
-    reason.m_extraData = QVariant::fromValue(use.card);
+    reason.m_extraData = QVariant::fromValue(getRealCard());
     reason.m_useStruct = use;
 	CardsMoveStruct move(getEffectiveId(), NULL, Player::PlaceTable, reason);
-	moves.append(move);
-    room->moveCardsAtomic(moves, true);
+    room->moveCardsAtomic(move, true);
 
     thread->trigger(CardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
@@ -389,6 +370,8 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 {
     if (!room->CardInTable(this)) return;
     CardUseStruct use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
+	reason.m_extraData = QVariant::fromValue(getRealCard());
 	foreach (ServerPlayer *to, targets) {
 		if (use.nullified_list.contains("_ALL_TARGETS")) break;
 		if (to->isDead()||!to->hasJudgeArea()||to->containsTrick(objectName())||use.nullified_list.contains(to->objectName())) continue;
@@ -397,8 +380,7 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
             wrapped->takeOver(Sanguosha->cloneCard(this));
             room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
 		}
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), to->objectName(), getSkillName(), QString());
-        reason.m_extraData = QVariant::fromValue(getRealCard());
+        reason.m_targetId = to->objectName();
         reason.m_useStruct = CardUseStruct(wrapped,source,targets);
 		room->moveCardTo(wrapped, to, Player::PlaceDelayedTrick, reason, true);
 		return;
@@ -407,8 +389,6 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		onNullified(source);
 		if (!room->CardInTable(this)) return;
 	}
-	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
-	reason.m_extraData = QVariant::fromValue(getRealCard());
 	reason.m_useStruct = CardUseStruct(this,source,targets);
 	room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
 }
@@ -452,77 +432,69 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
             if (player->containsTrick(objectName()))
                 continue;
 
+			LogMessage log;
+			log.from = player;
             if (!player->hasJudgeArea()) {
-                LogMessage log;
                 log.type = "#NoJudgeAreaAvoid";
-                log.from = player;
                 log.arg = objectName();
                 room->sendLog(log);
                 continue;
             }
 
-            //const ProhibitSkill *skill = room->isProhibited(target, player, this);
-            const ProhibitSkill *skill = room->isProhibited(player, player, this);
+            const ProhibitSkill *skill = room->isProhibited(target, player, this);
+            //const ProhibitSkill *skill = room->isProhibited(player, player, this);
             if (skill) {
+				log.arg = skill->objectName();
                 if (skill->isVisible() && player->hasSkill(skill)) {
-                    LogMessage log;
                     log.type = "#SkillAvoid";
-                    log.from = player;
-                    log.arg = skill->objectName();
                     log.arg2 = objectName();
                     room->sendLog(log);
 
-                    room->notifySkillInvoked(player, skill->objectName());
-                    room->broadcastSkillInvoke(skill->objectName());
+                    room->notifySkillInvoked(player, log.arg);
+                    room->broadcastSkillInvoke(log.arg);
                 } else {
-                    const Skill *new_skill = Sanguosha->getMainSkill(skill->objectName());
+                    const Skill *new_skill = Sanguosha->getMainSkill(log.arg);
                     if (new_skill) {
-						ServerPlayer *p = room->findPlayerBySkillName(new_skill->objectName());
-						if (!p||p==player) {
-                            LogMessage log;
+						log.arg = new_skill->objectName();
+						log.from = room->findPlayerBySkillName(log.arg);
+						if (!log.from||log.from==player) {
                             log.type = "#SkillAvoid";
-                            log.from = player;
-                            log.arg = new_skill->objectName();
                             log.arg2 = objectName();
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(player, new_skill->objectName());
-                            room->broadcastSkillInvoke(new_skill->objectName());
+                            room->notifySkillInvoked(player, log.arg);
+                            room->broadcastSkillInvoke(log.arg);
                         } else {
-                            LogMessage log;
                             log.type = "#SkillAvoidFrom";
-                            log.from = p;
                             log.to << player;
-                            log.arg = new_skill->objectName();
                             log.arg2 = objectName();
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(target, new_skill->objectName());
-                            room->broadcastSkillInvoke(new_skill->objectName());
+                            room->notifySkillInvoked(target, log.arg);
+                            room->broadcastSkillInvoke(log.arg);
                         }
                     }
                 }
                 continue;
-            }
+            }/*
 			WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 			if (isVirtualCard(true)){
 				wrapped->takeOver(Sanguosha->cloneCard(this));
 				room->broadcastUpdateCard(players, wrapped->getId(), wrapped);
-			}
+			}*/
             CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, target->objectName(), QString(), getSkillName(), QString());
 			reason.m_extraData = QVariant::fromValue(getRealCard());
-			reason.m_useStruct = CardUseStruct(wrapped,NULL,player);
-            room->moveCardTo(wrapped, target, player, Player::PlaceDelayedTrick, reason, true);
+			reason.m_useStruct = CardUseStruct(this,NULL,player);
+            room->moveCardTo(this, target, player, Player::PlaceDelayedTrick, reason, true);
 
             if (target == player) break;
 
 			RoomThread *thread = room->getThread();
             QVariant data = QVariant::fromValue(reason.m_useStruct);
             thread->trigger(TargetConfirming, room, player, data);
-            if (data.value<CardUseStruct>().to.isEmpty()) {
+            if (data.value<CardUseStruct>().to.isEmpty())
                 onNullified(player);
-                break;
-            }else{
+            else{
 				foreach(ServerPlayer *p, room->getAllPlayers())
 					thread->trigger(TargetConfirmed, room, p, data);
 			}

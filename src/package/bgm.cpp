@@ -10,159 +10,7 @@
 #include "room.h"
 #include "roomthread.h"
 
-class Chongzhen : public TriggerSkill
-{
-public:
-    Chongzhen() : TriggerSkill("chongzhen")
-    {
-        events << CardResponded << TargetSpecified;
-    }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == CardResponded) {
-            CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_card->getSkillName() == "longdan"
-                && resp.m_who != NULL && !resp.m_who->isKongcheng()) {
-                QVariant data = QVariant::fromValue(resp.m_who);
-                if (player->askForSkillInvoke(this, data)) {
-                    room->broadcastSkillInvoke("chongzhen", 1);
-                    int card_id = room->askForCardChosen(player, resp.m_who, "h", objectName());
-                    CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
-                    room->obtainCard(player, Sanguosha->getCard(card_id), reason, false);
-                }
-            }
-        } else {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "longdan") {
-                foreach (ServerPlayer *p, use.to) {
-                    if (p->isKongcheng()) continue;
-                    QVariant data = QVariant::fromValue(p);
-                    p->setFlags("ChongzhenTarget");
-                    bool invoke = player->askForSkillInvoke(this, data);
-                    p->setFlags("-ChongzhenTarget");
-                    if (invoke) {
-                        room->broadcastSkillInvoke("chongzhen", 2);
-                        int card_id = room->askForCardChosen(player, p, "h", objectName());
-                        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
-                        room->obtainCard(player, Sanguosha->getCard(card_id), reason, false);
-                    }
-                }
-            }
-        }
-        return false;
-    }
-};
-
-LihunCard::LihunCard()
-{
-    mute = true;
-}
-
-bool LihunCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    return targets.isEmpty() && to_select->isMale() && to_select != Self;
-}
-
-void LihunCard::onEffect(CardEffectStruct &effect) const
-{
-    Room *room = effect.from->getRoom();
-    effect.to->setFlags("LihunTarget");
-    effect.from->setFlags("LihunSource");// for ai
-    effect.from->turnOver();
-    room->broadcastSkillInvoke("lihun", 1);
-    DummyCard dummy_card(effect.to->handCards());
-
-    try {
-        if (!effect.to->isKongcheng()) {
-            CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, effect.from->objectName(),
-                effect.to->objectName(), "lihun", QString());
-            room->moveCardTo(&dummy_card, effect.to, effect.from, Player::PlaceHand, reason, false);
-        }
-        effect.from->setFlags("-LihunSource");
-    }
-    catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-            effect.from->setFlags("-LihunSource");
-            effect.to->setFlags("-LihunTarget");
-        }
-        throw triggerEvent;
-    }
-}
-
-class LihunSelect : public OneCardViewAsSkill
-{
-public:
-    LihunSelect() : OneCardViewAsSkill("lihun")
-    {
-        filter_pattern = ".!";
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return player->canDiscard(player, "he") && !player->hasUsed("LihunCard");
-    }
-
-    const Card *viewAs(const Card *originalCard) const
-    {
-        LihunCard *card = new LihunCard;
-        card->addSubcard(originalCard);
-        return card;
-    }
-};
-
-class Lihun : public TriggerSkill
-{
-public:
-    Lihun() : TriggerSkill("lihun")
-    {
-        events << EventPhaseStart << EventPhaseEnd;
-        view_as_skill = new LihunSelect;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->hasUsed("LihunCard");
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *diaochan, QVariant &) const
-    {
-        if (triggerEvent == EventPhaseEnd && diaochan->getPhase() == Player::Play) {
-            ServerPlayer *target = NULL;
-            foreach (ServerPlayer *other, room->getOtherPlayers(diaochan)) {
-                if (other->hasFlag("LihunTarget")) {
-                    other->setFlags("-LihunTarget");
-                    target = other;
-                    break;
-                }
-            }
-
-            if (!target || target->getHp() < 1 || diaochan->isNude())
-                return false;
-
-            room->broadcastSkillInvoke(objectName(), 2);
-            DummyCard *to_goback;
-            if (diaochan->getCardCount() <= target->getHp()) {
-                to_goback = diaochan->isKongcheng() ? new DummyCard : diaochan->wholeHandCards();
-                for (int i = 0; i < 5; i++)
-                    if (diaochan->getEquip(i))
-                        to_goback->addSubcard(diaochan->getEquip(i)->getEffectiveId());
-            } else
-                to_goback = (DummyCard *)room->askForExchange(diaochan, objectName(), target->getHp(), target->getHp(), true, "LihunGoBack");
-
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, diaochan->objectName(),
-                target->objectName(), objectName(), QString());
-            room->moveCardTo(to_goback, diaochan, target, Player::PlaceHand, reason);
-        } else if (triggerEvent == EventPhaseStart && diaochan->getPhase() == Player::NotActive) {
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasFlag("LihunTarget"))
-                    p->setFlags("-LihunTarget");
-            }
-        }
-
-        return false;
-    }
-};
 
 class Kuiwei : public TriggerSkill
 {
@@ -1500,13 +1348,7 @@ public:
 
 BGMPackage::BGMPackage() : Package("BGM")
 {
-    General *bgm_zhaoyun = new General(this, "bgm_zhaoyun", "qun", 3); // *SP 001
-    bgm_zhaoyun->addSkill("longdan");
-    bgm_zhaoyun->addSkill(new Chongzhen);
 
-    General *bgm_diaochan = new General(this, "bgm_diaochan", "qun", 3, false); // *SP 002
-    bgm_diaochan->addSkill(new Lihun);
-    bgm_diaochan->addSkill("biyue");
 
     General *bgm_caoren = new General(this, "bgm_caoren", "wei"); // *SP 003
     bgm_caoren->addSkill(new Kuiwei);
@@ -1560,7 +1402,6 @@ BGMPackage::BGMPackage() : Package("BGM")
     related_skills.insertMulti("xuehen", "#xuehen-slash-ndl");
     related_skills.insertMulti("xuehen", "#xuehen-fake-move");
 
-    addMetaObject<LihunCard>();
     addMetaObject<DaheCard>();
     addMetaObject<TanhuCard>();
     addMetaObject<ShichouCard>();
@@ -1929,39 +1770,31 @@ public:
     }
 };
 
-
 class Hantong : public TriggerSkill
 {
 public:
     Hantong() : TriggerSkill("hantong")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
         view_as_skill = new HantongViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *liuxie, QVariant &data) const
     {
-        if (liuxie->getPhase() != Player::Discard)
-            return false;
-
+        if (liuxie->getPhase() != Player::Discard) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != liuxie)
-            return false;
-        if (move.to_place == Player::DiscardPile
-            && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
-            if (liuxie->askForSkillInvoke(this)) {
-                room->broadcastSkillInvoke(objectName(), 1);
-                QList<int> to_add;
-                int i = 0;
-                foreach (int card_id, move.card_ids) {
-                    if (move.from_places[i] == Player::PlaceHand)
-                        to_add.append(card_id);
-                    i++;
-                }
-                move.removeCardIds(to_add);
-                data = QVariant::fromValue(move);
-                if (!to_add.isEmpty())
-                    liuxie->addToPile("edict", to_add, true, QList<ServerPlayer *>(), move.reason);
+        if (move.from != liuxie || move.to_place != Player::DiscardPile) return false;
+        if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+			QList<int> to_add;
+			int i = 0;
+			foreach (int id, move.card_ids) {
+				if (move.from_places[i]==Player::PlaceHand&&room->getCardPlace(id)==Player::DiscardPile)
+					to_add.append(id);
+				i++;
+			}
+			if (to_add.length()>0&&liuxie->askForSkillInvoke(this)){
+				room->broadcastSkillInvoke(objectName(), 1);
+				liuxie->addToPile("edict", to_add, true, QList<ServerPlayer *>(), move.reason);
             }
         }
         return false;
@@ -1991,23 +1824,12 @@ public:
         log.from = liuxie;
         room->sendLog(log);
 
-        int ai_delay = Config.AIDelay;
-        Config.AIDelay = 0;
-
-        int card_id = 0;
         room->fillAG(edict, liuxie);
-        if (edict.length() == 1)
-            card_id = edict.first();
-        else
-            card_id = room->askForAG(liuxie, edict, false, "hantong");
+        int card_id = room->askForAG(liuxie, edict, false, "hantong");
         room->clearAG(liuxie);
 
-        edict.removeOne(card_id);
-
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "hantong_acquire", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, liuxie->objectName(), "hantong_acquire", QString());
         room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
-
-        Config.AIDelay = ai_delay;
     }
 
     int getPriority(TriggerEvent) const
@@ -2020,7 +1842,7 @@ public:
         ServerPlayer *current = room->getCurrent();
         if (current == NULL || !current->isAlive())
             return false;
-        if (liuxie->getPile("edict").length() == 0)
+        if (liuxie->getPile("edict").isEmpty())
             return false;
         switch (triggerEvent) {
         case CardAsked: {
@@ -2041,8 +1863,7 @@ public:
                 }
             }
             break;
-        }
-        case TargetConfirmed: {
+        }case TargetConfirmed: {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Peach") || use.from == NULL || use.from->getKingdom() != "wu"
                 || liuxie == use.from || !liuxie->hasFlag("Global_Dying"))
@@ -2054,8 +1875,7 @@ public:
                 room->acquireSkill(liuxie, "jiuyuan");
             }
             break;
-        }
-        case EventPhaseStart: {
+        }case EventPhaseStart: {
             if (liuxie->getPhase() != Player::Discard)
                 return false;
             QVariant data_for_ai = "xueyi";
@@ -2065,8 +1885,7 @@ public:
                 room->acquireSkill(liuxie, "xueyi");
             }
             break;
-        }
-        default:
+        }default:
             break;
         }
         liuxie->tag["Hantong_use"] = true;
@@ -2094,8 +1913,7 @@ public:
             return false;
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (!p->tag.value("Hantong_use", false).toBool())
-                continue;
+            if (!p->tag.value("Hantong_use", false).toBool()) continue;
             room->handleAcquireDetachSkills(p, "-hujia|-jijiang|-jiuyuan|-xueyi", true);
             p->tag.remove("Hantong_use");
         }
@@ -2106,17 +1924,16 @@ public:
 const Card *HantongCard::validate(CardUseStruct &cardUse) const
 {
     cardUse.m_isOwnerUse = false;
-    ServerPlayer *source = cardUse.from;
-    Room *room = source->getRoom();
+    Room *room = cardUse.from->getRoom();
 
-    HantongAcquire::RemoveEdict(source);
-    source->tag["Hantong_use"] = true;
-    room->acquireSkill(source, "jijiang");
-    if (!room->askForUseCard(source, "@jijiang", "@hantong-jijiang")) {
-        room->setPlayerFlag(source, "Global_JijiangFailed");
+    HantongAcquire::RemoveEdict(cardUse.from);
+    cardUse.from->tag["Hantong_use"] = true;
+    room->acquireSkill(cardUse.from, "jijiang");
+    if (!room->askForUseCard(cardUse.from, "@jijiang", "@hantong-jijiang")) {
+        room->setPlayerFlag(cardUse.from, "Global_JijiangFailed");
         return NULL;
-    } else
-        return this;
+    }
+	return this;
 }
 
 void HantongCard::onUse(Room *, CardUseStruct &) const

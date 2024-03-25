@@ -156,10 +156,10 @@ public:
 
     const Card *viewAs() const
     {
-        if (Self->hasFlag("guowu_now_use_collateral"))
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern=="@@guowu1")
             return new ExtraCollateralCard;
-        else
-            return new GuowuCard;
+        return new GuowuCard;
     }
 };
 
@@ -185,7 +185,7 @@ public:
         QList<ServerPlayer *> extras = room->getCardTargets(player, use.card, use.to);
         if (extras.isEmpty()) return false;
 
-        int mark = 2 * player->getMark("guowu_three-PlayClear");
+        int mark = 2*player->getMark("guowu_three-PlayClear");
 
         if (use.card->isKindOf("Collateral")) {
             for (int i = 0; i < mark; i++) {
@@ -196,12 +196,7 @@ public:
 				foreach (ServerPlayer *t, use.to)
 					tos.append(t->objectName());
 				room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
-                room->setPlayerFlag(player, "guowu_now_use_collateral");
-                const Card *card = room->askForUseCard(player, "@@guowu1", "@guowu1:" + use.card->objectName(), 1);
-                room->setPlayerFlag(player, "-guowu_now_use_collateral");
-                room->setPlayerProperty(player, "extra_collateral", QString());
-
-                if (!card) break;
+                if (!room->askForUseCard(player, "@@guowu1", "@guowu1:" + use.card->objectName(), 1)) break;
 
 				ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 				player->tag.remove("ExtraCollateralTarget");
@@ -215,9 +210,9 @@ public:
 					room->sendLog(log);
 					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 					use.to.append(p);
+					room->sortByActionOrder(use.to);
+					data = QVariant::fromValue(use);
 				}
-                room->sortByActionOrder(use.to);
-                data = QVariant::fromValue(use);
             }
         } else {
             foreach (ServerPlayer *p, extras)
@@ -225,28 +220,24 @@ public:
 
             room->askForUseCard(player, "@@guowu2", "@guowu2:" + use.card->objectName() + "::" + QString::number(mark), 2);
 
-            QList<ServerPlayer *> adds;
+            LogMessage log;
             foreach (ServerPlayer *p, extras) {
                 room->setPlayerFlag(p, "-guowu_canchoose");
                 if (p->hasFlag("guowu_choose")) {
-                    adds << p;
+                    log.to << p;
+                    use.to << p;
                     room->setPlayerFlag(p, "-guowu_choose");
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
                 }
             }
-            if (adds.isEmpty()) return false;
+            if (log.to.isEmpty()) return false;
 
-            room->sortByActionOrder(adds);
-            LogMessage log;
             log.type = "#QiaoshuiAdd";
             log.from = player;
-            log.to = adds;
             log.card_str = use.card->toString();
             log.arg = "guowu";
             room->sendLog(log);
-            foreach(ServerPlayer *p, adds)
-                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 
-            use.to << adds;
             room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
         }
@@ -3539,155 +3530,6 @@ public:
     }
 };
 
-ManwangCard::ManwangCard()
-{
-    target_fixed = true;
-}
-
-void ManwangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
-{
-    int n = subcardsLength();
-    if (n >= 1 && source->getMark("manwang_remove_last") < 4)
-        room->acquireSkill(source, "panqin");
-    if (n >= 2 && source->getMark("manwang_remove_last") < 3)
-        source->drawCards(1, "manwang");
-    if (n >= 3 && source->getMark("manwang_remove_last") < 2)
-        room->recover(source, RecoverStruct("manwang", source));
-    if (n >= 4 && source->getMark("manwang_remove_last") < 1) {
-        source->drawCards(2, "manwang");
-        room->detachSkillFromPlayer(source, "panqin");
-    }
-}
-
-class Manwang : public ViewAsSkill
-{
-public:
-    Manwang() : ViewAsSkill("manwang")
-    {
-        waked_skills = "panqin";
-    }
-
-    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
-    {
-        return !Self->isJilei(to_select);
-    }
-
-    const Card *viewAs(const QList<const Card *> &cards) const
-    {
-        if (cards.isEmpty()) return NULL;
-        ManwangCard *c = new ManwangCard;
-        c->addSubcards(cards);
-        return c;
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return player->canDiscard(player, "he");
-    }
-};
-
-class Panqin : public TriggerSkill
-{
-public:
-    Panqin() : TriggerSkill("panqin")
-    {
-        events << EventPhaseEnd << CardUsed;
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == EventPhaseEnd) {
-            if (player->getPhase() != Player::Play && player->getPhase() != Player::Discard) return false;
-
-            QVariantList dis = player->tag["PanqinRecord"].toList();
-            QList<int> subcards;
-            foreach (QVariant card_data, dis) {
-                int card_id = card_data.toInt();
-                if (room->getCardPlace(card_id) == Player::DiscardPile)
-                    subcards << card_id;
-            }
-            if (subcards.isEmpty()) return false;
-
-            SavageAssault *sa = new SavageAssault(Card::SuitToBeDecided, -1);
-            sa->deleteLater();
-            sa->setSkillName("panqin");
-            sa->addSubcards(subcards);
-            if (!player->canUse(sa)) return false;
-
-            room->fillAG(subcards, player);
-            bool invoke = player->askForSkillInvoke(this, "panqin", false);
-            room->clearAG(player);
-            if (!invoke) return false;
-
-            room->useCard(CardUseStruct(sa, player, player), true);
-        } else {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("SavageAssault") || use.card->getSkillName() != objectName()) return false;
-            int mark = player->getMark("manwang_remove_last"), length = use.to.length(), sub = use.card->subcardsLength();
-
-            if (length >= sub && mark < 4) {
-                room->sendCompulsoryTriggerLog(player, this);
-
-                mark = qMax(0, mark);
-                mark++;
-                if (mark == 1) {
-                    player->drawCards(2, "manwang");
-                    room->detachSkillFromPlayer(player, "panqin");
-                } else if (mark == 2)
-                    room->recover(player, RecoverStruct("panqin", player));
-                else if (mark == 3)
-                    player->drawCards(1, "manwang");
-                else if (mark >= 4)
-                    room->acquireSkill(player, "panqin");
-
-                if (mark > 4) return false;
-                room->setPlayerMark(player, "manwang_remove_last", mark);
-                room->changeTranslation(player, "manwang", 5 - mark);
-            }
-        }
-        return false;
-    }
-};
-
-class PanqinRecord : public TriggerSkill
-{
-public:
-    PanqinRecord() : TriggerSkill("#panqin")
-    {
-        events << CardsMoveOneTime << EventPhaseChanging;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent event, Room *, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == CardsMoveOneTime) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (!move.from) return false;
-            if (move.from->getPhase() != Player::Play && move.from->getPhase() != Player::Discard) return false;
-            if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
-                ServerPlayer *from = (ServerPlayer *)move.from;
-                QVariantList dis = from->tag["PanqinRecord"].toList();
-                int i = 0;
-                foreach (int card_id, move.card_ids) {
-                    if (!dis.contains(QVariant(card_id))) {
-                        if (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)
-                            dis << card_id;
-                    }
-                    i++;
-                }
-                from->tag["PanqinRecord"] = dis;
-            }
-        } else {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.from != Player::Play && change.from != Player::Discard) return false;
-            player->tag.remove("PanqinRecord");
-        }
-        return false;
-    }
-};
 
 class Jinjian : public TriggerSkill
 {
@@ -5176,8 +5018,6 @@ SP5Package::SP5Package()
     related_skills.insertMulti("zhishi", "#zhishi-mark");
     related_skills.insertMulti("lieyi", "#lieyi");
 
-    General *sp_menghuo = new General(this, "sp_menghuo", "qun", 4);
-    sp_menghuo->addSkill(new Manwang);
 
     General *luotong = new General(this, "luotong", "wu", 3);
     luotong->addSkill(new Jinjian);
@@ -5242,13 +5082,10 @@ SP5Package::SP5Package()
     addMetaObject<XunliCard>();
     addMetaObject<ZhishiCard>();
     addMetaObject<LieyiCard>();
-    addMetaObject<ManwangCard>();
     addMetaObject<DunshiCard>();
     addMetaObject<ChenjianCard>();
     addMetaObject<YuanyuCard>();
 
-    skills << new Panqin << new PanqinRecord;
-    related_skills.insertMulti("panqin", "#panqin");
 }
 
 ADD_PACKAGE(SP5)

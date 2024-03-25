@@ -117,6 +117,7 @@ SOURCES += \
     src/package/h-formation.cpp \
     src/package/h-momentum.cpp \
     src/package/jiange-defense.cpp \
+    src/package/mobile.cpp \
     src/package/joy.cpp \
     src/package/ling.cpp \
     src/package/mountain.cpp \
@@ -159,7 +160,6 @@ SOURCES += \
     src/dialog/banipdialog.cpp \
     src/package/tw.cpp \
     src/package/ol.cpp \
-    src/package/jsp.cpp \
 	src/package/happy2v2.cpp \
     src/dialog/mainwindowserverlist.cpp \
     src/dialog/dialogslsettings.cpp \
@@ -262,6 +262,7 @@ HEADERS += \
     src/package/h-formation.h \
     src/package/h-momentum.h \
     src/package/jiange-defense.h \
+    src/package/mobile.h \
     src/package/joy.h \
 	src/package/yin.h \
 	src/package/lei.h \
@@ -307,7 +308,6 @@ HEADERS += \
     src/dialog/banipdialog.h \
     src/package/tw.h \
     src/package/ol.h \
-    src/package/jsp.h \
 	src/package/happy2v2.h \
     src/pch.h \
     src/dialog/mainwindowserverlist.h \

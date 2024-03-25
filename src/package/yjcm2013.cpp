@@ -292,19 +292,19 @@ ExtraCollateralCard::ExtraCollateralCard()
 bool ExtraCollateralCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     QStringList tos = Self->property("extra_collateral").toString().split("+");
-    const Card *coll = Card::Parse(tos[0]);
-    if (!coll||targets.length()>1) return false;
-    if (targets.isEmpty())
-        return !tos.contains(to_select->objectName())
-			&& !Self->isProhibited(to_select, coll)
-			&& coll->targetFilter(targets, to_select, Self);
-    else
-        return coll->targetFilter(targets, to_select, Self);
+    const Card *coll = Card::Parse(tos.first());
+    if (!coll||targets.length()>1||tos.contains(to_select->objectName())) return false;
+    int n = 0;
+    return coll->targetFilter(targets, to_select, Self, n) || n>0;
+}
+
+bool ExtraCollateralCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return targets.length()>1;
 }
 
 void ExtraCollateralCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    Q_ASSERT(card_use.to.length() == 2);
     ServerPlayer *killer = card_use.to.first();
     ServerPlayer *victim = card_use.to.last();
 
@@ -354,8 +354,7 @@ bool QiaoshuiCard::targetFilter(const QList<const Player *> &targets, const Play
 void QiaoshuiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     if (!source->canPindian(targets.first(), false)) return;
-    bool success = source->pindian(targets.first(), "qiaoshui", NULL);
-    if (success)
+    if (source->pindian(targets.first(), "qiaoshui", NULL))
         source->setFlags("QiaoshuiSuccess");
     else
         room->setPlayerCardLimitation(source, "use", "TrickCard", true);
@@ -383,8 +382,7 @@ public:
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         if (pattern.endsWith("!"))
             return new ExtraCollateralCard;
-        else
-            return new QiaoshuiCard;
+        return new QiaoshuiCard;
     }
 };
 
@@ -439,14 +437,9 @@ public:
             if (!use.card->isKindOf("AOE") && !use.card->isKindOf("GlobalEffect")) {
                 room->setPlayerFlag(jianyong, "QiaoshuiExtraTarget");
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (use.to.contains(p) || room->isProhibited(jianyong, p, use.card)) continue;
-                    if (use.card->targetFixed()) {
-                        if (!use.card->isKindOf("Peach") || p->isWounded())
-                            available_targets << p;
-                    } else {
-                        if (use.card->targetFilter(QList<const Player *>(), p, jianyong))
-                            available_targets << p;
-                    }
+                    if (use.to.contains(p)) continue;
+                    if (jianyong->canUse(use.card,p))
+                        available_targets << p;
                 }
                 room->setPlayerFlag(jianyong, "-QiaoshuiExtraTarget");
             }
@@ -461,31 +454,26 @@ public:
                 return false;
             else if (choice == "add") {
                 ServerPlayer *extra = NULL;
-                if (!use.card->isKindOf("Collateral"))
-                    extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
-                else {
+                if (use.card->isKindOf("Collateral")){
                     QStringList tos;
 					tos.append(use.card->toString());
                     foreach(ServerPlayer *t, use.to)
                         tos.append(t->objectName());
                     room->setPlayerProperty(jianyong, "extra_collateral", tos.join("+"));
                     room->askForUseCard(jianyong, "@@qiaoshui!", "@qiaoshui-add:::collateral");
-                    room->setPlayerProperty(jianyong, "extra_collateral", QString());
                     extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 					jianyong->tag.remove("ExtraCollateralTarget");
-                    if (extra == NULL) {
-                        extra = available_targets.at(qrand() % available_targets.length());
+                    if (!extra) {
                         QList<ServerPlayer *> victims;
+                        extra = available_targets.at(qrand() % available_targets.length());
                         foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
-                            if (extra->canSlash(p)
-                                && (!(p == jianyong && p->hasSkill("kongcheng") && p->isLastHandCard(use.card, true)))) {
+                            if (extra->canSlash(p))
                                 victims << p;
-                            }
                         }
-                        Q_ASSERT(!victims.isEmpty());
-                        extra->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
+                        extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
                     }
-                }
+				}else
+                    extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
                 use.to.append(extra);
                 room->sortByActionOrder(use.to);
 

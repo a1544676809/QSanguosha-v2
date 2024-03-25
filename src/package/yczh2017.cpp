@@ -182,7 +182,6 @@ class FumianVS : public ZeroCardViewAsSkill
 public:
     FumianVS() : ZeroCardViewAsSkill("fumian")
     {
-        response_pattern = "@@fumian";
     }
 
     bool isEnabledAtPlay(const Player *) const
@@ -190,9 +189,15 @@ public:
         return false;
     }
 
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.contains("@@luanzhan");
+    }
+
     const Card *viewAs() const
     {
-        if (Self->hasFlag("fumian_now_use_collateral"))
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern=="@@fumian1")
             return new ExtraCollateralCard;
         return new FumianCard;
     }
@@ -238,79 +243,25 @@ public:
             if (!use.card->isKindOf("BasicCard") && !use.card->isNDTrick()) return false;
             if (use.card->isKindOf("Nullification")) return false;
             room->setCardFlag(use.card, "fumian_distance");
-            if (!use.card->isKindOf("Collateral")) {
-                bool canextra = false;
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (use.card->isKindOf("AOE") && p == player) continue;
-                    if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                    if (use.card->targetFixed()) {
-                        if (!use.card->isKindOf("Peach") || p->getLostHp() > 0) {
-                            canextra = true;
-                            room->setPlayerFlag(p, "fumian_canchoose");
-                        }
-                    } else {
-                        if (use.card->targetFilter(QList<const Player *>(), p, player)) {
-                            canextra = true;
-                            room->setPlayerFlag(p, "fumian_canchoose");
-                        }
-                    }
-                }
-                room->setCardFlag(use.card, "-fumian_distance");
-                if (canextra == false) return false;
-                player->tag["FuMianUse"] = data;
-                const Card *c = room->askForUseCard(player, "@@fumian", "@fumian:" + use.card->objectName());
-                player->tag.remove("FuMianUse");
-                if (!c) return false;
-                QList<ServerPlayer *> add;
-                foreach(ServerPlayer *p, room->getAlivePlayers()) {
-                    if (p->hasFlag("fumian_canchoose"))
-                        room->setPlayerFlag(p, "-fumian_canchoose");
-                    if (p->hasFlag("fumian_extratarget")) {
-                        room->setPlayerFlag(p,"-fumian_extratarget");
-                        use.to.append(p);
-                        add << p;
-                    }
-                }
-                if (add.isEmpty()) return false;
-                room->sortByActionOrder(add);
-                LogMessage log;
-                log.type = "#QiaoshuiAdd";
-                log.from = player;
-                log.to = add;
-                log.card_str = use.card->toString();
-                log.arg = "fumian";
-                room->sendLog(log);
-                foreach(ServerPlayer *p, add)
-                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
-
-                room->sortByActionOrder(use.to);
-                data = QVariant::fromValue(use);
-            } else {
+            if (use.card->isKindOf("Collateral")) {
                 for (int i = 1; i <= n; i++) {
                     bool canextra = false;
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (use.to.contains(p) || room->isProhibited(player, p, use.card)) continue;
-                        if (use.card->targetFilter(QList<const Player *>(), p, player)) {
+                        if (use.to.contains(p)) continue;
+						int x = 0;
+                        if (use.card->targetFilter(QList<const Player *>(), p, player, x)||x>0) {
                             canextra = true;
                             break;
                         }
                     }
-                    if (canextra == false) {
-                        room->setCardFlag(use.card, "-fumian_distance");
-                        break;
-                    }
+                    if (!canextra) break;
  					QStringList tos;
 					tos.append(use.card->toString());
 					foreach (ServerPlayer *t, use.to)
 						tos.append(t->objectName());
 					room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
-                    room->setPlayerFlag(player, "fumian_now_use_collateral");
                     player->tag["FuMianUse"] = data;
-                    const Card*c = room->askForUseCard(player, "@@fumian", "@fumian:" + use.card->objectName());
-                    player->tag.remove("FuMianUse");
-                    room->setPlayerFlag(player, "-fumian_now_use_collateral");
-                    room->setPlayerProperty(player, "extra_collateral", QString());
-                    if (!c) break;
+                    if (!room->askForUseCard(player, "@@fumian1", "@fumian:" + use.card->objectName())) break;
 					ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 					player->tag.remove("ExtraCollateralTarget");
 					if (p) {
@@ -329,6 +280,46 @@ public:
 					}
                 }
                 room->setCardFlag(use.card, "-fumian_distance");
+            } else {
+                bool canextra = false;
+                foreach (ServerPlayer *p, room->getAlivePlayers()) {
+                    if (use.card->isKindOf("AOE") && p == player) continue;
+                    if (use.to.contains(p) || player->isProhibited(p, use.card)) continue;
+                    if (use.card->targetFixed()) {
+                        if (!use.card->isKindOf("Peach") || p->getLostHp() > 0) {
+                            canextra = true;
+                            room->setPlayerFlag(p, "fumian_canchoose");
+                        }
+                    } else {
+                        if (use.card->targetFilter(QList<const Player *>(), p, player)) {
+                            canextra = true;
+                            room->setPlayerFlag(p, "fumian_canchoose");
+                        }
+                    }
+                }
+                room->setCardFlag(use.card, "-fumian_distance");
+                if (!canextra) return false;
+                player->tag["FuMianUse"] = data;
+                if (!room->askForUseCard(player, "@@fumian", "@fumian:" + use.card->objectName())) return false;
+                LogMessage log;
+                foreach(ServerPlayer *p, room->getAlivePlayers()) {
+                    room->setPlayerFlag(p, "-fumian_canchoose");
+                    if (p->hasFlag("fumian_extratarget")) {
+                        room->setPlayerFlag(p,"-fumian_extratarget");
+                        use.to.append(p);
+                        log.to << p;
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+                    }
+                }
+                if (log.to.isEmpty()) return false;
+                log.type = "#QiaoshuiAdd";
+                log.from = player;
+                log.card_str = use.card->toString();
+                log.arg = "fumian";
+                room->sendLog(log);
+
+                room->sortByActionOrder(use.to);
+                data = QVariant::fromValue(use);
             }
         } else if (event == DrawNCards) {
             DrawStruct draw = data.value<DrawStruct>();
@@ -362,8 +353,7 @@ public:
     {
         if (card->hasFlag("fumian_distance") && card->isRed())
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -238,15 +238,14 @@ void Skill::playAudioEffect(int index, bool superpose) const
             index--;
 
         // check length
-        QString filename;
+        QString filename = sources.first();
         if (index >= 0 && index < sources.length())
             filename = sources.at(index);
         else if (index >= sources.length()) {
             while (index >= sources.length())
                 index -= sources.length();
             filename = sources.at(index);
-        } else
-            filename = sources.first();
+        }
 
         Sanguosha->playAudioEffect(filename, superpose);
     }

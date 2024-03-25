@@ -68,6 +68,7 @@ public:
     virtual CardType getTypeId() const;
 
     virtual bool isAvailable(const Player *player) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 
@@ -87,8 +88,9 @@ public:
         target_fixed = true;
     }
     virtual QString getSubtype() const;
-    virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual bool isAvailable(const Player *player) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class GodSalvation : public GlobalEffect
@@ -126,6 +128,7 @@ public:
     }
     virtual QString getSubtype() const;
     virtual bool isAvailable(const Player *player) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
@@ -168,8 +171,8 @@ class Collateral : public SingleTargetTrick
 public:
     Q_INVOKABLE Collateral(Card::Suit suit, int number);
     bool isAvailable(const Player *player) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
 
@@ -183,9 +186,10 @@ class ExNihilo : public SingleTargetTrick
 
 public:
     Q_INVOKABLE ExNihilo(Card::Suit suit, int number);
+    bool isAvailable(const Player *player) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
-    bool isAvailable(const Player *player) const;
 };
 
 class Duel : public SingleTargetTrick
@@ -237,8 +241,8 @@ class Disaster : public DelayedTrick
 
 public:
     Disaster(Card::Suit suit, int number);
-    virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual bool isAvailable(const Player *player) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class Lightning : public Disaster
@@ -258,8 +262,9 @@ class Nullification : public SingleTargetTrick
 public:
     Q_INVOKABLE Nullification(Card::Suit suit, int number);
 
-//    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
     bool isAvailable(const Player *player) const;
+    bool targetFilter(const QList<const Player *> &, const Player *, const Player *) const;
+//    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
 class Weapon : public EquipCard
@@ -376,13 +381,13 @@ public:
     }
 
     virtual QString getSubtype() const;
+
+    virtual bool isAvailable(const Player *player) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     virtual void onEffect(CardEffectStruct &effect) const;
-
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
 
     static bool IsAvailable(const Player *player, const Card *slash = NULL, bool considerSpecificAssignee = true);
     static bool IsSpecificAssignee(const Player *player, const Player *from, const Card *slash);
@@ -401,6 +406,7 @@ public:
     QString getSubtype() const;
     //virtual void onUse(Room *room, CardUseStruct &card_use) const;
     bool isAvailable(const Player *player) const;
+    bool targetFilter(const QList<const Player *> &, const Player *, const Player *) const;
 };
 
 class Peach : public BasicCard
@@ -410,9 +416,10 @@ class Peach : public BasicCard
 public:
     Q_INVOKABLE Peach(Card::Suit suit, int number);
     QString getSubtype() const;
+    bool isAvailable(const Player *player) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
-    bool isAvailable(const Player *player) const;
 };
 
 class Snatch :public SingleTargetTrick

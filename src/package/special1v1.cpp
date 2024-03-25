@@ -1122,9 +1122,8 @@ bool Drowning::isAvailable(const Player *player) const
 
 bool Drowning::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this)) return false;
-    return to_select != Self
-	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    if (Self->isProhibited(to_select,this,targets)) return false;
+    return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this);
 }
 
 void Drowning::onEffect(CardEffectStruct &effect) const

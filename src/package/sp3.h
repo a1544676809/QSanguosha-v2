@@ -227,15 +227,6 @@ public:
     void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class OLFenxunCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE OLFenxunCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
-
 
 class XingzuoCard : public SkillCard
 {
