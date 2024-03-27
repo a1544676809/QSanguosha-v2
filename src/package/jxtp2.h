@@ -4,7 +4,7 @@
 //#include "package.h"
 //#include "card.h"
 //#include "skill.h"
-#include "sp4.h"
+#include "standard.h"
 
 class JXTP2Package : public Package
 {

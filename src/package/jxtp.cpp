@@ -3135,9 +3135,10 @@ public:
                     ServerPlayer *target;
                     if (use.card->isKindOf("Collateral")){
                         QStringList tos;
-			            tos.append(use.card->toString());
+			            tos << use.card->toString();
                         foreach(ServerPlayer *t, use.to)
-                            tos.append(t->objectName());
+                            tos << t->objectName();
+						tos << objectName();
                         room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                         room->askForUseCard(player, "@@tenyearbenxi!", "@tenyearbenxi-extra:" + use.card->objectName());
 						target = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
@@ -3145,28 +3146,35 @@ public:
                         if (!target) {
                             QList<ServerPlayer *> victims;
                             target = available_targets.at(qrand() % available_targets.length() - 1);
+							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
                             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
                                 if (target->canSlash(p))
                                     victims << p;
                             }
                             target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length() - 1)));
+							LogMessage log;
+							log.type = "#QiaoshuiAdd";
+							log.from = player;
+							log.to << target;
+							log.card_str = use.card->toString();
+							log.arg = "tenyearbenxi";
+							room->sendLog(log);
                         }
-					}else
+					}else{
                         target = room->askForPlayerChosen(player, available_targets, objectName(), "@tenyearbenxi-extra:" + use.card->objectName());
+						LogMessage log;
+						log.type = "#QiaoshuiAdd";
+						log.from = player;
+						log.to << target;
+						log.card_str = use.card->toString();
+						log.arg = "tenyearbenxi";
+						room->sendLog(log);
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
+					}
                     use.to.append(target);
                     room->sortByActionOrder(use.to);
-
                     if (use.card->hasFlag("tenyearbenxi_ignore"))
                         target->addQinggangTag(use.card);
-
-                    LogMessage log;
-                    log.type = "#QiaoshuiAdd";
-                    log.from = player;
-                    log.to << target;
-                    log.card_str = use.card->toString();
-                    log.arg = "tenyearbenxi";
-                    room->sendLog(log);
-                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
                     data = QVariant::fromValue(use);
                 } else if (choice == "ignore") {
                     room->setCardFlag(use.card, "tenyearbenxi_ignore");
@@ -4141,35 +4149,15 @@ public:
                     if (!canextra)
                         break;
 					QStringList tos;
-					tos.append(use.card->toString());
+					tos << use.card->toString();
 					foreach (ServerPlayer *t, use.to)
-						tos.append(t->objectName());
+						tos << t->objectName();
+					tos << objectName();
 					room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                     if (!room->askForUseCard(player, "@@tenyearqiaoshui2", "@tenyearqiaoshui1:" + use.card->objectName(), 1)) break;
 					ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 					player->tag.remove("ExtraCollateralTarget");
-					if (p) {
-						LogMessage log;
-						log.type = "#QiaoshuiAdd";
-						log.from = player;
-						log.to << p;
-						log.card_str = use.card->toString();
-						log.arg = "tenyearqiaoshui";
-						room->sendLog(log);
-						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
-						use.to.append(p);
-						ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-						if (victim) {
-							LogMessage log;
-							log.type = "#CollateralSlash";
-							log.from = player;
-							log.to << victim;
-							room->sendLog(log);
-							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-						}
-						room->sortByActionOrder(use.to);
-						data = QVariant::fromValue(use);
-					}
+					if (p) use.to.append(p);
                 }
             } else {
                 room->setCardFlag(use.card, "tenyearqiaoshui_distance");
@@ -4185,9 +4173,8 @@ public:
                     room->setPlayerFlag(p, "-tenyearqiaoshui_canchoose");
                     if (p->hasFlag("tenyearqiaoshui_choose_target")) {
                         room->setPlayerFlag(p,"-tenyearqiaoshui_choose_target");
-                        use.to.append(p);
-                        log.to << p;
 						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+                        log.to << p;
                     }
                 }
                 if (log.to.isEmpty()) return false;
@@ -4196,9 +4183,7 @@ public:
                 log.card_str = use.card->toString();
                 log.arg = "tenyearqiaoshui";
                 room->sendLog(log);
-
-                room->sortByActionOrder(use.to);
-                data = QVariant::fromValue(use);
+				use.to << log.to;
             }
         } else {
             foreach (ServerPlayer *p, use.to)
@@ -4220,8 +4205,9 @@ public:
             log.card_str = use.card->toString();
             log.arg = "tenyearqiaoshui";
             room->sendLog(log);
-            data = QVariant::fromValue(use);
         }
+		room->sortByActionOrder(use.to);
+		data = QVariant::fromValue(use);
         return false;
     }
 };

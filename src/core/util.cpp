@@ -81,16 +81,16 @@ bool DoLuaScript(lua_State *L, const char *script)
 QStringList IntList2StringList(const QList<int> &intlist)
 {
     QStringList stringlist;
-    for (int i = 0; i < intlist.size(); i++)
-        stringlist.append(QString::number(intlist.at(i)));
+	foreach (int n, intlist)
+        stringlist << QString::number(n);
     return stringlist;
 }
 
 QList<int> StringList2IntList(const QStringList &stringlist)
 {
+	bool ok;
     QList<int> intlist;
 	foreach (QString st, stringlist) {
-        bool ok;
 		int n = st.toInt(&ok);
         if (ok) intlist << n;
     }
@@ -100,19 +100,18 @@ QList<int> StringList2IntList(const QStringList &stringlist)
 QVariantList IntList2VariantList(const QList<int> &intlist)
 {
     QVariantList variantlist;
-    for (int i = 0; i < intlist.size(); i++)
-        variantlist.append(QVariant(intlist.at(i)));
+	foreach (int n, intlist)
+        variantlist << QVariant(n);
     return variantlist;
 }
 
 QList<int> VariantList2IntList(const QVariantList &variantlist)
 {
+	bool ok;
     QList<int> intlist;
-    for (int i = 0; i < variantlist.size(); i++) {
-        QVariant n = variantlist.at(i);
-        bool ok;
-        intlist.append(n.toInt(&ok));
-        if (!ok) return QList<int>();
+	foreach (QVariant v, variantlist) {
+		int n = v.toInt(&ok);
+		if(ok) intlist << n;
     }
     return intlist;
 }
@@ -122,3 +121,4 @@ bool isNormalGameMode(const QString &mode)
     QRegExp moderx("(0[2-9]|10)p[dz]*");
     return moderx.exactMatch(mode);
 }
+

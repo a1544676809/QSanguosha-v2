@@ -281,9 +281,8 @@ void Room::revivePlayer(ServerPlayer *player, bool sendlog, bool throw_mark, boo
     setEmotion(player, "revive");
 
     m_alivePlayers.clear();
-    foreach (ServerPlayer *player, m_players) {
-        if (player->isAlive())
-            m_alivePlayers << player;
+    foreach (ServerPlayer *p, m_players) {
+        if (p->isAlive()) m_alivePlayers << p;
     }
 
     for (int i = 0; i < m_alivePlayers.length(); i++) {
@@ -336,8 +335,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     victim->setAlive(false);
 
-    int index = m_alivePlayers.indexOf(victim);
-    for (int i = index + 1; i < m_alivePlayers.length(); i++) {
+    int n = m_alivePlayers.indexOf(victim)+1;
+    for (int i = n; i < m_alivePlayers.length(); i++) {
         ServerPlayer *p = m_alivePlayers.at(i);
         p->setSeat(p->getSeat() - 1);
         broadcastProperty(p, "seat");
@@ -5563,7 +5562,6 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
     if (player->getPhase() != Player::Play) return;
     if (player->hasFlag("Global_PlayPhaseTerminated")) {
         setPlayerFlag(player, "-Global_PlayPhaseTerminated");
-        card_use.card = NULL;
         return;
     }
 
@@ -5894,21 +5892,20 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
     tryPause();
     notifyMoveFocus(player, S_COMMAND_EXCHANGE_CARD);
 
-    if (player->isNude()) return NULL;
+	int num = player->getCardCount(include_equip);
+	if(num<1) return NULL;
     min_num = qMin(min_num, exchange_num);
 
-    if (!optional && player->getCardCount(include_equip) <= min_num) {
+    if (!optional && num <= min_num) {
         DummyCard *card = new DummyCard;
-        QString flag = include_equip ? "he" : "h";
-        card->addSubcards(player->getCards(flag));
+        card->addSubcards(player->getCards(include_equip?"he":"h"));
 		card->deleteLater();
         return card;
     }
 
     QList<int> to_exchange;
     AI *ai = player->getAI();
-    if (ai) {
-        // share the same callback interface
+    if (ai) {// share the same callback interface
 		QElapsedTimer timer;
 		timer.start();
         player->setFlags("Global_AIDiscardExchanging");

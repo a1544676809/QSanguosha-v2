@@ -206,9 +206,10 @@ public:
                         }
                         if (!canextra) break;
 						QStringList tos;
-						tos.append(use.card->toString());
+						tos << use.card->toString();
 						foreach (ServerPlayer *t, use.to)
-							tos.append(t->objectName());
+							tos << t->objectName();
+						tos << objectName();
 						room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                         room->askForUseCard(player, "@@_shuibojian1", "@_shuibojian:" + use.card->objectName());
 						ServerPlayer *extra = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
@@ -216,16 +217,7 @@ public:
 						if (extra) {
 							room->setEmotion(player, "weapon/_shuibojian");
 							room->addPlayerMark(player, "_shuibojian-Clear");
-							room->setPlayerFlag(extra, "-ExtraCollateralTarget");
-							LogMessage log;
-							log.type = "#QiaoshuiAdd";
-							log.from = player;
-							log.to << extra;
-							log.card_str = use.card->toString();
-							log.arg = "_shuibojian";
-							room->sendLog(log);
 							room->notifySkillInvoked(player, "_shuibojian");
-							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
 							use.to.append(extra);
 							room->sortByActionOrder(use.to);
 							data = QVariant::fromValue(use);

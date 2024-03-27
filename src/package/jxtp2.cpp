@@ -12,7 +12,7 @@
 #include "roomthread.h"
 //#include "json.h"
 //#include "exppattern.h"
-//#include "sp4.h"
+#include "mobile.h"
 #include "yjcm2014.h"
 
 TenyearZongxuanCard::TenyearZongxuanCard()

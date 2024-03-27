@@ -659,8 +659,8 @@ bool Card::targetsFeasible(const QList<const Player *> &targets, const Player *)
 
 bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select != Self
-		&& !Self->isProhibited(to_select, this);
+    return targets.isEmpty() && (target_fixed || to_select != Self)
+		&& !Self->isProhibited(to_select, this, targets);
 }
 
 bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self,

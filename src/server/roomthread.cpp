@@ -685,6 +685,11 @@ void RoomThread::run()
     }
 }
 
+const QList<EventTriplet> *RoomThread::getEventStack() const
+{
+    return &event_stack;
+}
+
 static bool CompareByPriority(const TriggerSkill *a, const TriggerSkill *b)
 {
     int va = a->getDynamicPriority(), vb = b->getDynamicPriority();
@@ -701,7 +706,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
     bool broken = false;
 
     try {
-        QList<const TriggerSkill *> &skills = skill_table[triggerEvent];
+        QList<const TriggerSkill *> triggered, &skills = skill_table[triggerEvent];
 		QList<ServerPlayer *> players = room->getAllPlayers(true);
         foreach (const TriggerSkill *skill, skills) {
             double priority = skill->getPriority(triggerEvent);
@@ -718,16 +723,14 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
         }
         qStableSort(skills.begin(), skills.end(), CompareByPriority);
 		
-        QList<const TriggerSkill *> triggered;
         for (int i = 0; i < skills.size(); i++) {
-            const TriggerSkill *skill = skills[i];
-			if (triggered.contains(skill)) continue;
-			triggered.append(skill);
-			if (skill->triggerable(target, room, triggerEvent)) {
-				if (skill->getFrequency(target) == Skill::Wake && !skill->canWake(triggerEvent, target, data, room))
+			if (triggered.contains(skills[i])) continue;
+			triggered.append(skills[i]);
+			if (skills[i]->triggerable(target, room, triggerEvent)) {
+				if (skills[i]->getFrequency(target)==Skill::Wake&&!skills[i]->canWake(triggerEvent,target,data,room))
 					continue;
 				room->tryPause();
-				broken = skill->trigger(triggerEvent, room, target, data);
+				broken = skills[i]->trigger(triggerEvent, room, target, data);
 				if (broken) break;
 				i = 0;
             }
@@ -766,11 +769,6 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 
     room->tryPause();
     return broken;
-}
-
-const QList<EventTriplet> *RoomThread::getEventStack() const
-{
-    return &event_stack;
 }
 
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target)

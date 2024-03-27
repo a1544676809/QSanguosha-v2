@@ -32,7 +32,7 @@ public:
             int seven = 0, maxhp = player->getMaxHp();
             QList<int> drawpile = room->getDrawPile();
             foreach (int id, drawpile) {
-                if (Sanguosha->getCard(id)->getNumber() == 7)
+                if (room->getCard(id)->getNumber() == 7)
                     seven++;
                 if (seven >= maxhp)
                     break;
@@ -272,7 +272,7 @@ public:
         foreach (int id, move.card_ids) {
             if (player->isDead()) break;
             if (!zhizhes.contains(id) || Sanguosha->getEngineCard(id)->getSubtype() != "zhizhe_card") continue;
-            const Card *c = Sanguosha->getCard(id);
+            const Card *c = room->getCard(id);
             if (!room->CardInPlace(c, Player::DiscardPile)) continue;
             room->sendCompulsoryTriggerLog(player, this);
             player->obtainCard(c);
@@ -827,7 +827,7 @@ public:
 
             QList<int> basic, equip, trick;
             foreach (int id, room->getDrawPile()) {
-                const Card *c = Sanguosha->getCard(id);
+                const Card *c = room->getCard(id);
                 if (c->isKindOf("BasicCard"))
                     basic << id;
                 else if (c->isKindOf("EquipCard"))
@@ -1104,7 +1104,7 @@ public:
             if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE) return false;
             int n = 0;
             foreach (int id, move.card_ids) {
-                const Card *c = Sanguosha->getCard(id);
+                const Card *c = room->getCard(id);
                 if (c->isKindOf("BasicCard") || c->isNDTrick())
                     n++;
             }
@@ -1169,10 +1169,10 @@ public:
         QList<int> liangchu = room->showDrawPile(player, 9, objectName()), chongfu;
 
         foreach (int id, liangchu) {
-            int num = Sanguosha->getCard(id)->getNumber();
+            int num = room->getCard(id)->getNumber();
             foreach (int id2, liangchu) {
                 if (id2 == id) continue;
-                int num2 = Sanguosha->getCard(id2)->getNumber();
+                int num2 = room->getCard(id2)->getNumber();
                 if (num != num2) continue;
                 chongfu << id;
                 break;
@@ -1198,9 +1198,9 @@ public:
                 get->addSubcard(id);
                 chongfu.removeOne(id);
 
-                int num = Sanguosha->getCard(id)->getNumber();
+                int num = room->getCard(id)->getNumber();
                 foreach (int id2, chongfu) {
-                    int num2 = Sanguosha->getCard(id2)->getNumber();
+                    int num2 = room->getCard(id2)->getNumber();
                     if (num == num2)
                         chongfu.removeOne(id2);
                 }
@@ -1379,18 +1379,17 @@ void ShouliCard::addMark(ServerPlayer *player1, ServerPlayer *player2) const
 
 const Card *ShouliCard::validate(CardUseStruct &card_use) const
 {
-    ServerPlayer *from = card_use.from;
-    Room *room = from->getRoom();
+    Room *room = card_use.from->getRoom();
     ServerPlayer *owner = room->getCardOwner(subcards.first());
 
     if (user_string.contains("jink") || user_string.contains("Jink")) {
         Jink *jink = new Jink(Card::SuitToBeDecided, -1);
         jink->setSkillName("shouli");
         jink->addSubcards(subcards);
-		if (from->isLocked(jink)) return NULL;
+		if (card_use.from->isLocked(jink)) return NULL;
 
         if (room->hasCurrent() && owner) {
-            addMark(from, owner);
+            addMark(card_use.from, owner);
             room->addPlayerMark(owner, "@skill_invalidity");
             foreach(ServerPlayer *p, room->getAllPlayers())
                 room->filterCards(p, p->getCards("he"), true);
@@ -1404,10 +1403,10 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
         slash->setSkillName("shouli");
         slash->addSubcards(subcards);
-        if (from->isLocked(slash)) return NULL;
+        if (card_use.from->isLocked(slash)) return NULL;
 
         if (room->hasCurrent() && owner) {
-            addMark(from, owner);
+            addMark(card_use.from, owner);
             room->addPlayerMark(owner, "@skill_invalidity");
             foreach(ServerPlayer *p, room->getAllPlayers())
                 room->filterCards(p, p->getCards("he"), true);
@@ -1549,11 +1548,10 @@ public:
 
         QList<const Card *> horses;
         foreach (int id, room->getDrawPile()) {
-            const Card *c = Sanguosha->getCard(id);
+            const Card *c = room->getCard(id);
             if (c->isKindOf("Horse"))
                 horses << c;
         }
-
 		room->sendCompulsoryTriggerLog(player, this);
 
         QList<ServerPlayer *> players;
@@ -1564,18 +1562,18 @@ public:
 		}
         players << player;
 
-        foreach (ServerPlayer *p, players) {
-            if(p->isDead()) continue;
+        foreach (ServerPlayer *to, players) {
+            if(to->isDead()) continue;
 			QList<const Card *> can_uses;
             foreach (const Card *c, horses) {
-                if (p->canUse(c, p, true))
+                if (to->canUse(c, to))
                     can_uses << c;
             }
             if (can_uses.isEmpty()) continue;
 
             const Card *c = can_uses.at(qrand() % can_uses.length());
+            room->useCard(CardUseStruct(c, to, to));
             horses.removeOne(c);
-            room->useCard(CardUseStruct(c, p, p));
         }
     }
 };
@@ -1629,7 +1627,7 @@ public:
 			}
 			foreach (ServerPlayer *p, room->getAllPlayers(true)) {
 				int mark = p->getMark("&shouli_debuff-Clear");
-				if (mark == 0) continue;
+				if (mark<1) continue;
 				room->removePlayerMark(p, "@skill_invalidity", mark);
 				room->setPlayerMark(p, "&shouli_debuff-Clear", 0);
 	
@@ -1656,26 +1654,20 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         const Card *c = NULL;
-        if (event == CardUsed)
-            c = data.value<CardUseStruct>().card;
-        else
-            c = data.value<CardResponseStruct>().m_card;
+        if (event == CardUsed) c = data.value<CardUseStruct>().card;
+        else c = data.value<CardResponseStruct>().m_card;
         if (!c || c->isKindOf("SkillCard")) return false;
 
-        bool invoke = true;
-        Card::Suit suit = c->getSuit();
         foreach (const Card *card, player->getHandcards()) {
-            if (card->getSuit() == suit) {
-                invoke = false;
-                break;
+            if (card->getSuit() == c->getSuit()) {
+                return false;
             }
         }
-        if (!invoke) return false;
 
         int num = 0;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             foreach (const Card *card, p->getEquips()) {
-                if (card->getSuit() == suit)
+                if (card->getSuit() == c->getSuit())
                     num++;
             }
         }

@@ -35,13 +35,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TenyearLianjiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE TenyearLianjiCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 class MobileLianjiCard : public SkillCard
@@ -55,14 +48,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class NewShuliangCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE NewShuliangCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 
 class TenyearJiezhenCard : public SkillCard
@@ -93,40 +78,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TiansuanDialog : public QDialog
-{
-    Q_OBJECT
-
-public:
-    static TiansuanDialog *getInstance(const QString &name, const QString &choices = QString());
-
-public slots:
-    void popup();
-    void selectChoice(QAbstractButton *button);
-
-private:
-    explicit TiansuanDialog(const QString &name, const QString &choices = QString());
-
-    QAbstractButton *createChoiceButton(const QString &choice);
-    bool MarkJudge(const QString &choice);
-    QButtonGroup *group;
-    QVBoxLayout *button_layout;
-    QString tiansuan_choices;
-
-signals:
-    void onButtonClick();
-};
-
-class TiansuanCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TiansuanCard();
-    bool targetsFeasible(const QList<const Player *> &, const Player *) const;
-    bool targetFilter(const QList<const Player *> &, const Player *, const Player *) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 
 

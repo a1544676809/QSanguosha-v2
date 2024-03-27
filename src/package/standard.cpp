@@ -66,7 +66,7 @@ bool EquipCard::isAvailable(const Player *player) const
 
 bool EquipCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if(to_select==Self||Self->isProhibited(to_select,this)) return false;
+    if(Self->isProhibited(to_select,this)) return false;
 	return targets.isEmpty()&&to_select->hasEquipArea(location());
 }
 
@@ -208,11 +208,10 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 				}
 			}
 		}else{
-			ServerPlayer *p = room->findPlayerBySkillName(log.arg);
-			if (p){
-				log.from = p;
+			log.from = room->findPlayerBySkillName(log.arg);
+			if (log.from){
 				room->sendLog(log);
-				room->notifySkillInvoked(p, log.arg);
+				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				foreach (ServerPlayer *t, sp) {
 					log.from = t;
@@ -252,7 +251,7 @@ bool AOE::isAvailable(const Player *player) const
 
 bool AOE::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return to_select != Self && !Self->isProhibited(to_select, this, targets);
+    return !Self->isProhibited(to_select, this, targets);
 }
 
 void AOE::onUse(Room *room, CardUseStruct &card_use) const
@@ -322,14 +321,6 @@ QString SingleTargetTrick::getSubtype() const
 bool SingleTargetTrick::targetFilter(const QList<const Player *> &, const Player *, const Player *) const
 {
     return true;
-}
-
-bool SingleTargetTrick::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self,
-    int &maxVotes) const
-{
-    bool canSelect = targetFilter(targets, to_select, Self);
-    maxVotes = canSelect ? 1 : 0;
-    return canSelect;
 }
 
 DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
@@ -441,7 +432,7 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
                 continue;
             }
 
-            const ProhibitSkill *skill = room->isProhibited(target, player, this);
+            const Skill *skill = room->isProhibited(target, player, this);
             //const ProhibitSkill *skill = room->isProhibited(player, player, this);
             if (skill) {
 				log.arg = skill->objectName();
@@ -453,9 +444,9 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
                     room->notifySkillInvoked(player, log.arg);
                     room->broadcastSkillInvoke(log.arg);
                 } else {
-                    const Skill *new_skill = Sanguosha->getMainSkill(log.arg);
-                    if (new_skill) {
-						log.arg = new_skill->objectName();
+                    skill = Sanguosha->getMainSkill(log.arg);
+                    if (skill) {
+						log.arg = skill->objectName();
 						log.from = room->findPlayerBySkillName(log.arg);
 						if (!log.from||log.from==player) {
                             log.type = "#SkillAvoid";
@@ -529,27 +520,22 @@ QString Weapon::getSubtype() const
     return "weapon";
 }
 
-void Weapon::onUse(Room *room, CardUseStruct &card_use) const
+void Weapon::onUse(Room *room, CardUseStruct &use) const
 {
-    CardUseStruct use = card_use;
-    ServerPlayer *player = card_use.from;
-    if (room->getMode() == "04_1v3"
-        && use.card->isKindOf("Weapon")
-        && (player->isCardLimited(use.card, Card::MethodUse)
-        || (!player->getHandPile().contains(getEffectiveId())
-        && player->askForSkillInvoke("weapon_recast", QVariant::fromValue(use))))) {
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, player->objectName());
+    if (room->getMode()=="04_1v3"&&use.card->isKindOf("Weapon")&&(use.from->isCardLimited(use.card,Card::MethodUse)
+        ||(!use.from->getHandPile().contains(getEffectiveId())&&use.from->askForSkillInvoke("weapon_recast",QVariant::fromValue(use))))) {
+        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, use.from->objectName());
         reason.m_eventName = "weapon_recast";
-        room->moveCardTo(use.card, player, NULL, Player::DiscardPile, reason);
-        player->broadcastSkillInvoke("@recast");
+        room->moveCardTo(use.card, use.from, NULL, Player::DiscardPile, reason);
+        use.from->broadcastSkillInvoke("@recast");
 
         LogMessage log;
         log.type = "#UseCard_Recast";
-        log.from = player;
+        log.from = use.from;
         log.card_str = use.card->toString();
         room->sendLog(log);
 
-        player->drawCards(1, "weapon_recast");
+        use.from->drawCards(1, "weapon_recast");
         return;
     }
     EquipCard::onUse(room, use);
@@ -709,55 +695,6 @@ public:
     }
 };
 
-class GameRuleEquipAndDelayedTrickMove : public TriggerSkill
-{
-public:
-    GameRuleEquipAndDelayedTrickMove() : TriggerSkill("gameruleequipanddelayedtrickmove")
-    {
-        events << BeforeCardsMove;
-        frequency = Compulsory;
-        global = true;
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 11;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.to) return false;
-        QString str = move.from ? move.from->objectName() : QString();
-        CardMoveReason reason(move.reason.m_reason, str , "" , "");
-        DummyCard *dummy = new DummyCard;
-        dummy->deleteLater();
-        if (move.to_place == Player::PlaceEquip) {
-            foreach (int id, move.card_ids) {
-                const Card *card = Sanguosha->getCard(id);
-                if (!card->isKindOf("EquipCard")) continue;
-                const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-                int equip_index = static_cast<int>(equip->location());
-                if (move.to->hasEquipArea(equip_index)) continue;
-                dummy->addSubcard(card);
-            }
-        } else if (move.to_place == Player::PlaceDelayedTrick) {
-            foreach (int id, move.card_ids) {
-                const Card *card = Sanguosha->getCard(id);
-                if (!card->isKindOf("DelayedTrick")) continue;
-                if (move.to->hasJudgeArea() && !move.to->containsTrick(card->objectName())) continue;
-                dummy->addSubcard(card);
-            }
-        }
-
-        if (dummy->subcardsLength() <= 0) return false;
-        move.removeCardIds(dummy->getSubcards());
-        data = QVariant::fromValue(move);
-        room->throwCard(dummy, reason, NULL);
-        return false;
-    }
-};
-
 class GameRuleMaxCards : public MaxCardsSkill
 {
 public:
@@ -848,19 +785,19 @@ public:
     }
 };
 
-class GameRuleChangeSkillState : public TriggerSkill
+class GameRuleState : public TriggerSkill
 {
 public:
-    GameRuleChangeSkillState() : TriggerSkill("gamerulechangeskillstate")
+    GameRuleState() : TriggerSkill("gamerulestate")
     {
-        events << GameStart << EventAcquireSkill << EventLoseSkill;
+        events << GameStart << EventAcquireSkill << EventLoseSkill << BeforeCardsMove;
         frequency = Compulsory;
         global = true;
     }
 
     int getPriority(TriggerEvent) const
     {
-        return 3;
+        return 9;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -874,17 +811,47 @@ public:
             }
         } else if (event == EventAcquireSkill) {
             const Skill *sk = Sanguosha->getSkill(data.toString());
-            if (sk && sk->isVisible() && sk->isChangeSkill() && player->hasSkill(sk)) {
+            if (sk && sk->isChangeSkill() && player->hasSkill(sk)) {
                 int n = player->getChangeSkillState(sk->objectName());
                 room->setPlayerMark(player, "&" + sk->objectName() + "+" + QString::number(n) + "_num", 1);
             }
         } else if (event == EventLoseSkill) {
             const Skill *sk = Sanguosha->getSkill(data.toString());
-            if (sk && sk->isVisible() && sk->isChangeSkill() && !player->hasSkill(sk)) {
+            if (sk && sk->isChangeSkill() && !player->hasSkill(sk)) {
                 int n = player->getChangeSkillState(sk->objectName());
                 room->setPlayerMark(player, "&" + sk->objectName() + "+" + QString::number(n) + "_num", 0);
             }
-        }
+        }else{
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if (move.to_place != Player::PlaceEquip&&move.to_place != Player::PlaceDelayedTrick) return false;
+			DummyCard *dummy = new DummyCard;
+			if (move.to_place == Player::PlaceEquip) {
+				foreach (int id, move.card_ids) {
+					const Card *card = room->getCard(id);
+					if(card->isKindOf("EquipCard")){
+						const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+						int equip_index = static_cast<int>(equip->location());
+						if (move.to->hasEquipArea(equip_index)) continue;
+					}
+					dummy->addSubcard(id);
+				}
+			} else {
+				foreach (int id, move.card_ids) {
+					const Card *card = room->getCard(id);
+					if(card->isKindOf("DelayedTrick")){
+						if (move.to->hasJudgeArea() && !move.to->containsTrick(card->objectName())) continue;
+					}
+					dummy->addSubcard(id);
+				}
+			}
+			dummy->deleteLater();
+	
+			if (dummy->subcardsLength() <= 0) return false;
+			move.removeCardIds(dummy->getSubcards());
+			data = QVariant::fromValue(move);
+			CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():"" , "" , "");
+			room->throwCard(dummy, reason, NULL);
+		}
         return false;
     }
 };
@@ -920,8 +887,8 @@ StandardPackage::StandardPackage()
     patterns["nullification"] = new ExpPattern("Nullification");
     patterns["peach+analeptic"] = new ExpPattern("Peach,Analeptic");
 
-    skills << new GameRuleProhibit << new GameRuleEquipAndDelayedTrickMove << new GameRuleMaxCards << new GameRuleAttackRange << new GameRuleSlashBuff
-           << new GameRuleDistanceFrom <<  new GameRuleDistanceTo << new GameRuleChangeSkillState;
+    skills << new GameRuleProhibit << new GameRuleMaxCards << new GameRuleAttackRange << new GameRuleSlashBuff
+           << new GameRuleDistanceFrom <<  new GameRuleDistanceTo << new GameRuleState;
 }
 
 ADD_PACKAGE(Standard)

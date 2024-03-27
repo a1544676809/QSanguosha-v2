@@ -159,9 +159,7 @@ public:
     {
     }
     virtual QString getSubtype() const;
-
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
 };
 
 class Collateral : public SingleTargetTrick

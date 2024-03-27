@@ -303,17 +303,24 @@ bool ExtraCollateralCard::targetsFeasible(const QList<const Player *> &targets, 
     return targets.length()>1;
 }
 
-void ExtraCollateralCard::onUse(Room *room, CardUseStruct &card_use) const
+void ExtraCollateralCard::onUse(Room *room, CardUseStruct &use) const
 {
-    ServerPlayer *killer = card_use.to.first();
-    ServerPlayer *victim = card_use.to.last();
+    ServerPlayer *killer = use.to.first(), *victim = use.to.last();
 
-    card_use.from->tag["ExtraCollateralTarget"] = QVariant::fromValue(killer);
+    QStringList tos = use.from->property("extra_collateral").toString().split("+");
+    use.from->tag["ExtraCollateralTarget"] = QVariant::fromValue(killer);
     killer->tag["collateralVictim"] = QVariant::fromValue(victim);
-	
+
 	LogMessage log;
+	log.type = "#QiaoshuiAdd";
+	log.from = use.from;
+	log.to << killer;
+	log.card_str = tos.first();
+	log.arg = tos.last();
+	room->sendLog(log);
+
 	log.type = "#CollateralSlash";
-	log.from = card_use.from;
+	log.to.clear();
 	log.to << victim;
 	room->sendLog(log);
 	room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, killer->objectName(), victim->objectName());
@@ -456,9 +463,10 @@ public:
                 ServerPlayer *extra = NULL;
                 if (use.card->isKindOf("Collateral")){
                     QStringList tos;
-					tos.append(use.card->toString());
+					tos << use.card->toString();
                     foreach(ServerPlayer *t, use.to)
-                        tos.append(t->objectName());
+                        tos << t->objectName();
+					tos << "qiaoshui";
                     room->setPlayerProperty(jianyong, "extra_collateral", tos.join("+"));
                     room->askForUseCard(jianyong, "@@qiaoshui!", "@qiaoshui-add:::collateral");
                     extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
@@ -471,20 +479,28 @@ public:
                                 victims << p;
                         }
                         extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+						LogMessage log;
+						log.type = "#QiaoshuiAdd";
+						log.from = jianyong;
+						log.to << extra;
+						log.card_str = use.card->toString();
+						log.arg = "qiaoshui";
+						room->sendLog(log);
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
                     }
-				}else
+				}else{
                     extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
+					LogMessage log;
+					log.type = "#QiaoshuiAdd";
+					log.from = jianyong;
+					log.to << extra;
+					log.card_str = use.card->toString();
+					log.arg = "qiaoshui";
+					room->sendLog(log);
+					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
+				}
                 use.to.append(extra);
                 room->sortByActionOrder(use.to);
-
-                LogMessage log;
-                log.type = "#QiaoshuiAdd";
-                log.from = jianyong;
-                log.to << extra;
-                log.card_str = use.card->toString();
-                log.arg = "qiaoshui";
-                room->sendLog(log);
-                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
            } else {
                 ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
                 use.to.removeOne(removed);
@@ -499,7 +515,6 @@ public:
             }
         }
         data = QVariant::fromValue(use);
-
         return false;
     }
 };

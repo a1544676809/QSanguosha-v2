@@ -60,9 +60,9 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         while (tricks.length()>0 && player->isAlive()) {
             const Card *trick = tricks.takeLast();
 			if (jcards.contains(trick)) continue;
-			jcards << trick;
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName());
 			reason.m_extraData = trick;
+			jcards << trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
             if (!room->cardEffect(trick, NULL, player)) trick->onNullified(player);
 			tricks = player->getJudgingArea();
@@ -86,7 +86,6 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         int continuing = 0;
 		while (player->isAlive()) {
             CardUseStruct card_use;
-			card_use.card = NULL;
             room->activate(player, card_use);
             if (card_use.card&&continuing<9)
 				if (room->useCard(card_use, true)) continuing = 0;
@@ -242,7 +241,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		//if (Config.value("LuckCardTimes").toInt() != 0) room->askForLuckCard();
 
 		foreach (ServerPlayer *p, room->getAlivePlayers())
-			room->setPlayerProperty(p, "InitialHandCards", IntList2StringList(p->handCards()).join("+"));
+			room->setPlayerProperty(p, "InitialHandCards", IntList2VariantList(p->handCards()));
 
 		/*int i = 0;
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -360,9 +359,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case EventPhaseChanging: {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
         if (change.to == Player::RoundStart) {
-            QStringList skilllist = player->property("NextTurnSkill").toStringList();
+            QStringList lose, skilllist = player->property("NextTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
-                QStringList lose;
                 room->setPlayerProperty(player, "NextTurnSkill", QVariant());
                 foreach (QString str, skilllist) {
                     QString st = "NextTurnSkill_" + str;
@@ -420,7 +418,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
                 }
             }
-			QStringList skilllist = player->tag["god_speelSkills"].toStringList();
+			QStringList lose, skilllist = player->tag["god_speelSkills"].toStringList();
 			if (!skilllist.isEmpty()){
 				player->tag.remove("god_speelSkills");
 				foreach (QString sk, skilllist){
@@ -431,7 +429,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             skilllist = player->property("OneTurnSkill").toStringList();
             if (!skilllist.isEmpty()) {
                 room->setPlayerProperty(player, "OneTurnSkill", QVariant());
-                QStringList lose;
                 foreach (QString str, skilllist) {
                     QString st = "OneTurnSkill_" + str;
                     foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
@@ -513,7 +510,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						room->notifyUpdateCard(player,c->getId(),w_card);
 					}
 				}
-				player->tag["Suijiyingbian"] = QVariant::fromValue(card_use.card->objectName());
+				player->tag["Suijiyingbian"] = card_use.card->objectName();
 			}
 			if (QFile::exists("image/system/emotion/"+card_use.card->objectName()+"/0.png"))
 				room->setEmotion(player, card_use.card->objectName());
@@ -569,12 +566,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					if (yingbian == "yb_kongchao1")
 						player->drawCards(1, "yb_kongchao1");
 					else if (yingbian == "yb_kongchao2") {
-						if (card_use.whocard && !card_use.whocard->isKindOf("SkillCard")) {
+						if (card_use.whocard && card_use.whocard->getTypeId()>0) {
 							if (room->CardInPlace(card_use.whocard, Player::PlaceTable)) {
-								if (card_use.card->isKindOf("Nullification")) {
-									if (!card_use.whocard->isKindOf("DelayedTrick"))
-										room->obtainCard(player, card_use.whocard);
-								} else
+								if (!card_use.whocard->isKindOf("DelayedTrick"))
 									room->obtainCard(player, card_use.whocard);
 							}
 						}
@@ -649,15 +643,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (card_use.to.length()>0) {
 				data.setValue(card_use);
                 thread->trigger(TargetSpecifying, room, card_use.from, data);
+				QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
                 card_use = data.value<CardUseStruct>();
-                QList<ServerPlayer *> targets = card_use.to;
-                foreach (ServerPlayer *to, card_use.to) {
-                    if (targets.contains(to)) {
-                        thread->trigger(TargetConfirming, room, to, data);
-                        targets = data.value<CardUseStruct>().to;
+				for (int i=0;i<aps.length();i++){
+                    ServerPlayer *to = aps.at(i);
+					if (card_use.to.contains(to)) {
+                        if(triggers.contains(to)) continue;
+						thread->trigger(TargetConfirming, room, to, data);
+						card_use = data.value<CardUseStruct>();
+						triggers << to;
+						i = 0;
                     }
-                }
-                card_use = data.value<CardUseStruct>();
+				}
             }
             try {
                 if (card_use.card->isKindOf("Slash")) {
@@ -791,27 +788,23 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->notifyUpdateCard(player,c->getId(),w_card);
 				}
 			}
-			player->tag["Suijiyingbian"] = QVariant::fromValue(resp.m_card->objectName());
+			player->tag["Suijiyingbian"] = resp.m_card->objectName();
 		}
         break;
     }
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (resp.m_isUse&&resp.m_card->getTypeId()>0&&!resp.m_card->isVirtualCard(true)) {
+        if (resp.m_isUse&&resp.m_card->getTypeId()>0&&!resp.m_card->isVirtualCard(true)){
 			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getId())->property("YingBianEffects").toString();
-			if (yingbian.startsWith("yb_kongchao")) {
-				if (player->isKongcheng() || player->getMark("YingBianDirectlyEffective") > 0) {
+			if (yingbian.startsWith("yb_kongchao")){
+				if (player->isKongcheng()||player->getMark("YingBianDirectlyEffective")>0){
 					if (yingbian == "yb_kongchao1")
 						player->drawCards(1, "yb_kongchao1");
-					else if (yingbian == "yb_kongchao2") {
-						const Card *tocard = resp.m_toCard;
-						if (tocard && !tocard->isKindOf("SkillCard")) {
-							if (room->CardInPlace(tocard, Player::PlaceTable)) {
-								if (resp.m_card->isKindOf("Nullification")) {
-									if (!tocard->isKindOf("DelayedTrick"))
-										room->obtainCard(player, tocard);
-								} else
-									room->obtainCard(player, tocard);
+					else if (yingbian == "yb_kongchao2"){
+						if (resp.m_toCard && resp.m_toCard->getTypeId()>0){
+							if (room->CardInPlace(resp.m_toCard, Player::PlaceTable)){
+								if (!resp.m_toCard->isKindOf("DelayedTrick"))
+									room->obtainCard(player, resp.m_toCard);
 							}
 						}
                     }
@@ -835,19 +828,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->filterCards(player, player->getCards("he"), triggerEvent == EventLoseSkill);
 
         if (triggerEvent == EventLoseSkill) {
-            QStringList lose;
-            QStringList skilllistone = player->property("OneTurnSkill").toStringList();
-            if (skilllistone.contains(skill_name)) {
+            QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
+            if (skilllist.contains(skill_name)) {
                 QString st = "OneTurnSkill_" + skill_name;
                 foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
                     if (player->hasSkill(str, true) && !lose.contains("-" + str))
                         lose << "-" + str;
                 }
-                skilllistone.removeOne(skill_name);
-                room->setPlayerProperty(player, "OneTurnSkill", skilllistone);
+                skilllist.removeOne(skill_name);
+                room->setPlayerProperty(player, "OneTurnSkill", skilllist);
                 room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
             }
-            QStringList skilllist = player->property("NextTurnSkill").toStringList();
+            skilllist = player->property("NextTurnSkill").toStringList();
             if (skilllist.contains(skill_name)) {
                 QString st = "NextTurnSkill_" + skill_name;
                 foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
@@ -1174,7 +1166,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (room->getMode() == "04_boss" && player->isLord()
             && (Config.value("BossModeEndless", false).toBool() || room->getTag("BossModeLevel").toInt() < Config.BossLevel - 1))
             break;
-        if (room->getMode() == "02_1v1") {
+        else if (room->getMode() == "02_1v1") {
             QStringList list = player->tag["1v1Arrange"].toStringList();
             QString rule = Config.value("1v1/Rule", "2013").toString();
             if (list.length() > ((rule == "2013") ? 3 : 0)) break;
@@ -1201,16 +1193,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (room->getMode() == "06_ol" && player->getGeneralName() == "zhuyin" && killer && killer->getRole() == "rebel"){
 			killer->drawCards(3, "gamerule");
 			room->recover(killer, RecoverStruct(killer));
-		}
-
-		if (room->getMode() == "05_ol" && player->getRole() == "rebel"){
+		}else if (room->getMode() == "05_ol" && player->getRole() == "rebel"){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
 				if (p->getRole() == "rebel")
 					p->drawCards(3, "gamerule");
 			}
-		}
-
-        if (room->getMode() == "02_1v1") {
+		}else if (room->getMode() == "02_1v1") {
             QStringList list = player->tag["1v1Arrange"].toStringList();
             QString rule = Config.value("1v1/Rule", "2013").toString();
             if (list.length() <= ((rule == "2013") ? 3 : 0)) break;
@@ -1218,21 +1206,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (rule == "Classical") {
                 player->tag["1v1ChangeGeneral"] = list.takeFirst();
                 player->tag["1v1Arrange"] = list;
-            } else {
+            } else
                 player->tag["1v1ChangeGeneral"] = list.first();
-            }
 
             changeGeneral1v1(player);
             if (death.damage == NULL)
                 room->getThread()->trigger(Debut, room, player);
             else
                 player->setFlags("Global_DebutFlag");
-            return false;
         } else if (room->getMode() == "06_XMode") {
             changeGeneralXMode(player);
             if (death.damage != NULL)
                 player->setFlags("Global_DebutFlag");
-            return false;
         } else if (room->getMode() == "04_boss" && player->isLord()) {
             int level = room->getTag("BossModeLevel").toInt();
             level++;
@@ -1242,7 +1227,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (death.damage != NULL)
                 player->setFlags("Global_DebutFlag");
             room->doLightbox(QString("BossLevelA\\ %1 \\BossLevelB").arg(level + 1), 2000, 100);
-            return false;
         }
         break;
     }
@@ -1315,7 +1299,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}*/
 		if (move.to == player && move.to_place == Player::PlaceHand){
 			QString name = player->tag["Suijiyingbian"].toString();
-			if (!name.isEmpty()){
+			if (!name.isNull()){
 				foreach (int id, move.card_ids) {
 					const Card *c = Sanguosha->getCard(id);
 					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
@@ -1330,13 +1314,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			if(move.reason.m_skillName=="InitialHandCards"&&player==room->getPlayers().last())
 				room->askForLuckCard();
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
-            QStringList hands_str = player->property("InitialHandCards").toString().split("+");
+            QVariantList hands = player->property("InitialHandCards").toList();
+			if(hands.isEmpty()) break;
             foreach (int id, move.card_ids) {
-                QString str = QString::number(id);
-                if (hands_str.contains(str))
-					hands_str.removeOne(str);
+                if (hands.contains(QVariant(id)))
+					hands.removeOne(id);
 			}
-            room->setPlayerProperty(player, "InitialHandCards", hands_str.join("+"));
+            room->setPlayerProperty(player, "InitialHandCards", hands);
         }
         break;
     }
@@ -1407,10 +1391,8 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     try {
         player->drawCards(draw_num, "InitialHandCards");
         room->setTag("FirstRound", false);
-        QList<int> hands = player->handCards();
-        room->setPlayerProperty(player, "InitialHandCards", IntList2StringList(hands).join("+"));
-    }
-    catch (TriggerEvent triggerEvent) {
+        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
         throw triggerEvent;
@@ -1471,8 +1453,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        QList<int> hands = player->handCards();
-        room->setPlayerProperty(player, "InitialHandCards", IntList2StringList(hands).join("+"));
+        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
@@ -1550,8 +1531,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        QList<int> hands = player->handCards();
-        room->setPlayerProperty(player, "InitialHandCards", IntList2StringList(hands).join("+"));
+        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)

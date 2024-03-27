@@ -1133,10 +1133,8 @@ bool Player::canSlash(const Player *other, bool distance_limit, int rangefix, co
 int Player::getCardCount(bool include_equip, bool include_judging) const
 {
     int count = getHandcardNum();
-    if (include_equip)
-        count += getEquips().length();
-    if (include_judging)
-        count += judging_area.length();
+    if (include_equip) count += getEquips().length();
+    if (include_judging) count += judging_area.length();
     return count;
 }
 

@@ -192,23 +192,16 @@ public:
                 extras = room->getCardTargets(player, use.card, use.to);
                 if (extras.isEmpty()) break;
 				QStringList tos;
-				tos.append(use.card->toString());
+				tos << use.card->toString();
 				foreach (ServerPlayer *t, use.to)
-					tos.append(t->objectName());
+					tos << t->objectName();
+				tos << objectName();
 				room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                 if (!room->askForUseCard(player, "@@guowu1", "@guowu1:" + use.card->objectName(), 1)) break;
 
 				ServerPlayer *p = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 				player->tag.remove("ExtraCollateralTarget");
 				if (p) {
-					LogMessage log;
-					log.type = "#QiaoshuiAdd";
-					log.from = player;
-					log.to << p;
-					log.card_str = use.card->toString();
-					log.arg = "guowu";
-					room->sendLog(log);
-					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
 					use.to.append(p);
 					room->sortByActionOrder(use.to);
 					data = QVariant::fromValue(use);
@@ -224,10 +217,9 @@ public:
             foreach (ServerPlayer *p, extras) {
                 room->setPlayerFlag(p, "-guowu_canchoose");
                 if (p->hasFlag("guowu_choose")) {
-                    log.to << p;
-                    use.to << p;
                     room->setPlayerFlag(p, "-guowu_choose");
 					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
+                    log.to << p;
                 }
             }
             if (log.to.isEmpty()) return false;
@@ -238,7 +230,8 @@ public:
             log.arg = "guowu";
             room->sendLog(log);
 
-            room->sortByActionOrder(use.to);
+            use.to << log.to;
+			room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
         }
         return false;
@@ -1209,129 +1202,6 @@ public:
     }
 };
 
-class Bingqing : public TriggerSkill
-{
-public:
-    Bingqing() : TriggerSkill("bingqing")
-    {
-        events << CardFinished;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (player->getPhase() != Player::Play) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card || use.card->isKindOf("SkillCard") || !use.card->hasSuit()) return false;
-        QString suit_str = use.card->getSuitString();
-        if (player->getMark("bingqing_" + suit_str + "-PlayClear") > 0) return false;
-        room->addPlayerMark(player, "bingqing_" + suit_str + "-PlayClear");
-        room->addPlayerMark(player, "bingqing_suit-PlayClear");
-
-        if (!player->hasSkill(this)) return false;
-
-        int mark = player->getMark("bingqing_suit-PlayClear");
-        QList<ServerPlayer *> players = room->getAlivePlayers();
-
-        if (mark == 4) {
-            players = room->getOtherPlayers(player);
-            ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@bingqing-damage", true, true);
-            if (!t) return false;
-            room->broadcastSkillInvoke(this);
-            room->damage(DamageStruct(objectName(), player, t));
-        } else if (mark == 3) {
-            players.clear();
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (player->canDiscard(p, "hej"))
-                    players << p;
-            }
-            if (players.isEmpty()) return false;
-            ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@bingqing-discard", true, true);
-            if (!t) return false;
-            room->broadcastSkillInvoke(this);
-            int id = room->askForCardChosen(player, t, "hej", objectName(), false, Card::MethodDiscard);
-            room->throwCard(id, t, player);
-        } else if (mark == 2) {
-            ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@bingqing-draw", true, true);
-            if (!t) return false;
-            room->broadcastSkillInvoke(this);
-            t->drawCards(2, objectName());
-        }
-        return false;
-    }
-};
-
-class Yingfeng : public PhaseChangeSkill
-{
-public:
-    Yingfeng() : PhaseChangeSkill("yingfeng")
-    {
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Start) return false;
-
-        bool has_mark = false;
-        QList<ServerPlayer *> targets;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->getMark("&mjyffeng") > 0)
-                has_mark = true;
-            else
-                targets << p;
-        }
-        if (targets.isEmpty()) return false;
-
-        if (has_mark) {
-            ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@yingfeng-transfer", true, true);
-            if (!t) return false;
-            room->broadcastSkillInvoke(this);
-            int mark = 0;
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                int m = p->getMark("&mjyffeng");
-                mark += m;
-                p->loseAllMarks("&mjyffeng");
-            }
-            if (t->isAlive() && mark > 0)
-                t->gainMark("&mjyffeng", mark);
-        } else {
-            ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@yingfeng-gain", true, true);
-            if (!t) return false;
-            room->broadcastSkillInvoke(this);
-            t->gainMark("&mjyffeng");
-        }
-        return false;
-    }
-};
-
-class YingfengTarget : public TargetModSkill
-{
-public:
-    YingfengTarget() : TargetModSkill("#yingfeng")
-    {
-        pattern = "^SkillCard";
-    }
-
-    int getDistanceLimit(const Player *from, const Card *, const Player *) const
-    {
-        bool has_yingfeng = false;
-        QList<const Player *> als = from->getAliveSiblings();
-        als << from;
-        foreach (const Player *p, als) {
-            if (p->hasSkill("yingfeng")) {
-                has_yingfeng = true;
-                break;
-            }
-        }
-
-        if (has_yingfeng && from->getMark("&mjyffeng") > 0)
-            return 1000;
-        return 0;
-    }
-};
 
 
 class TenyearZhanyi : public PhaseChangeSkill
@@ -4925,11 +4795,6 @@ SP5Package::SP5Package()
     wangyue->addSkill(new MingluanRecord);
     related_skills.insertMulti("mingluan", "#mingluan");
 
-    General *maojie = new General(this, "maojie", "wei", 3);
-    maojie->addSkill(new Bingqing);
-    maojie->addSkill(new Yingfeng);
-    maojie->addSkill(new YingfengTarget);
-    related_skills.insertMulti("yingfeng", "#yingfeng");
 
 
     General *tenyear_zhuling = new General(this, "tenyear_zhuling", "wei", 4);

@@ -1,7 +1,7 @@
 #include "sp6.h"
 #include "settings.h"
 //#include "skill.h"
-//#include "standard.h"
+#include "standard.h"
 //#include "client.h"
 #include "clientplayer.h"
 //#include "clientstruct.h"
@@ -13,7 +13,7 @@
 #include "roomthread.h"
 #include "json.h"
 #include "wind.h"
-#include "sp4.h"
+#include "mobile.h"
 
 QianlongCard::QianlongCard()
 {

@@ -200,24 +200,9 @@ public:
     Q_INVOKABLE TenyearFanghunCard();
 };
 
-class MobileXushenCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE MobileXushenCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 
 
-class YingshiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE YingshiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 
 #endif

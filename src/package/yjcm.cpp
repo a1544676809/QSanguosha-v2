@@ -11,7 +11,7 @@
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "sp4.h"
+#include "mobile.h"
 
 class Yizhong : public TriggerSkill
 {

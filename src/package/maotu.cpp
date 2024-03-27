@@ -13,7 +13,7 @@
 #include "room.h"
 #include "roomthread.h"
 //#include "clientstruct.h"
-#include "sp4.h"
+#include "mobile.h"
 #include "wind.h"
 
 class MTLiaoshi : public TriggerSkill

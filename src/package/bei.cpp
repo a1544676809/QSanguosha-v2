@@ -702,9 +702,10 @@ public:
                     ServerPlayer *extra;
                     if (use.card->isKindOf("Collateral")){
                         QStringList tos;
-			            tos.append(use.card->toString());
+			            tos << use.card->toString();
                         foreach(ServerPlayer *t, use.to)
-                            tos.append(t->objectName());
+                            tos << t->objectName();
+						tos << objectName();
                         room->setPlayerProperty(player, "extra_collateral", tos.join("+"));
                         room->askForUseCard(player, "@@jinzhuosheng!", "@qiaoshui-add:::collateral");
 						extra = player->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
@@ -712,27 +713,37 @@ public:
 						if (!extra) {
                             QList<ServerPlayer *> victims;
                             extra = available_targets.at(qrand() % available_targets.length());
+							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
                             foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
                                 if (extra->canSlash(p))
                                     victims << p;
                             }
                             extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+							LogMessage log;
+							log.type = "#QiaoshuiAdd";
+							log.from = player;
+							log.to << extra;
+							log.card_str = use.card->toString();
+							log.arg = "jinzhuosheng";
+							room->sendLog(log);
                         }
-					}else
+						room->broadcastSkillInvoke(objectName());
+						room->notifySkillInvoked(player, objectName());
+					}else{
                         extra = room->askForPlayerChosen(player, available_targets, objectName(), "@qiaoshui-add:::" + use.card->objectName());
+						LogMessage log;
+						log.type = "#QiaoshuiAdd";
+						log.from = player;
+						log.to << extra;
+						log.card_str = use.card->toString();
+						log.arg = "jinzhuosheng";
+						room->sendLog(log);
+						room->broadcastSkillInvoke(objectName());
+						room->notifySkillInvoked(player, objectName());
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
+					}
                     use.to.append(extra);
                     room->sortByActionOrder(use.to);
-
-                    LogMessage log;
-                    log.type = "#QiaoshuiAdd";
-                    log.from = player;
-                    log.to << extra;
-                    log.card_str = use.card->toString();
-                    log.arg = "jinzhuosheng";
-                    room->sendLog(log);
-                    room->broadcastSkillInvoke(objectName());
-                    room->notifySkillInvoked(player, objectName());
-                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
                 } else {
                     ServerPlayer *removed = room->askForPlayerChosen(player, use.to, "jinzhuosheng", "@qiaoshui-remove:::" + use.card->objectName());
                     use.to.removeOne(removed);

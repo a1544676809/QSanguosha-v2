@@ -14,23 +14,7 @@ public:
     SP3Package();
 };
 
-class GongsunCard : public SkillCard
-{
-    Q_OBJECT
 
-public:
-    Q_INVOKABLE GongsunCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class ZhouxuanCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ZhouxuanCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 class YingruiCard : public SkillCard
 {
@@ -100,14 +84,6 @@ public:
     void onUse(Room *, CardUseStruct &) const;
 };
 
-class DaojiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE DaojiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class PingjianDialog : public QDialog
 {
@@ -154,27 +130,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class SecondZhanyiViewAsBasicCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SecondZhanyiViewAsBasicCard();
-    bool targetFixed() const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    const Card *validate(CardUseStruct &cardUse) const;
-    const Card *validateInResponse(ServerPlayer *user) const;
-};
-
-class SecondZhanyiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SecondZhanyiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
 
 class ZunweiCard : public SkillCard
 {
