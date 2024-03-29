@@ -83,14 +83,6 @@ public:
     void onUse(Room *room, CardUseStruct &use) const;
 };
 
-class SushouCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SushouCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
 
 class SuizhengCard : public SkillCard
 {
@@ -102,14 +94,6 @@ public:
     void onUse(Room *room, CardUseStruct &use) const;
 };
 
-class KaijiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE KaijiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 class XunjiCard : public SkillCard
 {
@@ -161,19 +145,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TenyearHuaceCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearHuaceCard();
-
-    bool targetFixed() const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-
-    const Card *validate(CardUseStruct &card_use) const;
-};
 
 class ShilieCard : public SkillCard
 {

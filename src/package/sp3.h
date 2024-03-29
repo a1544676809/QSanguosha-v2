@@ -120,15 +120,6 @@ public:
 };
 
 
-class TenyearSongciCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearSongciCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 class ZunweiCard : public SkillCard
@@ -162,25 +153,6 @@ public:
 };
 
 
-class TianjiangCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TianjiangCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class ZhurenCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ZhurenCard();
-    void ZhurenGetSlash(ServerPlayer *source) const;
-    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 
 class XingzuoCard : public SkillCard

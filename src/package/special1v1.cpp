@@ -368,7 +368,7 @@ public:
         LogMessage log;
         log.from = player;
         log.type = "#Install";
-        log.card_str = IntList2StringList(equip_list).join("+");
+        log.card_str = ListI2S(equip_list).join("+");
         room->sendLog(log);
 
         CardsMoveStruct move(equip_list, player, Player::PlaceEquip, CardMoveReason());

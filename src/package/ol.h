@@ -371,15 +371,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class DaoshuCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE DaoshuCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
 class TunanCard : public SkillCard
 {
     Q_OBJECT
@@ -591,7 +582,6 @@ public:
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
-
 
 class SecondMansiCard : public SkillCard
 {

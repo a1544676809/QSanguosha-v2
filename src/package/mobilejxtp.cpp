@@ -511,7 +511,7 @@ public:
             LogMessage log;
             log.type = "$TurnOver";
             log.from = player;
-            log.card_str = IntList2StringList(ids).join("+");
+            log.card_str = ListI2S(ids).join("+");
             room->sendLog(log);
             room->fillAG(ids);
             int id = room->askForAG(player, ids, false, objectName());
@@ -534,7 +534,7 @@ public:
             if (!damage.card || !damage.from || !damage.card->isKindOf("Duel") || damage.card->getSkillName() != "mobileshuangxiong") return false;
             QVariantList slash_list = damage.from->tag["DuelSlash" + damage.card->toString()].toList();
             QList<int> get;
-            foreach (int id, VariantList2IntList(slash_list)) {
+            foreach (int id, ListV2I(slash_list)) {
                 if (room->getCardPlace(id) == Player::DiscardPile)
                     get << id;
             }
@@ -2407,7 +2407,7 @@ public:
                     LogMessage log;
                     log.type = "$YinshicaiPut";
                     log.from = player;
-                    log.card_str = IntList2StringList(subcards).join("+");
+                    log.card_str = ListI2S(subcards).join("+");
                     room->sendLog(log);
 
                     room->notifyMoveToPile(player, subcards, objectName(), Player::DiscardPile, false);
@@ -3155,7 +3155,7 @@ public:
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = p;
-            log.card_str = IntList2StringList(draw).join("+");
+            log.card_str = ListI2S(draw).join("+");
             room->sendLog(log, p);
             room->notifyMoveToPile(p, draw, "mobilezongshih_draw", Player::DrawPile, true);
 

@@ -818,7 +818,7 @@ public:
         LogMessage log;
         log.from = player;
         log.type = "$ViewDrawPile";
-        log.card_str = IntList2StringList(two).join("+");
+        log.card_str = ListI2S(two).join("+");
         room->sendLog(log, player);
 
         log.type = "#ViewDrawPile";
@@ -1040,7 +1040,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = t;
             log.arg = objectName();
-            log.card_str = IntList2StringList(pile).join("+");
+            log.card_str = ListI2S(pile).join("+");
             room->sendLog(log, t);
 
             log.type = "#MTDianpeiGet";

@@ -1923,7 +1923,7 @@ public:
         QString string = "tenyearxiahui_limited" + player->objectName();
         QVariantList limited = from->tag[string].toList();
         if (limited.isEmpty()) return false;
-        QList<int> limited_ids = VariantList2IntList(limited);
+        QList<int> limited_ids = ListV2I(limited);
 
         for (int i = 0; i < move.card_ids.length(); i++) {
             if (move.from_places.at(i) != Player::PlaceHand && move.from_places.at(i) != Player::PlaceEquip) continue;

@@ -77,8 +77,7 @@ private:
     Gender gender;
     bool lord;
     QSet<QString> extra_set;
-    QStringList skillname_list;
-    QStringList related_skills;
+    QStringList skillname_list, related_skills;
     bool hidden;
     bool never_shown;
     int start_hp;

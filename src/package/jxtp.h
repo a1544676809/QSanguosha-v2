@@ -239,29 +239,6 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
-class TenyearAocaiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearAocaiCard();
-    bool targetFixed() const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    const Card *validateInResponse(ServerPlayer *user) const;
-    const Card *validate(CardUseStruct &cardUse) const;
-};
-
-class TenyearDuwuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearDuwuCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
 class TenyearXianzhenCard : public SkillCard
 {
     Q_OBJECT

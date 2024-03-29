@@ -552,7 +552,7 @@ public:
     Zhanjue() : TriggerSkill("zhanjue")
     {
         view_as_skill = new ZhanjueVS;
-        events << CardFinished << PreDamageDone << EventPhaseChanging;
+        events << CardFinished << DamageDone << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -562,9 +562,9 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "zhanjue" && damage.from != NULL) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "zhanjue" && damage.from) {
                 QVariantMap m = room->getTag("zhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);
@@ -2132,7 +2132,7 @@ public:
     OLZhanjue() : TriggerSkill("olzhanjue")
     {
         view_as_skill = new OLZhanjueVS;
-        events << CardFinished << PreDamageDone << EventPhaseChanging;
+        events << CardFinished << DamageDone << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2142,9 +2142,9 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "olzhanjue" && damage.from != NULL) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "olzhanjue" && damage.from) {
                 QVariantMap m = room->getTag("olzhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);

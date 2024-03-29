@@ -94,7 +94,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = target;
             log.arg = "cychu";
-            log.card_str = IntList2StringList(target->getPile("cychu")).join("+");
+            log.card_str = ListI2S(target->getPile("cychu")).join("+");
             room->sendLog(log);
             DummyCard *dummy = new DummyCard(target->getPile("cychu"));
             room->obtainCard(target, dummy);
@@ -141,7 +141,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = target;
             log.arg = "cychu";
-            log.card_str = IntList2StringList(target->getPile("cychu")).join("+");
+            log.card_str = ListI2S(target->getPile("cychu")).join("+");
             room->sendLog(log);
             DummyCard *dummy = new DummyCard(target->getPile("cychu"));
             room->obtainCard(target, dummy);

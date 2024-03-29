@@ -324,10 +324,10 @@ public:
             if (shenduan_card.isEmpty())
                 return false;
 
-            room->setPlayerProperty(player, "shenduan", IntList2StringList(shenduan_card).join("+"));
+            room->setPlayerProperty(player, "shenduan", ListI2S(shenduan_card).join("+"));
             do {
                 if (!room->askForUseCard(player, "@@shenduan", "@shenduan-use")) break;
-                QList<int> ids = StringList2IntList(player->property("shenduan").toString().split("+"));
+                QList<int> ids = ListS2I(player->property("shenduan").toString().split("+"));
                 QList<int> to_remove;
                 foreach (int card_id, shenduan_card) {
                     if (!ids.contains(card_id))
@@ -359,9 +359,9 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SupplyShortage") && use.card->getSkillName() == "shenduan") {
-            QList<int> ids = StringList2IntList(player->property("shenduan").toString().split("+"));
+            QList<int> ids = ListS2I(player->property("shenduan").toString().split("+"));
             ids.removeOne(use.card->getEffectiveId());
-            room->setPlayerProperty(player, "shenduan", IntList2StringList(ids).join("+"));
+            room->setPlayerProperty(player, "shenduan", ListI2S(ids).join("+"));
         }
         return false;
     }
@@ -424,7 +424,7 @@ class YonglveSlash : public TriggerSkill
 public:
     YonglveSlash() : TriggerSkill("#yonglve")
     {
-        events << PreDamageDone << CardFinished;
+        events << DamageDone << CardFinished;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -434,7 +434,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == "yonglve")
                 damage.card->setFlags("YonglveDamage");
@@ -1298,9 +1298,10 @@ class ShibeiRecord : public TriggerSkill
 public:
     ShibeiRecord() : TriggerSkill("#shibei-record")
     {
-        events << PreDamageDone << EventPhaseChanging;
+        events << DamageDone << EventPhaseChanging;
         frequency = Compulsory;
     }
+
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
@@ -1314,7 +1315,7 @@ public:
                 foreach(ServerPlayer *p, room->getAlivePlayers())
                     p->setMark("shibei", 0);
             }
-        } else if (triggerEvent == PreDamageDone) {
+        } else if (triggerEvent == DamageDone) {
             ServerPlayer *current = room->getCurrent();
             if (!current || current->isDead() || current->getPhase() == Player::NotActive)
                 return false;
@@ -1544,8 +1545,8 @@ public:
 
             QVariantList slash = player->tag["newzhongyong_slash" + use.card->toString()].toList();
             QVariantList jink = player->tag["newzhongyong_jink" + use.card->toString()].toList();
-            QList<int> slash_ids = VariantList2IntList(slash);
-            QList<int> jink_ids = VariantList2IntList(jink);
+            QList<int> slash_ids = ListV2I(slash);
+            QList<int> jink_ids = ListV2I(jink);
 
             foreach (int id, slash_ids) {
                 if (room->getCardPlace(id) != Player::DiscardPile)

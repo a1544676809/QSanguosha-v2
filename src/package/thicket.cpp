@@ -947,7 +947,7 @@ class Baonue : public TriggerSkill
 public:
     Baonue() : TriggerSkill("baonue$")
     {
-        events << Damage << PreDamageDone;
+        events << Damage << DamageDone;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -957,9 +957,9 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (triggerEvent == PreDamageDone && damage.from)
+        if (triggerEvent == DamageDone && damage.from)
             damage.from->tag["InvokeBaonue"] = damage.from->getKingdom() == "qun";
-        else if (triggerEvent == Damage && player->tag.value("InvokeBaonue", false).toBool() && player->isAlive()) {
+        else if (triggerEvent == Damage && player->tag.value("InvokeBaonue", false).toBool()) {
             QList<ServerPlayer *> dongzhuos;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->hasLordSkill(this))

@@ -633,7 +633,7 @@ public:
 
             if (player->isDead() || player->isKongcheng()) return false;
             room->fillAG(shows, player);
-            player->tag["KoujingShowCards"] = IntList2VariantList(shows);
+            player->tag["KoujingShowCards"] = ListI2V(shows);
             bool invoke = player->askForSkillInvoke("koujing", "koujing");
             room->clearAG(player);
             player->tag.remove("KoujingShowCards");

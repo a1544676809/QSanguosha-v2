@@ -60,7 +60,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         while (tricks.length()>0 && player->isAlive()) {
             const Card *trick = tricks.takeLast();
 			if (jcards.contains(trick)) continue;
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, "", player->objectName(), trick->getSkillName(), "");
 			reason.m_extraData = trick;
 			jcards << trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
@@ -173,7 +173,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						|| (c->objectName() == "god_edict" && p->getGeneralName().endsWith("shencaopi"))
 						|| (c->objectName() == "god_headdress" && p->getGeneralName().endsWith("shenzhenji"))
 						|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
-						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
+						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", ""));
 					}
 				}
 			}/*
@@ -241,7 +241,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		//if (Config.value("LuckCardTimes").toInt() != 0) room->askForLuckCard();
 
 		foreach (ServerPlayer *p, room->getAlivePlayers())
-			room->setPlayerProperty(p, "InitialHandCards", IntList2VariantList(p->handCards()));
+			room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
 
 		/*int i = 0;
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -976,7 +976,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case DamageDone: {
         DamageStruct damage = data.value<DamageStruct>();
 
-        if (damage.card) {
+        if(damage.damage<1) break;
+		else if (damage.card) {
             room->setCardFlag(damage.card, "DamageDone");
             room->setCardFlag(damage.card, "DamageDone_" + damage.to->objectName());
 			damage.to->removeQinggangTag(damage.card);
@@ -1026,9 +1027,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (lose_hujia > 0)
             damage.to->loseHujia(lose_hujia);
 
-        if (new_hp < damage.to->getHp())
-            room->setTag("HpChangedData", data);
-
         if (damage.nature != DamageStruct::Normal && player->isChained()) {
             room->setPlayerChained(player);
             if (!damage.chain) {
@@ -1037,8 +1035,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
         }
 
-        if (new_hp != damage.to->getHp())
+        if (new_hp != damage.to->getHp()){
+            room->setTag("HpChangedData", data);
             room->setPlayerProperty(damage.to, "hp", new_hp);
+		}
         break;
     }
     case DamageComplete: {
@@ -1240,7 +1240,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
         room->moveCardTo(judge->card, judge->who, Player::PlaceJudge,
-            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), QString(), judge->reason), true);
+            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, ""), true);
         judge->updateResult();
         break;
     }
@@ -1268,7 +1268,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         if (judge->throw_card && room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
-            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, "");
             if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
             reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, NULL, Player::DiscardPile, reason, true);
@@ -1288,14 +1288,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();/*
         if ((!move.from && move.from_places.contains(Player::DrawPile)) || (!move.to && move.to_place == Player::DrawPile)) {
             foreach (ServerPlayer *p, room->getAllPlayers(true))
-                room->setPlayerProperty(p, "PlayerWantToGetDrawPile", IntList2StringList(room->getDrawPile()).join("+"));
+                room->setPlayerProperty(p, "PlayerWantToGetDrawPile", ListI2S(room->getDrawPile()).join("+"));
         }
         if ((!move.from && move.from_places.contains(Player::DiscardPile)) || (!move.to && move.to_place == Player::DiscardPile)) {
             foreach (ServerPlayer *p, room->getAllPlayers(true))
-                room->setPlayerProperty(p, "PlayerWantToGetDiscardPile", IntList2StringList(room->getDiscardPile()).join("+"));
+                room->setPlayerProperty(p, "PlayerWantToGetDiscardPile", ListI2S(room->getDiscardPile()).join("+"));
         }
         if ((move.from == player && move.from_places.contains(Player::PlaceHand)) || (move.to == player && move.to_place == Player::PlaceHand)){
-            room->setPlayerProperty(player, "My_Visible_HandCards", IntList2StringList(player->handCards()).join("+"));
+            room->setPlayerProperty(player, "My_Visible_HandCards", ListI2S(player->handCards()).join("+"));
 		}*/
 		if (move.to == player && move.to_place == Player::PlaceHand){
 			QString name = player->tag["Suijiyingbian"].toString();
@@ -1391,7 +1391,7 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     try {
         player->drawCards(draw_num, "InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
+        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1453,7 +1453,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
+        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
@@ -1531,7 +1531,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", IntList2VariantList(player->handCards()));
+        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
     }
     catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
@@ -1960,7 +1960,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         if (!tricks.isEmpty()) {
             DummyCard *dummy = new DummyCard;
             dummy->addSubcards(tricks);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "");
             room->throwCard(dummy, reason, NULL);
             delete dummy;
         }

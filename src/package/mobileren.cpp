@@ -160,7 +160,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = player;
             log.arg = "mrhxren";
-            log.card_str = IntList2StringList(player->getPile("mrhxren")).join("+");
+            log.card_str = ListI2S(player->getPile("mrhxren")).join("+");
             room->sendLog(log);
             DummyCard dummy(player->getPile("mrhxren"));
             room->obtainCard(player, &dummy, true);
@@ -663,7 +663,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = player;
             log.arg = "mrlzsheng";
-            log.card_str = IntList2StringList(sheng).join("+");
+            log.card_str = ListI2S(sheng).join("+");
             room->sendLog(log);
             DummyCard get(sheng);
             room->obtainCard(player, &get);

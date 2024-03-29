@@ -20,10 +20,10 @@ bool DoLuaScript(lua_State *L, const char *script);
 
 QVariant GetValueFromLuaState(lua_State *L, const char *table_name, const char *key);
 
-QStringList IntList2StringList(const QList<int> &intlist);
-QList<int> StringList2IntList(const QStringList &stringlist);
-QVariantList IntList2VariantList(const QList<int> &intlist);
-QList<int> VariantList2IntList(const QVariantList &variantlist);
+QStringList ListI2S(const QList<int> &intlist);
+QList<int> ListS2I(const QStringList &stringlist);
+QVariantList ListI2V(const QList<int> &intlist);
+QList<int> ListV2I(const QVariantList &variantlist);
 
 bool isNormalGameMode(const QString &mode);
 

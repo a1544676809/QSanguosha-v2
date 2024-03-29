@@ -771,8 +771,8 @@ void AmazingGrace::clearRestCards(Room *room) const
     room->clearAG();
     QVariantList ag_list = room->getTag("AmazingGrace").toList();
     if (ag_list.isEmpty()) return;
-    DummyCard *dummy = new DummyCard(VariantList2IntList(ag_list));
-    CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString(), "amazing_grace", QString());
+    DummyCard *dummy = new DummyCard(ListV2I(ag_list));
+    CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", "");
     room->throwCard(dummy, reason, NULL);
     delete dummy;
 }
@@ -781,7 +781,7 @@ void AmazingGrace::clearRestCards(Room *room) const
 {
     //QList<int> card_ids = room->getNCards(room->getAllPlayers().length());
     room->fillAG(card_ids);
-    room->setTag("AmazingGrace", IntList2VariantList(card_ids));
+    room->setTag("AmazingGrace", ListI2V(card_ids));
 }*/
 
 void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -790,7 +790,7 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (length <= 0) return;
     QList<int> card_ids = room->getNCards(length);
     room->fillAG(card_ids);
-    room->setTag("AmazingGrace", IntList2VariantList(card_ids));
+    room->setTag("AmazingGrace", ListI2V(card_ids));
     try {
         GlobalEffect::use(room, source, targets);
         clearRestCards(room);
@@ -1197,7 +1197,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
             log.type = "$ViewAllCards";
             log.from = effect.from;
             log.to << effect.to;
-            log.card_str = IntList2StringList(effect.to->handCards()).join("+");
+            log.card_str = ListI2S(effect.to->handCards()).join("+");
             room->sendLog(log, effect.from);
 
             card_id = room->askForCardChosen(effect.from, effect.to, "h", objectName(), true, Card::MethodDiscard);
@@ -1411,8 +1411,7 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
         const Card *treasure = source->getTreasure();
         if (treasure)
             room->moveCardTo(treasure, source, target, Player::PlaceEquip,
-            CardMoveReason(CardMoveReason::S_REASON_TRANSFER,
-            source->objectName(), "wooden_ox", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), "wooden_ox", ""));
     }
 }
 

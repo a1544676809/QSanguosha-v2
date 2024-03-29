@@ -879,7 +879,7 @@ class KuimangRecord : public TriggerSkill
 public:
     KuimangRecord() : TriggerSkill("#kuimang-record")
     {
-        events << PreDamageDone;
+        events << DamageDone;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -1262,7 +1262,7 @@ public:
             if (player->getPhase() != Player::Discard) return false;
             QVariantList minsi_red = player->tag["minsi_red"].toList();
             if (minsi_red.isEmpty()) return false;
-            room->ignoreCards(player, VariantList2IntList(minsi_red));
+            room->ignoreCards(player, ListV2I(minsi_red));
         }
         return false;
     }
@@ -2018,77 +2018,6 @@ public:
 };
 
 
-TenyearSongciCard::TenyearSongciCard()
-{
-    mute = true;
-}
-
-bool TenyearSongciCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    return targets.isEmpty() && to_select->getMark("tenyearsongci" + Self->objectName()) == 0;
-}
-
-void TenyearSongciCard::onEffect(CardEffectStruct &effect) const
-{
-    int handcard_num = effect.to->getHandcardNum();
-    int hp = effect.to->getHp();
-    Room *room = effect.from->getRoom();
-    room->setPlayerMark(effect.to, "@songci", 1);
-    room->addPlayerMark(effect.to, "tenyearsongci" + effect.from->objectName());
-    if (handcard_num > hp) {
-        room->broadcastSkillInvoke("tenyearsongci", 2);
-        room->askForDiscard(effect.to, "tenyearsongci", 2, 2, false, true);
-    } else if (handcard_num <= hp) {
-        room->broadcastSkillInvoke("tenyearsongci", 1);
-        effect.to->drawCards(2, "tenyearsongci");
-    }
-}
-
-class TenyearSongciViewAsSkill : public ZeroCardViewAsSkill
-{
-public:
-    TenyearSongciViewAsSkill() : ZeroCardViewAsSkill("tenyearsongci")
-    {
-    }
-
-    const Card *viewAs() const
-    {
-        return new TenyearSongciCard;
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        if (player->getMark("tenyearsongci" + player->objectName()) == 0) return true;
-        foreach(const Player *sib, player->getAliveSiblings())
-            if (sib->getMark("tenyearsongci" + player->objectName()) == 0)
-                return true;
-        return false;
-    }
-};
-
-class TenyearSongci : public TriggerSkill
-{
-public:
-    TenyearSongci() : TriggerSkill("tenyearsongci")
-    {
-        events << CardUsed;
-        view_as_skill = new TenyearSongciViewAsSkill;
-    }
-
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (!data.value<CardUseStruct>().card->isKindOf("BifaCard")) return false;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->getMark("tenyearsongci" + player->objectName()) <= 0)
-                return false;
-        }
-
-        room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        player->drawCards(1, objectName());
-        return false;
-    }
-};
 
 
 
@@ -2860,186 +2789,6 @@ private:
 };
 
 
-TianjiangCard::TianjiangCard()
-{
-    will_throw = false;
-    handling_method = Card::MethodNone;
-}
-
-bool TianjiangCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    const Card *card = Sanguosha->getCard(subcards.first());
-    const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-    if (!equip) return false;
-    int equip_index = static_cast<int>(equip->location());
-    return targets.isEmpty() && to_select != Self && to_select->hasEquipArea(equip_index);
-}
-
-void TianjiangCard::onEffect(CardEffectStruct &effect) const
-{
-    const Card *card = Sanguosha->getCard(subcards.first());
-    const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-    if (!equip) return;
-    int equip_index = static_cast<int>(equip->location());
-    if (!effect.to->hasEquipArea(equip_index)) return;
-
-    Room *room = effect.from->getRoom();
-    QList<CardsMoveStruct> exchangeMove;
-    CardsMoveStruct move1(subcards, effect.to, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(),
-                          "tianjiang", QString()));
-    exchangeMove.push_back(move1);
-
-    if (effect.to->getEquip(equip_index)) {
-        CardsMoveStruct move2(effect.to->getEquip(equip_index)->getEffectiveId(), NULL, Player::DiscardPile,
-            CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, effect.to->objectName()));
-        exchangeMove.push_back(move2);
-    }
-    room->moveCardsAtomic(exchangeMove, true);
-
-    if (!effect.from->isAlive()) return;
-    QString name = card->objectName();
-    if (name == "_hongduanqiang" || name == "_liecuidao" || name == "_shuibojian" || name == "_hunduwanbi" || name == "_tianleiren")
-        effect.from->drawCards(2, "tianjiang");
-}
-
-class TianjiangVS : public OneCardViewAsSkill
-{
-public:
-    TianjiangVS() :OneCardViewAsSkill("tianjiang")
-    {
-        filter_pattern = "EquipCard|.|.|equipped";
-    }
-
-    const Card *viewAs(const Card *originalCard) const
-    {
-        TianjiangCard *c = new TianjiangCard();
-        c->addSubcard(originalCard);
-        return c;
-    }
-};
-
-class Tianjiang : public GameStartSkill
-{
-public:
-    Tianjiang() : GameStartSkill("tianjiang")
-    {
-        view_as_skill = new TianjiangVS;
-    }
-
-    void onGameStart(ServerPlayer *player) const
-    {
-        QList<const EquipCard *> equips;
-        Room *room = player->getRoom();
-
-        foreach (int id, room->getDrawPile()) {
-            const Card *card = Sanguosha->getCard(id);
-            if (!card->isKindOf("EquipCard")) continue;
-            const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-            int equip_index = static_cast<int>(equip->location());
-            if (!player->hasEquipArea(equip_index) || player->getEquip(equip_index)) continue;
-            equips << equip;
-        }
-        if (equips.isEmpty()) return;
-
-        QList<int> get_equips;
-        const EquipCard *equip1 = equips.at(qrand() % equips.length());
-        get_equips << equip1->getEffectiveId();
-
-        int index = static_cast<int>(equip1->location());
-        foreach (const EquipCard *equip, equips) {
-            if (static_cast<int>(equip->location()) == index)
-                equips.removeOne(equip);
-        }
-        if (!equips.isEmpty()) {
-            const EquipCard *equip2 = equips.at(qrand() % equips.length());
-            get_equips << equip2->getEffectiveId();
-        }
-
-        if (get_equips.isEmpty()) return;
-        room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), objectName(), QString());
-        CardsMoveStruct move(get_equips, NULL, player, Player::DrawPile, Player::PlaceEquip, reason);
-        room->moveCardsAtomic(move, true);
-    }
-};
-
-ZhurenCard::ZhurenCard()
-{
-    target_fixed = true;
-    handling_method = Card::MethodDiscard;
-}
-
-void ZhurenCard::ZhurenGetSlash(ServerPlayer *source) const
-{
-    Room *room = source->getRoom();
-    QList<int> slashs;
-    foreach (int id, room->getDrawPile()) {
-        if (!Sanguosha->getCard(id)->isKindOf("Slash")) continue;
-        slashs << id;
-    }
-    if (slashs.isEmpty()) return;
-    int id = slashs.at(qrand() % slashs.length());
-    room->obtainCard(source, id);
-}
-
-void ZhurenCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
-{
-    const Card *card = Sanguosha->getCard(subcards.first());
-    int number = card->getNumber();
-    if (card->isKindOf("Lightning"))
-        number = 13;
-    int max_number = 85;
-    if (number >= 5 && number <= 8)
-        max_number = 90;
-    else if (number >= 9 && number <= 12)
-        max_number = 95;
-    else if (number > 12)
-        max_number = 100;
-
-    int probability = qrand() % 100 + 1;
-    if (probability > max_number)
-        ZhurenGetSlash(source);
-    else {
-        QString name = "_hongduanqiang";
-        if (card->isKindOf("Lightning"))
-            name = "_tianleiren";
-        else {
-            if (card->getSuit() == Card::Club)
-                name = "_shuibojian";
-            else if (card->getSuit() == Card::Diamond)
-                name = "_liecuidao";
-            else if (card->getSuit() == Card::Spade)
-                name = "_hunduwanbi";
-        }
-
-        int id = source->getDerivativeCard(name, Player::PlaceHand);
-        if (id < 0)
-            ZhurenGetSlash(source);
-    }
-}
-
-class Zhuren : public OneCardViewAsSkill
-{
-public:
-    Zhuren() :OneCardViewAsSkill("zhuren")
-    {
-        filter_pattern = ".|.|.|hand!";
-        waked_skills = "_hongduanqiang,_tianleiren,_shuibojian,_liecuidao,_hunduwanbi";
-    }
-
-    const Card *viewAs(const Card *originalCard) const
-    {
-        ZhurenCard *c = new ZhurenCard();
-        c->addSubcard(originalCard);
-        return c;
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return !player->hasUsed("ZhurenCard");
-    }
-};
-
 
 
 
@@ -3118,7 +2867,7 @@ public:
         log.type = "$ViewEndDrawPile";
         log.from = player;
         log.arg = QString::number(3);
-        log.card_str = IntList2StringList(views).join("+");
+        log.card_str = ListI2S(views).join("+");
         room->sendLog(log, player);
 
         room->fillAG(views, player);
@@ -3718,9 +3467,6 @@ SP3Package::SP3Package()
     xushao->addSkill(new Pingjian);
 
 
-    General *tenyear_chenlin = new General(this, "tenyear_chenlin", "wei", 3);
-    tenyear_chenlin->addSkill("bifa");
-    tenyear_chenlin->addSkill(new TenyearSongci);
 
 
 
@@ -3772,14 +3518,6 @@ SP3Package::SP3Package()
     second_tenyear_taoqian->addSkill(new TenyearYirang("secondtenyearyirang"));
 
 
-    General *puyuan = new General(this, "puyuan", "shu", 4);
-    puyuan->addSkill(new Tianjiang);
-    puyuan->addSkill(new Zhuren);
-    puyuan->addRelateSkill("_hongduanqiang");
-    puyuan->addRelateSkill("_tianleiren");
-    puyuan->addRelateSkill("_shuibojian");
-    puyuan->addRelateSkill("_liecuidao");
-    puyuan->addRelateSkill("_hunduwanbi");
 
 
 
@@ -3813,12 +3551,9 @@ SP3Package::SP3Package()
     addMetaObject<MinsiCard>();
     addMetaObject<JijingCard>();
     addMetaObject<PingjianCard>();
-    addMetaObject<TenyearSongciCard>();
     addMetaObject<ZunweiCard>();
     addMetaObject<BazhanCard>();
     addMetaObject<SecondBazhanCard>();
-    addMetaObject<TianjiangCard>();
-    addMetaObject<ZhurenCard>();
     addMetaObject<JinzhiCard>();
     addMetaObject<SecondJinzhiCard>();
     addMetaObject<XingzuoCard>();

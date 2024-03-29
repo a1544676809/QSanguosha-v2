@@ -143,7 +143,7 @@ class JiushiFlip : public TriggerSkill
 public:
     JiushiFlip() : TriggerSkill("#jiushi-flip")
     {
-        events << PreCardUsed << PreDamageDone << DamageComplete;
+        events << PreCardUsed << DamageDone << DamageComplete;
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -159,7 +159,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getSkillName() == "jiushi")
                 player->turnOver();
-        } else if (triggerEvent == PreDamageDone) {
+        } else if (triggerEvent == DamageDone) {
             player->tag["PredamagedFace"] = !player->faceUp();
         } else if (triggerEvent == DamageComplete) {
             bool facedown = player->tag.value("PredamagedFace").toBool();
@@ -985,7 +985,7 @@ void XinzhanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     LogMessage log;
     log.type = "$ViewDrawPile";
     log.from = source;
-    log.card_str = IntList2StringList(cards).join("+");
+    log.card_str = ListI2S(cards).join("+");
     room->sendLog(log, source);
 
     left = cards;

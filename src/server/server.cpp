@@ -61,10 +61,6 @@ QWidget *ServerDialog::createBasicTab()
     QHBoxLayout *lay = new QHBoxLayout;
     lay->addWidget(timeout_spinbox);
     lay->addWidget(nolimit_checkbox);
-    first_page = new QCheckBox("加入神武（需重启）");
-    first_page->setChecked(Config.value("first_page", false).toBool());
-    Config.setValue("first_page", first_page->isChecked());
-    //lay->addWidget(first_page);
     // add 1v1 banlist edit button
     QPushButton *edit_button = new QPushButton(tr("Banlist ..."));
     edit_button->setFixedWidth(100);
@@ -357,11 +353,11 @@ QWidget *ServerDialog::createAdvancedTab()
     port_edit->setText(QString::number(Config.ServerPort));
     port_edit->setValidator(new QIntValidator(1000, 65535, port_edit));
 
-	checkBoxUpnp = new QCheckBox(tr("启用UPNP端口映射"));
+	checkBoxUpnp = new QCheckBox("启用UPNP端口映射");
     checkBoxUpnp->setChecked(Config.value("serverconfig/upnp",true).toBool());
 
-	checkBoxAddToListServer = new QCheckBox(tr("加入列表服务器"));
-    checkBoxAddToListServer->setToolTip(tr("让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。"));
+	checkBoxAddToListServer = new QCheckBox("加入列表服务器");
+    checkBoxAddToListServer->setToolTip("让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。");
     checkBoxAddToListServer->setChecked(Config.value("serverconfig/addtolistserver",false).toBool());
 
     layout->addWidget(forbid_same_ip_checkbox);
@@ -1366,7 +1362,6 @@ int ServerDialog::config()
             Config.GameMode = objname;
     }
 
-    Config.setValue("first_page", first_page->isChecked());
     Config.setValue("ServerName", Config.ServerName);
     Config.setValue("GameMode", Config.GameMode);
     Config.setValue("OperationTimeout", Config.OperationTimeout);
@@ -1599,8 +1594,7 @@ void Server::gameOver()
     Room *room = qobject_cast<Room *>(sender());
     rooms.remove(room);
 
-    foreach(ServerPlayer *player, room->findChildren<ServerPlayer *>())
-    {
+    foreach(ServerPlayer *player, room->findChildren<ServerPlayer *>()) {
         name2objname.remove(player->screenName(), player->objectName());
         players.remove(player->objectName());
     }
@@ -1658,16 +1652,13 @@ void Server::checkUpnpAndListServer()
 {
     bool upnp=Config.value("serverconfig/upnp",true).toBool();
     bool listServer=Config.value("serverconfig/addtolistserver",false).toBool();
-    if(upnp)
-    {
+    if(upnp) {
         if(upnpPortMapping) upnpPortMapping->deleteLater();
         upnpPortMapping=new QtUpnpPortMapping();
         connect(upnpPortMapping,SIGNAL(finished()),this,SLOT(upnpFinished()));
         upnpPortMapping->addPortMapping(Config.ServerPort,Config.ServerPort,"Sanguosha",true);
         QTimer::singleShot(10000,this,SLOT(upnpTimeout()));
-    }
-    else if(listServer)
-    {
+    } else if(listServer) {
         addToListServer();
     }
 }
@@ -1702,8 +1693,7 @@ void Server::sendListServerRequest()
 
 void Server::upnpTimeout()
 {
-    if(upnpPortMapping)
-    {
+    if(upnpPortMapping) {
         upnpPortMapping->deleteLater();
         upnpPortMapping=NULL;
     }
@@ -1712,48 +1702,36 @@ void Server::upnpTimeout()
 void Server::listServerReply()
 {
     char buf;
-    bool isOK=false;
-    bool isOfficialServer=Config.value("OfficialServer",false).toBool();
-    if(networkReply->bytesAvailable()==1)
-    {
+    bool isOK = false, isOfficialServer = Config.value("OfficialServer",false).toBool();
+    if(networkReply->bytesAvailable()==1) {
         networkReply->read(&buf,1);
-        if(buf=='1')
-        {
-            emit server_message(tr("加入列表服务器失败 失败原因：外网无法访问此服务器。"));
-            if(!isOfficialServer)
-            {
+        if(buf=='1') {
+            emit server_message("加入列表服务器失败 失败原因：外网无法访问此服务器。");
+            if(!isOfficialServer) {
                 networkReply->deleteLater();
-                networkReply=NULL;
+                networkReply = NULL;
                 return;
             }
-        }
-        else if(buf=='0')
-        {
-            serverListFirstReg=false;
-            isOK=true;
-            emit server_message(tr("加入“查找服务器”列表成功！"));
-        }
-        else
-            emit server_message(tr("加入列表服务器失败 失败原因：列表服务器异常。"));
-    }
-    else
-        emit server_message(tr("加入列表服务器失败 失败原因：列表服务器异常。"));
-    if(!isOK)
-    {
+        } else if(buf=='0') {
+            isOK = true;
+            serverListFirstReg = false;
+            emit server_message("加入“查找服务器”列表成功！");
+        }else
+            emit server_message("加入列表服务器失败 失败原因：列表服务器异常。");
+    } else
+        emit server_message("加入列表服务器失败 失败原因：列表服务器异常。");
+    if(!isOK) {
         tryTimes--;
-        if(tryTimes>0)
-        {
-            emit server_message(tr("重新尝试 剩余次数 %1 次").arg(tryTimes));
+        if(tryTimes>0) {
+            emit server_message(QString("重新尝试 剩余次数 %1 次").arg(tryTimes));
             QTimer::singleShot(1000,this,SLOT(sendListServerRequest()));
             return;
-        }
-        else
-            serverListFirstReg=true;
+        } else
+            serverListFirstReg = true;
     }
-    int time=3540000;
-    if(isOfficialServer)
-        time=600000;
+    int time = 3540000;
+    if(isOfficialServer) time = 600000;
     QTimer::singleShot(time,Qt::VeryCoarseTimer,this,SLOT(addToListServer()));
     networkReply->deleteLater();
-    networkReply=NULL;
+    networkReply = NULL;
 }

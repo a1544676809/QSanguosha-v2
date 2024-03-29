@@ -114,7 +114,7 @@ public:
         log.type = "$DiscardCardWithSkill";
         log.from = player;
         log.arg = objectName();
-        log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+        log.card_str = ListI2S(dummy->getSubcards()).join("+");
         room->sendLog(log);
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());

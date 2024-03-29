@@ -2278,7 +2278,7 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
         if (hidden)
             log_box->appendLog(type, from_general, QStringList(), QString(), QString::number(move.card_ids.length()));
         else
-            log_box->appendLog(type, from_general, QStringList(), IntList2StringList(move.card_ids).join("+"));
+            log_box->appendLog(type, from_general, QStringList(), ListI2S(move.card_ids).join("+"));
     }
 }
 
@@ -2298,21 +2298,21 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$AddToPile", QString(), tos, IntList2StringList(move.card_ids).join("+"), move.to_pile_name);
+            log_box->appendLog("$AddToPile", QString(), tos, ListI2S(move.card_ids).join("+"), move.to_pile_name);
     }
     if (move.from_place == Player::PlaceSpecial && move.to
         && move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"), move.from_pile_name);
+            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, ListI2S(move.card_ids).join("+"), move.from_pile_name);
     }
     //DrawNCards
     if (move.from_place == Player::DrawPile && move.to_place == Player::PlaceHand) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$DrawCards", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"), QString::number(move.card_ids.length()));
+            log_box->appendLog("$DrawCards", move.to_player_name, tos, ListI2S(move.card_ids).join("+"), QString::number(move.card_ids.length()));
     }
     if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
         && move.to_place == Player::PlaceHand
@@ -2321,13 +2321,13 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
         if (!ids.isEmpty()) {
             if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-                log_box->appendLog("$GotCardBack", move.to_player_name, tos, IntList2StringList(ids).join("+"));
+                log_box->appendLog("$GotCardBack", move.to_player_name, tos, ListI2S(ids).join("+"));
             else
-                log_box->appendLog("$TakeAG", move.to_player_name, tos, IntList2StringList(ids).join("+"));
+                log_box->appendLog("$TakeAG", move.to_player_name, tos, ListI2S(ids).join("+"));
         }
     }
     if (move.from_place == Player::DiscardPile && move.to_place == Player::PlaceHand)
-        log_box->appendLog("$RecycleCard", move.to_player_name, tos, IntList2StringList(move.card_ids).join("+"));
+        log_box->appendLog("$RecycleCard", move.to_player_name, tos, ListI2S(move.card_ids).join("+"));
 
     if (move.from && move.from_place != Player::PlaceHand && move.from_place != Player::PlaceJudge
         && move.to_place != Player::PlaceDelayedTrick && move.to_place != Player::PlaceJudge
@@ -2335,7 +2335,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         QList<int> ids = move.card_ids;
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
         if (!ids.isEmpty())
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, IntList2StringList(ids).join("+"));
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, ListI2S(ids).join("+"));
         int hide = move.card_ids.length() - ids.length();
         if (hide > 0)
             log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(hide));
@@ -2344,7 +2344,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(move.card_ids.length()));
         else
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, IntList2StringList(move.card_ids).join("+"));
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, ListI2S(move.card_ids).join("+"));
     }
     if (move.from && move.to_place == Player::PlaceDelayedTrick) {
         // both src and dest are player
@@ -2356,14 +2356,14 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 		} else
 			type = "$PasteCard";
         if (!type.isNull())
-			log_box->appendLog(type, move.from_player_name, tos, IntList2StringList(move.card_ids).join("+"), QString::number(move.card_ids.length()));
+			log_box->appendLog(type, move.from_player_name, tos, ListI2S(move.card_ids).join("+"), QString::number(move.card_ids.length()));
     }
     if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
         foreach(int card_id, move.card_ids)
             log_box->appendLog("#Install", move.to_player_name, tos, QString::number(card_id));
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
-        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, IntList2StringList(move.card_ids).join("+"));
+        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, ListI2S(move.card_ids).join("+"));
 }
 
 void RoomScene::addSkillButton(const Skill *skill)
@@ -2371,27 +2371,27 @@ void RoomScene::addSkillButton(const Skill *skill)
     if (skill->inherits("SPConvertSkill")) return;
     // check duplication
     QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
-    if (btn == NULL) return;
-
-    if (btn->getViewAsSkill() != NULL  && !m_replayControl) {
-        connect(btn, SIGNAL(skill_activated()), dashboard, SLOT(skillButtonActivated()));
-        connect(btn, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
-        connect(btn, SIGNAL(skill_deactivated()), dashboard, SLOT(skillButtonDeactivated()));
-        connect(btn, SIGNAL(skill_deactivated()), this, SLOT(onSkillDeactivated()));
-    }
-
-    QDialog *dialog = skill->getDialog();
-    if (dialog && !m_replayControl) {
-        dialog->setParent(main_window, Qt::Dialog);
-        connect(btn, SIGNAL(skill_activated()), dialog, SLOT(popup()));
-        connect(btn, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
-        disconnect(btn, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
-        connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
-        if (dialog->objectName() == "qice")
-            connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
-    }
-
-    m_skillButtons.append(btn);
+    if (!btn) return;
+	if(!m_replayControl){
+		if (btn->getViewAsSkill()) {
+			connect(btn, SIGNAL(skill_activated()), dashboard, SLOT(skillButtonActivated()));
+			connect(btn, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
+			connect(btn, SIGNAL(skill_deactivated()), dashboard, SLOT(skillButtonDeactivated()));
+			connect(btn, SIGNAL(skill_deactivated()), this, SLOT(onSkillDeactivated()));
+		}
+	
+		QDialog *dialog = skill->getDialog();
+		if (dialog) {
+			dialog->setParent(main_window, Qt::Dialog);
+			connect(btn, SIGNAL(skill_activated()), dialog, SLOT(popup()));
+			connect(btn, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
+			disconnect(btn, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
+			connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
+			if (dialog->objectName() == "qice")
+				connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
+		}
+	}
+    m_skillButtons << btn;
 }
 
 void RoomScene::acquireSkill(const ClientPlayer *, const QString &skill_name)
@@ -2412,9 +2412,8 @@ void RoomScene::updateSkillButtons(bool isPrepare)
             skill_list << Self->getGeneral()->getVisibleSkillList();
         if (Self->getGeneral2())
             skill_list << Self->getGeneral2()->getVisibleSkillList();
-    } else {
+    } else
         skill_list = Self->getVisibleSkillList();
-    }
     foreach (const Skill *skill, skill_list) {
         if (skill->isLordSkill()
             && (Self->getRole() != "lord"
@@ -2695,9 +2694,9 @@ void RoomScene::showPromptBox()
 void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 {
     foreach (QSanSkillButton *button, m_skillButtons) {
-        Q_ASSERT(button != NULL);
+        if(!button) continue;
         const ViewAsSkill *vsSkill = button->getViewAsSkill();
-        if (vsSkill != NULL) {
+        if (vsSkill) {
             QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
             QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
             CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
@@ -2762,11 +2761,9 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
             const ViewAsSkill *skill = Sanguosha->getViewAsSkill(skill_name);
             if (skill) {
                 CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
-                if (newStatus == Client::RespondingUse)
-                    reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
+                if (newStatus == Client::RespondingUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
                 QString tempUseFlag = "RoomScene_" + skill_name + "TempUse";
-                if (!Self->hasFlag(tempUseFlag))
-                    Self->setFlags(tempUseFlag);
+                Self->setFlags(tempUseFlag);
                 bool available = skill->isAvailable(Self, reason, pattern);
                 Self->setFlags("-" + tempUseFlag);
                 if (!available) {
@@ -2775,7 +2772,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
                 }
                 if (Self->hasSkill(skill_name, true)) {
                     foreach (QSanSkillButton *button, m_skillButtons) {
-                        Q_ASSERT(button != NULL);
+						if(!button) continue;
                         const ViewAsSkill *vsSkill = button->getViewAsSkill();
                         if (vsSkill != NULL && vsSkill->objectName() == skill_name
                             && vsSkill->isAvailable(Self, reason, pattern))
@@ -2863,6 +2860,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         }
         dashboard->highlightEquip(skill_name, true);
         foreach (QSanSkillButton *button, m_skillButtons) {
+			if(!button) continue;
             if (button->getSkill()->objectName() == skill_name) {
                 if (button->getStyle() == QSanSkillButton::S_STYLE_TOGGLE
                     && button->isEnabled() && button->isDown()) {
@@ -3816,7 +3814,7 @@ void RoomScene::showCard(const QString &player_name, QList<int> card_ids)
         card_item->setFootnote(_translateMovement(move));
     m_tablePile->addCardItems(card_items, move);
 
-    QString card_str = IntList2StringList(card_ids).join("+");
+    QString card_str = ListI2S(card_ids).join("+");
     log_box->appendLog("$ShowCard", player->objectName(), QStringList(), card_str);
 }
 
@@ -3824,6 +3822,7 @@ void RoomScene::chooseSkillButton()
 {
     QList<QSanSkillButton *> enabled_buttons;
     foreach (QSanSkillButton *btn, m_skillButtons) {
+        if(!btn) continue;
         if (btn->isEnabled())
             enabled_buttons << btn;
     }
@@ -3849,23 +3848,23 @@ void RoomScene::chooseSkillButton()
 void RoomScene::attachSkill(const QString &skill_name)
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill && skill->isLordSkill() && !Self->isLord()) return;
     //if (skill && !Self->hasSkill(skill_name, true))  如果不添加的话，再变身一次就没这些图标了
-    if (skill)
-        addSkillButton(skill);
+    if (skill){
+        if(skill->isLordSkill() && !Self->isLord()) return;
+		addSkillButton(skill);
+	}
 }
 
 void RoomScene::detachSkill(const QString &skill_name)
 {
     // for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-    if (Self != NULL && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0) {
+    if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
         Self->addMark("ViewAsSkill_" + skill_name + "Lost", 1);
-    } else {
+    else {
         QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
-        if (btn == NULL) return;    //be care LordSkill and SPConvertSkill
+        if (!btn) return;    //be care LordSkill and SPConvertSkill
         m_skillButtons.removeAll(btn);
-        btn->deleteLater();
     }
 }
 
@@ -3874,11 +3873,12 @@ void RoomScene::updateSkill(const QString &skill_name)
     bool effectMark = false;
     QString effectMarkName = "ViewAsSkill_" + skill_name + "Effect"; // Be care!! Before using RoomScene::detachSkill to remove the skill button, we should guarentee this mark doesn't exist
     if (Self->getMark(effectMarkName) > 0) {
-        effectMark = true;
         Self->setMark(effectMarkName, 0);
+        effectMark = true;
     }
     detachSkill(skill_name);
     attachSkill(skill_name);
+
     if (effectMark)
         Self->setMark(effectMarkName, 1);
 }

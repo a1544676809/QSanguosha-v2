@@ -158,7 +158,7 @@ public:
         LogMessage log;
         log.type = "$ManjuanGot";
         log.from = sp_pangtong;
-        log.card_str = IntList2StringList(ids).join("+");
+        log.card_str = ListI2S(ids).join("+");
         room->sendLog(log);
 
         if (!sp_pangtong->hasFlag("CurrentPlayer") || !sp_pangtong->askForSkillInvoke(this, data))
@@ -247,7 +247,7 @@ public:
             log.type = "$ZuixiangGot";
             log.from = player;
 
-            log.card_str = IntList2StringList(zuixiang).join("+");
+            log.card_str = ListI2S(zuixiang).join("+");
             room->sendLog(log);
 
             player->setFlags("ManjuanInvoke");
@@ -991,7 +991,7 @@ public:
 
         foreach(const Card *delayed_trick, target->getJudgingArea())
             move.card_ids << delayed_trick->getEffectiveId();
-        log.card_str = IntList2StringList(move.card_ids).join("+");
+        log.card_str = ListI2S(move.card_ids).join("+");
         target->getRoom()->sendLog(log);
 
         move.to = target;
@@ -1534,7 +1534,7 @@ public:
                     log.type = "$ViewAllCards";
                     log.from = simazhao;
                     log.to << damage.from;
-                    log.card_str = IntList2StringList(damage.from->handCards()).join("+");
+                    log.card_str = ListI2S(damage.from->handCards()).join("+");
                     room->sendLog(log, simazhao);
 
                     while (!langgu_discard.isEmpty()) {

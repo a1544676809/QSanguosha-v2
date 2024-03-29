@@ -624,7 +624,7 @@ public:
         log.type = "$ViewAllCards";
         log.from = target;
         log.to << player;
-        log.card_str = IntList2StringList(player->handCards()).join("+");
+        log.card_str = ListI2S(player->handCards()).join("+");
         room->sendLog(log, target);
 
         if (!target->canDiscard(target, "h")) return false;
@@ -652,7 +652,7 @@ public:
             LogMessage log;
             log.type = "$DiscardCard";
             log.from = target;
-            log.card_str = IntList2StringList(ids1).join("+");
+            log.card_str = ListI2S(ids1).join("+");
             room->sendLog(log);
 
             room->moveCardsAtomic(moves, false);
@@ -1071,7 +1071,7 @@ public:
             LogMessage log;
             log.type = "$RecastCard";
             log.from = p;
-            log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+            log.card_str = ListI2S(dummy->getSubcards()).join("+");
             room->sendLog(log);
 
             room->moveCardTo(dummy, p, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, p->objectName(), "olnewzhuiji", ""));
@@ -1571,31 +1571,6 @@ private:
 };
 
 
-class TenyearYingbing : public TriggerSkill
-{
-public:
-    TenyearYingbing() : TriggerSkill("tenyearyingbing")
-    {
-        events << TargetSpecified;
-        frequency = Compulsory;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (!room->hasCurrent()) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard")) return false;
-        foreach (ServerPlayer *p, use.to) {
-            if (p->getPile("incantation").isEmpty()) continue;
-            if (player->getMark("tenyearyingbing_" + p->objectName() + "-Clear") > 0) continue;
-            room->addPlayerMark(player, "tenyearyingbing_" + p->objectName() + "-Clear");
-            room->sendCompulsoryTriggerLog(player, this);
-            player->drawCards(2, objectName());
-        }
-        return false;
-    }
-};
-
 
 class MobileWangzun : public PhaseChangeSkill
 {
@@ -1664,7 +1639,7 @@ void MobileTongjiCard::onUse(Room *room, CardUseStruct &card_use) const
     log.from = card_use.from;
     log.to << card_use.to;
     log.type = "$MobileTongjiUse";
-    log.card_str = IntList2StringList(subcards).join("+");
+    log.card_str = ListI2S(subcards).join("+");
     log.arg = "mobiletongji";
     room->sendLog(log);
     room->doAnimate(1, card_use.from->objectName(), card_use.to.first()->objectName());
@@ -1877,9 +1852,6 @@ SP2Package::SP2Package()
     General *second_tenyear_dongcheng = new General(this, "second_tenyear_dongcheng", "qun", 4);
     second_tenyear_dongcheng->addSkill(new Xuezhao("secondxuezhao"));
 
-    General *tenyear_zhangbao = new General(this, "tenyear_zhangbao", "qun", 3);
-    tenyear_zhangbao->addSkill("tenyearzhoufu");
-    tenyear_zhangbao->addSkill(new TenyearYingbing);
 
 
     General *mobile_yuanshu = new General(this, "mobile_yuanshu", "qun", 4);

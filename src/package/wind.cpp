@@ -504,21 +504,18 @@ class KuangguRecord : public TriggerSkill
 public:
     KuangguRecord() : TriggerSkill("#kuanggu-record")
     {
-        events << PreDamageDone;
+        events << DamageDone;
     }
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (triggerEvent == PreDamageDone) {
-            ServerPlayer *weiyan = damage.from;
-            if (weiyan)
-                weiyan->tag["InvokeKuanggu"] = (weiyan->distanceTo(damage.to) <= 1);
-        }
+		if (damage.from)
+			damage.from->tag["InvokeKuanggu"] = (damage.from->distanceTo(damage.to) <= 1);
         return false;
     }
 };
@@ -2213,101 +2210,78 @@ class Wuhun : public TriggerSkill
 public:
     Wuhun() : TriggerSkill("wuhun")
     {
-        events << PreDamageDone;
+        events << DamageDone << Death;
         frequency = Compulsory;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        DamageStruct damage = data.value<DamageStruct>();
-
-        if (damage.from && damage.from != player) {
-            room->sendCompulsoryTriggerLog(player, objectName());
-            damage.from->gainMark("&nightmare+#"+player->objectName(), damage.damage);
-            int index = qrand() % 2 + 4;
-            if (player->getGeneralName() == "shenguanyu" || (player->getGeneral2() && player->getGeneral2Name() == "shenguanyu"))
-                index = 1;
-            room->broadcastSkillInvoke(objectName(), index);
-        }
-
-        return false;
-    }
-};
-
-class WuhunRevenge : public TriggerSkill
-{
-public:
-    WuhunRevenge() : TriggerSkill("#wuhun")
-    {
-        events << Death;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill("wuhun");
+        return target != NULL && target->hasSkill(this);
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *shenguanyu, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        DeathStruct death = data.value<DeathStruct>();
-        if (death.who != shenguanyu) return false;
+        if(event==DamageDone){
+			DamageStruct damage = data.value<DamageStruct>();
+			if (damage.from && damage.from != player) {
+				room->sendCompulsoryTriggerLog(player, objectName());
+				int index = qrand() % 2 + 4;
+				if (player->getGeneralName() == "shenguanyu" || (player->getGeneral2() && player->getGeneral2Name() == "shenguanyu"))
+					index = 1;
+				room->broadcastSkillInvoke(objectName(), index);
+				damage.from->gainMark("&nightmare+#"+player->objectName(), damage.damage);
+			}
+		}else{
+			DeathStruct death = data.value<DeathStruct>();
+			if (death.who != player) return false;
+		
+			int max = 0;
+			foreach(ServerPlayer *p, room->getOtherPlayers(player))
+				max = qMax(max, p->getMark("&nightmare+#"+player->objectName()));
+			if (max == 0) return false;
+	
+			QList<ServerPlayer *> foes;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getMark("&nightmare+#"+player->objectName()) >= max)
+					foes << p;
+			}
+			room->sendCompulsoryTriggerLog(player, this, 4);
+			ServerPlayer *foe = room->askForPlayerChosen(player, foes, "wuhun", "@wuhun-revenge");
 
-        QList<ServerPlayer *> players = room->getOtherPlayers(shenguanyu);
-
-        int max = 0;
-        foreach(ServerPlayer *player, players)
-            max = qMax(max, player->getMark("&nightmare+#"+shenguanyu->objectName()));
-        if (max == 0) return false;
-
-        QList<ServerPlayer *> foes;
-        foreach (ServerPlayer *player, players) {
-            if (player->getMark("&nightmare+#"+shenguanyu->objectName()) >= max)
-                foes << player;
-        }
-
-        if (foes.isEmpty())
-            return false;
-
-        ServerPlayer *foe;
-        if (foes.length() == 1) foe = foes.first();
-        else foe = room->askForPlayerChosen(shenguanyu, foes, "wuhun", "@wuhun-revenge");
-
-		room->sendCompulsoryTriggerLog(shenguanyu, "wuhun");
-
-        JudgeStruct judge;
-        judge.pattern = "Peach,GodSalvation";
-        judge.good = true;
-        judge.negative = true;
-        judge.reason = "wuhun";
-        judge.who = foe;
-
-        room->judge(judge);
-
-        if (judge.isBad()) {
-            int index = qrand() % 2 + 4;
-            if (shenguanyu->getGeneralName() == "shenguanyu" || (shenguanyu->getGeneral2() && shenguanyu->getGeneral2Name() == "shenguanyu"))
-                index = 2;
-            room->broadcastSkillInvoke("wuhun", index);
-            room->doSuperLightbox(shenguanyu, "wuhun");
-
-            LogMessage log;
-            log.type = "#WuhunRevenge";
-            log.from = shenguanyu;
-            log.to << foe;
-            log.arg = QString::number(max);
-            log.arg2 = "wuhun";
-            room->sendLog(log);
-
-            room->killPlayer(foe);
-        } else {
-            int index = qrand() % 2 + 4;
-            if (shenguanyu->getGeneralName() == "shenguanyu" || (shenguanyu->getGeneral2() && shenguanyu->getGeneral2Name() == "shenguanyu"))
-                index = 3;
-            room->broadcastSkillInvoke("wuhun", index);
-        }
-        foreach(ServerPlayer *player, room->getAllPlayers())
-            player->loseAllMarks("&nightmare+#"+shenguanyu->objectName());
-
+			JudgeStruct judge;
+			judge.pattern = "Peach,GodSalvation";
+			judge.good = true;
+			judge.negative = true;
+			judge.reason = "wuhun";
+			judge.who = foe;
+	
+			room->judge(judge);
+	
+			if (judge.isBad()) {
+				int index = qrand() % 2 + 4;
+				if (player->getGeneralName() == "shenguanyu" || (player->getGeneral2() && player->getGeneral2Name() == "shenguanyu"))
+					index = 2;
+				room->broadcastSkillInvoke("wuhun", index);
+				room->doSuperLightbox(player, "wuhun");
+	
+				LogMessage log;
+				log.type = "#WuhunRevenge";
+				log.from = player;
+				log.to << foe;
+				log.arg = QString::number(max);
+				log.arg2 = "wuhun";
+				room->sendLog(log);
+	
+				room->killPlayer(foe);
+			} else {
+				int index = qrand() % 2 + 4;
+				if (player->getGeneralName() == "shenguanyu" || (player->getGeneral2() && player->getGeneral2Name() == "shenguanyu"))
+					index = 3;
+				room->broadcastSkillInvoke("wuhun", index);
+			}
+			foreach(ServerPlayer *p, room->getAllPlayers())
+				p->loseAllMarks("&nightmare+#"+player->objectName());
+		}
         return false;
     }
 };
@@ -2590,9 +2564,7 @@ WindPackage::WindPackage()
     shenguanyu->addSkill(new Wushen);
     shenguanyu->addSkill(new WushenTargetMod);
     shenguanyu->addSkill(new Wuhun);
-    shenguanyu->addSkill(new WuhunRevenge);
     related_skills.insertMulti("wushen", "#wushen-target");
-    related_skills.insertMulti("wuhun", "#wuhun");
 
     General *ol_shenguanyu = new General(this, "ol_shenguanyu", "god", 5);
     ol_shenguanyu->addSkill(new OLWushen);

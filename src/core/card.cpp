@@ -528,7 +528,7 @@ const Card *Card::Parse(const QString &str)
         SkillCard *card = Sanguosha->cloneSkillCard(card_name);
         if (!card) return NULL;
         if (subcard_str != ".") subcard_ids = subcard_str.split("+");
-        card->addSubcards(StringList2IntList(subcard_ids));
+        card->addSubcards(ListS2I(subcard_ids));
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
         if (card->getSkillName().isNull())
@@ -553,7 +553,7 @@ const Card *Card::Parse(const QString &str)
         return card;
     } else if (str.startsWith(QChar('$'))) {
         copy.remove(QChar('$'));
-        DummyCard *dummy = new DummyCard(StringList2IntList(copy.split("+")));
+        DummyCard *dummy = new DummyCard(ListS2I(copy.split("+")));
         dummy->deleteLater();
         return dummy;
     } else if (str.startsWith(QChar('#'))) {
@@ -575,7 +575,7 @@ const Card *Card::Parse(const QString &str)
 
         Suit suit = Card::NoSuit;
         if (suit_string == "to_be_decided"){
-			DummyCard *dummy = new DummyCard(StringList2IntList(subcard_ids));
+			DummyCard *dummy = new DummyCard(ListS2I(subcard_ids));
 			suit = dummy->getSuit();
 			delete dummy;
 		} else suit = suit_map.value(suit_string, Card::NoSuit);
@@ -590,7 +590,7 @@ const Card *Card::Parse(const QString &str)
         Card *card = Sanguosha->cloneCard(card_name, suit, number);
         if (!card) return NULL;
 
-        card->addSubcards(StringList2IntList(subcard_ids));
+        card->addSubcards(ListS2I(subcard_ids));
         card->setSkillName(m_skillName);
         card->deleteLater();
         return card;
@@ -725,14 +725,14 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	if (used_cards.length()>0){
 		QList<CardsMoveStruct> moves;
 		if (card_use.card->getTypeId()!=TypeSkill) {
-			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
 			if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
 			reason.m_useStruct = card_use;
 			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
 			moves.append(move);
 		} else if (card_use.card->willThrow()){
-			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), "");
 			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
 			moves.append(move);
 		}
@@ -750,7 +750,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			card_ids << id;
     }
     if (card_ids.length()>0){
-		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), getSkillName(), QString());
+		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), getSkillName(), "");
 		if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;

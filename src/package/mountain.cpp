@@ -811,7 +811,7 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         QStringList l = Self->property("guzheng_toget").toString().split("+");
-        QList<int> li = StringList2IntList(l);
+        QList<int> li = ListS2I(l);
         return li.contains(to_select->getId());
     }
 
@@ -894,9 +894,9 @@ public:
 
             QList<int> cards = cardsToGet + cardsOther;
 
-            QString cardsList = IntList2StringList(cards).join("+");
+            QString cardsList = ListI2S(cards).join("+");
             room->setPlayerProperty(erzhang, "guzheng_allCards", cardsList);
-            QString toGetList = IntList2StringList(cardsToGet).join("+");
+            QString toGetList = ListI2S(cardsToGet).join("+");
             room->setPlayerProperty(erzhang, "guzheng_toget", toGetList);
 
             erzhang->tag.remove("guzheng_card");

@@ -98,7 +98,7 @@ public:
     bool viewFilter(const QList<const Card *> &, const Card *to_select) const
     {
         QStringList l = Self->property("mobilemoushipo_card_ids").toString().split("+");
-        QList<int> li = StringList2IntList(l);
+        QList<int> li = ListS2I(l);
         return li.contains(to_select->getId());
     }
 
@@ -193,7 +193,7 @@ public:
         }
         if (ids.isEmpty()) return false;
 
-        room->setPlayerProperty(player, "mobilemoushipo_card_ids", IntList2StringList(ids).join("+"));
+        room->setPlayerProperty(player, "mobilemoushipo_card_ids", ListI2S(ids).join("+"));
         room->askForUseCard(player, "@@mobilemoushipo", "@mobilemoushipo", -1, Card::MethodNone);
         room->setPlayerProperty(player, "mobilemoushipo_card_ids", QString());
         return false;

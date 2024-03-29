@@ -931,7 +931,7 @@ class Lihuo : public TriggerSkill
 public:
     Lihuo() : TriggerSkill("lihuo")
     {
-        events << PreDamageDone << CardFinished << ChangeSlash;
+        events << DamageDone << CardFinished << ChangeSlash;
         view_as_skill = new LihuoViewAsSkill;
     }
 
@@ -942,12 +942,12 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == objectName()) {
                 QVariantList slash_list = damage.from->tag["InvokeLihuo"].toList();
                 slash_list << QVariant::fromValue(damage.card);
-                damage.from->tag["InvokeLihuo"] = QVariant::fromValue(slash_list);
+                damage.from->tag["InvokeLihuo"] = slash_list;
             }
         } else if (triggerEvent == ChangeSlash) {
             if (!TriggerSkill::triggerable(player)) return false;
@@ -1240,7 +1240,7 @@ public:
             QList<CardsMoveStruct> moves;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->isDead()) continue;
-                QList<int> ids = StringList2IntList(hash[p]);
+                QList<int> ids = ListS2I(hash[p]);
                 if (ids.isEmpty()) continue;
                 hash.remove(p);
                 CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,

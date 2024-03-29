@@ -120,7 +120,7 @@ public:
                     LogMessage log;
                     log.type = "$YinshicaiPut";
                     log.from = player;
-                    log.card_str = IntList2StringList(subcards).join("+");
+                    log.card_str = ListI2S(subcards).join("+");
                     room->sendLog(log);
 
                     room->notifyMoveToPile(player, subcards, objectName(), Player::DiscardPile, false);
@@ -1241,7 +1241,7 @@ public:
     TenyearZhanjue() : TriggerSkill("tenyearzhanjue")
     {
         view_as_skill = new TenyearZhanjueVS;
-        events << CardFinished << PreDamageDone << EventPhaseChanging;
+        events << CardFinished << DamageDone << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1251,9 +1251,9 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "tenyearzhanjue" && damage.from != NULL) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "tenyearzhanjue" && damage.from) {
                 QVariantMap m = room->getTag("tenyearzhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);

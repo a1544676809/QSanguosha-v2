@@ -201,7 +201,7 @@ void ServerPlayer::throwAllCards(const QString &reason)
     delete card;
 
     foreach (const Card *trick, getJudgingArea()) {
-        CardMoveReason reason2(CardMoveReason::S_REASON_THROW, objectName(), QString(), reason);
+        CardMoveReason reason2(CardMoveReason::S_REASON_THROW, objectName(), "", reason);
         room->throwCard(trick, reason2, NULL);
     }
 }
@@ -624,7 +624,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     move1.to = NULL;
     move1.to_place = Player::PlaceTable;
     move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-        pindian_struct->to->objectName(), reason, QString());
+        pindian_struct->to->objectName(), reason, "");
 
     CardsMoveStruct move2;
     move2.card_ids << pindian_struct->to_card->getEffectiveId();
@@ -632,7 +632,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     move2.to = NULL;
     move2.to_place = Player::PlaceTable;
     move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
-		reason, QString());
+		reason, "");
 
     QList<CardsMoveStruct> moves;
     moves.append(move1);
@@ -644,7 +644,6 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     log.card_str = QString::number(pindian_struct->from_card->getEffectiveId());
     room->sendLog(log);
 
-    log.type = "$PindianResult";
     log.from = pindian_struct->to;
     log.card_str = QString::number(pindian_struct->to_card->getEffectiveId());
     room->sendLog(log);
@@ -659,7 +658,6 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     log.from = this;
     log.to.clear();
     log.to << target;
-    log.card_str.clear();
     room->sendLog(log);
 
     JsonArray arg;
@@ -678,7 +676,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
         move1.to = NULL;
         move1.to_place = Player::DiscardPile;
         move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-            pindian_struct->to->objectName(), reason, QString());
+            pindian_struct->to->objectName(), reason, "");
         moves.append(move1);
     }
 
@@ -690,7 +688,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
             move2.to = NULL;
             move2.to_place = Player::DiscardPile;
             move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
-				reason, QString());
+				reason, "");
             moves.append(move2);
         }
     }
@@ -1354,7 +1352,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
         will_to_handcard << card_id;
         if (pile.length() >= upperlimit) break;
 
-        CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, this->objectName());
+        CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName());
         room->obtainCard(this, room->getCard(card_id), reason, false);
     }
 
@@ -1604,7 +1602,7 @@ void ServerPlayer::throwJudgeArea()
         DummyCard *card = new DummyCard;
         card->addSubcards(getJudgingArea());
         if (card->subcardsLength() > 0) {
-            CardMoveReason reason(CardMoveReason::S_REASON_THROW, this->objectName());
+            CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
             room->throwCard(card, reason, NULL);
         }
         delete card;
@@ -1912,7 +1910,7 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QLis
     _guojia.append(this);
 	if (!ids.isEmpty()){
         CardsMoveStruct move(ids, NULL, this, Player::PlaceTable, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
         moves.append(move);
         room->notifyMoveCards(true, moves, false, _guojia);
         room->notifyMoveCards(false, moves, false, _guojia);
@@ -1938,7 +1936,7 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QLis
 		}
 		if (ids3.isEmpty()) continue;
         CardsMoveStruct move(ids3, this, NULL, Player::PlaceHand, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 		_moves.clear();
         _moves.append(move);
         room->notifyMoveCards(true, _moves, false, _guojia);
@@ -1947,12 +1945,12 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString prompt, QLis
 	_moves.clear();
 	if (!ids2.isEmpty()){
         CardsMoveStruct move(ids2, NULL, this, Player::PlaceTable, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
         _moves.append(move);
 	}
 	if (!ids.isEmpty()){
         CardsMoveStruct move(ids, this, NULL, Player::PlaceHand, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName(), "", ""));
+            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
         _moves.append(move);
 	}
     if (!_moves.isEmpty()){

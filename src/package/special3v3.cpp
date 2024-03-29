@@ -147,7 +147,7 @@ public:
                     log.type = "$ViewAllCards";
                     log.from = judge->who;
                     log.to << player;
-                    log.card_str = IntList2StringList(player->handCards()).join("+");
+                    log.card_str = ListI2S(player->handCards()).join("+");
                     room->sendLog(log, judge->who);
                 }
                 judge->who->tag["HuanshiJudge"] = QVariant::fromValue(judge);

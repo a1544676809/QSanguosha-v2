@@ -66,7 +66,7 @@ void MobileYanYajunPutCard::onUse(Room *room, CardUseStruct &card_use) const
     LogMessage log;
     log.type = "$YinshicaiPut";
     log.from = card_use.from;
-    log.card_str = IntList2StringList(subcards).join("+");
+    log.card_str = ListI2S(subcards).join("+");
     room->sendLog(log);
     CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "mobileyanyajun", QString());
     room->moveCardTo(this, NULL, Player::DrawPile, reason, true);
@@ -87,7 +87,7 @@ public:
             return Self->getPile("#mobileyanyajun").contains(to_select->getEffectiveId());
         else if (pattern.endsWith("1")) {
             QStringList strs = Self->property("MobileYanYajunIds").toString().split("+");
-            QList<int> ids = StringList2IntList(strs);
+            QList<int> ids = ListS2I(strs);
             return ids.contains(to_select->getEffectiveId());
         }
         return false;

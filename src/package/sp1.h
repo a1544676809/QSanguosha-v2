@@ -66,13 +66,6 @@ public:
 
 
 
-class ZhafuCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE ZhafuCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class SongshuCard : public SkillCard
 {

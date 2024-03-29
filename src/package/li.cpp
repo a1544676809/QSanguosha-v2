@@ -274,7 +274,7 @@ public:
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = player;
-            log.card_str = IntList2StringList(list).join("+");
+            log.card_str = ListI2S(list).join("+");
             room->sendLog(log, player);
             room->fillAG(list, player);
             room->askForAG(player, list, true, objectName());
@@ -286,7 +286,7 @@ public:
         LogMessage log;
         log.type = "$ViewDrawPile";
         log.from = player;
-        log.card_str = IntList2StringList(list).join("+");
+        log.card_str = ListI2S(list).join("+");
         room->sendLog(log, player);
 
         QList<int> enabled = list, disabled;
@@ -526,7 +526,7 @@ public:
             log.type = "$KuangbiGet";
             log.from = player;
             log.arg = "qyzhu";
-            log.card_str = IntList2StringList(zhu).join("+");
+            log.card_str = ListI2S(zhu).join("+");
             room->sendLog(log);
         }
         room->obtainCard(target, &get);

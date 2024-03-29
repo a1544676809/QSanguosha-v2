@@ -13,7 +13,6 @@ public:
     SP7Package();
 };
 
-
 class CuichuanCard : public SkillCard
 {
     Q_OBJECT
@@ -38,58 +37,9 @@ public:
     const Card *validateInResponse(ServerPlayer *user) const;
 };
 
-class JingzaoCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE JingzaoCard();
 
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-    void getCards(ServerPlayer *player, QList<int> card_ids) const;
-};
 
-class AnzhiCard : public SkillCard
-{
-    Q_OBJECT
 
-public:
-    Q_INVOKABLE AnzhiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-class TenyearZhaohanCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearZhaohanCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
-class TenyearJueCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearJueCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
-
-class XiangmianCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XiangmianCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class TenyearGueCard : public SkillCard
 {
@@ -104,25 +54,7 @@ public:
 };
 
 
-class TenyearLingyinCard : public SkillCard
-{
-    Q_OBJECT
 
-public:
-    Q_INVOKABLE TenyearLingyinCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-class JianjiYHCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE JianjiYHCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
 
 class JijiaoCard : public SkillCard
 {
@@ -135,16 +67,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class CaizhuangCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE CaizhuangCard();
-
-    int getSuitsNum(ServerPlayer *source) const;
-    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 class LibangCard : public SkillCard
 {

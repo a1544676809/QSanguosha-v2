@@ -205,7 +205,7 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     LuaSkillCard *new_card = c->clone();
 
     if (subcard_str != ".")
-        new_card->addSubcards(StringList2IntList(subcard_str.split("+")));
+        new_card->addSubcards(ListS2I(subcard_str.split("+")));
 
     if (!suit.isEmpty()){
 		static QMap<QString, Card::Suit> suit_map;

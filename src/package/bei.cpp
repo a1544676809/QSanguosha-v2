@@ -210,7 +210,7 @@ public:
                 i++;
             }
             if (dis.isEmpty()) return false;
-            QList<int> discard = VariantList2IntList(dis);
+            QList<int> discard = ListV2I(dis);
             player->tag["jinyishi_from"] = QVariant::fromValue((ServerPlayer *)move.from);
             room->notifyMoveToPile(player, discard, objectName(), Player::DiscardPile, true);
             const Card *card = room->askForUseCard(player, "@@jinyishi", "@jinyishi:" + move.from->objectName(), -1, Card::MethodNone);

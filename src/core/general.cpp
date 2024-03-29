@@ -114,15 +114,14 @@ int General::getStartHujia() const
 
 void General::addSkill(Skill *skill)
 {
-    if (!skill) {
+    if (skill) {
+		if (!skillname_list.contains(skill->objectName())) {
+			related_skills << skill->getWakedSkills().split(",");
+			skillname_list << skill->objectName();
+			skill->setParent(this);
+		}
+    }else
         QMessageBox::warning(NULL, "", tr("Invalid skill added to general %1").arg(objectName()));
-        return;
-    }
-    if (!skillname_list.contains(skill->objectName())) {
-        skill->setParent(this);
-        skillname_list << skill->objectName();
-		related_skills << skill->getWakedSkills().split(",");
-    }
 }
 
 void General::addSkill(const QString &skill_name)
@@ -135,18 +134,18 @@ void General::addSkill(const QString &skill_name)
 
 bool General::hasSkill(const QString &skill_name, bool related) const
 {
-	return skillname_list.contains(skill_name)||(related&&related_skills.contains(skill_name));
+	return skillname_list.contains(skill_name)
+		||(related&&related_skills.contains(skill_name));
 }
 
 QList<const Skill *> General::getSkillList() const
 {
     QList<const Skill *> skills;
     foreach (QString skill_name, skillname_list) {
-        if (skill_name == "mashu" && ServerInfo.DuringGame
-            && ServerInfo.GameMode == "02_1v1" && ServerInfo.GameRuleMode != "Classical")
-            skill_name = "xiaoxi";
+        if (skill_name == "mashu" && ServerInfo.DuringGame && ServerInfo.GameMode == "02_1v1"
+			&& ServerInfo.GameRuleMode != "Classical") skill_name = "xiaoxi";
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        skills << skill;
+		if(skill) skills << skill;
     }
     return skills;
 }
@@ -172,8 +171,7 @@ QSet<const TriggerSkill *> General::getTriggerSkills() const
     QSet<const TriggerSkill *> skills;
     foreach (QString skill_name, skillname_list) {
         const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
-        if (skill)
-            skills << skill;
+        if (skill) skills << skill;
     }
     return skills;
 }
@@ -191,18 +189,13 @@ QStringList General::getRelatedSkillNames() const
 QString General::getPackage() const
 {
     QObject *p = parent();
-    if (p)
-        return p->objectName();
-    else
-        return QString(); // avoid null pointer exception;
+    if (p) return p->objectName();
+    return QString(); // avoid null pointer exception;
 }
 
 QString General::getSkillDescription(bool include_name) const
 {
-    QString description;
-
-    QList<const Skill *> skills = getVisibleSkillList();
-    QList<const Skill *> relatedskills;
+    QList<const Skill *> relatedskills, skills = getVisibleSkillList();
 
     foreach (const Skill *skill, skills) {
         foreach (QString sk, skill->getWakedSkills().split(",")) {
@@ -224,6 +217,7 @@ QString General::getSkillDescription(bool include_name) const
         }
     }
 
+    QString description;
     foreach (const Skill *skill, skills) {
         QString skill_name = Sanguosha->translate(skill->objectName());
         QString desc = skill->getDescription();//Sanguosha->initialTranslate(":" + skill->objectName());
@@ -235,12 +229,11 @@ QString General::getSkillDescription(bool include_name) const
     }
 
     if (include_name) {
-        QString name;
         QStringList kins = kingdom.split("+");
-        QString color_str = Sanguosha->getKingdomColor(kins.first()).name();
+        QString name, str = Sanguosha->getKingdomColor(kins.first()).name();
         foreach (QString kin, kins)
             name.append(QString("<img src='image/kingdom/icon/%1.png'/>").arg(kin));
-        name.append("     ").append(QString("<font color=%1><b>%2</b></font>     ").arg(color_str).arg(Sanguosha->translate(objectName())));
+        name.append("     ").append(QString("<font color=%1><b>%2</b></font>     ").arg(str).arg(Sanguosha->translate(objectName())));
 
         int hujia = getStartHujia();
         if (hujia > 0)
@@ -270,11 +263,11 @@ QString General::getSkillDescription(bool include_name) const
 
         name.append("<br/> <br/>");
 
-        QString information_text = Sanguosha->translate("information:" + objectName());
-        if (information_text.startsWith("information:"))
-            information_text = Sanguosha->translate("information:" + objectName().split("_").last());
-        if (!information_text.startsWith("information:")) {
-            name.append(QString("<font color=\"#045b58\"><b>%1</b></font>").arg(information_text));
+        str = Sanguosha->translate("information:" + objectName());
+        if (str.startsWith("information:"))
+            str = Sanguosha->translate("information:" + objectName().split("_").last());
+        if (!str.startsWith("information:")) {
+            name.append(QString("<font color=\"#045b58\"><b>%1</b></font>").arg(str));
             name.append("<br/> <br/>");
         }
 

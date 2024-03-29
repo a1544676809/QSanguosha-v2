@@ -510,7 +510,7 @@ public:
                 if (p->isAlive() && p->hasSkill(this)) {
                     QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
                     if (sishi.isEmpty()) continue;
-                    QList<int> sishi_ids = VariantList2IntList(sishi);
+                    QList<int> sishi_ids = ListV2I(sishi);
                     QList<int> sishi_subcards;
                     foreach (int id, subcards) {
                         if (sishi_ids.contains(id)) {
@@ -527,7 +527,7 @@ public:
                     log.to << player;
                     log.arg = objectName();
                     log.arg2 = use.card->objectName();
-                    log.card_str = IntList2StringList(sishi_subcards).join("+");
+                    log.card_str = ListI2S(sishi_subcards).join("+");
                     room->sendLog(log);
                     room->notifySkillInvoked(p, objectName());
                     room->broadcastSkillInvoke(objectName());
@@ -551,7 +551,7 @@ public:
                 if (p->isAlive() && p->hasSkill(this)) {
                     QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
                     if (sishi.isEmpty()) continue;
-                    QList<int> sishi_ids = VariantList2IntList(sishi);
+                    QList<int> sishi_ids = ListV2I(sishi);
                     DummyCard *dummy = new DummyCard;
                     dummy->deleteLater();
                     foreach (const Card *c, player->getCards("hej")) {

@@ -995,7 +995,7 @@ public:
                     break;
             }
             if (canRetrial && caizhaoji->tag.contains(objectName())) {
-                DummyCard *dummy = new DummyCard(VariantList2IntList(caizhaoji->tag[objectName()].toList()));
+                DummyCard *dummy = new DummyCard(ListV2I(caizhaoji->tag[objectName()].toList()));
                 if (dummy->subcardsLength() > 0)
                     caizhaoji->obtainCard(dummy);
                 caizhaoji->tag.remove(objectName());
@@ -1019,7 +1019,7 @@ public:
                     }
                 } else {
                     if (canRetrial) {
-                        DummyCard *dummy = new DummyCard(VariantList2IntList(caizhaoji->tag[objectName()].toList()));
+                        DummyCard *dummy = new DummyCard(ListV2I(caizhaoji->tag[objectName()].toList()));
                         if (dummy->subcardsLength() > 0)
                             caizhaoji->obtainCard(dummy);
                         caizhaoji->tag.remove(objectName());
@@ -1099,7 +1099,7 @@ class Shaoying : public TriggerSkill
 public:
     Shaoying() : TriggerSkill("shaoying")
     {
-        events << PreDamageDone << DamageComplete;
+        events << DamageDone << DamageComplete;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1110,7 +1110,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (triggerEvent == PreDamageDone) {
+        if (triggerEvent == DamageDone) {
             if (!player->isChained() && damage.from && damage.nature == DamageStruct::Fire && TriggerSkill::triggerable(damage.from)) {
                 QList<ServerPlayer *> targets;
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {

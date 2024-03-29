@@ -53,12 +53,12 @@ void RendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     int old_value = source->getMark("rende");
     QList<int> rende_list;
     if (old_value > 0)
-        rende_list = StringList2IntList(source->property("rende").toString().split("+"));
+        rende_list = ListS2I(source->property("rende").toString().split("+"));
     else
         rende_list = source->handCards();
     foreach(int id, this->subcards)
         rende_list.removeOne(id);
-    room->setPlayerProperty(source, "rende", IntList2StringList(rende_list).join("+"));
+    room->setPlayerProperty(source, "rende", ListI2S(rende_list).join("+"));
 
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), target->objectName(), "rende", QString());
     room->obtainCard(target, this, reason, false);
@@ -1202,7 +1202,7 @@ public:
                     break;
             }
             if (canRetrial && zhenji->tag.contains(objectName())) {
-                DummyCard *dummy = new DummyCard(VariantList2IntList(zhenji->tag[objectName()].toList()));
+                DummyCard *dummy = new DummyCard(ListV2I(zhenji->tag[objectName()].toList()));
                 if (dummy->subcardsLength() > 0)
                     zhenji->obtainCard(dummy);
                 zhenji->tag.remove(objectName());
@@ -1226,7 +1226,7 @@ public:
                     }
                 } else {
                     if (canRetrial) {
-                        DummyCard *dummy = new DummyCard(VariantList2IntList(zhenji->tag[objectName()].toList()));
+                        DummyCard *dummy = new DummyCard(ListV2I(zhenji->tag[objectName()].toList()));
                         if (dummy->subcardsLength() > 0)
                             zhenji->obtainCard(dummy);
                         zhenji->tag.remove(objectName());
@@ -1282,7 +1282,7 @@ public:
         else {
             if (to_select->isEquipped()) return false;
             if (Sanguosha->currentRoomState()->getCurrentCardUsePattern() == "@@rende") {
-                QList<int> rende_list = StringList2IntList(Self->property("rende").toString().split("+"));
+                QList<int> rende_list = ListS2I(Self->property("rende").toString().split("+"));
                 return rende_list.contains(to_select->getEffectiveId());
             } else
                 return true;
@@ -1891,7 +1891,7 @@ public:
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = zhuge;
-            log.card_str = IntList2StringList(guanxing).join("+");
+            log.card_str = ListI2S(guanxing).join("+");
             room->sendLog(log, zhuge);
 
             room->askForGuanxing(zhuge, guanxing);
@@ -3667,7 +3667,7 @@ void NosYiji::onDamaged(ServerPlayer *guojia, const DamageStruct &damage) const
         moves.clear();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead()) continue;
-            QList<int> ids = StringList2IntList(hash[p]);
+            QList<int> ids = ListS2I(hash[p]);
             if (ids.isEmpty()) continue;
             hash.remove(p);
             CardsMoveStruct move(ids, NULL, p, Player::DrawPile, Player::PlaceHand,

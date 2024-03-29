@@ -72,7 +72,7 @@ public:
             QString fulin = player->property("fulin_list").toString();
             if (fulin.isEmpty()) return false;
             QStringList fulins = fulin.split("+");
-            QList<int> fulin_ids = StringList2IntList(fulins), hands = player->handCards(), ids;
+            QList<int> fulin_ids = ListS2I(fulins), hands = player->handCards(), ids;
             foreach (int id, fulin_ids) {
                 if (hands.contains(id))
                     ids << id;
@@ -515,7 +515,7 @@ public:
         QList<CardsMoveStruct> moves;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead()) continue;
-            QList<int> ids = StringList2IntList(hash[p]);
+            QList<int> ids = ListS2I(hash[p]);
             if (ids.isEmpty()) continue;
             CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,
                 CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), QString()));
@@ -646,7 +646,7 @@ public:
         log.type = "$KuangbiGet";
         log.from = player;
         log.arg = "yhzsshi";
-        log.card_str = IntList2StringList(get).join("+");
+        log.card_str = ListI2S(get).join("+");
         room->sendLog(log);
 
         DummyCard *dummy = new DummyCard(get);
@@ -960,7 +960,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 
         if (!to_throw.isEmpty()) {
             room->fillAG(to_throw, source);
-            QString choice = room->askForChoice(source, "yhhuntian", "enter+put", IntList2VariantList(to_throw));
+            QString choice = room->askForChoice(source, "yhhuntian", "enter+put", ListI2V(to_throw));
             room->clearAG(source);
             dummy->addSubcards(to_throw);
             if (choice == "enter") {
@@ -970,7 +970,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
                 LogMessage log;
                 log.type = "$PutCard2";
                 log.from = source;
-                log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+                log.card_str = ListI2S(dummy->getSubcards()).join("+");
                 room->sendLog(log);
                 CardMoveReason reason2(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", QString());
                 room->moveCardTo(dummy, NULL, Player::DrawPile, reason2, true, true);
@@ -1255,7 +1255,7 @@ void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
     if (ids.isEmpty()) return;
 
-    source->tag["YHJuxianIDS"] = IntList2VariantList(ids);  //for AI
+    source->tag["YHJuxianIDS"] = ListI2V(ids);  //for AI
 
     QList<ServerPlayer *> targets = room->getOtherPlayers(source);
     ServerPlayer *geter = NULL;
@@ -2000,7 +2000,7 @@ public:
         } else {
             QVariantList list = player->tag["YHXijianCards"].toList();
             if (list.isEmpty()) return false;
-            QList<int> ids = VariantList2IntList(list);
+            QList<int> ids = ListV2I(list);
 
             QList<ServerPlayer *> tos;
             const Card *card = NULL;
@@ -2031,7 +2031,7 @@ public:
 
             if (!can_invoke) return false;
 
-            list = IntList2VariantList(ids);
+            list = ListI2V(ids);
             player->tag["YHXijianCards"] = list;
 
             if (tos.isEmpty() || !room->hasCurrent()) {
@@ -4000,7 +4000,7 @@ public:
         QList<CardsMoveStruct> moves;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead()) continue;
-            QList<int> ids = StringList2IntList(hash[p]);
+            QList<int> ids = ListS2I(hash[p]);
             if (ids.isEmpty()) continue;
             CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,
                 CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), QString()));
@@ -4091,7 +4091,7 @@ public:
         slash->setSkillName(objectName());
         slash->deleteLater();
         if (!slash->isAvailable(Self)) return false;
-        QList<int> ids = StringList2IntList(Self->property("YHShanhaiGetIds").toString().split("+"));
+        QList<int> ids = ListS2I(Self->property("YHShanhaiGetIds").toString().split("+"));
         return ids.contains(to_select->getEffectiveId());
     }
 
@@ -4124,7 +4124,7 @@ public:
         }
         if (ids.isEmpty()) return false;
 
-        room->setPlayerProperty(player, "YHShanhaiGetIds", IntList2StringList(ids).join("+"));
+        room->setPlayerProperty(player, "YHShanhaiGetIds", ListI2S(ids).join("+"));
 
         try {
             while (player->isAlive()) {  //这里其实有bug，如果插入了获得牌，之前的记录就没了
@@ -4135,7 +4135,7 @@ public:
                         ids.removeOne(id);
                 }
                 if (ids.isEmpty()) break;
-                room->setPlayerProperty(player, "YHShanhaiGetIds", IntList2StringList(ids).join("+"));
+                room->setPlayerProperty(player, "YHShanhaiGetIds", ListI2S(ids).join("+"));
             }
         }
         catch (TriggerEvent triggerEvent) {

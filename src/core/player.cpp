@@ -1440,7 +1440,7 @@ void Player::addQinggangTag(const Card *card)
 {
     QStringList qinggang = tag["Qinggang"].toStringList();
     qinggang.append(card->toString());
-    tag["Qinggang"] = QVariant::fromValue(qinggang);
+    tag["Qinggang"] = qinggang;
 	addEquipsNullified("Armor");
 }
 
@@ -1449,7 +1449,7 @@ void Player::removeQinggangTag(const Card *card)
     QStringList qinggang = tag["Qinggang"].toStringList();
     if (qinggang.contains(card->toString())) {
         qinggang.removeOne(card->toString());
-        tag["Qinggang"] = QVariant::fromValue(qinggang);
+        tag["Qinggang"] = qinggang;
 		removeEquipsNullified("Armor");
     }
 }
@@ -1754,7 +1754,7 @@ QList<int> Player::getdrawPile() const
 		Room *serverRoom = qobject_cast<Room *>(room);
 		if(serverRoom) return serverRoom->getDrawPile();
 	}
-	return QList<int>();//StringList2IntList(property("PlayerWantToGetDrawPile").toString().split("+"));
+	return QList<int>();//ListS2I(property("PlayerWantToGetDrawPile").toString().split("+"));
 }
 
 QList<int> Player::getdiscardPile() const
@@ -1764,7 +1764,7 @@ QList<int> Player::getdiscardPile() const
 		Room *serverRoom = qobject_cast<Room *>(room);
 		if(serverRoom) return serverRoom->getDiscardPile();
 	}
-	return QList<int>();// StringList2IntList(property("PlayerWantToGetDiscardPile").toString().split("+"));
+	return QList<int>();// ListS2I(property("PlayerWantToGetDiscardPile").toString().split("+"));
 }
 
 QString Player::getDeathReason() const

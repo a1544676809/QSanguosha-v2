@@ -1664,7 +1664,7 @@ public:
             LogMessage log;
             log.type = "$DevMeihuoRecast";
             log.from = player;
-            log.card_str = IntList2StringList(ids).join("+");
+            log.card_str = ListI2S(ids).join("+");
             room->sendLog(log);
 
             CardMoveReason reason(CardMoveReason::S_REASON_RECAST, player->objectName());

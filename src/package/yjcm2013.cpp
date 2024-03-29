@@ -949,14 +949,14 @@ public:
             if (zongxuan_card.isEmpty())
                 return false;
 
-            room->setPlayerProperty(player, "zongxuan", IntList2StringList(zongxuan_card).join("+"));
+            room->setPlayerProperty(player, "zongxuan", ListI2S(zongxuan_card).join("+"));
             do {
                 if (!room->askForUseCard(player, "@@zongxuan", "@zongxuan-put")) break;
 
                 QList<int> subcards;
                 QVariantList subcards_variant = player->tag["zongxuan"].toList();
                 if (!subcards_variant.isEmpty()) {
-                    subcards = VariantList2IntList(subcards_variant);
+                    subcards = ListV2I(subcards_variant);
                     QStringList zongxuan = player->property("zongxuan").toString().split("+");
                     foreach (int id, subcards) {
                         zongxuan_card.removeOne(id);

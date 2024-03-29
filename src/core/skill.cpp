@@ -215,7 +215,7 @@ void Skill::initMediaSource()
     sources.clear();
 
     for (int i = 1;; i++) {
-        QString effect_file = QString("audio/skill/%1%2.ogg").arg(objectName()).arg(QString::number(i));
+        QString effect_file = QString("audio/skill/%1%2.ogg").arg(objectName()).arg(i);
         if (QFile::exists(effect_file))
             sources << effect_file;
         else
@@ -286,14 +286,15 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
     const QString &pattern) const
 {
     if (!invoker->hasSkill(this) && !invoker->hasLordSkill(this)
-            && invoker->getMark("ViewAsSkill_" + objectName() + "Effect") == 0   // For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
-            && !invoker->hasFlag("RoomScene_" + objectName() + "TempUse")) // for RoomScene Temp Use
+		&& invoker->getMark("ViewAsSkill_" + objectName() + "Effect")<1   // For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
+		&& !invoker->hasFlag("RoomScene_" + objectName() + "TempUse")) // for RoomScene Temp Use
         return false;
     switch (reason) {
     case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
     case CardUseStruct::CARD_USE_REASON_RESPONSE:
-    case CardUseStruct::CARD_USE_REASON_RESPONSE_USE: return isEnabledAtResponse(invoker, pattern) ||
-                invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
+    case CardUseStruct::CARD_USE_REASON_RESPONSE_USE:
+		return isEnabledAtResponse(invoker, pattern)
+			|| invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
     default:
         return false;
     }
@@ -318,17 +319,14 @@ bool ViewAsSkill::isEnabledAtNullification(const ServerPlayer *) const
 
 const ViewAsSkill *ViewAsSkill::parseViewAsSkill(const Skill *skill)
 {
-    if (skill == NULL) return NULL;
-    if (skill->inherits("ViewAsSkill")) {
-        const ViewAsSkill *view_as_skill = qobject_cast<const ViewAsSkill *>(skill);
-        return view_as_skill;
-    }
-    if (skill->inherits("TriggerSkill")) {
-        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-        Q_ASSERT(trigger_skill != NULL);
-        const ViewAsSkill *view_as_skill = trigger_skill->getViewAsSkill();
-        if (view_as_skill != NULL) return view_as_skill;
-    }
+    if (skill){
+		if (skill->inherits("ViewAsSkill"))
+			return qobject_cast<const ViewAsSkill *>(skill);
+		if (skill->inherits("TriggerSkill")) {
+			const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
+			return trigger_skill->getViewAsSkill();
+		}
+	}
     return NULL;
 }
 
@@ -341,8 +339,7 @@ const Card *ZeroCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
     if (cards.isEmpty())
         return viewAs();
-    else
-        return NULL;
+    return NULL;
 }
 
 bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) const
@@ -384,10 +381,9 @@ bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 
 const Card *OneCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.length() != 1)
-        return NULL;
-    else
+    if (cards.length() == 1)
         return viewAs(cards.first());
+	return NULL;
 }
 
 FilterSkill::FilterSkill(const QString &name)
@@ -510,7 +506,7 @@ bool GameStartSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVarian
     return false;
 }
 
-RetrialSkill::RetrialSkill(const QString &name, bool exchange /* = false */)
+RetrialSkill::RetrialSkill(const QString &name, bool exchange)
     : TriggerSkill(name)
 {
     events << AskForRetrial;
@@ -521,11 +517,8 @@ bool RetrialSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVari
 {
     JudgeStruct *judge = data.value<JudgeStruct *>();
     const Card *retrial_card = onRetrial(player, judge);
-    if (retrial_card == NULL)
-        return false;
-
-    room->retrial(retrial_card, player, judge, objectName(), exchange);
-
+    if (retrial_card)
+		room->retrial(retrial_card, player, judge, objectName(), exchange);
     return false;
 }
 
@@ -550,8 +543,8 @@ bool SPConvertSkill::triggerable(const ServerPlayer *target) const
             break;
         }
     }
-    return GameStartSkill::triggerable(target)
-        && (target->getGeneralName() == from || target->getGeneral2Name() == from) && available;
+    return available && GameStartSkill::triggerable(target)
+        && (target->getGeneralName() == from || target->getGeneral2Name() == from);
 }
 
 void SPConvertSkill::onGameStart(ServerPlayer *player) const
@@ -569,8 +562,7 @@ void SPConvertSkill::onGameStart(ServerPlayer *player) const
         data.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());
     if (player->askForSkillInvoke(this, data)) {
         QString to_cv;
-        AI *ai = player->getAI();
-        if (ai)
+        if (player->getAI())
             to_cv = room->askForChoice(player, objectName(), choicelist.join("+"));
         else
             to_cv = choicelist.length() == 1 ? choicelist.first() : room->askForGeneral(player, choicelist.join("+"));
@@ -665,13 +657,11 @@ int SlashNoDistanceLimitSkill::getDistanceLimit(const Player *from, const Card *
 {
     if (from->hasSkill(name) && card->getSkillName() == name)
         return 1000;
-    else
-        return 0;
+    return 0;
 }
 
 AttackRangeSkill::AttackRangeSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 int AttackRangeSkill::getExtra(const Player *, bool) const
@@ -686,7 +676,6 @@ int AttackRangeSkill::getFixed(const Player *, bool) const
 
 ViewAsEquipSkill::ViewAsEquipSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 QString ViewAsEquipSkill::viewAsEquip(const Player *) const
@@ -696,7 +685,6 @@ QString ViewAsEquipSkill::viewAsEquip(const Player *) const
 
 CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 QString CardLimitSkill::limitList(const Player *) const
@@ -737,10 +725,8 @@ bool FakeMoveSkill::triggerable(const ServerPlayer *target) const
 
 bool FakeMoveSkill::trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
 {
-    QString flag = QString("%1_InTempMoving").arg(name);
-
     foreach(ServerPlayer *p, room->getAllPlayers())
-        if (p->hasFlag(flag)) return true;
+        if (p->hasFlag(name+"_InTempMoving")) return true;
 
     return false;
 }
@@ -759,10 +745,10 @@ bool DetachEffectSkill::triggerable(const ServerPlayer *target) const
 bool DetachEffectSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 {
     if (data.toString() == name) {
-        if (!pile_name.isEmpty())
-            player->clearOnePrivatePile(pile_name);
-        else
+        if (pile_name.isEmpty())
             onSkillDetached(room, player);
+        else
+            player->clearOnePrivatePile(pile_name);
     }
     return false;
 }

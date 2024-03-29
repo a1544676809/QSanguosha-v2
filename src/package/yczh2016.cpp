@@ -368,7 +368,7 @@ void DuliangCard::onEffect(CardEffectStruct &effect) const
         LogMessage log;
         log.type = "$ViewDrawPile";
         log.from = effect.to;
-        log.card_str = IntList2StringList(ids).join("+");
+        log.card_str = ListI2S(ids).join("+");
         room->sendLog(log, effect.to);
         LogMessage newlog;
         newlog.type = "#ViewDrawPile";
@@ -456,12 +456,12 @@ public:
             QStringList fulinlist = player->property("fulin_list").toString().split("+");
             if (fulinlist.isEmpty()) return false;
             room->sendCompulsoryTriggerLog(player, "fulin", true, true);
-			room->ignoreCards(player, StringList2IntList(fulinlist));
+			room->ignoreCards(player, ListS2I(fulinlist));
         } else if (triggerEvent == EventAcquireSkill) {
             if (data.toString() != objectName()) return false;
             QStringList fulinlist = player->property("fulin_list").toString().split("+");
             if (fulinlist.isEmpty()) return false;
-            QList<int> ids = StringList2IntList(fulinlist);
+            QList<int> ids = ListS2I(fulinlist);
             foreach (int id, player->handCards()) {
                 if (!ids.contains(id)) continue;
                 room->setCardTip(id, objectName()+"-Clear");
@@ -669,7 +669,7 @@ public:
             room->obtainCard(damage.from, Sanguosha->getCard(id), reason, room->getCardPlace(id) != Player::PlaceHand);
             return true;
         } else {
-            damage.from->tag["huisheng_ag_ids"] = IntList2VariantList(ids);
+            damage.from->tag["huisheng_ag_ids"] = ListI2V(ids);
             if (!room->askForDiscard(damage.from, "huisheng", ids.length(), ids.length(), true, true,
                                      "huisheng-discard:" + QString::number(ids.length()))) {
                 damage.from->tag.remove("huisheng_ag_ids");
@@ -757,7 +757,7 @@ public:
                 log.type = "$KuangbiGet";
                 log.from = player;
                 log.arg = "kuangbi";
-                log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+                log.card_str = ListI2S(dummy->getSubcards()).join("+");
                 room->sendLog(log);
                 room->obtainCard(player, dummy, true);
                 p->drawCards(dummy->subcardsLength(), objectName());

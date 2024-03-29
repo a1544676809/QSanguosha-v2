@@ -78,7 +78,7 @@ bool DoLuaScript(lua_State *L, const char *script)
     return true;
 }
 
-QStringList IntList2StringList(const QList<int> &intlist)
+QStringList ListI2S(const QList<int> &intlist)
 {
     QStringList stringlist;
 	foreach (int n, intlist)
@@ -86,7 +86,7 @@ QStringList IntList2StringList(const QList<int> &intlist)
     return stringlist;
 }
 
-QList<int> StringList2IntList(const QStringList &stringlist)
+QList<int> ListS2I(const QStringList &stringlist)
 {
 	bool ok;
     QList<int> intlist;
@@ -97,7 +97,7 @@ QList<int> StringList2IntList(const QStringList &stringlist)
     return intlist;
 }
 
-QVariantList IntList2VariantList(const QList<int> &intlist)
+QVariantList ListI2V(const QList<int> &intlist)
 {
     QVariantList variantlist;
 	foreach (int n, intlist)
@@ -105,7 +105,7 @@ QVariantList IntList2VariantList(const QList<int> &intlist)
     return variantlist;
 }
 
-QList<int> VariantList2IntList(const QVariantList &variantlist)
+QList<int> ListV2I(const QVariantList &variantlist)
 {
 	bool ok;
     QList<int> intlist;

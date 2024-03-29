@@ -1658,7 +1658,7 @@ void Client::showCard(const QVariant &show_str)
         return;
 
     QString player_name = show[0].toString();
-    QList<int> card_ids = StringList2IntList(show[1].toString().split("+"));
+    QList<int> card_ids = ListS2I(show[1].toString().split("+"));
 
     ClientPlayer *player = getPlayer(player_name);
     if (player != Self) {

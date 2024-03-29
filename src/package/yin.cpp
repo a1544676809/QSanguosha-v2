@@ -761,7 +761,7 @@ public:
                     if (!ids.isEmpty()) {
                         p->tag.remove("shenshi_" + pp->objectName());
                         bool has = false;
-                        QList<int> idds = VariantList2IntList(ids);
+                        QList<int> idds = ListV2I(ids);
                         foreach (int id, idds) {
                             if (p->handCards().contains(id) || p->getEquips().contains(Sanguosha->getCard(id))) {
                                 has = true;
@@ -922,7 +922,7 @@ public:
             LogMessage log;
             log.type = "$YinshicaiPut";
             log.from = player;
-            log.card_str = IntList2StringList(ids).join("+");
+            log.card_str = ListI2S(ids).join("+");
             room->sendLog(log);
         }
         CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yinshicai", QString());

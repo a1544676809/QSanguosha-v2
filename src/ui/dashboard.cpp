@@ -500,7 +500,7 @@ void Dashboard::setWidth(int width)
     _updateDeathIcon();
 }
 
-QSanSkillButton *Dashboard::addSkillButton(const QString &skillName, const ClientPlayer *target)
+QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 {
     // if it's a equip skill, add it to equip bar
     _mutexEquipAnim.lock();
@@ -534,7 +534,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName, const Clien
 #endif
     if (skillName == "shefu")
         m_btnShefu->show();
-    return _m_skillDock->addSkillButtonByName(skillName, target);
+    return _m_skillDock->addSkillButtonByName(skillName);
 }
 
 QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
@@ -1070,7 +1070,7 @@ void Dashboard::setRenPileState()
 {
     QMenu *menu = _m_renpile_menu;/*
     menu->clear();
-    menu->setTitle("ÈÊ");
+    menu->setTitle("ï¿½ï¿½");
 	bool has = false;
     foreach (QVariant qv, Self->tag["ren_pile"].toList()) {
         const Card *c = Sanguosha->getCard(qv.toInt());
@@ -1080,7 +1080,7 @@ void Dashboard::setRenPileState()
 		has = true;
     }
 	if (!has){
-        QAction *action = menu->addAction("¿Õ");
+        QAction *action = menu->addAction("ï¿½ï¿½");
 		action->setData((int)-1);
 		connect(action, SIGNAL(triggered()), this, SLOT(changeShefuState()));
 	}*/

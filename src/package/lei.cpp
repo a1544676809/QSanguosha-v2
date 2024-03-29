@@ -248,7 +248,7 @@ public:
                 log.type = "$KuangbiGet";
                 log.from = player;
                 log.arg = "kongsheng";
-                log.card_str = IntList2StringList(dummy->getSubcards()).join("+");
+                log.card_str = ListI2S(dummy->getSubcards()).join("+");
                 room->sendLog(log);
                 room->obtainCard(player, dummy, true);
             }
@@ -1668,7 +1668,7 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
         log.type = "$ViewAllCards";
         log.from = effect.from;
         log.to << effect.to;
-        log.card_str = IntList2StringList(hand).join("+");
+        log.card_str = ListI2S(hand).join("+");
         room->sendLog(log, effect.from);
 
         room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, true);
@@ -1696,7 +1696,7 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
         LogMessage log;
         log.type = "$DiscardCard";
         log.from = effect.from;
-        log.card_str = IntList2StringList(from_ids).join("+");
+        log.card_str = ListI2S(from_ids).join("+");
         room->sendLog(log);
 
     }
@@ -1708,7 +1708,7 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
         log.type = "$DiscardCardByOther";
         log.from = effect.from;
         log.to << effect.to;
-        log.card_str = IntList2StringList(to_ids).join("+");
+        log.card_str = ListI2S(to_ids).join("+");
         room->sendLog(log);
     }
 

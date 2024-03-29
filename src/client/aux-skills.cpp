@@ -146,7 +146,7 @@ NosYijiViewAsSkill::NosYijiViewAsSkill()
 void NosYijiViewAsSkill::setCards(const QString &card_str)
 {
     QStringList cards = card_str.split("+");
-    ids = StringList2IntList(cards);
+    ids = ListS2I(cards);
 }
 
 void NosYijiViewAsSkill::setMaxNum(int max_num)
