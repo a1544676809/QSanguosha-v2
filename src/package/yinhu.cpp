@@ -2839,11 +2839,9 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.m_addHistory) return false;
             if (use.card->getSkillName() == objectName() || use.card->hasFlag("yhduwei_used_slash")) {
                 room->addPlayerMark(player, "yhduwei-PlayClear");
                 use.m_addHistory = false;
-                room->addPlayerHistory(player, use.card->getClassName(), -1);
                 data = QVariant::fromValue(use);
             }
         } else {

@@ -189,7 +189,7 @@ sgs.ai_skill_use["@@fumian"] = function(self,prompt,method)
 	local use = self.player:getTag("FuMianUse"):toCardUse()
 	
 	if card_name=="collateral" then  --【借刀杀人】这部分没有测试
-		local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
+		local dummy_use = dummy()
 		for _,p in sgs.qlist(use.to)do
 			table.insert(dummy_use.current_targets,p:objectName())
 		end
@@ -293,7 +293,7 @@ sgs.ai_skill_use_func.ZhongjianCard = function(card,use,self)
 	end
 	if not self.zhongjian_target then return end
 	use.card = sgs.Card_Parse("@ZhongjianCard="..handcards[1]:getEffectiveId())
-	if use.to then use.to:append(self.zhongjian_target) end
+	use.to:append(self.zhongjian_target)
 end
 
 sgs.ai_skill_choice.zhongjian = function(self,choices,data)
@@ -362,7 +362,7 @@ sgs.ai_skill_use_func.OLZhongjianCard = function(card,use,self)
 	if #targets==0 then return end
 	self:sort(targets,"handcard")
 	use.card = sgs.Card_Parse("@OLZhongjianCard="..handcards[1]:getEffectiveId())
-	if use.to then use.to:append(targets[#targets]) end
+	use.to:append(targets[#targets])
 end
 
 sgs.ai_skill_playerchosen.olzhongjian = function(self,targets)
@@ -646,11 +646,8 @@ sgs.ai_skill_use_func.MobileQingxianCard = function(card,use,self)
 	end
 	
 	use.card = sgs.Card_Parse("@MobileQingxianCard="..table.concat(discard,"+"))
-	if use.to then
-		for i=1,#targets,1 do
-			use.to:append(targets[i])
-		end
-		return
+	for i=1,#targets,1 do
+		use.to:append(targets[i])
 	end
 end
 
@@ -762,11 +759,8 @@ sgs.ai_skill_use_func.MobileCanyunCard = function(card,use,self)
 	end
 	
 	use.card = sgs.Card_Parse("@MobileCanyunCard="..table.concat(discard,"+"))
-	if use.to then
-		for i=1,#targets,1 do
-			use.to:append(targets[i])
-		end
-		return
+	for i=1,#targets,1 do
+		use.to:append(targets[i])
 	end
 end
 
@@ -889,7 +883,7 @@ sgs.ai_skill_use_func.WenguagiveCard = function(card,use,self)
 	end
 	if id<0 then return end
 	use.card = sgs.Card_Parse("@WenguagiveCard="..id)
-	if use.to then use.to:append(xushi) end
+	use.to:append(xushi)
 end
 
 sgs.ai_use_value.WenguaCard = 0.5

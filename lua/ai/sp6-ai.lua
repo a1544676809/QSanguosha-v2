@@ -74,8 +74,7 @@ sgs.ai_skill_playerchosen.juetao = function(self,players)
 end
 
 sgs.ai_skill_use["@@juetao!"] = function(self,prompt)
-    local c = sgs.Sanguosha:getCard(self.player:getMark("juetao_card_id")-1)
-	self.room:setCardFlag(c,"juetao_card")
+    local c = sgs.Sanguosha:getCard(self.player:getMark("juetao_card_id"))
     local dummy = self:aiUseCard(c)
    	if dummy.card
    	and dummy.to
@@ -348,7 +347,7 @@ sgs.ai_skill_use_func["FupingCard"] = function(card,use,self)
 	if self.fuping_to
 	then
 		use.card = card
-		if use.to then use.to = self.fuping_to end
+		use.to = self.fuping_to
 	end
 end
 
@@ -391,7 +390,7 @@ sgs.ai_skill_use_func["WeilieCard"] = function(card,use,self)
 		if self:isWeak(fp)
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -812,7 +811,7 @@ sgs.ai_skill_use_func["XunjiCard"] = function(card,use,self)
 		if fp:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -821,7 +820,7 @@ sgs.ai_skill_use_func["XunjiCard"] = function(card,use,self)
 		and not self:isFriend(fp)
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -835,7 +834,7 @@ sgs.ai_skill_invoke.fanyin = function(self,data)
 end
 
 sgs.ai_skill_use["@@fanyin"] = function(self,prompt)
-    local c = sgs.Sanguosha:getCard(self.player:getMark("fanyin_id-PlayClear")-1)
+    local c = sgs.Sanguosha:getCard(self.player:getMark("fanyin_id"))
 	c:setFlags("fanyin_use_card")
     local dummy = self:aiUseCard(c)
    	if dummy.card
@@ -853,7 +852,7 @@ sgs.ai_skill_use["@@fanyin"] = function(self,prompt)
 end
 
 sgs.ai_skill_invoke.fanyin_targetfixed = function(self,data)
-    local c = sgs.Sanguosha:getCard(self.player:getMark("fanyin_id-PlayClear")-1)
+    local c = sgs.Sanguosha:getCard(self.player:getMark("fanyin_id"))
 	c:setFlags("fanyin_use_card")
     local dummy = self:aiUseCard(c)
     return dummy.card and dummy.to
@@ -1229,7 +1228,7 @@ sgs.ai_skill_use_func["YongbiCard"] = function(card,use,self)
 		if fp:isMale()
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1270,7 +1269,7 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 			if ep:getHandcardNum()>ep:getMaxCards()
 			then
 				use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:card")
-				if use.to then use.to:append(ep) end
+				use.to:append(ep)
 				return
 			end
 		end
@@ -1279,7 +1278,7 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 			if fp:getHandcardNum()<fp:getMaxCards()
 			then
 				use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:card")
-				if use.to then use.to:append(fp) end
+				use.to:append(fp)
 				return
 			end
 		end
@@ -1293,11 +1292,8 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 				and ep:getMark("&tenyearquanjian_debuff-Clear")>0
 				then
 					use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:damage")
-					if use.to
-					then
-						use.to:append(fp)
-						use.to:append(ep)
-					end
+					use.to:append(fp)
+					use.to:append(ep)
 					return
 				end
 			end
@@ -1307,11 +1303,8 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 				and self:isEnemy(fp)
 				then
 					use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:damage")
-					if use.to
-					then
-						use.to:append(fp)
-						use.to:append(ep)
-					end
+					use.to:append(fp)
+					use.to:append(ep)
 					return
 				end
 			end
@@ -1321,11 +1314,8 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 				if fp:inMyAttackRange(ep)
 				then
 					use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:damage")
-					if use.to
-					then
-						use.to:append(fp)
-						use.to:append(ep)
-					end
+					use.to:append(fp)
+					use.to:append(ep)
 					return
 				end
 			end
@@ -1334,11 +1324,8 @@ sgs.ai_skill_use_func["TenyearQuanjianCard"] = function(card,use,self)
 				and self:isEnemy(fp)
 				then
 					use.card = sgs.Card_Parse("@TenyearQuanjianCard=.:damage")
-					if use.to
-					then
-						use.to:append(fp)
-						use.to:append(ep)
-					end
+					use.to:append(fp)
+					use.to:append(ep)
 					return
 				end
 			end
@@ -1384,7 +1371,7 @@ sgs.ai_skill_invoke.suoliang = function(self,data)
 end
 
 sgs.ai_skill_invoke.chongyi = function(self,data)
-	local invoke = data:toString():split("+")
+	local invoke = data:toString():split(":")
 	if #invoke>1
 	then
 		invoke = BeMan(self.room,invoke[2])
@@ -1472,12 +1459,9 @@ addAiSkills("tenyearhuace").getTurnUseCard = function(self)
 			if d:isAvailable(self.player) and parse.card and parse.to
 			and self:getCardsNum(d:getClassName())<1
 			then
-				if d:canRecast()
-				and parse.to:length()<1
-				then return end
 				self.tenyearhuace_to = parse.to
-				sgs.ai_use_priority.TenyearHuaceCard = sgs.ai_use_priority[d:getClassName()]-0.3
-				return sgs.Card_Parse("@TenyearHuaceCard="..cards[1]:getEffectiveId()..":"..pn)
+				if d:canRecast() and parse.to:length()<1 then continue end
+				return d
 			end
 		end
 	end
@@ -1494,12 +1478,9 @@ addAiSkills("tenyearhuace").getTurnUseCard = function(self)
 			if d:isAvailable(self.player) and parse.card and parse.to
 			and self:getCardsNum(d:getClassName())<1
 			then
-				if d:canRecast()
-				and parse.to:length()<1
-				then return end
+				if d:canRecast() and parse.to:length()<1 then continue end
 				self.tenyearhuace_to = parse.to
-				sgs.ai_use_priority.TenyearHuaceCard = sgs.ai_use_priority[d:getClassName()]-0.3
-				return sgs.Card_Parse("@TenyearHuaceCard="..cards[1]:getEffectiveId()..":"..pn)
+				return d
 			end
 		end
 	end
@@ -1509,7 +1490,7 @@ sgs.ai_skill_use_func["TenyearHuaceCard"] = function(card,use,self)
 	if self.tenyearhuace_to
 	then
 		use.card = card
-		if use.to then use.to = self.tenyearhuace_to end
+		use.to = self.tenyearhuace_to
 	end
 end
 
@@ -1734,7 +1715,7 @@ sgs.ai_skill_use_func["AnliaoCard"] = function(card,use,self)
 		if self:doDisCard(fp,"e")
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1743,7 +1724,7 @@ sgs.ai_skill_use_func["AnliaoCard"] = function(card,use,self)
 		and ep:getMark("anliao_to-PlayClear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			ep:addMark("anliao_to-PlayClear")
 			return
 		end
@@ -1752,7 +1733,7 @@ sgs.ai_skill_use_func["AnliaoCard"] = function(card,use,self)
 		if self:doDisCard(ep,"he")
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1761,7 +1742,7 @@ sgs.ai_skill_use_func["AnliaoCard"] = function(card,use,self)
 		or self.player:getCardCount()>3
 		then
 			use.card = card
-			if use.to then use.to:append(self.player) end
+			use.to:append(self.player)
 			return
 		end
 	end

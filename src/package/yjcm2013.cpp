@@ -264,7 +264,7 @@ public:
         return target != NULL && target->getPhase() == Player::Play;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
@@ -272,11 +272,8 @@ public:
                 if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
                 if (!room->askForCard(p, "..", "@longyin", data, objectName())) continue;
                 room->broadcastSkillInvoke(objectName(), use.card->isRed() ? 2 : 1);
-                if (use.m_addHistory) {
-                    room->addPlayerHistory(player, use.card->getClassName(), -1);
-                    use.m_addHistory = false;
-                    data = QVariant::fromValue(use);
-                }
+                use.m_addHistory = false;
+                data = QVariant::fromValue(use);
                 if (use.card->isRed())
                     p->drawCards(1, objectName());
             }

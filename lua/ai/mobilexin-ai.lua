@@ -13,19 +13,13 @@ sgs.ai_skill_use_func["MobileXinYinjuCard"] = function(card,use,self)
 	for _,ep in sgs.list(self.enemies)do
 		if ep:canSlash(self.player,true) then continue end
 		use.card = card
-		if use.to
-		then
-			use.to:append(ep)
-			return
-		end
+		use.to:append(ep)
+		return
 	end
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to
-		then
-			use.to:append(ep)
-			return
-		end
+		use.to:append(ep)
+		return
 	end
 end
 
@@ -61,11 +55,8 @@ sgs.ai_skill_use_func["MobileXinCunsiCard"] = function(card,use,self)
 						then return end
 					end
 					use.card = card
-					if use.to
-					then
-						use.to:append(fp)
-						return
-					end
+					use.to:append(fp)
+					return
 				end
 			end
 		end
@@ -128,7 +119,7 @@ sgs.ai_skill_use_func["MobileXinMouliCard"] = function(card,use,self)
 	for _,ep in sgs.list(self.friends_noself)do
 		if self:isWeak(ep) then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -181,7 +172,7 @@ sgs.ai_skill_use_func["SecondMobileXinMouliCard"] = function(card,use,self)
 	self:sort(self.friends_noself,"hp")
 	for _,ep in sgs.list(self.friends_noself)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -284,7 +275,7 @@ sgs.ai_skill_use_func["MobileXinRongbeiCard"] = function(card,use,self)
 	for _,ep in sgs.list(self.friends)do
 		if ep:getEquips():length()>3 then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end

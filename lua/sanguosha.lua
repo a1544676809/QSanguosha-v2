@@ -40,12 +40,12 @@ end
 BossModeExperience = sgs.CreateTriggerSkill {
 	name = "#bossModeExperience",
 	events = {sgs.PreCardUsed, sgs.CardResponded, sgs.CardsMoveOneTime,
-	sgs.PreDamageDone, sgs.HpLost, sgs.GameOverJudge},
+	sgs.DamageDone, sgs.HpLost, sgs.GameOverJudge},
 	global = true,
 	priority = 15,
 	can_trigger = function(self, target)
-		if target == nil then return false end
-		return target:getRoom():getMode() == "04_boss" and sgs.GetConfig("BossModeExp", false)
+		return target and target:getRoom():getMode() == "04_boss"
+		and sgs.GetConfig("BossModeExp", false)
 	end,
 	on_trigger = function(self, triggerEvent, player, data)
 		local room = player:getRoom()
@@ -53,7 +53,7 @@ BossModeExperience = sgs.CreateTriggerSkill {
 		local x = bossModeExpMult(level)
 		if triggerEvent == sgs.PreCardUsed or triggerEvent == sgs.CardResponded then
 			if player:isLord() then return false end
-			local card = nil
+			local card
 			if triggerEvent == sgs.PreCardUsed then
 				card = data:toCardUse().card
 			else
@@ -77,7 +77,7 @@ BossModeExperience = sgs.CreateTriggerSkill {
 				return false
 			end
 			room:addPlayerMark(player, "@bossExp", move.card_ids:length() * x)
-		elseif triggerEvent == sgs.PreDamageDone then
+		elseif triggerEvent == sgs.DamageDone then
 			local damage = data:toDamage()
 			if damage.from and not damage.from:isLord() then
 				room:addPlayerMark(damage.from, "@bossExp", damage.damage * 5 * x)
@@ -120,9 +120,10 @@ BossModeMaxCards = sgs.CreateMaxCardsSkill {
 local skillList = sgs.SkillList()
 if not sgs.Sanguosha:getSkill("#bossModeExperience") then skillList:append(BossModeExperience) end
 if not sgs.Sanguosha:getSkill("#bossMaxCards") then skillList:append(BossModeMaxCards) end
-if not skillList:isEmpty() then sgs.Sanguosha:addSkills(skillList) end
+sgs.Sanguosha:addSkills(skillList)
 
 if not sgs.Sanguosha:property("DoneLoading"):toBool() then
+	sgs.Sanguosha:setProperty("DoneLoading", sgs.QVariant(true))
 	function load_translation(file)
 		local t = dofile(file)
 		if type(t) ~= "table" then
@@ -137,5 +138,4 @@ if not sgs.Sanguosha:property("DoneLoading"):toBool() then
 			load_translation(("%s/%s"):format(lang_dir, file))
 		end
 	end
-	sgs.Sanguosha:setProperty("DoneLoading", sgs.QVariant(true))
 end

@@ -371,13 +371,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TunanCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE TunanCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class QuxiCard : public SkillCard
 {
@@ -416,14 +409,6 @@ public:
     Q_INVOKABLE ZaowangCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
     void onEffect(CardEffectStruct &effect) const;
-};
-
-class JijieCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE JijieCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
 class JinJianheCard : public SkillCard
@@ -488,42 +473,7 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class LvemingCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE LvemingCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
-class TunjunCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE TunjunCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
-    QList<int> removeList(QList<int> equips, QList<int> ids) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class TanbeiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TanbeiCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class SidaoCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SidaoCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
 
 class JuguanDialog : public QDialog
 {
@@ -948,6 +898,22 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
+class OLXingwuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLXingwuCard();
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class TenyearXingwuCard : public OLXingwuCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE TenyearXingwuCard();
+};
 
 
 

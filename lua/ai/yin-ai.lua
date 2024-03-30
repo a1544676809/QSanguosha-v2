@@ -429,9 +429,7 @@ sgs.ai_skill_use_func.ShenshiCard = function(card,use,self)
 	end
 	if not card then return end
 	use.card = sgs.Card_Parse("@ShenshiCard="..card:getEffectiveId())
-	if use.to then
-		use.to:append(target)
-	end
+	use.to:append(target)
 end
 
 sgs.ai_use_priority.ShenshiCard = 3
@@ -625,9 +623,7 @@ sgs.ai_skill_use_func.ZhenliangCard = function(card,use,self)
 	end
 	if #use_card==0 or target==nil or #use_card<use_card_num then return end
 	use.card = sgs.Card_Parse("@ZhenliangCard="..table.concat(use_card,"+"))
-	if use.to then
-		use.to:append(target)
-	end
+	use.to:append(target)
 end
 
 sgs.ai_use_priority.ZhenliangCard = sgs.ai_use_priority.Snatch-0.1
@@ -695,9 +691,7 @@ sgs.ai_skill_use_func.OLZhenliangCard = function(card,use,self)
 	end
 	if #color_cards==0 then return end
 	use.card = sgs.Card_Parse("@OLZhenliangCard="..color_cards[1]:getEffectiveId())
-	if use.to then
-		use.to:append(self.enemies[1])
-	end
+	use.to:append(self.enemies[1])
 end
 
 sgs.ai_use_priority.OLZhenliangCard = sgs.ai_use_priority.Snatch-0.1

@@ -28,7 +28,7 @@ end
 sgs.ai_skill_use["@jijiang"] = function(self,prompt)
 	if self.player:hasFlag("Global_JijiangFailed") then return "." end
 	local card = sgs.Card_Parse("@JijiangCard=.")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useSkillCard(card,dummy_use)
 	if dummy_use.card then
 		local jijiang = {}
@@ -45,7 +45,7 @@ end
 sgs.ai_skill_use["@oljijiang"] = function(self,prompt)
 	if self.player:hasFlag("Global_JijiangFailed") then return "." end
 	local card = sgs.Card_Parse("@OLJijiangCard=.")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useSkillCard(card,dummy_use)
 	if dummy_use.card then
 		local jijiang = {}
@@ -418,20 +418,17 @@ sgs.ai_skill_use_func.XuejiCard = function(card,use,self)
 	end
 	if to_use then
 		use.card = card
-		if use.to then
-			for _,enemy in ipairs(self.enemies)do
-				if can_be_selected_as_target_xueji(self,card,enemy) then
-					use.to:append(enemy)
-					if use.to:length()==self.player:getLostHp() then return end
-				end
+		for _,enemy in ipairs(self.enemies)do
+			if can_be_selected_as_target_xueji(self,card,enemy) then
+				use.to:append(enemy)
+				if use.to:length()==self.player:getLostHp() then return end
 			end
-			for _,friend in ipairs(self.friends_noself)do
-				if can_be_selected_as_target_xueji(self,card,friend) then
-					use.to:append(friend)
-					if use.to:length()==self.player:getLostHp() then return end
-				end
+		end
+		for _,friend in ipairs(self.friends_noself)do
+			if can_be_selected_as_target_xueji(self,card,friend) then
+				use.to:append(friend)
+				if use.to:length()==self.player:getLostHp() then return end
 			end
-			assert(use.to:length()>0)
 		end
 	end
 end
@@ -524,7 +521,7 @@ sgs.ai_skill_use_func.SongciCard = function(card,use,self)
 	for _,friend in ipairs(self.friends)do
 		if friend:getMark("songci"..self.player:objectName())==0 and friend:getHandcardNum()<friend:getHp() and self:canDraw(friend) then
 			use.card = sgs.Card_Parse("@SongciCard=.")
-			if use.to then use.to:append(friend) end
+			use.to:append(friend)
 			return
 		end
 	end
@@ -535,7 +532,7 @@ sgs.ai_skill_use_func.SongciCard = function(card,use,self)
 		if enemy:getMark("songci"..self.player:objectName())==0 and enemy:getHandcardNum()>enemy:getHp() and not enemy:isNude()
 			and self:doDisCard(enemy,"he",true,2) then
 			use.card = sgs.Card_Parse("@SongciCard=.")
-			if use.to then use.to:append(enemy) end
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -685,7 +682,7 @@ sgs.ai_skill_cardask["@yanyu-discard"] = function(self,data)
 					break
 				end
 			end
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useCardPeach(peach,dummy_use)
 			if dummy_use.card and dummy_use.card:isKindOf("Peach") then
 				for _,card in ipairs(cards)do
@@ -915,7 +912,7 @@ sgs.ai_skill_use_func.DuwuCard = function(card,use,self)
 	and self:damageIsEffective(enemies[1],card)
 	then
 		use.card = sgs.Card_Parse("@DuwuCard=.")
-		if use.to then use.to:append(enemies[1]) end
+		use.to:append(enemies[1])
 		return
 	end
 
@@ -929,12 +926,12 @@ sgs.ai_skill_use_func.DuwuCard = function(card,use,self)
 		if not isCard("Peach",zcard,self.player) and not isCard("ExNihilo",zcard,self.player) then
 			local shouldUse = true
 			if zcard:getTypeId()==sgs.Card_TypeTrick then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(zcard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
 			if zcard:getTypeId()==sgs.Card_TypeEquip and not self.player:hasEquip(zcard) then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useEquipCard(zcard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
@@ -979,7 +976,7 @@ sgs.ai_skill_use_func.DuwuCard = function(card,use,self)
 		and self:damageIsEffective(enemy,card)
 		then
 			use.card = sgs.Card_Parse("@DuwuCard=.")
-			if use.to then use.to:append(enemy) end
+			use.to:append(enemy)
 			return
 		elseif enemy:getHp()>1
 		and self:damageIsEffective(enemy,card)
@@ -991,7 +988,7 @@ sgs.ai_skill_use_func.DuwuCard = function(card,use,self)
 					if #hp_ids==enemy:getHp() then break end
 				end
 				use.card = sgs.Card_Parse("@DuwuCard="..table.concat(hp_ids,"+"))
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		else
@@ -1000,7 +997,7 @@ sgs.ai_skill_use_func.DuwuCard = function(card,use,self)
 			then
 				if self.player:distanceTo(enemy,getRangefix(1))<=self.player:getAttackRange() then
 					use.card = sgs.Card_Parse("@DuwuCard="..card_ids[1])
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -1062,7 +1059,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if card:getSuit()==sgs.Card_Heart or (friend:hasSkills("hongyan|olhongyan") and card:getSuit()==sgs.Card_Spade)
 						and (friend:hasSkill("tiandu") or not self:isValuableCard(card)) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1070,7 +1067,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:getSuit()==sgs.Card_Club and (friend:hasSkill("tiandu") or not self:isValuableCard(card)) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1079,7 +1076,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if (card:getSuit()~=sgs.Card_Spade or card:getNumber()==1 or card:getNumber()>9)
 						and (friend:hasSkill("tiandu") or not self:isValuableCard(card)) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1087,7 +1084,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:getSuit()==sgs.Card_Club or (card:getSuit()==sgs.Card_Spade and not friend:hasSkills("hongyan|olhongyan")) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1096,7 +1093,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if (card:getSuit()~=sgs.Card_Heart and not (card:getSuit()==sgs.Card_Spade and friend:hasSkills("hongyan|olhongyan")))
 						and (friend:hasSkill("tiandu") or not self:isValuableCard(card)) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1105,7 +1102,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if (card:isRed() or card:getSuit()==sgs.Card_Spade and friend:hasSkills("hongyan|olhongyan"))
 						and (friend:hasSkill("tiandu") or not self:isValuableCard(card)) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -1116,7 +1113,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 		for _,card in ipairs(cards)do
 			if card:isBlack() and not (zhenji:hasSkills("hongyan|olhongyan") and card:getSuit()==sgs.Card_Spade) then
 				use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-				if use.to then use.to:append(zhenji) end
+				use.to:append(zhenji)
 				return
 			end
 		end
@@ -1131,7 +1128,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if not (card:getSuit()==sgs.Card_Heart or (enemy:hasSkills("hongyan|olhongyan") and card:getSuit()==sgs.Card_Spade))
 						and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1139,7 +1136,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:getSuit()~=sgs.Card_Club and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1147,7 +1144,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:getSuit()==sgs.Card_Spade and card:getNumber()>=2 and card:getNumber()<=9 then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1155,7 +1152,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:isRed() or card:getSuit()==sgs.Card_Spade and enemy:hasSkills("hongyan|olhongyan") then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1164,7 +1161,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if (card:getSuit()==sgs.Card_Heart or card:getSuit()==sgs.Card_Spade and enemy:hasSkills("hongyan|olhongyan"))
 						and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1173,7 +1170,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if (card:getSuit()==sgs.Card_Club or (card:getSuit()==sgs.Card_Spade and not enemy:hasSkills("hongyan|olhongyan")))
 						and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1204,7 +1201,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 					if not (card:getSuit()==sgs.Card_Heart or (enemy:hasSkills("hongyan|olhongyan") and card:getSuit()==sgs.Card_Spade))
 						and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1220,7 +1217,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 				for _,card in ipairs(cards)do
 					if card:getSuit()~=sgs.Card_Club and not self:isValuableCard(card) then
 						use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -1234,7 +1231,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 			for _,card in ipairs(cards)do
 				if (card:isRed() and self:isFriend(target)) or (card:isBlack() and self:isEnemy(target)) and not self:isValuableCard(card) then
 					use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-					if use.to then use.to:append(target) end
+					use.to:append(target)
 					return
 				end
 			end
@@ -1247,7 +1244,7 @@ sgs.ai_skill_use_func.ZhoufuCard = function(card,use,self)
 			for _,card in ipairs(cards)do
 				if not self:isValuableCard(card) and math.random()>0.5 then
 					use.card = sgs.Card_Parse("@ZhoufuCard="..card:getEffectiveId())
-					if use.to then use.to:append(target) end
+					use.to:append(target)
 					return
 				end
 			end
@@ -1480,7 +1477,8 @@ sgs.ai_skill_invoke.meibu = function (self,data)
 		local trick = dummyCard("nullification")
 		if target:hasSkill("wumou") or target:isJilei(trick) then return true end
 		local slash = dummyCard()
-		dummy_use = {isDummy = true,from = target,to = sgs.SPlayerList()}
+		local dummy_use = dummy()
+		dummy_use.from = target
 		self:useBasicCard(slash,dummy_use)
 		if target:getWeapon() and target:getWeapon():isKindOf("Crossbow") and not dummy_use.to:isEmpty() then return true end
 		if target:hasSkills("paoxiao|tianyi|xianzhen|jiangchi|fuhun|qiangwu") and not self:isWeak(target) and not dummy_use.to:isEmpty() then return true end
@@ -1665,7 +1663,7 @@ fulu_skill.getTurnUseCard = function(self,inclusive)
 		end
 	end
 	if not slash then return nil end
-	local dummy_use = { to = sgs.SPlayerList(),isDummy = true }
+	local dummy_use = dummy()
 	self:useCardThunderSlash(slash,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		local use = sgs.CardUseStruct()
@@ -1765,7 +1763,7 @@ sgs.ai_skill_use_func.QujiCard = function(card,use,self)
 	for num = 1,self.player:getLostHp()do
 		if #arr1>num-1 and (self:isWeak(arr1[num]) or self:getOverflow()>=1) and arr1[num]:getHp()<getBestHp(arr1[num]) then target = arr1[num] end
 		if target then
-			if use.to then use.to:append(target) end
+			use.to:append(target)
 		else
 			break
 		end
@@ -1775,11 +1773,9 @@ sgs.ai_skill_use_func.QujiCard = function(card,use,self)
 		if #arr2>0 then
 			for _,friend in ipairs(arr2)do
 				if not friend:hasSkills("hunzi|longhun") then
-					if use.to then
-						use.to:append(friend)
-						num = num+1
-						if num==self.player:getLostHp() then break end
-					end
+					use.to:append(friend)
+					num = num+1
+					if num==self.player:getLostHp() then break end
 				end
 			end
 		end
@@ -2054,9 +2050,7 @@ sgs.ai_skill_use_func["SanyaoCard"] = function(card,use,self)
 		if #cost==1 then
 			local acard = sgs.Card_Parse("@SanyaoCard="..cost[1])
 			use.card = acard
-			if use.to then
-				use.to:append(target)
-			end
+			use.to:append(target)
 		end
 	end
 end
@@ -2439,7 +2433,7 @@ sgs.ai_skill_use_func.XintanCard = function(card,use,self)
 	end
 	if target then
 		use.card = card
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 		return
 	end
 end
@@ -2612,7 +2606,7 @@ sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
 						and not self:cantDamageMore(self.player,enemy)
 						then
 							use.card = card
-							if use.to then use.to:append(enemy) end
+							use.to:append(enemy)
 							return
 						end
 					end
@@ -2627,7 +2621,7 @@ sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
 						and not self:cantDamageMore(self.player,enemy)
 						then
 							use.card = card
-							if use.to then use.to:append(enemy) end
+							use.to:append(enemy)
 							return
 						end
 					end
@@ -2635,7 +2629,7 @@ sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
 			end
 		else
 			if c:isKindOf("Slash") and c:isAvailable(self.player) then
-				local dummyuse = { isDummy = true,to = sgs.SPlayerList() }
+				local dummyuse = dummy()
 				self:useBasicCard(c,dummyuse)
 				if not dummyuse.to:isEmpty() then
 					for _,p in sgs.qlist(dummyuse.to)do
@@ -2644,7 +2638,7 @@ sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
 						and not self:cantDamageMore(self.player,p)
 						then
 							use.card = card
-							if use.to then use.to:append(p) end
+							use.to:append(p)
 							return
 						end
 					end
@@ -2652,13 +2646,13 @@ sgs.ai_skill_use_func.XionghuoCard = function(card,use,self)
 			end
 			if c:isKindOf("TrickCard") then
 				if (c:isKindOf("FireAttack") and self.player:getHandcardNum()>2) or c:isKindOf("Duel") then
-					local dummyuse = { isDummy = true,to = sgs.SPlayerList() }
+					local dummyuse = dummy()
 					self:useTrickCard(c,dummyuse)
 					if not dummyuse.to:isEmpty() then
 						for _,p in sgs.qlist(dummyuse.to)do
                             if p:getMark("&brutal")==0 and not self:cantDamageMore(self.player,p) then
 								use.card = card
-								if use.to then use.to:append(p) end
+								use.to:append(p)
 								return
 							end
 						end
@@ -2695,7 +2689,6 @@ sgs.ai_skill_invoke.zhenyi = function(self,data)
 		if self:isFriend(judge.who) and judge:isGood(judge.card)
 		or self:isEnemy(judge.who) and not judge:isGood(judge.card)
 		then return false end
-		local suit = judge.card:getSuit()
 		local new_card = sgs.Sanguosha:getWrappedCard(judge.card:getId())
 		new_card:setNumber(5)
 		new_card:setSuit(sgs.Card_Spade)
@@ -2803,30 +2796,35 @@ sgs.ai_skill_use_func.LianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 				use.card = sgs.Card_Parse("@LianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p)
+				return
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) then continue end
 				use.card = sgs.Card_Parse("@LianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p)
+				return
 			end
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then
 					use.card = sgs.Card_Parse("@LianzhuCard="..self.player:getArmor():getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p)
+					return
 				end
 			end
 		else
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then
 					use.card = sgs.Card_Parse("@LianzhuCard="..self.player:getArmor():getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p,true) then continue end
 				use.card = sgs.Card_Parse("@LianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -2847,13 +2845,15 @@ sgs.ai_skill_use_func.LianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) and not hasManjuanEffect(p,true) then
 					use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 			for _,p in ipairs(self.enemies)do
 				if not hasManjuanEffect(p,true) then
 					use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 		end
@@ -2861,12 +2861,14 @@ sgs.ai_skill_use_func.LianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 				use.card = sgs.Card_Parse("@LianzhuCard="..notblack[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) then continue end
 				use.card = sgs.Card_Parse("@LianzhuCard="..notblack[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -2874,23 +2876,27 @@ sgs.ai_skill_use_func.LianzhuCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 			use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) then continue end
 			use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 		for _,p in ipairs(self.enemies)do
 			if self:needKongcheng(p,true) and not hasManjuanEffect(p,true) then
 				use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 		for _,p in ipairs(self.enemies)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p,true) then
 				use.card = sgs.Card_Parse("@LianzhuCard="..black[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -2899,12 +2905,14 @@ sgs.ai_skill_use_func.LianzhuCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 			use.card = sgs.Card_Parse("@LianzhuCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) then continue end
 			use.card = sgs.Card_Parse("@LianzhuCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 	end
 end
@@ -2968,30 +2976,35 @@ sgs.ai_skill_use_func.TenyearLianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) then continue end
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then
 					use.card = sgs.Card_Parse("@TenyearLianzhuCard="..self.player:getArmor():getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p)
+					return
 				end
 			end
 		else
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then
 					use.card = sgs.Card_Parse("@TenyearLianzhuCard="..self.player:getArmor():getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p,true) then continue end
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..self.player:getArmor():getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p)
+				return
 			end
 		end
 	end
@@ -3012,13 +3025,15 @@ sgs.ai_skill_use_func.TenyearLianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.enemies)do
 				if self:needKongcheng(p,true) and not hasManjuanEffect(p,true) then
 					use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 			for _,p in ipairs(self.enemies)do
 				if not hasManjuanEffect(p,true) then
 					use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-					if use.to then use.to:append(p) end return
+					use.to:append(p) 
+					return
 				end
 			end
 		end
@@ -3026,12 +3041,14 @@ sgs.ai_skill_use_func.TenyearLianzhuCard = function(card,use,self)
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..notblack[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 			for _,p in ipairs(self.friends_noself)do
 				if self:needKongcheng(p,true) then continue end
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..notblack[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -3039,23 +3056,27 @@ sgs.ai_skill_use_func.TenyearLianzhuCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 			use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p)
+			return
 		end
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) then continue end
 			use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 		for _,p in ipairs(self.enemies)do
 			if self:needKongcheng(p,true) and not hasManjuanEffect(p,true) then
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 		for _,p in ipairs(self.enemies)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p,true) then
 				use.card = sgs.Card_Parse("@TenyearLianzhuCard="..black[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -3064,12 +3085,14 @@ sgs.ai_skill_use_func.TenyearLianzhuCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) or hasManjuanEffect(p) then continue end
 			use.card = sgs.Card_Parse("@TenyearLianzhuCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 		for _,p in ipairs(self.friends_noself)do
 			if self:needKongcheng(p,true) then continue end
 			use.card = sgs.Card_Parse("@TenyearLianzhuCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p) 
+			return
 		end
 	end
 end
@@ -3152,24 +3175,21 @@ sgs.ai_skill_use["@@spcanshi"] = function(self,prompt,method)
 					table.insert(tos,p:objectName())
 				end
 			end
-			if #tos>0 then
-				return "@SpCanshiCard=.->"..table.concat(tos,"+")
-			end
 		elseif use.card:isKindOf("ExNihilo") then
 			for _,p in ipairs(self.friends_noself)do
 				if self:canDraw(p) and p:getMark("&kui")>0 then
 					table.insert(tos,p:objectName())
 				end
 			end
-			if #tos>0 then
-				return "@SpCanshiCard=.->"..table.concat(tos,"+")
-			end
+		end
+		if #tos>0 then
+			return "@SpCanshiCard=.->"..table.concat(tos,"+")
 		end
 		return "."
 	end
 	
+	local dummy_use = dummy()
 	self.room:setCardFlag(use.card,"spcanshi_distance")
-	local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {} }
 	for _,p in sgs.qlist(self.room:getAlivePlayers())do
 		if p:getMark("&kui")<=0 or use.to:contains(p) then
 			table.insert(dummy_use.current_targets,p)
@@ -3275,7 +3295,7 @@ sgs.ai_skill_use_func.FanghunCard = function(card,use,self)
 	if dummy.card and dummy.to
 	then
 		use.card = card
-		if use.to then use.to = dummy.to end
+		use.to = dummy.to
 	end
 end
 
@@ -3665,7 +3685,7 @@ sgs.ai_skill_use["@@shanjia"] = function(self,prompt,method)
 	self:sort(self.enemies,"defense")
 	local slash = dummyCard()
 	slash:setSkillName("_shanjia")
-	local dummyuse = { isDummy = true,to = sgs.SPlayerList() }
+	local dummyuse = dummy()
 	self:useBasicCard(slash,dummyuse)
 	local targets = {}
 	if not dummyuse.to:isEmpty() then
@@ -3909,16 +3929,12 @@ sgs.ai_skill_use_func.ZengdaoCard = function(card,use,self)
 	for _,p in ipairs(self.friends_noself)do
 		if p:hasSkills(sgs.hit_skill) then
 			use.card = sgs.Card_Parse("@ZengdaoCard="..table.concat(cards,"+"))
-			if use.to then
-				use.to:append(p)
-			end
+			use.to:append(p)
 			return
 		end
 	end
 	use.card = sgs.Card_Parse("@ZengdaoCard="..table.concat(cards,"+"))
-	if use.to then
-		use.to:append(self.friends_noself[1])
-	end
+	use.to:append(self.friends_noself[1])
 	return
 end
 

@@ -3,9 +3,8 @@
 
 //#include "package.h"
 //#include "card.h"
-#include "standard.h"
+//#include "standard.h"
 #include "wind.h"
-#include "ol.h"
 
 class SP1Package : public Package
 {
@@ -16,13 +15,6 @@ public:
 };
 
 
-class TenyearGusheCard : public GusheCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearGusheCard();
-};
 
 
 
@@ -36,14 +28,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class SpQianxinCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE SpQianxinCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 
@@ -67,22 +51,7 @@ public:
 
 
 
-class SongshuCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE SongshuCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
-class MobileFuhaiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE MobileFuhaiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 #endif

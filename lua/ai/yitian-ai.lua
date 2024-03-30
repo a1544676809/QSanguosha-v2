@@ -195,8 +195,8 @@ sgs.ai_skill_use_func.JuejiCard = function(card,use,self)
 		local cards = sgs.QList2Table(self.player:getHandcards())
 		self:sortByUseValue(cards,true)
 		self.jueji_card = cards[1]:getId()
-		use.card = sgs.Card_Parse("@JuejiCard=.")
-		if use.to then use.to:append(zhugeliang) end
+		use.card = card
+		use.to:append(zhugeliang)
 		return
 	end
 
@@ -208,8 +208,8 @@ sgs.ai_skill_use_func.JuejiCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if self:doDisCard(enemy,"h",true) and self.player:canPindian(enemy) then
 				self.jueji_card = max_card:getId()
-				use.card = sgs.Card_Parse("@JuejiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.card = card
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -226,8 +226,8 @@ sgs.ai_skill_use_func.JuejiCard = function(card,use,self)
 				or (enemy_max_card and max_point>enemy_max_card:getNumber() and allknown<1 and max_point>10)
 				or (not enemy_max_card and max_point>10) then
 				self.jueji_card = max_card:getId()
-				use.card = sgs.Card_Parse("@JuejiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.card = card
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -238,8 +238,8 @@ sgs.ai_skill_use_func.JuejiCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if self:doDisCard(enemy,"h",true) and self.player:canPindian(enemy) then
 				self.jueji_card = cards[1]:getId()
-				use.card = sgs.Card_Parse("@JuejiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.card = card
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -478,8 +478,7 @@ end
 sgs.ai_skill_use_func.LianliSlashCard = function(card,use,self)
 	if self.player:hasUsed("LianliSlashCard") and not sgs.lianlislash then return end
 	if use.card then use.card = card end
-	local dummy_use = { isDummy = true }
-	dummy_use.to = sgs.SPlayerList()
+	local dummy_use = dummy()
 	if self.player:hasFlag("slashTargetFix") then
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
 			if p:hasFlag("SlashAssignee") then
@@ -492,7 +491,7 @@ sgs.ai_skill_use_func.LianliSlashCard = function(card,use,self)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		use.card = card
 		for _,p in sgs.qlist(dummy_use.to)do
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 		end
 	end
 end
@@ -618,7 +617,7 @@ function sgs.ai_skill_use_func.GuihanCard(card,use,self)
 	table.sort(players,compare_func)
 	if values[players[1]:objectName()]>0 and players[1]:objectName()~=self.player:objectName() then
 		use.card = card
-		if use.to then use.to:append(players[1]) end
+		use.to:append(players[1])
 	end
 end
 
@@ -856,7 +855,7 @@ sgs.ai_skill_use_func.LexueCard = function(card,use,self)
 			if self.enemies[1] and not self.enemies[1]:isKongcheng() then target = self.enemies[1] else return end
 		end
 		use.card = card
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 	end
 end
 
@@ -1172,12 +1171,10 @@ sgs.ai_skill_use_func.TaichenCard = function(card,use,self)
 	end
 
 	if card_str then
-		if use.to then
-			if self:isFriend(target) then
-				if not use.isDummy then target:setFlags("TaichenOK") end
-			end
-			use.to:append(target)
+		if self:isFriend(target) then
+			if not use.isDummy then target:setFlags("TaichenOK") end
 		end
+		use.to:append(target)
 		use.card = sgs.Card_Parse(card_str)
 	end
 end

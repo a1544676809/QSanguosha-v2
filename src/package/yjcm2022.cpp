@@ -468,14 +468,12 @@ public:
             }
         } else if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard") || !use.m_addHistory) return false;
+            if (use.card->isKindOf("SkillCard")) return false;
             QString suit = player->property("SkillDescriptionSuit1_bushilk").toString();
-            if (suit.isEmpty())
-                suit = "spade";
+            if (suit.isEmpty()) suit = "spade";
             if (use.card->getSuitString() != suit) return false;
             use.m_addHistory = false;
             data = QVariant::fromValue(use);
-            room->addPlayerHistory(player, use.card->getClassName(), -1);
         } else if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
@@ -611,10 +609,9 @@ public:
     {
         if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || use.card->getSkillName() != "koujing" || !use.m_addHistory) return false;
+            if (!use.card->isKindOf("Slash") || use.card->getSkillName() != "koujing") return false;
             use.m_addHistory = false;
             data = QVariant::fromValue(use);
-            room->addPlayerHistory(player, use.card->getClassName(), -1);
         } else if (event == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card->isKindOf("Slash") || damage.card->getSkillName() != "koujing") return false;

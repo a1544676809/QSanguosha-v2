@@ -431,7 +431,7 @@ sgs.ai_skill_invoke.fangquan = function(self,data)
 	local hasCrossbow,slashTo = false,false
 	for _,card in ipairs(cards)do
 		if card:isKindOf("TrickCard") and self:getUseValue(card)>3.69 then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(card,dummy_use)
 			if dummy_use.card then shouldUse = shouldUse+(card:isKindOf("ExNihilo") and 2 or 1) end
 		end
@@ -609,10 +609,8 @@ sgs.ai_skill_use_func.TiaoxinCard = function(card,use,self)
 		end
 	end
 
-	if use.to then
-		self:sort(targets,"defenseSlash")
-		use.to:append(targets[1])
-	end
+	self:sort(targets,"defenseSlash")
+	use.to:append(targets[1])
 	use.card = sgs.Card_Parse("@TiaoxinCard=.")
 end
 
@@ -726,7 +724,7 @@ sgs.ai_skill_use_func.ZhibaCard = function(card,use,self)
 
 		if zhiba_str then
 			use.card = sgs.Card_Parse(zhiba_str)
-			if use.to then use.to:append(lord) end
+			use.to:append(lord)
 			return
 		end
 	end
@@ -857,9 +855,7 @@ sgs.ai_skill_use_func.ZhijianCard = function(card,use,self)
 	end
 
 	if not target then return end
-	if use.to then
-		use.to:append(target)
-	end
+	use.to:append(target)
 	local zhijian = sgs.Card_Parse("@ZhijianCard="..select_equip:getId())
 	use.card = zhijian
 end

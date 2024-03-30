@@ -185,7 +185,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 				then
 					use.card = card
 					self.jinshidu_card = max_card
-					if use.to then use.to:append(p) end
+					use.to:append(p)
 					return
 				end
 			end
@@ -199,7 +199,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 					sgs.ai_use_priority.JinShiduCard = 5
 					use.card = card
 					self.jinshidu_card = max_card
-					if use.to then use.to:append(p) end
+					use.to:append(p)
 					return
 				end
 			end
@@ -211,7 +211,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 				sgs.ai_use_priority.JinShiduCard = 5
 				use.card = card
 				self.jinshidu_card = max_card
-				if use.to then use.to:append(p) end
+				use.to:append(p)
 				return
 			end
 		end
@@ -228,7 +228,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 				sgs.ai_use_priority.JinShiduCard = 5
 				use.card = card
 				self.jinshidu_card = min_card
-				if use.to then use.to:append(p) end
+				use.to:append(p)
 				return
 			end
 			self.friends_noself = sgs.reverse(self.friends_noself)
@@ -239,7 +239,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 					sgs.ai_use_priority.JinShiduCard = 5
 					use.card = card
 					self.jinshidu_card = min_card
-					if use.to then use.to:append(p) end
+					use.to:append(p)
 					return
 				end
 			end
@@ -252,7 +252,7 @@ sgs.ai_skill_use_func.JinShiduCard = function(card,use,self)
 						sgs.ai_use_priority.JinShiduCard = 0
 						use.card = card
 						self.jinshidu_card = min_card
-						if use.to then use.to:append(p) end
+						use.to:append(p)
 						return
 					end
 				end
@@ -321,7 +321,7 @@ sgs.ai_skill_use_func.JinRuilveGiveCard = function(card,use,self)
 	for _,p in sgs.list(self.friends_noself)do
 		if not self:canDraw(p) or not p:hasLordSkill("jinruilve") or p:getMark("jinruilve-PlayClear")>0 then continue end
 		use.card = sgs.Card_Parse("@JinRuilveGiveCard="..cards[1]:getEffectiveId())
-		if use.to then use.to:append(p) end
+		use.to:append(p)
 		return
 	end
 end

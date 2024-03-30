@@ -26,10 +26,8 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then
-						use.to:append(friend)
-						self:speak("顶住，你的快递马上就到了。")
-					end
+					use.to:append(friend)
+					self:speak("顶住，你的快递马上就到了。")
 					return
 				end
 			end
@@ -43,7 +41,7 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then use.to:append(friend) end
+					use.to:append(friend)
 					return
 				end
 			end
@@ -57,7 +55,7 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then use.to:append(friend) end
+					use.to:append(friend)
 					return
 				end
 			end
@@ -72,10 +70,8 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then
-						use.to:append(friend)
-						self:speak("我知道你有什么牌，哼哼。")
-					end
+					use.to:append(friend)
+					self:speak("我知道你有什么牌，哼哼。")
 					return
 				end
 			end
@@ -90,10 +86,8 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then
-						use.to:append(friend)
-						self:speak("我知道你有什么牌，哼哼。")
-					end
+					use.to:append(friend)
+					self:speak("我知道你有什么牌，哼哼。")
 					return
 				end
 			end
@@ -107,7 +101,7 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					table.insert(givecard,hcard:getId())
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then use.to:append(friend) end
+					use.to:append(friend)
 					return
 				end
 			end
@@ -124,14 +118,12 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 					not hcard:isKindOf("Peach") and not hcard:isKindOf("TrickCard") then
 					table.insert(givecard,hcard:getId())
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				elseif #givecard==2 then
 					use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-					if use.to then
-						use.to:append(enemy)
-						self:speak("咱最擅长落井下石了。")
-					end
+					use.to:append(enemy)
+					self:speak("咱最擅长落井下石了。")
 					return
 				else
 				end
@@ -149,17 +141,13 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 						if not hcard:isKindOf("Peach") and not hcard:isKindOf("ExNihilo") then
 							table.insert(givecard,hcard:getId())
 							use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-							if use.to then
-								use.to:append(enemy)
-							end
+							use.to:append(enemy)
 							return
 						end
 					end
 					if #givecard==2 then
 						use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-						if use.to then
-							use.to:append(enemy)
-						end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -173,7 +161,7 @@ sgs.ai_skill_use_func.JuaoCard = function(card,use,self)
 			end
 			if #givecard==2 then
 				use.card = sgs.Card_Parse("@JuaoCard="..table.concat(givecard,"+"))
-				if use.to then use.to:append(self.enemies[1]) end
+				use.to:append(self.enemies[1])
 				return
 			end
 		end
@@ -300,25 +288,19 @@ sgs.ai_skill_use_func.HouyuanCard = function(card,use,self)
 	if #self.friends==1 then return end
 	local target
 	local AssistTarget = self:AssistTarget()
-	if AssistTarget and not AssistTarget:hasSkill("manjuan") and not self:needKongcheng(AssistTarget,true) then
-		target = AssistTarget
-	else
-		target = self:findPlayerToDraw(false,2)
-	end
+	if AssistTarget and not AssistTarget:hasSkill("manjuan") and not self:needKongcheng(AssistTarget,true)
+	then target = AssistTarget else target = self:findPlayerToDraw(false,2) end
 	local cards = self.player:getCards("h")
 	cards = sgs.QList2Table(cards)
 	self:sortByUseValue(cards,true)
 	local usecards = {cards[1]:getId(),cards[2]:getId()}
 	if not cards[1]:isKindOf("ExNihilo") then
-		if use.to and target then
+		if target then
 			use.to:append(target)
-		end
-		use.card = sgs.Card_Parse("@HouyuanCard="..table.concat(usecards,"+"))
-		if use.to then
 			self:speak("有你这样出远门不带粮食的么？接好了！")
 		end
+		use.card = sgs.Card_Parse("@HouyuanCard="..table.concat(usecards,"+"))
 	end
-	return
 end
 
 sgs.ai_card_intention.HouyuanCard = -70
@@ -755,18 +737,13 @@ sgs.ai_skill_use_func.ShouyeCard = function(card,use,self)
 
 	if not second and self:getOverflow()<=0 then return end
 	if first then
-		if use.to then
-			use.to:append(first)
-			self:speak("好好学习，天天向上！")
-		end
+		use.to:append(first)
+		self:speak("好好学习，天天向上！")
 	end
 	if second then
-		if use.to then
-			use.to:append(second)
-		end
+		use.to:append(second)
 	end
 	use.card = card
-	return
 end
 
 sgs.ai_cardneed.shouye = function(to,card)

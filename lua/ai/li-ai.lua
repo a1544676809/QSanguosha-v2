@@ -85,7 +85,7 @@ sgs.ai_skill_use["@@jinqingleng"] = function(self,prompt,method)
         slash:setSkillName("jinqingleng")
 		if self.player:canSlash(to,slash,false) then
 			self.player:setFlags("slashNoDistanceLimit")
-			local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = {}}
+			local dummy_use = dummy()
 			for _,p in sgs.qlist(self.room:getAlivePlayers())do
 				if p:objectName()~=name then
 					table.insert(dummy_use.current_targets,p)

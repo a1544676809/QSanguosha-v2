@@ -98,7 +98,7 @@ sgs.ai_skill_discard.kongsheng = function(self,discard_num,min_num,optional,incl
 			if (not useSlash or ana>0) and not table.contains(to_discard,card:getId()) then table.insert(to_discard,card:getId()) end
 			ana = ana+1
 		elseif card:isKindOf("TrickCard") and not card:isKindOf("ExNihilo") and not card:isKindOf("Nullification") then
-			local dummyuse = { isDummy = true }
+			local dummyuse = dummy()
 			self:useTrickCard(card,dummyuse)
 			if not dummyuse.card then
 				if not table.contains(to_discard,card:getId()) then table.insert(to_discard,card:getId()) end
@@ -108,7 +108,7 @@ sgs.ai_skill_discard.kongsheng = function(self,discard_num,min_num,optional,incl
 		elseif card:isKindOf("Weapon") and self.player:getWeapon() and #to_discard==0 then
 			if not table.contains(to_discard,card:getId()) then table.insert(to_discard,card:getId()) end
 		elseif card:isKindOf("Peach") then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useBasicCard(card,dummy_use)
 			if dummy_use.card then
 				peach = peach+1
@@ -341,9 +341,7 @@ sgs.ai_skill_use_func.QingceCard = function(card,use,self)
 	local to = self:findPlayerToDiscard("ej",true,false,players,return_table)
 	if not to then return end
 	use.card = card			
-	if use.to then
-		use.to:append(to)
-	end
+	use.to:append(to)
 end
 
 sgs.ai_use_priority.QingceCard = 4.2
@@ -422,9 +420,7 @@ sgs.ai_skill_use_func.OLQingceCard = function(card,use,self)
 	local to = self:findPlayerToDiscard("ej",true,false,players)
 	if not to then return end
 	use.card = card			
-	if use.to then
-		use.to:append(to)
-	end
+	use.to:append(to)
 end
 
 sgs.ai_use_priority.OLQingceCard = sgs.ai_use_priority.Dismantlement-0.1
@@ -597,21 +593,28 @@ end
 
 sgs.ai_skill_use_func.XiongluanCard = function(card,use,self)
 	local slashes = self:getCards("Slash")
+	for _,e in sgs.list(self.player:getEquips())do
+		for _,slash in sgs.list(table.copyFrom(slashes))do
+			if slash:getEffectiveId()==e:getId()
+			or slash:getSkillName()==e:objectName()
+			or not slash:isAvailable(self.player)
+			then table.removeOne(slashes,slash) end
+		end
+	end
 	if #slashes<1 then return end
 	self:sort(self.enemies,"hp")
 	for _,enemy in sgs.list(self.enemies)do
 		local n = 0
-		for d,slash in sgs.list(slashes)do
-			d = self:aiUseCard(slash)
-			if slash:isAvailable(self.player)
-			and d.card and d.to:contains(enemy)
-			and not (self:hasEightDiagramEffect(enemy) and not IgnoreArmor(self.player,enemy))
+		for _,slash in sgs.list(slashes)do
+			local d = self:aiUseCard(slash)
+			if d.card and d.to:contains(enemy)
+			and not(self:hasEightDiagramEffect(enemy))
 			then
 				n = n+1
 				if n>=enemy:getHp()
 				then
 					use.card = card
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end

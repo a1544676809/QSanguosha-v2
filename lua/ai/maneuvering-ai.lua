@@ -112,6 +112,7 @@ function SmartAI:useCardAnaleptic(card,use)
 		then return end
 		local n,cs = 0,{}
 		for _,c in ipairs(self:sortByDynamicUsePriority(self:getCards("Slash")))do
+			if(c:getSubcards():contains(card:getEffectiveId())) then continue end
 			self.player:addHistory("Slash",n)
 			local can = c:isAvailable(self.player)
 			self.player:addHistory("Slash",-n)
@@ -440,8 +441,8 @@ function SmartAI:useCardIronChain(card,use)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	InsertList(friendtargets,friendtargets2)
 	for _,friend in ipairs(friendtargets)do
-		if isCurrent(use.current_targets,friend) then continue end
-		if use.to and CanToCard(card,self.player,friend)
+		if isCurrent(use,friend) then continue end
+		if CanToCard(card,self.player,friend)
 		then
 			use.to:append(friend)
 			if use.to:length()>extraTarget
@@ -450,8 +451,8 @@ function SmartAI:useCardIronChain(card,use)
 	end
 	self:sort(self.enemies,"defense")
 	for _,enemy in ipairs(self.enemies)do
-		if isCurrent(use.current_targets,enemy) then continue end
-		if use.to and CanToCard(card,self.player,enemy) and self:objectiveLevel(enemy)>2
+		if isCurrent(use,enemy) then continue end
+		if CanToCard(card,self.player,enemy) and self:objectiveLevel(enemy)>2
 		and not(enemy:isChained() or self:needToLoseHp(enemy))
 		and self:isGoodTarget(enemy,self.enemies)
 		then
@@ -460,14 +461,14 @@ function SmartAI:useCardIronChain(card,use)
 			then return end
 		end
 	end
-	if not isCurrent(use.current_targets,self.player)
-	and use.to and use.to:length()>0 and not use.to:contains(self.player) and CanToCard(card,self.player,self.player)
+	if not isCurrent(use,self.player)
+	and use.to:length()>0 and not use.to:contains(self.player) and CanToCard(card,self.player,self.player)
 	and self:needToLoseHp(self.player) and not(self.player:isChained() or hasJueqingEffect(self.player))
 	and (self:getCard("NatureSlash") or self:getCard("FireAttack") and self.player:getHandcardNum()>2)
 	then use.to:append(self.player) if use.to:length()>extraTarget then return end end
 	for _,friend in ipairs(otherfriends)do
-		if isCurrent(use.current_targets,friend) then continue end
-		if use.to and not use.to:contains(friend)
+		if isCurrent(use,friend) then continue end
+		if not use.to:contains(friend)
 		and CanToCard(card,self.player,friend)
 		and self:hasHuangenEffect(friend)
 		then
@@ -476,7 +477,7 @@ function SmartAI:useCardIronChain(card,use)
 			then return end
 		end
 	end
-	if use.to and use.to:length()<2
+	if use.to:length()<2
 	then use.to = sgs.SPlayerList() end
 end
 
@@ -595,8 +596,8 @@ function SmartAI:useCardFireAttack(fire_attack,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,fire_attack)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,p in sgs.list(targets)do
-		if isCurrent(use.current_targets,p) then continue end
-		if use.to and CanToCard(fire_attack,self.player,p)
+		if isCurrent(use,p) then continue end
+		if CanToCard(fire_attack,self.player,p)
 		and self:ajustDamage(self.player,p,1,fire_attack)~=0
 		then
 			use.card = fire_attack

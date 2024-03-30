@@ -14,7 +14,7 @@ sgs.ai_skill_use_func["MobileMouZhihengCard"] = function(card,use,self)
 			if not isCard("Peach",zcard,self.player) and not isCard("ExNihilo",zcard,self.player) then
 				local shouldUse = true
 				if isCard("Slash",zcard,self.player) and not use_slash then
-					local dummy_use = { isDummy = true ,to = sgs.SPlayerList()}
+					local dummy_use = dummy()
 					self:useBasicCard(zcard,dummy_use)
 					if dummy_use.card then
 						if keep_slash then shouldUse = false end
@@ -33,12 +33,12 @@ sgs.ai_skill_use_func["MobileMouZhihengCard"] = function(card,use,self)
 					end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeTrick then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useTrickCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeEquip and not self.player:hasEquip(zcard) then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useEquipCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 					if keep_weapon and zcard:getEffectiveId()==keep_weapon:getEffectiveId() then shouldUse = false end
@@ -66,7 +66,7 @@ sgs.ai_skill_use_func["MobileMouZhihengCard"] = function(card,use,self)
 			if card:isKindOf("Slash") then
 				local will_use = false
 				if use_slash_num<=sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card) then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useBasicCard(card,dummy_use)
 					if dummy_use.card then
 						will_use = true
@@ -92,7 +92,7 @@ sgs.ai_skill_use_func["MobileMouZhihengCard"] = function(card,use,self)
 				or self:getSameEquip(card,self.player) or card:isKindOf("AmazingGrace") then
 				table.insert(unpreferedCards,card:getId())
 			elseif card:getTypeId()==sgs.Card_TypeTrick then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(card,dummy_use)
 				if not dummy_use.card then table.insert(unpreferedCards,card:getId()) end
 			end

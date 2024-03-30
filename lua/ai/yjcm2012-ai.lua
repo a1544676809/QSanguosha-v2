@@ -369,7 +369,7 @@ gongqi_skill.getTurnUseCard = function(self,inclusive)
 		self:sort(self.enemies,"defense")
 		for _,c in ipairs(handcards)do
 			if c:isKindOf("Snatch") or c:isKindOf("Dismantlement") then
-				local use = { isDummy = true }
+				local use = dummy()
 				self:useCardSnatch(c,use)
 				if use.card then return end
 			elseif isCard("Peach",c,self.player)
@@ -444,13 +444,13 @@ sgs.ai_skill_use_func.JiefanCard = function(card,use,self)
 
 	if target and max_value>=self.player:aliveCount()/2 then
 		use.card = card
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 		return
 	end
 
 	if self:isWeak() and p_count>0 then
 		use.card = card
-		if use.to then use.to:append(self.player) end
+		use.to:append(self.player)
 		return
 	end
 end
@@ -549,10 +549,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 		if not tg_enemy and most_enemy  and most_enemy:getHandcardNum()>least_friend:getHandcardNum() then tg_enemy = most_enemy end
 		if tg_enemy  then
 			use.card = card
-			if use.to then
-				use.to:append(tg_enemy)
-				use.to:append(least_friend)
-			end
+			use.to:append(tg_enemy)
+			use.to:append(least_friend)
 			if not use.isDummy then
 				sgs.updateIntention(self.player,tg_enemy,intention)
 				sgs.updateIntention(self.player,least_friend,-intention)
@@ -562,19 +560,15 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 
 		if most_enemy and most_enemy:getHandcardNum()>least_friend:getHandcardNum() then
 			use.card = card
-			if use.to then
-				use.to:append(most_enemy)
-				use.to:append(least_friend)
-			end
+			use.to:append(most_enemy)
+			use.to:append(least_friend)
 			if not use.isDummy then
 				sgs.updateIntention(self.player,most_enemy,intention)
 				sgs.updateIntention(self.player,least_friend,-intention)
 			end
 			return
 		end
-
 	end
-
 
 	self:sort(enemies,"defense")
 	if least_friend then
@@ -584,11 +578,9 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 
 			if (hand1>hand2) then
 				use.card=card
-				if use.to then
-					use.to:append(enemy)
-					use.to:append(least_friend)
-					return
-				end
+				use.to:append(enemy)
+				use.to:append(least_friend)
+				return
 			end
 		end
 	end
@@ -600,10 +592,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 	if #friends>=2 then
 		if need_kongcheng_friend and least_friend:isKongcheng() then
 			use.card = card
-			if use.to then
-				use.to:append(need_kongcheng_friend)
-				use.to:append(least_friend)
-			end
+			use.to:append(need_kongcheng_friend)
+			use.to:append(least_friend)
 			if not use.isDummy then
 				sgs.updateIntention(self.player,need_kongcheng_friend,-intention)
 				sgs.updateIntention(self.player,least_friend,-intention)
@@ -611,10 +601,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 			return
 		elseif most_friend:getHandcardNum()>=4 and most_friend:getHandcardNum()>least_friend:getHandcardNum() then
 			use.card = card
-			if use.to then
-				use.to:append(most_friend)
-				use.to:append(least_friend)
-			end
+			use.to:append(most_friend)
+			use.to:append(least_friend)
 			if not use.isDummy then sgs.updateIntention(self.player,least_friend,-intention) end
 			return
 		end
@@ -625,10 +613,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 		local tg_enemy = prior_enemy or most_enemy
 		if tg_enemy and not tg_enemy:isKongcheng() then
 			use.card = card
-			if use.to then
-				use.to:append(tg_enemy)
-				use.to:append(kongcheng_enemy)
-			end
+			use.to:append(tg_enemy)
+			use.to:append(kongcheng_enemy)
 			if not use.isDummy then
 				sgs.updateIntention(self.player,tg_enemy,intention)
 				sgs.updateIntention(self.player,kongcheng_enemy,intention)
@@ -636,10 +622,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 			return
 		elseif most_friend and most_friend:getHandcardNum()>=4 then -- Friend -> Enemy for KongCheng
 			use.card = card
-			if use.to then
-				use.to:append(most_friend)
-				use.to:append(kongcheng_enemy)
-			end
+			use.to:append(most_friend)
+			use.to:append(kongcheng_enemy)
 			if not use.isDummy then sgs.updateIntention(self.player,kongcheng_enemy,intention) end
 			return
 		end
@@ -647,10 +631,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 		local tg_enemy = prior_enemy or most_enemy
 		if tg_enemy and tg_enemy:getHandcardNum()>manjuan_enemy:getHandcardNum() then
 			use.card = card
-			if use.to then
-				use.to:append(tg_enemy)
-				use.to:append(manjuan_enemy)
-			end
+			use.to:append(tg_enemy)
+			use.to:append(manjuan_enemy)
 			if not use.isDummy then sgs.updateIntention(self.player,tg_enemy,intention) end
 			return
 		end
@@ -676,10 +658,8 @@ sgs.ai_skill_use_func.AnxuCard = function(card,use,self)
 		end
 		if tg_enemy and second_enemy then
 			use.card = card
-			if use.to then
-				use.to:append(tg_enemy)
-				use.to:append(second_enemy)
-			end
+			use.to:append(tg_enemy)
+			use.to:append(second_enemy)
 			if not use.isDummy then
 				sgs.updateIntention(self.player,tg_enemy,intention)
 				sgs.updateIntention(self.player,second_enemy,intention)
@@ -753,7 +733,7 @@ lihuo_skill.getTurnUseCard = function(self)
 	end
 
 	if not slash_card then return nil end
-	local dummy_use = { to = sgs.SPlayerList(),isDummy = true }
+	local dummy_use = dummy()
 	self:useCardFireSlash(slash_card,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		local use = sgs.CardUseStruct()
@@ -811,29 +791,23 @@ sgs.chunlao_keep_value = {
 }
 
 sgs.ai_skill_invoke.zhiyu = function(self,data)
-	local manjuan = hasManjuanEffect(self.player)
-	local damage = data:toDamage()
-	local cards = self.player:getCards("h")
-	cards = sgs.QList2Table(cards)
 	local first
-	local difcolor = 0
-	for _,card in ipairs(cards)  do
+	local color = 1
+	for _,card in sgs.qlist(self.player:getCards("h"))do
 		if not first then first = card end
-		if (first:isRed() and card:isBlack()) or (card:isRed() and first:isBlack()) then
-			difcolor = 1
+		if first:getColor()~=card:getColor() then
+			color = 2
 			break
 		end
 	end
-	if difcolor==0 and damage.from then
-		if self:isFriend(damage.from) and (not damage.from:isKongcheng() or manjuan) then
-			return false
-		elseif self:isEnemy(damage.from) then
-			if manjuan and self.player:isKongcheng() then return false end
-			if self:doDisCard(damage.from,"h") then return false end
-			return true
+	local damage = data:toDamage()
+	if color==1 and damage.from then
+		if self:isFriend(damage.from) then
+			return damage.from:isKongcheng()
 		end
 	end
-	if manjuan then return false end
+	if hasManjuanEffect(self.player)
+	then return false end
 	return true
 end
 
@@ -1007,7 +981,7 @@ sgs.ai_skill_use_func.QiceCard = function(card,use,self)
 			return
 		end
 	end
-	if use.to then use.to = self.qice_to end
+	use.to = self.qice_to
 end
 
 sgs.ai_use_priority.QiceCard = 3.5

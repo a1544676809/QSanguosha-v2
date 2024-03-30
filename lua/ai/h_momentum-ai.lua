@@ -55,7 +55,7 @@ sgs.ai_skill_use_func.CunsiCard = function(card,use,self)
 		return
 	else
 		use.card = card
-		if use.to then use.to:append(to) end
+		use.to:append(to)
 	end
 end
 
@@ -146,7 +146,7 @@ sgs.ai_skill_use_func.DuanxieCard = function(card,use,self)
 	for _,enemy in sgs.list(self.enemies)do
 		if not enemy:isChained() and enemy:isKongcheng() then
 			use.card = card
-			if use.to then use.to:append(enemy) end
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -154,7 +154,7 @@ sgs.ai_skill_use_func.DuanxieCard = function(card,use,self)
 	for _,enemy in sgs.list(self.enemies)do
 		if not enemy:isChained() then
 			use.card = card
-			if use.to then use.to:append(enemy) end
+			use.to:append(enemy)
 			return
 		end
 	end

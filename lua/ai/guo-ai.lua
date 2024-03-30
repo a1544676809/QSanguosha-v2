@@ -66,7 +66,7 @@ sgs.ai_skill_use_func.JinChoufaCard = function(card,use,self)
 		if p:isKongcheng() then continue end
 		if self:hasCrossbowEffect(p) then
 			use.card = card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -75,7 +75,7 @@ sgs.ai_skill_use_func.JinChoufaCard = function(card,use,self)
 	for _,p in sgs.list(self.enemies)do
 		if p:isKongcheng() or self:hasCrossbowEffect(p) then continue end
 		use.card = card
-		if use.to then use.to:append(p) end
+		use.to:append(p)
 		return
 	end
 end
@@ -130,7 +130,7 @@ sgs.ai_skill_use_func.JinYanxiCard = function(card,use,self)
 	if not target then return end
 	if target:getHandcardNum()>0 then
 		use.card = card
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 	end
 end
 
@@ -151,18 +151,14 @@ sgs.ai_skill_use_func.JinSanchenCard = function(card,use,self)
 	for _,p in sgs.list(self.friends)do
 		if not self:doDisCard(p,"h") and p:getMark("jinsanchen_target-Clear")==0 then
 			use.card = card
-			if use.to then
-				use.to:append(p)
-			end
+			use.to:append(p)
 			return
 		end
 	end
 	for _,p in sgs.list(self.friends)do
 		if p:getMark("jinsanchen_target-Clear")>0 then continue end
 		use.card = card
-		if use.to then
-			use.to:append(p)
-		end
+		use.to:append(p)
 		return
 	end
 end

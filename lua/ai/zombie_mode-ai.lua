@@ -49,7 +49,7 @@ if sgs.GetConfig("GameMode",""):match("zombie") then
 		for _,friend in ipairs(self.friends)do
 			if friend:isWounded() and self.player:distanceTo(friend)<=1 then
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end

@@ -493,11 +493,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->notifySkillInvoked(card_use.from, card_use.card->getSkillName());
             if (card_use.card->hasFlag("RemoveFromHistory")) {
                 room->setCardFlag(card_use.card, "-RemoveFromHistory");
-                if (card_use.m_addHistory) {
-                    card_use.m_addHistory = false;
-                    room->addPlayerHistory(card_use.from, card_use.card->getClassName(), -1);
-                    data.setValue(card_use);
-                }
+                card_use.m_addHistory = false;
+                data.setValue(card_use);
             }
 			if (player->hasFlag("CurrentPlayer")&&card_use.card->getSkillName()!="suijiyingbian"
 				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){

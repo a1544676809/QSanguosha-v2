@@ -21,7 +21,7 @@ end
 
 sgs.ai_skill_use_func["JinBolanSkillCard"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to:append(self.jinbolan_to) end
+	use.to:append(self.jinbolan_to)
 end
 
 sgs.ai_use_value.JinBolanSkillCard = 4.4
@@ -225,7 +225,7 @@ sgs.ai_skill_use_func["JinBingxinCard"] = function(card,use,self)
 	if self.jinbingxin_to
 	then
 		use.card = card
-		if use.to then use.to = self.jinbingxin_to end
+		use.to = self.jinbingxin_to
 	end
 end
 

@@ -122,59 +122,10 @@ public:
 
 
 
-class ZunweiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ZunweiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class BazhanCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE BazhanCard(QString bazhan = "bazhan");
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void BazhanEffect(ServerPlayer *from, ServerPlayer *to) const;
-    void onEffect(CardEffectStruct &effect) const;
-private:
-    QString bazhan;
-};
-
-class SecondBazhanCard : public BazhanCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE SecondBazhanCard();
-};
 
 
 
 
-class XingzuoCard : public SkillCard
-{
-    Q_OBJECT
 
-public:
-    Q_INVOKABLE XingzuoCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
-
-class MiaoxianCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE MiaoxianCard();
-    bool targetFixed() const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    const Card *validate(CardUseStruct &card_use) const;
-    const Card *validateInResponse(ServerPlayer *source) const;
-};
 
 #endif

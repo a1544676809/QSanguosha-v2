@@ -11,13 +11,13 @@ sgs.ai_skill_use_func["MobileMouDuanliangCard"] = function(card,use,self)
 		if ep:getHp()>=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end

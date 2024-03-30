@@ -57,7 +57,7 @@ end
 sgs.ai_skill_use_func.OLJijiangCard = function(card,use,self)
 	self:sort(self.enemies,"defenseSlash")
 	sgs.oljijiangtarget = {}
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	dummy_use.to = sgs.SPlayerList()
 	if self.player:hasFlag("slashTargetFix") then
 		for _,p in sgs.list(self.room:getOtherPlayers(self.player))do
@@ -72,7 +72,7 @@ sgs.ai_skill_use_func.OLJijiangCard = function(card,use,self)
 		use.card = card
 		for _,p in sgs.list(dummy_use.to)do
 			table.insert(sgs.oljijiangtarget,p)
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 		end
 	end
 end
@@ -396,9 +396,7 @@ sgs.ai_skill_use_func.OLHuangtianCard = function(card,use,self)
 	if #targets>0 then --黄天己方
 		use.card = card
 		self:sort(targets,"defense")
-		if use.to then
-			use.to:append(targets[1])
-		end
+		use.to:append(targets[1])
 	elseif self:getCardsNum("Slash","he")>=2 then --黄天对方
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasLordSkill("olhuangtian") and enemy:getMark("olhuangtian-PlayClear")<=0 then
@@ -428,9 +426,7 @@ sgs.ai_skill_use_func.OLHuangtianCard = function(card,use,self)
 						if self.player:canSlash(enemy,nil,false,0) then --可以发动天义或陷阵
 							use.card = card
 							enemy:setFlags("AI_HuangtianPindian")
-							if use.to then
-								use.to:append(enemy)
-							end
+							use.to:append(enemy)
 							break
 						end
 					end
@@ -595,10 +591,7 @@ end
 
 sgs.ai_skill_use_func.OLGuhuoCard=function(card,use,self)
 	use.card = card
-	if use.to
-	then
-    	use.to = self.guhuo_to
-	end
+   	use.to = self.guhuo_to
 end
 
 sgs.ai_use_priority.OLGuhuoCard = sgs.ai_use_priority.GuhuoCard
@@ -705,7 +698,7 @@ sgs.ai_skill_use_func.OLQimouCard = function(card,use,self)
 	local slash = self:getCard("Slash")
 	if not slash then self.room:addDistance(self.player,self.olqimou_lose) return end
 	
-	local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
+	local dummy_use = dummy()
 	if slash then self:useBasicCard(slash,dummy_use) end
 	self.room:addDistance(self.player,self.olqimou_lose)
 	if not dummy_use.card or dummy_use.to:isEmpty() then return end
@@ -735,27 +728,29 @@ sgs.ai_suit_priority.olhongyan = sgs.ai_suit_priority.hongyan
 sgs.ai_skill_invoke.olpiaoling = true
 
 sgs.ai_skill_playerchosen.olpiaoling = function(self,targets)
-	local id = self.player:getMark("olpiaoling")
-	local card = sgs.Sanguosha:getCard(id)
+	local card = self.player:getTag("olpiaoling"):toCard()
 	local cards = { card }
 	local c,friend = self:getCardNeedPlayer(cards,self.friends)
 	if friend then return friend end
 
 	self:sort(self.friends)
 	for _,friend in ipairs(self.friends)do
-		if self:isValuableCard(card,friend) and not hasManjuanEffect(friend) and not self:needKongcheng(friend,true) then return friend end
+		if self:isValuableCard(card,friend) and not hasManjuanEffect(friend) and not self:needKongcheng(friend,true)
+		then return friend end
 	end
 	for _,friend in ipairs(self.friends)do
-		if self:isWeak(friend) and not hasManjuanEffect(friend) and not self:needKongcheng(friend,true) then return friend end
+		if self:isWeak(friend) and not hasManjuanEffect(friend) and not self:needKongcheng(friend,true)
+		then return friend end
 	end
-	local trash = card:isKindOf("Disaster") or card:isKindOf("GodSalvation") or card:isKindOf("AmazingGrace")
-	if trash then
+	if card:isKindOf("Disaster") or card:isKindOf("GodSalvation") or card:isKindOf("AmazingGrace") then
 		for _,enemy in ipairs(self.enemies)do
-			if enemy:getPhase()>sgs.Player_Play and self:needKongcheng(enemy,true) and not hasManjuanEffect(enemy) then return enemy end
+			if enemy:getPhase()>sgs.Player_Play and self:needKongcheng(enemy,true) and not hasManjuanEffect(enemy)
+			then return enemy end
 		end
 	end
 	for _,friend in ipairs(self.friends)do
-		if not hasManjuanEffect(friend) and not self:needKongcheng(friend,true) then return friend end
+		if not hasManjuanEffect(friend) and not self:needKongcheng(friend,true)
+		then return friend end
 	end
 end
 
@@ -857,7 +852,7 @@ olhuoji_skill.getTurnUseCard=function(self)
 		if acard:isRed() and not acard:isKindOf("Peach") and (self:getDynamicUsePriority(acard)<sgs.ai_use_value.FireAttack or self:getOverflow()>0) then
 			if acard:isKindOf("Slash") and self:getCardsNum("Slash")==1 then
 				local keep
-				local dummy_use = { isDummy = true ,to = sgs.SPlayerList() }
+				local dummy_use = dummy()
 				self:useBasicCard(acard,dummy_use)
 				if dummy_use.card and dummy_use.to and dummy_use.to:length()>0 then
 					for _,p in sgs.list(dummy_use.to)do
@@ -917,7 +912,7 @@ ollianhuan_skill.getTurnUseCard = function(self)
 	self:sortByUseValue(cards,true)
 	local slash = self:getCard("FireSlash") or self:getCard("ThunderSlash") or self:getCard("Slash")
 	if slash then
-		local dummy_use = { isDummy = true }
+		local dummy_use = dummy()
 		self:useBasicCard(slash,dummy_use)
 		if not dummy_use.card then slash = nil end
 	end
@@ -925,12 +920,12 @@ ollianhuan_skill.getTurnUseCard = function(self)
 		if acard:getSuit()==sgs.Card_Club then
 			local shouldUse = true
 			if self:getUseValue(acard)>sgs.ai_use_value.IronChain and acard:getTypeId()==sgs.Card_TypeTrick then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(acard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
 			if acard:getTypeId()==sgs.Card_TypeEquip then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useEquipCard(acard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
@@ -988,7 +983,7 @@ sgs.ai_skill_use["@@secondolhanzhan"] = function(self,prompt,method)
 		id = tonumber(id)
 		local card = sgs.Sanguosha:getCard(id)
 		if not self.player:canUse(card) then continue end
-		local dummyuse = { isDummy = true,to = sgs.SPlayerList() }
+		local dummyuse = dummy()
 		self:useCardByClassName(card,dummyuse)
 		if not dummyuse.to:isEmpty() then
 			return "@SecondOLHanzhanCard="..id
@@ -1164,7 +1159,7 @@ sgs.ai_skill_use_func.OLZhibaCard = function(card,use,self)
 
 		if zhiba_str then
 			use.card = sgs.Card_Parse(zhiba_str)
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -1258,7 +1253,7 @@ sgs.ai_skill_use_func.OLZhibaPindianCard = function(card,use,self)
 
 		if zhiba_str then
 			use.card = sgs.Card_Parse(zhiba_str)
-			if use.to then use.to:append(lord) end
+			use.to:append(lord)
 			return
 		end
 	end
@@ -1367,7 +1362,7 @@ end
 
 sgs.ai_skill_use_func["OLChangbiaoCard"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.olcb_to end
+	use.to = self.olcb_to
 end
 
 sgs.ai_use_value.OLChangbiaoCard = 9.4
@@ -1387,7 +1382,7 @@ sgs.ai_skill_use_func["OLTiaoxinCard"] = function(card,use,self)
 			or self.player:getHandcardNum()>ep:getHandcardNum()
 			then
 				use.card = card
-				if use.to then use.to:append(ep) end
+				use.to:append(ep)
 				return
 			end
 		end
@@ -1748,7 +1743,7 @@ sgs.ai_skill_use_func["OLQiangxiCard"] = function(card,use,self)
 		and (self.player:getHp()>1 or self:getCardsNum("Peach")+self:getCardsNum("Analeptic")>0 or card:subcardsLength()>0)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1757,7 +1752,7 @@ sgs.ai_skill_use_func["OLQiangxiCard"] = function(card,use,self)
 		and ep:getMark("olqiangxiTarget-Clear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1766,7 +1761,7 @@ sgs.ai_skill_use_func["OLQiangxiCard"] = function(card,use,self)
 		and ep:getMark("olqiangxiTarget-Clear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end

@@ -86,14 +86,14 @@ end
 
 sgs.ai_skill_invoke.bossqushou = function(self,data)
 	local sa = dummyCard("savage_assault")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useTrickCard(sa,dummy_use)
 	return (dummy_use.card~=nil)
 end
 
 sgs.ai_skill_invoke.bossmojian = function(self,data)
 	local aa = dummyCard("archery_attack")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useTrickCard(aa,dummy_use)
 	return (dummy_use.card~=nil)
 end
@@ -126,9 +126,7 @@ sgs.ai_skill_use_func.KuangxiCard = function(card, use, self)
 		if self:objectiveLevel(enemy) > 3 and not self:cantbeHurt(enemy) and self:damageIsEffective(enemy) then
 			if self.player:getHp() >= enemy:getHp() and (self.player:getHp() > 1 or can_invoke) then
 				use.card = sgs.Card_Parse("@KuangxiCard=.")
-				if use.to then
-					use.to:append(enemy)
-				end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -154,12 +152,10 @@ function SmartAI:useCardGodNihilo(card, use)
 		local xiahou = self.room:findPlayerBySkillName("yanyu")
 		if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2") > 0 then return end
 		use.card = card
-		if use.to then
-			use.to:append(self.player)
-			for _,p in sgs.list(self.friends_noself)do
-				if CanToCard(card,self.player,p,use.to)
-				then use.to:append(p) end
-			end
+		use.to:append(self.player)
+		for _,p in sgs.list(self.friends_noself)do
+			if CanToCard(card,self.player,p,use.to)
+			then use.to:append(p) end
 		end
 	end
 end
@@ -319,13 +315,13 @@ end
 function SmartAI:useCardGodSpeel(card,use)
 	self:sort(self.enemies,"skill",false)
 	for _,ep in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,ep) then continue end
+		if isCurrent(use,ep) then continue end
 		if #ep:getTag("god_speelSkills"):toStringList()<1
 		and ep:getVisibleSkillList():length()>0
 	   	and CanToCard(card,self.player,ep,use.to)
 		then
 	    	use.card = card
-	    	if use.to then use.to:append(ep) end
+	    	use.to:append(ep)
 		end
 	end
 end

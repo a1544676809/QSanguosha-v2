@@ -47,14 +47,6 @@ public:
 
 
 
-class SpKuizhuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SpKuizhuCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
 
 
 class WaishiCard : public SkillCard
@@ -74,15 +66,6 @@ public:
 
 
 
-class TenyearNewShichouCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearNewShichouCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets) const;
-};
 
 
 class NewxuehenCard : public SkillCard
@@ -98,16 +81,6 @@ public:
 
 
 
-class SpMouzhuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SpMouzhuCard();
-    bool targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 
 class XuezhaoCard : public SkillCard

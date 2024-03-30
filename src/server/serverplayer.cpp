@@ -1633,7 +1633,7 @@ void ServerPlayer::obtainJudgeArea()
 
 ServerPlayer *ServerPlayer::getSaver() const
 {
-    QStringList list = property("My_Dying_Saver").toStringList();
+    QStringList list = property("MyDyingSaver").toStringList();
     if (list.isEmpty()) return NULL;
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
         if (p->objectName() == list.first())

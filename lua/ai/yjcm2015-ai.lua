@@ -1,5 +1,5 @@
 sgs.ai_skill_playerchosen.huituo = function(self,targets)
-    self:sort(self.friends,"defense")
+    self:sort(self.friends)
     return self.friends[1]
 end
 
@@ -120,10 +120,7 @@ sgs.ai_skill_invoke["taoxi"] = function(self,data)
             if type(callback)=="function" then
                 local skillcard = callback(self)
                 if skillcard then
-                    local dummy_use = {
-                        isDummy = true,
-                        to = sgs.SPlayerList(),
-                    }
+                    local dummy_use = dummy()
                     self:useSkillCard(skillcard,dummy_use)
                     if dummy_use.card then
                         for _,p in sgs.qlist(dummy_use.to)do
@@ -141,10 +138,7 @@ sgs.ai_skill_invoke["taoxi"] = function(self,data)
             if type(callback)=="function" then
                 local skillcard = callback(self)
                 if skillcard then
-                    local dummy_use = {
-                        isDummy = true,
-                        to = sgs.SPlayerList(),
-                    }
+                    local dummy_use = dummy()
                     self:useSkillCard(skillcard,dummy_use)
                     if dummy_use.card then
                         for _,p in sgs.qlist(dummy_use.to)do
@@ -426,9 +420,7 @@ sgs.ai_skill_use_func["HuaiyiCard"] = function(card,use,self)
     local handcards = self.player:getHandcards()
     local reds,blacks = {},{}
     for _,c in sgs.qlist(handcards)do
-        local dummy_use = {
-            isDummy = true,
-        }
+        local dummy_use = dummy()
         if c:isKindOf("BasicCard") then
             self:useBasicCard(c,dummy_use)
         elseif c:isKindOf("EquipCard") then
@@ -514,7 +506,7 @@ sgs.ai_skill_invoke.jigong = function(self)
             x = dummyCard("SavageAssault")
         else continue end
 
-        local du = { isDummy = true }
+        local du = dummy()
         self:useTrickCard(x,du)
         if (du.card) then return true end
     end
@@ -580,7 +572,7 @@ sgs.ai_use_revises.zhanjue = function(self,card,use)
 	if card:getSkillName()=="zhanjue"
 	then
 		for _,ep in sgs.list(self.enemies)do
-			if use.to and CanToCard(card,self.player,ep,use.to)
+			if CanToCard(card,self.player,ep,use.to)
 			and getCardsNum("Slash",ep,self.player)<1
 			then
 				use.card = card
@@ -619,8 +611,7 @@ sgs.ai_skill_use_func["QinwangCard"] = function(card,use,self)
    	local poi = dummyCard()
    	local dummy = self:aiUseCard(poi)
 	if dummy.card then use.card = card end
-	if use.to and dummy.to
-	then use.to = dummy.to end
+	if dummy.to then use.to = dummy.to end
 end
 
 sgs.ai_use_value.QinwangCard = 4
@@ -655,7 +646,7 @@ sgs.ai_use_revises.olzhanjue = function(self,card,use)
 	if card:getSkillName()=="olzhanjue"
 	then
 		for _,ep in sgs.list(self.enemies)do
-			if use.to and CanToCard(card,self.player,ep,use.to)
+			if CanToCard(card,self.player,ep,use.to)
 			and getCardsNum("Slash",ep,self.player)<1
 			then
 				use.card = card
@@ -729,7 +720,7 @@ end
 
 sgs.ai_skill_use_func["ZhenshanCard"] = function(card,use,self)
 	use.card = card
-   	if use.to then use.to = self.zhenshan_to end
+   	use.to = self.zhenshan_to
 end
 
 sgs.ai_use_value.ZhenshanCard = 2.4
@@ -879,27 +870,10 @@ end
 
 sgs.ai_use_priority.YjYanyuCard = sgs.ai_use_priority.Slash-0.01
 
-function getKnownHandcards(player,target)
-    local handcards = target:getHandcards()
-    
-    if player:objectName()==target:objectName() then
-        return sgs.QList2Table(handcards),{}
-    end
-    
-    local dongchaee = global_room:getTag("Dongchaee"):toString() or ""
-    if dongchaee==target:objectName() then
-        local dongchaer = global_room:getTag("Dongchaer"):toString() or ""
-        if dongchaer==player:objectName() then
-            return sgs.QList2Table(handcards),{}
-        end
-    end
-    
-    local knowns,unknowns = {},{}
-    local flag = string.format("visible_%s_%s",player:objectName(),target:objectName())
-    for _,card in sgs.qlist(handcards)do
-        if card:hasFlag("visible") or card:hasFlag(flag) then
-            table.insert(knowns,card)
-        else
+function getKnownHandcards(player,target)    
+    local knowns,unknowns = getKnownCards(target,player),{}
+    for _,card in sgs.qlist(target:getHandcards())do
+        if not table.contains(knowns,card) then
             table.insert(unknowns,card)
         end
     end
@@ -1118,9 +1092,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
             local card_str = "@WurongCard="..use_cards[1]:getEffectiveId()
             local acard = sgs.Card_Parse(card_str)
             use.card = acard
-            if use.to then
-                use.to:append(target)
-            end
+            use.to:append(target)
         end
     end
 end
@@ -1181,7 +1153,7 @@ sgs.ai_skill_use_func.HuomoCard = function(card,use,self)
    if self.huomo_to
 	then
 		use.card = card
-		if use.to then use.to = self.huomo_to end
+		use.to = self.huomo_to
     end
 end
 
@@ -1342,7 +1314,7 @@ sgs.ai_skill_use_func.OLzhaofuCard = function(card,use,self)
 	
 	for i = 1,2 do
 		if #targets<i then break end
-		if use.to then use.to:append(targets[i]) end
+		use.to:append(targets[i])
 	end
 end
 

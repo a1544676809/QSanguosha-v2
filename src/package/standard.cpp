@@ -182,38 +182,35 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
             card_use.to << p;
     }
 	foreach (const Skill * skill, skill_players.keys()) {
-		QList<ServerPlayer*> sp = skill_players.value(skill);
-		if (sp.isEmpty()) continue;
 		LogMessage log;
+		log.to = skill_players.value(skill);
+		if (log.to.isEmpty()) continue;
 		log.type = "#SkillAvoidFrom";
-		log.from = sp[0];
-		log.to = sp;
+		log.from = log.to.first();
 		log.arg = skill->objectName();
 		log.arg2 = objectName();
 		room->broadcastSkillInvoke(log.arg);
-		if (sp.length()==1){
-			if (sp[0]->hasSkill(log.arg)){
+		if (log.to.length()==1){
+			if (log.from->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
-				room->sendLog(log);
-                room->notifySkillInvoked(sp[0], log.arg);
+                room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
 					log.from = p;
-					room->sendLog(log);
 					room->notifySkillInvoked(p, log.arg);
 				}else{
 					log.type = "#SkillAvoid";
-					room->sendLog(log);
 				}
 			}
+			room->sendLog(log);
 		}else{
 			log.from = room->findPlayerBySkillName(log.arg);
 			if (log.from){
 				room->sendLog(log);
 				room->notifySkillInvoked(log.from, log.arg);
 			}else{
-				foreach (ServerPlayer *t, sp) {
+				foreach (ServerPlayer *t, log.to) {
 					log.from = t;
 					log.type = "#SkillAvoid";
 					room->sendLog(log);
@@ -270,31 +267,28 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
             card_use.to << p;
     }
 	foreach (const Skill *skill, skill_players.keys()) {
-		QList<ServerPlayer*> sp = skill_players.value(skill);
-		if (sp.isEmpty()) continue;
 		LogMessage log;
+		log.to = skill_players.value(skill);
+		if (log.to.isEmpty()) continue;
 		log.type = "#SkillAvoidFrom";
-		log.from = sp[0];
-		log.to = sp;
+		log.from = log.to.first();
 		log.arg = skill->objectName();
 		log.arg2 = objectName();
 		room->broadcastSkillInvoke(log.arg);
-		if (sp.length()==1){
-			if (sp[0]->hasSkill(log.arg)){
+		if (log.to.length()==1){
+			if (log.from->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
-				room->sendLog(log);
-                room->notifySkillInvoked(sp[0], log.arg);
+                room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
 					log.from = p;
-					room->sendLog(log);
 					room->notifySkillInvoked(p, log.arg);
 				}else{
 					log.type = "#SkillAvoid";
-					room->sendLog(log);
 				}
 			}
+			room->sendLog(log);
 		}else{
 			ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 			if (p){
@@ -302,7 +296,7 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 				room->sendLog(log);
 				room->notifySkillInvoked(p, log.arg);
 			}else{
-				foreach (ServerPlayer *t, sp) {
+				foreach (ServerPlayer *t, log.to) {
 					log.from = t;
 					log.type = "#SkillAvoid";
 					room->sendLog(log);

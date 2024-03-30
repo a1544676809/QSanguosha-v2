@@ -176,9 +176,10 @@ sgs.ai_skill_cardask["@mtguqu-discard1"] = function(self,data,pattern,prompt)
     local d = dummyCard()
 	d:setSkillName("_mtguqu")
 	local cs = {}
-	for can,c in sgs.list(self:sortByKeepValue(self.player:getCards("he")))do
+	for _,c in sgs.list(self:sortByKeepValue(self.player:getCards("he")))do
 		if table.contains(record,c:getSuitString())
 		then
+			local can = true
 			for _,d in sgs.list(cs)do
 				if d:getSuit()==c:getSuit()
 				then can = false break end
@@ -190,7 +191,7 @@ sgs.ai_skill_cardask["@mtguqu-discard1"] = function(self,data,pattern,prompt)
 			end
 		end
 	end
-    if #cs<3 then return d:toString() end
+    if #cs<3 and #record==#cs then return d:toString() end
 	return "."
 end
 
@@ -204,7 +205,6 @@ sgs.ai_skill_use_func["MTGuzhaoCard"] = function(card,use,self)
 	self:sort(self.enemies,"hp")
 	for _,p in sgs.list(self.enemies)do
 		if self.player:canPindian(p)
-		and use.to
 		then
 			if use.to:length()<1
 			then

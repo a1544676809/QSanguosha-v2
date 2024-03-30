@@ -101,7 +101,7 @@ end
 
 function table.copyFrom(list)
 	local l = {}
-	for _,e in ipairs(list)do
+	for _,e in sgs.list(list)do
 		table.insert(l,e)
 	end
 	return l

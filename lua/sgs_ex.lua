@@ -393,11 +393,10 @@ function isAvailable_AOE(self,player)
 end
 
 function onUse_AOE(self,room,card_use,tos)
-	tos = tos or room:getOtherPlayers(card_use.from)
 	card_use.to = sgs.SPlayerList()
 	local pt = {}
-	for skill,to in sgs.qlist(tos)do
-		skill = room:isProhibited(card_use.from,to,self)
+	for _,to in sgs.qlist(tos or room:getOtherPlayers(card_use.from))do
+		local skill = room:isProhibited(card_use.from,to,self)
 		if skill
 		then
 			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
@@ -405,26 +404,25 @@ function onUse_AOE(self,room,card_use,tos)
 			pt[skill:objectName()]:append(to)
 		else card_use.to:append(to) end
 	end
-	for s,ts in pairs(pt)do
-		local owner = room:findPlayerBySkillName(s)
-		local logm = sgs.LogMessage()
-		logm.arg = s
-		logm.arg2 = self:objectName()
-		logm.type = "#SkillAvoidFrom"
-		logm.from = owner
-		logm.to = ts
-		room:broadcastSkillInvoke(s)
-		if owner
+	for skill,tos in pairs(pt)do
+		local log = sgs.LogMessage()
+		log.type = "#SkillAvoidFrom"
+		log.from = room:findPlayerBySkillName(skill)
+		log.to = tos
+		log.arg = skill
+		log.arg2 = self:objectName()
+		room:broadcastSkillInvoke(skill)
+		if log.from
 		then
-			if ts:contains(owner) and ts:length()<2
-			then logm.type = "#SkillAvoid" end
-			room:notifySkillInvoked(owner,s)
-			room:sendLog(logm)
+			if tos:contains(log.from) and tos:length()<2
+			then log.type = "#SkillAvoid" end
+			room:notifySkillInvoked(log.from,skill)
+			room:sendLog(log)
 		else
-			logm.type = "#SkillAvoid"
-			for _,t in sgs.qlist(ts)do
-				logm.from = t
-				room:sendLog(logm)
+			log.type = "#SkillAvoid"
+			for _,to in sgs.qlist(tos)do
+				log.from = to
+				room:sendLog(log)
 			end
 		end
 	end
@@ -441,11 +439,10 @@ function isAvailable_GlobalEffect(self,player)
 end
 
 function onUse_GlobalEffect(self,room,card_use,tos)
-	tos = tos or room:getAllPlayers()
 	card_use.to = sgs.SPlayerList()
 	local pto = {}
-	for skill,to in sgs.qlist(tos)do
-		skill = room:isProhibited(card_use.from,to,self)
+	for _,to in sgs.qlist(tos or room:getAllPlayers())do
+		local skill = room:isProhibited(card_use.from,to,self)
 		if skill
 		then
 			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
@@ -453,26 +450,25 @@ function onUse_GlobalEffect(self,room,card_use,tos)
 			pto[skill:objectName()]:append(to)
 		else card_use.to:append(to) end
 	end
-	for s,ts in pairs(pto)do
-		local owner = room:findPlayerBySkillName(s)
-		local logm = sgs.LogMessage()
-		logm.arg = s
-		logm.arg2 = self:objectName()
-		logm.type = "#SkillAvoidFrom"
-		logm.from = owner
-		logm.to = ts
-		room:broadcastSkillInvoke(s)
-		if owner
+	for skill,tos in pairs(pto)do
+		local log = sgs.LogMessage()
+		log.type = "#SkillAvoidFrom"
+		log.from = room:findPlayerBySkillName(skill)
+		log.to = tos
+		log.arg = skill
+		log.arg2 = self:objectName()
+		room:broadcastSkillInvoke(skill)
+		if log.from
 		then
-			if ts:contains(owner) and ts:length()<2
-			then logm.type = "#SkillAvoid" end
-			room:notifySkillInvoked(owner,s)
-			room:sendLog(logm)
+			if tos:contains(log.from) and tos:length()<2
+			then log.type = "#SkillAvoid" end
+			room:notifySkillInvoked(log.from,skill)
+			room:sendLog(log)
 		else
-			logm.type = "#SkillAvoid"
-			for _,t in sgs.qlist(ts)do
-				logm.from = t
-				room:sendLog(logm)
+			log.type = "#SkillAvoid"
+			for _,to in sgs.qlist(tos)do
+				log.from = to
+				room:sendLog(log)
 			end
 		end
 	end
@@ -486,12 +482,12 @@ function onUse_DelayedTrick(self,room,card_use)
 	thread:trigger(sgs.PreCardUsed,room,card_use.from,data)
 	card_use = data:toCardUse()
 	
-	local logm = sgs.LogMessage()
-	logm.from = card_use.from
-	logm.to = card_use.to
-	logm.type = "#UseCard"
-	logm.card_str = self:toString()
-	room:sendLog(logm)
+	local log = sgs.LogMessage()
+	log.from = card_use.from
+	log.to = card_use.to
+	log.type = "#UseCard"
+	log.card_str = self:toString()
+	room:sendLog(log)
 	
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,card_use.from:objectName(),card_use.to:first():objectName(),self:getSkillName(),"")
 	reason.m_extraData:setValue(card_use.card)
@@ -500,6 +496,10 @@ function onUse_DelayedTrick(self,room,card_use)
 	room:moveCardTo(self,nil,sgs.Player_PlaceTable,reason,true)
 	
 	thread:trigger(sgs.CardUsed,room,card_use.from,data)
+	if room:CardInTable(self)
+	then
+		room:moveCardTo(self,nil,sgs.Player_DiscardPile,reason,true)
+	end
 	card_use = data:toCardUse()
 	thread:trigger(sgs.CardFinished,room,card_use.from,data)
 end
@@ -507,6 +507,8 @@ end
 function use_DelayedTrick(self,room,source,targets)
 	if not room:CardInTable(self) then return end
 	local use = room:getTag("cardUseStruct"..self:toString()):toCardUse()
+	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),self:getSkillName(),"")
+	reason.m_extraData:setValue(self:getRealCard())
 	for _,p in ipairs(targets)do
 		if table.contains(use.nullified_list,"_ALL_TARGETS")
 		or table.contains(use.nullified_list,p:objectName())
@@ -514,19 +516,16 @@ function use_DelayedTrick(self,room,source,targets)
 		elseif p:hasJudgeArea()
 		then
 			local wrapped = sgs.Sanguosha:getWrappedCard(self:getEffectiveId())
-			if self:isVirtualCard() then
+			if self:isVirtualCard(true) then
 				wrapped:takeOver(sgs.Sanguosha:cloneCard(self))
 				room:broadcastUpdateCard(room:getPlayers(), wrapped:getId(), wrapped)
 			end
-			local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),p:objectName(),self:getSkillName(),"")
-			reason.m_extraData:setValue(self:getRealCard())
-			reason.m_useStruct = sgs.CardUseStruct(self,source,use.to)
+			reason.m_targetId = p:objectName()
+			reason.m_useStruct = sgs.CardUseStruct(wrapped,source,use.to)
 			room:moveCardTo(wrapped,p,sgs.Player_PlaceDelayedTrick,reason,true)
 			return
 		end
 	end
-	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),self:getSkillName(),"")
-	reason.m_extraData:setValue(self:getRealCard())
 	reason.m_useStruct = sgs.CardUseStruct(self,source,use.to)
 	room:moveCardTo(self,nil,sgs.Player_DiscardPile,reason,true)
 end
@@ -534,49 +533,56 @@ end
 function onNullified_DelayedTrick_movable(self,source,tos)
 	local room = source:getRoom()
 	tos = tos or room:getOtherPlayers(source)
+	if not tos:contains(source) then tos:append(source) end
 	for _,to in sgs.qlist(tos)do
 		if to:containsTrick(self:objectName()) then continue end
-		local logm = sgs.LogMessage()
+		local log = sgs.LogMessage()
 		if not to:hasJudgeArea() then
-			logm.type = "#NoJudgeAreaAvoid"
-			logm.from = to
-			logm.arg = self:objectName()
-			room:sendLog(logm)
+			log.type = "#NoJudgeAreaAvoid"
+			log.from = to
+			log.arg = self:objectName()
+			room:sendLog(log)
 			continue
 		end
 		local skill = room:isProhibited(source,to,self)
 		if skill
 		then
 			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
-			logm.arg = skill:objectName()
-			logm.arg2 = self:objectName()
-			logm.type = "#SkillAvoidFrom"
+			log.arg = skill:objectName()
+			log.arg2 = self:objectName()
+			log.type = "#SkillAvoidFrom"
 			if to:hasSkill(skill)
 			then
-				logm.type = "#SkillAvoid"
-				logm.from = to
-				room:sendLog(logm)
-				room:broadcastSkillInvoke(logm.arg)
-				room:notifySkillInvoked(to,logm.arg)
+				log.type = "#SkillAvoid"
+				log.from = to
+				room:sendLog(log)
+				room:broadcastSkillInvoke(log.arg)
+				room:notifySkillInvoked(to,log.arg)
 			else
 				for _,owner in sgs.list(room:getAllPlayers())do
 					if owner:hasSkill(skill)
 					then
-						logm.from = owner
-						logm.to:append(to)
-						room:sendLog(logm)
-						room:broadcastSkillInvoke(logm.arg)
-						room:notifySkillInvoked(owner,logm.arg)
+						log.from = owner
+						log.to:append(to)
+						room:sendLog(log)
+						room:broadcastSkillInvoke(log.arg)
+						room:notifySkillInvoked(owner,log.arg)
 						break
 					end
 				end
 			end
 			continue
-		end
+		end--[[
+		local wrapped = sgs.Sanguosha:getWrappedCard(self:getEffectiveId())
+		if self:isVirtualCard(true) then
+			wrapped:takeOver(sgs.Sanguosha:cloneCard(self))
+			room:broadcastUpdateCard(room:getPlayers(), wrapped:getId(), wrapped)
+		end--]]
 		local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_TRANSFER,source:objectName(),to:objectName(),self:getSkillName(),"")
 		reason.m_extraData:setValue(self:getRealCard())
 		reason.m_useStruct = sgs.CardUseStruct(self,nil,to)
-		room:moveCardTo(self,to,sgs.Player_PlaceDelayedTrick,reason,true)
+		room:moveCardTo(self,source,to,sgs.Player_PlaceDelayedTrick,reason,true)
+		if to == source then break end
 		local data = sgs.QVariant()
 		data:setValue(reason.m_useStruct)
 		local thread = room:getThread()
@@ -594,6 +600,7 @@ end
 
 function onNullified_DelayedTrick_unmovable(self,target)
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_NATURAL_ENTER,target:objectName())
+	reason.m_extraData:setValue(self:getRealCard())
 	target:getRoom():throwCard(self,reason,nil)
 end
 
@@ -640,27 +647,24 @@ function sgs.CreateTrickCard(spec)
 	if type(spec.subclass)=="number" then card:setSubClass(spec.subclass)
 	else card:setSubClass(sgs.LuaTrickCard_TypeNormal) end
 	
-	if spec.subclass
+	if spec.subclass==sgs.LuaTrickCard_TypeDelayedTrick
 	then
-		if spec.subclass==sgs.LuaTrickCard_TypeDelayedTrick
-		then
---			if not spec.about_to_use then spec.about_to_use = onUse_DelayedTrick end
-			if not spec.on_use then spec.on_use = use_DelayedTrick end
-			if not spec.on_nullified then
-				if spec.movable then spec.on_nullified = onNullified_DelayedTrick_movable
-				else spec.on_nullified = onNullified_DelayedTrick_unmovable end
-			end
-		elseif spec.subclass==sgs.LuaTrickCard_TypeAOE
-		then
-			if not spec.available then spec.available = isAvailable_AOE end
-			if not spec.about_to_use then spec.about_to_use = onUse_AOE end
-			if not spec.target_fixed then card:setTargetFixed(true) end
-		elseif spec.subclass==sgs.LuaTrickCard_TypeGlobalEffect
-		then
-			if not spec.available then spec.available = isAvailable_GlobalEffect end
-			if not spec.about_to_use then spec.about_to_use = onUse_GlobalEffect end
-			if not spec.target_fixed then card:setTargetFixed(true) end
+--		if not spec.about_to_use then spec.about_to_use = onUse_DelayedTrick end
+		if not spec.on_use then spec.on_use = use_DelayedTrick end
+		if not spec.on_nullified then
+			if spec.movable then spec.on_nullified = onNullified_DelayedTrick_movable
+			else spec.on_nullified = onNullified_DelayedTrick_unmovable end
 		end
+	elseif spec.subclass==sgs.LuaTrickCard_TypeAOE
+	then
+		if not spec.available then spec.available = isAvailable_AOE end
+		if not spec.about_to_use then spec.about_to_use = onUse_AOE end
+		if not spec.target_fixed then card:setTargetFixed(true) end
+	elseif spec.subclass==sgs.LuaTrickCard_TypeGlobalEffect
+	then
+		if not spec.available then spec.available = isAvailable_GlobalEffect end
+		if not spec.about_to_use then spec.about_to_use = onUse_GlobalEffect end
+		if not spec.target_fixed then card:setTargetFixed(true) end
 	end
 	
 	if type(spec.filter)=="function" then

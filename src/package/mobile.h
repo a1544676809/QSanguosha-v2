@@ -176,11 +176,11 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class FuhaiCard : public SkillCard
+class MobileFuhaiCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE FuhaiCard();
+    Q_INVOKABLE MobileFuhaiCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 

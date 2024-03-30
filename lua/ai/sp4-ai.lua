@@ -4,8 +4,8 @@ function SmartAI:useCardMeirenji(card,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,ep in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,ep) then continue end
-		if use.to and CanToCard(card,self.player,ep)
+		if isCurrent(use,ep) then continue end
+		if CanToCard(card,self.player,ep)
 		then
 	    	use.card = card
 			use.to:append(ep)
@@ -24,8 +24,8 @@ function SmartAI:useCardXiaolicangdao(card,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,ep in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,ep) then continue end
-		if use.to and CanToCard(card,self.player,ep)
+		if isCurrent(use,ep) then continue end
+		if CanToCard(card,self.player,ep)
 		and self:isGoodTarget(ep,self.enemies,card)
 		and ep:getHp()<2
 		then
@@ -36,8 +36,8 @@ function SmartAI:useCardXiaolicangdao(card,use)
 		end
 	end
 	for _,ep in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,ep) then continue end
-		if use.to and CanToCard(card,self.player,ep)
+		if isCurrent(use,ep) then continue end
+		if CanToCard(card,self.player,ep)
 		and self:isGoodTarget(ep,self.enemies,card)
 		then
 	    	use.card = card
@@ -47,8 +47,8 @@ function SmartAI:useCardXiaolicangdao(card,use)
 		end
 	end
 	for _,ep in sgs.list(self.friends_noself)do
-		if isCurrent(use.current_targets,ep) then continue end
-		if use.to and CanToCard(card,self.player,ep)
+		if isCurrent(use,ep) then continue end
+		if CanToCard(card,self.player,ep)
 		and self:ajustDamage(self.player,ep,1,card)~=0
 		and ep:getHp()>1 and ep:getLostHp()>1
 		then
@@ -142,14 +142,14 @@ sgs.ai_skill_use_func["TenyearLianjiCard"] = function(card,use,self)
 	self:sort(self.enemies,"hp",true)
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 	for _,ep in sgs.list(self.friends_noself)do
 		if ep:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -170,14 +170,14 @@ sgs.ai_skill_use_func["OLLianjiCard"] = function(card,use,self)
 	self:sort(self.enemies,"hp",true)
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 	for _,ep in sgs.list(self.friends_noself)do
 		if ep:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -226,11 +226,8 @@ sgs.ai_skill_use_func["MobileLianjiCard"] = function(card,use,self)
 		then
 			for _,ep in sgs.list(self.enemies)do
 				use.card = card
-				if use.to
-				then
-					use.to:append(fp)
-					use.to:append(ep)
-				end
+				use.to:append(fp)
+				use.to:append(ep)
 				return
 			end
 		end
@@ -288,7 +285,7 @@ sgs.ai_skill_use_func["GuanxuCard"] = function(card,use,self)
 		if ep:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -297,7 +294,7 @@ sgs.ai_skill_use_func["GuanxuCard"] = function(card,use,self)
 		and ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			self.guanxu_friends = true
 			return
 		end
@@ -306,7 +303,7 @@ sgs.ai_skill_use_func["GuanxuCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -499,7 +496,7 @@ sgs.ai_skill_use_func["TenyearJiezhenCard"] = function(card,use,self)
 		if JiezhenSkill(ep)>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -508,7 +505,7 @@ sgs.ai_skill_use_func["TenyearJiezhenCard"] = function(card,use,self)
 		and not self:isFriend(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -581,7 +578,7 @@ sgs.ai_skill_use_func["SecondSpCuoruiCard"] = function(card,use,self)
 		and n>=#self.enemies/2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			if use.to:length()>=self.player:getHp()
 			then return end
 		end
@@ -762,7 +759,7 @@ end
 
 sgs.ai_skill_use_func["JuguanCard"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.jg_to end
+	use.to = self.jg_to
 end
 
 sgs.ai_use_value.JuguanCard = 9.4
@@ -976,7 +973,7 @@ sgs.ai_skill_use_func["LiehouCard"] = function(card,use,self)
 		and ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			break
 		end
 	end
@@ -1130,7 +1127,7 @@ sgs.ai_skill_use_func["TenyearQingchengCard"] = function(card,use,self)
 		and self.player:getHandcardNum()-ep:getHandcardNum()<=#cs
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1139,7 +1136,7 @@ sgs.ai_skill_use_func["TenyearQingchengCard"] = function(card,use,self)
 		and ep:getHandcardNum()==self.player:getHandcardNum()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1148,7 +1145,7 @@ sgs.ai_skill_use_func["TenyearQingchengCard"] = function(card,use,self)
 		and ep:getHandcardNum()<=self.player:getHandcardNum()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1216,7 +1213,7 @@ sgs.ai_skill_use_func["CuijianCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			break
 		end
 	end
@@ -1235,7 +1232,7 @@ sgs.ai_skill_use_func["SecondCuijianCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			break
 		end
 	end
@@ -1790,14 +1787,14 @@ sgs.ai_skill_use_func["ZhuningCard"] = function(card,use,self)
 		self:sort(self.friends_noself,"hp")
 		for _,ep in sgs.list(self.friends_noself)do
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	self:sort(self.enemies,"hp",true)
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end

@@ -48,26 +48,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class SpCuoruiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE SpCuoruiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class SecondSpCuoruiCard : public SkillCard
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE SecondSpCuoruiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
 
 
 
@@ -121,16 +101,6 @@ class QingtanCard : public SkillCard
 
 public:
     Q_INVOKABLE QingtanCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-
-class DifaCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE DifaCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 

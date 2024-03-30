@@ -124,11 +124,11 @@ function sgs.ai_skill_invoke.jushou(self,data)
 	if not self.player:hasSkill("jiewei") then return false end
 	for _,card in sgs.qlist(self.player:getHandcards())do
 		if card:getTypeId()==sgs.Card_TypeTrick and not card:isKindOf("Nullification") then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(card,dummy_use)
 			if dummy_use.card then return true end
 		elseif card:getTypeId()==sgs.Card_TypeEquip then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useEquipCard(card,dummy_use)
 			if dummy_use.card then return true end
 		end
@@ -145,7 +145,7 @@ sgs.ai_skill_use["TrickCard+^Nullification,EquipCard|.|.|hand"] = function(self,
 	self:sortByUseValue(cards)
 	for _,card in ipairs(cards)do
 		if card:getTypeId()==sgs.Card_TypeTrick and not card:isKindOf("Nullification") then
-			local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
+			local dummy_use = dummy()
 			self:useTrickCard(card,dummy_use)
 			if dummy_use.card then
 				self.jiewei_type = sgs.Card_TypeTrick
@@ -160,7 +160,7 @@ sgs.ai_skill_use["TrickCard+^Nullification,EquipCard|.|.|hand"] = function(self,
 				end
 			end
 		elseif card:getTypeId()==sgs.Card_TypeEquip then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useEquipCard(card,dummy_use)
 			if dummy_use.card then
 				self.jiewei_type = sgs.Card_TypeEquip
@@ -406,9 +406,7 @@ sgs.ai_skill_use_func.HuangtianCard = function(card,use,self)
 	if #targets>0 then --黄天己方
 		use.card = card
 		self:sort(targets,"defense")
-		if use.to then
-			use.to:append(targets[1])
-		end
+		use.to:append(targets[1])
 	elseif self:getCardsNum("Slash","he")>=2 then --黄天对方
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasLordSkill("huangtian") then
@@ -440,9 +438,7 @@ sgs.ai_skill_use_func.HuangtianCard = function(card,use,self)
 						if self.player:canSlash(enemy,nil,false,0) then --可以发动天义或陷阵
 							use.card = card
 							enemy:setFlags("AI_HuangtianPindian")
-							if use.to then
-								use.to:append(enemy)
-							end
+							use.to:append(enemy)
 							break
 						end
 					end
@@ -749,10 +745,7 @@ end
 
 sgs.ai_skill_use_func.GuhuoCard=function(card,use,self)
 	use.card = card
-	if use.to
-	then
-    	use.to = self.guhuo_to
-	end
+	use.to = self.guhuo_to
 end
 
 sgs.ai_use_priority.GuhuoCard = 10

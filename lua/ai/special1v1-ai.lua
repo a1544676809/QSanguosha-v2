@@ -4,7 +4,7 @@ function SmartAI:useCardDrowning(card,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,enemy in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,enemy) then continue end
+		if isCurrent(use,enemy) then continue end
 		if self:isGoodTarget(enemy,self.enemies,card)
 		then
 			if enemy:isChained()
@@ -13,7 +13,7 @@ function SmartAI:useCardDrowning(card,use)
 				then else continue end
 			end
 			if enemy:hasEquip() then table.insert(equip_enemy,enemy)
-			elseif use.to and CanToCard(card,self.player,enemy)
+			elseif CanToCard(card,self.player,enemy)
 			then
 				use.card = card
 				use.to:append(enemy)
@@ -27,7 +27,7 @@ function SmartAI:useCardDrowning(card,use)
 		self:sort(equip_enemy,"equip",true)
 		for _,enemy in sgs.list(equip_enemy)do
 			if #self:poisonCards("e",enemy)<enemy:getEquips():length()/2
-			and use.to and CanToCard(card,self.player,enemy)
+			and CanToCard(card,self.player,enemy)
 			and self:isGoodTarget(enemy,self.enemies,card)
 			then
 				use.card = card
@@ -38,7 +38,7 @@ function SmartAI:useCardDrowning(card,use)
 		end
 	end
 	for _,friend in sgs.list(self.friends_noself)do
-		if isCurrent(use.current_targets,friend) then continue end
+		if isCurrent(use,friend) then continue end
 		local n = 0
 		for _,e in sgs.list(friend:getEquips())do
 			if self:doDisCard(friend,e:getEffectiveId())
@@ -50,7 +50,7 @@ function SmartAI:useCardDrowning(card,use)
 			and self:damageIsEffective(friend,card,self.player)
 			then else continue end
 		elseif n<1 then continue end
-		if use.to and CanToCard(card,self.player,friend)
+		if CanToCard(card,self.player,friend)
 		then
 			use.card = card
 			use.to:append(friend)
@@ -169,7 +169,8 @@ sgs.ai_skill_use_func.XiechanCard = function(card,use,self)
 	if max_card:isKindOf("Slash") and self:getCardsNum("Slash")<=2 then return end
 	local max_point = max_card:getNumber()
 
-	local dummy_use = { isDummy = true,xiechan = true,to = sgs.SPlayerList() }
+	local dummy_use = dummy()
+	dummy_use.xiechan = true
 	local duel = dummyCard("Duel")
 	self:useCardDuel(duel,dummy_use)
 	if not dummy_use.card or not dummy_use.card:isKindOf("Duel") then return end
@@ -180,7 +181,7 @@ sgs.ai_skill_use_func.XiechanCard = function(card,use,self)
 			if max_point>enemy_max_point then
 				self.xiechan_card = max_card:getId()
 				use.card = card
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -279,21 +280,21 @@ end
 
 sgs.ai_skill_invoke.huwei = function(self,data)
 	local drowning = dummyCard("drowning")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useTrickCard(drowning,dummy_use)
 	return (dummy_use.card~=nil)
 end
 
 sgs.ai_skill_invoke.xiaoxi = function(self,data)
 	local slash = dummyCard("slash")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useBasicCard(slash,dummy_use)
 	return (dummy_use.card~=nil)
 end
 
 sgs.ai_skill_invoke.manyi = function(self,data)
 	local sa = dummyCard("savage_assault")
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self:useTrickCard(sa,dummy_use)
 	return (dummy_use.card~=nil)
 end
@@ -306,7 +307,6 @@ mouzhu_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
-
 	local canleiji
 	if self:findLeijiTarget(self.player,50)
 		and ((self.player:hasSkill("leiji") and self:hasSuit("spade",true))
@@ -318,7 +318,7 @@ sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
 			if not friend:isKongcheng() and friend:getHandcardNum()<self.player:getHandcardNum()+2
 				and (self:getCardsNum("Jink")>0 or (not friend:hasWeapon("qinggang_sword") and not self:isWeak() and self:hasEightDiagramEffect())) then
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -327,7 +327,7 @@ sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
 	for _,enemy in sgs.list(self.enemies)do
 		if enemy:getHandcardNum()>0 and  self:needToLoseHp(self.player,enemy,card) then
 			use.card = card
-			if use.to then use.to:append(enemy) end
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -365,7 +365,7 @@ sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
 	end
 	if target then
 		use.card = card
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 		return
 	end
 
@@ -499,7 +499,7 @@ sgs.ai_skill_use_func.PujiCard = function(card,use,self)
 		if id and chosen_card and (self:isFriend(p) or not p:hasEquip(chosen_card) or sgs.Sanguosha:getCard(id):getSuit()~=sgs.Card_Spade) then
 			self.puji_id_choice = id
 			use.card = card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -511,7 +511,7 @@ sgs.ai_use_priority.PujiCard = 4.6
 sgs.ai_card_intention.PujiCard = function(self,card,from,tos)
 	if not self.puji_id_choice then return end
 	local to = tos[1]
-	local em_prompt = {"cardChosen","puji",tostring(self.puji_id_choice),from:objectName(),to:objectName() }
+	local em_prompt = {"cardChosen","puji",tostring(self.puji_id_choice),to:objectName()}
 	sgs.ai_choicemade_filter.cardChosen.snatch(self,nil,em_prompt)
 end
 

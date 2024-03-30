@@ -103,25 +103,6 @@ public:
 };
 
 
-class OLXingwuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE OLXingwuCard();
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class TenyearXingwuCard : public OLXingwuCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearXingwuCard();
-};
-
-
-
 class XintanCard : public SkillCard
 {
     Q_OBJECT

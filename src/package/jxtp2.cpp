@@ -2046,70 +2046,47 @@ public:
     }
 };
 
-class TenyearZhiyu : public MasochismSkill
+class TenyearZhiyu : public TriggerSkill
 {
 public:
-    TenyearZhiyu() : MasochismSkill("tenyearzhiyu")
+    TenyearZhiyu() : TriggerSkill("tenyearzhiyu")
     {
-        waked_skills = "#tenyearzhiyu";
-    }
-
-    void onDamaged(ServerPlayer *target, const DamageStruct &damage) const
-    {
-        if (target->askForSkillInvoke(this, QVariant::fromValue(damage))) {
-            target->drawCards(1, objectName());
-
-            Room *room = target->getRoom();
-            target->peiyin(this);
-
-            if (!target->isKongcheng())
-                room->showAllCards(target);
-
-            const Card *card = NULL;
-            if (damage.from && damage.from->isAlive() && !damage.from->isKongcheng())
-                card = room->askForDiscard(damage.from, objectName(), 1, 1);
-
-            if (target->isKongcheng()) return;
-
-            QList<const Card *> cards = target->getHandcards();
-            Card::Color color = cards.first()->getColor();
-            bool same_color = true;
-            foreach (const Card *card, cards) {
-                if (card->getColor() != color) {
-                    same_color = false;
-                    break;
-                }
-            }
-
-            if (!same_color) return;
-
-            if (card && room->CardInPlace(card, Player::DiscardPile))
-                room->obtainCard(target, card);
-            room->addPlayerMark(target, "&tenyearzhiyu_buff");
-        }
-    }
-};
-
-class TenyearZhiyuMark : public TriggerSkill
-{
-public:
-    TenyearZhiyuMark() : TriggerSkill("#tenyearzhiyu")
-    {
-        events << EventPhaseChanging << EventPhaseStart;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
+        events << EventPhaseChanging << EventPhaseStart << Damaged;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == EventPhaseStart) {
+        if(event==Damaged){
+			if (player->askForSkillInvoke(this, data)) {
+				player->drawCards(1, objectName());
+				player->peiyin(this);
+	
+				if (!player->isKongcheng())
+					room->showAllCards(player);
+
+				const Card *card = NULL;
+				DamageStruct damage = data.value<DamageStruct>();
+				if (damage.from && damage.from->isAlive() && !damage.from->isKongcheng())
+					card = room->askForDiscard(damage.from, objectName(), 1, 1);
+	
+				if (player->isKongcheng()) return false;
+	
+				QList<const Card *> cards = player->getHandcards();
+				Card::Color color = cards.first()->getColor();
+				foreach (const Card *h, cards) {
+					if (h->getColor() != color)
+						return false;
+				}
+	
+				if (card && room->CardInPlace(card, Player::DiscardPile))
+					room->obtainCard(player, card);
+				room->addPlayerMark(player, "&tenyearzhiyu_buff");
+			}
+		}else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::RoundStart) return false;
             int mark = player->getMark("&tenyearzhiyu_buff");
-            room->setPlayerMark(player, "&tenyearzhiyu_buff", 0);
             if (mark <= 0) return false;
+            room->setPlayerMark(player, "&tenyearzhiyu_buff", 0);
 
             LogMessage log;
             log.type = "#TenyearZhiyuQice";
@@ -2198,7 +2175,6 @@ JXTP2Package::JXTP2Package()
     General *tenyear_xunyou = new General(this, "tenyear_xunyou", "wei", 3);
     tenyear_xunyou->addSkill("qice");
     tenyear_xunyou->addSkill(new TenyearZhiyu);
-    tenyear_xunyou->addSkill(new TenyearZhiyuMark);
 
     addMetaObject<TenyearZongxuanCard>();
     addMetaObject<TenyearYjYanyuCard>();

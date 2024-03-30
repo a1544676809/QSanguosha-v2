@@ -181,10 +181,12 @@ sgs.ai_skill_use_func.JiyuCard = function(card,use,self)
 	
 	for _,enemy in ipairs(self.enemies)do
 		if enemy:getMark("jiyu-PlayClear")==0 and not enemy:isKongcheng() and not self:needToThrowCard(enemy,"h") 
-			and not (self:needKongcheng(enemy) and enemy:getHandcardNum()==1)
-			and not (self:needToLoseHp(enemy,self.player) and not (self:isWeak(enemy) or enemy:getHp()==1)) then
-				use.card = sgs.Card_Parse("@JiyuCard=.")
-				if use.to then use.to:append(enemy) enemy:setTag("jiyuAI",data) end return	
+		and not (self:needKongcheng(enemy) and enemy:getHandcardNum()==1)
+		and not (self:needToLoseHp(enemy,self.player) and not (self:isWeak(enemy) or enemy:getHp()==1))
+		then
+			use.card = sgs.Card_Parse("@JiyuCard=.")
+			use.to:append(enemy) enemy:setTag("jiyuAI",data) 
+			return	
 		end	
 	end
 	
@@ -217,7 +219,8 @@ sgs.ai_skill_use_func.JiyuCard = function(card,use,self)
 				continue 
 			end
 			use.card = sgs.Card_Parse("@JiyuCard=.")
-			if use.to then use.to:append(friend) friend:setTag("jiyuAI",data) return end	
+			use.to:append(friend) friend:setTag("jiyuAI",data)
+			return	
 		end
 	end
 
@@ -232,7 +235,8 @@ sgs.ai_skill_use_func.JiyuCard = function(card,use,self)
 		end
 		if hasspade then 
 			use.card = sgs.Card_Parse("@JiyuCard=.")
-			if use.to then use.to:append(self.player) self.player:setTag("jiyuAI",data) return end
+			use.to:append(self.player) self.player:setTag("jiyuAI",data)
+			return
 		end
 	end
 end
@@ -364,10 +368,8 @@ sgs.ai_skill_use_func.DuliangCard = function(card,use,self)
 	self.duliang = nil
 	if not target then return end
 	use.card = sgs.Card_Parse("@DuliangCard=.")
-	if use.to then
-		use.to:append(target)
-		self.duliang = target
-	end
+	use.to:append(target)
+	self.duliang = target
 end
 
 sgs.ai_skill_choice.duliang = function(self,choices)
@@ -606,12 +608,10 @@ sgs.ai_skill_use_func.KuangbiCard = function(card,use,self)
 	
 	if not target then return end
 	use.card = sgs.Card_Parse("@KuangbiCard=.")
-	if use.to then
-		use.to:append(target)
-		local data = sgs.QVariant()
-		data:setValue(self.player)
-		target:setTag("kuangbiAI",data)
-	end
+	use.to:append(target)
+	local data = sgs.QVariant()
+	data:setValue(self.player)
+	target:setTag("kuangbiAI",data)
 end
 
 sgs.ai_skill_discard.kuangbi = function(self,discard_num,min_num,optional,include_equip)
@@ -826,13 +826,11 @@ sgs.ai_skill_use_func.ZhigeCard = function(card,use,self)
 		end
 	end
 	use.card = card
-	if use.to then
-		if best_enemy then
-			use.to:append(best_enemy)
-		else
-			self:sort(targets,"defenseSlash")
-			use.to:append(targets[1])
-		end
+	if best_enemy then
+		use.to:append(best_enemy)
+	else
+		self:sort(targets,"defenseSlash")
+		use.to:append(targets[1])
 	end
 end
 
@@ -904,10 +902,7 @@ end
 
 sgs.ai_skill_use_func.TaoluanCard = function(card,use,self)
 	use.card = card
-	if use.to
-	then
-		use.to = self.taoluan_dummy.to
-	end
+	use.to = self.taoluan_dummy.to
 end
 
 sgs.ai_skill_playerchosen.taoluan = function(self,players)
@@ -1008,10 +1003,7 @@ end
 
 sgs.ai_skill_use_func.TenyearTaoluanCard = function(card,use,self)
 	use.card = card
-	if use.to
-	then
-		use.to = self.tenyeartaoluan_dummy.to
-	end
+	use.to = self.tenyeartaoluan_dummy.to
 end
 
 sgs.ai_skill_playerchosen.tenyeartaoluan = function(self,players)

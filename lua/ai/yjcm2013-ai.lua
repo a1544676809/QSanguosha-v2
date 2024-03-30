@@ -49,7 +49,7 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 		if card:isKindOf("Slash") then
 			local will_use = false
 			if use_slash_num<=sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card) then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useBasicCard(card,dummy_use)
 				if dummy_use.card then
 					will_use = true
@@ -71,14 +71,14 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 	end
 	for _,card in ipairs(cards)do
 		if card:isKindOf("EquipCard") then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useEquipCard(card,dummy_use)
 			if not dummy_use.card then table.insert(unpreferedCards,card:getId()) end
 		end
 	end
 	for _,card in ipairs(cards)do
 		if card:isNDTrick() or card:isKindOf("Lightning") then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(card,dummy_use)
 			if not dummy_use.card then table.insert(unpreferedCards,card:getId()) end
 		end
@@ -94,7 +94,7 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 	for _,friend in ipairs(self.friends_noself)do
 		if not self:toTurnOver(friend,#use_cards) then
 			use.card = sgs.Card_Parse("@JunxingCard="..table.concat(use_cards,"+"))
-			if use.to then use.to:append(friend) end
+			use.to:append(friend)
 			return
 		end
 	end
@@ -102,7 +102,7 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 		for _,friend in ipairs(self.friends_noself)do
 			if friend:hasSkills(sgs.notActive_cardneed_skill) and not friend:hasSkills(sgs.Active_cardneed_skill) then
 				use.card = sgs.Card_Parse("@JunxingCard="..table.concat(use_cards,"+"))
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -128,7 +128,7 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 			if not id and getKnownCard(enemy,self.player,"EquipCard")==0 then id = trick or basic end
 			if id then
 				use.card = sgs.Card_Parse("@JunxingCard="..id)
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			elseif not other_enemy then
 				other_enemy = enemy
@@ -137,7 +137,7 @@ sgs.ai_skill_use_func.JunxingCard = function(card,use,self)
 	end
 	if other_enemy then
 		use.card = sgs.Card_Parse("@JunxingCard="..use_cards[1])
-		if use.to then use.to:append(other_enemy) end
+		use.to:append(other_enemy)
 		return
 	end
 end
@@ -369,7 +369,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 	if self:slashIsAvailable() and not self:slashIsEffective(slash,liufeng,self.player) and self:isFriend(liufeng) then
 		sgs.ai_use_priority.XiansiSlashCard = 0.1
 		use.card = card
-		if use.to then use.to:append(liufeng) end
+		use.to:append(liufeng)
 	else
 		sgs.ai_use_priority.XiansiSlashCard = 2.6
 		local dummy_use = { to = sgs.SPlayerList() }
@@ -378,7 +378,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 			if (dummy_use.card:isKindOf("GodSalvation") or dummy_use.card:isKindOf("Analeptic") or dummy_use.card:isKindOf("Weapon"))
 				and self:getCardsNum("Slash")>0 then
 				use.card = dummy_use.card
-				if use.to then use.to:append(liufeng) end
+				use.to:append(liufeng)
 			else
 				if dummy_use.card:isKindOf("Slash") and dummy_use.to:length()>0 then
 					local lf
@@ -390,7 +390,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 					end
 					if lf then
 						use.card = card
-						if use.to then use.to:append(liufeng) end
+						use.to:append(liufeng)
 					end
 				end
 			end
@@ -403,7 +403,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 		and self:slashIsEffective(slash,liufeng) 
 		and self:isGoodTarget(liufeng,self.enemies,slash) then
 			use.card = card
-			if use.to then use.to:append(liufeng) end
+			use.to:append(liufeng)
 		end
 	end
 end
@@ -548,7 +548,7 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 	self.qiaoshui_target = nil
 	self.qiaoshui_collateral = nil
 	local use = data:toCardUse()
-	local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+	local dummy_use = dummy(true,0,use.to)
 	if use.card:isKindOf("Collateral")
 	then
 		self:useCardCollateral(use.card,dummy_use)
@@ -753,14 +753,14 @@ sgs.ai_skill_use_func.DanshouCard = function(card,use,self)
 				end
 			end
 			if card:isKindOf("Slash") then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				if self:getCardsNum("Slash")==1 then
 					self:useBasicCard(card,dummy_use)
 					if dummy_use.card then shouldUse = false end
 				end
 			end
 			if self:getUseValue(card)>sgs.ai_use_value.Dismantlement+1 and card:isKindOf("TrickCard") then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(card,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
@@ -812,7 +812,7 @@ sgs.ai_skill_use_func.DanshouCard = function(card,use,self)
 	end
 	if target and #to_discard==times then
 		use.card = sgs.Card_Parse("@DanshouCard="..table.concat(to_discard,"+"))
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 		return
 	end
 end
@@ -1191,7 +1191,7 @@ sgs.ai_skill_use_func.MiejiCard = function(card,use,self)
 
 	if putcard and target then
 		use.card = sgs.Card_Parse("@MiejiCard="..putcard:getEffectiveId())
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 		return
 	end
 

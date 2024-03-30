@@ -1361,163 +1361,6 @@ public:
     }
 };
 
-class TenyearSuifu : public PhaseChangeSkill
-{
-public:
-    TenyearSuifu() : PhaseChangeSkill("tenyearsuifu")
-    {
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Finish) return false;
-
-        ServerPlayer *current = room->getCurrent();
-        if (!current || current->isKongcheng()) return false;
-
-        ServerPlayer *one = NULL;
-        int one_damage = 0;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->getPlayerSeat() == 1) {
-                one = p;
-                break;
-            }
-        }
-        if (one)
-            one_damage = one->getMark("tenyearsuifu_damage-Clear");
-
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (current->isKongcheng()) return false;
-            if (p->isDead() || !p->hasSkill(this)) continue;
-            if (one_damage >= 2 || p->getMark("tenyearsuifu_damage-Clear") >= 2) {
-                if (!p->askForSkillInvoke(this, current)) continue;
-                p->peiyin(this);
-
-                DummyCard *handcards = current->wholeHandCards();
-                handcards->deleteLater();
-                CardMoveReason reason(CardMoveReason::S_REASON_PUT, current->objectName(), objectName(), QString());
-                room->moveCardTo(handcards, NULL, Player::DrawPile, reason);
-
-                if (p->isDead()) continue;
-
-                AmazingGrace *am = new AmazingGrace(Card::NoSuit, 0);
-                am->deleteLater();
-                am->setSkillName("_tenyearsuifu");
-                if (p->isLocked(am)) continue;
-                room->useCard(CardUseStruct(am, p, p));
-            }
-        }
-        return false;
-    }
-};
-
-class TenyearSuifuRecord : public TriggerSkill
-{
-public:
-    TenyearSuifuRecord() : TriggerSkill("#tenyearsuifu")
-    {
-        events << DamageDone;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (!room->hasCurrent()) return false;
-        int d = data.value<DamageStruct>().damage;
-        room->addPlayerMark(player, "tenyearsuifu_damage-Clear", d);
-        return false;
-    }
-};
-
-class TenyearPijing : public PhaseChangeSkill
-{
-public:
-    TenyearPijing() : PhaseChangeSkill("tenyearpijing")
-    {
-        waked_skills = "tenyearzimu";
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Finish) return false;
-        QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getAlivePlayers(), objectName(), 0, 999, "@tenyearpijing-target", true);
-        if (targets.isEmpty()) return false;
-        if (!targets.contains(player)) {
-            targets << player;
-            room->sortByActionOrder(targets);
-        }
-
-        QStringList names;
-        foreach (ServerPlayer *p, targets) {
-            if (p->isDead() || p->hasSkill("tenyearzimu", true)) continue;
-            names << p->objectName();
-            room->handleAcquireDetachSkills(p, "tenyearzimu");
-        }
-        player->tag["TenyearPijingTargets"] = names;
-        return false;
-    }
-};
-
-class TenyearPijingInvoke : public TriggerSkill
-{
-public:
-    TenyearPijingInvoke() : TriggerSkill("#tenyearpijing")
-    {
-        events << ChoiceMade;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        QString str = data.toString();
-        QStringList strs = str.split(":");
-        if (strs.first() != "playerChosen" || strs.at(1) != "tenyearpijing") return false;
-        QStringList names = player->tag["TenyearPijingTargets"].toStringList();
-        QList<ServerPlayer *> targets;
-        foreach (QString name, names) {
-            ServerPlayer *p = room->findChild<ServerPlayer *>(name);
-            if (p && p->isAlive())
-                targets << p;
-        }
-        if (targets.isEmpty()) return false;
-        room->sortByActionOrder(targets);
-        foreach (ServerPlayer *p, targets)
-            room->handleAcquireDetachSkills(p, "-tenyearzimu");
-        return false;
-    }
-};
-
-class TenyearZimu : public MasochismSkill
-{
-public:
-    TenyearZimu() : MasochismSkill("tenyearzimu")
-    {
-        frequency = Compulsory;
-    }
-
-    void onDamaged(ServerPlayer *player, const DamageStruct &) const
-    {
-        Room *room = player->getRoom();
-        room->sendCompulsoryTriggerLog(player, this);
-        QList<ServerPlayer *> players = room->findPlayersBySkillName(objectName());
-        players.removeOne(player);
-        room->sortByActionOrder(players);
-        room->drawCards(players, 1, objectName());
-        room->handleAcquireDetachSkills(player, "-tenyearzimu");
-    }
-};
 
 YCZH2016Package::YCZH2016Package()
     : Package("YCZH2016")
@@ -1555,19 +1398,10 @@ YCZH2016Package::YCZH2016Package()
     liuyu->addSkill(new ZongzuoDeath);
     related_skills.insertMulti("zongzuo", "#zongzuodeath");
 
-    General *tenyear_liuyu = new General(this, "tenyear_liuyu", "qun", 3);
-    tenyear_liuyu->addSkill(new TenyearSuifu);
-    tenyear_liuyu->addSkill(new TenyearSuifuRecord);
-    tenyear_liuyu->addSkill(new TenyearPijing);
-    tenyear_liuyu->addSkill(new TenyearPijingInvoke);
-    related_skills.insertMulti("tenyearsuifu", "#tenyearsuifu");
-    related_skills.insertMulti("tenyearpijing", "#tenyearpijing");
-
     General *zhangrang = new General(this, "zhangrang", "qun", 3);
     zhangrang->addSkill(new Taoluan);
+	skills << new TenyearTaoluan;
 
-    General *tenyear_zhangrang = new General(this, "tenyear_zhangrang", "qun", 3);
-    tenyear_zhangrang->addSkill(new TenyearTaoluan);
 
     addMetaObject<JiaozhaoCard>();
     addMetaObject<JiyuCard>();
@@ -1581,7 +1415,6 @@ YCZH2016Package::YCZH2016Package()
     addMetaObject<TaoluanCard>();
     addMetaObject<TenyearTaoluanCard>();
 
-    skills << new TenyearZimu;
 }
 
 ADD_PACKAGE(YCZH2016)

@@ -38,7 +38,7 @@ sgs.ai_skill_use_func.DingpinCard = function(card,use,self)
 		for _,friend in ipairs(self.friends)do
 			if not friend:hasFlag("dingpin") and friend:isWounded() then
 				use.card = sgs.Card_Parse("@DingpinCard="..cards[1]:getEffectiveId())
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -105,7 +105,7 @@ sgs.ai_skill_use["@@shenduan"] = function(self)
 		if self.player:isCardLimited(card,sgs.Card_MethodUse) then continue end
 		local card_str = ("supply_shortage:shenduan[%s:%s]=%d"):format(card:getSuitString(),card:getNumberString(),id)
 		local ss = sgs.Card_Parse(card_str)
-		local dummy_use = { isDummy = true ,to = sgs.SPlayerList() }
+		local dummy_use = dummy()
 		self:useCardSupplyShortage(ss,dummy_use)
 		if dummy_use.card and not dummy_use.to:isEmpty() then
 			return card_str.."->"..dummy_use.to:first():objectName()
@@ -155,7 +155,7 @@ end
 sgs.ai_skill_playerchosen.qiangzhi = function(self,targetlist)
 	local slash = self:getCard("Slash")
 	if slash then
-		local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
+		local dummy_use = dummy()
 		self:useCardSlash(slash,dummy_use)
 		if dummy_use.card and not dummy_use.to:isEmpty() then
 			local target = dummy_use.to:first()
@@ -312,7 +312,7 @@ sgs.ai_skill_use_func.ShenxingCard = function(card,use,self)
 			if not isCard("Peach",zcard,self.player) and not isCard("ExNihilo",zcard,self.player) then
 				local shouldUse = true
 				if isCard("Slash",zcard,self.player) and not use_slash then
-					local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
+					local dummy_use = dummy()
 					self:useBasicCard(zcard,dummy_use)
 					if dummy_use.card then
 						if keep_slash then shouldUse = false end
@@ -331,12 +331,12 @@ sgs.ai_skill_use_func.ShenxingCard = function(card,use,self)
 					end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeTrick then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useTrickCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeEquip and not self.player:hasEquip(zcard) then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useEquipCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 					if keep_weapon and zcard:getEffectiveId()==keep_weapon:getEffectiveId() then shouldUse = false end
@@ -458,7 +458,7 @@ sgs.ai_skill_playerchosen.zenhui = function(self,targetlist)
 	local use = self.player:getTag("zenhui"):toCardUse()
 	local target = use.to:first()
 	if not target then return end
-	local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = {target},extra_target = 99 }
+	local dummy_use = dummy(true,99,{target})
 	self:useCardByClassName(use.card,dummy_use)
 	if dummy_use.card and use.card:getClassName()==dummy_use.card:getClassName() and not dummy_use.to:isEmpty() then
 		if use.card:isKindOf("Collateral") then
@@ -668,14 +668,14 @@ sgs.ai_skill_use_func.XianzhouCard = function(card,use,self)
 		for _,friend in ipairs(self.friends_noself)do
 			if friend:hasSkills(sgs.need_equip_skill) then
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
 		for _,friend in ipairs(self.friends_noself)do
 			if not hasManjuanEffect(friend) then
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -689,7 +689,7 @@ sgs.ai_skill_use_func.XianzhouCard = function(card,use,self)
 			end
 			if canUse then
 				use.card = card
-				if use.to then use.to:append(target) end
+				use.to:append(target)
 				return
 			end
 		end
@@ -709,7 +709,7 @@ sgs.ai_skill_use_func.XianzhouCard = function(card,use,self)
 			end
 			if canUse then
 				use.card = card
-				if use.to then use.to:append(killer) end
+				use.to:append(killer)
 				return
 			end
 		end
@@ -728,7 +728,7 @@ sgs.ai_skill_use_func.XianzhouCard = function(card,use,self)
 		end
 		table.sort(self.friends_noself,cmp_AttackRange)
 		use.card = card
-		if use.to then use.to:append(self.friends_noself[1]) end
+		use.to:append(self.friends_noself[1])
 	end
 end
 

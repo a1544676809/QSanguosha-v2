@@ -30,10 +30,8 @@ sgs.ai_skill_use_func.ZhiyuanCard = function(card,use,self)
 	self:sort(self.friends_noself,"handcard")
 	for _,friend in sgs.list(self.friends_noself)do
 		if friend:getRole()=="rebel" then
-			use.card=card
-			if use.to then
-				use.to:append(friend)
-			end
+			use.card = card
+			use.to:append(friend)
 			return
 		end
 

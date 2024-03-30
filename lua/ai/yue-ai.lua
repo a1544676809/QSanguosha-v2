@@ -11,7 +11,7 @@ sgs.ai_skill_use_func["JinXuanbeiCard"] = function(card,use,self)
 		and can
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -20,7 +20,7 @@ sgs.ai_skill_use_func["JinXuanbeiCard"] = function(card,use,self)
 		and can
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -29,7 +29,7 @@ sgs.ai_skill_use_func["JinXuanbeiCard"] = function(card,use,self)
 		and can
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -39,7 +39,7 @@ sgs.ai_skill_use_func["JinXuanbeiCard"] = function(card,use,self)
 		and can
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -66,7 +66,7 @@ sgs.ai_skill_use_func["JinXianwanCard"] = function(card,use,self)
 	if self.xw_to
 	then
 		use.card = card
-		if use.to then use.to = self.xw_to end
+		use.to = self.xw_to
 	end
 end
 

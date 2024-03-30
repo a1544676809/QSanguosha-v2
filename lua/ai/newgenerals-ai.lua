@@ -5,8 +5,8 @@ function SmartAI:useCardQizhengxiangsheng(card,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,ep in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,ep) then continue end
-		if use.to and CanToCard(card,self.player,ep,use.to)
+		if isCurrent(use,ep) then continue end
+		if CanToCard(card,self.player,ep,use.to)
 		and self:ajustDamage(self.player,ep,1,card)~=0
 		then
 	    	use.card = card
@@ -124,7 +124,7 @@ end
 
 sgs.ai_skill_use_func["#chuifeng"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.cf_to end
+	use.to = self.cf_to
 end
 
 sgs.ai_use_value.chuifeng = 5.4
@@ -229,7 +229,7 @@ sgs.ai_skill_use_func["#olfuman"] = function(card,use,self)
 		if ep:getMark("olfuman_target-PlayClear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -239,7 +239,7 @@ sgs.ai_skill_use_func["#olfuman"] = function(card,use,self)
 		and not self:isEnemy(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -385,11 +385,8 @@ sgs.ai_skill_use_func["#oldimeng"] = function(card,use,self)
 			if ep:getHandcardNum()>fp:getHandcardNum()
 			then
 				use.card = card
-				if use.to
-				then
-					use.to:append(ep)
-					use.to:append(fp)
-				end
+				use.to:append(ep)
+				use.to:append(fp)
 				return
 			end
 		end
@@ -541,8 +538,7 @@ end
 
 sgs.ai_skill_invoke.qingjue = function(self,data)
 	local use = data:toCardUse()
-	if use.to
-	and self:isFriend(use.to:at(0))
+	if self:isFriend(use.to:at(0))
 	then
 		if self:isWeak(use.to:at(0))
 		and use.card:isDamageCard()
@@ -600,14 +596,14 @@ sgs.ai_skill_use_func["#mobilefenming"] = function(card,use,self)
 		and ep:getHp()<=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self.enemies)do
 		if ep:getHp()>self.player:getHp() then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -635,7 +631,7 @@ sgs.ai_skill_use_func["#jinghe"] = function(card,use,self)
 	self:sort(self.friends,"hp",true)
 	for _,ep in sgs.list(self.friends)do
 		use.card = card
-		if use.to and use.to:length()<self.jh_n
+		if use.to:length()<self.jh_n
 		then use.to:append(ep) end
 	end
 end
@@ -679,7 +675,7 @@ sgs.ai_skill_use_func["#nhhuoqi"] = function(card,use,self)
 		if ep:getHp()<=tos[1]:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -702,7 +698,7 @@ sgs.ai_skill_use_func["#nhxianshou"] = function(card,use,self)
 		if not ep:isWounded()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -710,7 +706,7 @@ sgs.ai_skill_use_func["#nhxianshou"] = function(card,use,self)
 		if ep:isWounded()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -792,7 +788,7 @@ sgs.ai_skill_use_func["#nosjinwanyi"] = function(card,use,self)
 	if self.wy_to
 	then
 		use.card = card
-		if use.to then use.to = self.wy_to end
+		use.to = self.wy_to
 	end
 end
 
@@ -926,7 +922,7 @@ end
 
 sgs.ai_skill_use_func["#zuoxing"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.zx_to end
+	use.to = self.zx_to
 end
 
 sgs.ai_use_value.zuoxing = 8.4
@@ -1003,7 +999,7 @@ sgs.ai_skill_use_func["#huishii"] = function(card,use,self)
 		and self.player:getMaxHp()>=self.room:alivePlayerCount()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1012,7 +1008,7 @@ sgs.ai_skill_use_func["#huishii"] = function(card,use,self)
 		and self.player:getLostHp()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1059,7 +1055,7 @@ sgs.ai_skill_use_func["#yingba"] = function(card,use,self)
 		or ep:getMaxHp()<2
 		then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 	self:sort(self.enemies,"hp",true)
@@ -1067,7 +1063,7 @@ sgs.ai_skill_use_func["#yingba"] = function(card,use,self)
 		if ep:getMaxHp()<2
 		then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -1471,9 +1467,7 @@ sgs.ai_skill_use_func["#keolqingyiCard"] = function(card, use, self)
 		if (enys:length() > 0) then
 			for _, p in sgs.qlist(enys) do
 				use.card = card
-				if use.to then
-					use.to:append(p)
-				end
+				use.to:append(p)
 			end
 		end	
 		return
@@ -1627,7 +1621,7 @@ sgs.ai_skill_use_func["#kemobileguanzongCard"] = function(card,use,self)
 			if tsk and tsk:hasEvent(sgs.Damage)
 			then
 				use.card = card
-				if use.to then use.to:append(fp) end
+				use.to:append(fp)
 				return
 			end
 		end
@@ -1646,7 +1640,7 @@ sgs.ai_skill_use_func["#kemobileguanzongCard"] = function(card,use,self)
 				if tsk and tsk:hasEvent(sgs.Damaged)
 				then
 					use.card = card
-					if use.to then use.to:append(ep) end
+					use.to:append(ep)
 					self.gz_to = fp
 					return
 				end
@@ -1706,7 +1700,7 @@ sgs.ai_skill_use_func["#keolzhubiCard"] = function(card,use,self)
 		then
 			use.card = card
 			fp:setFlags("keolzhubiTo")
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1716,7 +1710,7 @@ sgs.ai_skill_use_func["#keolzhubiCard"] = function(card,use,self)
 		then
 			use.card = card
 			fp:setFlags("keolzhubiTo")
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1725,7 +1719,7 @@ sgs.ai_skill_use_func["#keolzhubiCard"] = function(card,use,self)
 		then
 			use.card = card
 			fp:setFlags("keolzhubiTo")
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1846,9 +1840,7 @@ sgs.ai_skill_use_func["#keolxiejuCard"] = function(card, use, self)
 	for _, p in sgs.list(self.friends) do
 		if p:getMark("keolxiejutar-Clear") > 0 then
 			use.card = card
-			if use.to then
-				use.to:append(p)
-			end
+			use.to:append(p)
 		end
 	end
 end

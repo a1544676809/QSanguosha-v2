@@ -677,8 +677,6 @@ public:
                 room->broadcastSkillInvoke(objectName());
                 player->drawCards(1, objectName());
             } else if (use.card->isKindOf("BasicCard")) {
-                if (!use.m_addHistory) return false;
-                room->addPlayerHistory(player, use.card->getClassName(), -1);
                 use.m_addHistory = false;
                 data = QVariant::fromValue(use);
             } else if (use.card->isNDTrick()) {

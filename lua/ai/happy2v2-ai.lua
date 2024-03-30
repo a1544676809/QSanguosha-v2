@@ -23,7 +23,7 @@ sgs.ai_skill_playerchosen.kuiji = function(self,targets)
 	self:sort(targets,"defense")
 	if not self.player:isYourFriend(targets[1]) then
 		for _,p in sgs.list(targets)do
-                        if self:cantDamageMore(self.player,p) and self:damageIsEffective(p,sgs.DamageStruct_Normal,self.player) then return p end
+            if self:cantDamageMore(self.player,p) and self:damageIsEffective(p,sgs.DamageStruct_Normal,self.player) then return p end
 		end
 		for _,p in sgs.list(targets)do
 			if self:damageIsEffective(p,sgs.DamageStruct_Normal,self.player) then return p end

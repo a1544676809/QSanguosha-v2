@@ -133,10 +133,8 @@ sgs.ai_skill_use_func.MizhaoCard = function(card,use,self)
 			then use.card = c return end
 		end
 		use.card = card
-		if use.to then
-			target:setFlags("AI_MizhaoTarget")
-			use.to:append(target)
-		end
+		target:setFlags("AI_MizhaoTarget")
+		use.to:append(target)
 	end
 end
 
@@ -289,14 +287,14 @@ sgs.ai_skill_use_func.MixinCard = function(card,use,self)
 		for _,friend in sgs.list(self.friends_noself)do
 			if friend:hasSkills("tuntian+zaoxian") and not friend:hasSkill("manjuan") then
 				use.card = sgs.Card_Parse("@MixinCard="..slash:getEffectiveId())
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
 		for _,friend in sgs.list(self.friends_noself)do
 			if not friend:hasSkill("manjuan") then
 				use.card = sgs.Card_Parse("@MixinCard="..slash:getEffectiveId())
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -308,14 +306,14 @@ sgs.ai_skill_use_func.MixinCard = function(card,use,self)
 		for _,friend in sgs.list(self.friends_noself)do
 			if not friend:hasSkill("manjuan") and getCardsNum("Slash",friend)>=1 then
 				use.card = sgs.Card_Parse("@MixinCard="..cards[1]:getEffectiveId())
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
 		for _,friend in sgs.list(self.friends_noself)do
 			if friend:hasSkills("tuntian+zaoxian") and not friend:hasSkill("manjuan") then
 				use.card = sgs.Card_Parse("@MixinCard="..cards[1]:getEffectiveId())
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end

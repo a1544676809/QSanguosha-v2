@@ -13,42 +13,8 @@ public:
     SP6Package();
 };
 
-class QianlongCard : public SkillCard
-{
-    Q_OBJECT
 
-public:
-    Q_INVOKABLE QianlongCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
 
-class XiaowuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XiaowuCard();
-    void onUse(Room *room, CardUseStruct &use) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
-
-class ShawuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ShawuCard();
-    void use(Room *, ServerPlayer *, QList<ServerPlayer *> &) const;
-};
-
-class TenyearBingjiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearBingjiCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
 
 class FupingCard : public SkillCard
 {
@@ -74,14 +40,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TuoxianCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TuoxianCard();
-    void onUse(Room *room, CardUseStruct &use) const;
-};
 
 
 class SuizhengCard : public SkillCard
@@ -146,23 +104,6 @@ public:
 };
 
 
-class ShilieCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ShilieCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-class ShilieGetCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE ShilieGetCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
 
 class AnliaoCard : public SkillCard
 {

@@ -82,16 +82,12 @@ sgs.ai_skill_use_func.MobileQiangxiCard = function(card,use,self)
 			if self:objectiveLevel(enemy)>3 and not self:cantbeHurt(enemy) and self:damageIsEffective(enemy) and enemy:getMark("mobileqiangxi_used-PlayClear")<=0 then
 				if hand_weapon and self.player:distanceTo(enemy)<=self.player:getAttackRange() then
 					use.card = sgs.Card_Parse("@MobileQiangxiCard="..hand_weapon:getId())
-					if use.to then
-						use.to:append(enemy)
-					end
+					use.to:append(enemy)
 					break
 				end
 				if self.player:distanceTo(enemy)<=1 and enemy:getMark("mobileqiangxi_used-PlayClear")<=0 then
 					use.card = sgs.Card_Parse("@MobileQiangxiCard="..weapon:getId())
-					if use.to then
-						use.to:append(enemy)
-					end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -103,9 +99,7 @@ sgs.ai_skill_use_func.MobileQiangxiCard = function(card,use,self)
 			if self:objectiveLevel(enemy)>3 and not self:cantbeHurt(enemy) and self:damageIsEffective(enemy) and enemy:getMark("mobileqiangxi_used-PlayClear")<=0 then
 				if self.player:distanceTo(enemy)<=self.player:getAttackRange() and self.player:getHp()>enemy:getHp() and self.player:getHp()>1 then
 					use.card = sgs.Card_Parse("@MobileQiangxiCard=.")
-					if use.to then
-						use.to:append(enemy)
-					end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -507,10 +501,8 @@ sgs.ai_skill_use_func.MobileTiaoxinCard = function(card,use,self)
 		end
 	end
 
-	if use.to then
-		self:sort(targets,"defenseSlash")
-		use.to:append(targets[1])
-	end
+	self:sort(targets,"defenseSlash")
+	use.to:append(targets[1])
 	use.card = sgs.Card_Parse("@MobileTiaoxinCard=.")
 end
 
@@ -598,9 +590,7 @@ sgs.ai_skill_use_func.MobileZhijianCard = function(card,use,self)
 	end
 
 	if not target then return end
-	if use.to then
-		use.to:append(target)
-	end
+	use.to:append(target)
 	local zhijian = sgs.Card_Parse("@MobileZhijianCard="..select_equip:getId())
 	use.card = zhijian
 end
@@ -662,10 +652,8 @@ sgs.ai_skill_use_func.MobileGanluCard = function(card,use,self)
 				if (math.abs(ee-fe)<=lost_hp or friend:objectName()==self.player:objectName()) and ee>0 and (ee>fe or ee==fe and value>0) then
 					if self:hasSkills(sgs.lose_equip_skill,friend) then
 						use.card = card
-						if use.to then
-							use.to:append(friend)
-							use.to:append(enemy)
-						end
+						use.to:append(friend)
+						use.to:append(enemy)
 						return
 					elseif not min_friend and not max_enemy then
 						min_friend = friend
@@ -677,10 +665,8 @@ sgs.ai_skill_use_func.MobileGanluCard = function(card,use,self)
 	end
 	if min_friend and max_enemy then
 		use.card = card
-		if use.to then
-			use.to:append(min_friend)
-			use.to:append(max_enemy)
-		end
+		use.to:append(min_friend)
+		use.to:append(max_enemy)
 		return
 	end
 
@@ -697,10 +683,8 @@ sgs.ai_skill_use_func.MobileGanluCard = function(card,use,self)
 		if friend:objectName()~=target:objectName() and (math.abs(friend:getEquips():length()-target:getEquips():length())<=lost_hp
 			or (friend:objectName()==self.player:objectName() or target:objectName()==self.player:objectName())) then
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(target)
-			end
+			use.to:append(friend)
+			use.to:append(target)
 			return
 		end
 	end
@@ -799,10 +783,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if not self:doDisCard(enemy,"he",true) or friend:getHandcardNum()+n>enemy:getHandcardNum() then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(enemy)
-			end
+			use.to:append(friend)
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -811,10 +793,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if not self:doDisCard(enemy,"he",true) or friend:getHandcardNum()+2>enemy:getHandcardNum() then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(enemy)
-			end
+			use.to:append(friend)
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -826,10 +806,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,p in sgs.qlist(self.room:getOtherPlayers(friend))do
 			if self:isFriend(p) or self:isEnemy(p) or not self:doDisCard(p,"he",true) or friend:getHandcardNum()+n>p:getHandcardNum() then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(p)
-			end
+			use.to:append(friend)
+			use.to:append(p)
 			return
 		end
 	end
@@ -838,10 +816,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,p in sgs.qlist(self.room:getOtherPlayers(friend))do
 			if self:isFriend(p) or self:isEnemy(p) or self:doDisCard(p,"he",true) or friend:getHandcardNum()+2>p:getHandcardNum() then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(p)
-			end
+			use.to:append(friend)
+			use.to:append(p)
 			return
 		end
 	end
@@ -857,10 +833,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 			if friend:objectName()==fri:objectName() then continue end
 			if self:doDisCard(fri,"he",true) and friend:getHandcardNum()+n>fri:getHandcardNum() then
 				use.card = card
-				if use.to then
-					use.to:append(friend)
-					use.to:append(fri)
-				end
+				use.to:append(friend)
+				use.to:append(fri)
 				return
 			end
 		end
@@ -871,10 +845,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 			if friend:objectName()==fri:objectName() then continue end
 			if self:doDisCard(fri,"he",true) and friend:getHandcardNum()+2>fri:getHandcardNum() then
 				use.card = card
-				if use.to then
-					use.to:append(friend)
-					use.to:append(fri)
-				end
+				use.to:append(friend)
+				use.to:append(fri)
 				return
 			end
 		end
@@ -886,10 +858,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 			if friend:objectName()==fri:objectName() then continue end
 			if friend:getHandcardNum()+n>fri:getHandcardNum() then
 				use.card = card
-				if use.to then
-					use.to:append(friend)
-					use.to:append(fri)
-				end
+				use.to:append(friend)
+				use.to:append(fri)
 				return
 			end
 		end
@@ -900,10 +870,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 			if friend:objectName()==fri:objectName() then continue end
 			if friend:getHandcardNum()+2>fri:getHandcardNum() then
 				use.card = card
-				if use.to then
-					use.to:append(friend)
-					use.to:append(fri)
-				end
+				use.to:append(friend)
+				use.to:append(fri)
 				return
 			end
 		end
@@ -915,10 +883,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if not self:doDisCard(enemy,"he",true) then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(enemy)
-			end
+			use.to:append(friend)
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -929,10 +895,8 @@ sgs.ai_skill_use_func.MobileAnxuCard = function(card,use,self)
 		for _,p in sgs.qlist(self.room:getOtherPlayers(friend))do
 			if not self:doDisCard(p,"he",true) then continue end
 			use.card = card
-			if use.to then
-				use.to:append(friend)
-				use.to:append(p)
-			end
+			use.to:append(friend)
+			use.to:append(p)
 			return
 		end
 	end
@@ -1015,7 +979,8 @@ sgs.ai_skill_use_func.MobileGongqiCard = function(card,use,self)
 			then continue end
 		end
 		use.card = sgs.Card_Parse("@MobileGongqiCard="..c:getEffectiveId())
-		if use.to then use.to:append(to) end return
+		use.to:append(to)
+		return
 	end
 end
 
@@ -1116,7 +1081,7 @@ sgs.ai_skill_use_func["MobileJunxingCard"] = function(card,use,self)
 	self:sort(self.enemies,"handcard")
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -1167,7 +1132,7 @@ sgs.ai_skill_use_func["MobileMiejiCard"] = function(card,use,self)
 		if ep:getCardCount()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1175,7 +1140,7 @@ sgs.ai_skill_use_func["MobileMiejiCard"] = function(card,use,self)
 		if ep:getCardCount()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1222,18 +1187,16 @@ sgs.ai_skill_use_func.MobileXianzhenCard = function(card,use,self)
 			if enemy:hasFlag("AI_HuangtianPindian") and enemy:getHandcardNum()==1 and self.player:canPindian(enemy) then
 				self.mobilexianzhen_card = max_card:getId()
 				use.card = sgs.Card_Parse("@MobileXianzhenCard=.")
-				if use.to then
-					use.to:append(enemy)
-					enemy:setFlags("-AI_HuangtianPindian")
-				end
+				use.to:append(enemy)
+				enemy:setFlags("-AI_HuangtianPindian")
 				return
 			end
 		end
 
-		local slash = self:getCard("Slash")
+		--[[local slash = self:getCard("Slash")
 		assert(slash)
-		local dummy_use = {isDummy = true}
-		self:useBasicCard(slash,dummy_use)
+		local dummy_use = dummy()
+		self:useBasicCard(slash,dummy_use)--]]
 
 		for _,enemy in ipairs(self.enemies)do
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and self:canAttack(enemy,self.player)
@@ -1243,7 +1206,7 @@ sgs.ai_skill_use_func.MobileXianzhenCard = function(card,use,self)
 				if max_point>enemy_max_point then
 					self.mobilexianzhen_card = max_card:getId()
 					use.card = sgs.Card_Parse("@MobileXianzhenCard=.")
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -1254,7 +1217,7 @@ sgs.ai_skill_use_func.MobileXianzhenCard = function(card,use,self)
 				if max_point>=10 then
 					self.mobilexianzhen_card = max_card:getId()
 					use.card = sgs.Card_Parse("@MobileXianzhenCard=.")
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -1267,7 +1230,7 @@ sgs.ai_skill_use_func.MobileXianzhenCard = function(card,use,self)
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and not enemy:hasSkills("tuntian+zaoxian") then
 				self.mobilexianzhen_card = cards[1]:getId()
 				use.card = sgs.Card_Parse("@MobileXianzhenCard=.")
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -1314,7 +1277,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 			if max_point>enemy_max_point then
 				self.mobileqiaoshui_card = max_card:getEffectiveId()
 				use.card = card
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -1324,7 +1287,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 			if max_point>=10 then
 				self.mobileqiaoshui_card = max_card:getEffectiveId()
 				use.card = card
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -1339,7 +1302,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 			if max_point>friend_min_point then
 				self.mobileqiaoshui_card = max_card:getEffectiveId()
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -1351,7 +1314,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 		if max_point>=7 then
 			self.mobileqiaoshui_card = max_card:getEffectiveId()
 			use.card = card
-			if use.to then use.to:append(zhugeliang) end
+			use.to:append(zhugeliang)
 			return
 		end
 	end
@@ -1362,7 +1325,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 			if max_point>=7 then
 				self.mobileqiaoshui_card = max_card:getEffectiveId()
 				use.card = card
-				if use.to then use.to:append(friend) end
+				use.to:append(friend)
 				return
 			end
 		end
@@ -1373,7 +1336,7 @@ sgs.ai_skill_use_func.MobileQiaoshuiCard = function(card,use,self)
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and self:hasLoseHandcardEffective(enemy) then
 				self.mobileqiaoshui_card = max_card:getEffectiveId()
 				use.card = card
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -1387,7 +1350,7 @@ sgs.ai_card_intention.MobileQiaoshuiCard = 0
 sgs.ai_skill_choice.mobileqiaoshui = function(self,choices,data)
 	local use = data:toCardUse()
 	if use.card:isKindOf("Collateral") then
-		local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+		local dummy_use = dummy(true,0,use.to)
 		self:useCardCollateral(use.card,dummy_use)
 		if dummy_use.card and dummy_use.to:length()==2 then
 			local first = dummy_use.to:at(0):objectName()
@@ -1445,7 +1408,7 @@ sgs.ai_skill_choice.mobileqiaoshui = function(self,choices,data)
 	elseif use.card:isKindOf("Snatch") or use.card:isKindOf("Dismantlement") then
 		local trick = dummyCard(use.card:objectName())
 		trick:setSkillName("qiaoshui")
-		local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+		local dummy_use = dummy(true,0,use.to)
 		self:useCardSnatchOrDismantlement(trick,dummy_use)
 		if dummy_use.card and dummy_use.to:length()>0 then
 			self.mobileqiaoshui_extra_target = dummy_use.to:first()
@@ -1454,14 +1417,14 @@ sgs.ai_skill_choice.mobileqiaoshui = function(self,choices,data)
 	elseif use.card:isKindOf("Slash") then
 		local slash = dummyCard(use.card:objectName())
 		slash:setSkillName("qiaoshui")
-		local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+		local dummy_use = dummy(true,0,use.to)
 		self:useCardSlash(slash,dummy_use)
 		if dummy_use.card and dummy_use.to:length()>0 then
 			self.mobileqiaoshui_extra_target = dummy_use.to:first()
 			return "add"
 		end
 	else
-		local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+		local dummy_use = dummy(true,0,use.to)
 		self:useCardByClassName(use.card,dummy_use)
 		if dummy_use.card and dummy_use.to:length()>0 then
 			self.mobileqiaoshui_extra_target = dummy_use.to:first()
@@ -1649,14 +1612,14 @@ sgs.ai_skill_use_func["MobileDingpinCard"] = function(card,use,self)
 	if not self.player:faceUp()
 	then
 		use.card = card
-		if use.to then use.to:append(self.player) end
+		use.to:append(self.player)
 		return
 	end
 	for _,ep in sgs.list(self.friends)do
 		if ep:getHp()<=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1790,7 +1753,7 @@ end
 
 sgs.ai_skill_use_func["MobileJianyingCard"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.jy_to end
+	use.to = self.jy_to
 end
 
 sgs.ai_use_value.JinzhiCard = 10.4
@@ -1824,7 +1787,7 @@ sgs.ai_skill_use_func["MobileYanzhuCard"] = function(card,use,self)
 		if self:doDisCard(ep,"ej")
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1833,7 +1796,7 @@ sgs.ai_skill_use_func["MobileYanzhuCard"] = function(card,use,self)
 		if ep:getEquips():length()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1841,7 +1804,7 @@ sgs.ai_skill_use_func["MobileYanzhuCard"] = function(card,use,self)
 		if ep:getCardCount()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end

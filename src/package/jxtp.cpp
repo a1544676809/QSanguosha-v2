@@ -3277,8 +3277,10 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "tenyearkuangfu" && !use.card->isKindOf("SkillCard") && use.m_addHistory)
-                room->addPlayerHistory(player, use.card->getClassName(), -1);
+            if (use.card->getSkillName() == "tenyearkuangfu" && !use.card->isKindOf("SkillCard")){
+				use.m_addHistory = false;
+				data = QVariant::fromValue(use);
+			}
         } else {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card && damage.card->getSkillName() == "tenyearkuangfu" && !damage.card->isKindOf("SkillCard"))
@@ -3416,75 +3418,6 @@ public:
                 room->sendCompulsoryTriggerLog(p, objectName(), true, true);
                 p->drawCards(1, objectName());
             }
-        }
-        return false;
-    }
-};
-
-class TenyearCanshi : public TriggerSkill
-{
-public:
-    TenyearCanshi() : TriggerSkill("tenyearcanshi")
-    {
-        events << DrawNCards << CardUsed;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == DrawNCards) {
-			DrawStruct draw = data.value<DrawStruct>();
-            if (draw.reason=="draw_phase"&&TriggerSkill::triggerable(player)) {
-                int n = 0;
-                foreach (ServerPlayer *p, room->getAllPlayers()) {
-                    if (p->isWounded())
-                        ++n;
-                }
-
-                if (n>0&&player->askForSkillInvoke(this)) {
-                    room->broadcastSkillInvoke(objectName());
-                    player->setFlags(objectName());
-					draw.num += n;
-                    data = QVariant::fromValue(draw);
-                }
-            }
-        } else {
-            if (player->hasFlag(objectName())) {
-                const Card *card = NULL;
-                if (triggerEvent == CardUsed)
-                    card = data.value<CardUseStruct>().card;
-                if (card && (card->isKindOf("Slash") || card->isNDTrick())) {
-                    room->sendCompulsoryTriggerLog(player, objectName());
-                    room->askForDiscard(player, objectName(), 1, 1, false, true, "@tenyearcanshi-discard");
-                }
-            }
-        }
-        return false;
-    }
-};
-
-class TenyearChouhai : public TriggerSkill
-{
-public:
-    TenyearChouhai() : TriggerSkill("tenyearchouhai")
-    {
-        events << DamageInflicted;
-        frequency = Compulsory;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card || !damage.card->isKindOf("Slash")) return false;
-        if (player->isKongcheng()) {
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-
-            ++damage.damage;
-            data = QVariant::fromValue(damage);
         }
         return false;
     }
@@ -4482,99 +4415,6 @@ public:
         if (gaoshun(target))
             return "Analeptic";
         return QString();
-    }
-};
-
-class Tenyearbiluan : public DistanceSkill
-{
-public:
-    Tenyearbiluan() : DistanceSkill("tenyearbiluan")
-    {
-        frequency = NotFrequent;
-    }
-
-    int getCorrect(const Player *, const Player *to) const
-    {
-        if (to->hasSkill(this))
-            return to->property("tenyearbiluan_distance").toInt();
-        return 0;
-    }
-};
-
-class TenyearbiluanTrigger : public PhaseChangeSkill
-{
-public:
-    TenyearbiluanTrigger() : PhaseChangeSkill("#tenyearbiluan-trigger")
-    {
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (!player->hasSkill("tenyearbiluan") || player->getPhase() != Player::Finish || !player->canDiscard(player, "he")) return false;
-        bool can_invoke = false;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->distanceTo(player) == 1) {
-                can_invoke = true;
-                break;
-            }
-        }
-        if (!can_invoke) return false;
-        if (!room->askForCard(player, "..", "@tenyearbiluan-discard", QVariant(), "tenyearbiluan")) return false;
-        room->broadcastSkillInvoke("tenyearbiluan");
-        //int distance = qMin(4, room->alivePlayerCount());
-        //room->addDistance(player, distance, false, false);
-        int distance = player->property("tenyearbiluan_distance").toInt();
-        distance += qMin(4, room->alivePlayerCount());
-        room->setPlayerProperty(player, "tenyearbiluan_distance", distance);
-        return false;
-    }
-};
-
-class TenyearLixia : public DistanceSkill
-{
-public:
-    TenyearLixia() : DistanceSkill("tenyearlixia")
-    {
-    }
-
-    int getCorrect(const Player *, const Player *to) const
-    {
-        if (to->hasSkill(this))
-            return -to->property("tenyearlixia_distance").toInt();
-        return 0;
-    }
-};
-
-class TenyearLixiaTrigger : public PhaseChangeSkill
-{
-public:
-    TenyearLixiaTrigger() : PhaseChangeSkill("#tenyearlixia-trigger")
-    {
-        frequency = Compulsory;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive() && target->getPhase() == Player::Finish;
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isAlive() && p->hasSkill("tenyearlixia")) {
-                if (player->inMyAttackRange(p)) continue;
-                room->sendCompulsoryTriggerLog(p, "tenyearlixia", true, true);
-                QString choice = room->askForChoice(p, "tenyearlixia", "self+other", QVariant::fromValue(player));
-                if (choice == "self")
-                    p->drawCards(1, "tenyearlixia");
-                else
-                    player->drawCards(2, "tenyearlixia");
-                int distance = p->property("tenyearlixia_distance").toInt();
-                distance++;
-                room->setPlayerProperty(p, "tenyearlixia_distance", distance);
-            }
-        }
-        return false;
     }
 };
 
@@ -5840,7 +5680,7 @@ public:
         return target != NULL && target->getPhase() == Player::Play;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
@@ -5849,11 +5689,8 @@ public:
                 const Card *card = room->askForCard(p, "..", "@tenyearlongyin:" + use.from->objectName(), data, objectName());
                 if (!card) continue;
                 room->broadcastSkillInvoke(objectName());
-                if (use.m_addHistory) {
-                    room->addPlayerHistory(player, use.card->getClassName(), -1);
-                    use.m_addHistory = false;
-                    data = QVariant::fromValue(use);
-                }
+				use.m_addHistory = false;
+				data = QVariant::fromValue(use);
                 if (use.card->isRed())
                     p->drawCards(1, objectName());
                 if (card->getNumber() == use.card->getNumber() && p->hasSkill("tenyearjiezhong", true) &&
@@ -6329,11 +6166,6 @@ JXTPPackage::JXTPPackage()
     tenyear_xuhuang->addSkill(new TenyearJiezi);
     related_skills.insertMulti("tenyearduanliang", "#tenyearduanliang-target");
 
-    General *tenyear_sunhao = new General(this, "tenyear_sunhao$", "wu", 5);
-    tenyear_sunhao->addSkill(new TenyearCanshi);
-    tenyear_sunhao->addSkill(new TenyearChouhai);
-    tenyear_sunhao->addSkill("guiming");
-
     General *tenyear_sunxiu = new General(this, "tenyear_sunxiu$", "wu", 3);
     tenyear_sunxiu->addSkill(new TenyearYanzhu);
     tenyear_sunxiu->addSkill(new TenyearXingxue);
@@ -6383,13 +6215,6 @@ JXTPPackage::JXTPPackage()
     related_skills.insertMulti("secondtenyearxianzhen", "#secondtenyearxianzhen-target");
     related_skills.insertMulti("secondtenyearjinjiu", "#secondtenyearjinjiu-limit");
 
-    General *tenyear_shixie = new General(this, "tenyear_shixie", "qun", 3);
-    tenyear_shixie->addSkill(new Tenyearbiluan);
-    tenyear_shixie->addSkill(new TenyearbiluanTrigger);
-    tenyear_shixie->addSkill(new TenyearLixia);
-    tenyear_shixie->addSkill(new TenyearLixiaTrigger);
-    related_skills.insertMulti("tenyearbiluan", "#tenyearbiluan-trigger");
-    related_skills.insertMulti("tenyearlixia", "#tenyearlixia-trigger");
 
     General *tenyear_liubiao = new General(this, "tenyear_liubiao", "qun", 3);
     tenyear_liubiao->addSkill(new TenyearZishou);

@@ -210,47 +210,56 @@ local function GuanXing(self,cards)
 end
 
 local function XinZhan(self,cards)
-	local judged_list = {}
+	local judged_list,has_judged = {},false
 	local up,bottom = {},getIdToCard(cards)
-	local next_player = self.player:getNextAlive()
-	local judge = next_player:getCards("j")
+	local np = self.player:getNextAlive()
+	local judge = np:getCards("j")
 	judge = sgs.QList2Table(judge)
-	for judge_count,need_judge in sgs.list(sgs.reverse(judge))do
+	for i,j in sgs.list(sgs.reverse(judge))do
+		local judge_str = sgs.ai_judgestring[j:objectName()]
+		if type(judge_str)~="table"
+		then
+			if type(judge_str)=="string"
+			then judge_str = {judge_str,true}
+			else
+				self.room:writeToConsole(debug.traceback())
+				judge_str = {".|"..j:getSuitString(),true}
+			end
+		end
 		local index = 1
 		local lightning_flag = false
-		local judge_str = sgs.ai_judgestring[need_judge:objectName()] or sgs.ai_judgestring[need_judge:getSuitString()]
 
 		for _,for_judge in sgs.list(bottom)do
-			local cf = CardFilter(for_judge,next_player)
-			local s,n = cf:getSuitString(),cf:getNumber()
-			if string.find(judge_str,"spade")
+			local cf = CardFilter(for_judge,np)
+			if string.find(judge_str[1],"spade")
 			and not lightning_flag
 			then
-				if n>=2 and n<=9 then lightning_flag = true end
+				if cf:getNumber()>=2 and cf:getNumber()<=9 then lightning_flag = true end
 			end
-			if self:isFriend(next_player) then
-				if string.find(judge_str,s) then
+			if self:isFriend(np) then
+				if sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)==judge_str[2]
+				then
 					if not lightning_flag then
 						table.insert(up,for_judge)
 						table.remove(bottom,index)
-						judged_list[judge_count] = 1
+						judged_list[i] = 1
 						has_judged = true
 						break
 					end
 				end
 			else
-				if not string.find(judge_str,s)
-				or (string.find(judge_str,s) and string.find(judge_str,"spade") and lightning_flag)
+				if sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)~=judge_str[2]
+				and lightning_flag
 				then
 					table.insert(up,for_judge)
 					table.remove(bottom,index)
-					judged_list[judge_count] = 1
+					judged_list[i] = 1
 					has_judged = true
 				end
 			end
 			index = index+1
 		end
-		judged_list[judge_count] = judged_list[judge_count] or 0
+		judged_list[i] = judged_list[i] or 0
 	end
 
 	if has_judged then

@@ -475,11 +475,9 @@ sgs.ai_skill_use_func.GanluCard = function(card,use,self)
 					- self:evaluateArmor(friend:getArmor(),friend)+self:evaluateArmor(enemy:getArmor(),enemy)
 				if math.abs(ee-fe)<=lost_hp and ee>0 and (ee>fe or ee==fe and value>0) then
 					if self:hasSkills(sgs.lose_equip_skill,friend) then
-						use.card = sgs.Card_Parse("@GanluCard=.")
-						if use.to then
-							use.to:append(friend)
-							use.to:append(enemy)
-						end
+						use.card = card
+						use.to:append(friend)
+						use.to:append(enemy)
 						return
 					elseif not min_friend and not max_enemy then
 						min_friend = friend
@@ -490,31 +488,28 @@ sgs.ai_skill_use_func.GanluCard = function(card,use,self)
 		end
 	end
 	if min_friend and max_enemy then
-		use.card = sgs.Card_Parse("@GanluCard=.")
-		if use.to then
-			use.to:append(min_friend)
-			use.to:append(max_enemy)
-		end
+		use.card = card
+		use.to:append(min_friend)
+		use.to:append(max_enemy)
 		return
 	end
 
 	target = nil
 	for _,friend in ipairs(self.friends)do
 		if self:needToThrowArmor(friend) or ((self:hasSkills(sgs.lose_equip_skill,friend)
-											or (hasTuntianEffect(friend,true)  and friend:getPhase()==sgs.Player_NotActive))
-			and not friend:getEquips():isEmpty()) then
-				target = friend
-				break
+		or (hasTuntianEffect(friend,true)  and friend:getPhase()==sgs.Player_NotActive))
+		and not friend:getEquips():isEmpty())
+		then
+			target = friend
+			break
 		end
 	end
 	if not target then return end
 	for _,friend in ipairs(self.friends)do
 		if friend:objectName()~=target:objectName() and math.abs(friend:getEquips():length()-target:getEquips():length())<=lost_hp then
-			use.card = sgs.Card_Parse("@GanluCard=.")
-			if use.to then
-				use.to:append(friend)
-				use.to:append(target)
-			end
+			use.card = card
+			use.to:append(friend)
+			use.to:append(target)
 			return
 		end
 	end
@@ -699,9 +694,7 @@ sgs.ai_skill_use_func.MingceCard = function(card,use,self)
 
 	if target then
 		use.card = card
-		if use.to then
-			use.to:append(target)
-		end
+		use.to:append(target)
 	end
 end
 
@@ -749,19 +742,17 @@ sgs.ai_skill_use_func.XianzhenCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasFlag("AI_HuangtianPindian") and enemy:getHandcardNum()==1 and self.player:canPindian(enemy) then
 				self.xianzhen_card = max_card:getId()
-				use.card = sgs.Card_Parse("@XianzhenCard=.")
-				if use.to then
-					use.to:append(enemy)
-					enemy:setFlags("-AI_HuangtianPindian")
-				end
+				use.card = card
+				use.to:append(enemy)
+				enemy:setFlags("-AI_HuangtianPindian")
 				return
 			end
 		end
 
-		local slash = self:getCard("Slash")
+		--[[local slash = self:getCard("Slash")
 		assert(slash)
-		local dummy_use = {isDummy = true}
-		self:useBasicCard(slash,dummy_use)
+		local dummy_use = dummy()
+		self:useBasicCard(slash,dummy_use)--]]
 
 		for _,enemy in ipairs(self.enemies)do
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and self:canAttack(enemy,self.player)
@@ -770,8 +761,8 @@ sgs.ai_skill_use_func.XianzhenCard = function(card,use,self)
 				local enemy_max_point =enemy_max_card and enemy_max_card:getNumber() or 100
 				if max_point>enemy_max_point then
 					self.xianzhen_card = max_card:getId()
-					use.card = sgs.Card_Parse("@XianzhenCard=.")
-					if use.to then use.to:append(enemy) end
+					use.card = card
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -781,8 +772,8 @@ sgs.ai_skill_use_func.XianzhenCard = function(card,use,self)
 				and not self:canLiuli(enemy,self.friends_noself) and not self:findLeijiTarget(enemy,50,self.player) then
 				if max_point>=10 then
 					self.xianzhen_card = max_card:getId()
-					use.card = sgs.Card_Parse("@XianzhenCard=.")
-					if use.to then use.to:append(enemy) end
+					use.card = card
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -794,8 +785,8 @@ sgs.ai_skill_use_func.XianzhenCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and not enemy:hasSkills("tuntian+zaoxian") then
 				self.xianzhen_card = cards[1]:getId()
-				use.card = sgs.Card_Parse("@XianzhenCard=.")
-				if use.to then use.to:append(enemy) end
+				use.card = card
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -938,9 +929,7 @@ sgs.ai_skill_use_func.PaiyiCard = function(card,use,self)
 
 	if target then
 		use.card = sgs.Card_Parse("@PaiyiCard="..self.player:getPile("power"):first())
-		if use.to then
-			use.to:append(target)
-		end
+		use.to:append(target)
 	end
 end
 

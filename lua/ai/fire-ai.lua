@@ -29,7 +29,7 @@ sgs.ai_skill_use_func.QuhuCard = function(card,use,self)
 						and enemy:distanceTo(enemy2)<=enemy:getAttackRange() then
 						self.quhu_card = max_card:getEffectiveId()
 						use.card = sgs.Card_Parse("@QuhuCard=.")
-						if use.to then use.to:append(enemy) end
+						use.to:append(enemy)
 						return
 					end
 				end
@@ -53,7 +53,7 @@ sgs.ai_skill_use_func.QuhuCard = function(card,use,self)
 					self:sortByUseValue(cards,true)
 					self.quhu_card = cards[1]:getEffectiveId()
 					use.card = sgs.Card_Parse("@QuhuCard=.")
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -183,13 +183,13 @@ sgs.ai_skill_use_func.QiangxiCard = function(card,use,self)
 				if hand_weapon and self.player:distanceTo(enemy)<=self.player:getAttackRange()
 				 then
 					use.card = sgs.Card_Parse("@QiangxiCard="..hand_weapon:getId())
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					break
 				end
 				if self.player:distanceTo(enemy)<=1
 				 then
 					use.card = sgs.Card_Parse("@QiangxiCard="..weapon:getId())
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -202,7 +202,7 @@ sgs.ai_skill_use_func.QiangxiCard = function(card,use,self)
 			and self.player:distanceTo(enemy)<=self.player:getAttackRange() and self.player:getHp()>enemy:getHp() and self.player:getHp()>1
 			then
 				use.card = sgs.Card_Parse("@QiangxiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -233,7 +233,7 @@ huoji_skill.getTurnUseCard=function(self)
 		if acard:isRed() and not acard:isKindOf("Peach") and (self:getDynamicUsePriority(acard)<sgs.ai_use_value.FireAttack or self:getOverflow()>0) then
 			if acard:isKindOf("Slash") and self:getCardsNum("Slash")==1 then
 				local keep
-				local dummy_use = { isDummy = true ,to = sgs.SPlayerList() }
+				local dummy_use = dummy()
 				self:useBasicCard(acard,dummy_use)
 				if dummy_use.card and dummy_use.to and dummy_use.to:length()>0 then
 					for _,p in sgs.qlist(dummy_use.to)do
@@ -303,7 +303,7 @@ lianhuan_skill.getTurnUseCard = function(self)
 	local card
 	local slash = self:getCard("FireSlash") or self:getCard("ThunderSlash") or self:getCard("Slash")
 	if slash then
-		local dummy_use = { isDummy = true }
+		local dummy_use = dummy()
 		self:useBasicCard(slash,dummy_use)
 		if not dummy_use.card then slash = nil end
 	end
@@ -312,12 +312,12 @@ lianhuan_skill.getTurnUseCard = function(self)
 		if acard:getSuit()==sgs.Card_Club then
 			local shouldUse = true
 			if self:getUseValue(acard)>sgs.ai_use_value.IronChain and acard:getTypeId()==sgs.Card_TypeTrick then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(acard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
 			if acard:getTypeId()==sgs.Card_TypeEquip then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useEquipCard(acard,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
@@ -380,7 +380,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 				sgs.ai_use_priority.TianyiCard = 1.2
 				self.tianyi_card = max_card:getId()
 				use.card = sgs.Card_Parse("@TianyiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -390,17 +390,15 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 			sgs.ai_use_priority.TianyiCard = 7.2
 			self.tianyi_card = max_card:getId()
 			use.card = sgs.Card_Parse("@TianyiCard=.")
-			if use.to then
-				use.to:append(enemy)
-				enemy:setFlags("-AI_HuangtianPindian")
-			end
+			use.to:append(enemy)
+			enemy:setFlags("-AI_HuangtianPindian")
 			return
 		end
 	end
 	local zhugeliang = self.room:findPlayerBySkillName("kongcheng")
 
 	local slash = self:getCard("Slash")
-	local dummy_use = { isDummy = true,extra_target = 1,to = sgs.SPlayerList() }
+	local dummy_use = dummy(true,1)
 	self.player:setFlags("slashNoDistanceLimit")
 	if slash then self:useBasicCard(slash,dummy_use) end
 	self.player:setFlags("-slashNoDistanceLimit")
@@ -414,7 +412,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 				if max_point>enemy_max_point then
 					self.tianyi_card = max_card:getId()
 					use.card = sgs.Card_Parse("@TianyiCard=.")
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -424,7 +422,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 				if max_point>=10 then
 					self.tianyi_card = max_card:getId()
 					use.card = sgs.Card_Parse("@TianyiCard=.")
-					if use.to then use.to:append(enemy) end
+					use.to:append(enemy)
 					return
 				end
 			end
@@ -440,7 +438,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 					if max_point>friend_min_point then
 						self.tianyi_card = max_card:getId()
 						use.card = sgs.Card_Parse("@TianyiCard=.")
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -452,7 +450,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 			if max_point>=7 then
 				self.tianyi_card = max_card:getId()
 				use.card = sgs.Card_Parse("@TianyiCard=.")
-				if use.to then use.to:append(zhugeliang) end
+				use.to:append(zhugeliang)
 				return
 			end
 		end
@@ -464,7 +462,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 					if max_point>=7 then
 						self.tianyi_card = max_card:getId()
 						use.card = sgs.Card_Parse("@TianyiCard=.")
-						if use.to then use.to:append(friend) end
+						use.to:append(friend)
 						return
 					end
 				end
@@ -479,7 +477,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 		if isCard("Jink",cards[1],self.player) and self:getCardsNum("Jink")==1 then return end
 		self.tianyi_card = cards[1]:getId()
 		use.card = sgs.Card_Parse("@TianyiCard=.")
-		if use.to then use.to:append(zhugeliang) end
+		use.to:append(zhugeliang)
 		return
 	end
 
@@ -488,7 +486,7 @@ sgs.ai_skill_use_func.TianyiCard = function(card,use,self)
 			if self:doDisCard(enemy,"h") and self.player:canPindian(enemy) then
 				self.tianyi_card = cards[1]:getId()
 				use.card = sgs.Card_Parse("@TianyiCard=.")
-				if use.to then use.to:append(enemy) end
+				use.to:append(enemy)
 				return
 			end
 		end
@@ -567,7 +565,7 @@ luanji_skill.getTurnUseCard = function(self)
 
 						assert(archeryattack)
 
-						local dummy_use = { isDummy = true }
+						local dummy_use = dummy()
 						self:useTrickCard(archeryattack,dummy_use)
 						if dummy_use.card then
 							second_card = scard
@@ -600,7 +598,7 @@ sgs.ai_skill_invoke.shuangxiong=function(self,data)
 	end
 	local duel = dummyCard("duel")
 
-	local dummy_use = {isDummy = true}
+	local dummy_use = dummy()
 	self:useTrickCard(duel,dummy_use)
 
 	return self.player:getHandcardNum()>=3 and dummy_use.card

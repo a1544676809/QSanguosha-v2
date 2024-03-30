@@ -130,54 +130,46 @@ QiceCard::QiceCard()
 
 bool QiceCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    const Card *card = Self->tag.value("qice").value<const Card *>();
-    Card *mutable_card = Sanguosha->cloneCard(card);
-    if (mutable_card) {
-        mutable_card->addSubcards(this->subcards);
-        mutable_card->setCanRecast(false);
-        mutable_card->deleteLater();
+    Card *use_card = Sanguosha->cloneCard(user_string);
+    if (use_card) {
+		use_card->setSkillName("qice");
+        use_card->addSubcards(subcards);
+        use_card->setCanRecast(false);
+        use_card->deleteLater();
     }
-    return mutable_card && mutable_card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, mutable_card, targets);
+    return use_card && use_card->targetFilter(targets, to_select, Self);
 }
 
 bool QiceCard::targetFixed() const
 {
-    const Card *card = Self->tag.value("qice").value<const Card *>();
-    Card *mutable_card = Sanguosha->cloneCard(card);
-    if (mutable_card) {
-        mutable_card->addSubcards(this->subcards);
-        mutable_card->setCanRecast(false);
-        mutable_card->deleteLater();
+    Card *use_card = Sanguosha->cloneCard(user_string);
+    if (use_card) {
+		use_card->setSkillName("qice");
+        use_card->addSubcards(subcards);
+        use_card->setCanRecast(false);
+        use_card->deleteLater();
     }
-    return mutable_card && mutable_card->targetFixed();
+    return use_card && use_card->targetFixed();
 }
 
 bool QiceCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    const Card *card = Self->tag.value("qice").value<const Card *>();
-    Card *mutable_card = Sanguosha->cloneCard(card);
-    if (mutable_card) {
-        mutable_card->addSubcards(this->subcards);
-        mutable_card->setCanRecast(false);
-        mutable_card->deleteLater();
+    Card *use_card = Sanguosha->cloneCard(user_string);
+    if (use_card) {
+		use_card->setSkillName("qice");
+        use_card->addSubcards(subcards);
+        use_card->setCanRecast(false);
+        use_card->deleteLater();
     }
-    return mutable_card && mutable_card->targetsFeasible(targets, Self);
+    return use_card && use_card->targetsFeasible(targets, Self);
 }
 
-const Card *QiceCard::validate(CardUseStruct &card_use) const
+const Card *QiceCard::validate(CardUseStruct &) const
 {
     Card *use_card = Sanguosha->cloneCard(user_string);
+    use_card->addSubcards(subcards);
     use_card->setSkillName("qice");
-    use_card->addSubcards(this->subcards);
-    bool available = true;
-    foreach(ServerPlayer *to, card_use.to)
-        if (card_use.from->isProhibited(to, use_card)) {
-            available = false;
-            break;
-        }
-    available = available && use_card->isAvailable(card_use.from);
     use_card->deleteLater();
-    if (!available) return NULL;
     return use_card;
 }
 
@@ -193,24 +185,21 @@ public:
         return GuhuoDialog::getInstance("qice", false);
     }
 
-    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    bool viewFilter(const QList<const Card *> &, const Card *) const
     {
-        return !to_select->isEquipped();
+        return false;
     }
 
-    const Card *viewAs(const QList<const Card *> &cards) const
+    const Card *viewAs(const QList<const Card *> &) const
     {
-        if (cards.length() < Self->getHandcardNum())
-            return NULL;
-
         const Card *c = Self->tag.value("qice").value<const Card *>();
         if (c) {
             QiceCard *card = new QiceCard;
             card->setUserString(c->objectName());
-            card->addSubcards(cards);
+            card->addSubcards(Self->getHandcards());
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 
     bool isEnabledAtPlay(const Player *player) const
@@ -218,10 +207,12 @@ public:
         if (player->isKongcheng())
             return false;
         else {
-            if (player->getMark("SkillDescriptionArg1_qice") <= 1)
-                return !player->hasUsed("QiceCard");
-            else
-                return player->usedTimes("QiceCard") < player->getMark("SkillDescriptionArg1_qice");
+			foreach (const Card *h, player->getHandcards()) {
+				if(player->isLocked(h)) return false;
+			}
+            int n = player->getMark("SkillDescriptionArg1_qice");
+			if (n <= 1) return !player->hasUsed("QiceCard");
+            else return player->usedTimes("QiceCard") < n;
         }
     }
 
@@ -255,15 +246,12 @@ public:
 
             QList<const Card *> cards = target->getHandcards();
             Card::Color color = cards.first()->getColor();
-            bool same_color = true;
             foreach (const Card *card, cards) {
-                if (card->getColor() != color) {
-                    same_color = false;
-                    break;
-                }
+                if (card->getColor() != color)
+                    return;
             }
 
-            if (same_color && damage.from && damage.from->canDiscard(damage.from, "h"))
+            if (damage.from && damage.from->canDiscard(damage.from, "h"))
                 room->askForDiscard(damage.from, objectName(), 1, 1);
         }
     }

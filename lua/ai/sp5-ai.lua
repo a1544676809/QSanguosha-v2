@@ -33,7 +33,7 @@ sgs.ai_skill_use_func["ZaowangCard"] = function(card,use,self)
 		if ep:getHp()>=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -572,7 +572,7 @@ end
 sgs.ai_skill_use["@@xiongmang"] = function(self,prompt)
 	local valid = {}
 	local xiongmang_c = self.player:property("xiongmang"):toString()
-	xiongmang_c = sgs.Card_Parse(c)
+	xiongmang_c = sgs.Card_Parse(xiongmang_c)
 	local destlist = self.player:getAliveSiblings()
     destlist = sgs.QList2Table(destlist) -- 将列表转换为表
     self:sort(destlist,"hp")
@@ -634,7 +634,7 @@ sgs.ai_skill_use_func["WeimengCard"] = function(card,use,self)
 		and self:isEnemy(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -643,7 +643,7 @@ sgs.ai_skill_use_func["WeimengCard"] = function(card,use,self)
 		and not self:isFriend(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -652,7 +652,7 @@ sgs.ai_skill_use_func["WeimengCard"] = function(card,use,self)
 		and ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -693,7 +693,7 @@ sgs.ai_skill_use_func["BoyanCard"] = function(card,use,self)
 		and ep:getHandcardNum()<ep:getMaxHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -702,7 +702,7 @@ sgs.ai_skill_use_func["BoyanCard"] = function(card,use,self)
 		and self:isEnemy(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -712,7 +712,7 @@ sgs.ai_skill_use_func["BoyanCard"] = function(card,use,self)
 		and not self:isEnemy(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -835,7 +835,7 @@ sgs.ai_skill_use_func["JinChongxinCard"] = function(card,use,self)
 		and self.player:inMyAttackRange(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -843,7 +843,7 @@ sgs.ai_skill_use_func["JinChongxinCard"] = function(card,use,self)
 		if ep:getHandcardNum()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -851,7 +851,7 @@ sgs.ai_skill_use_func["JinChongxinCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -926,7 +926,7 @@ sgs.ai_skill_use_func["ChanniCard"] = function(card,use,self)
 		if c:isAvailable(fp)
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			return
 		end
 	end
@@ -1043,7 +1043,7 @@ sgs.ai_skill_use_func["YijiaoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1053,7 +1053,7 @@ sgs.ai_skill_use_func["YijiaoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1064,7 +1064,7 @@ sgs.ai_skill_use_func["YijiaoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1170,7 +1170,7 @@ sgs.ai_skill_use_func["LieyiCard"] = function(card,use,self)
 		or n>ep:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1187,7 +1187,7 @@ sgs.ai_skill_use_func["LieyiCard"] = function(card,use,self)
 		or n>ep:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1277,7 +1277,7 @@ sgs.ai_skill_use_func["DunshiCard"] = function(card,use,self)
 	if self.dunshi_to
 	then
 		use.card = card
-		if use.to then use.to = self.dunshi_to end
+		use.to = self.dunshi_to
 	end
 end
 

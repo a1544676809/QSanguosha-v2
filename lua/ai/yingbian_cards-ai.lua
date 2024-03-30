@@ -47,7 +47,7 @@ function SmartAI:useCardChuqibuyi(card,use)
 	self:sort(self.enemies,"hp")
 	local enemies = {}
 	for _,enemy in sgs.list(self.enemies)do
-		if isCurrent(use.current_targets,enemy) then
+		if isCurrent(use,enemy) then
 		elseif CanToCard(card,self.player,enemy) and self:isGoodTarget(enemy,self.enemies,card)
 		then table.insert(enemies,enemy) end
 	end
@@ -57,28 +57,19 @@ function SmartAI:useCardChuqibuyi(card,use)
 	if card:getSuit()>=sgs.Card_NoSuitBlack
 	then
 		use.card = card
-		for i=1,#enemies do
-			if use.to then
-				use.to:append(enemies[i])
-				if use.to:length()>extraTarget
-				then return end
-			end
+		for _,enemy in sgs.list(enemies)do
+			use.to:append(enemy)
+			if use.to:length()>extraTarget
+			then return end
 		end
 	else
-		local targets = {}
 		for _,enemy in sgs.list(enemies)do
 			local cards = getKnownCards(enemy,self.player,"h",card:getSuit())
 			if #cards>=enemy:getHandcardNum()/2 then continue end
-			table.insert(targets,enemy)
-		end
-		for _,enemy in sgs.list(targets)do
-			if use.to
-			then
-				use.card = card
-				use.to:append(enemy)
-				if use.to:length()>extraTarget
-				then return end
-			end
+			use.card = card
+			use.to:append(enemy)
+			if use.to:length()>extraTarget
+			then return end
 		end
 	end
 end
@@ -120,8 +111,8 @@ function SmartAI:useCardZhujinqiyuan(card,use)
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
 	for _,p in sgs.list(self:findPlayerToDiscard("hej",false,false,tos,true,"zhujinqiyuan"))do
-		if isCurrent(use.current_targets,p) then continue end
-		if table.contains(tos,p) and use.to
+		if isCurrent(use,p) then continue end
+		if table.contains(tos,p)
 		then
 			use.card = card
 			use.to:append(p)
@@ -130,8 +121,8 @@ function SmartAI:useCardZhujinqiyuan(card,use)
 		end
 	end
 	for _,p in sgs.list(tos)do
-		if isCurrent(use.current_targets,p) then continue end
-		if use.to and self:doDisCard(p,"ej",self.player:distanceTo(p)<2)
+		if isCurrent(use,p) then continue end
+		if self:doDisCard(p,"ej",self.player:distanceTo(p)<2)
 		then
 			use.card = card
 			use.to:append(p)
@@ -140,8 +131,8 @@ function SmartAI:useCardZhujinqiyuan(card,use)
 		end
 	end
 	for _,p in sgs.list(tos)do
-		if isCurrent(use.current_targets,p) then continue end
-		if use.to and self:doDisCard(p,"hej",self.player:distanceTo(p)<2)
+		if isCurrent(use,p) then continue end
+		if self:doDisCard(p,"hej",self.player:distanceTo(p)<2)
 		then
 			use.card = card
 			use.to:append(p)
@@ -265,7 +256,7 @@ sgs.weapon_range.Wuxinghelingshan = 4
 sgs.weapon_range.Wutiesuolian = 3
 
 sgs.ai_target_revises.heiguangkai = function(to,card,self,use)
-	if use.to and use.to:length()>1
+	if use.to:length()>1
 	then
 		if card:isKindOf("GlobalEffect") and #self.friends<2
 		and to==self.player then use.card = nil return true
@@ -404,7 +395,7 @@ sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
 	local use = self.player:getTag("yb_zhuzhan2_data"):toCardUse()
 	if type(use.card)~="userdata" then return nil end
 	local tos = self:sort(targets,"hp")
-	local dummy_use = {isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+	local dummy_use = dummy(true,0,use.to)
 	if use.card:isKindOf("Peach")
 	then
 		for _,friend in sgs.list(tos)do

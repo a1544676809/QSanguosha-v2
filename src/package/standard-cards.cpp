@@ -130,7 +130,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			room->notifySkillInvoked(use.from, "crossbow");
 		}
     }
-	if (use.to.size() > 1){
+	if (use.to.length() > 1){
 		if (use.from->hasSkill("shenji")) {
 			room->broadcastSkillInvoke("shenji");
 			room->notifySkillInvoked(use.from, "shenji");
@@ -198,9 +198,7 @@ void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets
         effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
         effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));
         effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains(target->objectName()));
-
         room->cardEffect(effect);
-		target->removeQinggangTag(effect.card);
 		i++;
     }
 }
@@ -724,6 +722,7 @@ public:
 		jink->deleteLater();
         Card::HandlingMethod method = asked.last()=="use"?Card::MethodUse:Card::MethodResponse;
         if(player->isCardLimited(jink,method)||!player->askForSkillInvoke(this,data)) return false;
+		room->setEmotion(player, "armor/eight_diagram");
 		int armor_id = -1;
 		if (player->getArmor() && player->getArmor()->objectName() == objectName()) {
 			armor_id = player->getArmor()->getId();
@@ -740,7 +739,6 @@ public:
 			room->setCardFlag(armor_id, "-using");
 
 		if (judge.isGood()) {
-			room->setEmotion(player, "armor/eight_diagram");
 			room->provide(jink);
 			return true;
         }

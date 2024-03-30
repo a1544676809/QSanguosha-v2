@@ -148,7 +148,7 @@ duoshi_skill.getTurnUseCard = function(self,inclusive)
 		if card:isRed() then
 			local shouldUse = true
 			if card:isKindOf("Slash") then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				if self:getCardsNum("Slash")==1 then
 					self:useBasicCard(card,dummy_use)
 					if dummy_use.card then shouldUse = false end
@@ -156,7 +156,7 @@ duoshi_skill.getTurnUseCard = function(self,inclusive)
 			end
 
 			if self:getUseValue(card)>sgs.ai_use_value.DuoshiCard and card:isKindOf("TrickCard") then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(card,dummy_use)
 				if dummy_use.card then shouldUse = false end
 			end
@@ -176,14 +176,14 @@ end
 
 sgs.ai_skill_use_func.DuoshiCard = function(card,use,self)
 	use.card = card
-	if use.to then use.to:append(self.player) end
+	use.to:append(self.player)
 	for _,player in ipairs(self.friends)do
-		if use.to and not player:hasSkill("manjuan") and player:objectName()~=self.player:objectName() then
+		if not player:hasSkill("manjuan") and player:objectName()~=self.player:objectName() then
 			use.to:append(player)
 		end
 	end
 	for _,enemy in ipairs(self.enemies)do
-		if use.to and enemy:hasSkill("manjuan") then
+		if enemy:hasSkill("manjuan") then
 			use.to:append(enemy)
 		end
 	end
@@ -287,9 +287,7 @@ sgs.ai_skill_use_func.FenxunCard = function(card,use,self)
 	end
 	if target and self:getCardsNum("Slash")>0 then
 		use.card = card
-		if use.to then
-			use.to:append(target)
-		end
+		use.to:append(target)
 	end
 end
 
@@ -380,7 +378,7 @@ sgs.ai_skill_use["@@shuangren"] = function(self,prompt)
 	local max_point = max_card:getNumber()
 
 	local slash = dummyCard()
-	local dummy_use = { isDummy = true }
+	local dummy_use = dummy()
 	self.player:setFlags("slashNoDistanceLimit")
 	self:useBasicCard(slash,dummy_use)
 	self.player:setFlags("-slashNoDistanceLimit")
@@ -462,7 +460,7 @@ end
 sgs.ai_skill_use_func.XiongyiCard = function(card,use,self)
 	use.card = card
 	for i = 1,#self.friends do
-		if use.to then use.to:append(self.friends[i]) end
+		use.to:append(self.friends[i])
 	end
 end
 
@@ -603,10 +601,7 @@ sgs.ai_skill_use_func.QingchengCard = function(card,use,self)
 
 	if not target then return end
 	use.card = card
-	if use.to then
-		use.to:append(target)
-	end
-	return
+	use.to:append(target)
 end
 
 sgs.ai_skill_choice.qingcheng = function(self,choices,data)

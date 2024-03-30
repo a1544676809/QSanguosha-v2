@@ -581,7 +581,7 @@ sgs.ai_skill_use_func.DimengCard = function(card,use,self)
 		if not self.player:isJilei(c) then
 			local shouldUse
 			if not keepaslash and isCard("Slash",c,self.player) then
-				local dummy_use = { isDummy = true,to = sgs.SPlayerList() }
+				local dummy_use = dummy()
 				self:useBasicCard(c,dummy_use)
 				if dummy_use.card and not dummy_use.to:isEmpty() and (dummy_use.to:length()>1 or dummy_use.to:first():getHp()<=1) then
 					shouldUse = true
@@ -652,10 +652,8 @@ sgs.ai_skill_use_func.DimengCard = function(card,use,self)
 					local discards = dimeng_discard(self,discard_num,mycards)
 					if #discards>0 then use.card = sgs.Card_Parse("@DimengCard="..table.concat(discards,"+")) end
 				end
-				if use.to then
-					use.to:append(enemy)
-					use.to:append(friend)
-					end
+				use.to:append(enemy)
+				use.to:append(friend)
 				return
 			end
 		end

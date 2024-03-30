@@ -8,7 +8,7 @@ sgs.ai_skill_use_func["YHShecuoCard"] = function(card,use,self)
 		if ep:getHp()>=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep) 
 			return
 		end
 	end
@@ -16,7 +16,7 @@ sgs.ai_skill_use_func["YHShecuoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>=self.player:getHandcardNum()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -24,7 +24,7 @@ sgs.ai_skill_use_func["YHShecuoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -115,7 +115,7 @@ sgs.ai_skill_use_func["YHYijieCard"] = function(card,use,self)
 		if self:isWeak(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -123,13 +123,13 @@ sgs.ai_skill_use_func["YHYijieCard"] = function(card,use,self)
 		if ep:isWounded()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self.friends)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -187,7 +187,7 @@ sgs.ai_skill_use_func["YHBianzhanCard"] = function(card,use,self)
 		if ep:getHandcardNum()>self.player:getHandcardNum()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -459,7 +459,7 @@ sgs.ai_skill_use_func["YHXijianGiveCard"] = function(card,use,self)
 			and ep:getMark("yhxijian_give-PlayClear")<1
 			then
 				use.card = card
-				if use.to then use.to:append(ep) end
+				use.to:append(ep)
 				return
 			end
 		end
@@ -469,7 +469,7 @@ sgs.ai_skill_use_func["YHXijianGiveCard"] = function(card,use,self)
 			and ep:getMark("yhxijian_give-PlayClear")<1
 			then
 				use.card = card
-				if use.to then use.to:append(ep) end
+				use.to:append(ep)
 				return
 			end
 		end
@@ -532,7 +532,7 @@ sgs.ai_skill_use_func["YHQuanwangCard"] = function(card,use,self)
 	self:sort(self.friends_noself,"handcard")
 	for _,ep in sgs.list(self.friends_noself)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -614,7 +614,7 @@ sgs.ai_skill_use_func["YHPodiCard"] = function(card,use,self)
 		and ep:getMark("yhpodi_to-PlayClear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			ep:addMark("yhpodi_to-PlayClear")
 			return
 		end
@@ -739,7 +739,7 @@ sgs.ai_skill_use_func["YHYurenCard"] = function(card,use,self)
 	if self.yhyuren_to
 	then
 		use.card = card
-		if use.to then use.to = self.yhyuren_to end
+		use.to = self.yhyuren_to
 	end
 end
 
@@ -789,14 +789,12 @@ addAiSkills("yhmeiying").getTurnUseCard = function(self)
 	local cards = self.player:getCards("h")
 	cards = self:sortByKeepValue(cards,nil,true)
 	self:sort(self.enemies,"hp")
-  	for d,c in sgs.list(cards)do
-		if c:isAvailable(self.player)
-		then continue end
-		for dc,fp in sgs.list(self.friends_noself)do
+  	for _,c in sgs.list(cards)do
+		if c:isAvailable(self.player) then continue end
+		for _,fp in sgs.list(self.friends_noself)do
 			if c:isAvailable(fp)
 			then
-				self.player = fp
-				d = self:aiUseCard(c)
+				local d = sgs.ais[fp:objectName()]:aiUseCard(c)
 				if d.card and d.to
 				then
 					self.yhmeiying_to = fp
@@ -804,9 +802,8 @@ addAiSkills("yhmeiying").getTurnUseCard = function(self)
 				end
 			end
 		end
-		for dc,ep in sgs.list(self.enemies)do
-			if c:isAvailable(ep)
-			then continue end
+		for _,ep in sgs.list(self.enemies)do
+			if c:isAvailable(ep) then continue end
 			self.yhmeiying_to = ep
 			return sgs.Card_Parse("@YHMeiyingCard="..c:getEffectiveId())
 		end
@@ -817,7 +814,7 @@ sgs.ai_skill_use_func["YHMeiyingCard"] = function(card,use,self)
 	if self.yhmeiying_to
 	then
 		use.card = card
-		if use.to then use.to:append(self.yhmeiying_to) end
+		use.to:append(self.yhmeiying_to)
 	end
 end
 
@@ -825,11 +822,10 @@ sgs.ai_use_value.YHMeiyingCard = 5.4
 sgs.ai_use_priority.YHMeiyingCard = 2.8
 
 sgs.ai_skill_use["@@yhmeiying"] = function(self,prompt)
-  	local c = self.player:getMark("yhmeiying_id-PlayClear")-1
+  	local c = self.player:getMark("yhmeiying_id-PlayClear")
 	c = sgs.Sanguosha:getCard(c)
 	local dummy = self:aiUseCard(c)
 	if dummy.card and dummy.to
-	and c:isAvailable(self.player)
 	then
 		if c:canRecast()
 		and dummy.to:length()<1

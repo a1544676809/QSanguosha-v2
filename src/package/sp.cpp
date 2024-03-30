@@ -420,168 +420,6 @@ public:
 
 
 
-OLXingwuCard::OLXingwuCard()
-{
-    mute = true;
-    handling_method = Card::MethodNone;
-    will_throw = false;
-    m_skillName = "olxingwu";
-}
-
-void OLXingwuCard::onEffect(CardEffectStruct &effect) const
-{
-    ServerPlayer *from = effect.from, *to = effect.to;
-    Room *room = from->getRoom();
-    from->peiyin(m_skillName, 2);
-
-    if (m_skillName == "tenyearxingwu" || from->getPile("xingwu").contains(subcards.first())) {
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, from->objectName(), m_skillName, QString());
-        room->throwCard(this, reason, NULL);
-    } else {
-        from->turnOver();
-        room->throwCard(this, from, NULL);
-    }
-
-    QList<const Card *> equips = to->getEquips();
-    if (!equips.isEmpty()) {
-        DummyCard *dummy = new DummyCard;
-        foreach (const Card *equip, equips) {
-            if (from->canDiscard(to, equip->getEffectiveId()))
-                dummy->addSubcard(equip);
-        }
-        if (dummy->subcardsLength() > 0)
-            room->throwCard(dummy, to, from);
-        delete dummy;
-    }
-
-    if (to->isDead()) return;
-
-    int damage = 2;
-
-    if (m_skillName == "tenyearxingwu") {
-        damage = 0;
-        QList<Card::Suit> suits;
-        foreach (int id, subcards) {
-            const Card *c = Sanguosha->getCard(id);
-            Card::Suit suit = c->getSuit();
-            if (suits.contains(suit)) continue;
-            suits << suit;
-            damage++;
-        }
-        damage = qMax(damage, 1);
-    }
-
-    damage = to->isMale() ? damage : 1;
-    room->damage(DamageStruct(m_skillName, from->isAlive() ? from : NULL, to, damage));
-}
-
-TenyearXingwuCard::TenyearXingwuCard() : OLXingwuCard()
-{
-    mute = true;
-    handling_method = Card::MethodNone;
-    will_throw = false;
-    m_skillName = "tenyearxingwu";
-}
-
-class OLXingwuVS : public ViewAsSkill
-{
-public:
-    OLXingwuVS(const QString &xingwu) : ViewAsSkill(xingwu), xingwu(xingwu)
-    {
-        expand_pile = "xingwu";
-    }
-
-    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
-    {
-        if (selected.length() >= 3) return false;
-        if (selected.isEmpty())
-            return Self->getPile("xingwu").contains(to_select->getEffectiveId()) ||
-                (xingwu == "olxingwu" && Self->getHandcards().contains(to_select) && !Self->isJilei(to_select, true));
-        else if (selected.length() == 1) {
-            if (Self->getPile("xingwu").contains(selected.first()->getEffectiveId()))
-                return selected.length() < 3 && Self->getPile("xingwu").contains(to_select->getEffectiveId());
-            else
-                return xingwu == "olxingwu" && selected.length() < 2 && Self->getHandcards().contains(to_select) && !Self->isJilei(to_select, true);
-        } else if (selected.length() == 2) {
-            if (Self->getPile("xingwu").contains(selected.first()->getEffectiveId()))
-                return selected.length() < 3 && Self->getPile("xingwu").contains(to_select->getEffectiveId());
-            else
-                return false;
-        }
-        return false;
-    }
-
-    const Card *viewAs(const QList<const Card *> &cards) const
-    {
-        if (cards.isEmpty()) return NULL;
-        if (Self->getPile("xingwu").contains(cards.first()->getEffectiveId()) && cards.length() != 3) return NULL;
-        if (Self->getHandcards().contains(cards.first()) && cards.length() != 2) return NULL;
-
-        if (xingwu == "olxingwu") {
-            OLXingwuCard *c = new OLXingwuCard;
-            c->addSubcards(cards);
-            return c;
-        } else if (xingwu == "tenyearxingwu") {
-            TenyearXingwuCard *c = new TenyearXingwuCard;
-            c->addSubcards(cards);
-            return c;
-        }
-        return NULL;
-    }
-
-    bool isEnabledAtPlay(const Player *) const
-    {
-        return false;
-    }
-
-    bool isEnabledAtResponse(const Player *, const QString &pattern) const
-    {
-        return pattern == "@@" + xingwu;
-    }
-
-private:
-    QString xingwu;
-};
-
-class OLXingwu : public PhaseChangeSkill
-{
-public:
-    OLXingwu(const QString &xingwu) : PhaseChangeSkill(xingwu), xingwu(xingwu)
-    {
-        view_as_skill = new OLXingwuVS(xingwu);
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Discard || player->isNude()) return false;
-        if (xingwu == "tenyearxingwu" && player->isKongcheng()) return false;
-
-        QString pattern = "..";
-        if(xingwu == "tenyearxingwu")
-            pattern = ".|.|.|hand";
-
-        const Card *card = room->askForCard(player, pattern, "@" + xingwu + "-card", QVariant(), Card::MethodNone);
-        if (!card) return false;
-        room->notifySkillInvoked(player, objectName());
-        player->peiyin(objectName(), 1);
-
-        LogMessage log;
-        log.type = "#InvokeSkill";
-        log.from = player;
-        log.arg = objectName();
-        room->sendLog(log);
-
-        player->addToPile("xingwu", card);
-
-        if (player->isDead()) return false;
-        if (player->getPile("xingwu").length() >= 3 || (player->getHandcardNum() >= 2 && xingwu == "olxingwu"))
-            room->askForUseCard(player, "@@" + xingwu, "@olxingwu");
-        return false;
-    }
-
-private:
-    QString xingwu;
-};
 
 class Yanyu : public TriggerSkill
 {
@@ -1983,13 +1821,7 @@ SPPackage::SPPackage()
     sp_zhenji->addSkill("luoshen");
 
 
-	skills << new OLXingwu("olxingwu");
-    General *tenyear_erqiao = new General(this, "tenyear_erqiao", "wu", 3, false);
-    tenyear_erqiao->addSkill(new OLXingwu("tenyearxingwu"));
-    tenyear_erqiao->addSkill("olluoyan");
-    tenyear_erqiao->addRelateSkill("oltianxiang");
-    tenyear_erqiao->addRelateSkill("liuli");/*
-
+	/*
     General *sp_shenlvbu = new General(this, "sp_shenlvbu", "god", 5, true); // SP 022
     sp_shenlvbu->addSkill("kuangbao");
     sp_shenlvbu->addSkill("wumou");
@@ -2066,8 +1898,6 @@ SPPackage::SPPackage()
 
 
 
-    addMetaObject<OLXingwuCard>();
-    addMetaObject<TenyearXingwuCard>();
     addMetaObject<XiemuCard>();
     addMetaObject<FanghunCard>();
     addMetaObject<OLFanghunCard>();

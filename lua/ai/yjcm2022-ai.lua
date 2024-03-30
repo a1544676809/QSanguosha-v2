@@ -48,7 +48,7 @@ sgs.ai_skill_use_func["BiejunCard"] = function(card,use,self)
 	if self.biejun_to
 	then
 		use.card = card
-		if use.to then use.to:append(self.biejun_to) end
+		use.to:append(self.biejun_to)
 	end
 end
 

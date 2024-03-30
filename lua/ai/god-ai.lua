@@ -154,9 +154,7 @@ sgs.ai_skill_use_func.GongxinCard=function(card,use,self)
 		if not enemy:isKongcheng() and self:objectiveLevel(enemy)>0
 			and (self:hasSuit("heart",false,enemy) or self:getKnownNum(eneny)~=enemy:getHandcardNum()) then
 			use.card = card
-			if use.to then
-				use.to:append(enemy)
-			end
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -197,14 +195,14 @@ sgs.ai_skill_askforag.gongxin = function(self,card_ids)
 	if self:getCardsNum("ExNihilo")>0 then
 		local ex_nihilo = self:getCard("ExNihilo")
 		if ex_nihilo then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(ex_nihilo,dummy_use)
 			if dummy_use.card then willUseExNihilo = true end
 		end
 	elseif self:getCardsNum("IronChain")>0 then
 		local iron_chain = self:getCard("IronChain")
 		if iron_chain then
-			local dummy_use = { to = sgs.SPlayerList(),isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(iron_chain,dummy_use)
 			if dummy_use.card and dummy_use.to:isEmpty() then willRecast = true end
 		end
@@ -216,7 +214,7 @@ sgs.ai_skill_askforag.gongxin = function(self,card_ids)
 			return valuable
 		end
 		if card:isKindOf("TrickCard") or card:isKindOf("Indulgence") or card:isKindOf("SupplyShortage") then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useTrickCard(card,dummy_use)
 			if dummy_use.card then
 				self.gongxinchoice = "put"
@@ -232,7 +230,7 @@ sgs.ai_skill_askforag.gongxin = function(self,card_ids)
 			return valuable
 		end
 		if card:isKindOf("Slash") and self:slashIsAvailable() then
-			local dummy_use = { isDummy = true }
+			local dummy_use = dummy()
 			self:useBasicCard(card,dummy_use)
 			if dummy_use.card then
 				self.gongxinchoice = "put"
@@ -469,47 +467,41 @@ sgs.ai_skill_use_func.GreatYeyanCard = function(card,use,self)
             if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0
 			then
 				use.card = greatyeyan
-				if use.to then
-					use.to:append(enemy)
-					use.to:append(enemy)
-					use.to:append(enemy)
-				end
+				use.to:append(enemy)
+				use.to:append(enemy)
+				use.to:append(enemy)
 				return
 			elseif not first then first = enemy end
 		end
 	end
 	if first then
 		use.card = greatyeyan
-		if use.to then
-			use.to:append(first)
-			use.to:append(first)
-			use.to:append(first)
-		end
+		use.to:append(first)
+		use.to:append(first)
+		use.to:append(first)
 		return
 	end
 
 	local second
 	for _,enemy in sgs.list(self.enemies)do
 		if not enemy:hasArmorEffect("silver_lion") and self:objectiveLevel(enemy)>3 and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
-			and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and not enemy:isChained() then
-                        if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0 then
+		and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and not enemy:isChained()
+		then
+            if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0
+			then
 				use.card = greatyeyan
-				if use.to then
-					use.to:append(enemy)
-					use.to:append(enemy)
-					use.to:append(enemy)
-				end
+				use.to:append(enemy)
+				use.to:append(enemy)
+				use.to:append(enemy)
 				return
 			elseif not second then second = enemy end
 		end
 	end
 	if second then
 		use.card = greatyeyan
-		if use.to then
-			use.to:append(second)
-			use.to:append(second)
-			use.to:append(second)
-		end
+		use.to:append(second)
+		use.to:append(second)
+		use.to:append(second)
 		return
 	end
 end
@@ -565,7 +557,7 @@ sgs.ai_skill_use_func.SmallYeyanCard = function(card,use,self)
 	end
 	if targets:length()>0 then
 		use.card = card
-		if use.to then use.to = targets end
+		use.to = targets
 	end
 end
 
@@ -867,12 +859,13 @@ sgs.ai_skill_use_func.WuqianCard = function(wuqiancard,use,self)
 	if self:getCardsNum("Slash")>0 and not self.player:hasSkill("wushuang") then
 		for _,card in sgs.list(self.player:getHandcards())do
 			if isCard("Duel",card,self.player) then
-				local dummy_use = { isDummy = true,isWuqian = true,to = sgs.SPlayerList() }
+				local dummy_use = dummy()
+				dummy_use.isWuqian = true
 				local duel = dummyCard("duel")
 				self:useCardDuel(duel,dummy_use)
 				if dummy_use.card and dummy_use.to:length()>0 and (self:isWeak(dummy_use.to:first()) and dummy_use.to:first():getHp()==1 or dummy_use.to:length()>1) then
 					use.card = wuqiancard
-					if use.to then use.to:append(dummy_use.to:first()) end
+					use.to:append(dummy_use.to:first())
 					return
 				end
 			end
@@ -1141,7 +1134,7 @@ jilve_skill.getTurnUseCard = function(self)
 		sgs.ai_skill_choice.jilve = "jilve_tenyearzhiheng"
 		sgs.ai_use_priority.JilveCard = sgs.ai_use_priority.TenyearZhihengCard
 		local card = sgs.Card_Parse("@TenyearZhihengCard=.")
-		local dummy_use = {isDummy = true}
+		local dummy_use = dummy()
 		self:useSkillCard(card,dummy_use)
 		if dummy_use.card then return sgs.Card_Parse("@JilveCard=.") end
 	end
@@ -1153,7 +1146,7 @@ end
 
 sgs.ai_skill_use["@zhiheng"]=function(self,prompt)
 	local card=sgs.Card_Parse("@ZhihengCard=.")
-	local dummy_use={isDummy=true}
+	local dummy_use = dummy()
 	self:useSkillCard(card,dummy_use)
 	if dummy_use.card then return dummy_use.card:toString() end
 	return "."
@@ -1161,7 +1154,7 @@ end
 
 sgs.ai_skill_use["@tenyearzhiheng"]=function(self,prompt)
 	local card=sgs.Card_Parse("@TenyearZhihengCard=.")
-	local dummy_use={isDummy=true}
+	local dummy_use = dummy()
 	self:useSkillCard(card,dummy_use)
 	if dummy_use.card then return dummy_use.card:toString() end
 	return "."
@@ -1313,10 +1306,8 @@ sgs.ai_skill_use_func.ZhanhuoCard = function(card,use,self)
 	end
 	if #targets==0 then return end
 	use.card = card
-	if use.to then
-		for i = 1,#targets,1 do
-			use.to:append(targets[i])
-		end
+	for i = 1,#targets,1 do
+		use.to:append(targets[i])
 	end
 end
 
@@ -1488,7 +1479,7 @@ sgs.ai_skill_use_func.PoxiCard = function(card,use,self)
 	if target:getHandcardNum()>0 then
 		use.card = card
 		self.poxi_target = target
-		if use.to then use.to:append(target) end
+		use.to:append(target)
 	end
 end
 
@@ -2109,7 +2100,7 @@ sgs.ai_skill_use_func["ShouliCard"] = function(card,use,self)
 	if self.shouli_to
 	then
 		use.card = card
-		if use.to then use.to = self.shouli_to end
+		use.to = self.shouli_to
 	end
 end
 
@@ -2142,7 +2133,7 @@ sgs.ai_skill_use_func["ShencaiCard"] = function(card,use,self)
 		if ep:getHp()>=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -2151,13 +2142,13 @@ sgs.ai_skill_use_func["ShencaiCard"] = function(card,use,self)
 		if ep:getHandcardNum()>=self.player:getHandcardNum()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -2173,7 +2164,7 @@ sgs.ai_skill_playerschosen["#xunshi"] = function(self,players,x,n)
 	use.card:setSkillName("xunshi")
 	for _,p in sgs.list(self.room:getAllPlayers())do
 		if players:contains(p) then continue end
-		if use.to then use.to:append(p) end
+		use.to:append(p)
 	end
     for _,target in sgs.list(destlist)do
 		if #tos>=x then break end

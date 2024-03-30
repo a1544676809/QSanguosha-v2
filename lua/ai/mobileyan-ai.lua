@@ -48,7 +48,7 @@ sgs.ai_skill_use_func["MobileYanZundiCard"] = function(card,use,self)
 	if #self.friends<1 then return end
 	use.card = card
 	self:sort(self.friends,"hp")
-	if use.to then use.to:append(self.friends[1]) end
+	use.to:append(self.friends[1])
 end
 
 sgs.ai_use_value.MobileYanZundiCard = 5.4
@@ -75,7 +75,7 @@ sgs.ai_skill_use_func["MobileYanYanjiaoCard"] = function(card,use,self)
 	for _,ep in sgs.list(self.friends_noself)do
 		if ep:getHp()<2 then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -131,7 +131,7 @@ sgs.ai_skill_use_func["@MobileYanJincuiCard"] = function(card,use,self)
 		and not self:isFriend(p)
 		then
 			use.card = card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -154,7 +154,7 @@ sgs.ai_skill_use_func["MobileYanShangyiCard"] = function(card,use,self)
 		or ep:getHandcardNum()>1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end

@@ -1663,6 +1663,7 @@ public:
     {
         events << CardsMoveOneTime << EventAcquireSkill << EventLoseSkill;
         frequency = Compulsory;
+		waked_skills = "tianxiang,liuli";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2159,19 +2160,14 @@ public:
         events << PreCardUsed;
         view_as_skill = new QiangwuViewAsSkill;
     }
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreCardUsed) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash") && player->getMark("qiangwu-Clear") > 0
-                && use.card->getNumber() > player->getMark("qiangwu-Clear")) {
-                if (use.m_addHistory) {
-                    room->addPlayerHistory(player, use.card->getClassName(), -1);
-                    use.m_addHistory = false;
-                    data = QVariant::fromValue(use);
-                }
-            }
-        }
+		CardUseStruct use = data.value<CardUseStruct>();
+		if (use.card->isKindOf("Slash") && player->getMark("qiangwu-Clear") > 0
+			&& use.card->getNumber() > player->getMark("qiangwu-Clear")) {
+			use.m_addHistory = false;
+			data = QVariant::fromValue(use);
+		}
         return false;
     }
 };
@@ -2419,95 +2415,58 @@ public:
     }
 };
 
-FuhaiCard::FuhaiCard()
+MobileFuhaiCard::MobileFuhaiCard()
 {
     target_fixed = true;
-    will_throw = false;
-    handling_method = Card::MethodNone;
 }
 
-void FuhaiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+void MobileFuhaiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    int sid = getSubcards().first();
-    int tid = -1;
-    ServerPlayer *now = source;
-    int times = 0;
-
-    while (!source->isKongcheng()) {
-        if (source->isDead() || source->getMark("fuhai_disable-PlayClear") > 0) return;
-
-        QStringList choices;
-        ServerPlayer *next = now->getNextAlive();
-        ServerPlayer *last = now->getNextAlive(room->alivePlayerCount() - 1);
-
-        if (last->isAlive() && !last->isKongcheng() && last->getMark("fuhai-PlayClear") <= 0 && last != source)
-            choices << "last";
-        if (next != last && next->isAlive() && !next->isKongcheng() && next->getMark("fuhai-PlayClear") <= 0 && next != source)
-            choices << "next";
-        if (choices.isEmpty()) return;
-
-        if (sid < 0) {
-            source->tag["FuhaiNow"] = QVariant::fromValue(now);
-            sid = room->askForCardShow(source, source, "fuhai")->getEffectiveId();
-            source->tag.remove("FuhaiNow");
-            if (sid < 0) return;
-        }
-        room->showCard(source, sid);
-
-        QString  choice = room->askForChoice(source, "fuhai", choices.join("+"), QVariant::fromValue(now));
-        if (choice == "last")
-            now = last;
-        else
-            now = next;
-        room->addPlayerMark(now, "fuhai-PlayClear");
-        times++;
-
-        if (now->isDead() || now->isKongcheng()) return;
-        room->doAnimate(1, source->objectName(), now->objectName());
-        now->tag["FuhaiID"] = sid + 1;
-        tid = room->askForCardShow(now, source, "fuhai")->getEffectiveId();
-        now->tag.remove("FuhaiID");
-        if (tid < 0) return;
-        room->showCard(now, tid);
-
-        int snum = Sanguosha->getCard(sid)->getNumber();
-        int tnum = Sanguosha->getCard(tid)->getNumber();
-        if (snum >= tnum) {
-            room->throwCard(sid, source, NULL);
-        } else {
-            room->throwCard(tid, now, NULL);
-            QList<ServerPlayer *> players;
-            players << source << now;
-            room->sortByActionOrder(players);
-            room->drawCards(players, times, "fuhai");
-            room->addPlayerMark(source, "fuhai_disable-PlayClear");
-        }
-        sid = -1;
+    QStringList choices;
+    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+        if (p->isDead()) continue;
+        QString choice = room->askForChoice(p, "mobilefuhai", "up+down");
+        if (p->isAlive())
+            choices << choice;
     }
+    if (choices.isEmpty()) return;
+
+    int i = 0;
+    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
+        if  (i > choices.length()) break;
+        if (p->isDead()) continue;
+        LogMessage log;
+        log.type = "#ShouxiChoice";
+        log.from = p;
+        log.arg = "mobilefuhai:" + choices.at(i);
+        room->sendLog(log);
+        i++;
+    }
+
+    int draw = 1;
+    while (draw < choices.length()) {
+        if (choices.at(draw - 1) != choices.at(draw)) break;
+        draw++;
+    }
+    if (draw <= 1) return;
+    source->drawCards(draw, "mobilefuhai");
 }
 
-class Fuhai : public OneCardViewAsSkill
+class MobileFuhai : public ZeroCardViewAsSkill
 {
 public:
-    Fuhai() : OneCardViewAsSkill("fuhai")
+    MobileFuhai() : ZeroCardViewAsSkill("mobilefuhai")
     {
-        filter_pattern = ".|.|.|hand";
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        if (player->getMark("fuhai_disable-PlayClear") > 0) return false;
-        foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->getMark("fuhai-PlayClear") <= 0)
-                return true;
-        }
-        return false;
+        return !player->hasUsed("MobileFuhaiCard");
     }
 
-    const Card *viewAs(const Card *originalCard) const
+    const Card *viewAs() const
     {
-        FuhaiCard *c = new FuhaiCard;
-        c->addSubcard(originalCard);
+        MobileFuhaiCard *c = new MobileFuhaiCard;
         return c;
     }
 };
@@ -8913,9 +8872,9 @@ mobileSpPackage::mobileSpPackage()
     mobile_zhaoxiang->addSkill("mobilefanghun");
     mobile_zhaoxiang->addSkill(new MobileFuhan);
 
-    General *weiwenzhugezhi = new General(this, "weiwenzhugezhi", "wu", 4);
-    weiwenzhugezhi->addSkill(new Fuhai);
-    addMetaObject<FuhaiCard>();
+    General *mobile_weiwenzhugezhi = new General(this, "mobile_weiwenzhugezhi", "wu", 4);
+    mobile_weiwenzhugezhi->addSkill(new MobileFuhai);
+    addMetaObject<MobileFuhaiCard>();
 
     General *sp_taishici = new General(this, "sp_taishici", "qun", 4);
     sp_taishici->addSkill(new Jixu);

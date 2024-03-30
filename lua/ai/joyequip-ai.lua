@@ -430,9 +430,7 @@ function SmartAI:useCardGaleShell(card,use)
         local value = values[target:objectName()] or 0
         if value>0 then
             use.card = card
-            if use.to then
-                use.to:append(target)
-            end
+            use.to:append(target)
         end
     end
 end

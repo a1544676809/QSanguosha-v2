@@ -30,7 +30,8 @@ sgs.ai_skill_use_func.MobileZhiQiaiCard = function(card,use,self)
 	for _,friend in ipairs(self.friends_noself)do
 		if self:canDraw(friend) then
 			use.card = sgs.Card_Parse("@MobileZhiQiaiCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend)
+			return
 		end
 	end
 	
@@ -38,7 +39,8 @@ sgs.ai_skill_use_func.MobileZhiQiaiCard = function(card,use,self)
 	for _,enemy in ipairs(self.enemies)do
 		if enemy:isKongcheng() and self:needKongcheng(enemy,true) and not hasManjuanEffect(enemy) then
 			use.card = sgs.Card_Parse("@MobileZhiQiaiCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(enemy) end return
+			use.to:append(enemy)
+			return
 		end
 	end
 	
@@ -46,19 +48,22 @@ sgs.ai_skill_use_func.MobileZhiQiaiCard = function(card,use,self)
 		for _,friend in ipairs(self.friends_noself)do
 			if not (friend:isKongcheng() and self:needKongcheng(friend,true)) or hasManjuanEffect(friend) then
 				use.card = sgs.Card_Parse("@MobileZhiQiaiCard="..cards[1]:getEffectiveId())
-				if use.to then use.to:append(friend) end return
+				use.to:append(friend)
+				return
 			end
 		end
 		
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
 			if self:isFriend(p) or self:isEnemy(p) then continue end
 			use.card = sgs.Card_Parse("@MobileZhiQiaiCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(p) end return
+			use.to:append(p)
+			return
 		end
 		
 		if #self.enemies>0 and not self:isValuableCard(cards[1]) and self:canDraw() and (self.player:getHp()~=getBestHp(self.player) or self.player:getLostHp()==0) then
 			use.card = sgs.Card_Parse("@MobileZhiQiaiCard="..cards[1]:getEffectiveId())
-			if use.to then use.to:append(self.enemies[1]) end return
+			use.to:append(self.enemies[1])
+			return
 		end
 	end
 end
@@ -140,7 +145,8 @@ sgs.ai_skill_use_func.MobileZhiWanweiCard = function(card,use,self)
 	for _,p in ipairs(self.friends_noself)do
 		if not self:isWeak(p) then continue end
 		use.card = card
-		if use.to then use.to:append(p) end return
+		use.to:append(p)
+		return
 	end
 end
 
@@ -215,7 +221,7 @@ sgs.ai_skill_use_func.MobileZhiShamengCard = function(card,use,self)
 	table.sort(dis,keepvaluesort)
 	
 	use.card = sgs.Card_Parse("@MobileZhiShamengCard="..dis[1][1]:getEffectiveId().."+"..dis[1][2]:getEffectiveId())
-	if use.to then use.to:append(target) end
+	use.to:append(target)
 end
 
 sgs.ai_use_priority.MobileZhiShamengCard = sgs.ai_use_priority.NosJujianCard
@@ -234,10 +240,8 @@ end
 sgs.ai_skill_use_func.MobileZhiJianyuCard = function(card,use,self)
 	if self.room:getAlivePlayers():length()==2 then
 		use.card = card
-		if use.to then
-			use.to:append(self.room:getAlivePlayers():first())
-			use.to:append(self.room:getAlivePlayers():last())
-		end
+		use.to:append(self.room:getAlivePlayers():first())
+		use.to:append(self.room:getAlivePlayers():last())
 		return
 	end
 	
@@ -248,10 +252,8 @@ sgs.ai_skill_use_func.MobileZhiJianyuCard = function(card,use,self)
 		for _,friend in ipairs(self.friends)do
 			if enemy:canSlash(friend) then
 				use.card = card
-				if use.to then
-					use.to:append(enemy)
-					use.to:append(friend)
-				end
+				use.to:append(enemy)
+				use.to:append(friend)
 				return
 			end
 		end
@@ -431,7 +433,7 @@ sgs.ai_skill_use_func.MobileZhiDuojiCard = function(card,use,self)
 		if self:doDisCard(p,"e",true) and p:getEquips():length()>=2 then
 			sgs.ai_use_priority.MobileZhiDuojiCard = sgs.ai_use_priority.Slash+0.1
 			use.card = sgs.Card_Parse("@MobileZhiDuojiCard="..cards[1].."+"..cards[2])
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -441,7 +443,7 @@ sgs.ai_skill_use_func.MobileZhiDuojiCard = function(card,use,self)
 			if p:getEquips():length()==1 and not (p:hasTreasure("wooden_ox") and not p:getPile("wooden_ox"):isEmpty()) then
 				if self:doDisCard(p,"e",true) then
 					use.card = sgs.Card_Parse("@MobileZhiDuojiCard="..cards[1].."+"..cards[2])
-					if use.to then use.to:append(p) end
+					use.to:append(p)
 					return
 				end
 			end
@@ -464,7 +466,7 @@ sgs.ai_skill_use_func["SecondMobileZhiDuojiCard"] = function(card,use,self)
 	self:sort(self.enemies,"handcard",true)
 	for _,ep in sgs.list(self.enemies)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 	local tos = self.room:getOtherPlayers(self.player)
@@ -472,12 +474,12 @@ sgs.ai_skill_use_func["SecondMobileZhiDuojiCard"] = function(card,use,self)
 	for _,ep in sgs.list(tos)do
 		if ep:isKongcheng() then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 	for _,ep in sgs.list(tos)do
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -521,9 +523,7 @@ sgs.ai_skill_use_func.MobileZhiJianzhanCard = function(card,use,self)
 
 	if target then
 		use.card = card
-		if use.to then
-			use.to:append(target)
-		end
+		use.to:append(target)
 	end
 end
 
@@ -593,10 +593,7 @@ end
 
 sgs.ai_skill_use_func.MobileZhiMiewuCard = function(card,use,self)
 	use.card = card
-	if use.to
-	then
-		use.to = self.Miewudummy.to
-	end
+	use.to = self.Miewudummy.to
 end
 
 sgs.ai_guhuo_card.mobilezhimiewu = function(self,toname,class_name)

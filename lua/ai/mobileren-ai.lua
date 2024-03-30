@@ -12,7 +12,7 @@ sgs.ai_skill_use_func["MobileRenRenshiCard"] = function(card,use,self)
 		if ep:getMark("mobilerenrenshi-PlayClear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -49,7 +49,7 @@ sgs.ai_skill_use_func["MobileRenBomingCard"] = function(card,use,self)
 		or table.contains(ejian_names,ep:objectName())
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -59,7 +59,7 @@ sgs.ai_skill_use_func["MobileRenBomingCard"] = function(card,use,self)
 		if ep:getHandcardNum()>2
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -103,7 +103,7 @@ sgs.ai_skill_use_func["MobileRenMuzhenCard"] = function(card,use,self)
 		if ep:getHp()>=self.player:getHp()
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end

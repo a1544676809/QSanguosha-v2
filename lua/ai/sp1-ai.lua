@@ -30,7 +30,7 @@ sgs.ai_skill_use_func.GusheCard = function(card,use,self)
 	end
 	if tos:isEmpty() then return end
 	use.card = card
-	if use.to then use.to = tos end
+	use.to = tos 
 end
 
 sgs.ai_use_value.GusheCard = sgs.ai_use_value.ExNihilo-0.1
@@ -87,7 +87,7 @@ sgs.ai_skill_use_func.TenyearGusheCard = function(card,use,self)
 	end
 	if tos:isEmpty() then return end
 	use.card = card
-	if use.to then use.to = tos end
+	use.to = tos
 end
 
 sgs.ai_use_value.TenyearGusheCard = sgs.ai_use_value.GusheCard
@@ -254,9 +254,7 @@ sgs.ai_skill_use_func.DaoshuCard = function(card,use,self)
 	for _,enemy in ipairs(self.enemies)do
 		if self:doDisCard(enemy,"h",true) then 
 			use.card = card
-			if use.to then
-				use.to:append(enemy)
-			end
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -296,7 +294,7 @@ sgs.ai_skill_use_func["YinjuCard"] = function(card,use,self)
 		if fp:getHp()<=n
 		then
 			use.card = card
-			if use.to then use.to:append(fp) end
+			use.to:append(fp)
 			fp:addMark("ai_hp-Clear",n)
 			return
 		end
@@ -386,7 +384,7 @@ sgs.ai_skill_use_func.SpZhaoxinCard = function(card,use,self)
 			if not isCard("Peach",zcard,self.player) and not isCard("ExNihilo",zcard,self.player) then
 				local shouldUse = true
 				if isCard("Slash",zcard,self.player) and not use_slash then
-					local dummy_use = { isDummy = true ,to = sgs.SPlayerList()}
+					local dummy_use = dummy()
 					self:useBasicCard(zcard,dummy_use)
 					if dummy_use.card then
 						if keep_slash then shouldUse = false end
@@ -405,12 +403,12 @@ sgs.ai_skill_use_func.SpZhaoxinCard = function(card,use,self)
 					end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeTrick then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useTrickCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 				end
 				if zcard:getTypeId()==sgs.Card_TypeEquip and not self.player:hasEquip(zcard) then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useEquipCard(zcard,dummy_use)
 					if dummy_use.card then shouldUse = false end
 					if keep_weapon and zcard:getEffectiveId()==keep_weapon:getEffectiveId() then shouldUse = false end
@@ -438,7 +436,7 @@ sgs.ai_skill_use_func.SpZhaoxinCard = function(card,use,self)
 			if card:isKindOf("Slash") then
 				local will_use = false
 				if use_slash_num<=sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card) then
-					local dummy_use = { isDummy = true }
+					local dummy_use = dummy()
 					self:useBasicCard(card,dummy_use)
 					if dummy_use.card then
 						will_use = true
@@ -464,7 +462,7 @@ sgs.ai_skill_use_func.SpZhaoxinCard = function(card,use,self)
 				or self:getSameEquip(card,self.player) or card:isKindOf("AmazingGrace") then
 				table.insert(unpreferedCards,card:getId())
 			elseif card:getTypeId()==sgs.Card_TypeTrick then
-				local dummy_use = { isDummy = true }
+				local dummy_use = dummy()
 				self:useTrickCard(card,dummy_use)
 				if not dummy_use.card then table.insert(unpreferedCards,card:getId()) end
 			end
@@ -670,7 +668,7 @@ end
 sgs.ai_skill_use_func.BusuanCard = function(card,use,self)
 	if not self.busuan_target then return end
 	use.card = card
-	if use.to then use.to:append(self.busuan_target) end
+	use.to:append(self.busuan_target)
 end
 
 sgs.ai_skill_askforag.busuan = function(self,card_ids)
@@ -744,7 +742,7 @@ sgs.ai_skill_use_func.SpQianxinCard = function(card,use,self)
 	end
 	if #use_card==0 then return end
 	use.card = sgs.Card_Parse("@SpQianxinCard="..use_card[1])
-	if use.to then use.to:append(self.enemies[1]) end
+	use.to:append(self.enemies[1])
 end
 
 sgs.ai_use_priority.SpQianxinCard = 3
@@ -943,7 +941,7 @@ sgs.ai_skill_choice.sheyan = function(self,choices,data)
 		if table.contains(choices,"add")
 		then
 			self.sheyan_collateral = nil
-			local dummy_use = {isDummy = true,from = use.from,to = sgs.SPlayerList(),current_targets = {}}
+			local dummy_use = dummy()
 			table.insert(dummy_use.current_targets,use.from)  --ai还是可以把use.from选择为额外目标，所以这么处理
 			for _,p in sgs.qlist(use.to)do
 				table.insert(dummy_use.current_targets,p)
@@ -1232,9 +1230,7 @@ sgs.ai_skill_use_func.FumanCard = function(card,use,self)
 	for _,p in ipairs(self.friends_noself)do
         if p:getMark("fuman_target-PlayClear")==0 and not self:needKongcheng(p,true) and not self:willSkipPlayPhase(p) and not hasManjuanEffect(p) then
 			use.card = sgs.Card_Parse("@FumanCard="..slashs[1]:getEffectiveId())
-			if use.to then
-				use.to:append(p)
-			end
+			use.to:append(p)
 			return
         end
     end
@@ -1275,18 +1271,14 @@ sgs.ai_skill_use_func.TunanCard = function(card,use,self)
 			and self:isGoodTarget(enemy,self.enemies,slash) 
 			then
 				use.card = card
-				if use.to then
-					use.to:append(self.friends_noself[i])
-				end
+				use.to:append(self.friends_noself[i])
 				return
 			end
 		end
 	end
 	if #self.friends_noself>0 then
 		use.card = card
-		if use.to then
-			use.to:append(self.friends_noself[#self.friends_noself])
-		end
+		use.to:append(self.friends_noself[#self.friends_noself])
 	end
 end
 
@@ -1419,19 +1411,22 @@ sgs.ai_skill_use_func.JianjiCard = function(card,use,self)
 	for _,friend in ipairs(self.friends_noself)do
 		if self:canDraw(friend) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	for _,friend in ipairs(self.friends_noself)do
 		if not hasManjuanEffect(friend) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	for _,friend in ipairs(self.friends_noself)do
 		if not hasManjuanEffect(friend,true) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 end
@@ -1593,7 +1588,7 @@ sgs.ai_skill_use_func.WuyuanCard = function(card,use,self)
 			if id
 			then
 				use.card = sgs.Card_Parse("@WuyuanCard="..id)
-				if use.to then use.to:append(target) end
+				use.to:append(target)
 				return
 			end
 		end
@@ -1603,7 +1598,8 @@ sgs.ai_skill_use_func.WuyuanCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:canDraw(p) and p:getLostHp()>0 then
 				use.card = sgs.Card_Parse("@WuyuanCard="..red_tf_slash[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -1611,14 +1607,16 @@ sgs.ai_skill_use_func.WuyuanCard = function(card,use,self)
 		local friend = self:findPlayerToDraw(false,2)
 		if friend then
 			use.card = sgs.Card_Parse("@WuyuanCard="..tf_slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	if #red_tf_slash>0 then
 		local friend = self:findPlayerToDraw(false,2)
 		if friend then
 			use.card = sgs.Card_Parse("@WuyuanCard="..red_tf_slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	if #slash>0 then
@@ -1627,7 +1625,8 @@ sgs.ai_skill_use_func.WuyuanCard = function(card,use,self)
 		local friend = self:findPlayerToDraw(false,num)
 		if friend then
 			use.card = sgs.Card_Parse("@WuyuanCard="..slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	if #slash>0 then
@@ -1635,7 +1634,8 @@ sgs.ai_skill_use_func.WuyuanCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:canDraw(p) then
 				use.card = sgs.Card_Parse("@WuyuanCard="..slash[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -1698,7 +1698,7 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 			if id
 			then
 				use.card = sgs.Card_Parse("@TenyearWuyuanCard="..id)
-				if use.to then use.to:append(target) end
+				use.to:append(target)
 				return
 			end
 		end
@@ -1710,7 +1710,8 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:canDraw(p) and p:getLostHp()>0 then
 				use.card = sgs.Card_Parse("@TenyearWuyuanCard="..red_tf_slash[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -1720,7 +1721,8 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 		local friend = self:findPlayerToDraw(false,2)
 		if friend then
 			use.card = sgs.Card_Parse("@TenyearWuyuanCard="..tf_slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
@@ -1729,7 +1731,8 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 		local friend = self:findPlayerToDraw(false,2)
 		if friend then
 			use.card = sgs.Card_Parse("@TenyearWuyuanCard="..red_tf_slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
@@ -1742,7 +1745,8 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 		local friend = self:findPlayerToDraw(false,num)
 		if friend then
 			use.card = sgs.Card_Parse("@TenyearWuyuanCard="..slash[1]:getEffectiveId())
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
@@ -1752,7 +1756,8 @@ sgs.ai_skill_use_func.TenyearWuyuanCard = function(card,use,self)
 		for _,p in ipairs(self.friends_noself)do
 			if self:canDraw(p) then
 				use.card = sgs.Card_Parse("@TenyearWuyuanCard="..slash[1]:getEffectiveId())
-				if use.to then use.to:append(p) end return
+				use.to:append(p) 
+				return
 			end
 		end
 	end
@@ -2045,7 +2050,8 @@ sgs.ai_skill_use_func.DingpanCard = function(card,use,self)
 	
 	if self:needToThrowArmor() then
 		use.card = card
-		if use.to then use.to:append(self.player) end return
+		use.to:append(self.player) 
+		return
 	end
 	
 	self:sort(friends)
@@ -2054,21 +2060,24 @@ sgs.ai_skill_use_func.DingpanCard = function(card,use,self)
 	for _,friend in ipairs(friends)do
 		if self:needToThrowArmor(friend) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
 	for _,enemy in ipairs(enemies)do
 		if self:needKongcheng(enemy,true) then
 			use.card = card
-			if use.to then use.to:append(enemy) end return
+			use.to:append(enemy)
+			return
 		end
 	end
 	
 	for _,enemy in ipairs(enemies)do
 		if enemy:containsTrick("indulgence") and not enemy:containsTrick("YanxiaoCard") then
 			use.card = card
-			if use.to then use.to:append(enemy) end return
+			use.to:append(enemy) 
+			return
         end
 	end
 	
@@ -2076,7 +2085,8 @@ sgs.ai_skill_use_func.DingpanCard = function(card,use,self)
 		local friend = friends[i]
 		if not self:isWeak(friend) and (friend:hasSkills(sgs.lose_equip_skill) or hasTuntianEffect(friend,true)) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
@@ -2084,13 +2094,15 @@ sgs.ai_skill_use_func.DingpanCard = function(card,use,self)
 		local friend = friends[i]
 		if not self:isWeak(friend) and (friend:hasSkills(sgs.lose_equip_skill) or hasTuntianEffect(friend)) then
 			use.card = card
-			if use.to then use.to:append(friend) end return
+			use.to:append(friend) 
+			return
 		end
 	end
 	
 	if #enemies==0 then return end
 	use.card = card
-	if use.to then use.to:append(enemies[1]) end return
+	use.to:append(enemies[1]) 
+	return
 end
 
 sgs.ai_use_priority.DingpanCard = sgs.ai_use_priority.Slash+0.1
@@ -2340,20 +2352,16 @@ sgs.ai_skill_use_func.GuolunCard = function(card,use,self)
 	for _,friend in ipairs(self.friends_noself)do
 		if friend:getHandcardNum()>0 and not hasManjuanEffect(friend) then
 			use.card = card
-			if use.to then
-				self.guolun_target = friend
-				use.to:append(friend)
-			end
+			self.guolun_target = friend
+			use.to:append(friend)
 			return
 		end
 	end
 	for _,enemy in ipairs(self.enemies)do
 		if enemy:getHandcardNum()>0 then
 			use.card = card
-			if use.to then
-				self.guolun_target = enemy
-				use.to:append(enemy)
-			end
+			self.guolun_target = enemy
+			use.to:append(enemy)
 			return
 		end
 	end
@@ -2419,7 +2427,7 @@ end
 
 --佚典
 sgs.ai_skill_use["@@yidian"] = function(self,prompt) -- extra target for Collateral
-	local dummy_use = { isDummy = true,to = sgs.SPlayerList()}
+	local dummy_use = dummy()
 	dummy_use.current_targets = self.player:property("extra_collateral"):toString():split("+")
 	local card = sgs.Card_Parse(dummy_use.current_targets[1])
 	self:useCardCollateral(card,dummy_use)
@@ -2431,7 +2439,7 @@ end
 
 sgs.ai_skill_playerchosen.yidian = function(self,targets)
 	local use = self.player:getTag("YidianData"):toCardUse()
-	local dummy_use = { isDummy = true,to = sgs.SPlayerList(),current_targets = use.to}
+	local dummy_use = dummy(true,0,use.to)
 	self:useCardByClassName(use.card,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		return dummy_use.to:first()
@@ -2556,7 +2564,7 @@ sgs.ai_use_value.DuanfaCard = 2.61
 sgs.ai_skill_use["@@qinguo"] = function(self,prompt,method)
 	local slash = dummyCard()
     slash:setSkillName("qinguo")
-	local dummy_use = {isDummy = true,to = sgs.SPlayerList()}
+	local dummy_use = dummy()
 	self:useCardSlash(slash,dummy_use)
 	if dummy_use.card and dummy_use.to:length()>0 then
 		local tos = {}
@@ -2581,9 +2589,7 @@ end
 sgs.ai_skill_use_func.ZhafuCard = function(card,use,self)
 	self:sort(self.enemies,"handcard")
 	use.card = card
-	if use.to then
-		use.to:append(self.enemies[#self.enemies])
-	end
+	use.to:append(self.enemies[#self.enemies])
 end
 
 sgs.ai_skill_cardask["zhafu-keep"] = function(self,data)
@@ -2621,7 +2627,7 @@ sgs.ai_skill_use_func.SongshuCard = function(card,use,self)
 			if not self:canDraw(p) or not self.player:canPindian(p) then continue end
 			use.card = sgs.Card_Parse("@SongshuCard=.")
 			self.songshu_card = min_card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end
@@ -2634,7 +2640,7 @@ sgs.ai_skill_use_func.SongshuCard = function(card,use,self)
 			if not self:doDisCard(p,"h") or not self.player:canPindian(p) then continue end
 			use.card = sgs.Card_Parse("@SongshuCard=.")
 			self.songshu_card = max_card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 			
@@ -2643,7 +2649,7 @@ sgs.ai_skill_use_func.SongshuCard = function(card,use,self)
 			if not self.player:canPindian(p) then continue end
 			use.card = sgs.Card_Parse("@SongshuCard=.")
 			self.songshu_card = max_card
-			if use.to then use.to:append(p) end
+			use.to:append(p)
 			return
 		end
 	end

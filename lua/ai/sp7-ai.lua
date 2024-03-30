@@ -95,7 +95,7 @@ sgs.ai_skill_use_func["XiaosiCard"] = function(card,use,self)
 		and getKnownCard(self.player,ep,"BasicCard")>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -109,13 +109,13 @@ sgs.ai_skill_use_func["XiaosiCard"] = function(card,use,self)
 				if d.card
 				then
 					use.card = card
-					if use.to then use.to:append(ep) end
+					use.to:append(ep)
 					return
 				end
 			end
 		end
 	end
-	for _,ep in sgs.list(self.player:getAliveSiblings())do
+	for _,ep in sgs.qlist(self.room:getOtherPlayers(self.player))do
 		local kc = getKnownCards(self.player,ep)
 		for _,c in sgs.list(kc)do
 			if c:isKindOf("BasicCard")
@@ -125,20 +125,20 @@ sgs.ai_skill_use_func["XiaosiCard"] = function(card,use,self)
 				if d.card
 				then
 					use.card = card
-					if use.to then use.to:append(ep) end
+					use.to:append(ep)
 					return
 				end
 			end
 		end
 	end
-	for _,ep in sgs.list(self.player:getAliveSiblings())do
+	for _,ep in sgs.qlist(self.room:getOtherPlayers(self.player))do
 		local kc = getKnownCards(self.player,ep)
 		for _,c in sgs.list(kc)do
 			if c:isKindOf("BasicCard")
 			and c:isAvailable(self.player)
 			then
 				use.card = card
-				if use.to then use.to:append(ep) end
+				use.to:append(ep)
 				return
 			end
 		end
@@ -147,7 +147,7 @@ sgs.ai_skill_use_func["XiaosiCard"] = function(card,use,self)
 		if ep:getHandcardNum()>0
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -283,7 +283,7 @@ sgs.ai_skill_use_func["QiangzhiZHCard"] = function(card,use,self)
 	self:sort(self.friends_noself,"card",true)
 	for pc,ep in sgs.list(self.friends_noself)do
 		pc = self:poisonCards("e",ep)
-		if #pc>1 and use.to
+		if #pc>1
 		then
 			use.card = card
 			use.to:append(ep)
@@ -292,7 +292,7 @@ sgs.ai_skill_use_func["QiangzhiZHCard"] = function(card,use,self)
 	end
 	for _,ep in sgs.list(self.enemies)do
 		if ep:getHp()<2 and card:subcardsLength()>=3
-		and use.to and self:damageIsEffective(ep,"N",self.player)
+		and self:damageIsEffective(ep,"N",self.player)
 		then
 			use.card = card
 			use.to:append(ep)
@@ -300,7 +300,7 @@ sgs.ai_skill_use_func["QiangzhiZHCard"] = function(card,use,self)
 		end
 	end
 	for _,ep in sgs.list(self:sort(self.room:getOtherPlayers(self.player),"card"))do
-		if use.to and ep:getCardCount()+card:subcardsLength()>3 and not self:isFriend(ep)
+		if ep:getCardCount()+card:subcardsLength()>3 and not self:isFriend(ep)
 		and self:doDisCard(ep,"he")
 		then
 			use.card = card
@@ -361,16 +361,16 @@ end
 sgs.ai_skill_use_func["LibangCard"] = function(card,use,self)
 	self:sort(self.friends_noself,"card",true)
 	for _,ep in sgs.list(self.friends_noself)do
-		if use.to and use.to:length()<1
+		if use.to:length()<1
 		and self:doDisCard(ep,"e")
 		then use.to:append(ep) end
 	end
 	for _,ep in sgs.list(self:sort(self.room:getOtherPlayers(self.player),"card"))do
-		if use.to and use.to:length()<2 and not self:isFriend(ep)
+		if use.to:length()<2 and not self:isFriend(ep)
 		and self:doDisCard(ep,"he")
 		then use.to:append(ep) end
 	end
-	if use.to and use.to:length()>1
+	if use.to:length()>1
 	then use.card = card end
 end
 
@@ -438,12 +438,9 @@ sgs.ai_skill_use_func["JijiaoCard"] = function(card,use,self)
 	if n<3 then return end
 	self:sort(self.friends,"card",true)
 	for _,ep in sgs.list(self.friends)do
-		if use.to
-		then
-			use.card = card
-			use.to:append(ep)
-			return
-		end
+		use.card = card
+		use.to:append(ep)
+		return
 	end
 end
 
@@ -508,7 +505,7 @@ sgs.ai_skill_use_func["JianjiYHCard"] = function(card,use,self)
 	self:sort(self.enemies,"card")
 	for _,ep in sgs.list(self.enemies)do
 		if ep:getCardCount()>0
-		and use.to and use.to:length()<self.player:getAttackRange()
+		and use.to:length()<self.player:getAttackRange()
 		then
 			if use.to:length()<1
 			then
@@ -527,7 +524,7 @@ sgs.ai_skill_use_func["JianjiYHCard"] = function(card,use,self)
 	end
 	self:sort(self.friends,"card",true)
 	for _,ep in sgs.list(self.friends)do
-		if ep:getCardCount()>4 and use.to and use.to:length()>0
+		if ep:getCardCount()>4 and use.to:length()>0
 		and use.to:length()<self.player:getAttackRange()
 		then
 			for _,p in sgs.list(use.to)do
@@ -541,7 +538,7 @@ sgs.ai_skill_use_func["JianjiYHCard"] = function(card,use,self)
 	end
 	for _,ep in sgs.list(self:sort(self.room:getAlivePlayers(),"card"))do
 		if ep:getCardCount()>0 and not self:isFriend(ep)
-		and use.to and use.to:length()<self.player:getAttackRange()
+		and use.to:length()<self.player:getAttackRange()
 		and not use.to:contains(ep)
 		then
 			if use.to:length()<1
@@ -774,7 +771,7 @@ sgs.ai_skill_use_func["JinJianheCard"] = function(card,use,self)
 		if ep:getMark("jinjianheTarget-PlayClear")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -783,7 +780,7 @@ sgs.ai_skill_use_func["JinJianheCard"] = function(card,use,self)
 		and not self:isFriend(ep)
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -803,7 +800,7 @@ sgs.ai_use_revises.jinbihun = function(self,card,use)
 				if CanToCard(card,self.player,p)
 				then
 					use.card = card
-					if use.to then use.to:append(p) end
+					use.to:append(p)
 					return
 				end
 			end
@@ -956,7 +953,7 @@ sgs.ai_skill_use_func["XiangmianCard"] = function(card,use,self)
 		if ep:getMark("xiangmianTarget-Keep")<1
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -966,7 +963,7 @@ sgs.ai_use_value.XiangmianCard = 3.4
 sgs.ai_use_priority.XiangmianCard = 9.8
 
 sgs.ai_skill_use["@@tenyearjue"] = function(self,prompt)
-	local use = {isDummy=true,to=sgs.SPlayerList(),extra_target=99}
+	local use = dummy(true,99)
 	use = self:aiUseCard(dummyCard(),use)
 	if use.card and use.to
 	then
@@ -1152,14 +1149,14 @@ sgs.ai_skill_use_func["JingzaoCard"] = function(card,use,self)
 		if ep:getHandcardNum()>4
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self:sort(self.room:getOtherPlayers(self.player),"handcard",true))do
 		if ep:getMark("jingzao_target-PlayClear")>0 then continue end
 		use.card = card
-		if use.to then use.to:append(ep) end
+		use.to:append(ep)
 		return
 	end
 end
@@ -1216,7 +1213,7 @@ end
 
 sgs.ai_skill_use_func["FengyingCard"] = function(card,use,self)
 	use.card = card
-	if use.to then use.to = self.fengying_to end
+	use.to = self.fengying_to
 end
 
 sgs.ai_use_value.FengyingCard = 3.4
@@ -1297,7 +1294,7 @@ sgs.ai_skill_use_func["CuichuanCard"] = function(card,use,self)
 		and ep:getEquips():length()<4
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1306,7 +1303,7 @@ sgs.ai_skill_use_func["CuichuanCard"] = function(card,use,self)
 		and ep:getEquips():length()<4
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
@@ -1315,7 +1312,7 @@ sgs.ai_skill_use_func["CuichuanCard"] = function(card,use,self)
 		and ep:getEquips():length()<4
 		then
 			use.card = card
-			if use.to then use.to:append(ep) end
+			use.to:append(ep)
 			return
 		end
 	end
