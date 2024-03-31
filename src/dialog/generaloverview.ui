@@ -219,18 +219,31 @@
        </property>
        <layout class="QVBoxLayout" name="verticalLayout">
         <item>
-         <widget class="QPushButton" name="searchButton">
-          <property name="text">
-           <string>Search...</string>
+         <layout class="QHBoxLayout" name="changeGeneralButtonLayout_2">
+          <property name="sizeConstraint">
+           <enum>QLayout::SetFixedSize</enum>
           </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="returnButton">
-          <property name="text">
-           <string>Return...</string>
+          <property name="leftMargin">
+           <number>0</number>
           </property>
-         </widget>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QPushButton" name="searchButton">
+            <property name="text">
+             <string>Search...</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="returnButton">
+            <property name="text">
+             <string>Return...</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
          <widget class="QFrame" name="frame1">
@@ -330,7 +343,7 @@
              <x>0</x>
              <y>0</y>
              <width>232</width>
-             <height>460</height>
+             <height>487</height>
             </rect>
            </property>
           </widget>

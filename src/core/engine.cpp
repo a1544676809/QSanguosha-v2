@@ -1818,9 +1818,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
     int x = 0;
 	QStringList subcardNames;
 	if (card->isVirtualCard()){
-        foreach (int id, card->getSubcards()) {
+        foreach (int id, card->getSubcards())
             subcardNames << Sanguosha->getCard(id)->objectName();
-		}
 	}
 
     if (type == TargetModSkill::Residue) {

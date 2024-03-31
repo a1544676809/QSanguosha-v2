@@ -876,25 +876,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case AskForPeaches: {
+        //RoomThread *thread = room->getThread();
         DyingStruct dying = data.value<DyingStruct>();
-        RoomThread *thread = room->getThread();
-
-        while (dying.who->getHp() <= 0) {
-
-            thread->trigger(PreventPeach, room, player, data);
-			const Card *peach = NULL;
-            if (dying.who->isAlive())
-                peach = room->askForSinglePeach(player, dying.who);
-
-            thread->trigger(AfterPreventPeach, room, player, data);
-
-            if (!peach) break;
-            room->useCard(CardUseStruct(peach, player, dying.who));
+        while (dying.who->getHp()<1&&dying.who->isAlive()) {
+            //thread->trigger(PreventPeach, room, player, data);
+			const Card *peach = room->askForSinglePeach(player, dying.who);
+            //thread->trigger(AfterPreventPeach, room, player, data);
+            if (peach) room->useCard(CardUseStruct(peach, player, dying.who));
+			else break;
         }
         break;
     }
     case AskForPeachesDone: {
-        if (player->getHp() <= 0 && player->isAlive()) {
+        if (player->getHp()<1&&player->isAlive()) {
             DyingStruct dying = data.value<DyingStruct>();
             room->killPlayer(player, dying.damage, dying.hplost);
         }

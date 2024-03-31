@@ -1149,6 +1149,7 @@ void Snatch::onEffect(CardEffectStruct &effect) const
     Room *room = effect.to->getRoom();
     QString flag = (room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical") ? "he" : "hej";
     int card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName());
+	if(card_id<0) return;
     CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
     room->obtainCard(effect.from, Sanguosha->getCard(card_id), reason, false);
 }

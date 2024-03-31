@@ -511,18 +511,6 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
-class CixiaoCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE CixiaoCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
-    void use(Room *, ServerPlayer *, QList<ServerPlayer *> &targets) const;
-};
-
 class OLLuanzhanCard : public SkillCard
 {
     Q_OBJECT
@@ -713,15 +701,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class LiushiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE LiushiCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
 
 class LiehouCard : public SkillCard
 {

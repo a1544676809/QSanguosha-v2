@@ -216,7 +216,6 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
                 log.to = getAllPlayers();
                 log.arg = QString::number(1 - player->getHp());
                 sendLog(log);
-
                 foreach(ServerPlayer *saver, log.to) {
                     if (player->getHp() > 0 || player->isDead()) break;
                     QString cd = saver->property("currentdying").toString();
@@ -1383,15 +1382,6 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
         player->tag["cardChosenForAI"] = ListI2V(disabled_ids);
         card_id = ai->askForCardChosen(who, flags, reason, method);
         player->tag.remove("cardChosenForAI");
-        if (card_id==-1&&!can_cancel) {
-            foreach (const Card*c,who->getCards(flags)) {
-				if (disabled_ids.contains(c->getId())) continue;
-				if (method!=Card::MethodDiscard||player->canDiscard(who,c->getId())){
-                    card_id = c->getId();
-					break;
-				}
-            }
-        }
 		if (AIHumanized&&Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
@@ -1410,16 +1400,16 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 				player->tag.remove("cardChosenForAI");
 			}
 		}
-		if (card_id==-1&&!can_cancel){
-			foreach (const Card *c, who->getCards(flags)) {
-				if (disabled_ids.contains(c->getId())) continue;
-				if (method!=Card::MethodDiscard||player->canDiscard(who,c->getId())){
-					card_id = c->getId();
-					break;
-                }
+    }
+	if (card_id==-1&&!can_cancel){
+		foreach (const Card *c, who->getCards(flags)) {
+			if (disabled_ids.contains(c->getId())) continue;
+			if (method!=Card::MethodDiscard||player->canDiscard(who,c->getId())){
+				card_id = c->getId();
+				break;
 			}
 		}
-    }
+	}
     //Q_ASSERT(card_id != Card::S_UNKNOWN_CARD_ID);
     QVariant madeData = QString("cardChosen:%1:%2:%3").arg(reason).arg(card_id).arg(who->objectName());
     thread->trigger(ChoiceMade, this, player, madeData);

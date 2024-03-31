@@ -433,9 +433,6 @@ SP1Package::SP1Package()
 {
 
 
-    General *tenyear_tangzi = new General(this, "tenyear_tangzi", "wei", 4);
-    tenyear_tangzi->addSkill("tenyearxingzhao");
-    tenyear_tangzi->addRelateSkill("xunxun");
 
     General *guanlu = new General(this, "guanlu", "wei", 3);
     guanlu->addSkill(new Tuiyan("tuiyan"));

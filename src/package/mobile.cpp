@@ -8834,11 +8834,9 @@ mobileSpPackage::mobileSpPackage()
     mobile_heqi->addSkill(new MobileQizhouLose);
     mobile_heqi->addSkill(new MobileShanxi);
     mobile_heqi->addSkill(new MobileShanxiGet);
-    mobile_heqi->addSkill(new FakeMoveSkill("mobileshanxi"));
     mobile_heqi->addRelateSkill("nosyingzi");
     related_skills.insertMulti("mobileqizhou", "#mobileqizhou-lose");
     related_skills.insertMulti("mobileshanxi", "#mobileshanxi-get");
-    related_skills.insertMulti("mobileshanxi", "#mobileshanxi-fake-move");
     addMetaObject<MobileShanxiCard>();
 
     General *tadun = new General(this, "tadun", "qun", 4);

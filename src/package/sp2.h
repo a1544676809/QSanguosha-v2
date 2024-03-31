@@ -23,27 +23,6 @@ public:
 
 
 
-class TenyearFenglveCard :public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearFenglveCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
-class TenyearFenglveGiveCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearFenglveGiveCard();
-    void onUse(Room *, CardUseStruct &) const;
-};
-
-
 
 
 
@@ -83,25 +62,6 @@ public:
 
 
 
-class XuezhaoCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XuezhaoCard(const QString &xuezhao = "xuezhao");
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-private:
-    QString xuezhao;
-};
-
-class SecondXuezhaoCard : public XuezhaoCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE SecondXuezhaoCard();
-};
 
 
 

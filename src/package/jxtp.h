@@ -180,16 +180,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TenyearKuangfuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE TenyearKuangfuCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
-};
-
 class TenyearYanzhuCard : public SkillCard
 {
     Q_OBJECT

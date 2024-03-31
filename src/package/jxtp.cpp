@@ -3194,102 +3194,6 @@ public:
     }
 };
 
-TenyearKuangfuCard::TenyearKuangfuCard()
-{
-}
-
-bool TenyearKuangfuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    return targets.isEmpty() && Self->canDiscard(to_select, "e");
-}
-
-void TenyearKuangfuCard::onEffect(CardEffectStruct &effect) const
-{
-    if (effect.to->getEquips().isEmpty()) return;
-    Room *room = effect.from->getRoom();
-    int card_id = room->askForCardChosen(effect.from, effect.to, "e", "tenyearkuangfu", false, Card::MethodDiscard);
-    room->throwCard(card_id, effect.to, effect.from);
-    if (effect.from->isDead()) return;
-    Slash *slash = new Slash(Card::NoSuit, 0);
-    slash->setSkillName("_tenyearkuangfu");
-    slash->deleteLater();
-    QList<ServerPlayer *> targets;
-    foreach (ServerPlayer *p, room->getOtherPlayers(effect.from)) {
-        if (effect.from->canSlash(p, slash, false)) {
-            targets << p;
-        }
-    }
-    if (targets.isEmpty()) return;
-    if (!room->askForUseCard(effect.from, "@@tenyearkuangfu!", "@tenyearkuangfu")) {
-        ServerPlayer *target = targets.at(qrand() % targets.length());
-        room->useCard(CardUseStruct(slash, effect.from , target), false);
-    }
-
-    bool damage = effect.from->getMark("tenyearkuangfu_damage-Clear") > 0;
-    room->setPlayerMark(effect.from, "tenyearkuangfu_damage-Clear", 0);
-
-    if (effect.to == effect.from && damage) {
-        effect.from->drawCards(2, "tenyearkuangfu");
-    } else if (effect.to != effect.from && !damage) {
-        room->askForDiscard(effect.from, "tenyearkuangfu", 2, 2);
-    }
-}
-
-class TenyearKuangfuVS : public ZeroCardViewAsSkill
-{
-public:
-    TenyearKuangfuVS() : ZeroCardViewAsSkill("tenyearkuangfu")
-    {
-        response_pattern = "@@tenyearkuangfu!";
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return !player->hasUsed("TenyearKuangfuCard");
-    }
-
-    const Card *viewAs() const
-    {
-        if (Sanguosha->currentRoomState()->getCurrentCardUsePattern() == "@@tenyearkuangfu!") {
-            Slash *slash = new Slash(Card::NoSuit, 0);
-            slash->setSkillName("_tenyearkuangfu");
-            return slash;
-        }
-        return new TenyearKuangfuCard;
-    }
-};
-
-class TenyearKuangfu : public TriggerSkill
-{
-public:
-    TenyearKuangfu() : TriggerSkill("tenyearkuangfu")
-    {
-        events << PreCardUsed << Damage;
-        view_as_skill =new TenyearKuangfuVS;
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 5;
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == PreCardUsed) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "tenyearkuangfu" && !use.card->isKindOf("SkillCard")){
-				use.m_addHistory = false;
-				data = QVariant::fromValue(use);
-			}
-        } else {
-            DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->getSkillName() == "tenyearkuangfu" && !damage.card->isKindOf("SkillCard"))
-                room->setPlayerMark(player, "tenyearkuangfu_damage-Clear", 1);
-        }
-        return false;
-    }
-};
-
 class TenyearPojun : public TriggerSkill
 {
 public:
@@ -6150,10 +6054,6 @@ JXTPPackage::JXTPPackage()
     General *tenyear_wuyi = new General(this, "tenyear_wuyi", "shu", 4);
     tenyear_wuyi->addSkill(new TenyearBenxi);
 
-    General *tenyear_panfeng = new General(this, "tenyear_panfeng", "qun", 4);
-    tenyear_panfeng->addSkill(new TenyearKuangfu);
-    tenyear_panfeng->addSkill(new SlashNoDistanceLimitSkill("tenyearkuangfu"));
-    related_skills.insertMulti("tenyearkuangfu", "#tenyearkuangfu-slash-ndl");
 
     General *tenyear_xusheng = new General(this, "tenyear_xusheng", "wu", 4);
     tenyear_xusheng->addSkill(new TenyearPojun);
@@ -6298,7 +6198,6 @@ JXTPPackage::JXTPPackage()
     addMetaObject<SecondTenyearChunlaoWineCard>();
     addMetaObject<TenyearJiangchiCard>();
     addMetaObject<TenyearWurongCard>();
-    addMetaObject<TenyearKuangfuCard>();
     addMetaObject<TenyearYanzhuCard>();
     addMetaObject<TenyearXingxueCard>();
     addMetaObject<TenyearShenduanCard>();

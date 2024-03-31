@@ -1743,36 +1743,6 @@ public:
 
 
 
-class TenyearXiahuiMove : public TriggerSkill
-{
-public:
-    TenyearXiahuiMove() : TriggerSkill("#tenyearxiahui-move")
-    {
-        events << CardsMoveOneTime;
-        frequency = Compulsory;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from || move.from->isDead()) return false;
-        if (!move.from_places.contains(Player::PlaceHand) && !move.from_places.contains(Player::PlaceEquip)) return false;
-        ServerPlayer *from = (ServerPlayer *)move.from;
-        QString string = "tenyearxiahui_limited" + player->objectName();
-        QVariantList limited = from->tag[string].toList();
-        if (limited.isEmpty()) return false;
-        QList<int> limited_ids = ListV2I(limited);
-
-        for (int i = 0; i < move.card_ids.length(); i++) {
-            if (move.from_places.at(i) != Player::PlaceHand && move.from_places.at(i) != Player::PlaceEquip) continue;
-            if (!limited_ids.contains(move.card_ids.at(i))) continue;
-            room->addPlayerMark(from, "tenyearxiahui_lose_" + player->objectName() + "-Clear");
-            break;
-        }
-        return false;
-    }
-};
-
 
 SPPackage::SPPackage()
 : Package("sp")
@@ -1859,11 +1829,6 @@ SPPackage::SPPackage()
 
 
 
-    General *tenyear_dongbai = new General(this, "tenyear_dongbai", "qun", 3, false);
-    tenyear_dongbai->addSkill("tenyearlianzhu");
-    tenyear_dongbai->addSkill("tenyearxiahui");
-    tenyear_dongbai->addSkill("tenyearxiahui");
-    tenyear_dongbai->addSkill(new TenyearXiahuiMove);
 
 
 
