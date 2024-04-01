@@ -181,6 +181,40 @@ public:
     Q_INVOKABLE TenyearFanghunCard();
 };
 
+class ZhanyiViewAsBasicCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhanyiViewAsBasicCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &cardUse) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
+};
+
+class ZhanyiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhanyiCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class ShuliangCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShuliangCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+
+};
 
 
 

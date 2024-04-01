@@ -84,14 +84,13 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
     }
     case Player::Play: {
         int continuing = 0;
-		while (player->isAlive()) {
+		while (player->isAlive()&&continuing<9) {
             CardUseStruct card_use;
             room->activate(player, card_use);
-            if (card_use.card&&continuing<9)
+            if (card_use.card)
 				if (room->useCard(card_use, true)) continuing = 0;
 				else continuing++;//防止无限询问
-            else
-				break;
+            else break;
         }
         break;
     }
@@ -654,12 +653,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
             }
             try {
-                if (card_use.card->isKindOf("Slash")) {
-                    QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
-                    for (int i=jink_list.size();i<card_use.to.length();i++) jink_list << 1;
-                    card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
-                }
                 if (card_use.to.length()>0) {
+					if (card_use.card->isKindOf("Slash")) {
+						QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
+						for (int i=jink_list.size();i<card_use.to.length();i++) jink_list << 1;
+						card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
+					}
 					data.setValue(card_use);
                     thread->trigger(TargetSpecified, room, card_use.from, data);
                     foreach(ServerPlayer *p, room->getAllPlayers())
@@ -678,7 +677,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case TargetSpecified: {
         CardUseStruct use = data.value<CardUseStruct>();
-
 		if (use.card->getTypeId()>0&&!use.card->isVirtualCard(true)) {
 			QString yingbian = Sanguosha->getEngineCard(use.card->getId())->property("YingBianEffects").toString();
 			if (yingbian.startsWith("yb_zhuzhan")) {
@@ -905,7 +903,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             log.arg = "+"+damage.card->tag["drank"].toString();
             room->sendLog(log);
             damage.damage += damage.card->tag["drank"].toInt();
-
             data.setValue(damage);
         }
         break;

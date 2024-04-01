@@ -4078,6 +4078,396 @@ public:
     }
 };
 
+class MobileWangzun : public PhaseChangeSkill
+{
+public:
+    MobileWangzun() : PhaseChangeSkill("mobilewangzun")
+    {
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive() && target->getPhase() == Player::RoundStart;
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (player->isDead()) return false;
+            if (p->isDead() || !p->hasSkill(this) || player->getHp() <= p->getHp()) continue;
+            room->sendCompulsoryTriggerLog(p, objectName(), true, true);
+            if (player->isLord()) {
+                p->drawCards(2, objectName());
+                room->addMaxCards(player, -1);
+            } else
+                p->drawCards(1, objectName());
+        }
+        return false;
+    }
+};
+
+MobileTongjiCard::MobileTongjiCard()
+{
+    mute = true;
+}
+
+bool MobileTongjiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if (!targets.isEmpty()) return false;
+    if (to_select->hasFlag("MobileTongjiSlashSource") || to_select == Self) return false;
+
+    const Player *from = NULL;
+    foreach (const Player *p, Self->getAliveSiblings()) {
+        if (p->hasFlag("MobileTongjiSlashSource")) {
+            from = p;
+            break;
+        }
+    }
+    const Card *slash = Card::Parse(Self->property("mobiletongji").toString());
+    if (from && !from->canSlash(to_select, slash, false)) return false;
+    return to_select->hasSkill("mobiletongji") && Self->inMyAttackRange(to_select, subcards);
+}
+
+void MobileTongjiCard::onUse(Room *room, CardUseStruct &card_use) const
+{
+    CardUseStruct use = card_use;
+    QVariant data = QVariant::fromValue(use);
+    RoomThread *thread = room->getThread();
+
+    thread->trigger(PreCardUsed, room, card_use.from, data);
+    use = data.value<CardUseStruct>();
+
+    room->broadcastSkillInvoke("mobiletongji");
+    room->notifySkillInvoked(card_use.to.first(), "mobiletongji");
+
+    LogMessage log;
+    log.from = card_use.from;
+    log.to << card_use.to;
+    log.type = "$MobileTongjiUse";
+    log.card_str = ListI2S(subcards).join("+");
+    log.arg = "mobiletongji";
+    room->sendLog(log);
+    room->doAnimate(1, card_use.from->objectName(), card_use.to.first()->objectName());
+
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "mobiletongji", QString());
+    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
+
+    thread->trigger(CardUsed, room, card_use.from, data);
+    use = data.value<CardUseStruct>();
+    thread->trigger(CardFinished, room, card_use.from, data);
+}
+
+void MobileTongjiCard::onEffect(CardEffectStruct &effect) const
+{
+    effect.to->setFlags("MobileTongjiTarget");
+}
+
+class MobileTongjiVS : public OneCardViewAsSkill
+{
+public:
+    MobileTongjiVS() : OneCardViewAsSkill("mobiletongji")
+    {
+        filter_pattern = ".";
+        response_pattern = "@@mobiletongji";
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        MobileTongjiCard *c = new MobileTongjiCard;
+        c->addSubcard(originalCard);
+        return c;
+    }
+};
+
+class MobileTongji : public TriggerSkill
+{
+public:
+    MobileTongji() : TriggerSkill("mobiletongji")
+    {
+        events << TargetConfirming;
+        view_as_skill = new MobileTongjiVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (!use.card->isKindOf("Slash")) return false;
+        if (!use.to.contains(player) || !player->canDiscard(player, "he")) return false;
+
+        bool yuanshu = false;
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->isDead() || !p->hasSkill(this) || p == use.from) continue;
+            if (!player->inMyAttackRange(p) || !use.from->canSlash(p, use.card, false)) continue;
+            yuanshu = true;
+            break;
+        }
+        if (!yuanshu) return false;
+
+        QString prompt = "@mobiletongji:" + use.from->objectName();
+        room->setPlayerFlag(use.from, "MobileTongjiSlashSource");
+        player->tag["mobiletongji-card"] = QVariant::fromValue(use.card); // for the server (AI)
+        room->setPlayerProperty(player, "mobiletongji", use.card->toString()); // for the client (UI)
+
+        if (room->askForUseCard(player, "@@mobiletongji", prompt, -1, Card::MethodDiscard)) {
+            player->tag.remove("mobiletongji-card");
+            room->setPlayerProperty(player, "mobiletongji", QString());
+            room->setPlayerFlag(use.from, "-MobileTongjiSlashSource");
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->hasFlag("MobileTongjiTarget")) {
+                    p->setFlags("-MobileTongjiTarget");
+                    if (!use.from->canSlash(p, false))
+                        return false;
+                    use.to.removeOne(player);
+                    use.to.append(p);
+                    room->sortByActionOrder(use.to);
+                    data = QVariant::fromValue(use);
+                    room->getThread()->trigger(TargetConfirming, room, p, data);
+                    return false;
+                }
+            }
+        } else {
+            player->tag.remove("mobiletongji-card");
+            room->setPlayerProperty(player, "mobiletongji", QString());
+            room->setPlayerFlag(use.from, "-MobileTongjiSlashSource");
+        }
+        return false;
+    }
+};
+
+class OlYongsi : public TriggerSkill
+{
+public:
+    OlYongsi() : TriggerSkill("olyongsi") {
+        frequency = Compulsory;
+        events << DrawNCards << EventPhaseStart;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == DrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			room->sendCompulsoryTriggerLog(player, "olyongsi", true);
+            room->broadcastSkillInvoke("olyongsi");
+
+            QSet<QString> kingdoms;
+            QList<ServerPlayer *> alives = room->getAlivePlayers();
+            foreach(ServerPlayer *p, alives) {
+                QString kingdom = p->getKingdom();
+                if (!kingdoms.contains(kingdom))
+                    kingdoms.insert(kingdom);
+            }
+			draw.num = kingdoms.count();
+            data = QVariant::fromValue(draw);
+        }
+        else {
+            if (player->getPhase() == Player::Discard) {
+                room->sendCompulsoryTriggerLog(player, "olyongsi", true);
+                if (!room->askForDiscard(player, "olyongsi", 1, 1, true, true, "@olyongsi"))
+                    room->loseHp(HpLostStruct(player, 1, "olyongsi", player));
+            }
+        }
+        return false;
+    }
+};
+
+class OlJixi : public PhaseChangeSkill
+{
+public:
+    OlJixi() : PhaseChangeSkill("oljixi") {
+        frequency = Wake;
+        waked_skills = "wangzun";
+    }
+
+    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    {
+        if (player->getPhase() != Player::Finish || player->getMark(objectName()) > 0) return false;
+        if (player->canWake("oljixi")) return true;
+        if (player->getMark("oljixi_turn") == 3) {
+            LogMessage msg;
+            msg.type = "#oljixi-wake";
+            msg.from = player;
+            msg.arg = objectName();
+            room->sendLog(msg);
+            return true;
+        }
+        return false;
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        room->setPlayerMark(player, objectName(), 1);
+
+        room->doSuperLightbox(player, "oljixi");
+        room->broadcastSkillInvoke("oljixi");
+        room->notifySkillInvoked(player, "oljixi");
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
+            room->recover(player, RecoverStruct("oljixi", player));
+            QStringList choices;
+            if (Sanguosha->getSkill("wangzun"))
+                choices << "wangzun";
+            QStringList lordskills;
+            ServerPlayer *lord = room->getLord();
+            if (lord) {
+                QList<const Skill *> skills = lord->getVisibleSkillList();
+                foreach(const Skill *skill, skills) {
+                    if (skill->isLordSkill() && lord->hasLordSkill(skill, true)) {
+                        lordskills.append(skill->objectName());
+                    }
+                }
+            }
+            if (!lordskills.isEmpty())
+                choices << "lordskill";
+            if (choices.isEmpty())
+                return false;
+
+            QString choice = room->askForChoice(player, "oljixi", choices.join("+"));
+            if (choice == "wangzun")
+                room->handleAcquireDetachSkills(player, "wangzun");
+            else {
+                room->drawCards(player, 2, "oljixi");
+                room->handleAcquireDetachSkills(player, lordskills);
+            }
+        }
+        return false;
+    }
+};
+
+class OlJixiRecord : public TriggerSkill
+{
+public:
+    OlJixiRecord() : TriggerSkill("#oljixi") {
+        //frequency = Wake;
+        events << EventPhaseStart << HpLost;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    int getPriority(TriggerEvent triggerEvent) const
+    {
+        return TriggerSkill::getPriority(triggerEvent) + 1;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventPhaseStart) {
+            if (player->getPhase() == Player::Finish && player->getMark("oljixi") == 0)
+                room->addPlayerMark(player, "oljixi_turn", 1);
+        }
+        else if (triggerEvent == HpLost) {
+            if (player->getMark("oljixi") == 0)
+                room->setPlayerMark(player, "oljixi_turn", 0);
+        }
+        return false;
+    }
+};
+
+OlQingjianCard::OlQingjianCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+void OlQingjianCard::onUse(Room *, CardUseStruct &card_use) const
+{
+    card_use.to.first()->obtainCard(this, false);
+}
+
+class OlQingjianVS : public ViewAsSkill
+{
+public:
+    OlQingjianVS() : ViewAsSkill("olqingjian")
+    {
+        expand_pile = "olqingjian";
+        response_pattern = "@@olqingjian!";
+    }
+
+    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    {
+        return Self->getPile("olqingjian").contains(to_select->getId());
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty())
+            return NULL;
+
+        OlQingjianCard *qj = new OlQingjianCard;
+        qj->addSubcards(cards);
+        return qj;
+    }
+};
+
+class OlQingjian : public TriggerSkill
+{
+public:
+    OlQingjian() : TriggerSkill("olqingjian")
+    {
+        events << CardsMoveOneTime << EventPhaseChanging;
+        view_as_skill = new OlQingjianVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            if (!TriggerSkill::triggerable(player))
+                return false;
+
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (!room->getTag("FirstRound").toBool() && player->getPhase() != Player::Draw && move.to == player && move.to_place == Player::PlaceHand) {
+                QList<int> ids;
+                foreach (int id, move.card_ids) {
+                    if (room->getCardOwner(id) == player && room->getCardPlace(id) == Player::PlaceHand)
+                        ids << id;
+                }
+                if (ids.isEmpty())
+                    return false;
+
+                player->tag["olqingjian"] = ListI2V(ids);
+                const Card *c = room->askForExchange(player, "olqingjian", ids.length(), 1, false, "@olqingjian", true, ListI2S(ids).join("#"));
+                if (c == NULL) return false;
+
+                player->addToPile("olqingjian", c);
+                ServerPlayer *current = room->getCurrent();
+                if (!(current == NULL || current->isDead() || current->getPhase() == Player::NotActive))
+                    player->setFlags("olqingjian");
+            }
+        } else {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::NotActive) {
+                foreach (ServerPlayer *p, room->getAllPlayers()) {
+                    if (p->hasFlag("olqingjian")) {
+                        while (!p->getPile("olqingjian").isEmpty()) { // cannot cancel!!!!!!!! must have AI to make program continue
+                            if (room->askForUseCard(p, "@@olqingjian!", "@olqingjian-distribute", -1, Card::MethodNone)) {
+                                if (p->getPile("olqingjian").isEmpty())
+                                    break;
+                                if (p->isDead())
+                                    break;
+                            }
+                        }
+                        p->setFlags("-olqingjian");
+                    }
+                }
+            }
+        }
+        return false;
+    }
+};
+
+
 void StandardPackage::addGenerals()
 {
     // Wei
@@ -4204,6 +4594,11 @@ BreakthroughPackage::BreakthroughPackage()
     xiahoudun->addSkill(new Ganglie);
     xiahoudun->addSkill(new Qingjian);
 
+    General *ol_xiahd = new General(this, "ol_xiahoudun", "wei");
+    ol_xiahd->addSkill("ganglie");
+    ol_xiahd->addSkill(new OlQingjian);
+    addMetaObject<OlQingjianCard>();
+
     General *zhangliao = new General(this, "zhangliao*standard", "wei"); // WEI 004
     zhangliao->addSkill(new Tuxi);
     zhangliao->addSkill(new TuxiAct);
@@ -4308,6 +4703,17 @@ BreakthroughPackage::BreakthroughPackage()
     General *st_yuanshu = new General(this, "st_yuanshu*standard", "qun"); // QUN 021
     st_yuanshu->addSkill(new Wangzun);
     st_yuanshu->addSkill(new Tongji);
+
+    General *mobile_yuanshu = new General(this, "mobile_yuanshu", "qun");
+    mobile_yuanshu->addSkill(new MobileWangzun);
+    mobile_yuanshu->addSkill(new MobileTongji);
+    addMetaObject<MobileTongjiCard>();
+
+    General *mobile2_yuanshu = new General(this, "mobile2_yuanshu", "qun");
+    mobile2_yuanshu->addSkill(new OlYongsi);
+    mobile2_yuanshu->addSkill(new OlJixi);
+    mobile2_yuanshu->addSkill(new OlJixiRecord);
+    related_skills.insertMulti("oljixi", "#oljixi");
 
     General *st_gongsunzan = new General(this, "st_gongsunzan*standard", "qun"); // QUN 026
     st_gongsunzan->addSkill(new Qiaomeng);

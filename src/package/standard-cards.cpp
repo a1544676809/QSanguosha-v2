@@ -186,7 +186,7 @@ void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets
         room->setTag("CurrentCardUsers_" + toString(), users);
     }
 	int i = 0;
-    CardUseStruct card_use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+    CardUseStruct cardUse = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
 	QVariantList jink_list = source->tag["Jink_"+toString()].toList();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
@@ -195,9 +195,12 @@ void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets
         effect.to = target;
 		effect.multiple = targets.length() > 1;
 		effect.offset_num = jink_list[i].toInt();
-        effect.nullified = (card_use.nullified_list.contains("_ALL_TARGETS")||card_use.nullified_list.contains(target->objectName()));
-        effect.no_respond = (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_respond_list.contains(target->objectName()));
-        effect.no_offset = (card_use.no_offset_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains(target->objectName()));
+        effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
+			||cardUse.nullified_list.contains(target->objectName());
+        effect.no_respond = cardUse.no_respond_list.contains("_ALL_TARGETS")
+			||cardUse.no_respond_list.contains(target->objectName());
+        effect.no_offset = cardUse.no_offset_list.contains("_ALL_TARGETS")
+			||cardUse.no_offset_list.contains(target->objectName());
         room->cardEffect(effect);
 		i++;
     }

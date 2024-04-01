@@ -1595,12 +1595,258 @@ public:
     }
 };
 
+OlAnxuCard::OlAnxuCard()
+{
+    mute = true;
+    will_throw = true;
+    target_fixed = false;
+}
+
+bool OlAnxuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if (to_select == Self)
+        return false;
+
+    if (targets.isEmpty())
+        return true;
+
+    if (targets.length() == 1)
+        return to_select->getHandcardNum() != targets.first()->getHandcardNum();
+
+    return false;
+}
+
+bool OlAnxuCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return targets.length() == 2;
+}
+
+void OlAnxuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    ServerPlayer *playerA = targets.first();
+    ServerPlayer *playerB = targets.last();
+    if (playerA->getHandcardNum() < playerB->getHandcardNum()) {
+        playerA = targets.last();
+        playerB = targets.first();
+    }
+    if (playerA->isKongcheng())
+        return;
+
+    room->setPlayerFlag(playerB, "olanxu_target"); // For AI
+    const Card *card = room->askForExchange(playerA, "olanxu", 1, 1, false, QString("@olanxu:%1:%2").arg(source->objectName()).arg(playerB->objectName()));
+    room->setPlayerFlag(playerB, "-olanxu_target"); // For AI
+    if (!card)
+        card = playerA->getRandomHandCard();
+
+    room->obtainCard(playerB, card);
+
+    if (playerA->getHandcardNum() == playerB->getHandcardNum()) {
+        QString choices = source->getLostHp() > 0 ? "draw+recover" : "draw";
+        QString choice = room->askForChoice(source, "olanxu", choices);
+        if (choice == "draw")
+            room->drawCards(source, 1, "olanxu");
+        else if (choice == "recover") {
+            RecoverStruct recover;
+            recover.recover = 1;
+            recover.who = source;
+            recover.reason = "olanxu";
+            room->recover(source, recover);
+        }
+    }
+}
+
+class OlAnxu : public ZeroCardViewAsSkill
+{
+public:
+    OlAnxu() : ZeroCardViewAsSkill("olanxu") {
+    }
+
+    const Card *viewAs() const
+    {
+        return new OlAnxuCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("OlAnxuCard") && player->getSiblings().length() >= 2;
+    }
+};
+
+class OlMiji : public TriggerSkill
+{
+public:
+    OlMiji() : TriggerSkill("olmiji")
+    {
+        events << EventPhaseStart << ChoiceMade;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
+    {
+        if (TriggerSkill::triggerable(target) && triggerEvent == EventPhaseStart
+            && target->getPhase() == Player::Finish && target->isWounded() && target->askForSkillInvoke(this)) {
+            room->broadcastSkillInvoke(objectName());
+            QStringList draw_num;
+            for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)){}
+            int num = room->askForChoice(target, "olmiji_draw", draw_num.join("+")).toInt();
+            target->drawCards(num, objectName());
+			QList<int> handcards = target->handCards();
+			target->assignmentCards(handcards,objectName(),room->getOtherPlayers(target),num,-1);
+			/*
+            target->setMark(objectName(), 0);
+            if (!target->isKongcheng()) {
+                forever {
+                    int n = target->getMark(objectName());
+                    if (n < num && !target->isKongcheng()) {
+                        QList<int> handcards = target->handCards();
+                        if (!room->askForYiji(target, handcards, objectName(), false, false, n == 0, num - n)) {
+                            if (n == 0)
+                                return false; // User select cancel at the first time of askForYiji, it can be treated as canceling the distribution of the cards
+
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                // give the rest cards randomly
+                if (target->getMark(objectName()) < num && !target->isKongcheng()) {
+                    int rest_num = num - target->getMark(objectName());
+                    forever {
+                        QList<int> handcard_list = target->handCards();
+                        qShuffle(handcard_list);
+                        int give = qrand() % rest_num + 1;
+                        rest_num -= give;
+                        QList<int> to_give = handcard_list.length() < give ? handcard_list : handcard_list.mid(0, give);
+                        ServerPlayer *receiver = room->getOtherPlayers(target).at(qrand() % (target->aliveCount() - 1));
+                        DummyCard *dummy = new DummyCard(to_give);
+                        room->obtainCard(receiver, dummy, false);
+                        delete dummy;
+                        if (rest_num == 0 || target->isKongcheng())
+                            break;
+                    }
+                }
+            }*/
+        } else if (triggerEvent == ChoiceMade) {
+            QString str = data.toString();
+            if (str.startsWith("Yiji:" + objectName()))
+                target->addMark(objectName(), str.split(":").last().split("+").length());
+        }
+        return false;
+    }
+};
+
+class OlQianxi : public PhaseChangeSkill
+{
+public:
+    OlQianxi() : PhaseChangeSkill("olqianxi")
+    {
+    }
+
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    {
+        if (target->getPhase() == Player::Start && target->askForSkillInvoke(this)) {
+
+            room->broadcastSkillInvoke(objectName());
+
+            target->drawCards(1, objectName());
+
+            if (target->isNude())
+                return false;
+
+            const Card *c = room->askForCard(target, "..!", "@olqianxi");
+            if (c == NULL) {
+                c = target->getCards("he").at(qrand() % target->getCardCount());
+                room->throwCard(c, target);
+            }
+
+            if (target->isDead())
+                return false;
+
+            QString color;
+            if (c->isBlack())
+                color = "black";
+            else if (c->isRed())
+                color = "red";
+            else
+                return false;
+            QList<ServerPlayer *> to_choose;
+            foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
+                if (target->distanceTo(p) == 1)
+                    to_choose << p;
+            }
+            if (to_choose.isEmpty())
+                return false;
+
+            ServerPlayer *victim = room->askForPlayerChosen(target, to_choose, objectName());
+            QString pattern = QString(".|%1|.|hand$0").arg(color);
+            target->tag[objectName()] = QVariant::fromValue(color);
+
+            room->setPlayerFlag(victim, "OlQianxiTarget");
+            room->addPlayerMark(victim, QString("@qianxi_%1").arg(color));
+            room->setPlayerCardLimitation(victim, "use,response", pattern, false);
+
+            LogMessage log;
+            log.type = "#Qianxi";
+            log.from = victim;
+            log.arg = QString("no_suit_%1").arg(color);
+            room->sendLog(log);
+        }
+        return false;
+    }
+};
+
+class OlQianxiClear : public TriggerSkill
+{
+public:
+    OlQianxiClear() : TriggerSkill("#olqianxi-clear")
+    {
+        events << EventPhaseChanging << Death;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return !target->tag["olqianxi"].toString().isNull();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to != Player::NotActive)
+                return false;
+        } else if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.who != player)
+                return false;
+        }
+
+        QString color = player->tag["olqianxi"].toString();
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->hasFlag("OlQianxiTarget")) {
+                room->removePlayerCardLimitation(p, "use,response", QString(".|%1|.|hand$0").arg(color));
+                room->setPlayerMark(p, QString("@qianxi_%1").arg(color), 0);
+            }
+        }
+        return false;
+    }
+};
+
 YJCM2012Package::YJCM2012Package()
     : Package("YJCM2012")
 {
     General *bulianshi = new General(this, "bulianshi", "wu", 3, false); // YJ 101
     bulianshi->addSkill(new Anxu);
     bulianshi->addSkill(new Zhuiyi);
+
+    General *mobile_bulianshi = new General(this, "mobile_bulianshi", "wu", 3, false);
+    mobile_bulianshi->addSkill(new OlAnxu);
+    mobile_bulianshi->addSkill("zhuiyi");
+    addMetaObject<OlAnxuCard>();
 
     General *caozhang = new General(this, "caozhang", "wei"); // YJ 102
     caozhang->addSkill(new Jiangchi);
@@ -1615,8 +1861,12 @@ YJCM2012Package::YJCM2012Package()
 
     General *nos_guanxingzhangbao = new General(this, "nos_guanxingzhangbao", "shu");
     nos_guanxingzhangbao->addSkill(new NosFuhun);
+
     General *guanxingzhangbao = new General(this, "guanxingzhangbao", "shu"); // YJ 104
     guanxingzhangbao->addSkill(new Fuhun);
+
+    /*General *ol_guanxingzhangbao = new General(this, "ol_guanxingzhangbao", "shu", 4, true);
+    ol_guanxingzhangbao->addSkill("fuhun");*/
 
     General *nos_handang = new General(this, "nos_handang", "wu");
     nos_handang->addSkill(new NosGongqi);
@@ -1652,11 +1902,18 @@ YJCM2012Package::YJCM2012Package()
     General *nos_madai = new General(this, "nos_madai", "shu");
     nos_madai->addSkill("mashu");
     nos_madai->addSkill(new NosQianxi);
+
     General *madai = new General(this, "madai", "shu"); // YJ 109
     madai->addSkill("mashu");
     madai->addSkill(new Qianxi);
     madai->addSkill(new QianxiClear);
     related_skills.insertMulti("qianxi", "#qianxi-clear");
+
+    General *ol_madai = new General(this, "ol_madai", "shu");
+    ol_madai->addSkill("mashu");
+    ol_madai->addSkill(new OlQianxi);
+    ol_madai->addSkill(new OlQianxiClear);
+    related_skills.insertMulti("olqianxi", "#olqianxi-clear");
 
     General *nos_wangyi = new General(this, "nos_wangyi", "wei", 3, false);
     nos_wangyi->addSkill(new NosZhenlie);
@@ -1664,6 +1921,10 @@ YJCM2012Package::YJCM2012Package()
     General *wangyi = new General(this, "wangyi", "wei", 3, false); // YJ 110
     wangyi->addSkill(new Zhenlie);
     wangyi->addSkill(new Miji);
+
+    General *ol_wangyi = new General(this, "ol_wangyi", "wei", 3, false);
+    ol_wangyi->addSkill("zhenlie");
+    ol_wangyi->addSkill(new OlMiji);
 
     General *second_wangyi = new General(this, "second_wangyi", "wei", 3, false);
     second_wangyi->addSkill("zhenlie");
