@@ -1169,8 +1169,9 @@ bool Player::pileOpen(const QString &pile_name, const QString &player) const
 
 void Player::setPileOpen(const QString &pile_name, const QString &player)
 {
-    if (pile_open[pile_name].contains(player)) return;
-    pile_open[pile_name].append(player);
+    if(player==".") pile_open[pile_name].clear();
+	else if (!pile_open[pile_name].contains(player))
+		pile_open[pile_name].append(player);
 }
 
 QList<int> Player::getHandPile() const
@@ -1313,13 +1314,17 @@ QString Player::getSkillDescription() const
 {
     QString description = QString();
     QList<const Skill *> basara_list;
+    QStringList waked_skillList;
+	const General *general = getGeneral();
+	if (general) waked_skillList << general->getRelatedSkillNames();
+	general = getGeneral2();
+	if (general) waked_skillList << general->getRelatedSkillNames();
     if (getGeneralName() == "anjiang" || getGeneral2Name() == "anjiang") {
         foreach (QString basara_gen, property("basara_generals").toString().split("+")) {
-			const General *general = Sanguosha->getGeneral(basara_gen);
+			general = Sanguosha->getGeneral(basara_gen);
 			if (general) basara_list.append(general->getVisibleSkillList());
         }
     }
-    QStringList waked_skillList;
     foreach (const Skill *skill, getVisibleSkillList()) {
         if (skill->isAttachedLordSkill() || basara_list.contains(skill))
             continue;
@@ -1329,11 +1334,9 @@ QString Player::getSkillDescription() const
         description.append(QString("<b>%1</b>: %2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
 		waked_skillList << skill->getWakedSkills().split(",");
     }
-	if (getGeneral()) waked_skillList << getGeneral()->getRelatedSkillNames();
-	if (getGeneral2()) waked_skillList << getGeneral2()->getRelatedSkillNames();
-	foreach (const QString sk_name, waked_skillList) {
-		const Skill *sk = Sanguosha->getSkill(sk_name);
+	foreach (QString sk_name, waked_skillList) {
 		QString new_desc = Sanguosha->translate(":"+sk_name);
+		const Skill *sk = Sanguosha->getSkill(sk_name);
 		if (sk) {
 			if (!sk->isVisible() || hasSkill(sk, true)) continue;
 			new_desc = sk->getDescription(this);

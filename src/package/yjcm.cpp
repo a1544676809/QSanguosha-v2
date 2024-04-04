@@ -1967,8 +1967,6 @@ YJCMPackage::YJCMPackage()
     General *fazheng = new General(this, "fazheng", "shu", 3); // YJ 003
     fazheng->addSkill(new Enyuan);
     fazheng->addSkill(new Xuanhuo);
-    fazheng->addSkill(new FakeMoveSkill("xuanhuo"));
-    related_skills.insertMulti("xuanhuo", "#xuanhuo-fake-move");
 
     /*General *ol_fazheng = new General(this, "ol_fazheng", "shu", 3, true);
     ol_fazheng->addSkill("enyuan");

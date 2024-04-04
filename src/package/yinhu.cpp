@@ -2523,10 +2523,9 @@ public:
             if (player->hasSkill("yhshouzhuang", true) && !player->tag["YHShouzhuangUnlock"].toBool())
                 choices << "yhshouzhuang";
             if (player->hasSkill("yhpodi", true)) {
-                for (int i = 0; i < 3; i++) {
-                    int j = i + 2;
-                    if (podi.contains(QString::number(j))) continue;
-                    choices << "yhpodi" + QString::number(j);
+                for (int i = 2; i < 5; i++) {
+                    if (podi.contains(QString::number(i))) continue;
+                    choices << "yhpodi" + QString::number(i);
                 }
             }
             if (choices.isEmpty()) return false;
@@ -2548,10 +2547,11 @@ public:
                 room->changeTranslation(player, "yhshouzhuang", 1);
             } else {
                 QString last = choice.at(choice.length() - 1);
-                int n = last.toInt();
-                podi << QString::number(n);
+                podi << last;
                 room->setPlayerProperty(player, "SkillDescriptionRecord_yhpodi", podi.join("+"));
-                room->changeTranslation(player, "yhpodi", 1);
+				//player->setSkillDescriptionSwap("yhpodi","%arg11",podi.join("|"));
+                //room->changeTranslation(player, "yhpodi", 1);
+				player->setSkillDescriptionSwap("yhpodi",last+"*.",last+".");
             }
         }
         return false;
@@ -2680,8 +2680,9 @@ void YHPodiCard::onEffect(CardEffectStruct &effect) const
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
         podi.removeOne("4");
-        room->setPlayerProperty(from, "SkillDescriptionRecord_yhpodi", podi.isEmpty() ? QString() : podi.join("+"));
-        room->changeTranslation(from, "yhpodi", podi.isEmpty() ? 2 : 1);
+        room->setPlayerProperty(from, "SkillDescriptionRecord_yhpodi", podi.join("+"));
+        //room->changeTranslation(from, "yhpodi", podi.isEmpty() ? 2 : 1);
+		from->setSkillDescriptionSwap("yhpodi","4.","4*.");
     }
 }
 
@@ -3549,16 +3550,18 @@ public:
             log.arg = phase_name;
             room->sendLog(log);
 
-            QString lostphase = player->property("SkillDescriptionRecord_yhkudu").toString();
             QStringList lostphases;
-            if (!lostphase.isEmpty())
-                lostphases = lostphase.split("+");
+            QString lostphase = player->property("SkillDescriptionRecord_yhkudu").toString();
+            if (!lostphase.isEmpty()) lostphases = lostphase.split("+");
             if (!lostphases.contains(phase_name)) {
                 lostphases << phase_name;
                 room->setPlayerProperty(player, "SkillDescriptionRecord_yhkudu", lostphases.join("+"));
+				lostphase = "|";
+				foreach (QString src, lostphases)
+					lostphase.append(Sanguosha->translate(src)+"|");
+				player->setSkillDescriptionSwap(objectName(),"%arg11",lostphase);
                 room->changeTranslation(player, objectName(), 1);
             }
-
             QVariant data = "yhkudu_lose_phase_" + phase_name;
             room->getThread()->trigger(EventForDiy, room, player, data);
         } else {

@@ -2895,8 +2895,6 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
     General *dev_dudu = new General(this, "dev_dudu", "god", 4, true, true, true);
     dev_dudu->addSkill(new DevPofeng);
     dev_dudu->addSkill(new DevXiaohun);
-    dev_dudu->addSkill(new FakeMoveSkill("dev_xiaohun"));
-    related_skills.insertMulti("dev_xiaohun", "#dev_xiaohun-fake-move");
 
     General *dev_db = new General(this, "dev_db", "god", 3, true, true, true);
     dev_db->addSkill(new DevSaiche);

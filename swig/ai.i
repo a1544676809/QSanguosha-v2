@@ -262,7 +262,7 @@ const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, con
 
     if (result.isNull())
         return TrustAI::askForCard(pattern, prompt, data);
-	room->setTag("AiResult",result);
+	self->tag["AiResult"] = result;
     return Card::Parse(result);
 }
 

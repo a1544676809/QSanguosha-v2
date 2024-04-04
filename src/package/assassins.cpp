@@ -584,7 +584,6 @@ public:
                 if (id<0) break;
 				dummy->addSubcard(id);
             }
-
             if (dummy->subcardsLength() > 0)
                 room->throwCard(dummy, use.from, player);
             delete dummy;
@@ -685,8 +684,6 @@ AssassinsPackage::AssassinsPackage() : Package("assassins")
     General *jiben = new General(this, "as_jiben", "qun", 3);
     jiben->addSkill(new Duyi);
     jiben->addSkill(new Duanzhi);
-    jiben->addSkill(new FakeMoveSkill("duanzhi"));
-    related_skills.insertMulti("duanzhi", "#duanzhi-fake-move");
 
     General *fuwan = new General(this, "as_fuwan", "qun", 3);
     fuwan->addSkill(new Fengyin);

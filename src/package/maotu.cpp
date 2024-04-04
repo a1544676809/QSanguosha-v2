@@ -401,6 +401,7 @@ public:
                 int mark = player->getMark("SkillDescriptionArg1_mtjieli");
                 if (mark <= 0) mark = 1;
                 room->setPlayerMark(player, "SkillDescriptionArg1_mtjieli", mark + 1);
+				player->setSkillDescriptionSwap("mtjieli","%arg1",QString::number(mark+1));
                 room->changeTranslation(player, "mtjieli", 1);
                 break;
             }
@@ -2105,7 +2106,7 @@ public:
     MTLunhuan() :TriggerSkill("mtlunhuan")
     {
         events << EventPhaseEnd;
-        waked_skills = "#mtlunhuan-fake-move,#mtlunhuan";
+        waked_skills = "#mtlunhuan";
         view_as_skill = new MTLunhuanVS;
     }
 
@@ -2144,11 +2145,8 @@ public:
             suits << Sanguosha->getCard(id)->getSuitString();
 
         room->setPlayerProperty(player, "MTLunhuanSuits", suits.join("+"));
-        const Card *c = room->askForCard(player, "@@mtlunhuan",
-                    QString("@mtlunhuan-discard:%1:%2").arg(t->objectName()).arg(show_ids.length()), QVariant::fromValue(t), objectName());
-        room->setPlayerProperty(player, "MTLunhuanSuits", QString());
-        if (!c) return false;
-
+        if (!room->askForCard(player, "@@mtlunhuan", QString("@mtlunhuan-discard:%1:%2").arg(t->objectName()).arg(show_ids.length()),
+			QVariant::fromValue(t), objectName())) return false;
         player->peiyin(this);
         room->damage(DamageStruct(objectName(), player, t, show_ids.length(), DamageStruct::Fire));
         return false;
@@ -2702,7 +2700,6 @@ MaotuPackage::MaotuPackage()
     yh_shenzhouyu->addSkill(new MTGuqu);
     yh_shenzhouyu->addSkill(new MTGuquRecord);
     yh_shenzhouyu->addSkill(new MTLunhuan);
-    yh_shenzhouyu->addSkill(new FakeMoveSkill("mtlunhuan"));
     yh_shenzhouyu->addSkill(new MTLunhuanDamage);
     yh_shenzhouyu->addSkill("yingzi");
 

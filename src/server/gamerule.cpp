@@ -762,12 +762,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (!users.isEmpty()) users.removeOne(users.last());
             room->setTag("CurrentCardUsers_" + use.card->toString(), users);
         }
-
         if (use.card->isKindOf("TrickCard") && use.to.length()>1) {
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
         }else if (use.card->isKindOf("Slash"))
             use.from->tag.remove("Jink_" + use.card->toString());
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+            foreach (QString flag, p->getFlagList()) {
+                if (flag.startsWith("Global_") && flag.endsWith("Failed"))
+                    room->setPlayerFlag(p, "-" + flag);
+            }
+        }
         break;
     }
     case PreCardResponded: {
@@ -804,6 +809,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						}
                     }
                 }
+            }
+        }
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+            foreach (QString flag, p->getFlagList()) {
+                if (flag.startsWith("Global_") && flag.endsWith("Failed"))
+                    room->setPlayerFlag(p, "-" + flag);
             }
         }
         break;
@@ -1212,8 +1223,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setTag("BossModeLevel", level);
             doBossModeDifficultySettings(player);
             changeGeneralBossMode(player,room);
-            if (death.damage != NULL)
-                player->setFlags("Global_DebutFlag");
+            if (death.damage != NULL) player->setFlags("Global_DebutFlag");
             room->doLightbox(QString("BossLevelA\\ %1 \\BossLevelB").arg(level + 1), 2000, 100);
         }
         break;

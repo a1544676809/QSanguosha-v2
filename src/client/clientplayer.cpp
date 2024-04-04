@@ -78,8 +78,8 @@ void ClientPlayer::removeCard(const Card *card, Place place)
     case PlaceHand: {
         handcard_num--;
         if (card){
-			known_cards.removeOne(card);
-			hand_ids.removeOne(card->getId());
+			known_cards.removeAll(card);
+			hand_ids.removeAll(card->getId());
 		}
         break;
     }
@@ -117,12 +117,12 @@ void ClientPlayer::removeHandIds(JsonArray args)
 {
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
-	foreach(int id, ids) hand_ids.removeOne(id);
+	foreach(int id, ids) hand_ids.removeAll(id);
 }
 
 int ClientPlayer::getHandcardNum() const
 {
-    return handcard_num;
+    return hand_ids.size();
 }
 
 void ClientPlayer::setCards(const QList<int> &card_ids)

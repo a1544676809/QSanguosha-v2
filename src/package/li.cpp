@@ -994,22 +994,18 @@ public:
         QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
 
         ServerPlayer *thrower = player, *victim = damage.from;
-        if (choice == "discard_self")
-            victim = player;
+        if (choice == "discard_self") victim = player;
         if (thrower->isDead() || victim->isDead()) return false;
 
         QList<int> cards;
-
         for (int i = 0; i < 2; ++i) {
             if (victim->getCardCount()<=i) break;
             int id = room->askForCardChosen(thrower, victim, "he", objectName(), false, Card::MethodDiscard, cards);
             if(id<0) break;
 			cards << id;
         }
-
         DummyCard dummy(cards);
         room->throwCard(&dummy, victim, thrower);
-
         if (player->isDead() || damage.from->isDead()) return false;
         int hand = player->getHandcardNum(), hand2 = damage.from->getHandcardNum();
         if (hand == hand2) return false;
@@ -1092,9 +1088,7 @@ LiPackage::LiPackage()
     General *ol_huaxin = new General(this, "ol_huaxin", "wei", 3);
     ol_huaxin->addSkill(new Caozhao);
     ol_huaxin->addSkill(new OLXibing);
-    ol_huaxin->addSkill(new FakeMoveSkill("olxibing"));
     ol_huaxin->addSkill(new OLXibingPro);
-    related_skills.insertMulti("olxibing", "#olxibing-fake-move");
     related_skills.insertMulti("olxibing", "#olxibing-pro");
 
     addMetaObject<JinYingshiCard>();

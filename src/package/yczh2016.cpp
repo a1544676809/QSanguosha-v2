@@ -227,8 +227,7 @@ public:
                     level = 2;
                 room->setPlayerProperty(target, "jiaozhao_level", level);
                 room->setPlayerMark(target, "&jiaozhao_level", level);
-                QString translate = Sanguosha->translate(":jiaozhao" + QString::number(level));
-                room->changeTranslation(target, "jiaozhao", translate);
+                room->changeTranslation(target, "jiaozhao", level);
             }
         }
     }

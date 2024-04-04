@@ -1133,22 +1133,24 @@ public:
         if (card->isKindOf("Slash"))
             name = "slash";
 
-        QString record = player->property("SkillDescriptionRecord_jiufa").toString();
         QStringList records;
-        if (!record.isEmpty())
-            records = record.split("+");
+        QString record = player->property("SkillDescriptionRecord_jiufa").toString();
+        if (!record.isEmpty()) records = record.split("+");
         if (records.contains(name)) return false;
         records << name;
+		name = "|";
+        foreach (QString str, records)
+			name.append(Sanguosha->translate(str)+"|");
         room->setPlayerProperty(player, "SkillDescriptionRecord_jiufa", records.join("+"));
+		player->setSkillDescriptionSwap(objectName(),"%arg11",name);
         room->changeTranslation(player, objectName(), 1);
 
         if (records.length() < 9 || !player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
         room->setPlayerProperty(player, "SkillDescriptionRecord_jiufa", QString());
-        room->changeTranslation(player, objectName(), 2);
+		player->setSkillDescriptionSwap(objectName(),"%arg11",".");
 
         QList<int> liangchu = room->showDrawPile(player, 9, objectName()), chongfu;
-
         foreach (int id, liangchu) {
             int num = room->getCard(id)->getNumber();
             foreach (int id2, liangchu) {
@@ -1891,7 +1893,7 @@ public:
             room->sendLog(log);
             room->addPlayerMark(player, "SkillDescriptionArg1_shencai", mark <= 0 ? 2 : 1);
 			mark = player->getMark("SkillDescriptionArg1_shencai");
-			player->setSkillDescriptionSwap("shencai", "arg1", QString::number(mark));
+			player->setSkillDescriptionSwap("shencai", "%arg1", QString::number(mark));
             room->changeTranslation(player, "shencai");
         } else {
 			if (use.card->getSuit()<6) return false;
@@ -10878,8 +10880,11 @@ public:
             room->sendLog(log);
             room->notifySkillInvoked(p, objectName());
             //p->peiyin(this);女BB机~~~
-
+			log.arg = "|";
+			foreach (QString str, names)
+				log.arg.append(Sanguosha->translate(str)+"|");
             room->setPlayerProperty(p, "SkillDescriptionRecord_fengying", names.join("+"));
+			p->setSkillDescriptionSwap(objectName(),"%arg11",log.arg);
             room->changeTranslation(p, objectName(), 1);
         }
         return false;
@@ -20557,7 +20562,7 @@ public:
                 if (p->isDead() || player->isDead()) break;
                 if (qAbs(hand - num) <= 1) {
                     room->sendCompulsoryTriggerLog(p, "xiangshuzk", true, true);
-					if(!!player->isNude()){
+					if(!player->isNude()){
 						int id = room->askForCardChosen(p, player, "he", "xiangshuzk");
 						room->obtainCard(p, id);
 					}
@@ -23774,10 +23779,9 @@ public:
                     room->addPlayerMark(p, "SkillDescriptionArg1_dunshi");
                     room->addPlayerMark(p, "dunshi_used_" + card);
 
-                    QString deletes = p->property("SkillDescriptionRecord_dunshi").toString();
                     QStringList delete_list;
-                    if (!deletes.isEmpty())
-                        delete_list = deletes.split("+");
+                    QString deletes = p->property("SkillDescriptionRecord_dunshi").toString();
+                    if (!deletes.isEmpty()) delete_list = deletes.split("+");
 
                     if (!delete_list.contains(card)) {
                         LogMessage log;
@@ -23789,8 +23793,11 @@ public:
 
                         delete_list << card;
                         room->setPlayerProperty(p, "SkillDescriptionRecord_dunshi", delete_list.join("+"));
-						
                     }
+					deletes = "|";
+					foreach (QString src, delete_list)
+						deletes.append(Sanguosha->translate(src)+"|");
+					p->setSkillDescriptionSwap(objectName(),"%arg11",deletes);
                     room->changeTranslation(p, objectName(), 1);
                 }
             }
@@ -24680,7 +24687,7 @@ void TenyearShuheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
                 room->addPlayerMark(source, "&tenyearliehou_buff", 2);
             else
                 room->addPlayerMark(source, "&tenyearliehou_buff");
-            room->setPlayerMark(source, "SkillDescriptionArg1_tenyearliehou", source->getMark("&tenyearliehou_buff"));
+			source->setSkillDescriptionSwap("tenyearliehou","%arg1",QString::number(source->getMark("&tenyearliehou_buff")));
             room->changeTranslation(source, "tenyearliehou", 1);
         }
     }
@@ -25205,10 +25212,8 @@ public:
             if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
                 player->drawCards(2, objectName());
                 room->recover(player, RecoverStruct(objectName(), player));
-
                 room->setPlayerProperty(player, "yizan_level", 1);
-                QString translate = Sanguosha->translate(":yizan2");
-                room->changeTranslation(player, "yizan", translate);
+                room->changeTranslation(player, "yizan", 2);
             }
         }
         return false;
@@ -26921,9 +26926,12 @@ public:
                 p->throwEquipArea(area);
 
                 records << name;
+				name = "|";
+				foreach (QString src, records)
+					name.append(Sanguosha->translate(src)+"|");
                 room->setPlayerProperty(p, "SkillDescriptionRecord_fuping", records.join("+"));
+				p->setSkillDescriptionSwap(objectName(),"%arg11",name);
                 room->changeTranslation(p, objectName(), 1);
-
                 QVariant _data = "fuping_record";
                 room->getThread()->trigger(EventForDiy, room, p, _data);
             }
@@ -27309,6 +27317,7 @@ public:
                 if (num < 5) {
                     num++;
                     room->setPlayerMark(player, "SkillDescriptionArg1_chenjian", num);
+					player->setSkillDescriptionSwap(objectName(),"%arg1",QString::number(num));
                     room->changeTranslation(player, objectName(), 1);
                 }
 

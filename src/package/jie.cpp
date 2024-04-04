@@ -497,6 +497,7 @@ JinBingxinCard::JinBingxinCard()
 {
     mute = true;
     handling_method = Card::MethodUse;
+	//target_fixed = true;
 }
 
 bool JinBingxinCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -537,7 +538,6 @@ bool JinBingxinCard::targetsFeasible(const QList<const Player *> &targets, const
 		}
         return card && card->targetsFeasible(targets, Self);
     }
-
     const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
     return card && card->targetsFeasible(targets, Self);
 }
@@ -547,7 +547,8 @@ const Card *JinBingxinCard::validate(CardUseStruct &card_use) const
     Room *room = card_use.from->getRoom();
 
     QString to_yizan = user_string;
-    if ((user_string.contains("slash") || user_string.contains("Slash")) && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+    if ((user_string.contains("slash") || user_string.contains("Slash"))
+		&& Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         QStringList guhuo_list = Sanguosha->getSlashNames();
         if (guhuo_list.isEmpty()) guhuo_list << "slash";
         to_yizan = room->askForChoice(card_use.from, "jinbingxin_slash", guhuo_list.join("+"));
@@ -555,12 +556,18 @@ const Card *JinBingxinCard::validate(CardUseStruct &card_use) const
 
     Card *use_card = Sanguosha->cloneCard(to_yizan);
     use_card->setSkillName("jinbingxin");
-
+	use_card->deleteLater();/*
+	if(!use_card->targetFixed()&&card_use.to.isEmpty()){
+		room->setPlayerProperty(card_use.from,"jinbingxinUse",to_yizan);
+		if(room->askForCard(card_use.from,"@@jinbingxin","jinbingxin0:"+to_yizan,QVariant::fromValue(card_use),Card::MethodUse,NULL,true)){
+			card_use.clientReply();
+		}else
+			return NULL;
+	}*/
     card_use.from->drawCards(1, "jinbingxin");
     room->addPlayerMark(card_use.from, "jinbingxin_guhuo_remove_" + to_yizan + "-Clear");
     if (use_card->isKindOf("Slash"))
         room->addPlayerMark(card_use.from, "jinbingxin_guhuo_remove_normal_slash-Clear");
-	use_card->deleteLater();
     return use_card;
 }
 
@@ -621,15 +628,16 @@ public:
         if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) return false;
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
         if (player->getHandcardNum() != player->getHp()) return false;
-
         if (!player->isKongcheng()) {
             const Card *card = player->getHandcards().first();
             foreach (const Card *c, player->getHandcards()) {
                 if (!c->sameColorWith(card)) return false;
             }
         }
-		if(pattern.contains("+")){
-			foreach (QString name, pattern.split("+")) {
+		if(pattern.contains(",")){
+			foreach (QString name, pattern.split(",")) {
+				if(player->getMark("jinbingxin_guhuo_remove_"+name+"-Clear")>0)
+					continue;
 				Card *card = Sanguosha->cloneCard(name);
 				if (!card) continue;
 				card->setSkillName(objectName());
@@ -637,8 +645,10 @@ public:
 				if (card->isKindOf("BasicCard"))
 					return true;
 			}
-		}else if(pattern.contains(",")){
-			foreach (QString name, pattern.split(",")) {
+		}else{
+			foreach (QString name, pattern.split("+")) {
+				if(player->getMark("jinbingxin_guhuo_remove_"+name+"-Clear")>0)
+					continue;
 				Card *card = Sanguosha->cloneCard(name);
 				if (!card) continue;
 				card->setSkillName(objectName());
@@ -652,9 +662,15 @@ public:
 
     const Card *viewAs() const
     {
-        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
+        QString pattern = Sanguosha->getCurrentCardUsePattern();
+		if(pattern=="@@jinbingxin"){
+			pattern = Self->property("jinbingxinUse").toString();
+			Card *use_card = Sanguosha->cloneCard(pattern);
+			use_card->setSkillName("jinbingxin");
+			return use_card;
+		}else if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
             JinBingxinCard *c = new JinBingxinCard;
-            c->setUserString(Sanguosha->getCurrentCardUsePattern());
+            c->setUserString(pattern);
             return c;
         }
         const Card *c = Self->tag.value("jinbingxin").value<const Card *>();
@@ -668,7 +684,7 @@ public:
 };
 
 JiePackage::JiePackage()
-    : Package("jie-package")
+    : Package("jie_package")
 {
     General *jin_zhongyan = new General(this, "jin_zhongyan", "jin", 3, false);
     jin_zhongyan->addSkill(new JinBolan);

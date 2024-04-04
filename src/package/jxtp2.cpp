@@ -736,8 +736,7 @@ public:
                 log.arg = "tenyearjiaozhao";
                 room->sendLog(log);
                 level = level + 1;
-                if (level > 2)
-                    level = 2;
+                if (level > 2) level = 2;
                 room->setPlayerProperty(target, "tenyearjiaozhao_level", level);
                 room->setPlayerMark(target, "&tenyearjiaozhao_level", level);
                 room->changeTranslation(target, "tenyearjiaozhao", level);
@@ -2095,7 +2094,8 @@ public:
             log.arg2 = "qice";
             room->sendLog(log);
 
-            room->setPlayerMark(player, "SkillDescriptionArg1_qice", mark + 1);
+            room->setPlayerMark(player, "SkillDescriptionArg1_qice", mark+1);
+			player->setSkillDescriptionSwap("qice","%arg1",QString::number(mark+1));
             room->changeTranslation(player, "qice", 1);
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;

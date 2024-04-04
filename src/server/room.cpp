@@ -1464,7 +1464,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 						card = getCard(card->getEffectiveId());
 					if (data.canConvert<CardUseStruct>()) {
 						use = data.value<CardUseStruct>();
-						use.parse(getTag("AiResult").toString(), this);
+						use.parse(player->tag["AiResult"].toString(), this);
 						data.setValue(use);
 					}
 				}
@@ -1482,6 +1482,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 							use.tryParse(clientReply, this);
 							data.setValue(use);
 						}
+						player->tag["AiResult"] = player->getClientReply();
 					}
 				}else{
 					ai = player->getAI();
@@ -1492,7 +1493,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 								card = getCard(card->getEffectiveId());
 							if (data.canConvert<CardUseStruct>()) {
 								use = data.value<CardUseStruct>();
-								use.parse(getTag("AiResult").toString(), this);
+								use.parse(player->tag["AiResult"].toString(), this);
 								data.setValue(use);
 							}
 						}
@@ -2007,10 +2008,13 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
         if (mark.endsWith("-Clear") || mark.endsWith("-PlayClear") || mark.endsWith("_lun") || mark.endsWith("-Keep")
 			|| mark.startsWith("no_respond_") || mark.startsWith("no_offset_"))
             trigger = false;
-        QStringList special_marks;
-        special_marks << "@Equip0lose" << "@Equip1lose" << "@Equip2lose" << "@Equip3lose" << "@Equip4lose" << "@Equip5lose"
-				<< "@HuJia" << "damage_point_round" << "damage_point_play_phase";
-        if (special_marks.contains(mark)) trigger = false;
+		else{
+			static QStringList special_marks;
+			if(special_marks.isEmpty())
+				special_marks << "@HuJia" << "damage_point_round" << "damage_point_play_phase"
+					<< "@Equip0lose" << "@Equip1lose" << "@Equip2lose" << "@Equip3lose" << "@Equip4lose" << "@Equip5lose";
+			trigger = !special_marks.contains(mark);
+		}
     }
 
     MarkStruct m;
@@ -4053,7 +4057,7 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude, const 
             loseMaxHp(player, -magnitude, reason);
     } else if (magnitude > 0)
         gainMaxHp(player, magnitude, reason);
-    return (player->getMark("@waked") >= n);
+    return player->getMark("@waked") >= n;
 }
 
 void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion)
@@ -7238,6 +7242,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)
 {
     QString new_translation = Sanguosha->translate(":" + skill_name + QString::number(num));
+	if(num==0) new_translation = Sanguosha->initialTranslate(":" + skill_name);
     changeTranslation(player, skill_name, new_translation, num);
 }
 

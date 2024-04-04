@@ -267,7 +267,7 @@ int ServerPlayer::aliveCount() const
 
 int ServerPlayer::getHandcardNum() const
 {
-    return handcards.length();
+    return handcards.size();
 }
 
 void ServerPlayer::setSocket(ClientSocket *socket)
@@ -411,7 +411,7 @@ void ServerPlayer::removeCard(const Card *card, Place place)
 {
     switch (place) {
     case PlaceHand: {
-        handcards.removeOne(card);
+        handcards.removeAll(card);
         break;
     }case PlaceEquip: {
         WrappedCard *wrapped = Sanguosha->getWrappedCard(card->getEffectiveId());
@@ -1310,14 +1310,14 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
         open_players = room->getAllPlayers();
     else{
         if (open_players.isEmpty()) {
-            foreach (int id, card_ids) {
+			foreach (int id, card_ids) {
                 ServerPlayer *owner = room->getCardOwner(id);
                 if (owner && !open_players.contains(owner))
                     open_players << owner;
             }
         }
 	}
-
+	setPileOpen(pile_name, ".");
     foreach(ServerPlayer *p, open_players)
         setPileOpen(pile_name, p->objectName());
     piles[pile_name].append(card_ids);

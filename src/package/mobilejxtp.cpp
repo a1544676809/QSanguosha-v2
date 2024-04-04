@@ -2082,8 +2082,7 @@ public:
             room->recover(player, RecoverStruct("mobilechengzhang", player));
             player->drawCards(1, objectName());
             room->setPlayerProperty(player, "mobilejiushi_levelup", true);
-            QString translate = Sanguosha->translate(":mobilejiushi2");
-            room->changeTranslation(player, "mobilejiushi", translate);
+            room->changeTranslation(player, "mobilejiushi", 2);
         }
         return false;
     }
@@ -3894,15 +3893,12 @@ public:
                     choices << "move=" + player->objectName();
             }
             choices << "draw";
-
             QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
             if (choice == "draw")
                 p->drawCards(1, objectName());
             else if (choice.startsWith("move")) {
                 int id = room->askForCardChosen(p, player, "e", objectName(), false, Card::MethodNone, disable_ids);
-                if (id >= 0) {
-                    room->moveCardTo(Sanguosha->getCard(id), p, Player::PlaceEquip);
-                }
+                if (id>-1) room->moveCardTo(Sanguosha->getCard(id), p, Player::PlaceEquip);
             } else {
                 int n = qMin(player->getHandcardNum(), 2);
                 if (n <= 0) return false;
@@ -4323,8 +4319,6 @@ MobileJXTPPackage::MobileJXTPPackage()
 
     General *mobile_xusheng = new General(this, "mobile_xusheng", "wu", 4);
     mobile_xusheng->addSkill(new MobilePojun);
-    mobile_xusheng->addSkill(new FakeMoveSkill("mobilepojun"));
-    related_skills.insertMulti("mobilepojun", "#mobilepojun-fake-move");
 
     General *mobile_wuguotai = new General(this, "mobile_wuguotai", "wu", 3, false);
     mobile_wuguotai->addSkill(new MobileGanlu);
@@ -4448,9 +4442,7 @@ MobileJXTPPackage::MobileJXTPPackage()
 
     General *mobile_caifuren = new General(this, "mobile_caifuren", "qun", 3, false);
     mobile_caifuren->addSkill(new MobileQieting);
-    mobile_caifuren->addSkill(new FakeMoveSkill("mobileqieting"));
     mobile_caifuren->addSkill("xianzhou");
-    related_skills.insertMulti("mobileqieting", "#mobileqieting-fake-move");
 
     General *mobile_jushou = new General(this, "mobile_jushou", "qun", 3);
     mobile_jushou->addSkill(new MobileJianying);

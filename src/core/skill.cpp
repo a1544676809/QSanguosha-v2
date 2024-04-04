@@ -90,7 +90,7 @@ QString Skill::getDescription(const Player *target) const
 				des_src.replace(key, description_swap[key].last());
 		}
 	}else
-        des_src = Sanguosha->initialTranslate(":" + objectName());
+        des_src = Sanguosha->initialTranslate(":" + objectName());/*
 
     if (Self) {
         name = objectName();
@@ -166,7 +166,7 @@ QString Skill::getDescription(const Player *target) const
             des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
         if (!s4.isEmpty())
             des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
-    }
+    }*/
     if (isLimitedSkill() && getLimitMark() != QString()) {
         QString limitmark = "<img src=\"image/mark/" + getLimitMark() + ".png\">";
         if (!des_src.startsWith(limitmark)) des_src = limitmark + des_src;
@@ -183,10 +183,10 @@ QString Skill::getDescription(const Player *target) const
         for (int i = 0; i <= 3; i++) {
             Card::Suit suit = (Card::Suit)i;
             QString suit_char = Sanguosha->translate(Card::Suit2String(suit) + "_char");
-            QString colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
-            if (i < 2) colored_suit_char = suit_char;
-            des_src.replace(suit_char, colored_suit_char);
-            des_src.replace(Sanguosha->translate(Card::Suit2String(suit)), colored_suit_char);
+            QString red_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
+            if (i < 2) red_char = suit_char;
+            des_src.replace(suit_char, red_char);
+            des_src.replace(Sanguosha->translate(Card::Suit2String(suit)), red_char);
         }
     }
     return des_src;
@@ -239,13 +239,15 @@ void Skill::playAudioEffect(int index, bool superpose) const
 
         // check length
         QString filename = sources.first();
-        if (index >= 0 && index < sources.length())
-            filename = sources.at(index);
-        else if (index >= sources.length()) {
-            while (index >= sources.length())
-                index -= sources.length();
-            filename = sources.at(index);
-        }
+		if(index >= 0){
+			if(index < sources.length())
+				filename = sources.at(index);
+			else{
+				while (index >= sources.length())
+					index -= sources.length();
+				filename = sources.at(index);
+			}
+		}
 
         Sanguosha->playAudioEffect(filename, superpose);
     }
@@ -461,7 +463,6 @@ bool MasochismSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVarian
 {
     DamageStruct damage = data.value<DamageStruct>();
     onDamaged(player, damage);
-
     return false;
 }
 

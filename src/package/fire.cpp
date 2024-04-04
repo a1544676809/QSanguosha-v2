@@ -855,9 +855,8 @@ public:
 			shenzhuge->addMark(objectName());
             draw.num += 7;
 			data = QVariant::fromValue(draw);
-		}else if(shenzhuge->getPhase()==Player::Draw&&shenzhuge->getPile("stars").length()>0){
+		}else if(shenzhuge->getPhase()==Player::Draw&&shenzhuge->getPile("stars").length()>0)
 			room->askForUseCard(shenzhuge, "@@qixing", "@qixing-exchange", -1, Card::MethodNone);
-		}
         return false;
     }
 };
@@ -1109,11 +1108,9 @@ FirePackage::FirePackage()
     General *shenzhugeliang = new General(this, "shenzhugeliang", "god", 3); // LE 004
     shenzhugeliang->addSkill(new Qixing);
     shenzhugeliang->addSkill(new QixingStart);
-    shenzhugeliang->addSkill(new FakeMoveSkill("qixing"));
     shenzhugeliang->addSkill(new Kuangfeng);
     shenzhugeliang->addSkill(new Dawu);
     related_skills.insertMulti("qixing", "#qixing");
-    related_skills.insertMulti("qixing", "#qixing-fake-move");
     addMetaObject<QixingCard>();
     addMetaObject<KuangfengCard>();
     addMetaObject<DawuCard>();

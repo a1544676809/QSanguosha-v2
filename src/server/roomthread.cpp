@@ -295,13 +295,18 @@ void CardUseStruct::parse(const QString &str, Room *room)
 void CardUseStruct::clientReply()
 {
     if (from){
-        if (from->getAI()){
+		const QVariant &client = from->tag["AiResult"];
+		if(client.canConvert<JsonArray>())
+			tryParse(client, from->getRoom());
+		else
+			parse(client.toString(), from->getRoom());
+        /*if (from->getAI()){
 			QString answer = from->getRoom()->getTag("AiResult").toString();
 			parse(answer, from->getRoom());
 		}else{
 			const QVariant &clientReply = from->getClientReply();
 			if (!clientReply.isNull()) tryParse(clientReply, from->getRoom());
-		}
+		}*/
 	}
 }
 

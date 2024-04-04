@@ -4427,8 +4427,7 @@ public:
                 log.arg = "mubing";
                 room->sendLog(log);
             }
-            QString translate = Sanguosha->translate(":mubing2");
-            room->changeTranslation(player, "mubing", translate);
+            room->changeTranslation(player, "mubing", 2);
         }
         return false;
     }
@@ -6157,38 +6156,40 @@ class Luochong : public TriggerSkill
 public:
     Luochong() : TriggerSkill("luochong")
     {
-        events << Damaged << EventPhaseStart;
+        events << Damaged << EventPhaseStart << RoundEnd;
     }
 
     static void changeLuochongTranslation(ServerPlayer *player)
     {
-        QString chosen = player->property("SkillDescriptionRecord_luochong").toString(),
-                remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
-        QStringList chosens = chosen.isEmpty() ? QStringList() : chosen.split("+"),
-                removes = remove.isEmpty() ? QStringList() : remove.split("+");
+        QString str1, str2;
+		foreach (QString str, player->property("SkillDescriptionRecord_luochong").toString().split("+")) {
+			if(str.isEmpty()) continue;
+			str1.append(Sanguosha->translate(str)+"|");
+		}
+		foreach (QString str, player->property("SkillDescriptionChoiceRecord1_luochong").toString().split("+")) {
+			if(str.isEmpty()) continue;
+			str2.append(Sanguosha->translate("luochong:"+str)+"|");
+		}
         Room *room = player->getRoom();
-        int type = 4;
-        if (!chosens.isEmpty() && !removes.isEmpty())
-            type = 3;
-        if (!chosens.isEmpty() && removes.isEmpty())
-            type = 1;
-        if (chosens.isEmpty() && !removes.isEmpty())
-            type = 2;
-        room->changeTranslation(player, "luochong", type);
+		player->setSkillDescriptionSwap("luochong","%arg11",str1);
+		player->setSkillDescriptionSwap("luochong","%arg21",str2);
+        room->changeTranslation(player, "luochong", 1);
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (event == EventPhaseStart && player->getPhase() != Player::Start)
             return false;
+		else if(event == RoundEnd){
+			room->setPlayerProperty(player, "SkillDescriptionRecord_luochong", QString());
+			changeLuochongTranslation(player);
+            return false;
+		}
 
         QString chosen = player->property("SkillDescriptionRecord_luochong").toString(),
                 remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
-        QStringList chosens = chosen.isEmpty() ? QStringList() : chosen.split("+"),
-                removes = remove.isEmpty() ? QStringList() : remove.split("+");
-        if (chosens.length() >= 4 || removes.length() >= 4) return false;
-
-        QStringList choices;
+        QStringList choices, chosens = chosen.isEmpty()?QStringList():chosen.split("+"),
+                removes = remove.isEmpty()?QStringList():remove.split("+");
         if (!chosens.contains("luochong:recover") && !removes.contains("recover")) {
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isWounded()) {
@@ -6213,25 +6214,24 @@ public:
         choices << "cancel";
 
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
-        if (choice.isEmpty()) return false;
+        if (choice=="cancel") return false;
         chosens << "luochong:" + choice;
         room->setPlayerProperty(player, "SkillDescriptionRecord_luochong", chosens.join("+"));
 
         changeLuochongTranslation(player);
-
-        QList<ServerPlayer *> players = room->getAlivePlayers();
+        QList<ServerPlayer *> players;
         if (choice == "recover") {
-            players.clear();
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isWounded()) players << p;
             }
         } else if (choice == "discard") {
-            players.clear();
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->canDiscard(p, "he")) players << p;
             }
         } else if (choice == "lose")
             players = room->getOtherPlayers(player);
+		else
+			players = room->getAlivePlayers();
         if (players.isEmpty()) return false;
 
         ServerPlayer *t = room->askForPlayerChosen(player, players, objectName(), "@luochong-" + choice, false, true);
@@ -6258,27 +6258,6 @@ public:
     }
 };
 
-class LuochongClear : public TriggerSkill
-{
-public:
-    LuochongClear() : TriggerSkill("#luochong")
-    {
-        events << RoundStart;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        room->setPlayerProperty(player, "SkillDescriptionRecord_luochong", QString());
-        Luochong::changeLuochongTranslation(player);
-        return false;
-    }
-};
-
 class Aicheng : public TriggerSkill
 {
 public:
@@ -6297,7 +6276,6 @@ public:
                 remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
         QStringList chosens = chosen.isEmpty() ? QStringList() : chosen.split("+"),
                 removes = remove.isEmpty() ? QStringList() : remove.split("+");
-        if (chosens.length() >= 4 || removes.length() >= 4) return false;
 
         QStringList choices, all;
         all << "recover" << "lose" << "discard" << "draw";
@@ -6305,7 +6283,7 @@ public:
             if (!removes.contains(str))
                 choices << str;
         }
-        if (choices.isEmpty()) return false;
+        if (choices.length()<2) return false;
 
         room->sendCompulsoryTriggerLog(player, this);
 
@@ -18080,9 +18058,7 @@ OLXhccPackage::OLXhccPackage()
 
     General *tengfanglan = new General(this, "tengfanglan*xh_tianji", "wu", 3, false);
     tengfanglan->addSkill(new Luochong);
-    tengfanglan->addSkill(new LuochongClear);
     tengfanglan->addSkill(new Aicheng);
-    related_skills.insertMulti("luochong", "#luochong");
 
     General *ruiji = new General(this, "ruiji*xh_tianji", "wu", 3, false);
     ruiji->addSkill(new Qiaoli);

@@ -2170,15 +2170,12 @@ public:
             room->removePlayerMark(liaohua, "@tenyearfuliMark");
             int x = getKingdoms(room);
             int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
-            if (n > 0)
-                room->recover(liaohua, RecoverStruct(liaohua, NULL, n, objectName()));
-            if (liaohua->getHandcardNum() < x)
-                liaohua->drawCards(x - liaohua->getHandcardNum(), objectName());
+            if (n > 0) room->recover(liaohua, RecoverStruct(liaohua, NULL, n, objectName()));
+            if (liaohua->getHandcardNum() < x) liaohua->drawCards(x - liaohua->getHandcardNum(), objectName());
             room->addPlayerMark(liaohua, "tenyeardangxian");
             QString translate = Sanguosha->translate(":tenyeardangxian2");
             room->changeTranslation(liaohua, "tenyeardangxian", translate);
-            if (x >= 3)
-                liaohua->turnOver();
+            if (x >= 3) liaohua->turnOver();
         }
         return false;
     }
@@ -5244,7 +5241,6 @@ public:
         room->setPlayerMark(damage.from, "tenyearjueqing", 1);
         QString translate = Sanguosha->translate(":tenyearjueqing2");
         room->changeTranslation(damage.from, "tenyearjueqing", translate);
-        room->doNotify(damage.from, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant("tenyearjueqing"));
         return false;
     }
 };
@@ -5987,13 +5983,9 @@ JXTPPackage::JXTPPackage()
 
     General *tenyear_yujin = new General(this, "tenyear_yujin", "wei", 4);
     tenyear_yujin->addSkill(new TenyearZhenjun);
-    tenyear_yujin->addSkill(new FakeMoveSkill("tenyearzhenjun"));
-    related_skills.insertMulti("tenyearzhenjun", "#tenyearzhenjun-fake-move");
 
     General *second_tenyear_yujin = new General(this, "second_tenyear_yujin", "wei", 4);
     second_tenyear_yujin->addSkill(new SecondTenyearZhenjun);
-    second_tenyear_yujin->addSkill(new FakeMoveSkill("secondtenyearzhenjun"));
-    related_skills.insertMulti("secondtenyearzhenjun", "#secondtenyearzhenjun-fake-move");
 
     General *tenyear_guohuai = new General(this, "tenyear_guohuai", "wei", 4);
     tenyear_guohuai->addSkill(new TenyearJingce);
@@ -6057,8 +6049,6 @@ JXTPPackage::JXTPPackage()
 
     General *tenyear_xusheng = new General(this, "tenyear_xusheng", "wu", 4);
     tenyear_xusheng->addSkill(new TenyearPojun);
-    tenyear_xusheng->addSkill(new FakeMoveSkill("tenyearpojun"));
-    related_skills.insertMulti("tenyearpojun", "#tenyearpojun-fake-move");
 
     General *tenyear_xuhuang = new General(this, "tenyear_xuhuang", "wei", 4);
     tenyear_xuhuang->addSkill(new TenyearDuanliang);
