@@ -93,4 +93,19 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+
+class DevTumouCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE DevTumouCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
 #endif

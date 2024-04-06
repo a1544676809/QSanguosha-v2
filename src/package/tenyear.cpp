@@ -1900,24 +1900,21 @@ public:
 			use.m_addHistory = false;
 			data = QVariant::fromValue(use);
 			player->setFlags("xunshi"+use.card->toString());
+            LogMessage log;
             QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
-            if (targets.isEmpty()) return false;
-            QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, objectName(), 0, 999, "@xunshi-add:" + use.card->objectName());
-            if (adds.isEmpty()) return false;
-            room->sortByActionOrder(adds);
-            use.to << adds;
+            log.to = room->askForPlayersChosen(player, targets, objectName(), 0, 999, "@xunshi-add:" + use.card->objectName());
+            if (log.to.isEmpty()) return false;
+            foreach(ServerPlayer *p, log.to)
+                room->doAnimate(1, player->objectName(), p->objectName());
+            use.to << log.to;
             room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
 
-            LogMessage log;
             log.type = "#QiaoshuiAdd";
             log.from = player;
-            log.to = adds;
             log.card_str = use.card->toString();
             log.arg = "xunshi";
             room->sendLog(log);
-            foreach(ServerPlayer *p, adds)
-                room->doAnimate(1, player->objectName(), p->objectName());
         }
         return false;
     }
@@ -5851,8 +5848,7 @@ public:
             QStringList tips = tip.split(":");
             if (tips.length() != 2) continue;
             start_damage = tips.last().toInt();
-            if (start_damage >= 0)
-                break;
+            if (start_damage >= 0) break;
         }
 
         if (damage.prevented || damage.damage <= 0 || damage.damage < start_damage) {
@@ -8881,17 +8877,16 @@ bool MiaoxianCard::targetFilter(const QList<const Player *> &targets, const Play
         const Card *card = NULL;
         if (!user_string.isEmpty())
             card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     }
 
     const Card *_card = Self->tag.value("miaoxian").value<const Card *>();
-    if (_card == NULL)
-        return false;
+    if (_card == NULL) return false;
 
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool MiaoxianCard::targetFixed() const
@@ -8904,8 +8899,7 @@ bool MiaoxianCard::targetFixed() const
     }
 
     const Card *_card = Self->tag.value("miaoxian").value<const Card *>();
-    if (_card == NULL)
-        return false;
+    if (_card == NULL) return false;
 
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
@@ -8923,8 +8917,7 @@ bool MiaoxianCard::targetsFeasible(const QList<const Player *> &targets, const P
     }
 
     const Card *_card = Self->tag.value("miaoxian").value<const Card *>();
-    if (_card == NULL)
-        return false;
+    if (_card == NULL) return false;
 
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
@@ -8938,7 +8931,6 @@ const Card *MiaoxianCard::validate(CardUseStruct &card_use) const
     Card *use_card = Sanguosha->cloneCard(user_string);
     use_card->setSkillName("miaoxian");
     use_card->addSubcards(subcards);
-
     return use_card;
 }
 
@@ -8963,56 +8955,49 @@ public:
     bool isEnabledAtPlay(const Player *player) const
     {
         if (player->getMark("miaoxian-Clear") > 0) return false;
-        bool current = false;
+        int black = 0;
         QList<const Player *> players = player->getAliveSiblings();
         players.append(player);
         foreach (const Player *p, players) {
             if (p->hasFlag("CurrentPlayer")) {
-                current = true;
+                black = 1;
                 break;
             }
         }
-        if (!current) return false;
-        int black = 0;
+        if (black!=1) return false;
         foreach (const Card *card, player->getHandcards()) {
             if (card->isBlack()) black++;
         }
-        return black == 1;
+        return black == 2;
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        if (player->getMark("miaoxian-Clear") > 0 || pattern != "nullification") return false;
-        bool current = false;
+        if (player->getMark("miaoxian-Clear") > 0) return false;
+        int black = 0;
         QList<const Player *> players = player->getAliveSiblings();
         players.append(player);
         foreach (const Player *p, players) {
             if (p->hasFlag("CurrentPlayer")) {
-                current = true;
+                black = 1;
                 break;
             }
         }
-        if (!current) return false;
-        int black = 0;
+        if (black!=1) return false;
+        foreach (QString srt, pattern.split("+")) {
+			Card *c = Sanguosha->cloneCard(srt);
+            if (!c) continue;
+			c->deleteLater();
+			if(c->isNDTrick()){
+				black = 2;
+				break;
+			}
+        }
+        if (black!=2) return false;
         foreach (const Card *card, player->getHandcards()) {
             if (card->isBlack()) black++;
         }
-        return black == 1;
-    }
-
-    bool isEnabledAtNullification(const ServerPlayer *player) const
-    {
-        if (player->getMark("miaoxian-Clear") > 0) return false;
-        ServerPlayer *current = player->getRoom()->getCurrent();
-        if (!current || current->isDead() || current->getPhase() == Player::NotActive) return false;
-        int black = 0;
-        foreach (const Card *card, player->getHandcards()) {
-            if (card->isBlack())
-                black++;
-            if (black > 1)
-                break;
-        }
-        return black == 1;
+        return black == 3;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -14102,25 +14087,35 @@ class Wujie : public TriggerSkill
 public:
     Wujie() : TriggerSkill("wujie")
     {
-        events << CardUsed;
+        events << CardUsed << BuryVictim;
         frequency = Compulsory;
         waked_skills = "#wujie";
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || use.card->isRed() || use.card->isBlack()) return false;
-        LogMessage log;
-        log.type = "#WujieNoSuit";
-        log.from = player;
-        log.arg = objectName();
-        log.arg2 = use.card->objectName();
-        room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
-        player->peiyin(this);
-        use.m_addHistory = false;
-        data = QVariant::fromValue(use);
+        return target&&target->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==BuryVictim){
+			room->sendCompulsoryTriggerLog(player, this);
+			player->setMark("wujieNoRewardAndPunish-Keep", 1);
+		}else{
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->isKindOf("SkillCard") || use.card->isRed() || use.card->isBlack()) return false;
+			LogMessage log;
+			log.type = "#WujieNoSuit";
+			log.from = player;
+			log.arg = objectName();
+			log.arg2 = use.card->objectName();
+			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
+			player->peiyin(this);
+			use.m_addHistory = false;
+			data = QVariant::fromValue(use);
+		}
         return false;
     }
 };
@@ -24083,9 +24078,10 @@ public:
 					if (p->isDead() || p->isLocked(slash)) break;
 					QList<ServerPlayer *> targets;
 					foreach (ServerPlayer *q, room->getOtherPlayers(p)) {
-						if (!p->canSlash(q, slash, false) || q->getMark(p->objectName()+"suizheng_record-PalyClear") <= 0) continue;
+						if (q->getMark(player->objectName()+"suizheng_record-PalyClear")<1||!p->canSlash(q, slash, false)) continue;
 						targets << q;
 					}
+
 					ServerPlayer *to = room->askForPlayerChosen(p, targets, "suizheng1", "@suizheng", true);
 					if (!to) break;
 					room->useCard(CardUseStruct(slash, p, to));
@@ -24109,8 +24105,8 @@ public:
         int num = 0;
         foreach (QString mark, from->getMarkNames()) {
             if (!mark.startsWith("&suizheng_buff+#") || from->getMark(mark) < 0) continue;
+            if (stop) return 1;
             num++;
-            if (stop) return num;
         }
         return num;
     }
@@ -24118,7 +24114,7 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
         if (from->getPhase() == Player::Play)
-            return qMax(0, getSuiZhengMark(from, false));
+            return getSuiZhengMark(from, false);
         return 0;
     }
 
@@ -27388,7 +27384,7 @@ public:
                 if (card->getSuit() != suit) continue;
                 room->sendCompulsoryTriggerLog(player, this);
                 player->drawCards(1, objectName());
-                return true;
+                break;
             }
         } else {
             if (player->getEquips().length() != 1) return false;

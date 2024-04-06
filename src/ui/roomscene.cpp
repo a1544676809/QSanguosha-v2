@@ -546,8 +546,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
         player->detachSkill(skill_name);
         if (player == Self) detachSkill(skill_name);
 
-		if(arg.size()>3)
-			Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
+	    	if(arg.size()>3)
+	    		Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
 
         // stop huashen animation
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
@@ -2698,9 +2698,9 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         const ViewAsSkill *vsSkill = button->getViewAsSkill();
         if (vsSkill) {
             QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-            QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
             CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
             if ((newStatus & Client::ClientStatusBasicMask) == Client::Responding) {
+				QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
                 if (newStatus == Client::RespondingUse)
                     reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
                 else if (newStatus == Client::Responding || rx.exactMatch(pattern))

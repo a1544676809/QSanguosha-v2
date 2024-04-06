@@ -278,19 +278,17 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-	
-    if (!_m_isUnknownGeneral) {
-        if (card && card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_"))
+	bool zhizhe = card && card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_");
+    if (_m_isUnknownGeneral)
+        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
+    else{
+        if (zhizhe)
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));
         else
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
-    } else
-        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
+	}
     if (card) {
-		QStringList yingbians;
-		if (!card->property("YingBianEffects").toString().isEmpty())
-			yingbians << card->property("YingBianEffects").toString();
-        if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
+        if (zhizhe) {
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
         } else {
@@ -299,25 +297,24 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
                 painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
             }
         }
-		yingbians << card->property("CharTag").toStringList();
-        if (!yingbians.isEmpty()) {
-			foreach (QString tag, yingbians)
-				setYingbiannote(Sanguosha->translate(":" + tag));
+		QStringList footnotes;
+		QString info = card->property("YingBianEffects").toString();
+		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
+		if (zhizhe) footnotes << Sanguosha->translate("zhizhe");
+		foreach (QString tag, card->property("CharTag").toStringList())
+			footnotes << Sanguosha->translate(":" + tag);
+        if (!footnotes.isEmpty()) {
+			setYingbiannote(footnotes.join(","));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        } else if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
-            setYingbiannote(Sanguosha->translate("zhizhe"));
-            painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        }
-
-        QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
+        } 
 
         if (card_now && !_m_showFootnote) {
-            QStringList footnotes;
+            footnotes.clear();
             foreach (const QString &tip, card_now->getTips())
                 footnotes << Sanguosha->translate(tip);
-            if (!card->objectName().startsWith("_zhizhe_")) {
+            if (!zhizhe) {
                 if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {
-                    QString info = Sanguosha->translate(card_now->objectName());
+                    info = Sanguosha->translate(card_now->objectName());
                     info.append(Sanguosha->translate(card_now->getSuitString()));
                     info.append(card_now->getNumberString());
                     footnotes << info;
@@ -327,12 +324,12 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
             if (!footnotes.isEmpty()) {
                 setFootnote(footnotes.join(","));
                 // Deal with stupid QT...
-                painter->drawImage(rect, _m_footnoteImage);
+                painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
             }
         }
 
         // Deal with stupid QT...
-        if (_m_showFootnote) painter->drawImage(rect, _m_footnoteImage);
+        if (_m_showFootnote) painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
     }
 
     if (!_m_avatarName.isEmpty())

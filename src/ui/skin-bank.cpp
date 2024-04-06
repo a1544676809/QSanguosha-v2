@@ -616,13 +616,14 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
     }
 
     // Hero skin?
-    QString general_name = fileName.split("/").last().split(".").first();
-    if (Sanguosha->getGeneral(general_name)) {
-        int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    //QString general_name = fileName.split("/").last().split(".").first();
+    if (Sanguosha->getGeneral(arg)) {
+        int skin_index = Config.value("HeroSkin/"+arg, 0).toInt();
         if (skin_index > 0) {
             fileName.replace("image/", "image/heroskin/");
-            fileName.replace(general_name, QString("%1_%2").arg(general_name).arg(skin_index));
-        }
+            fileName.replace(arg, QString("%1_%2").arg(arg).arg(skin_index));
+        }else if(!QFile::exists("image/generals/card/"+arg+".jpg"))
+			fileName.replace(arg, "no_generals");
     }
 
     QPixmap pixmap = getPixmapFromFileName(fileName, cache);

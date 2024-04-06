@@ -195,15 +195,14 @@ QString General::getPackage() const
 
 QString General::getSkillDescription(bool include_name) const
 {
-    QList<const Skill *> relatedskills, skills = getVisibleSkillList();
+    QList<const Skill *> relateds, skills = getVisibleSkillList();
 
     foreach (const Skill *skill, skills) {
         foreach (QString sk, skill->getWakedSkills().split(",")) {
             const Skill *ski = Sanguosha->getSkill(sk);
             if (ski && ski->isVisible() && !skills.contains(ski)) {
+                relateds << ski;
                 skills << ski;
-                if (!relatedskills.contains(ski))
-                    relatedskills << ski;
             }
         }
     }
@@ -211,9 +210,8 @@ QString General::getSkillDescription(bool include_name) const
     foreach (const QString &skill_name, getRelatedSkillNames()) {
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && skill->isVisible() && !skills.contains(skill)) {
+            relateds << skill;
             skills << skill;
-            if (!relatedskills.contains(skill))
-                relatedskills << skill;
         }
     }
 
@@ -222,10 +220,10 @@ QString General::getSkillDescription(bool include_name) const
         QString skill_name = Sanguosha->translate(skill->objectName());
         QString desc = skill->getDescription();//Sanguosha->initialTranslate(":" + skill->objectName());
         desc.replace("\n", "<br/>");
-        if (relatedskills.contains(skill))
-            description.append(QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font> <br/> <br/>").arg(skill_name).arg(desc));
+        if (relateds.contains(skill))
+            description.append(QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>").arg(skill_name).arg(desc));
         else
-            description.append(QString("<b>%1</b>: %2 <br/> <br/>").arg(skill_name).arg(desc));
+            description.append(QString("<b>%1</b>: %2<br/><br/>").arg(skill_name).arg(desc));
     }
 
     if (include_name) {
@@ -261,14 +259,14 @@ QString General::getSkillDescription(bool include_name) const
         else if (isSexless())
             name.append(gender.arg("sexless"));
 
-        name.append("<br/> <br/>");
+        name.append("<br/><br/>");
 
         str = Sanguosha->translate("information:" + objectName());
         if (str.startsWith("information:"))
             str = Sanguosha->translate("information:" + objectName().split("_").last());
         if (!str.startsWith("information:")) {
-            name.append(QString("<font color=\"#045b58\"><b>%1</b></font>").arg(str));
-            name.append("<br/> <br/>");
+            name.append(QString("<font color=\"#045b58\">%1</font>").arg(str));
+            name.append("<br/><br/>");
         }
 
         description.prepend(name);

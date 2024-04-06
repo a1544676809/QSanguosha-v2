@@ -2019,9 +2019,7 @@ public:
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
 
         bool basic = false;
-        QStringList patterns = pattern.split("+");
-        foreach (QString name, patterns) {
-            name = name.toLower();
+        foreach (QString name, pattern.split("+")) {
             Card *card = Sanguosha->cloneCard(name);
             if (!card) continue;
             card->deleteLater();
@@ -2031,9 +2029,7 @@ public:
             }
         }
         if (!basic) {
-            patterns = pattern.split(",");
-            foreach (QString name, patterns) {
-                name = name.toLower();
+            foreach (QString name, pattern.split(",")) {
                 Card *card = Sanguosha->cloneCard(name);
                 if (!card) continue;
                 card->deleteLater();
@@ -2043,8 +2039,7 @@ public:
                 }
             }
         }
-        if (!basic) return false;
-        return player->canDiscard(player, "he");
+        return basic&&player->canDiscard(player, "he");
     }
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
@@ -2056,9 +2051,8 @@ public:
             else if (skill_name == "secondjinzhi") {
                 if (selected.isEmpty())
                     return true;
-                else {
+                else
                     return to_select->sameColorWith(selected.first());
-                }
             }
         }
         return false;
@@ -2078,10 +2072,9 @@ public:
 
         card->addSubcards(cards);
 
-        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE ||
-                Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
+			|| Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
             card->setUserString(Sanguosha->getCurrentCardUsePattern());
-
             return card;
         }
 
@@ -2089,8 +2082,7 @@ public:
         if (c && c->isAvailable(Self)) {
             card->setUserString(c->objectName());
             return card;
-        } else
-            return NULL;
+        }
         return NULL;
     }
 
@@ -2241,7 +2233,7 @@ class Chuiti : public TriggerSkill
 public:
     Chuiti() : TriggerSkill("chuiti")
     {
-        events << CardsMoveOneTime;
+        events << CardsMoveOneTime << PreCardUsed;
         view_as_skill = new ChuitiVS;
     }
 
@@ -2256,15 +2248,29 @@ public:
         return false;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getMark("chuiti-Clear") > 0) return false;
+        if(event==PreCardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (!use.card->hasFlag("chuiti_use_card")) return false;
+	
+			LogMessage log;
+			log.type = "#InvokeSkill";
+			log.from = use.from;
+			log.arg = "chuiti";
+			room->sendLog(log);
+			room->notifySkillInvoked(use.from, "chuiti");
+			room->broadcastSkillInvoke("chuiti");
+	
+			if (room->hasCurrent())
+				room->addPlayerMark(use.from, "chuiti-Clear");
+			return false;
+		}
+		if (!room->hasCurrent() || player->getMark("chuiti-Clear") > 0) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to_place != Player::DiscardPile || !move.from) return false;
-
         if (move.from != player && !hasBaoshu(move.from)) return false;
 
-        if (!move.from_places.contains(Player::PlaceHand) && !move.from_places.contains(Player::PlaceEquip)) return false;
         if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
             QList<int> ids;
             for (int i = 0; i < move.card_ids.length(); i++) {
@@ -2278,54 +2284,16 @@ public:
                 }
             }
             if (ids.isEmpty()) return false;
-
             room->notifyMoveToPile(player, ids, objectName(), Player::DiscardPile, true);
-
             try {
                 room->askForUseCard(player, "@@chuiti", "@chuiti", -1, Card::MethodUse, true, NULL, NULL, "chuiti_use_card");
-            }
-            catch (TriggerEvent triggerEvent) {
+            }catch (TriggerEvent triggerEvent) {
                 if (triggerEvent == TurnBroken || triggerEvent == StageChange)
                     room->notifyMoveToPile(player, ids, objectName(), Player::DiscardPile, false);
                 throw triggerEvent;
             }
-
             room->notifyMoveToPile(player, ids, objectName(), Player::DiscardPile, false);
         }
-        return false;
-    }
-};
-
-class ChuitiLog : public TriggerSkill
-{
-public:
-    ChuitiLog() : TriggerSkill("#chuiti-log")
-    {
-        events << ChoiceMade;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        if (data.isNull() || !data.canConvert<CardUseStruct>()) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.from || !use.card || !use.card->hasFlag("chuiti_use_card")) return false;
-        //room->setCardFlag(use.card, "-chuiti_use_card");
-
-        LogMessage log;
-        log.type = "#InvokeSkill";
-        log.from = use.from;
-        log.arg = "chuiti";
-        room->sendLog(log);
-        room->notifySkillInvoked(use.from, "chuiti");
-        room->broadcastSkillInvoke("chuiti");
-
-        if (room->hasCurrent())
-            room->addPlayerMark(use.from, "chuiti-Clear");
         return false;
     }
 };
@@ -3016,21 +2984,21 @@ OLQifuPackage::OLQifuPackage()
     General *panshu = new General(this, "panshu*qifu", "wu", 3, false);
     panshu->addSkill(new Weiyi);
     panshu->addSkill(new Jinzhi("jinzhi"));
+    addMetaObject<JinzhiCard>();
 
     General *second_panshu = new General(this, "second_panshu*qifu", "wu", 3, false);
     second_panshu->addSkill("weiyi");
     second_panshu->addSkill(new Jinzhi("secondjinzhi"));
+    addMetaObject<SecondJinzhiCard>();
 
     General *fengfangnv = new General(this, "fengfangnv*qifu", "qun", 3, false);
     fengfangnv->addSkill(new Zhuangshu);
     fengfangnv->addSkill(new ZhuangshuStart);
     fengfangnv->addSkill(new Chuiti);
-    fengfangnv->addSkill(new ChuitiLog);
     fengfangnv->addRelateSkill("_qiongshu");
     fengfangnv->addRelateSkill("_xishu");
     fengfangnv->addRelateSkill("_jinshu");
     related_skills.insertMulti("zhuangshu", "#zhuangshu");
-    related_skills.insertMulti("chuiti", "#chuiti-log");
 
 
 }
@@ -3289,32 +3257,25 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventLoseSkill && data.toString() == "linglong") {
-            room->handleAcquireDetachSkills(player, "-qicai", true);
-            player->setMark("linglong_qicai", 0);
-        } else if ((event == EventAcquireSkill && data.toString() == "linglong") || event == GameStart) {
-            if (!player->getTreasure()) {
-                room->notifySkillInvoked(player, objectName());
-                room->handleAcquireDetachSkills(player, "qicai");
-                player->setMark("linglong_qicai", 1);
-            }
-        } else if (event == CardsMoveOneTime && player->hasSkill("linglong", true)) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from == player && move.from_places.contains(Player::PlaceEquip)) {
-                if (!player->getTreasure() && player->getMark("linglong_qicai")<1) {
-                    room->notifySkillInvoked(player, objectName());
-                    room->handleAcquireDetachSkills(player, "qicai");
-                    player->setMark("linglong_qicai", 1);
-                }
-            } else if (move.to == player && move.to_place == Player::PlaceEquip) {
-                if (player->getTreasure() && player->getMark("linglong_qicai")>0) {
-                    room->handleAcquireDetachSkills(player, "-qicai", true);
-                    player->setMark("linglong_qicai", 0);
-                }
-            }
+            player->removeMark("linglong_qicai");
+			room->detachSkillFromPlayer(player, "qicai", false, true);
         } else if (event == InvokeSkill && player->hasSkill("linglong")) {
 			if (data.toString() != "eight_diagram") return false;
 			room->sendCompulsoryTriggerLog(player, "linglong", true, true);
-        }
+        }else{
+			if (player->getTreasure()){
+				if(player->getMark("linglong_qicai")>0&&player->hasSkill("qicai", true)){
+                    player->removeMark("linglong_qicai");
+                    room->detachSkillFromPlayer(player, "qicai", false, true);
+				}
+			}else if(player->hasSkill("linglong")){
+				if(player->getMark("linglong_qicai")<1||!player->hasSkill("qicai", true)){
+                    player->addMark("linglong_qicai");
+                    room->notifySkillInvoked(player, "linglong");
+                    room->acquireSkill(player, "qicai");
+				}
+			}
+		}
         return false;
     }
 };

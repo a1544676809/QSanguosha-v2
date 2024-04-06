@@ -1309,6 +1309,7 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
     if (open)
         open_players = room->getAllPlayers();
     else{
+		setPileOpen(pile_name, ".");
         if (open_players.isEmpty()) {
 			foreach (int id, card_ids) {
                 ServerPlayer *owner = room->getCardOwner(id);
@@ -1317,7 +1318,6 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
             }
         }
 	}
-	setPileOpen(pile_name, ".");
     foreach(ServerPlayer *p, open_players)
         setPileOpen(pile_name, p->objectName());
     piles[pile_name].append(card_ids);

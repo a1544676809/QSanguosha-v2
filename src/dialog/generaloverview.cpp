@@ -849,3 +849,4 @@ void GeneralOverview::fillAllGenerals()
     setWindowTitle(origin_window_title);
     fillGenerals(all_generals, false);
 }
+

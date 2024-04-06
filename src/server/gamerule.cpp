@@ -376,15 +376,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (change.to == Player::NotActive) {
             room->addPlayerHistory(player, "Analeptic", 0);
 
-            room->setPlayerProperty(player, "ExtraMaxCards_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraAttackRange_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraSlashCishu_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraSlashJuli_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraSlashMubiao_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraDistance_From_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraDistance_To_OneTurn", 0);
-            room->setPlayerProperty(player, "ExtraFixedMaxCards_OneTurn", 0);
-
             room->setPlayerFlag(player, ".");
             room->clearPlayerCardLimitation(player, true);
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
@@ -481,11 +472,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 card_use.from->setFlags("-Global_ForbidSurrender");
                 room->doNotify(card_use.from, QSanProtocol::S_COMMAND_ENABLE_SURRENDER, QVariant(true));
             }
+			QString cardName = card_use.card->objectName();
             if (card_use.card->hasFlag("JINGYIN"))
                 card_use.card->setFlags("-JINGYIN");
             else if (card_use.card->hasFlag("YUANBEN")) {
                 card_use.card->setFlags("-YUANBEN");
-                card_use.from->broadcastSkillInvoke(card_use.card->objectName());
+                card_use.from->broadcastSkillInvoke(cardName);
             } else
                 card_use.from->broadcastSkillInvoke(card_use.card);
             if (card_use.m_isOwnerUse && card_use.from->hasSkill(card_use.card->getSkillName()))
@@ -499,17 +491,23 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
 				foreach (const Card *c, player->getHandcards()) {
 					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
-						Card *clone = Sanguosha->cloneCard(card_use.card->objectName(),c->getSuit(),c->getNumber());
+						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
 						WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
 						w_card->takeOver(clone);
 						room->notifyUpdateCard(player,c->getId(),w_card);
 					}
 				}
-				player->tag["Suijiyingbian"] = card_use.card->objectName();
+				player->tag["Suijiyingbian"] = cardName;
 			}
-			if (QFile::exists("image/system/emotion/"+card_use.card->objectName()+"/0.png"))
-				room->setEmotion(player, card_use.card->objectName());
+			if(cardName=="slash"){
+				if(card_use.card->isRed()) cardName = "slash_red";
+				else if(card_use.card->isBlack()) cardName = "slash_black";
+			}
+			if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
+				room->setEmotion(player, cardName);
+			else if(cardName.contains("slash"))
+				room->setEmotion(player, "slash");
         }
         break;
     }
@@ -1452,8 +1450,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
         room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
         throw triggerEvent;
@@ -1530,8 +1527,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
         room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
         throw triggerEvent;
@@ -1605,8 +1601,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                 try {
                     p->drawCards(4 - p->getHandcardNum());
                     room->setTag("FirstRound", false);
-                }
-                catch (TriggerEvent triggerEvent) {
+                }catch (TriggerEvent triggerEvent) {
                     if (triggerEvent == TurnBroken || triggerEvent == StageChange)
                         room->setTag("FirstRound", false);
                     throw triggerEvent;
@@ -1621,8 +1616,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                 try {
                     p->drawCards(2);
                     room->setTag("FirstRound", false);
-                }
-                catch (TriggerEvent triggerEvent) {
+                }catch (TriggerEvent triggerEvent) {
                     if (triggerEvent == TurnBroken || triggerEvent == StageChange)
                         room->setTag("FirstRound", false);
                     throw triggerEvent;
@@ -1636,8 +1630,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
 
             QMap<QString, int> exp_map;
             while (true) {
-                QStringList choices;
-                QStringList allchoices;
+                QStringList choices, allchoices;
                 int exp = p->getMark("@bossExp");
                 int level = room->getTag("BossModeLevel").toInt();
                 exp_map["drawcard"] = 20 * level;
@@ -1717,15 +1710,14 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                         try {
                             p->drawCards(1);
                             room->setTag("FirstRound", false);
-                        }
-                        catch (TriggerEvent triggerEvent) {
+                        }catch (TriggerEvent triggerEvent) {
                             if (triggerEvent == TurnBroken || triggerEvent == StageChange)
                                 room->setTag("FirstRound", false);
                             throw triggerEvent;
                         }
                     } else {
-                        int maxhp = p->getMaxHp();
                         int hp = p->getHp();
+                        int maxhp = p->getMaxHp();
                         if (type.contains("maxhp")) {
                             p->setProperty("maxhp", maxhp + 1);
                             room->broadcastProperty(p, "maxhp");
@@ -1767,42 +1759,39 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
                 }
             }
         }
-        return;
     } else if (room->getMode() == "04_2v2") {
         foreach (ServerPlayer *p, room->getOtherPlayers(victim)) {
             if (p->getRole() == victim->getRole()) {
-                p->drawCards(1);
+                p->drawCards(1,"04_2v2");
                 break;
             }
         }
-        return;
-    }
+    }else if(killer&&killer->isAlive()){
+		if (room->getMode() == "06_XMode" || room->getMode() == "04_boss" || room->getMode() == "06_ol"
+			|| room->getMode() == "05_ol" || room->getMode() == "08_defense")
+			return;
+		if (victim->getMark("wujieNoRewardAndPunish-Keep") > 0) {
+			LogMessage log;
+			log.type = "#WujieNoRewardAndPunish";
+			log.from = victim;
+			log.to << killer;
+			log.arg = "wujie";
+			room->sendLog(log);
+			return;
+		}
+		if (room->getMode() == "06_3v3") {
+			if (Config.value("3v3/OfficialRule", "2013").toString().startsWith("201"))
+				killer->drawCards(2, "kill");
+			else
+				killer->drawCards(3, "kill");
+		} else {
+			if (victim->getRole() == "rebel" && killer != victim)
+				killer->drawCards(3, "kill");
+			else if (victim->getRole() == "loyalist" && killer->getRole() == "lord")
+				killer->throwAllHandCardsAndEquips();
+		}
+	}
 
-    if (killer && killer->isAlive() && victim->getMark("wujieNoRewardAndPunish-Keep") > 0) {
-        LogMessage log;
-        log.type = "#WujieNoRewardAndPunish";
-        log.from = victim;
-        log.to << killer;
-        log.arg = "wujie";
-        room->sendLog(log);
-        return;
-    }
-
-    if (!killer || killer->isDead() || room->getMode() == "06_XMode" || room->getMode() == "04_boss"
-		|| room->getMode() == "06_ol" || room->getMode() == "05_ol" || room->getMode() == "08_defense")
-        return;
-
-    if (room->getMode() == "06_3v3") {
-        if (Config.value("3v3/OfficialRule", "2013").toString().startsWith("201"))
-            killer->drawCards(2, "kill");
-        else
-            killer->drawCards(3, "kill");
-    } else {
-        if (victim->getRole() == "rebel" && killer != victim)
-            killer->drawCards(3, "kill");
-        else if (victim->getRole() == "loyalist" && killer->getRole() == "lord")
-            killer->throwAllHandCardsAndEquips();
-    }
 }
 
 QString GameRule::getWinner(ServerPlayer *victim) const
@@ -1862,7 +1851,7 @@ QString GameRule::getWinner(ServerPlayer *victim) const
             }
             winner = winners.join("+");
         }
-        if (!winner.isNull()) {
+        if (!winner.isEmpty()) {
             foreach (ServerPlayer *player, room->getAllPlayers()) {
                 if (player->getGeneralName() == "anjiang") {
                     QStringList generals = player->property("basara_generals").toString().split("+");
@@ -1890,8 +1879,7 @@ QString GameRule::getWinner(ServerPlayer *victim) const
             else
                 winner = "rebel";
             break;
-        }
-        case Player::Loyalist: {
+        }case Player::Loyalist: {
             if (alive_roles.length() == 1 && alive_roles.first() == "renegade")
                 winner = room->getAlivePlayers().first()->objectName();
             else {
@@ -1899,20 +1887,17 @@ QString GameRule::getWinner(ServerPlayer *victim) const
                     winner = "rebel";
             }
             break;
-        }
-        case Player::Rebel: {
+        }case Player::Rebel: {
             if (alive_roles.length() == 1 && alive_roles.first() == "renegade")
                 winner = room->getAlivePlayers().first()->objectName();
             else if (!alive_roles.contains("rebel") && !alive_roles.contains("renegade"))
                 winner = "lord+loyalist";
             break;
-        }
-        case Player::Renegade: {
+        }case Player::Renegade: {
             if (!alive_roles.contains("rebel") && !alive_roles.contains("renegade"))
                 winner = "lord+loyalist";
             break;
-        }
-        default:
+        }default:
             break;
         }
     }

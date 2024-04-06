@@ -1154,8 +1154,7 @@ QStringList Player::getPileNames() const
 QString Player::getPileName(int card_id) const
 {
     foreach (QString pile_name, piles.keys()) {
-        QList<int> pile = piles[pile_name];
-        if (pile.contains(card_id))
+        if (piles[pile_name].contains(card_id))
             return pile_name;
     }
 

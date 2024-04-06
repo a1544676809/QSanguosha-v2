@@ -1152,9 +1152,7 @@ void Snatch::onEffect(CardEffectStruct &effect) const
     Room *room = effect.to->getRoom();
     QString flag = (room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical") ? "he" : "hej";
     int card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName());
-	if(card_id<0) return;
-    CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
-    room->obtainCard(effect.from, Sanguosha->getCard(card_id), reason, false);
+    room->obtainCard(effect.from, card_id, room->getCardPlace(card_id) != Player::PlaceHand);
 }
 
 Dismantlement::Dismantlement(Suit suit, int number)
@@ -1194,7 +1192,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
     else {
         if (!effect.to->getEquips().isEmpty())
             card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName(), false, Card::MethodDiscard);
-        if (card_id == -1 || (!effect.to->isKongcheng() && effect.to->handCards().contains(card_id))) {
+        if (card_id == -1 || effect.to->handCards().contains(card_id)) {
             LogMessage log;
             log.type = "$ViewAllCards";
             log.from = effect.from;

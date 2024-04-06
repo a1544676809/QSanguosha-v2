@@ -407,8 +407,7 @@ void RoomThread::run3v3(QList<ServerPlayer *> &first, QList<ServerPlayer *> &sec
             room->setPlayerFlag(current, "actioned");
             current = find3v3Next(first, second);
         }
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken)
             _handleTurnBroken3v3(first, second, game_rule);
         else
@@ -431,13 +430,11 @@ void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer *> &first, QList<Server
 
         ServerPlayer *next = find3v3Next(first, second);
         run3v3(first, second, game_rule, next);
-    }
-    catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken) {
+    }catch (TriggerEvent triggerEvent) {
+        if (triggerEvent == TurnBroken)
             _handleTurnBroken3v3(first, second, game_rule);
-        } else {
+        else
             throw triggerEvent;
-        }
     }
 }
 
@@ -516,8 +513,7 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
                 room->setCurrent(next);
             }
         }
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == StageChange) {
             stage = 2;
             trigger(triggerEvent, room, NULL);
@@ -538,9 +534,8 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
             actionHulaoPass(shenlvbu, league, game_rule, 2);
         } else if (triggerEvent == TurnBroken) {
             _handleTurnBrokenHulaoPass(shenlvbu, league, game_rule, stage);
-        } else {
+        } else
             throw triggerEvent;
-        }
     }
 }
 
@@ -560,8 +555,7 @@ void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer *shenlvbu, QList<Server
 
         room->setCurrent(next);
         actionHulaoPass(shenlvbu, league, game_rule, stage);
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken)
             _handleTurnBrokenHulaoPass(shenlvbu, league, game_rule, stage);
         else
@@ -577,8 +571,7 @@ void RoomThread::actionNormal(GameRule *game_rule)
             if (room->isFinished()) break;
             room->setCurrent(room->getCurrent()->getNextAlive());
         }
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken)
             _handleTurnBrokenNormal(game_rule);
         else
@@ -600,8 +593,7 @@ void RoomThread::_handleTurnBrokenNormal(GameRule *game_rule)
 
         room->setCurrent(next);
         actionNormal(game_rule);
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken)
             _handleTurnBrokenNormal(game_rule);
         else
@@ -673,8 +665,7 @@ void RoomThread::run()
             }
             actionNormal(game_rule);
         }
-    }
-    catch (TriggerEvent triggerEvent) {
+    }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == GameFinished) {
             Sanguosha->unregisterRoom();
             return;
@@ -684,9 +675,8 @@ void RoomThread::run()
                 first = room->getPlayers().at(1);
             room->setCurrent(first);
             actionNormal(game_rule);
-        } else {
+        } else
             Q_ASSERT(false);
-        }
     }
 }
 

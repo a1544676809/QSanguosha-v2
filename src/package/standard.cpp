@@ -698,9 +698,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int a = target->property("ExtraMaxCards_OneTurn").toInt();
-        int b = target->property("ExtraMaxCards_Forever").toInt();
-        return a + b;
+        return target->getMark("ExtraBfMaxCards")+target->getMark("ExtraBfMaxCards-Clear");
     }
 };
 
@@ -713,9 +711,7 @@ public:
 
     int getExtra(const Player *target, bool) const
     {
-        int a = target->property("ExtraAttackRange_OneTurn").toInt();
-        int b = target->property("ExtraAttackRange_Forever").toInt();
-        return a + b;
+        return target->getMark("ExtraBfAttackRange")+target->getMark("ExtraBfAttackRange-Clear");
     }
 };
 
@@ -729,23 +725,17 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        int a = from->property("ExtraSlashCishu_OneTurn").toInt();
-        int b = from->property("ExtraSlashCishu_Forever").toInt();
-        return a + b;
+        return from->getMark("ExtraBfSlashCishu")+from->getMark("ExtraBfSlashCishu-Clear");
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        int a = from->property("ExtraSlashJuli_OneTurn").toInt();
-        int b = from->property("ExtraSlashJuli_Forever").toInt();
-        return a + b;
+        return from->getMark("ExtraBfSlashJuli")+from->getMark("ExtraBfSlashJuli-Clear");
     }
 
     int getExtraTargetNum(const Player *from, const Card *) const
     {
-        int a = from->property("ExtraSlashMubiao_OneTurn").toInt();
-        int b = from->property("ExtraSlashMubiao_Forever").toInt();
-        return a + b;
+        return from->getMark("ExtraBfSlashMubiao")+from->getMark("ExtraBfSlashMubiao-Clear");
     }
 };
 
@@ -758,9 +748,7 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        int a = from->property("ExtraDistance_From_OneTurn").toInt();
-        int b = from->property("ExtraDistance_From_Forever").toInt();
-        return a + b;
+        return from->getMark("ExtraBfDistanceFrom")+from->getMark("ExtraBfDistanceFrom-Clear");
     }
 };
 
@@ -773,9 +761,7 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        int a = to->property("ExtraDistance_To_OneTurn").toInt();
-        int b = to->property("ExtraDistance_To_Forever").toInt();
-        return a + b;
+        return to->getMark("ExtraBfDistanceTo")+to->getMark("ExtraBfDistanceTo-Clear");
     }
 };
 

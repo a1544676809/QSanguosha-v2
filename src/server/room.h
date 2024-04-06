@@ -596,8 +596,7 @@ private:
     QList<ServerPlayer *> m_players, m_alivePlayers;
     int player_count;
     ServerPlayer *current;
-    QList<int> pile1, pile2;
-    QList<int> table_cards;
+    QList<int> pile1, pile2, table_cards;
     QList<int> *m_drawPile, *m_discardPile;
     QStack<DamageStruct> m_damageStack;
     bool game_started;

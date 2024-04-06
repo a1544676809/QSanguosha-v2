@@ -474,6 +474,7 @@ void Card::addSubcards(const QList<const Card *> &cards)
 void Card::addSubcards(const QList<int> &subcards_list)
 {
     subcards.append(subcards_list);
+	
 }
 
 int Card::subcardsLength() const
@@ -531,7 +532,7 @@ const Card *Card::Parse(const QString &str)
         card->addSubcards(ListS2I(subcard_ids));
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
-        if (card->getSkillName().isNull())
+        if (card->getSkillName().isEmpty())
             card->setSkillName(card_name.remove("Card").toLower());
 
         if (!card_suit.isEmpty())
@@ -564,14 +565,12 @@ const Card *Card::Parse(const QString &str)
         QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
         if (!pattern.exactMatch(copy)) return NULL;
 
-        QStringList texts = pattern.capturedTexts();
+        QStringList subcard_ids, texts = pattern.capturedTexts();
         QString card_name = texts.at(1);
         QString m_skillName = texts.at(2);
         QString suit_string = texts.at(3);
         QString number_string = texts.at(4);
-        QStringList subcard_ids;
-        if (texts.at(5) != ".")
-            subcard_ids = texts.at(5).split("+");
+        if (texts.at(5) != ".") subcard_ids = texts.at(5).split("+");
 
         Suit suit = Card::NoSuit;
         if (suit_string == "to_be_decided"){
@@ -903,17 +902,12 @@ QStringList Card::getTips(bool split) const
         if (!flag.startsWith("cardTip:")) continue;
         QString last_flag = flag.split(":").last();
         if (last_flag.endsWith("Clear")) {
-            if (split)
-                tips << last_flag.split("-").first();
-            else
-                tips << last_flag;
+            if (split) tips << last_flag.split("-").first();
+            else tips << last_flag;
         } else if (last_flag.endsWith("_lun")) {
-            if (split)
-                tips << last_flag.split("_").first();
-            else
-                tips << last_flag;
-        } else
-            tips << last_flag;
+            if (split) tips << last_flag.split("_").first();
+            else tips << last_flag;
+        } else tips << last_flag;
     }
     return tips;
 }

@@ -1058,19 +1058,17 @@ void Client::addHistory(const QVariant &history)
     if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])) return;
 
     QString add_str = args[0].toString();
-    int times = args[1].toInt();
-    if (add_str == "pushPile") {
+    if (add_str == "pushPile")
         emit card_used();
-        return;
-    } else if (add_str == ".") {
+    else if (add_str == ".")
         Self->clearHistory();
-        return;
-    }
-
-    if (times == 0)
-        Self->clearHistory(add_str);
-    else
-        Self->addHistory(add_str, times);
+    else{
+		int times = args[1].toInt();
+		if (times == 0)
+			Self->clearHistory(add_str);
+		else
+			Self->addHistory(add_str, times);
+	}
 }
 
 int Client::alivePlayerCount() const
@@ -1080,35 +1078,30 @@ int Client::alivePlayerCount() const
 
 ClientPlayer *Client::getPlayer(const QString &name)
 {
-    if (name == Self->objectName() ||
-        name == QSanProtocol::S_PLAYER_SELF_REFERENCE_ID)
+    if (name == Self->objectName() || name == QSanProtocol::S_PLAYER_SELF_REFERENCE_ID)
         return Self;
-    else
-        return findChild<ClientPlayer *>(name);
+    return findChild<ClientPlayer *>(name);
 }
 
 bool Client::save(const QString &filename) const
 {
     if (recorder)
         return recorder->save(filename);
-    else
-        return false;
+    return false;
 }
 
 QList<QByteArray> Client::getRecords() const
 {
     if (recorder)
         return recorder->getRecords();
-    else
-        return QList<QByteArray>();
+    return QList<QByteArray>();
 }
 
 QString Client::getReplayPath() const
 {
     if (replayer)
         return replayer->getPath();
-    else
-        return QString();
+    return QString();
 }
 
 QTextDocument *Client::getLinesDoc() const

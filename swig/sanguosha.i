@@ -1209,6 +1209,7 @@ public:
     int getGeneralCount(bool include_banned = false, const char *kingdom = "") const;
     const Skill *getSkill(const char *skill_name) const;
 	QStringList getSkillNames() const;
+    Skill *getRealSkill(const QString &skill_name);
     const TriggerSkill *getTriggerSkill(const char *skill_name) const;
     const ViewAsSkill *getViewAsSkill(const char *skill_name) const;
 	const ViewAsEquipSkill *getViewAsEquipSkill(const char *skill_name) const;

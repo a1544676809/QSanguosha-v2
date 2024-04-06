@@ -277,8 +277,8 @@ struct CardsMoveStruct {
         this->reason = reason;
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
-        if (from) this->from_player_name = from->objectName();
-        if (to) this->to_player_name = to->objectName();
+        //if (from) this->from_player_name = from->objectName();
+        //if (to) this->to_player_name = to->objectName();
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -291,7 +291,7 @@ struct CardsMoveStruct {
         this->reason = reason;
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
-        if (to) this->to_player_name = to->objectName();
+        //if (to) this->to_player_name = to->objectName();
     }
 
     inline CardsMoveStruct(int id, Player *from, Player *to, Player::Place from_place,
@@ -305,8 +305,8 @@ struct CardsMoveStruct {
         this->reason = reason;
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
-        if (from) this->from_player_name = from->objectName();
-        if (to) this->to_player_name = to->objectName();
+        //if (from) this->from_player_name = from->objectName();
+        //if (to) this->to_player_name = to->objectName();
     }
 
     inline CardsMoveStruct(int id, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -319,7 +319,7 @@ struct CardsMoveStruct {
         this->reason = reason;
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
-        if (to) this->to_player_name = to->objectName();
+        //if (to) this->to_player_name = to->objectName();
     }
 
     inline bool operator == (const CardsMoveStruct &other) const

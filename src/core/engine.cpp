@@ -1149,8 +1149,7 @@ QString Engine::getMODName() const
 QStringList Engine::getExtensions() const
 {
     QStringList extensions;
-    QList<const Package *> packages = findChildren<const Package *>();
-    foreach (const Package *package, packages) {
+    foreach (const Package *package, findChildren<const Package *>()) {
         if (package->inherits("Scenario")) continue;
         extensions << package->objectName();
     }
