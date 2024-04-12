@@ -692,6 +692,11 @@ static bool CompareByPriority(const TriggerSkill *a, const TriggerSkill *b)
 	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("GameRule");
 }
 
+/*static bool CompareByInt(int a, int b)
+{
+	return a > b;
+}*/
+
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data)
 {
     // push it to event stack
@@ -717,11 +722,10 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
             mutable_skill->setDynamicPriority(priority);
         }
         qStableSort(skills.begin(), skills.end(), CompareByPriority);
-		
         for (int i = 0; i < skills.size(); i++) {
 			if (triggered.contains(skills[i])) continue;
-			triggered.append(skills[i]);
 			if (skills[i]->triggerable(target, room, triggerEvent)) {
+				triggered.append(skills[i]);
 				if (skills[i]->getFrequency(target)==Skill::Wake&&!skills[i]->canWake(triggerEvent,target,data,room))
 					continue;
 				room->tryPause();
@@ -729,39 +733,37 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				if (broken) break;
 				i = 0;
             }
-        }
-		/*暂时先注释吧，后续修改太麻烦了，1000多处......
-		QHash<ServerPlayer*, QList<const TriggerSkill *> > p_skills;
-		foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-			foreach (const TriggerSkill *skill, skill_table[triggerEvent]) {
-				if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
-					p_skills[p] << skill;
-				}
-			}
+        }/*
+		QList<int> prioritys;
+        foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
+			int p = skill->getPriority(triggerEvent);
+			if(prioritys.contains(p)) continue;
+			prioritys << p;
 		}
-		foreach (ServerPlayer *p, p_skills.keys()) {
-			foreach (const TriggerSkill *skill, p_skills[p]) {
-				broken = skill->trigger(triggerEvent, room, p, data);
-				if (broken) break;
+        QList<const TriggerSkill *> triggered;
+        qStableSort(prioritys.begin(), prioritys.end(), CompareByInt);
+        for (int i = 0; i < prioritys.size(); i++) {
+			foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
+				if (triggered.contains(skill)||skill->getPriority(triggerEvent)<prioritys[i]) continue;
+				if (skill->triggerable(target, room, triggerEvent)) {
+					triggered.append(skill);
+					if (skill->getFrequency(target)==Skill::Wake&&!skill->canWake(triggerEvent,target,data,room))
+						continue;
+					room->tryPause();
+					broken = skill->trigger(triggerEvent, room, target, data);
+					i = 0;
+					break;
+				}
 			}
 			if (broken) break;
 		}*/
-		
-        if (target)
-            target->getSmartAI()->filterEvent(triggerEvent, target, data);
-		
-        // pop event stack
-        event_stack.pop_back();
+        if (target) target->getSmartAI()->filterEvent(triggerEvent, target, data);
+        event_stack.pop_back();// pop event stack
     }catch (TriggerEvent throwed_event) {
-        if (target)
-            target->getSmartAI()->filterEvent(triggerEvent, target, data);
-
-        // pop event stack
-        event_stack.pop_back();
-
+        if (target) target->getSmartAI()->filterEvent(triggerEvent, target, data);
+        event_stack.pop_back();// pop event stack
         throw throwed_event;
     }
-
     room->tryPause();
     return broken;
 }
@@ -775,14 +777,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 
 void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 {
-    if (!skill || skillSet.contains(skill))
-        return;
-    skillSet << skill;
-	QList<ServerPlayer *> players = room->getAllPlayers(true);
+    if (!skill || skillSet.contains(skill)) return;
+	//QList<ServerPlayer *> players = room->getAllPlayers(true);
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
-        QList<const TriggerSkill *> &table = skill_table[triggerEvent];
-		if (table.contains(skill)) break;
-        table << skill;
+		if (skill_table[triggerEvent].contains(skill)) break;
+        skill_table[triggerEvent] << skill;/*
         foreach (const TriggerSkill *askill, table) {
             double priority = askill->getPriority(triggerEvent);
             int len = players.length();
@@ -796,8 +795,9 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
             TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(askill);
             mutable_skill->setDynamicPriority(priority);
         }
-        qStableSort(table.begin(), table.end(), CompareByPriority);
+        qStableSort(table.begin(), table.end(), CompareByPriority);*/
     }
+    skillSet << skill;
     if (skill->isVisible()) {
         foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill->objectName())) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);

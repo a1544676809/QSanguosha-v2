@@ -80,39 +80,8 @@ public:
             for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)){}
             int num = room->askForChoice(target, "miji_draw", draw_num.join("+")).toInt();
             target->drawCards(num, objectName());
-			QList<int> handcards = target->handCards();
-			target->assignmentCards(handcards,objectName(),room->getOtherPlayers(target),num,num);
-			/*
-            target->setMark(objectName(), 0);
-            if (!target->isKongcheng()) {
-                forever {
-                    int n = target->getMark(objectName());
-                    if (n < num && !target->isKongcheng()) {
-                        QList<int> handcards = target->handCards();
-                        if (!room->askForYiji(target, handcards, objectName(), false, false, false, num - n))
-                            break;
-                    } else {
-                        break;
-                    }
-                }
-                // give the rest cards randomly
-                if (target->getMark(objectName()) < num && !target->isKongcheng()) {
-                    int rest_num = num - target->getMark(objectName());
-                    forever {
-                        QList<int> handcard_list = target->handCards();
-                        qShuffle(handcard_list);
-                        int give = qrand() % rest_num + 1;
-                        rest_num -= give;
-                        QList<int> to_give = handcard_list.length() < give ? handcard_list : handcard_list.mid(0, give);
-                        ServerPlayer *receiver = room->getOtherPlayers(target).at(qrand() % (target->aliveCount() - 1));
-                        DummyCard *dummy = new DummyCard(to_give);
-                        room->obtainCard(receiver, dummy, false);
-                        delete dummy;
-                        if (rest_num == 0 || target->isKongcheng())
-                            break;
-                    }
-                }
-            }*/
+			QList<int> ids = target->handCards();
+			target->assignmentCards(ids,objectName(),room->getOtherPlayers(target),num,num);
         } else if (triggerEvent == ChoiceMade) {
             QString str = data.toString();
             if (str.startsWith("Yiji:" + objectName()))
@@ -1200,44 +1169,10 @@ public:
         int lost = player->getLostHp();
         player->drawCards(lost, objectName());
 
-        if (player->isAlive() && !player->isKongcheng()) {
-            QList<int> hands = player->handCards();
-			player->assignmentCards(hands,objectName(),room->getOtherPlayers(player),lost,-1);
-			/*
-            bool optional = true;
-            QHash<ServerPlayer *, QStringList> hash;
-            while (player->isAlive() && !player->isKongcheng()) {
-                if (lost <= 0) break;
-
-                player->tag["SecondMijiOptional"] = optional;  //for AI
-
-                CardsMoveStruct move = room->askForYijiStruct(player, hands, objectName(), false, false, optional, lost,
-                                              room->getOtherPlayers(player), CardMoveReason(), QString(), false, false);
-                optional = false;
-                if (move.card_ids.isEmpty()) break;
-                ServerPlayer *to = (ServerPlayer *)move.to;
-                QStringList strs = hash[to];
-                foreach (int id, move.card_ids) {
-                    hands.removeOne(id);
-                    strs << QString::number(id);
-                }
-                lost -= move.card_ids.length();
-                hash[to] = strs;
-            }
-
-            QList<CardsMoveStruct> moves;
-            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p->isDead()) continue;
-                QList<int> ids = ListS2I(hash[p]);
-                if (ids.isEmpty()) continue;
-                hash.remove(p);
-                CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,
-                    CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), "secondmiji", QString()));
-                moves.append(move);
-            }
-            if (moves.isEmpty()) return false;
-            room->moveCardsAtomic(moves, false);*/
-        }
+        if (player->isAlive() && !player->isKongcheng()){
+			QList<int> ids = player->handCards();
+			player->assignmentCards(ids,objectName(),room->getOtherPlayers(player),lost,-1);
+		}
         return false;
     }
 };
@@ -1694,43 +1629,8 @@ public:
             for (int i = 1; i <= target->getLostHp(); draw_num << QString::number(i++)){}
             int num = room->askForChoice(target, "olmiji_draw", draw_num.join("+")).toInt();
             target->drawCards(num, objectName());
-			QList<int> handcards = target->handCards();
-			target->assignmentCards(handcards,objectName(),room->getOtherPlayers(target),num,-1);
-			/*
-            target->setMark(objectName(), 0);
-            if (!target->isKongcheng()) {
-                forever {
-                    int n = target->getMark(objectName());
-                    if (n < num && !target->isKongcheng()) {
-                        QList<int> handcards = target->handCards();
-                        if (!room->askForYiji(target, handcards, objectName(), false, false, n == 0, num - n)) {
-                            if (n == 0)
-                                return false; // User select cancel at the first time of askForYiji, it can be treated as canceling the distribution of the cards
-
-                            break;
-                        }
-                    } else {
-                        break;
-                    }
-                }
-                // give the rest cards randomly
-                if (target->getMark(objectName()) < num && !target->isKongcheng()) {
-                    int rest_num = num - target->getMark(objectName());
-                    forever {
-                        QList<int> handcard_list = target->handCards();
-                        qShuffle(handcard_list);
-                        int give = qrand() % rest_num + 1;
-                        rest_num -= give;
-                        QList<int> to_give = handcard_list.length() < give ? handcard_list : handcard_list.mid(0, give);
-                        ServerPlayer *receiver = room->getOtherPlayers(target).at(qrand() % (target->aliveCount() - 1));
-                        DummyCard *dummy = new DummyCard(to_give);
-                        room->obtainCard(receiver, dummy, false);
-                        delete dummy;
-                        if (rest_num == 0 || target->isKongcheng())
-                            break;
-                    }
-                }
-            }*/
+			QList<int> ids = target->handCards();
+			target->assignmentCards(ids,objectName(),room->getOtherPlayers(target),num,-1);
         } else if (triggerEvent == ChoiceMade) {
             QString str = data.toString();
             if (str.startsWith("Yiji:" + objectName()))

@@ -3350,8 +3350,7 @@ public:
     {
         if (from->hasSkill("olduanliang") && from->getMark("damage_point_round") <= 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3528,28 +3527,21 @@ public:
     OLQiaobianMark() : PhaseChangeSkill("#olqiaobian-mark")
     {
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
         int n = player->getHandcardNum();
-        QString record = player->property("SkillDescriptionRecord_olqiaobian").toString(), hand = QString::number(n);
         QStringList records;
-        if (!record.isEmpty())
-            records = record.split("+");
+        QString record = player->property("SkillDescriptionRecord_olqiaobian").toString(), hand = QString::number(n);
+        if (!record.isEmpty()) records = record.split("+");
         if (records.contains(hand)) return false;
-        bool empty = false;
-        if (records.isEmpty())
-            empty = true;
+        bool empty = records.isEmpty();
         records << hand;
         room->setPlayerProperty(player, "SkillDescriptionRecord_olqiaobian", records.join("+"));
+		player->setSkillDescriptionSwap("olqiaobian","%arg11",records.join(","));
         room->changeTranslation(player, "olqiaobian", 1);
         if (!empty && player->hasSkill("olqiaobian")) {
-            room->sendCompulsoryTriggerLog(player, "olqiaobian", true, true);
+            room->sendCompulsoryTriggerLog(player, "olqiaobian");
             player->gainMark("&olzhbian");
         }
         return false;

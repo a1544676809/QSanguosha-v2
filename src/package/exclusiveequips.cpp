@@ -822,13 +822,13 @@ public:
 
     int getPriority(TriggerEvent) const
     {
-        return 50;
+        return 9;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player) return false;
+        if (move.from != player || move.to_place == Player::PlaceTable) return false;
 
         QList<int> destroy;
         QStringList destroy_when_goto_discardpile, destroy_when_leave_equiparea, destroy_when_not_into_equiparea;
@@ -838,35 +838,44 @@ public:
 
         destroy_when_not_into_equiparea << "_qiongshu" << "_xishu" << "_jinshu";
 
-        if (move.from_places.contains(Player::PlaceEquip) && move.to_place != Player::PlaceTable) {
-            for (int i = 0; i < move.card_ids.length(); i++) {
-                if (move.from_places.at(i) != Player::PlaceEquip) continue;
-                const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
-                QString zhizhe = room->ZhizheCardViewAsEquip(card);
-                if (!destroy_when_leave_equiparea.contains(card->objectName()) && !destroy_when_leave_equiparea.contains(zhizhe)) continue;
-                destroy << move.card_ids.at(i);
-            }
-        }
-
-        if (move.to_place != Player::PlaceEquip && move.to_place != Player::PlaceTable) {
-            for (int i = 0; i < move.card_ids.length(); i++) {
-                const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
-                QString zhizhe = room->ZhizheCardViewAsEquip(card);
-                if (!destroy_when_not_into_equiparea.contains(card->objectName()) && !destroy_when_not_into_equiparea.contains(zhizhe)) continue;
-                destroy << move.card_ids.at(i);
-            }
-        }
-
-        if (move.to_place == Player::DiscardPile) {
-            foreach (int id, move.card_ids) {
-                if (destroy.contains(id)) continue;
-                const Card *card = Sanguosha->getEngineCard(id);
-                QString zhizhe = room->ZhizheCardViewAsEquip(card);
-                if (!destroy_when_goto_discardpile.contains(card->objectName()) && !destroy_when_goto_discardpile.contains(zhizhe)) continue;
-                destroy << id;
-            }
-        }
-
+		if(move.to_place != Player::PlaceEquip){
+			foreach (int id, move.card_ids) {
+				const Card *card = Sanguosha->getEngineCard(id);
+				if (destroy_when_not_into_equiparea.contains(card->objectName()))
+					destroy << id;
+				else{
+					QString zhizhe = room->ZhizheCardViewAsEquip(card);
+					if(destroy_when_not_into_equiparea.contains(zhizhe))
+						destroy << id;
+				}
+			}
+		}
+		if(move.from_places.contains(Player::PlaceEquip)){
+			for (int i = 0; i < move.card_ids.length(); i++) {
+				if (move.from_places.at(i)!=Player::PlaceEquip||destroy.contains(move.card_ids.at(i))) continue;
+				const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
+				if (destroy_when_leave_equiparea.contains(card->objectName()))
+					destroy << move.card_ids.at(i);
+				else{
+					QString zhizhe = room->ZhizheCardViewAsEquip(card);
+					if(destroy_when_leave_equiparea.contains(zhizhe))
+						destroy << move.card_ids.at(i);
+				}
+			}
+		}
+		if (move.to_place == Player::DiscardPile) {
+			foreach (int id, move.card_ids) {
+				if (destroy.contains(id)) continue;
+				const Card *card = Sanguosha->getEngineCard(id);
+				if (destroy_when_goto_discardpile.contains(card->objectName()))
+					destroy << id;
+				else{
+					QString zhizhe = room->ZhizheCardViewAsEquip(card);
+					if(destroy_when_goto_discardpile.contains(zhizhe))
+						destroy << id;
+				}
+			}
+		}
         if (!destroy.isEmpty()) {
             move.removeCardIds(destroy);
             data = QVariant::fromValue(move);

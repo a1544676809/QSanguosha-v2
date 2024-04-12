@@ -34,8 +34,7 @@ bool QiaobianCard::targetFilter(const QList<const Player *> &targets, const Play
     if (phase == Player::Draw)
         return targets.length() < 2 && to_select != Self && !to_select->isKongcheng();
     else if (phase == Player::Play)
-        return targets.isEmpty()
-        && (!to_select->getJudgingArea().isEmpty() || !to_select->getEquips().isEmpty());
+        return targets.isEmpty() && (!to_select->getJudgingArea().isEmpty() || !to_select->getEquips().isEmpty());
     return false;
 }
 
@@ -43,21 +42,14 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
 {
     Player::Phase phase = (Player::Phase)zhanghe->getMark(m_skillName + "Phase");
     if (phase == Player::Draw) {
-        if (targets.isEmpty())
-            return;
-
         foreach (ServerPlayer *target, targets) {
             if (zhanghe->isAlive() && target->isAlive())
                 room->cardEffect(this, zhanghe, target);
         }
     } else if (phase == Player::Play) {
-        if (targets.isEmpty())
-            return;
-
+        if (targets.isEmpty()) return;
         ServerPlayer *from = targets.first();
-        if (!from->hasEquip() && from->getJudgingArea().isEmpty())
-            return;
-		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, zhanghe->objectName(), from->objectName());
+        if (!from->hasEquip() && from->getJudgingArea().isEmpty()) return;
         int card_id = room->askForCardChosen(zhanghe, from, "ej", m_skillName);
         const Card *card = Sanguosha->getCard(card_id);
         Player::Place place = room->getCardPlace(card_id);
@@ -88,8 +80,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         if (to){
 			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, from->objectName(), to->objectName());
             room->moveCardTo(card, from, to, place,
-            CardMoveReason(CardMoveReason::S_REASON_TRANSFER,
-            zhanghe->objectName(), m_skillName, QString()));
+			CardMoveReason(CardMoveReason::S_REASON_TRANSFER, zhanghe->objectName(), m_skillName, QString()), true);
 		}
         room->removeTag(tag);
     }

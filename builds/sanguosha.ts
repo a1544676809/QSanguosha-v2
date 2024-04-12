@@ -850,6 +850,21 @@
         <translation>&lt;font color=&apos;red&apos;&gt;系统: %1&lt;/font&gt;</translation>
     </message>
     <message>
+        <location filename="../src/client/client.cpp" line="1827"/>
+        <source>Please choose  %1  to  %2  players</source>
+        <translation>请选择 %2 名角色且至少选择 %1 名角色</translation>
+    </message>
+    <message>
+        <location filename="../src/client/client.cpp" line="1829"/>
+        <source>Plsase choose  %1  players at most</source>
+        <translation>你可以选择至多 %1 名角色</translation>
+    </message>
+    <message>
+        <location filename="../src/client/client.cpp" line="1831"/>
+        <source>Please choose a player</source>
+        <translation>你可以选择一名角色</translation>
+    </message>
+    <message>
         <location filename="../src/client/client.cpp" line="1855"/>
         <source>&lt;font color=&apos;%1&apos;&gt;[%2] said: %3 &lt;/font&gt;</source>
         <translation>&lt;font color=&apos;%1&apos;&gt;[%2] 说: %3 &lt;/font&gt;</translation>

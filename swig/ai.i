@@ -309,7 +309,6 @@ ServerPlayer *LuaAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, co
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
         room->output(error_msg);
-
         return TrustAI::askForPlayerChosen(targets, reason);
     }
 
@@ -318,8 +317,7 @@ ServerPlayer *LuaAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, co
     lua_pop(L, 1);
     if (SWIG_IsOK(result))
         return static_cast<ServerPlayer *>(player_ptr);
-    else
-        return TrustAI::askForPlayerChosen(targets, reason);
+    return TrustAI::askForPlayerChosen(targets, reason);
 }
 
 QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &targets, const QString &reason, int max_num, int min_num)

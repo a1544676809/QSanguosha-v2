@@ -824,7 +824,9 @@ const CardPattern *Engine::getPattern(const QString &name) const
 
 bool Engine::matchExpPattern(const QString &pattern, const Player *player, const Card *card) const
 {
-    ExpPattern p(pattern);
+    const CardPattern *ptn = patterns.value(pattern, NULL);
+    if (ptn) return ptn->match(player, card);
+	ExpPattern p(pattern);
     return p.match(player, card);
 }
 

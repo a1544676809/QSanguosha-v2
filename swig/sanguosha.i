@@ -359,7 +359,7 @@ public:
 	bool askForSkillInvoke(const char *skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
 	
-    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = ".");
+    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = "..");
     virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const char *flags) const;
     DummyCard *wholeHandCards() const;
@@ -446,7 +446,7 @@ public:
 	int getDerivativeCard(const char *card_name, Player::Place place = Player::PlaceEquip, bool visible = true) const;
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
-    void assignmentCards(QList<int> &cards, const char *prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
+    void assignmentCards(QList<int> &cards, const char *prompt = QString(), QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
     QString getClientReplyString();
     QVariant &getClientReply() const;
 };
@@ -1530,14 +1530,14 @@ public:
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
     Card::Suit askForSuit(ServerPlayer *player, const char *reason);
-    QString askForKingdom(ServerPlayer *player);
+    QString askForKingdom(ServerPlayer *player, const char *reason = QString());
     bool askForSkillInvoke(ServerPlayer *player, const char *skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
 						const char *except_choices = NULL, const char *tip = NULL);
 	const Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
-                       bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = ".", const char *skill_name = NULL);
+                       bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = "..", const char *skill_name = NULL);
     const Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
-                               bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = ".");
+                               bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = "..");
     bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool isCanceled(const CardEffectStruct &effect);
     int askForCardChosen(ServerPlayer *player, ServerPlayer *who, const char *flags, const char *reason,

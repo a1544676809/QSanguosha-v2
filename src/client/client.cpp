@@ -1800,8 +1800,8 @@ void Client::askForPlayerChosen(const QVariant &players)
 {
     JsonArray args = players.value<JsonArray>();
     if (args.size() != 5) return;
-    if (!JsonUtils::isString(args[1]) || !args[0].canConvert<JsonArray>() ||
-            !JsonUtils::isNumber(args[3]) || !JsonUtils::isNumber(args[4])) return;
+    if (!JsonUtils::isString(args[1]) || !args[0].canConvert<JsonArray>()
+		|| !JsonUtils::isNumber(args[3]) || !JsonUtils::isNumber(args[4])) return;
 
     JsonArray choices = args[0].value<JsonArray>();
     if (choices.size() == 0) return;
@@ -1817,12 +1817,7 @@ void Client::askForPlayerChosen(const QVariant &players)
     QString text;
     QString description = Sanguosha->translate(ClientInstance->skill_name);
     QString prompt = args[2].toString();
-    if (!prompt.isEmpty()) {
-        QStringList texts = prompt.split(":");
-        text = setPromptList(texts);
-        if (prompt.startsWith("@") && !description.isEmpty() && description != skill_name)
-            text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(description));
-    } else {
+    if (prompt.isEmpty()) {
         if (choose_max_num > 1 && choose_min_num > 0)
             text = tr("Please choose  %1  to  %2  players").arg(choose_min_num).arg(choose_max_num);
         else if (choose_max_num > 1 && choose_min_num <= 0)
@@ -1830,6 +1825,11 @@ void Client::askForPlayerChosen(const QVariant &players)
         else
             text = tr("Please choose a player");
         if (!description.isEmpty() && description != skill_name)
+            text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(description));
+    } else {
+        QStringList texts = prompt.split(":");
+        text = setPromptList(texts);
+        if (prompt.startsWith("@") && !description.isEmpty() && description != skill_name)
             text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(description));
     }
     prompt_doc->setHtml(text);

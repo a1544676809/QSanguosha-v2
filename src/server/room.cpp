@@ -1233,7 +1233,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     trickEffect.to = to;
 	
     CardUseStruct card_use = getTag("cardUseStruct"+trick->toString()).value<CardUseStruct>();
-    foreach (ServerPlayer *player, m_alivePlayers) {
+    foreach (ServerPlayer *player, getAllPlayers()) {
 		if (card_use.no_respond_list.contains("_ALL_TARGETS")) break;
 		else if (card_use.no_respond_list.contains(player->objectName())) continue;
 		if (card_use.no_offset_list.contains("_ALL_TARGETS")) break;
@@ -1494,7 +1494,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			return NULL;
 		}
 		card = card->validateInResponse(player);
-		if (card&&!player->isCardLimited(card, method)) {
+		if (card&&!player->isCardLimited(card, method)&&!isRetrial) {
 			QList<int> ids;
 			if (card->isVirtualCard())
 				ids = card->getSubcards();
@@ -1523,11 +1523,9 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				sendLog(log);
 				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, "");
 				reason.m_extraData = card;
-				QList<CardsMoveStruct> moves;
 				CardsMoveStruct move(ids, NULL, Player::DiscardPile, reason);
-				moves << move;
-				moveCardsAtomic(moves, true);
-			} else if ((method == Card::MethodUse || method == Card::MethodResponse) && !isRetrial) {
+				moveCardsAtomic(move, true);
+			} else if (method == Card::MethodUse || method == Card::MethodResponse) {
 				CardResponseStruct resp(card, m_who, method == Card::MethodUse);
 				resp.m_isHandcard = !ids.isEmpty();
 				foreach (int id, ids) {
@@ -1569,16 +1567,12 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), "");
 					reason.m_extraData = QVariant::fromValue(card);
 					CardsMoveStruct move(ids, NULL, Player::PlaceTable, reason);
-					QList<CardsMoveStruct> moves;
-					moves << move;
-					moveCardsAtomic(moves, true);
+					moveCardsAtomic(move, true);
 				} else {
 					CardMoveReason reason(CardMoveReason::S_REASON_RESPONSE, player->objectName(), card->getSkillName(), "");
 					reason.m_extraData = QVariant::fromValue(card);
 					CardsMoveStruct move(ids, NULL, isProvision ? Player::PlaceTable : Player::DiscardPile, reason);
-					QList<CardsMoveStruct> moves;
-					moves << move;
-					moveCardsAtomic(moves, true);
+					moveCardsAtomic(move, true);
 				}
 				thread->trigger(CardResponded, this, player, decisionData);
 				resp = decisionData.value<CardResponseStruct>();
@@ -4634,8 +4628,8 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
 
 void Room::_fillMoveInfo(CardsMoveStruct &moves, int id) const
 {
-    if (!moves.from) moves.from = getCardOwner(id);
-    moves.from_place = getCardPlace(id);
+	moves.from = getCardOwner(id);
+	moves.from_place = getCardPlace(id);
     if (moves.from) { // Hand/Equip/Judge
         moves.from_player_name = moves.from->objectName();
         if (moves.from_place == Player::PlaceSpecial || moves.from_place == Player::PlaceTable)
@@ -4721,7 +4715,7 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
         }
     }
 
-    QList<CardsMoveStruct> card_moves;
+	QList<CardsMoveStruct> card_moves;
     foreach (_MoveSeparateClassifier cls, classifiers) {
         CardsMoveStruct card_move;
         card_move.from = cls.m_from;
@@ -4739,22 +4733,20 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
         if (cls.m_from_place==Player::PlaceHand) {
             QList<int> hands = cls.m_from->handCards();
             if (hands.length()>0) {
-                QStringList last_hand_suits;
                 foreach(int id, card_move.card_ids){
                     hands.removeOne(id);
                     QString str = getCard(id)->getSuitString();
-                    if (last_hand_suits.contains(str)) continue;
-                    last_hand_suits << str;
+                    if (card_move.last_hand_suits.contains(str)) continue;
+                    card_move.last_hand_suits << str;
 
                     foreach (int hand_id, hands) {
                         if (getCard(hand_id)->getSuitString() == str) {
-                            last_hand_suits.removeOne(str);
+                            card_move.last_hand_suits.removeOne(str);
                             break;
                         }
                     }
 				}
                 card_move.is_last_handcard = hands.isEmpty();
-                card_move.last_hand_suits = last_hand_suits;
             }
         }
         card_moves.append(card_move);
@@ -4778,7 +4770,6 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
     foreach (ServerPlayer *player, getAllPlayers()) {
         for (int i = 0; i < moveOneTimes.size(); i++) {
-            if (moveOneTimes[i].card_ids.size() < 1) continue;
             QVariant data = QVariant::fromValue(moveOneTimes[i]);
             thread->trigger(BeforeCardsMove, this, player, data);
             moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
@@ -4842,6 +4833,8 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> &cards_m
     foreach(CardsMoveStruct move, cards_moves){
         QMap<_MoveSourceClassifier, QList<int> > moveMap;
         // reassemble move sources
+		if (move.from)
+			move.from_player_name = move.from->objectName();
 		foreach(int id, move.card_ids){
             _fillMoveInfo(move, id);
             _MoveSourceClassifier classifier(move);
@@ -5854,18 +5847,16 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         sendLog(log);
         notifySkillInvoked(player, skill_name);
         player->peiyin(skill_name);
-        QList<CardsMoveStruct> moves;
         CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, "");
         CardsMoveStruct move(to_discard, NULL, Player::DiscardPile, reason);
-        moves << move;
-        moveCardsAtomic(moves, true);
+        moveCardsAtomic(move, true);
     } else {
         if (reason == "gamerule") {
             CardMoveReason mreason(CardMoveReason::S_REASON_RULEDISCARD, player->objectName(), reason, "");
-            throwCard(dummy_card, mreason, player);
+			throwCard(dummy_card, mreason, player);
         } else {
             CardMoveReason mreason(CardMoveReason::S_REASON_THROW, player->objectName(), reason, "");
-            throwCard(dummy_card, mreason, player);
+			throwCard(dummy_card, mreason, player);
         }
     }
     QVariant data = QString("cardDiscard:%1:%2").arg(reason).arg(dummy_card->toString());
@@ -5918,9 +5909,17 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 			}else if(!optional) to_exchange = player->forceToDiscard(exchange_num, include_equip, false, pattern);
 		}
     }
-
-    if (to_exchange.isEmpty()) return NULL;
-
+    if (to_exchange.length()<min_num&&!optional){
+        QList<const Card *> cards = player->getHandcards();
+		if (include_equip) cards << player->getEquips();
+		ExpPattern exp_pattern(pattern);
+		foreach (const Card *card, cards) {
+			if(to_exchange.contains(card->getId())) continue;
+			if(exp_pattern.match(player, card)) to_exchange << card->getId();
+			if(to_exchange.length()>=min_num) break;
+		}
+	}
+	if(to_exchange.isEmpty()) return NULL;
     DummyCard *card = new DummyCard(to_exchange);
     card->deleteLater();
     return card;
@@ -6890,11 +6889,10 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         // when we use ? : here, compiling error occurs under debug mode...
         if (is_preview) reason.m_reason = CardMoveReason::S_REASON_PREVIEWGIVE;
         else reason.m_reason = CardMoveReason::S_REASON_GIVE;
+		reason.m_skillName = skill_name;
     }
     tryPause();
     notifyMoveFocus(guojia, S_COMMAND_SKILL_YIJI);
-
-    QList<int> ids;
     ServerPlayer *target = NULL;
     AI *ai = guojia->getAI();
     if (ai) {
@@ -6902,47 +6900,46 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
 		timer.start();
         int card_id = -1;
         QStringList player_names;
-        foreach(ServerPlayer *player, players)
-            player_names << player->objectName();
+        foreach(ServerPlayer *p, players)
+            player_names << p->objectName();
         guojia->tag["yijiForAI"] = player_names;
         target = ai->askForYiji(cards, skill_name, card_id);
-        guojia->tag.remove("yijiForAI");
-        if (card_id>=0) ids << card_id;
+        if (card_id>=0) move.card_ids << card_id;
 		if (AIHumanized&&Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
         JsonArray arg, player_names;
         arg << JsonUtils::toJsonArray(cards) << optional << max_num;
-        foreach(ServerPlayer *player, players)
-            player_names << player->objectName();
+        foreach(ServerPlayer *p, players)
+            player_names << p->objectName();
         arg << QVariant(player_names);
         if (!prompt.isEmpty()) arg << prompt;
 		if (doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true)){
 			JsonArray clientReply = guojia->getClientReply().value<JsonArray>();
-			if (clientReply.size()>1&&JsonUtils::tryParse(clientReply[0],ids)&&JsonUtils::isString(clientReply[1]))
+			if (clientReply.size()>1&&JsonUtils::isString(clientReply[1])&&JsonUtils::tryParse(clientReply[0],move.card_ids))
 				target = findChild<ServerPlayer *>(clientReply[1].toString());
 		}else{
 			ai = guojia->getAI();
 			if(ai){
 				int card_id = -1;
 				QStringList player_names;
-				foreach(ServerPlayer *player, players)
-					player_names << player->objectName();
+				foreach(ServerPlayer *p, players)
+					player_names << p->objectName();
 				guojia->tag["yijiForAI"] = player_names;
 				target = ai->askForYiji(cards, skill_name, card_id);
-				guojia->tag.remove("yijiForAI");
-				if (card_id>=0) ids << card_id;
+				if (card_id>=0) move.card_ids << card_id;
 			}
 		}
     }
 	if (!target) return move;
-    DummyCard *dummy_card = new DummyCard;
-    foreach (int card_id, ids) {
-        cards.removeOne(card_id);
-        dummy_card->addSubcard(card_id);
-    }
+	reason.m_targetId = target->objectName();
+    foreach (int id, move.card_ids)
+        cards.removeOne(id);
+	move.reason = reason;
+    move.to = target;
+    move.to_place = Player::PlaceHand;
     QVariant decisionData = QString("Yiji:%1:%2:%3").arg(skill_name)
-		.arg(target->objectName()).arg(ListI2S(ids).join("+"));
+		.arg(target->objectName()).arg(ListI2S(move.card_ids).join("+"));
     thread->trigger(ChoiceMade, this, guojia, decisionData);
     if (notify_skill) {
         LogMessage log;
@@ -6951,18 +6948,18 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         log.arg = skill_name;
         sendLog(log);
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill) broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
-        notifySkillInvoked(guojia, skill_name);
+        if (skill){
+			DummyCard *dummy_card = new DummyCard(move.card_ids);
+			broadcastSkillInvoke(skill_name, skill->getEffectIndex(guojia, dummy_card));
+			notifySkillInvoked(guojia, skill_name);
+			delete dummy_card;
+		}
     }
     if (get){
 		guojia->setFlags("Global_GongxinOperator");
-        moveCardTo(dummy_card, target, Player::PlaceHand, reason, visible);
+        moveCardsAtomic(move, visible);
 		guojia->setFlags("-Global_GongxinOperator");
 	}
-    move.card_ids = dummy_card->getSubcards();
-    move.to_place = Player::PlaceHand;
-    move.to = target;
-    delete dummy_card;
     return move;
 }
 

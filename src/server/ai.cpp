@@ -201,8 +201,7 @@ bool TrustAI::useCard(const Card *card)
         switch (equip->location()) {
         case EquipCard::WeaponLocation: {
             WrappedCard *weapon = self->getWeapon();
-            if (weapon == NULL)
-                return true;
+            if (weapon == NULL) return true;
             const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
             const Weapon *ole_weapon = qobject_cast<const Weapon *>(weapon->getRealCard());
             return new_weapon->getRange() > ole_weapon->getRange();
@@ -273,10 +272,8 @@ QString TrustAI::askForChoice(const QString &, const QString &choice, const QVar
 QList<int> TrustAI::askForDiscard(const QString &, int, int min_num, bool optional, bool include_equip, const QString &pattern)
 {
     QList<int> to_discard;
-    if (optional)
-        return to_discard;
-    else
-        return self->forceToDiscard(min_num, include_equip, self->hasFlag("Global_AIDiscardExchanging"), pattern);
+    if (optional) return to_discard;
+    return self->forceToDiscard(min_num, include_equip, self->hasFlag("Global_AIDiscardExchanging"), pattern);
 }
 
 const Card *TrustAI::askForNullification(const Card *, ServerPlayer *, ServerPlayer *, bool)
@@ -336,16 +333,13 @@ const Card *TrustAI::askForPindian(ServerPlayer *requestor, const QString &reaso
 
     if (requestor != self && isFriend(requestor))
         return cards.first();
-    else
-        return cards.last();
+    return cards.last();
 }
 
 ServerPlayer *TrustAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, const QString &reason)
 {
     Q_UNUSED(reason);
-
-    int r = qrand() % targets.length();
-    return targets.at(r);
+    return targets.at(qrand() % targets.length());
 }
 
 QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &targets, const QString &reason, int min_num, int max_num)
@@ -364,15 +358,13 @@ QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &
 const Card *TrustAI::askForSinglePeach(ServerPlayer *dying)
 {
     if (isFriend(dying)) {
-        QList<const Card *> cards = self->getHandcards();
-        foreach (const Card *card, cards) {
+        foreach (const Card *card, self->getHandcards()) {
             if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach") == 0)
                 return card;
             if (card->isKindOf("Analeptic") && dying == self)
                 return card;
         }
     }
-
     return NULL;
 }
 

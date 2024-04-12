@@ -53,7 +53,7 @@ public:
     bool askForSkillInvoke(const Skill *skill, const QVariant &data = QVariant(), bool notify = true);
     bool askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
-    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const QString &pattern = ".");
+    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const QString &pattern = "..");
     virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
@@ -218,7 +218,7 @@ public:
     const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = QString());
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, const Card *m_toCard = NULL);
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, bool isProvision = false, const Card *m_toCard = NULL);
-    void assignmentCards(QList<int> &cards, const QString prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
+    void assignmentCards(QList<int> &cards, const QString &prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
 
 protected:
     //Synchronization helpers

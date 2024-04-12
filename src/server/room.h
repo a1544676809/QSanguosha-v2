@@ -365,10 +365,10 @@ public:
     QString askForChoice(ServerPlayer *player, const QString &skill_name, const QString &choices, const QVariant &data = QVariant(),
                          const QString &except_choices = QString(), const QString &tip = QString());
     const Card *askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
-        bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = ".",
+        bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = "..",
         const QString &skill_name = QString());
     const Card *askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
-        bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = ".");
+        bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = "..");
     const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool useNullified(const Card *use_card);
     const Card *isCanceled(const CardEffectStruct &effect);
@@ -503,13 +503,17 @@ private:
     {
         inline _MoveSourceClassifier(const CardsMoveStruct &move)
         {
-            m_from = move.from; m_from_place = move.from_place;
-            m_from_pile_name = move.from_pile_name; m_from_player_name = move.from_player_name;
+            m_from = move.from;
+			m_from_place = move.from_place;
+            m_from_pile_name = move.from_pile_name;
+			m_from_player_name = move.from_player_name;
         }
         inline void copyTo(CardsMoveStruct &move)
         {
-            move.from = m_from; move.from_place = m_from_place;
-            move.from_pile_name = m_from_pile_name; move.from_player_name = m_from_player_name;
+            move.from = m_from;
+			move.from_place = m_from_place;
+            move.from_pile_name = m_from_pile_name;
+			move.from_player_name = m_from_player_name;
         }
         inline bool operator ==(const _MoveSourceClassifier &other) const
         {
@@ -523,8 +527,7 @@ private:
         }
         Player *m_from;
         Player::Place m_from_place;
-        QString m_from_pile_name;
-        QString m_from_player_name;
+        QString m_from_pile_name, m_from_player_name;
     };
 
     struct _MoveMergeClassifier
@@ -545,8 +548,7 @@ private:
             return m_from < other.m_from || m_to < other.m_to
                 || m_to_place < other.m_to_place || m_to_pile_name < other.m_to_pile_name;
         }
-        Player *m_from;
-        Player *m_to;
+        Player *m_from, *m_to;
         Player::Place m_to_place;
         QString m_to_pile_name;
     };
@@ -577,13 +579,11 @@ private:
                 && m_from_pile_name < other.m_from_pile_name && m_to_pile_name < other.m_to_pile_name
                 && m_open < other.m_open && m_is_last_handcard < other.m_is_last_handcard;
         }
-        Player *m_from;
-        Player *m_to;
+        Player *m_from, *m_to;
         Player::Place m_from_place, m_to_place;
         QString m_from_pile_name, m_to_pile_name;
-        bool m_open;
         CardMoveReason m_reason;
-        bool m_is_last_handcard;
+        bool m_open, m_is_last_handcard;
     };
 
     int _m_lastMovementId;

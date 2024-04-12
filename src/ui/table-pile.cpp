@@ -6,9 +6,8 @@
 
 QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
-    QList<CardItem *> result;
     _m_mutex_pileCards.lock();
-    result = _createCards(card_ids);
+    QList<CardItem *> result = _createCards(card_ids);
     _disperseCards(result, m_cardsDisplayRegion, Qt::AlignCenter, false, true);
     foreach (CardItem *card, result) {
         for (int i = m_visibleCards.size() - 1; i >= 0; i--) {

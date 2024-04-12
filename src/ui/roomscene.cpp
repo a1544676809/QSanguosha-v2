@@ -546,8 +546,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
         player->detachSkill(skill_name);
         if (player == Self) detachSkill(skill_name);
 
-	    	if(arg.size()>3)
-	    		Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
+	    if(arg.size()>3)
+	    	Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
 
         // stop huashen animation
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
@@ -2261,13 +2261,7 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
 {
     if (move.from && move.to_place == Player::DrawPile) {
         if (move.reason.m_reason == CardMoveReason::S_REASON_PUT && move.reason.m_skillName == "luck_card") return;
-        bool hidden = false;
-        foreach (int id, move.card_ids) {
-            if (id == Card::S_UNKNOWN_CARD_ID) {
-                hidden = true;
-                break;
-            }
-        }
+        bool hidden = move.card_ids.contains(Card::S_UNKNOWN_CARD_ID);
         QString type = hidden ? "#PutCard" : "$PutCard";
         if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE)
             type = hidden ? "#ShuffleCard" : "$ShuffleCard";
@@ -2293,77 +2287,77 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
     }
 	QStringList tos;
 	tos << move.to_player_name;
+	QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
     // private pile
-    if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.isNull() && !move.to_pile_name.startsWith('#')) {
+    if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.isEmpty() && !move.to_pile_name.startsWith('#')) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, QString::number(move.card_ids.length()));
+            log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, length);
         else
-            log_box->appendLog("$AddToPile", QString(), tos, ListI2S(move.card_ids).join("+"), move.to_pile_name);
+            log_box->appendLog("$AddToPile", QString(), tos, join, move.to_pile_name);
     }
     if (move.from_place == Player::PlaceSpecial && move.to
         && move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, QString::number(move.card_ids.length()));
+            log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
         else
-            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, ListI2S(move.card_ids).join("+"), move.from_pile_name);
+            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, join, move.from_pile_name);
     }
     //DrawNCards
     if (move.from_place == Player::DrawPile && move.to_place == Player::PlaceHand) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), QString::number(move.card_ids.length()));
+            log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), length);
         else
-            log_box->appendLog("$DrawCards", move.to_player_name, tos, ListI2S(move.card_ids).join("+"), QString::number(move.card_ids.length()));
+            log_box->appendLog("$DrawCards", move.to_player_name, tos, join, length);
     }
     if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
-        && move.to_place == Player::PlaceHand
-        && move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
+        && move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW
+        && move.to_place == Player::PlaceHand) {
         QList<int> ids = move.card_ids;
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
-        if (!ids.isEmpty()) {
+        if (ids.length()>0) {
             if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-                log_box->appendLog("$GotCardBack", move.to_player_name, tos, ListI2S(ids).join("+"));
+                log_box->appendLog("$GotCardBack", move.to_player_name, tos, join);
             else
-                log_box->appendLog("$TakeAG", move.to_player_name, tos, ListI2S(ids).join("+"));
+                log_box->appendLog("$TakeAG", move.to_player_name, tos, join);
         }
     }
     if (move.from_place == Player::DiscardPile && move.to_place == Player::PlaceHand)
-        log_box->appendLog("$RecycleCard", move.to_player_name, tos, ListI2S(move.card_ids).join("+"));
+        log_box->appendLog("$RecycleCard", move.to_player_name, tos, join);
 
     if (move.from && move.from_place != Player::PlaceHand && move.from_place != Player::PlaceJudge
         && move.to_place != Player::PlaceDelayedTrick && move.to_place != Player::PlaceJudge
         && move.to && move.from != move.to) {
         QList<int> ids = move.card_ids;
         ids.removeAll(Card::S_UNKNOWN_CARD_ID);
-        if (!ids.isEmpty())
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, ListI2S(ids).join("+"));
+        if (ids.length()>0)
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
         int hide = move.card_ids.length() - ids.length();
         if (hide > 0)
             log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(hide));
     }
     if (move.from_place == Player::PlaceHand && move.to_place == Player::PlaceHand) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(move.card_ids.length()));
+            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), length);
         else
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, ListI2S(move.card_ids).join("+"));
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
     }
     if (move.from && move.to_place == Player::PlaceDelayedTrick) {
         // both src and dest are player
-        QString type;
+        QString type = "$PasteCard";
 		if (move.from_place == Player::PlaceDelayedTrick && move.from != move.to){
 			type = "$LightningMove";
 			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 				type = "#LightningMove";
-		} else
-			type = "$PasteCard";
-        if (!type.isNull())
-			log_box->appendLog(type, move.from_player_name, tos, ListI2S(move.card_ids).join("+"), QString::number(move.card_ids.length()));
+		}
+        if (!type.isEmpty())
+			log_box->appendLog(type, move.from_player_name, tos, join, length);
     }
     if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
         foreach(int card_id, move.card_ids)
             log_box->appendLog("#Install", move.to_player_name, tos, QString::number(card_id));
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
-        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, ListI2S(move.card_ids).join("+"));
+        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, join);
 }
 
 void RoomScene::addSkillButton(const Skill *skill)
@@ -3865,6 +3859,7 @@ void RoomScene::detachSkill(const QString &skill_name)
         QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
         if (!btn) return;    //be care LordSkill and SPConvertSkill
         m_skillButtons.removeAll(btn);
+		btn->deleteLater();
     }
 }
 
@@ -3872,7 +3867,7 @@ void RoomScene::updateSkill(const QString &skill_name)
 {
     bool effectMark = false;
     QString effectMarkName = "ViewAsSkill_" + skill_name + "Effect"; // Be care!! Before using RoomScene::detachSkill to remove the skill button, we should guarentee this mark doesn't exist
-    if (Self->getMark(effectMarkName) > 0) {
+    if (Self && Self->getMark(effectMarkName) > 0) {
         Self->setMark(effectMarkName, 0);
         effectMark = true;
     }

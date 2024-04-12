@@ -4921,6 +4921,7 @@ public:
         if (c) {
             Card *dc = Sanguosha->cloneCard(c->objectName());
             dc->setSkillName(objectName());
+            dc->setFlags(objectName());
             dc->addSubcard(card);
             return dc;
         }
@@ -4929,7 +4930,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return !player->hasUsed("TenyearHuaceCard");
+        return player->getMark("tenyearhuaceUse-PlayClear")<1;
     }
 };
 
@@ -4973,12 +4974,13 @@ public:
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 QString str = p->tag["TenyearHuaceRecord"].toString();
                 QStringList strlist;
-                if (!str.isEmpty())
-                    strlist = str.split("+");
+                if (!str.isEmpty()) strlist = str.split("+");
                 if (strlist.contains(name)) continue;
                 strlist << name;
                 p->tag["TenyearHuaceRecord"] = strlist.join("+");
             }
+            if (use.card->getSkillName()==objectName()||use.card->hasFlag(objectName()))
+                room->addPlayerMark(player, "tenyearhuaceUse-PlayClear");
         }
         return false;
     }
@@ -19239,7 +19241,7 @@ class Jieyingh : public TriggerSkill
 public:
     Jieyingh() : TriggerSkill("jieyingh")
     {
-        events << PreCardUsed << Damage << EventPhaseProceeding;
+        events << PreCardUsed << Damage << EventPhaseStart;
         view_as_skill = new JieyinghVS;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -19257,7 +19259,7 @@ public:
             log.arg = objectName();
             room->sendLog(log);
             room->setPlayerCardLimitation(player, "use", ".", true);
-        } else if (event == EventPhaseProceeding) {
+        } else if (event == EventPhaseStart) {
 			if (player->getPhase() != Player::Finish || !player->hasSkill(this)) return false;
 			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), "jieyingh", "@jieyingh-invoke", true, true);
 			if (!target) return false;
@@ -19266,9 +19268,8 @@ public:
         } else {
             if (player->getMark("&jieyingh-SelfClear") <= 0) return false;
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Nullification")) return false;
+            if (use.to.isEmpty()||!player->hasFlag("CurrentPlayer")) return false;
             if (!use.card->isKindOf("Slash") && !use.card->isNDTrick()) return false;
-            if (!player->hasFlag("CurrentPlayer")) return false;
 
             if (use.card->isKindOf("Collateral")) {
                 for (int i = 1; i <= player->getMark("&jieyingh-SelfClear"); i++) {

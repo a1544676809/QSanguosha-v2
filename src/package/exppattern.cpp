@@ -8,8 +8,8 @@ ExpPattern::ExpPattern(const QString &exp)
 
 bool ExpPattern::match(const Player *player, const Card *card) const
 {
-    foreach(QString one_exp, this->exp.split('#'))
-        if (this->matchOne(player, card, one_exp)) return true;
+    foreach(QString one_exp, exp.split('#'))
+        if (matchOne(player, card, one_exp)) return true;
 
     return false;
 }
@@ -23,135 +23,122 @@ bool ExpPattern::match(const Player *player, const Card *card) const
 // 4th part means the card place, and ',' means more than one options,
 // "hand" stands for handcard and "equipped" stands for the cards in the placeequip
 // if it is neigher "hand" nor "equipped", it stands for the pile the card is in.
-bool ExpPattern::matchOne(const Player *player, const Card *card, QString exp) const
+bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_exp) const
 {
-    QStringList factors = exp.split('|');
-
     bool checkpoint = false;
-    QStringList card_types = factors.at(0).split(',');
-    foreach (QString or_name, card_types) {
+    QStringList factors = one_exp.split('|');
+    foreach (QString or_name, factors.at(0).split(',')) {
         checkpoint = false;
         foreach (QString name, or_name.split('+')) {
-            if (name == ".") {
-                checkpoint = true;
-            } else {
-                bool isInt = false;
-                bool positive = true;
-                if (name.startsWith('^')) {
-                    positive = false;
-                    name = name.mid(1);
-                }
+            if (name == ".")
+				checkpoint = true;
+			else {
+                bool positive = name.startsWith('^');
+                if (positive) name = name.mid(1);
                 if (card->isKindOf(name.toLocal8Bit().data())
-                    || ("%" + card->objectName() == name)
-                    || (card->getEffectiveId() == name.toInt(&isInt) && isInt))
-                    checkpoint = positive;
-                else
+                    || "%"+card->objectName() == name
+                    || card->toString() == name)
                     checkpoint = !positive;
+                else
+                    checkpoint = positive;
             }
             if (!checkpoint) break;
         }
         if (checkpoint) break;
     }
-    if (!checkpoint) return false;
-    if (factors.size() < 2) return true;
+	if(checkpoint){
+		if (factors.size() < 2) return true;
+	}else return false;
 
     checkpoint = false;
-    QStringList card_suits = factors.at(1).split(',');
-    foreach (QString suit, card_suits) {
-        if (suit == ".") {
-            checkpoint = true; break;
-        }
-        bool positive = true;
-        if (suit.startsWith('^')) {
-            positive = false;
-            suit = suit.mid(1);
-        }
-        if (card->getSuitString() == suit
-            || (card->isBlack() && suit == "black")
-            || (card->isRed() && suit == "red"))
-            checkpoint = positive;
-        else
-            checkpoint = !positive;
+    foreach (QString suit, factors.at(1).split(',')) {
+        if (suit == ".")
+            checkpoint = true;
+        else{
+			bool positive = suit.startsWith('^');
+			if (positive) suit = suit.mid(1);
+			if (card->getSuitString() == suit || card->getColorString() == suit)
+				checkpoint = !positive;
+			else
+				checkpoint = positive;
+		}
         if (checkpoint) break;
     }
-    if (!checkpoint) return false;
-    if (factors.size() < 3) return true;
+	if(checkpoint){
+		if (factors.size() < 3) return true;
+	}else return false;
 
     checkpoint = false;
-    QStringList card_numbers = factors.at(2).split(',');
-    int cdn = card->getNumber();
-
-    foreach (QString number, card_numbers) {
-        if (number == ".") {
-            checkpoint = true; break;
-        }
-        bool isInt = false;
-        if (number.contains('~')) {
-            QStringList params = number.split('~');
-            int from, to;
-            if (!params.at(0).size())
-                from = 1;
-            else
-                from = params.at(0).toInt();
-            if (!params.at(1).size())
-                to = 13;
-            else
-                to = params.at(1).toInt();
-
-            if (from <= cdn && cdn <= to) checkpoint = true;
-        } else if (number.toInt(&isInt) == cdn && isInt) {
+    foreach (QString number, factors.at(2).split(',')) {
+        if (number == ".")
             checkpoint = true;
-        } else if ((number == "A" && cdn == 1)
-            || (number == "J" && cdn == 11)
-            || (number == "Q" && cdn == 12)
-            || (number == "K" && cdn == 13)) {
-            checkpoint = true;
-        }
+        else{
+			bool positive = number.startsWith('^');
+			if (positive) number = number.mid(1);
+			if(number.contains('~')){
+				int from = 1, to = 13;
+				QStringList params = number.split('~');
+				if (params.at(0).size()) from = params.at(0).toInt();
+				if (params.at(1).size()) to = params.at(1).toInt();
+				int cdn = card->getNumber();
+				if(cdn >= from && cdn <= to) checkpoint = !positive;
+				else checkpoint = positive;
+			}else{
+				bool can;
+				int n = number.toInt(&can);
+				if(can){
+					if(n==card->getNumber()) checkpoint = !positive;
+					else checkpoint = positive;
+				}else if(number==card->getNumberString())
+					checkpoint = !positive;
+				else
+					checkpoint = positive;
+			}
+		}
         if (checkpoint) break;
     }
-    if (!checkpoint) return false;
-    if (factors.size() < 4) return true;
+	if(checkpoint){
+		if (factors.size() < 4) return true;
+	}else return false;
 
-    checkpoint = false;
-    QString place = factors.at(3);
-    if (!player || place == ".") checkpoint = true;
-    if (!checkpoint) {
+	checkpoint = factors.at(3) == "." || !player;
+    if (!checkpoint){
         QList<int> ids;
-        if (card->isVirtualCard())
-            ids = card->getSubcards();
-        else
-            ids << card->getEffectiveId();
-        if (!ids.isEmpty()) {
-            foreach (int id, ids) {
-                checkpoint = false;
-                const Card *card = Sanguosha->getCard(id);
-                foreach (const QString &_p, place.split(",")) {
-                    QString p = _p;
-                    if (p == "equipped" && player->hasEquip(card)) {
-                        checkpoint = true;
-                    } else if (p == "hand" && card->getEffectiveId() >= 0) {
-                        foreach (const Card *c, player->getHandcards()) {
-                            if (c->getEffectiveId() == id) {
-                                checkpoint = true;
-                                break;
-                            }
-                        }
-                    } else if (p.startsWith("%")) {
-                        p = p.mid(1);
-                        foreach(const Player *pl, player->getAliveSiblings())
-                            if (!pl->getPile(p).isEmpty() && pl->getPile(p).contains(id)) {
-                                checkpoint = true;
-                                break;
-                            }
-                    } else if (!player->getPile(p).isEmpty() && player->getPile(p).contains(id)) {
-                        checkpoint = true;
-                    }
-                    if (checkpoint)
-                        break;
-                }
-                if (!checkpoint)
-                    break;
-            }
+		QStringList places = factors.at(3).split(',');
+        if (card->isVirtualCard()) ids = card->getSubcards();
+        else ids << card->getEffectiveId();
+		foreach (int id, ids) {
+			checkpoint = false;
+			foreach (QString place, places) {
+				bool positive = place.startsWith('^');
+				if (positive) place = place.mid(1);
+				if (place == "equipped"){
+					if(player->getEquipsId().contains(id))
+						checkpoint = !positive;
+					else checkpoint = positive;
+				}else if (place == "hand"){
+					checkpoint = player->handCards().contains(id);
+					if(player->handCards().contains(id))
+						checkpoint = !positive;
+					else checkpoint = positive;
+				}else if (place.startsWith("%")) {
+					checkpoint = positive;
+					foreach(const Player *as, player->getAliveSiblings()){
+						if (as->getPile(place.mid(1)).contains(id)) {
+							checkpoint = !positive;
+							break;
+						}
+					}
+				} else{
+					if(player->getPile(place).contains(id))
+						checkpoint = !positive;
+					else checkpoint = positive;
+				}
+				if (checkpoint)
+					break;
+			}
+			if (!checkpoint)
+				break;
         }
     }
     return checkpoint;

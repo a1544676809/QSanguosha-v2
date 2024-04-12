@@ -176,7 +176,7 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 				skill_players[skill] << p;
             else {
                 skill = Sanguosha->getMainSkill(skill->objectName());
-                if (skill) skill_players[skill] << p;
+                if (skill&&skill->isVisible()) skill_players[skill] << p;
             }
         } else if(!card_use.to.contains(p))
             card_use.to << p;
@@ -261,7 +261,7 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 				skill_players[skill] << p;
             else {
                 skill = Sanguosha->getMainSkill(skill->objectName());
-                if (skill) skill_players[skill] << p;
+                if (skill&&skill->isVisible()) skill_players[skill] << p;
             }
         } else if(!card_use.to.contains(p))
             card_use.to << p;
@@ -439,7 +439,7 @@ void DelayedTrick::onNullified(ServerPlayer *target) const
                     room->broadcastSkillInvoke(log.arg);
                 } else {
                     skill = Sanguosha->getMainSkill(log.arg);
-                    if (skill) {
+                    if (skill&&skill->isVisible()) {
 						log.arg = skill->objectName();
 						log.from = room->findPlayerBySkillName(log.arg);
 						if (!log.from||log.from==player) {
@@ -863,7 +863,7 @@ StandardPackage::StandardPackage()
     patterns[".Weapon"] = new ExpPattern("Weapon");
     patterns["slash"] = new ExpPattern("Slash");
     patterns["jink"] = new ExpPattern("Jink");
-    patterns["peach"] = new  ExpPattern("Peach");
+    patterns["peach"] = new ExpPattern("Peach");
     patterns["nullification"] = new ExpPattern("Nullification");
     patterns["peach+analeptic"] = new ExpPattern("Peach,Analeptic");
 

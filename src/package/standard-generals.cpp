@@ -2046,7 +2046,7 @@ class Zhuhai : public TriggerSkill
 public:
     Zhuhai() : TriggerSkill("zhuhai")
     {
-        events << EventPhaseStart << ChoiceMade;
+        events << EventPhaseStart << PreCardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2054,11 +2054,10 @@ public:
         return target != NULL && target->isAlive() && target->getMark("damage_point_round") > 0;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Finish) {
-            QList<ServerPlayer *> xushus = room->findPlayersBySkillName(objectName());
-            foreach (ServerPlayer *p, xushus) {
+            foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
                 if (player->isDead()) return false;
                 if (p->isDead() || !p->hasSkill(this)) continue;
                 if (p != player && p->canSlash(player, false)) {
@@ -2068,7 +2067,7 @@ public:
                         p->setFlags("-ZhuhaiSlash");
                 }
             }
-        } else if (triggerEvent == ChoiceMade && player->hasFlag("ZhuhaiSlash") && data.canConvert<CardUseStruct>()) {
+        } else if (triggerEvent == PreCardUsed && player->hasFlag("ZhuhaiSlash")) {
             room->broadcastSkillInvoke(objectName());
             room->notifySkillInvoked(player, objectName());
 

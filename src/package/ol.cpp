@@ -7997,17 +7997,16 @@ public:
                 if (target->isAllNude()) return false;
 
                 QList<int> judge_ids = target->getJudgingAreaID();
-
-                if (!judge_ids.isEmpty())
-                    room->notifyMoveToPile(target, judge_ids, objectName(), Player::PlaceDelayedTrick, true);
-
+				room->notifyMoveToPile(target, judge_ids, objectName(), Player::PlaceDelayedTrick, true);
                 const Card *c = room->askForUseCard(target, "@@fenglve!", "@fenglve:" + player->objectName());
-
-                if (!judge_ids.isEmpty())
-                    room->notifyMoveToPile(target, judge_ids, objectName(), Player::PlaceDelayedTrick, false);
+				room->notifyMoveToPile(target, judge_ids, objectName(), Player::PlaceDelayedTrick, false);
 
                 DummyCard *dummy = new DummyCard;
-                if (!c) {
+                if (c) {
+                    dummy->addSubcards(c->getSubcards());
+                    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "fenglve", QString());
+                    room->obtainCard(player, dummy, reason, false);
+                } else {
                     if (!target->isKongcheng())
                         dummy->addSubcard(target->getRandomHandCardId());
                     if (!target->getEquips().isEmpty())
@@ -8018,11 +8017,7 @@ public:
                         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "fenglve", QString());
                         room->obtainCard(player, dummy, reason, false);
                     }
-                } else {
-                    dummy->addSubcards(c->getSubcards());
-                    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "fenglve", QString());
-                    room->obtainCard(player, dummy, reason, false);
-                }
+				}
                 delete dummy;
             } else {
                 if (player->isNude()) return false;
