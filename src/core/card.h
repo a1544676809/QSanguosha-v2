@@ -60,7 +60,7 @@ public:
     };
 
     // constructor
-    Card(Suit suit, int number, bool target_fixed = false, bool damage_card = false, bool is_gift = false, bool single_target = false);
+    Card(Suit suit = SuitToBeDecided, int number = -1, bool target_fixed = false, bool damage_card = false, bool is_gift = false, bool single_target = false);
 
     // property getters/setters
     QString getSuitString() const;

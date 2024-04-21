@@ -225,21 +225,17 @@ int Player::getAttackRange(bool include_weapon) const
         include_weapon = false;
 
     if (include_weapon && hasWeaponArea()) {
-		bool origin = true;
-		foreach (const Card *card, getEquips(0)){
-			const Weapon *w = qobject_cast<const Weapon *>(card->getRealCard());
-			if (origin){
-				origin = false;
-				original_range = w->getRange();
-			}else
-				original_range = qMax(original_range, w->getRange());
-		}
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-		foreach (const Skill *skill, getSkillList(false, false)) {
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-			if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
+		foreach (const Card *card, getEquips(0))
+			view_as_equips << card->objectName();
+		foreach (QString skill_name, skills + acquired_skills) {
+			if(hasSkill(skill_name)){
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+				if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
+			}
 		}
-		if (!view_as_equips.isEmpty()){
+		if (view_as_equips.length()>0){
+			bool origin = true;
 			foreach (const Weapon *w, Sanguosha->findChildren<const Weapon *>()) {
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
 					if (origin){
@@ -362,8 +358,8 @@ void Player::setGeneral(const General *new_general)
 void Player::setGeneralName(const QString &general_name)
 {
     const General *new_general = Sanguosha->getGeneral(general_name);
-    Q_ASSERT(general_name.isNull() || general_name.isEmpty() || new_general != NULL);
-    setGeneral(new_general);
+    //Q_ASSERT(general_name.isNull() || general_name.isEmpty() || new_general != NULL);
+    if(new_general) setGeneral(new_general);
 }
 
 QString Player::getGeneralName() const
@@ -753,12 +749,14 @@ bool Player::viewAsEquip(const QString &equip_name) const
 {
     QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
     if (view_as_equips.contains(equip_name)) return true;
-
-    foreach (const Skill *skill, getSkillList(false, false)) {
-        const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-        if (!vaes||!hasSkill(skill)) continue;
-		view_as_equips << vaes->viewAsEquip(this).split(",");
-        if (view_as_equips.contains(equip_name)) return true;
+    foreach (QString skill_name, skills + acquired_skills) {
+        if(hasSkill(skill_name)){
+			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+			if(vaes){
+				view_as_equips << vaes->viewAsEquip(this).split(",");
+				if (view_as_equips.contains(equip_name)) return true;
+			}
+		}
     }
 	foreach (const EquipCard *equip, Sanguosha->findChildren<const EquipCard *>()) {
 		if (equip->isKindOf(equip_name.toStdString().c_str())) {
@@ -813,14 +811,16 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
     if (armor_name.isEmpty()) {
         if (card&&!isEquipsNullified(card)) return true;
 		foreach (QString skill_name, skills + acquired_skills) {
-            const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-            if (vaes){
-				foreach (QString an, vaes->viewAsEquip(this).split(",")) {
-					Card *ac = Sanguosha->cloneCard(an);
-					if (ac){
-						ac->deleteLater();
-						if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
-							return true;
+            if(hasSkill(skill_name)){
+				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+				if(vaes){
+					foreach (QString an, vaes->viewAsEquip(this).split(",")) {
+						Card *ac = Sanguosha->cloneCard(an);
+						if (ac){
+							ac->deleteLater();
+							if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
+								return true;
+						}
 					}
 				}
 			}
@@ -1081,8 +1081,7 @@ void Player::removeMark(const QString &mark, int remove_num)
 {
     int value = marks.value(mark, 0);
     value -= remove_num;
-    value = qMax(0, value);
-    setMark(mark, value);
+    setMark(mark, qMax(0, value));
 }
 
 void Player::setMark(const QString &mark, int value)
@@ -1258,21 +1257,27 @@ bool Player::hasEquipSkill(const QString &skill_name) const
             return true;
     }*/
     foreach (WrappedCard *e, equips) {
-		if (e->objectName()==skill_name)
+		if (e->objectName()==skill_name&&Sanguosha->getSkill(skill_name))
 			return true;
 	}
-    return false;
+    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");/*
+    foreach (QString skillName, skills + acquired_skills) {
+		if(hasSkill(skillName)){
+			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skillName);
+			if(vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
+		}
+	}*/
+    return view_as_equips.contains(skill_name);
 }
 
 QSet<const TriggerSkill *> Player::getTriggerSkills() const
 {
     QSet<const TriggerSkill *> skillList;
-    foreach (QString skill_name, (skills + acquired_skills).toSet()) {
+    foreach (QString skill_name, skills + acquired_skills) {
         const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
         if (skill && !hasEquipSkill(skill->objectName()))
             skillList << skill;
     }
-
     return skillList;
 }
 
@@ -1287,7 +1292,7 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
     foreach (QString skill_name, skills + acquired_skills) {
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && !skillList.contains(skill)
-            && (include_equip || !hasEquipSkill(skill->objectName()))
+            && (include_equip || !hasEquipSkill(skill_name))
             && (!visible_only || skill->isVisible()))
             skillList << skill;
     }
@@ -1529,8 +1534,7 @@ bool Player::isNostalGeneral(const Player *p, const QString &general_name)
 void Player::loseAttachLordSkill(const QString &skill_name )
 {
     int nline = skill_name.indexOf("-");
-    if (nline == -1)
-        nline = skill_name.indexOf("_");
+    if (nline == -1) nline = skill_name.indexOf("_");
     QString engskillname = skill_name.left(nline);
     //find the lordskill that the lord owns from the attached skill. e.g. find "huangtian" of zhangjiao
     //from "huangtian_attach" of othen "qun" hero by splitting the "-" or "_";

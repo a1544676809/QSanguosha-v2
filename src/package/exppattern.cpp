@@ -8,7 +8,7 @@ ExpPattern::ExpPattern(const QString &exp)
 
 bool ExpPattern::match(const Player *player, const Card *card) const
 {
-    foreach(QString one_exp, exp.split('#'))
+	foreach(QString one_exp, exp.split('#'))
         if (matchOne(player, card, one_exp)) return true;
 
     return false;
@@ -35,9 +35,7 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 			else {
                 bool positive = name.startsWith('^');
                 if (positive) name = name.mid(1);
-                if (card->isKindOf(name.toLocal8Bit().data())
-                    || "%"+card->objectName() == name
-                    || card->toString() == name)
+                if (card->getType()==name||card->toString()==name||"%"+card->objectName()==name||card->isKindOf(name.toLocal8Bit().data()))
                     checkpoint = !positive;
                 else
                     checkpoint = positive;
@@ -123,8 +121,9 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 					else checkpoint = positive;
 				}else if (place.startsWith("%")) {
 					checkpoint = positive;
+					place = place.mid(1);
 					foreach(const Player *as, player->getAliveSiblings()){
-						if (as->getPile(place.mid(1)).contains(id)) {
+						if (as->getPile(place).contains(id)) {
 							checkpoint = !positive;
 							break;
 						}

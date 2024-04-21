@@ -326,15 +326,14 @@ static bool CompareByNumber(const Card *card1, const Card *card2)
 void PlayerCardContainer::updatePile(const QString &pile_name)
 {
     ClientPlayer *player = (ClientPlayer *)sender();
-    if (!player)
-        player = m_player;
+    if (!player) player = m_player;
     if (!player) return;
 
     QString treasure_name;
     if (player->getTreasure()) treasure_name = player->getTreasure()->objectName();
 
     const QList<int> &pile = player->getPile(pile_name);
-    if (pile.size() == 0) {
+    if (pile.length()<1) {
         if (_m_privatePiles.contains(pile_name)) {
             delete _m_privatePiles[pile_name];
             _m_privatePiles[pile_name] = NULL;
@@ -344,7 +343,10 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         // retrieve menu and create a new pile if necessary
         QMenu* menu;
         QPushButton *button;
-        if (!_m_privatePiles.contains(pile_name)) {
+        if (_m_privatePiles.contains(pile_name)) {
+            button = (QPushButton *)(_m_privatePiles[pile_name]->widget());
+            menu = button->menu();
+        } else {
             button = new QPushButton;
             button->setObjectName(pile_name);
             if (treasure_name == pile_name)
@@ -357,14 +359,10 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             button_widget->setObjectName(pile_name);
             button_widget->setWidget(button);
             _m_privatePiles[pile_name] = button_widget;
-        } else {
-            button = (QPushButton *)(_m_privatePiles[pile_name]->widget());
-            menu = button->menu();
         }
 
         QString text = Sanguosha->translate(pile_name);
-        if (pile.length() > 0)
-            text.append(QString("(%1)").arg(pile.length()));
+		text.append(QString("(%1)").arg(pile.length()));
         button->setText(text);
         menu = new QMenu(button);
         if (treasure_name == pile_name)
@@ -384,8 +382,7 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         foreach(const Card *card, cards)
             menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
 
-        int length = cards.count();
-        if (length > 0)
+        if (cards.count() > 0)
             button->setMenu(menu);
         else {
             delete menu;
@@ -414,34 +411,26 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
 void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
 {
     ClientPlayer *player = (ClientPlayer *)sender();
-    if (!player)
-        player = m_player;
+    if (!player) player = m_player;
     if (!player) return;
 
-    QString new_mark = "&" + mark_name;
-    if (!get) {
-        if (_m_privatePiles.contains(new_mark)) {
-            delete _m_privatePiles[new_mark];
-            _m_privatePiles[new_mark] = NULL;
-            _m_privatePiles.remove(new_mark);
-        }
-    } else {
+    if (get) {
         QPushButton *button;
-        if (!_m_privatePiles.contains(new_mark)) {
+        if (_m_privatePiles.contains(mark_name))
+            button = (QPushButton *)(_m_privatePiles[mark_name]->widget());
+        else{
             button = new QPushButton;
-            button->setObjectName(new_mark);
+            button->setObjectName(mark_name);
             button->setProperty("private_pile", "true");
             //button->setStyleSheet("background-color:transparent");  把标记背景变透明
             QGraphicsProxyWidget *button_widget = new QGraphicsProxyWidget(_getPileParent());
-            button_widget->setObjectName(new_mark);
+            button_widget->setObjectName(mark_name);
             button_widget->setWidget(button);
-            _m_privatePiles[new_mark] = button_widget;
-        } else
-            button = (QPushButton *)(_m_privatePiles[new_mark]->widget());
+            _m_privatePiles[mark_name] = button_widget;
+		}
 
-        QStringList mark_names = mark_name.split("+");
-        QString text, dest, arg, arg2, arg3, _arg = "arg:", _arg2 = "arg2:", _arg3 = "arg3:", new_new_mark;
-        foreach (QString name, mark_names) {
+        QString text, dest, arg, arg2, arg3, _arg = "arg:", _arg2 = "arg2:", _arg3 = "arg3:", new_mark;
+        foreach (QString name, mark_name.mid(1).split("+")) {
             if (name.startsWith("#")) {
                 if (dest.isEmpty()) {
                     if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
@@ -451,9 +440,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                     else
                         dest = name.mid(1);
                 }
-                continue;
-            }
-            else if (name.startsWith(_arg)) {
+            }else if (name.startsWith(_arg)) {
                 if (arg.isEmpty()) {
                     if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg = name.mid(1).split("-").first();
@@ -462,9 +449,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                     else
                         arg =  name.mid(1);
                 }
-                continue;
-            }
-            else if (name.startsWith(_arg2)) {
+            }else if (name.startsWith(_arg2)) {
                 if (arg2.isEmpty()) {
                     if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg2 = name.mid(1).split("-").first();
@@ -473,9 +458,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                     else
                         arg2 =  name.mid(1);
                 }
-                continue;
-            }
-            else if (name.startsWith(_arg3)) {
+            }else if (name.startsWith(_arg3)) {
                 if (arg3.isEmpty()) {
                     if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg3 = name.mid(1).split("-").first();
@@ -484,35 +467,33 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                     else
                         arg3 =  name.mid(1);
                 }
-                continue;
-            }
-            if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
+            }else if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
                 QString f_name = name.split("-").first();
                 text.append(Sanguosha->translate(f_name));
-                new_new_mark.append(f_name).append("+");
+                new_mark.append(f_name).append("+");
             } else if (name.endsWith("_lun")) {
                 QString f_name = name.split("_").first();
                 text.append(Sanguosha->translate(f_name));
-                new_new_mark.append(f_name).append("+");
+                new_mark.append(f_name).append("+");
             } else {
                 text.append(Sanguosha->translate(name));
-                new_new_mark.append(name).append("+");
+                new_mark.append(name).append("+");
             }
         }
 
-        int mark_num = player->getMark(new_mark);
+        int mark_num = player->getMark(mark_name);
         if (mark_num > 1)
             text.append(QString("[%1]").arg(mark_num));
         button->setText(text);
 
-        if (new_new_mark.endsWith("+"))
-            new_new_mark.chop(1);
+        if (new_mark.endsWith("+"))
+            new_mark.chop(1);
 
-        QString translate = Sanguosha->translate(":&" + new_new_mark);
+        QString translate = Sanguosha->translate(":&" + new_mark);
         if (mark_name.endsWith("+#tuoyu")) {
             translate = Sanguosha->translate(":tuoyuarea");
             button->setToolTip(translate);
-        } else if (translate != ":&" + new_new_mark) {
+        } else if (translate != ":&" + new_mark) {
             if (!dest.isEmpty() && ClientInstance->getPlayerName(dest) != dest)
                 translate.replace("%dest", ClientInstance->getPlayerName(dest));
             if (!arg.isEmpty() && ClientInstance->getPlayerName(arg) != arg)
@@ -522,9 +503,9 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             if (!arg3.isEmpty() && ClientInstance->getPlayerName(arg3) != arg3)
                 translate.replace("%arg3", ClientInstance->getPlayerName(arg3));
             if (translate.contains("%src+1"))
-                translate.replace("%src+1", QString::number(player->getMark(new_mark) + 1));
+                translate.replace("%src+1", QString::number(player->getMark(mark_name) + 1));
             else
-                translate.replace("%src", QString::number(player->getMark(new_mark)));
+                translate.replace("%src", QString::number(player->getMark(mark_name)));
             button->setToolTip(translate);
         } else {
             if (!dest.isEmpty() && ClientInstance->getPlayerName(dest) != dest) {
@@ -532,6 +513,12 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                 translate.replace("%dest", ClientInstance->getPlayerName(dest));
                 button->setToolTip(translate);
             }
+        }
+    } else {
+        if (_m_privatePiles.contains(mark_name)) {
+            delete _m_privatePiles[mark_name];
+            _m_privatePiles[mark_name] = NULL;
+            _m_privatePiles.remove(mark_name);
         }
     }
 

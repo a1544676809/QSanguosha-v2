@@ -1891,7 +1891,7 @@
     <message>
         <location filename="../src/core/engine.cpp" line="325"/>
         <source>4 players(Boss)</source>
-        <translation>4 人局 [闯关模式]</translation>
+        <translation>4 人局 [驱鬼逐邪]</translation>
     </message>
     <message>
         <location filename="../src/core/engine.cpp" line="326"/>

@@ -42,14 +42,9 @@ function sgs.CreateTriggerSkill(spec)
 	end
 	if type(spec.priority)=="number" then
 		skill.priority = spec.priority
-	--[[elseif type(spec.priority)=="table" then
-		for triggerEvent,priority in pairs(spec.priority)do
-			skill:insertPriorityTable(triggerEvent,priority)
-		end
-	end]]
 	elseif type(spec.priority)=="table" then
 		if type(spec.events)=="table" then
-			for i = 1,#spec.events,1 do
+			for i = 1,#spec.events do
 				if i>#spec.priority then break end
 				skill:insertPriorityTable(spec.events[i],spec.priority[i])
 			end
@@ -57,7 +52,7 @@ function sgs.CreateTriggerSkill(spec)
 			skill:insertPriorityTable(spec.events,spec.priority[1])
 		end
 	end
-	if type(dynamic_frequency)=="function" then
+	if type(spec.dynamic_frequency)=="function" then
 		skill.dynamic_frequency = spec.dynamic_frequency
 	end
 	return skill
@@ -308,16 +303,13 @@ function sgs.CreateSkillCard(spec)
 	if type(spec.filter)=="function" then
 		function card:filter(...)
 			local result,vote = spec.filter(self,...)
-			if type(result)=="boolean" and type(vote)=="number" then
-				return result,vote
-			elseif type(result)=="boolean" and vote==nil then
-				if result then vote = 1 else vote = 0 end
-				return result,vote
-			elseif type(result)=="number" then
-				return result>0,result
-			else
-				return false,0
+			if type(result)=="number" then
+				vote = result
+				result = result>0
+			elseif type(vote)~="number" then
+				vote = result and 1 or 0
 			end
+			return result,vote
 		end
 	end
 	card.feasible = spec.feasible
@@ -361,16 +353,13 @@ function sgs.CreateBasicCard(spec)
 	if type(spec.filter)=="function" then
 		function card:filter(...)
 			local result,vote = spec.filter(self,...)
-			if type(result)=="boolean" and type(vote)=="number" then
-				return result,vote
-			elseif type(result)=="boolean" and vote==nil then
-				if result then vote = 1 else vote = 0 end
-				return result,vote
-			elseif type(result)=="number" then
-				return result>0,result
-			else
-				return false,0
+			if type(result)=="number" then
+				vote = result
+				result = result>0
+			elseif type(vote)~="number" then
+				vote = result and 1 or 0
 			end
+			return result,vote
 		end
 	end
 	card.feasible = spec.feasible
@@ -393,16 +382,25 @@ function isAvailable_AOE(self,player)
 end
 
 function onUse_AOE(self,room,card_use,tos)
-	card_use.to = sgs.SPlayerList()
 	local pt = {}
 	for _,to in sgs.qlist(tos or room:getOtherPlayers(card_use.from))do
 		local skill = room:isProhibited(card_use.from,to,self)
 		if skill
 		then
-			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
-			pt[skill:objectName()] = pt[skill:objectName()] or sgs.SPlayerList()
-			pt[skill:objectName()]:append(to)
-		else card_use.to:append(to) end
+			if skill:isVisible()
+			then
+				pt[skill:objectName()] = pt[skill:objectName()] or sgs.SPlayerList()
+				pt[skill:objectName()]:append(to)
+			else
+				skill = sgs.Sanguosha:getMainSkill(skill:objectName())
+				if skill:isVisible()
+				then
+					pt[skill:objectName()] = pt[skill:objectName()] or sgs.SPlayerList()
+					pt[skill:objectName()]:append(to)
+				end
+			end
+		elseif not card_use.to:contains(to)
+		then card_use.to:append(to) end
 	end
 	for skill,tos in pairs(pt)do
 		local log = sgs.LogMessage()
@@ -439,18 +437,27 @@ function isAvailable_GlobalEffect(self,player)
 end
 
 function onUse_GlobalEffect(self,room,card_use,tos)
-	card_use.to = sgs.SPlayerList()
-	local pto = {}
+	local pt = {}
 	for _,to in sgs.qlist(tos or room:getAllPlayers())do
 		local skill = room:isProhibited(card_use.from,to,self)
 		if skill
 		then
-			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
-			pto[skill:objectName()] = pto[skill:objectName()] or sgs.SPlayerList()
-			pto[skill:objectName()]:append(to)
-		else card_use.to:append(to) end
+			if skill:isVisible()
+			then
+				pt[skill:objectName()] = pt[skill:objectName()] or sgs.SPlayerList()
+				pt[skill:objectName()]:append(to)
+			else
+				skill = sgs.Sanguosha:getMainSkill(skill:objectName())
+				if skill:isVisible()
+				then
+					pt[skill:objectName()] = pt[skill:objectName()] or sgs.SPlayerList()
+					pt[skill:objectName()]:append(to)
+				end
+			end
+		elseif not card_use.to:contains(to)
+		then card_use.to:append(to) end
 	end
-	for skill,tos in pairs(pto)do
+	for skill,tos in pairs(pt)do
 		local log = sgs.LogMessage()
 		log.type = "#SkillAvoidFrom"
 		log.from = room:findPlayerBySkillName(skill)
@@ -506,7 +513,7 @@ end
 
 function use_DelayedTrick(self,room,source,targets)
 	if not room:CardInTable(self) then return end
-	local use = room:getTag("cardUseStruct"..self:toString()):toCardUse()
+	local use = room:getTag("UseDataHistory"..self:toString()):toCardUse()
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),self:getSkillName(),"")
 	reason.m_extraData:setValue(self:getRealCard())
 	for _,p in ipairs(targets)do
@@ -547,7 +554,11 @@ function onNullified_DelayedTrick_movable(self,source,tos)
 		local skill = room:isProhibited(source,to,self)
 		if skill
 		then
-			skill = sgs.Sanguosha:getMainSkill(skill:objectName())
+			if not skill:isVisible()
+			then
+				skill = sgs.Sanguosha:getMainSkill(skill:objectName())
+				if not skill:isVisible() then continue end
+			end
 			log.arg = skill:objectName()
 			log.arg2 = self:objectName()
 			log.type = "#SkillAvoidFrom"
@@ -670,16 +681,13 @@ function sgs.CreateTrickCard(spec)
 	if type(spec.filter)=="function" then
 		function card:filter(...)
 			local result,vote = spec.filter(self,...)
-			if type(result)=="boolean" and type(vote)=="number" then
-				return result,vote
-			elseif type(result)=="boolean" and vote==nil then
-				if result then vote = 1 else vote = 0 end
-				return result,vote
-			elseif type(result)=="number" then
-				return result>0,result
-			else
-				return false,0
+			if type(result)=="number" then
+				vote = result
+				result = result>0
+			elseif type(vote)~="number" then
+				vote = result and 1 or 0
 			end
+			return result,vote
 		end
 	end
 	
@@ -842,16 +850,13 @@ function sgs.CreateEquipCard(spec)
 	if type(spec.filter)=="function" then
 		function card:filter(...)
 			local result,vote = spec.filter(self,...)
-			if type(result)=="boolean" and type(vote)=="number" then
-				return result,vote
-			elseif type(result)=="boolean" and vote==nil then
-				if result then vote = 1 else vote = 0 end
-				return result,vote
-			elseif type(result)=="number" then
-				return result>0,result
-			else
-				return false,0
+			if type(result)=="number" then
+				vote = result
+				result = result>0
+			elseif type(vote)~="number" then
+				vote = result and 1 or 0
 			end
+			return result,vote
 		end
 	end
 	card.available = spec.available

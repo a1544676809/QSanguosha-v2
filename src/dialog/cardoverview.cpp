@@ -65,14 +65,15 @@ void CardOverview::loadFromAll()
     int n = Sanguosha->getCardCount();
     //ui->tableWidget->setRowCount(n);
 
-    QList<int> ava = Sanguosha->getRandomCards(true);
     QList<const Card *> list;
+    QList<int> ava = Sanguosha->getRandomCards(true);
     for (int i = 0; i < n; i++) {
-        if (!ava.isEmpty() && !ava.contains(i)) continue;
-        if (Sanguosha->getEngineCard(i)->objectName().startsWith("_zhizhe_")) continue;
-        list << Sanguosha->getEngineCard(i);
+		if(ava.isEmpty()||ava.contains(i)){
+			const Card *card = Sanguosha->getEngineCard(i);
+			if (card->objectName().startsWith("_zhizhe_")) continue;
+			list << card;
+		}
     }
-
     loadFromList(list);
 }
 
@@ -168,17 +169,14 @@ void CardOverview::on_tableWidget_itemSelectionChanged()
 
 void CardOverview::askCard()
 {
-    if (!ServerInfo.EnableCheat)
-        return;
-
+    if (!ServerInfo.EnableCheat) return;
     int row = ui->tableWidget->currentRow();
     if (row >= 0) {
         int card_id = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toInt();
-        if (!ClientInstance->getAvailableCards().contains(card_id)) {
+        if (ClientInstance->getAvailableCards().contains(card_id))
+			ClientInstance->requestCheatGetOneCard(card_id);
+        else
             QMessageBox::warning(this, tr("Warning"), tr("These packages don't contain this card"));
-            return;
-        }
-        ClientInstance->requestCheatGetOneCard(card_id);
     }
 }
 

@@ -1024,8 +1024,8 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
         CardUseStruct use = data.value<CardUseStruct>();
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-            if (TriggerSkill::triggerable(p) && use.from && use.from != p && use.card && use.to.contains(p))
-                room->askForUseSlashTo(p, player, QString("@fangong-slash:%1:%2").arg(p->objectName()).arg(player->objectName()), false);
+            if (use.from != p && use.card->getTypeId()>0 && use.to.contains(p))
+                room->askForUseSlashTo(p, player, QString("@fangong-slash:%1").arg(player->objectName()), false);
         }
         return false;
     }

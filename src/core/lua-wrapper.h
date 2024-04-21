@@ -71,9 +71,9 @@ class LuaScenarioRule : public ScenarioRule
 public:
     static const char *S_EXTRA_OPTION_RANDOM_ROLES;
     static const char *S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
-	
+
     LuaScenarioRule(Scenario *scenario);
-	
+
     inline void addEvent(TriggerEvent triggerEvent)
     {
         events << triggerEvent;
@@ -82,17 +82,17 @@ public:
     {
         this->global = global;
     }
-	
+
     bool triggerable(const ServerPlayer *target) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     inline void insertPriorityTable(TriggerEvent triggerEvent, int priority)
     {
         priority_table[triggerEvent] = priority;
     }
-	
+
     LuaFunction can_trigger;
     LuaFunction on_trigger;
-	
+
     int priority;
 protected:
     QMap<TriggerEvent, int> priority_table;
@@ -271,8 +271,8 @@ class LuaCardLimitSkill : public CardLimitSkill
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    virtual QString limitList(const Player *target) const;
-    virtual QString limitPattern(const Player *target) const;
+    QString limitList(const Player *target) const;
+    QString limitPattern(const Player *target) const;
     QString limitList(const Player *target, const Card *card) const;
     QString limitPattern(const Player *target, const Card *card) const;
 

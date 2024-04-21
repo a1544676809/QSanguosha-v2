@@ -231,12 +231,11 @@ void Settings::init()
         setValue("Banlist/Pairs", banlist);
     }
 
-    QStringList forbid_packages = value("ForbidPackages").toStringList();
+    /*QStringList forbid_packages = value("ForbidPackages").toStringList();
     if (forbid_packages.isEmpty()) {
         forbid_packages << "New3v3Card" << "New3v3_2013Card" << "New1v1Card" << "BossMode" << "JianGeDefense" << "test";
-
         setValue("ForbidPackages", forbid_packages);
-    }
+    }*/
 
     Config.BossGenerals = GetConfigFromLuaState(lua, "bossmode_default_boss").toStringList();
     Config.BossLevel = Config.BossGenerals.length();

@@ -1177,7 +1177,6 @@ void Client::askForDiscard(const QVariant &reqvar)
         || !JsonUtils::isBool(req[3]) || !JsonUtils::isString(req[4]) || !JsonUtils::isString(req[5]))
         return;
 
-
     discard_num = req[0].toInt();
     min_num = req[1].toInt();
     m_isDiscardActionRefusable = req[2].toBool();

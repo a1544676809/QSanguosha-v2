@@ -228,7 +228,7 @@ QPixmap QSanRoomSkin::getSkillButtonPixmap(QSanButton::ButtonState state,
     QString path = getButtonPixmapPath(S_SKIN_KEY_BUTTON_SKILL,
         QSanInvokeSkillButton::getSkillTypeString(type),
         state);
-    if (path.isNull())
+    if (path.isEmpty())
         return QPixmap(1, 1); // older Qt version cries for non-zero QPixmap...
     else {
         QString arg2;
@@ -247,7 +247,7 @@ QPixmap QSanRoomSkin::getButtonPixmap(const QString &groupName,
     QSanButton::ButtonState state) const
 {
     QString path = getButtonPixmapPath(groupName, buttonName, state);
-    if (path.isNull()) return QPixmap(1, 1); // older Qt version cries for non-zero QPixmap...
+    if (path.isEmpty()) return QPixmap(1, 1); // older Qt version cries for non-zero QPixmap...
     else return getPixmapFromFileName(path);
 }
 
@@ -304,12 +304,7 @@ QPixmap QSanRoomSkin::getCardJudgeIconPixmap(const QString &judgeName) const
 
 QPixmap QSanRoomSkin::getCardAvatarPixmap(const QString &generalName) const
 {
-    QString name = generalName;
-    if (ServerInfo.GameMode == "06_3v3" && name.startsWith("vs_"))
-        name = name.mid(3);
-    else if (ServerInfo.GameMode == "02_1v1" && name.startsWith("kof_"))
-        name = name.mid(4);
-    return getGeneralPixmap(name, S_GENERAL_ICON_SIZE_TINY);
+    return getGeneralPixmap(generalName, S_GENERAL_ICON_SIZE_TINY);
 }
 
 QPixmap QSanRoomSkin::getGeneralPixmap(const QString &generalName, GeneralIconSize size) const
@@ -334,7 +329,7 @@ QPixmap QSanRoomSkin::getGeneralPixmap(const QString &generalName, GeneralIconSi
 
 QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, const QString &category, int index) const
 {
-    QString fileName = QString(QSanRoomSkin::S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg(eventName);
+    QString fileName = QString(S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg(eventName);
 
     if (index < 1)
         fileName = getRandomAudioFileName(fileName);
@@ -347,7 +342,7 @@ QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, const Q
 			fileName = QString();
     }
 
-	if(fileName.isNull()){
+	if(fileName.isEmpty()){
 		const Skill *skill = Sanguosha->getSkill(eventName);
 		if (skill){
 			QStringList fileNames = skill->getSources();
@@ -360,9 +355,8 @@ QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, const Q
 				}
 			}
 		}
-		if(fileName.isNull())
-			fileName = _m_audioConfig[QString(S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category)
-			.arg("default").toLatin1().constData()].toString().arg(eventName);
+		if(fileName.isEmpty())
+			fileName = _m_audioConfig[QString(S_SKIN_KEY_PLAYER_AUDIO_EFFECT).arg(category).arg("default")].toString().arg(eventName);
 	}
     return fileName;
 }
@@ -468,7 +462,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
     bool success = true;
     QString errorMsg;
 
-    if (!layoutConfigName.isNull()) {
+    if (!layoutConfigName.isEmpty()) {
         JsonDocument layoutDoc = JsonDocument::fromFilePath(layoutConfigName);
         if (!layoutDoc.isValid() || !layoutDoc.isObject()) {
             errorMsg = QString("Error when reading layout config file \"%1\": \n%2")
@@ -479,7 +473,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         success = _loadLayoutConfig(layoutDoc.toVariant());
     }
 
-    if (!imageConfigName.isNull()) {
+    if (!imageConfigName.isEmpty()) {
         JsonDocument imageDoc = JsonDocument::fromFilePath(imageConfigName);
         if (!imageDoc.isValid() || !imageDoc.isObject()) {
             errorMsg = QString("Error when reading image config file \"%1\": \n%2")
@@ -490,7 +484,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         success = _loadImageConfig(imageDoc.toVariant());
     }
 
-    if (!audioConfigName.isNull()) {
+    if (!audioConfigName.isEmpty()) {
         JsonDocument audioDoc = JsonDocument::fromFilePath(audioConfigName);
         if (!audioDoc.isValid() || !audioDoc.isObject()) {
             errorMsg = QString("Error when reading audio config file \"%1\": \n%2")
@@ -501,7 +495,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         _m_audioConfig = audioDoc.object();
     }
 
-    if (!animationConfigName.isNull()) {
+    if (!animationConfigName.isEmpty()) {
         JsonDocument animDoc = JsonDocument::fromFilePath(animationConfigName);
         if (!animDoc.isValid() || !animDoc.isObject()) {
             errorMsg = QString("Error when reading animation config file \"%1\": \n%2")
@@ -517,23 +511,16 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
 
 QStringList IQSanComponentSkin::getAudioFileNames(const QString &key) const
 {
+	QStringList audios;
     const QVariant &result = _m_audioConfig[key];
-    if (result.isNull())
-        return QStringList();
-    else if (JsonUtils::isString(result))
-        return QStringList(result.toString());
-    else if (result.canConvert<JsonArray>()) {
-        QStringList audios;
-        tryParse(result, audios);
-        return audios;
-    }
-    return QStringList();
+	if (result.canConvert<JsonArray>()) tryParse(result, audios);
+    else if (JsonUtils::isString(result)) return QStringList(result.toString());
+    return audios;
 }
 
 QStringList IQSanComponentSkin::getAnimationFileNames() const
 {
     QStringList animations;
-
     const QVariant &result = _m_animationConfig[QSanRoomSkin::S_SKIN_KEY_ANIMATIONS];
     tryParse(result, animations);
     return animations;
@@ -591,20 +578,19 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
     // 1. if no arg, then just use key to find fileName.
     // 2. try key.arg(arg), if exists, then return the pixmap
     // 3. try key.arg(default), get fileName, and try fileName.arg(arg)
-    QString totalKey;
-    QString groupKey;
-    QString fileName;
+    QString totalKey, groupKey, fileName;
+    bool clipping = false, scaled = false;
     QRect clipRegion;
     QSize scaleRegion;
-    bool clipping = false;
-    bool scaled = false;
 
     // case 1 and 2
-    if (arg.isNull()) totalKey = key; else totalKey = key.arg(arg);
-    if (isImageKeyDefined(totalKey)) { // read from config file
+    if (arg.isEmpty()) totalKey = key;
+	else totalKey = key.arg(arg);
+
+    if (isImageKeyDefined(totalKey)) // read from config file
         fileName = _readImageConfig(totalKey, clipRegion, clipping, scaleRegion, scaled);
-    } else { // case 3: use default
-        Q_ASSERT(!arg.isNull());
+    else if(!arg.isEmpty()){ // case 3: use default
+        //Q_ASSERT(!arg.isEmpty());
         groupKey = key.arg(S_SKIN_KEY_DEFAULT);
         QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
         fileName = fileNameToResolve.arg(arg);
@@ -617,27 +603,26 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
 
     // Hero skin?
     //QString general_name = fileName.split("/").last().split(".").first();
-    if (Sanguosha->getGeneral(arg)) {
+    if (!arg.isEmpty()&&Sanguosha->getGeneral(arg)) {
         int skin_index = Config.value("HeroSkin/"+arg, 0).toInt();
         if (skin_index > 0) {
             fileName.replace("image/", "image/heroskin/");
             fileName.replace(arg, QString("%1_%2").arg(arg).arg(skin_index));
-        }else if(!QFile::exists("image/generals/card/"+arg+".jpg"))
-			fileName.replace(arg, "no_generals");
+        }/*else if(!QFile::exists("image/generals/card/"+arg+".jpg"))
+			fileName.replace(arg, "no_generals");*/
     }
 
     QPixmap pixmap = getPixmapFromFileName(fileName, cache);
     if (clipping) {
-        QRect actualClip = clipRegion;
-        if (actualClip.right() > pixmap.width())
-            actualClip.setRight(pixmap.width());
-        if (actualClip.bottom() > pixmap.height())
-            actualClip.setBottom(pixmap.height());
+        if (clipRegion.right() > pixmap.width())
+            clipRegion.setRight(pixmap.width());
+        if (clipRegion.bottom() > pixmap.height())
+            clipRegion.setBottom(pixmap.height());
 
         QPixmap clipped = QPixmap(clipRegion.size());
         clipped.fill(Qt::transparent);
         QPainter painter(&clipped);
-        painter.drawPixmap(0, 0, pixmap.copy(actualClip));
+        painter.drawPixmap(0, 0, pixmap.copy(clipRegion));
 
         if (scaled)
             clipped = clipped.scaled(scaleRegion, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
@@ -658,16 +643,15 @@ QPixmap IQSanComponentSkin::getPixmapFromFileName(const QString &fileName, bool 
     } else {
         QPixmap pixmap;
         bool success = true;
-        if (!cache) {
-            success = pixmap.load(fileName);
-        } else {
+        if (cache) {
             if (!QPixmapCache::find(fileName, &pixmap)) {
                 if (pixmap.load(fileName))
                     QPixmapCache::insert(fileName, pixmap);
                 else
                     success = false;
             }
-        }
+        } else
+            success = pixmap.load(fileName);
         if (!success) return QPixmap(1, 1); // make Qt happy
         else return pixmap;
     }

@@ -621,6 +621,7 @@ public:
     {
         events << Damage << EventPhaseChanging;
         view_as_skill = new FuhunViewAsSkill;
+		waked_skills = "wusheng,paoxiao";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1092,7 +1093,7 @@ public:
             room->askForUseCard(chengpu, "@@chunlao", "@chunlao", -1, Card::MethodNone);
         }
         return false;
-    }
+    }/*
 
     int getEffectIndex(const ServerPlayer *player, const Card *card) const
     {
@@ -1103,7 +1104,7 @@ public:
                 return 2;
         } else
             return 1;
-    }
+    }*/
 };
 
 class OLZishou : public TriggerSkill
@@ -1183,6 +1184,7 @@ public:
     NosFuhun() : TriggerSkill("nosfuhun")
     {
         events << EventPhaseStart << EventPhaseChanging;
+		waked_skills = "wusheng,paoxiao";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1196,12 +1198,10 @@ public:
             if (shuangying->askForSkillInvoke(this)) {
                 int card1 = room->drawCard();
                 int card2 = room->drawCard();
-                QList<int> ids;
-                ids << card1 << card2;
+                CardsMoveStruct move;
+                move.card_ids << card1 << card2;
                 bool diff = (Sanguosha->getCard(card1)->getColor() != Sanguosha->getCard(card2)->getColor());
 
-                CardsMoveStruct move;
-                move.card_ids = ids;
                 move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, shuangying->objectName(), "fuhun", QString());
                 move.to_place = Player::PlaceTable;
                 room->moveCardsAtomic(move, true);
@@ -1215,9 +1215,8 @@ public:
                     room->handleAcquireDetachSkills(shuangying, "wusheng|paoxiao");
                     room->broadcastSkillInvoke(objectName(), qrand() % 2 + 1);
                     shuangying->setFlags(objectName());
-                } else {
+                } else
                     room->broadcastSkillInvoke(objectName(), 3);
-                }
 
                 return true;
             }
@@ -1570,8 +1569,7 @@ void OlAnxuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
     room->setPlayerFlag(playerB, "olanxu_target"); // For AI
     const Card *card = room->askForExchange(playerA, "olanxu", 1, 1, false, QString("@olanxu:%1:%2").arg(source->objectName()).arg(playerB->objectName()));
     room->setPlayerFlag(playerB, "-olanxu_target"); // For AI
-    if (!card)
-        card = playerA->getRandomHandCard();
+    if (!card) card = playerA->getRandomHandCard();
 
     room->obtainCard(playerB, card);
 
@@ -1743,9 +1741,9 @@ YJCM2012Package::YJCM2012Package()
     bulianshi->addSkill(new Anxu);
     bulianshi->addSkill(new Zhuiyi);
 
-    General *mobile_bulianshi = new General(this, "mobile_bulianshi", "wu", 3, false);
-    mobile_bulianshi->addSkill(new OlAnxu);
-    mobile_bulianshi->addSkill("zhuiyi");
+    General *ol_bulianshi = new General(this, "ol_bulianshi", "wu", 3, false);
+    ol_bulianshi->addSkill(new OlAnxu);
+    ol_bulianshi->addSkill("zhuiyi");
     addMetaObject<OlAnxuCard>();
 
     General *caozhang = new General(this, "caozhang", "wei"); // YJ 102

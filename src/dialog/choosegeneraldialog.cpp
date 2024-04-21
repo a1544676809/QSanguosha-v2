@@ -68,9 +68,9 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
     bool no_icon = false;
     QSize icon_size;
     QSanRoomSkin::GeneralIconSize icon_type = QSanRoomSkin::S_GENERAL_ICON_SIZE_CARD;
-    if (tooManyManyGenerals) {
+    if (tooManyManyGenerals)
         no_icon = true;
-    } else {
+    else {
         if (tooManyGenerals) {
             icon_type = QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE;
             icon_size = G_COMMON_LAYOUT.m_chooseGeneralBoxDenseIconSize;

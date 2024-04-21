@@ -266,47 +266,38 @@ bool CardUseStruct::isValid(const QString &pattern) const
 
 bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
 {
-    JsonArray use = usage.value<JsonArray>();
-    if (use.size() < 2 || !JsonUtils::isString(use[0]) || !use[1].canConvert<JsonArray>())
-        return false;
-
-    card = Card::Parse(use[0].toString());
-
-    foreach(const QVariant &target, use[1].value<JsonArray>()) {
-        if (!JsonUtils::isString(target)) continue;
-        to << room->findChild<ServerPlayer *>(target.toString());
-    }
-    return true;
+	if(usage.canConvert<JsonArray>()){
+		JsonArray use = usage.value<JsonArray>();
+		if (use.length()>1&&JsonUtils::isString(use[0])&&use[1].canConvert<JsonArray>()){
+			card = Card::Parse(use[0].toString());
+			foreach(const QVariant &target, use[1].value<JsonArray>()) {
+				if (JsonUtils::isString(target))
+					to << room->findChild<ServerPlayer *>(target.toString());
+			}
+			return true;
+		}
+	}
+	return false;
 }
 
 void CardUseStruct::parse(const QString &str, Room *room)
 {
     QStringList words = str.split("->", QString::KeepEmptyParts);
-    Q_ASSERT(words.length() > 0);
-
-    card = Card::Parse(words.at(0));
-
-    if (words.length() > 1 && words.at(1).contains("sgs")){
-        foreach(const QString &target_name, words.at(1).split("+"))
-            to << room->findChild<ServerPlayer *>(target_name);
+	if(words.length()>0){
+		card = Card::Parse(words.at(0));
+		if (words.length()>1&&words.at(1).contains("sgs")){
+			foreach(const QString &target_name, words.at(1).split("+"))
+				to << room->findChild<ServerPlayer *>(target_name);
+		}
 	}
 }
 
 void CardUseStruct::clientReply()
 {
     if (from){
-		const QVariant &client = from->tag["AiResult"];
-		if(client.canConvert<JsonArray>())
-			tryParse(client, from->getRoom());
-		else
-			parse(client.toString(), from->getRoom());
-        /*if (from->getAI()){
-			QString answer = from->getRoom()->getTag("AiResult").toString();
-			parse(answer, from->getRoom());
-		}else{
-			const QVariant &clientReply = from->getClientReply();
-			if (!clientReply.isNull()) tryParse(clientReply, from->getRoom());
-		}*/
+		const QVariant &client = from->getRoom()->getTag("AiResult");
+		if(client.canConvert<JsonArray>()) tryParse(client, from->getRoom());
+		else parse(client.toString(), from->getRoom());
 	}
 }
 
@@ -685,7 +676,7 @@ const QList<EventTriplet> *RoomThread::getEventStack() const
     return &event_stack;
 }
 
-static bool CompareByPriority(const TriggerSkill *a, const TriggerSkill *b)
+static bool CompareByPriority(TriggerSkill *a, TriggerSkill *b)
 {
     int va = a->getDynamicPriority(), vb = b->getDynamicPriority();
 	if (va != vb) return va > vb;
@@ -704,25 +695,23 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
     event_stack.push_back(triplet);
 
     bool broken = false;
-
+	QList<TriggerSkill *> triggered, &skills = skill_table[triggerEvent];
+	QList<ServerPlayer *> players = room->getAllPlayers(true);
+	foreach (TriggerSkill *skill, skills) {
+		int len = players.length(), priority = skill->getPriority(triggerEvent);
+		foreach (ServerPlayer *p, players) {
+			if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
+				priority += len/100;
+				break;
+			}
+			len--;
+		}
+		//TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(skill);
+		skill->setDynamicPriority(priority);
+	}
+	qStableSort(skills.begin(), skills.end(), CompareByPriority);
     try {
-        QList<const TriggerSkill *> triggered, &skills = skill_table[triggerEvent];
-		QList<ServerPlayer *> players = room->getAllPlayers(true);
-        foreach (const TriggerSkill *skill, skills) {
-            double priority = skill->getPriority(triggerEvent);
-            int len = players.length();
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
-                    priority += (double)len / 100;
-                    break;
-                }
-                len--;
-            }
-            TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(skill);
-            mutable_skill->setDynamicPriority(priority);
-        }
-        qStableSort(skills.begin(), skills.end(), CompareByPriority);
-        for (int i = 0; i < skills.size(); i++) {
+        for (int i = 0; i < skills.length(); i++) {
 			if (triggered.contains(skills[i])) continue;
 			if (skills[i]->triggerable(target, room, triggerEvent)) {
 				triggered.append(skills[i]);
@@ -733,8 +722,8 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				if (broken) break;
 				i = 0;
             }
-        }/*
-		QList<int> prioritys;
+        }
+		/*QList<int> prioritys;
         foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
 			int p = skill->getPriority(triggerEvent);
 			if(prioritys.contains(p)) continue;
@@ -742,7 +731,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		}
         QList<const TriggerSkill *> triggered;
         qStableSort(prioritys.begin(), prioritys.end(), CompareByInt);
-        for (int i = 0; i < prioritys.size(); i++) {
+        for (int i = 0; i < prioritys.length(); i++) {
 			foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
 				if (triggered.contains(skill)||skill->getPriority(triggerEvent)<prioritys[i]) continue;
 				if (skill->triggerable(target, room, triggerEvent)) {
@@ -779,9 +768,10 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 {
     if (!skill || skillSet.contains(skill)) return;
 	//QList<ServerPlayer *> players = room->getAllPlayers(true);
+	TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(skill);
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
-		if (skill_table[triggerEvent].contains(skill)) break;
-        skill_table[triggerEvent] << skill;/*
+		if (skill_table[triggerEvent].contains(mutable_skill)) break;
+        skill_table[triggerEvent] << mutable_skill;/*
         foreach (const TriggerSkill *askill, table) {
             double priority = askill->getPriority(triggerEvent);
             int len = players.length();

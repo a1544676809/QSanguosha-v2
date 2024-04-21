@@ -21,8 +21,8 @@
 "generalCircleImage-0": "image/fullskin/compact/circle-compactphoto.png",
 "generalCircleMask-0": "deprecated",
 
-"playerGeneralIcon-anjiang-4": ["image/fullskin/generals/full/anjiang.png", [63, 0, 124, 291], [64, 150]],
-"playerGeneralIcon-anjiang-6": ["image/fullskin/generals/full/anjiang.png", [63, 0, 250, 291], [129, 150]],
+"playerGeneralIcon-anjiang-4": ["image/fullskin/generals/full/anjiang.jpg", [63, 0, 124, 291], [64, 150]],
+"playerGeneralIcon-anjiang-6": ["image/fullskin/generals/full/anjiang.jpg", [63, 0, 250, 291], [129, 150]],
 
 "playerGeneralIcon-yanliangwenchou-4": ["image/fullskin/generals/fulldual/yanliangwenchou.png", [0, 0, 124, 291], [64, 150]],
 "playerGeneralIcon-yanliangwenchou-6": ["image/fullskin/generals/fulldual/yanliangwenchou.png", [0, 0, 250, 291], [129, 150]],

@@ -87,7 +87,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
 		while (player->isAlive()&&continuing<9) {
             CardUseStruct card_use;
             room->activate(player, card_use);
-            if (card_use.card)
+            if (card_use.card!=NULL)
 				if (room->useCard(card_use, true)) continuing = 0;
 				else continuing++;//防止无限询问
             else break;
@@ -121,6 +121,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     switch (triggerEvent) {
     case GameReady: {// Handle global events
+		if(player) break;
 		ServerPlayer *lord = room->getLord();
 		if (room->getMode() == "04_boss") {
 			int difficulty = Config.value("BossModeDifficulty", 0).toInt();
@@ -251,7 +252,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case TurnStart: {
-        //player = room->getCurrent();
         if (room->getTag("FirstRound").toBool()) {
             room->setTag("FirstRound", false);
             room->setPlayerFlag(player, "Global_FirstRound");
@@ -265,37 +265,37 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		room->sendLog(log);
         room->addPlayerMark(player, "Global_TurnCount");
         room->setPlayerMark(player, "damage_point_round", 0);
-        if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()){
+        if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool())
             room->addPlayerMark(player, "@extra_turn");
-		} else if (player == room->getAlivePlayers().first()) {
+		else if (player == room->getAlivePlayers().first()) {
 			QVariant rsdata = room->getTag("TurnLengthCount");
-			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
+			if(player->getMark("TurnLengthCount")<=rsdata.toInt()){
 				rsdata = rsdata.toInt()+1;
 				room->setTag("TurnLengthCount", rsdata);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
 				foreach(ServerPlayer *p, room->getAllPlayers()){
 					room->getThread()->trigger(RoundStart, room, p, rsdata);
-					p->addMark("TurnLengthCount");
+					p->setMark("TurnLengthCount",rsdata.toInt());
 				}
 			}
-        }
-        if (room->getMode() == "04_boss" && player->isLord()) {
-            int turn = player->getMark("Global_TurnCount");
-            if (turn == 1)
-                room->doLightbox("BossLevelA\\ 1 \\BossLevelB", 2000, 100);
-            LogMessage log2;
-            log2.type = "#BossTurnCount";
-            log2.from = player;
-            log2.arg = QString::number(turn);
-            room->sendLog(log2);
-            if (room->getTag("BossModeLevel").toInt() < Config.BossLevel && turn > Config.value("BossModeTurnLimit", 70).toInt())
-                room->gameOver("lord");
+			if (room->getMode() == "04_boss" && player->isLord()) {
+				int rs = rsdata.toInt(), level = room->getTag("BossModeLevel").toInt();
+				if (level+rs == 1) room->doLightbox("BossLevelA\\ 1 \\BossLevelB", 2000, 100);
+				room->addPlayerMark(player, "BossTurnCount");
+				rs = player->getMark("BossTurnCount");
+				LogMessage log2;
+				log2.type = "#BossTurnCount";
+				log2.from = player;
+				log2.arg = QString::number(rs);
+				room->sendLog(log2);
+				if (level < Config.BossLevel && rs > Config.value("BossModeTurnLimit", 70).toInt())
+					room->gameOver("lord");
+			}
         }
         if (player->faceUp()) {
             room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
 			QVariant rsdata = room->getTag("TurnLengthCount");
             room->getThread()->trigger(TurnStarted, room, player, rsdata);
-			room->setPlayerFlag(player,"CurrentPlayer");
             player->play();
         } else
             player->turnOver();
@@ -473,6 +473,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->doNotify(card_use.from, QSanProtocol::S_COMMAND_ENABLE_SURRENDER, QVariant(true));
             }
 			QString cardName = card_use.card->objectName();
+			
             if (card_use.card->hasFlag("JINGYIN"))
                 card_use.card->setFlags("-JINGYIN");
             else if (card_use.card->hasFlag("YUANBEN")) {
@@ -480,14 +481,26 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 card_use.from->broadcastSkillInvoke(cardName);
             } else
                 card_use.from->broadcastSkillInvoke(card_use.card);
-            if (card_use.m_isOwnerUse && card_use.from->hasSkill(card_use.card->getSkillName()))
-                room->notifySkillInvoked(card_use.from, card_use.card->getSkillName());
+			
             if (card_use.card->hasFlag("RemoveFromHistory")) {
                 room->setCardFlag(card_use.card, "-RemoveFromHistory");
                 card_use.m_addHistory = false;
                 data.setValue(card_use);
             }
-			if (player->hasFlag("CurrentPlayer")&&card_use.card->getSkillName()!="suijiyingbian"
+			if(cardName=="slash"){
+				if(card_use.card->isRed()) cardName = "slash_red";
+				else if(card_use.card->isBlack()) cardName = "slash_black";
+			}
+			if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
+				room->setEmotion(player, cardName);
+			else if(cardName.contains("slash"))
+				room->setEmotion(player, "slash");
+			
+			QString cardSkill = card_use.card->getSkillName(false);
+            if (!cardSkill.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardSkill,true))
+                room->notifySkillInvoked(card_use.from, cardSkill);
+			
+			if (player->hasFlag("CurrentPlayer")&&cardSkill!="suijiyingbian"
 				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
 				foreach (const Card *c, player->getHandcards()) {
 					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
@@ -500,14 +513,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 				player->tag["Suijiyingbian"] = cardName;
 			}
-			if(cardName=="slash"){
-				if(card_use.card->isRed()) cardName = "slash_red";
-				else if(card_use.card->isBlack()) cardName = "slash_black";
-			}
-			if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
-				room->setEmotion(player, cardName);
-			else if(cardName.contains("slash"))
-				room->setEmotion(player, "slash");
         }
         break;
     }
@@ -641,8 +646,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 card_use = data.value<CardUseStruct>();
 				for (int i=0;i<aps.length();i++){
                     ServerPlayer *to = aps.at(i);
-					if (card_use.to.contains(to)) {
-                        if(triggers.contains(to)) continue;
+					if (card_use.to.contains(to)&&!triggers.contains(to)) {
 						thread->trigger(TargetConfirming, room, to, data);
 						card_use = data.value<CardUseStruct>();
 						triggers << to;
@@ -650,26 +654,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     }
 				}
             }
-            try {
-                if (card_use.to.length()>0) {
-					if (card_use.card->isKindOf("Slash")) {
-						QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
-						for (int i=jink_list.size();i<card_use.to.length();i++) jink_list << 1;
-						card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
-					}
-					data.setValue(card_use);
-                    thread->trigger(TargetSpecified, room, card_use.from, data);
-                    foreach(ServerPlayer *p, room->getAllPlayers())
-                        thread->trigger(TargetConfirmed, room, p, data);
-					card_use = data.value<CardUseStruct>();
-                }
-                room->setTag("cardUseStruct"+card_use.card->toString(),data);
-                card_use.card->use(room, card_use.from, card_use.to);
-            }catch (TriggerEvent triggerEvent) {
-                if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-                    card_use.from->tag.remove("Jink_" + card_use.card->toString());
-                throw triggerEvent;
-            }
+			if (card_use.to.length()>0) {
+				if (card_use.card->isKindOf("Slash")) {
+					QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
+					for (int i=jink_list.length();i<card_use.to.length();i++) jink_list << 1;
+					card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
+				}
+				data.setValue(card_use);
+				thread->trigger(TargetSpecified, room, card_use.from, data);
+				foreach(ServerPlayer *p, room->getAllPlayers())
+					thread->trigger(TargetConfirmed, room, p, data);
+				card_use = data.value<CardUseStruct>();
+			}
+			room->setTag("UseDataHistory"+card_use.card->toString(),data);
+			card_use.card->use(room, card_use.from, card_use.to);
         }
         break;
     }
@@ -755,16 +753,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         CardUseStruct use = data.value<CardUseStruct>();
         room->clearCardFlag(use.card);
 
-        if (use.from) {
-            QStringList users = room->getTag("CurrentCardUsers_" + use.card->toString()).toStringList();
-            if (!users.isEmpty()) users.removeOne(users.last());
-            room->setTag("CurrentCardUsers_" + use.card->toString(), users);
-        }
         if (use.card->isKindOf("TrickCard") && use.to.length()>1) {
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
-        }else if (use.card->isKindOf("Slash"))
-            use.from->tag.remove("Jink_" + use.card->toString());
+        }
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             foreach (QString flag, p->getFlagList()) {
                 if (flag.startsWith("Global_") && flag.endsWith("Failed"))
@@ -2003,8 +1995,9 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             room->setPlayerFlag(player, "Global_FirstRound");
             foreach(ServerPlayer *p, room->getAllPlayers())
                 room->getThread()->trigger(GameStart, room, p);
+			foreach (int id, room->getDrawPile())
+				Sanguosha->getCard(id)->setFlags("-visible");
         }
-
         if (player->isDead()) {
             JsonArray arg;
             arg << QSanProtocol::S_GAME_EVENT_PLAYER_REFORM << player->objectName();
@@ -2030,64 +2023,14 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             if (player->getHp() + player->getHandcardNum() >= 6) {
                 log.type = "#ReformingRevive";
                 room->sendLog(log);
-
                 room->revivePlayer(player);
             }
-        } else {
-            LogMessage log;
-            log.type = "$AppendSeparator";
-            room->sendLog(log);
-            room->addPlayerMark(player, "Global_TurnCount");
-            if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool())
-                room->addPlayerMark(player, "@extra_turn");
-            else {
-                if ((room->getLord() && player == room->getLord()) || (!room->getLord() && player == room->getAlivePlayers().first())) {
-                    int n = room->getTag("TurnLengthCount").toInt();
-                    QVariant rsdata = n;
-                    if (n > 0) {
-                        foreach(ServerPlayer *p, room->getAllPlayers())
-                            room->getThread()->trigger(RoundEnd, room, p, rsdata);
-                    }
-                    room->setTag("TurnLengthCount", n + 1);
-                    rsdata = n + 1;
-                    room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, QVariant());
-                    foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                        foreach (QString mark, p->getMarkNames()) {
-                            if (mark.endsWith("_lun"))
-                                room->setPlayerMark(p, mark, 0);
-                        }
-
-                        foreach (int id, p->handCards() + p->getEquipsId()) {
-                            const Card *c = Sanguosha->getCard(id);
-                            foreach (const QString &tip, c->getTips(false)) {
-                                if (tip.endsWith("_lun"))
-                                    room->setCardTip(id, "-" + tip);
-                            }
-                        }
-                    }
-                    foreach(ServerPlayer *p, room->getAllPlayers())
-                        room->getThread()->trigger(RoundStart, room, p, rsdata);
-                }
-            }
-
-            if (player->faceUp()) {
-                room->addPlayerMark(player, "Global_TurnCount2");  //这个标记是真正进行的回合数，被翻面了不增加
-                QVariant rsdata = room->getTag("TurnLengthCount");
-                room->getThread()->trigger(TurnStarted, room, player, rsdata);
-				room->setPlayerFlag(player,"CurrentPlayer");
-                player->play();
-            } else {
-                room->removeTag("Global_ExtraTurn" + player->objectName());
-                room->removePlayerMark(player, "@extra_turn");
-                player->turnOver();
-            }
-        }
-        return false;
+			return false;
+		}
     }
     default:
         break;
     }
-
     return GameRule::trigger(triggerEvent, room, player, data);
 }
 

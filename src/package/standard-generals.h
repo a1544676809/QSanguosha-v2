@@ -256,7 +256,6 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     const Card *validate(CardUseStruct &cardUse) const;
-    void onUse(Room *room, CardUseStruct &use) const;
     void onEffect(CardEffectStruct &effect) const;
 };
 

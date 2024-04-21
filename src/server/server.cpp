@@ -85,9 +85,6 @@ QWidget *ServerDialog::createPackageTab()
     extension_group = new QButtonGroup;
     extension_group->setExclusive(false);
 
-    QStringList extensions = Sanguosha->getExtensions();
-    QSet<QString> ban_packages = Config.BanPackages.toSet();
-
     QGroupBox *box1 = new QGroupBox(tr("General package"));
     QGroupBox *box2 = new QGroupBox(tr("Card package"));
 
@@ -116,16 +113,17 @@ QWidget *ServerDialog::createPackageTab()
     layout2->addWidget(select_reverse_cards_button, 0, 3);
     connect(select_reverse_cards_button, &QPushButton::clicked, this, &ServerDialog::selectReverseCards);
 
-    foreach (QString extension, extensions) {
+    QSet<QString> ban_packages = Config.BanPackages.toSet();
+    foreach (QString extension, Sanguosha->getExtensions()) {
         const Package *package = Sanguosha->findChild<const Package *>(extension);
         if (package == NULL) continue;
 
-        bool forbid_package = Config.value("ForbidPackages").toStringList().contains(extension);
+        //bool forbid_package = Config.value("ForbidPackages").toStringList().contains(extension);
         QCheckBox *checkbox = new QCheckBox;
         checkbox->setObjectName(extension);
         checkbox->setText(Sanguosha->translate(extension));
-        checkbox->setChecked(!ban_packages.contains(extension) && !forbid_package);
-        checkbox->setEnabled(!forbid_package);
+        checkbox->setChecked(!ban_packages.contains(extension) && !package->isForbid());
+        checkbox->setEnabled(!package->isForbid());
 
         switch (package->getType()) {
         case Package::GeneralPack: {
@@ -884,17 +882,14 @@ QGroupBox *ServerDialog::createGameModeBox()
         if (itor.key() == "02_1v1") {
             QGroupBox *box = create1v1Box();
             connect(button, SIGNAL(toggled(bool)), box, SLOT(setEnabled(bool)));
-
             item_list << button << box;
         } else if (itor.key() == "06_3v3") {
             QGroupBox *box = create3v3Box();
             connect(button, SIGNAL(toggled(bool)), box, SLOT(setEnabled(bool)));
-
             item_list << button << box;
         } else if (itor.key() == "06_XMode") {
             QGroupBox *box = createXModeBox();
             connect(button, SIGNAL(toggled(bool)), box, SLOT(setEnabled(bool)));
-
             item_list << button << box;
         } else if (itor.key() == "04_boss") {
             boss_mode_button = new QPushButton("自定义驱鬼逐邪");//tr("Custom Boss Mode")
@@ -918,7 +913,6 @@ QGroupBox *ServerDialog::createGameModeBox()
 				button0 = button;
 			}*/
         }
-
         if (itor.key() == Config.GameMode) {
             button->setChecked(true);
             if (Config.GameMode == "04_boss")
@@ -955,8 +949,7 @@ QGroupBox *ServerDialog::createGameModeBox()
     mode_group->addButton(mini_scenes);
 
     mini_scene_ComboBox = new QComboBox;
-    int index = -1;
-    int stage = qMin(Sanguosha->getMiniSceneCounts(), Config.value("MiniSceneStage", 1).toInt());
+    int index = -1, stage = qMin(Sanguosha->getMiniSceneCounts(), Config.value("MiniSceneStage", 1).toInt());
 
     for (int i = 1; i <= stage; i++) {
         QString name = QString(MiniScene::S_KEY_MINISCENE).arg(QString::number(i));
@@ -1658,9 +1651,8 @@ void Server::checkUpnpAndListServer()
         connect(upnpPortMapping,SIGNAL(finished()),this,SLOT(upnpFinished()));
         upnpPortMapping->addPortMapping(Config.ServerPort,Config.ServerPort,"Sanguosha",true);
         QTimer::singleShot(10000,this,SLOT(upnpTimeout()));
-    } else if(listServer) {
+    } else if(listServer)
         addToListServer();
-    }
 }
 
 void Server::upnpFinished()

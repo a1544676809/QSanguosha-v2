@@ -175,18 +175,14 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			}
         }
     }
+	use.from->tag.remove("Jink_" + use.card->toString());
     BasicCard::onUse(room, use);
 }
 
 void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    if (source) {
-        QStringList users = room->getTag("CurrentCardUsers_" + toString()).toStringList();
-        users << source->objectName();
-        room->setTag("CurrentCardUsers_" + toString(), users);
-    }
 	int i = 0;
-    CardUseStruct cardUse = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+    CardUseStruct cardUse = room->getTag("UseDataHistory"+toString()).value<CardUseStruct>();
 	QVariantList jink_list = source->tag["Jink_"+toString()].toList();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
@@ -1405,13 +1401,12 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
         if (!p->getTreasure() && p->hasTreasureArea())
             targets << p;
     }
-    if (targets.isEmpty()) return;
+	const Card *treasure = source->getTreasure();
+    if (treasure==NULL||targets.isEmpty()) return;
     ServerPlayer *target = room->askForPlayerChosen(source, targets, "wooden_ox", "@wooden_ox-move", true);
     if (target) {
-        const Card *treasure = source->getTreasure();
-        if (treasure)
-            room->moveCardTo(treasure, source, target, Player::PlaceEquip,
-            CardMoveReason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), "wooden_ox", ""));
+		room->moveCardTo(treasure, source, target, Player::PlaceEquip,
+		CardMoveReason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), "wooden_ox", ""));
     }
 }
 
@@ -1447,8 +1442,7 @@ public:
     }
     int getPriority(TriggerEvent triggerEvent) const
     {
-        if (triggerEvent == BeforeCardsMove)
-            return 0;
+        if (triggerEvent == BeforeCardsMove) return 0;
         return TriggerSkill::getPriority(triggerEvent);
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1470,7 +1464,7 @@ public:
 			if (move.from==player&&player->hasTreasure("wooden_ox")&&move.from_pile_names.contains("wooden_ox")
 				&& (move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE||(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)){
 				int count = 0;
-				for (int i = 0; i < move.card_ids.size(); i++)
+				for (int i = 0; i < move.card_ids.length(); i++)
 					if (move.from_pile_names[i] == "wooden_ox") count++;
 				if (count > 0) {
 					LogMessage log;

@@ -69,7 +69,7 @@ private:
     Room *room;
     QString order;
 
-    QList<const TriggerSkill *> skill_table[NumOfEvents];
+    QList<TriggerSkill *> skill_table[NumOfEvents];
     QList<const TriggerSkill *> skillSet;
 
     QList<EventTriplet> event_stack;

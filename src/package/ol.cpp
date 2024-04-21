@@ -9064,22 +9064,22 @@ class Chijie : public TriggerSkill
 public:
     Chijie() : TriggerSkill("chijie")
     {
-        events << Damaged << DamageCaused << DamageDone << CardFinished;
+        events << Damaged << DamageCaused << CardFinished;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard") || use.card->hasFlag("chijie_damage_done")) return false;
+            if (use.card->isKindOf("SkillCard") || use.card->hasFlag("DamageDone")) return false;
             foreach (ServerPlayer *p, use.to) {
-                if (p->isDead() || !p->hasSkill(this) || use.from == p || p->getMark("chijie-Clear") > 0 ||
-                        !room->CardInPlace(use.card, Player::DiscardPile)) continue;
+                if (p->isDead() || !p->hasSkill(this) || use.from == p || p->getMark("chijie-Clear") > 0
+				|| !room->CardInPlace(use.card, Player::DiscardPile)) continue;
                 room->addPlayerMark(p, "chijie-Clear");
                 room->sendCompulsoryTriggerLog(p, this);
                 room->obtainCard(p, use.card);
@@ -9088,7 +9088,7 @@ public:
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || damage.card->isKindOf("SkillCard")) return false;
             if (event == Damaged) {
-                if (!room->hasCurrent() || player->getMark("chijie-Clear") > 0 || player->isDead() || !player->hasSkill(this)) return false;
+                if (!room->hasCurrent() || player->getMark("chijie-Clear") > 0 || !player->hasSkill(this)) return false;
                 if (room->getCardUser(damage.card) == player) return false;
                 if (player->askForSkillInvoke(this, QString("chijie_damage:" + damage.card->objectName()))) {
                     room->addPlayerMark(player, "chijie-Clear");
@@ -9096,7 +9096,6 @@ public:
                     room->setCardFlag(damage.card, "chijie_" + player->objectName());
                 }
             } else if (event == DamageCaused) {
-                if (damage.to->isDead() || damage.damage <= 0) return false;
                 if (damage.card->hasFlag("chijie") && !damage.card->hasFlag("chijie_" + damage.to->objectName())) {
                     LogMessage log;
                     log.type = "#ChijiePrevent";
@@ -9106,8 +9105,7 @@ public:
                     room->sendLog(log);
                     return true;
                 }
-            } else
-                room->setCardFlag(damage.card, "chijie_damage_done");
+            }
         }
         return false;
     }

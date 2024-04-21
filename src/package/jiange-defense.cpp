@@ -923,7 +923,7 @@ public:
 };
 
 JianGeDefensePackage::JianGeDefensePackage()
-    : Package("JianGeDefense")
+    : Package("~JianGeDefense")
 {
     typedef General Soul;
     typedef General Machine;

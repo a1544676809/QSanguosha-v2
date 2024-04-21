@@ -149,11 +149,11 @@ public:
     virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const = 0;
     virtual bool hasEvent(TriggerEvent triggerEvent) const;
 
-    inline double getDynamicPriority() const
+    inline int getDynamicPriority() const
     {
         return dynamic_priority;
     }
-    inline void setDynamicPriority(double value)
+    inline void setDynamicPriority(int value)
     {
         dynamic_priority = value;
     }
@@ -169,7 +169,7 @@ protected:
     bool global;
 
 private:
-    mutable double dynamic_priority;
+    mutable int dynamic_priority;
 };
 
 class ScenarioRule : public TriggerSkill

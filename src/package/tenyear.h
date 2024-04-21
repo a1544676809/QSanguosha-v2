@@ -1210,9 +1210,41 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class LvxinCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE LvxinCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
+class HuandaoCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE HuandaoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class ShuaijieCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ShuaijieCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class QianzhengCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE QianzhengCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

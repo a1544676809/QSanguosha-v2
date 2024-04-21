@@ -133,10 +133,9 @@ QWidget *GeneralSearch::createInfoTab()
 
         kingdom_buttons->addButton(checkbox);
 
-        int row = i / 5;
-        int column = i % 5;
-        i++;
+        int row = i/5, column = i%5;
         kingdom_layout->addWidget(checkbox, row, column + 1);
+        i++;
     }
     layout->addWidget(kingdom_box);
 
@@ -173,10 +172,9 @@ QWidget *GeneralSearch::createInfoTab()
 
         package_buttons->addButton(checkbox);
 
-        int row = i / 5;
-        int column = i % 5;
-        i++;
+        int row = i/5,column = i%5;
         packages_layout->addWidget(checkbox, row, column + 1);
+        i++;
     }
     package_layout->addLayout(package_button_layout);
     package_layout->addLayout(packages_layout);
@@ -326,8 +324,7 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
         QString name, kingdom, gender, max_hp, package;
 
         name = Sanguosha->translate(general_name);
-        QStringList kins = general->getKingdoms().split("+");
-        foreach (QString kin, kins)
+        foreach (QString kin, general->getKingdoms().split("+"))
             kingdom.append(Sanguosha->translate(kin)).append("/");
         if (kingdom.endsWith("/"))
             kingdom.chop(1);
@@ -343,22 +340,19 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
             gender = tr("NoGender");
         int start_hp = general->getStartHp();
         int maxhp = general->getMaxHp();
-        if (start_hp > maxhp)
-            start_hp = maxhp;
-        if (start_hp != maxhp)
-            max_hp = QString::number(start_hp) + "/" + QString::number(maxhp);
-        else
-            max_hp = QString::number(maxhp);
+        if (start_hp > maxhp) start_hp = maxhp;
+        if (start_hp != maxhp) max_hp = QString::number(start_hp)+"/"+QString::number(maxhp);
+        else max_hp = QString::number(maxhp);
         package = Sanguosha->translate(general->getPackage());
 
         QString nickname = Sanguosha->translate("#" + general_name);
         if (nickname.startsWith("#") && general_name.contains("_"))
             nickname = Sanguosha->translate("#" + general_name.split("_").last());
         QTableWidgetItem *nickname_item;
-        if (!nickname.startsWith("#"))
-            nickname_item = new QTableWidgetItem(nickname);
+        if (nickname.startsWith("#"))
+			nickname_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
         else
-            nickname_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
+			nickname_item = new QTableWidgetItem(nickname);
         nickname_item->setData(Qt::UserRole, general_name);
         nickname_item->setTextAlignment(Qt::AlignCenter);
 
@@ -395,15 +389,13 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
             package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
             package_item->setToolTip(tr("This is an Lua extension"));
         }
-
         ui->tableWidget->setItem(i, 0, nickname_item);
         ui->tableWidget->setItem(i, 1, name_item);
         ui->tableWidget->setItem(i, 2, kingdom_item);
         ui->tableWidget->setItem(i, 3, gender_item);
         ui->tableWidget->setItem(i, 4, max_hp_item);
         ui->tableWidget->setItem(i, 5, package_item);
-		
-		package = general->getSubPackage();
+		/*package = general->getSubPackage();
 		if(!package.isEmpty()){
 			package_item = new QTableWidgetItem(Sanguosha->translate(package));
 			package_item->setTextAlignment(Qt::AlignCenter);
@@ -412,7 +404,7 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 				package_item->setToolTip(tr("This is an Lua extension"));
 			}
 			ui->tableWidget->setItem(i, 6, package_item);
-		}
+		}*/
     }
 
     ui->tableWidget->setColumnWidth(0, 80);
@@ -420,8 +412,8 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->setColumnWidth(2, 40);
     ui->tableWidget->setColumnWidth(3, 40);
     ui->tableWidget->setColumnWidth(4, 40);
-    ui->tableWidget->setColumnWidth(5, 90);
-    ui->tableWidget->setColumnWidth(6, 66);
+    ui->tableWidget->setColumnWidth(5, 111);
+    //ui->tableWidget->setColumnWidth(6, 66);
 
     ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 }
@@ -431,8 +423,7 @@ void GeneralOverview::resetButtons()
     QLayoutItem *child;
     while ((child = button_layout->takeAt(0))) {
         QWidget *widget = child->widget();
-        if (widget)
-            delete widget;
+        if (widget) delete widget;
     }
 }
 
@@ -465,10 +456,8 @@ QString GeneralOverview::getIllustratorInfo(const QString &general_name)
 		QString suffix = Sanguosha->translate(QString("illustrator:%1_%2").arg(general_name).arg(skin_index));
 		if (!suffix.startsWith("illustrator:")) return suffix;
 	}
-	
 	QString text = Sanguosha->translate("illustrator:" + general_name);
 	if (!text.startsWith("illustrator:")) return text;
-	
 	return Sanguosha->translate("DefaultIllustrator");
 }
 
@@ -740,10 +729,8 @@ void GeneralOverview::askTransfiguration()
     QPushButton *button = qobject_cast<QPushButton *>(sender());
     bool isSecondaryHero = (button && button->objectName() == ui->changeGeneral2Button->objectName());
     if (ServerInfo.EnableCheat && Self) {
-        if (isSecondaryHero)
-            ui->changeGeneral2Button->setEnabled(false);
-        else
-            ui->changeGeneralButton->setEnabled(false);
+        if (isSecondaryHero) ui->changeGeneral2Button->setEnabled(false);
+        else ui->changeGeneralButton->setEnabled(false);
         int row = ui->tableWidget->currentRow();
         QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
         ClientInstance->requestCheatChangeGeneral(general_name, isSecondaryHero);
@@ -752,9 +739,8 @@ void GeneralOverview::askTransfiguration()
 
 void GeneralOverview::on_tableWidget_itemDoubleClicked(QTableWidgetItem *)
 {
-    if (ServerInfo.EnableCheat && Self) {
+    if (ServerInfo.EnableCheat && Self)
         askTransfiguration();
-    }
 }
 
 void GeneralOverview::askChangeSkin()
@@ -833,9 +819,9 @@ void GeneralOverview::startSearch(bool include_hidden, const QString &nickname, 
             continue;
         generals << general;
     }
-    if (generals.isEmpty()) {
+    if (generals.isEmpty())
         QMessageBox::warning(this, tr("Warning"), tr("No generals are found"));
-    } else {
+    else {
         ui->returnButton->show();
         if (windowTitle() == origin_window_title)
             setWindowTitle(windowTitle() + " " + tr("Search..."));
@@ -849,4 +835,3 @@ void GeneralOverview::fillAllGenerals()
     setWindowTitle(origin_window_title);
     fillGenerals(all_generals, false);
 }
-

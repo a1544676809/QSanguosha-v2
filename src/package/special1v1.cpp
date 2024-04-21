@@ -1249,7 +1249,7 @@ Special1v1ExtPackage::Special1v1ExtPackage()
 ADD_PACKAGE(Special1v1Ext)
 
 New1v1CardPackage::New1v1CardPackage()
-: Package("New1v1Card")
+: Package("~New1v1Card")
 {
     QList<Card *> cards;
     cards << new Duel(Card::Spade, 1)

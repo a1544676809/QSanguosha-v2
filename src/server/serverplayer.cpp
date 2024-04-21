@@ -70,29 +70,24 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 {
     if (card->isMute()) return;
     QString skill_name = card->getSkillName();
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill) {
-        int index = skill->getEffectIndex(this, card);
-        if (index == 0) return;
-
-        if ((index == -1 && skill->getSources().isEmpty()) || index == -2) {
-            skill_name = card->getCommonEffectName();
-			if (skill_name.isNull()) broadcastSkillInvoke(card->objectName());
-            else room->broadcastSkillInvoke(skill_name, "common");
-        } else {
-            ServerPlayer *player = room->findChild<ServerPlayer *>(objectName());
-            if (player) room->broadcastSkillInvoke(skill_name, index, player);
-            else room->broadcastSkillInvoke(skill_name, index);
-        }
-    } else {
-		QString common = card->getCommonEffectName();
-        if (common.isNull()){
-			if (skill_name!="suijiyingbian")
-				skill_name = card->objectName();
+	if(skill_name.isEmpty()){
+		skill_name = card->getCommonEffectName();
+        if (skill_name.isEmpty()) broadcastSkillInvoke(card->objectName());
+		else room->broadcastSkillInvoke(skill_name, "common");
+	}else{
+		const Skill *skill = Sanguosha->getSkill(skill_name);
+		if (skill) {
+			int index = skill->getEffectIndex(this, card);
+			if (index == 0) return;
+			if ((index == -1 && skill->getSources().isEmpty()) || index == -2) {
+				skill_name = card->getCommonEffectName();
+				if (skill_name.isEmpty()) broadcastSkillInvoke(card->objectName());
+				else room->broadcastSkillInvoke(skill_name, "common");
+			} else
+				room->broadcastSkillInvoke(skill_name, index, (ServerPlayer *)this);
+		}else
 			broadcastSkillInvoke(skill_name);
-		} else
-            room->broadcastSkillInvoke(common, "common");
-    }
+	}
 }
 
 void ServerPlayer::peiyin(const Skill *skill, int type)
@@ -752,13 +747,13 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
         room->setTag("Global_AllTurnsNum", turn);
     } else if (!set_phases.contains(NotActive))
         set_phases << NotActive;
+	
+	room->setPlayerFlag(this,"CurrentPlayer");
 
     static QList<Player::Phase> all_phases;
-	if(all_phases.isEmpty())
-		all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
+	if(all_phases.isEmpty()) all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
     static QStringList phase_names;
-	if(phase_names.isEmpty())
-		phase_names << "roundstart" << "start" << "judge" << "draw" << "play" << "discard" << "finish";
+	if(phase_names.isEmpty()) phase_names << "roundstart" << "start" << "judge" << "draw" << "play" << "discard" << "finish";
     foreach (Player::Phase pha, set_phases) {
         int n = all_phases.indexOf(pha);
         if (n < 0) continue;
@@ -775,7 +770,7 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 
     PhaseChangeStruct phase_change;
     RoomThread *thread = room->getThread();
-    for (int i = 0; i < _m_phases_state.size(); i++) {
+    for (int i = 0; i < _m_phases_state.length(); i++) {
         if (isDead()) {
             changePhase(getPhase(), NotActive);
             break;
@@ -1959,4 +1954,19 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
     room->moveCardsAtomic(moves, visible);
 }
 
+void ServerPlayer::skillInvoked(const QString &skill_name, int type)
+{
+	LogMessage log;
+	log.type = "#InvokeSkill";
+	log.from = this;
+	log.arg = skill_name;
+	room->sendLog(log);
+	if(type!=0) room->broadcastSkillInvoke(skill_name,type,this);
+	room->notifySkillInvoked(this, skill_name);
+}
+
+void ServerPlayer::skillInvoked(const Skill* skill, int type)
+{
+	skillInvoked(skill->objectName(),type);
+}
 

@@ -231,20 +231,18 @@ LijianCard::LijianCard(bool cancelable) : duel_cancelable(cancelable)
     mute = true;
 }
 
-bool LijianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+bool LijianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-    if (!to_select->isMale())
-        return false;
+    if (!to_select->isMale()) return false;
 
-    Duel *duel = new Duel(Card::NoSuit, 0);
-    duel->deleteLater();
-    if (targets.isEmpty() && Self->isProhibited(to_select, duel))
-        return false;
+	if(targets.length() == 1){
+		Duel *duel = new Duel(Card::NoSuit, 0);
+		duel->deleteLater();
+		if(to_select->isCardLimited(duel,Card::MethodUse)||targets.first()->isProhibited(to_select,duel))
+			return false;
+	}
 
-    if (targets.length() == 1 && to_select->isCardLimited(duel, Card::MethodUse))
-        return false;
-
-    return targets.length() < 2 && to_select != Self;
+    return targets.length() < 2;
 }
 
 bool LijianCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
@@ -255,40 +253,22 @@ bool LijianCard::targetsFeasible(const QList<const Player *> &targets, const Pla
 void LijianCard::onUse(Room *room, CardUseStruct &use) const
 {
     QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-
-    thread->trigger(PreCardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-
-    room->broadcastSkillInvoke("lijian");
-
-    LogMessage log;
-    log.from = use.from;
-    log.to << use.to;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, use.from->objectName(), QString(), "lijian", QString());
-    room->moveCardTo(this, use.from, NULL, Player::DiscardPile, reason, true);
-
-    thread->trigger(CardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, use.from, data);
+	use.from->tag["LijianUse"] = data;
+	SkillCard::onUse(room,use);
 }
 
-void LijianCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets) const
+void LijianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    ServerPlayer *to = targets.at(0);
-    ServerPlayer *from = targets.at(1);
+    CardUseStruct use = source->tag["LijianUse"].value<CardUseStruct>();
+	ServerPlayer *to = use.to.at(0);
+    ServerPlayer *from = use.to.at(1);
 
     Duel *duel = new Duel(Card::NoSuit, 0);
     duel->setCancelable(duel_cancelable);
     duel->setSkillName(QString("_%1").arg(getSkillName()));
-    if (!from->isCardLimited(duel, Card::MethodUse) && !from->isProhibited(to, duel))
+    if (from->canUse(duel, to))
         room->useCard(CardUseStruct(duel, from, to));
-    else
-        delete duel;
+    delete duel;
 }
 
 ChuliCard::ChuliCard()
@@ -382,25 +362,17 @@ GuoseCard::GuoseCard()
 
 bool GuoseCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty()) return false;
+    if (targets.length()>0) return false;
     int id = getEffectiveId();
 
     Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
-    indulgence->addSubcard(id);
     indulgence->setSkillName("guose");
+    indulgence->addSubcard(id);
     indulgence->deleteLater();
 
-    bool canUse = !Self->isLocked(indulgence);
-    if (canUse && to_select != Self && !to_select->containsTrick("indulgence") && !Self->isProhibited(to_select, indulgence))
+    if (!Self->isLocked(indulgence) && to_select != Self && !to_select->containsTrick("indulgence") && !Self->isProhibited(to_select, indulgence))
         return true;
-    bool canDiscard = false;
-    foreach (const Card *card, (Self->getHandcards() + Self->getEquips())) {
-        if (card->getEffectiveId() == id && !Self->isJilei(Sanguosha->getCard(id))) {
-            canDiscard = true;
-            break;
-        }
-    }
-    if (!canDiscard || !to_select->containsTrick("indulgence"))
+    if (Self->isJilei(Sanguosha->getCard(id)) || !to_select->containsTrick("indulgence"))
         return false;
     foreach (const Card *card, to_select->getJudgingArea()) {
         if (card->isKindOf("Indulgence") && Self->canDiscard(to_select, card->getEffectiveId()))
@@ -412,35 +384,12 @@ bool GuoseCard::targetFilter(const QList<const Player *> &targets, const Player 
 const Card *GuoseCard::validate(CardUseStruct &cardUse) const
 {
     ServerPlayer *to = cardUse.to.first();
-    if (!to->containsTrick("indulgence")) {
-        Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
-        indulgence->addSubcard(getEffectiveId());
-        indulgence->setSkillName("guose");
-        return indulgence;
-    }
-    return this;
-}
-
-void GuoseCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    QVariant data = QVariant::fromValue(card_use);
-    RoomThread *thread = room->getThread();
-    thread->trigger(PreCardUsed, room, card_use.from, data);
-    card_use = data.value<CardUseStruct>();
-
-    LogMessage log;
-    log.from = card_use.from;
-    log.to = card_use.to;
-    log.type = "#UseCard";
-    log.card_str = card_use.card->toString();
-    room->sendLog(log);
-
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "guose", QString());
-    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
-
-    thread->trigger(CardUsed, room, card_use.from, data);
-    card_use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, card_use.from, data);
+    if (to->containsTrick("indulgence"))
+		return this;
+	Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
+	indulgence->addSubcard(getEffectiveId());
+	indulgence->setSkillName("guose");
+	return indulgence;
 }
 
 void GuoseCard::onEffect(CardEffectStruct &effect) const
@@ -448,8 +397,7 @@ void GuoseCard::onEffect(CardEffectStruct &effect) const
     foreach (const Card *judge, effect.to->getJudgingArea()) {
         if (judge->isKindOf("Indulgence") && effect.from->canDiscard(effect.to, judge->getEffectiveId())) {
             effect.from->getRoom()->throwCard(judge, NULL, effect.from);
-            effect.from->drawCards(1, "guose");
-            return;
+            break;
         }
     }
 }
@@ -2584,8 +2532,7 @@ public:
     {
         if (card->isRed() && from->getMark("zhaxiang") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2621,27 +2568,22 @@ public:
         view_as_skill = new GuoseViewAsSkill;
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 1;
-    }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("Indulgence") && use.card->getSkillName() == objectName())
+        if (use.card->getSkillName() == objectName())
             player->drawCards(1, objectName());
         return false;
     }
 
     int getEffectIndex(const ServerPlayer *, const Card *card) const
     {
-        return (card->isKindOf("Indulgence") ? 1 : 2);
+        return card->isKindOf("Indulgence") ? 1 : 2;
     }
 };
 
@@ -5062,7 +5004,7 @@ public:
 };
 
 TestPackage::TestPackage()
-    : Package("test")
+    : Package("~test")
 {
     // for test only
     General *zhiba_sunquan = new General(this, "zhiba_sunquan$", "wu", 4, true, true);

@@ -616,8 +616,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         bool sendLog = arg[4].toBool();
         ClientPlayer *player = ClientInstance->getPlayer(playerName);
         if (Sanguosha->getGeneral(newHeroName) && sendLog) {
-            QString type = "#Transfigure";
-            QString arg2 = QString();
+            QString arg2, type = "#Transfigure";
             if (player->getGeneral2() && !isSecondaryHero) {
                 type = "#TransfigureDual";
                 arg2 = "GeneralA";
@@ -631,19 +630,19 @@ void RoomScene::handleGameEvent(const QVariant &args)
             && player->getMark("secondMode") > 0)
             Sanguosha->playSystemAudioEffect("stagechange");
         if (player != Self) break;
-        const General* oldHero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
-        const General* newHero = Sanguosha->getGeneral(newHeroName);
-        if (oldHero) {
-            foreach(const Skill *skill, oldHero->getVisibleSkills())
+        const General* hero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
+        if (hero) {
+            foreach(const Skill *skill, hero->getVisibleSkills())
                 detachSkill(skill->objectName());
-            if (oldHero->hasSkill("huashen")) {
+            if (hero->hasSkill("huashen")) {
                 PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
                 container->stopHuaShen();
             }
         }
+        hero = Sanguosha->getGeneral(newHeroName);
 
-        if (newHero) {
-            foreach(const Skill *skill, newHero->getVisibleSkills())
+        if (hero) {
+            foreach(const Skill *skill, hero->getVisibleSkills())
                 attachSkill(skill->objectName());
         }
         break;
@@ -1437,7 +1436,7 @@ void RoomScene::updateSelectedTargets()
             foreach (const Player *cp, selected_targets) {
                 QList<const Player *> tempPlayers = QList<const Player *>(selected_targets);
                 tempPlayers.removeAll(cp);
-                if (!card->targetFilter(tempPlayers, cp, Self) || Sanguosha->isProhibited(Self, cp, card, selected_targets)) {
+                if (!card->targetFilter(tempPlayers, cp, Self)) {
                     selected_targets.clear();
                     unselectAllTargets();
                     return;
@@ -1445,9 +1444,8 @@ void RoomScene::updateSelectedTargets()
             }
         }
         ok_button->setEnabled(card->targetsFeasible(selected_targets, Self));
-    } else {
+    } else
         selected_targets.clear();
-    }
 
     updateTargetsEnablity(card);
 }
@@ -2364,8 +2362,11 @@ void RoomScene::addSkillButton(const Skill *skill)
 {
     if (skill->inherits("SPConvertSkill")) return;
     // check duplication
+    foreach(QSanSkillButton *button, m_skillButtons)
+		if(button->objectName()==skill->objectName())
+			return;
     QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
-    if (!btn) return;
+    if (!btn||m_skillButtons.contains(btn)) return;
 	if(!m_replayControl){
 		if (btn->getViewAsSkill()) {
 			connect(btn, SIGNAL(skill_activated()), dashboard, SLOT(skillButtonActivated()));
@@ -2373,7 +2374,7 @@ void RoomScene::addSkillButton(const Skill *skill)
 			connect(btn, SIGNAL(skill_deactivated()), dashboard, SLOT(skillButtonDeactivated()));
 			connect(btn, SIGNAL(skill_deactivated()), this, SLOT(onSkillDeactivated()));
 		}
-	
+
 		QDialog *dialog = skill->getDialog();
 		if (dialog) {
 			dialog->setParent(main_window, Qt::Dialog);
@@ -4182,21 +4183,19 @@ void RoomScene::moveFocus(const QStringList &players, Countdown countdown)
 
 void RoomScene::setEmotion(const QString &who, const QString &emotion)
 {
-    bool permanent = (emotion == "question" || emotion == "no-question");
     if (emotion.startsWith("weapon/") || emotion.startsWith("armor/")) {
         if (Config.value("NoEquipAnim", false).toBool()) return;
         QString name = emotion.split("/").last();
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(name, QString("equip"), -1));
     }
 
-    if (emotion == "chain") {
+    if (emotion == "chain")
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath("chain", QString("common")), true);
-    }
 
     Photo *photo = name2photo[who];
-    if (photo) {
-        photo->setEmotion(emotion, permanent);
-    } else {
+    if (photo){
+        photo->setEmotion(emotion, emotion == "question" || emotion == "no-question");
+	}else {
         PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(dashboard, emotion);
         if (pma) {
             pma->moveBy(0, -dashboard->boundingRect().height() / 1.5);

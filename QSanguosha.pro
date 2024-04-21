@@ -121,17 +121,11 @@ SOURCES += \
     src/package/joy.cpp \
     src/package/ling.cpp \
     src/package/mountain.cpp \
-	src/package/mobilezhi.cpp \
-	src/package/mobilexin.cpp \
-	src/package/mobileren.cpp \
-	src/package/mobileyong.cpp \
-	src/package/mobileyan.cpp \
-	src/package/mobilemouzhi.cpp \
-	src/package/mobilemoushi.cpp \
-	src/package/mobilemouyu.cpp \
-	src/package/mobilemouneng.cpp \
+	src/package/mobileshiji.cpp \
+	src/package/mobilemougong.cpp \
     src/package/sp.cpp \
 	src/package/tenyear.cpp \
+	src/package/tenyear2.cpp \
     src/package/special1v1.cpp \
     src/package/special3v3.cpp \
     src/package/wisdom.cpp \
@@ -157,11 +151,7 @@ SOURCES += \
     src/dialog/mainwindowserverlist.cpp \
     src/dialog/dialogslsettings.cpp \
     src/server/qtupnpportmapping.cpp \
-    src/package/li.cpp \
-    src/package/bei.cpp \
-    src/package/guo.cpp \
-	src/package/jie.cpp \
-	src/package/yue.cpp \
+    src/package/olwenwu.cpp \
 	src/package/yinhu.cpp \
 	src/package/maotu.cpp
 
@@ -300,20 +290,9 @@ HEADERS += \
     src/dialog/dialogslsettings.h \
     src/core/defines.h \
     src/server/qtupnpportmapping.h \
-    src/package/mobilezhi.h \
-	src/package/mobilexin.h \
-	src/package/mobileren.h \
-	src/package/mobileyong.h \
-	src/package/mobileyan.h \
-	src/package/mobilemouzhi.h \
-	src/package/mobilemoushi.h \
-	src/package/mobilemouyu.h \
-	src/package/mobilemouneng.h \
-    src/package/li.h \
-    src/package/bei.h \
-    src/package/guo.h \
-	src/package/jie.h \
-	src/package/yue.h \
+    src/package/mobileshiji.h \
+	src/package/mobilemougong.h \
+    src/package/olwenwu.h \
 	src/package/yinhu.h \
 	src/package/maotu.h
 
@@ -326,12 +305,10 @@ FORMS += \
     src/dialog/mainwindowserverlist.ui \
     src/dialog/dialogslsettings.ui
 
-
 CONFIG(buildbot) {
     DEFINES += USE_BUILDBOT
     SOURCES += src/bot_version.cpp
 }
-
 
 INCLUDEPATH += include
 INCLUDEPATH += src/client
@@ -511,7 +488,6 @@ android:DEFINES += "\"getlocaledecpoint()='.'\""
         src/lua/lapi.h
     INCLUDEPATH += src/lua
 }
-
 
 !build_pass{
     system("lrelease $$_PRO_FILE_PWD_/builds/sanguosha.ts -qm $$_PRO_FILE_PWD_/sanguosha.qm")

@@ -1103,7 +1103,7 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     }
     yuji->tag.remove("GuhuoSaveSelf");
     yuji->tag.remove("GuhuoSlash");
-    room->setPlayerFlag(yuji, "GuhuoUsed");
+    room->addPlayerMark(yuji, "guhuoUsed-Clear");
     return success;
 }
 
@@ -1365,7 +1365,7 @@ public:
         }
         if (!current) return false;
 
-        if (player->isKongcheng() || player->hasFlag("GuhuoUsed")
+        if (player->isKongcheng() || player->getMark("guhuoUsed-Clear")>0
             || pattern.startsWith(".") || pattern.startsWith("@"))
             return false;
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
@@ -1388,7 +1388,7 @@ public:
             }
         }
         if (!current) return false;
-        return !player->isKongcheng() && !player->hasFlag("GuhuoUsed");
+        return !player->isKongcheng() && player->getMark("guhuoUsed-Clear")<1;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -1410,8 +1410,8 @@ public:
                 card->setUserString(Self->tag["GuhuoSlash"].toString());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 
     QDialog *getDialog() const
@@ -1423,41 +1423,14 @@ public:
     {
         if (!card->isKindOf("GuhuoCard"))
             return -2;
-        else
-            return -1;
+		return -1;
     }
 
     bool isEnabledAtNullification(const ServerPlayer *player) const
     {
         ServerPlayer *current = player->getRoom()->getCurrent();
         if (!current || current->isDead() || current->getPhase() == Player::NotActive) return false;
-        return (!player->isKongcheng() || !player->getHandPile().isEmpty()) && !player->hasFlag("GuhuoUsed");
-    }
-};
-
-class GuhuoClear : public TriggerSkill
-{
-public:
-    GuhuoClear() : TriggerSkill("#guhuo-clear")
-    {
-        events << EventPhaseChanging;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to == Player::NotActive) {
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasFlag("GuhuoUsed"))
-                    room->setPlayerFlag(p, "-GuhuoUsed");
-            }
-        }
-        return false;
+        return (!player->isKongcheng() || !player->getHandPile().isEmpty()) && player->getMark("guhuoUsed-Clear")<1;
     }
 };
 
@@ -2531,8 +2504,6 @@ WindPackage::WindPackage()
 
     General *yuji = new General(this, "yuji", "qun", 3); // QUN 011
     yuji->addSkill(new Guhuo);
-    yuji->addSkill(new GuhuoClear);
-    related_skills.insertMulti("guhuo", "#guhuo-clear");
     yuji->addRelateSkill("chanyuan");
 
     General *shenguanyu = new General(this, "shenguanyu", "god", 5); // LE 001

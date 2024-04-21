@@ -569,64 +569,62 @@ public:
 
 
 BossModePackage::BossModePackage()
-    : Package("BossMode")
+    : Package("~BossMode")
 {
-    General *chi = new General(this, "boss_chi", "god", 5, true, true);
+    General *chi = new General(this, "boss_chi", "qun", 5, true, true);
     chi->addSkill(new BossGuimei);
     chi->addSkill(new BossDidong);
     chi->addSkill(new BossShanbeng);
 
-    General *mei = new General(this, "boss_mei", "god", 5, false, true);
+    General *mei = new General(this, "boss_mei", "qun", 5, false, true);
     mei->addSkill("bossguimei");
     mei->addSkill("nosenyuan");
     mei->addSkill(new BossBeiming);
 
-    General *wang = new General(this, "boss_wang", "god", 5, true, true);
+    General *wang = new General(this, "boss_wang", "qun", 5, true, true);
     wang->addSkill("bossguimei");
     wang->addSkill(new BossLuolei);
     wang->addSkill("huilei");
 
-    General *liang = new General(this, "boss_liang", "god", 5, false, true);
+    General *liang = new General(this, "boss_liang", "qun", 5, false, true);
     liang->addSkill("bossguimei");
     liang->addSkill(new BossGuihuo);
     liang->addSkill(new BossMingbao);
 
-    General *niutou = new General(this, "boss_niutou", "god", 10, true, true);
+    General *niutou = new General(this, "boss_niutou", "qun", 10, true, true);
     niutou->addSkill(new BossBaolian);
     niutou->addSkill("mengjin");
     niutou->addSkill(new BossManjia);
     niutou->addSkill(new BossXiaoshou);
 
-    General *mamian = new General(this, "boss_mamian", "god", 9, true, true);
+    General *mamian = new General(this, "boss_mamian", "qun", 9, true, true);
     mamian->addSkill(new BossGuiji);
     mamian->addSkill("nosfankui");
     mamian->addSkill(new BossLianyu);
     mamian->addSkill("nosjuece");
 
-    General *heiwuchang = new General(this, "boss_heiwuchang", "god", 15, true, true);
+    General *heiwuchang = new General(this, "boss_heiwuchang", "qun", 15, true, true);
     heiwuchang->addSkill("bossguiji");
     heiwuchang->addSkill(new BossTaiping);
     heiwuchang->addSkill(new BossSuoming);
     heiwuchang->addSkill(new BossXixing);
 
-    General *baiwuchang = new General(this, "boss_baiwuchang", "god", 18, true, true);
+    General *baiwuchang = new General(this, "boss_baiwuchang", "qun", 18, true, true);
     baiwuchang->addSkill("bossbaolian");
     baiwuchang->addSkill(new BossQiangzheng);
     baiwuchang->addSkill(new BossZuijiu);
     baiwuchang->addSkill("nosjuece");
 
-    General *luocha = new General(this, "boss_luocha", "god", 20, false, true);
+    General *luocha = new General(this, "boss_luocha", "qun", 20, false, true);
     luocha->addSkill(new BossModao);
     luocha->addSkill(new BossQushou);
     luocha->addSkill("yizhong");
     luocha->addSkill("kuanggu");
 
-    General *yecha = new General(this, "boss_yecha", "god", 18, true, true);
+    General *yecha = new General(this, "boss_yecha", "qun", 18, true, true);
     yecha->addSkill("bossmodao");
     yecha->addSkill(new BossMojian);
     yecha->addSkill("bazhen");
     yecha->addSkill(new BossDanshu);
 }
-
-
 ADD_PACKAGE(BossMode)

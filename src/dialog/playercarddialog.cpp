@@ -18,30 +18,29 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
     bool handcard_visible, Card::HandlingMethod method, QList<int> &disabled_ids, bool can_cancel)
     : player(player), handcard_visible(handcard_visible), method(method), disabled_ids(disabled_ids), can_cancel(can_cancel)
 {
-    QVBoxLayout *vlayout1 = new QVBoxLayout, *vlayout2 = new QVBoxLayout;
+    QVBoxLayout *vlayout1 = new QVBoxLayout;
+    vlayout1->addWidget(createAvatar());
+    vlayout1->addStretch();
+    QHBoxLayout *layout = new QHBoxLayout;
+    layout->addLayout(vlayout1);
+
+	vlayout1 = new QVBoxLayout;
 
     static QChar handcard_flag('h');
     static QChar equip_flag('e');
     static QChar judging_flag('j');
 
-    vlayout1->addWidget(createAvatar());
-    vlayout1->addStretch();
-
     if (flags.contains(judging_flag))
-        vlayout2->addWidget(createJudgingArea());
-
+        vlayout1->addWidget(createJudgingArea());
     if (flags.contains(equip_flag))
-        vlayout2->addWidget(createEquipArea());
-
+        vlayout1->addWidget(createEquipArea());
     if (flags.contains(handcard_flag))
-        vlayout2->addWidget(createHandcardButton());
+        vlayout1->addWidget(createHandcardButton());
 
-    QHBoxLayout *layout = new QHBoxLayout;
     layout->addLayout(vlayout1);
-    layout->addLayout(vlayout2);
 
     if (can_cancel) {
-        QPushButton *cancel_button = new QPushButton(Sanguosha->translate("cancel"));
+		QPushButton *cancel_button = new QPushButton("取消");
         connect(cancel_button, SIGNAL(clicked()), this, SLOT(reject()));
         layout->addWidget(cancel_button);
     }
@@ -105,8 +104,8 @@ QWidget *PlayerCardDialog::createHandcardButton()
             }
             if (button2) {
                 QHBoxLayout *hlayout = new QHBoxLayout;
-                button1->setScale(0.65);
-                button2->setScale(0.65);
+                button1->setScale(0.55);
+                button2->setScale(0.55);
                 hlayout->addWidget(button1);
                 hlayout->addWidget(button2);
                 layout->addLayout(hlayout);
@@ -130,21 +129,18 @@ QWidget *PlayerCardDialog::createHandcardButton()
 			button->setIcon(QIcon("image/system/card-back.png"));
 			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
+			button->setScale(0.44);
 			//layout->addWidget(button);
 			mapper.insert(button, id);
 			if(m>=n){
-                button->setScale(0.11);
                 hlayout->addWidget(button);
                 layout->addLayout(hlayout);
 			}else if(m%4>=3){
                 layout->addLayout(hlayout);
 				hlayout = new QHBoxLayout;
-                button->setScale(0.11);
                 hlayout->addWidget(button);
-			}else{
-                button->setScale(0.11);
+			}else
                 hlayout->addWidget(button);
-			}
 			m++;
 		}
 		area->setLayout(layout);

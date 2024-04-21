@@ -16,7 +16,7 @@ public:
     ZombieRule(Scenario *scenario)
         :ScenarioRule(scenario)
     {
-        events << GameReady << BuryVictim << GameOverJudge << TurnStart;
+        events << GameReady << BuryVictim << GameOverJudge << EventPhaseStart;
     }
 
     void zombify(ServerPlayer *player, ServerPlayer *killer = NULL) const
@@ -43,15 +43,12 @@ public:
 
     void gameOverJudge(Room *room) const
     {
-        bool hasZombie = false;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->getGeneral2Name() == "zombie") {
-                hasZombie = true;
-                break;
-            }
+            if (p->getGeneral2Name() == "zombie")
+                return;
         }
-        int round = room->getTag("Round").toInt();
-        if (round > 2 && !hasZombie) room->gameOver("lord+loyalist");
+        int round = room->getTag("TurnLengthCount").toInt();
+        if (round > 2) room->gameOver("lord+loyalist");
     }
 
     bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
@@ -64,12 +61,10 @@ public:
             }
             break;
         }
-
         case GameOverJudge:{
             return true;
             break;
         }
-
         case BuryVictim:{
             bool hasHuman = false;
             if (player->isLord()) {
@@ -105,29 +100,25 @@ public:
                     recover.recover = killer->getLostHp();
                     recover.reason = "ZombieRule";
                     room->recover(killer, recover);
-                    if (player->getRole() == "renegade") killer->drawCards(3);
+                    if (player->getRole() == "renegade")
+						killer->drawCards(3,"ZombieRule");
 
                 } else if (killer->getGeneral2Name() == "zombie") {
                     zombify(player, killer);
                     room->setPlayerProperty(player, "role", "renegade");
                     room->revivePlayer(player);
                     room->setPlayerProperty(killer, "role", "rebel");
-
                 }
             }
-
-            if (!hasHuman)room->gameOver("rebel");
-
+            if (!hasHuman) room->gameOver("rebel");
+			
             gameOverJudge(room);
             break;
         }
-
-        case TurnStart:{
-            int round = room->getTag("Round").toInt();
+        case EventPhaseStart:{
+            if(player->getPhase()!=Player::RoundStart) break;
             if (player->isLord()) {
-                room->setTag("Round", ++round);
                 player->gainMark("@round");
-
                 if (player->getMark("@round") > 7) {
                     LogMessage log;
                     log.type = "#survive_victory";
@@ -135,13 +126,12 @@ public:
                     room->sendLog(log);
 
                     room->gameOver("lord+loyalist");
-                } else if (round == 2) {
+                } else if (room->getTag("TurnLengthCount").toInt() == 2) {
                     QList<ServerPlayer *> players = room->getOtherPlayers(room->getLord());
                     qShuffle(players);
                     players.at(0)->tag["zombie"] = true;
                     players.at(1)->tag["zombie"] = true;
                 }
-
             } else if (player->tag.contains("zombie")) {
 
                 player->bury();
@@ -149,16 +139,14 @@ public:
                 zombify(player);
                 room->setPlayerProperty(player, "role", "rebel");
                 room->revivePlayer(player);
-                player->drawCards(5);
+                player->drawCards(5,"ZombieRule");
                 room->getThread()->delay();
             }
             gameOverJudge(room);
         }
-
         default:
             break;
         }
-
         return false;
     }
 };
@@ -172,9 +160,8 @@ void ZombieScenario::assign(QStringList &generals, QStringList &roles) const
 {
     Q_UNUSED(generals);
 
-    int i;
     roles << "lord";
-    for (i = 0; i < 7; i++)
+    for (int i = 0; i < 7; i++)
         roles << "loyalist";
 
     qShuffle(roles);

@@ -202,8 +202,6 @@ void ClientPlayer::setMark(const QString &mark, int value)
     if (mark == "drank")
         emit drank_changed();
 
-    if (!mark.startsWith("@") && !mark.startsWith("&"))
-        return;
     if (mark.startsWith("@")) {
         // @todo: consider move all the codes below to PlayerCardContainerUI.cpp
         // set mark doc
@@ -229,7 +227,7 @@ void ClientPlayer::setMark(const QString &mark, int value)
                 if (this != Self) mark_text.append("<br>");
                 text.append(mark_text);
                 if (key == "@substitute") {
-                    QString hp_str = this->property("tishen_hp").toString();
+                    QString hp_str = property("tishen_hp").toString();
                     if (hp_str.isEmpty()) continue;
                     int tishen_hp = hp_str.toInt();
                     QString mark_text = QString("<img src='image/mark/%1.png' />%2").arg("@substitute_hp").arg(tishen_hp);
@@ -243,9 +241,7 @@ void ClientPlayer::setMark(const QString &mark, int value)
 
         if (mark == "@duanchang")
             emit duanchang_invoked();
-    } else if (mark.startsWith("&")) {
-        QString new_mark = mark.mid(1);
-        emit Mark_changed(new_mark, value > 0 ? true : false);
-    }
+    } else if (mark.startsWith("&"))
+        emit Mark_changed(mark, value > 0 ? true : false);
 }
 

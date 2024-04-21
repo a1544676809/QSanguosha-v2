@@ -365,10 +365,10 @@ public:
     QString askForChoice(ServerPlayer *player, const QString &skill_name, const QString &choices, const QVariant &data = QVariant(),
                          const QString &except_choices = QString(), const QString &tip = QString());
     const Card *askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
-        bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = "..",
+        bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = ".",
         const QString &skill_name = QString());
     const Card *askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
-        bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = "..");
+        bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = ".");
     const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool useNullified(const Card *use_card);
     const Card *isCanceled(const CardEffectStruct &effect);
@@ -599,10 +599,11 @@ private:
     QList<int> pile1, pile2, table_cards;
     QList<int> *m_drawPile, *m_discardPile;
     QStack<DamageStruct> m_damageStack;
-    bool game_started;
-    bool game_finished;
+    int game_state;
+    //bool game_started;
+    //bool game_finished;
     bool game_paused;
-    lua_State *L;
+    lua_State *lua;
     QList<AI *> ais;
 	bool AIHumanized;
 

@@ -1738,12 +1738,11 @@ bool MobileAnxuCard::targetsFeasible(const QList<const Player *> &targets, const
 
 void MobileAnxuCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct use = card_use;
-    QVariant data = QVariant::fromValue(use);
+    QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
 
     thread->trigger(PreCardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
+    card_use = data.value<CardUseStruct>();
 
     LogMessage log;
     log.from = card_use.from;
@@ -1753,7 +1752,7 @@ void MobileAnxuCard::onUse(Room *room, CardUseStruct &card_use) const
     room->sendLog(log);
 
     thread->trigger(CardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
+    card_use = data.value<CardUseStruct>();
     thread->trigger(CardFinished, room, card_use.from, data);
 }
 

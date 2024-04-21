@@ -8337,44 +8337,26 @@ public:
         frequency = Compulsory;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Start) return false;
-        int n = room->getTag("Player_Start_Phase_Num_" + player->objectName()).toInt();
-        if (n <= 4) {
-            room->sendCompulsoryTriggerLog(player, this, 1);
-            room->gainMaxHp(player, 1, objectName());
-            room->recover(player, RecoverStruct("zhaohan", player));
-        } else if (n > 4 && n <= 7) {
-            room->sendCompulsoryTriggerLog(player, this, 2);
-            room->loseMaxHp(player, 1, objectName());
-        }
-        return false;
-    }
-};
-
-class ZhaohanNum : public PhaseChangeSkill
-{
-public:
-    ZhaohanNum() : PhaseChangeSkill("#zhaohan-num")
-    {
-        frequency = Compulsory;
-    }
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 6;
-    }
-
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Start) return false;
-        int num = room->getTag("Player_Start_Phase_Num_" + player->objectName()).toInt();
-        room->setTag("Player_Start_Phase_Num_" + player->objectName(), num++);
+        int n = room->getTag("PlayerStartPhaseNum" + player->objectName()).toInt();
+		n++;
+        room->setTag("PlayerStartPhaseNum" + player->objectName(), n);
+		if(!player->hasSkill(this)) return false;
+        if (n <= 4) {
+            room->sendCompulsoryTriggerLog(player, this, 1);
+            room->gainMaxHp(player, 1, objectName());
+            room->recover(player, RecoverStruct("zhaohan", player));
+        } else if (n <= 7) {
+            room->sendCompulsoryTriggerLog(player, this, 2);
+            room->loseMaxHp(player, 1, objectName());
+        }
         return false;
     }
 };
@@ -9711,10 +9693,8 @@ mobileSpPackage::mobileSpPackage()
 
     General *yangbiao = new General(this, "yangbiao", "qun", 3);
     yangbiao->addSkill(new Zhaohan);
-    yangbiao->addSkill(new ZhaohanNum);
     yangbiao->addSkill(new Rangjie);
     yangbiao->addSkill(new Yizheng);
-    related_skills.insertMulti("zhaohan", "#zhaohan-num");
     addMetaObject<YizhengCard>();
 
 

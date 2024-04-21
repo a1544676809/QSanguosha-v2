@@ -523,6 +523,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
             connect(_m_equipSkillBtns[i], SIGNAL(clicked()), this, SLOT(_onEquipSelectChanged()));
             connect(_m_equipSkillBtns[i], SIGNAL(enable_changed()), this, SLOT(_onEquipSelectChanged()));
             QSanSkillButton *btn = _m_equipSkillBtns[i];
+			btn->setObjectName(skillName);
             _mutexEquipAnim.unlock();
             return btn;
         }

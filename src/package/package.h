@@ -28,7 +28,13 @@ public:
 
     Package(const QString &name, Type pack_type = GeneralPack)
     {
-        setObjectName(name);
+		forbid = false;
+        QString new_name = name;
+		if(name.startsWith("~")){
+			new_name = name.mid(1);
+			forbid = true;
+		}
+		setObjectName(new_name);
         type = pack_type;
     }
 
@@ -40,6 +46,11 @@ public:
     QList<const Skill *> getSkills() const
     {
         return skills;
+    }
+
+    inline void addSkills(const Skill *skill)
+    {
+        skills << skill;
     }
 
     QMap<QString, const CardPattern *> getPatterns() const
@@ -62,6 +73,11 @@ public:
         return type;
     }
 
+    bool isForbid() const
+    {
+        return forbid;
+    }
+
     template<typename T>
     void addMetaObject()
     {
@@ -82,9 +98,9 @@ protected:
     QList<const QMetaObject *> metaobjects;
     QList<const Skill *> skills;
     QMap<QString, const CardPattern *> patterns;
-    QMultiMap<QString, QString> related_skills;
-    QMultiMap<QString, QString> convert_pairs;
+    QMultiMap<QString, QString> related_skills, convert_pairs;
     Type type;
+	bool forbid;
 };
 
 typedef QHash<QString, Package *> PackageHash;

@@ -380,6 +380,7 @@ QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillN
 {
     Q_ASSERT(getSkillButtonByName(skillName) == NULL);
     QSanInvokeSkillButton *button = new QSanInvokeSkillButton(this);
+	button->setObjectName(skillName);
 
     const Skill *skill = Sanguosha->getSkill(skillName);
     button->setSkill(skill);

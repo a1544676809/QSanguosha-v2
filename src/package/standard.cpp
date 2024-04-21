@@ -354,7 +354,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     if (!room->CardInTable(this)) return;
-    CardUseStruct use = room->getTag("cardUseStruct"+toString()).value<CardUseStruct>();
+    CardUseStruct use = room->getTag("UseDataHistory"+toString()).value<CardUseStruct>();
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), "");
 	reason.m_extraData = QVariant::fromValue(getRealCard());
 	foreach (ServerPlayer *to, targets) {

@@ -442,6 +442,7 @@ public:
     Hunzi() : PhaseChangeSkill("hunzi")
     {
         frequency = Wake;
+		waked_skills = "nosyingzi,yinghun";
     }
 
     bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
@@ -476,7 +477,7 @@ public:
 
         room->setPlayerMark(sunce, "hunzi", 1);
         if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark("hunzi") == 1)
-            room->handleAcquireDetachSkills(sunce, "yingzi|yinghun");
+            room->handleAcquireDetachSkills(sunce, "nosyingzi|yinghun");
         return false;
     }
 };
@@ -690,6 +691,7 @@ public:
     Zhiji() : PhaseChangeSkill("zhiji")
     {
         frequency = Wake;
+		waked_skills = "guanxing";
     }
 
     bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
@@ -1074,6 +1076,7 @@ public:
     Ruoyu() : PhaseChangeSkill("ruoyu$")
     {
         frequency = Wake;
+		waked_skills = "jijiang";
     }
 
     bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
@@ -2202,7 +2205,6 @@ MountainPackage::MountainPackage()
     shensimayi->addSkill(new LianpoCount);
     related_skills.insertMulti("lianpo", "#lianpo-count");
     addMetaObject<JilveCard>();
-
 
     addMetaObject<QiaobianCard>();
     addMetaObject<TiaoxinCard>();

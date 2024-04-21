@@ -69,12 +69,10 @@ void Engine::addPackage(const QString &name)
 
 struct ManualSkill
 {
-    ManualSkill(const Skill *skill)
-        : skill(skill),
-          baseName(skill->objectName().split("_").last())
+    ManualSkill(const Skill *skill) : skill(skill), baseName(skill->objectName().split("_").last())
     {
         static const QString prefixes[] = { "boss", "gd", "jg", "jsp", "kof", "neo", "nos", "ol", "sp",
-		"tw", "vs", "yt", "diy", "new", "tenyear", "mobile", "second", "third" };
+			"tw", "vs", "yt", "diy", "new", "tenyear", "mobile", "second", "third" };
 
         for (int i = 0; i < 18; ++i) {//sizeof(prefixes) / sizeof(QString)
             QString prefix = prefixes[i];
@@ -109,7 +107,6 @@ class ManualSkillList
 public:
     ManualSkillList()
     {
-
     }
 
     ~ManualSkillList()
@@ -197,6 +194,7 @@ Engine::Engine(bool isManualMode)
 #endif // LOGNETWORK
 
     Sanguosha = this;
+	hasRoom = false;
 
     lua = CreateLuaState();
     if (!DoLuaScript(lua, "lua/config.lua")) exit(1);
@@ -225,6 +223,7 @@ Engine::Engine(bool isManualMode)
     connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(deleteLater()));
 
     if (!DoLuaScript(lua, "lua/sanguosha.lua")) exit(1);
+	hasRoom = true;
 
     if (isManualMode) {
         ManualSkillList allSkills;
@@ -281,13 +280,11 @@ Engine::Engine(bool isManualMode)
                 }
 
                 QString info;
-                if (list.isEmpty())
-                    info = translate("Manual_Empty");
-                else
-                    info = translate("Manual_Index") + list.join(" ");
+                if (list.isEmpty()) info = translate("Manual_Empty");
+                else info = translate("Manual_Index") + list.join(" ");
 
                 stream << translate("Manual_Head").arg(upper).arg(info).arg(getVersion())
-                       << endl;
+						<< endl;
 
                 for (QList<ManualSkill *>::iterator it = list.begin();
                      it < list.end(); ++it) {
@@ -295,14 +292,11 @@ Engine::Engine(bool isManualMode)
                     QStringList generals;
 
                     foreach(const General *general, skill->relatedGenerals) {
-                        generals << QString("%1-%2")
-                                    .arg(translate(general->getPackage()))
-                                    .arg(general->getBriefName());
+                        generals << QString("%1-%2").arg(translate(general->getPackage()))
+									.arg(general->getBriefName());
                     }
-                    stream << translate("Manual_Skill")
-                              .arg(translate(skill->skill->objectName()))
-                              .arg(generals.join(" "))
-                              .arg(skill->skill->getDescription())
+                    stream << translate("Manual_Skill").arg(translate(skill->skill->objectName()))
+								.arg(generals.join(" ")).arg(skill->skill->getDescription())
                            << endl << endl;
                 }
 
@@ -321,13 +315,11 @@ Engine::Engine(bool isManualMode)
     modes["03_1v2"] = tr("3 players (Dou Di Zhu)");
     modes["04p"] = tr("4 players");
     modes["04_1v3"] = tr("4 players (Hulao Pass)");
-    modes["04_boss"] = "4人局[驱鬼逐邪]";//tr("4 players(Boss)");
+    modes["04_boss"] = tr("4 players(Boss)");
     modes["04_2v2"] = tr("4 players (Happy)");
     modes["05p"] = tr("5 players");
-    //if (Config.value("first_page", false).toBool()) {
-		modes["05_ol"] = "诸侯伐董";
-		modes["06_ol"] = "神武在世";
-	//}
+	modes["05_ol"] = "5 人局 [诸侯伐董]";
+	modes["06_ol"] = "6 人局 [神武在世]";
     modes["06p"] = tr("6 players");
     modes["06pd"] = tr("6 players (2 renegades)");
     modes["06_3v3"] = tr("6 players (3v3)");
@@ -349,6 +341,7 @@ Engine::Engine(bool isManualMode)
 
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
+	available_generals = generals;
 }
 
 lua_State *Engine::getLuaState() const
@@ -358,7 +351,7 @@ lua_State *Engine::getLuaState() const
 
 void Engine::addTranslationEntry(const QString &key, const QString &value)
 {
-    if (translations.value(key).isNull())
+    if (!translations.contains(key))
 		engine_translations.insert(key, value);
 	translations.insert(key, value);
 }
@@ -366,7 +359,7 @@ void Engine::addTranslationEntry(const QString &key, const QString &value)
 void Engine::addModes(const char *key, const char *value, const QString &roles)
 {
     modes[key] = value;
-	if (!roles.isNull())
+	if (!roles.isEmpty())
 		mode_roles[key] = roles;
 }
 
@@ -386,8 +379,7 @@ QStringList Engine::getModScenarioNames() const
 
 void Engine::addScenario(Scenario *scenario)
 {
-    QString key = scenario->objectName();
-    m_scenarios[key] = scenario;
+    m_scenarios[scenario->objectName()] = scenario;
     addPackage(scenario);
 }
 
@@ -399,7 +391,7 @@ const Scenario *Engine::getScenario(const QString &name) const
         return m_miniScenes[name];
     else if (name == "custom_scenario")
         return m_customScene;
-    else return NULL;
+	return NULL;
 }
 
 void Engine::addSkills(const QList<const Skill *> &all_skills)
@@ -412,7 +404,7 @@ void Engine::addSkills(const QList<const Skill *> &all_skills)
         if (skills.contains(skill->objectName()))
             QMessageBox::warning(NULL, "", tr("Duplicated skill : %1").arg(skill->objectName()));
 
-        skills.insert(skill->objectName(), skill);
+        skills.insert(skill->objectName(), skill);/*
 
         if (skill->inherits("ProhibitSkill"))
             prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);
@@ -436,48 +428,130 @@ void Engine::addSkills(const QList<const Skill *> &all_skills)
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             if (trigger_skill && trigger_skill->isGlobal())
                 global_trigger_skills << trigger_skill;
-        }
+        }*/
     }
+}
+
+QList<const ProhibitSkill *> Engine::getProhibitSkills() const
+{
+	static QList<const ProhibitSkill *> prohibitSkills;
+	if(prohibitSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ProhibitSkill"))
+				prohibitSkills << qobject_cast<const ProhibitSkill *>(skill);
+		}
+	}
+    return prohibitSkills;//prohibit_skills;
 }
 
 QList<const DistanceSkill *> Engine::getDistanceSkills() const
 {
-    return distance_skills;
+	static QList<const DistanceSkill *> distanceSkills;
+	if(distanceSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("DistanceSkill"))
+				distanceSkills << qobject_cast<const DistanceSkill *>(skill);
+		}
+	}
+    return distanceSkills;//distance_skills;
 }
 
 QList<const MaxCardsSkill *> Engine::getMaxCardsSkills() const
 {
-    return maxcards_skills;
+	static QList<const MaxCardsSkill *> maxcardsSkills;
+	if(maxcardsSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("MaxCardsSkill"))
+				maxcardsSkills << qobject_cast<const MaxCardsSkill *>(skill);
+		}
+	}
+    return maxcardsSkills;//maxcards_skills
 }
 
 QList<const TargetModSkill *> Engine::getTargetModSkills() const
 {
-    return targetmod_skills;
+	static QList<const TargetModSkill *> targetmodSkills;
+	if(targetmodSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("TargetModSkill"))
+				targetmodSkills << qobject_cast<const TargetModSkill *>(skill);
+		}
+	}
+    return targetmodSkills;//targetmod_skills;
 }
 
 QList<const InvaliditySkill *> Engine::getInvaliditySkills() const
 {
-    return invalidity_skills;
+	static QList<const InvaliditySkill *> invaliditySkills;
+	if(invaliditySkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("InvaliditySkill"))
+				invaliditySkills << qobject_cast<const InvaliditySkill *>(skill);
+		}
+	}
+    return invaliditySkills;//invalidity_skills;
 }
 
 QList<const TriggerSkill *> Engine::getGlobalTriggerSkills() const
 {
-    return global_trigger_skills;
+	static QList<const TriggerSkill *> globalTriggerSkills;
+	if(globalTriggerSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("TriggerSkill")){
+				const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
+				if(trigger_skill->isGlobal()) globalTriggerSkills << trigger_skill;
+			}
+		}
+	}
+    return globalTriggerSkills;//global_trigger_skills;
 }
 
 QList<const AttackRangeSkill *> Engine::getAttackRangeSkills() const
 {
-    return attack_range_skills;
+	static QList<const AttackRangeSkill *> attackRangeSkills;
+	if(attackRangeSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("AttackRangeSkill"))
+				attackRangeSkills << qobject_cast<const AttackRangeSkill *>(skill);
+		}
+	}
+    return attackRangeSkills;//attack_range_skills;
 }
 
 QList<const ViewAsEquipSkill *> Engine::getViewAsEquipSkills() const
 {
-    return view_as_equip_skills;
+	static QList<const ViewAsEquipSkill *> viewAsEquipSkills;
+	if(viewAsEquipSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ViewAsEquipSkill"))
+				viewAsEquipSkills << qobject_cast<const ViewAsEquipSkill *>(skill);
+		}
+	}
+    return viewAsEquipSkills;//view_as_equip_skills;
 }
 
 QList<const CardLimitSkill *> Engine::getCardLimitSkills() const
 {
-    return card_limit_skills;
+	static QList<const CardLimitSkill *> cardLimitSkills;
+	if(cardLimitSkills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("CardLimitSkill"))
+				cardLimitSkills << qobject_cast<const CardLimitSkill *>(skill);
+		}
+	}
+    return cardLimitSkills;//card_limit_skills;
+}
+
+QList<const ProhibitPindianSkill *> Engine::getProhibitPindianSkills() const
+{
+	static QList<const ProhibitPindianSkill *> prohibitPindiankills;
+	if(prohibitPindiankills.isEmpty()||hasRoom!=true){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ProhibitPindianSkill"))
+				prohibitPindiankills << qobject_cast<const ProhibitPindianSkill *>(skill);
+		}
+	}
+    return prohibitPindiankills;//prohibitpindian_skills;
 }
 
 void Engine::addPackage(Package *package)
@@ -503,52 +577,40 @@ void Engine::addPackage(Package *package)
         cards << card;
 
         if (card->isKindOf("LuaBasicCard")) {
-            const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaBasicCard_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaBasicCards.insert(lcard->getClassName(), lcard->clone());
-            luaBasicCards.insert(lcard->objectName(), lcard->clone());
+            if(luaBasicCards.contains(card->objectName())) continue;
+            luaBasicCards.insert(card->getClassName(), card);
+            luaBasicCards.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaTrickCard")) {
-            const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaTrickCard_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaTrickCards.insert(lcard->getClassName(), lcard->clone());
-            luaTrickCards.insert(lcard->objectName(), lcard->clone());
+            if(luaTrickCards.contains(card->objectName())) continue;
+            luaTrickCards.insert(card->getClassName(), card);
+            luaTrickCards.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaWeapon")) {
-            const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaWeapon_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaWeapons.insert(lcard->getClassName(), lcard->clone());
-            luaWeapons.insert(lcard->objectName(), lcard->clone());
+            if(luaWeapons.contains(card->objectName())) continue;
+            luaWeapons.insert(card->getClassName(), card);
+            luaWeapons.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaArmor")) {
-            const LuaArmor *lcard = qobject_cast<const LuaArmor *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaArmor_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaArmors.insert(lcard->getClassName(), lcard->clone());
-            luaArmors.insert(lcard->objectName(), lcard->clone());
+            if(luaArmors.contains(card->objectName())) continue;
+            luaArmors.insert(card->getClassName(), card);
+            luaArmors.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaOffensiveHorse")) {
-            const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
-            Q_ASSERT(lcard != NULL);
-            LuaOffensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            LuaOffensiveHorses.insert(lcard->getClassName(), lcard->clone());
-            LuaOffensiveHorses.insert(lcard->objectName(), lcard->clone());
+            if(LuaOffensiveHorses.contains(card->objectName())) continue;
+            LuaOffensiveHorses.insert(card->getClassName(), card);
+            LuaOffensiveHorses.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaDefensiveHorse")) {
-            const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
-            Q_ASSERT(lcard != NULL);
-            LuaDefensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            LuaDefensiveHorses.insert(lcard->getClassName(), lcard->clone());
-            LuaDefensiveHorses.insert(lcard->objectName(), lcard->clone());
+            if(LuaDefensiveHorses.contains(card->objectName())) continue;
+            LuaDefensiveHorses.insert(card->getClassName(), card);
+            LuaDefensiveHorses.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaTreasure")) {
-            const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaTreasure_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-			luaTreasures.insert(lcard->getClassName(), lcard->clone());
-            luaTreasures.insert(lcard->objectName(), lcard->clone());
+            if(luaTreasures.contains(card->objectName())) continue;
+			luaTreasures.insert(card->getClassName(), card);
+            luaTreasures.insert(card->objectName(), card);
         } else {
-            QString class_name = card->metaObject()->className();
-			metaobjects.insert(class_name, card->metaObject());
+            if(metaobjects.contains(card->objectName())) continue;
+            const QMetaObject *meta = card->metaObject();
+			QString class_name = meta->className();
+			metaobjects.insert(class_name, meta);
 			className2objectName.insert(class_name, card->objectName());
-			metaobjects.insert(card->objectName(), card->metaObject());
+			metaobjects.insert(card->objectName(), meta);
         }
     }
 
@@ -561,14 +623,13 @@ void Engine::addPackage(Package *package)
             foreach(const Skill *related, getRelatedSkills(skill_name))
                 general->addSkill(related->objectName());
         }
-        if (sp_convert_pairs.keys().contains(general->objectName())) {
+        if (sp_convert_pairs.contains(general->objectName())) {
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
             const Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
             addSkills(QList<const Skill *>() << skill);
             general->addSkill(skill->objectName());
         }
         generals.insert(general->objectName(), general);
-        available_generals.insert(general->objectName(), general);
         if (isGeneralHidden(general->objectName())) continue;
         if ((general->isLord() && !removed_default_lords.contains(general->objectName()))
             || extra_default_lords.contains(general->objectName()))
@@ -622,58 +683,46 @@ void Engine::setPackage(Package *package)
         cards << card;
 
         if (card->isKindOf("LuaBasicCard")) {
-            const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaBasicCard_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaBasicCards.insert(lcard->getClassName(), lcard->clone());
-            luaBasicCards.insert(lcard->objectName(), lcard->clone());
+            if(luaBasicCards.contains(card->objectName())) continue;
+            luaBasicCards.insert(card->getClassName(), card);
+            luaBasicCards.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaTrickCard")) {
-            const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaTrickCard_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaTrickCards.insert(lcard->getClassName(), lcard->clone());
-            luaTrickCards.insert(lcard->objectName(), lcard->clone());
+            if(luaTrickCards.contains(card->objectName())) continue;
+            luaTrickCards.insert(card->getClassName(), card);
+            luaTrickCards.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaWeapon")) {
-            const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaWeapon_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaWeapons.insert(lcard->getClassName(), lcard->clone());
-            luaWeapons.insert(lcard->objectName(), lcard->clone());
+            if(luaWeapons.contains(card->objectName())) continue;
+            luaWeapons.insert(card->getClassName(), card);
+            luaWeapons.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaArmor")) {
-            const LuaArmor *lcard = qobject_cast<const LuaArmor *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaArmor_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            luaArmors.insert(lcard->getClassName(), lcard->clone());
-            luaArmors.insert(lcard->objectName(), lcard->clone());
+            if(luaArmors.contains(card->objectName())) continue;
+            luaArmors.insert(card->getClassName(), card);
+            luaArmors.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaOffensiveHorse")) {
-            const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
-            Q_ASSERT(lcard != NULL);
-            LuaOffensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            LuaOffensiveHorses.insert(lcard->getClassName(), lcard->clone());
-            LuaOffensiveHorses.insert(lcard->objectName(), lcard->clone());
+            if(LuaOffensiveHorses.contains(card->objectName())) continue;
+            LuaOffensiveHorses.insert(card->getClassName(), card);
+            LuaOffensiveHorses.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaDefensiveHorse")) {
-            const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
-            Q_ASSERT(lcard != NULL);
-            LuaDefensiveHorse_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-            LuaDefensiveHorses.insert(lcard->getClassName(), lcard->clone());
-            LuaDefensiveHorses.insert(lcard->objectName(), lcard->clone());
+            if(LuaDefensiveHorses.contains(card->objectName())) continue;
+            LuaDefensiveHorses.insert(card->getClassName(), card);
+            LuaDefensiveHorses.insert(card->objectName(), card);
         } else if (card->isKindOf("LuaTreasure")) {
-            const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
-            Q_ASSERT(lcard != NULL);
-            luaTreasure_className2objectName.insert(lcard->getClassName(), lcard->objectName());
-			luaTreasures.insert(lcard->getClassName(), lcard->clone());
-            luaTreasures.insert(lcard->objectName(), lcard->clone());
+            if(luaTreasures.contains(card->objectName())) continue;
+			luaTreasures.insert(card->getClassName(), card);
+            luaTreasures.insert(card->objectName(), card);
         } else {
-            QString class_name = card->metaObject()->className();
-			metaobjects.insert(class_name, card->metaObject());
+            if(metaobjects.contains(card->objectName())) continue;
+            const QMetaObject *meta = card->metaObject();
+            QString class_name = meta->className();
+			metaobjects.insert(class_name, meta);
 			className2objectName.insert(class_name, card->objectName());
-			metaobjects.insert(card->objectName(), card->metaObject());
+			metaobjects.insert(card->objectName(), meta);
         }
     }
 
     foreach (const Skill *skill, package->getSkills()) {
         if (skills.contains(skill->objectName())) continue;
-        skills.insert(skill->objectName(), skill);
+        skills.insert(skill->objectName(), skill);/*
         if (skill->inherits("ProhibitSkill"))
             prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);
         else if (skill->inherits("ProhibitPindianSkill"))
@@ -695,13 +744,13 @@ void Engine::setPackage(Package *package)
         else if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             if (trigger_skill && trigger_skill->isGlobal()) global_trigger_skills << trigger_skill;
-        }
+        }*/
     }
 
     foreach (General *general, package->findChildren<General *>()) {
 		foreach (const Skill *skill, general->findChildren<const Skill *>()) {
 			if (skills.contains(skill->objectName())) continue;
-			skills.insert(skill->objectName(), skill);
+			skills.insert(skill->objectName(), skill);/*
 			if (skill->inherits("ProhibitSkill"))
 				prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);
 			else if (skill->inherits("ProhibitPindianSkill"))
@@ -723,19 +772,19 @@ void Engine::setPackage(Package *package)
 			else if (skill->inherits("TriggerSkill")) {
 				const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
 				if (trigger_skill && trigger_skill->isGlobal()) global_trigger_skills << trigger_skill;
-			}
+			}*/
 		}
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
             foreach(const Skill *related, getRelatedSkills(skill_name))
                 general->addSkill(related->objectName());
         }
-        if (sp_convert_pairs.keys().contains(general->objectName())) {
+        if (sp_convert_pairs.contains(general->objectName())) {
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
             const Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
             general->addSkill(skill->objectName());
 			if (!skills.contains(skill->objectName())){
-				skills.insert(skill->objectName(), skill);
+				skills.insert(skill->objectName(), skill);/*
 				if (skill->inherits("ProhibitSkill"))
 					prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);
 				else if (skill->inherits("ProhibitPindianSkill"))
@@ -757,11 +806,10 @@ void Engine::setPackage(Package *package)
 				else if (skill->inherits("TriggerSkill")) {
 					const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
 					if (trigger_skill && trigger_skill->isGlobal()) global_trigger_skills << trigger_skill;
-				}
+				}*/
 			}
         }
         generals.insert(general->objectName(), general);
-        available_generals.insert(general->objectName(), general);
         if (isGeneralHidden(general->objectName())) continue;
         if ((general->isLord() && !removed_default_lords.contains(general->objectName()))
             || extra_default_lords.contains(general->objectName()))
@@ -812,20 +860,22 @@ int Engine::getRoleIndex() const
 	return 1;
 }
 
-const CardPattern *Engine::getPattern(const QString &name) const
+const CardPattern *Engine::getPattern(const QString &name, bool extra) const
 {
     const CardPattern *ptn = patterns.value(name, NULL);
     if (ptn) return ptn;
-
-    ExpPattern *expptn = new ExpPattern(name);
-    patterns.insert(name, expptn);
-    return expptn;
+	else if(extra){
+		ExpPattern *expptn = new ExpPattern(name);
+		patterns.insert(name, expptn);
+		return expptn;
+	}
+	return NULL;
 }
 
 bool Engine::matchExpPattern(const QString &pattern, const Player *player, const Card *card) const
 {
-    const CardPattern *ptn = patterns.value(pattern, NULL);
-    if (ptn) return ptn->match(player, card);
+    /*const CardPattern *ptn = patterns.value(pattern, NULL);
+    if (ptn) return ptn->match(player, card);*/
 	ExpPattern p(pattern);
     return p.match(player, card);
 }
@@ -1001,29 +1051,37 @@ WrappedCard *Engine::getWrappedCard(int cardId)
     return wrappedCard;
 }
 
-Card *Engine::getCard(int cardId, bool )
+Card *Engine::getCard(int cardId, bool)
 {
     if (cardId < 0 || cardId >= cards.length())
-        return NULL;
-    QObject *room = currentRoomObject();/*
+        return NULL;/*
+    QObject *room = currentRoomObject();
     Q_ASSERT(room || !need_Q_ASSERT);
     if (!room && !need_Q_ASSERT) return NULL;
     Room *serverRoom = qobject_cast<Room *>(room);
-    if (serverRoom) {
-        return serverRoom->getCard(cardId);
-    } else {
+    Card *card = NULL;
+    if (serverRoom != NULL)
+        card = serverRoom->getCard(cardId);
+    else {
         Client *clientRoom = qobject_cast<Client *>(room);
-        Q_ASSERT(clientRoom || !need_Q_ASSERT);
-        if (!need_Q_ASSERT && !clientRoom) return NULL;
-        return clientRoom->getCard(cardId);
-    }*/
+        Q_ASSERT(clientRoom != NULL || !need_Q_ASSERT);
+        if (!need_Q_ASSERT && clientRoom == NULL) return NULL;
+        card = clientRoom->getCard(cardId);
+    }
+    Q_ASSERT(card || !need_Q_ASSERT);
+    if (!need_Q_ASSERT && !card) return NULL;
+    return card;*/
+    Card *card = NULL;
+    QObject *room = currentRoomObject();
 	if(room){
 		Room *serverRoom = qobject_cast<Room *>(room);
-		if(serverRoom) return serverRoom->getCard(cardId);
-        Client *clientRoom = qobject_cast<Client *>(room);
-		if(clientRoom) return clientRoom->getCard(cardId);
+		if(serverRoom) card = serverRoom->getCard(cardId);
+		if(!card){
+			Client *clientRoom = qobject_cast<Client *>(room);
+			if(clientRoom) card = clientRoom->getCard(cardId);
+		}
 	}
-	return NULL;
+	return card;
 }
 
 const Card *Engine::getEngineCard(int cardId) const
@@ -1046,67 +1104,35 @@ Card *Engine::cloneCard(const Card *card) const
 
 Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const QStringList &flags) const
 {
-	QString c_name = name;
-	if (name=="normal_slash") c_name = "slash";
-    const QMetaObject *meta = metaobjects.value(c_name, NULL);
-    if (!meta) meta = metaobjects.value(className2objectName.key(c_name, QString()), NULL);
     Card *card = NULL;
-    if (meta) {
-        QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
-        card_obj->setObjectName(className2objectName.value(c_name, c_name));
-        card = qobject_cast<Card *>(card_obj);
-    }
-    if (!card) {
-        if (luaBasicCard_className2objectName.keys().contains(c_name)) {
-            const LuaBasicCard *lcard = luaBasicCards.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaBasicCard_className2objectName.values().contains(c_name)) {
-            c_name = luaBasicCard_className2objectName.key(c_name, c_name);
-            const LuaBasicCard *lcard = luaBasicCards.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTrickCard_className2objectName.keys().contains(c_name)) {
-            const LuaTrickCard *lcard = luaTrickCards.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTrickCard_className2objectName.values().contains(c_name)) {
-            c_name = luaTrickCard_className2objectName.key(c_name, c_name);
-            const LuaTrickCard *lcard = luaTrickCards.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaWeapon_className2objectName.keys().contains(c_name)) {
-            const LuaWeapon *lcard = luaWeapons.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaWeapon_className2objectName.values().contains(c_name)) {
-            c_name = luaWeapon_className2objectName.key(c_name, c_name);
-            const LuaWeapon *lcard = luaWeapons.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaArmor_className2objectName.keys().contains(c_name)) {
-            const LuaArmor *lcard = luaArmors.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaArmor_className2objectName.values().contains(c_name)) {
-            c_name = luaArmor_className2objectName.key(c_name, c_name);
-            const LuaArmor *lcard = luaArmors.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (LuaOffensiveHorse_className2objectName.keys().contains(c_name)) {
-            const LuaOffensiveHorse *lcard = LuaOffensiveHorses.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (LuaOffensiveHorse_className2objectName.values().contains(c_name)) {
-            c_name = LuaOffensiveHorse_className2objectName.key(c_name, c_name);
-            const LuaOffensiveHorse *lcard = LuaOffensiveHorses.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (LuaDefensiveHorse_className2objectName.keys().contains(c_name)) {
-            const LuaDefensiveHorse *lcard = LuaDefensiveHorses.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (LuaDefensiveHorse_className2objectName.values().contains(c_name)) {
-            c_name = LuaDefensiveHorse_className2objectName.key(c_name, c_name);
-            const LuaDefensiveHorse *lcard = LuaDefensiveHorses.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTreasure_className2objectName.keys().contains(c_name)) {
-            const LuaTreasure *lcard = luaTreasures.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        } else if (luaTreasure_className2objectName.values().contains(c_name)) {
-            c_name = luaTreasure_className2objectName.key(c_name, c_name);
-            const LuaTreasure *lcard = luaTreasures.value(c_name, NULL);
-            if (lcard) card = lcard->clone(suit, number);
-        }
+	QString new_name = name;
+	if (name=="normal_slash") new_name = "slash";
+	if(metaobjects.contains(new_name)){
+		const QMetaObject *meta = metaobjects.value(new_name, NULL);
+		QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
+		card_obj->setObjectName(className2objectName.value(new_name, new_name));
+		card = qobject_cast<Card *>(card_obj);
+	}else if (luaBasicCards.contains(new_name)) {
+		const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(luaBasicCards.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (luaTrickCards.contains(new_name)) {
+		const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(luaTrickCards.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (luaWeapons.contains(new_name)) {
+		const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(luaWeapons.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (luaArmors.contains(new_name)) {
+		const LuaArmor *lcard = qobject_cast<const LuaArmor *>(luaArmors.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (LuaOffensiveHorses.contains(new_name)) {
+		const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(LuaOffensiveHorses.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (LuaDefensiveHorses.contains(new_name)) {
+		const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(LuaDefensiveHorses.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
+	} else if (luaTreasures.contains(new_name)) {
+		const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(luaTreasures.value(new_name));
+		if (lcard) card = lcard->clone(suit, number);
     }
     if (card){
 		card->clearFlags();
@@ -1126,7 +1152,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20231222";
+    return "20240501";
 }
 #endif
 
@@ -1263,7 +1289,7 @@ QString Engine::getSetupString() const
         << mode
         << QString::number(timeout)
         << QString::number(Config.NullificationCountDown)
-        << Sanguosha->getBanPackages().join("+")
+        << getBanPackages().join("+")
         << flags;
 
     return setup_items.join(":");
@@ -1669,6 +1695,7 @@ void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool sup
 
 const Skill *Engine::getSkill(const QString &skill_name) const
 {
+    if (skill_name.isEmpty()) return NULL;
     return skills.value(skill_name, NULL);
 }
 
@@ -1700,14 +1727,14 @@ const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
 const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (!skill) return NULL;
-
-    if (skill->inherits("ViewAsSkill"))
-        return qobject_cast<const ViewAsSkill *>(skill);
-    else if (skill->inherits("TriggerSkill")) {
-        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-        return trigger_skill->getViewAsSkill();
-    }
+	if(skill){
+		if (skill->inherits("ViewAsSkill"))
+			return qobject_cast<const ViewAsSkill *>(skill);
+		else if (skill->inherits("TriggerSkill")) {
+			const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
+			return trigger_skill->getViewAsSkill();
+		}
+	}
 	return NULL;
 }
 
@@ -1727,7 +1754,7 @@ const CardLimitSkill *Engine::getCardLimitSkill(const QString &skill_name) const
 
 const ProhibitSkill *Engine::isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others) const
 {
-    foreach (const ProhibitSkill *skill, prohibit_skills) {
+    foreach (const ProhibitSkill *skill, getProhibitSkills()) {
         if (skill->isProhibited(from, to, card, others))
             return skill;
     }
@@ -1736,7 +1763,7 @@ const ProhibitSkill *Engine::isProhibited(const Player *from, const Player *to, 
 
 const ProhibitPindianSkill *Engine::isPindianProhibited(const Player *from, const Player *to) const
 {
-    foreach (const ProhibitPindianSkill *skill, prohibitpindian_skills) {
+    foreach (const ProhibitPindianSkill *skill, getProhibitPindianSkills()) {
         if (skill->isPindianProhibited(from, to))
             return skill;
     }
@@ -1756,9 +1783,9 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
 	else return NULL;
 
     if (card->inherits("SkillCard") && method == card->getHandlingMethod()) {
-        foreach (int card_id, card->getSubcards()) {
-            const Card *c = Sanguosha->getCard(card_id);
-            foreach (const CardLimitSkill *skill, card_limit_skills) {
+        foreach (int id, card->getSubcards()) {
+            const Card *c = Sanguosha->getCard(id);
+            foreach (const CardLimitSkill *skill, getCardLimitSkills()) {
                 if (skill->limitList(player,c).contains(method_name)){
 					QString pattern = skill->limitPattern(player,c);
 					if (isHandcard) pattern.replace("hand", ".");
@@ -1768,7 +1795,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
             }
         }
     } else {
-        foreach (const CardLimitSkill *skill, card_limit_skills) {
+        foreach (const CardLimitSkill *skill, getCardLimitSkills()) {
             if (skill->limitList(player,card).contains(method_name)){
 				QString pattern = skill->limitPattern(player,card);
 				if (isHandcard) pattern.replace("hand", ".");
@@ -1784,14 +1811,13 @@ int Engine::correctDistance(const Player *from, const Player *to, bool fixed) co
 {
 	int correct = 0;
 	if (fixed){
-		foreach (const DistanceSkill *skill, distance_skills) {
+		foreach (const DistanceSkill *skill, getDistanceSkills()) {
             int f = skill->getFixed(from, to);
             if (f > correct) correct = f;
 		}
 	}else{
-		foreach (const DistanceSkill *skill, distance_skills) {
+		foreach (const DistanceSkill *skill, getDistanceSkills())
 			correct += skill->getCorrect(from, to);
-		}
 	}
 	return correct;
 }
@@ -1800,14 +1826,14 @@ int Engine::correctMaxCards(const Player *target, bool fixed) const
 {
     if (fixed) {
         int max = -1;
-        foreach (const MaxCardsSkill *skill, maxcards_skills) {
+        foreach (const MaxCardsSkill *skill, getMaxCardsSkills()) {
             int f = skill->getFixed(target);
             if (f > max) max = f;
         }
         return max;
     } else {
         int extra = 0;
-        foreach(const MaxCardsSkill *skill, maxcards_skills)
+        foreach(const MaxCardsSkill *skill, getMaxCardsSkills())
             extra += skill->getExtra(target);
         return extra;
     }
@@ -1824,7 +1850,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 	}
 
     if (type == TargetModSkill::Residue) {
-        foreach (const TargetModSkill *skill, targetmod_skills) {
+        foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
 			ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
@@ -1834,7 +1860,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
             }
         }
     } else if (type == TargetModSkill::DistanceLimit) {
-        foreach (const TargetModSkill *skill, targetmod_skills) {
+        foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
@@ -1844,7 +1870,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
             }
         }
     } else if (type == TargetModSkill::ExtraTarget) {
-		foreach (const TargetModSkill *skill, targetmod_skills) {
+        foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card))
@@ -1857,7 +1883,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 
 bool Engine::correctSkillValidity(const Player *player, const Skill *skill) const
 {
-    foreach (const InvaliditySkill *is, invalidity_skills) {
+    foreach (const InvaliditySkill *is, getInvaliditySkills()) {
         if (!is->isSkillValid(player, skill))
             return false;
     }
@@ -1868,14 +1894,14 @@ int Engine::correctAttackRange(const Player *target, bool include_weapon, bool f
 {
     if (fixed) {
 		int extra = -1;
-		foreach (const AttackRangeSkill *skill, attack_range_skills) {
+		foreach (const AttackRangeSkill *skill, getAttackRangeSkills()) {
             int f = skill->getFixed(target, include_weapon);
             if (f > extra) extra = f;
 		}
 		return extra;
 	} else {
 		int extra = 0;
-		foreach (const AttackRangeSkill *skill, attack_range_skills)
+		foreach (const AttackRangeSkill *skill, getAttackRangeSkills())
             extra += skill->getExtra(target, include_weapon);
 		return extra;
     }
@@ -1905,20 +1931,17 @@ void Engine::godLottery(QStringList &list) const
     if(!getBanPackages().contains("god"))
         return;
 
-    QList<const Package *> packages = getPackages();
-	foreach(const Package *package, packages) {
+	foreach(const Package *package, getPackages()) {
         if(package->objectName()=="god") {
-            QList<General*> generals=package->findChildren<General*>();
-            General *general;
+            QList<General*> generals = package->findChildren<General*>();
             qsrand(QDateTime::currentMSecsSinceEpoch());
             Config.beginGroup("godlottery");
-            foreach (general, generals) {
-                int p=Config.value(general->objectName(),0).toInt();
+            foreach (General *general, generals) {
+                int p = Config.value(general->objectName(),0).toInt();
                 if(qrand()%10000 < p) {
                     list.append(general->objectName());
                     qDebug((general->objectName()+"被抽中").toUtf8().data());
-                }
-                else
+                }else
                     qDebug((general->objectName()+"没中").toUtf8().data());
             }
             Config.endGroup();

@@ -194,9 +194,7 @@ QString Skill::getDescription(const Player *target) const
 
 QString Skill::getNotice(int index) const
 {
-    if (index == -1)
-        return Sanguosha->translate("~" + objectName());
-
+    if (index == -1) return Sanguosha->translate("~" + objectName());
     return Sanguosha->translate(QString("~%1%2").arg(objectName()).arg(index));
 }
 

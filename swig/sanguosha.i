@@ -359,7 +359,7 @@ public:
 	bool askForSkillInvoke(const char *skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
 	
-    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = "..");
+    QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = ".");
     virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const char *flags) const;
     DummyCard *wholeHandCards() const;
@@ -1139,6 +1139,7 @@ public:
     Package(const char *name, Type pack_type = GeneralPack);
     void insertRelatedSkills(const char *main_skill, const char *related_skill);
     void insertConvertPairs(const char *from, const char *to);
+    void addSkills(const Skill *skill);
 };
 
 class Scenario : public QObject {
@@ -1215,14 +1216,16 @@ public:
 	const ViewAsEquipSkill *getViewAsEquipSkill(const char *skill_name) const;
 	const CardLimitSkill *getCardLimitSkill(const char *skill_name) const;
 	
+    QList<const ProhibitSkill *> getProhibitSkills() const;
     QList<const DistanceSkill *> getDistanceSkills() const;
     QList<const MaxCardsSkill *> getMaxCardsSkills() const;
     QList<const TargetModSkill *> getTargetModSkills() const;
     QList<const InvaliditySkill *> getInvaliditySkills() const;
     QList<const TriggerSkill *> getGlobalTriggerSkills() const;
-	QList<const AttackRangeSkill *> getAttackRangeSkills() const;
+    QList<const AttackRangeSkill *> getAttackRangeSkills() const;
     QList<const ViewAsEquipSkill *> getViewAsEquipSkills() const;
-	QList<const CardLimitSkill *> getCardLimitSkills() const;
+    QList<const CardLimitSkill *> getCardLimitSkills() const;
+    QList<const ProhibitPindianSkill *> getProhibitPindianSkills() const;
     void addSkills(const QList<const Skill *> &skills);
 
     int getCardCount() const;
@@ -1535,9 +1538,9 @@ public:
     QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
 						const char *except_choices = NULL, const char *tip = NULL);
 	const Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
-                       bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = "..", const char *skill_name = NULL);
+                       bool optional = false, bool include_equip = false, const char *prompt = NULL, const char *pattern = ".", const char *skill_name = NULL);
     const Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
-                               bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = "..");
+                               bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = ".");
     bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool isCanceled(const CardEffectStruct &effect);
     int askForCardChosen(ServerPlayer *player, ServerPlayer *who, const char *flags, const char *reason,
@@ -1653,16 +1656,16 @@ public:
 
 void Room::doScript(const QString &script)
 {
-    SWIG_NewPointerObj(L, this, SWIGTYPE_p_Room, 0);
-    lua_setglobal(L, "R");
+    SWIG_NewPointerObj(lua, this, SWIGTYPE_p_Room, 0);
+    lua_setglobal(lua, "R");
 
-    SWIG_NewPointerObj(L, current, SWIGTYPE_p_ServerPlayer, 0);
-    lua_setglobal(L, "P");
+    SWIG_NewPointerObj(lua, current, SWIGTYPE_p_ServerPlayer, 0);
+    lua_setglobal(lua, "P");
 
-    int err = luaL_dostring(L, script.toLatin1());
+    int err = luaL_dostring(lua, script.toLatin1());
     if (err) {
-        QString err_str = lua_tostring(L, -1);
-        lua_pop(L, 1);
+        QString err_str = lua_tostring(lua, -1);
+        lua_pop(lua, 1);
         output(err_str);
     }
 }
