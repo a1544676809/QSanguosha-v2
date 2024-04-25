@@ -121,30 +121,27 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 
 static bool isEquipSkillViewAsSkill(const Skill *s)
 {
-    if (s->inherits("ViewAsSkill"))
-        return true;
-
     if (s->inherits("TriggerSkill")) {
         const TriggerSkill *ts = qobject_cast<const TriggerSkill *>(s);
         if (ts && ts->getViewAsSkill())
             return true;
     }
-
-    return false;
+    return s->inherits("ViewAsSkill");
 }
 
 void EquipCard::onInstall(ServerPlayer *player) const
 {
     const Skill *skill = Sanguosha->getSkill(this);
-
     if (skill) {
         Room *room = player->getRoom();
         if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             room->getThread()->addTriggerSkill(trigger_skill);
         }
-
-        if (isEquipSkillViewAsSkill(skill)) room->attachSkillToPlayer(player, objectName());
+        if (isEquipSkillViewAsSkill(skill))
+			room->attachSkillToPlayer(player, objectName());
+		else
+			player->acquireSkill(objectName());
     }
 }
 

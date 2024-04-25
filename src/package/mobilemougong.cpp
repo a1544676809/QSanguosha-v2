@@ -1220,5 +1220,113 @@ ADD_PACKAGE(MobileMouNeng)
 
 
 
+MobileMouGangLieCard::MobileMouGangLieCard()
+{
+}
+
+bool MobileMouGangLieCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select->getMark("MobileMouGangLieDamage"+Self->objectName())>0
+		&& to_select->getMark("MobileMouGangLieDamaged"+Self->objectName()) <= 0;
+}
+
+void MobileMouGangLieCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+    room->addPlayerMark(effect.to, "MobileMouGangLieDamaged"+effect.from->objectName());
+
+    room->damage(DamageStruct("mobilemouganglie", effect.from, effect.to, 2));
+}
+
+class MobileMouGangLieVS : public ZeroCardViewAsSkill
+{
+public:
+    MobileMouGangLieVS() : ZeroCardViewAsSkill("mobilemouganglie")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        foreach (const Player *p, player->getAliveSiblings()) {
+			if(p->getMark("MobileMouGangLieDamaged"+player->objectName())<1&&p->getMark("MobileMouGangLieDamage"+player->objectName())>0)
+				return true;
+		}
+		return false;
+    }
+
+    const Card *viewAs() const
+    {
+        return new MobileMouGangLieCard;
+    }
+};
+
+class MobileMouGangLie : public TriggerSkill
+{
+public:
+    MobileMouGangLie() : TriggerSkill("mobilemouganglie")
+    {
+        events << DamageDone;
+		view_as_skill = new MobileMouGangLieVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.from)
+			room->addPlayerMark(damage.from,"MobileMouGangLieDamage"+player->objectName());
+        
+        return false;
+    }
+};
+
+class MobileMouTongQingjian : public TriggerSkill
+{
+public:
+    MobileMouTongQingjian() : TriggerSkill("mobilemouqingjian")
+    {
+        events << CardsMoveOneTime << EventPhaseEnd;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==CardsMoveOneTime){
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::DiscardPile&&move.reason.m_reason!=CardMoveReason::S_REASON_USE){
+				foreach (int id, move.card_ids) {
+					if(room->getCardPlace(id)==Player::DiscardPile
+						&&player->getPile("mobilemouqingjian").length()<=qMax(1,player->getHp()-1)){
+						room->sendCompulsoryTriggerLog(player, this);
+						player->addToPile("mobilemouqingjian",id);
+					}
+				}
+			}
+		}else if(player->getPhase()==Player::Play){
+			QList<int> ids = player->getPile("mobilemouqingjian");
+			if(ids.length()>0){
+				player->assignmentCards(ids,"mobilemouqingjian|mobilemouqingjian0:",room->getAlivePlayers(),ids.length(),ids.length());
+			}
+		}
+        return false;
+    }
+};
+
+
+
+MobileMouTongPackage::MobileMouTongPackage()
+    : Package("mobilemoutong")
+{
+    General *mobilemou_xiahoudun = new General(this, "mobilemou_xiahoudun", "wei", 4);
+    mobilemou_xiahoudun->addSkill(new MobileMouGangLie);
+    mobilemou_xiahoudun->addSkill(new MobileMouTongQingjian);
+
+    addMetaObject<MobileMouGangLieCard>();
+}
+
+ADD_PACKAGE(MobileMouTong)
 
 

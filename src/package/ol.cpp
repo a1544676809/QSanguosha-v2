@@ -6178,6 +6178,7 @@ public:
         if (choice=="cancel") return false;
         chosens << "luochong:" + choice;
         room->setPlayerProperty(player, "SkillDescriptionRecord_luochong", chosens.join("+"));
+		room->broadcastSkillInvoke(objectName());
 
         changeLuochongTranslation(player);
         QList<ServerPlayer *> players;

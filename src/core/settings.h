@@ -50,6 +50,7 @@ public:
     bool EnableLuckCard;
     ushort ServerPort;
     bool DisableLua;
+    bool AddGodGeneral;
 
     QStringList BossGenerals;
     int BossLevel;

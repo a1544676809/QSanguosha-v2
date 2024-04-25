@@ -28,13 +28,9 @@ public:
 
     Package(const QString &name, Type pack_type = GeneralPack)
     {
-		forbid = false;
-        QString new_name = name;
-		if(name.startsWith("~")){
-			new_name = name.mid(1);
-			forbid = true;
-		}
-		setObjectName(new_name);
+		forbid = name.startsWith("~");
+		if(forbid) setObjectName(name.mid(1));
+		else setObjectName(name);
         type = pack_type;
     }
 

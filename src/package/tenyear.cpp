@@ -5874,10 +5874,13 @@ void KaijiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 {
     int n = source->getChangeSkillState("kaiji");
     if (n <= 1) {
-        source->drawCards(source->getMaxHp(), "kaiji");
+        room->broadcastSkillInvoke("kaiji",1);
+		source->drawCards(source->getMaxHp(), "kaiji");
         room->setChangeSkillState(source, "kaiji", 2);
-    } else
+    } else{
+        room->broadcastSkillInvoke("kaiji",2);
         room->setChangeSkillState(source, "kaiji", 1);
+	}
 }
 
 class Kaiji : public ViewAsSkill

@@ -9351,7 +9351,7 @@ private:
 
 
 mobileSpPackage::mobileSpPackage()
-    : Package("mobiles_sp")
+    : Package("mobile_sp")
 {
     General *zhugedan = new General(this, "zhugedan", "wei", 4); // SP 032
     zhugedan->addSkill(new Gongao);

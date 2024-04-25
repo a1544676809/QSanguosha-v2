@@ -116,7 +116,8 @@ void General::addSkill(Skill *skill)
 {
     if (skill) {
 		if (!skillname_list.contains(skill->objectName())) {
-			related_skills << skill->getWakedSkills().split(",");
+			QString ws = skill->getWakedSkills();
+			if(!ws.isEmpty()) related_skills << ws.split(",");
 			skillname_list << skill->objectName();
 			skill->setParent(this);
 		}
@@ -157,7 +158,6 @@ QList<const Skill *> General::getVisibleSkillList() const
         if (skill->isVisible())
             skills << skill;
     }
-
     return skills;
 }
 
@@ -198,7 +198,9 @@ QString General::getSkillDescription(bool include_name) const
     QList<const Skill *> relateds, skills = getVisibleSkillList();
 
     foreach (const Skill *skill, skills) {
-        foreach (QString sk, skill->getWakedSkills().split(",")) {
+        QString ws = skill->getWakedSkills();
+		if(ws.isEmpty()) continue;
+		foreach (QString sk, ws.split(",")) {
             const Skill *ski = Sanguosha->getSkill(sk);
             if (ski && ski->isVisible() && !skills.contains(ski)) {
                 relateds << ski;

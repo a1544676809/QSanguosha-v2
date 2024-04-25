@@ -1531,7 +1531,7 @@ public:
 
 OlAnxuCard::OlAnxuCard()
 {
-    mute = true;
+    //mute = true;
     will_throw = true;
     target_fixed = false;
 }

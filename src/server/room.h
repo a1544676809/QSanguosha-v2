@@ -558,8 +558,10 @@ private:
         inline _MoveSeparateClassifier(const CardsMoveOneTimeStruct &moveOneTime, int index)
         {
             m_from = moveOneTime.from; m_to = moveOneTime.to;
-            m_from_place = moveOneTime.from_places[index]; m_to_place = moveOneTime.to_place;
-            m_from_pile_name = moveOneTime.from_pile_names[index]; m_to_pile_name = moveOneTime.to_pile_name;
+            m_from_place = moveOneTime.from_places[index];
+			m_to_place = moveOneTime.to_place;
+            m_from_pile_name = moveOneTime.from_pile_names[index];
+			m_to_pile_name = moveOneTime.to_pile_name;
             m_open = moveOneTime.open[index];
             m_reason = moveOneTime.reason;
             m_is_last_handcard = moveOneTime.is_last_handcard;

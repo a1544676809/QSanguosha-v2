@@ -1301,8 +1301,8 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids, bool
 void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
     bool open, QList<ServerPlayer *> open_players, CardMoveReason reason)
 {
-    if (open)
-        open_players = room->getAllPlayers();
+    if(card_ids.isEmpty()) return;
+	if (open) open_players = room->getAlivePlayers();
     else{
 		setPileOpen(pile_name, ".");
         if (open_players.isEmpty()) {
@@ -1322,6 +1322,7 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
     move.to = this;
     move.to_place = Player::PlaceSpecial;
     move.reason = reason;
+	move.to_pile_name = pile_name;
     room->moveCardsAtomic(move, open);
 }
 
@@ -1904,15 +1905,17 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
 	QList<ServerPlayer *> _guojia;
     _guojia.append(this);
 	if (!ids.isEmpty()){
-        CardsMoveStruct move(ids, NULL, this, Player::PlaceTable, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
-        _moves.append(move);
+		foreach (int id, ids) {
+			CardsMoveStruct move(id, room->getCardOwner(id), this, room->getCardPlace(id), Player::PlaceHand,
+				CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
+			_moves.append(move);
+		}
         room->notifyMoveCards(true, _moves, false, _guojia);
         room->notifyMoveCards(false, _moves, false, _guojia);
 	}
 	int n = 0;
 	QString prompt1 = prompt, prompt2;
-	if (prompt.contains("=")) prompt2 = prompt.split("=").at(1);
+	if (prompt.contains("|")) prompt2 = prompt.split("|").at(1);
 	while (isAlive()&&n<max_num) {
 		bool optional = n>=min_num;
 		if (min_num<0&&n>0) optional = false;

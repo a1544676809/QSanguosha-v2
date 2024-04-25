@@ -185,7 +185,13 @@ QWidget *ServerDialog::createPackageTab()
     }
 
     QVBoxLayout *layout = new QVBoxLayout;
-    layout->addWidget(disable_lua_checkbox);
+    //layout->addWidget(disable_lua_checkbox);
+
+    add_god_general = new QCheckBox("加入神将");
+    add_god_general->setChecked(Config.AddGodGeneral);
+    add_god_general->setToolTip("不启用此项则游戏中不会加入神势力武将");
+
+    layout->addLayout(HLay(disable_lua_checkbox, add_god_general));
 
     QScrollArea *scroll1 = new QScrollArea;
     scroll1->setWidget(box1);
@@ -1339,6 +1345,7 @@ int ServerDialog::config()
     Config.AlterAIDelayAD = ai_delay_altered_checkbox->isChecked();
     Config.ServerPort = port_edit->text().toInt();
     Config.DisableLua = disable_lua_checkbox->isChecked();
+    Config.AddGodGeneral = add_god_general->isChecked();
     Config.SurrenderAtDeath = surrender_at_death_checkbox->isChecked();
 
     // game mode
@@ -1395,6 +1402,7 @@ int ServerDialog::config()
     Config.setValue("ServerPort", Config.ServerPort);
     Config.setValue("Address", Config.Address);
     Config.setValue("DisableLua", disable_lua_checkbox->isChecked());
+    Config.setValue("AddGodGeneral", add_god_general->isChecked());
     Config.setValue("serverconfig/upnp",checkBoxUpnp->isChecked());
     Config.setValue("serverconfig/addtolistserver",checkBoxAddToListServer->isChecked());
 

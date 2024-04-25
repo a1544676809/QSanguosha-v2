@@ -139,6 +139,7 @@ private:
     QCheckBox *kof_card_extension_checkbox;
     QComboBox *role_choose_xmode_ComboBox;
     QCheckBox *disable_lua_checkbox;
+    QCheckBox *add_god_general;
     QCheckBox *checkBoxUpnp;
     QCheckBox *checkBoxAddToListServer;
     QPushButton *select_all_generals_button;

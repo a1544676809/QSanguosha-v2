@@ -86,7 +86,23 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class MobileMouTongPackage : public Package
+{
+    Q_OBJECT
 
+public:
+    MobileMouTongPackage();
+};
+
+class MobileMouGangLieCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouGangLieCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 

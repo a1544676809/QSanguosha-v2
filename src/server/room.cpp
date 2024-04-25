@@ -51,7 +51,7 @@ Room::Room(QObject *parent, const QString &mode)
 
 Room::~Room()
 {
-    lua_close(lua);
+    //lua_close(lua);
 	if (thread != NULL)
 		delete thread;
 }
@@ -435,17 +435,19 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 void Room::judge(JudgeStruct &judge_struct)
 {
     Q_ASSERT(judge_struct.who != NULL);
-
+	
     QVariant data = QVariant::fromValue(&judge_struct);
     thread->trigger(StartJudge, this, judge_struct.who, data);
-
+	
     foreach (ServerPlayer *player, getAllPlayers()) {
         if (thread->trigger(AskForRetrial, this, player, data))
             break;
     }
-
-    thread->trigger(FinishRetrial, this, judge_struct.who, data);
-    thread->trigger(FinishJudge, this, judge_struct.who, data);
+	if(thread->trigger(FinishRetrial, this, judge_struct.who, data)){
+		judge_struct.card = NULL;
+		judge(judge_struct);//终止判定后的再判
+	}else
+		thread->trigger(FinishJudge, this, judge_struct.who, data);
 }
 
 void Room::sendJudgeResult(const JudgeStruct *judge)
@@ -4573,8 +4575,6 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
     move.to_pile_name = pileName;
     move.from = srcPlayer;
     move.reason = reason;
-    QList<CardsMoveStruct> moves;
-    moves.append(move);
     moveCardsAtomic(move, forceMoveVisible, guanxin);
 }
 
@@ -4643,7 +4643,7 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
         }
         result.append(moveOneTime);
     }
-    if (result.size() > 1)
+    if (result.length() > 1)
         qSort(result.begin(), result.end(), CompareByActionOrder_OneTime);
     return result;
 }
@@ -4703,7 +4703,7 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
         }
         card_moves.append(card_move);
     }
-    if (card_moves.size() > 1)
+    if (card_moves.length() > 1)
         qSort(card_moves.begin(), card_moves.end(), CompareByActionOrder);
     return card_moves;
 }
@@ -6027,12 +6027,13 @@ int Room::doGongxin(ServerPlayer *shenlvmeng, ServerPlayer *target, QList<int> e
     tryPause();
     notifyMoveFocus(shenlvmeng, S_COMMAND_SKILL_GONGXIN);
 
-    if (!target->isKongcheng()) {
+    QList<int> hand = target->handCards();
+	if (hand.length()>0) {
         LogMessage log;
         log.type = "$ViewAllCards";
         log.from = shenlvmeng;
         log.to << target;
-        log.card_str = ListI2S(target->handCards()).join("+");
+        log.card_str = ListI2S(hand).join("+");
         sendLog(log, shenlvmeng);
     }
 
@@ -6046,7 +6047,7 @@ int Room::doGongxin(ServerPlayer *shenlvmeng, ServerPlayer *target, QList<int> e
         card_id = ai->askForAG(enabled_ids, true, skill_name);
         if (card_id == -1) shenlvmeng->tag.remove(skill_name);
     } else {
-        foreach (int cardId, target->handCards()) {
+        foreach (int cardId, hand) {
             WrappedCard *card = Sanguosha->getWrappedCard(cardId);
             if (card && card->isModified())
                 notifyUpdateCard(shenlvmeng, cardId, card);
@@ -6055,7 +6056,7 @@ int Room::doGongxin(ServerPlayer *shenlvmeng, ServerPlayer *target, QList<int> e
         }
 
         JsonArray args;
-        args << target->objectName() << true << JsonUtils::toJsonArray(target->handCards()) << JsonUtils::toJsonArray(enabled_ids);
+        args << target->objectName() << true << JsonUtils::toJsonArray(hand) << JsonUtils::toJsonArray(enabled_ids);
 		if(doRequest(shenlvmeng, S_COMMAND_SKILL_GONGXIN, args, true)){
 			const QVariant &clientReply = shenlvmeng->getClientReply();
 			if(JsonUtils::isNumber(clientReply))

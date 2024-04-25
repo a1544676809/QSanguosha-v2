@@ -628,9 +628,9 @@ public:
         if (card) {
             room->setEmotion(player, "weapon/axe");
             room->notifySkillInvoked(player, "axe");
+			//effect.card->onEffect(effect);
             return true;
         }
-
         return false;
     }
 };
