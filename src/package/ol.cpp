@@ -17946,8 +17946,8 @@ public:
 };
 
 
-OLXhccPackage::OLXhccPackage()
-: Package("ol_xhcc")
+OLCcxhPackage::OLCcxhPackage()
+: Package("ol_ccxh")
 {
     General *liuxie = new General(this, "liuxie*xh_tianji", "qun", 3);
     liuxie->addSkill("tianming");
@@ -18543,4 +18543,12 @@ OLXhccPackage::OLXhccPackage()
 
 }
 
-ADD_PACKAGE(OLXhcc)
+ADD_PACKAGE(OLCcxh)
+
+
+
+OLMouPackage::OLMouPackage()
+: Package("ol_mou")
+{
+}
+ADD_PACKAGE(OLMou)

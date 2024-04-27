@@ -241,7 +241,6 @@ bool LijianCard::targetFilter(const QList<const Player *> &targets, const Player
 		if(to_select->isCardLimited(duel,Card::MethodUse)||targets.first()->isProhibited(to_select,duel))
 			return false;
 	}
-
     return targets.length() < 2;
 }
 
@@ -265,7 +264,7 @@ void LijianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 
     Duel *duel = new Duel(Card::NoSuit, 0);
     duel->setCancelable(duel_cancelable);
-    duel->setSkillName(QString("_%1").arg(getSkillName()));
+    duel->setSkillName("_"+getSkillName());
     if (from->canUse(duel, to))
         room->useCard(CardUseStruct(duel, from, to));
     delete duel;
@@ -2977,10 +2976,10 @@ public:
         return lijian_card;
     }
 
-    int getEffectIndex(const ServerPlayer *, const Card *card) const
+    /*int getEffectIndex(const ServerPlayer *, const Card *card) const
     {
         return card->isKindOf("Duel") ? 0 : -1;
-    }
+    }*/
 };
 
 class Biyue : public PhaseChangeSkill

@@ -194,7 +194,6 @@ Engine::Engine(bool isManualMode)
 #endif // LOGNETWORK
 
     Sanguosha = this;
-	hasRoom = false;
 
     lua = CreateLuaState();
     if (!DoLuaScript(lua, "lua/config.lua")) exit(1);
@@ -220,7 +219,6 @@ Engine::Engine(bool isManualMode)
     connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(deleteLater()));
 
     if (!DoLuaScript(lua, "lua/sanguosha.lua")) exit(1);
-	hasRoom = true;
 
     if (isManualMode) {
         ManualSkillList allSkills;
@@ -1548,7 +1546,6 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 QList<int> Engine::getRandomCards(bool derivative) const
 {
     bool exclude_disaters = false, using_2012_3v3 = false, using_2013_3v3 = false, challengedeveloper = false;
-
     if (Config.GameMode == "06_3v3") {
         using_2012_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2012");
         using_2013_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2013");
@@ -1557,16 +1554,12 @@ QList<int> Engine::getRandomCards(bool derivative) const
         exclude_disaters = true;
 	else if (Config.GameMode == "challengedeveloper")
         challengedeveloper = true;
-
     QList<int> list;
     foreach (Card *card, cards) {
         if (card->objectName().startsWith("__")) continue;
         if (!derivative && card->objectName().startsWith("_")) continue;
         if (challengedeveloper && card->objectName() == "god_salvation") continue;
         if (exclude_disaters && card->isKindOf("Disaster")) continue;
-
-        card->clearFlags();
-
         bool removed = false;
         foreach (QString banned_pattern, Config.value("Banlist/Cards").toStringList()) {
             if (matchExpPattern(banned_pattern, NULL, card)) {
@@ -1574,9 +1567,8 @@ QList<int> Engine::getRandomCards(bool derivative) const
                 break;
             }
         }
-        if (removed)
-            continue;
-
+        if (removed) continue;
+        card->clearFlags();
         if ((using_2012_3v3 || using_2013_3v3) && card->getPackage() == "New3v3Card")
             list << card->getId();
         else if (using_2013_3v3 && card->getPackage() == "New3v3_2013Card")
@@ -1595,9 +1587,7 @@ QList<int> Engine::getRandomCards(bool derivative) const
         list.removeOne(53);
         list.removeOne(54);
     }
-
     qShuffle(list);
-
     return list;
 }
 

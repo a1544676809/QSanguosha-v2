@@ -181,12 +181,12 @@ public:
     OLQifuPackage();
 };
 
-class OLXhccPackage : public Package
+class OLCcxhPackage : public Package
 {
     Q_OBJECT
 
 public:
-    OLXhccPackage();
+    OLCcxhPackage();
 };
 
 class LiluCard : public SkillCard
@@ -807,6 +807,13 @@ public:
 
 
 
+class OLMouPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLMouPackage();
+};
 
 
 

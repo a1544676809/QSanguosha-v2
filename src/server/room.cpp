@@ -444,6 +444,10 @@ void Room::judge(JudgeStruct &judge_struct)
             break;
     }
 	if(thread->trigger(FinishRetrial, this, judge_struct.who, data)){
+		if(getCardPlace(judge_struct.card->getEffectiveId())==Player::PlaceJudge){
+			CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, judge_struct.who->objectName(),"judge","");
+			moveCardTo(judge_struct.card,NULL,Player::DiscardPile,reason,true);
+		}
 		judge_struct.card = NULL;
 		judge(judge_struct);//终止判定后的再判
 	}else
@@ -1397,13 +1401,13 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    QVariant data, const QString &skill_name)
+    const QVariant &data, const QString &skill_name)
 {
     return askForCard(player, pattern, prompt, data, Card::MethodDiscard, NULL, false, skill_name, false);
 }
 
 const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt,
-    QVariant data, Card::HandlingMethod method, ServerPlayer *m_who, bool isRetrial, const QString &skill_name,
+    const QVariant &data, Card::HandlingMethod method, ServerPlayer *m_who, bool isRetrial, const QString &skill_name,
 	bool isProvision, const Card *m_toCard)
 {
     //Q_ASSERT(pattern != "slash" || method != Card::MethodUse); // use askForUseSlashTo instead
@@ -1466,8 +1470,9 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		QVariant decisionData = QString("cardResponded:%1:%2:_nil_").arg(pattern).arg(prompt);
 		if (!card) {
 			thread->trigger(ChoiceMade, this, player, decisionData);
-			return NULL;
+			break;
 		}
+		
 		card = card->validateInResponse(player);
 		if (card&&!player->isCardLimited(card, method)&&!isRetrial) {
 			QList<int> ids;
@@ -1502,7 +1507,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				moveCardsAtomic(move, true);
 			} else if (method == Card::MethodUse || method == Card::MethodResponse) {
 				CardResponseStruct resp(card, m_who, method == Card::MethodUse);
-				resp.m_isHandcard = !ids.isEmpty();
+				resp.m_isHandcard = ids.length()>0;
 				foreach (int id, ids) {
 					if (!player->handCards().contains(id)) {
 						resp.m_isHandcard = false;

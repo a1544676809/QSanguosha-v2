@@ -216,7 +216,7 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
 			suit_map.insert("diamond", Card::Diamond);
 			suit_map.insert("no_suit_red", Card::NoSuitRed);
 			suit_map.insert("no_suit_black", Card::NoSuitBlack);
-			suit_map.insert("no_suit", Card::NoSuit);
+			//suit_map.insert("no_suit", Card::NoSuit);
 		}
         new_card->setSuit(suit_map.value(suit, Card::NoSuit));
 	}
@@ -231,9 +231,12 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     }
 
     new_card->setUserString(user_string);
-    QString skillName = LuaSkillCardsSkillName.value(name, QString());
-    if (skillName.isEmpty()) skillName = name.toLower().remove("card");
-    new_card->setSkillName(skillName);
+    QString skillName = c->getSkillName(false);
+	if(skillName.isEmpty()){
+		skillName = LuaSkillCardsSkillName.value(name, QString());
+		if (skillName.isEmpty()) skillName = name.toLower().remove("card");
+	}
+	new_card->setSkillName(skillName);
     return new_card;
 }
 

@@ -180,7 +180,6 @@ private:
     QSet<QString> ban_package;
     QHash<QString, Scenario *> m_scenarios, m_miniScenes;
     Scenario *m_customScene;
-    bool hasRoom;
 
     lua_State *lua;
 
