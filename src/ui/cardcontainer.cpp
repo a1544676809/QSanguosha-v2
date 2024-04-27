@@ -149,7 +149,6 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
         if (m_currentPlayer) {
             //to_take->showAvatar(m_currentPlayer->getGeneral());
             to_take->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
-
         }
     }
     return result;
@@ -257,7 +256,6 @@ void GuanxingBox::doGuanxing(const QList<int> &card_ids, bool up_only)
         clear();
         return;
     }
-
     this->up_only = up_only;
     up_items.clear();
 
@@ -265,6 +263,11 @@ void GuanxingBox::doGuanxing(const QList<int> &card_ids, bool up_only)
         CardItem *card_item = new CardItem(Sanguosha->getCard(card_id));
         card_item->setAutoBack(false);
         card_item->setFlag(QGraphicsItem::ItemIsFocusable);
+		QStringList footnotes;
+		foreach (const QString &tip, Sanguosha->getCard(card_id)->getTips())
+			footnotes << Sanguosha->translate(tip);
+		card_item->setFootnote(footnotes.join(","));
+		
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
 
         up_items << card_item;

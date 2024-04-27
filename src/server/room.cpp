@@ -3426,17 +3426,13 @@ void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
     int seat2 = m_players.indexOf(b);
     m_players.swap(seat1, seat2);
 
-	bool can = false;
     QList<ServerPlayer *> aps;
     foreach(ServerPlayer *p, m_players){
-		if (p==ap||can){
+		if (p==ap||aps.contains(ap))
 			aps << p;
-			can = true;
-		}
 	}
     foreach(ServerPlayer *p, m_players){
-		if (!aps.contains(p))
-			aps << p;
+		if (!aps.contains(p)) aps << p;
 	}
 	m_players = aps;
 	QStringList player_circle;

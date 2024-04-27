@@ -1,7 +1,7 @@
 ﻿#ifndef _ENGINE_H
 #define _ENGINE_H
 
-#include "card.h"
+//#include "card.h"
 #include "skill.h"
 //#include "structs.h"
 #include "util.h"

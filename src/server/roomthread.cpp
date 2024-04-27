@@ -394,7 +394,7 @@ void RoomThread::run3v3(QList<ServerPlayer *> &first, QList<ServerPlayer *> &sec
     try {
         forever{
             room->setCurrent(current);
-            trigger(TurnStart, room, room->getCurrent());
+            trigger(TurnStart, room, current);
             room->setPlayerFlag(current, "actioned");
             current = find3v3Next(first, second);
         }
@@ -543,7 +543,6 @@ void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer *shenlvbu, QList<Server
             if (player != shenlvbu && stage == 1)
                 room->setPlayerFlag(player, "actioned");
         }
-
         room->setCurrent(next);
         actionHulaoPass(shenlvbu, league, game_rule, stage);
     }catch (TriggerEvent triggerEvent) {
@@ -581,7 +580,6 @@ void RoomThread::_handleTurnBrokenNormal(GameRule *game_rule)
             game_rule->trigger(EventPhaseEnd, room, player, data);
             player->changePhase(player->getPhase(), Player::NotActive);
         }
-
         room->setCurrent(next);
         actionNormal(game_rule);
     }catch (TriggerEvent triggerEvent) {
@@ -639,20 +637,20 @@ void RoomThread::run()
             run3v3(first, second, game_rule, first.first());
         } else if (room->getMode() == "04_1v3") {
             ServerPlayer *shenlvbu = room->getLord();
-            QList<ServerPlayer *> league = room->getPlayers();
+            QList<ServerPlayer *> league = room->getAlivePlayers();
             league.removeOne(shenlvbu);
 
             room->setCurrent(league.first());
             actionHulaoPass(shenlvbu, league, game_rule, 1);
         } else {
             if (room->getMode() == "02_1v1") {
-                ServerPlayer *first = room->getPlayers().first();
+				ServerPlayer *first = room->getAlivePlayers().first();
                 if (first->getRole() != "renegade")
-                    first = room->getPlayers().at(1);
+                    first = room->getAlivePlayers().at(1);
                 ServerPlayer *second = first->getNext();
                 trigger(Debut, (Room *)room, first);
                 trigger(Debut, (Room *)room, second);
-                room->setCurrent(first);
+				room->setCurrent(first);
             }
             actionNormal(game_rule);
         }
@@ -661,9 +659,9 @@ void RoomThread::run()
             Sanguosha->unregisterRoom();
             return;
         } else if (triggerEvent == TurnBroken || triggerEvent == StageChange) { // caused in Debut trigger
-            ServerPlayer *first = room->getPlayers().first();
+            ServerPlayer *first = room->getAlivePlayers().first();
             if (first->getRole() != "renegade")
-                first = room->getPlayers().at(1);
+                first = room->getAlivePlayers().at(1);
             room->setCurrent(first);
             actionNormal(game_rule);
         } else

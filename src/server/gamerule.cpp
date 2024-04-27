@@ -176,8 +176,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", ""));
 					}
 				}
-			}/*
-			int n = 1;
+			}
+			/*int n = 1;
 			foreach (ServerPlayer *p, room->getPlayers()) {
 				Player *peo = (Player *)p;
 				if (n > 1) {
@@ -201,8 +201,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 		if (room->getMode() == "05_ol") {
 			room->setPlayerProperty(lord, "hp", lord->getHp() - 1);
-			room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);/*
-			int n = 1;
+			room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);
+			/*int n = 1;
 			foreach (ServerPlayer *p, room->getPlayers()) {
 				Player *peo = (Player *)p;
 				if (n > 1) {
@@ -249,17 +249,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->getThread()->trigger(AfterDrawInitialCards, room, p, _nlistati);
 			i++;
 		}*/
+		foreach(ServerPlayer *p, room->getAllPlayers()){
+			if (room->getTag("FirstRound").toBool()) {
+				room->setTag("FirstRound", false);
+				room->setPlayerFlag(p, "Global_FirstRound");
+			}
+			room->getThread()->trigger(GameStart, room, p);
+		}
+		foreach (int id, room->getDrawPile())
+			Sanguosha->getCard(id)->setFlags("-visible");
         break;
     }
     case TurnStart: {
-        if (room->getTag("FirstRound").toBool()) {
-            room->setTag("FirstRound", false);
-            room->setPlayerFlag(player, "Global_FirstRound");
-            foreach(ServerPlayer *p, room->getAllPlayers())
-                room->getThread()->trigger(GameStart, room, p);
-			foreach (int id, room->getDrawPile())
-				Sanguosha->getCard(id)->setFlags("-visible");
-        }
         LogMessage log;
         log.type = "$AppendSeparator";
 		room->sendLog(log);
@@ -1948,11 +1949,25 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
     case GameReady: {
         // Handle global events
         if (!player) {
+			QList<int> n_list;
             room->setTag("FirstRound", true);
-            foreach (ServerPlayer *p, room->getPlayers()) {
-                if (p->isLord()) p->drawCards(8, "InitialHandCards");
-				else p->drawCards(p->getSeat() + 1, "InitialHandCards");
+            foreach (ServerPlayer *p, room->getAlivePlayers()) {
+                if (p->isLord()) n_list << 8;//p->drawCards(8, "InitialHandCards");
+				else n_list << p->getSeat()+1;//p->drawCards(p->getSeat()+1, "InitialHandCards");
             }
+			room->drawCards(room->getAlivePlayers(),n_list, "InitialHandCards");
+			foreach(ServerPlayer *p, room->getAlivePlayers())
+				room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
+			
+			foreach(ServerPlayer *p, room->getAllPlayers()){
+				if (room->getTag("FirstRound").toBool()) {
+					room->setTag("FirstRound", false);
+					room->setPlayerFlag(p, "Global_FirstRound");
+				}
+				room->getThread()->trigger(GameStart, room, p);
+			}
+			foreach (int id, room->getDrawPile())
+				Sanguosha->getCard(id)->setFlags("-visible");
             return false;
         }
         break;
@@ -1990,14 +2005,6 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         return false;
     }
     case TurnStart: {
-        if (room->getTag("FirstRound").toBool()) {
-            room->setTag("FirstRound", false);
-            room->setPlayerFlag(player, "Global_FirstRound");
-            foreach(ServerPlayer *p, room->getAllPlayers())
-                room->getThread()->trigger(GameStart, room, p);
-			foreach (int id, room->getDrawPile())
-				Sanguosha->getCard(id)->setFlags("-visible");
-        }
         if (player->isDead()) {
             JsonArray arg;
             arg << QSanProtocol::S_GAME_EVENT_PLAYER_REFORM << player->objectName();

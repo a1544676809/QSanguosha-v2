@@ -11,13 +11,10 @@ General::General(Package *package, const QString &name, const QString &kingdom,
     : QObject(package), kingdom(kingdom), max_hp(max_hp), gender(male ? Male : Female),
     hidden(hidden), never_shown(never_shown), start_hp(start_hp), start_hujia(start_hujia)
 {
-    lord = false;
 	QString copy = name;
     static QChar lord_symbol('$');
-    if (copy.contains(lord_symbol)) {
-        copy.remove(lord_symbol);
-        lord = true;
-    }
+	lord = copy.contains(lord_symbol);
+    if (lord) copy.remove(lord_symbol);
 	if (copy.contains("*")){
 		QStringList copys = copy.split("*");
 		sub_package = copys[1];
