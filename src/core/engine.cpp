@@ -22,6 +22,7 @@
 #include "fancheng-scenario.h"
 #include "challengedeveloper-scenario.h"
 
+
 Engine *Sanguosha = NULL;
 
 int Engine::getMiniSceneCounts()
@@ -1095,7 +1096,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20240501";
+    return "20240505";
 }
 #endif
 
@@ -1392,7 +1393,6 @@ QStringList Engine::getRandomLords() const
     QStringList banlist_ban, lords, nonlord_list;
     if (Config.EnableBasara)
         banlist_ban = Config.value("Banlist/Basara").toStringList();
-
     if (Config.GameMode == "zombie_mode")
         banlist_ban.append(Config.value("Banlist/Zombie").toStringList());
     else if (Config.GameMode == "03_1v2")
@@ -1402,8 +1402,10 @@ QStringList Engine::getRandomLords() const
     else if (isNormalGameMode(Config.GameMode))
         banlist_ban.append(Config.value("Banlist/Roles").toStringList());
 
+	banlist_ban.append(getBanPackages());
+
     foreach (QString alord, getLords()) {
-        if (banlist_ban.contains(alord)) continue;
+        if (banlist_ban.contains(alord)||banlist_ban.contains(generals[alord]->getPackage())) continue;
         lords << alord;
     }
 
@@ -1415,8 +1417,8 @@ QStringList Engine::getRandomLords() const
     }
 
     foreach (QString nonlord, generals.keys()) {
-        if (isGeneralHidden(nonlord) || lord_list.contains(nonlord)) continue;
-        if (banlist_ban.contains(nonlord)||getBanPackages().contains(generals.value(nonlord)->getPackage()))
+        if (banlist_ban.contains(nonlord)||banlist_ban.contains(generals[nonlord]->getPackage())
+			||generals[nonlord]->isLord()||isGeneralHidden(nonlord))
             continue;
         if (Config.Enable2ndGeneral && BanPair::isBanned(nonlord))
             continue;
@@ -1601,29 +1603,24 @@ void Engine::playSystemAudioEffect(const QString &name, bool superpose) const
 void Engine::playAudioEffect(const QString &filename, bool superpose) const
 {
 #ifdef AUDIO_SUPPORT
-    if (!Config.EnableEffects||filename.isNull()||!QFile::exists(filename))
-        return;
-    Audio::play(filename, superpose);
+    if(filename.isEmpty()) return;
+	if(Config.EnableEffects&&QFile::exists(filename))
+		Audio::play(filename, superpose);
 #endif
 }
 
 void Engine::setAudioType(const QString &general_name, const QString &filename, const QString &types)
 {
-    audio_type[filename][general_name] = types;
+    audio_type[general_name+filename] = ListS2I(types.split(","));
 }
 
 int Engine::revisesAudioType(const QString &general_name, const QString &filename, int type) const
 {
-    QHash<QString, QString> rats = audio_type[filename];
-	foreach (QString rat, rats.keys()) {
-		if (general_name.startsWith(rat)){
-			QStringList ras = rats.value(rat).split(",");
-			if (type<0||type>ras.length())
-				return ras[qrand()%ras.length()].toInt();
-			return ras[type-1].toInt();
-		}
-	}
-	return type;
+	QList<int> ras = audio_type[general_name+filename];
+	if(ras.isEmpty()) return type;
+	if (type<0||type>ras.length())
+		return ras[qrand()%ras.length()];
+	return ras[type-1];
 }
 
 void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool superpose) const
@@ -1711,15 +1708,18 @@ const ProhibitPindianSkill *Engine::isPindianProhibited(const Player *from, cons
 
 const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *card, Card::HandlingMethod method, bool isHandcard) const
 {
-    QString method_name;
-    if (method == Card::MethodUse) method_name = "use";
-    else if (method == Card::MethodResponse) method_name = "response";
-    else if (method == Card::MethodDiscard) method_name = "discard";
-    else if (method == Card::MethodRecast) method_name = "recast";
-    else if (method == Card::MethodPindian) method_name = "pindian";
-    else if (method == Card::MethodIgnore) method_name = "ignore";
-    else if (method == Card::MethodEffect) method_name = "effect";
-	else return NULL;
+    static QMap<Card::HandlingMethod, QString> method_map;
+    if (method_map.isEmpty()) {
+        method_map.insert(Card::MethodUse, "use");
+        method_map.insert(Card::MethodResponse, "response");
+        method_map.insert(Card::MethodDiscard, "discard");
+        method_map.insert(Card::MethodRecast, "recast");
+        method_map.insert(Card::MethodPindian, "pindian");
+        method_map.insert(Card::MethodIgnore, "ignore");
+        method_map.insert(Card::MethodEffect, "effect");
+    }
+    QString method_name = method_map.value(method, "");
+	if(method_name=="") return NULL;
 
     if (card->inherits("SkillCard") && method == card->getHandlingMethod()) {
         foreach (int id, card->getSubcards()) {
@@ -1727,7 +1727,8 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
             foreach (const CardLimitSkill *skill, getCardLimitSkills()) {
                 if (skill->limitList(player,c).contains(method_name)){
 					QString pattern = skill->limitPattern(player,c);
-					if (isHandcard) pattern.replace("hand", ".");
+					if(pattern.isEmpty()) continue;
+					if(isHandcard) pattern.replace("hand", ".");
 					ExpPattern p(pattern);
 					if (p.match(player,c)) return skill;
 				}
@@ -1737,7 +1738,8 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
         foreach (const CardLimitSkill *skill, getCardLimitSkills()) {
             if (skill->limitList(player,card).contains(method_name)){
 				QString pattern = skill->limitPattern(player,card);
-				if (isHandcard) pattern.replace("hand", ".");
+				if(pattern.isEmpty()) continue;
+				if(isHandcard) pattern.replace("hand", ".");
 				ExpPattern p(pattern);
 				if (p.match(player,card)) return skill;
 			}

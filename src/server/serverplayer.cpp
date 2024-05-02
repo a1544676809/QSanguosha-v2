@@ -741,28 +741,32 @@ bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
 
 void ServerPlayer::play(QList<Player::Phase> set_phases)
 {
+    static QList<Player::Phase> all_phases;
+	if(all_phases.isEmpty()) all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
     if (set_phases.isEmpty()) {
-        set_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish << NotActive;
+        if(getMark("@extra_turn")>0){
+			foreach (QVariant l, tag["extraTurnPhases"].toList())
+				set_phases << Player::Phase(l.toInt());
+		}else
+			set_phases = all_phases;
         QVariant turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
         room->setTag("Global_AllTurnsNum", turn);
-    } else if (!set_phases.contains(NotActive))
+    }
+	if (!set_phases.contains(NotActive))
         set_phases << NotActive;
 	
 	room->setPlayerFlag(this,"CurrentPlayer");
 
-    static QList<Player::Phase> all_phases;
-	if(all_phases.isEmpty()) all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
     static QStringList phase_names;
 	if(phase_names.isEmpty()) phase_names << "roundstart" << "start" << "judge" << "draw" << "play" << "discard" << "finish";
     foreach (Player::Phase pha, set_phases) {
         int n = all_phases.indexOf(pha);
-        if (n < 0) continue;
-        if (getMark("LostPlayerPhase_"+phase_names.at(n))>0)
+        if (n>=0&&getMark("LostPlayerPhase_"+phase_names.at(n))>0)
             set_phases.removeOne(pha);
     }
     phases = set_phases;
     _m_phases_state.clear();
-    for (int i = 0; i < phases.size(); i++) {
+    for (int i = 0; i < phases.length(); i++) {
         PhaseStruct _phase;
         _phase.phase = phases[i];
         _m_phases_state << _phase;
@@ -787,6 +791,21 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 
         setPhase(phases[i]);
         room->broadcastProperty(this, "phase");
+		if(phases[i] == NotActive){
+			thread->trigger(EventPhaseStart, room, this);
+			break;
+		}else{
+			if (skip || _m_phases_state[i].skipped != 0) {
+				data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
+				if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
+					thread->trigger(EventPhaseSkipped, room, this);
+					continue;
+				}
+			}
+			skip = thread->trigger(EventPhaseStart, room, this);
+			if (!skip) thread->trigger(EventPhaseProceeding, room, this);
+			thread->trigger(EventPhaseEnd, room, this);
+		}/*
 
         if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
             data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
@@ -798,7 +817,7 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 		skip = thread->trigger(EventPhaseStart, room, this);
 		if (getPhase() == NotActive) break;
         if (!skip) thread->trigger(EventPhaseProceeding, room, this);
-        thread->trigger(EventPhaseEnd, room, this);
+        thread->trigger(EventPhaseEnd, room, this);*/
     }
 }
 
@@ -823,8 +842,7 @@ void ServerPlayer::skip(Player::Phase phase, bool isCost)
 
     static QStringList phase_strings;
     if (phase_strings.isEmpty())
-        phase_strings << "round_start" << "start" << "judge" << "draw"
-					<< "play" << "discard" << "finish" << "not_active";
+        phase_strings << "round_start" << "start" << "judge" << "draw" << "play" << "discard" << "finish" << "not_active";
     int index = static_cast<int>(phase);
 
     LogMessage log;
@@ -1397,11 +1415,16 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
     delete dummy;
 }
 
-void ServerPlayer::gainAnExtraTurn()
+void ServerPlayer::gainAnExtraTurn(QList<Player::Phase> phases)
 {
     ServerPlayer *current = room->getCurrent();
     try {
         room->setCurrent(this);
+		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
+		QVariantList Qphases;
+		foreach (Player::Phase p, phases)
+			Qphases << static_cast<int>(p);
+		tag["extraTurnPhases"] = Qphases;
         room->setTag("Global_ExtraTurn" + objectName(), true);
         room->getThread()->trigger(TurnStart, room, this);
         room->removeTag("Global_ExtraTurn" + objectName());
@@ -1409,13 +1432,10 @@ void ServerPlayer::gainAnExtraTurn()
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken) {
             if (getPhase() != Player::NotActive) {
-                const GameRule *game_rule = NULL;
-                if (room->getMode() == "04_1v3")
-                    game_rule = qobject_cast<const GameRule *>(Sanguosha->getTriggerSkill("hulaopass_mode"));
-                else
-                    game_rule = qobject_cast<const GameRule *>(Sanguosha->getTriggerSkill("game_rule"));
-                if (game_rule)
-                    game_rule->trigger(EventPhaseEnd, room, this);
+				QString gameRule = "game_rule";
+                if (room->getMode() == "04_1v3") gameRule = "hulaopass_mode";
+                const GameRule *game_rule = qobject_cast<const GameRule *>(Sanguosha->getSkill(gameRule));
+                if (game_rule) game_rule->trigger(EventPhaseEnd, room, this);
                 changePhase(getPhase(), Player::NotActive);
             }
             room->setCurrent(current);
@@ -1685,11 +1705,9 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
 bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool)
 {
     if(isCardLimited(card,Card::MethodUse)) return false;
-	QList<ServerPlayer *> new_players = players;
-    if (new_players.isEmpty())
-		new_players = room->getAlivePlayers();
+    if (players.isEmpty()) players = room->getAlivePlayers();
 
-    foreach (ServerPlayer *p, new_players) {
+    foreach (ServerPlayer *p, players) {
 		if(p==this&&!card->isAvailable(this))
 			continue;
 		int n = 0;

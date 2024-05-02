@@ -196,9 +196,8 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 				if (p){
 					log.from = p;
 					room->notifySkillInvoked(p, log.arg);
-				}else{
+				}else
 					log.type = "#SkillAvoid";
-				}
 			}
 			room->sendLog(log);
 		}else{
@@ -281,17 +280,15 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 				if (p){
 					log.from = p;
 					room->notifySkillInvoked(p, log.arg);
-				}else{
+				}else
 					log.type = "#SkillAvoid";
-				}
 			}
 			room->sendLog(log);
 		}else{
-			ServerPlayer *p = room->findPlayerBySkillName(log.arg);
-			if (p){
-				log.from = p;
+			log.from = room->findPlayerBySkillName(log.arg);
+			if (log.from){
 				room->sendLog(log);
-				room->notifySkillInvoked(p, log.arg);
+				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				foreach (ServerPlayer *t, log.to) {
 					log.from = t;

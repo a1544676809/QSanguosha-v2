@@ -1966,11 +1966,10 @@ void Room::slotSetProperty(ServerPlayer *player, const char *property_name, cons
 
 void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, QList<ServerPlayer *> only_viewers)
 {
-    //if (player->isDead()) return;
-    if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
-
     int gain = value - player->getMark(mark);
     if (gain == 0) return;
+	
+    if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
 
     bool trigger = game_state>0;
 
@@ -1979,24 +1978,26 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
 			||mark.startsWith("no_respond_")||mark.startsWith("no_offset_")||mark.startsWith("ExtraBf")
 			||mark=="@HuJia"||mark.startsWith("damage_point_")||mark.startsWith("@Equip"));
 
-    MarkStruct m;
-    m.who = player;
-    m.name = mark;
-    m.count = value;
-    m.gain = gain;
-    QVariant data = QVariant::fromValue(m);
-    if (trigger && thread->trigger(MarkChange, this, player, data))
-		return;
-	m = data.value<MarkStruct>();
-	if (m.gain == 0 || !m.who) return;
-	m.who->setMark(m.name, m.count);
+    MarkStruct mark_struct;
+    mark_struct.who = player;
+    mark_struct.name = mark;
+    mark_struct.count = value;
+    mark_struct.gain = gain;
+	QVariant data = QVariant::fromValue(mark_struct);
+	if(trigger){
+		if(thread->trigger(MarkChange, this, player, data))
+			return;
+		mark_struct = data.value<MarkStruct>();
+		if (mark_struct.gain == 0 || !mark_struct.who) return;
+	}
+	mark_struct.who->setMark(mark_struct.name, mark_struct.count);
 
 	JsonArray arg;
-	arg << m.who->objectName() << m.name << m.count;
+	arg << mark_struct.who->objectName() << mark_struct.name << mark_struct.count;
 	if (only_viewers.isEmpty()) doBroadcastNotify(S_COMMAND_SET_MARK, arg);
 	else doBroadcastNotify(only_viewers, S_COMMAND_SET_MARK, arg);
 
-	if (trigger) thread->trigger(MarkChanged, this, m.who, data);
+	if (trigger) thread->trigger(MarkChanged, this, mark_struct.who, data);
 }
 
 void Room::addPlayerMark(ServerPlayer *player, const QString &mark, int add_num, QList<ServerPlayer *> only_viewers)
@@ -3421,10 +3422,10 @@ void Room::assignRoles()
 
 void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
 {
-	ServerPlayer *ap = m_players.first();
+	//ServerPlayer *ap = m_players.first();
     int seat1 = m_players.indexOf(a);
     int seat2 = m_players.indexOf(b);
-    m_players.swap(seat1, seat2);
+    m_players.swap(seat1, seat2);/*
 
     QList<ServerPlayer *> aps;
     foreach(ServerPlayer *p, m_players){
@@ -3434,7 +3435,7 @@ void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
     foreach(ServerPlayer *p, m_players){
 		if (!aps.contains(p)) aps << p;
 	}
-	m_players = aps;
+	m_players = aps;*/
 	QStringList player_circle;
     foreach(ServerPlayer *player, m_players)
         player_circle << player->objectName();
@@ -3788,6 +3789,11 @@ void Room::processResponse(ServerPlayer *player, const Packet *packet)
 
         player->releaseLock(ServerPlayer::SEMA_MUTEX);
     }
+}
+
+CardUseStruct Room::getUseStruct(const Card *card)
+{
+    return getTag("UseDataHistory"+card->toString()).value<CardUseStruct>();
 }
 
 bool Room::useCard(const CardUseStruct &use, bool add_history)
@@ -5691,7 +5697,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
     AI *ai = player->getAI();
     if (ai) {
         if (ends) result = ai->askForChoice(reason, kingdoms, QVariant());
-        else if (!reason.isNull()) result = ai->askForChoice(reason, all.join("+"), QVariant());
+        else if (!reason.isEmpty()) result = ai->askForChoice(reason, all.join("+"), QVariant());
         else result = ai->askForKingdom();
     } else {
         JsonArray arg;
@@ -5708,7 +5714,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
 			ai = player->getAI();
 			if(ai){
 				if (ends) result = ai->askForChoice(reason, kingdoms, QVariant());
-				else if (!reason.isNull()) result = ai->askForChoice(reason, all.join("+"), QVariant());
+				else if (!reason.isEmpty()) result = ai->askForChoice(reason, all.join("+"), QVariant());
 				else result = ai->askForKingdom();
 			}
 		}
@@ -5840,12 +5846,11 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 
     QList<int> to_exchange;
     AI *ai = player->getAI();
+	player->setFlags("Global_AIDiscardExchanging");
     if (ai) {// share the same callback interface
 		QElapsedTimer timer;
 		timer.start();
-        player->setFlags("Global_AIDiscardExchanging");
         to_exchange = ai->askForDiscard(reason, exchange_num, min_num, optional, include_equip, pattern);
-        player->setFlags("-Global_AIDiscardExchanging");
 		if (AIHumanized&&Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
@@ -5856,13 +5861,11 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 			JsonUtils::tryParse(clientReply, to_exchange);
 		}else{
 			ai = player->getAI();
-			if(ai){
-				player->setFlags("Global_AIDiscardExchanging");
-				to_exchange = ai->askForDiscard(reason, exchange_num, min_num, optional, include_equip, pattern);
-				player->setFlags("-Global_AIDiscardExchanging");
-			}else if(!optional) to_exchange = player->forceToDiscard(exchange_num, include_equip, false, pattern);
+			if(ai) to_exchange = ai->askForDiscard(reason, exchange_num, min_num, optional, include_equip, pattern);
+			else if(!optional) to_exchange = player->forceToDiscard(exchange_num, include_equip, false, pattern);
 		}
     }
+	player->setFlags("-Global_AIDiscardExchanging");
     if (to_exchange.length()<min_num&&!optional){
         QList<const Card *> cards = player->getHandcards();
 		if (include_equip) cards << player->getEquips();
@@ -7067,6 +7070,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 
     if (optional) prompt = prompt + "-optional";
     ServerPlayer *from = askForPlayerChosen(player, from_players, reason + "_from", prompt, optional);
+	if(!from) return false;
 
     QList<int> disabled_ids;
     QList<ServerPlayer *> new_tos = tos;
@@ -7341,7 +7345,7 @@ void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 
 void Room::sortByActionOrder(QList<ServerPlayer *> &players)
 {
-    if (players.length() > 1){
+    if (players.length()>1){
 		QList<ServerPlayer *> newplayers;
 		foreach (ServerPlayer *p, getAllPlayers(true)) {
 			while (players.contains(p)){

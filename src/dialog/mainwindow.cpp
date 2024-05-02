@@ -1,4 +1,4 @@
-﻿#include "mainwindow.h"
+#include "mainwindow.h"
 #include "startscene.h"
 #include "roomscene.h"
 #include "server.h"
@@ -66,7 +66,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 辰龙版 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 立夏测试版 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 

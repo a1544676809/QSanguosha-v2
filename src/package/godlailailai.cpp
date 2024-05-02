@@ -1614,12 +1614,13 @@ GodSword::GodSword(Suit suit, int number)
 class GodHorseSkill : public DistanceSkill
 {
 public:
-    GodHorseSkill() : DistanceSkill("god_horse") {
+    GodHorseSkill() : DistanceSkill("god_horse")
+	{
     }
 
     int getCorrect(const Player *from, const Player *to) const {
 		foreach (const Player *p, to->getAliveSiblings()) {
-			if (p->hasDefensiveHorse("god_horse")){
+			if (p->hasDefensiveHorse(objectName())){
 				QString p_role = p->getRole();
 				if (p_role=="lord") p_role = "loyalist";
 				else if (p_role=="renegade") continue;

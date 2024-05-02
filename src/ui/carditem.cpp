@@ -151,9 +151,8 @@ QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransit
         group->addAnimation(disappear);
 
         m_currentAnimation = group;
-    } else {
+    } else
         m_currentAnimation = goback;
-    }
     m_animationMutex.unlock();
     connect(m_currentAnimation, SIGNAL(finished()), this, SIGNAL(movement_animation_finished()));
     connect(m_currentAnimation, SIGNAL(destroyed()), this, SLOT(currentAnimationDestroyed()));
@@ -197,16 +196,12 @@ void CardItem::setFrozen(bool is_frozen)
 CardItem *CardItem::FindItem(const QList<CardItem *> &items, int card_id)
 {
     foreach (CardItem *item, items) {
-        if (item->getCard() == NULL) {
-            if (card_id == Card::S_UNKNOWN_CARD_ID)
-                return item;
-            else
-                continue;
-        }
-        if (item->getCard()->getId() == card_id)
-            return item;
+        if (item->getCard()) {
+			if (item->getCard()->getId() == card_id)
+				return item;
+        }else if(card_id == Card::S_UNKNOWN_CARD_ID)
+			return item;
     }
-
     return NULL;
 }
 
@@ -266,7 +261,6 @@ void CardItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
     emit leave_hover();
 }
 
-
 void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
@@ -278,7 +272,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-	bool zhizhe = card && card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_");
+	bool zhizhe = card_now && card && card->objectName().startsWith("_zhizhe_");
     if (_m_isUnknownGeneral)
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
     else{
@@ -292,10 +286,8 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
         } else {
-            if (!card->objectName().startsWith("_zhizhe_")) {
-                painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-                painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
-            }
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
         }
 		QStringList footnotes;
 		QString info = card->property("YingBianEffects").toString();
@@ -306,9 +298,12 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         if (!footnotes.isEmpty()) {
 			setYingbiannote(footnotes.join(","));
             painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        } 
+        }
 
-        if (card_now && !_m_showFootnote) {
+        // Deal with stupid QT...
+        if (_m_showFootnote)
+			painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
+		else if(card_now){
             footnotes.clear();
             foreach (const QString &tip, card_now->getTips())
                 footnotes << Sanguosha->translate(tip);
@@ -326,10 +321,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
                 // Deal with stupid QT...
                 painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
             }
-        }
-
-        // Deal with stupid QT...
-        if (_m_showFootnote) painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
+		}
     }
 
     if (!_m_avatarName.isEmpty())

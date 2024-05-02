@@ -236,7 +236,9 @@ int Player::getAttackRange(bool include_weapon) const
 		}
 		if (view_as_equips.length()>0){
 			bool origin = true;
-			foreach (const Weapon *w, Sanguosha->findChildren<const Weapon *>()) {
+			static QList<const Weapon *> weapons;
+			if(weapons.isEmpty()) weapons = Sanguosha->findChildren<const Weapon *>();
+			foreach (const Weapon *w, weapons) {
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
 					if (origin){
 						origin = false;
@@ -282,12 +284,14 @@ bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu
 bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chengwu) const
 {
     int distance_fix = 0;
-    if (getWeapon() && card_ids.contains(getWeapon()->getEffectiveId())) {
-        const Weapon *w = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
+	const Card *card = getWeapon();
+    if (card && card_ids.contains(card->getEffectiveId())) {
+        const Weapon *w = qobject_cast<const Weapon *>(card->getRealCard());
         distance_fix += w->getRange() - getAttackRange(false);
     }
-    if (getOffensiveHorse() && card_ids.contains(getOffensiveHorse()->getEffectiveId())) {
-        const Horse *oh = qobject_cast<const Horse *>(getOffensiveHorse()->getRealCard());
+	card = getOffensiveHorse();
+    if (card && card_ids.contains(card->getEffectiveId())) {
+        const Horse *oh = qobject_cast<const Horse *>(card->getRealCard());
         distance_fix -= oh->getCorrect();
     }
     return inMyAttackRange(other, distance_fix, chengwu);
@@ -322,11 +326,11 @@ int Player::distanceTo(const Player *other, int distance_fix, const Card *card) 
 	if (right>0) return right;
 
     if (fixed_distance.contains(other)) {
-        int min = 10000;
+        right = 10000;
         foreach (int d, fixed_distance.values(other)) {
-            if (min > d) min = d;
+            if (right > d) right = d;
         }
-        return min;
+        return right;
     }
 
     right = qAbs(seat - other->seat);
@@ -750,15 +754,15 @@ bool Player::viewAsEquip(const QString &equip_name) const
     QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
     if (view_as_equips.contains(equip_name)) return true;
     foreach (QString skill_name, skills + acquired_skills) {
-        if(hasSkill(skill_name)){
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-			if(vaes){
-				view_as_equips << vaes->viewAsEquip(this).split(",");
-				if (view_as_equips.contains(equip_name)) return true;
-			}
+		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+		if(vaes&&hasSkill(skill_name)){
+			view_as_equips << vaes->viewAsEquip(this).split(",");
+			if (view_as_equips.contains(equip_name)) return true;
 		}
     }
-	foreach (const EquipCard *equip, Sanguosha->findChildren<const EquipCard *>()) {
+	static QList<const EquipCard *> equips;
+	if(equips.isEmpty()) equips = Sanguosha->findChildren<const EquipCard *>();
+	foreach (const EquipCard *equip, equips) {
 		if (equip->isKindOf(equip_name.toStdString().c_str())) {
 			if (view_as_equips.contains(equip->getClassName())) return true;
 		}
@@ -1198,7 +1202,9 @@ int Player::getSlashCount() const
         + history.value("IceSlash", 0);*/
     int count = 0;
     QStringList classnames;
-    foreach (const Slash *slash, Sanguosha->findChildren<const Slash *>()) {
+	static QList<const Slash *> slashs;
+	if(slashs.isEmpty()) slashs = Sanguosha->findChildren<const Slash *>();
+    foreach (const Slash *slash, slashs) {
         QString classname = slash->getClassName();
         if (classnames.contains(classname)) continue;
         classnames << classname;
@@ -1255,19 +1261,26 @@ bool Player::hasEquipSkill(const QString &skill_name) const
         const Treasure *treasurec = qobject_cast<const Treasure *>(getTreasure()->getRealCard());
         if (Sanguosha->getSkill(treasurec) && Sanguosha->getSkill(treasurec)->objectName() == skill_name)
             return true;
-    }*/
+    }
     foreach (WrappedCard *e, equips) {
 		if (e->objectName()==skill_name&&Sanguosha->getSkill(skill_name))
 			return true;
 	}
-    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");/*
+    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
     foreach (QString skillName, skills + acquired_skills) {
 		if(hasSkill(skillName)){
 			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skillName);
 			if(vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
 		}
 	}*/
-    return view_as_equips.contains(skill_name);
+	static QStringList equipsName;
+	if(equipsName.isEmpty()){
+		foreach (const EquipCard*ec, Sanguosha->findChildren<const EquipCard*>()){
+			if(!equipsName.contains(ec->objectName())&&Sanguosha->getSkill(ec))
+				equipsName.append(ec->objectName());
+		}
+	}
+    return equipsName.contains(skill_name);
 }
 
 QSet<const TriggerSkill *> Player::getTriggerSkills() const

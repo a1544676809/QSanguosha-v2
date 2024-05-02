@@ -465,7 +465,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
                     else if (name.endsWith("_lun"))
                         arg3 = name.mid(1).split("_").first();
                     else
-                        arg3 =  name.mid(1);
+                        arg3 = name.mid(1);
                 }
             }else if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
                 QString f_name = name.split("-").first();
@@ -548,11 +548,11 @@ void PlayerCardContainer::updateDuanchang()
 
 void PlayerCardContainer::updateHandcardNum()
 {
-    int num = 0;
-    if (m_player && m_player->getGeneral()) num = m_player->getHandcardNum();
-    Q_ASSERT(num >= 0);
-    _m_layout->m_handCardFont.paintText(_m_handCardNumText, _m_layout->m_handCardArea,
-        Qt::AlignCenter, QString::number(num));
+    QString num = "0";
+    if (m_player && m_player->getGeneral())
+		num = QString::number(m_player->getHandcardNum());
+    //Q_ASSERT(num >= 0);
+    _m_layout->m_handCardFont.paintText(_m_handCardNumText, _m_layout->m_handCardArea, Qt::AlignCenter, num);
     _m_handCardNumText->setVisible(true);
 }
 
@@ -708,14 +708,13 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
         start.translate(step * _m_judgeCards.size());
-        _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(trick->getCard()->objectName()));
+        const Card *tc = trick->getCard(), *ec = Sanguosha->getEngineCard(tc->getEffectiveId());
+        _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(tc->objectName()));
         trick->setHomeOpacity(0.0);
         trick->setHomePos(start.center());
-        const Card *card = Sanguosha->getEngineCard(trick->getCard()->getEffectiveId());
-        QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height = 12/><b>%3]</b>")
-            .arg(Sanguosha->translate(card->objectName()))
-            .arg(card->getSuitString())
-            .arg(card->getNumberString());
+        QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height = 12/><b>%3]</b> ")
+            .arg(Sanguosha->translate(ec->objectName())).arg(ec->getSuitString()).arg(ec->getNumberString());
+		toolTip.append(tc->getDescription());
         item->setToolTip(toolTip);
         _m_judgeCards.append(trick);
         _m_judgeIcons.append(item);
@@ -774,7 +773,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
 {
     foreach (CardItem *equip, equips) {
         const EquipCard *equip_card = qobject_cast<const EquipCard *>(equip->getCard()->getRealCard());
-        int index = (int)(equip_card->location());
+        int index = (int)equip_card->location();
         Q_ASSERT(_m_equipCards[index] == NULL);
         _m_equipCards[index] = equip;
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
@@ -793,8 +792,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _m_equipLabel[index]->setPixmap(pixmap);
 
         _mutexEquipAnim.lock();
-        _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()
-            + QPoint(_m_layout->m_equipAreas[index].width() / 2, 0));
+        _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
         _m_equipRegions[index]->setOpacity(0);
         _m_equipRegions[index]->show();
         _m_equipAnim[index]->stop();
@@ -822,10 +820,20 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 {
     QList<CardItem *> result;
     foreach (int card_id, cardIds) {
-        const EquipCard *equip_card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(card_id));
-        int index = (int)(equip_card->location());
-        Q_ASSERT(_m_equipCards[index] != NULL);
+		CardItem *equip = NULL;
+		int index = -1;
+		for (int i = 0; i < 9; i++) {
+			index = i;
+			equip = _m_equipCards[i];
+			if(equip&&equip->getCard()->getEffectiveId()==card_id)
+				break;
+			equip = NULL;
+		}
+		if(equip == NULL) continue;
+		/*const EquipCard *equip_card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(card_id));
+        int index = (int)equip_card->location();
         CardItem *equip = _m_equipCards[index];
+        Q_ASSERT(equip != NULL);*/
         equip->setHomeOpacity(0.0);
         equip->setPos(_m_layout->m_equipAreas[index].center());
         result.append(equip);
@@ -834,8 +842,7 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
         _m_equipAnim[index]->stop();
         _m_equipAnim[index]->clear();
         QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
-        anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()
-            + QPoint(_m_layout->m_equipAreas[index].width() / 2, 0));
+        anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
         anim->setDuration(200);
         _m_equipAnim[index]->addAnimation(anim);
         connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
@@ -847,7 +854,7 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
         _m_equipAnim[index]->start();
         _mutexEquipAnim.unlock();
 
-        const Skill *skill = Sanguosha->getSkill(equip_card->objectName());
+        const Skill *skill = Sanguosha->getSkill(equip->getCard()->objectName());
         if (skill != NULL) emit remove_equip_skill(skill->objectName());
     }
     return result;

@@ -162,7 +162,7 @@ private:
     QMap<QString, QString> modes, mode_roles;
     QMultiMap<QString, QString> related_skills;
     mutable QMap<QString, const CardPattern *> patterns;
-    QHash<QString, QHash<QString, QString> > audio_type;
+    QHash<QString, QList<int> > audio_type;
 
     // special skills
     /*QList<const ProhibitSkill *> prohibit_skills;

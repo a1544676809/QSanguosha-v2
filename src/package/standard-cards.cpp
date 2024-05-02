@@ -352,8 +352,9 @@ QString Peach::getSubtype() const
 
 bool Peach::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select->isWounded()
-		&& !Self->isProhibited(to_select, this, targets);
+    return targets.isEmpty()//目标表为空（未选择目标）
+		&& to_select->isWounded()//待选角色已受伤
+		&& !Self->isProhibited(to_select, this, targets);//使用者不是禁止选择待选角色
 }
 
 void Peach::onUse(Room *room, CardUseStruct &use) const
@@ -1352,36 +1353,60 @@ public:
     int getCorrect(const Player *from, const Player *to) const
     {
         int oh_correct = 0, dh_correct = 0;
-		QStringList from_view_as_equips = from->property("View_As_Equips_List").toString().split("+");
-		if (from->getOffensiveHorse()) from_view_as_equips << from->getOffensiveHorse()->objectName();
-		foreach (const Skill *skill, from->getSkillList(false, false)) {
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-			if (vaes) from_view_as_equips << vaes->viewAsEquip(from).split(",");
-		}
-		if (!from_view_as_equips.isEmpty()){
-			foreach (const OffensiveHorse *card, Sanguosha->findChildren<const OffensiveHorse *>()) {
-				if (from_view_as_equips.contains(card->objectName()) || from_view_as_equips.contains(card->getClassName())){
-					if (from->hasOffensiveHorse(card->objectName())) oh_correct = qMin(card->getCorrect(), oh_correct);
-				}
-			}
+		static QList<const OffensiveHorse *> from_ohs;
+		if(from_ohs.isEmpty()) from_ohs = Sanguosha->findChildren<const OffensiveHorse *>();
+		foreach (const OffensiveHorse *oh, from_ohs) {
+			if (from->hasOffensiveHorse(oh->objectName()))
+				oh_correct = qMin(oh->getCorrect(), oh_correct);
 		}
 
-		QStringList to_view_as_equips = to->property("View_As_Equips_List").toString().split("+");
-		if (to->getDefensiveHorse()) to_view_as_equips << to->getDefensiveHorse()->objectName();
-		foreach (const Skill *skill, to->getSkillList(false, false)) {
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
-			if (vaes) to_view_as_equips << vaes->viewAsEquip(to).split(",");
-		}
-		if (!to_view_as_equips.isEmpty()){
-			foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>()) {
-				if (card->objectName()=="god_horse") continue;
-				if (to_view_as_equips.contains(card->objectName()) || to_view_as_equips.contains(card->getClassName())){
-					if(to->hasDefensiveHorse(card->objectName())) dh_correct = qMax(dh_correct, card->getCorrect());
-				}
-			}
+		static QList<const DefensiveHorse *> to_dhs;
+		if(to_dhs.isEmpty()) to_dhs = Sanguosha->findChildren<const DefensiveHorse *>();
+		foreach (const DefensiveHorse *dh, to_dhs){
+			if(dh->objectName()=="god_horse") continue;
+			if(to->hasDefensiveHorse(dh->objectName()))
+				dh_correct = qMax(dh_correct, dh->getCorrect());
 		}
         return oh_correct + dh_correct;
     }
+};
+
+class DHSkill : public DistanceSkill
+{
+public:
+    DHSkill(const QString &horse_name) : DistanceSkill(horse_name), horse_name(horse_name)
+    {
+    }
+
+    int getCorrect(const Player *, const Player *to) const
+    {
+		if (to->hasDefensiveHorse(objectName())){
+			const DefensiveHorse *dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
+			if(dh) return dh->getCorrect();
+		}
+        return 0;
+    }
+private:
+    QString horse_name;
+};
+
+class OHSkill : public DistanceSkill
+{
+public:
+    OHSkill(const QString &horse_name) : DistanceSkill(horse_name), horse_name(horse_name)
+    {
+    }
+
+    int getCorrect(const Player *from, const Player *) const
+    {
+		if (from->hasOffensiveHorse(objectName())){
+			const OffensiveHorse *oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
+			if(oh) return oh->getCorrect();
+		}
+        return 0;
+    }
+private:
+    QString horse_name;
 };
 
 WoodenOxCard::WoodenOxCard()
@@ -1599,7 +1624,16 @@ StandardCardPackage::StandardCardPackage()
     horses.at(4)->setObjectName("dayuan");
     horses.at(5)->setObjectName("zixing");
 
-    cards << horses;
+    cards << horses;/*
+
+    skills << new DHSkill("jueying");
+    skills << new DHSkill("dilu");
+    skills << new DHSkill("zhuahuangfeidian");
+    skills << new OHSkill("chitu");
+    skills << new OHSkill("dayuan");
+    skills << new OHSkill("zixing");
+
+    skills << new DHSkill("hualiu");*/
 
     skills << new HorseSkill;
 

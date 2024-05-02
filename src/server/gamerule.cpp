@@ -18,7 +18,7 @@ GameRule::GameRule(QObject *)
     //setParent(parent);
 
     events << GameReady
-		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseEnd << EventPhaseChanging
+		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseChanging
         << ChangeSlash
         << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffected
         << PreCardResponded << CardResponded
@@ -137,20 +137,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 		}else if (room->getMode() == "03_1v2" && lord)
 			room->handleAcquireDetachSkills(lord, "feiyang|bahu");
-		foreach (ServerPlayer *player, room->getAlivePlayers()) {
-			const General *general = player->getGeneral();
+		foreach (ServerPlayer *p, room->getAlivePlayers()) {
+			const General *general = p->getGeneral();
 			Q_ASSERT(general != NULL);
 			if (general->getKingdoms().split("+").length() > 1)
-				room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom")); 
+				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p, general->objectName() + "_ChooseKingdom")); 
 			if (Sanguosha->getBanPackages().contains("Godlailailai")){
-				if (general->getKingdom() == "god" && player->getGeneralName() != "anjiang"
-					&& !player->getGeneralName().startsWith("boss_") && !room->getScenario())
-					room->setPlayerProperty(player, "kingdom", room->askForKingdom(player,"gamerule_god"));
+				if (general->getKingdom() == "god" && p->getGeneralName() != "anjiang"
+					&& !p->getGeneralName().startsWith("boss_") && !room->getScenario())
+					room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_god"));
 			}
-			foreach (const Skill *skill, player->getVisibleSkillList()) {
+			foreach (const Skill *skill, p->getVisibleSkillList()) {
 				if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()
-					&& (!skill->isLordSkill() || player->hasLordSkill(skill->objectName())))
-					room->setPlayerMark(player, skill->getLimitMark(), 1);
+					&& (!skill->isLordSkill() || p->hasLordSkill(skill->objectName())))
+					room->setPlayerMark(p, skill->getLimitMark(), 1);
 			}
 		}
 		if (room->getMode() == "06_ol") {
@@ -275,8 +275,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->setTag("TurnLengthCount", rsdata);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
 				foreach(ServerPlayer *p, room->getAllPlayers()){
-					room->getThread()->trigger(RoundStart, room, p, rsdata);
 					p->setMark("TurnLengthCount",rsdata.toInt());
+					room->getThread()->trigger(RoundStart, room, p, rsdata);
 				}
 			}
 			if (room->getMode() == "04_boss" && player->isLord()) {
@@ -333,29 +333,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         onPhaseProceed(player, room);
         break;
     }
-    case EventPhaseEnd: {
-        ServerPlayer *current = room->getCurrent();
-        if (player->getPhase() == Player::Play) {
-            int ana = player->usedTimes("Analeptic");
-            room->addPlayerHistory(player, ".");
-            if (ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
-
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-PlayClear")||(current==p&&mark.endsWith("-SelfPlayClear")))
-                        room->setPlayerMark(p, mark, 0);
-                }
-            }
-        }
-        QString phase = QString::number(player->getPhase());
-        foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-            foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-"+phase+"Clear")||(current==p&&mark.endsWith("-Self"+phase+"Clear")))
-                    room->setPlayerMark(p, mark, 0);
-            }
-        }
-        break;
-    }
     case EventPhaseChanging: {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
         if (change.to == Player::RoundStart) {
@@ -391,7 +368,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->setPlayerMark(p, "drank", 0);
 				}
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||(current==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
+                    if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
+						||(current==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
 				p->tag.remove("Suijiyingbian");
@@ -429,19 +407,24 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 if (!lose.isEmpty())
                     room->handleAcquireDetachSkills(player, lose.join("|"));
             }
-        } else if (change.to == Player::Play) {
+        } else if (change.from == Player::Play) {
             int ana = player->usedTimes("Analeptic");
             room->addPlayerHistory(player, ".");
             if (ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
             room->setPlayerMark(player, "damage_point_play_phase", 0);
+
+            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+                foreach (QString mark, p->getMarkNames()) {
+                    if (mark.endsWith("-PlayClear")||(current==p&&mark.endsWith("-SelfPlayClear")))
+                        room->setPlayerMark(p, mark, 0);
+                }
+            }
         }
 
-        QString phase = QString::number(int(change.from));
+        QString phase = QString::number(int(change.from))+"Clear";
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-"+phase+"Clear")
-					||(current==p&&mark.endsWith("-Self"+phase+"Clear"))
-					||(change.from==Player::Play&&mark.endsWith("-PlayClear")))
+                if (mark.endsWith("-"+phase)||(current==p&&mark.endsWith("-Self"+phase)))
                     room->setPlayerMark(p, mark, 0);
             }
         }

@@ -1975,14 +1975,16 @@ public:
 
     QString limitList(const Player *) const
     {
-        return "discard";
+        return "discard";//设置为限制弃置
     }
 
     QString limitPattern(const Player *target, const Card *card) const
     {
-		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->hasSkill("qicai")&&!card->isKindOf("Horse")&&p->getEquipsId().contains(card->getId()))
-				return card->toString();
+		foreach (const Player *p, target->getAliveSiblings()) {//获取其他角色
+			if (p->hasSkill("qicai")//如果这个角色拥有奇才
+				&&!card->isKindOf("Horse")//且这张牌不是坐骑
+				&&p->getEquipsId().contains(card->getId()))//且这张牌在他的装备区
+				return card->toString();//则这张牌不能被target弃置
 		}
 		return QString();
     }
@@ -3634,7 +3636,7 @@ void NosRendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     QDateTime dtafter = QDateTime::currentDateTime();
 
     if (dtbefore.secsTo(dtafter) > 3 * Config.AIDelay / 1000)
-        room->broadcastSkillInvoke("rende");
+        room->broadcastSkillInvoke("rende",qrand()%2+1);
 
     source->tag["nosrende"] = QDateTime::currentDateTime();
 

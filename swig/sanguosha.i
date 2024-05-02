@@ -424,7 +424,7 @@ public:
     void addToPile(const char *pile_name, QList<int> card_ids, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const char *pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players, CardMoveReason reason);
     void exchangeFreelyFromPrivatePile(const char *skill_name, const char *pile_name, int upperlimit = 1000, bool include_equip = false);
-    void gainAnExtraTurn();
+    void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
 
     void throwEquipArea(int i);
     void throwEquipArea(QList<int> list);
@@ -789,12 +789,12 @@ struct MarkStruct {
 
 struct DrawStruct {
     DrawStruct();
-    ServerPlayer *who;
-    QString reason;
-    int num;
-    bool top;
-    bool visible;
-    QList<int> card_ids;
+    ServerPlayer *who;//摸牌者
+    QString reason;//摸牌信息
+    int num;//摸牌数
+    bool top;//正向摸牌（从牌堆顶摸）
+    bool visible;//摸牌可见
+    QList<int> card_ids;//摸到的牌id表
 };
 
 enum TriggerEvent {
@@ -867,7 +867,7 @@ enum TriggerEvent {
     GameFinished,
 	PreventPeach,
     AfterPreventPeach,
-	
+
 	Revive,
     Revived,
 
@@ -888,7 +888,7 @@ enum TriggerEvent {
     PreCardResponded,
     CardResponded,
 	PostCardResponded,
-	
+
     BeforeCardsMove, // sometimes we need to record cards before the move
     CardsMoveOneTime,
 
@@ -911,7 +911,7 @@ enum TriggerEvent {
 
     MarkChange,
     MarkChanged,
-	
+
 	GainHujia,
     GainedHujia,
     LoseHujia,
@@ -926,12 +926,13 @@ enum TriggerEvent {
     ObtainJudgeArea,
 
 	Appear, // For yinni only
-	
+
 	SwapPile,
     SwappedPile,
-	
+
 	InvokeSkill,
-	
+	SkillTriggered,
+
 	ShowCards,
 
     StageChange, // For hulao pass only
@@ -940,7 +941,7 @@ enum TriggerEvent {
     Debut, // For 1v1 only
 
     TurnBroken, // For the skill 'DanShou'. Do not use it to trigger events
-	
+
 	EventForDiy, // For lua or diy to trigger special event
 
     NumOfEvents
@@ -1393,7 +1394,8 @@ public:
     void clearCardFlag(int card_id, ServerPlayer *who = NULL);
 	void setCardTip(int card_id, const char *tip);
     void clearCardTip(int card_id);
-    void useCard(const CardUseStruct &card_use, bool add_history = false);
+    CardUseStruct getUseStruct(const Card *card);
+    bool useCard(const CardUseStruct &use, bool add_history = false);
     void damage(const DamageStruct &data);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const char *reason = NULL);
 	void loseHp(const HpLostStruct &data);

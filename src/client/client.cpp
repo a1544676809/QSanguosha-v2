@@ -1556,15 +1556,15 @@ void Client::askForSinglePeach(const QVariant &arg)
                 break;
             }
         }
-        if (!has_skill) {
+        if (has_skill) {
+            Self->setFlags("Client_PreventPeach");
+            Self->setCardLimitation("use", "Peach");
+        } else {
             pattern.removeOne("peach");
             if (pattern.isEmpty()) {
                 onPlayerResponseCard(NULL);
                 return;
             }
-        } else {
-            Self->setFlags("Client_PreventPeach");
-            Self->setCardLimitation("use", "Peach");
         }
     }
     _m_roomState.setCurrentCardUsePattern(pattern.join("+"));
@@ -1872,8 +1872,7 @@ void Client::log(const QVariant &log_str)
             Sanguosha->playSystemAudioEffect("choose-item");
         else if (log.first() == "#Zombify") {
             ClientPlayer *from = getPlayer(log.at(1));
-            if (from)
-                Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isMale() ? "male" : "female"));
+            if (from) Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isMale() ? "male" : "female"));
         } else if (log.first() == "#UseLuckCard") {
             ClientPlayer *from = getPlayer(log.at(1));
             if (from && from != Self)

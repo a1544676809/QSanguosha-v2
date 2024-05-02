@@ -99,6 +99,7 @@ public:
     void clearCardFlag(int card_id, ServerPlayer *who = NULL);
     void setCardTip(int card_id, const QString &tip);
     void clearCardTip(int card_id);
+    CardUseStruct getUseStruct(const Card *card);
     bool useCard(const CardUseStruct &use, bool add_history = false);
     bool useCard(CardUseStruct &use, bool add_history = false);
     void damage(const DamageStruct &damage_struct);

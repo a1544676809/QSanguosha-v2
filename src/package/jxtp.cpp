@@ -4568,11 +4568,9 @@ void TenyearyongjinCard::use(Room *room, ServerPlayer *source, QList<ServerPlaye
     room->removePlayerMark(source, "@tenyearyongjinMark");
 
     for (int i = 1; i <= 3; i++) {
-        if (source->isDead()) return;
-        bool flag = true;
-        if (i == 1)
-            flag = false;
-        room->moveField(source, "tenyearyongjin", flag, "e");
+        if (source->isDead()) break;
+        if (!room->moveField(source, "tenyearyongjin", i==1, "e"))
+            break;
     }
 }
 

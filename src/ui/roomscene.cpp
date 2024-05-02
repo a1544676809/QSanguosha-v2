@@ -2717,9 +2717,8 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
     switch (newStatus & Client::ClientStatusBasicMask) {
     case Client::NotActive: {
         if (oldStatus == Client::ExecDialog) {
-            if (m_choiceDialog != NULL && m_choiceDialog->isVisible()) {
+            if (m_choiceDialog != NULL && m_choiceDialog->isVisible())
                 m_choiceDialog->hide();
-            }
         } else if (oldStatus == Client::AskForGuanxing || oldStatus == Client::AskForGongxin) {
             guanxing_box->clear();
             if (!card_container->retained())
@@ -4604,9 +4603,8 @@ void RoomScene::bringToFront(QGraphicsItem *front_item)
         bringToFront(pindian_box);
         m_zValueMutex.lock();
         front_item->setZValue(9999);
-    } else {
+    } else
         front_item->setZValue(10000);
-    }
     m_zValueMutex.unlock();
 }
 

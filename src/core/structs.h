@@ -673,6 +673,7 @@ enum TriggerEvent {
     SwappedPile,
 
     InvokeSkill,
+    SkillTriggered,
 
     ShowCards,
 
