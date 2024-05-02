@@ -89,12 +89,12 @@ int Card::getNumber() const
 			return info.last().toInt();
 		}
     }
-	if(m_number>-1)
+	if(m_number>=0)
 		return m_number;
 	
 	if(isVirtualCard()&&subcardsLength() == 1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
-		
+	
 	return 0;
 }
 

@@ -5380,11 +5380,11 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
         if (skill->inherits("FilterSkill") && player->hasSkill(skill))
             filterSkills.append(qobject_cast<const FilterSkill *>(skill));
     }
-    if (filterSkills.size() < 1) return;
+    if (filterSkills.length() < 1) return;
 	setTag("CurrentFilterCardsPlayer", QVariant::fromValue(player));
-    for (int i = 0; i < cards.size(); i++) {
+    for (int i = 0; i < cards.length(); i++) {
         const Card *card = NULL;
-        int cardId = cards[i]->getId();
+        int cardId = cards[i]->getEffectiveId();
         Player::Place place = getCardPlace(cardId);
 		foreach (const FilterSkill *skill, filterSkills) {
 			if (place != Player::PlaceSpecial && skill->viewFilter(cards[i]))
