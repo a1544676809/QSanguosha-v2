@@ -91,11 +91,11 @@ int Card::getNumber() const
     }
 	if(m_number>=0)
 		return m_number;
-	
+	int num = 0;
 	if(isVirtualCard()&&subcardsLength() == 1)
-		return Sanguosha->getCard(subcards.first())->getNumber();
-	
-	return 0;
+		num = Sanguosha->getCard(subcards.first())->getNumber();
+	const_cast<Card *>(this)->setNumber(num);
+	return num;
 }
 
 void Card::setNumber(int number)
@@ -105,10 +105,10 @@ void Card::setNumber(int number)
 
 QString Card::getNumberString() const
 {
-    int number = getNumber();
-    if (number == 10) return "10";
+    int num = getNumber();
+    if (num == 10) return "10";
     static const char *number_string = "0A23456789-JQK";
-	return QString(number_string[number]);
+	return QString(number_string[num]);
 }
 
 Card::Suit Card::getSuit() const
@@ -128,18 +128,25 @@ Card::Suit Card::getSuit() const
     }
 	if(m_suit!=SuitToBeDecided)
 		return m_suit;
-	
+	Suit suit = NoSuit;
 	if(isVirtualCard()&&subcardsLength()>0){
-		if(subcardsLength()<2) return Sanguosha->getCard(subcards.first())->getSuit();
-		Color color = Sanguosha->getCard(subcards.first())->getColor();
-		foreach (int id, subcards) {
-			Color color2 = Sanguosha->getCard(id)->getColor();
-			if (color != color2) return NoSuit;
+		if(subcardsLength()<2)
+			suit = Sanguosha->getCard(subcards.first())->getSuit();
+		else{
+			Color color = Sanguosha->getCard(subcards.first())->getColor();
+			foreach (int id, subcards) {
+				Color color2 = Sanguosha->getCard(id)->getColor();
+				if (color != color2){
+					color = Colorless;
+					break;
+				}
+			}
+			if(color == Red) suit = NoSuitRed;
+			else if(color == Black) suit = NoSuitBlack;
 		}
-		if(color == Red) return NoSuitRed;
-		else if(color == Black) return NoSuitBlack;
 	}
-	return NoSuit;
+	const_cast<Card *>(this)->setSuit(suit);
+	return suit;
 }
 
 void Card::setSuit(Suit suit)
@@ -509,17 +516,16 @@ const Card *Card::Parse(const QString &str)
         QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
         QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
 		
-        QStringList texts, subcard_ids;
         QString card_name, card_suit, card_number;
         QString subcard_str, user_string;
 		
         if (pattern.exactMatch(copy)) {
-            texts = pattern.capturedTexts();
+            QStringList texts = pattern.capturedTexts();
             card_name = texts.at(1);
             subcard_str = texts.at(2);
             user_string = texts.at(3);
         } else if (ex_pattern.exactMatch(copy)) {
-            texts = ex_pattern.capturedTexts();
+            QStringList texts = ex_pattern.capturedTexts();
             card_name = texts.at(1);
             card_suit = texts.at(2);
             card_number = texts.at(3);
@@ -530,8 +536,8 @@ const Card *Card::Parse(const QString &str)
 		
         SkillCard *card = Sanguosha->cloneSkillCard(card_name);
         if (!card) return NULL;
-        if (subcard_str != ".") subcard_ids = subcard_str.split("+");
-        card->addSubcards(ListS2I(subcard_ids));
+        if (subcard_str != ".")
+			card->addSubcards(ListS2I(subcard_str.split("+")));
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
         if (card->getSkillName().isEmpty())
@@ -574,8 +580,6 @@ const Card *Card::Parse(const QString &str)
         QString number_string = texts.at(4);
         if (texts.at(5) != ".") subcard_ids = texts.at(5).split("+");
 		
-        Suit suit = suit_map.value(suit_string, NoSuit);
-		
         int number = 0;
         if (number_string == "A") number = 1;
         else if (number_string == "J") number = 11;
@@ -583,7 +587,7 @@ const Card *Card::Parse(const QString &str)
         else if (number_string == "K") number = 13;
         else number = number_string.toInt();
 		
-        Card *card = Sanguosha->cloneCard(card_name, suit, number);
+        Card *card = Sanguosha->cloneCard(card_name, suit_map.value(suit_string, NoSuit), number);
         if (!card) return NULL;
 		
         card->addSubcards(ListS2I(subcard_ids));

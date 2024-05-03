@@ -1231,10 +1231,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
         }
 		Card*card = Sanguosha->cloneCard(judge->card);
-		card->setId(-1);
+		card->setId(-1);//克隆判定牌以达到保留判定牌信息
 		card->deleteLater();
 		judge->card = card;
-		data.setValue(judge);//克隆判定牌以达到保留判定牌信息
+		data.setValue(judge);
         break;
     }
     case FinishJudge: {
