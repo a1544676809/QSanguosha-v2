@@ -106,7 +106,7 @@ return {
 	["$olhanzhan2"] = "与君酣战，快哉快哉",
 	["~ol_taishici"] = "无妄之灾，难以避免",
 	
-	--OL界太史慈-第二版
+	--OL界太史慈[二版]
 	["cv:second_ol_taishici"] = "官方",
 	["$secondolhanzhan1"] = "伯符，且与我一战",
 	["$secondolhanzhan2"] = "与君酣战，快哉快哉",
@@ -120,7 +120,7 @@ return {
 	["$olwulie2"] = "孙武之后，英烈勇战",
 	["~ol_sunjian"] = "袁术之辈，不可共谋！",
 	
-	--OL界孙坚-第二版
+	--OL界孙坚[二版]
 	["cv:second_ol_sunjian"] = "官方",
 	["~second_ol_sunjian"] = "袁术之辈，不可共谋！",
 	

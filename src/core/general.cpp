@@ -230,33 +230,29 @@ QString General::getSkillDescription(bool include_name) const
         QString name, str = Sanguosha->getKingdomColor(kins.first()).name();
         foreach (QString kin, kins)
             name.append(QString("<img src='image/kingdom/icon/%1.png'/>").arg(kin));
-        name.append("     ").append(QString("<font color=%1><b>%2</b></font>     ").arg(str).arg(Sanguosha->translate(objectName())));
+        name.append(QString("     <font color=%1><b>%2</b></font>     ").arg(str).arg(Sanguosha->translate(objectName())));
 
         int hujia = getStartHujia();
         if (hujia > 0)
-            name.append("<img src='image/mark/@HuJia.png' height = 17/>").append("x").append(QString::number(hujia)).append("     ");
+            name.append(QString("<img src='image/mark/@HuJia.png' height=17/>x%1     ").arg(hujia));
 
         int start_hp = getStartHp();
         start_hp = qMin(start_hp, max_hp);
         if (start_hp != max_hp) {
             for (int i = 0; i < start_hp; i++)
-                name.append("<img src='image/system/magatamas/5.png' height = 12/>");
+                name.append("<img src='image/system/magatamas/5.png' height=12/>");
             for (int i = 0; i < max_hp - start_hp; i++)
-                name.append("<img src='image/system/magatamas/0.png' height = 12/>");
+                name.append("<img src='image/system/magatamas/0.png' height=12/>");
         } else {
             for (int i = 0; i < max_hp; i++)
-                name.append("<img src='image/system/magatamas/5.png' height = 12/>");
+                name.append("<img src='image/system/magatamas/5.png' height=12/>");
         }
 
-        QString gender("  <img src='image/gender/%1.png' height=17 />");
-        if (isMale())
-            name.append(gender.arg("male"));
-        else if (isFemale())
-            name.append(gender.arg("female"));
-        else if (isNeuter())
-            name.append(gender.arg("neuter"));
-        else if (isSexless())
-            name.append(gender.arg("sexless"));
+        QString gender("  <img src='image/gender/%1.png' height=17/>");
+        if (isMale()) name.append(gender.arg("male"));
+        else if (isFemale()) name.append(gender.arg("female"));
+        else if (isNeuter()) name.append(gender.arg("neuter"));
+        else if (isSexless()) name.append(gender.arg("sexless"));
 
         name.append("<br/><br/>");
 
@@ -267,10 +263,8 @@ QString General::getSkillDescription(bool include_name) const
             name.append(QString("<font color=\"#045b58\">%1</font>").arg(str));
             name.append("<br/><br/>");
         }
-
         description.prepend(name);
     }
-
     return description;
 }
 

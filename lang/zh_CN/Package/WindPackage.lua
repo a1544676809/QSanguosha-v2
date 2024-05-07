@@ -47,7 +47,7 @@ return {
         [":huangtian"] = "主公技，出牌阶段限一次，其他群雄角色的出牌阶段，该角色可以交给你一张【闪】或【闪电】。",
 	["huangtian_attach"] = "黄天送牌",
 	
-	["tenyear_zhangjiao"] = "张角-十周年",
+	["tenyear_zhangjiao"] = "张角[新服]",
 	["&tenyear_zhangjiao"] = "张角",
 	["illustrator:tenyear_zhangjiao"] = "LiuHeng",
 	["tenyearleiji"] = "雷击",

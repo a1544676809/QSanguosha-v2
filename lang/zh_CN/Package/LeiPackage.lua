@@ -82,7 +82,7 @@ return {
 	["olqingce"] = "清侧",
 	[":olqingce"] = "出牌阶段，你可以获得一张“荣”并弃置一张手牌，然后弃置场上的一张牌。",
 	
-	["mobile_guanqiujian"] = "手杀毌丘俭",
+	["mobile_guanqiujian"] = "毌丘俭[手杀]",
 	["&mobile_guanqiujian"] = "毌丘俭",
 	["illustrator:mobile_guanqiujian"] = "凝聚永恒",
 	["mobilezhengrong"] = "征荣",

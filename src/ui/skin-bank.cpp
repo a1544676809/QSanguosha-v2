@@ -908,7 +908,7 @@ bool QSanRoomSkin::_loadLayoutConfig(const QVariant &layout)
     JsonArray configTextAreaDown = config["textAreaDown"].value<JsonArray>();
     JsonArray configTextFont = config["textFont"].value<JsonArray>();
     for (int i = 0; i < 3; i++) {
-        int height = 0;
+        int height=0;
         if (tryParse(config["height"], height))
             _m_dashboardLayout.m_skillButtonsSize[i].setHeight(height);
         int width = 0;

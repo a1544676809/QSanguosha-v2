@@ -5992,6 +5992,8 @@ JXTPPackage::JXTPPackage()
 
     General *second_tenyear_guohuai = new General(this, "second_tenyear_guohuai", "wei", 4);
     second_tenyear_guohuai->addSkill(new SecondTenyearJingce);
+    second_tenyear_guohuai->addSkill("#tenyearjingce-record");
+    related_skills.insertMulti("secondtenyearjingce", "#tenyearjingce-record");
 
     General *tenyear_liaohua = new General(this, "tenyear_liaohua", "shu", 4);
     tenyear_liaohua->addSkill(new TenyearDangxian);

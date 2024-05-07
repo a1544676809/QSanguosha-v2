@@ -78,7 +78,7 @@ void QSanCommandProgressBar::paintEvent(QPaintEvent *)
     int max = this->m_max;
     m_mutex.unlock();
     int width = this->width();
-    int height = this->height();
+    int height=this->height();
     QPainter painter(this);
     if (orientation() == Qt::Vertical) {
         painter.translate(0, height);

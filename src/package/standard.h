@@ -210,6 +210,7 @@ public:
     virtual void onNullified(ServerPlayer *target) const;
 
     //virtual void onUse(Room *room, CardUseStruct &card_use) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     virtual QString getSubtype() const;
     virtual void onEffect(CardEffectStruct &effect) const;

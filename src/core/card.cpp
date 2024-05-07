@@ -89,13 +89,9 @@ int Card::getNumber() const
 			return info.last().toInt();
 		}
     }
-	if(m_number>=0)
-		return m_number;
-	int num = 0;
 	if(isVirtualCard()&&subcardsLength() == 1)
-		num = Sanguosha->getCard(subcards.first())->getNumber();
-	const_cast<Card *>(this)->setNumber(num);
-	return num;
+		return Sanguosha->getCard(subcards.first())->getNumber();
+	return qMax(m_number,0);
 }
 
 void Card::setNumber(int number)
@@ -126,27 +122,24 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
     }
-	if(m_suit!=SuitToBeDecided)
-		return m_suit;
-	Suit suit = NoSuit;
 	if(isVirtualCard()&&subcardsLength()>0){
 		if(subcardsLength()<2)
-			suit = Sanguosha->getCard(subcards.first())->getSuit();
+			return Sanguosha->getCard(subcards.first())->getSuit();
 		else{
 			Color color = Sanguosha->getCard(subcards.first())->getColor();
 			foreach (int id, subcards) {
 				Color color2 = Sanguosha->getCard(id)->getColor();
 				if (color != color2){
-					color = Colorless;
+					//color = Colorless;
+					return NoSuit;
 					break;
 				}
 			}
-			if(color == Red) suit = NoSuitRed;
-			else if(color == Black) suit = NoSuitBlack;
+			if(color == Red) return NoSuitRed;
+			else if(color == Black) return NoSuitBlack;
 		}
 	}
-	const_cast<Card *>(this)->setSuit(suit);
-	return suit;
+	return m_suit;
 }
 
 void Card::setSuit(Suit suit)
@@ -313,7 +306,7 @@ QString Card::getLogName() const
     case Heart:
     case Club:
     case Diamond: {
-        suit_char = QString("<img src='image/system/log/%1.png' height = 12/>").arg(getSuitString());
+        suit_char = QString("<img src='image/system/log/%1.png' height=12/>").arg(getSuitString());
         break;
     }
     case NoSuitRed: {
@@ -332,7 +325,8 @@ QString Card::getLogName() const
         break;
     }
 
-    if (m_number > 0 && m_number <= 13)
+    int num = getNumber();
+    if (num > 0 && num <= 13)
         number_string = getNumberString();
 
     return QString("%1[%2%3]").arg(getName()).arg(suit_char).arg(number_string);
@@ -864,20 +858,19 @@ Card::HandlingMethod Card::getHandlingMethod() const
 
 void Card::setFlags(const QString &flag) const
 {
-    static char symbol_c = '-';
-
-    if (flag.isEmpty()) return;
-    else if (flag == ".") flags.clear();
-    else if (flag.startsWith(symbol_c)) {
-        QString copy = flag, new_copy;
-        //copy.remove(symbol_c);  为了getTips里的“-Clear”的“-”不被移除而这样改动
-        while (copy.startsWith(symbol_c)) {
-            new_copy = copy.mid(1);
-            copy = new_copy;
-        }
-        flags.removeOne(copy);
-    } else if (!flags.contains(flag))
-        flags << flag;
+    if(flag.isEmpty()) return;
+    if(flag == ".") flags.clear();
+    else{
+		//static char symbol_c = '-';
+		if(flag.startsWith("-")){
+			QString copy = flag;
+			//copy.remove(symbol_c);  为了getTips里的“-Clear”的“-”不被移除而这样改动
+			while (copy.startsWith("-"))
+				copy = copy.mid(1);
+			flags.removeAll(copy);
+		} else
+			flags << flag;
+	}
 }
 
 bool Card::hasFlag(const QString &flag) const
@@ -980,8 +973,7 @@ QString SkillCard::toString(bool hidden) const
 {
     QString str;
     if (hidden) str = QString("@%1[no_suit:0]=.").arg(metaObject()->className());
-    else str = QString("@%1[%2:%3]=%4").arg(metaObject()->className())
-		.arg(getSuitString()).arg(getNumberString()).arg(subcardString());
+    else str = QString("@%1[%2:%3]=%4").arg(metaObject()->className()) .arg(getSuitString()).arg(getNumberString()).arg(subcardString());
 
     if (hidden||user_string.isEmpty()) return str;
 

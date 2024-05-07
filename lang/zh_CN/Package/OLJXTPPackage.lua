@@ -68,7 +68,7 @@ return {
 	[":olguidao"] = "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。若你打出的牌是黑桃2~9，你摸一张牌。",
 	["@olguidao-card"] = CommonTranslationTable["@askforretrial"],
 	
-	["second_ol_zhangjiao"] = "OL界张角-第二版",
+	["second_ol_zhangjiao"] = "OL界张角[二版]",
 	["&second_ol_zhangjiao"] = "界张角",
 	["illustrator:second_ol_zhangjiao"] = "青骑士",
 	["olhuangtian"] = "黄天",
@@ -124,7 +124,7 @@ return {
 	[":olxueyi"] = "主公技，游戏开始时，你获得X枚“裔”标记（X为群势力角色数）；回合开始时，你可以弃置一枚“裔”并摸一张牌；你每有一枚“裔”，手牌上限+2。",
 	["olyi"] = "裔",
 	
-	["second_ol_yuanshao"] = "OL界袁绍-第二版",
+	["second_ol_yuanshao"] = "OL界袁绍[二版]",
 	["&second_ol_yuanshao"] = "界袁绍",
 	["illustrator:second_ol_yuanshao"] = "罔両",
 	["secondolxueyi"] = "血裔",
@@ -160,7 +160,7 @@ return {
 	["olhanzhan"] = "酣战",
 	[":olhanzhan"] = "你与其他角色拼点或其他角色与你拼点时，你可令其使用随机的手牌拼点。",
 	
-	["second_ol_taishici"] = "OL界太史慈-第二版",
+	["second_ol_taishici"] = "OL界太史慈[二版]",
 	["&second_ol_taishici"] = "界太史慈",
 	["illustrator:second_ol_taishici"] = "biou09",
 	["secondolhanzhan"] = "酣战",
@@ -179,7 +179,7 @@ return {
 	["ollie"] = "烈",
 	["#OlwuliePrevent"] = "%from 的“%arg”效果被触发，防止了 %arg2 点伤害",
 	
-	["second_ol_sunjian"] = "OL界孙坚-第二版",
+	["second_ol_sunjian"] = "OL界孙坚[二版]",
 	["&second_ol_sunjian"] = "界孙坚",
 	["illustrator:second_ol_sunjian"] = "匠人绘",
 	

@@ -189,7 +189,7 @@ void SentbackEffect::draw(QPainter *painter)
 
         QImage image = pixmap.toImage();
         int width = image.width();
-        int height = image.height();
+        int height=image.height();
         int gray;
 
         QRgb col;

@@ -56,7 +56,7 @@ sgs.ai_skill_invoke.jinquanbian = function(self,data)
 	return self:canDraw()
 end
 
---第二版权变
+-[二版]权变
 sgs.ai_skill_invoke.secondjinquanbian = function(self,data)
 	return self:canDraw()
 end

@@ -644,7 +644,7 @@ sgs.ai_skill_discard.yujue = function(self,discard_num,min_num,optional,include_
 	return {cards[1]:getEffectiveId()}
 end
 
---第二版鬻爵
+-[二版]鬻爵
 local secondyujue_skill = {}
 secondyujue_skill.name = "secondyujue"
 table.insert(sgs.ai_skills,secondyujue_skill)
@@ -2462,7 +2462,7 @@ sgs.ai_skill_playerchosen.yizhengc = function(self,targets)
 	return self.friends_noself[1]
 end
 
---十周年揖让
+-[新服]揖让
 sgs.ai_skill_playerchosen.tenyearyirang = function(self,targets)
 	return sgs.ai_skill_playerchosen.yirang(self,targets)
 end
@@ -2771,7 +2771,7 @@ sgs.ai_guhuo_card.jinzhi = function(self,toname,class_name)
 	end
 end
 
---第二版锦织
+-[二版]锦织
 addAiSkills("secondjinzhi").getTurnUseCard = function(self)
 	local toids = {}
 	local mark = self.player:getMark("&secondjinzhi_lun")

@@ -127,7 +127,7 @@ Client::Client(QObject *parent, const QString &filename)
     connect(Self, SIGNAL(phase_changed()), this, SLOT(alertFocus()));
     connect(Self, SIGNAL(role_changed(QString)), this, SLOT(notifyRoleChange(QString)));
 
-    players << Self;
+    m_players << Self;
 
     lines_doc = new QTextDocument(this);
 
@@ -139,13 +139,7 @@ Client::Client(QObject *parent, const QString &filename)
     prompt_doc->setDefaultFont(QFont("SimHei"));
 #endif
 
-    if (!filename.isEmpty()) {
-        socket = NULL;
-        recorder = NULL;
-
-        replayer = new Replayer(this, filename);
-        connect(replayer, SIGNAL(command_parsed(QString)), this, SLOT(processServerPacket(QString)));
-    } else {
+    if (filename.isEmpty()) {
         socket = new NativeClientSocket;
         recorder = new Recorder(this);
         m_isDisconnected = false;
@@ -156,6 +150,12 @@ Client::Client(QObject *parent, const QString &filename)
         connect(socket, SIGNAL(message_got(const char *)), this, SLOT(processServerPacket(const char *)));
         connect(socket, SIGNAL(error_message(QString)), this, SIGNAL(error_message(QString)));
         socket->connectToHost();
+    } else {
+        socket = NULL;
+        recorder = NULL;
+
+        replayer = new Replayer(this, filename);
+        connect(replayer, SIGNAL(command_parsed(QString)), this, SLOT(processServerPacket(QString)));
     }
 }
 
@@ -346,7 +346,7 @@ void Client::addPlayer(const QVariant &player_info)
     player->setScreenName(screen_name);
     player->setProperty("avatar", avatar);
 
-    players << player;
+    m_players << player;
     alive_count++;
     player_count++;
     emit player_added(player);
@@ -583,7 +583,7 @@ void Client::arrangeSeats(const QVariant &seats_arr)
             player_names << seat.toString();
         }
     }
-    players.clear();
+    m_players.clear();
 
     for (int i = 0; i < player_names.length(); i++) {
         ClientPlayer *player = findChild<ClientPlayer *>(player_names.at(i));
@@ -591,20 +591,20 @@ void Client::arrangeSeats(const QVariant &seats_arr)
         Q_ASSERT(player != NULL);
 
         player->setSeat(i + 1);
-        players << player;
+        m_players << player;
     }
 
     QList<const ClientPlayer *> seats;
-    int self_index = players.indexOf(Self);
+    int self_index = m_players.indexOf(Self);
 
     Q_ASSERT(self_index != -1);
 
-    for (int i = self_index + 1; i < players.length(); i++)
-        seats.append(players.at(i));
+    for (int i = self_index + 1; i < m_players.length(); i++)
+        seats.append(m_players.at(i));
     for (int i = 0; i < self_index; i++)
-        seats.append(players.at(i));
+        seats.append(m_players.at(i));
 
-    Q_ASSERT(seats.length() == players.length() - 1);
+    Q_ASSERT(seats.length() == m_players.length() - 1);
 
     emit seats_arranged(seats);
 }
@@ -628,8 +628,7 @@ void Client::startGame(const QVariant &)
     Sanguosha->registerRoom(this);
     _m_roomState.reset();
 
-    QList<ClientPlayer *> players = findChildren<ClientPlayer *>();
-    alive_count = players.count();
+    alive_count = findChildren<ClientPlayer *>().count();
 
     emit game_started();
 }
@@ -1258,10 +1257,10 @@ void Client::gameOver(const QVariant &arg)
         roles << role.toString();
 
 
-    Q_ASSERT(roles.length() == players.length());
+    Q_ASSERT(roles.length() == m_players.length());
 
     for (int i = 0; i < roles.length(); i++) {
-        QString name = players.at(i)->objectName();
+        QString name = m_players.at(i)->objectName();
         getPlayer(name)->setRole(roles.at(i));
     }
 
@@ -1272,7 +1271,7 @@ void Client::gameOver(const QVariant &arg)
     }
 
     QSet<QString> winners = winner.split("+").toSet();
-    foreach (const ClientPlayer *player, players) {
+    foreach (const ClientPlayer *player, m_players) {
         QString role = player->getRole();
         bool win = winners.contains(player->objectName()) || winners.contains(role);
 
@@ -1634,7 +1633,7 @@ void Client::onPlayerChooseAG(int card_id)
 
 QList<const ClientPlayer *> Client::getPlayers() const
 {
-    return players;
+    return m_players;
 }
 
 void Client::alertFocus()
@@ -1893,7 +1892,7 @@ void Client::speak(const QVariant &speak)
     QString who = args[0].toString();
     QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toLatin1()));
 
-    static const QString prefix("<img width=14 height=14 src='image/system/chatface/");
+    static const QString prefix("<img width=14  height=14 src='image/system/chatface/");
     static const QString suffix(".png'></img>");
     text = text.replace("<#", prefix).replace("#>", suffix);
 
@@ -1930,15 +1929,13 @@ void Client::moveFocus(const QVariant &focus)
 
     QStringList players;
     JsonArray json_players = args[0].value<JsonArray>();
-    if (!json_players.isEmpty()) {
-        JsonUtils::tryParse(json_players, players);
-    } else {
-        foreach (const ClientPlayer *player, this->players) {
-            if (player->isAlive()) {
+    if (json_players.isEmpty()) {
+        foreach (const ClientPlayer *player, m_players) {
+            if (player->isAlive())
                 players << player->objectName();
-            }
         }
-    }
+    } else
+        JsonUtils::tryParse(json_players, players);
 
     if (args.size() == 1) {//default countdown
         countdown.type = Countdown::S_COUNTDOWN_USE_SPECIFIED;

@@ -8,7 +8,7 @@ return {
 	["$mobilexinchijie2"] = "吾奉天子明诏，整肃六军！",
 	["~mobilexin_xinpi"] = "生而立于朝堂，亡而留名青史，我已无憾矣！",
 	
-	--手杀信辛毗-第二版
+	--手杀信辛毗[二版]
 	["$secondmobilexinyinju1"] = "伐吴者，兴师劳民，徒而无功，万望陛下三思。",
 	["$secondmobilexinyinju2"] = "今当屯田罢兵，徐图吴蜀，安能急躁冒进乎？。",
 	["~second_mobilexin_xinpi"] = "生而立于朝堂，亡而留名青史，我已无憾矣！",

@@ -1954,7 +1954,7 @@ public:
 
         QStringList all_suits_char;
         foreach (QString suit, all_suits)
-            all_suits_char << "<img src='image/system/cardsuit/" + suit + ".png' height = 17/>";
+            all_suits_char << "<img src='image/system/cardsuit/" + suit + ".png' height=17/>";
 
         QString prompt;
         if (all_suits_char.length() == 1)

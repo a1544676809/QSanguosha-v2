@@ -96,9 +96,8 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
         map_bad.set("renegade", "rebel", Enemy, true);
     }
 
-    if (a->aliveCount() == 2) {
+    if (a->aliveCount() == 2)
         return Enemy;
-    }
 
     QString roleA = a->getRole();
     QString roleB = b->getRole();
@@ -106,8 +105,8 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
     Room *room = a->getRoom();
 
     int good = 0, bad = 0;
-    QList<ServerPlayer *> players = room->getAlivePlayers();
-    foreach (ServerPlayer *player, players) {
+
+    foreach (ServerPlayer *player, room->getAlivePlayers()) {
         switch (player->getRoleEnum()) {
         case Player::Lord:
         case Player::Loyalist: good++; break;
@@ -286,14 +285,16 @@ int TrustAI::askForCardChosen(ServerPlayer *, const QString &, const QString &, 
     return -1;
 }
 
-const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data)
+const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data, const Card::HandlingMethod method)
 {
     Q_UNUSED(prompt);
     Q_UNUSED(data);
 
     response_skill->setPattern(pattern);
-    foreach(const Card *card, self->getHandcards())
-        if (response_skill->matchPattern(self, card)) return card;
+    foreach(const Card *card, self->getCards("he")){
+        if(self->isCardLimited(card, method)) continue;
+		if(response_skill->matchPattern(self, card)) return card;
+	}
 
     return NULL;
 }

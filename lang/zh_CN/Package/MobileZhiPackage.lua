@@ -39,7 +39,7 @@ return {
 	["mobilezhishengxi"] = "生息",
 	[":mobilezhishengxi"] = "结束阶段开始时，若你于本回合内未造成过伤害，你可以摸两张牌。",
 	
-	["second_mobilezhi_feiyi"] = "费祎-第二版",--shu 3
+	["second_mobilezhi_feiyi"] = "费祎[二版]",--shu 3
 	["&second_mobilezhi_feiyi"] = "费祎",
 	["#second_mobilezhi_feiyi"] = "洞世丞相",
 	["illustrator:second_mobilezhi_feiyi"] = "",
@@ -63,7 +63,7 @@ return {
 	["mobilezhizuici:3"] = "废除-1坐骑栏",
 	["mobilezhizuici:4"] = "废除宝物栏",
 	
-	["second_mobilezhi_sunshao"] = "孙邵-第二版",
+	["second_mobilezhi_sunshao"] = "孙邵[二版]",
 	["&second_mobilezhi_sunshao"] = "孙邵",
 	["#second_mobilezhi_sunshao"] = "弼政之功",
 	["illustrator:second_mobilezhi_sunshao"] = "",
@@ -80,7 +80,7 @@ return {
 	["secondmobilezhizuici:3"] = "废除-1坐骑栏",
 	["secondmobilezhizuici:4"] = "废除宝物栏",
 	
-	["third_mobilezhi_sunshao"] = "孙邵-第三版",
+	["third_mobilezhi_sunshao"] = "孙邵[三版]",
 	["&third_mobilezhi_sunshao"] = "孙邵",
 	["#third_mobilezhi_sunshao"] = "弼政之功",
 	["illustrator:third_mobilezhi_sunshao"] = "",
@@ -117,7 +117,7 @@ return {
 	["mobilezhijianzhan:draw"] = "其摸一张牌",
 	["@mobilezhijianzhan-slash"] = "请选择 %src 使用【杀】的目标",
 	
-	["second_mobilezhi_xunchen"] = "荀谌-第二版",
+	["second_mobilezhi_xunchen"] = "荀谌[二版]",
 	["&second_mobilezhi_xunchen"] = "荀谌",
 	["#second_mobilezhi_xunchen"] = "谋识无对",
 	["illustrator:second_mobilezhi_xunchen"] = "",
@@ -126,7 +126,7 @@ return {
 	["smzdjji"] = "冀",
 	["@secondmobilezhiduoji"] = "请将一张“冀”置入弃牌堆",
 	
-	["third_mobilezhi_xunchen"] = "荀谌-第三版",--qun 3
+	["third_mobilezhi_xunchen"] = "荀谌[三版]",--qun 3
 	["&third_mobilezhi_xunchen"] = "荀谌",
 	["#third_mobilezhi_xunchen"] = "谋刃略锋",
 	["illustrator:third_mobilezhi_xunchen"] = "",

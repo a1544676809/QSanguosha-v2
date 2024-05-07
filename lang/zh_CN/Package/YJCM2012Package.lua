@@ -32,7 +32,7 @@ return {
 	[":miji"] = "结束阶段开始时，若你已受伤，你可以摸至多X张牌，然后将等量的手牌任意分配给其他角色。（X为你已损失的体力值）",
 	["miji_draw"] = "秘计摸牌数",
 	
-	["second_wangyi"] = "王异-第二版",
+	["second_wangyi"] = "王异[二版]",
 	["&second_wangyi"] = "王异",
 	["illustrator:second_wangyi"] = "团扇子大人",
 	["secondmiji"] = "秘计",

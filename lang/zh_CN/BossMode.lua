@@ -92,7 +92,7 @@ return {
 	["BossModeExpStore:cancel"] = "完成，进入下一关",
 	["BossModeExpStoreSkillDetach"] = "失去技能",
 	["skill"] = "技能",
-	["nosskill"] = "-旧",
+	["nosskill"] = "[旧]",
 	["#UseExpPoint"] = "%from 使用了 %arg 点经验 %arg2",
 	["BossLevelA"] = "第",
 	["BossLevelB"] = "关",

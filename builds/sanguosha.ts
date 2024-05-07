@@ -533,8 +533,8 @@
     </message>
     <message>
         <location filename="../src/dialog/cardeditor.cpp" line="1116"/>
-        <source>Thanks to BeiwanLufen &lt;img width=&apos;50&apos; height=&apos;50&apos; src=&apos;diy/lufen.jpg&apos; /&gt;</source>
-        <translation>感谢背碗卤粉提供素材 &lt;img width=&apos;50&apos; height=&apos;50&apos; src=&apos;diy/lufen.jpg&apos; /&gt;</translation>
+        <source>Thanks to BeiwanLufen &lt;img width=&apos;50&apos;  height=&apos;50&apos; src=&apos;diy/lufen.jpg&apos; /&gt;</source>
+        <translation>感谢背碗卤粉提供素材 &lt;img width=&apos;50&apos;  height=&apos;50&apos; src=&apos;diy/lufen.jpg&apos; /&gt;</translation>
     </message>
     <message>
         <location filename="../src/dialog/cardeditor.cpp" line="1135"/>

@@ -2735,7 +2735,7 @@ end
 --点化
 sgs.ai_skill_invoke.dianhua = true
 
---十周年真仪
+-[新服]真仪
 sgs.ai_skill_invoke.tenyearzhenyi = function(self,data)
 	local str = data:toString()
 	if string.find(str,"flyuqing") then
@@ -3256,7 +3256,7 @@ sgs.ai_skill_choice.olzhengnan = function(self,choices,data)
 	return choices:split("+")[1]
 end
 
---十周年征南
+-[新服]征南
 sgs.ai_skill_invoke.tenyearzhengnan = function(self,data)
 	return self:isWeak() or self:canDraw(self.player)
 end
@@ -3431,7 +3431,7 @@ sgs.ai_skill_invoke.mobilefuhan = function(self,data)
 	return false
 end
 
---十周年芳魂
+-[新服]芳魂
 local tenyearfanghun_skill = {}
 tenyearfanghun_skill.name = "tenyearfanghun"
 table.insert(sgs.ai_skills,tenyearfanghun_skill)
@@ -3469,7 +3469,7 @@ sgs.ai_need_damaged.tenyearfanghun = function(self,from,to,card)
 	end
 end
 
---十周年扶汉
+-[新服]扶汉
 sgs.ai_skill_invoke.tenyearfuhan = function(self,data)
 	if data:toString()=="getskill" or data:toString()=="continue" then return true end
 	if not self:isWeak() then
@@ -3552,7 +3552,7 @@ sgs.ai_skill_cardask["@mobolezhennan-discard"] = function(self,data)
 	if #to_discard>0 then return "$"..to_discard[1] else return "." end
 end
 
---十周年许身
+-[新服]许身
 sgs.ai_skill_invoke.tenyearxushen = function(self,data)
 	local saver = data:toPlayer()
 	return self:isFriend(saver)
@@ -3560,12 +3560,12 @@ end
 
 sgs.ai_skill_invoke.tenyearxushenChange = true
 
---十周年镇南
+-[新服]镇南
 sgs.ai_skill_playerchosen.tenyearzhennan = function(self,targets)
 	return self:findPlayerToDamage(1,self.player,sgs.DamageStruct_Normal,targets)
 end
 
---十周年第二版武娘
+-[新服]第二版武娘
 sgs.ai_skill_playerchosen.wuniang = function(self,targets)
 	if not self.player:getTag("secondxushen_used"):toBool() then return self:findPlayerToDiscard("he",false,false,targets) end
 	local enemy,friend = 0,0
@@ -3582,7 +3582,7 @@ sgs.ai_skill_playerchosen.wuniang = function(self,targets)
 	return self:findPlayerToDiscard("he",false,false,targets)
 end
 
---十周年第二版许身
+-[新服]第二版许身
 sgs.ai_skill_invoke.secondxushen = true
 
 sgs.ai_skill_playerchosen.secondxushen = function(self,targets)
@@ -3594,7 +3594,7 @@ sgs.ai_skill_playerchosen.secondxushen = function(self,targets)
 	return nil
 end
 
---十周年第二版镇南
+-[新服]第二版镇南
 sgs.ai_skill_playerchosen.secondzhennan = function(self,targets)
 	return self:findPlayerToDamage(1,self.player,sgs.DamageStruct_Normal,targets)
 end

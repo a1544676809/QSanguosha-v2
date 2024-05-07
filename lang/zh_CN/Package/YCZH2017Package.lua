@@ -54,7 +54,7 @@ return {
 	["caishi:max"] = "手牌上限+1，然后本回合你不能对其他角色使用牌",
 	["caishi:recover"] = "回复1点体力，然后本回合你不能对自己使用牌",
 	
-	["tenyear_xinxianying"] = "辛宪英-十周年",
+	["tenyear_xinxianying"] = "辛宪英[新服]",
 	["&tenyear_xinxianying"] = "辛宪英",
 	["illustrator:tenyear_xinxianying"] = "玫芍之言",
 	["tenyearzhongjian"] = "忠鉴",

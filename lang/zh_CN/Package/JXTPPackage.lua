@@ -178,7 +178,7 @@ return {
 	["@tenyearzhenjun-invoke"] = "你可以发动“镇军”",
 	["tenyearzhenjun-discard"] = "请弃置 %src 张牌，否则其摸牌",
 	
-	["second_tenyear_yujin"] = "界于禁-第二版",
+	["second_tenyear_yujin"] = "界于禁[二版]",
 	["&second_tenyear_yujin"] = "界于禁",
 	["illustrator:second_tenyear_yujin"] = "biou09",
 	["secondtenyearzhenjun"] = "镇军",
@@ -191,7 +191,7 @@ return {
 	["tenyearjingce"] = "精策",
 	[":tenyearjingce"] = "结束阶段开始时，若你于此回合内使用过的牌数量大于等于你的体力值，你可以摸两张牌。",
 	
-	["second_tenyear_guohuai"] = "界郭淮-第二版",
+	["second_tenyear_guohuai"] = "界郭淮[二版]",
 	["&second_tenyear_guohuai"] = "界郭淮",
 	["illustrator:second_tenyear_guohuai"] = "心中一凛",
 	["secondtenyearjingce"] = "精策",
@@ -216,7 +216,7 @@ return {
 	["@tenyearchunlao"] = "你可以将任意张【杀】置于武将牌上，称为“醇”",
 	["~tenyearchunlao"] = "选择若干张【杀】→点“确定”",
 	
-	["second_tenyear_chengpu"] = "界程普-第二版",
+	["second_tenyear_chengpu"] = "界程普[二版]",
 	["&second_tenyear_chengpu"] = "界程普",
 	["illustrator:second_tenyear_chengpu"] = "zoo",
 	["secondtenyearlihuo"] = "疠火",
@@ -235,7 +235,7 @@ return {
 	["@tenyearjiangchi"] = "你可以发动“将驰”：点“确定”摸一张牌；或者弃置一张牌；或者点“取消”",
 	["~tenyearjiangchi"] = "点“确定”摸牌；或弃置一张牌；或点“取消”",
 	
-	["second_tenyear_caozhang"] = "界曹彰-第二版",
+	["second_tenyear_caozhang"] = "界曹彰[二版]",
 	["&second_tenyear_caozhang"] = "界曹彰",
 	["illustrator:second_tenyear_caozhang"] = "凝聚永恒",
 	["secondtenyearjiangchi"] = "将驰",
@@ -251,7 +251,7 @@ return {
 						"你获得其一张牌。",
 	["@tenyearwurong-show"] = "请展示一张手牌",
 	
-	["second_tenyear_zhangyi"] = "界张嶷-第二版",
+	["second_tenyear_zhangyi"] = "界张嶷[二版]",
 	["&second_tenyear_zhangyi"] = "界张嶷",
 	["illustrator:second_tenyear_zhangyi"] = "兴游",
 	["secondtenyearshizhi"] = "矢志",
@@ -403,7 +403,7 @@ return {
 	[":tenyearxianzhen"] = "出牌阶段限一次，你可以与一名角色拼点：若你赢，本回合你无视该角色的防具、对其使用牌没有距离和次数限制，且你使用非延时类锦囊牌（【借刀杀人】除外）或【杀】仅指定单一目标后，可额外指定该角色为目标；若你没赢，本回合你不能使用【杀】且你的【杀】不计入手牌上限。",
 	["@tenyearxianzhen-target"] = "你可以为 【%src】 选择额外目标",
 	
-	["second_tenyear_gaoshun"] = "界高顺-第二版",
+	["second_tenyear_gaoshun"] = "界高顺[二版]",
 	["&second_tenyear_gaoshun"] = "界高顺" ,
 	["illustrator:second_tenyear_gaoshun"] = "兴游",
 	["secondtenyearxianzhen"] = "陷阵",
@@ -694,7 +694,7 @@ return {
 【肆军】：准备阶段开始时，若“黄”标记数大于牌堆牌数，你可以弃置所有“黄”并获得牌堆中若干张点数和为36的牌。
 【天劫】：牌堆洗过牌的回合结束时，你可以对至多三名其他角色各造成X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。
 	
-	神张角-十周年 神	3	末世的起首
+	神张角[新服] 神	3	末世的起首
 		【异兆】锁定技，你使用或打出一张牌后，获得等于此牌点数的“黄”标记。每次“黄”的十位数因此变化时，你获得牌堆中一张与变化后十位数点数相同的牌。
 【三首】当你受到伤害时，你可以亮出牌堆顶三张牌，若其中有本回合没使用过的牌的类型，防止此伤害。
 【肆军】准备阶段开始时，若“黄”标记数大于牌堆的牌数，你可以弃置所有“黄”标记并洗牌，然后随机获得点数之和为36的牌。

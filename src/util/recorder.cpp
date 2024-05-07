@@ -53,7 +53,7 @@ QImage Recorder::TXT2PNG(QByteArray txtData)
 
     // actual data = width * height - padding
     int width = ceil(sqrt((double)data.size()));
-    int height = width;
+    int height=width;
     int padding = width * height - data.size();
     QByteArray paddingData;
     paddingData.fill('\0', padding);

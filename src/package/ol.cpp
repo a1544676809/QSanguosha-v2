@@ -1318,18 +1318,18 @@ public:
                 log.type = "$ShanzhuanPut";
             } else {
                 log.type = "$ShanzhuanViewAsPut";
-                WrappedCard *c = Sanguosha->getWrappedCard(card->getId());
-				room->moveCardTo(card, to, Player::PlaceTable, reason, true);
+                WrappedCard *c = Sanguosha->getWrappedCard(id);
+				room->moveCardTo(card, NULL, Player::PlaceTable, reason, true);
                 if (card->isRed()) {
                     Indulgence *indulgence = new Indulgence(card->getSuit(), card->getNumber());
                     indulgence->setSkillName("shanzhuan");
                     c->takeOver(indulgence);
-                    room->broadcastUpdateCard(room->getAllPlayers(true), card->getId(), indulgence);
+                    room->broadcastUpdateCard(room->getAllPlayers(true), id, c);
                 } else if (card->isBlack()) {
                     SupplyShortage *supply_shortage = new SupplyShortage(card->getSuit(), card->getNumber());
                     supply_shortage->setSkillName("shanzhuan");
                     c->takeOver(supply_shortage);
-                    room->broadcastUpdateCard(room->getAllPlayers(true), card->getId(), supply_shortage);
+                    room->broadcastUpdateCard(room->getAllPlayers(true), id, c);
                 }
                 log.arg = card->objectName();
             }

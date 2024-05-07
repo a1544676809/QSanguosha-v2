@@ -1562,7 +1562,7 @@ sgs.ai_cardsview_valuable.tenyearchunlao = function(self,class_name,player)
 	end
 end
 
---第二版疠火
+-[二版]疠火
 function sgs.ai_cardneed.secondtenyearlihuo(to,card,self)
 	return sgs.ai_cardneed.lihuo(to,card,self)
 end
@@ -1609,7 +1609,7 @@ secondtenyearlihuo_skill.getTurnUseCard = function(self)
 	return sgs.Card_Parse(("fire_slash:secondtenyearlihuo[%s:%s]=%d"):format(suit,number,card_id))
 end
 
---第二版醇醪
+-[二版]醇醪
 sgs.ai_cardneed.secondtenyearchunlao = function(to,card)
 	return sgs.ai_cardneed.chunlao(to,card)
 end
@@ -3421,7 +3421,7 @@ sgs.ai_skill_cardask["@tenyearlongyin"] = function(self,data)
 	return sgs.ai_skill_cardask["@longyin"](self,data)
 end
 
---第二版镇军
+-[二版]镇军
 sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 	local destlist = sgs.QList2Table(players) -- 将列表转换为表
 	self:sort(destlist,"card",true)
@@ -3443,7 +3443,7 @@ sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 end
 
 
---第二版精策
+-[二版]精策
 sgs.ai_skill_invoke.secondtenyearjingce = function(self,data)
 	return true
 end
@@ -3457,7 +3457,7 @@ sgs.ai_skill_choice.secondtenyearjingce = function(self,choices)
 	then return "play" end
 end
 
---第二版将驰
+-[二版]将驰
 sgs.ai_skill_invoke.secondtenyearjiangchi = function(self,data)
 	return true
 end

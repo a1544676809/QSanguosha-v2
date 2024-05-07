@@ -3434,12 +3434,12 @@ void TianjiangCard::onEffect(CardEffectStruct &effect) const
     QList<CardsMoveStruct> exchangeMove;
     CardsMoveStruct move1(subcards, effect.to, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(),
                           "tianjiang", QString()));
-    exchangeMove.push_back(move1);
+    exchangeMove.append(move1);
 
     if (effect.to->getEquip(equip_index)) {
         CardsMoveStruct move2(effect.to->getEquip(equip_index)->getEffectiveId(), NULL, Player::DiscardPile,
             CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, effect.to->objectName()));
-        exchangeMove.push_back(move2);
+        exchangeMove.append(move2);
     }
     room->moveCardsAtomic(exchangeMove, true);
 
@@ -7968,19 +7968,11 @@ public:
                 } else {
                     room->setPlayerMark(player, "juetao_card_id", id);
                     if (!room->askForUseCard(player, "@@juetao!", "@juetao:" + card->objectName())) {
-                        QList<ServerPlayer *> players;
-                        foreach (ServerPlayer *p, room->getAllPlayers()) {
-							if(card->isKindOf("Slash")){
-								if(player->canSlash(p, card))
-									players << p;
-							}else if(player->canUse(card, p, true))
-								players << p;
-                        }
 						room->clearAG(player);
 						room->setCardFlag(card, "-juetao_card");
+                        QList<ServerPlayer *> players = player->getRandomTargets(card);
                         if (players.isEmpty()) break;
-                        ServerPlayer *to = players.at(qrand() % players.length());
-                        room->useCard(CardUseStruct(card, player, to), true);
+                        room->useCard(CardUseStruct(card, player, players), true);
                     }else
 						room->clearAG(player);
                 }
@@ -11762,8 +11754,8 @@ public:
 			if (use.card->getTypeId()<1) return false;
 			foreach (ServerPlayer *p, use.to) {
 				if(p->hasSkill(this)){
-					if(use.from->getMark("&fudao+#"+p->objectName())>0&&!use.from->hasFlag("fudao"+p->objectName())){
-						room->setPlayerFlag(use.from,"fudao"+p->objectName());
+					if(use.from->getMark("&fudao+#"+p->objectName())>0&&use.from->getMark(p->objectName()+"fudao-Clear")<1){
+						room->addPlayerMark(use.from,p->objectName()+"fudao-Clear");
 						use.from->drawCards(2,objectName());
 						p->drawCards(2,objectName());
 					}
@@ -11771,8 +11763,8 @@ public:
 						room->setPlayerCardLimitation(use.from,"use","..",true);
 				}
 				if(p->getMark("&fudao+#"+use.from->objectName())>0&&use.from->hasSkill(this)
-					&&!p->hasFlag("fudao"+use.from->objectName())){
-					room->setPlayerFlag(p,"fudao"+p->objectName());
+					&&p->getMark(use.from->objectName()+"fudao-Clear")<1){
+					room->addPlayerMark(p,p->objectName()+"fudao-Clear");
 					p->drawCards(2,objectName());
 					use.from->drawCards(2,objectName());
 				}

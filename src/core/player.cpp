@@ -188,17 +188,17 @@ QStringList Player::getFlagList() const
 
 void Player::setFlags(const QString &flag)
 {
-    if (flag == ".") {
+    if (flag == ".")
         clearFlags();
-        return;
-    }
-    static QChar unset_symbol('-');
-    if (flag.startsWith(unset_symbol)) {
-        QString copy = flag;
-        copy.remove(unset_symbol);
-        flags.remove(copy);
-    } else
-        flags.insert(flag);
+    else{
+		static QChar unset_symbol('-');
+		if (flag.startsWith(unset_symbol)) {
+			QString copy = flag;
+			copy.remove(unset_symbol);
+			flags.remove(copy);
+		} else
+			flags.insert(flag);
+	}
 }
 
 bool Player::hasFlag(const QString &flag) const
@@ -1181,9 +1181,8 @@ QList<int> Player::getHandPile() const
     QList<int> result;
     foreach (const QString &pile, getPileNames()) {
         if (pile.startsWith("&") || pile == "wooden_ox") {
-            foreach (int id, getPile(pile)) {
+            foreach (int id, getPile(pile))
                 result.append(id);
-            }
         }
     }
     return result;
@@ -1215,33 +1214,22 @@ int Player::getSlashCount() const
 
 void Player::clearHistory(const QString &name)
 {
-    if (name.isEmpty())
-        history.clear();
-    else
-        history.remove(name);
+    if (name.isEmpty()) history.clear();
+    else history.remove(name);
 }
 
 bool Player::hasUsed(const QString &card_class, bool actual) const
 {
-    if (!actual) {
-        if (property("AllSkillNoLimitingTimes").toBool()) return false;
-
-        QStringList card_class_names = property("SkillNoLimitingTimes").toString().split("+");
-        if (card_class_names.contains(card_class)) return false;
-    }
-
-    return history.value(card_class, 0) > 0;
+    return usedTimes(card_class, actual) > 0;
 }
 
 int Player::usedTimes(const QString &card_class, bool actual) const
 {
     if (!actual) {
         if (property("AllSkillNoLimitingTimes").toBool()) return 0;
-
         QStringList card_class_names = property("SkillNoLimitingTimes").toString().split("+");
         if (card_class_names.contains(card_class)) return 0;
     }
-
     return history.value(card_class, 0);
 }
 
@@ -1280,7 +1268,8 @@ bool Player::hasEquipSkill(const QString &skill_name) const
 				equipsName.append(ec->objectName());
 		}
 	}
-    return equipsName.contains(skill_name);
+    return equipsName.contains(skill_name)
+	&&(skills.contains(skill_name)||acquired_skills.contains(skill_name));
 }
 
 QSet<const TriggerSkill *> Player::getTriggerSkills() const

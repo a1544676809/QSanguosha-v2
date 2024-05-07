@@ -402,7 +402,7 @@ sgs.ai_skill_invoke.hanyong = function(self,data)
 	return earnings>=0
 end
 
---十周年悍勇
+-[新服]悍勇
 sgs.ai_skill_invoke.tenyearhanyong = function(self,data)
 	local use = data:toCardUse()
 	local can = self.player:getHp()<=self.room:getTag("TurnLengthCount"):toInt()
@@ -919,7 +919,7 @@ sgs.ai_skill_cardask["xiying-invoke"] = function(self,data,pattern,prompt)
 	return "."
 end
 
---第二版袭营
+-[二版]袭营
 sgs.ai_skill_cardask["secondxiying-invoke"] = function(self,data,pattern,prompt)
     if #self.enemies>0
 	and self.player:getHandcardNum()>3
@@ -2082,7 +2082,7 @@ sgs.ai_skill_use["@@zhiyi!"] = function(self,prompt,method)
 	return "."
 end
 
---第二版执义
+-[二版]执义
 sgs.ai_skill_choice.secondzhiyi = function(self,choices,data)
 	choices = choices:split("+")
 	local cards = {}
@@ -2231,7 +2231,7 @@ sgs.ai_skill_invoke.shanzhuan = function(self,data)
 	return false
 end
 
---第二版托孤
+-[二版]托孤
 sgs.ai_skill_invoke.secondtuogu = function(self,data)
 	return sgs.ai_skill_invoke.tuogu(self,data)
 end
@@ -2612,7 +2612,7 @@ sgs.ai_skill_use["@xingsheque"] = function(self,prompt)
 	
 end
 
---第二版锦帆
+-[二版]锦帆
 sgs.ai_skill_use["@@secondxingjinfan"] = function(self,prompt)
 	local valid,ts = {},sgs.IntList()
     local cards = self.player:getCards("h")
@@ -3005,7 +3005,7 @@ end
 
 sgs.ai_playerchosen_intention.yongdi = -20
 
---第二版拥嫡
+-[二版]拥嫡
 sgs.ai_skill_playerchosen.newyongdi = function(self,targets)
 	return getYongdiTarget(self,targets,true)
 end
@@ -4094,7 +4094,7 @@ sgs.ai_skill_choice.quanfeng = function(self,choices,data)
 	return choices[math.random(1,#choices)]
 end
 
---第二版弘仪
+-[二版]弘仪
 local secondhongyi = {}
 secondhongyi.name = "secondhongyi"
 table.insert(sgs.ai_skills,secondhongyi)
@@ -4120,7 +4120,7 @@ end
 sgs.ai_use_priority.SecondHongyiCard = sgs.ai_use_priority.ExNihilo-0.1
 sgs.ai_card_intention.SecondHongyiCard = 80 
 
---第二版劝封
+-[二版]劝封
 sgs.ai_skill_invoke.secondquanfeng = function(self,data)
 	local target = data:toPlayer()
 	if target

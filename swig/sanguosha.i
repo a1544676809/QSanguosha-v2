@@ -171,6 +171,7 @@ public:
     bool hasLordSkill(const Skill *skill, bool include_lose = false) const;
     bool hasInnateSkill(const char *skill_name) const;
     bool hasInnateSkill(const Skill *skill) const;
+    virtual QString getGameMode() const = 0;
 
     void setEquip(WrappedCard *equip);
     void removeEquip(WrappedCard *equip);
@@ -449,6 +450,7 @@ public:
     void assignmentCards(QList<int> &cards, const char *prompt = QString(), QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
     QString getClientReplyString();
     QVariant &getClientReply() const;
+    QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
 };
 
 %extend ServerPlayer {
@@ -1021,6 +1023,7 @@ public:
     bool targetFixed() const;
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     virtual bool isAvailable(const Player *player) const;
     virtual const Card *validate(CardUseStruct &card_use) const;
     virtual const Card *validateInResponse(ServerPlayer *user) const;
@@ -1131,6 +1134,13 @@ class DummyCard: public SkillCard {
 public:
     DummyCard();
     DummyCard(const QList<int> &subcards);
+};
+
+class CardPattern {
+public:
+
+    virtual bool match(const Player *player, const Card *card) const = 0;
+    virtual bool willThrow() const;
 };
 
 class Package: public QObject {

@@ -111,7 +111,7 @@ LuaTargetModSkill::LuaTargetModSkill(const char *name, const char *pattern, Freq
 }
 
 LuaInvaliditySkill::LuaInvaliditySkill(const char *name, Frequency frequency)
-    : InvaliditySkill(name)
+    : InvaliditySkill(name), skill_valid(0)
 {
     this->frequency = frequency;
 }
@@ -466,7 +466,7 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
 
 
 LuaScenarioRule::LuaScenarioRule(Scenario *scenario)
-    : ScenarioRule(scenario)
+    : ScenarioRule(scenario), can_trigger(0), on_trigger(0)
 {
     //events << GameReady << EventPhaseStart << FetchDrawPileCard;
 }

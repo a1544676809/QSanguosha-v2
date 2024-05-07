@@ -130,7 +130,7 @@ addAiSkills("tenyearjingong").getTurnUseCard = function(self)
 	end
 end
 
---十周年连计
+-[新服]连计
 addAiSkills("tenyearlianji").getTurnUseCard = function(self)
 	local cards = sgs.QList2Table(self.player:getCards("h"))
 	self:sortByKeepValue(cards)
@@ -560,7 +560,7 @@ sgs.ai_skill_invoke.spliewei = function(self,data)
 	return self:canDraw()
 end
 
---挫锐-第二版
+--挫锐[二版]
 addAiSkills("secondspcuorui").getTurnUseCard = function(self)
 	return sgs.Card_Parse("@SecondSpCuoruiCard=.")
 end
@@ -589,7 +589,7 @@ sgs.ai_use_value.SecondSpCuoruiCard = 9.4
 sgs.ai_use_priority.SecondSpCuoruiCard = 6.8
 
 
---裂围-第二版
+--裂围[二版]
 sgs.ai_skill_invoke.secondspliewei = function(self,data)
 	return self:canDraw()
 end

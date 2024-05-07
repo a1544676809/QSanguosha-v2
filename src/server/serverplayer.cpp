@@ -890,7 +890,7 @@ void ServerPlayer::gainMark(const QString &mark, int n)
 
 void ServerPlayer::loseMark(const QString &mark, int n)
 {
-    if (getMark(mark) == 0 || n == 0) return;
+    if (n == 0 || getMark(mark) == 0) return;
     int value = getMark(mark) - n;
     if (value < 0) {
         value = 0;
@@ -1819,7 +1819,7 @@ void ServerPlayer::enterYinniState(int type)
 
 int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place place, bool visible) const
 {
-   if (card_name.isNull()) return -1;
+   if (card_name.isEmpty()) return -1;
 
    foreach (int id, Sanguosha->getRandomCards(true)) {
        const Card *card = room->getCard(id);
@@ -1989,5 +1989,26 @@ void ServerPlayer::skillInvoked(const QString &skill_name, int type)
 void ServerPlayer::skillInvoked(const Skill* skill, int type)
 {
 	skillInvoked(skill->objectName(),type);
+}
+
+QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<ServerPlayer *> players)
+{
+    if (players.isEmpty()) players = room->getAllPlayers();
+	qShuffle(players);
+    QList<const Player *> tos;
+	for (int i = 0; i < players.length(); i++) {
+		ServerPlayer *p = players.at(i);
+		int x = 0;
+		if(card->targetFilter(tos,p,this,x)||x>0){
+			tos << p;
+			if(card->targetsFeasible(tos,this))
+				break;
+			i = 0;
+		}
+	}
+    QList<ServerPlayer *> targets;
+    foreach (const Player *p, tos)
+        targets << (ServerPlayer *)p;
+    return targets;
 }
 

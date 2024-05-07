@@ -165,22 +165,23 @@ bool GlobalEffect::targetFilter(const QList<const Player *> &targets, const Play
 
 void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 {
-    QHash<const Skill *, QList<ServerPlayer*> > skill_players;
-    foreach (ServerPlayer *p, room->getAllPlayers()) {
-        const Skill *skill = room->isProhibited(card_use.from, p, this);
-        if (skill) {
-            if (skill->isVisible())
-				skill_players[skill] << p;
-            else {
-                skill = Sanguosha->getMainSkill(skill->objectName());
-                if (skill&&skill->isVisible()) skill_players[skill] << p;
-            }
-        } else if(!card_use.to.contains(p))
-            card_use.to << p;
-    }
-	foreach (const Skill * skill, skill_players.keys()) {
+    if(card_use.to.isEmpty()) card_use.to = room->getAllPlayers();
+	QHash<const Skill *, QList<ServerPlayer*> > skillBans;
+	foreach (ServerPlayer *p, card_use.to) {
+		const Skill *skill = room->isProhibited(card_use.from, p, this);
+		if (skill){
+			if (skill->isVisible())
+				skillBans[skill] << p;
+			else{
+				skill = Sanguosha->getMainSkill(skill->objectName());
+				skillBans[skill] << p;
+			}
+			card_use.to.removeOne(p);
+		}
+	}
+	foreach (const Skill *skill, skillBans.keys()) {
 		LogMessage log;
-		log.to = skill_players.value(skill);
+		log.to = skillBans[skill];
 		if (log.to.isEmpty()) continue;
 		log.type = "#SkillAvoidFrom";
 		log.from = log.to.first();
@@ -190,7 +191,7 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 		if (log.to.length()==1){
 			if (log.from->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
-                room->notifySkillInvoked(log.from, log.arg);
+				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
@@ -249,22 +250,23 @@ bool AOE::targetFilter(const QList<const Player *> &targets, const Player *to_se
 
 void AOE::onUse(Room *room, CardUseStruct &card_use) const
 {
-    QHash<const Skill *, QList<ServerPlayer*> > skill_players;
-    foreach (ServerPlayer *p, room->getOtherPlayers(card_use.from)) {
-        const Skill *skill = room->isProhibited(card_use.from, p, this);
-        if (skill) {
-            if (skill->isVisible())
-				skill_players[skill] << p;
-            else {
-                skill = Sanguosha->getMainSkill(skill->objectName());
-                if (skill&&skill->isVisible()) skill_players[skill] << p;
-            }
-        } else if(!card_use.to.contains(p))
-            card_use.to << p;
-    }
-	foreach (const Skill *skill, skill_players.keys()) {
+    if(card_use.to.isEmpty()) card_use.to = room->getOtherPlayers(card_use.from);
+	QHash<const Skill *, QList<ServerPlayer*> > skillBans;
+	foreach (ServerPlayer *p, card_use.to) {
+		const Skill *skill = room->isProhibited(card_use.from, p, this);
+		if (skill){
+			if (skill->isVisible())
+				skillBans[skill] << p;
+			else{
+				skill = Sanguosha->getMainSkill(skill->objectName());
+				skillBans[skill] << p;
+			}
+			card_use.to.removeOne(p);
+		}
+	}
+	foreach (const Skill *skill, skillBans.keys()) {
 		LogMessage log;
-		log.to = skill_players.value(skill);
+		log.to = skillBans[skill];
 		if (log.to.isEmpty()) continue;
 		log.type = "#SkillAvoidFrom";
 		log.from = log.to.first();
@@ -274,7 +276,7 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 		if (log.to.length()==1){
 			if (log.from->hasSkill(log.arg)){
 				log.type = "#SkillAvoid";
-                room->notifySkillInvoked(log.from, log.arg);
+				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
@@ -306,15 +308,20 @@ QString SingleTargetTrick::getSubtype() const
     return "single_target_trick";
 }
 
-bool SingleTargetTrick::targetFilter(const QList<const Player *> &, const Player *, const Player *) const
+bool SingleTargetTrick::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return true;
+    return !Self->isProhibited(to_select,this,targets);
 }
 
 DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
     : TrickCard(suit, number), movable(movable)
 {
     judge.negative = true;
+}
+
+bool DelayedTrick::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return !Self->isProhibited(to_select,this,targets)&&!to_select->containsTrick(objectName())&&to_select->hasJudgeArea();
 }
 
 /*void DelayedTrick::onUse(Room *room, CardUseStruct &use) const
@@ -420,8 +427,8 @@ void DelayedTrick::onNullified(ServerPlayer *source) const
                 continue;
             }
 
-            const Skill *skill = room->isProhibited(source, target, this);
-            //const ProhibitSkill *skill = room->isProhibited(target, target, this);
+            const Skill *skill = Sanguosha->isProhibited(source, target, this);
+            //const ProhibitSkill *skill = Sanguosha->isProhibited(target, target, this);
             if (skill) {
 				log.arg = skill->objectName();
                 if (skill->isVisible() && target->hasSkill(skill)) {

@@ -305,7 +305,7 @@ sgs.ai_skill_choice.mobilezhizuici = function(self,choices,data)
 	return self:throwEquipArea(choices)
 end
 
---第二版辅弼
+-[二版]辅弼
 sgs.ai_skill_playerchosen.secondmobilezhifubi = function(self,targets)
 	return sgs.ai_skill_playerchosen.mobilezhifubi(self,targets)
 end
@@ -354,7 +354,7 @@ sgs.ai_skill_choice.secondmobilezhifubi = function(self,choices,data)
 	end
 end
 
---第二版罪辞
+-[二版]罪辞
 local secondmobilezhizuici_skill = {}
 secondmobilezhizuici_skill.name = "secondmobilezhizuici"
 table.insert(sgs.ai_skills,secondmobilezhizuici_skill)

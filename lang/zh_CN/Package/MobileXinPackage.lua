@@ -11,7 +11,7 @@ return {
 	["mobilexinchijie"] = "持节",
 	[":mobilexinchijie"] = "每个回合限一次，当你成为其他角色使用牌的唯一目标时，你可以进行一次判定。若判定结果点数大于6，取消之。",
 	
-	["second_mobilexin_xinpi"] = "辛毗-第二版",
+	["second_mobilexin_xinpi"] = "辛毗[二版]",
 	["&second_mobilexin_xinpi"] = "辛毗",
 	["illustrator:second_mobilexin_xinpi"] = "",
 	["secondmobilexinyinju"] = "引裾",
@@ -29,7 +29,7 @@ return {
 	["mobilexinzifu"] = "自缚",
 	[":mobilexinzifu"] = "锁定技，当拥有你给出的“立”标记的其他角色死亡时，你减2点体力上限。",
 	
-	["second_mobilexin_wangling"] = "王凌-第二版",
+	["second_mobilexin_wangling"] = "王凌[二版]",
 	["&second_mobilexin_wangling"] = "王凌",
 	["#second_mobilexin_wangling"] = "风节格尚",
 	["illustrator:second_mobilexin_wangling"] = "",
@@ -54,7 +54,7 @@ return {
 	["mobilexinguixiu"] = "闺秀",
 	[":mobilexinguixiu"] = "锁定技，当你受到伤害后，若你的武将牌背面向上，你将武将牌翻面。当你的武将牌翻回正面后，你摸一张牌。",
 	
-	["second_mobilexin_mifuren"] = "糜夫人-第二版",
+	["second_mobilexin_mifuren"] = "糜夫人[二版]",
 	["&second_mobilexin_mifuren"] = "糜夫人",
 	["illustrator:second_mobilexin_mifuren"] = "",
 	["secondmobilexinguixiu"] = "闺秀",

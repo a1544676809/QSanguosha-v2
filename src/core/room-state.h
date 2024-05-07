@@ -38,6 +38,20 @@ public:
     {
         m_currentCardUsePattern = newPattern;
     }
+    inline void setMFlags(const QString &id, const QString &flag)
+    {
+		if(flag.isEmpty()) return;
+		if(flag == ".") m_flags[id].clear();
+        if(flag.startsWith("-")){
+			QString copy = flag.mid(1);
+			m_flags[id].removeAll(copy);
+		}else
+			m_flags[id] << flag;
+    }
+    inline bool hasMFlags(const QString &id, const QString &flag) const
+    {
+        return m_flags[id].contains(flag);
+    }
     inline Player *getCurrentPlayer() const
     {
         return m_currentPlayer;
@@ -67,6 +81,7 @@ protected:
     Player *m_currentPlayer;
     QString m_currentCardUsePattern;
     CardUseStruct::CardUseReason m_currentCardUseReason;
+    QHash<QString, QStringList> m_flags;
 };
 
 #endif

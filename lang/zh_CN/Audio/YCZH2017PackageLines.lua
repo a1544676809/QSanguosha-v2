@@ -24,7 +24,7 @@ return {
 	["$caishi2"] = "知书达礼，博古通今。",
 	["~xinxianying"] = "吾一生明鉴，竟错看于你……",
 	
-	--辛宪英-十周年
+	--辛宪英[新服]
 	["$tenyearzhongjian1"] = "浊世风云变幻，当以明眸洞察。",
 	["$tenyearzhongjian2"] = "心中自有明镜，可鉴奸佞忠良。",
 	["$tenyearcaishi1"] = "清识难尚，至德可师。",

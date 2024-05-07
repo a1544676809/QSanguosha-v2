@@ -1030,7 +1030,7 @@ Card *Engine::getCard(int cardId, bool)
 
 const Card *Engine::getEngineCard(int cardId) const
 {
-    if (cardId > -1 && cardId < cards.length() && cardId != Card::S_UNKNOWN_CARD_ID)
+    if (cardId > -1 && cardId < cards.length())
         return cards[cardId];
     return NULL;
 }
@@ -1405,7 +1405,8 @@ QStringList Engine::getRandomLords() const
 	banlist_ban.append(getBanPackages());
 
     foreach (QString alord, getLords()) {
-        if (banlist_ban.contains(alord)||banlist_ban.contains(generals[alord]->getPackage())) continue;
+        if(banlist_ban.contains(alord)||banlist_ban.contains(generals[alord]->getPackage())) continue;
+		if(!Config.AddGodGeneral&&generals[alord]->getKingdoms().split("+").contains("god")) continue;
         lords << alord;
     }
 
@@ -1416,14 +1417,14 @@ QStringList Engine::getRandomLords() const
             lords.removeAt(qrand() % lords.length());
     }
 
-    foreach (QString nonlord, generals.keys()) {
-        if (banlist_ban.contains(nonlord)||banlist_ban.contains(generals[nonlord]->getPackage())
-			||generals[nonlord]->isLord()||isGeneralHidden(nonlord))
+    foreach (QString nolord, generals.keys()) {
+        if(banlist_ban.contains(nolord)||banlist_ban.contains(generals[nolord]->getPackage())
+			||generals[nolord]->isLord()||isGeneralHidden(nolord))
             continue;
-        if (Config.Enable2ndGeneral && BanPair::isBanned(nonlord))
-            continue;
+        if(Config.Enable2ndGeneral && BanPair::isBanned(nolord)) continue;
+		if(!Config.AddGodGeneral&&generals[nolord]->getKingdoms().split("+").contains("god")) continue;
 
-        nonlord_list << nonlord;
+        nonlord_list << nolord;
     }
 
     godLottery(nonlord_list);

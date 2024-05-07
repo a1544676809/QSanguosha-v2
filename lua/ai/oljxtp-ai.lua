@@ -832,7 +832,7 @@ sgs.ai_skill_invoke.olxueyi = function(self,data)
 	return false
 end
 
---血裔-第二版
+--血裔[二版]
 sgs.ai_skill_invoke.secondolxueyi = function(self,data)
 	if not self:canDraw() then return false end
 	if self.player:getHandcardNum()>=4 then return false end
@@ -971,7 +971,7 @@ sgs.ai_skill_invoke.olhanzhan = function(self,data)
 	return false
 end
 
---第二版酣战
+-[二版]酣战
 sgs.ai_skill_invoke.secondolhanzhan = function(self,data)
 	return sgs.ai_skill_invoke.olhanzhan(self,data)
 end

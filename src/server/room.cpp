@@ -1443,7 +1443,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			if (ai) {
 				QElapsedTimer timer;
 				timer.start();
-				card = ai->askForCard(pattern, prompt, data);
+				card = ai->askForCard(pattern, prompt, data, method);
 				if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
 					card = getCard(card->getEffectiveId());
 				if (Config.AIDelay-timer.elapsed()>0)
@@ -1460,7 +1460,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				}else{
 					ai = player->getAI();
 					if(ai){
-						card = ai->askForCard(pattern, prompt, data);
+						card = ai->askForCard(pattern, prompt, data, method);
 						if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
 							card = getCard(card->getEffectiveId());
 					}
@@ -3820,18 +3820,18 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
     if (!card) return false;
     if (use.from->isCardLimited(card,card->getHandlingMethod())&&(!card->canRecast()||use.from->isCardLimited(card,Card::MethodRecast)))
         return false;
-	bool addHistory = false;
+	add_history = false;
 	QString key = use.card->getClassName();
 	if (use.card->inherits("LuaSkillCard"))
 		key = "#" + use.card->objectName();
 	if (use.m_addHistory && hasCurrent()){
 		if (key == "Analeptic"){
-			addHistory = true;
+			add_history = true;
 			addPlayerHistory(use.from, key);
 		}else if (use.from->getPhase() == Player::Play) {
 			addPlayerHistory(NULL, "pushPile");
 			addPlayerHistory(use.from, key);
-			addHistory = true;
+			add_history = true;
 		}
 	}
     try {
@@ -3877,7 +3877,7 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
         }
         throw triggerEvent;
     }
-    if(addHistory&&!use.m_addHistory)
+    if(add_history&&!use.m_addHistory)
 		addPlayerHistory(use.from, key, -1);
 	return true;
 }
@@ -5214,23 +5214,23 @@ void Room::doLightbox(const QString &lightboxName, int duration, int pixelSize)
     thread->delay(duration / 1.2);
 }
 
-void Room::doSuperLightbox(const QString &heroName, const QString &skillName)
+void Room::doSuperLightbox(const QString &heroName, const QString &skillName, bool delay)
 {
     if (Config.AIDelay<1) return;
 	if (QFile::exists("image/animate/"+heroName+".png")){
 		doAnimate(S_ANIMATE_LIGHTBOX,"skill=Animate:"+heroName,skillName);
-		thread->delay(4500);
+		if(delay) thread->delay(4500);
 	}else if (QFile::exists("image/fullskin/generals/full/"+heroName+".jpg")){
 		doAnimate(S_ANIMATE_LIGHTBOX,"skill="+heroName,skillName);
-		thread->delay(4500);
+		if(delay) thread->delay(4500);
 	}
 }
 
-void Room::doSuperLightbox(ServerPlayer *player, const QString &skillName)
+void Room::doSuperLightbox(ServerPlayer *player, const QString &skillName, bool delay)
 {
     if (player->getGeneral2()&&player->getGeneral2()->hasSkill(skillName))
-		doSuperLightbox(player->getGeneral2Name(),skillName);
-    else doSuperLightbox(player->getGeneralName(),skillName);
+		doSuperLightbox(player->getGeneral2Name(),skillName,delay);
+    else doSuperLightbox(player->getGeneralName(),skillName,delay);
 }
 
 void Room::doAnimate(QSanProtocol::AnimateType type, const QString &arg1, const QString &arg2,
@@ -6775,24 +6775,23 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
     resp.m_isHandcard = player->handCards().contains(card->getEffectiveId());
     resp.m_isRetrial = true;
     QVariant data = QVariant::fromValue(resp);
-
+	
     //if (resp.m_isHandcard)
         thread->trigger(PreCardResponded, this, player, data);
-
+	
     CardsMoveStruct move1(card->getEffectiveId(), judge->who, Player::PlaceJudge,
         CardMoveReason(CardMoveReason::S_REASON_RETRIAL, player->objectName(), skill_name, ""));
 	
     int reasonType = exchange ? CardMoveReason::S_REASON_OVERRIDE : CardMoveReason::S_REASON_JUDGEDONE;
     CardMoveReason reason(reasonType, player->objectName(), exchange ? skill_name : "", "");
-    if (judge->retrial_by_response)
-        reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
+    if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
     CardsMoveStruct move2(judge->card->getEffectiveId(), judge->who, exchange ? player : NULL,
         Player::PlaceUnknown, exchange ? Player::PlaceHand : Player::DiscardPile, reason);
-
+	
     judge->retrial_by_response = player;
 	
     judge->card = getCard(card->getEffectiveId());
-
+	
     LogMessage log;
     log.type = "$ChangedJudge";
     log.arg = skill_name;
@@ -6800,18 +6799,18 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
     log.to << judge->who;
     log.card_str = judge->card->toString();
     sendLog(log);
-
+	
     QList<CardsMoveStruct> moves;
     moves.append(move1);
     moves.append(move2);
     moveCardsAtomic(moves, true);
     judge->updateResult();
-
+	
     //if (resp.m_isHandcard) {
         thread->trigger(CardResponded, this, player, data);
         thread->trigger(PostCardResponded, this, player, data);
     //}
-
+	
     thread->trigger(AfterRetrial, this, player, data);
 }
 
@@ -6988,10 +6987,10 @@ QList<int> Room::getAvailableCardList(ServerPlayer *player, const QString &flags
 			||(flags.contains("trick")&&c->isKindOf("TrickCard"))
 			||(flags.contains("equip")&&c->isKindOf("EquipCard"))){
 			Card *cc = Sanguosha->cloneCard(c->objectName());
-			if (skill_name != QString()) cc->setSkillName(skill_name);
 			if (card != NULL) cc->addSubcard(card);
+			cc->setSkillName(skill_name);
 			cc->deleteLater();
-			if (player->canUse(cc)){
+			if (cc->isAvailable(player)){
 				names << c->objectName();
 				list << id;
 			}

@@ -357,7 +357,7 @@ void FireAttack::onEffect(CardEffectStruct &effect) const
 
     QString suit_str = card->getSuitString();
     QString suit_str_png = suit_str;
-    if (card->hasSuit()) suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height = 17/>";
+    if (card->hasSuit()) suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height=17/>";
     QString prompt = QString("@fire-attack:%1::%2").arg(effect.to->objectName()).arg(suit_str_png);
     if (effect.from->isAlive()) {
         if (room->askForCard(effect.from, QString(".%1").arg(suit_str.at(0).toUpper()), prompt, QVariant::fromValue(effect)))
@@ -427,8 +427,7 @@ void IronChain::onUse(Room *room, CardUseStruct &card_use) const
         log.card_str = toString();
         room->sendLog(log);
 
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName());
-        reason.m_skillName = getSkillName();
+        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName(),getSkillName(),"");
         room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
         card_use.from->drawCards(1, "recast");
     } else

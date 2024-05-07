@@ -180,26 +180,19 @@ void FanjianCard::onEffect(CardEffectStruct &effect) const
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, zhouyu->objectName(), target->objectName(), "fanjian", QString());
     room->obtainCard(target, this, reason);
 
-    if (target->isAlive()) {
-        if (target->isNude()) {
-            room->loseHp(HpLostStruct(target, 1, "fanjian", zhouyu));
-        } else {
-            target->setMark("FanjianSuit", int(suit)); // For AI
-            if (room->askForSkillInvoke(target, "fanjian_discard", "prompt:::" + Card::Suit2String(suit))) {
-                room->showAllCards(target);
-                DummyCard *dummy = new DummyCard;
-                foreach (const Card *card, target->getCards("he")) {
-                    if (card->getSuit() == suit)
-                        dummy->addSubcard(card);
-                }
-                if (dummy->subcardsLength() > 0)
-                    room->throwCard(dummy, target);
-                delete dummy;
-            } else {
-                room->loseHp(HpLostStruct(target, 1, "fanjian", zhouyu));
-            }
-        }
-    }
+    target->setMark("FanjianSuit", int(suit)); // For AI
+	if (!target->isNude()&&target->askForSkillInvoke("fanjian_discard", "prompt:::"+Card::Suit2String(suit))) {
+		room->showAllCards(target);
+		DummyCard *dummy = new DummyCard;
+		foreach (const Card *card, target->getCards("he")) {
+			if (card->getSuit() == suit)
+				dummy->addSubcard(card);
+		}
+		if (dummy->subcardsLength() > 0)
+			room->throwCard(dummy, target);
+		delete dummy;
+	} else
+		room->loseHp(HpLostStruct(target, 1, "fanjian", zhouyu));
 }
 
 KurouCard::KurouCard()

@@ -88,7 +88,7 @@ return {
 	["olpojun"] = "破军" ,
 	[":olpojun"] = "出牌阶段，你的【杀】指定目标后，你可以将目标至多X张牌移出游戏外，若如此做，结束阶段开始时，其获得以此法移出游戏的牌（X为目标角色的体力值）。" ,
 
-	["ol_sun1uyu"] = "OL孙鲁育-第二版" ,
+	["ol_sun1uyu"] = "OL孙鲁育[二版]" ,
 	["&ol_sun1uyu"] = "孙鲁育" ,
 	["#ol_sun1uyu"] = "舍身饲虎",
 	["olmeibu2"] = "魅步" ,
@@ -357,7 +357,7 @@ return {
 	["olanxu:draw"] = "摸一张牌",
 	["olanxu:recover"] = "回复1点体力",
 	
-	["ol_ii_caiwenji"] = "OL蔡文姬-第二版",
+	["ol_ii_caiwenji"] = "OL蔡文姬[二版]",
 	["&ol_ii_caiwenji"] = "蔡文姬",
 	["#ol_ii_caiwenji"] = "金壁之才",
 	["illustrator:ol_ii_caiwenji"] = "木美人",
@@ -482,7 +482,7 @@ return {
 	["baobian"] = "豹变",
     [":baobian"] = "锁定技，若你的体力值为：3或更低，你拥有“挑衅”；2或更低，你拥有“咆哮”；1或更低，你拥有“神速”。",
 	
-	["tenyear_xiahouba"] = "夏侯霸-十周年",
+	["tenyear_xiahouba"] = "夏侯霸[新服]",
 	["&tenyear_xiahouba"] = "夏侯霸",
 	["illustrator:tenyear_xiahouba"] = "熊猫探员",
 	["tenyearbaobian"] = "豹变",
@@ -522,7 +522,7 @@ return {
 	["olluoyan"] = "落雁",
     [":olluoyan"] = "锁定技，若你的武将牌上有“星舞”牌，你拥有“界天香”和“流离”。",
 
-	["tenyear_erqiao"] = "大乔＆小乔-十周年",
+	["tenyear_erqiao"] = "大乔＆小乔[新服]",
 	["&tenyear_erqiao"] = "大乔小乔",
 	["illustrator:tenyear_erqiao"] = "木美人",
 	["tenyearxingwu"] = "星舞",
@@ -693,7 +693,7 @@ return {
 	["olzhengnan"] = "征南",
 	[":olzhengnan"] = "当其他角色死亡后，你可以摸三张牌，然后获得下列技能中的一个：“武圣”、“当先”、“制蛮”。",
 	
-	["tenyear_guansuo"] = "关索-十周年",
+	["tenyear_guansuo"] = "关索[新服]",
 	["&tenyear_guansuo"] = "关索",
 	["illustrator:tenyear_guansuo"] = "depp",
 	["tenyearzhengnan"] = "征南",
@@ -718,7 +718,7 @@ return {
 	[":olfuhan"] = "限定技，回合开始时，你可以移去所有“梅影”标记，然后从五张蜀势力武将牌中选择一名替换，并将体力上限数调整为本局游戏移去所有“梅影”标记的数量（最少2，最多8），回复1点体力。",
 	["olfuhan:olfuhan_invoke"] = "你是否发动技能“扶汉”，将体力上限变为 %src ？",
 
-	["mobile_zhaoxiang"] = "手杀赵襄",
+	["mobile_zhaoxiang"] = "赵襄[手杀]",
 	["&mobile_zhaoxiang"] = "赵襄",
 	["illustrator:mobile_zhaoxiang"] = "木美人",
 	["mobilefanghun"] = "芳魂",
@@ -727,7 +727,7 @@ return {
 	[":mobilefuhan"] = "限定技，回合开始时，若你拥有过“梅影”标记，你可以移去所有“梅影”标记，然后从五张未登场的蜀势力武将牌中选择一张替换，并将体力上限改为本局游戏中你移去的所有“梅影”标记的数量（至多为本局游戏人数），然后若你是体力值最低的角色，你回复1点体力。",
 	["mobilefuhan:mobilefuhan_invoke"] = "你是否发动技能“扶汉”，将体力上限变为 %src ？",
 	
-	["tenyear_zhaoxiang"] = "赵襄-十周年",
+	["tenyear_zhaoxiang"] = "赵襄[新服]",
 	["&tenyear_zhaoxiang"] = "赵襄",
 	["illustrator:tenyear_zhaoxiang"] = "木美人",
 	["tenyearfanghun"] = "芳魂",
@@ -749,7 +749,7 @@ return {
 	[":zhennan"] = "当你成为【南蛮入侵】的目标后，你可对一名其他角色随机造成1~3点伤害。",
 	["@zhennan-invoke"] = "你可对一名其他角色随机造成1~3点伤害",
 	
-	["mobile_baosanniang"] = "手杀鲍三娘",
+	["mobile_baosanniang"] = "鲍三娘[手杀]",
 	["&mobile_baosanniang"] = "鲍三娘",
 	["illustrator:mobile_baosanniang"] = "DH",
 	["shuyong"] = "姝勇",
@@ -762,7 +762,7 @@ return {
 	[":mobolezhennan"] = "当一名角色使用牌指定包括你在内的多个目标后，若目标数大于其体力值，你可以弃置一张牌，对其造成1点伤害。",
 	["@mobolezhennan-discard"] = "你可以弃置一张牌，对 %src 造成1点伤害",
 	
-	["tenyear_baosanniang"] = "鲍三娘-十周年",
+	["tenyear_baosanniang"] = "鲍三娘[新服]",
 	["&tenyear_baosanniang"] = "鲍三娘",
 	["illustrator:tenyear_baosanniang"] = "DH",
 	["tenyearxushen"] = "许身",
@@ -772,7 +772,7 @@ return {
 	[":tenyearzhennan"] = "当你成为锦囊牌的目标后，若此牌的目标数大于1，你可以对一名其他角色造成1点伤害。",
 	["@tenyearzhennan-invoke"] = "你可以对一名其他角色造成1点伤害",
 	
-	["second_tenyear_baosanniang"] = "鲍三娘-十周年第二版",
+	["second_tenyear_baosanniang"] = "鲍三娘[新服]第二版",
 	["&second_tenyear_baosanniang"] = "鲍三娘",
 	["illustrator:second_tenyear_baosanniang"] = "DH",
 	["secondwuniang"] = "武娘",
@@ -868,7 +868,7 @@ return {
 	["dianhua"] = "点化",
 	[":dianhua"] = "准备阶段和结束阶段开始时，你可以观看牌堆顶的X张牌（X为你的“紫微”、“后土”、“玉清”、“勾陈”标记数），然后将这些牌以任意顺序置于牌堆顶。",
 	
-	["tenyear_zhangqiying"] = "张琪瑛-十周年",
+	["tenyear_zhangqiying"] = "张琪瑛[新服]",
 	["&tenyear_zhangqiying"] = "张琪瑛",
 	["illustrator:tenyear_zhangqiying"] = "alien",
 	["tenyearzhenyi"] = "真仪",
@@ -947,7 +947,7 @@ return {
 	["#Jici"] = "%from 的“%arg”被触发，本回合发动“%arg2”的次数上限+1",
 	["#JiciUp"] = "%from 拼点牌的点数变为 %arg",
 	
-	["tenyear_wanglang"] = "王朗-十周年",
+	["tenyear_wanglang"] = "王朗[新服]",
 	["&tenyear_wanglang"] = "王朗",
 	["illustrator:tenyear_wanglang"] = "铭zmy",
 	["tenyeargushe"] = "鼓舌",
@@ -998,7 +998,7 @@ return {
 	["xingzhao"] = "兴棹",
 	[":xingzhao"] = "锁定技，场上受伤的角色为1个或以上，你拥有技能“恂恂”；2个或以上，你使用装备牌时摸一张牌；3个或以上，你跳过弃牌阶段。",
 	
-	["tenyear_tangzi"] = "唐咨-十周年",
+	["tenyear_tangzi"] = "唐咨[新服]",
 	["&tenyear_tangzi"] = "唐咨",
 	["illustrator:tenyear_tangzi"] = "六道目",
 	["tenyearxingzhao"] = "兴棹",
@@ -1093,7 +1093,7 @@ return {
 	["mingjie"] = "命戒",
 	[":mingjie"] = "结束阶段开始时，你可以摸一张牌，若此牌为红色，你可以重复此流程直到摸到黑色牌或摸到第三张牌。当你以此法摸到黑色牌后，你失去1点体力。",
 	
-	["tenyear_guanlu"] = "管辂-十周年",
+	["tenyear_guanlu"] = "管辂[新服]",
 	["&tenyear_guanlu"] = "管辂",
 	["illustrator:tenyear_guanlu"] = "alien",
 	["tenyeartuiyan"] = "推演",
@@ -1115,7 +1115,7 @@ return {
 	["zhenxing:2"] = "观看牌堆顶的两张牌",
 	["zhenxing:3"] = "观看牌堆顶的三张牌",
 	
-	["mobile_zhanggong"] = "手杀张恭",
+	["mobile_zhanggong"] = "张恭[手杀]",
 	["#mobile_zhanggong"] = "西域长歌",
 	["illustrator:mobile_zhanggong"] = "B_LEE",
 	["mobilespqianxin"] = "遣信",
@@ -1223,7 +1223,7 @@ return {
 	["huaizi"] = "怀子",
 	[":huaizi"] = "锁定技，你的手牌上限等于你的体力上限。",
 	
-	["tenyear_hujinding"] = "胡金定-十周年",
+	["tenyear_hujinding"] = "胡金定[新服]",
 	["&tenyear_hujinding"] = "胡金定",
 	["illustrator:tenyear_hujinding"] = "",
 	["tenyeardeshi"] = "德释",
@@ -1262,7 +1262,7 @@ return {
 	[":xili"] = "回合外，当其他拥有“系力”的角色在其回合内使用【杀】指定目标后，你可以弃置一张手牌，令此【杀】造成伤害时，伤害+1。",
 	["xili-invoke"] = "你可以弃置一张手牌发动“系力”",
 	
-	["second_huaman"] = "花鬘-第二版",
+	["second_huaman"] = "花鬘[二版]",
 	["&second_huaman"] = "花鬘",
 	["#second_huaman"] = "芳踪载馨",
 	["illustrator:second_huaman"] = "木美人",
@@ -1309,7 +1309,7 @@ return {
 	["olqizhou"] = "绮胄",
 	[":olqizhou"] = "锁定技，你根据装备区里牌的花色数视为拥有以下技能：1种或以上，“马术”；2种或以上，“英姿”；3种或以上，“短兵”；4种，“奋威”。",
 	
-	["mobile_heqi"] = "手杀贺齐",
+	["mobile_heqi"] = "贺齐[手杀]",
 	["&mobile_heqi"] = "贺齐",
 	["illustrator:mobile_heqi"] = "DH",
 	["mobileqizhou"] = "绮胄",
@@ -1333,7 +1333,7 @@ return {
 	["#KuanshiEffect"] = "%from 的“%arg”效果被触发，防止了 %to 对其造成的 %arg2 点伤害",
 	["#KuanshiNoFromEffect"] = "%from 的“%arg”效果被触发，防止了没有伤害来源的 %arg2 点伤害",
 	
-	["tenyear_kanze"] = "阚泽-十周年",
+	["tenyear_kanze"] = "阚泽[新服]",
 	["&tenyear_kanze"] = "阚泽",
 	["illustrator:tenyear_kanze"] = "游漫美绘",
 	["tenyearkuanshi"] = "宽释",
@@ -1460,7 +1460,7 @@ return {
 	["fuhai:last"] = "上家",
 	["fuhai:next"] = "下家",
 	
-	["mobile_weiwenzhugezhi"] = "手杀卫温＆诸葛直",
+	["mobile_weiwenzhugezhi"] = "卫温＆诸葛直[手杀]",
 	["&mobile_weiwenzhugezhi"] = "卫温诸葛直",
 	["illustrator:mobile_weiwenzhugezhi"] = "biou09",
 	["mobilefuhai"] = "浮海",
@@ -1487,7 +1487,7 @@ return {
 	["xiahui"] = "黠慧",
 	[":xiahui"] = "锁定技，你的黑色牌不占用手牌上限；其他角色获得你的黑色牌后，其不能使用、打出、弃置这些牌直到其体力值减少为止。",
 	
-	["tenyear_dongbai"] = "董白-十周年",
+	["tenyear_dongbai"] = "董白[新服]",
 	["&tenyear_dongbai"] = "董白",
 	["illustrator:tenyear_dongbai"] = "Sonia Tang",
 	["tenyearlianzhu"] = "连诛",
@@ -1567,7 +1567,7 @@ return {
 	["@beizhan-invoke"] = "你可以令一名角色将手牌补至体力上限",
 	["#BeizhanEffect"] = "%from 的“%arg”效果被触发，本回合不能对其他角色使用牌",
 	
-	["mobile_shenpei"] = "手杀审配",
+	["mobile_shenpei"] = "审配[手杀]",
 	["illustrator:mobile_shenpei"] = "YanBai",
 	["mobileshouye"] = "守邺",
 	[":mobileshouye"] = "每个回合限一次，当你成为其他角色使用牌的唯一目标后，你可以与其进行对策：若你对策成功，此牌对你无效，且此牌进入弃牌堆时，你获得之。",
@@ -1593,7 +1593,7 @@ return {
 	["hanyong"] = "悍勇",
 	[":hanyong"] = "当你使用【南蛮入侵】或【万箭齐发】时，若你的体力值小于游戏轮数，你可以令此牌造成的伤害+1。",
 	
-	["tenyear_wutugu"] = "兀突骨-十周年",
+	["tenyear_wutugu"] = "兀突骨[新服]",
 	["&tenyear_wutugu"] = "兀突骨",
 	["illustrator:tenyear_wutugu"] = "biou09＆KayaK",
 	["tenyearranshang"] = "燃殇",
@@ -1629,7 +1629,7 @@ return {
 	["olxingluan:discard"] = "弃置此牌",
 	["olxingluan:give"] = "将此牌交给%src",
 	
-	["tenyear_fanchou"] = "樊稠-十周年",
+	["tenyear_fanchou"] = "樊稠[新服]",
 	["&tenyear_fanchou"] = "樊稠",
 	["illustrator:tenyear_fanchou"] = "天纵世纪",
 	["tenyearxingluan"] = "兴乱",
@@ -1690,7 +1690,7 @@ return {
 	["xiying-discard"] = "请弃置一张牌，否则本回合不能使用或打出牌",
 	["#XiyingEffect"] = "%from 本回合不能使用或打出牌",
 	
-	["second_gaolan"] = "高览-第二版",
+	["second_gaolan"] = "高览[二版]",
 	["&second_gaolan"] = "高览",
 	["illustrator:second_gaolan"] = "兴游",
 	["secondxiying"] = "袭营",
@@ -1746,7 +1746,7 @@ return {
 	["moushi"] = "谋识",
 	[":moushi"] = "出牌阶段限一次，你可以将一张手牌交给一名角色，若如此做，当其于其下回合的出牌阶段内对一名角色造成伤害后，若是此阶段其第一次对该角色造成伤害，你摸一张牌。",
 	
-	["tenyear_xunchen"] = "荀谌-十周年",
+	["tenyear_xunchen"] = "荀谌[新服]",
 	["&tenyear_xunchen"] = "荀谌",
 	["#tenyear_xunchen"] = "三公谋主",
 	["illustrator:tenyear_xunchen"] = "凝聚永恒",
@@ -1888,7 +1888,7 @@ return {
 	["@renshe-target"] = "请选择与你摸牌的角色",
 	["waishi_extra"] = "外使次数",
 	
-	["mobile_sufei"] = "手杀苏飞",
+	["mobile_sufei"] = "苏飞[手杀]",
 	["&mobile_sufei"] = "苏飞",
 	["#mobile_sufei"] = "诤友投明",
 	["illustrator:mobile_sufei"] = "",
@@ -1958,7 +1958,7 @@ return {
 	[":xingsheque"] = "一名其他角色的准备阶段开始时，若其装备区内有牌，你可以对其使用一张【杀】，此【杀】无视防具。",
 	["@xingsheque"] = "你可以对 %src 使用一张【杀】",
 	
-	["second_xingganning"] = "星甘宁-第二版",
+	["second_xingganning"] = "星甘宁[二版]",
 	["&second_xingganning"] = "星甘宁",
 	["illustrator:second_xingganning"] = "",
 	["secondxingjinfan"] = "锦帆",
@@ -1985,7 +1985,7 @@ return {
 	["@zhiyi"] = "请使用【%src】",
 	["~zhiyi"] = "选择目标角色→点“确定”",
 	
-	["second_sp_zhangyi"] = "张翼-第二版",
+	["second_sp_zhangyi"] = "张翼[二版]",
 	["#second_sp_zhangyi"] = "亢锐怀忠",
 	["illustrator:second_sp_zhangyi"] = "王强",
 	["&second_sp_zhangyi"] = "张翼",
@@ -2018,7 +2018,7 @@ return {
 	["$ShanzhuanViewAsPut"] = "%from 将 %card 当【%arg】置入 %to 的判定区",
 	["shanzhuan:draw"] = "你是否发动“擅专”摸一张牌？",
 	
-	["second_caoshuang"] = "曹爽-第二版",
+	["second_caoshuang"] = "曹爽[二版]",
 	["&second_caoshuang"] = "曹爽",
 	["illustrator:second_caoshuang"] = "",
 	["secondtuogu"] = "托孤",
@@ -2032,7 +2032,7 @@ return {
 	["limu"] = "立牧",
 	[":limu"] = "出牌阶段，你可以将一张方块牌当【乐不思蜀】对自己使用，然后回复1点体力；若你的判定区里有牌，你对攻击范围内的其他角色使用牌无次数和距离限制。",
 	
-	["tenyear_liuzan"] = "留赞-十周年",
+	["tenyear_liuzan"] = "留赞[新服]",
 	["&tenyear_liuzan"] = "留赞",
 	["#tenyear_liuzan"] = "啸天亢声",
 	["illustrator:tenyear_liuzan"] = "酸包",
@@ -2057,7 +2057,7 @@ return {
 	["newshichou"] = "誓仇",
 	[":newshichou"] = "你使用【杀】可以多选择X名角色为目标（X为你已损失的体力值且至少为1）。",
 	
-	["tenyear_new_spmachao"] = "新sp马超-十周年",
+	["tenyear_new_spmachao"] = "新sp马超[新服]",
 	["#tenyear_new_spmachao"] = "西凉的猛狮",
 	["&tenyear_new_spmachao"] = "马超",
 	["illustrator:tenyear_new_spmachao"] = "天空之城",
@@ -2089,7 +2089,7 @@ return {
 	[":yongdi"] = "限定技，回合开始时，你可令一名其他男性角色增加1点体力上限并回复1点体力，然后若其武将牌上有主公技，其获得此主公技。",
 	["@yongdi-invoke"] = "你可以发动“拥嫡”",
 	
-	["second_new_sp_jiaxu"] = "新sp贾诩-第二版",
+	["second_new_sp_jiaxu"] = "新sp贾诩[二版]",
 	["#second_new_sp_jiaxu"] = "算无遗策",
 	["&second_new_sp_jiaxu"] = "贾诩",
 	["illustrator:second_new_sp_jiaxu"] = "雪君S",
@@ -2117,7 +2117,7 @@ return {
 	[":yingyuan"] = "当你于回合内使用一张牌时，你可以令一名其他角色从牌堆获得一张与此牌类型相同的牌（每种类型的牌每回合限一次）。",
 	["@yingyuan"] = "你可以令一名其他角色从牌堆获得一张 %src",
 	
-	["new_mobile_maliang"] = "手杀新马良",
+	["new_mobile_maliang"] = "新马良[手杀]",
 	["&new_mobile_maliang"] = "马良",
 	["#new_mobile_maliang"] = "白眉智士",
 	["illustrator:new_mobile_maliang"] = "LiuHeng",
@@ -2146,7 +2146,7 @@ return {
 	["weikui"] = "伪溃",
 	[":weikui"] = "出牌阶段限一次，你可以失去1点体力并选择一名有手牌的其他角色，你观看其手牌：若其手牌中有【闪】，视为你对其使用【杀】（不计次），且本回合你与其的距离视为1；若其手牌中没有【闪】，你弃置其中一张牌。",
 	
-	["mobile_sunru"] = "手杀孙茹",
+	["mobile_sunru"] = "孙茹[手杀]",
 	["&mobile_sunru"] = "孙茹",
 	["illustrator:mobile_sunru"] = "撒呀酱",
 	["yingjian"] = "影箭",
@@ -2203,7 +2203,7 @@ return {
 	[":chengzhao"] = "一名角色的结束阶段开始时，若你于此回合获得过至少两张手牌，你可以与一名角色拼点，若你赢，视为你对其使用一张无视防具的【杀】。",
 	["@chengzhao-invoke"] = "你可以与一名角色拼点",
 	
-	["tenyear_dongcheng"] = "董承-十周年",
+	["tenyear_dongcheng"] = "董承[新服]",
 	["&tenyear_dongcheng"] = "董承",
 	["#tenyear_dongcheng"] = "扬义誓诛",
 	["illustrator:tenyear_dongcheng"] = "游漫美绘",
@@ -2211,7 +2211,7 @@ return {
 	[":xuezhao"] = "出牌阶段限一次，你可弃置一张手牌并选择至多X名其他角色（X为你的体力值），这些角色依次选择一项：交给你一张牌，然后摸一张牌且你本回合可额外使用一张【杀】；或本回合不能响应你使用的牌。",
 	["@xuezhao-give"] = "你可以交给 %src 一张牌",
 	
-	["second_tenyear_dongcheng"] = "董承-十周年第二版",
+	["second_tenyear_dongcheng"] = "董承[新服]第二版",
 	["&second_tenyear_dongcheng"] = "董承",
 	["#second_tenyear_dongcheng"] = "扬义誓诛",
 	["illustrator:second_tenyear_dongcheng"] = "游漫美绘",
@@ -2228,7 +2228,7 @@ return {
 	["newyingbing"] = "影兵",
 	[":newyingbing"] = "锁定技，有“咒”的角色使用与“咒”花色相同的牌时，你摸一张牌；若这是你第二次因该“咒”摸牌，移去该“咒”。",
 	
-	["tenyear_zhangbao"] = "张宝-十周年",
+	["tenyear_zhangbao"] = "张宝[新服]",
 	["&tenyear_zhangbao"] = "张宝",
 	["illustrator:tenyear_zhangbao"] = "大佬荣",
 	["tenyearzhoufu"] = "咒缚",
@@ -2245,7 +2245,7 @@ return {
 	["zhanwan"] = "斩腕",
 	[":zhanwan"] = "锁定技，受到“流矢”效果影响的角色弃牌阶段结束时，若其于此阶段内因弃置而失去过牌，你摸等量的牌，然后移除该角色的“流矢”效果。",
 	
-	["mobile_yuanshu"] = "手杀袁术",
+	["mobile_yuanshu"] = "袁术[手杀]",
 	["&mobile_yuanshu"] = "袁术",
 	["#mobile_yuanshu"] = "野心渐增",
 	["illustrator:mobile_yuanshu"] = "LiuHeng",
@@ -2278,7 +2278,7 @@ return {
 	["quanfeng"] = "劝封",
 	[":quanfeng"] = "限定技，锁定技，当一名角色死亡时，你获得其一个技能（限定技、觉醒技、主公技除外），然后你加1点体力上限，回复1点体力。",
 	
-	["second_yanghuiyu"] = "羊徽瑜-第二版",
+	["second_yanghuiyu"] = "羊徽瑜[二版]",
 	["&second_yanghuiyu"] = "羊徽瑜",
 	["illustrator:second_yanghuiyu"] = "石婵",
 	["secondhongyi"] = "弘仪",
@@ -2312,7 +2312,7 @@ return {
 	["dingcuo"] = "定措",
 	[":dingcuo"] = "每个回合限一次，当你造成或受到伤害后，你可以摸两张牌，然后若这两张牌颜色不同，你弃置一张手牌。",
 	
-	["tenyear_yangyi"] = "杨仪-十周年",
+	["tenyear_yangyi"] = "杨仪[新服]",
 	["&tenyear_yangyi"] = "杨仪",
 	["#tenyear_yangyi"] = "武侯长史",
 	["illustrator:tenyear_yangyi"] = "",
@@ -2330,7 +2330,7 @@ return {
 	["fengji"] = "丰积",
 	[":fengji"] = "锁定技，回合开始时，若你的手牌数不小于你上回合结束时的数量，你摸两张牌且你本回合手牌上限等于你的体力上限。",
 	
-	["tenyear_chendeng"] = "陈登-十周年",
+	["tenyear_chendeng"] = "陈登[新服]",
 	["&tenyear_chendeng"] = "陈登",
 	["#tenyear_chendeng"] = "湖海之士",
 	["illustrator:tenyear_chendeng"] = "游漫美绘",
@@ -2361,7 +2361,7 @@ return {
 	["@olfengjidraw"] = "请选择一名角色摸牌阶段摸牌数增加",
 	["@olfengjislash"] = "请选择一名角色出牌阶段使用【杀】的次数增加",
 	
-	["tenyear_sunluyu"] = "孙鲁育-十周年",
+	["tenyear_sunluyu"] = "孙鲁育[新服]",
 	["&tenyear_sunluyu"] = "孙鲁育",
 	["illustrator:tenyear_sunluyu"] = "匠人绘",
 	["tenyearmeibu"] = "魅步",
@@ -2376,7 +2376,7 @@ return {
 	["tenyearzhixi"] = "止息",
 	[":tenyearzhixi"] = "锁定技，当你于出牌阶段内使用【杀】或非延时类锦囊牌时，弃置一张手牌。",
 	
-	["second_tenyear_sunluyu"] = "孙鲁育-十周年第二版",
+	["second_tenyear_sunluyu"] = "孙鲁育[新服]第二版",
 	["&second_tenyear_sunluyu"] = "孙鲁育",
 	["illustrator:second_tenyear_sunluyu"] = "匠人绘",
 	["secondtenyearmeibu"] = "魅步",
@@ -2408,7 +2408,7 @@ return {
 	["zhihu"] = "执笏",
 	[":zhihu"] = "锁定技，当你对其他角色造成伤害后，你摸两张牌（每回合限两次）。",
 	
-	["second_liuhong"] = "刘宏-第二版",
+	["second_liuhong"] = "刘宏[二版]",
 	["&second_liuhong"] = "刘宏",
 	["illustrator:second_liuhong"] = "",
 	["secondyujue"] = "鬻爵",
@@ -2434,13 +2434,13 @@ return {
 	["kuimang"] = "溃蟒",
 	[":kuimang"] = "锁定技，当一名角色死亡时，若你对其造成过伤害，你摸两张牌。",
 	
-	["tenyear_quyi"] = "麹义-十周年",
+	["tenyear_quyi"] = "麹义[新服]",
 	["&tenyear_quyi"] = "麹义",
 	["illustrator:tenyear_quyi"] = "目游",
 	["tenyearfuqi"] = "伏骑",
 	[":tenyearfuqi"] = "锁定技，你距离其为1的其他角色不能响应你使用的【杀】或非延时类锦囊牌。",
 
-	["tenyear_dingyuan"] = "丁原-十周年",
+	["tenyear_dingyuan"] = "丁原[新服]",
 	["&tenyear_dingyuan"] = "丁原",
 	["#tenyear_dingyuan"] = "养虎为患	",
 	["illustrator:tenyear_dingyuan"] = "秋呆呆",
@@ -2500,7 +2500,7 @@ return {
 	["daoji"] = "盗戟",
 	[":daoji"] = "出牌阶段限一次，你可以弃置一张非基本牌并选择一名装备区有牌的其他角色，你获得其装备区中的一张牌并使用之。你以此法使用武器牌后，对其造成1点伤害。",
 	
-	["tenyear_hucheer"] = "胡车儿-十周年",
+	["tenyear_hucheer"] = "胡车儿[新服]",
 	["&tenyear_hucheer"] = "胡车儿",
 	["#tenyear_hucheer"] = "惩奸除恶",
 	["illustrator:tenyear_hucheer"] = "游漫美绘",
@@ -2517,7 +2517,7 @@ return {
 	["@fuzhong-damage"] = "请对一名其他角色造成1点伤害",
 	["fzzhong"] = "重",
 	
-	["mobile_hansui"] = "手杀韩遂",
+	["mobile_hansui"] = "韩遂[手杀]",
 	["&mobile_hansui"] = "韩遂",
 	["#mobile_hansui"] = "雄踞北疆",
 	["illustrator:mobile_hansui"] = "盲特",
@@ -2545,7 +2545,7 @@ return {
 	["@shoufu"] = "请将一张手牌置于一名没有“箓”的角色的武将牌上",
 	["~shoufu"] = "选择一张手牌和一名角色→点“确定”",
 	
-	["tenyear_chenlin"] = "陈琳-十周年",
+	["tenyear_chenlin"] = "陈琳[新服]",
 	["illustrator:tenyear_chenlin"] = "木美人",
 	["tenyearsongci"] = "颂词",
 	[":tenyearsongci"] = "出牌阶段，你可以选择一项：1.令一名手牌数小于等于其体力值的角色摸两张牌；2.令一名手牌数大于其体力值的角色弃置两张牌。每名角色限一次。若你对所有存活角色均发动过“颂词”，你发动“笔伐”时摸一张牌。",
@@ -2570,7 +2570,7 @@ return {
 	["luanfeng"] = "鸾凤",
 	[":luanfeng"] = "限定技，当一名角色进入濒死状态时，若其体力上限不小于你，你可以令其将体力回复至3点，恢复被废除的装备栏，将手牌补至6-X张（X为其以此法恢复的装备栏数）。若该角色是你，重置你以“游龙”使用过的牌名。",
 	
-	["second_zhuling"] = "朱灵-第二版",
+	["second_zhuling"] = "朱灵[二版]",
 	["&second_zhuling"] = "朱灵",
 	["illustrator:second_zhuling"] = "NOVART",
 	["secondzhanyi"] = "战意",
@@ -2630,7 +2630,7 @@ return {
 	[":jiaoying"] = "锁定技，其他角色获得你的手牌后，该角色本回合不能使用或打出与此牌颜色相同的牌。然后此回合结束时，若其本回合没有再使用牌，你令一名角色将手牌摸至体力上限（最多摸至五张）。",
 	["@jiaoying-invoke"] = "请令一名角色将手牌摸至体力上限",
 	
-	["second_fanyufeng"] = "樊玉凤-第二版",
+	["second_fanyufeng"] = "樊玉凤[二版]",
 	["&second_fanyufeng"] = "樊玉凤",
 	["illustrator:second_fanyufeng"] = "匠人绘",
 	["secondbazhan"] = "把盏",
@@ -2662,11 +2662,11 @@ return {
 	[":yizhengc"] = "结束阶段开始时，你可以选择一名其他角色。直到你的下回合开始，该角色造成伤害或回复体力时，若其体力上限小于你，你减1点体力上限，然后此伤害值或回复值+1。",
 	["@yizhengc-invoke"] = "你可以发动“翊正”",
 	
-	["second_caosong"] = "曹嵩-第二版",
+	["second_caosong"] = "曹嵩[二版]",
 	["&second_caosong"] = "曹嵩",
 	["illustrator:second_caosong"] = "凝聚永恒",
 	
-	["tenyear_taoqian"] = "陶谦-十周年",
+	["tenyear_taoqian"] = "陶谦[新服]",
 	["&tenyear_taoqian"] = "陶谦",
 	["illustrator:tenyear_taoqian"] = "福州明暗",
 	["tenyearyixiang"] = "义襄",
@@ -2674,7 +2674,7 @@ return {
 	["tenyearyirang"] = "揖让",
 	[":tenyearyirang"] = "出牌阶段开始时，你可以将所有非基本牌交给一名体力上限大于你的其他角色，然后调整体力上限至与该角色相同，你回复X点体力（X为你以此法交给其的牌数）。",
 	
-	["second_tenyear_taoqian"] = "陶谦-十周年第二版",
+	["second_tenyear_taoqian"] = "陶谦[新服]第二版",
 	["&second_tenyear_taoqian"] = "陶谦",
 	["illustrator:second_tenyear_taoqian"] = "福州明暗",
 	["secondtenyearyirang"] = "揖让",
@@ -2716,7 +2716,7 @@ return {
 	["@choulve-give"] = "你可以交给 %src 一张牌",
 	["@choulve"] = "请选择【%src】的目标角色",
 	
-	["second_liuye"] = "刘晔-第二版",
+	["second_liuye"] = "刘晔[二版]",
 	["&second_liuye"] = "刘晔",
 	["illustrator:second_liuye"] = "Thinking",
 	["secondpolu"] = "破橹",
@@ -2735,7 +2735,7 @@ return {
 	["jinzhi_saveself"] = "锦织",
 	[":&jinzhi"] = "当你需要使用或打出一张基本牌时，你可以弃置%src+1张牌，然后摸一张牌。若你以此法弃置的牌颜色均相同，视为你使用或打出此牌。",
 	
-	["second_panshu"] = "潘淑-第二版",
+	["second_panshu"] = "潘淑[二版]",
 	["&second_panshu"] = "潘淑",
 	["illustrator:second_panshu"] = "",
 	["secondjinzhi"] = "锦织",
@@ -2744,7 +2744,7 @@ return {
 	["secondjinzhi_slash"] = "锦织",
 	[":&secondjinzhi"] = "当你需要使用或打出一张基本牌时，你可以弃置%src+1张颜色相同的牌，然后摸一张牌，视为你使用或打出此牌。",
 	
-	["tenyear_panshu"] = "潘淑-十周年",
+	["tenyear_panshu"] = "潘淑[新服]",
 	["&tenyear_panshu"] = "潘淑",
 	["#tenyear_panshu"] = "神女",
 	["illustrator:tenyear_panshu"] = "夏季与杨杨",
@@ -2786,7 +2786,7 @@ return {
 	["zhangu"] = "战孤",
 	[":zhangu"] = "锁定技，回合开始时，若你没有手牌或装备区内没有牌且体力上限大于1，你减1点体力上限，然后从牌堆中随机获得三张不同类别的牌。",
 	
-	["second_zhangmiao"] = "张邈-第二版",
+	["second_zhangmiao"] = "张邈[二版]",
 	["&second_zhangmiao"] = "张邈",
 	["illustrator:second_zhangmiao"] = "猎枭",
 	["secondmouni"] = "谋逆",
@@ -2809,7 +2809,7 @@ return {
 	["jingong"] = "矜功",
 	[":jingong"] = "出牌阶段限一次，你可以将一张装备牌或【杀】当一张锦囊牌使用（三选一），然后本回合的结束阶段开始时，若你未于此回合内造成过伤害，你失去1点体力。",
 	
-	["tenyear_wangyun"] = "王允-十周年",
+	["tenyear_wangyun"] = "王允[新服]",
 	["&tenyear_wangyun"] = "王允",
 	["illustrator:tenyear_wangyun"] = "Thinking",
 	["tenyearlianji"] = "连计",
@@ -2835,13 +2835,13 @@ return {
 	[":olmoucheng"] = "觉醒技，回合开始时，如果你本局游戏发动过至少3次“连计”，你失去“连计”，获得“矜功”。",
 	["#OLMouchengWake"] = "%from 已发动过 %arg 次“<font color=\"yellow\"><b>连计</b></font>”，触发“%arg2”觉醒",
 	
-	["second_ol_wangyun"] = "OL王允-第二版",
+	["second_ol_wangyun"] = "OL王允[二版]",
 	["&second_ol_wangyun"] = "王允",
 	["illustrator:second_ol_wangyun"] = "Thinking",
 	["secondolmoucheng"] = "谋逞",
 	[":secondolmoucheng"] = "觉醒技，回合开始时，若你发动“连计”使用【杀】造成过伤害，你失去“连计”，获得“矜功”。",
 	
-	["mobile_wangyun"] = "手杀王允",
+	["mobile_wangyun"] = "王允[手杀]",
 	["&mobile_wangyun"] = "王允",
 	["illustrator:mobile_wangyun"] = "Thinking",
 	["mobilelianji"] = "连计",
@@ -2883,7 +2883,7 @@ return {
 	["yashi:guanxu"] = "对一名其他角色发动“观虚”。",
 	[":&yashi"] = "你的非锁定技无效直到下个回合开始",
 	
-	["tenyear_huangchengyan"] = "黄承彦-十周年",
+	["tenyear_huangchengyan"] = "黄承彦[新服]",
 	["&tenyear_huangchengyan"] = "黄承彦",
 	["#tenyear_huangchengyan"] = "捧月共明",
 	["illustrator:tenyear_huangchengyan"] = "凡果",
@@ -2917,7 +2917,7 @@ return {
 	["spliewei"] = "裂围",
 	[":spliewei"] = "每回合限X次，你对一名其他角色造成伤害使其进入濒死状态时，你可以摸一张牌（X为你的体力值）。",
 	
-	["second_sp_niujin"] = "sp牛金-第二版",
+	["second_sp_niujin"] = "sp牛金[二版]",
 	["&second_sp_niujin"] = "牛金",
 	["illustrator:second_sp_niujin"] = "游漫美绘",
 	["secondspcuorui"] = "挫锐",
@@ -3053,7 +3053,7 @@ return {
 	["@liehou-give1"] = "请交给 %src 一张手牌",
 	["@liehou-give2"] = "请交给攻击范围内另一名其他角色一张手牌",
 	
-	["tenyear_lvkuanglvxiang"] = "吕旷＆吕翔-十周年",
+	["tenyear_lvkuanglvxiang"] = "吕旷＆吕翔[新服]",
 	["&tenyear_lvkuanglvxiang"] = "吕旷吕翔",
 	["#tenyear_lvkuanglvxiang"] = "数合斩将",
 	["illustrator:tenyear_lvkuanglvxiang"] = "君桓文化",
@@ -3075,7 +3075,7 @@ return {
 	["langmie:draw"] = "你是否发动“狼灭”摸一张牌？",
 	["@langmie-dis"] = "你可以弃置一张牌对 %src 造成1点伤害",
 	
-	["second_duanwei"] = "段煨-第二版",
+	["second_duanwei"] = "段煨[二版]",
 	["&second_duanwei"] = "段煨",
 	["illustrator:second_duanwei"] = "匠人绘",
 	["secondlangmie"] = "狼灭",
@@ -3085,7 +3085,7 @@ return {
 	["@secondlangmie-draw"] = "你可以弃置一张牌并摸两张牌",
 	["@secondlangmie-damage"] = "你可以弃置一张牌对%src造成1点伤害",
 	
-	["tenyear_zoushi"] = "邹氏-十周年",
+	["tenyear_zoushi"] = "邹氏[新服]",
 	["&tenyear_zoushi"] = "邹氏",
 	["illustrator:tenyear_zoushi"] = "猎枭",
 	["tenyearhuoshui"] = "祸水",
@@ -3094,7 +3094,7 @@ return {
 	["tenyearqingcheng"] = "倾城",
 	[":tenyearqingcheng"] = "出牌阶段限一次，你可以与一名手牌数不大于你的其他男性角色交换手牌。",
 	
-	["tenyear_zhugeguo"] = "诸葛果-十周年",
+	["tenyear_zhugeguo"] = "诸葛果[新服]",
 	["&tenyear_zhugeguo"] = "诸葛果",
 	["illustrator:tenyear_zhugeguo"] = "NOVART",
 	["tenyearyuhua"] = "羽化",
@@ -3112,7 +3112,7 @@ return {
 	[":suirenq"] = "当你死亡时，你可以将手牌中的所有【杀】和伤害类锦囊牌交给一名其他角色。",
 	["@suirenq-invoke"] = "你可以交出手牌中的【杀】和伤害类锦囊牌",
 	
-	["second_qiuliju"] = "丘力居-第二版",
+	["second_qiuliju"] = "丘力居[二版]",
 	["&second_qiuliju"] = "丘力居",
 	["illustrator:second_qiuliju"] = "盲特",
 	["secondkoulve"] = "寇略",
@@ -3145,7 +3145,7 @@ return {
 	["#Tongyuanpeach"] = "%from 的“%arg”被触发，此【%arg2】额外回复1点体力",
 	["#Tongyuannullification"] = "%from 的“%arg”被触发，此【%arg2】不能被抵消",
 	
-	["second_zhanghu"] = "张虎-第二版",
+	["second_zhanghu"] = "张虎[二版]",
 	["&second_zhanghu"] = "张虎",
 	["illustrator:second_zhanghu"] = "君桓文化",
 	["secondcuijian"] = "摧坚",
@@ -3174,7 +3174,7 @@ return {
 	["chuanyun"] = "穿云",
 	[":chuanyun"] = "当你使用【杀】指定目标后，你可令该角色随机弃置一张装备区里的牌。",
 	
-	["second_sp_tongyuan"] = "童渊-第二版",
+	["second_sp_tongyuan"] = "童渊[二版]",
 	["#second_sp_tongyuan"] = "蓬莱枪神散人",
 	["&second_sp_tongyuan"] = "童渊",
 	["illustrator:second_sp_tongyuan"] = "目游",
@@ -3387,7 +3387,7 @@ return {
 	["yaopei:self"] = "你回复1点体力，%src摸两张牌",
 	["yaopei:other"] = "%src回复1点体力，你摸两张牌",
 	
-	["tenyear_pangdegong"] = "庞德公-十周年",
+	["tenyear_pangdegong"] = "庞德公[新服]",
 	["&tenyear_pangdegong"] = "庞德公",
 	["#tenyear_pangdegong"] = "友睦风疏",
 	["illustrator:tenyear_pangdegong"] = "君桓文化",
@@ -3441,7 +3441,7 @@ return {
 	[":jixianzl"] = "摸牌阶段结束时，你可视为对一名满足以下任一项的角色使用一张【杀】：装备区有防具、技能数大于你、满体力。此【杀】结算完时，你摸牌X张牌（X为其此时满足的项数），然后若此【杀】没有对其造成伤害，你失去1点体力。",
 	["@jixianzl-slash"] = "你可以视为使用一张【杀】",
 	
-	["tenyear_zhuling"] = "朱灵-十周年",
+	["tenyear_zhuling"] = "朱灵[新服]",
 	["&tenyear_zhuling"] = "朱灵",
 	["illustrator:tenyear_zhuling"] = "XXX＆Karneval",
 	["tenyearzhanyi"] = "战意",
@@ -3506,7 +3506,7 @@ return {
 	[":xiongmang"] = "你可以将任意张花色不同的手牌当【杀】使用。此【杀】可额外选择X-1名目标角色（X为此【杀】所用的花色数）。若此【杀】没有造成伤害且你的体力上限大于1，你减1点体力上限。",
 	["@xiongmang"] = "你可以额外选择%src名目标角色",
 	
-	["tenyear_dengzhi"] = "邓芝-十周年",
+	["tenyear_dengzhi"] = "邓芝[新服]",
 	["&tenyear_dengzhi"] = "邓芝",
 	["illustrator:tenyear_dengzhi"] = "凝聚永恒",
 	["jianliang"] = "简亮",
@@ -3879,7 +3879,7 @@ return {
 	[":shawu"] = "当你使用【杀】指定目标后，你可以弃置两张手牌或一枚“沙”标记对目标角色造成1点伤害。若你弃置了“沙”标记，你摸两张牌。",
 	["@shawu"] = "你可以弃置两张手牌或点“确定”弃置一枚“沙”标记对%src造成1点伤害",
 	
-	["tenyear_gaolan"] = "高览-十周年",
+	["tenyear_gaolan"] = "高览[新服]",
 	["&tenyear_gaolan"] = "高览",
 	["#tenyear_gaolan"] = "诽殇之柱",
 	["illustrator:tenyear_gaolan"] = "君桓文化",
@@ -3932,7 +3932,7 @@ return {
 	["tongxieprevent:tongxieprevent"] = "你是否防止%src受到的%arg点伤害，然后失去1点体力？",
 	["@tongxie-slash"] = "你可以对 %src 使用一张【杀】（无距离和次数限制）",
 	
-	["tenyear_zhaoyanw"] = "赵俨-十周年",
+	["tenyear_zhaoyanw"] = "赵俨[新服]",
 	["&tenyear_zhaoyanw"] = "赵俨",
 	["#tenyear_zhaoyanw"] = "扬历干功",
 	["illustrator:tenyear_zhaoyanw"] = "游漫美绘",
@@ -3972,7 +3972,7 @@ return {
 	["weilie_time"] = "炜烈",
 	[":&weilie_time"] = "你可以额外发动%src次“炜烈”",
 	
-	["tenyear_huangzu"] = "黄祖-十周年",
+	["tenyear_huangzu"] = "黄祖[新服]",
 	["&tenyear_huangzu"] = "黄祖",
 	["#tenyear_huangzu"] = "引江为弣",
 	["illustrator:tenyear_huangzu"] = "福州明暗",
@@ -3983,7 +3983,7 @@ return {
 	[":tenyearxiaojun"] = "你使用牌指定其他角色为唯一目标后，你可以弃置其一半手牌（向下取整）。若其中有与你使用的牌花色相同的牌，你弃置一半手牌（向下取整）。",
 	["tenyearxiaojun:tenyearxiaojun"] = "你是否发动“骁隽”弃置 %src %arg张手牌？",
 	
-	["tenyear_yanghu"] = "羊祜-十周年",
+	["tenyear_yanghu"] = "羊祜[新服]",
 	["&tenyear_yanghu"] = "羊祜",
 	["#tenyear_yanghu"] = "制纮同轨",
 	["illustrator:tenyear_yanghu"] = "匠人绘",
@@ -4055,7 +4055,7 @@ return {
 	["#DunxiNoTarget"] = "%from 的“%arg”效果被触发，【%arg2】没有可以选择的目标",
 	["#DunxiTarget2"] = "【%arg】【%arg2】的目标随机为 %to",
 	
-	["tenyear_sunru"] = "孙茹-十周年",
+	["tenyear_sunru"] = "孙茹[新服]",
 	["&tenyear_sunru"] = "孙茹",
 	["#tenyear_sunru"] = "呦呦鹿鸣",
 	["illustrator:tenyear_sunru"] = "石蝉",
@@ -4259,7 +4259,7 @@ return {
 	[":ligong"] = "觉醒技，准备阶段开始时，若“慧淑”有数字达到5，你加1点体力上限并回复1点体力，失去“慧淑”和“易数”，" ..
 					"然后从随机四个其他吴国女性武将中选择至多两个技能获得（如果不获得技能则获得“慧淑”并摸两张牌）。",
 	
-	["tenyear_huangquan"] = "黄权-十周年",
+	["tenyear_huangquan"] = "黄权[新服]",
 	["&tenyear_huangquan"] = "黄权",
 	["#tenyear_huangquan"] = "忠事三朝",
 	["illustrator:tenyear_huangquan"] = "匠人绘",
@@ -4320,7 +4320,7 @@ return {
 					"你或该角色对有“决裂”标记的角色造成的伤害+1且有“决裂”标记的角色使用黑色牌指定你为目标后，其本回合不能再使用牌。",
 	["fdjuelie"] = "决裂",
 	
-	["tenyear_liuye"] = "刘晔-十周年",
+	["tenyear_liuye"] = "刘晔[新服]",
 	["&tenyear_liuye"] = "刘晔",
 	["#tenyear_liuye"] = "佐世之才",
 	["illustrator:tenyear_liuye"] = "意动漫",
@@ -4479,7 +4479,7 @@ return {
 	["#xiaosi"] = "效死",
 	["@xiaosi"] = "你可以使用这些牌",
 	
-	["tenyear_zhaotongzhaoguang"] = "赵统＆赵广-十周年",
+	["tenyear_zhaotongzhaoguang"] = "赵统＆赵广[新服]",
 	["&tenyear_zhaotongzhaoguang"] = "赵统赵广",
 	["#tenyear_zhaotongzhaoguang"] = "翊赞季兴",
 	["illustrator:tenyear_zhaotongzhaoguang"] = "",
@@ -4620,7 +4620,7 @@ return {
 	["juying_cishu"] = "踞营",
 	[":&juying_cishu"] = "下回合使用【杀】的次数+%src",
 	
-	["tenyear_yangbiao"] = "杨彪-十周年",
+	["tenyear_yangbiao"] = "杨彪[新服]",
 	["&tenyear_yangbiao"] = "杨彪",
 	["#tenyear_yangbiao"] = "德彰海内",
 	["illustrator:tenyear_yangbiao"] = "木美人",
@@ -4673,7 +4673,7 @@ return {
 	[":tenyearyuguan"] = "每个回合结束时，若你已损失的体力值大于0且是已损体力值最多的角色，你可以减1点体力上限，然后令X名角色依次将手牌摸至其体力上限（X为你已损失的体力值）。",
 	["@tenyearyuguan-target"] = "请选择%src名角色将手牌摸至体力上限",
 	
-	["tenyear_huojun"] = "霍峻-十周年",
+	["tenyear_huojun"] = "霍峻[新服]",
 	["&tenyear_huojun"] = "霍峻",
 	["#tenyear_huojun"] = "坚盤石锐",
 	["illustrator:tenyear_huojun"] = "热图文化",
@@ -4685,7 +4685,7 @@ return {
 						"此【杀】伤害+1（X为你以此法弃置的牌数且至少为1）。若此【杀】造成伤害，此技能本轮失效。",
 	["@tenyearsigong-discard"] = "你可以弃置%dest张牌对%src发动“伺攻”",
 	
-	["tenyear_tengfanglan"] = "滕芳兰-十周年",
+	["tenyear_tengfanglan"] = "滕芳兰[新服]",
 	["&tenyear_tengfanglan"] = "滕芳兰",
 	["#tenyear_tengfanglan"] = "铃兰零落",
 	["illustrator:tenyear_tengfanglan"] = "鬼画府",
@@ -4718,7 +4718,7 @@ return {
 	["jinchuanwu:fu"] = "失去副将的%src个技能",
 	["jinchuanwu:tip"] = "你的“穿屋”被触发，需要失去武将牌上的技能",
 	
-	["tenyear_ruiji"] = "芮姬-十周年",
+	["tenyear_ruiji"] = "芮姬[新服]",
 	["&tenyear_ruiji"] = "芮姬",
 	["#tenyear_ruiji"] = "柔荑弄钺",
 	["illustrator:tenyear_ruiji"] = "君桓文化",
@@ -4897,7 +4897,7 @@ return {
 	["qianzheng:qianzheng"] = "你是否发动“愆正”获得这些牌？",
 	["@qianzheng-recast"] = "你可以重铸两张牌",
 	
-	["tenyear_sp_guanyu"] = "sp关羽-十周年",--魏	4
+	["tenyear_sp_guanyu"] = "sp关羽[新服]",--魏	4
 	["&tenyear_sp_guanyu"] = "关羽",
 	["#tenyear_sp_guanyu"] = "汉寿亭侯",
 	["illustrator:tenyear_sp_guanyu"] = "biou09",
@@ -4959,7 +4959,7 @@ return {
 	https://www.sanguosha.com/news/20230630_5578_2016
 	]]
 	
-	["mobile_miheng"] = "手杀祢衡",--qun 3
+	["mobile_miheng"] = "祢衡[手杀]",--qun 3
 	["&mobile_miheng"] = "祢衡",
 	["#mobile_miheng"] = "鸷鹗啄孤凤",
 	["illustrator:mobile_miheng"] = "Thinking",

@@ -1827,11 +1827,10 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
         QGroupBox *box = NULL;
         QGridLayout *gridlayout = NULL;
         int index = 0, row = 0, column = 0;
-        QCommandLinkButton *cancel_button = NULL;
         QList<QCommandLinkButton *> buttons;
-        QStringList alloptions = Self->property("bossmodeexpallchoices").toString().split("+");
+        QCommandLinkButton *cancel_button = NULL;
         QStringList acquiredskills = Self->property("bossmodeacquiredskills").toString().split("+");
-        foreach (QString option, alloptions) {
+        foreach (QString option, Self->property("bossmodeexpallchoices").toString().split("+")) {
             QCommandLinkButton *button = new QCommandLinkButton;
             QStringList optionlist = option.split("|");
             if (optionlist.length() == 2) {
@@ -1911,18 +1910,17 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
             hlayout->addWidget(tip_lab);
         }
 
-        int length = options.length();
+        int length = options.length(), x = 4;
+		if(length<10) x = 1;
+		else if(length<20) x = 2;
+		else if(length<30) x = 3;
+		x = length/x;
         QStringList options1, options2, options3, options4;
         for (int i = 0; i < length; i++) {
-            QString option = options.at(i);
-            if (i < 10)
-                options1 << option;
-            else if (i >= 10 && i < 20)
-                options2 << option;
-            else if (i >= 20 && i < 30)
-                options3 << option;
-            else
-                options4 << option;
+            if (i<=x) options1 << options.at(i);
+            else if (i<=2*x) options2 << options.at(i);
+            else if (i<=3*x) options3 << options.at(i);
+            else options4 << options.at(i);
         }
 
         if (!options1.isEmpty()) hlayout->addWidget(createOptionBox(skillName, options1, dialog));
@@ -3699,10 +3697,10 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
 
         item = new QTableWidgetItem;
         QString handcards = QString::fromUtf8(QByteArray::fromBase64(player->property("last_handcards").toString().toLatin1()));
-        handcards.replace("<img src='image/system/log/spade.png' height = 12/>", tr("Spade"));
-        handcards.replace("<img src='image/system/log/heart.png' height = 12/>", tr("Heart"));
-        handcards.replace("<img src='image/system/log/club.png' height = 12/>", tr("Club"));
-        handcards.replace("<img src='image/system/log/diamond.png' height = 12/>", tr("Diamond"));
+        handcards.replace("<img src='image/system/log/spade.png' height=12/>", tr("Spade"));
+        handcards.replace("<img src='image/system/log/heart.png' height=12/>", tr("Heart"));
+        handcards.replace("<img src='image/system/log/club.png' height=12/>", tr("Club"));
+        handcards.replace("<img src='image/system/log/diamond.png' height=12/>", tr("Diamond"));
         item->setText(handcards);
         table->setItem(i, 10, item);
     }
@@ -4511,7 +4509,7 @@ void RoomScene::fillGenerals1v1(const QStringList &names)
     const static int start_x = 42 + G_COMMON_LAYOUT.m_cardNormalWidth / 2;
     const static int width = 86;
     const static int start_y = 59 + G_COMMON_LAYOUT.m_cardNormalHeight / 2;
-    const static int height = 121;
+    const static int height=121;
 
     foreach (QString name, names) {
         CardItem *item = new CardItem(name);

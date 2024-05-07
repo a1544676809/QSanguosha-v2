@@ -24,7 +24,7 @@ public:
     virtual QList<int> askForDiscard(const char *reason, int discard_num, int min_num, bool optional, bool include_equip, const char *pattern = ".") = 0;
     virtual const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive) = 0;
     virtual int askForCardChosen(ServerPlayer *who, const char *flags, const char *reason, Card::HandlingMethod method) = 0;
-    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data) = 0;
+    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data, const Card::HandlingMethod method) = 0;
     virtual QString askForUseCard(const char *pattern, const char *prompt, const Card::HandlingMethod method) = 0;
     virtual int askForAG(const QList<int> &card_ids, bool refusable, const char *reason) = 0;
     virtual const Card *askForCardShow(ServerPlayer *requestor, const char *reason) = 0;
@@ -46,7 +46,7 @@ public:
     virtual QList<int> askForDiscard(const char *reason, int discard_num, int min_num, bool optional, bool include_equip, const char *pattern = ".");
     virtual const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     virtual int askForCardChosen(ServerPlayer *who, const char *flags, const char *reason, Card::HandlingMethod method);
-    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data);
+    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data, const Card::HandlingMethod method);
     virtual QString askForUseCard(const char *pattern, const char *prompt, const Card::HandlingMethod method);
     virtual int askForAG(const QList<int> &card_ids, bool refusable, const char *reason);
     virtual const Card *askForCardShow(ServerPlayer *requestor, const char *reason);
@@ -70,7 +70,7 @@ public:
     virtual int askForCardChosen(ServerPlayer *who, const char *flags, const char *reason, Card::HandlingMethod method);
     virtual ServerPlayer *askForPlayerChosen(const QList<ServerPlayer *> &targets, const char *reason);
     virtual QList<ServerPlayer *> askForPlayersChosen(const QList<ServerPlayer *> &targets, const char *reason, int max_num, int min_num);
-    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data);
+    virtual const Card *askForCard(const char *pattern, const char *prompt, const QVariant &data, const Card::HandlingMethod method);
     virtual int askForAG(const QList<int> &card_ids, bool refusable, const char *reason);
     virtual const Card *askForSinglePeach(ServerPlayer *dying);
     virtual const Card *askForPindian(ServerPlayer *requestor, const char *reanson);
@@ -243,7 +243,7 @@ void LuaAI::filterEvent(TriggerEvent event, ServerPlayer *player, const QVariant
     }
 }
 
-const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data)
+const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data, const Card::HandlingMethod method)
 {
     lua_State *lua = room->getLuaState();
 
@@ -251,17 +251,18 @@ const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, con
     lua_pushstring(lua, pattern.toLatin1());
     lua_pushstring(lua, prompt.toLatin1());
     SWIG_NewPointerObj(lua, &data, SWIGTYPE_p_QVariant, 0);
+    lua_pushinteger(lua, (int)method);
 
-    int error = lua_pcall(lua, 4, 1, 0);
+    int error = lua_pcall(lua, 5, 1, 0);
     const QString &result = lua_tostring(lua, -1);
     lua_pop(lua, 1);
     if (error) {
         room->output(result);
-        return TrustAI::askForCard(pattern, prompt, data);
+        return TrustAI::askForCard(pattern, prompt, data, method);
     }
 
     if (result.isEmpty())
-        return TrustAI::askForCard(pattern, prompt, data);
+        return TrustAI::askForCard(pattern, prompt, data, method);
 	room->setTag("AiResult",result);
     return Card::Parse(result);
 }

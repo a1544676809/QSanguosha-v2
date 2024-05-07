@@ -582,7 +582,7 @@ void Dashboard::_createExtraButtons()
     m_btnShefu = new QSanButton("handcard", "shefu", this);
     m_btnRenPile = new QSanButton("handcard", "ren_pile", this);
     // @todo: auto hide.
-    qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height = -m_btnReverseSelection->boundingRect().height();
+    qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height=-m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);
     pos += m_btnReverseSelection->boundingRect().right();
     m_btnSortHandcard->setPos(pos, height);

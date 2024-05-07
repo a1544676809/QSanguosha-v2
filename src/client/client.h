@@ -256,7 +256,7 @@ private:
     bool m_isDisconnected;
     QHash<QSanProtocol::CommandType, Callback> m_interactions;
     QHash<QSanProtocol::CommandType, Callback> m_callbacks;
-    QList<const ClientPlayer *> players;
+    QList<const ClientPlayer *> m_players;
     int player_count;
     QStringList ban_packages;
     Recorder *recorder;

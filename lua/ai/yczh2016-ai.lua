@@ -945,7 +945,7 @@ sgs.ai_skill_cardask["@taoluan-give"] = function(self,data,pattern,prompt)
 	return "."
 end
 
---十周年滔乱
+-[新服]滔乱
 addAiSkills("tenyeartaoluan").getTurnUseCard = function(self)
     local cards = self:addHandPile("he")
     self:sortByKeepValue(cards) -- 按保留值排序

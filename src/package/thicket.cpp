@@ -180,8 +180,8 @@ public:
             if (use.card->isKindOf("SavageAssault")) {
 				foreach (ServerPlayer *menghuo, room->findPlayersBySkillName(objectName())) {
 					if (menghuo != use.from) {
-						int index = 1;
-						if (menghuo->isJieGeneral()) index = qrand() % 2 + 2;
+						int index = qrand()%2+1;
+						if (menghuo->isJieGeneral()) index += 2;
 						room->sendCompulsoryTriggerLog(menghuo, this, index);
 						use.card->setFlags("HuoshouDamage_" + menghuo->objectName());
 					}
@@ -190,7 +190,9 @@ public:
         } else if (triggerEvent == CardEffected) {
 			CardEffectStruct effect = data.value<CardEffectStruct>();
 			if (effect.card->isKindOf("SavageAssault")&&effect.to->hasSkill(this)) {
-				room->sendCompulsoryTriggerLog(effect.to, this);
+				int index = qrand()%2+1;
+				if (effect.to->isJieGeneral()) index += 2;
+				room->sendCompulsoryTriggerLog(effect.to, this, index);
 				effect.nullified = true;
 	
 				data = QVariant::fromValue(effect);

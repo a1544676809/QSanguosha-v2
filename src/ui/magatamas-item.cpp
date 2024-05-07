@@ -118,7 +118,7 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
     if (newHp >= m_hp) return;
 
     int width = m_imageArea.width();
-    int height = m_imageArea.height();
+    int height=m_imageArea.height();
     int xStep, yStep;
     if (this->m_orientation == Qt::Horizontal) {
         xStep = width;

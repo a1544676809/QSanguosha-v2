@@ -262,8 +262,8 @@ public:
     void broadcastSkillInvoke(const QString &skillName, bool isMale, int type);
     void broadcastSkillInvoke(const Skill *skill, int type = -1, ServerPlayer *player = NULL);
     void doLightbox(const QString &lightboxName, int duration = 2000, int pixelSize = 0);
-    void doSuperLightbox(const QString &heroName, const QString &skillName);
-    void doSuperLightbox(ServerPlayer *player, const QString &skillName);
+    void doSuperLightbox(const QString &heroName, const QString &skillName, bool delay = true);
+    void doSuperLightbox(ServerPlayer *player, const QString &skillName, bool delay = true);
     void doAnimate(QSanProtocol::AnimateType type, const QString &arg1 = QString(), const QString &arg2 = QString(),
         QList<ServerPlayer *> players = QList<ServerPlayer *>());
 

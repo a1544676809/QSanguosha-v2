@@ -582,7 +582,7 @@ class MobileLuanji : public TriggerSkill
 public:
     MobileLuanji() : TriggerSkill("mobileluanji")
     {
-        events << PreCardUsed << EventPhaseChanging << CardResponded << CardFinished << PreDamageDone;
+        events << PreCardUsed << EventPhaseChanging << CardResponded << CardFinished << DamageDone;
         view_as_skill = new MobileLuanjiVS;
     }
 
@@ -629,7 +629,7 @@ public:
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 player->drawCards(use.to.length(), objectName());
             }
-        } else if (event == PreDamageDone) {
+        } else if (event == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("ArcheryAttack") || !damage.from || !damage.by_user) return false;
             room->setCardFlag(damage.card, "mobileluanji_damage");
@@ -1997,7 +1997,7 @@ class MobileJiushi : public TriggerSkill
 public:
     MobileJiushi() : TriggerSkill("mobilejiushi")
     {
-        events << PreCardUsed << PreDamageDone << Damaged << TurnedOver;
+        events << PreCardUsed << DamageDone << Damaged << TurnedOver;
         view_as_skill = new MobileJiushiVS;
     }
 
@@ -2040,9 +2040,8 @@ public:
                 if (player->property("mobilejiushi_levelup").toBool()) return false;
                 getTrick(player);
             }
-        } else if (triggerEvent == PreDamageDone) {
+        } else if (triggerEvent == DamageDone)
             player->tag["MobilePredamagedFace"] = !player->faceUp();
-        }
         return false;
     }
 };
@@ -2233,7 +2232,7 @@ class MobileLihuo : public TriggerSkill
 public:
     MobileLihuo() : TriggerSkill("mobilelihuo")
     {
-        events << ChangeSlash << DamageCaused << PreDamageDone << CardFinished;
+        events << ChangeSlash << DamageCaused << DamageDone << CardFinished;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2279,7 +2278,7 @@ public:
             if (!damage.card || damage.card->getSkillName() != objectName() || !damage.card->hasFlag("mobilelihuo")) return false;
             ++damage.damage;
             data = QVariant::fromValue(damage);
-        } else if (event == PreDamageDone) {
+        } else if (event == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || damage.card->getSkillName() != objectName()) return false;
             if (damage.from->isDead() || !damage.from->hasSkill(this)) return false;

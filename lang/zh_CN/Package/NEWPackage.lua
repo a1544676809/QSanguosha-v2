@@ -18,7 +18,7 @@ return {
 	["newyongdi"] = "拥嫡",
 	[":newyongdi"] = "限定技，回合开始时，你可令一名其他男性角色增加1点体力上限并回复1点体力，然后若其武将牌上有主公技，则获得主公技。",
 	
-	["new_newspjiaxu"] = "新sp贾诩-第二版",
+	["new_newspjiaxu"] = "新sp贾诩[二版]",
 	["#new_newspjiaxu"] = "算无遗策",
 	["&new_newspjiaxu"] = "贾诩",
 	["newzhenlve"] = "缜略",

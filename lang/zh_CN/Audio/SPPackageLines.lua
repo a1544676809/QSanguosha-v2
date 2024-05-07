@@ -72,7 +72,7 @@ return {
 	["$oltianxiang3"] = "哼！我才不怕你呢！",
 	["$oltianxiang4"] = "替我挡着吧！",
 
-	--大乔＆小乔-十周年
+	--大乔＆小乔[新服]
 	["$tenyearxingwu1"] = "哼，不要小瞧女孩子哦！", -- 放置牌
 	["$tenyearxingwu2"] = "姐妹齐心，其利断金！", -- 造成伤害
 
@@ -324,7 +324,7 @@ return {
 	--OL关索
 	["$olzhengnan"] = "末将愿承父志，随丞相出征。",
 	
-	--关索-十周年
+	--关索[新服]
 	["$tenyearzhengnan"] = "末将愿承父志，随丞相出征。",
 	
 	--赵襄
@@ -346,7 +346,7 @@ return {
 	["$mobilefuhan1"] = "承先父之志，扶汉兴刘。",
 	["$mobilefuhan2"] = "天将降大任于我！",
 	
-	--赵襄-十周年
+	--赵襄[新服]
 	["$tenyearfanghun1"] = "万花凋落尽，一梅独傲霜。",
 	["$tenyearfanghun2"] = "暗香疏影处，凌风踏雪来。",
 	["$tenyearfuhan1"] = "承先父之志，扶汉兴刘。",
@@ -369,13 +369,13 @@ return {
 	["$mobolezhennan1"] = "镇守南中，夫君无忧",
 	["$mobolezhennan2"] = "与君携手，定平蛮夷",
 	
-	--鲍三娘-十周年
+	--鲍三娘[新服]
 	["$tenyearxushen1"] = "救命之恩，涌泉相报",
 	["$tenyearxushen2"] = "解我危难，报君华彩",
 	["$tenyearzhennan1"] = "镇守南中，夫君无忧",
 	["$tenyearzhennan2"] = "与君携手，定平蛮夷",
 	
-	--鲍三娘-十周年第二版
+	--鲍三娘[新服]第二版
 	["$secondwuniang1"] = "虽为女子身，不输男儿郎",
 	["$secondwuniang2"] = "剑舞轻盈，沙场克敌",
 	["$secondxushen1"] = "救命之恩，涌泉相报",
@@ -423,7 +423,7 @@ return {
 	["$dianhua2"] = "得此点化，必得大道。",
 	["~zhangqiying"] = "米碎面散，我心欲绝。",
 	
-	--张琪瑛-十周年
+	--张琪瑛[新服]
 	["$tenyearzhenyi1"] = "不疾不徐，自爱自重。",
 	["$tenyearzhenyi2"] = "紫薇星辰，斗数之仪。",
 	
@@ -473,7 +473,7 @@ return {
 	["$jici2"] = "你……诸葛村夫，你敢……",
 	["~wanglang"] = "你、你……啊……",
 	
-	--王朗-十周年
+	--王朗[新服]
 	["$tenyeargushe1"] = "公既知天命，识时务，为何要兴无名之师？犯我疆界？",
 	["$tenyeargushe2"] = "你若倒戈卸甲，以礼来降，仍不失封侯之位，国安民乐，岂不美哉？",
 	["$tenyearjici1"] = "谅尔等腐草之荧光，如何比得上天空之皓月~",
@@ -511,7 +511,7 @@ return {
 	["$xunxun4"] = "船也不是一天就能造出来。",
 	["~tangzi"] = "偷工减料，要不得呀！",
 	
-	--唐咨-十周年
+	--唐咨[新服]
 	["$tenyearxingzhao1"] = "拿些上好的木料来。",
 	["$tenyearxingzhao2"] = "精挑细选，方能成百年之计。",
 	
@@ -567,7 +567,7 @@ return {
 	["$mingjie2"] = "王道文明，何忧不平？",
 	["~guanlu"] = "怀我好音，心非草木。",
 	
-	--管辂-十周年
+	--管辂[新服]
 	["$tenyeartuiyan1"] = "鸟语略知，万物略懂。",
 	["$tenyeartuiyan2"] = "玄妙之殊巧，推微而知晓。",
 	["$tenyearmingjie1"] = "戒律循规，不可妄贪。",
@@ -593,7 +593,7 @@ return {
 	["$shanzhuan2"] = "我言既出，谁敢不从？",
 	["~caoshuang"] = "悔不该降了司马懿……",
 	
-	--曹爽-第二版
+	--曹爽[二版]
 	["$secondtuogu1"] = "君托以六尺之孤，爽当寄百里之命。",
 	["$secondtuogu2"] = "先帝以大事托我，任重而道远。",
 	
@@ -656,7 +656,7 @@ return {
     ["$wuyuan2"] = "云长，一定要平安归来呀。",
 	["~hujinding"] = "云长，重逢不久，又要相别吗...",
 	
-	--胡金定-十周年
+	--胡金定[新服]
 	["$tenyeardeshi1"] = "你我素无仇怨，何故欺之太急",
     ["$tenyeardeshi2"] = "恃强凌弱，非大丈夫之所为",
 	["$tenyearwuyuan1"] = "生为关氏之妇，虽死亦不悔",
@@ -683,7 +683,7 @@ return {
     ["$xili2"] = "有我在，将军此战必能一举拿下！",
 	["~huaman"] = "南蛮之地的花...还在开吗...",
 	
-	--花鬘-第二版
+	--花鬘[二版]
 	["$secondmansi1"] = "承父母庇护，得此福气。",
     ["$secondmansi2"] = "多谢父母怜爱。",
 	["$secondsouying1"] = "幽薮影单，只身勇斗！",
@@ -712,7 +712,7 @@ return {
 	["$zhiyi2"] = "统摄不懈，只为破敌！",
 	["~sp_zhangyi"] = "惟愿百姓不受此乱所害……",
 	
-	--张翼-第二版
+	--张翼[二版]
 	["$secondzhiyi1"] = "岂可擅退而误国家之功！",
 	["$secondzhiyi2"] = "统摄不懈，只为破敌！",
 	["~second_sp_zhangyi"] = "惟愿百姓不受此乱所害……",
@@ -747,7 +747,7 @@ return {
 	["$kuanshi2"] = "罚酒三杯，下不为例。",
 	["~kanze"] = "我早已做好了牺牲的准备",
 	
-	--阚泽-十周年
+	--阚泽[新服]
 	["$xiashu3"] = "良禽择木而栖，将军应该懂的",
 	["$xiashu4"] = "事成之后，望将军不吝赏赐",
 	["$tenyearkuanshi1"] = "看在老臣的薄面上，这次请放过他",
@@ -844,7 +844,7 @@ return {
 	["$lianzhu2"] = "你们都是一条绳上的蚂蚱~",
 	["~dongbai"] = "放肆！我要让爷爷，赐你们死罪！",
 	
-	--董白-十周年
+	--董白[新服]
 	["$tenyearlianzhu1"] = "若有不臣之心，定当株连九族！",
 	["$tenyearlianzhu2"] = "你们都是一条绳上的蚂蚱~",
 	
@@ -910,7 +910,7 @@ return {
 	["$hanyong2"] = "藤甲军从无对手，不服来战！",
 	["~wutugu"] = "撤……快撤！",
 	
-	--兀突骨-十周年
+	--兀突骨[新服]
 	["$ranshang1"] = "战火燃尽英雄胆！",
 	["$ranshang2"] = "尔等竟如此歹毒！",
 	["$hanyong1"] = "犯我者，杀！",
@@ -953,7 +953,7 @@ return {
 	["$xiying2"] = "此番入宫不能成，我军恐难以再战。",
 	["~gaolan"] = "郭图小辈之计，误军啊……",
 	
-	--高览-第二版
+	--高览[二版]
 	["$secondxiying1"] = "速袭曹营，以解乌巢之难。",
 	["$secondxiying2"] = "此番入宫不能成，我军恐难以再战。",
 	
@@ -978,7 +978,7 @@ return {
 	["$moushi2"] = "吾即辅佐袁公，定不会使其覆巢。",
 	["~xunchen"] = "我欲赴死，断不做背主之事。",
 	
-	--荀谌-十周年
+	--荀谌[新服]
 	["$tenyearfenglve1"] = "当今敢称贤者，唯袁氏本初一人",
 	["$tenyearfenglve2"] = "冀州宝地，本当贤者居之",
 	["$anyong1"] = "殿上太守且相看，殿下几人还拥韩？",
@@ -1087,7 +1087,7 @@ return {
 	["$xingsheque2"] = "纵有劲甲良盾，也难挡我神射之威！",
 	["~xingganning"] = "铜铃声……怕是听不到了……",
 	
-	--星甘宁-第二版
+	--星甘宁[二版]
 	["$secondxingjinfan1"] = "扬锦帆，劫四方，快意逍遥！",
 	["$secondxingjinfan2"] = "铃声所至之处，再无安宁！",
 	
@@ -1098,7 +1098,7 @@ return {
 	["$limu2"] = "废史立牧，可得一方安定。",
 	["~liuyan"] = "背疮难治，失子难继！",
 	
-	--留赞-十周年
+	--留赞[新服]
 	["$tenyearfenyin1"] = "斗志高歌，士气昂扬！",
 	["$tenyearfenyin2"] = "抗音而歌，左右应之。",
 	["$liji1"] = "破敌搴旗，未尝负败。",
@@ -1115,7 +1115,7 @@ return {
 	["$newshichou2"] = "休想跑！",
 	["~new_spmachao"] = "西凉……回不去了……",
 	
-	--新sp马超-十周年
+	--新sp马超[新服]
 	["$tenyearnewshichou1"] = "灭族之恨，不共戴天！",
 	["$tenyearnewshichou2"] = "休想跑！",
 	["~tenyear_new_spmachao"] = "西凉……回不去了……",
@@ -1128,7 +1128,7 @@ return {
 	["$yongdi2"] = "嫡庶有别，尊卑有序。",
 	["~new_sp_jiaxu"] = "立嫡之事，真是取祸之道！",
 	
-	--新sp贾诩-第二版
+	--新sp贾诩[二版]
 	["cv:second_new_sp_jiaxu"] = "官方",
 	["$newyongdi1"] = "臣，愿为世子，肝脑涂地。",
 	["$newyongdi2"] = "嫡庶有别，尊卑有序。",
@@ -1200,12 +1200,12 @@ return {
 	["$chengzhao2"] = "此诏字字诛心，岂能不斩曹贼！",
 	["~dongcheng"] = "九泉之下，我等着你曹贼到来！",
 	
-	--董承-十周年
+	--董承[新服]
 	["$xuezhao1"] = "奉旨行事，莫敢不从",
 	["$xuezhao2"] = "衣带密诏，当诛曹公",
 	["~tenyear_dongcheng"] = "是谁走漏了风声",
 	
-	--董承-十周年第二版
+	--董承[新服]第二版
 	["$secondxuezhao1"] = "奉旨行事，莫敢不从",
 	["$secondxuezhao2"] = "衣带密诏，当诛曹公",
 	["~second_tenyear_dongcheng"] = "是谁走漏了风声",
@@ -1216,7 +1216,7 @@ return {
 	["$newyingbing1"] = "朱雀玄武，侍卫我真！",
 	["$newyingbing2"] = "所呼立至，所召立前！",
 	
-	--张宝-十周年
+	--张宝[新服]
 	["$tenyearzhoufu1"] = "违吾咒者，倾死灭亡！",
 	["$tenyearzhoufu2"] = "咒保符命，速显威灵！",
 	["$tenyearyingbing1"] = "朱雀玄武，侍卫我真！",
@@ -1252,7 +1252,7 @@ return {
 	["$quanfeng2"] = "景怀之号，方配得上前人之德。",
 	["~yanghuiyu"] = "桃符，一定要平安啊……",
 
-	--羊徽瑜-第二版
+	--羊徽瑜[二版]
 	["$secondhongyi1"] = "克明礼教，约束不端之行。",
 	["$secondhongyi2"] = "训成弘操，以扬正明之德。",
 	["$secondquanfeng1"] = "媛容德懿，应追谥之。",
@@ -1279,7 +1279,7 @@ return {
 	["$fengji2"] = "筹划水利农务，只为徐州百姓。",
 	["~chendeng"] = "诸卿何患无令君乎……",
 	
-	--陈登-十周年
+	--陈登[新服]
 	["$wangzu1"] = "名门望族，显贵荣达",
 	["$wangzu2"] = "能人辈出，仕宦显达",
 	["$yingrui1"] = "道之以德，齐之以礼",
@@ -1293,13 +1293,13 @@ return {
 	["$olfengji2"] = "",
 	["~ol_chendeng"] = "",
 	
-	--孙鲁育-十周年
+	--孙鲁育[新服]
 	["$tenyearmeibu1"] = "若要动手，就请先杀我吧！" ,
 	["$tenyearmeibu2"] = "萧墙之乱，宫闱之衅，实为吴国之祸啊！" ,
 	["$tenyearmumu1"] = "只求相夫教子，不求参政议事。" ,
 	["$tenyearmumu2"] = "立储乃国家大事，我们姐妹不便参与。" ,
 	
-	--孙鲁育-十周年第二版
+	--孙鲁育[新服]第二版
 	["$secondtenyearmeibu1"] = "若要动手，就请先杀我吧！" ,
 	["$secondtenyearmeibu2"] = "萧墙之乱，宫闱之衅，实为吴国之祸啊！" ,
 	["$secondtenyearmumu1"] = "只求相夫教子，不求参政议事。" ,
@@ -1314,7 +1314,7 @@ return {
 	["$zhihu2"] = "",
 	["~liuhong"] = "权力的滋味，让人沉沦",
 	
-	--刘宏-第二版
+	--刘宏[二版]
 	["$secondyujue1"] = "国库空虚，鬻爵可解",
 	["$secondyujue2"] = "卖官鬻爵，酣歌畅饮",
 	["$secondzhihu1"] = "",
@@ -1334,11 +1334,11 @@ return {
 	["$kuimang2"] = "黄巾作乱，奉旨平叛",
 	["~zhujun"] = "乞降不受，愿一战。",
 	
-	--麹义-十周年
+	--麹义[新服]
 	["$tenyearfuqi1"] = "白马？哼！定叫他有来无回！",
 	["$tenyearfuqi2"] = "既来之，休走之！",
 	
-	--丁原-十周年
+	--丁原[新服]
 	["$cixiao1"] = "吾儿奉先，天下无敌！",
 	["$cixiao2"] = "父慈子孝，义理为先",
 	["$xianshuai1"] = "九州齐喑，首义瞩吾！",
@@ -1377,7 +1377,7 @@ return {
 	["$daoji2"] = "以汝之矛，攻汝之盾。",
 	["~hucheer"] = "未料一失手，便被敌囚住……",
 	
-	--胡车儿-十周年
+	--胡车儿[新服]
 	["$tenyeardaoji1"] = "典韦勇猛，盗戟可除",
 	["$tenyeardaoji2"] = "你的，就是我的",
 	["$fuzhong1"] = "身负重任，绝无懈怠",
@@ -1399,7 +1399,7 @@ return {
 	["$shoufu2"] = "得授符法，驱鬼灭害",
 	["~zhangling"] = "远离尘世，脱俗成仙",
 	
-	--陈琳-十周年
+	--陈琳[新服]
 	["$tenyearsongci1"] = "将军德才兼备，大汉之栋梁也！",  -- 摸牌
 	["$tenyearsongci2"] = "汝窃国奸贼，人人得而诛之！",  -- 弃牌
 	
@@ -1410,7 +1410,7 @@ return {
 	["$luanfeng2"] = "青鸾归羽，雏凤还巢",
 	["~wolongfengchu"] = "铁链……东风……也难困这魏军",
 	
-	--朱灵-第二版
+	--朱灵[二版]
 	["$secondzhanyi1"] = "以战养战，视敌而战。",
 	["$secondzhanyi2"] = "战，可以破敌；意，可以守御。",
 	
@@ -1443,7 +1443,7 @@ return {
 	["$jiaoying2"] = "醮影倩丽，何人爱怜",
 	["~fanyufeng"] = "醮妇再遇良人难",
 	
-	--樊玉凤-第二版
+	--樊玉凤[二版]
 	["$secondbazhan1"] = "此酒，当配将军",
 	["$secondbazhan2"] = "这杯酒，敬于将军",
 	["$secondjiaoying1"] = "独酌清醮，霓裳自舞",
@@ -1463,7 +1463,7 @@ return {
 	["$yizhengc2"] = "择善者，翊赞季兴",
 	["~caosong"] = "孟德，勿忘汝父之仇！",
 	
-	--陶谦-十周年
+	--陶谦[新服]
 	["$zhaohuo3"] = "覆巢之下，安有完卵",
 	["$zhaohuo4"] = "四战之地，兵连祸结",
 	["$tenyearyixiang1"] = "阿瞒，你可攻得下这徐州城？",
@@ -1472,7 +1472,7 @@ return {
 	["$tenyearyirang2"] = "徐州之主，舍君其谁？",
 	["~tenyear_taoqian"] = "原知万事空，谁解托州意？",
 	
-	--陶谦-十周年第二版
+	--陶谦[新服]第二版
 	["$secondtenyearyirang1"] = "百万黎庶，尽嘱明公",
 	["$secondtenyearyirang2"] = "徐州之主，舍君其谁？",
 	["~second_tenyear_taoqian"] = "原知万事空，谁解托州意？",
@@ -1503,7 +1503,7 @@ return {
 	["$choulve2"] = "破袁之策，吾已有计",
 	["~liuye"] = "唉，于上不得佐君主，于下不得亲同僚，吾愧为佐世人臣……",
 	
-	--刘晔-第二版
+	--刘晔[二版]
 	["$secondpolu1"] = "设此发石车，可破袁军高橹",
 	["$secondpolu2"] = "霹雳之声，震丧敌胆",
 	
@@ -1514,7 +1514,7 @@ return {
 	["$jinzhi2"] = "坐而织锦，立则为仪",
 	["~panshu"] = "本为织女，幸蒙帝垂怜",
 	
-	--潘淑-第二版
+	--潘淑[二版]
 	["$secondjinzhi1"] = "织锦为旗，以扬威仪",
 	["$secondjinzhi2"] = "坐而织锦，立则为仪",
 	
@@ -1539,14 +1539,14 @@ return {
 	["$zhangu2"] = "雄狮搏兔，何须援乎？",
 	["~zhangmiao"] = "独木终难支矣",
 	
-	--张邈-第二版
+	--张邈[二版]
 	["$secondmouni1"] = "反制于人，不以鄙乎",
 	["$secondmouni2"] = "与诸君终为敌，吾欲先手",
 	
 	--王允
 	["~wangyun"] = "努力谢关东诸公，勤以国家为念",
 	
-	--王允-十周年
+	--王允[新服]
 	["$tenyearlianji1"] = "两计扣用，以催强势",
 	["$tenyearlianji2"] = "容老夫细细思量",
 	["$tenyearmoucheng1"] = "董贼伏诛，天下太平！",
@@ -1560,7 +1560,7 @@ return {
 	["$olmoucheng1"] = "董贼伏诛，天下太平！",
 	["$olmoucheng2"] = "叫天不应，叫地不灵，今天就是你的死期",
 	
-	--OL王允-第二版
+	--OL王允[二版]
 	["$secondolmoucheng1"] = "董贼伏诛，天下太平！",
 	["$secondolmoucheng2"] = "叫天不应，叫地不灵，今天就是你的死期",
 	
@@ -1587,7 +1587,7 @@ return {
 	["$yashi2"] = "鸿儒雅士，闻见多矣",
 	["~huangchengyan"] = "皆为虚妄……",
 	
-	--黄承彦-十周年
+	--黄承彦[新服]
 	["$tenyearjiezhen1"] = "八阵无破，唯解死而向生",
 	["$tenyearjiezhen2"] = "此阵，可由景门入、生门出",
 	["$tenyearzecai1"] = "诸葛良才，可为我佳婿",
@@ -1610,7 +1610,7 @@ return {
 	["$spliewei2"] = "还有点用，暂且饶你一命",
 	["~sp_niujin"] = "这酒……有毒……",
 	
-	--sp牛金-第二版
+	--sp牛金[二版]
 	["$secondspcuorui1"] = "摧折锐气，未战先衰",
 	["$secondspcuorui2"] = "挫其锐气，折其旌旗",
 	["$secondspliewei1"] = "都给我交出来",
@@ -1667,7 +1667,7 @@ return {
 	["$liehou2"] = "丞相有令，尔敢不从？",
 	["~lvkuanglvxiang"] = "此处可是新野？",
 	
-	--吕旷＆吕翔-十周年
+	--吕旷＆吕翔[新服]
 	["$tenyearshuhe1"] = "齐心共举，万事俱成",
 	["$tenyearshuhe2"] = "手足协力，天下可往",
 	["$tenyearliehou1"] = "论功行赏，加官进侯",
@@ -1679,18 +1679,18 @@ return {
 	["$langmie2"] = "贪狼强力，寡义而趋利",
 	["~duanwei"] = "狼伴其侧，终不胜防",
 	
-	--段煨-第二版
+	--段煨[二版]
 	["$secondlangmie1"] = "群狼四起，灭其一威众",
 	["$secondlangmie2"] = "贪狼强力，寡义而趋利",
 	
-	--邹氏-十周年
+	--邹氏[新服]
 	["$tenyearhuoshui1"] = "呵呵，走不动了吗？",
 	["$tenyearhuoshui2"] = "别走了，再玩一会儿嘛~",
 	["$tenyearqingcheng1"] = "我和你们真是投缘呐",
 	["$tenyearqingcheng2"] = "哼，眼睛都直了呀",
 	["~tenyear_zoushi"] = "年老色衰了吗？",
 	
-	--诸葛果-十周年
+	--诸葛果[新服]
 	["$tenyearyuhua1"] = "凤羽飞烟，乘化仙尘",
 	["$tenyearyuhua2"] = "此乃仙人之物，不可轻弃",
 	["$tenyearqirang1"] = "仙甲既来，岂无仙术乎",
@@ -1703,7 +1703,7 @@ return {
 	["$suirenq2"] = "我的财富，收好",
 	["~qiuliju"] = "乌丸危矣",
 	
-	--丘力居-第二版
+	--丘力居[二版]
 	["$secondkoulve1"] = "兵强马壮，时出寇略",
 	["$secondkoulve2"] = "饥则寇略，饱则弃馀",
 	
@@ -1719,7 +1719,7 @@ return {
 	["$tongyuan2"] = "袍泽有难，岂有坐视之理？",
 	["~zhanghu"] = "虎父威犹在，犬子叹奈何",
 	
-	--张虎-第二版
+	--张虎[二版]
 	["$secondcuijian1"] = "所当皆披靡，破坚若无人",
 	["$secondcuijian2"] = "一枪定顽敌，一骑破坚城",
 	["$secondtongyuan1"] = "乐将军何在？随我共援上方谷",
@@ -1735,7 +1735,7 @@ return {
 	["$congjian3"] = "察言纳谏，安身立命之道",
 	["~sp_tongyuan"] = "一门三杰，无憾矣",
 	
-	--童渊-第二版
+	--童渊[二版]
 	["$secondchaofeng1"] = "鸾凤归巢，百鸟齐鸣",
 	["$secondchaofeng2"] = "鸾凤之响，所闻皆朝",
 	["$secondchuanshu1"] = "此术不传子，独传于贤",
@@ -1844,7 +1844,7 @@ return {
 	["$yaopei2"] = "赠君摇佩，佑君安好",
 	["~wangtao"] = "落花有意，何人来摘",
 	
-	--庞德公-十周年
+	--庞德公[新服]
 	["$heqia1"] = "和洽不基，贵贱无司",
 	["$heqia2"] = "教化大行，天下和洽",
 	["$yinyi1"] = "采山饮河，所以养性",
@@ -1870,7 +1870,7 @@ return {
 	["$jixianzl2"] = "勿以我为念，攻城",
 	["~ol_zhuling"] = "母亲……弟弟……我来了……",
 	
-	--朱灵-十周年
+	--朱灵[新服]
 	["$tenyearzhanyi1"] = "此命不已，此战不休",
 	["$tenyearzhanyi2"] = "以役兴国，战意磅礴",
 	["~tenyear_zhuling"] = "吾错付曹公",
@@ -1905,7 +1905,7 @@ return {
 	["$xiongmang2"] = "莽行沙场，乱世称雄",
 	["~haomeng"] = "曹性，汝欲反我不成",
 	
-	--邓芝-十周年
+	--邓芝[新服]
 	["$jianliang1"] = "岂曰少衣食，与君共袍泽",
 	["$jianliang2"] = "义士同心力，粮秣应期来",
 	["$weimeng1"] = "此礼献于友邦，共赴兴汉大业",
@@ -2093,7 +2093,7 @@ return {
 	["$shawu2"] = "",
 	["~laiyinger"] = "谷底幽兰艳，芳魂永留香",
 	
-	--高览-十周年
+	--高览[新服]
 	["$tenyearxizhen1"] = "今我为刀俎，尔等皆为鱼肉",
 	["$tenyearxizhen2"] = "先发可制人，后发制于人",
 	["~tenyear_gaolan"] = "郭公则害我！",
@@ -2110,7 +2110,7 @@ return {
 	["$tongxie2"] = "唯同心协力，方可破敌",
 	["~zhaoyanw"] = "援军不至，樊城之围难解",
 	
-	--赵俨-十周年
+	--赵俨[新服]
 	["$tenyearfuning1"] = "为国效力，不可逞一时之气",
 	["$tenyearfuning2"] = "诸将和睦，方为国家之幸",
 	["$tenyearbingji1"] = "权其轻重，而后施令",
@@ -2124,14 +2124,14 @@ return {
 	["$weilie2"] = "贞烈过男子，何处弱须眉？",
 	["~xiahoulingnv"] = "心存死志，绝不肯从",
 	
-	--黄祖-十周年
+	--黄祖[新服]
 	["$tenyearjinggong1"] = "区臂发弓，亲射猛虎",
 	["$tenyearjinggong2"] = "幼习弓弩，正为此时",
 	["$tenyearxiaojun1"] = "骁锐敢斗，威震江夏",
 	["$tenyearxiaojun2"] = "得隽为雄，气贯大江",
 	["~tenyear_huangzu"] = "周瑜小儿，竟破了我的埋伏？",
 	
-	--羊祜-十周年
+	--羊祜[新服]
 	["$tenyeardeshao1"] = "名德远播，朝野俱瞻",
 	["$tenyeardeshao2"] = "增修德信，以诚服人",
 	["$tenyearmingfa1"] = "煌煌大势，无须诈取",
@@ -2166,7 +2166,7 @@ return {
 	["$dunxi2"] = "且吃我一锤",
 	["~bianxi"] = "以力破巧，难挡其锋",
 	
-	--孙茹-十周年
+	--孙茹[新服]
 	["$tenyearxiecui1"] = "东隅既得，亦收桑榆",
 	["$tenyearxiecui2"] = "江东多娇，锦花相簇",
 	["$tenyearyouxu1"] = "积富之家，当恤众急",
@@ -2259,7 +2259,7 @@ return {
 	["$ligong2"] = "",
 	["~quanhuijie"] = "",
 	
-	--黄权-十周年
+	--黄权[新服]
 	["$tenyearquanjian1"] = "陛下宜后镇，臣请为先锋",
 	["$tenyearquanjian2"] = "吴人悍战，陛下万不可涉险",
 	["$tenyeartujue1"] = "归蜀无路，孤臣泪尽江北",
@@ -2292,7 +2292,7 @@ return {
 	["$fudao2"] = "",
 	["~dingshangwan"] = "",
 	
-	--刘晔-十周年
+	--刘晔[新服]
 	["$tenyearpoyuan1"] = "砲石飞空，坚垣难存",
 	["$tenyearpoyuan2"] = "声若霹雳，人马俱摧",
 	["$tenyearhuace1"] = "筹画所料，无有不中",
@@ -2372,7 +2372,7 @@ return {
 	["$xiaosi2"] = "",
 	["~ol_furong"] = "",
 	
-	--赵统＆赵广-十周年
+	--赵统＆赵广[新服]
 	["$tenyearqingren1"] = "此身忠义，可鉴天涯明月",
 	["$tenyearqingren2"] = "青釭并龙胆，试刃三千里",
 	
@@ -2433,7 +2433,7 @@ return {
 	["$juying2"] = "",
 	["~liupi"] = "",
 	
-	--杨彪-十周年
+	--杨彪[新服]
 	["$tenyearzhaohan1"] = "",
 	["$tenyearzhaohan2"] = "",
 	["$tenyearjinjie1"] = "",
@@ -2458,14 +2458,14 @@ return {
 	["$tenyearyuguan2"] = "",
 	["~furongfuqian"] = "",
 	
-	--霍峻-十周年
+	--霍峻[新服]
 	["$tenyeargue1"] = "",
 	["$tenyeargue2"] = "",
 	["$tenyearsigong1"] = "",
 	["$tenyearsigong2"] = "",
 	["~tenyear_huojun"] = "",
 	
-	--滕芳兰-十周年
+	--滕芳兰[新服]
 	["$tenyearluochong1"] = "",
 	["$tenyearluochong2"] = "",
 	["$tenyearaichen1"] = "",
@@ -2483,7 +2483,7 @@ return {
 	["$jinchuanwu2"] = "",
 	["~jin_zhanghua"] = "",
 	
-	--芮姬-十周年
+	--芮姬[新服]
 	["$tenyearwangyuan1"] = "",
 	["$tenyearwangyuan2"] = "",
 	["$tenyearliying1"] = "",
@@ -2583,7 +2583,7 @@ return {
 	["$qianzheng2"] = "",
 	["~xianglang"] = "",
 	
-	--sp关羽-十周年
+	--sp关羽[新服]
 	["$tenyeardanqi1"] = "",
 	["$tenyeardanqi2"] = "",
 	["$tenyearnuchen1"] = "",

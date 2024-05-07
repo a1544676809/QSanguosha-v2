@@ -85,7 +85,7 @@ void BubbleChatBox::setText(const QString &text)
 
     QRectF oldRect = rect;
 
-    int height = fontMetrics.lineSpacing() + fontMetrics.xHeight();
+    int height=fontMetrics.lineSpacing() + fontMetrics.xHeight();
     rect.setSize(QSize(boxWidth + BoxRightFrameWidth, height * lineCount + BoxFrameHeight));
 
     chatLabel->setPos(QPointF(BoxLeftFrameWidth, rect.center().y() - (height * lineCount)

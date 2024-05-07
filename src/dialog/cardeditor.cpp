@@ -398,7 +398,7 @@ void SkillBox::insertSuit(int index)
     QString suit_path = QString("image/system/suit/%1.png").arg(suit_name);
     int size = skill_description->font().pointSize() + 1;
 
-    // QString code = QString("<img src='%1' width='%2' height='%2'>").arg(suit_path).arg(size);
+    // QString code = QString("<img src='%1' width='%2'  height='%2'>").arg(suit_path).arg(size);
     // skill_description->textCursor().insertHtml(code);
 
     QImage image(suit_path);
@@ -1113,7 +1113,7 @@ QWidget *CardEditor::createLeft()
     layout->addLayout(createGeneralLayout());
     layout->addWidget(createSkillBox());
     layout->addStretch();
-    layout->addWidget(new QLabel(tr("Thanks to BeiwanLufen <img width='50' height='50' src='diy/lufen.jpg' />")));
+    layout->addWidget(new QLabel(tr("Thanks to BeiwanLufen <img width='50'  height='50' src='diy/lufen.jpg' />")));
 
     QWidget *widget = new QWidget;
     widget->setLayout(layout);

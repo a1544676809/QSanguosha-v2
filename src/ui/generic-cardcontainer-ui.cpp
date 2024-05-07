@@ -712,7 +712,7 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
         _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(tc->objectName()));
         trick->setHomeOpacity(0.0);
         trick->setHomePos(start.center());
-        QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height = 12/><b>%3]</b> ")
+        QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height=12/><b>%3]</b> ")
             .arg(Sanguosha->translate(ec->objectName())).arg(ec->getSuitString()).arg(ec->getNumberString());
 		toolTip.append(tc->getDescription());
         item->setToolTip(toolTip);

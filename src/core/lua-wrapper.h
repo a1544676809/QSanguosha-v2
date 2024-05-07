@@ -45,12 +45,12 @@ public:
 
     QDialog *getDialog() const;
 
-    virtual Frequency getFrequency(const Player *target) const;
-    virtual int getPriority(TriggerEvent triggerEvent) const;
+    Frequency getFrequency(const Player *target) const;
+    int getPriority(TriggerEvent triggerEvent) const;
 
-    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
-    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-    virtual bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;
+    bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
+    bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;
 
     LuaFunction on_trigger;
     LuaFunction can_trigger;
@@ -89,8 +89,8 @@ public:
         priority_table[triggerEvent] = priority;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const;
-    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
+    bool triggerable(const ServerPlayer *target) const;
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
 
     LuaFunction can_trigger;
     LuaFunction on_trigger;
@@ -107,7 +107,7 @@ class LuaProhibitSkill : public ProhibitSkill
 public:
     LuaProhibitSkill(const char *name, Frequency frequency);
 
-    virtual bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
+    bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
 
     LuaFunction is_prohibited;
 };
@@ -119,7 +119,7 @@ class LuaProhibitPindianSkill : public ProhibitPindianSkill
 public:
     LuaProhibitPindianSkill(const char *name, Frequency frequency);
 
-    virtual bool isPindianProhibited(const Player *from, const Player *to) const;
+    bool isPindianProhibited(const Player *from, const Player *to) const;
 
     LuaFunction is_pindianprohibited;
 };
@@ -132,8 +132,8 @@ public:
     LuaViewAsSkill(const char *name, const char *response_pattern, bool response_or_use, const char *expand_pile,
                    Frequency frequency, const char *limit_mark);
 
-    virtual bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const;
-    virtual const Card *viewAs(const QList<const Card *> &cards) const;
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const;
+    const Card *viewAs(const QList<const Card *> &cards) const;
 
     bool shouldBeVisible(const Player *player) const;
     void pushSelf(lua_State *L) const;
@@ -160,9 +160,9 @@ public:
     LuaFunction enabled_at_response;
     LuaFunction enabled_at_nullification;
 
-    virtual bool isEnabledAtPlay(const Player *player) const;
-    virtual bool isEnabledAtResponse(const Player *player, const QString &pattern) const;
-    virtual bool isEnabledAtNullification(const ServerPlayer *player) const;
+    bool isEnabledAtPlay(const Player *player) const;
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const;
+    bool isEnabledAtNullification(const ServerPlayer *player) const;
     QDialog *getDialog() const;
 private:
     QString guhuo_type;
@@ -177,8 +177,8 @@ class LuaFilterSkill : public FilterSkill
 public:
     LuaFilterSkill(const char *name, Frequency frequency);
 
-    virtual bool viewFilter(const Card *to_select) const;
-    virtual const Card *viewAs(const Card *originalCard) const;
+    bool viewFilter(const Card *to_select) const;
+    const Card *viewAs(const Card *originalCard) const;
 
     LuaFunction view_filter;
     LuaFunction view_as;
@@ -191,8 +191,8 @@ class LuaDistanceSkill : public DistanceSkill
 public:
     LuaDistanceSkill(const char *name, Frequency frequency);
 
-    virtual int getCorrect(const Player *from, const Player *to) const;
-    virtual int getFixed(const Player *from, const Player *to) const;
+    int getCorrect(const Player *from, const Player *to) const;
+    int getFixed(const Player *from, const Player *to) const;
 
     LuaFunction correct_func;
     LuaFunction fixed_func;
@@ -205,8 +205,8 @@ class LuaMaxCardsSkill : public MaxCardsSkill
 public:
     LuaMaxCardsSkill(const char *name, Frequency frequency);
 
-    virtual int getExtra(const Player *target) const;
-    virtual int getFixed(const Player *target) const;
+    int getExtra(const Player *target) const;
+    int getFixed(const Player *target) const;
 
     LuaFunction extra_func;
     LuaFunction fixed_func;
@@ -219,9 +219,9 @@ class LuaTargetModSkill : public TargetModSkill
 public:
     LuaTargetModSkill(const char *name, const char *pattern, Frequency frequency);
 
-    virtual int getResidueNum(const Player *from, const Card *card, const Player *to) const;
-    virtual int getDistanceLimit(const Player *from, const Card *card, const Player *to) const;
-    virtual int getExtraTargetNum(const Player *from, const Card *card) const;
+    int getResidueNum(const Player *from, const Card *card, const Player *to) const;
+    int getDistanceLimit(const Player *from, const Card *card, const Player *to) const;
+    int getExtraTargetNum(const Player *from, const Card *card) const;
 
     LuaFunction residue_func;
     LuaFunction distance_limit_func;
@@ -235,7 +235,7 @@ class LuaInvaliditySkill : public InvaliditySkill
 public:
     LuaInvaliditySkill(const char *name, Frequency frequency);
 
-    virtual bool isSkillValid(const Player *player, const Skill *skill) const;
+    bool isSkillValid(const Player *player, const Skill *skill) const;
 
     LuaFunction skill_valid;
 };
@@ -247,8 +247,8 @@ class LuaAttackRangeSkill : public AttackRangeSkill
 public:
     LuaAttackRangeSkill(const char *name, Frequency frequency);
 
-    virtual int getExtra(const Player *target, bool include_weapon) const;
-    virtual int getFixed(const Player *target, bool include_weapon) const;
+    int getExtra(const Player *target, bool include_weapon) const;
+    int getFixed(const Player *target, bool include_weapon) const;
 
     LuaFunction extra_func;
     LuaFunction fixed_func;
@@ -261,7 +261,7 @@ class LuaViewAsEquipSkill : public ViewAsEquipSkill
 public:
     LuaViewAsEquipSkill(const char *name, Frequency frequency);
 
-    virtual QString viewAsEquip(const Player *target) const;
+    QString viewAsEquip(const Player *target) const;
 
     LuaFunction view_as_equip;
 };
@@ -273,8 +273,10 @@ class LuaCardLimitSkill : public CardLimitSkill
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    virtual QString limitList(const Player *target, const Card *card) const;
-    virtual QString limitPattern(const Player *target, const Card *card) const;
+    QString limitList(const Player *target) const;
+    QString limitPattern(const Player *target) const;
+    QString limitList(const Player *target, const Card *card) const;
+    QString limitPattern(const Player *target, const Card *card) const;
 
     LuaFunction limit_list;
     LuaFunction limit_pattern;
@@ -315,13 +317,13 @@ public:
     QString toString(bool hidden = false) const;
 
     // these functions are defined at swig/luaskills.i
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual void onUse(Room *room, CardUseStruct &card_use) const;
-    virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    virtual void onEffect(CardEffectStruct &effect) const;
-    virtual const Card *validate(CardUseStruct &cardUse) const;
-    virtual const Card *validateInResponse(ServerPlayer *user) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onEffect(CardEffectStruct &effect) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
 
     // the lua callbacks
     LuaFunction filter;
@@ -352,24 +354,24 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual void onUse(Room *room, CardUseStruct &card_use) const;
-    virtual void onEffect(CardEffectStruct &effect) const;
-    virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return QString(class_name);
     }
-    virtual inline QString getSubtype() const
+    inline QString getSubtype() const
     {
         return QString(subtype);
     }
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -412,18 +414,18 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual void onUse(Room *room, CardUseStruct &card_use) const;
-    virtual void onEffect(CardEffectStruct &effect) const;
-    virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    virtual void onNullified(ServerPlayer *target) const;
-    virtual bool isCancelable(const CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onNullified(ServerPlayer *target) const;
+    bool isCancelable(const CardEffectStruct &effect) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
     bool isAvailable(const Player *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }
@@ -431,7 +433,7 @@ public:
     {
         this->subtype = subtype;
     }
-    virtual inline QString getSubtype() const
+    inline QString getSubtype() const
     {
         return subtype;
     }
@@ -443,7 +445,7 @@ public:
     {
         return subclass;
     }
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		if(strcmp(cardType, "LuaCard") == 0 || QString(cardType) == class_name || Card::isKindOf(cardType))
 			return true;
@@ -486,14 +488,14 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }
@@ -501,7 +503,7 @@ public:
     {
         return range;
     }
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -534,18 +536,18 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -578,14 +580,14 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }/*
@@ -593,7 +595,7 @@ public:
     {
         return correct;
     }*/
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -626,14 +628,14 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }/*
@@ -641,7 +643,7 @@ public:
     {
         return correct;
     }*/
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -674,14 +676,14 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }/*
@@ -689,7 +691,7 @@ public:
     {
         return correct;
     }*/
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name
@@ -722,18 +724,18 @@ public:
     // member functions that do not expose to Lua interpreter
     void pushSelf(lua_State *L) const;
 
-    virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    virtual bool isAvailable(const Player *player) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool isAvailable(const Player *player) const;
 
-    virtual void onInstall(ServerPlayer *player) const;
-    virtual void onUninstall(ServerPlayer *player) const;
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
 
-    virtual inline QString getClassName() const
+    inline QString getClassName() const
     {
         return class_name;
     }
-    virtual inline bool isKindOf(const char *cardType) const
+    inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
 			|| QString(cardType) == class_name

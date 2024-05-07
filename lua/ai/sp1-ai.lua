@@ -55,7 +55,7 @@ sgs.ai_skill_invoke.jici = function(self,data)
 	return true
 end
 
---十周年鼓舌
+-[新服]鼓舌
 local tenyeargushe_skill={}
 tenyeargushe_skill.name="tenyeargushe"
 table.insert(sgs.ai_skills,tenyeargushe_skill)
@@ -106,7 +106,7 @@ sgs.ai_skill_discard.tenyeargushe = function(self,discard_num,min_num,optional,i
 	return {}
 end
 
---十周年激词
+-[新服]激词
 sgs.ai_skill_discard.tenyearjici = function(self,discard_num,min_num,optional,include_equip)
 	return self:askForDiscard("dummyreason",discard_num,min_num,false,include_equip)
 end
@@ -1913,7 +1913,7 @@ sgs.ai_skill_cardask["xili-invoke"] = function(self,data)
 	return "$"..cards[1]:getEffectiveId()
 end
 
---第二版蛮嗣
+-[二版]蛮嗣
 local secondmansi_skill = {}
 secondmansi_skill.name = "secondmansi"
 table.insert(sgs.ai_skills,secondmansi_skill)
@@ -1947,7 +1947,7 @@ end
 
 sgs.ai_use_priority.SecondMansiCard = 1.5
 
---第二版薮影
+-[二版]薮影
 sgs.ai_skill_cardask["@secondsouying-dis"] = function(self,data)
 	local use = data:toCardUse()
 	if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
@@ -1977,7 +1977,7 @@ sgs.ai_skill_cardask["@secondsouying-dis2"] = function(self,data)
 	return "$"..cards[1]:getEffectiveId()
 end
 
---第二版战缘
+-[二版]战缘
 sgs.ai_skill_playerchosen.secondzhanyuan = function(self,targets)
 	local friends = {}
 	for _,p in sgs.qlist(targets)do
@@ -1992,7 +1992,7 @@ sgs.ai_skill_playerchosen.secondzhanyuan = function(self,targets)
 	return nil
 end
 
---第二版系力
+-[二版]系力
 sgs.ai_skill_cardask["@secondxili-dis"] = function(self,data)
 	local damage = data:toDamage()
 	local cards = sgs.QList2Table(self.player:getCards("he"))
@@ -2330,7 +2330,7 @@ sgs.ai_skill_playerchosen.kuanshi = function(self,targets)
 	return nil
 end
 
---十周年宽释
+-[新服]宽释
 
 sgs.ai_skill_playerchosen.tenyearkuanshi = function(self,targets)
 	return sgs.ai_skill_playerchosen.kuanshi(self,targets)
