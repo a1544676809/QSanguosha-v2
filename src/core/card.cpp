@@ -89,9 +89,10 @@ int Card::getNumber() const
 			return info.last().toInt();
 		}
     }
-	if(isVirtualCard()&&subcardsLength() == 1)
+	if(m_number>0) return m_number;
+	else if(isVirtualCard()&&subcardsLength() == 1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
-	return qMax(m_number,0);
+	return 0;
 }
 
 void Card::setNumber(int number)
@@ -122,7 +123,9 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
     }
-	if(isVirtualCard()&&subcardsLength()>0){
+	if(m_suit!=SuitToBeDecided)
+		return m_suit;
+	else if(isVirtualCard()&&subcardsLength()>0){
 		if(subcardsLength()<2)
 			return Sanguosha->getCard(subcards.first())->getSuit();
 		else{
@@ -139,7 +142,7 @@ Card::Suit Card::getSuit() const
 			else if(color == Black) return NoSuitBlack;
 		}
 	}
-	return m_suit;
+	return NoSuit;
 }
 
 void Card::setSuit(Suit suit)

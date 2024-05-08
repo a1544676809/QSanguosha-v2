@@ -457,14 +457,16 @@ bool Player::isLord() const
 
 bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 {
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-	if (skill){
-		if (!skill->isVisible()) include_lose = true;
-		if (!include_lose && !hasEquipSkill(skill_name) && !Sanguosha->correctSkillValidity(this, skill))
-			return false;
+    if(skills.contains(skill_name)||acquired_skills.contains(skill_name)
+		||property("pingjian_triggerskill").toString()==skill_name){
+		if(include_lose||hasEquipSkill(skill_name))
+			return true;
+		else{
+			const Skill *skill = Sanguosha->getSkill(skill_name);
+			if(skill) return !skill->isVisible()||Sanguosha->correctSkillValidity(this, skill);
+		}
 	}
-    return skills.contains(skill_name) || acquired_skills.contains(skill_name)
-		|| property("pingjian_triggerskill").toString() == skill_name;
+    return false;
 }
 
 bool Player::hasSkill(const Skill *skill, bool include_lose) const

@@ -12,7 +12,7 @@ return {
 	["$jinquanbian2"] = "随机应变，谋国窃权",
 	["~jin_simayi"] = "虎入枯冢，司马难兴……",
 	
-	--司马懿[二版]
+	--司马懿-第二版
 	["$secondjinquanbian1"] = "筹权谋变，步步为营",
 	["$secondjinquanbian2"] = "随机应变，谋国窃权",
 	["~second_jin_simayi"] = "虎入枯冢，司马难兴……",
@@ -40,7 +40,7 @@ return {
 	["$jinnaxiang2"] = "进军逼江，震慑吴贼",
 	["~jin_simazhou"] = "恩赐重物，病身难消受",
 	
-	--司马伷[二版]
+	--司马伷-第二版
 	["$secondjincaiwang1"] = "干虽静退，性乖恒理",
 	["$secondjincaiwang2"] = "绥怀之策，监守邺城",
 	["~second_jin_simazhou"] = "恩赐重物，病身难消受",

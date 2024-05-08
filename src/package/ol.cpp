@@ -1450,7 +1450,7 @@ bool YoulongCard::targetFilter(const QList<const Player *> &targets, const Playe
         const Card *card = NULL;
         if (!user_string.isEmpty())
             card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     }
 
     const Card *_card = Self->tag.value("youlong").value<const Card *>();
@@ -1460,9 +1460,9 @@ bool YoulongCard::targetFilter(const QList<const Player *> &targets, const Playe
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    if (card && card->targetFixed())  //ï¿½ï¿½Ô´ï¿½ï¿½bugï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¶ï¿½ÎªÖ®
+    if (card && card->targetFixed())
         return targets.isEmpty() && to_select == Self && !Self->isProhibited(to_select, card, targets);
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 /*bool YoulongCard::targetFixed() const
@@ -1795,7 +1795,7 @@ bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player
 			card->setCanRecast(false);
 			card->deleteLater();
 		}
-        if (card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets)) {
+        if (card && card->targetFilter(targets, to_select, Self)) {
             if (!card->isKindOf("Slash"))
                 return true;
             else {
@@ -1826,7 +1826,7 @@ bool JinzhiCard::targetFilter(const QList<const Player *> &targets, const Player
 	card->setNumber(0);
     card->setCanRecast(false);
     card->deleteLater();
-    if (card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets)) {
+    if (card && card->targetFilter(targets, to_select, Self)) {
         if (!card->isKindOf("Slash"))
             return true;
         else {
@@ -7429,7 +7429,7 @@ bool DenglouCard::targetFilter(const QList<const Player *> &targets, const Playe
     const Card *card = Sanguosha->getEngineCard(id);
     if (card->targetFixed())
         return to_select == Self;
-    return card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card->targetFilter(targets, to_select, Self);
 }
 
 void DenglouCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -7524,7 +7524,7 @@ public:
                     }
                 } else {
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (player->isProhibited(p, card) || !card->targetFilter(QList<const Player *>(), p, player)) continue;
+                        if (!card->targetFilter(QList<const Player *>(), p, player)) continue;
                         use_ids << id;
                         break;
                     }
@@ -7580,7 +7580,7 @@ public:
                 } else {
                     QList<ServerPlayer *> ava;
                     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (player->isProhibited(p, use) || !use->targetFilter(QList<const Player *>(), p, player)) continue;
+                        if (!use->targetFilter(QList<const Player *>(), p, player)) continue;
                         ava << p;
                     }
                     if (ava.isEmpty()) continue;
@@ -8307,7 +8307,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®ï¿½?
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //±ÜÃâµÚÒ»ÕÅÊ¹ÓÃµÄÅÆµãÊýÎª0µÄÎÊ??
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -8532,7 +8532,7 @@ bool QuxiCard::targetFilter(const QList<const Player *> &targets, const Player *
                 return false;
         }
         QString death_name = Self->property("QuxiDeathPlayer").toString();
-        //const Player *death = Self->findChild<const Player *>(death_name);  ï¿½Ò²ï¿½ï¿½ï¿½death
+        //const Player *death = Self->findChild<const Player *>(death_name);  ?????death
         const Player *death = NULL;
         foreach (const Player *p, Self->getSiblings()) {
             if (p->objectName() == death_name) {
@@ -11339,7 +11339,7 @@ bool JuguanCard::targetFilter(const QList<const Player *> &targets, const Player
     Card *card = Sanguosha->cloneCard(_card->objectName());
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 void JuguanCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -11735,7 +11735,7 @@ public:
                 }
             }
 
-            room->removeTag("JuemanFirstUser");  //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ãµï¿½ï¿½ï¿½Ò²ï¿½á±»ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½tag
+            room->removeTag("JuemanFirstUser");  //????????????????????????????tag
             room->removeTag("JuemanSecondUser");
             room->removeTag("JuemanThirdCard");
         }
@@ -13467,7 +13467,7 @@ void GuanxuCard::onEffect(CardEffectStruct &effect) const
     QList<int> drawpile = room->getNCards(5, false), hands = effect.to->handCards(), _drawpile;
     room->returnToTopDrawPile(drawpile);
 
-    foreach (int id, drawpile) //ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½
+    foreach (int id, drawpile) //???????
         _drawpile.prepend(id);
 
     LogMessage log;
@@ -16258,7 +16258,7 @@ XiaosiUseCard::XiaosiUseCard()
 bool XiaosiUseCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     const Card *c = Sanguosha->getCard(subcards.first());
-    return c->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, c, targets);
+    return c->targetFilter(targets, to_select, Self);
 }
 
 bool XiaosiUseCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
@@ -16570,7 +16570,7 @@ bool AocaiCard::targetFilter(const QList<const Player *> &targets, const Player 
     const Card *card = NULL;
     if (!user_string.isEmpty())
         card = Sanguosha->cloneCard(user_string.split("+").first());
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool AocaiCard::targetFixed() const
@@ -17378,7 +17378,7 @@ class XingguVS : public OneCardViewAsSkill
 public:
     XingguVS() : OneCardViewAsSkill("xinggu")
     {
-        //filter_pattern = ".|.|.|xinggu";  //ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¼Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½Ó·ï¿½×°ï¿½ï¿½ï¿½Æ£ï¿½ï¿½ï¿½ï¿½ï¿½bug
+        //filter_pattern = ".|.|.|xinggu";  //????????????????§Þ??????????????????bug
         expand_pile = "xinggu";
         response_pattern = "@@xinggu";
     }

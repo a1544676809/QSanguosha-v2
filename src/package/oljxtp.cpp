@@ -736,7 +736,7 @@ bool OLGuhuoCard::targetFilter(const QList<const Player *> &targets, const Playe
         const Card *card = NULL;
         if (!user_string.isEmpty())
             card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
@@ -748,7 +748,7 @@ bool OLGuhuoCard::targetFilter(const QList<const Player *> &targets, const Playe
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool OLGuhuoCard::targetFixed() const

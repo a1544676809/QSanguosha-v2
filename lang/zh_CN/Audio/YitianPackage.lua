@@ -19,6 +19,7 @@ return {
 	["$ytchengxiang2"] = "称物载之，则校可知矣。", --恢复体力
 	["$conghui1"] = "吾虽年幼，智意所及，有若成人。",
 	["$zaoyao1"] = "咳咳咳……",
+	["$zaoyao"] = "咳咳咳……",
 	["~ca0chong"] = "仓舒，仓舒啊……", -- 曹操的声音
 
 	["designer:zhangjunyi"] = "孔孟老庄胡",

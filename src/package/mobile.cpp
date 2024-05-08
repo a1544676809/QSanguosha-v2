@@ -6828,13 +6828,13 @@ bool YizanCard::targetFilter(const QList<const Player *> &targets, const Player 
         const Card *card = NULL;
         if (!user_string.isEmpty())
             card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
 
     const Card *card = Self->tag.value("yizan").value<const Card *>();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool YizanCard::targetFixed() const
@@ -8037,13 +8037,13 @@ bool SecondZhanyiViewAsBasicCard::targetFilter(const QList<const Player *> &targ
         const Card *card = NULL;
         if (!user_string.isEmpty())
             card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
 
     const Card *card = Self->tag.value("secondzhanyi").value<const Card *>();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool SecondZhanyiViewAsBasicCard::targetFixed() const

@@ -5334,7 +5334,7 @@ bool TenyearAocaiCard::targetFilter(const QList<const Player *> &targets, const 
     if (!user_string.isEmpty()){
         card = Sanguosha->cloneCard(user_string.split("+").first());
 	}
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool TenyearAocaiCard::targetFixed() const
@@ -10546,7 +10546,7 @@ bool FengyingCard::targetFilter(const QList<const Player *> &targets, const Play
             card->addSubcards(subcards);
             card->setSkillName("fengying");
         }
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
@@ -10560,7 +10560,7 @@ bool FengyingCard::targetFilter(const QList<const Player *> &targets, const Play
     card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("fengying");
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool FengyingCard::targetFixed() const
@@ -11305,9 +11305,9 @@ Meirenji::Meirenji(Suit suit, int number)
 
 bool Meirenji::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && to_select->isMale() && !to_select->isKongcheng() && to_select != Self;
+    return to_select->isMale() && !to_select->isKongcheng() && to_select != Self
+	&&targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this) 
+	&& !Self->isProhibited(to_select, this);
 }
 
 void Meirenji::onEffect(CardEffectStruct &effect) const
@@ -11341,9 +11341,8 @@ Xiaolicangdao::Xiaolicangdao(Suit suit, int number)
 
 bool Xiaolicangdao::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this)) return false;
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && to_select != Self;
+    return to_select != Self && targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this);
 }
 
 void Xiaolicangdao::onEffect(CardEffectStruct &effect) const

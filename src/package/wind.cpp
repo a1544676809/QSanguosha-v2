@@ -266,7 +266,6 @@ void ShensuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
         if (!source->canSlash(target, NULL, false))
             targets.removeOne(target);
     }
-
     if (targets.length() > 0) {
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_shensu");

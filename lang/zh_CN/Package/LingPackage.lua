@@ -6,7 +6,7 @@ return {
 	["neo_xiahoudun"] = "夏侯惇-翼",
 	["&neo_xiahoudun"] = "夏侯惇",
 	["neoganglie"] = "刚烈",
-	[":neoganglie"] = "每当你受到伤害后，你可以进行一次判定，若判定结果不为<font color=\"red\">♥</font>，则你选择一项：令伤害来源弃置两张手牌，或对伤害来源造成1点伤害。",
+	[":neoganglie"] = "当你受到伤害后，你可以进行一次判定，若判定结果不为<font color=\"red\">♥</font>，则你选择一项：令伤害来源弃置两张手牌，或对伤害来源造成1点伤害。",
 	["neoganglie:throw"] = "令伤害来源弃置两张手牌",
 	["neoganglie:damage"] = "对伤害来源造成1点伤害",
 
@@ -19,13 +19,13 @@ return {
 	["neo_caoren"] = "曹仁-翼",
 	["&neo_caoren"] = "曹仁",
 	["neojushou"] = "据守",
-	[":neojushou"] = "结束阶段开始时，你可以摸X+2张牌，然后将你的武将牌翻面。（X为你已损失的体力值）",
+	[":neojushou"] = "结束阶段，你可以摸X+2张牌，然后将你的武将牌翻面。（X为你已损失的体力值）",
 
 	["neo_guanyu"] = "关羽-翼",
 	["&neo_guanyu"] = "关羽",
 	["designer:neo_guanyu"] = "官方，凌天翼",
 	["yishi"] = "义释",
-	[":yishi"] = "每当你使用【杀】对目标角色造成伤害时，若该角色区域内有牌，你可以防止此伤害，然后获得其区域内的一张牌。",
+	[":yishi"] = "当你使用【杀】对目标角色造成伤害时，若该角色区域内有牌，你可以防止此伤害，然后获得其区域内的一张牌。",
 	["#Yishi"] = "%from 发动了“%arg”，防止了对 %to 的伤害",
 
 	["neo_zhangfei"] = "张飞-翼",
@@ -50,6 +50,6 @@ return {
 	["cv:neo_gongsunzan"] = "桃花僧",
 	["illustrator:neo_gongsunzan"] = "Vincent",
 	["zhulou"] = "筑楼",
-	[":zhulou"] = "结束阶段开始时，你可以摸两张牌，然后选择一项：失去1点体力，或弃置一张武器牌。",
+	[":zhulou"] = "结束阶段，你可以摸两张牌，然后选择一项：失去1点体力，或弃置一张武器牌。",
 	["@zhulou-discard"] = "请弃置一张武器牌",
 }

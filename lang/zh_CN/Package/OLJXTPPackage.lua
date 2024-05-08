@@ -2,23 +2,22 @@
 
 return {
 	["OLJXTP"] = "OL界限突破",
-	
-	["ol_caocao"] = "OL界曹操",
+	["ol_caocao"] = "界曹操[OL]",
 	["&ol_caocao"] = "界曹操",
 	["illustrator:ol_caocao"] = "青骑士",
 	["olhujia"] = "护驾",
-	[":olhujia"] = "主公技，每当你需要使用或打出一张【闪】时，你可以令其他魏势力角色打出一张【闪】，视为你使用或打出之。每个回合限一次，其他魏势力角色于其回合外使用或打出【闪】时，可令你摸一张牌。",
+	[":olhujia"] = "主公技，当你需要使用或打出一张【闪】时，你可以令其他魏势力角色打出一张【闪】，视为你使用或打出之。每个回合限一次，其他魏势力角色于其回合外使用或打出【闪】时，可令你摸一张牌。",
 	["@olhujia-draw"] = "你可以令一名有技能“护驾”的角色摸一张牌",
 	
-	["ol_liubei"] = "OL界刘备",
+	["ol_liubei"] = "界刘备[OL]",
 	["&ol_liubei"] = "界刘备",
 	["illustrator:ol_liubei"] = "木美人",
 	["oljijiang"] = "激将",
-	[":oljijiang"] = "主公技，每当你需要使用或打出一张【杀】时，你可以令其他蜀势力角色打出一张【杀】，视为你使用或打出之。其他蜀势力角色于其回合外使用或打出【杀】时，可令你摸一张牌。",
+	[":oljijiang"] = "主公技，当你需要使用或打出一张【杀】时，你可以令其他蜀势力角色打出一张【杀】，视为你使用或打出之。其他蜀势力角色于其回合外使用或打出【杀】时，可令你摸一张牌。",
 	["@oljijiang-draw"] = "你可以令一名有技能“激将”的角色摸一张牌",
 	["@oljijiang-slash"] = "请打出一张【杀】响应 %src “激将”",
 	
-	["ol_zhangfei"] = "OL界张飞",
+	["ol_zhangfei"] = "界张飞[OL]",
 	["&ol_zhangfei"] = "界张飞",
 	["illustrator:ol_zhangfei"] = "SONGQIJIN",
 	["olpaoxiao"] = "咆哮",
@@ -26,9 +25,9 @@ return {
 	["olpaoxiao_missed"] = "咆哮加伤",
 	["#OlpaoxiaoDamage"] = "%from 的“<font color=\"yellow\"><b>咆哮</b></font>”被触发，对 %to 的伤害由 %arg 点增至 %arg2 点",
 	["oltishen"] = "替身",
-	[":oltishen"] = "限定技，准备阶段开始时，你可以将体力回复至体力上限，然后摸X张牌（X为你回复的体力值）。",
+	[":oltishen"] = "限定技，准备阶段，你可以将体力回复至体力上限，然后摸X张牌（X为你回复的体力值）。",
 	
-	["ol_zhaoyun"] = "OL界赵云",
+	["ol_zhaoyun"] = "界赵云[OL]",
 	["&ol_zhaoyun"] = "界赵云",
 	["illustrator:ol_zhaoyun"] = "DH",
 	["ollongdan"] = "龙胆",
@@ -40,24 +39,24 @@ return {
 	["@olyajiao-discard"] = "你可弃置攻击范围内包含你的一名角色区域里的一张牌",
 	["olyajiao_discard"] = "涯角",
 	
-	["ol_sunquan"] = "OL界孙权",
+	["ol_sunquan"] = "界孙权[OL]",
 	["&ol_sunquan"] = "界孙权",
 	["illustrator:ol_sunquan"] = "凝聚永恒",
 	["oljiuyuan"] = "救援",
 	[":oljiuyuan"] = "主公技，其他吴势力角色于其回合内回复体力时，若其体力值大于等于你，其可以改为令你回复1点体力，然后其摸一张牌。",
 	
-	["ol_lvmeng"] = "OL界吕蒙",
+	["ol_lvmeng"] = "界吕蒙[OL]",
 	["&ol_lvmeng"] = "界吕蒙",
 	["illustrator:ol_lvmeng"] = "樱花闪乱",
 	["olqinxue"] = "勤学",
-	[":olqinxue"] = "觉醒技，准备阶段或结束阶段开始时，若你的手牌数比你的体力值多2或更多，你减1点体力上限，回复1点体力或摸两张牌，然后获得“攻心”。",
+	[":olqinxue"] = "觉醒技，准备阶段或结束阶段，若你的手牌数比你的体力值多2或更多，你减1点体力上限，回复1点体力或摸两张牌，然后获得“攻心”。",
 	["olqinxue:recover"] = "回复1点体力",
 	["olqinxue:draw"] = "摸两张牌",
 	["olbotu"] = "博图",
 	[":olbotu"] = "回合结束后，若你于出牌阶段内使用过四种花色的牌，你可以获得一个额外回合。",
 	--每轮限X次，回合结束后，若此回合内置入弃牌堆的牌包含四种花色，你可以获得一个额外回合（X为存活角色数且至多为3）。
 	
-	["ol_zhangjiao"] = "OL界张角",
+	["ol_zhangjiao"] = "界张角[OL]",
 	["&ol_zhangjiao"] = "界张角",
 	["illustrator:ol_zhangjiao"] = "青骑士",
 	["olleiji"] = "雷击",
@@ -68,14 +67,14 @@ return {
 	[":olguidao"] = "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。若你打出的牌是黑桃2~9，你摸一张牌。",
 	["@olguidao-card"] = CommonTranslationTable["@askforretrial"],
 	
-	["second_ol_zhangjiao"] = "OL界张角[二版]",
+	["second_ol_zhangjiao"] = "界张角[OL第二版]",
 	["&second_ol_zhangjiao"] = "界张角",
 	["illustrator:second_ol_zhangjiao"] = "青骑士",
 	["olhuangtian"] = "黄天",
 	[":olhuangtian"] = "主公技，其他群势力角色的出牌阶段限一次，该角色可以交给你一张【闪】或黑桃手牌。",
 	["olhuangtian_attach"] = "黄天送牌",
 	
-	["ol_yuji"] = "OL界于吉",
+	["ol_yuji"] = "界于吉[OL]",
 	["&ol_yuji"] = "界于吉",
 	["illustrator:ol_yuji"] = "波子",
 	["olguhuo"] = "蛊惑",
@@ -87,19 +86,19 @@ return {
 	["olguhuo_saveself"] = "“蛊惑”【桃】或【酒】",
 	["olguhuo_slash"] = "“蛊惑”【杀】",
 	
-	["ol_xiahouyuan"] = "OL界夏侯渊",
+	["ol_xiahouyuan"] = "界夏侯渊[OL]",
 	["&ol_xiahouyuan"] = "界夏侯渊",
 	["illustrator:ol_xiahouyuan"] = "李秀森",
 	["olshebian"] = "设变",
 	[":olshebian"] = "当你的武将牌翻面时，你可以移动场上的一张装备牌。",
 	
-	["ol_weiyan"] = "OL界魏延",
+	["ol_weiyan"] = "界魏延[OL]",
 	["&ol_weiyan"] = "界魏延",
 	["illustrator:ol_weiyan"] = "王强",
 	["olqimou"] = "奇谋",
 	[":olqimou"] = "限定技，出牌阶段，你可以失去任意点体力，摸X张牌，然后直到回合结束，你与其他角色的距离-X，且你可以多使用X张【杀】（X为你失去的体力值）。",
 	
-	["ol_xiaoqiao"] = "OL界小乔",
+	["ol_xiaoqiao"] = "界小乔[OL]",
 	["&ol_xiaoqiao"] = "界小乔",
 	["illustrator:ol_xiaoqiao"] = "王强",
 	["oltianxiang"] = "天香",
@@ -114,7 +113,7 @@ return {
 	[":olpiaoling"] = "回合结束时，你可进行一次判定，若判定结果为红桃，你将判定牌置于牌堆顶或交给一名角色，若该角色是你，你弃置一张牌。",
 	["@olpiaoling-invoke"] = "你可以将【%src】交给一名角色，或点“取消”置于牌堆顶",
 	
-	["ol_yuanshao"] = "OL界袁绍",
+	["ol_yuanshao"] = "界袁绍[OL]",
 	["&ol_yuanshao"] = "界袁绍",
 	["illustrator:ol_yuanshao"] = "罔両",
 	["olluanji"] = "乱击",
@@ -124,13 +123,13 @@ return {
 	[":olxueyi"] = "主公技，游戏开始时，你获得X枚“裔”标记（X为群势力角色数）；回合开始时，你可以弃置一枚“裔”并摸一张牌；你每有一枚“裔”，手牌上限+2。",
 	["olyi"] = "裔",
 	
-	["second_ol_yuanshao"] = "OL界袁绍[二版]",
+	["second_ol_yuanshao"] = "界袁绍[OL第二版]",
 	["&second_ol_yuanshao"] = "界袁绍",
 	["illustrator:second_ol_yuanshao"] = "罔両",
 	["secondolxueyi"] = "血裔",
 	[":secondolxueyi"] = "主公技，游戏开始时，你获得2X枚“裔”标记（X为群势力角色数）；出牌阶段开始时，你可以弃置一枚“裔”并摸一张牌；你每有一枚“裔”，手牌上限+1。",
 	
-	["ol_wolong"] = "OL界卧龙诸葛亮",
+	["ol_wolong"] = "界卧龙诸葛亮[OL]",
 	["&ol_wolong"] = "界卧龙诸葛亮",
 	["illustrator:ol_wolong"] = "李秀森",
 	["olhuoji"] = "火计",
@@ -140,7 +139,7 @@ return {
 	["olcangzhuo"] = "藏拙",
 	[":olcangzhuo"] = "锁定技，若你本回合未使用过锦囊牌，你的锦囊牌在弃牌阶段不计入手牌上限。",
 	
-	["ol_pangtong"] = "OL界庞统",
+	["ol_pangtong"] = "界庞统[OL]",
 	["&ol_pangtong"] = "界庞统",
 	["illustrator:ol_pangtong"] = "MUMU",
 	["ollianhuan"] = "连环",
@@ -148,19 +147,19 @@ return {
 	["olniepan"] = "涅槃",
 	[":olniepan"] = "限定技，当你处于濒死状态时，你可以弃置所有牌，然后复原你的武将牌，摸三张牌，将体力回复至3点。然后你从“八阵”、“火计”、“看破”中选择一个技能获得。",
 	
-	["ol_pangde"] = "OL界庞德",
+	["ol_pangde"] = "界庞德[OL]",
 	["&ol_pangde"] = "界庞德",
 	["illustrator:ol_pangde"] = "",
 	["oljianchu"] = "鞬出",
 	[":oljianchu"] = "当你使用【杀】指定一个目标后，你可以弃置其一张牌，若弃置的牌：不是基本牌，该角色不能使用【闪】且你本回合可额外使用一张【杀】；基本牌，该角色获得此【杀】。",
 	
-	["ol_taishici"] = "OL界太史慈",
+	["ol_taishici"] = "界太史慈[OL]",
 	["&ol_taishici"] = "界太史慈",
 	["illustrator:ol_taishici"] = "biou09",
 	["olhanzhan"] = "酣战",
 	[":olhanzhan"] = "你与其他角色拼点或其他角色与你拼点时，你可令其使用随机的手牌拼点。",
 	
-	["second_ol_taishici"] = "OL界太史慈[二版]",
+	["second_ol_taishici"] = "界太史慈[OL第二版]",
 	["&second_ol_taishici"] = "界太史慈",
 	["illustrator:second_ol_taishici"] = "biou09",
 	["secondolhanzhan"] = "酣战",
@@ -169,21 +168,21 @@ return {
 	["@secondolhanzhan"] = "你可获得拼点牌中点数最大的【杀】",
 	["~secondolhanzhan"] = "选择点数最大的【杀】→点“确定”",
 	
-	["ol_sunjian"] = "OL界孙坚",
+	["ol_sunjian"] = "界孙坚[OL]",
 	["&ol_sunjian"] = "界孙坚",
 	["illustrator:ol_sunjian"] = "匠人绘",
 	["olwulie"] = "武烈",
-	[":olwulie"] = "限定技，结束阶段开始时，你可以失去任意点体力，令等同于失去体力值数量的其他角色获得一枚“烈”标记；拥有“烈”标记的角色受到伤害时，弃置此标记并防止该伤害。",
+	[":olwulie"] = "限定技，结束阶段，你可以失去任意点体力，令等同于失去体力值数量的其他角色获得一枚“烈”标记；拥有“烈”标记的角色受到伤害时，弃置此标记并防止该伤害。",
 	["@olwulie"] = "你可以发动“武烈”",
 	["~olwulie"] = "选择至多等于你体力值数量的角色→点“确定”",
 	["ollie"] = "烈",
 	["#OlwuliePrevent"] = "%from 的“%arg”效果被触发，防止了 %arg2 点伤害",
 	
-	["second_ol_sunjian"] = "OL界孙坚[二版]",
+	["second_ol_sunjian"] = "界孙坚[OL第二版]",
 	["&second_ol_sunjian"] = "界孙坚",
 	["illustrator:second_ol_sunjian"] = "匠人绘",
 	
-	["ol_dongzhuo"] = "OL界董卓",
+	["ol_dongzhuo"] = "界董卓[OL]",
 	["&ol_dongzhuo"] = "界董卓",
 	["illustrator:ol_dongzhuo"] = "",
 	["oljiuchi"] = "酒池",
@@ -191,7 +190,7 @@ return {
 	["olbaonue"] = "暴虐",
 	[":olbaonue"] = "主公技，当其他群势力角色造成1点伤害后，你可进行判定，若判定结果为黑桃，你回复1点体力并获得此判定牌。",
 	
-	["ol_zuoci"] = "OL界左慈",
+	["ol_zuoci"] = "界左慈[OL]",
 	["&ol_zuoci"] = "界左慈",
 	["illustrator:ol_zuoci"] = "波子",
 	["olhuashen"] = "化身",
@@ -202,7 +201,7 @@ return {
 	["olhuashen:exchangetwo"] = "移去两张“化身”牌并获得两张新的“化身”牌",
 	["#RemoveHuashenDetail"] = "%from 移去了 %arg 张“化身”牌：%arg2",
 	
-	["ol_liushan"] = "OL界刘禅",
+	["ol_liushan"] = "界刘禅[OL]",
 	["&ol_liushan"] = "界刘禅",
 	["illustrator:ol_liushan"] = "拉布拉卡",
 	["olfangquan"] = "放权",
@@ -210,13 +209,13 @@ return {
 	["@olfangquan-give"] = "你可以弃置一张手牌令一名其他角色进行一个额外的回合",
 	["~olfangquan"] = "选择一张手牌→选择一名其他角色→点击确定",
 	["olruoyu"] = "若愚",
-	[":olruoyu"] = "主公技，觉醒技，准备阶段开始时，若你是体力值最小的角色，你加1点体力上限，将体力回复至3点，然后获得“激将”和“思蜀”。",
+	[":olruoyu"] = "主公技，觉醒技，准备阶段，若你是体力值最小的角色，你加1点体力上限，将体力回复至3点，然后获得“激将”和“思蜀”。",
 	["olsishu"] = "思蜀",
 	[":olsishu"] = "出牌阶段开始时，你可以令一名角色在本局游戏中【乐不思蜀】的判定效果反转。",
 	["@olsishu-invoke"] = "你可以发动“思蜀”",
 	["#OLsishuEffect"] = "%from 的“%arg”效果被触发，判定效果反转",
 	
-	["ol_sunce"] = "OL界孙策",
+	["ol_sunce"] = "界孙策[OL]",
 	["&ol_sunce"] = "界孙策",
 	["illustrator:ol_sunce"] = "李敏然",
 	["olzhiba"] = "制霸",
@@ -228,16 +227,16 @@ return {
 	["olzhiba_pindian_obtain:obtainPindianCards"] = "获得拼点牌",
 	["olzhiba_pindian_obtain:reject"] = "不获得",
 	
-	["ol_dengai"] = "OL界邓艾",
+	["ol_dengai"] = "界邓艾[OL]",
 	["&ol_dengai"] = "界邓艾",
 	["illustrator:ol_dengai"] = "凝聚永恒",
 	["oltuntian"] = "屯田",
 	[":oltuntian"] = "当你于回合外失去牌或于回合内弃置【杀】后，你可以进行判定：若结果不为红桃，将判定牌置于武将牌上，称为“田”。你与其他角色的距离-X（X为“田”的数量）。",
 	["#oltuntian-dist"] = "屯田",
 	["olzaoxian"] = "凿险",
-    [":olzaoxian"] = "觉醒技，准备阶段开始时，若你的“田”大于或等于三张，你减1点体力上限，获得“急袭”，且你于当前回合结束后获得一个额外回合。",
+    [":olzaoxian"] = "觉醒技，准备阶段，若你的“田”大于或等于三张，你减1点体力上限，获得“急袭”，且你于当前回合结束后获得一个额外回合。",
 	
-	["ol_gongsunzan"] = "OL界公孙瓒",
+	["ol_gongsunzan"] = "界公孙瓒[OL]",
 	["&ol_gongsunzan"] = "界公孙瓒",
 	["illustrator:ol_gongsunzan"] = "Vincent",
 	["olqiaomeng"] = "趫猛",
@@ -245,30 +244,30 @@ return {
 	["olyicong"] = "义从",
 	[":olyicong"] = "锁定技，你与其他角色的距离-1；若你的体力值不大于2，其他角色与你的距离+1。",
 	
-	["ol_zhurong"] = "OL界祝融",
+	["ol_zhurong"] = "界祝融[OL]",
 	["&ol_zhurong"] = "界祝融",
 	["illustrator:ol_zhurong"] = "",
 	["olchangbiao"] = "长标",
 	[":olchangbiao"] = "出牌阶段限一次，你可将任意张手牌当无距离限制的【杀】使用。若此【杀】造成过伤害，此阶段结束时你摸等量的牌。",
 	
-	["ol_jiangwei"] = "OL界姜维",
+	["ol_jiangwei"] = "界姜维[OL]",
 	["&ol_jiangwei"] = "界姜维",
 	["illustrator:ol_jiangwei"] = "",
 	["oltiaoxin"] = "挑衅",
 	[":oltiaoxin"] = "出牌阶段限一次，你可以选择一名攻击范围内含有你的角色，然后除非该角色对你使用一张【杀】且此【杀】对你造成伤害，否则你弃置其一张牌，然后将此技能修改为出牌阶段限两次直到回合结束。",
 	["@oltiaoxin-slash"] = "%src 对你发动“挑衅”，请对其使用一张【杀】",
 	["olzhiji"] = "志继",
-	[":olzhiji"] = "觉醒技，准备阶段或结束阶段开始时，若你没有手牌，你回复1点体力或摸两张牌，然后减1点体力上限，获得“观星”。",
+	[":olzhiji"] = "觉醒技，准备阶段或结束阶段，若你没有手牌，你回复1点体力或摸两张牌，然后减1点体力上限，获得“观星”。",
 	
-	["ol_menghuo"] = "OL界孟获",
+	["ol_menghuo"] = "界孟获[OL]",
 	["&ol_menghuo"] = "界孟获",
 	["illustrator:ol_menghuo"] = "",
 	["olzaiqi"] = "再起",
-	[":olzaiqi"] = "结束阶段开始时，你可以令至多X名角色各选择一项（X为本回合内置入弃牌堆的红色牌数）：摸一张牌；或令你回复1点体力。",
+	[":olzaiqi"] = "结束阶段，你可以令至多X名角色各选择一项（X为本回合内置入弃牌堆的红色牌数）：摸一张牌；或令你回复1点体力。",
 	["olzaiqi:draw"] = "摸一张牌",
 	["olzaiqi:recover"] = "令%src回复1点体力",
 	
-	["ol_xuhuang"] = "OL界徐晃",
+	["ol_xuhuang"] = "界徐晃[OL]",
 	["&ol_xuhuang"] = "界徐晃",
 	["illustrator:ol_xuhuang"] = "",
 	["olduanliang"] = "断粮",
@@ -279,14 +278,14 @@ return {
 	["olxhzi"] = "辎",
 	[":&olxhzi"] = "摸牌阶段结束时你弃置“辎”标记，然后执行一个额外的摸牌阶段",
 	
-	["ol_zhanghe"] = "OL界张郃",
+	["ol_zhanghe"] = "界张郃[OL]",
 	["&ol_zhanghe"] = "界张郃",
 	["illustrator:ol_zhanghe"] = "君桓文化",
 	["olqiaobian"] = "巧变",
 	[":olqiaobian"] = "游戏开始时，你获得2枚“变”标记。你可以弃置一张牌或一枚“变”标记并跳过你的一个阶段（准备阶段和结束阶段除外）。若跳过摸牌阶段，你可以获得至多两名角色各一张手牌；" ..
-					"若跳过出牌阶段，你可以移动场上的一张牌。结束阶段开始时，若你的手牌数与之前你的每一个结束阶段开始时的手牌数均不相等，你获得一枚“变”标记。",
+					"若跳过出牌阶段，你可以移动场上的一张牌。结束阶段，若你的手牌数与之前你的每一个结束阶段开始时的手牌数均不相等，你获得一枚“变”标记。",
 	[":olqiaobian1"] = "游戏开始时，你获得2枚“变”标记。你可以弃置一张牌或一枚“变”标记并跳过你的一个阶段（准备阶段和结束阶段除外）。若跳过摸牌阶段，你可以获得至多两名角色各一张手牌；" ..
-					"若跳过出牌阶段，你可以移动场上的一张牌。结束阶段开始时，若你的手牌数与之前你的每一个结束阶段开始时的手牌数均不相等，你获得一枚“变”标记。\
+					"若跳过出牌阶段，你可以移动场上的一张牌。结束阶段，若你的手牌数与之前你的每一个结束阶段开始时的手牌数均不相等，你获得一枚“变”标记。\
 					<font color=\"red\"><b>已记录手牌数：%arg11</b></font>",
 	["olzhbian"] = "变",
 	["@olqiaobian-2"] = "你可以依次获得一至两名其他角色的各一张手牌",
@@ -300,7 +299,7 @@ return {
 	["olqiaobian:mark"] = "弃置一枚“变”标记跳过%src阶段",
 	["olqiaobian:card"] = "弃置一张牌跳过%src阶段",
 	
-	["ol_jie_caiwenji"] = "OL界蔡文姬",
+	["ol_jie_caiwenji"] = "界蔡文姬[OL]",
 	["&ol_jie_caiwenji"] = "界蔡文姬",
 	["illustrator:ol_jie_caiwenji"] = "",
 	["olbeige"] = "悲歌",
@@ -314,14 +313,14 @@ return {
 					花色相同，你获得判定牌。",
 	["@olbeige-discard"] = "%src 的判定结果为 %arg%dest，你可以弃置一张牌对其发动“悲歌”",
 	
-	["ol_xunyu"] = "OL界荀彧",
+	["ol_xunyu"] = "界荀彧[OL]",
 	["&ol_xunyu"] = "界荀彧",
 	["illustrator:ol_xunyu"] = "",
 	["oljieming"] = "节命",
 	[":oljieming"] = "当你受到1点伤害后或死亡时，你可以令一名角色摸X张牌，然后其将手牌弃置至X张（X为其体力上限且至多为5）。",
 	["@oljieming-invoke"] = "你可以令一名角色摸牌",
 	
-	["ol_dianwei"] = "OL界典韦",
+	["ol_dianwei"] = "界典韦[OL]",
 	["&ol_dianwei"] = "界典韦",
 	["illustrator:ol_dianwei"] = "",
 	["olqiangxi"] = "强袭",
@@ -336,6 +335,6 @@ return {
 	]]
 	
 	--[[OL界颜良文丑 群	4
-	【双雄】：摸牌阶段结束时，你可以弃置一张牌，然后你本回合可以将一张与之颜色不同的牌当【决斗】使用。结束阶段开始时，你获得本回合对你造成伤害的牌。
+	【双雄】：摸牌阶段结束时，你可以弃置一张牌，然后你本回合可以将一张与之颜色不同的牌当【决斗】使用。结束阶段，你获得本回合对你造成伤害的牌。
 	]]
 }

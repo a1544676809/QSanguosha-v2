@@ -252,7 +252,6 @@ bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
 	if (Self->hasFlag("slashDisableExtraTarget")){
 		if (!to_select->hasFlag("SlashAssignee"))
 			return false;
@@ -1030,8 +1029,8 @@ bool Duel::isAvailable(const Player *player) const
 
 bool Duel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
-    return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this) ;
+    return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
+		&&!Self->isProhibited(to_select, this, targets);
 }
 
 void Duel::onEffect(CardEffectStruct &effect) const
@@ -1126,7 +1125,6 @@ bool Snatch::isAvailable(const Player *player) const
 
 bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
 	if (to_select==Self||to_select->getCardCount(true,!(ServerInfo.GameMode=="02_1v1"&&ServerInfo.GameRuleMode!="Classical"))<1
 		||targets.length()>=1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this))
         return false;
@@ -1139,7 +1137,7 @@ bool Snatch::targetFilter(const QList<const Player *> &targets, const Player *to
     if (Self->distanceTo(to_select,rangefix)>1+Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit,Self,this,to_select))
         return false;
 
-    return true;
+    return !Self->isProhibited(to_select, this, targets);
 }
 
 void Snatch::onEffect(CardEffectStruct &effect) const
@@ -1169,9 +1167,9 @@ bool Dismantlement::isAvailable(const Player *player) const
 
 bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
     return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
-	&&to_select->getCardCount(true,!(ServerInfo.GameMode=="02_1v1"&&ServerInfo.GameRuleMode!="Classical"))>0;
+	&&to_select->getCardCount(true,!(ServerInfo.GameMode=="02_1v1"&&ServerInfo.GameRuleMode!="Classical"))>0
+	&&!Self->isProhibited(to_select, this, targets);
 }
 
 void Dismantlement::onEffect(CardEffectStruct &effect) const
@@ -1224,8 +1222,8 @@ bool Indulgence::isAvailable(const Player *player) const
 
 bool Indulgence::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
-    return targets.isEmpty()&&to_select!=Self&&to_select->hasJudgeArea()&&!to_select->containsTrick(objectName());
+    return targets.isEmpty()&&to_select!=Self&&to_select->hasJudgeArea()
+	&&!to_select->containsTrick(objectName())&&!Self->isProhibited(to_select, this, targets);
 }
 
 void Indulgence::takeEffect(ServerPlayer *target) const
@@ -1249,7 +1247,7 @@ void Disaster::onUse(Room *room, CardUseStruct &use) const
 bool Disaster::isAvailable(const Player *player) const
 {
     return player->hasJudgeArea()&&DelayedTrick::isAvailable(player)
-		&&!player->isProhibited(player,this)&&!player->containsTrick(objectName());
+		&&!player->containsTrick(objectName())&&!player->isProhibited(player,this);
 }
 
 Lightning::Lightning(Suit suit, int number) :Disaster(suit, number)

@@ -3956,8 +3956,8 @@ bool MobileJianyingCard::targetFilter(const QList<const Player *> &targets, cons
     card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
     if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper???" + suitstring + "???" + QString::number(card->getNumber()));
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool MobileJianyingCard::targetFixed() const
@@ -3971,7 +3971,7 @@ bool MobileJianyingCard::targetFixed() const
     card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
     if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper???" + suitstring + "???" + QString::number(card->getNumber()));
+        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
     return card && card->targetFixed();
 }
 
@@ -3986,7 +3986,7 @@ bool MobileJianyingCard::targetsFeasible(const QList<const Player *> &targets, c
     card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
     if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper???" + suitstring + "???" + QString::number(card->getNumber()));
+        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
     return card && card->targetsFeasible(targets, Self);
 }
 
@@ -4007,7 +4007,7 @@ const Card *MobileJianyingCard::validate(CardUseStruct &card_use) const
 
     QString suitstring = player->property("MobileJianyingLastSuitString").toString();
     if (!suitstring.isEmpty())
-        room->setCardFlag(use_card, "CardInformationHelper???" + suitstring + "???" + QString::number(card->getNumber()));
+        room->setCardFlag(use_card, "CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
 
     return use_card;
 }

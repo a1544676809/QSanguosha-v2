@@ -37,14 +37,14 @@ return {
 	["mobilezhijianyu"] = "谏喻",
 	[":mobilezhijianyu"] = "每轮限一次，出牌阶段，你可以选择两名角色，直到你的下回合开始，当其中一名角色于其出牌阶段内使用牌指定另一名角色为目标时，你令后者摸一张牌。",
 	["mobilezhishengxi"] = "生息",
-	[":mobilezhishengxi"] = "结束阶段开始时，若你于本回合内未造成过伤害，你可以摸两张牌。",
+	[":mobilezhishengxi"] = "结束阶段，若你于本回合内未造成过伤害，你可以摸两张牌。",
 	
-	["second_mobilezhi_feiyi"] = "费祎[二版]",--shu 3
+	["second_mobilezhi_feiyi"] = "费祎[第二版]",--shu 3
 	["&second_mobilezhi_feiyi"] = "费祎",
 	["#second_mobilezhi_feiyi"] = "洞世丞相",
 	["illustrator:second_mobilezhi_feiyi"] = "",
 	["secondmobilezhishengxi"] = "生息",
-	[":secondmobilezhishengxi"] = "结束阶段开始时，若你于本回合内使用过牌且未造成过伤害，你可以从游戏外或牌堆中获得一张【调剂盐梅】或【无中生有】或【无懈可击】或【过河拆桥】。",
+	[":secondmobilezhishengxi"] = "结束阶段，若你于本回合内使用过牌且未造成过伤害，你可以从游戏外或牌堆中获得一张【调剂盐梅】或【无中生有】或【无懈可击】或【过河拆桥】。",
 	["secondmobilezhikuanji"] = "宽济",
 	[":secondmobilezhikuanji"] = "每个回合限一次，当你的牌因弃置而置入弃牌堆后，你可令一名其他角色获得其中一张牌，然后你摸一张牌。",
 	
@@ -63,7 +63,7 @@ return {
 	["mobilezhizuici:3"] = "废除-1坐骑栏",
 	["mobilezhizuici:4"] = "废除宝物栏",
 	
-	["second_mobilezhi_sunshao"] = "孙邵[二版]",
+	["second_mobilezhi_sunshao"] = "孙邵[第二版]",
 	["&second_mobilezhi_sunshao"] = "孙邵",
 	["#second_mobilezhi_sunshao"] = "弼政之功",
 	["illustrator:second_mobilezhi_sunshao"] = "",
@@ -80,12 +80,12 @@ return {
 	["secondmobilezhizuici:3"] = "废除-1坐骑栏",
 	["secondmobilezhizuici:4"] = "废除宝物栏",
 	
-	["third_mobilezhi_sunshao"] = "孙邵[三版]",
+	["third_mobilezhi_sunshao"] = "孙邵-[第三版]",
 	["&third_mobilezhi_sunshao"] = "孙邵",
 	["#third_mobilezhi_sunshao"] = "弼政之功",
 	["illustrator:third_mobilezhi_sunshao"] = "",
 	["thirdmobilezhifubi"] = "辅弼",
-	[":thirdmobilezhifubi"] = "游戏开始时，你可以令一名其他角色获得一枚“辅”标记。拥有“辅”标记的角色准备阶段开始时，你可以选择一项：令其本回合手牌上限+3；或令其此阶段使用【杀】的次数上限+1。",
+	[":thirdmobilezhifubi"] = "游戏开始时，你可以令一名其他角色获得一枚“辅”标记。拥有“辅”标记的角色准备阶段，你可以选择一项：令其本回合手牌上限+3；或令其此阶段使用【杀】的次数上限+1。",
 	["thirdmobilezhifubi:max"] = "令其本回合手牌上限+3",
 	["thirdmobilezhifubi:slash"] = "令其此阶段使用【杀】的次数上限+1",
 	
@@ -117,7 +117,7 @@ return {
 	["mobilezhijianzhan:draw"] = "其摸一张牌",
 	["@mobilezhijianzhan-slash"] = "请选择 %src 使用【杀】的目标",
 	
-	["second_mobilezhi_xunchen"] = "荀谌[二版]",
+	["second_mobilezhi_xunchen"] = "荀谌[第二版]",
 	["&second_mobilezhi_xunchen"] = "荀谌",
 	["#second_mobilezhi_xunchen"] = "谋识无对",
 	["illustrator:second_mobilezhi_xunchen"] = "",
@@ -126,7 +126,7 @@ return {
 	["smzdjji"] = "冀",
 	["@secondmobilezhiduoji"] = "请将一张“冀”置入弃牌堆",
 	
-	["third_mobilezhi_xunchen"] = "荀谌[三版]",--qun 3
+	["third_mobilezhi_xunchen"] = "荀谌-[第三版]",--qun 3
 	["&third_mobilezhi_xunchen"] = "荀谌",
 	["#third_mobilezhi_xunchen"] = "谋刃略锋",
 	["illustrator:third_mobilezhi_xunchen"] = "",
@@ -145,7 +145,7 @@ return {
 	["mobilezhiwuku"] = "武库",
 	[":mobilezhiwuku"] = "锁定技，当一名角色使用装备牌时，你获得一枚“武库”标记（数量至多为3）。",
 	["mobilezhisanchen"] = "三陈",
-	[":mobilezhisanchen"] = "觉醒技，结束阶段开始时，若你有至少三枚“武库”标记，你加1点体力上限，回复1点体力，然后获得技能“灭吴”。",
+	[":mobilezhisanchen"] = "觉醒技，结束阶段，若你有至少三枚“武库”标记，你加1点体力上限，回复1点体力，然后获得技能“灭吴”。",
 	["#MobileZhiSanchenWake"] = "%from 的“<font color=\"yellow\"><b>武库</b></font>”标记数为 %arg，触发“%arg2”觉醒",
 	["mobilezhimiewu"] = "灭吴",
 	[":mobilezhimiewu"] = "每个回合限一次，你可以弃置一枚“武库”标记，将一张牌当一张基本牌或锦囊牌使用或打出，然后你摸一张牌。",

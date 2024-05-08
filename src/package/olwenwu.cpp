@@ -3314,10 +3314,10 @@ bool JinBingxinCard::targetFilter(const QList<const Player *> &targets, const Pl
             card = Sanguosha->cloneCard(user_string.split("+").first());
 			card->deleteLater();
         }
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        return card && card->targetFilter(targets, to_select, Self);
     }
     const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool JinBingxinCard::targetFixed() const
@@ -3621,7 +3621,7 @@ bool JinXianwanCard::targetFilter(const QList<const Player *> &targets, const Pl
                 if (c->targetFixed())
                     return c->isAvailable(Self);
             }
-            return c && c->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, c, targets);
+            return c && c->targetFilter(targets, to_select, Self);
         }
         return false;
     }
@@ -3629,7 +3629,7 @@ bool JinXianwanCard::targetFilter(const QList<const Player *> &targets, const Pl
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->deleteLater();
     slash->setSkillName("jinxianwan");
-    return slash && slash->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, slash, targets);
+    return slash && slash->targetFilter(targets, to_select, Self);
 }
 
 bool JinXianwanCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const

@@ -60,8 +60,8 @@ bool Analeptic::IsAvailable(const Player *player, const Card *analeptic)
 		ac->deleteLater();
 		analeptic = ac;
 	}
-    if (player->isCardLimited(analeptic, Card::MethodUse) || player->isProhibited(player, analeptic)) return false;
-    return player->usedTimes("Analeptic") <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, analeptic, player);
+    return player->usedTimes("Analeptic")<=Sanguosha->correctCardTarget(TargetModSkill::Residue,player,analeptic,player)
+		&&!player->isCardLimited(analeptic,Card::MethodUse)&&player->isProhibited(player,analeptic);
 }
 
 bool Analeptic::isAvailable(const Player *player) const
@@ -341,9 +341,9 @@ bool FireAttack::isAvailable(const Player *player) const
 
 bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
     return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
-	&& targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	&& targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this, targets);
 }
 
 void FireAttack::onEffect(CardEffectStruct &effect) const
@@ -392,9 +392,8 @@ bool IronChain::isAvailable(const Player *player) const
 
 bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
     return targets.length() < 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
-	&& !Self->isCardLimited(this, Card::MethodUse);
+	&& !Self->isCardLimited(this, Card::MethodUse) && !Self->isProhibited(to_select, this, targets);
 }
 
 bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
@@ -463,7 +462,6 @@ bool SupplyShortage::targetFilter(const QList<const Player *> &targets, const Pl
 {
     if (!targets.isEmpty() || to_select == Self || !to_select->hasJudgeArea() || to_select->containsTrick(objectName()))
         return false;
-    if (Self->isProhibited(to_select, this, targets)) return false;
 
     int rangefix = 0;
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
@@ -472,7 +470,7 @@ bool SupplyShortage::targetFilter(const QList<const Player *> &targets, const Pl
     if (Self->distanceTo(to_select, rangefix) > 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select))
         return false;
 
-    return true;
+    return !Self->isProhibited(to_select, this, targets);
 }
 
 void SupplyShortage::takeEffect(ServerPlayer *target) const

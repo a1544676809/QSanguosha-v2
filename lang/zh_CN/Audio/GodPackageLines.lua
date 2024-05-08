@@ -1,8 +1,23 @@
 -- lines for God Package
 
 return {
+
+	--神邓艾
+	["cv:shendengai"] = "官方",
+	["illustrator:shendengai"] = "官方",
+	["$tuoyu1"] = "本尊目之所及，皆为麾下王土。",
+	["$tuoyu2"] = "擎五丁之神力，碎万仞之高山。",
+	["$xianjin1"] = "大风，大雨，大景！", 
+	["$xianjin2"] = "行役沙场，不战胜，则战死。", 
+	["$qijing1"] = "今神兵于天降，贯奕世之长虹。", 
+	["$qijing2"] = "辟罗浮之险径，捣伪汉之黄龙。", 
+	["$cuixin1"] = "今兵临城下，其王庭可摧。", 
+	["$cuixin2"] = "四面皆奏楚歌，问汝降是不降。", 
+	["~shendengai"] = "灭蜀者，邓氏士载也！",
+
 	--神关羽
 	["cv:shenguanyu"] = "奈何",
+	["illustrator:shenguanyu"] = "KayaK",
 	["$wushen1"] = "武神现世，天下莫敌！",
 	["$wushen2"] = "战意，化为青龙翱翔吧！",
 	["$wuhun1"] = "关某记下了。", -- 受到伤害
@@ -11,30 +26,47 @@ return {
 	["~shenguanyu"] = "吾一世英名，竟葬于小人之手！",
 	
 	--神吕蒙
-	["cv:shenlvmeng"] = "宇文天启",
-	["$shelie1"] = "但当涉猎，见往事耳",
-	["$shelie2"] = "涉猎阅旧闻，暂使心魂澄",
-	["$gongxin1"] = "用兵之道，攻心为上，攻城为下",
-	["$gongxin2"] = "心战为上，兵战为下",
-	["~shenlvmeng"] = "死去方知万事空……",
+	["cv:shenlvmeng"] = "KayaK",
+	["illustrator:shenlvmeng"] = "KayaK",
+	["$shelie1"] = "略懂，略懂。",
+	["$shelie2"] = "什么都略懂一点，生活更多彩一些。",
+	["$gongxin1"] = "攻城为下，攻心为上。",
+	["$gongxin2"] = "我替施主把把脉。",
+	["~shenlvmeng"] = "劫数难逃，我们别无选择……",
 
 	--神周瑜
-	["cv:shenzhouyu"] = "血桜の涙",
+	["cv:shenzhouyu"] = "官方",
+	["illustrator:shenzhouyu"] = "KayaK",
+	["$qinyin1"] = "（急促的琴声、燃烧声）",
+	["$qinyin2"] = "（舒缓的琴声）",
+	["$yeyan1"] = "（燃烧声）聆听吧，这献给你的镇魂曲！",
+	["$yeyan2"] = "（燃烧声）让这熊熊业火，焚尽你的罪恶！",
+	["~shenzhouyu"] = "逝者不死，浴火重生。",
+	--[[["cv:shenzhouyu"] = "血桜の涙",
 	["$qinyin1"] = "捻指勾弦，气破万军",
 	["$qinyin2"] = "如梦似幻，拨弄乾坤",
 	["$qinyin3"] = "聆听吧，孟德，这首献给你的镇魂曲",
 	["$yeyan1"] = "血色火海，葬敌万千",
 	["$yeyan2"] = "浮生罪业，皆归灰烬",
 	["$yeyan3"] = "红莲业火，焚尽世间万物!",
-	["~shenzhouyu"] = "残炎黯然，弦歌不复",
+	["~shenzhouyu"] = "残炎黯然，弦歌不复",]]
 
 	--神诸葛亮
-	["cv:shenzhugeliang"] = "背后灵",
+	["cv:shenzhugeliang"] = "官方",
+	["illustrator:shenzhugeliang"] = "KayaK",
+	["$qixing1"] = " 伏望天恩，誓讨汉贼！",
+	["$qixing2"] = " 祈星辰之力，佑我蜀汉！",
+	["$kuangfeng1"] = "风~~起~~",
+	["$kuangfeng2"] = "万事俱备，只欠业火。（神周瑜：啊哈哈哈火来喽）",
+	["$dawu1"] = "此非万全之策，唯惧天雷。",
+	["$dawu2"] = "此计可保你一时平安。	",
+	["~shenzhugeliang"] = "今当远离，临表涕零，不知所言……",
+	--[[["cv:shenzhugeliang"] = "背后灵",
 	["$qixing"] = " 伏望天慈，延我之寿",
 	["$kuangfeng"] = "万事俱备，只欠东风",
 	["$dawu1"] = "一天浓雾满长江，远近难分水渺茫",
 	["$dawu2"] = "返元气于洪荒，混天地为大块",
-	["~shenzhugeliang"] = "吾命将至，再不能临阵讨贼矣",
+	["~shenzhugeliang"] = "吾命将至，再不能临阵讨贼矣",]]
 
 	--神曹操
 	["cv:shencaocao"] = "倚天の剑",
@@ -96,6 +128,7 @@ return {
 	
 	--OL神关羽
 	["cv:ol_shenguanyu"] = "官方",
+	["illustrator:ol_shenguanyu"] = "KayaK",
 	["$olwushen1"] = "取汝狗头，有如探囊取物！",
 	["$olwushen2"] = "还不速速领死！",
 	["$wuhun4"] = "谁来与我同去！",
@@ -115,14 +148,14 @@ return {
 	
 	--神张辽
 	["$duorui1"] = "夺敌军锐气，杀敌方士气",
-	["$duorui2"] = "尖锐之势，吾亦可一人夺之",
+	["$duorui2"] = "尖锐之势，吾亦（吴懿）可一人夺之",
 	["$zhiti1"] = "江东小儿，安敢啼哭？",
 	["$zhiti2"] = "娃闻名止啼，孙损十万休",
 	["~shenzhangliao"] = "我也有被孙仲谋所伤之时？",
 	
 	--OL神张辽
 	["$olduorui1"] = "夺敌军锐气，杀敌方士气",
-	["$olduorui2"] = "尖锐之势，吾亦可一人夺之",
+	["$olduorui2"] = "尖锐之势，吾亦（吴懿）可一人夺之",
 	["$olzhiti1"] = "江东小儿，安敢啼哭？",
 	["$olzhiti2"] = "娃闻名止啼，孙损十万休",
 	
@@ -134,9 +167,17 @@ return {
 	["~shenganning"] = "吾不能奉主，谁辅主基业？",
 	
 	--神曹丕
-	
+	["$chuyuan1"] = "储君之位，囊中之物。",
+	["$chuyuan2"] = "此役，我之胜。",
+	["$dengji1"] = "登高位，享极乐。",
+	["$dengji2"] = "今日，便是我称帝之时。",
+	["$tianxing1"] = "孤之行，天之意。",
+	["$tianxing2"] = "我做的决定，便是天的旨意。",
+	["~shencaopi"] = "曹魏锦绣，孤还未看尽……",
 	--神甄姬
-	
+	["$shenfu1"] = "河洛之神，诗赋可抒。",
+	["$shenfu2"] = "云神鱼游，罗扇掩面。",
+	["~shenzhenji"] = "众口铄金，难证吾清。",
 	--神姜维
 	["$tianren1"] = "举石补苍天，舍我更复其谁",
 	["$tianren2"] = "天地同协力，何愁汉道不昌",

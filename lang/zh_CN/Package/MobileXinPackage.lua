@@ -6,16 +6,16 @@ return {
 	["mobilexin_xinpi"] = "辛毗",
 	["illustrator:mobilexin_xinpi"] = "",
 	["mobilexinyinju"] = "引裾",
-	[":mobilexinyinju"] = "出牌阶段限一次，你可令一名其他角色选择一项：在其下一个准备阶段开始时，跳过出牌阶段和弃牌阶段；或对你使用一张【杀】。",
+	[":mobilexinyinju"] = "出牌阶段限一次，你可令一名其他角色选择一项：在其下一个准备阶段，跳过出牌阶段和弃牌阶段；或对你使用一张【杀】。",
 	["@mobilexinyinju-slash"] = "请对 %src 使用一张【杀】，否则你将跳过出牌阶段和弃牌阶段",
 	["mobilexinchijie"] = "持节",
 	[":mobilexinchijie"] = "每个回合限一次，当你成为其他角色使用牌的唯一目标时，你可以进行一次判定。若判定结果点数大于6，取消之。",
 	
-	["second_mobilexin_xinpi"] = "辛毗[二版]",
+	["second_mobilexin_xinpi"] = "辛毗[第二版]",
 	["&second_mobilexin_xinpi"] = "辛毗",
 	["illustrator:second_mobilexin_xinpi"] = "",
 	["secondmobilexinyinju"] = "引裾",
-	[":secondmobilexinyinju"] = "出牌阶段限一次，你可令一名其他角色选择一项：在其下一个准备阶段开始时，跳过出牌阶段和弃牌阶段；或对你使用一张无距离限制的【杀】。",
+	[":secondmobilexinyinju"] = "出牌阶段限一次，你可令一名其他角色选择一项：在其下一个准备阶段，跳过出牌阶段和弃牌阶段；或对你使用一张无距离限制的【杀】。",
 	["@secondmobilexinyinju-slash"] = "请对 %src 使用一张【杀】，否则你将跳过出牌阶段和弃牌阶段",
 	
 	["mobilexin_wangling"] = "王凌",
@@ -29,12 +29,12 @@ return {
 	["mobilexinzifu"] = "自缚",
 	[":mobilexinzifu"] = "锁定技，当拥有你给出的“立”标记的其他角色死亡时，你减2点体力上限。",
 	
-	["second_mobilexin_wangling"] = "王凌[二版]",
+	["second_mobilexin_wangling"] = "王凌[第二版]",
 	["&second_mobilexin_wangling"] = "王凌",
 	["#second_mobilexin_wangling"] = "风节格尚",
 	["illustrator:second_mobilexin_wangling"] = "",
 	["secondmobilexinxingqi"] = "星启",
-	[":secondmobilexinxingqi"] = "当你使用一张不为延时类锦囊牌的牌时，若你没有同名的“备”，你将此牌的牌名记录于“备”中。结束阶段开始时，你可以移除一个“备”，然后获得牌堆中一张同名牌。",
+	[":secondmobilexinxingqi"] = "当你使用一张不为延时类锦囊牌的牌时，若你没有同名的“备”，你将此牌的牌名记录于“备”中。结束阶段，你可以移除一个“备”，然后获得牌堆中一张同名牌。",
 	["#SecondMobileXinXingqiRemove"] = "%from 将 %arg 从“备”中移除",
 	["#SecondMobileXinXingqiLog"] = "%from 将 %arg 记录为“备”",
 	["secondmobilexinzifu"] = "自缚",
@@ -54,14 +54,14 @@ return {
 	["mobilexinguixiu"] = "闺秀",
 	[":mobilexinguixiu"] = "锁定技，当你受到伤害后，若你的武将牌背面向上，你将武将牌翻面。当你的武将牌翻回正面后，你摸一张牌。",
 	
-	["second_mobilexin_mifuren"] = "糜夫人[二版]",
+	["second_mobilexin_mifuren"] = "糜夫人[第二版]",
 	["&second_mobilexin_mifuren"] = "糜夫人",
 	["illustrator:second_mobilexin_mifuren"] = "",
 	["secondmobilexinguixiu"] = "闺秀",
-	[":secondmobilexinguixiu"] = "锁定技，结束阶段开始时，若你的体力值为：奇数，你摸一张牌；偶数，你回复1点体力。",
+	[":secondmobilexinguixiu"] = "锁定技，结束阶段，若你的体力值为：奇数，你摸一张牌；偶数，你回复1点体力。",
 	["secondmobilexinqingyu"] = "清玉",
 	[":secondmobilexinqingyu"] = "使命技，当你受到伤害时，你弃置两张牌，然后防止此伤害。\
-									<font color=\"red\"><b>成功：</b></font>准备阶段开始时，若你满体力且没有手牌，你获得技能“悬存”。\
+									<font color=\"red\"><b>成功：</b></font>准备阶段，若你满体力且没有手牌，你获得技能“悬存”。\
 									<font color=\"blue\"><b>失败：</b></font>你进入濒死状态时，减1点体力上限。",
 	["secondmobilexinxuancun"] = "悬存",
 	[":secondmobilexinxuancun"] = "其他角色的回合结束后，若你的体力值大于手牌数，你可以令其摸X张牌（X为你的体力值与手牌数之差，且至多为2）。",
@@ -108,7 +108,7 @@ return {
 	["#mobilexin_yanghu"] = "鹤德璋声",
 	["illustrator:mobilexin_yanghu"] = "",
 	["mobilexinmingfa"] = "明伐",
-	[":mobilexinmingfa"] = "结束阶段开始时，你可以展示一张牌。若如此做，下个出牌阶段开始时，你可以用属于你的此牌与一名其他角色拼点。若你：赢，你获得其一张牌，然后从牌堆内随机" ..
+	[":mobilexinmingfa"] = "结束阶段，你可以展示一张牌。若如此做，下个出牌阶段开始时，你可以用属于你的此牌与一名其他角色拼点。若你：赢，你获得其一张牌，然后从牌堆内随机" ..
 							"获得一张点数比你的拼点牌牌面点数小1的牌；没赢，本回合你不能对其他角色使用牌。你的拼点牌点数+2。",
 	["@mobilexinmingfa-show"] = "你可以发动“明伐”展示一张牌",
 	["@mobilexinmingfa-pindian"] = "请选择拼点目标",

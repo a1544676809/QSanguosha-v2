@@ -83,6 +83,12 @@ return {
 	["cv:mobile_dengai"] = "官方",
 	["$mobiletuntian1"] = "休养生息，是为以备不虞。",
 	["$mobiletuntian2"] = "战损难免，应以军务检之。",
+	["$zaoxian1"] = "孤注一掷，胜败在此一举！",
+	["$zaoxian2"] = "孤注一掷，胜败在此一举！",
+	["$zaoxian3"] = "用兵以险，则战之以胜！",
+	["$zaoxian4"] = "已至马阁山，宜速进军破蜀！",
+	["$jixi5"] = "攻敌之不备，斩将夺辎！",
+	["$jixi6"] = "奇兵正攻，敌何能为？",
 	["~mobile_dengai"] = "一片忠心……换来这般田地……",
 	
 	--界姜维-手杀
@@ -154,7 +160,7 @@ return {
 	
 	--界公孙瓒-手杀
 	["cv:mobile_gongsunzan"] = "官方",
-	["~mobile_gongsunzan"] = "",
+	["~mobile_gongsunzan"] = "我军将败，我已无颜苟活于世。",
 	
 	--界凌统-手杀
 	["cv:mobile_lingtong"] = "官方",
@@ -168,6 +174,8 @@ return {
 	["$mobilejiushi2"] = "归来宴平乐，美酒斗十千。",
 	["$mobilechengzhang1"] = "弦急悲声发，聆我慷慨言。",
 	["$mobilechengzhang2"] = "盛时不再来，百年忽我遒。",
+	["$luoying3"] = "转蓬离本根，飘摇随长风。",
+	["$luoying4"] = "高树多悲风，海水扬其波。",
 	["~mobile_caozhi"] = "先民谁不死，知命复何忧？",
 	
 	--界韩当-手杀
@@ -180,6 +188,12 @@ return {
 	["cv:mobile_zhonghui"] = "官方",
 	["$mobilequanji1"] = "备兵驯马，以待战机。",
 	["$mobilequanji2"] = "避其锋芒，权且忍让。",
+	["$zili1"] = "依我之才，何必屈人之下？",
+	["$zili2"] = "依我之才，何必屈人之下？",
+	["$zili3"] = "金鳞，岂是池中之物？",
+	["$zili4"] = "千载一时，鼎足而立！",
+	["$paiyi3"] = "艾命不遵？死有余辜！",
+	["$paiyi4"] = "非我族类，其心必异！",
 	["~mobile_zhonghui"] = "伯约，我已无力回天……",
 	
 	--界程普-手杀
@@ -239,7 +253,50 @@ return {
 	["~mobile_fuhuanghou"] = "父亲大人，你竟如此优柔寡断……",
 
 	--手杀界陈群
-	["$mobiledingpin1"] = "",
-	["$mobiledingpin2"] = "",
-	["~mobile_chenqun"] = "",
+	["$mobiledingpin1"] = "察举旧制已隳（huī），简拔当立中正。",
+	["$mobiledingpin2"] = "置州郡中正，以九品进退人才。",
+	["$faen3"] = "法不可容之事，情或能原宥。",
+	["$faen4"] = "严刑峻法，万望慎行。",
+	["~mobile_chenqun"] = "立身纯且粹，一死复何忧？",
+
+	--郭淮
+	["$mobilejingce1"] = "良策佐君王，率佂万精兵。",
+	["$mobilejingce2"] = "得一寸，进一尺。",
+	["~mobile_guohuai"] = "穷寇莫追。",
+
+	--周仓
+	["$mobilezhongyong1"] = "关将军，接刀！",
+	["$mobilezhongyong2"] = "青龙三停刀，斩敌万千条！",
+	["~mobile_zhoucang"] = "九泉之下，仓陪将军再走一遭……",
+
+	--界顾雍
+	["$mobileshenxing1"] = "事前多思，事后少悔。",
+	["$mobileshenxing2"] = "权衡斟酌，再虑一番。",
+	["$mobilebingyi1"] = "秉持吾志，一心为公。",
+	["$mobilebingyi2"] = "志爱公利，道德纯备。",
+	["~mobile_guyong"] = "陛下厚爱，雍……",
+
+	--蔡夫人
+	["$mobileqieting1"] = "密言？哼！早已入我耳中。",
+	["$mobileqieting2"] = "此子不除，久必为患！",
+	["$xianzhou3"] = "即是诸位之议，妾身复有何疑？",
+	["$xianzhou4"] = "我虽女流，亦知献州乃为长久之计。",
+	["~mobile_caifuren"] = "琮儿！啊啊……",
+
+	--沮授
+	["$mobilejianying1"] = "良谋百出，渐定决战胜势！",
+	["$mobilejianying2"] = "佳策数成，破敌垂手可得！",
+	["$shibei3"] = "只有杀身士，绝无降曹夫！",
+	["$shibei4"] = "心向袁氏，绝无背离可言！",
+	["~mobile_jushou"] = "授，无愧主公之恩。",
+
+	--孙休
+	["$mobileyanzhu1"] = "计设辞阳宴，只为断汝头！（断什么头？）",
+	["$mobileyanzhu2"] = "何需待午正？即刻送汝行！",
+	["$mobilexingxue1"] = "古者建国，教学为先，为时养器！",
+	["$mobilexingxve1"] = "古者建国，教学为先，为时养器！",
+	["$mobilexingxue2"] = "偃武修文，以崇大化！",
+	["$mobilexingxve2"] = "偃武修文，以崇大化！",
+	["~mobile_sunxiu"] = "不求外取城地，但保大吴永安……",
+
 }

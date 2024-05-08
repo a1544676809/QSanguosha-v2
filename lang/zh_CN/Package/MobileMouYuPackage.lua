@@ -19,7 +19,7 @@ return {
 						"1.弃置一张手牌，获得1点护甲；2.失去1点体力，获得2点护甲。你的手牌上限+X（X为你的护甲值）。若你不处于濒死状态，你不能使用【桃】。" ..
 						"\n◆<font color=\"red\"><b>护甲上限为5</b></font>",
 	["mobilemoudujiang"] = "渡江",
-	[":mobilemoudujiang"] = "觉醒技，准备阶段开始时，若你拥有至少3点护甲，你获得“夺荆”。",
+	[":mobilemoudujiang"] = "觉醒技，准备阶段，若你拥有至少3点护甲，你获得“夺荆”。",
 	["#MobileMouDujiang"] = "%from 有 %arg 点护甲，触发“%arg2”觉醒",
 	["mobilemouduojing"] = "夺荆",
 	[":mobilemouduojing"] = "你使用【杀】指定一名其他角色为目标时，你可以失去1点护甲，令此【杀】无视其防具，然后获得其一张手牌，且此回合可以额外使用一张【杀】。",
@@ -31,7 +31,7 @@ return {
 	[":mobilemouxiayuan"] = "每轮限一次，其他角色受到伤害后，若此伤害令其失去了全部护甲，你可以弃置两张手牌，令其获得此伤害失去的护甲。\n◆<font color=\"red\"><b>护甲上限为5</b></font>",
 	["@mobilemouxiayuan"] = "你可以弃置两张手牌，令%src获得%arg点护甲",
 	["mobilemoujieyue"] = "节钺",
-	[":mobilemoujieyue"] = "结束阶段开始时，你可以令一名其他角色获得1点护甲，然后其摸两张牌并交给你两张牌。\n◆<font color=\"red\"><b>护甲上限为5</b></font>",
+	[":mobilemoujieyue"] = "结束阶段，你可以令一名其他角色获得1点护甲，然后其摸两张牌并交给你两张牌。\n◆<font color=\"red\"><b>护甲上限为5</b></font>",
 	["@mobilemoujieyue-invoke"] = "你可以令一名其他角色获得1点护甲，然后其摸两张牌并交给你两张牌",
 	["@mobilemoujieyue-give"] = "请交给%src两张牌",
 }
