@@ -822,6 +822,7 @@ public:
     {
         events << Death;
         frequency = Frequent;
+		waked_skills = "wusheng,dangxian,zhiman";
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *guansuo, QVariant &data) const
@@ -8307,7 +8308,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //±ÜÃâµÚÒ»ÕÅÊ¹ÓÃµÄÅÆµãÊıÎª0µÄÎÊ??
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //é¿å…ç¬¬ä¸€å¼ ä½¿ç”¨çš„ç‰Œç‚¹æ•°ä¸º0çš„é—®é¢˜
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -17378,7 +17379,6 @@ class XingguVS : public OneCardViewAsSkill
 public:
     XingguVS() : OneCardViewAsSkill("xinggu")
     {
-        //filter_pattern = ".|.|.|xinggu";  //????????????????§Ş??????????????????bug
         expand_pile = "xinggu";
         response_pattern = "@@xinggu";
     }

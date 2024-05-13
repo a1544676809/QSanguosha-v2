@@ -1884,6 +1884,7 @@ public:
 
 OLFangquanCard::OLFangquanCard()
 {
+	mute = true;
 }
 
 void OLFangquanCard::onEffect(CardEffectStruct &effect) const
@@ -1930,8 +1931,7 @@ public:
     {
         if (triggerEvent == EventPhaseStart)
             return 1;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool triggerable(const ServerPlayer *target) const

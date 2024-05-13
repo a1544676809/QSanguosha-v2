@@ -438,11 +438,11 @@ public:
         if (!player->hasSkill("bazhen")) return false;
         QString skill = data.toString();
         if (skill != "eight_diagram") return false;
-        int index = 1;
+        int index = qrand()%2+1;
         if (player->isJieGeneral("wolong") || player->isJieGeneral("zhugeliang"))
-            index = qrand() % 2 + 2;
+            index += 2;
         else if (player->isJieGeneral("pangtong"))
-            index = qrand() % 2 + 4;
+            index += 4;
         room->sendCompulsoryTriggerLog(player, "bazhen", true, true, index);
         return false;
     }

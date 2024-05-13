@@ -355,7 +355,7 @@ public:
         const QString &pileName, const CardMoveReason &reason, bool forceMoveVisible = false, bool guanxin = false);
     void moveCardsAtomic(QList<CardsMoveStruct> cards_move, bool forceMoveVisible, bool guanxing = false);
     void moveCardsAtomic(CardsMoveStruct cards_move, bool forceMoveVisible, bool guanxing = false);
-    QList<CardsMoveStruct> _breakDownCardMoves(QList<CardsMoveStruct> &cards_moves);
+    QList<CardsMoveStruct> _breakDownCardMoves(QList<CardsMoveStruct> cards_moves);
 
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
@@ -535,9 +535,11 @@ private:
     {
         inline _MoveMergeClassifier(const CardsMoveStruct &move)
         {
-            m_from = move.from; m_to = move.to;
+            m_from = move.from;
+			m_to = move.to;
             m_to_place = move.to_place;
             m_to_pile_name = move.to_pile_name;
+			m_reason = move.reason;
         }
         inline bool operator ==(const _MoveMergeClassifier &other) const
         {
@@ -552,13 +554,15 @@ private:
         Player *m_from, *m_to;
         Player::Place m_to_place;
         QString m_to_pile_name;
+		CardMoveReason m_reason;
     };
 
     struct _MoveSeparateClassifier
     {
         inline _MoveSeparateClassifier(const CardsMoveOneTimeStruct &moveOneTime, int index)
         {
-            m_from = moveOneTime.from; m_to = moveOneTime.to;
+            m_from = moveOneTime.from;
+			m_to = moveOneTime.to;
             m_from_place = moveOneTime.from_places[index];
 			m_to_place = moveOneTime.to_place;
             m_from_pile_name = moveOneTime.from_pile_names[index];

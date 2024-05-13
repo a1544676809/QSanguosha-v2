@@ -679,6 +679,7 @@ public:
     {
         events << Dying;
         frequency = Frequent;
+		waked_skills = "tenyearwusheng,tenyeardangxian,tenyearzhiman";
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *guansuo, QVariant &data) const
@@ -693,15 +694,19 @@ public:
         room->recover(guansuo, RecoverStruct("tenyearzhengnan", guansuo));
         guansuo->drawCards(1, objectName());
         QStringList choices;
-        if (!guansuo->hasSkill("tenyearwusheng", true)) choices << "wusheng";
-        if (!guansuo->hasSkill("tenyeardangxian", true)) choices << "dangxian";
-        if (!guansuo->hasSkill("tenyearzhiman", true)) choices << "zhiman";
+        if (!guansuo->hasSkill("tenyearwusheng", true)) choices << "tenyearwusheng";
+        if (!guansuo->hasSkill("tenyeardangxian", true)) choices << "tenyeardangxian";
+        if (!guansuo->hasSkill("tenyearzhiman", true)) choices << "tenyearzhiman";
         if (choices.isEmpty())
             guansuo->drawCards(3, objectName());
         else {
             QString choice = room->askForChoice(guansuo, "tenyearzhengnan", choices.join("+"), QVariant());
-            if (!guansuo->hasSkill("tenyear" + choice, true))
-                room->handleAcquireDetachSkills(guansuo, "tenyear" + choice);
+            if (!guansuo->hasSkill(choice, true))
+                room->handleAcquireDetachSkills(guansuo, choice);
+			if(choice=="tenyeardangxian"){
+				room->addPlayerMark(guansuo, "tenyeardangxian");
+				room->changeTranslation(guansuo, "tenyeardangxian", 2);
+			}
         }
         return false;
     }

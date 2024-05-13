@@ -218,13 +218,11 @@ void QSanSkillButton::setSkill(const Skill *skill)
     // such that sometimes the actual viewas skill is nested inside a trigger skill.
     // Since the trigger skill is not relevant, we flatten it before we create the button.
     _m_viewAsSkill = ViewAsSkill::parseViewAsSkill(_m_skill);
-    if (skill == NULL) skill = _m_skill;
-    Q_ASSERT(skill != NULL);
 
     Skill::Frequency freq = skill->getFrequency(Self);
     if (freq == Skill::Frequent
-        || (freq == Skill::NotFrequent && skill->inherits("TriggerSkill") && !skill->inherits("WeaponSkill")
-        && !skill->inherits("ArmorSkill") && _m_viewAsSkill == NULL)) {
+	|| (freq == Skill::NotFrequent && skill->inherits("TriggerSkill")
+		&& _m_viewAsSkill == NULL && !Self->hasEquipSkill(skill->objectName()))) {
         setStyle(QSanButton::S_STYLE_TOGGLE);
         setState(freq == Skill::Frequent ? QSanButton::S_STATE_DOWN : QSanButton::S_STATE_UP);
         if (skill->isChangeSkill()) {
@@ -235,10 +233,10 @@ void QSanSkillButton::setSkill(const Skill *skill)
         } else {
             _setSkillType(QSanInvokeSkillButton::S_SKILL_FREQUENT);
         }
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
-        _m_canEnable = true;
+        _m_emitActivateSignal = false;
         _m_canDisable = false;
+        _m_canEnable = true;
     } else if (freq == Skill::Limited || freq == Skill::NotFrequent) {
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -256,8 +254,8 @@ void QSanSkillButton::setSkill(const Skill *skill)
         setStyle(QSanButton::S_STYLE_TOGGLE);
         _m_emitDeactivateSignal = true;
         _m_emitActivateSignal = true;
-        _m_canEnable = true;
         _m_canDisable = true;
+        _m_canEnable = true;
     } else if (freq == Skill::Wake) {
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -267,18 +265,18 @@ void QSanSkillButton::setSkill(const Skill *skill)
             _setSkillType(QSanInvokeSkillButton::S_SKILL_AWAKEN);
         }
         setStyle(QSanButton::S_STYLE_PUSH);
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
+        _m_emitActivateSignal = false;
         _m_canEnable = true;
         _m_canDisable = true;
     /*} else if (freq == Skill::Change) {
          setStyle(QSanButton::S_STYLE_TOGGLE);
          setState(QSanButton::S_STATE_HOVER);
          _setSkillType(QSanInvokeSkillButton::S_SKILL_CHANGE);
-         _m_emitActivateSignal = true;
          _m_emitDeactivateSignal = true;
-         _m_canEnable = true;
-         _m_canDisable = true;*/
+         _m_emitActivateSignal = true;
+         _m_canDisable = true;
+         _m_canEnable = true;*/
     } else if (freq == Skill::Compulsory || freq == Skill::NotCompulsory) { // we have to set it in such way for WeiDi
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -291,11 +289,13 @@ void QSanSkillButton::setSkill(const Skill *skill)
             _setSkillType(QSanInvokeSkillButton::S_SKILL_COMPULSORY);
         }
         setStyle(QSanButton::S_STYLE_PUSH);
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
-        _m_canEnable = true;
+        _m_emitActivateSignal = false;
         _m_canDisable = true;
-    } else Q_ASSERT(false);
+        _m_canEnable = true;
+    } else
+		Q_ASSERT(false);
+
     setToolTip(skill->getDescription(Self));
 
     Q_ASSERT((int)_m_skillType <= 6 && _m_state <= 3);

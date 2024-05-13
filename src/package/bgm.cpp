@@ -934,7 +934,7 @@ void YanxiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     int has_sunce = 1;
     foreach(ServerPlayer *to, card_use.to)
-        if (to->getGeneralName().contains("sunce"))
+        if (card_use.from->getGeneralName().contains("daqiao")&&to->getGeneralName().contains("sunce"))
             has_sunce = 2;
     room->broadcastSkillInvoke("yanxiao", has_sunce);
     CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, card_use.from->objectName(), "yanxiao", QString());

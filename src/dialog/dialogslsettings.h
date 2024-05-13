@@ -1,4 +1,4 @@
-﻿#ifndef DIALOGSLSETTINGS_H
+#ifndef DIALOGSLSETTINGS_H
 #define DIALOGSLSETTINGS_H
 
 #include <QDialog>

@@ -772,6 +772,14 @@ bool Player::viewAsEquip(const QString &equip_name) const
     return false;
 }
 
+bool Player::isLocked(const Card *card, bool isHandcard) const
+{
+	Card::HandlingMethod method = Card::MethodUse;
+	if(Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+		method = Card::MethodResponse;
+	return isCardLimited(card, method, isHandcard);
+}
+
 void Player::addEquipsNullified(const QString &pattern, bool single_turn)
 {
 	setCardLimitation("effect",pattern,single_turn);
@@ -1270,8 +1278,7 @@ bool Player::hasEquipSkill(const QString &skill_name) const
 				equipsName.append(ec->objectName());
 		}
 	}
-    return equipsName.contains(skill_name)
-	&&(skills.contains(skill_name)||acquired_skills.contains(skill_name));
+    return equipsName.contains(skill_name);//&&(skills.contains(skill_name)||acquired_skills.contains(skill_name));
 }
 
 QSet<const TriggerSkill *> Player::getTriggerSkills() const

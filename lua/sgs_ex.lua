@@ -513,7 +513,7 @@ end
 
 function use_DelayedTrick(self,room,source,targets)
 	if not room:CardInTable(self) then return end
-	local use = room:getTag("UseDataHistory"..self:toString()):toCardUse()
+	local use = room:getTag("UseHistory"..self:toString()):toCardUse()
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),self:getSkillName(),"")
 	reason.m_extraData:setValue(self:getRealCard())
 	for _,p in ipairs(targets)do

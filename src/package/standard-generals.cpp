@@ -381,6 +381,7 @@ const Card *GuoseCard::validate(CardUseStruct &cardUse) const
 	Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
 	indulgence->addSubcard(getEffectiveId());
 	indulgence->setSkillName("guose");
+    indulgence->deleteLater();
 	return indulgence;
 }
 
@@ -2840,8 +2841,10 @@ public:
         if (triggerEvent == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Slash") && TriggerSkill::triggerable(player)) {
-                room->sendCompulsoryTriggerLog(player, objectName());
-                room->broadcastSkillInvoke(objectName());
+                int n = qrand()%2+1;
+				if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
+					n++;
+				room->sendCompulsoryTriggerLog(player, this, n);
 				QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
                 for (int i = 0; i < use.to.length(); i++) {
                     if (jink_list.at(i).toInt() == 1)
@@ -2851,8 +2854,10 @@ public:
 				
             } else if (use.card->isKindOf("Duel")) {
                 if (TriggerSkill::triggerable(player)) {
-                    room->sendCompulsoryTriggerLog(player, objectName());
-                    room->broadcastSkillInvoke(objectName());
+					int n = qrand()%2+1;
+					if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
+						n++;
+					room->sendCompulsoryTriggerLog(player, this, n);
 					QStringList wushuang_tag;
                     foreach(ServerPlayer *to, use.to)
                         wushuang_tag << to->objectName();

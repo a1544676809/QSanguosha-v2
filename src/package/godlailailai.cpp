@@ -188,7 +188,7 @@ public:
             }
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isWounded())
-                    room->recover(p, RecoverStruct(target));
+                    room->recover(p, RecoverStruct(objectName(),target));
             }
         }
         return false;
@@ -1004,7 +1004,7 @@ public:
             room->sendCompulsoryTriggerLog(player, objectName());
             room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), room->getLord()->objectName());
             room->loseHp(player);
-            room->recover(room->getLord(), RecoverStruct(player));
+            room->recover(room->getLord(), RecoverStruct(objectName(),player));
             room->getLord()->drawCards(1, objectName());
         }
         return false;
@@ -1199,8 +1199,8 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-            if (TriggerSkill::triggerable(p) && p->getMark("@baoying") > 0 && room->askForSkillInvoke(p, objectName(), data)) {
-                room->recover(player, RecoverStruct(p, NULL, 1 - player->getHp()));
+            if (TriggerSkill::triggerable(p) && p->getMark("@baoying") > 0 && p->askForSkillInvoke(this, data)) {
+                room->recover(player, RecoverStruct(objectName(), p, 1 - player->getHp()));
                 room->removePlayerMark(p, "@baoying");
             }
         }
@@ -1411,6 +1411,7 @@ class GodDiagramSkill: public ArmorSkill {
 public:
     GodDiagramSkill(): ArmorSkill("god_diagram") {
         events << CardEffected;
+        frequency = Compulsory;
     }
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -1499,6 +1500,7 @@ class GodHalberdSkill: public WeaponSkill {
 public:
     GodHalberdSkill(): WeaponSkill("god_halberd") {
         events << ConfirmDamage;
+        frequency = Compulsory;
     }
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -1532,7 +1534,7 @@ public:
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash") && damage.from && damage.from->hasWeapon("god_halberd")) {
-			room->recover(damage.to, RecoverStruct(damage.from));
+			room->recover(damage.to, RecoverStruct("god_halberd",damage.from));
 		}
 		return false;
     }
@@ -1542,6 +1544,7 @@ class GodHatSkill: public TreasureSkill {
 public:
     GodHatSkill(): TreasureSkill("god_hat") {
         events << DrawNCards;
+        frequency = Compulsory;
     }
 
     virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -1577,6 +1580,7 @@ class GodSwordSkill: public WeaponSkill {
 public:
     GodSwordSkill(): WeaponSkill("god_sword") {
         events << TargetSpecified << CardFinished;
+        frequency = Compulsory;
     }
 
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const{
@@ -1632,9 +1636,9 @@ public:
 				QString from_role = from->getRole();
 				if (from_role=="lord") from_role = "loyalist";
 				if (p_role==from_role) continue;
-				
-				foreach (const DefensiveHorse *card, Sanguosha->findChildren<const DefensiveHorse *>())
-					if (card->objectName()=="god_horse") return card->getCorrect();
+				static const DefensiveHorse *dh;
+				if(dh==NULL) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
+				if(dh) return dh->getCorrect();
 			}
 		}
         return 0;
@@ -1689,13 +1693,14 @@ class GodDeerSkill: public TriggerSkill {
 public:
     GodDeerSkill(): TriggerSkill("god_deer") {
         events << DamageCaused;
+        frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target && target->hasOffensiveHorse(objectName());
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.nature != DamageStruct::Normal) {
 			room->notifySkillInvoked(player, objectName());

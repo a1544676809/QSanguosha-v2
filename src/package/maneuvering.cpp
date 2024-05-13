@@ -61,7 +61,7 @@ bool Analeptic::IsAvailable(const Player *player, const Card *analeptic)
 		analeptic = ac;
 	}
     return player->usedTimes("Analeptic")<=Sanguosha->correctCardTarget(TargetModSkill::Residue,player,analeptic,player)
-		&&!player->isCardLimited(analeptic,Card::MethodUse)&&player->isProhibited(player,analeptic);
+		&&!player->isCardLimited(analeptic,Card::MethodUse)&&!player->isProhibited(player,analeptic);
 }
 
 bool Analeptic::isAvailable(const Player *player) const

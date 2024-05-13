@@ -1,4 +1,4 @@
-﻿#include "mainwindowserverlist.h"
+#include "mainwindowserverlist.h"
 #include "ui_mainwindowserverlist.h"
 
 #include "settings.h"

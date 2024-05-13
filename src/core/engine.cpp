@@ -515,31 +515,31 @@ void Engine::addPackage(Package *package)
         card->setId(cards.length());
         cards << card;
 
-        if (card->isKindOf("LuaBasicCard")) {
+        if (card->inherits("LuaBasicCard")) {
             if(luaBasicCards.contains(card->objectName())) continue;
             luaBasicCards.insert(card->getClassName(), card);
             luaBasicCards.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaTrickCard")) {
+        } else if (card->inherits("LuaTrickCard")) {
             if(luaTrickCards.contains(card->objectName())) continue;
             luaTrickCards.insert(card->getClassName(), card);
             luaTrickCards.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaWeapon")) {
+        } else if (card->inherits("LuaWeapon")) {
             if(luaWeapons.contains(card->objectName())) continue;
             luaWeapons.insert(card->getClassName(), card);
             luaWeapons.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaArmor")) {
+        } else if (card->inherits("LuaArmor")) {
             if(luaArmors.contains(card->objectName())) continue;
             luaArmors.insert(card->getClassName(), card);
             luaArmors.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaOffensiveHorse")) {
+        } else if (card->inherits("LuaOffensiveHorse")) {
             if(LuaOffensiveHorses.contains(card->objectName())) continue;
             LuaOffensiveHorses.insert(card->getClassName(), card);
             LuaOffensiveHorses.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaDefensiveHorse")) {
+        } else if (card->inherits("LuaDefensiveHorse")) {
             if(LuaDefensiveHorses.contains(card->objectName())) continue;
             LuaDefensiveHorses.insert(card->getClassName(), card);
             LuaDefensiveHorses.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaTreasure")) {
+        } else if (card->inherits("LuaTreasure")) {
             if(luaTreasures.contains(card->objectName())) continue;
 			luaTreasures.insert(card->getClassName(), card);
             luaTreasures.insert(card->objectName(), card);
@@ -654,31 +654,31 @@ void Engine::setPackage(Package *package)
 		card->setId(cards.length());
         cards << card;
 
-        if (card->isKindOf("LuaBasicCard")) {
+        if (card->inherits("LuaBasicCard")) {
             if(luaBasicCards.contains(card->objectName())) continue;
             luaBasicCards.insert(card->getClassName(), card);
             luaBasicCards.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaTrickCard")) {
+        } else if (card->inherits("LuaTrickCard")) {
             if(luaTrickCards.contains(card->objectName())) continue;
             luaTrickCards.insert(card->getClassName(), card);
             luaTrickCards.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaWeapon")) {
+        } else if (card->inherits("LuaWeapon")) {
             if(luaWeapons.contains(card->objectName())) continue;
             luaWeapons.insert(card->getClassName(), card);
             luaWeapons.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaArmor")) {
+        } else if (card->inherits("LuaArmor")) {
             if(luaArmors.contains(card->objectName())) continue;
             luaArmors.insert(card->getClassName(), card);
             luaArmors.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaOffensiveHorse")) {
+        } else if (card->inherits("LuaOffensiveHorse")) {
             if(LuaOffensiveHorses.contains(card->objectName())) continue;
             LuaOffensiveHorses.insert(card->getClassName(), card);
             LuaOffensiveHorses.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaDefensiveHorse")) {
+        } else if (card->inherits("LuaDefensiveHorse")) {
             if(LuaDefensiveHorses.contains(card->objectName())) continue;
             LuaDefensiveHorses.insert(card->getClassName(), card);
             LuaDefensiveHorses.insert(card->objectName(), card);
-        } else if (card->isKindOf("LuaTreasure")) {
+        } else if (card->inherits("LuaTreasure")) {
             if(luaTreasures.contains(card->objectName())) continue;
 			luaTreasures.insert(card->getClassName(), card);
             luaTreasures.insert(card->objectName(), card);
@@ -1618,10 +1618,9 @@ void Engine::setAudioType(const QString &general_name, const QString &filename, 
 int Engine::revisesAudioType(const QString &general_name, const QString &filename, int type) const
 {
 	QList<int> ras = audio_type[general_name+filename];
-	if(ras.isEmpty()) return type;
-	if (type<0||type>ras.length())
-		return ras[qrand()%ras.length()];
-	return ras[type-1];
+	if(ras.isEmpty()||type>ras.length()) return type;
+	if(type>0) return ras[type-1];
+	return ras[qrand()%ras.length()];
 }
 
 void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool superpose) const

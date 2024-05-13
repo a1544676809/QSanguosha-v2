@@ -15,7 +15,7 @@ WrappedCard::~WrappedCard()
 
 void WrappedCard::takeOver(Card *card)
 {
-    Q_ASSERT(getId() >= 0);
+    /*Q_ASSERT(getId() >= 0);
     Q_ASSERT(card != this);
     Q_ASSERT(m_card != card);
     if (m_card != NULL) {
@@ -27,25 +27,50 @@ void WrappedCard::takeOver(Card *card)
     setObjectName(card->objectName());
     setSuit(card->getSuit());
     setNumber(card->getNumber());
-    m_skillName = card->getSkillName(false);
+    m_skillName = card->getSkillName(false);*/
+	if(card != this && m_card != card){
+		if(m_card){
+			m_isModified = true;
+			delete m_card;
+		}
+		m_card = card;
+		m_card->setId(getId());
+		setObjectName(card->objectName());
+		setSuit(card->getSuit());
+		setNumber(card->getNumber());
+		m_skillName = card->getSkillName(false);
+	}
 }
 
 void WrappedCard::copyEverythingFrom(Card *card)
 {
-    Q_ASSERT(card->getId() >= 0);
+    /*Q_ASSERT(card->getId() >= 0);
     Q_ASSERT(card != this);
     Q_ASSERT(m_card != card);
     if (m_card != NULL) {
         m_isModified = true;
         m_card->deleteLater();
     }
-    setObjectName(card->objectName());
     m_card = card;
     Card::setId(card->getId());
     Card::setSuit(card->getSuit());
     Card::setNumber(card->getNumber());
     m_skillName = card->getSkillName(false);
-    flags = card->getFlags();
+    setObjectName(card->objectName());
+    flags = card->getFlags();*/
+	if(card->getId() >= 0 && card != this && m_card != card){
+		if (m_card) {
+			m_isModified = true;
+			m_card->deleteLater();
+		}
+		m_card = card;
+		Card::setId(card->getId());
+		Card::setSuit(card->getSuit());
+		Card::setNumber(card->getNumber());
+		m_skillName = card->getSkillName(false);
+		setObjectName(card->objectName());
+		flags = card->getFlags();
+	}
 }
 
 void WrappedCard::setFlags(const QString &flag) const

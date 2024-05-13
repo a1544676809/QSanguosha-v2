@@ -182,7 +182,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
 	int i = 0;
-    CardUseStruct cardUse = room->getTag("UseDataHistory"+toString()).value<CardUseStruct>();
+    CardUseStruct cardUse = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
 	QVariantList jink_list = source->tag["Jink_"+toString()].toList();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
@@ -922,15 +922,32 @@ bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Pla
 
 void Collateral::onUse(Room *room, CardUseStruct &card_use) const
 {
-    Q_ASSERT(card_use.to.length()%2==0);
-    CardUseStruct new_use = card_use;
+    //Q_ASSERT(card_use.to.length()%2==0);
+	QList<ServerPlayer *> tos;
+	QList<const Player *> targets;
 	int n = 1;
     foreach (ServerPlayer *p, card_use.to) {
-		if (n%2==1) p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
-		else new_use.to.removeOne(p);
+		if (n%2==1){
+			tos << p;
+			targets << p;
+			if(card_use.to.length()>n)
+				p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
+			else{
+				QList<ServerPlayer *> tops;
+				foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
+					int x = 0;
+					if(targetFilter(targets,tp,card_use.from,x)||x>0)
+						tops << tp;
+				}
+				ServerPlayer *top = room->askForPlayerChosen(card_use.from,tops,objectName());
+				if(top) p->tag["collateralVictim"] = QVariant::fromValue(top);
+				else tos.removeOne(p);
+			}
+		}
 		n++;
 	}
-    SingleTargetTrick::onUse(room, new_use);
+	card_use.to = tos;
+    SingleTargetTrick::onUse(room, card_use);
 }
 
 bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *victim, const QString &prompt, ServerPlayer *user) const
@@ -1379,7 +1396,8 @@ public:
     int getCorrect(const Player *, const Player *to) const
     {
 		if (to->hasDefensiveHorse(objectName())){
-			const DefensiveHorse *dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
+			static const DefensiveHorse *dh;
+			if(dh==NULL) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
 			if(dh) return dh->getCorrect();
 		}
         return 0;
@@ -1398,7 +1416,8 @@ public:
     int getCorrect(const Player *from, const Player *) const
     {
 		if (from->hasOffensiveHorse(objectName())){
-			const OffensiveHorse *oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
+			static const OffensiveHorse *oh;
+			if(oh==NULL) oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
 			if(oh) return oh->getCorrect();
 		}
         return 0;

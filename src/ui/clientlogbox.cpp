@@ -35,33 +35,24 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     }
 
     QString to;
-    if (!tos.isEmpty()) {
+    if (tos.length()>0) {
         QStringList to_list;
         foreach(QString to, tos)
             to_list << ClientInstance->getPlayerName(to);
-        to = to_list.join(", ");
-        to = bold(to, Qt::red);
+        to = bold(to_list.join(", "), Qt::red);
     }
 
     QString log = Sanguosha->translate(type);
 
     if (type.startsWith("$")) {
-        QString log_name;
+        QStringList log_name;
         foreach (QString one_card, card_str.split("+")) {
             const Card *card = NULL;
-            if (type == "$JudgeResult" || type == "$PasteCard")
-                card = Sanguosha->getCard(one_card.toInt());
-            else
-                card = Sanguosha->getEngineCard(one_card.toInt());
-            if (card) {
-                if (log_name.isEmpty())
-                    log_name = card->getLogName();
-                else
-                    log_name += ", " + card->getLogName();
-            }
+            if (type == "$JudgeResult" || type == "$PasteCard") card = Sanguosha->getCard(one_card.toInt());
+            else card = Sanguosha->getEngineCard(one_card.toInt());
+            if (card) log_name << card->getLogName();
         }
-
-        log.replace("%card", bold(log_name, Qt::yellow));/*
+        log.replace("%card", bold(log_name.join(", "), Qt::yellow));/*
 
         if (!arg5.isEmpty()) {
             arg5 = bold(Sanguosha->translate(arg5), Qt::yellow);
@@ -96,11 +87,10 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         // do Indicator animation
         const Card *card = Card::Parse(card_str);
         if (card == NULL) return;
-        foreach(QString to, tos)
-            RoomSceneInstance->showIndicator(from_general, to);
+        foreach(QString t, tos)
+            RoomSceneInstance->showIndicator(from_general, t);
 
-        QString card_name = card->getLogName();
-        card_name = bold(card_name, Qt::yellow);
+        QString card_name = bold(card->getLogName(), Qt::yellow);
 
         QString reason = tr("using");
         if (type.endsWith("_Resp")) reason = tr("playing");
@@ -109,8 +99,8 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		QString skill_name = card->getSkillName();
 
         if (card->isVirtualCard()) {
-            skill_name = Sanguosha->translate(skill_name);
-            skill_name = bold(skill_name, Qt::yellow);
+
+            skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
             bool eff = (card->getSkillName(false) != card->getSkillName(true));
             QString meth = eff ? tr("carry out") : tr("use skill");
             QString suffix = eff ? tr("effect") : "";
@@ -137,8 +127,8 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 
             //delete card;
         } else if (skill_name != QString()) {
-            skill_name = Sanguosha->translate(skill_name);
-            skill_name = bold(skill_name, Qt::yellow);
+
+            skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
 
             QString subcard_str = bold(Sanguosha->getEngineCard(card->getId())->getLogName(), Qt::yellow);/*
             if (card->isKindOf("DelayedTrick"))
@@ -152,39 +142,25 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         if (!to.isEmpty()) log.append(tr(", target is %to"));
     } else {
         const Card *card = Card::Parse(card_str);
-        if (card) {
-            QString card_name = card->getLogName();
-            card_name = bold(card_name, Qt::yellow);
-            log.replace("%card", card_name);
-        }
+        if (card!=NULL) log.replace("%card", bold(card->getLogName(), Qt::yellow));
     }
     log.replace("%from", from);
     log.replace("%to", to);
 
-    if (!arg5.isEmpty()) {
-        arg5 = bold(Sanguosha->translate(arg5), Qt::yellow);
-        log.replace("%arg5", arg5);
-    }
+    if (!arg5.isEmpty())
+        log.replace("%arg5", bold(Sanguosha->translate(arg5), Qt::yellow));
 
-    if (!arg4.isEmpty()) {
-        arg4 = bold(Sanguosha->translate(arg4), Qt::yellow);
-        log.replace("%arg4", arg4);
-    }
+    if (!arg4.isEmpty())
+        log.replace("%arg4", bold(Sanguosha->translate(arg4), Qt::yellow));
 
-    if (!arg3.isEmpty()) {
-        arg3 = bold(Sanguosha->translate(arg3), Qt::yellow);
-        log.replace("%arg3", arg3);
-    }
+    if (!arg3.isEmpty())
+        log.replace("%arg3", bold(Sanguosha->translate(arg3), Qt::yellow));
 
-    if (!arg2.isEmpty()) {
-        arg2 = bold(Sanguosha->translate(arg2), Qt::yellow);
-        log.replace("%arg2", arg2);
-    }
+    if (!arg2.isEmpty())
+        log.replace("%arg2", bold(Sanguosha->translate(arg2), Qt::yellow));
 
-    if (!arg.isEmpty()) {
-        arg = bold(Sanguosha->translate(arg), Qt::yellow);
-        log.replace("%arg", arg);
-    }
+    if (!arg.isEmpty())
+        log.replace("%arg", bold(Sanguosha->translate(arg), Qt::yellow));
 
     log = QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name());
     QString final_log = append(log);

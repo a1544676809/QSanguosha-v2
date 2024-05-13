@@ -167,7 +167,7 @@ QString Skill::getDescription(const Player *target) const
         if (!s4.isEmpty())
             des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
     }*/
-    if (isLimitedSkill() && getLimitMark() != QString()) {
+    if (getLimitMark() != QString()) {
         QString limitmark = "<img src=\"image/mark/" + getLimitMark() + ".png\">";
         if (!des_src.startsWith(limitmark)) des_src = limitmark + des_src;
     }

@@ -572,11 +572,13 @@ void PlayerCardContainer::_updateEquips()
 {
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         CardItem *equip = _m_equipCards[i];
-        if (equip == NULL) continue;
-        const EquipCard *equip_card = qobject_cast<const EquipCard *>(equip->getCard()->getRealCard());
-        QPixmap pixmap = _getEquipPixmap(equip_card);
-        _m_equipLabel[i]->setPixmap(pixmap);
-        _m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+        if (equip){
+			_m_equipLabel[i]->setPixmap(_getEquipPixmap(equip->getCard()));
+			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+		}/*else if(m_player && !m_player->hasEquipArea(i)){
+			_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
+			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+		}*/
     }
 }
 
@@ -591,8 +593,8 @@ void PlayerCardContainer::refresh(bool)
         if (_m_faceTurnedIcon) _m_faceTurnedIcon->setVisible(!m_player->faceUp());
         if (_m_chainIcon) _m_chainIcon->setVisible(m_player->isChained());
         if (_m_actionIcon) _m_actionIcon->setVisible(m_player->hasFlag("actioned"));
-        if (_m_deathIcon && !(ServerInfo.GameMode == "04_1v3" && m_player->getGeneralName() != "shenlvbu2" &&
-                              m_player->getGeneralName() != "shenlvbu3"))
+        if (_m_deathIcon && !(ServerInfo.GameMode == "04_1v3" && m_player->getGeneralName() != "shenlvbu2"
+				&& m_player->getGeneralName() != "shenlvbu3"))
             _m_deathIcon->setVisible(m_player->isDead());
     }
     updateHandcardNum();
@@ -721,39 +723,56 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
     }
 }
 
-QPixmap PlayerCardContainer::_getEquipPixmap(const EquipCard *equip)
+QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &arg)
 {
-    const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
-    if (realCard->objectName().startsWith("_zhizhe_"))
-        realCard = Sanguosha->getCard(equip->getEffectiveId());
     QPixmap equipIcon(_m_layout->m_equipAreas[0].size());
     equipIcon.fill(Qt::transparent);
     QPainter painter(&equipIcon);
-    // icon / background
-    QRect imageArea = _m_layout->m_equipImageArea;
-    if (equip->isKindOf("Horse"))
-        imageArea = _m_layout->m_horseImageArea;
-    painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, equip->objectName()));
-    // equip suit
-    QRect suitArea = _m_layout->m_equipSuitArea;
-    if (equip->isKindOf("Horse"))
-        suitArea = _m_layout->m_horseSuitArea;
-    painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit()));
-    // equip point
-    QRect pointArea = _m_layout->m_equipPointArea;
-    if (equip->isKindOf("Horse"))
-        pointArea = _m_layout->m_horsePointArea;
-    if (realCard->isRed()) {
-        _m_layout->m_equipPointFontRed.paintText(&painter,
-            pointArea,
-            Qt::AlignLeft | Qt::AlignVCenter,
-            realCard->getNumberString());
-    } else {
-        _m_layout->m_equipPointFontBlack.paintText(&painter,
-            pointArea,
-            Qt::AlignLeft | Qt::AlignVCenter,
-            realCard->getNumberString());
-    }
+	if(equip){
+		const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
+		if (realCard->objectName().startsWith("_zhizhe_"))
+			realCard = Sanguosha->getCard(equip->getEffectiveId());
+		// icon / background
+		QRect imageArea = _m_layout->m_equipImageArea;
+		if (equip->isKindOf("Horse"))
+			imageArea = _m_layout->m_horseImageArea;
+		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, equip->objectName()));
+		// equip suit
+		QRect suitArea = _m_layout->m_equipSuitArea;
+		if (equip->isKindOf("Horse"))
+			suitArea = _m_layout->m_horseSuitArea;
+		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit()));
+		// equip point
+		QRect pointArea = _m_layout->m_equipPointArea;
+		if (equip->isKindOf("Horse"))
+			pointArea = _m_layout->m_horsePointArea;
+		if (realCard->isRed()) {
+			_m_layout->m_equipPointFontRed.paintText(&painter,
+				pointArea, Qt::AlignLeft | Qt::AlignVCenter,
+				realCard->getNumberString());
+		} else {
+			_m_layout->m_equipPointFontBlack.paintText(&painter,
+				pointArea, Qt::AlignLeft | Qt::AlignVCenter,
+				realCard->getNumberString());
+		}
+	}else if(!arg.isEmpty()){
+		// icon / background
+		QRect imageArea = _m_layout->m_equipImageArea;
+		if (arg.contains("2")||arg.contains("3"))
+			imageArea = _m_layout->m_horseImageArea;
+		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, arg));
+		// equip suit
+		QRect suitArea = _m_layout->m_equipSuitArea;
+		if (arg.contains("2")||arg.contains("3"))
+			suitArea = _m_layout->m_horseSuitArea;
+		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(Card::NoSuit));
+		// equip point
+		QRect pointArea = _m_layout->m_equipPointArea;
+		if (arg.contains("2")||arg.contains("3"))
+			pointArea = _m_layout->m_horsePointArea;
+		_m_layout->m_equipPointFontBlack.paintText(&painter,
+			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "0");
+	}
     return equipIcon;
 }
 
@@ -774,22 +793,19 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
     foreach (CardItem *equip, equips) {
         const EquipCard *equip_card = qobject_cast<const EquipCard *>(equip->getCard()->getRealCard());
         int index = (int)equip_card->location();
-        Q_ASSERT(_m_equipCards[index] == NULL);
+        //Q_ASSERT(_m_equipCards[index] == NULL);
         _m_equipCards[index] = equip;
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
         equip->setHomeOpacity(0.0);
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
         QString description = equip_card->getDescription();
-        int id = equip_card->getEffectiveId();
-        if (Sanguosha->getEngineCard(id)->objectName().startsWith("_zhizhe_"))
-            description.append("<br/> <br/>")
-                    .append(Sanguosha->translate("zhizhe_card"))
-                    .append(" ")
-                    .append(Sanguosha->translate(equip_card->getSuitString() + "_char"))
+        if (Sanguosha->getEngineCard(equip_card->getEffectiveId())->objectName().startsWith("_zhizhe_"))
+            description.append("<br/> <br/>").append(Sanguosha->translate("zhizhe_card")).append(" ")
+					.append(Sanguosha->translate(equip_card->getSuitString() + "_char"))
                     .append(equip_card->getNumberString());
         _m_equipRegions[index]->setToolTip(description);
-        QPixmap pixmap = _getEquipPixmap(equip_card);
-        _m_equipLabel[index]->setPixmap(pixmap);
+
+        _m_equipLabel[index]->setPixmap(_getEquipPixmap(equip_card));
 
         _mutexEquipAnim.lock();
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
@@ -811,8 +827,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _mutexEquipAnim.unlock();
 
         const Skill *skill = Sanguosha->getSkill(equip_card->objectName());
-        if (skill == NULL) continue;
-        emit add_equip_skill(skill, true);
+        if (skill) emit add_equip_skill(skill, true);
     }
 }
 
@@ -1115,8 +1130,7 @@ void PlayerCardContainer::_updateDeathIcon()
 {
     if (!m_player || !m_player->isDead()) return;
     QRect deathArea = _m_layout->m_deathIconRegion.getTranslatedRect(_getDeathIconParent()->boundingRect().toRect());
-    _paintPixmap(_m_deathIcon, deathArea,
-        QPixmap(m_player->getDeathPixmapPath()), _getDeathIconParent());
+    _paintPixmap(_m_deathIcon, deathArea, QPixmap(m_player->getDeathPixmapPath()), _getDeathIconParent());
     _m_deathIcon->setZValue(30000.0);
 }
 
@@ -1257,3 +1271,4 @@ bool PlayerCardContainer::canBeSelected()
     QGraphicsItem *item1 = getMouseClickReceiver();
     return item1 && isEnabled() && (flags() & QGraphicsItem::ItemIsSelectable);
 }
+

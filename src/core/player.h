@@ -284,11 +284,12 @@ public:
     inline bool isJilei(const Card *card, bool isHandcard = false) const
     {
         return isCardLimited(card, Card::MethodDiscard, isHandcard);
-    }
+    }/*
     inline bool isLocked(const Card *card, bool isHandcard = false) const
     {
-        return isCardLimited(card, Card::MethodUse, isHandcard);
-    }
+		return isCardLimited(card, Card::MethodUse, isHandcard);
+    }*/
+    bool isLocked(const Card *card, bool isHandcard = false) const;
 
     void setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn = false);
     void removeCardLimitation(const QString &limit_list, const QString &pattern);

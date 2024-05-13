@@ -467,9 +467,9 @@ public:
             if (p->getHandcardNum() < p->getHp() && p->askForSkillInvoke(this)) {
                 //room->setEmotion(p, "treasure/_sichengliangyu");
                 p->drawCards(2, objectName());
-                if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName() &&
-                        p->canDiscard(p, p->getTreasure()->getEffectiveId()))
-                    room->throwCard(p->getTreasure(), NULL, p);
+                if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName()
+					&& p->canDiscard(p, p->getTreasure()->getEffectiveId()))
+                    room->throwCard(p->getTreasure(), objectName(), p);
             }
         }
         return false;
@@ -505,9 +505,9 @@ public:
             if (p->askForSkillInvoke(this, player)) {
                 //room->setEmotion(p, "treasure/_tiejixuanyu");
                 room->askForDiscard(player, objectName(), 2, 2, false, true);
-                if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName() &&
-                        p->canDiscard(p, p->getTreasure()->getEffectiveId()))
-                    room->throwCard(p->getTreasure(), NULL, p);
+                if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName()
+					&& p->canDiscard(p, p->getTreasure()->getEffectiveId()))
+                    room->throwCard(p->getTreasure(), objectName(), p);
             }
         }
         return false;
@@ -525,53 +525,38 @@ class FeilunzhanyuSkill : public TreasureSkill
 public:
     FeilunzhanyuSkill() : TreasureSkill("_feilunzhanyu")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << PreCardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getMark("_feilunzhanyu_used_notbasic-Clear") > 0 && !target->isNude();
+        return target != NULL && target->isAlive();
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+        if(event==PreCardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->isKindOf("SkillCard") || use.card->isKindOf("BasicCard")) return false;
+			room->addPlayerMark(player, "_feilunzhanyu_used_notbasic-Clear");
+		}else{
+			if (data.value<PhaseChangeStruct>().to!=Player::NotActive
+			||player->getMark("_feilunzhanyu_used_notbasic-Clear")<1) return false;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (player->isDead() || player->isNude()) return false;
+				if (p->isDead() || !p->hasTreasure(objectName())) continue;
+				if (p->askForSkillInvoke(this, player)) {
+					//room->setEmotion(p, "treasure/_feilunzhanyu");
 
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (player->isDead() || player->isNude()) return false;
-            if (p->isDead() || !p->hasTreasure(objectName())) continue;
-            if (p->askForSkillInvoke(this, player)) {
-                //room->setEmotion(p, "treasure/_feilunzhanyu");
+					const Card *card = room->askForExchange(player, objectName(), 1, 1, true, "@_feilunzhanyu-give:" + p->objectName());
+					room->giveCard(player, p, card, objectName());
 
-                const Card *card = room->askForExchange(player, objectName(), 1, 1, true, "@_feilunzhanyu-give:" + p->objectName());
-                room->giveCard(player, p, card, objectName());
-
-                if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName() &&
-                        p->canDiscard(p, p->getTreasure()->getEffectiveId()))
-                    room->throwCard(p->getTreasure(), NULL, p);
-            }
-        }
-        return false;
-    }
-};
-
-class FeilunzhanyuRecord : public TriggerSkill
-{
-public:
-    FeilunzhanyuRecord() : TriggerSkill("#_feilunzhanyu-record")
-    {
-        events << PreCardUsed;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || use.card->isKindOf("BasicCard")) return false;
-        room->setPlayerMark(player, "_feilunzhanyu_used_notbasic-Clear", 1);
+					if (p->isAlive() && p->getTreasure() && p->getTreasure()->objectName() == objectName()
+						&& p->canDiscard(p, p->getTreasure()->getEffectiveId()))
+						room->throwCard(p->getTreasure(), objectName(), p);
+				}
+			}
+		}
         return false;
     }
 };
@@ -653,6 +638,7 @@ public:
     JinshuSkill() : TreasureSkill("_jinshu")
     {
         events << EventPhaseEnd;
+        frequency = Compulsory;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -691,17 +677,14 @@ public:
     {
         if (event == PreHpRecover) {
             RecoverStruct rec = data.value<RecoverStruct>();
-            if (!rec.card || !rec.card->isKindOf("BasicCard") || !rec.who ||
-            !rec.who->hasFlag("CurrentPlayer") || !TreasureSkill::triggerable(rec.who)) return false;
+            if (!rec.card || !rec.card->isKindOf("BasicCard") || !rec.who
+			|| !rec.who->hasFlag("CurrentPlayer") || !TreasureSkill::triggerable(rec.who)) return false;
             if (rec.recover >= player->getMaxHp() - player->getHp()) return false;
             room->sendCompulsoryTriggerLog(player, this);
             //room->setEmotion(player, "treasure/_tenyearpiliche");
             rec.recover++;
             data = QVariant::fromValue(rec);
-            return false;
-        }
-
-        if (player->hasFlag("CurrentPlayer")) {
+        }else if (player->hasFlag("CurrentPlayer")) {
             if (event == ConfirmDamage) {
                 if (!TreasureSkill::triggerable(player)) return false;
                 DamageStruct damage = data.value<DamageStruct>();
@@ -910,39 +893,33 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
 		<< new SecondPiliche(Card::Diamond, 9)
         << new TenyearPiliche(Card::Diamond, 9);
 
-    for (int i = 0; i < 10; i++) {
-        ZhizheBasic *zhizhe = new ZhizheBasic(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheBasic(Card::NoSuit, 0);
     }
-    for (int i = 0; i < 10; i++) {
-        ZhizheTrick *zhizhe = new ZhizheTrick(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheTrick(Card::NoSuit, 0);
     }
-    for (int i = 0; i < 10; i++) {
-        ZhizheSuijiyingbian *zhizhe = new ZhizheSuijiyingbian(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheSuijiyingbian(Card::NoSuit, 0);
     }
-    for (int i = 0; i < 10; i++) {
-        ZhizheWeapon *zhizhe = new ZhizheWeapon(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheWeapon(Card::NoSuit, 0);
     }
-    for (int i = 0; i < 10; i++) {
-        ZhizheArmor *zhizhe = new ZhizheArmor(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheArmor(Card::NoSuit, 0);
     }
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 5; i++) {
         DefensiveHorse *zhizhe = new DefensiveHorse(Card::NoSuit, 0);
         zhizhe->setObjectName("_zhizhe_defensivehorse");
         cards << zhizhe;
     }
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 5; i++) {
         OffensiveHorse *zhizhe = new OffensiveHorse(Card::NoSuit, 0);
         zhizhe->setObjectName("_zhizhe_offensivehorse");
         cards << zhizhe;
     }
-    for (int i = 0; i < 10; i++) {
-        ZhizheTreasure *zhizhe = new ZhizheTreasure(Card::NoSuit, 0);
-        cards << zhizhe;
+    for (int i = 0; i < 5; i++) {
+        cards << new ZhizheTreasure(Card::NoSuit, 0);
     }
 
     foreach(Card *card, cards)
@@ -952,7 +929,7 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
 
     skills << new HongduanqiangSkill << new LiecuidaoTargetMod << new LiecuidaoSkill << new ShuibojianSkill
            << new HunduwanbiSkill << new TianleirenSkill << new PilicheSkill << new SecondPilicheSkill
-           << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new FeilunzhanyuRecord << new QiongshuSkill
+           << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new QiongshuSkill
            << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill;
 
     skills << new ExclusiveEquipSkill;
@@ -960,7 +937,6 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     related_skills.insertMulti("_hongduanqiang", "#_hongduanqiang-judge");
     related_skills.insertMulti("_liecuidao", "#_liecuidao-target");
     related_skills.insertMulti("_tianleiren", "#_tianleiren-judge");
-    related_skills.insertMulti("_feilunzhanyu", "#_feilunzhanyu-record");
 }
 
 ADD_PACKAGE(ExclusiveEquip)

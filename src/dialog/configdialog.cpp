@@ -1,4 +1,4 @@
-﻿#include "configdialog.h"
+#include "configdialog.h"
 #include "ui_configdialog.h"
 #include "settings.h"
 #include "roomscene.h"

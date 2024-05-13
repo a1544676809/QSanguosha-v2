@@ -89,9 +89,9 @@ int Card::getNumber() const
 			return info.last().toInt();
 		}
     }
-	if(m_number>0) return m_number;
-	else if(isVirtualCard()&&subcardsLength() == 1)
+	if(isVirtualCard()&&subcardsLength() == 1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
+	if(m_number>0) return m_number;
 	return 0;
 }
 
@@ -123,9 +123,7 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
     }
-	if(m_suit!=SuitToBeDecided)
-		return m_suit;
-	else if(isVirtualCard()&&subcardsLength()>0){
+	if(isVirtualCard()&&subcardsLength()>0){
 		if(subcardsLength()<2)
 			return Sanguosha->getCard(subcards.first())->getSuit();
 		else{
@@ -135,13 +133,14 @@ Card::Suit Card::getSuit() const
 				if (color != color2){
 					//color = Colorless;
 					return NoSuit;
-					break;
 				}
 			}
 			if(color == Red) return NoSuitRed;
 			else if(color == Black) return NoSuitBlack;
 		}
 	}
+	if(m_suit!=SuitToBeDecided)
+		return m_suit;
 	return NoSuit;
 }
 
@@ -414,7 +413,7 @@ void Card::addCharTag(QString tag)
 QString Card::getDescription() const
 {
     QString yingbian = property("YingBianEffects").toString();
-    QString desc = yingbian.isEmpty() ? "" : "<br />" + Sanguosha->translate(":" + yingbian);
+    QString desc = yingbian.isEmpty() ? QString() : "<br />" + Sanguosha->translate(":" + yingbian);
     desc = Sanguosha->translate(":" + objectName()).append(QString("<font color=red><b>%1</b></font>").arg(desc));
 	foreach (QString tag, property("CharTag").toStringList()) {
 		tag = "<br />" + Sanguosha->translate(":" + tag);
@@ -473,7 +472,7 @@ QString Card::subcardString() const
 void Card::addSubcards(const QList<const Card *> &cards)
 {
     foreach(const Card *card, cards)
-        subcards.append(card->getId());
+        subcards.append(card->getEffectiveId());
 }
 
 void Card::addSubcards(const QList<int> &subcards_list)
@@ -595,7 +594,7 @@ const Card *Card::Parse(const QString &str)
         bool ok = false;
         int card_id = copy.toInt(&ok);
         if (ok&&card_id>=0)
-			return Sanguosha->getCard(card_id)->getRealCard();
+			return Sanguosha->getCard(card_id);//->getRealCard();
     }
     return NULL;
 }
@@ -603,31 +602,31 @@ const Card *Card::Parse(const QString &str)
 Card *Card::Clone(const Card *card)
 {
     QObject *card_obj = NULL;
-    if (card->isKindOf("LuaBasicCard")) {
+    if (card->inherits("LuaBasicCard")) {
         const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaTrickCard")) {
+    } else if (card->inherits("LuaTrickCard")) {
         const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaWeapon")) {
+    } else if (card->inherits("LuaWeapon")) {
         const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaArmor")) {
+    } else if (card->inherits("LuaArmor")) {
         const LuaArmor *lcard = qobject_cast<const LuaArmor *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaOffensiveHorse")) {
+    } else if (card->inherits("LuaOffensiveHorse")) {
         const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaDefensiveHorse")) {
+    } else if (card->inherits("LuaDefensiveHorse")) {
         const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
-    } else if (card->isKindOf("LuaTreasure")) {
+    } else if (card->inherits("LuaTreasure")) {
         const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
         Q_ASSERT(lcard != NULL);
         card_obj = lcard->clone();
@@ -719,14 +718,14 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
 	if (used_cards.length()>0){
 		if (card_use.card->getTypeId()!=TypeSkill) {
-			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
-			if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
+			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+			if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
 			reason.m_useStruct = card_use;
 			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
 			room->moveCardsAtomic(move, true);
 		} else if (card_use.card->willThrow()){
-			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), "");
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), QString());
 			reason.m_extraData = QVariant::fromValue(this);
 			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
 			room->moveCardsAtomic(move, true);
@@ -744,8 +743,8 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			card_ids << id;
     }
     if (card_ids.length()>0){
-		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
-		if (card_use.to.size() == 1) reason.m_targetId = card_use.to.first()->objectName();
+		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+		if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;
 		CardsMoveStruct move(card_ids, card_use.from, NULL, Player::PlaceTable, Player::DiscardPile, reason);
@@ -756,7 +755,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
 void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardUseStruct cardUse = room->getTag("UseDataHistory"+toString()).value<CardUseStruct>();
+    CardUseStruct cardUse = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
 		effect.card = this;
@@ -795,7 +794,7 @@ void Card::addSubcard(const Card *card)
     if (card->isVirtualCard())
 		addSubcards(card->getSubcards());
 	else
-		addSubcard(card->getId());
+		addSubcard(card->getEffectiveId());
 }
 
 QList<int> Card::getSubcards() const

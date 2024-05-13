@@ -20,7 +20,7 @@ class TenyearZhihengCard : public SkillCard
 public:
     Q_INVOKABLE TenyearZhihengCard();
     void onUse(Room *room, CardUseStruct &card_use) const;
-    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
 class TenyearJieyinCard : public SkillCard

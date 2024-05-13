@@ -60,7 +60,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         while (tricks.length()>0 && player->isAlive()) {
             const Card *trick = tricks.takeLast();
 			if (jcards.contains(trick)) continue;
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, "", player->objectName(), trick->getSkillName(), "");
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName(), QString());
 			reason.m_extraData = trick;
 			jcards << trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
@@ -173,7 +173,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						|| (c->objectName() == "god_edict" && p->getGeneralName().endsWith("shencaopi"))
 						|| (c->objectName() == "god_headdress" && p->getGeneralName().endsWith("shenzhenji"))
 						|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
-						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", ""));
+						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
 					}
 				}
 			}
@@ -336,20 +336,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case EventPhaseChanging: {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
         if (change.to == Player::RoundStart) {
-            QStringList lose, skilllist = player->property("NextTurnSkill").toStringList();
-            if (!skilllist.isEmpty()) {
-                room->setPlayerProperty(player, "NextTurnSkill", QVariant());
-                foreach (QString str, skilllist) {
-                    QString st = "NextTurnSkill_" + str;
-                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
-                        if (player->hasSkill(strr, true)) lose << "-" + strr;
-                    }
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-                }
-                if (!lose.isEmpty())
-                    room->handleAcquireDetachSkills(player, lose.join("|"));
-            }
-        }
+            QStringList lose;
+			foreach (QString str, player->property("NextTurnSkill").toStringList()) {
+				QString st = "NextTurnSkill_" + str;
+				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
+					if (player->hasSkill(strr, true)) lose << "-" + strr;
+				}
+				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+			}
+			room->setPlayerProperty(player, "NextTurnSkill", QVariant());
+            if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
+		}
 		ServerPlayer *current = room->getCurrent();
         if (change.to == Player::NotActive) {
             room->addPlayerHistory(player, "Analeptic", 0);
@@ -387,26 +384,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
                 }
             }
-			QStringList lose, skilllist = player->tag["god_speelSkills"].toStringList();
-			if (!skilllist.isEmpty()){
-				player->tag.remove("god_speelSkills");
-				foreach (QString sk, skilllist){
-					room->removePlayerMark(player,"Qingcheng"+sk);
-					room->removePlayerMark(player,"&god_speel+:+"+sk);
-				}
+			foreach (QString sk, player->tag["god_speelSkills"].toStringList()){
+				room->removePlayerMark(player,"Qingcheng"+sk);
+				room->removePlayerMark(player,"&god_speel+:+"+sk);
 			}
-            skilllist = player->property("OneTurnSkill").toStringList();
-            if (!skilllist.isEmpty()) {
-                room->setPlayerProperty(player, "OneTurnSkill", QVariant());
-                foreach (QString str, skilllist) {
-                    QString st = "OneTurnSkill_" + str;
-                    foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
-                        if (player->hasSkill(strr, true)) lose << "-" + strr;
-                    room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-                }
-                if (!lose.isEmpty())
-                    room->handleAcquireDetachSkills(player, lose.join("|"));
-            }
+			player->tag.remove("god_speelSkills");
+			QStringList lose;
+			foreach (QString str, player->property("OneTurnSkill").toStringList()) {
+				QString st = "OneTurnSkill_" + str;
+				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
+					if (player->hasSkill(strr, true)) lose << "-" + strr;
+				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+			}
+			room->setPlayerProperty(player, "OneTurnSkill", QVariant());
+			if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
         } else if (change.from == Player::Play) {
             int ana = player->usedTimes("Analeptic");
             room->addPlayerHistory(player, ".");
@@ -650,7 +641,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					thread->trigger(TargetConfirmed, room, p, data);
 				card_use = data.value<CardUseStruct>();
 			}
-			room->setTag("UseDataHistory"+card_use.card->toString(),data);
+			room->setTag("UseHistory"+card_use.card->toString(),data);
 			card_use.card->use(room, card_use.from, card_use.to);
         }
         break;
@@ -808,9 +799,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->filterCards(player, player->getCards("he"), triggerEvent == EventLoseSkill);
 
         if (triggerEvent == EventLoseSkill) {
-            QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
+            QString st = skill->getLimitMark();
+			if(!st.isEmpty()) room->removePlayerMark(player,st);
+			QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
             if (skilllist.contains(skill_name)) {
-                QString st = "OneTurnSkill_" + skill_name;
+                st = "OneTurnSkill_" + skill_name;
                 foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
                     if (player->hasSkill(str, true) && !lose.contains("-" + str))
                         lose << "-" + str;
@@ -821,7 +814,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
             skilllist = player->property("NextTurnSkill").toStringList();
             if (skilllist.contains(skill_name)) {
-                QString st = "NextTurnSkill_" + skill_name;
+                st = "NextTurnSkill_" + skill_name;
                 foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
                     if (player->hasSkill(str, true) && !lose.contains("-" + str))
                         lose << "-" + str;
@@ -830,9 +823,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->setPlayerProperty(player, "NextTurnSkill", skilllist);
                 room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
             }
-
-            if (!lose.isEmpty())
-                room->handleAcquireDetachSkills(player, lose.join("|"));
+			room->handleAcquireDetachSkills(player, lose);
         }
         break;
     }
@@ -1212,7 +1203,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
         room->moveCardTo(judge->card, judge->who, Player::PlaceJudge,
-            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, ""), true);
+            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, QString()), true);
         judge->updateResult();
         break;
     }
@@ -1240,7 +1231,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         if (judge->throw_card && room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
-            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, "");
+            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, QString());
             if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
             reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, NULL, Player::DiscardPile, reason, true);
@@ -1552,8 +1543,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                         acquired.removeOne(skillname);
                 }
                 p->tag["BossModeAcquiredSkills"] = QVariant::fromValue(acquired);
-                if (!acquired.isEmpty())
-                    room->handleAcquireDetachSkills(p, acquired, true);
+                room->handleAcquireDetachSkills(p, acquired, true);
                 foreach (const Skill *skill, p->getSkillList()) {
                     //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
                     if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
@@ -1919,7 +1909,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         if (!tricks.isEmpty()) {
             DummyCard *dummy = new DummyCard;
             dummy->addSubcards(tricks);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "");
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
             room->throwCard(dummy, reason, NULL);
             delete dummy;
         }
@@ -2166,7 +2156,7 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
                     log.type = "#SkillAvoid";
                     log.from = ces.to;
                     log.arg = prohibit->objectName();
-                    log.arg2 = ces.card != NULL ? ces.card->objectName() : "";
+                    log.arg2 = ces.card != NULL ? ces.card->objectName() : QString();
                     room->sendLog(log);
 
                     room->broadcastSkillInvoke(prohibit->objectName());
@@ -2179,7 +2169,7 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
                         log.type = "#SkillAvoid";
                         log.from = ces.to;
                         log.arg = skill_name;
-                        log.arg2 = ces.card != NULL ? ces.card->objectName() : "";
+                        log.arg2 = ces.card != NULL ? ces.card->objectName() : QString();
                         room->sendLog(log);
 
                         room->broadcastSkillInvoke(skill_name);

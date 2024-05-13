@@ -1282,6 +1282,7 @@ public:
 
 MobileFangquanCard::MobileFangquanCard()
 {
+	mute = true;
 }
 
 void MobileFangquanCard::onEffect(CardEffectStruct &effect) const
@@ -1326,10 +1327,8 @@ public:
 
     int getPriority(TriggerEvent triggerEvent) const
     {
-        if (triggerEvent == EventPhaseStart)
-            return 1;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        if (triggerEvent == EventPhaseStart) return 1;
+        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1343,11 +1342,9 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             switch (change.to) {
             case Player::Play: {
-                bool invoked = false;
                 if (!TriggerSkill::triggerable(liushan) || liushan->isSkipped(Player::Play))
                     return false;
-                invoked = liushan->askForSkillInvoke(this);
-                if (invoked) {
+                if (liushan->askForSkillInvoke(this)) {
                     room->broadcastSkillInvoke(objectName());
                     liushan->setFlags(objectName());
                     liushan->skip(Player::Play, true);

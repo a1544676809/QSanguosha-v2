@@ -1,4 +1,4 @@
-﻿#include "dialogslsettings.h"
+#include "dialogslsettings.h"
 #include "ui_dialogslsettings.h"
 #include "defines.h"
 #include "settings.h"

@@ -505,15 +505,17 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
     // if it's a equip skill, add it to equip bar
     _mutexEquipAnim.lock();
 
+    const Skill *skill = Sanguosha->getSkill(skillName);
+
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipCards[i]) continue;
-        const EquipCard *equip = qobject_cast<const EquipCard *>(_m_equipCards[i]->getCard()->getRealCard());
-        Q_ASSERT(equip);
+        //if (!_m_equipCards[i]) continue;
+        //const EquipCard *equip = qobject_cast<const EquipCard *>(_m_equipCards[i]->getCard()->getRealCard());
+        //Q_ASSERT(equip);
         // @todo: we must fix this in the server side - add a skill to the card itself instead
         // of getting it from the engine.
-        const Skill *skill = Sanguosha->getSkill(equip);
-        if (skill == NULL) continue;
-        if (skill->objectName() == skillName) {
+        //const Skill *skill = Sanguosha->getSkill(equip);
+        //if (skill && skill->objectName() == skillName) {
+        if (_m_equipCards[i] && _m_equipCards[i]->getCard()->objectName() == skillName) {
             // If there is already a button there, then we haven't removed the last skill before attaching
             // a new one. The server must have sent the requests out of order. So crash.
             Q_ASSERT(_m_equipSkillBtns[i] == NULL);
@@ -530,7 +532,6 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
     }
     _mutexEquipAnim.unlock();
 #ifndef QT_NO_DEBUG
-    const Skill *skill = Sanguosha->getSkill(skillName);
     Q_ASSERT(skill && !skill->inherits("WeaponSkill") && !skill->inherits("ArmorSkill") && !skill->inherits("TreasureSkill"));
 #endif
     if (skillName == "shefu")
@@ -545,8 +546,8 @@ QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (!_m_equipSkillBtns[i]) continue;
         const Skill *skill = _m_equipSkillBtns[i]->getSkill();
-        Q_ASSERT(skill != NULL);
-        if (skill->objectName() == skillName) {
+        //Q_ASSERT(skill != NULL);
+        if (skill && skill->objectName() == skillName) {
             btn = _m_equipSkillBtns[i];
             _m_equipSkillBtns[i] = NULL;
             continue;
@@ -733,11 +734,8 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
         return;
     }
 
-    QPoint newPos;
-    if (turnOn)
-        newPos = _dlayout->m_equipSelectedOffset + _dlayout->m_equipAreas[index].topLeft();
-    else
-        newPos = _dlayout->m_equipAreas[index].topLeft();
+    QPoint newPos = _dlayout->m_equipAreas[index].topLeft();
+    if (turnOn) newPos = _dlayout->m_equipSelectedOffset + newPos;
 
     _m_equipAnim[index]->stop();
     _m_equipAnim[index]->clear();
@@ -1310,11 +1308,10 @@ void Dashboard::onCardItemClicked()
 void Dashboard::updatePending()
 {
     if (!view_as_skill) return;
-    QList<const Card *> cards;
+    QList<const Card *> cards, pended;
     foreach(CardItem *item, pendings)
         cards.append(item->getCard());
 
-    QList<const Card *> pended;
     if (!view_as_skill->inherits("OneCardViewAsSkill"))
         pended = cards;
     foreach (CardItem *item, m_handCards) {
@@ -1326,10 +1323,11 @@ void Dashboard::updatePending()
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         CardItem *equip = _m_equipCards[i];
-        if (equip && !equip->isMarked())
-            equip->setMarkable(view_as_skill->viewFilter(pended, equip->getCard()));
         if (equip) {
-            if (!equip->isMarkable() && (!_m_equipSkillBtns[i] || !_m_equipSkillBtns[i]->isEnabled()))
+            if(!equip->isMarked())
+				equip->setMarkable(view_as_skill->viewFilter(pended, equip->getCard()));
+
+			if (!equip->isMarkable() && (!_m_equipSkillBtns[i] || !_m_equipSkillBtns[i]->isEnabled()))
                 _m_equipRegions[i]->setOpacity(0.7);
             else
                 _m_equipRegions[i]->setOpacity(1.0);
@@ -1431,3 +1429,4 @@ const Card *Dashboard::pendingCard() const
 {
     return pending_card;
 }
+

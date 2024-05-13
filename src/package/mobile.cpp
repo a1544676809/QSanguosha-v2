@@ -2710,6 +2710,7 @@ public:
     {
         events << Death;
         frequency = Frequent;
+		waked_skills = "wusheng,dangxian,zhiman";
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *guansuo, QVariant &data) const

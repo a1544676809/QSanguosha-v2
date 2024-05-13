@@ -29,7 +29,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.to.contains(player) && use.from != player) {
                 if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
-                    if (room->askForSkillInvoke(player, objectName(), data)) {
+                    if (player->askForSkillInvoke(this, data)) {
 
                         int index = qrand() % 2 + 1;
                         if (player->isJieGeneral())
@@ -38,11 +38,9 @@ public:
                             index += 2;
 
                         room->broadcastSkillInvoke(objectName(), index);
-                        player->setFlags("-ZhenlieTarget");
                         player->setFlags("ZhenlieTarget");
                         room->loseHp(HpLostStruct(player, 1, "zhenlie", player));
                         if (player->isAlive() && player->hasFlag("ZhenlieTarget")) {
-                            player->setFlags("-ZhenlieTarget");
                             use.nullified_list << player->objectName();
                             data = QVariant::fromValue(use);
                             if (player->canDiscard(use.from, "he")) {
@@ -50,6 +48,7 @@ public:
                                 room->throwCard(id, use.from, player);
                             }
                         }
+						player->setFlags("-ZhenlieTarget");
                     }
                 }
             }

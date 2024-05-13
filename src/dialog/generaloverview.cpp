@@ -465,36 +465,28 @@ void GeneralOverview::addLines(const Skill *skill)
 {
     QStringList sources = skill->getSources();
 
-    bool use_hero_skin = false;
     int skin_index = 0;
+	bool has_files = false;
 
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
     const General *general = Sanguosha->getGeneral(general_name);
     if (general) {
-        skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+        skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
         if (skin_index > 0) {
-            QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+            QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
             if (QFile::exists(heroskin)) {
-                QDir dir(heroskin);
-                QStringList oggs;
+                QStringList oggs, files;
                 oggs << "*.ogg";
-                QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
-                QStringList broadcast_files;
-                QString ogg = ".ogg";
-                foreach (QString file, files) {
-                    QString _file = file;
-                    if (_file.endsWith(".ogg"))
-                        _file.chop(ogg.length());
-                    if (Sanguosha->removeNumberInQString(_file) == skill->objectName())
-                        broadcast_files << file;
+                QDir dir(heroskin);
+                foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
+					if (file.startsWith(skill->objectName()) && file.endsWith(".ogg"))
+                        files << file;
                 }
-
-                if (!broadcast_files.isEmpty()) {
-                    use_hero_skin = true;
-                    sources.clear();
-                    sources = broadcast_files;
-                }
+                if (files.length()>0){
+					has_files = true;
+                    sources = files;
+				}
             }
         }
     }
@@ -506,38 +498,24 @@ void GeneralOverview::addLines(const Skill *skill)
         button->setEnabled(false);
         button_layout->addWidget(button);
     } else {
-        if (use_hero_skin) {
+        if (has_files) {
             for (int i = 0; i < sources.length(); i++) {
                 QString source = sources[i];
-                QString ogg = ".ogg";
-                source.chop(ogg.length());
-                QString copy_source = source;
+                source.chop(4);
+                QString filename = QString("%1-%2_%3").arg(source).arg(general_name).arg(skin_index);
 
                 QString button_text = skill_name;
-
-                int num = 0;
-                QString _source = Sanguosha->removeNumberInQString(source);
-                copy_source.mid(_source.length());
-                if (!copy_source.isEmpty())
-                    num = copy_source.toInt();
-                if (num > 0)
-                   button_text.append(QString(" (%1)").arg(num));
+                if (sources.length()>1) button_text.append(QString(" (%1)").arg(i+1));
 
                 QCommandLinkButton *button = new QCommandLinkButton(button_text);
-                button->setObjectName(QString("image/heroskin/audio/%1/skill/%2.ogg").arg(general_name + "_" + QString::number(skin_index))
-                                      .arg(source));
+                button->setObjectName(QString("image/heroskin/audio/%1_%2/skill/%3.ogg").arg(general_name).arg(skin_index).arg(source));
                 button_layout->addWidget(button);
 
-                QString filename = source + "-" + general_name + "_" + QString::number(skin_index);
                 QString skill_line = Sanguosha->translate("$" + filename);
-
-                if (skill_line == "$" + filename)
-                    skill_line = tr("Translation missing.");
+                if (skill_line == "$" + filename) skill_line = tr("Translation missing.");
 
                 button->setDescription(skill_line);
-
                 connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-
                 addCopyAction(button);
             }
         } else {
@@ -548,8 +526,7 @@ void GeneralOverview::addLines(const Skill *skill)
                     continue;
 
                 QString button_text = skill_name;
-                if (sources.length() != 1)
-                    button_text.append(QString(" (%1)").arg(i + 1));
+                if (sources.length()>1) button_text.append(QString(" (%1)").arg(i + 1));
 
                 QCommandLinkButton *button = new QCommandLinkButton(button_text);
                 button->setObjectName(source);
@@ -557,14 +534,10 @@ void GeneralOverview::addLines(const Skill *skill)
 
                 QString filename = rx.capturedTexts().at(1);
                 QString skill_line = Sanguosha->translate("$" + filename);
-
-                if (skill_line == "$" + filename)
-                    skill_line = tr("Translation missing.");
+                if (skill_line == "$" + filename) skill_line = tr("Translation missing.");
 
                 button->setDescription(skill_line);
-
                 connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-
                 addCopyAction(button);
             }
         }
@@ -624,8 +597,8 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         addLines(skill);
 
     QString last_word = Sanguosha->translate("~" + general_name);
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
 	QString death_audio = "audio/death/"+general_name+".ogg";
+    int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
     if (skin_index > 0) {
         QString hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
         last_word = Sanguosha->translate(hero_skin);
@@ -636,8 +609,8 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         last_word = Sanguosha->translate("~" + general_name);
     if (last_word.startsWith("~") && general_name.contains("_")) {
         QString new_general_name = general_name.split("_").last();
-        skin_index = Config.value(QString("HeroSkin/%1").arg(new_general_name), 0).toInt();
 		death_audio = "audio/death/"+new_general_name+".ogg";
+        skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
         if (skin_index > 0) {
             QString hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
             last_word = Sanguosha->translate(hero_skin);
@@ -682,8 +655,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
     }
 
     if (general_name == "shenlvbu1" || general_name == "shenlvbu2" || general_name == "shenlvbu3") {
-        QCommandLinkButton *stage_change_button = new QCommandLinkButton(tr("Stage Change"),
-            tr("Trashes, the real fun is just beginning!"));
+        QCommandLinkButton *stage_change_button = new QCommandLinkButton(tr("Stage Change"),tr("Trashes, the real fun is just beginning!"));
 
         button_layout->addWidget(stage_change_button);
         addCopyAction(stage_change_button);

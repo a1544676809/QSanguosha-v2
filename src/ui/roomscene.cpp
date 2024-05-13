@@ -459,32 +459,21 @@ void RoomScene::handleGameEvent(const QVariant &args)
 				QString general_name = general->objectName();
                 int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
                 if (skin_index > 0) {
-                    QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
                     if (QFile::exists(heroskin)) {
-                        QStringList oggs, broadcast_files;
+                        QStringList oggs, files;
                         QDir dir(heroskin);
                         oggs << "*.ogg";
                         foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
-                            QString _file = file;
-                            if (_file.endsWith(".ogg")) _file.chop(4);
-                            if (Sanguosha->removeNumberInQString(_file) == skillName)
-                                broadcast_files << file;
+							if (file.startsWith(skillName) && file.endsWith(".ogg"))
+								files << file;
                         }
-                        QString broadcast_file;
-                        if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
-                            broadcast_file = skillName + QString::number(type) + ".ogg";
-                        else {
-                            if (type < 0)
-                                broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-                            else {
-                                if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
-                                else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-                            }
-                        }
-                        if (!broadcast_file.isEmpty()) {
-                            Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
-                            break;
-                        }
+						if(files.length()>0&&type<=files.length()){
+							QString file = QString("%1%2.ogg").arg(skillName).arg(type);
+							if (!files.contains(file)) file = files.at(qrand() % files.length());
+							Sanguosha->playAudioEffect(heroskin + "/" + file);
+							break;
+						}
                     }
                 }
 				type = Sanguosha->revisesAudioType(general_name,skillName,type);
@@ -494,30 +483,19 @@ void RoomScene::handleGameEvent(const QVariant &args)
                 QString general_name = general->objectName();
 				int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
 				if (skin_index > 0) {
-					QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
 					if (QFile::exists(heroskin)) {
-						QStringList oggs, broadcast_files;
+						QStringList oggs, files;
 						QDir dir(heroskin);
 						oggs << "*.ogg";
 						foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
-							QString _file = file;
-							if (_file.endsWith(".ogg")) _file.chop(4);
-							if (Sanguosha->removeNumberInQString(_file) == skillName)
-								broadcast_files << file;
+							if (file.startsWith(skillName) && file.endsWith(".ogg"))
+								files << file;
 						}
-						QString broadcast_file;
-						if (type > 0 && broadcast_files.contains(skillName + QString::number(type) + ".ogg"))
-							broadcast_file = skillName + QString::number(type) + ".ogg";
-						else {
-							if (type < 0)
-								broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-							else {
-								if (type > broadcast_files.length()) broadcast_file = broadcast_files.last();
-								else broadcast_file = broadcast_files.at(qrand() % broadcast_files.length());
-							}
-						}
-						if (!broadcast_file.isEmpty()) {
-							Sanguosha->playAudioEffect(heroskin + "/" + broadcast_file);
+						if(files.length()>0&&type<=files.length()){
+							QString file = QString("%1%2.ogg").arg(skillName).arg(type);
+							if (!files.contains(file)) file = files.at(qrand() % files.length());
+							Sanguosha->playAudioEffect(heroskin + "/" + file);
 							break;
 						}
 					}
@@ -1586,23 +1564,16 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
         bool enabled = false;
         foreach (PlayerCardContainer *container, item2player.keys()) {
             const ClientPlayer *player = item2player.value(container, NULL);
-            QStringList piles = player->getPileNames();
-            if (!piles.isEmpty()) {
-                foreach (QString pile_name, piles) {
-                    bool add = false;
-                    foreach (int id, player->getPile(pile_name)) {
-                        if (id != Card::S_UNKNOWN_CARD_ID) {
-                            add = true;
-                            break;
-                        }
-                    }
-                    if (add) {
-                        enabled = true;
-                        QAction *action = private_pile->addAction(QString("%1 %2")
-                            .arg(ClientInstance->getPlayerName(player->objectName()))
-                            .arg(Sanguosha->translate(pile_name)));
-                        action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
-                        connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
+			foreach (QString pile_name, player->getPileNames()) {
+				foreach (int id, player->getPile(pile_name)) {
+					if (id != Card::S_UNKNOWN_CARD_ID) {
+						enabled = true;
+						QAction *action = private_pile->addAction(QString("%1 %2")
+							.arg(ClientInstance->getPlayerName(player->objectName()))
+							.arg(Sanguosha->translate(pile_name)));
+						action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
+						connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
+						break;
                     }
                 }
             }
@@ -2182,20 +2153,19 @@ QString RoomScene::_translateMovement(const CardsMoveStruct &move)
     QString playerName, targetName;
 
     if (srcPhoto != NULL)
-        playerName = Sanguosha->translate(srcPhoto->getPlayer()->getGeneralName());
+        playerName = srcPhoto->getPlayer()->getGeneral()->getBriefName();
     else if (reason.m_playerId == Self->objectName())
-        playerName = QString("%1(%2)").arg(Sanguosha->translate(Self->getGeneralName())).arg(Sanguosha->translate("yourself"));
+        playerName = QString("%1(%2)").arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
 
     if (dstPhoto != NULL)
-        targetName = Sanguosha->translate("use upon").append(Sanguosha->translate(dstPhoto->getPlayer()->getGeneralName()));
+        targetName = Sanguosha->translate("use upon").append(dstPhoto->getPlayer()->getGeneral()->getBriefName());
     else if (reason.m_targetId == Self->objectName())
         targetName = QString("%1%2(%3)").arg(Sanguosha->translate("use upon"))
-        .arg(Sanguosha->translate(Self->getGeneralName()))
-        .arg(Sanguosha->translate("yourself"));
+        .arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
 
     QString result(playerName + targetName);
-    result.append(Sanguosha->translate(reason.m_eventName));
     result.append(Sanguosha->translate(reason.m_skillName));
+    result.append(Sanguosha->translate(reason.m_eventName));
     if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_USE && reason.m_skillName.isEmpty()) {
         result.append(Sanguosha->translate("use"));
     } else if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_RESPONSE) {
@@ -2361,8 +2331,8 @@ void RoomScene::addSkillButton(const Skill *skill)
     if (skill->inherits("SPConvertSkill")) return;
     // check duplication
     foreach(QSanSkillButton *button, m_skillButtons)
-		if(button->objectName()==skill->objectName())
-			return;
+		if(button->objectName()==skill->objectName()) return;
+	
     QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
     if (!btn||m_skillButtons.contains(btn)) return;
 	if(!m_replayControl){
@@ -2976,8 +2946,7 @@ void RoomScene::onSkillActivated()
                 cards << Self->getHandcards() << Self->getEquips();
 
                 foreach (const QString &name, dashboard->getPileExpanded()) {
-                    QList<int> pile = Self->getPile(name);
-                    foreach(int id, pile)
+                    foreach(int id, Self->getPile(name))
                         cards << Sanguosha->getCard(id);
                 }
 
@@ -3018,10 +2987,8 @@ void RoomScene::doCancelButton()
         dashboard->skillButtonDeactivated();
         const ViewAsSkill *skill = dashboard->currentSkill();
         dashboard->unselectAll();
-        if (skill)
-            cancelViewAsSkill();
-        else
-            dashboard->stopPending();
+        if (skill) cancelViewAsSkill();
+        else dashboard->stopPending();
         dashboard->enableCards();
         break;
     }
@@ -3251,8 +3218,7 @@ void RoomScene::onGameOver()
 
     QList<const ClientPlayer *> winner_list, loser_list;
     foreach (const ClientPlayer *player, ClientInstance->getPlayers()) {
-        bool win = player->property("win").toBool();
-        if (win)
+        if (player->property("win").toBool())
             winner_list << player;
         else
             loser_list << player;
@@ -3806,8 +3772,7 @@ void RoomScene::showCard(const QString &player_name, QList<int> card_ids)
         card_item->setFootnote(_translateMovement(move));
     m_tablePile->addCardItems(card_items, move);
 
-    QString card_str = ListI2S(card_ids).join("+");
-    log_box->appendLog("$ShowCard", player->objectName(), QStringList(), card_str);
+    log_box->appendLog("$ShowCard", player->objectName(), QStringList(), ListI2S(card_ids).join("+"));
 }
 
 void RoomScene::chooseSkillButton()

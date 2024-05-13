@@ -56,8 +56,8 @@ struct CardEffectStruct {
 
     const Card *card;
 	
-    const Card *offset_card;//µÖÏûÕâÕÅ¼´½«ÉúĞ§ÅÆµÄÅÆ
-    int offset_num;//ĞèÒªÓÃ¶àÉÙÕÅÅÆµÖÏû
+    const Card *offset_card;//æŠµæ¶ˆè¿™å¼ å³å°†ç”Ÿæ•ˆç‰Œçš„ç‰Œ
+    int offset_num;//éœ€è¦ç”¨å¤šå°‘å¼ ç‰ŒæŠµæ¶ˆ
 
     ServerPlayer *from;
     ServerPlayer *to;
@@ -431,7 +431,7 @@ struct JudgeStruct {
     bool time_consuming;
     bool negative;
     bool play_animation;
-    bool throw_card;//ÊÇ·ñ½«ÅĞ¶¨ÅÆÖÃÈëÆúÅÆ¶Ñ
+    bool throw_card;//æ˜¯å¦å°†åˆ¤å®šç‰Œç½®å…¥å¼ƒç‰Œå †
     ServerPlayer *retrial_by_response; // record whether the current judge card is provided by a response retrial
 
 private:
@@ -517,7 +517,7 @@ struct CardResponseStruct {
     bool m_isHandcard;
     bool m_isRetrial;
     const Card *m_toCard;
-    bool nullified;//ÏìÓ¦ÎŞĞ§
+    bool nullified;//å“åº”æ— æ•ˆ
 };
 
 struct MarkStruct {
@@ -618,13 +618,13 @@ enum TriggerEvent {
 
     PreChangeSlash,
     ChangeSlash,
-    SlashEffected,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
-    SlashProceed,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
-    SlashHit,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
-    SlashMissed,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
+    SlashEffected,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
+    SlashProceed,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
+    SlashHit,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
+    SlashMissed,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
 
-    JinkEffect,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
-    NullificationEffect,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
+    JinkEffect,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
+    NullificationEffect,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
 
     CardAsked,
     PreCardResponded,
@@ -645,7 +645,7 @@ enum TriggerEvent {
     PostCardEffected,
     CardFinished,
     TrickCardCanceling,
-    TrickEffect,//ÒÑ·Ï³ı£¬²»ÔÙ´¥·¢
+    TrickEffect,//å·²åºŸé™¤ï¼Œä¸å†è§¦å‘
     CardOnEffect,
 	CardOffset,
 

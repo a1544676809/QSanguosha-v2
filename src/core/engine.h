@@ -1,4 +1,4 @@
-﻿#ifndef _ENGINE_H
+#ifndef _ENGINE_H
 #define _ENGINE_H
 
 //#include "card.h"

@@ -1831,7 +1831,7 @@ public:
 
                 room->setPlayerMark(p, "&mobilexinli+#" + player->objectName(), 0);
             }
-        } else if (event == CardFinished) {  //͵�����ĳɵ�һ�ν����꣬������ʹ�õĵ�һ�Ž�����
+        } else if (event == CardFinished) {  //偷懒，改成第一次结算完，而不是使用的第一张结算完
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.from || use.from->getMark("mobilexinmouli_first_finish-Keep") > 0) return false;
             if (use.card->isKindOf("Slash") || use.card->isKindOf("Jink")) {
@@ -3464,7 +3464,7 @@ public:
             if (kingdom != yaohu_kingdom || yaohu_kingdom.isEmpty()) continue;
             room->sendCompulsoryTriggerLog(p, this);
 
-            //room->notifyMoveToPile(player, sheng, objectName(), Player::PlaceSpecial, true);  //������
+            //room->notifyMoveToPile(player, sheng, objectName(), Player::PlaceSpecial, true);  //会闪退
             //const Card *card = room->askForUseCard(player, "@@mobilerenyaohu!" , "@mobilerenyaohu:" + p->objectName());
             //room->notifyMoveToPile(player, sheng, objectName(), Player::PlaceSpecial, false);
             /*int id = -1;

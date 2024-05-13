@@ -23,49 +23,24 @@ TenyearZhihengCard::TenyearZhihengCard()
 
 void TenyearZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct use = card_use;
-    QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-
-    thread->trigger(PreCardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-
-    if (card_use.from->hasInnateSkill("tenyearzhiheng") || !card_use.from->hasSkill("jilve"))
-        room->broadcastSkillInvoke("tenyearzhiheng");
-    else
-        room->broadcastSkillInvoke("jilve", 4);
-
-    LogMessage log;
-    log.from = card_use.from;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
     bool allhand = true;
-    if (card_use.from->isKongcheng())
-        allhand = false;
-    if (allhand) {
-        QList<int> sub = subcards;
-        foreach(int id, card_use.from->handCards()) {
-            if (!sub.contains(id)) {
-                allhand = false;
-                break;
-            }
-        }
-    }
-    if (allhand)
+	foreach(int id, card_use.from->handCards()) {
+		if (!subcards.contains(id)) {
+			allhand = false;
+			break;
+		}
+	}
+    if (allhand&&!card_use.from->isKongcheng())
         room->setCardFlag(this, "tenyearzhiheng_all_handcard_" + card_use.from->objectName());
-
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "tenyearzhiheng", QString());
-    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
-
-    thread->trigger(CardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, card_use.from, data);
+	SkillCard::onUse(room, card_use);
 }
 
-void TenyearZhihengCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
+void TenyearZhihengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
+    if (source->hasInnateSkill("tenyearzhiheng") || !source->hasSkill("jilve"))
+        room->broadcastSkillInvoke("tenyearzhiheng",qrand()%2+1);
+    else
+        room->broadcastSkillInvoke("jilve", 4);
     int x = subcardsLength();
     if (hasFlag("tenyearzhiheng_all_handcard_" + source->objectName()))
         x++;
@@ -1344,6 +1319,7 @@ public:
             foreach (ServerPlayer *p, use.to) {
                 if (p->getHandcardNum() > handnum && p->getHp() < hp) continue;
                 if (!player->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
+				player->peiyin(this);
                 if (p->getHandcardNum() <= handnum) {
                     LogMessage log;
                     log.type = "#NoJink";
@@ -2173,8 +2149,7 @@ public:
             if (n > 0) room->recover(liaohua, RecoverStruct(liaohua, NULL, n, objectName()));
             if (liaohua->getHandcardNum() < x) liaohua->drawCards(x - liaohua->getHandcardNum(), objectName());
             room->addPlayerMark(liaohua, "tenyeardangxian");
-            QString translate = Sanguosha->translate(":tenyeardangxian2");
-            room->changeTranslation(liaohua, "tenyeardangxian", translate);
+            room->changeTranslation(liaohua, "tenyeardangxian", 2);
             if (x >= 3) liaohua->turnOver();
         }
         return false;
