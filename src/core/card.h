@@ -101,6 +101,12 @@ public:
     virtual Card::HandlingMethod getHandlingMethod() const;
     void setCanRecast(bool can);
 
+    void addMark(const QString &mark, int add_num = 1) const;
+    void removeMark(const QString &mark, int remove_num = 1) const;
+    virtual void setMark(const QString &mark, int value) const;
+    int getMark(const QString &mark) const;
+    QStringList getMarkNames() const;
+
     virtual void setFlags(const QString &flag) const;
     inline virtual void setFlags(const QStringList &fs)
     {
@@ -210,6 +216,8 @@ protected:
     bool damage_card;
     bool single_target;
     Card::HandlingMethod handling_method;
+
+    mutable QMap<QString, int> marks;
 
     mutable QStringList flags;
 };

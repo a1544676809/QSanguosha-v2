@@ -997,7 +997,7 @@ WrappedCard *Engine::getWrappedCard(int cardId)
 
 Card *Engine::getCard(int cardId, bool)
 {
-    if (cardId < 0 || cardId >= cards.length())
+	if (cardId < 0 || cardId >= cards.length())
         return NULL;/*
     QObject *room = currentRoomObject();
     Q_ASSERT(room || !need_Q_ASSERT);
@@ -1020,7 +1020,7 @@ Card *Engine::getCard(int cardId, bool)
 	if(room){
 		Room *serverRoom = qobject_cast<Room *>(room);
 		if(serverRoom) card = serverRoom->getCard(cardId);
-		if(!card){
+		if(card==NULL){
 			Client *clientRoom = qobject_cast<Client *>(room);
 			if(clientRoom) card = clientRoom->getCard(cardId);
 		}

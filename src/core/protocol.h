@@ -98,6 +98,7 @@ namespace QSanProtocol {
         S_COMMAND_ASK_PEACH,
         S_COMMAND_SET_MARK,
         S_COMMAND_SET_FLAG,
+        S_COMMAND_CARD_MARK,
         S_COMMAND_CARD_FLAG,
         S_COMMAND_NULLIFICATION,
         S_COMMAND_MULTIPLE_CHOICE,

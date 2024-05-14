@@ -133,6 +133,7 @@ public:
     void setAttackRangePair(const QVariant &set_arg);
     void updateStateItem(const QVariant &state_str);
     void setAvailableCards(const QVariant &pile);
+    void setCardMark(const QVariant &pattern_str);
     void setCardFlag(const QVariant &pattern_str);
     void updateCard(const QVariant &arg);
     void updateBossLevel(const QVariant &arg);

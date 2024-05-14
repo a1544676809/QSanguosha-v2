@@ -528,7 +528,7 @@ void Room::gameOver(const QString &winner)
     Config.AIDelay = Config.OriginAIDelay;
 
 	QString name = getTag("NextGameMode").toString();
-    if (!name.isNull()) {
+    if (!name.isEmpty()) {
         Config.GameMode = name;
         Config.setValue("GameMode", name);
         removeTag("NextGameMode");
@@ -1643,7 +1643,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 		if (card_use.card!=NULL) {/*&& card_use.isValid(pattern)
 			asked_data.setValue(card_use);
 			thread->trigger(ChoiceMade, this, player, asked_data);*/
-			if (!flag.isNull()) setCardFlag(card_use.card, flag);
+			if (!flag.isEmpty()) setCardFlag(card_use.card, flag);
 			if (useCard(card_use, addHistory)) return card_use;
 		} else {
 			asked_data = "cardUsed:" + pattern + ":" + prompt + ":nil";
@@ -2039,35 +2039,81 @@ void Room::clearPlayerCardLimitation(ServerPlayer *player, bool single_turn)
     doNotify(player, S_COMMAND_CARD_LIMITATION, arg);
 }
 
+void Room::addCardMark(int card_id, const QString &mark, int add_num, ServerPlayer *who)
+{
+    addCardMark(Sanguosha->getCard(card_id), mark, add_num, who);
+}
+
+void Room::addCardMark(const Card *card, const QString &mark, int add_num, ServerPlayer *who)
+{
+    int value = card->getMark(mark);
+    value += add_num;
+    setCardMark(card, mark, value, who);
+}
+
+void Room::removeCardMark(int card_id, const QString &mark, int remove_num)
+{
+    removeCardMark(Sanguosha->getCard(card_id), mark, remove_num);
+}
+
+void Room::removeCardMark(const Card *card, const QString &mark, int remove_num)
+{
+    int value = card->getMark(mark);
+    if (value == 0) return;
+    value -= remove_num;
+    setCardMark(card, mark, qMax(0, value));
+}
+
+void Room::setCardMark(const Card *card, const QString &mark, int value, ServerPlayer *who)
+{
+    if (mark.isEmpty()) return;
+
+    card->setMark(mark, value);
+
+    if (!card->isVirtualCard())
+        setCardMark(card->getEffectiveId(), mark, value, who);
+}
+
+void Room::setCardMark(int card_id, const QString &mark, int value, ServerPlayer *who)
+{
+    if (mark.isEmpty()) return;
+
+    Sanguosha->getCard(card_id)->setMark(mark, value);
+
+    JsonArray arg;
+    arg << card_id;
+    arg << mark;
+    arg << value;
+    if (who) doNotify(who, S_COMMAND_CARD_MARK, arg);
+    else doBroadcastNotify(S_COMMAND_CARD_MARK, arg);
+}
+
 void Room::setCardFlag(const Card *card, const QString &flag, ServerPlayer *who)
 {
     if (flag.isEmpty()) return;
 
     card->setFlags(flag);
-	int id = card->getId();
-    if (id>=0){
-		JsonArray arg;
-		arg << id << flag;
-		if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
-		else doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
-	}
+
+    if (!card->isVirtualCard())
+        setCardFlag(card->getEffectiveId(), flag, who);
 }
 
 void Room::setCardFlag(int card_id, const QString &flag, ServerPlayer *who)
 {
-	setCardFlag(getCard(card_id),flag,who);
+    if (flag.isEmpty()) return;
+
+    Sanguosha->getCard(card_id)->setFlags(flag);
+
+    JsonArray arg;
+    arg << card_id;
+    arg << flag;
+    if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
+    else doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
 }
 
 void Room::clearCardFlag(const Card *card, ServerPlayer *who)
 {
-    card->clearFlags();
-	int id = card->getId();
-    if (id>=0){
-		JsonArray arg;
-		arg << id << ".";
-		if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
-		else doBroadcastNotify(S_COMMAND_CARD_FLAG, arg);
-	}
+	setCardFlag(card,".",who);
 }
 
 void Room::clearCardFlag(int card_id, ServerPlayer *who)
@@ -2084,8 +2130,8 @@ void Room::setCardTip(int card_id, const QString &tip)
 
 void Room::clearCardTip(int card_id)
 {
-    const Card *card = getCard(card_id);
-    if (!card) return;
+    const Card *card = Sanguosha->getCard(card_id);
+    if (card==NULL) return;
     foreach (const QString &flag, card->getFlags()) {
         if (flag.startsWith("cardTip:"))
 			setCardFlag(card_id, "-"+flag);
@@ -3829,6 +3875,7 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
 			add_history = true;
 		}
 	}
+	//VirtualCards.insert(card->getId(),const_cast<Card *>(card));
     try {
         if (use.card->getRealCard() == card) {
             if (!use.card->isVirtualCard()) {
@@ -7005,7 +7052,7 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
     foreach (ServerPlayer *p, getAllPlayers()) {
         if (except_players.contains(p)) continue;
 		int x = 0;
-		if (card->targetFilter(QList<const Player *>(),p,from,x)||x>0)
+		if (card->targetFilter(QList<const Player *>(),p,from,x)||x>0||card->targetFilter(QList<const Player *>(),p,from))
 			targets << p;
     }
     return targets;
@@ -7014,7 +7061,7 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
 bool Room::canMoveField(const QString &flags, const QList<ServerPlayer *> &froms, const QList<ServerPlayer *> &tos)
 {
     QString newflags = flags;
-    if (flags.isNull()) newflags = "ej";
+    if (flags.isEmpty()) newflags = "ej";
 
     QList<ServerPlayer *> new_froms = froms;
     if (froms.isEmpty()) new_froms = getAlivePlayers();
@@ -7043,7 +7090,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
                     const QList<ServerPlayer *> &tos)
 {
     QString newflags = flags;
-    if (flags.isNull()) newflags = "ej";
+    if (flags.isEmpty()) newflags = "ej";
 
     QList<ServerPlayer *> from_players, new_froms = froms;
     if (froms.isEmpty()) new_froms = getAlivePlayers();

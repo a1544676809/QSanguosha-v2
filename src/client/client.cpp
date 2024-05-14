@@ -73,6 +73,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_RESET_PILE] = &Client::resetPiles;
     m_callbacks[S_COMMAND_UPDATE_PILE] = &Client::setPileNumber;
     m_callbacks[S_COMMAND_SYNCHRONIZE_DISCARD_PILE] = &Client::synchronizeDiscardPile;
+    m_callbacks[S_COMMAND_CARD_MARK] = &Client::setCardMark;
     m_callbacks[S_COMMAND_CARD_FLAG] = &Client::setCardFlag;
 
     // interactive methods
@@ -376,12 +377,11 @@ void Client::removePlayer(const QVariant &player_name)
 
 bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
 {
-    const Card *card = getCard(card_id);
     if (move.from)
-        move.from->removeCard(card, move.from_place);
+        move.from->removeCard(Sanguosha->getCard(card_id), move.from_place);
     else {
         if (move.from_place == Player::DiscardPile)
-            discarded_list.removeOne(card);
+            discarded_list.removeOne(Sanguosha->getCard(card_id));
         else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling"))
             pile_num--;
     }
@@ -390,14 +390,13 @@ bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
 
 bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
-    const Card *card = getCard(card_id);
 	if (move.to)
-		move.to->addCard(card, move.to_place);
+		move.to->addCard(Sanguosha->getCard(card_id), move.to_place);
 	else {
         if (move.to_place == Player::DrawPile)
             pile_num++;
         else if (move.to_place == Player::DiscardPile)
-            discarded_list.prepend(card);
+            discarded_list.prepend(Sanguosha->getCard(card_id));
     }
     return true;
 }
@@ -1138,35 +1137,44 @@ void Client::synchronizeDiscardPile(const QVariant &discard_pile)
 
     QList<int> discard;
     if (JsonUtils::tryParse(discard_pile, discard)) {
-        foreach (int id, discard) {
-            const Card *card = getCard(id);
-            discarded_list.append(card);
-        }
+        foreach (int id, discard)
+            discarded_list.append(Sanguosha->getCard(id));
         updatePileNum();
     }
+}
+
+void Client::setCardMark(const QVariant &pattern_str)
+{
+    JsonArray pattern = pattern_str.value<JsonArray>();
+    if (pattern.length() < 3) return;
+
+    int id = pattern[0].toInt();
+
+    Card *card = Sanguosha->getCard(id);
+    if (card != NULL)
+		card->setMark(pattern[1].toString(), pattern[2].toInt());
 }
 
 void Client::setCardFlag(const QVariant &pattern_str)
 {
     JsonArray pattern = pattern_str.value<JsonArray>();
-    if (pattern.size() != 2 || !JsonUtils::isNumber(pattern[0]) || !JsonUtils::isString(pattern[1])) return;
+    if (pattern.length() < 2) return;
 
     int id = pattern[0].toInt();
-    QString flag = pattern[1].toString();
 
-    Card *card = getCard(id);
+    Card *card = Sanguosha->getCard(id);
     if (card != NULL)
-        card->setFlags(flag);
+		card->setFlags(pattern[1].toString());
 }
 
 void Client::updatePileNum()
 {
     QString pile_str = tr("Draw pile: <b>%1</b>, discard pile: <b>%2</b>, swap times: <b>%3</b>, round times: <b>%4</b>")
         .arg(pile_num).arg(discarded_list.length()).arg(swap_pile).arg(add_round);
-    if (ServerInfo.GameMode == "04_boss") {
+    if (ServerInfo.GameMode == "04_boss")
         pile_str.prepend(tr("Level: <b>%1</b>,").arg(m_bossLevel + 1));
-    }
-    lines_doc->setHtml(QString("<font color='%1'><p align = \"center\">" + pile_str + "</p></font>").arg(Config.TextEditColor.name()));
+
+    lines_doc->setHtml(QString("<font color='%1'><p align = \"center\">%2</p></font>").arg(Config.TextEditColor.name()).arg(pile_str));
 }
 
 void Client::askForDiscard(const QVariant &reqvar)
@@ -1511,14 +1519,14 @@ void Client::takeAG(const QVariant &take_var)
 
     if (take[0].isNull()) {
         if (move_cards) {
-            discarded_list.prepend(getCard(card_id));
+            discarded_list.prepend(Sanguosha->getCard(card_id));
             updatePileNum();
         }
         emit ag_taken(NULL, card_id, move_cards);
     } else {
         ClientPlayer *taker = getPlayer(take[0].toString());
         if (move_cards)
-            taker->addCard(getCard(card_id), Player::PlaceHand);
+            taker->addCard(Sanguosha->getCard(card_id), Player::PlaceHand);
         emit ag_taken(taker, card_id, move_cards);
     }
 }
@@ -1654,7 +1662,7 @@ void Client::showCard(const QVariant &show_str)
     ClientPlayer *player = getPlayer(player_name);
     if (player != Self) {
         foreach (int card_id, card_ids)
-            player->addKnownHandCard(getCard(card_id));
+            player->addKnownHandCard(Sanguosha->getCard(card_id));
     }
 
     emit card_shown(player_name, card_ids);

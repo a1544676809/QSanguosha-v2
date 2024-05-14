@@ -93,6 +93,12 @@ public:
     void removePlayerCardLimitation(ServerPlayer *player, const QString &limit_list,
         const QString &pattern);
     void clearPlayerCardLimitation(ServerPlayer *player, bool single_turn);
+    void addCardMark(int card_id, const QString &mark, int add_num = 1, ServerPlayer *who = NULL);
+    void addCardMark(const Card *card, const QString &mark, int add_num = 1, ServerPlayer *who = NULL);
+    void removeCardMark(int card_id, const QString &mark, int remove_num = 1);
+    void removeCardMark(const Card *card, const QString &mark, int remove_num = 1);
+    void setCardMark(const Card *card, const QString &mark, int value, ServerPlayer *who = NULL);
+    void setCardMark(int card_id, const QString &mark, int value, ServerPlayer *who = NULL);
     void setCardFlag(const Card *card, const QString &flag, ServerPlayer *who = NULL);
     void setCardFlag(int card_id, const QString &flag, ServerPlayer *who = NULL);
     void clearCardFlag(const Card *card, ServerPlayer *who = NULL);
@@ -480,7 +486,8 @@ public:
     }
     inline Card *getCard(int cardId) const
     {
-        return _m_roomState.getCard(cardId);
+        //if(cardId<0) return VirtualCards.value(cardId, NULL);
+		return _m_roomState.getCard(cardId);
     }
     inline void resetCard(int cardId)
     {
@@ -653,6 +660,7 @@ private:
     volatile bool playerPropertySet;
     //QMutex mutexPlayerProperty;
     //QWaitCondition wcPlayerProperty;
+	QHash<int, Card *> VirtualCards;
 
     static QString generatePlayerName();
     void prepareForStart();

@@ -34,7 +34,6 @@ void RoomState::reset()
     foreach(WrappedCard *card, m_cards.values())
         delete card;
     m_cards.clear();
-
     for (int i = 0; i < Sanguosha->getCardCount(); i++) {
         const Card *card = Sanguosha->getEngineCard(i);
         //Card *clonedCard = Card::Clone(card);

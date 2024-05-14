@@ -11091,7 +11091,7 @@ public:
             if (player->distanceTo(p) != 1) return false;
             if (use.from && use.from->isAlive() && use.from->isProhibited(p, use.card)) continue;
             int n = 1;
-            if (use.card->isKindOf("Peach") || use.card->isKindOf("ExNihilo") || use.card->isKindOf("Analeptic"))
+            if (use.to.contains(use.from))
                 n = 2;
             //room->sendCompulsoryTriggerLog(p, objectName(), true, true, n);
             LogMessage log;

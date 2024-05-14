@@ -237,8 +237,7 @@ bool Card::CompareByType(const Card *a, const Card *b)
                 if (a->objectName() == object_name) {
                     if (b->objectName() == object_name)
                         return CompareBySuit(a, b);
-                    else
-                        return true;
+                    return true;
                 }
                 if (b->objectName() == object_name)
                     return false;
@@ -249,8 +248,7 @@ bool Card::CompareByType(const Card *a, const Card *b)
         case TypeTrick: {
             if (a->objectName() == b->objectName())
                 return CompareBySuit(a, b);
-            else
-                return a->objectName() < b->objectName();
+           return a->objectName() < b->objectName();
             break;
         }
         case TypeEquip: {
@@ -262,13 +260,11 @@ bool Card::CompareByType(const Card *a, const Card *b)
                     const Weapon *wep_b = qobject_cast<const Weapon *>(b->getRealCard());
                     if (wep_a->getRange() == wep_b->getRange())
                         return CompareBySuit(a, b);
-                    else
-                        return wep_a->getRange() < wep_b->getRange();
+                    return wep_a->getRange() < wep_b->getRange();
                 } else {
                     if (a->objectName() == b->objectName())
                         return CompareBySuit(a, b);
-                    else
-                        return a->objectName() < b->objectName();
+                    return a->objectName() < b->objectName();
                 }
             } else
                 return eq_a->location() < eq_b->location();
@@ -856,6 +852,36 @@ bool Card::hasPreAction() const
 Card::HandlingMethod Card::getHandlingMethod() const
 {
     return handling_method;
+}
+
+void Card::addMark(const QString &mark, int add_num) const
+{
+    int value = marks.value(mark, 0);
+    value += add_num;
+    setMark(mark, value);
+}
+
+void Card::removeMark(const QString &mark, int remove_num) const
+{
+    int value = marks.value(mark, 0);
+    value -= remove_num;
+    setMark(mark, qMax(0, value));
+}
+
+void Card::setMark(const QString &mark, int value) const
+{
+    if (marks[mark] != value)
+        marks[mark] = value;
+}
+
+int Card::getMark(const QString &mark) const
+{
+    return marks.value(mark, 0);
+}
+
+QStringList Card::getMarkNames() const
+{
+    return marks.keys();
 }
 
 void Card::setFlags(const QString &flag) const

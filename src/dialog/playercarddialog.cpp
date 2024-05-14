@@ -129,7 +129,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
 			button->setIcon(QIcon("image/system/card-back.png"));
 			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
-			button->setScale(0.44);
+			button->setScale(0.4);
 			//layout->addWidget(button);
 			mapper.insert(button, id);
 			if(m>=n){

@@ -947,16 +947,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			damage.to->removeQinggangTag(damage.card);
         }
 
-        if (damage.from && !damage.from->isAlive()){
-            damage.from = NULL;
-			data.setValue(damage);
-		}
-
         LogMessage log;
 		log.type = "#DamageNoSource";
         if (damage.from) {
-            log.type = "#Damage";
             log.from = damage.from;
+            if(damage.from->isAlive())
+				log.type = "#Damage";
+			else{
+                damage.tips << "DamageFrom:"+damage.from->objectName();
+				damage.from = NULL;
+				data.setValue(damage);
+			}
         }
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
