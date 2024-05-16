@@ -932,11 +932,15 @@ bool YanxiaoCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void YanxiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    int has_sunce = 1;
-    foreach(ServerPlayer *to, card_use.to)
-        if (card_use.from->getGeneralName().contains("daqiao")&&to->getGeneralName().contains("sunce"))
-            has_sunce = 2;
-    room->broadcastSkillInvoke("yanxiao", has_sunce);
+    int x = qrand()%2+1;
+	if(card_use.from->getGeneralName().contains("daqiao")){
+		x = 1;
+		foreach(ServerPlayer *to, card_use.to)
+			if (to->getGeneralName().contains("sunce"))
+				x = 2;
+	}else if(hasFlag("JINGYIN"))
+		x = 0;
+    room->broadcastSkillInvoke("yanxiao", x, card_use.from);
     CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, card_use.from->objectName(), "yanxiao", QString());
 	room->moveCardTo(this,NULL,Player::PlaceTable,reason,true);
     DelayedTrick::onUse(room, card_use);

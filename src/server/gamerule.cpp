@@ -830,7 +830,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case HpChanged: {
 
         player->breakYinniState();
-		if (room->getMode()=="06_ol"&&player->isLord()&&player->getHp()<(player->getMaxHp()/2)&&!player->tag["BossWake"].toBool()){
+		if (room->getMode()=="06_ol"&&player->isLord()&&player->getHp()<player->getMaxHp()/2&&!player->tag["BossWake"].toBool()){
 			player->tag["BossWake"] = true;
             foreach (const QString skillName, player->getGeneral()->getRelatedSkillNames()) {
                 const Skill *skill = Sanguosha->getSkill(skillName);
@@ -840,13 +840,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
         if (player->getHp() > 0 || data.canConvert<RecoverStruct>())
             break;
-		DamageStruct damage;
-		HpLostStruct hplost;
-        if (data.canConvert<DamageStruct>())
-            damage = data.value<DamageStruct>();
-        else if (data.canConvert<HpLostStruct>())
-            hplost = data.value<HpLostStruct>();
-		room->enterDying(player, &damage, &hplost);
+        if (data.canConvert<DamageStruct>()){
+			DamageStruct damage = data.value<DamageStruct>();
+            room->enterDying(player, &damage);
+		}else if (data.canConvert<HpLostStruct>()){
+			HpLostStruct hplost = data.value<HpLostStruct>();
+            room->enterDying(player, NULL, &hplost);
+		}
         break;
     }
     case AskForPeaches: {

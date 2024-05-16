@@ -4,11 +4,10 @@
 #include "settings.h"
 #include "banpair.h"
 #include "server.h"
-#include "audio.h"
-#include "serverplayer.h"
+//#include "serverplayer.h"
 #include "engine.h"
 
-#if defined(WIN32) && defined(VS2010)
+#if defined(WIN32) && defined(VS2013)
 #include "breakpad/client/windows/handler/exception_handler.h"
 
 using namespace google_breakpad;
@@ -92,11 +91,11 @@ int main(int argc, char *argv[])
         QTextStream stream(&file);
         qApp->setStyleSheet(stream.readAll());
     }
-
+/*
 #ifdef AUDIO_SUPPORT
     Audio::init();
 #endif
-
+*/
     MainWindow *main_window = new MainWindow;
 
     Sanguosha->setParent(main_window);
@@ -115,4 +114,3 @@ int main(int argc, char *argv[])
 
     return qApp->exec();
 }
-

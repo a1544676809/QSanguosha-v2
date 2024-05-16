@@ -1003,12 +1003,12 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="66"/>
         <source>Setup background music</source>
-        <translation>设置背景音乐</translation>
+        <translation>设置BGM</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="165"/>
         <source>BGM    Volume</source>
-        <translation>背景音乐音量</translation>
+        <translation>对局BGM音量</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="126"/>
@@ -1028,17 +1028,22 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="143"/>
         <source>Enable background music</source>
-        <translation>启用背景音乐</translation>
+        <translation>启用BGM</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="200"/>
         <source>Effect Volume</source>
-        <translation>声音效果音量</translation>
+        <translation>对局音效音量</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="233"/>
         <source>Background</source>
         <translation>背景</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="253"/>
+        <source>Front  Volume</source>
+        <translation>主页BGM音量</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="309"/>

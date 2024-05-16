@@ -31,8 +31,9 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator", false).toBool());
     ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim", false).toBool());
 
-    ui->bgmVolumeSlider->setValue(100 * Config.BGMVolume);
-    ui->effectVolumeSlider->setValue(100 * Config.EffectVolume);
+    ui->bgmVolumeSlider->setValue(200 * Config.BGMVolume);
+    ui->effectVolumeSlider->setValue(200 * Config.EffectVolume);
+    ui->frontVolumeSlider->setValue(200 * Config.FrontBGMVolume);
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);
@@ -108,12 +109,15 @@ void ConfigDialog::on_resetBgButton_clicked()
 
 void ConfigDialog::saveConfig()
 {
-    float volume = ui->bgmVolumeSlider->value() / 100.0;
+    float volume = ui->bgmVolumeSlider->value() / 200.0;
     Config.BGMVolume = volume;
     Config.setValue("BGMVolume", volume);
-    volume = ui->effectVolumeSlider->value() / 100.0;
+    volume = ui->effectVolumeSlider->value() / 200.0;
     Config.EffectVolume = volume;
     Config.setValue("EffectVolume", volume);
+    volume = ui->frontVolumeSlider->value() / 200.0;
+    Config.FrontBGMVolume = volume;
+    Config.setValue("FrontBGMVolume", volume);
 
     bool enabled = ui->enableEffectCheckBox->isChecked();
     Config.EnableEffects = enabled;
@@ -126,6 +130,15 @@ void ConfigDialog::saveConfig()
     enabled = ui->enableBgMusicCheckBox->isChecked();
     Config.EnableBgMusic = enabled;
     Config.setValue("EnableBgMusic", enabled);
+
+#ifdef AUDIO_SUPPORT
+	if(enabled){
+		if (QFile::exists("audio/system/BGM/front-bgm.ogg"))
+			Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Audio::setBGMVolume(volume);
+	}else
+		Audio::stopBGM();
+#endif
 
     Config.setValue("UseFullSkin", ui->fullSkinCheckBox->isChecked());
     Config.setValue("NoIndicator", ui->noIndicatorCheckBox->isChecked());

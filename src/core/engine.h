@@ -3,7 +3,7 @@
 
 //#include "card.h"
 #include "skill.h"
-//#include "structs.h"
+#include "audio.h"
 #include "util.h"
 
 class AI;

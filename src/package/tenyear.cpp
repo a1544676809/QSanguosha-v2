@@ -34,7 +34,7 @@ public:
             int seven = 0, maxhp = player->getMaxHp();
             QList<int> drawpile = room->getDrawPile();
             foreach (int id, drawpile) {
-                if (room->getCard(id)->getNumber() == 7)
+                if (Sanguosha->getCard(id)->getNumber() == 7)
                     seven++;
                 if (seven >= maxhp)
                     break;
@@ -274,7 +274,7 @@ public:
         foreach (int id, move.card_ids) {
             if (player->isDead()) break;
             if (!zhizhes.contains(id) || Sanguosha->getEngineCard(id)->getSubtype() != "zhizhe_card") continue;
-            const Card *c = room->getCard(id);
+            const Card *c = Sanguosha->getCard(id);
             if (!room->CardInPlace(c, Player::DiscardPile)) continue;
             room->sendCompulsoryTriggerLog(player, this);
             player->obtainCard(c);
@@ -815,7 +815,7 @@ public:
 
             QList<int> basic, equip, trick;
             foreach (int id, room->getDrawPile()) {
-                const Card *c = room->getCard(id);
+                const Card *c = Sanguosha->getCard(id);
                 if (c->isKindOf("BasicCard"))
                     basic << id;
                 else if (c->isKindOf("EquipCard"))
@@ -1090,7 +1090,7 @@ public:
             if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE) return false;
             int n = 0;
             foreach (int id, move.card_ids) {
-                const Card *c = room->getCard(id);
+                const Card *c = Sanguosha->getCard(id);
                 if (c->isKindOf("BasicCard") || c->isNDTrick())
                     n++;
             }
@@ -1157,10 +1157,10 @@ public:
 
         QList<int> liangchu = room->showDrawPile(player, 9, objectName()), chongfu;
         foreach (int id, liangchu) {
-            int num = room->getCard(id)->getNumber();
+            int num = Sanguosha->getCard(id)->getNumber();
             foreach (int id2, liangchu) {
                 if (id2 == id) continue;
-                int num2 = room->getCard(id2)->getNumber();
+                int num2 = Sanguosha->getCard(id2)->getNumber();
                 if (num != num2) continue;
                 chongfu << id;
                 break;
@@ -1186,9 +1186,9 @@ public:
                 get->addSubcard(id);
                 chongfu.removeOne(id);
 
-                int num = room->getCard(id)->getNumber();
+                int num = Sanguosha->getCard(id)->getNumber();
                 foreach (int id2, chongfu) {
-                    int num2 = room->getCard(id2)->getNumber();
+                    int num2 = Sanguosha->getCard(id2)->getNumber();
                     if (num == num2)
                         chongfu.removeOne(id2);
                 }
@@ -1536,7 +1536,7 @@ public:
 
         QList<const Card *> horses;
         foreach (int id, room->getDrawPile()) {
-            const Card *c = room->getCard(id);
+            const Card *c = Sanguosha->getCard(id);
             if (c->isKindOf("Horse"))
                 horses << c;
         }
@@ -13741,7 +13741,7 @@ public:
         for (int i = 0; i < move.card_ids.length(); i++) {
             int id = move.card_ids.at(i);
             if (player->handCards().contains(id) && player->canDiscard(player, id)) {
-                if (move.from_places.at(i) == Player::DrawPile && room->getCard(id)->isRed())
+                if (move.from_places.at(i) == Player::DrawPile && Sanguosha->getCard(id)->isRed())
                     ids << QString::number(id);
             }
         }
@@ -13751,7 +13751,7 @@ public:
 			room->addPlayerMark(player, "difa-Clear");
 			QList<int> tricks;
 			foreach (int id, room->getDrawPile() + room->getDiscardPile()) {
-				if (room->getCard(id)->isKindOf("TrickCard"))
+				if (Sanguosha->getCard(id)->isKindOf("TrickCard"))
 					tricks << id;
 			}
 			if (tricks.isEmpty()) return false;

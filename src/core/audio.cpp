@@ -98,11 +98,14 @@ void Audio::stop()
     FMOD_System_Update(System);
 }
 
+static QString bgmPlaying;
+
 void Audio::playBGM(const QString &filename)
 {
-    FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, NULL, &BGM);
-
+    if(bgmPlaying==filename) return;
+	FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, NULL, &BGM);
     if (result == FMOD_OK) {
+		bgmPlaying = filename;
         FMOD_Sound_SetLoopCount(BGM, -1);
         FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, BGM, false, &BGMChannel);
 
@@ -117,6 +120,7 @@ void Audio::setBGMVolume(float volume)
 
 void Audio::stopBGM()
 {
+	bgmPlaying = QString();
     if (BGMChannel) FMOD_Channel_Stop(BGMChannel);
 }
 

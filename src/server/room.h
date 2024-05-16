@@ -429,6 +429,7 @@ public:
     QString askForGeneral(ServerPlayer *player, const QString &generals, QString default_choice = QString());
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const QString &key, int times = 1);
+    bool changeBGM(const QString &bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
 
     void toggleReadyCommand(ServerPlayer *player, const QVariant &);
     void speakCommand(ServerPlayer *player, const QString &arg);
@@ -486,7 +487,6 @@ public:
     }
     inline Card *getCard(int cardId) const
     {
-        //if(cardId<0) return VirtualCards.value(cardId, NULL);
 		return _m_roomState.getCard(cardId);
     }
     inline void resetCard(int cardId)
@@ -660,7 +660,6 @@ private:
     volatile bool playerPropertySet;
     //QMutex mutexPlayerProperty;
     //QWaitCondition wcPlayerProperty;
-	QHash<int, Card *> VirtualCards;
 
     static QString generatePlayerName();
     void prepareForStart();

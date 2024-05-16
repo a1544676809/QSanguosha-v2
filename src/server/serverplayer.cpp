@@ -481,7 +481,7 @@ bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
 				return true;
 			} else if(ids.length()>=handcards.length()){
 				foreach (int id, ids) {
-					if (!handcards.contains(room->getCard(id)))
+					if (!handcards.contains(Sanguosha->getCard(id)))
 						return false;
 				}
 				return true;
@@ -540,7 +540,7 @@ bool ServerPlayer::hasNullification() const
             return true;
     }
     foreach (int id, getHandPile()) {
-        if (room->getCard(id)->objectName() == "nullification")
+        if (Sanguosha->getCard(id)->objectName() == "nullification")
             return true;
     }
     foreach (const Skill *skill, getVisibleSkillList(true)) {
@@ -1201,7 +1201,7 @@ void ServerPlayer::marshal(ServerPlayer *player) const
             move.card_ids << id;
             if (player == this) {
 				move.to = player;
-                WrappedCard *wrapped = qobject_cast<WrappedCard *>(room->getCard(id));
+                WrappedCard *wrapped = qobject_cast<WrappedCard *>(Sanguosha->getCard(id));
                 if (wrapped&&wrapped->isModified())
                     room->notifyUpdateCard(player, id, wrapped);
             }
@@ -1217,7 +1217,7 @@ void ServerPlayer::marshal(ServerPlayer *player) const
         CardsMoveStruct move;
         foreach (int id, ids) {
             move.card_ids << id;
-            WrappedCard *wrapped = qobject_cast<WrappedCard *>(room->getCard(id));
+            WrappedCard *wrapped = qobject_cast<WrappedCard *>(Sanguosha->getCard(id));
             if (wrapped&&wrapped->isModified())
                 room->notifyUpdateCard(player, id, wrapped);
         }
@@ -1367,7 +1367,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
         if (pile.length() >= upperlimit) break;
 
         CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName());
-        room->obtainCard(this, room->getCard(card_id), reason, false);
+        room->obtainCard(this, Sanguosha->getCard(card_id), reason, false);
     }
 
     Config.AIDelay = ai_delay;
@@ -1822,7 +1822,7 @@ int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place plac
    if (card_name.isEmpty()) return -1;
 
    foreach (int id, Sanguosha->getRandomCards(true)) {
-       const Card *card = room->getCard(id);
+       const Card *card = Sanguosha->getCard(id);
        if (card->objectName() != card_name || room->getCardPlace(id) != Player::PlaceTable) continue;
        if (place == Player::PlaceTable) return id;
 

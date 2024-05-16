@@ -81,8 +81,7 @@ public:
     bool EnableEffects;
     bool EnableLastWord;
     bool EnableBgMusic;
-    float BGMVolume;
-    float EffectVolume;
+    float BGMVolume, EffectVolume, FrontBGMVolume;
 
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;

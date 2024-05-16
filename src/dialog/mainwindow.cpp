@@ -401,6 +401,12 @@ void MainWindow::gotoStartScene()
         delete ClientInstance;
         ClientInstance = NULL;
     }
+	if (QFile::exists("audio/system/BGM/front-bgm.ogg")){
+#ifdef AUDIO_SUPPORT
+		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Audio::setBGMVolume(Config.FrontBGMVolume);
+#endif
+	}
 }
 
 void MainWindow::enableDialogButtons()

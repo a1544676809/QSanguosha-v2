@@ -674,6 +674,16 @@ void RoomScene::handleGameEvent(const QVariant &args)
             showPindianBox(from_name, from_id, to_name, to_id, reason);
         else
             setEmotion(from_name, success ? "success" : "no-success");
+        break;
+    }
+    case S_GAME_EVENT_CHANGE_BGM: {
+		if (arg.length() < 3) break;
+
+#ifdef AUDIO_SUPPORT
+		if(arg[2].toBool()) Audio::stopBGM();
+		Audio::playBGM(arg[1].toString());
+		Audio::setBGMVolume(Config.BGMVolume);
+#endif
     }
     default:
         break;
@@ -4058,6 +4068,7 @@ void RoomScene::onGameStart()
         // start playing background music
         _m_bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
 #ifdef AUDIO_SUPPORT
+		Audio::stopBGM();
         Audio::playBGM(_m_bgMusicPath);
         Audio::setBGMVolume(Config.BGMVolume);
 #endif
@@ -4069,20 +4080,15 @@ void RoomScene::onGameStart()
 
     // for tablebg change
     if (Config.EnableAutoBackgroundChange && Self != NULL) {
-        const Player *the_player = NULL;
+        const Player *the_player = Self;
         if (isNormalGameMode(ServerInfo.GameMode)) {
-            QList<const Player *> sib = Self->getSiblings();
-            sib << Self;
-            foreach (const Player *p, sib) {
+            foreach (const Player *p, Self->getSiblings()) {
                 if (p->isLord()) {
                     the_player = p;
                     break;
                 }
             }
         }
-
-        if (the_player == NULL)
-            the_player = Self;
 
         QString kingdom = the_player->getKingdom();
         if (Sanguosha->getKingdoms().contains(kingdom)) {

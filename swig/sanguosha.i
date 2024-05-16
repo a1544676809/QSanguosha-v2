@@ -140,6 +140,7 @@ public:
     bool isDead() const;
     void setAlive(bool alive);
 
+
     QString getFlags() const;
     QStringList getFlagList() const;
     void setFlags(const char *flag);
@@ -1039,12 +1040,18 @@ public:
     Card::HandlingMethod getHandlingMethod() const;
     void setCanRecast(bool can);
 
+    void addMark(const char *mark, int add_num = 1) const;
+    void removeMark(const char *mark, int remove_num = 1) const;
+    void setMark(const char *mark, int value) const;
+    int getMark(const char *mark) const;
+    QStringList getMarkNames() const;
+
     void setFlags(const char *flag) const;
     bool hasFlag(const char *flag) const;
     void clearFlags() const;
 	virtual QStringList getTips(bool split = true) const;
 	bool hasTip(const char *tip, bool split = true) const;
-	
+
     void setTag(const char *key, const QVariant &data) const;
     void removeTag(const char *key) const;
 
@@ -1401,6 +1408,12 @@ public:
     void setPlayerCardLimitation(ServerPlayer *player, const char *limit_list, const char *pattern, bool single_turn);
     void removePlayerCardLimitation(ServerPlayer *player, const char *limit_list, const char *pattern);
     void clearPlayerCardLimitation(ServerPlayer *player, bool single_turn);
+    void addCardMark(int card_id, const char *mark, int add_num = 1, ServerPlayer *who = NULL);
+    void addCardMark(const Card *card, const char *mark, int add_num = 1, ServerPlayer *who = NULL);
+    void removeCardMark(int card_id, const char *, int remove_num = 1);
+    void removeCardMark(const Card *card, const char *mark, int remove_num = 1);
+    void setCardMark(const Card *card, const char *mark, int value, ServerPlayer *who = NULL);
+    void setCardMark(int card_id, const char *mark, int value, ServerPlayer *who = NULL);
     void setCardFlag(const Card *card, const char *flag, ServerPlayer *who = NULL);
     void setCardFlag(int card_id, const char *flag, ServerPlayer *who = NULL);
     void clearCardFlag(const Card *card, ServerPlayer *who = NULL);
@@ -1600,6 +1613,8 @@ public:
 	QString askForGeneral(ServerPlayer *player, const char *generals, char *default_choice = NULL);
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const char *key, int times = 1);
+    bool changeBGM(const char *bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
+
 	void addMaxCards(ServerPlayer *player, int num, bool one_turn = true);
     void addAttackRange(ServerPlayer *player, int num, bool one_turn = true);
 	void addSlashCishu(ServerPlayer *player, int num, bool one_turn = true);

@@ -5,7 +5,6 @@
 //#include "scenario.h"
 #include "lua.hpp"
 #include "banpair.h"
-#include "audio.h"
 //#include "protocol.h"
 #include "lua-wrapper.h"
 //#include "room-state.h"
@@ -335,6 +334,17 @@ Engine::Engine(bool isManualMode)
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 	available_generals = generals;
+#ifdef AUDIO_SUPPORT
+	Audio::init();
+	//Audio::stopBGM();
+    bool enabled = Config.value("EnableBgMusic", true).toBool();
+    Config.EnableBgMusic = enabled;
+	if (enabled&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
+		Audio::setBGMVolume(Config.FrontBGMVolume);
+	}
+#endif
 }
 
 lua_State *Engine::getLuaState() const

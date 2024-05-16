@@ -811,7 +811,7 @@ public:
 			DummyCard *dummy = new DummyCard;
 			if (move.to_place == Player::PlaceEquip) {
 				foreach (int id, move.card_ids) {
-					const Card *card = room->getCard(id);
+					const Card *card = Sanguosha->getCard(id);
 					if(card->isKindOf("EquipCard")){
 						const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
 						int equip_index = static_cast<int>(equip->location());
@@ -821,7 +821,7 @@ public:
 				}
 			} else {
 				foreach (int id, move.card_ids) {
-					const Card *card = room->getCard(id);
+					const Card *card = Sanguosha->getCard(id);
 					if(card->isKindOf("DelayedTrick")){
 						if (move.to->hasJudgeArea() && !move.to->containsTrick(card->objectName())) continue;
 					}

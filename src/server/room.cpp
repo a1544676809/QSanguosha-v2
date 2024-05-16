@@ -1150,7 +1150,7 @@ void Room::obtainCard(ServerPlayer *target, const Card *card, bool unhide)
 
 void Room::obtainCard(ServerPlayer *target, int card_id, bool unhide)
 {
-    obtainCard(target, getCard(card_id), unhide);
+    obtainCard(target, Sanguosha->getCard(card_id), unhide);
 }
 
 bool Room::useNullified(const Card *use_card)
@@ -1440,7 +1440,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				timer.start();
 				card = ai->askForCard(pattern, prompt, data, method);
 				if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
-					card = getCard(card->getEffectiveId());
+					card = Sanguosha->getCard(card->getEffectiveId());
 				if (Config.AIDelay-timer.elapsed()>0)
 					thread->delay(Config.AIDelay-timer.elapsed());
 			} else {
@@ -1457,7 +1457,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					if(ai){
 						card = ai->askForCard(pattern, prompt, data, method);
 						if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
-							card = getCard(card->getEffectiveId());
+							card = Sanguosha->getCard(card->getEffectiveId());
 					}
 				}
 			}
@@ -2090,7 +2090,7 @@ void Room::setCardMark(int card_id, const QString &mark, int value, ServerPlayer
 
 void Room::setCardFlag(const Card *card, const QString &flag, ServerPlayer *who)
 {
-    if (flag.isEmpty()) return;
+    if (!card||flag.isEmpty()) return;
 
     card->setFlags(flag);
 
@@ -2118,7 +2118,7 @@ void Room::clearCardFlag(const Card *card, ServerPlayer *who)
 
 void Room::clearCardFlag(int card_id, ServerPlayer *who)
 {
-	clearCardFlag(getCard(card_id),who);
+	clearCardFlag(Sanguosha->getCard(card_id),who);
 }
 
 void Room::setCardTip(int card_id, const QString &tip)
@@ -2290,7 +2290,7 @@ void Room::installEquip(ServerPlayer *player, const QString &equip_name)
     int card_id = getCardFromPile(equip_name);
     if (card_id == -1) return;
 
-    moveCardTo(getCard(card_id), player, Player::PlaceEquip, true);
+    moveCardTo(Sanguosha->getCard(card_id), player, Player::PlaceEquip, true);
 }
 
 void Room::resetAI(ServerPlayer *player)
@@ -3244,6 +3244,20 @@ void Room::chooseGeneralsOfJianGeDefenseMode()
     }
 }
 
+bool Room::changeBGM(const QString &bgm_name, bool reset, QList<ServerPlayer *> to_assign)
+{
+	QString bgm = QString("audio/system/BGM/%1.ogg").arg(bgm_name);
+	if (!QFile::exists(bgm)) return false;
+	if(to_assign.isEmpty()) to_assign = m_players;
+    JsonArray arg;
+    arg << QSanProtocol::S_GAME_EVENT_CHANGE_BGM;
+    arg << bgm;
+    arg << reset;
+    foreach (ServerPlayer *player, to_assign)
+		doNotify(player, QSanProtocol::S_COMMAND_LOG_EVENT, arg);
+	return true;
+}
+
 void Room::run()
 {
     // initialize random seed for later use
@@ -3256,6 +3270,9 @@ void Room::run()
         player->drainAllLocks();
         player->releaseLock(ServerPlayer::SEMA_MUTEX);
     }
+#ifdef AUDIO_SUPPORT
+	Audio::stopBGM();
+#endif
 
     prepareForStart();
 
@@ -3536,14 +3553,14 @@ int Room::getCardFromPile(const QString &card_pattern)
     if (card_pattern.startsWith("@")) {
         if (card_pattern == "@duanliang") {
             foreach (int card_id, *m_drawPile) {
-                const Card *card = getCard(card_id);
+                const Card *card = Sanguosha->getCard(card_id);
                 if (card->isBlack() && (card->isKindOf("BasicCard") || card->isKindOf("EquipCard")))
                     return card_id;
             }
         }
     } else {
         foreach (int card_id, *m_drawPile) {
-            if (getCard(card_id)->objectName() == card_pattern)
+            if (Sanguosha->getCard(card_id)->objectName() == card_pattern)
                 return card_id;
         }
     }
@@ -3875,7 +3892,6 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
 			add_history = true;
 		}
 	}
-	//VirtualCards.insert(card->getId(),const_cast<Card *>(card));
     try {
         if (use.card->getRealCard() == card) {
             if (!use.card->isVirtualCard()) {
@@ -3913,7 +3929,7 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
             }
             foreach (int id, pile1) {
                 if (getCardPlace(id) == Player::PlaceJudge)
-                    moveCardTo(getCard(id), NULL, Player::DiscardPile, true);
+                    moveCardTo(Sanguosha->getCard(id), NULL, Player::DiscardPile, true);
                 setCardFlag(id, "-using");
             }
         }
@@ -4558,12 +4574,12 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
 
 void Room::throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower)
 {
-    throwCard(getCard(card_id), who, thrower);
+    throwCard(Sanguosha->getCard(card_id), who, thrower);
 }
 
 void Room::throwCard(int card_id, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
-    throwCard(getCard(card_id), skill_name, who, thrower);
+    throwCard(Sanguosha->getCard(card_id), skill_name, who, thrower);
 }
 
 void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
@@ -4735,12 +4751,12 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
             if (hands.length()>0) {
                 foreach(int id, card_move.card_ids){
                     hands.removeOne(id);
-                    QString str = getCard(id)->getSuitString();
+                    QString str = Sanguosha->getCard(id)->getSuitString();
                     if (card_move.last_hand_suits.contains(str)) continue;
                     card_move.last_hand_suits << str;
 
                     foreach (int hand_id, hands) {
-                        if (getCard(hand_id)->getSuitString() == str) {
+                        if (Sanguosha->getCard(hand_id)->getSuitString() == str) {
                             card_move.last_hand_suits.removeOne(str);
                             break;
                         }
@@ -4781,7 +4797,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
 		foreach(int id, move.card_ids){
-            if (move.from) move.from->removeCard(getCard(id), move.from_place);
+            if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeAll(id); break;
             case Player::DrawPile: m_drawPile->removeAll(id); break;
@@ -4798,7 +4814,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     foreach(CardsMoveStruct move, cards_moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
             if (forceMoveVisible) card->setFlags("visible");
             else card->setFlags("-visible");
             if (move.to) move.to->addCard(card, move.to_place);
@@ -4878,7 +4894,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     // First, process remove card
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
-            if (move.from) move.from->removeCard(getCard(id), move.from_place);
+            if (move.from) move.from->removeCard(Sanguosha->getCard(id), move.from_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeAll(id); break;
             case Player::DrawPile: m_drawPile->removeAll(id); break;
@@ -4895,7 +4911,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
             if (forceMoveVisible) card->setFlags("visible");
             else card->setFlags("-visible");
             if (move.to) move.to->addCard(card, move.to_place);
@@ -4975,7 +4991,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
-                move.from->removeCard(getCard(id), move.from_place);
+                move.from->removeCard(Sanguosha->getCard(id), move.from_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeAll(id); break;
             case Player::DrawPile: m_drawPile->removeAll(id); break;
@@ -4997,7 +5013,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 		foreach(int id, move.card_ids){
             m_drawPile->prepend(id);
             clearCardTip(id);
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
 			if (forceMoveVisible) card->setFlags("visible");
 			else card->setFlags("-visible");
         }
@@ -5049,7 +5065,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             if (move.from) // Hand/Equip/Judge
-                move.from->removeCard(getCard(id), move.from_place);
+                move.from->removeCard(Sanguosha->getCard(id), move.from_place);
             switch (move.from_place) {
             case Player::DiscardPile: m_discardPile->removeAll(id); break;
             case Player::DrawPile: m_drawPile->removeAll(id); break;
@@ -5067,7 +5083,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
 			if (forceMoveVisible) card->setFlags("visible");
 			else card->setFlags("-visible");
 			int length = m_drawPile->length();
@@ -5108,7 +5124,7 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
 {
     if (move.to_place != Player::DiscardPile) return;
 	foreach(int cardId, move.card_ids) {
-        WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cardId));
+        WrappedCard *card = qobject_cast<WrappedCard *>(Sanguosha->getCard(cardId));
         if (card && card->isModified()) {
             resetCard(cardId);
             broadcastResetCard(m_players, cardId);
@@ -5121,7 +5137,7 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
     if (move.to_place == Player::PlaceDelayedTrick) {
         foreach(int cardId, move.card_ids) {
             const Card *engine_card = Sanguosha->getEngineCard(cardId);
-            WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cardId));
+            WrappedCard *card = qobject_cast<WrappedCard *>(Sanguosha->getCard(cardId));
             if (card->getSuit() != engine_card->getSuit() || card->getNumber() != engine_card->getNumber()) {
                 Card *trick = Sanguosha->cloneCard(card->getRealCard());
 				trick->setNumber(engine_card->getNumber());
@@ -5133,7 +5149,7 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
     }else if(move.to){
         QList<const Card *> cards;
         foreach(int cardId, move.card_ids)
-            cards.append(getCard(cardId));
+            cards.append(Sanguosha->getCard(cardId));
         filterCards((ServerPlayer *)move.to, cards, true);
     }
 }
@@ -5154,7 +5170,7 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 			bool visibles = moves[i].from_place == Player::DrawPile;
 			if (visibles){
 				foreach(int id, moves[i].card_ids){
-					if (!getCard(id)->hasFlag("visible")){
+					if (!Sanguosha->getCard(id)->hasFlag("visible")){
 						visibles = false;
 						break;
 					}//只能先这样了
@@ -5402,7 +5418,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
     if (refilter) {
         for (int i = 0; i < cards.length(); i++) {
 			int cardId = cards[i]->getEffectiveId();
-            WrappedCard *card = qobject_cast<WrappedCard *>(getCard(cardId));
+            WrappedCard *card = qobject_cast<WrappedCard *>(Sanguosha->getCard(cardId));
             if (card && card->isModified()) {
                 resetCard(cardId);
                 Player::Place place = getCardPlace(cardId);
@@ -5655,7 +5671,7 @@ void Room::askForLuckCard()
 
             notifyMoveCards(true, moves, false, tmp_list);
 			foreach(int id, move.card_ids)
-                player->removeCard(getCard(id), Player::PlaceHand);
+                player->removeCard(Sanguosha->getCard(id), Player::PlaceHand);
 
             updateCardsOnLose(move);
 			foreach(int id, move.card_ids)
@@ -5689,7 +5705,7 @@ void Room::askForLuckCard()
 
             notifyMoveCards(false, moves, false);
 			foreach(int id, move.card_ids)
-                player->addCard(getCard(id), Player::PlaceHand);
+                player->addCard(Sanguosha->getCard(id), Player::PlaceHand);
         }
         doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
     }
@@ -5825,7 +5841,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 			WrappedCard *card = Sanguosha->getWrappedCard(id);
 			if (card && card->isModified()) broadcastUpdateCard(getOtherPlayers(player), id, card);
 			else broadcastResetCard(getOtherPlayers(player), id);
-			getCard(id)->setFlags("visible");
+			Sanguosha->getCard(id)->setFlags("visible");
 		}
 		LogMessage log;
 		log.type = "$JileiShowAllCards";
@@ -6139,7 +6155,7 @@ const Card *Room::askForPindian(ServerPlayer *player, ServerPlayer *from, const 
 		if (clientReply.size()>0 && JsonUtils::isString(clientReply[0])){
 			card = Card::Parse(clientReply[0].toString());
 			if (card&&card->isVirtualCard())
-				card = getCard(card->getEffectiveId());
+				card = Sanguosha->getCard(card->getEffectiveId());
 		}
     }else{
 		ai = player->getAI();
@@ -6211,7 +6227,7 @@ QList<const Card *> Room::askForPindianRace(ServerPlayer *from, ServerPlayer *to
 			if(clientReply.size()>0&&JsonUtils::isString(clientReply[0])){
 				c = Card::Parse(clientReply[0].toString());
 				if (c&&c->isVirtualCard())
-					c = getCard(c->getEffectiveId());
+					c = Sanguosha->getCard(c->getEffectiveId());
 			}
 		}else{
 			AI *ai = player->getAI();
@@ -6430,9 +6446,9 @@ bool Room::makeCheat(ServerPlayer *player)
         log.card_str = QString::number(card_id);
         sendLog(log);
 
-        if (getCard(card_id)->objectName().startsWith("_")) {
+        if (Sanguosha->getCard(card_id)->objectName().startsWith("_")) {
             CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
-            obtainCard(player, getCard(card_id), reason);
+            obtainCard(player, Sanguosha->getCard(card_id), reason);
         } else
             obtainCard(player, card_id);
 
@@ -6605,7 +6621,7 @@ void Room::takeAG(ServerPlayer *player, int card_id, bool move_cards, QList<Serv
 			foreach(int id, move.card_ids){
                 clearCardTip(id);
 				if(move.to){
-					const Card *c = getCard(id);
+					const Card *c = Sanguosha->getCard(id);
 					move.to->addCard(c, Player::PlaceHand);
 					setCardMapping(id, (ServerPlayer *)move.to, Player::PlaceHand);
 					c->setFlags("visible");
@@ -6745,7 +6761,7 @@ void Room::showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *onl
             if (card&&card->isModified()) notifyUpdateCard(only_viewer, card_id, card);
             else notifyResetCard(only_viewer, card_id);
         } else {
-            if (card_id > 0) getCard(card_id)->setFlags("visible");
+            if (card_id > 0) Sanguosha->getCard(card_id)->setFlags("visible");
             if (card&&card->isModified()) broadcastUpdateCard(getOtherPlayers(player), card_id, card);
             else broadcastResetCard(getOtherPlayers(player), card_id);
         }
@@ -6832,7 +6848,7 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
 	
     judge->retrial_by_response = player;
 	
-    judge->card = getCard(card->getEffectiveId());
+    judge->card = Sanguosha->getCard(card->getEffectiveId());
 	
     LogMessage log;
     log.type = "$ChangedJudge";
@@ -7139,7 +7155,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 	doAnimate(S_ANIMATE_INDICATE, player->objectName(), from->objectName());
     int id = askForCardChosen(player, from, newflags, reason, false, Card::MethodNone, disabled_ids);
     Player::Place place = getCardPlace(id);
-    const Card *c = getCard(id);
+    const Card *c = Sanguosha->getCard(id);
 
     QList<ServerPlayer *> to_players;
     foreach (ServerPlayer *p, new_tos) {
@@ -7290,7 +7306,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
     ServerPlayer *owner = getCardOwner(cards.first());
     if (in) {
         foreach (int id, cards) {  //为了处理锁定视为技影响的卡牌，先用这个蠢方法
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
             QStringList info;
             info << "CardInformationHelper" << card->getSuitString() << QString::number(card->getNumber());
             setCardFlag(card, info.join("|"));
@@ -7302,7 +7318,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         player->tag[reason + "ForAI"] = ListI2S(cards);
     } else {
         foreach (int id, cards) {
-            const Card *card = getCard(id);
+            const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
                 if (!flag.startsWith("CardInformationHelper|")) continue;
                 setCardFlag(card, "-" + flag);

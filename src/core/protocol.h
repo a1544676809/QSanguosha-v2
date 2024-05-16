@@ -165,7 +165,7 @@ namespace QSanProtocol {
         S_COMMAND_ADD_ROBOT,
         S_COMMAND_SIGNUP,
         S_COMMAND_UPDATE_SKILL,
-        S_COMMAND_ADD_ROUND,
+        S_COMMAND_ADD_ROUND
     };
 
     enum GameEventType
@@ -186,7 +186,8 @@ namespace QSanProtocol {
         S_GAME_EVENT_PLAYER_REFORM,
         S_GAME_EVENT_SKILL_INVOKED,
         S_GAME_EVENT_PAUSE,
-        S_GAME_EVENT_REVEAL_PINDIAN
+        S_GAME_EVENT_REVEAL_PINDIAN,
+        S_GAME_EVENT_CHANGE_BGM
     };
 
     enum AnimateType
