@@ -174,7 +174,7 @@ public:
             if (card->isKindOf("EquipCard")) {
                 room->recover(to, RecoverStruct("tenyearzhiyan", target));
                 if (to->isAlive() && to->canUse(card) && !to->getEquipsId().contains(id))
-                    room->useCard(CardUseStruct(card, to, to));
+                    room->useCard(CardUseStruct(card, to));
             } else if (card->isKindOf("BasicCard"))
                 target->drawCards(1, objectName());
         }

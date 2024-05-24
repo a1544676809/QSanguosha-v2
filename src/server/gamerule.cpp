@@ -478,7 +478,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			if (player->hasFlag("CurrentPlayer")&&cardSkill!="suijiyingbian"
 				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
 				foreach (const Card *c, player->getHandcards()) {
-					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
+					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
 						WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
@@ -745,7 +745,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (player->hasFlag("CurrentPlayer")&&resp.m_card->getSkillName()!="suijiyingbian"
 			&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
 			foreach (const Card *c, player->getHandcards()) {
-				if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
+				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 					Card *clone = Sanguosha->cloneCard(resp.m_card->objectName(),c->getSuit(),c->getNumber());
 					clone->setSkillName("suijiyingbian");
 					WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
@@ -1138,7 +1138,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
 
         QString winner = getWinner(player);
-        if (!winner.isNull()) {
+        if (!winner.isEmpty()) {
             room->gameOver(winner);
             return true;
         }
@@ -1263,10 +1263,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}*/
 		if (move.to == player && move.to_place == Player::PlaceHand){
 			QString name = player->tag["Suijiyingbian"].toString();
-			if (!name.isNull()){
+			if (!name.isEmpty()){
 				foreach (int id, move.card_ids) {
 					const Card *c = Sanguosha->getCard(id);
-					if (c->isKindOf("Suijiyingbian")||c->isKindOf("ZhizheSuijiyingbian")||c->getSkillName()=="suijiyingbian"){
+					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
 						WrappedCard *w_card = Sanguosha->getWrappedCard(id);

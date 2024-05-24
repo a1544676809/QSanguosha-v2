@@ -72,6 +72,8 @@ public:
     QString getSkillDescription(bool include_name = false) const;
     QString getBriefName() const;
 
+    void setAudioType(const char *filename, const char *types);
+
     void lastWord() const;
 };
 
@@ -956,8 +958,15 @@ enum TriggerEvent {
 class Card: public QObject {
 public:
     // enumeration type
-    enum Suit { Spade, Club, Heart, Diamond, NoSuitBlack, NoSuitRed, NoSuit, SuitToBeDecided };
-    enum HandlingMethod { MethodNone, MethodUse, MethodResponse, MethodDiscard, MethodRecast, MethodPindian, MethodIgnore, MethodEffect};
+    enum Suit {
+		Spade, Club, Heart, Diamond,
+		NoSuitBlack, NoSuitRed, NoSuit, SuitToBeDecided
+		};
+    enum HandlingMethod {
+		MethodNone, MethodUse, MethodResponse,
+		MethodDiscard, MethodRecast, MethodPindian,
+		MethodIgnore, MethodEffect, MethodPlay
+		};
 	enum Color { Red, Black, Colorless };
     static const Suit AllSuits[4];
 
@@ -1528,6 +1537,7 @@ public:
     void removeTag(const char *key);
 
     void setEmotion(ServerPlayer *target, const char *emotion);
+    void changeTableBg(const char *tableBg);
 
     Player::Place getCardPlace(int card_id) const;
     ServerPlayer *getCardOwner(int card_id) const;

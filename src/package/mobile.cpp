@@ -4275,14 +4275,14 @@ void TongquCard::onUse(Room *room, CardUseStruct &card_use) const
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, card_use.from->objectName(), target->objectName(), "tongqu", QString());
             room->obtainCard(target, this, reason, false);
             if (target->isAlive() && c->isKindOf("EquipCard") && c->isAvailable(target) && !target->isProhibited(target, c))
-                room->useCard(CardUseStruct(c, target, target));
+                room->useCard(CardUseStruct(c, target));
         }
     } else {
         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, card_use.from->objectName(), card_use.to.first()->objectName(), "tongqu", QString());
         room->obtainCard(card_use.to.first(), this, reason, false);
         if (card_use.to.first()->isAlive() && c->isKindOf("EquipCard") && c->isAvailable(card_use.to.first())
                 && !card_use.to.first()->isProhibited(card_use.to.first(), c))
-            room->useCard(CardUseStruct(c, card_use.to.first(), card_use.to.first()));
+            room->useCard(CardUseStruct(c, card_use.to.first()));
     }
 }
 
@@ -4369,7 +4369,7 @@ public:
                         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "tongqu", QString());
                         room->obtainCard(target, c, reason, false);
                         if (target->isAlive() && c->isKindOf("EquipCard") && c->isAvailable(target) && !target->isProhibited(target, c))
-                            room->useCard(CardUseStruct(c, target, target));
+                            room->useCard(CardUseStruct(c, target));
                     }
                 }
             }
@@ -5402,7 +5402,7 @@ public:
                 c->setSkillName("_secondzhiyi");
                 c->deleteLater();
                 if (c->targetFixed())
-                    room->useCard(CardUseStruct(c, p, p), false);
+                    room->useCard(CardUseStruct(c, p), false);
                 else {
                     room->setPlayerProperty(p, "secondzhiyi_card_name", choice);
                     if (!room->askForUseCard(p, "@@secondzhiyi!", "@secondzhiyi:" + choice)) {
@@ -5775,7 +5775,7 @@ void DaojiCard::onEffect(CardEffectStruct &effect) const
     effect.from->tag["daoji_equip"] = id + 1;
     effect.from->tag["daoji_target_" + QString::number(id + 1)] = QVariant::fromValue(effect.to);
 
-    room->useCard(CardUseStruct(equip, effect.from, effect.from));
+    room->useCard(CardUseStruct(equip, effect.from));
 
     effect.from->tag.remove("daoji_equip");
     effect.from->tag.remove("daoji_target_" + QString::number(id + 1));
@@ -7672,14 +7672,14 @@ public:
             if (polu == "polu") {
                 if (!player->canUse(card)) return false;
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                room->useCard(CardUseStruct(card, player, player));
+                room->useCard(CardUseStruct(card, player));
             } else {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 bool in_table = room->getCardPlace(id) == Player::PlaceTable;
                 CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
                 room->obtainCard(player, card, in_table ? reason : CardMoveReason(), false);
                 if (player->isDead() || !player->canUse(card)) return false;
-                room->useCard(CardUseStruct(card, player, player));
+                room->useCard(CardUseStruct(card, player));
             }
         } else {
             if (player->getWeapon() && player->getWeapon()->objectName() == piliche) return false;
@@ -7702,7 +7702,7 @@ public:
                     room->obtainCard(player, weapon, true);
                     if (player->isDead()) return false;
                     if (player->canUse(weapon))
-                        room->useCard(CardUseStruct(weapon, player, player));
+                        room->useCard(CardUseStruct(weapon, player));
                 }
             }
         }
@@ -7766,7 +7766,7 @@ public:
         if (!player->canUse(use_card)) return false;
 
         if (use_card->targetFixed())
-            room->useCard(CardUseStruct(use_card, player, player), true);
+            room->useCard(CardUseStruct(use_card, player), true);
         else {
             if (room->askForUseCard(player, "@@choulve!", "@choulve:" + name)) return false;
             QList<ServerPlayer *> targets;
@@ -8597,12 +8597,11 @@ bool MobileLianjiCard::targetsFeasible(const QList<const Player *> &targets, con
 
 void MobileLianjiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct use = card_use;
-    QVariant data = QVariant::fromValue(use);
+    QVariant data = QVariant::fromValue(card_use);
     RoomThread *thread = room->getThread();
 
     thread->trigger(PreCardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
+    card_use = data.value<CardUseStruct>();
 
     LogMessage log;
     log.from = card_use.from;
@@ -8612,7 +8611,7 @@ void MobileLianjiCard::onUse(Room *room, CardUseStruct &card_use) const
     room->sendLog(log);
 
     thread->trigger(CardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
+    card_use = data.value<CardUseStruct>();
     thread->trigger(CardFinished, room, card_use.from, data);
 }
 
@@ -8629,7 +8628,7 @@ void MobileLianjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
     if (weapons.isEmpty()) return;
 
     const Card *weapon = weapons.at(qrand() % weapons.length());
-    room->useCard(CardUseStruct(weapon, first, first));
+    room->useCard(CardUseStruct(weapon, first));
 
     if (first->isDead() || second->isDead()) return;
 

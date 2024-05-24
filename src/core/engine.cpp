@@ -1805,9 +1805,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 			if (subcardNames.contains(skill->objectName())) continue;
 			ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
-                int residue = skill->getResidueNum(from, card, to);
-                if (residue >= 998) return residue;
-                x += residue;
+                x += skill->getResidueNum(from, card, to);
+                if (x >= 998) break;
             }
         }
     } else if (type == TargetModSkill::DistanceLimit) {
@@ -1815,17 +1814,18 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 			if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
-                int distance_limit = skill->getDistanceLimit(from, card, to);
-                if (distance_limit >= 998) return distance_limit;
-                x += distance_limit;
+                x += skill->getDistanceLimit(from, card, to);
+                if (x >= 998) break;
             }
         }
     } else if (type == TargetModSkill::ExtraTarget) {
         foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
             ExpPattern p(skill->getPattern());
-            if (p.match(from, card))
+            if (p.match(from, card)){
                 x += skill->getExtraTargetNum(from, card);
+                if (x >= 998) break;
+			}
         }
     }
 

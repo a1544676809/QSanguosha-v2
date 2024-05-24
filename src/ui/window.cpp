@@ -94,7 +94,7 @@ Button *Window::addCloseButton(const QString &label)
 void Window::shift(int pos_x, int pos_y)
 {
     resetTransform();
-    setTransform(QTransform::fromTranslate(pos_x - size.width(), pos_y - size.height()), true);
+    setTransform(QTransform::fromTranslate((pos_x-size.width())/1.5, (pos_y-size.height())/1.5), true);
 }
 
 void Window::keepWhenDisappear()

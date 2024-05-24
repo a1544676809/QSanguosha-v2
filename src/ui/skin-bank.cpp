@@ -578,7 +578,7 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
     // 1. if no arg, then just use key to find fileName.
     // 2. try key.arg(arg), if exists, then return the pixmap
     // 3. try key.arg(default), get fileName, and try fileName.arg(arg)
-    QString totalKey, groupKey, fileName;
+    QString totalKey, groupKey, fileName = key;
     bool clipping = false, scaled = false;
     QRect clipRegion;
     QSize scaleRegion;
@@ -638,22 +638,20 @@ QPixmap IQSanComponentSkin::getPixmapFileName(const QString &key) const
 
 QPixmap IQSanComponentSkin::getPixmapFromFileName(const QString &fileName, bool cache) const
 {
-    if (fileName == "deprecated" || fileName.isEmpty()) {
+    if (fileName == "deprecated" || fileName.isEmpty())
         return QPixmap(1, 1);
-    } else {
+    else {
         QPixmap pixmap;
         bool success = true;
         if (cache) {
             if (!QPixmapCache::find(fileName, &pixmap)) {
-                if (pixmap.load(fileName))
-                    QPixmapCache::insert(fileName, pixmap);
-                else
-                    success = false;
+                success = pixmap.load(fileName);
+				if (success) QPixmapCache::insert(fileName, pixmap);
             }
         } else
             success = pixmap.load(fileName);
-        if (!success) return QPixmap(1, 1); // make Qt happy
-        else return pixmap;
+        if (success) return pixmap;
+        else return QPixmap(1, 1); // make Qt happy
     }
 }
 

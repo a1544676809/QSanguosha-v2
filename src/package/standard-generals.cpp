@@ -4010,12 +4010,12 @@ public:
         NosLijianCard *lijian_card = new NosLijianCard;
         lijian_card->addSubcard(originalCard->getId());
         return lijian_card;
-    }
+    }/*
 
     int getEffectIndex(const ServerPlayer *, const Card *card) const
     {
         return card->isKindOf("Duel") ? 0 : -1;
-    }
+    }*/
 };
 
 class MobileWangzun : public PhaseChangeSkill

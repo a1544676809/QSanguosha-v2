@@ -4217,14 +4217,12 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        if (card->isVirtualCard() && card->subcardsLength() <= 0) return false;
-		if(from!=to&&to->hasSkill(this)&&!card->isKindOf("SkillCard")&&from->hasFlag("CurrentPlayer")){
+		if (from!=to&&!card->isKindOf("SkillCard")&&from->hasFlag("CurrentPlayer")&&to->hasSkill(this)){
 			QList<int> subcards;
 			if (card->isVirtualCard()) subcards = card->getSubcards();
 			else subcards << card->getEffectiveId();
-			QVariantList liuzhuanlist = from->property("liuzhuan_list").toList();
 			foreach (int id, subcards) {
-				if (liuzhuanlist.contains(id))
+				if (from->getMark(QString::number(id)+"liuzhuan-Clear")>0)
 					return true;
 			}
 		}
@@ -4237,54 +4235,33 @@ class Liuzhuanbf : public TriggerSkill
 public:
     Liuzhuanbf() : TriggerSkill("#liuzhuan")
     {
-        events << CardsMoveOneTime << EventPhaseChanging;
+        events << CardsMoveOneTime;
     }
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to != Player::NotActive) return false;
-            foreach (ServerPlayer *p, room->getPlayers())
-                room->setPlayerProperty(p, "liuzhuan_list", QVariantList());
-			return false;
-        }
-		if (!player->hasSkill("liuzhuan",true)) return false;
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 
-		if (move.from_places.contains(Player::PlaceHand)) {
-			ServerPlayer *from = (ServerPlayer *)move.from;
-			QVariantList liuzhuanlist = from->property("liuzhuan_list").toList();
-			QList<int> hands = from->handCards();
-			foreach (int id, move.card_ids) {
-				if (liuzhuanlist.contains(id)&& !hands.contains(id))
-					liuzhuanlist.removeOne(id);
-			}
-			room->setPlayerProperty(from, "liuzhuan_list", liuzhuanlist);
-		}
-		if (!room->getTag("FirstRound").toBool()&&move.to_place==Player::PlaceHand&&move.to->hasFlag("CurrentPlayer")&&move.to->getPhase()!=Player::Draw) {
-			QVariantList liuzhuanlist = move.to->property("liuzhuan_list").toList();
+		if (!room->getTag("FirstRound").toBool()&&move.to_place==Player::PlaceHand&&move.to!=player
+			&&move.to->hasFlag("CurrentPlayer")&&move.to->getPhase()!=Player::Draw) {
 			foreach (int id, move.card_ids) {
 				room->setCardTip(id, "liuzhuan-Clear");
-				if (liuzhuanlist.contains(id)) continue;
-				liuzhuanlist << id;
+				room->addPlayerMark((ServerPlayer *)move.to, QString::number(id)+"liuzhuan-Clear");
 			}
-			room->setPlayerProperty((ServerPlayer *)move.to, "liuzhuan_list", liuzhuanlist);
 		}
-		if (!player->hasSkill("liuzhuan")) return false;
-        if (!move.from || move.from == player || !move.from->hasFlag("CurrentPlayer") || move.to_place != Player::DiscardPile) return false;
-        QVariantList liuzhuanlist = move.from->property("liuzhuan_list").toList();
-        QList<int> get;
-        foreach (int id, move.card_ids)
-            if (liuzhuanlist.contains(id) && room->getCardPlace(id) == Player::DiscardPile) get << id;
-        if (get.isEmpty()) return false;
-        room->sendCompulsoryTriggerLog(player, "liuzhuan");
-        DummyCard getd(get);
-        room->obtainCard(player, &getd);
+		if(move.to_place == Player::DiscardPile && move.from != player){
+			DummyCard *dummy = new DummyCard();
+			dummy->deleteLater();
+			ServerPlayer *cp = room->getCurrent();
+			foreach (int id, move.card_ids){
+				if (cp->getMark(QString::number(id)+"liuzhuan-Clear")>0 && room->getCardPlace(id) == Player::DiscardPile){
+					dummy->addSubcard(id);
+					room->setPlayerMark(cp, QString::number(id)+"liuzhuan-Clear",0);
+				}
+			}
+			if (dummy->subcardsLength()<1||cp==player||!player->hasSkill("liuzhuan")) return false;
+			room->sendCompulsoryTriggerLog(player, "liuzhuan");
+			room->obtainCard(player, dummy);
+		}
         return false;
     }
 };
@@ -7100,7 +7077,7 @@ public:
         const Card *card = Sanguosha->getCard(c->getEffectiveId());
 
         if (card->isKindOf("EquipCard") && adjacent->canUse(card, adjacent, true) && !adjacent->getEquipsId().contains(card->getEffectiveId()))
-            room->useCard(CardUseStruct(card, adjacent, adjacent));
+            room->useCard(CardUseStruct(card, adjacent));
 
         return false;
     }
@@ -10090,7 +10067,7 @@ void JinhuiCard::usecard(Room *room, ServerPlayer *source, ServerPlayer *target,
         targets << victim;
     }
     if (card->targetFixed())
-        room->useCard(CardUseStruct(card, source, source));
+        room->useCard(CardUseStruct(card, source));
     else
        room->useCard(CardUseStruct(card, source, targets));
 }

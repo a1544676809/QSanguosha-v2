@@ -955,7 +955,7 @@ public:
 
             if (!Analeptic::IsAvailable(player, ana)) return false;
             room->sendCompulsoryTriggerLog(player, this);
-            room->useCard(CardUseStruct(ana, player, player), !player->isWounded());
+            room->useCard(CardUseStruct(ana, player), !player->isWounded());
         } else {
             if (player->getPhase() != Player::Finish) return false;
             if (!player->isWounded() || player->getMark("mtchuanjiu_Analeptic-Clear") <= 1) return false;
@@ -1117,7 +1117,7 @@ void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 
     if (card->targetFixed()) {
         if (!source->askForSkillInvoke("mtrenyi", QString("mtrenyi_use:%1").arg(name), false)) return;
-        room->useCard(CardUseStruct(card, source, source));
+        room->useCard(CardUseStruct(card, source));
     } else
         room->askForUseCard(source, "@@mtrenyi2", "@mtrenyi2:" + name, 2, Card::MethodUse, false);
 }

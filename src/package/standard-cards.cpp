@@ -263,24 +263,17 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 			return false;
 	}
 
-    if (Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY
+    if (Self->getPhase()==Player::Play//Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY
 		&& Self->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select))
 		return false;
 
-    int rangefix = 0;
-    if (Self->getWeapon() && subcards.contains(Self->getWeapon()->getId())) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(Self->getWeapon()->getRealCard());
-        rangefix += weapon->getRange() - Self->getAttackRange(false);
-    }
-    if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId())) {
-        const Horse *horse = qobject_cast<const Horse *>(Self->getOffensiveHorse()->getRealCard());
+	int rangefix = 0;
+	const Card *card = Self->getOffensiveHorse();
+    if (card&&subcards.contains(card->getId())&&Self->hasOffensiveHorse(card->objectName())) {
+        const Horse *horse = qobject_cast<const Horse *>(card->getRealCard());
         rangefix -= horse->getCorrect();
     }
-
-    bool distance_limit = 1+Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select) < 500;
-    if (Self->hasFlag("slashNoDistanceLimit")) distance_limit = false;
-/*
-    foreach (const Player *p, Self->getAliveSiblings()) {
+	/*foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
 			if (targets.isEmpty())
 				return Slash::IsSpecificAssignee(to_select, Self, this)
@@ -306,7 +299,14 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
             return Self->distanceTo(to_select, rangefix) == 1;
 		return false;
     }
-    return Self->canSlash(to_select, this, distance_limit, rangefix, targets);
+    //rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
+
+	card = Self->getWeapon();
+	if (card&&subcards.contains(card->getId())&&Self->hasWeapon(card->objectName())) {
+        const Weapon *weapon = qobject_cast<const Weapon *>(card->getRealCard());
+        rangefix += weapon->getRange() - Self->getAttackRange(false);
+    }
+    return Self->canSlash(to_select, this, !Self->hasFlag("slashNoDistanceLimit"), rangefix, targets);
 }
 
 Jink::Jink(Suit suit, int number) : BasicCard(suit, number)
@@ -1437,14 +1437,14 @@ WoodenOxCard::WoodenOxCard()
 void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     source->addToPile("wooden_ox", subcards, false);
+	const Card *treasure = source->getTreasure();
+    if (!treasure||treasure->objectName()!=getSkillName()) return;
 
     QList<ServerPlayer *> targets;
     foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
         if (!p->getTreasure() && p->hasTreasureArea())
             targets << p;
     }
-	const Card *treasure = source->getTreasure();
-    if (treasure==NULL||targets.isEmpty()) return;
     ServerPlayer *target = room->askForPlayerChosen(source, targets, "wooden_ox", "@wooden_ox-move", true);
     if (target) {
 		room->moveCardTo(treasure, source, target, Player::PlaceEquip,

@@ -93,7 +93,7 @@ void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
 
         if(source->canUse(card)) {
             if (card->targetFixed()) {
-                room->useCard(CardUseStruct(card, source, source), true);
+                room->useCard(CardUseStruct(card, source), true);
             } else {
                 room->setPlayerMark(source, "jinxiongzhi_id-PlayClear", list.first());
 				room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, true);
@@ -1237,7 +1237,7 @@ public:
         const Card *card = Sanguosha->getCard(id);
         if (!card->isKindOf("Treasure") || !player->canUse(card)) return false;
         if (!player->askForSkillInvoke(this, QString("jinbaoqie_use:%1").arg(card->objectName())), false) return false;
-        room->useCard(CardUseStruct(card, player, player));
+        room->useCard(CardUseStruct(card, player));
         return false;
     }
 };
@@ -2014,25 +2014,14 @@ public:
             if (p->isDead() || p->getMark("&jintuishi-Clear") <= 0) return false;
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *pl, room->getOtherPlayers(player)) {
-                if (player->inMyAttackRange(pl) && player->canSlash(pl, NULL, true))
+                if (player->inMyAttackRange(pl) && player->canSlash(pl))
                     targets << pl;
             }
             if (targets.isEmpty()) return false;
             p->tag["jintuishi_from"] = QVariant::fromValue(player);
-            ServerPlayer * target = room->askForPlayerChosen(p, targets, "jintuishi", "@jintuishi-invoke:" + player->objectName(), true);
-            p->tag.remove("jintuishi_from");
+            ServerPlayer * target = room->askForPlayerChosen(p, targets, "jintuishi", "@jintuishi-invoke:" + player->objectName(), true, true);
             if (!target) continue;
-
-            room->doAnimate(1, p->objectName(), target->objectName());
-            LogMessage log;
-            log.type = "#JinTuishiSlash";
-            log.from = p;
-            log.arg = "jintuishi";
-            log.arg2 = "slash";
-            log.to << target;
-            room->sendLog(log);
-            room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(p, "jintuishi");
+            room->broadcastSkillInvoke("jintuishi");
 
             if (room->askForUseSlashTo(player, target, "@jintuishi_slash:" + target->objectName(), true, false, true, p)) continue;
             room->damage(DamageStruct("jintuishi", p, player));

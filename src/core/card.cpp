@@ -655,8 +655,7 @@ bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_s
 		&& !Self->isProhibited(to_select, this, targets);
 }
 
-bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self,
-    int &maxVotes) const
+bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
 {
     bool canSelect = targetFilter(targets, to_select, Self);
     maxVotes = canSelect ? 1 : 0;

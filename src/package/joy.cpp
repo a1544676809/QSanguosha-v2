@@ -47,19 +47,14 @@ public:
     bool trigger(TriggerEvent , Room *room, ServerPlayer *player, QVariant &data) const {
 
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from)
-            return false;
-        if (move.from->objectName() != player->objectName())
-            return false;
+        if (move.from != player) return false;
         if (move.to_place == Player::PlaceTable || move.to_place == Player::DiscardPile) {
 
             QList<Card *> shits;
             for (int index = 0; index < move.card_ids.length(); index++) {
                 Card *shit = Sanguosha->getCard(move.card_ids.at(index));
-                if (shit->isKindOf("Shit")) {
-                    if (move.from_places.at(index) == Player::PlaceHand)
-                        shits.append(shit);
-                }
+                if (shit->isKindOf("Shit")&&move.from_places.at(index) == Player::PlaceHand)
+					shits.append(shit);
             }
             if (shits.isEmpty())
                 return false;

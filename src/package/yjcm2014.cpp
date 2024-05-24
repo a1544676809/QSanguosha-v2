@@ -1283,7 +1283,7 @@ public:
     {
         Room *room = player->getRoom();
         if (player->getMark("shibei") > 0) {
-            room->sendCompulsoryTriggerLog(player, this);
+            room->sendCompulsoryTriggerLog(player, this, qrand()%2+1);
 
             if (player->getMark("shibei") == 1)
                 room->recover(player, RecoverStruct("shibei", player));

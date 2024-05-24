@@ -325,3 +325,8 @@ QString General::getSubPackage() const
     return sub_package;
 }
 
+void General::setAudioType(const QString &filename, const QString &types)
+{
+    Sanguosha->setAudioType(objectName(),filename,types);
+}
+

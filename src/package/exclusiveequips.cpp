@@ -745,7 +745,7 @@ bool ZhizheTrick::isAvailable(const Player *) const
     return false;
 }
 
-ZhizheSuijiyingbian::ZhizheSuijiyingbian(Card::Suit suit, int number) : TrickCard(suit, number)
+ZhizheSuijiyingbian::ZhizheSuijiyingbian(Card::Suit suit, int number) : Suijiyingbian(suit, number)
 {
     setObjectName("_zhizhe_suijiyingbian");
 }
@@ -753,11 +753,6 @@ ZhizheSuijiyingbian::ZhizheSuijiyingbian(Card::Suit suit, int number) : TrickCar
 QString ZhizheSuijiyingbian::getSubtype() const
 {
     return "zhizhe_card";
-}
-
-bool ZhizheSuijiyingbian::isAvailable(const Player *) const
-{
-    return false;
 }
 
 ZhizheWeapon::ZhizheWeapon(Suit suit, int number)

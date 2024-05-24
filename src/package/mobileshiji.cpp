@@ -1426,7 +1426,7 @@ public:
         if (!room->hasCurrent()) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard")) return false;
-        if (use.to.length() != 1 || !use.to.contains(player) || use.from == player || player->getMark("mobilexinchijie-Clear") > 0) return false;
+        if (use.to.length() != 1 || use.from == player || player->getMark("mobilexinchijie-Clear") > 0) return false;
         if (!player->askForSkillInvoke(this, data)) return false;
         room->broadcastSkillInvoke(objectName());
         room->addPlayerMark(player, "mobilexinchijie-Clear");

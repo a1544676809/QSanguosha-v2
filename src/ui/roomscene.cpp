@@ -150,6 +150,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(gongxin(QList<int>, bool, QList<int>)), this, SLOT(doGongxin(QList<int>, bool, QList<int>)));
     connect(ClientInstance, SIGNAL(focus_moved(QStringList, QSanProtocol::Countdown)), this, SLOT(moveFocus(QStringList, QSanProtocol::Countdown)));
     connect(ClientInstance, SIGNAL(emotion_set(QString, QString)), this, SLOT(setEmotion(QString, QString)));
+    connect(ClientInstance, SIGNAL(change_table_bg(QString)), this, SLOT(changeTableBg(QString)));
     connect(ClientInstance, SIGNAL(skill_invoked(QString, QString)), this, SLOT(showSkillInvocation(QString, QString)));
     connect(ClientInstance, SIGNAL(skill_acquired(const ClientPlayer *, QString)), this, SLOT(acquireSkill(const ClientPlayer *, QString)));
     connect(ClientInstance, SIGNAL(animated(int, QStringList)), this, SLOT(doAnimation(int, QStringList)));
@@ -468,9 +469,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
 							if (file.startsWith(skillName) && file.endsWith(".ogg"))
 								files << file;
                         }
-						if(files.length()>0&&type<=files.length()){
+						if(files.length()>0){
 							QString file = QString("%1%2.ogg").arg(skillName).arg(type);
-							if (!files.contains(file)) file = files.at(qrand() % files.length());
+							if (!files.contains(file)){
+								if(type>0) file = files.at(type%files.length());
+								else file = files.at(qrand()%files.length());
+							}
 							Sanguosha->playAudioEffect(heroskin + "/" + file);
 							break;
 						}
@@ -492,9 +496,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
 							if (file.startsWith(skillName) && file.endsWith(".ogg"))
 								files << file;
 						}
-						if(files.length()>0&&type<=files.length()){
+						if(files.length()>0){
 							QString file = QString("%1%2.ogg").arg(skillName).arg(type);
-							if (!files.contains(file)) file = files.at(qrand() % files.length());
+							if (!files.contains(file)){
+								if(type>0) file = files.at(type%files.length());
+								else file = files.at(qrand()%files.length());
+							}
 							Sanguosha->playAudioEffect(heroskin + "/" + file);
 							break;
 						}
@@ -4170,6 +4177,18 @@ void RoomScene::setEmotion(const QString &who, const QString &emotion)
             pma->setZValue(20002.0);
         }
     }
+}
+
+void RoomScene::changeTableBg(const QString &tableBg)
+{
+	QPixmap pixmap = G_ROOM_SKIN.getPixmap(tableBg);
+	if (pixmap.width() == 1 || pixmap.height() == 1) {
+		// we treat this condition as error and do not use it
+	} else {
+		m_tableBgPixmapOrig = pixmap;
+		m_tableBgPixmap = pixmap.scaled(m_tablew, m_tableh + _m_roomLayout->m_photoDashboardPadding, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+		m_tableBg->setPixmap(m_tableBgPixmap);
+	}
 }
 
 void RoomScene::showSkillInvocation(const QString &who, const QString &skill_name)

@@ -68,6 +68,8 @@ public:
 
     QString getSubPackage() const;
 
+    void setAudioType(const QString &filename, const QString &types);
+
 public slots:
     void lastWord() const;
 

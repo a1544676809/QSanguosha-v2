@@ -48,6 +48,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_ATTACH_SKILL] = &Client::attachSkill;
     m_callbacks[S_COMMAND_MOVE_FOCUS] = &Client::moveFocus;
     m_callbacks[S_COMMAND_SET_EMOTION] = &Client::setEmotion;
+    m_callbacks[S_COMMAND_CHANGE_TABLE_BG] = &Client::changeTableBg;
     m_callbacks[S_COMMAND_INVOKE_SKILL] = &Client::skillInvoked;
     m_callbacks[S_COMMAND_SHOW_ALL_CARDS] = &Client::showAllCards;
     m_callbacks[S_COMMAND_SKILL_GONGXIN] = &Client::askForGongxin;
@@ -1960,6 +1961,14 @@ void Client::setEmotion(const QVariant &set_str)
     if (set.size() != 2 || !JsonUtils::isStringArray(set, 0, 1)) return;
 
     emit emotion_set(set[0].toString(), set[1].toString());
+}
+
+void Client::changeTableBg(const QVariant &set_str)
+{
+    JsonArray set = set_str.value<JsonArray>();
+    if (set.size()<1) return;
+
+    emit change_table_bg(set[0].toString());
 }
 
 void Client::skillInvoked(const QVariant &arg)

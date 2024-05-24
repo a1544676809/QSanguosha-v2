@@ -48,7 +48,8 @@ public:
     };
     enum HandlingMethod
     {
-        MethodNone, MethodUse, MethodResponse, MethodDiscard, MethodRecast, MethodPindian, MethodIgnore, MethodEffect
+        MethodNone, MethodUse, MethodResponse, MethodDiscard, MethodRecast,
+		MethodPindian, MethodIgnore, MethodEffect, MethodPlay
     };
 
     static const Suit AllSuits[4];

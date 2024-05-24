@@ -245,7 +245,7 @@ struct CardsMoveOneTimeStruct {
     {
         foreach (int id, to_remove) {
             int index = card_ids.indexOf(id);
-            if (index != -1) {
+            if (index > -1) {
                 card_ids.removeAt(index);
                 from_places.removeAt(index);
                 from_pile_names.removeAt(index);

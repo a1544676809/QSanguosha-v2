@@ -4507,7 +4507,7 @@ public:
             room->clearAG(player);
             if (!invoke) return false;
 
-            room->useCard(CardUseStruct(sa, player, player), true);
+            room->useCard(CardUseStruct(sa, player), true);
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("SavageAssault") || use.card->getSkillName() != objectName()) return false;
@@ -5480,7 +5480,7 @@ public:
                             to->tag.remove("KangkaiSlash");
                             to->tag.remove("KangkaiGivenCard");
                             if (will_use)
-                                room->useCard(CardUseStruct(card, to, to));
+                                room->useCard(CardUseStruct(card, to));
                         }
                     }
                 }
@@ -7322,7 +7322,7 @@ public:
             ExNihilo *ex_nihilo = new ExNihilo(Card::NoSuit, 0);
             ex_nihilo->setSkillName("_shuomeng");
             if (!player->isLocked(ex_nihilo) && !player->isProhibited(player, ex_nihilo))
-                room->useCard(CardUseStruct(ex_nihilo, player, player));
+                room->useCard(CardUseStruct(ex_nihilo, player));
         } else {
             Dismantlement *dismantlement = new Dismantlement(Card::NoSuit, 0);
             dismantlement->setSkillName("_shuomeng");
@@ -7567,7 +7567,7 @@ public:
             }
 
             if (use->targetFixed())
-                room->useCard(CardUseStruct(use, player, player));
+                room->useCard(CardUseStruct(use, player));
             else {
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
                     if (p->hasFlag("denglou_target")) {
@@ -8308,7 +8308,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //避免第一张使用的牌点数为0的问题
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //閬垮厤绗竴寮犱娇鐢ㄧ殑鐗岀偣鏁颁负0鐨勯棶棰?
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -10826,7 +10826,7 @@ void OLLianjiCard::onEffect(CardEffectStruct &effect) const
     if (weapons.isEmpty()) return;
 
     const Card *weapon = weapons.at(qrand() % weapons.length());
-    room->useCard(CardUseStruct(weapon, effect.to, effect.to));
+    room->useCard(CardUseStruct(weapon, effect.to));
 
     if (effect.to->isDead() || effect.from->isDead()) return;
     QList<ServerPlayer *> tos;
@@ -11718,7 +11718,7 @@ public:
 
                     if (!jueman) {
                         if (c->targetFixed())
-                            room->useCard(CardUseStruct(c, p, p), true);
+                            room->useCard(CardUseStruct(c, p), true);
                         else {
                             QList<ServerPlayer *> targets;
                             foreach (ServerPlayer *pp, room->getAllPlayers()) {
@@ -11736,7 +11736,7 @@ public:
                 }
             }
 
-            room->removeTag("JuemanFirstUser");  //????????????????????????????tag
+            room->removeTag("JuemanFirstUser");
             room->removeTag("JuemanSecondUser");
             room->removeTag("JuemanThirdCard");
         }
@@ -12121,7 +12121,7 @@ void SecondMansiCard::onUse(Room *room, CardUseStruct &card_use) const
     sa->setSkillName("secondmansi");
     sa->deleteLater();
     if (!sa->isAvailable(card_use.from)) return;
-    room->useCard(CardUseStruct(sa, card_use.from, QList<ServerPlayer *>()), true);
+    room->useCard(CardUseStruct(sa, card_use.from), true);
 }
 
 class SecondMansiVS : public ZeroCardViewAsSkill
@@ -16141,7 +16141,7 @@ public:
         if (equips.isEmpty()) return false;
 
         const Card *equip = equips.at(qrand() % equips.length());
-        room->useCard(CardUseStruct(equip, player, player));
+        room->useCard(CardUseStruct(equip, player));
 
         if (player->getMark(objectName()) > 0) return false;
 
@@ -16224,7 +16224,7 @@ void XiaosiCard::onEffect(CardEffectStruct &effect) const
 
             const Card *card = Sanguosha->getCard(id);
             if (card->targetFixed())
-                room->useCard(CardUseStruct(card, from, from));
+                room->useCard(CardUseStruct(card, from));
             else {
                 QList<ServerPlayer *> targets;
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -17601,7 +17601,7 @@ public:
                 Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
                 analeptic->setSkillName("_newzhendu");
 		        		analeptic->deleteLater();
-                room->useCard(CardUseStruct(analeptic, player, QList<ServerPlayer *>()), true);
+                room->useCard(CardUseStruct(analeptic, player), true);
                 if (player != hetaihou && player->isAlive())
                     room->damage(DamageStruct(objectName(), hetaihou, player));
             }

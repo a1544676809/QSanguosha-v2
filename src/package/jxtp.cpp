@@ -245,7 +245,7 @@ void TenyearRendeCard::onEffect(CardEffectStruct &effect) const
         card->setSkillName("_tenyearrende");
         if (card->targetFixed()) {
             if (!effect.from->askForSkillInvoke("tenyearrende", QString("tenyearrende:%1").arg(name), false)) return;
-            room->useCard(CardUseStruct(card, effect.from, effect.from), true);
+            room->useCard(CardUseStruct(card, effect.from), true);
         } else
             room->askForUseCard(effect.from, "@@tenyearrende", "@tenyearrende:" + name);
     }
@@ -1600,7 +1600,7 @@ public:
             card = Sanguosha->getCard(ids.at(qrand() % ids.length()));
         }
         if (card->isKindOf("EquipCard"))
-            room->useCard(CardUseStruct(card, player, player));
+            room->useCard(CardUseStruct(card, player));
         else {
             CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "tenyearjushou", QString());
             room->throwCard(card, reason, player, NULL);
@@ -2189,7 +2189,7 @@ void TenyearChunlaoWineCard::use(Room *room, ServerPlayer *source, QList<ServerP
         delete dummy;
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_" + tenyearchunlao);
-	  		analeptic->deleteLater();
+		analeptic->deleteLater();
         room->useCard(CardUseStruct(analeptic, who, who, false));
 
         const Card *card = Sanguosha->getCard(getSubcards().first());

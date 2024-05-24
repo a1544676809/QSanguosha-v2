@@ -4,6 +4,7 @@
 #include "roomscene.h"
 #include "mainwindow.h"
 #include "engine.h"
+#include "clientstruct.h"
 
 ConfigDialog::ConfigDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
@@ -133,7 +134,7 @@ void ConfigDialog::saveConfig()
 
 #ifdef AUDIO_SUPPORT
 	if(enabled){
-		if (QFile::exists("audio/system/BGM/front-bgm.ogg"))
+		if (!ServerInfo.DuringGame&&QFile::exists("audio/system/BGM/front-bgm.ogg"))
 			Audio::playBGM("audio/system/BGM/front-bgm.ogg");
 		Audio::setBGMVolume(volume);
 	}else

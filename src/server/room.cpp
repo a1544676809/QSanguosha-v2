@@ -1594,7 +1594,11 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
     tryPause();
     notifyMoveFocus(player, S_COMMAND_RESPONSE_CARD);
     _m_roomState.setCurrentCardUsePattern(pattern);
-    _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
+	if(method==Card::MethodPlay){
+		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_PLAY);
+		method = Card::MethodUse;
+	}else
+		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	
 	if (whocard){
 		CardUseStruct use = getTag("UseHistory"+whocard->toString()).value<CardUseStruct>();
@@ -1966,12 +1970,8 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
 	
     if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
 
-    bool trigger = game_state>0;
-
-    if (trigger)
-        trigger = !(mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||mark.endsWith("_lun")||mark.endsWith("-Keep")
-			||mark.startsWith("no_respond_")||mark.startsWith("no_offset_")||mark.startsWith("ExtraBf")
-			||mark=="@HuJia"||mark.startsWith("damage_point_")||mark.startsWith("@Equip"));
+    bool trigger = game_state>0&&!(mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||mark.endsWith("_lun")||mark.endsWith("-Keep")
+			||mark.startsWith("ExtraBf")||mark=="@HuJia"||mark.startsWith("damage_point_")||mark.startsWith("@Equip"));
 
     MarkStruct mark_struct;
     mark_struct.who = player;
@@ -4182,6 +4182,8 @@ void Room::damage(const DamageStruct &damage)
         do {
             if (!damage_struct.chain && !damage_struct.transfer) {
                 damage_struct.tips << "STARTDAMAGE:" + QString::number(damage_struct.damage);
+				if(damage_struct.reason.isEmpty()&&damage_struct.card)
+					damage_struct.reason = damage_struct.card->getSkillName();
                 data.setValue(damage_struct);
                 if (thread->trigger(ConfirmDamage, this, damage_struct.from, data))
                     break;
@@ -5554,6 +5556,15 @@ void Room::setEmotion(ServerPlayer *target, const QString &emotion)
     doBroadcastNotify(S_COMMAND_SET_EMOTION, arg);
 }
 
+void Room::changeTableBg(const QString &tableBg)
+{
+	QString tb = QString("image/system/backdrop/%1.jpg").arg(tableBg);
+	if (!QFile::exists(tb)) return;
+	JsonArray arg;
+    arg << tb;
+    doBroadcastNotify(S_COMMAND_CHANGE_TABLE_BG, arg);
+}
+
 void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
 {
     tryPause();
@@ -5863,7 +5874,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         log.type = "$DiscardCardWithSkill";
         log.card_str = ListI2S(to_discard).join("+");
         sendLog(log);
-        player->peiyin(skill_name);
+        //player->peiyin(skill_name);
         CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
         CardsMoveStruct move(to_discard, NULL, Player::DiscardPile, reason);
         notifySkillInvoked(player, skill_name);
@@ -6423,8 +6434,7 @@ bool Room::makeCheat(ServerPlayer *player)
         if (arg1.size() != 4 || !JsonUtils::isStringArray(arg1, 0, 1)
             || !JsonUtils::isNumber(arg1[2]) || !JsonUtils::isNumber(arg1[3]))
             return false;
-        makeDamage(arg1[0].toString(), arg1[1].toString(),
-            (QSanProtocol::CheatCategory)arg1[2].toInt(), arg1[3].toInt());
+        makeDamage(arg1[0].toString(), arg1[1].toString(), (QSanProtocol::CheatCategory)arg1[2].toInt(), arg1[3].toInt());
 
     } else if (code == S_CHEAT_REVIVE_PLAYER) {
         if (!JsonUtils::isString(arg[1])) return false;
@@ -6446,11 +6456,12 @@ bool Room::makeCheat(ServerPlayer *player)
         log.card_str = QString::number(card_id);
         sendLog(log);
 
-        if (Sanguosha->getCard(card_id)->objectName().startsWith("_")) {
+		const Card *c = Sanguosha->getCard(card_id);
+        if (c->objectName().startsWith("_")) {
             CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
-            obtainCard(player, Sanguosha->getCard(card_id), reason);
+            obtainCard(player, c, reason);
         } else
-            obtainCard(player, card_id);
+            obtainCard(player, c);
 
     } else if (code == S_CHEAT_CHANGE_GENERAL) {
         if (!JsonUtils::isString(arg[1]) || !JsonUtils::isBool(arg[2]))
@@ -7068,7 +7079,9 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
     foreach (ServerPlayer *p, getAllPlayers()) {
         if (except_players.contains(p)) continue;
 		int x = 0;
-		if (card->targetFilter(QList<const Player *>(),p,from,x)||x>0||card->targetFilter(QList<const Player *>(),p,from))
+		if (card->targetFilter(QList<const Player *>(),p,from,x)||x>0)
+			targets << p;
+		else if(card->isKindOf("Slash")&&from->canSlash(p,card))
 			targets << p;
     }
     return targets;

@@ -229,10 +229,8 @@ int Player::getAttackRange(bool include_weapon) const
 		foreach (const Card *card, getEquips(0))
 			view_as_equips << card->objectName();
 		foreach (QString skill_name, skills + acquired_skills) {
-			if(hasSkill(skill_name)){
-				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-				if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
-			}
+			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+			if (vaes&&hasSkill(skill_name)) view_as_equips << vaes->viewAsEquip(this).split(",");
 		}
 		if (view_as_equips.length()>0){
 			bool origin = true;
@@ -257,12 +255,10 @@ int Player::getAttackRange(bool include_weapon) const
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
 {
     if (attack_range_pair.contains(other)) return true;
+    if (this == other) return false;
 
-    if (this != other) {
-        QStringList kingdoms = other->property("inMyAttackRangeKingdoms").toString().split("+");
-        if (kingdoms.contains(getKingdom()))
-            return true;
-    }
+	if (other->property("inMyAttackRangeKingdoms").toString().split("+").contains(getKingdom()))
+		return true;
 
 	if (getKingdom() == "wu"){
 		foreach (const Player *p, getAliveSiblings()) {
@@ -271,14 +267,14 @@ bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu
 		}
 	}
 
-    if (chengwu && hasLordSkill("jinchengwu") && this != other) {
+    if (chengwu && hasLordSkill("jinchengwu")) {
         foreach (const Player *p, getAliveSiblings()) {
             if (p->getKingdom() == "jin" && p->inMyAttackRange(other, distance_fix, false))
                 return true;
         }
     }
 
-    return this != other && distanceTo(other, distance_fix) <= getAttackRange();
+    return distanceTo(other, distance_fix) <= getAttackRange();
 }
 
 bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chengwu) const
@@ -321,6 +317,8 @@ int Player::distanceTo(const Player *other, int distance_fix, const Card *card) 
 {
     if (!other || this == other)
         return 0;
+	if(other->seat<0)
+        return 999;
 
 	int right = Sanguosha->correctDistance(this, other, true);
 	if (right>0) return right;
@@ -341,10 +339,7 @@ int Player::distanceTo(const Player *other, int distance_fix, const Card *card) 
 	if (card)
 		distance -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, card, other);
 
-	if (distance<1)
-		return 1;
-
-    return distance;
+    return qMax(distance, 1);
 }
 
 void Player::setGeneral(const General *new_general)
@@ -509,7 +504,26 @@ bool Player::hasInnateSkill(const Skill *skill) const
 
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
-    if (!isLord() && hasSkill("weidi")) {
+	if(isLord()){
+		if (ServerInfo.EnableHegemony
+		|| ServerInfo.GameMode == "06_3v3"
+		|| ServerInfo.GameMode == "06_XMode"
+		|| ServerInfo.GameMode == "02_1v1"
+		|| ServerInfo.GameMode == "03_1v2"
+		|| Config.value("WithoutLordskill", false).toBool())
+			return false;
+		return hasSkill(skill_name, include_lose);
+	}else{
+		if (hasSkill("weidi")) {
+			foreach (const Player *player, getAliveSiblings()) {
+				if (player->isLord()&&player->hasLordSkill(skill_name, true))
+					return true;
+			}
+		}
+		return acquired_skills.contains(skill_name)&&hasSkill(skill_name, include_lose);
+	}/*
+	
+	if (!isLord() && hasSkill("weidi")) {
         foreach (const Player *player, getAliveSiblings()) {
             if (player->isLord()&&player->hasLordSkill(skill_name, true))
 				return true;
@@ -530,7 +544,7 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 	|| Config.value("WithoutLordskill", false).toBool())
         return false;
 
-    return isLord() && skills.contains(skill_name);
+    return isLord() && skills.contains(skill_name);*/
 }
 
 bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
@@ -825,16 +839,14 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
     if (armor_name.isEmpty()) {
         if (card&&!isEquipsNullified(card)) return true;
 		foreach (QString skill_name, skills + acquired_skills) {
-            if(hasSkill(skill_name)){
-				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-				if(vaes){
-					foreach (QString an, vaes->viewAsEquip(this).split(",")) {
-						Card *ac = Sanguosha->cloneCard(an);
-						if (ac){
-							ac->deleteLater();
-							if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
-								return true;
-						}
+			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+			if(vaes&&hasSkill(skill_name)){
+				foreach (QString an, vaes->viewAsEquip(this).split(",")) {
+					Card *ac = Sanguosha->cloneCard(an);
+					if (ac){
+						ac->deleteLater();
+						if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
+							return true;
 					}
 				}
 			}
@@ -1129,12 +1141,10 @@ bool Player::canSlash(const Player *other, const Card *slash, bool distance_limi
 		newslash->deleteLater();
 		slash = newslash;
 	}
-    if (isLocked(slash) || isProhibited(other, slash, others))
-        return false;
-	if (attack_range_pair.contains(other))
-		return true;
-    if (distance_limit)
-        return inMyAttackRange(other, rangefix - Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other));
+    if (isLocked(slash) || isProhibited(other, slash, others)) return false;
+	if (attack_range_pair.contains(other)) return true;
+    if (distance_limit&&rangefix>-500&&Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other)<500)
+        return inMyAttackRange(other, rangefix);
 	return this != other;
 }
 

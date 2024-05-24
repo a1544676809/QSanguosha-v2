@@ -1560,7 +1560,7 @@ public:
             if (can_uses.isEmpty()) continue;
 
             const Card *c = can_uses.at(qrand() % can_uses.length());
-            room->useCard(CardUseStruct(c, to, to));
+            room->useCard(CardUseStruct(c, to));
             horses.removeOne(c);
         }
     }
@@ -3867,7 +3867,7 @@ public:
                         room->throwCard(dummy, reason, NULL);
                         delete dummy;
                     } else
-                        room->useCard(CardUseStruct(card, player, player));
+                        room->useCard(CardUseStruct(card, player));
                 } else {
                     if (!room->askForUseCard(player, "@@fanyin", "@fanyin:" + card->objectName(), -1, Card::MethodUse, !card->isKindOf("Slash"))) {
                         room->addPlayerMark(player, "&fanyin_buff-Clear");
@@ -4495,7 +4495,7 @@ void TenyearLianjiCard::onEffect(CardEffectStruct &effect) const
     if (weapons.isEmpty()) return;
 
     const Card *weapon = weapons.at(qrand() % weapons.length());
-    room->useCard(CardUseStruct(weapon, effect.to, effect.to));
+    room->useCard(CardUseStruct(weapon, effect.to));
 
     if (effect.to->isDead()) return;
 
@@ -12696,7 +12696,7 @@ void TunjunCard::onEffect(CardEffectStruct &effect) const
         if (effect.from->isDead()) return;
         const Card *card = Sanguosha->getCard(id);
         if (!card->isAvailable(effect.to)) continue;
-        room->useCard(CardUseStruct(card, effect.to, effect.to), true);
+        room->useCard(CardUseStruct(card, effect.to), true);
     }
 }
 
@@ -16795,7 +16795,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *target = NULL;
     if (choice == "use") {
         if (card->targetFixed())
-            room->useCard(CardUseStruct(card, effect.to, effect.to), false);
+            room->useCard(CardUseStruct(card, effect.to), false);
         else {
             if (!room->askForUseCard(effect.to, "@@tunan1!", "@tunan1:" + card->objectName(), 1)) {
                 if (card->targetFixed())

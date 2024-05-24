@@ -716,11 +716,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				if (skills[i]->getFrequency(target)==Skill::Wake&&!skills[i]->canWake(triggerEvent,target,data,room))
 					continue;
 				room->tryPause();
-				broken = skills[i]->trigger(triggerEvent, room, target, data);
+				broken = skills[i]->trigger(triggerEvent, room, target, data);/*
 				if(triggerEvent!=SkillTriggered){
 					QVariant skillName = skills[i]->objectName();
 					trigger(SkillTriggered,room,target,skillName);
-				}
+				}*/
 				if (broken) break;
 				i = 0;
             }

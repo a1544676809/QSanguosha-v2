@@ -1,7 +1,7 @@
 #ifndef EXCLUSIVEEQUIPS_H
 #define EXCLUSIVEEQUIPS_H
 
-#include "standard.h"
+#include "yingbian.h"
 
 class ExclusiveEquipPackage : public Package
 {
@@ -139,14 +139,13 @@ public:
     virtual bool isAvailable(const Player *) const;
 };
 
-class ZhizheSuijiyingbian : public TrickCard
+class ZhizheSuijiyingbian : public Suijiyingbian
 {
     Q_OBJECT
 
 public:
     Q_INVOKABLE ZhizheSuijiyingbian(Card::Suit suit, int number);
     virtual QString getSubtype() const;
-    virtual bool isAvailable(const Player *) const;
 };
 
 class ZhizheWeapon : public Weapon

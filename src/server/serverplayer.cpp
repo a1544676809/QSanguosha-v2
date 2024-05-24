@@ -1702,16 +1702,17 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_
 	}
 }
 
-bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool)
+bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)
 {
     if(isCardLimited(card,Card::MethodUse)) return false;
     if (players.isEmpty()) players = room->getAlivePlayers();
-
     foreach (ServerPlayer *p, players) {
-		if(p==this&&!card->isAvailable(this))
+		if((player_must_be_target||p==this)&&!card->isAvailable(this))
 			continue;
-		int n = 0;
-		if (card->targetFilter(QList<const Player *>(), p, this, n) || n>0)
+		int maxVotes = 0;
+		if (card->targetFilter(QList<const Player *>(),p,this,maxVotes)||maxVotes>0)
+			return true;
+		else if(card->isKindOf("Slash")&&canSlash(p, this))
 			return true;
     }
     return false;
@@ -1719,7 +1720,7 @@ bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool)
 
 bool ServerPlayer::canUse(const Card *card, ServerPlayer *player, bool player_must_be_target)
 {
-    if (!player) return canUse(card);
+    if (player==NULL) return canUse(card);
     return canUse(card, QList<ServerPlayer *>() << player, player_must_be_target);
 }
 
@@ -1955,6 +1956,13 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
         _moves.append(move);
         room->notifyMoveCards(true, _moves, false, _guojia);
         room->notifyMoveCards(false, _moves, false, _guojia);
+	}
+	while (min_num>=0&&cards.length()>min_num) {
+        int id = cards.at(qrand()%cards.length());
+        ServerPlayer *to = players.at(qrand()%players.length());
+		CardsMoveStruct move(id, to, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
+		cards.removeOne(id);
+        moves.append(move);
 	}
 	_moves.clear();
 	if (!ids2.isEmpty()){
