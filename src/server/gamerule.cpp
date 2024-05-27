@@ -335,6 +335,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case EventPhaseChanging: {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+		//ServerPlayer *current = room->getCurrent();
         if (change.to == Player::RoundStart) {
             QStringList lose;
 			foreach (QString str, player->property("NextTurnSkill").toStringList()) {
@@ -342,16 +343,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
 					if (player->hasSkill(strr, true)) lose << "-" + strr;
 				}
-				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+				room->setPlayerProperty(player, st.toStdString().c_str(), QStringList());
 			}
-			room->setPlayerProperty(player, "NextTurnSkill", QVariant());
+			room->setPlayerProperty(player, "NextTurnSkill", QStringList());
             if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
-		}
-		ServerPlayer *current = room->getCurrent();
-        if (change.to == Player::NotActive) {
-            room->addPlayerHistory(player, "Analeptic", 0);
-
+		}else if (change.to == Player::NotActive) {
+			
             room->setPlayerFlag(player, ".");
+            room->addPlayerHistory(player, ".");
             room->clearPlayerCardLimitation(player, true);
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
 				if (p->getMark("drank") > 0) {
@@ -366,7 +365,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
                 foreach (QString mark, p->getMarkNames()) {
                     if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
-						||(current==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
+						||(player==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
 				p->tag.remove("Suijiyingbian");
@@ -374,7 +373,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     foreach (const QString &tip, c->getTips(false)) {
                         if (tip.endsWith("-Clear"))
                             room->setCardTip(c->getId(), "-" + tip);
-                        else if (current == p && tip.endsWith("-SelfClear"))
+                        else if (player == p && tip.endsWith("-SelfClear"))
                             room->setCardTip(c->getId(), "-" + tip);
                     }
                     if (c->getSkillName()=="suijiyingbian"){
@@ -398,7 +397,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 			room->setPlayerProperty(player, "OneTurnSkill", QVariant());
 			if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
-        } else if (change.from == Player::Play) {
+        } else if (change.from==Player::Play||change.to==Player::Play) {
             int ana = player->usedTimes("Analeptic");
             room->addPlayerHistory(player, ".");
             if (ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
@@ -406,7 +405,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-PlayClear")||(current==p&&mark.endsWith("-SelfPlayClear")))
+                    if (mark.endsWith("-PlayClear")||(player==p&&mark.endsWith("-SelfPlayClear")))
                         room->setPlayerMark(p, mark, 0);
                 }
             }
@@ -415,7 +414,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         QString phase = QString::number(int(change.from))+"Clear";
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
-                if (mark.endsWith("-"+phase)||(current==p&&mark.endsWith("-Self"+phase)))
+                if (mark.endsWith("-"+phase)||(player==p&&mark.endsWith("-Self"+phase)))
                     room->setPlayerMark(p, mark, 0);
             }
         }

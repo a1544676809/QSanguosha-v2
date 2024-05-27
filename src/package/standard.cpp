@@ -66,8 +66,8 @@ bool EquipCard::isAvailable(const Player *player) const
 
 bool EquipCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if(Self->isProhibited(to_select,this)) return false;
-	return targets.isEmpty()&&to_select->hasEquipArea(location());
+	return targets.isEmpty()&&to_select->hasEquipArea(location())
+	&&Self->isProhibited(to_select,this);
 }
 
 void EquipCard::onUse(Room *room, CardUseStruct &use) const
@@ -96,8 +96,10 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
 void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     if (!room->CardInTable(this)) return;
+    CardUseStruct use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
     foreach (ServerPlayer *to, targets) {
-		if (to->isDead()||!to->hasEquipArea(location())) continue;
+		if (use.nullified_list.contains("_ALL_TARGETS")) break;
+		if (to->isDead()||!to->hasEquipArea(location())||use.nullified_list.contains(to->objectName())) continue;
 		QList<CardsMoveStruct> exchangeMove;
 		if (to->getEquips(location()).length()>=to->getEquipArea(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
@@ -617,10 +619,8 @@ QString Horse::getSubtype() const
 
 EquipCard::Location Horse::location() const
 {
-    if (correct > 0)
-        return DefensiveHorseLocation;
-    else
-        return OffensiveHorseLocation;
+    if (correct > 0) return DefensiveHorseLocation;
+    else return OffensiveHorseLocation;
 }
 
 QString Horse::getCommonEffectName() const
@@ -686,8 +686,7 @@ public:
             return !to->hasJudgeArea();
         else if (card->isKindOf("EquipCard")) {
             const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-            int equip_index = static_cast<int>(equip->location());
-            return !to->hasEquipArea(equip_index);
+            return !to->hasEquipArea(equip->location());
         }
         return false;
     }
@@ -790,51 +789,56 @@ public:
             foreach (const Skill *sk, player->getSkillList()) {
                 if (sk->isChangeSkill()) {
                     int n = player->getChangeSkillState(sk->objectName());
-                    room->setPlayerMark(player, "&" + sk->objectName() + "+" + QString::number(n) + "_num", 1);
+                    room->setPlayerMark(player, QString("&%1+%2_num").arg(sk->objectName()).arg(n), 1);
                 }
             }
         } else if (event == EventAcquireSkill) {
             const Skill *sk = Sanguosha->getSkill(data.toString());
-            if (sk && sk->isChangeSkill() && player->hasSkill(sk)) {
+            if (sk && sk->isChangeSkill() && player->hasSkill(sk,true)) {
                 int n = player->getChangeSkillState(sk->objectName());
-                room->setPlayerMark(player, "&" + sk->objectName() + "+" + QString::number(n) + "_num", 1);
+                room->setPlayerMark(player, QString("&%1+%2_num").arg(sk->objectName()).arg(n), 1);
             }
         } else if (event == EventLoseSkill) {
             const Skill *sk = Sanguosha->getSkill(data.toString());
-            if (sk && sk->isChangeSkill() && !player->hasSkill(sk)) {
+            if (sk && sk->isChangeSkill() && !player->hasSkill(sk,true)) {
                 int n = player->getChangeSkillState(sk->objectName());
-                room->setPlayerMark(player, "&" + sk->objectName() + "+" + QString::number(n) + "_num", 0);
+                room->setPlayerMark(player, QString("&%1+%2_num").arg(sk->objectName()).arg(n), 0);
             }
         }else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if (move.to_place != Player::PlaceEquip&&move.to_place != Player::PlaceDelayedTrick) return false;
-			DummyCard *dummy = new DummyCard;
 			if (move.to_place == Player::PlaceEquip) {
+				DummyCard *dummy = new DummyCard;
 				foreach (int id, move.card_ids) {
 					const Card *card = Sanguosha->getCard(id);
 					if(card->isKindOf("EquipCard")){
 						const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-						int equip_index = static_cast<int>(equip->location());
-						if (move.to->hasEquipArea(equip_index)) continue;
+						if (move.to->hasEquipArea(equip->location())) continue;
 					}
 					dummy->addSubcard(id);
 				}
-			} else {
+				dummy->deleteLater();
+				if (dummy->subcardsLength()<1) return false;
+				move.removeCardIds(dummy->getSubcards());
+				data = QVariant::fromValue(move);
+				CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():QString());
+				room->throwCard(dummy, reason, NULL);
+			} else if (move.to_place == Player::PlaceDelayedTrick){
+				DummyCard *dummy = new DummyCard;
 				foreach (int id, move.card_ids) {
-					const Card *card = Sanguosha->getCard(id);
-					if(card->isKindOf("DelayedTrick")){
-						if (move.to->hasJudgeArea() && !move.to->containsTrick(card->objectName())) continue;
+					if(move.to->hasJudgeArea()){
+						const Card *card = Sanguosha->getCard(id);
+						if(!card->isKindOf("DelayedTrick")||!move.to->containsTrick(card->objectName()))
+							continue;
 					}
 					dummy->addSubcard(id);
 				}
+				dummy->deleteLater();
+				if (dummy->subcardsLength()<1) return false;
+				move.removeCardIds(dummy->getSubcards());
+				data = QVariant::fromValue(move);
+				CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():QString());
+				room->throwCard(dummy, reason, NULL);
 			}
-			dummy->deleteLater();
-	
-			if (dummy->subcardsLength() <= 0) return false;
-			move.removeCardIds(dummy->getSubcards());
-			data = QVariant::fromValue(move);
-			CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():QString());
-			room->throwCard(dummy, reason, NULL);
 		}
         return false;
     }

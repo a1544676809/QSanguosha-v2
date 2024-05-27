@@ -47,6 +47,10 @@ public:
 
     virtual QString getType() const;
     virtual CardType getTypeId() const;
+
+    virtual bool isAvailable(const Player *player) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 
     virtual void onInstall(ServerPlayer *player) const;

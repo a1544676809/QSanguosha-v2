@@ -435,6 +435,7 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
     room->sendLog(log);
 
     const Card *slash = NULL;
+	
 
     QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
     foreach(ServerPlayer *target, targets)
@@ -442,7 +443,7 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
     foreach (ServerPlayer *liege, lieges) {
         try {
             slash = room->askForCard(liege, "slash", "@" + jijiang + "-slash:" + liubei->objectName(),
-                QVariant(), Card::MethodResponse, liubei, false, QString(), true);
+                QVariant::fromValue(liubei), Card::MethodResponse, liubei, false, QString(), true);
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
@@ -1351,7 +1352,7 @@ public:
 
         foreach (ServerPlayer *liege, lieges) {
             const Card *slash = room->askForCard(liege, "slash", "@jijiang-slash:" + liubei->objectName(),
-                QVariant(), Card::MethodResponse, liubei, false, QString(), true);
+                QVariant::fromValue(liubei), Card::MethodResponse, liubei, false, QString(), true);
             if (slash) {
                 room->provide(slash);
                 return true;

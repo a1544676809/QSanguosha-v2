@@ -1700,7 +1700,7 @@ const CardLimitSkill *Engine::getCardLimitSkill(const QString &skill_name) const
 
 const ProhibitSkill *Engine::isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others) const
 {
-    foreach (const ProhibitSkill *skill, getProhibitSkills()) {
+	foreach (const ProhibitSkill *skill, getProhibitSkills()) {
         if (skill->isProhibited(from, to, card, others))
             return skill;
     }

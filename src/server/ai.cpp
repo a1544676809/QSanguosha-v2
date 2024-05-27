@@ -39,8 +39,7 @@ AI::Relation AI::GetRelation3v3(const ServerPlayer *a, const ServerPlayer *b)
     QChar c = a->getRole().at(0);
     if (b->getRole().startsWith(c))
         return Friend;
-    else
-        return Enemy;
+    return Enemy;
 }
 
 AI::Relation AI::GetRelationHegemony(const ServerPlayer *a, const ServerPlayer *b)
@@ -119,8 +118,7 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
         return map_bad.get(roleA, roleB);
     else if (good > bad)
         return map_good.get(roleA, roleB);
-    else
-        return map.get(roleA, roleB);
+    return map.get(roleA, roleB);
 }
 
 AI::Relation AI::relationTo(const ServerPlayer *other) const

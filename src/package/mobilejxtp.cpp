@@ -3198,7 +3198,7 @@ public:
             if (p->isDead() || !p->hasSkill(this)) continue;
             int n = p->getMark("mobiledanshou_num" + player->objectName() + "-Clear");
             if (n <= 0) {
-                room->sendCompulsoryTriggerLog(p, objectName(), true, true);
+                room->sendCompulsoryTriggerLog(p, this, 2);
                 p->drawCards(1, objectName());
             } else {
                 if (player->isDead() || !p->canDiscard(p, "he")) continue;
@@ -3207,6 +3207,7 @@ public:
                             QString("@mobiledanshou-dis:%1::%2").arg(player->objectName()).arg(n), ".", objectName());
                 p->tag.remove("mobiledanshou_target");
                 if (!card) continue;
+				room->broadcastSkillInvoke(objectName(),1,p);
                 room->damage(DamageStruct(objectName(), p, player));
             }
         }

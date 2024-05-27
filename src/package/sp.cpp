@@ -29,15 +29,12 @@ public:
             return false;
 
         const Card *card = NULL;
-        if (triggerEvent == CardUsed) {
-            CardUseStruct card_use = data.value<CardUseStruct>();
-            card = card_use.card;
-        } else if (triggerEvent == CardResponded) {
+        if (triggerEvent == CardUsed)
+            card = data.value<CardUseStruct>().card;
+        else if (triggerEvent == CardResponded)
             card = data.value<CardResponseStruct>().m_card;
-        }
 
-        if (card == NULL || !card->isBlack()
-            || (card->getHandlingMethod() != Card::MethodUse && card->getHandlingMethod() != Card::MethodResponse))
+        if (!card || !card->isBlack())
             return false;
 
         QList<ServerPlayer *> targets;
@@ -45,7 +42,6 @@ public:
             if (player->inMyAttackRange(tmp))
                 targets << tmp;
         }
-        if (targets.isEmpty()) return false;
 
         ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@sp_moonspear", true, true);
         if (!target) return false;
@@ -95,7 +91,7 @@ public:
         else if (triggerEvent == CardResponded)
             card = data.value<CardResponseStruct>().m_card;
 
-        if (!card || !card->isBlack() || (card->getHandlingMethod() != Card::MethodUse && card->getHandlingMethod() != Card::MethodResponse))
+        if (!card || !card->isBlack())
             return false;
 
         player->setFlags("MoonspearUse");

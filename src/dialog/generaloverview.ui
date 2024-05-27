@@ -29,6 +29,85 @@
    <string>General Overview</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_2">
+   <item row="0" column="3">
+    <widget class="QScrollArea" name="scrollArea">
+     <property name="minimumSize">
+      <size>
+       <width>240</width>
+       <height>425</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>270</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="scrollAreaWidgetContents">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>270</width>
+        <height>479</height>
+       </rect>
+      </property>
+      <zorder></zorder>
+     </widget>
+    </widget>
+   </item>
+   <item row="0" column="0" rowspan="2">
+    <widget class="QTableWidget" name="tableWidget">
+     <property name="editTriggers">
+      <set>QAbstractItemView::NoEditTriggers</set>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
+     <property name="sortingEnabled">
+      <bool>true</bool>
+     </property>
+     <column>
+      <property name="text">
+       <string>Nick</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>General</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Kingdom</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Gender</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>MaxHP</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Package</string>
+      </property>
+     </column>
+    </widget>
+   </item>
    <item row="0" column="1">
     <layout class="QVBoxLayout" name="verticalLayout_2">
      <item>
@@ -213,52 +292,6 @@
      </item>
     </layout>
    </item>
-   <item row="0" column="0" rowspan="2">
-    <widget class="QTableWidget" name="tableWidget">
-     <property name="editTriggers">
-      <set>QAbstractItemView::NoEditTriggers</set>
-     </property>
-     <property name="selectionMode">
-      <enum>QAbstractItemView::SingleSelection</enum>
-     </property>
-     <property name="selectionBehavior">
-      <enum>QAbstractItemView::SelectRows</enum>
-     </property>
-     <property name="sortingEnabled">
-      <bool>true</bool>
-     </property>
-     <column>
-      <property name="text">
-       <string>Nick</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>General</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Kingdom</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Gender</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>MaxHP</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Package</string>
-      </property>
-     </column>
-    </widget>
-   </item>
    <item row="1" column="1" colspan="4">
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
@@ -270,16 +303,19 @@
      </item>
      <item>
       <widget class="QTextEdit" name="skillTextEdit">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
        <property name="minimumSize">
         <size>
-         <width>440</width>
+         <width>430</width>
          <height>160</height>
         </size>
        </property>
        <property name="maximumSize">
         <size>
-         <width>500</width>
-         <height>800</height>
+         <width>495</width>
+         <height>16777215</height>
         </size>
        </property>
        <property name="readOnly">
@@ -288,38 +324,6 @@
       </widget>
      </item>
     </layout>
-   </item>
-   <item row="0" column="3">
-    <widget class="QScrollArea" name="scrollArea">
-     <property name="minimumSize">
-      <size>
-       <width>240</width>
-       <height>425</height>
-      </size>
-     </property>
-     <property name="maximumSize">
-      <size>
-       <width>271</width>
-       <height>16777215</height>
-      </size>
-     </property>
-     <property name="frameShape">
-      <enum>QFrame::NoFrame</enum>
-     </property>
-     <property name="widgetResizable">
-      <bool>true</bool>
-     </property>
-     <widget class="QWidget" name="scrollAreaWidgetContents">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>271</width>
-        <height>479</height>
-       </rect>
-      </property>
-     </widget>
-    </widget>
    </item>
   </layout>
  </widget>

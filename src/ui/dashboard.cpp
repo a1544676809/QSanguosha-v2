@@ -347,10 +347,8 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
         card_item->setFootnote(_footnote);
         card_item->showFootnote();
     }
-    if (prepend)
-        m_handCards.prepend(card_item);
-    else
-        m_handCards.append(card_item);
+    if (prepend) m_handCards.prepend(card_item);
+    else m_handCards.append(card_item);
 
     connect(card_item, SIGNAL(clicked()), this, SLOT(onCardItemClicked()));
     connect(card_item, SIGNAL(double_clicked()), this, SLOT(onCardItemDoubleClicked()));
@@ -820,12 +818,10 @@ int Dashboard::getMiddleWidth()
 QList<CardItem *> Dashboard::cloneCardItems(QList<int> card_ids)
 {
     QList<CardItem *> result;
-    CardItem *card_item = NULL;
-    CardItem *new_card = NULL;
 
     foreach (int card_id, card_ids) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
-        new_card = _createCard(card_id);
+        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
+        CardItem *new_card = _createCard(card_id);
         Q_ASSERT(card_item);
         if (card_item) {
             new_card->setPos(card_item->pos());
@@ -839,9 +835,8 @@ QList<CardItem *> Dashboard::cloneCardItems(QList<int> card_ids)
 QList<CardItem *> Dashboard::removeHandCards(const QList<int> &card_ids)
 {
     QList<CardItem *> result;
-    CardItem *card_item = NULL;
     foreach (int card_id, card_ids) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
+        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
         if (card_item == selected) selected = NULL;
         Q_ASSERT(card_item);
         if (card_item) {
@@ -1250,9 +1245,8 @@ void Dashboard::retractPileCards(const QString &pile_name)
     QList<int> pile = _m_pile_expanded.value(new_name);
     _m_pile_expanded.remove(pile_name);
     if (pile.isEmpty()) return;
-    CardItem *card_item = NULL;
     foreach (int card_id, pile) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
+        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
         if (card_item == selected) selected = NULL;
         Q_ASSERT(card_item);
         if (card_item) {

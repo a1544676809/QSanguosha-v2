@@ -263,7 +263,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 			return false;
 	}
 
-    if (Self->getPhase()==Player::Play//Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY
+    if (Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY
 		&& Self->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, this, to_select))
 		return false;
 
@@ -652,8 +652,7 @@ public:
     {
         if (from->hasWeapon("halberd") && from->isLastHandCard(card))
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1215,7 +1214,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
             card_id = room->askForCardChosen(effect.from, effect.to, "h", objectName(), true, Card::MethodDiscard);
         }
     }
-    room->throwCard(card_id, room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? NULL : effect.to, effect.from);
+    room->throwCard(card_id, objectName(), room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? NULL : effect.to, effect.from);
 }
 
 Indulgence::Indulgence(Suit suit, int number)

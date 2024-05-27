@@ -507,7 +507,6 @@ protected:
 private:
 
     void _setAreaMark(ServerPlayer *player, int i, bool flag);
-    bool YHQUBI();
 
     struct _MoveSourceClassifier
     {

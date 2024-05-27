@@ -1983,20 +1983,25 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
     room->moveCardsAtomic(moves, visible);
 }
 
-void ServerPlayer::skillInvoked(const QString &skill_name, int type)
+void ServerPlayer::skillInvoked(const QString &skill_name, int type, ServerPlayer *owner)
 {
 	LogMessage log;
 	log.type = "#InvokeSkill";
 	log.from = this;
 	log.arg = skill_name;
+	if(owner){
+		log.type = "#InvokeOthersSkill";
+		log.to << owner;
+	}else
+		owner = this;
 	room->sendLog(log);
-	if(type!=0) room->broadcastSkillInvoke(skill_name,type,this);
-	room->notifySkillInvoked(this, skill_name);
+	if(type!=0) room->broadcastSkillInvoke(skill_name,type,owner);
+	room->notifySkillInvoked(owner, skill_name);
 }
 
-void ServerPlayer::skillInvoked(const Skill* skill, int type)
+void ServerPlayer::skillInvoked(const Skill* skill, int type, ServerPlayer *owner)
 {
-	skillInvoked(skill->objectName(),type);
+	skillInvoked(skill->objectName(),type,owner);
 }
 
 QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<ServerPlayer *> players)

@@ -451,8 +451,8 @@ public:
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
     void assignmentCards(QList<int> &cards, const char *prompt = QString(), QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
-    void skillInvoked(const QString &skill_name, int type = 0);
-    void skillInvoked(const Skill *skill, int type = 0);
+    void skillInvoked(const char *skill_name, int type = 0, ServerPlayer *owner = NULL);
+    void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
 
     QString getClientReplyString();

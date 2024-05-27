@@ -747,7 +747,10 @@ GuhuoDialog::GuhuoDialog(const QString &object, bool left, bool right, bool play
 
 bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
 {
-    if (Self->getMark(objectName()+"_guhuo_remove_"+button_name)>0) return false;
+    foreach (QString m, Self->getMarkNames()) {
+		if (Self->getMark(m)>0&&m.startsWith(objectName()+"_guhuo_remove_"+button_name))
+			return false;
+	}
     const Card *card = map[button_name];
 	if (Self->isCardLimited(card, Card::MethodUse)||!card->isAvailable(Self))
         return false;
