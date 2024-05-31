@@ -30,10 +30,10 @@ QRectF CardContainer::boundingRect() const
 
 void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids)
 {
-    QList<CardItem *> card_items;
     if (card_ids.isEmpty() && items.isEmpty())
         return;
-    else if (card_ids.isEmpty() && !items.isEmpty()) {
+    QList<CardItem *> card_items;
+	if (card_ids.isEmpty() && !items.isEmpty()) {
         card_items = items;
         items.clear();
     } else if (!items.isEmpty()) {
@@ -103,20 +103,20 @@ void CardContainer::clear()
 {
     foreach (CardItem *item, items) {
         item->hide();
-        item = NULL;
         delete item;
+        item = NULL;
     }
 
     items.clear();
-    if (!items_stack.isEmpty()) {
+    if (items_stack.isEmpty()) {
+        close_button->hide();
+        hide();
+    } else {
         items = items_stack.pop();
         bool retained = retained_stack.pop();
         fillCards();
         if (retained && close_button)
             close_button->show();
-    } else {
-        close_button->hide();
-        hide();
     }
 }
 
@@ -128,7 +128,7 @@ void CardContainer::freezeCards(bool is_frozen)
 
 QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
-    QList<CardItem *> result;
+    QList<CardItem *> result;/*
     foreach (int card_id, card_ids) {
         CardItem *to_take = NULL;
         foreach (CardItem *item, items) {
@@ -146,10 +146,21 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
         copy->setEnabled(false);
         result.append(copy);
 
-        if (m_currentPlayer) {
-            //to_take->showAvatar(m_currentPlayer->getGeneral());
+        if (m_currentPlayer)
             to_take->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
-        }
+            //to_take->showAvatar(m_currentPlayer->getGeneral());
+    }*/
+	foreach (CardItem *item, items) {
+        const Card *card = item->getCard();
+        if (card&&card_ids.contains(card->getId())){
+			item->setEnabled(false);
+			CardItem *copy = new CardItem(card);
+			copy->setPos(mapToScene(item->pos()));
+			copy->setEnabled(false);
+			result.append(copy);
+			if (m_currentPlayer)
+				item->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
+		}
     }
     return result;
 }
@@ -236,8 +247,7 @@ void CloseButton::mouseReleaseEvent(QGraphicsSceneMouseEvent *)
 void CardContainer::view(const ClientPlayer *player)
 {
     QList<int> card_ids;
-    QList<const Card *> cards = player->getHandcards();
-    foreach(const Card *card, cards)
+    foreach(const Card *card, player->getHandcards())
         card_ids << card->getEffectiveId();
 
     fillCards(card_ids);

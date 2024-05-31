@@ -80,7 +80,7 @@ QString Skill::getDescription(const Player *target) const
     QString des_src = Sanguosha->translate(":" + name);
     if (normal_game && des_src.startsWith(":"))
         des_src = Sanguosha->translate(":" + objectName());
-    if (des_src.startsWith(":")) return QString();
+    if (des_src.startsWith(":")) return "<font color=\"#bab8ba\">描述缺失~</font>";
     else if (des_src.startsWith("[NoAutoRep]"))
         return des_src.mid(11);
 

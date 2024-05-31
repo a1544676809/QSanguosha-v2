@@ -1606,37 +1606,33 @@ public:
     static void Remove(ServerPlayer *zhoutai)
     {
         Room *room = zhoutai->getRoom();
-        QList<int> nosbuqu(zhoutai->getPile("nosbuqu"));
+        QList<int> nosbuqu = zhoutai->getPile("nosbuqu");
 
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "nosbuqu", QString());
         int need = 1 - zhoutai->getHp();
         if (need <= 0) {
             // clear all the buqu cards
-            foreach (int card_id, nosbuqu) {
-                LogMessage log;
-                log.type = "$NosBuquRemove";
-                log.from = zhoutai;
-                log.card_str = QString::number(card_id);
-                room->sendLog(log);
-
-                room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
-            }
+			LogMessage log;
+			log.type = "$NosBuquRemove";
+			log.from = zhoutai;
+			log.card_str = ListI2S(nosbuqu).join("+");
+			room->sendLog(log);
+			room->throwCard(nosbuqu, "nosbuqu", NULL);
         } else {
-            int to_remove = nosbuqu.length() - need;
-            for (int i = 0; i < to_remove; i++) {
-                room->fillAG(nosbuqu);
+            QList<int> ids;
+			need = nosbuqu.length() - need;
+            for (int i = 0; i < need; i++) {
+				room->fillAG(nosbuqu,zhoutai);
                 int card_id = room->askForAG(zhoutai, nosbuqu, false, "nosbuqu");
-
-                LogMessage log;
-                log.type = "$NosBuquRemove";
-                log.from = zhoutai;
-                log.card_str = QString::number(card_id);
-                room->sendLog(log);
-
                 nosbuqu.removeOne(card_id);
-                room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
-                room->clearAG();
+                room->clearAG(zhoutai);
+				ids << card_id;
             }
+			LogMessage log;
+			log.type = "$NosBuquRemove";
+			log.from = zhoutai;
+			log.card_str = ListI2S(ids).join("+");
+			room->sendLog(log);
+			room->throwCard(ids, "nosbuqu", NULL);
         }
     }
 
@@ -1654,20 +1650,49 @@ class NosBuqu : public TriggerSkill
 public:
     NosBuqu() : TriggerSkill("nosbuqu")
     {
-        events << HpChanged << AskForPeachesDone;
+        events << HpChanged;
     }
 
     int getPriority(TriggerEvent triggerEvent) const
     {
-        if (triggerEvent == HpChanged)
-            return 1;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        if (triggerEvent == HpChanged) return 1;
+        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *zhoutai, QVariant &data) const
     {
-        if (triggerEvent == HpChanged && !data.isNull() && !data.canConvert<RecoverStruct>() && zhoutai->getHp() < 1) {
+        if(triggerEvent == HpChanged){
+			if(data.canConvert<RecoverStruct>()){
+			}else if(zhoutai->getHp()<1&&room->askForSkillInvoke(zhoutai, objectName(), data)){
+                room->broadcastSkillInvoke(objectName(),-1,zhoutai);
+				int need = 1 - zhoutai->getHp(); // the buqu cards that should be turned over
+                QList<int> ids,nosbuqu = zhoutai->getPile("nosbuqu");
+				need -= nosbuqu.length();
+				zhoutai->addToPile("nosbuqu", room->getNCards(need));
+                nosbuqu = zhoutai->getPile("nosbuqu");
+                foreach (int id1, nosbuqu) {
+                    int number = Sanguosha->getCard(id1)->getNumber();
+					bool has = false;
+					nosbuqu.removeOne(id1);
+					foreach (int id2, nosbuqu) {
+						if(number==Sanguosha->getCard(id2)->getNumber()){
+							ids << id2;
+							has = true;
+						}
+					}
+					if(has)
+						ids << id1;
+				}
+				if(ids.isEmpty())
+                    return true;
+                LogMessage log;
+                log.type = "$NosBuquDuplicateItem";
+                log.from = zhoutai;
+                log.card_str = ListI2S(ids).join("+");
+                room->sendLog(log);
+			}
+		}/*
+		if (triggerEvent == HpChanged && !data.isNull() && !data.canConvert<RecoverStruct>() && zhoutai->getHp() < 1) {
             if (room->askForSkillInvoke(zhoutai, objectName(), data)) {
                 room->setTag("NosBuqu", zhoutai->objectName());
                 room->broadcastSkillInvoke("nosbuqu");
@@ -1714,7 +1739,6 @@ public:
             }
 
             if (duplicate_numbers.isEmpty()) {
-                room->broadcastSkillInvoke("nosbuqu");
                 room->setPlayerFlag(zhoutai, "-Global_Dying");
                 return true;
             } else {
@@ -1750,7 +1774,7 @@ public:
                     }
                 }
             }
-        }
+        }*/
         return false;
     }
 };
@@ -2436,7 +2460,7 @@ public:
     int getEffectIndex(const ServerPlayer *player, const Card *) const
     {
         int index = qrand() % 2 + 1;
-        if (!player->hasInnateSkill(this) && player->getMark("qinxue") > 0)
+        if (!player->hasInnateSkill(this))
             index += 2;
         return index;
     }

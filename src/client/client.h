@@ -223,7 +223,7 @@ public:
     int discard_num;
     int min_num;
     QString skill_name;
-    QList<const Card *> discarded_list;
+    QList<int> discarded_list;
     QStringList players_to_choose;
     int choose_max_num;
     int choose_min_num;

@@ -141,13 +141,11 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
     }
 
     m_visibleCards.append(card_items);
-    int numAdded = card_items.length();
-    int numRemoved = m_visibleCards.size() - qMax(m_numCardsVisible, numAdded + 1);
+    int num = card_items.length();
+    num = m_visibleCards.size() - qMax(m_numCardsVisible, num + 1);
 
-    for (int i = 0; i < numRemoved; i++) {
-        CardItem *toRemove = m_visibleCards[i];
-        _markClearance(toRemove);
-    }
+    for (int i = 0; i < num; i++)
+        _markClearance(m_visibleCards[i]);
 
     foreach (CardItem *card_item, card_items) {
         card_item->setHomeOpacity(1.0);

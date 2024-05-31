@@ -698,7 +698,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 	foreach (TriggerSkill *skill, skills) {
 		int len = players.length(), priority = skill->getPriority(triggerEvent);
 		foreach (ServerPlayer *p, players) {
-			if (p->hasSkill(skill) || p->hasEquipSkill(skill->objectName())) {
+			if (p->hasSkill(skill,true)) {
 				priority += len/100;
 				break;
 			}
@@ -712,7 +712,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
         for (int i = 0; i < skills.length(); i++) {
 			if (triggered.contains(skills[i])) continue;
 			if (skills[i]->triggerable(target, room, triggerEvent)) {
-				triggered.append(skills[i]);
+				triggered << skills[i];
 				if (skills[i]->getFrequency(target)==Skill::Wake&&!skills[i]->canWake(triggerEvent,target,data,room))
 					continue;
 				room->tryPause();
@@ -737,7 +737,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 			foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
 				if (triggered.contains(skill)||skill->getPriority(triggerEvent)<prioritys[i]) continue;
 				if (skill->triggerable(target, room, triggerEvent)) {
-					triggered.append(skill);
+					triggered << skill;
 					if (skill->getFrequency(target)==Skill::Wake&&!skill->canWake(triggerEvent,target,data,room))
 						continue;
 					room->tryPause();
@@ -774,20 +774,19 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
     foreach (TriggerEvent triggerEvent, skill->getTriggerEvents()) {
 		if (skill_table[triggerEvent].contains(mutable_skill)) break;
         skill_table[triggerEvent] << mutable_skill;/*
-        foreach (const TriggerSkill *askill, table) {
-            double priority = askill->getPriority(triggerEvent);
+        foreach (TriggerSkill *askill, skill_table[triggerEvent]) {
+            int priority = askill->getPriority(triggerEvent);
             int len = players.length();
             foreach (ServerPlayer *p, players) {
-                if (p->hasSkill(askill)) {
-                    priority += (double)len / 100;
+                if (p->hasSkill(askill,true)) {
+                    priority += len / 100;
                     break;
                 }
                 len--;
             }
-            TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(askill);
-            mutable_skill->setDynamicPriority(priority);
+            askill->setDynamicPriority(priority);
         }
-        qStableSort(table.begin(), table.end(), CompareByPriority);*/
+        qStableSort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);*/
     }
     skillSet << skill;
     if (skill->isVisible()) {

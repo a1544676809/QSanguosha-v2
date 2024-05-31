@@ -1611,35 +1611,17 @@ bool CixiaoCard::targetsFeasible(const QList<const Player *> &targets, const Pla
 
 void CixiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct use = card_use;
-    QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-
-    thread->trigger(PreCardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-
-    room->broadcastSkillInvoke("cixiao");
-
-    LogMessage log;
-    log.from = card_use.from;
-    log.to << card_use.to;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "cixiao", QString());
-    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
-
-    thread->trigger(CardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, card_use.from, data);
+    QVariant data = QVariant::fromValue(card_use);
+	room->setTag("CixiaoCard",data);
+    SkillCard::onUse(room,card_use);
 }
 
-void CixiaoCard::use(Room *, ServerPlayer *, QList<ServerPlayer *> &targets) const
+void CixiaoCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) const
 {
-    ServerPlayer *first = targets.at(0);
+    CardUseStruct use = room->getTag("CixiaoCard").value<CardUseStruct>();
+	ServerPlayer *first = use.to.at(0);
     if (first->isDead() || first->getMark("&cxyizi") <= 0) return;
-    ServerPlayer *second = targets.at(1);
+    ServerPlayer *second = use.to.at(1);
     if (second->isDead()) return;
 
     first->loseMark("&cxyizi");
@@ -1867,7 +1849,7 @@ JieyinghCard::JieyinghCard()
 
 bool JieyinghCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.length() < Self->getMark("&jieyingh") && to_select->hasFlag("jieyingh_canchoose");
+    return targets.length() < Self->getMark("&jieyingh-SelfClear") && to_select->hasFlag("jieyingh_canchoose");
 }
 
 void JieyinghCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -2739,9 +2721,8 @@ bool SpNiluanCard::targetFilter(const QList<const Player *> &targets, const Play
 
 void SpNiluanCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    const Card *card = Sanguosha->getCard(getSubcards().first());
-    Slash *slash = new Slash(card->getSuit(), card->getNumber());
-    slash->addSubcard(card);
+    Slash *slash = new Slash(getSuit(), getNumber());
+    slash->addSubcard(this);
     slash->setSkillName("spniluan");
     room->setCardFlag(slash, "spniluan_slash");
     slash->deleteLater();
@@ -3957,30 +3938,16 @@ bool TenyearQuanjianCard::targetsFeasible(const QList<const Player *> &targets, 
 void TenyearQuanjianCard::onUse(Room *room, CardUseStruct &use) const
 {
     QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-
-    thread->trigger(PreCardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-
-    use.from->peiyin("tenyearquanjian");
-
-    LogMessage log;
-    log.from = use.from;
-    log.to = use.to;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
-    thread->trigger(CardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, use.from, data);
+	room->setTag("TenyearQuanjianCard",data);
+	SkillCard::onUse(room,use);
 }
 
-void TenyearQuanjianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void TenyearQuanjianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     QString choice = user_string;
     room->addPlayerMark(source, "tenyearquanjian_tiansuan_remove_" + choice + "-PlayClear");
-    ServerPlayer *first = targets.first();
+    CardUseStruct use = room->getTag("TenyearQuanjianCard").value<CardUseStruct>();
+    ServerPlayer *first = use.to.first();
 
     if (choice == "card") {
         int hand = first->getHandcardNum(), max = first->getMaxCards();
@@ -4005,7 +3972,7 @@ void TenyearQuanjianCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
             }
         }
     } else if (choice == "damage") {
-        ServerPlayer *last = targets.last();
+        ServerPlayer *last = use.to.last();
         if (first->askForSkillInvoke("tenyearquanjian", "dodamage:" + last->objectName(), false))
             room->damage(DamageStruct("tenyearquanjian", first, last));
         else
@@ -4022,8 +3989,8 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("tenyearquanjian_tiansuan_remove_damage-PlayClear") <= 0 ||
-                player->getMark("tenyearquanjian_tiansuan_remove_card-PlayClear") <= 0;
+        return player->getMark("tenyearquanjian_tiansuan_remove_damage-PlayClear") <= 0
+			|| player->getMark("tenyearquanjian_tiansuan_remove_card-PlayClear") <= 0;
     }
 
     const Card *viewAs() const

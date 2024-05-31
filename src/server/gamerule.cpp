@@ -64,6 +64,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
 			reason.m_extraData = trick;
 			jcards << trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
+			
             if (!room->cardEffect(trick, NULL, player)) trick->onNullified(player);
 			tricks = player->getJudgingArea();
         }
@@ -115,7 +116,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
 
 bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 {
-    if (room->getTag("SkipGameRule").toBool()) {
+    if (room->getTag("SkipGameRule").toInt()==(int)triggerEvent) {
         room->removeTag("SkipGameRule");
         return false;
     }
@@ -400,8 +401,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         } else if (change.from==Player::Play||change.to==Player::Play) {
             int ana = player->usedTimes("Analeptic");
             room->addPlayerHistory(player, ".");
-            if (ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
-            room->setPlayerMark(player, "damage_point_play_phase", 0);
+            if(ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
+            if(change.to==Player::Play)
+				room->setPlayerMark(player, "damage_point_play_phase", 0);
 
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                 foreach (QString mark, p->getMarkNames()) {

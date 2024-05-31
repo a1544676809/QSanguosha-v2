@@ -109,8 +109,8 @@ int ServerPlayer::getRandomHandCardId() const
 
 const Card *ServerPlayer::getRandomHandCard() const
 {
-    int index = qrand() % handcards.length();
-    return handcards.at(index);
+	if (handcards.isEmpty()) return NULL;
+    return handcards.at(qrand()%handcards.length());
 }
 
 void ServerPlayer::obtainCard(const Card *card, bool unhide)
@@ -1670,35 +1670,30 @@ bool ServerPlayer::isLowestHpPlayer(bool only)
 
 void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
 {
-    if (equip_name == QString()) return;
-    QStringList equips = property("View_As_Equips_List").toString().split("+");
+    if (equip_name.isEmpty()) return;
+    QStringList equips = property("View_As_Equips_List").toStringList();
     if (!can_duplication && equips.contains(equip_name)) return;
     equips << equip_name;
-    room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
+    room->setPlayerProperty(this, "View_As_Equips_List", equips);
 	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 	if (vsSkill) room->attachSkillToPlayer(this,equip_name);
-	else room->acquireSkill(this,equip_name,false,true,false);
+	//else room->acquireSkill(this,equip_name,true,true,false);
 }
 
-void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool remove_all_duplication)
+void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool all_duplication)
 {
-    QStringList equips = property("View_As_Equips_List").toString().split("+");
-    if (equip_name == QString() || equip_name == ".") {
-        room->setPlayerProperty(this, "View_As_Equips_List", QString());
-        return;
-    }
-    if (!equips.contains(equip_name)) return;
-    equips.removeOne(equip_name);
-    if (remove_all_duplication) {
-        foreach (QString str, equips) {
-            if (str == equip_name)
-                equips.removeOne(str);
-        }
-    }
-    room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
-    if (!equips.contains(equip_name)){
-		const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-		if (vsSkill) getRoom()->detachSkillFromPlayer(this,equip_name,true,true);
+    if (equip_name.length()<2)
+        room->setPlayerProperty(this, "View_As_Equips_List", QStringList());
+    else{
+		QStringList equips = property("View_As_Equips_List").toStringList();
+		if (!equips.contains(equip_name)) return;
+		if (all_duplication) equips.removeAll(equip_name);
+		else equips.removeOne(equip_name);
+		room->setPlayerProperty(this, "View_As_Equips_List", equips);
+		if (!equips.contains(equip_name)){
+			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
+			if (vsSkill) room->detachSkillFromPlayer(this,equip_name,true,true);
+		}
 	}
 }
 

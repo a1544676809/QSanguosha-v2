@@ -1295,19 +1295,17 @@ NosJiefanCard::NosJiefanCard()
 
 void NosJiefanCard::use(Room *room, ServerPlayer *handang, QList<ServerPlayer *> &) const
 {
+	room->setPlayerFlag(handang, "Global_NosJiefanFailed");
     ServerPlayer *current = room->getCurrent();
-    if (!current || current->isDead() || current->getPhase() == Player::NotActive) return;
+    if (!current || current->isDead()) return;
     ServerPlayer *who = room->getCurrentDyingPlayer();
     if (!who) return;
 
-    handang->setFlags("NosJiefanUsed");
+	room->setPlayerFlag(handang, "-Global_NosJiefanFailed");
     room->setTag("NosJiefanTarget", QVariant::fromValue(who));
-    bool use_slash = room->askForUseSlashTo(handang, current, "nosjiefan-slash:" + current->objectName(), false);
-    if (!use_slash) {
-        handang->setFlags("-NosJiefanUsed");
-        room->removeTag("NosJiefanTarget");
-        room->setPlayerFlag(handang, "Global_NosJiefanFailed");
-    }
+    if (room->askForUseSlashTo(handang, current, "nosjiefan-slash:" + current->objectName(), false,false,false,NULL,NULL,"NosJiefanUsed"))
+        return;
+	room->setPlayerFlag(handang, "Global_NosJiefanFailed");
 }
 
 class NosJiefanViewAsSkill : public ZeroCardViewAsSkill
@@ -1324,8 +1322,7 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        if (!pattern.contains("peach")) return false;
-        if (player->hasFlag("Global_NosJiefanFailed")||player->hasFlag("CurrentPlayer")) return false;
+        if (!pattern.contains("peach")||player->hasFlag("Global_NosJiefanFailed")) return false;
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasFlag("CurrentPlayer"))
                 return true;
@@ -1344,25 +1341,15 @@ class NosJiefan : public TriggerSkill
 public:
     NosJiefan() : TriggerSkill("nosjiefan")
     {
-        events << DamageCaused << CardFinished << PreCardUsed;
+        events << DamageCaused;
         view_as_skill = new NosJiefanViewAsSkill;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *handang, QVariant &data) const
     {
-        if (triggerEvent == PreCardUsed) {
-            if (!handang->hasFlag("NosJiefanUsed"))
-                return false;
-
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash")) {
-                handang->setFlags("-NosJiefanUsed");
-                room->setCardFlag(use.card, "nosjiefan-slash");
-            }
-        } else if (triggerEvent == DamageCaused) {
-            ServerPlayer *current = room->getCurrent();
+        if (triggerEvent == DamageCaused) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Slash") && damage.card->hasFlag("nosjiefan-slash")) {
+            if (damage.card && damage.card->isKindOf("Slash") && damage.card->hasFlag("NosJiefanUsed")) {
                 LogMessage log2;
                 log2.type = "#NosJiefanPrevent";
                 log2.from = handang;
@@ -1370,56 +1357,17 @@ public:
                 room->sendLog(log2);
 
                 ServerPlayer *target = room->getTag("NosJiefanTarget").value<ServerPlayer *>();
-                if (target && target->getHp() > 0) {
-                    LogMessage log;
-                    log.type = "#NosJiefanNull1";
-                    log.from = target;
-                    room->sendLog(log);
-                } else if (target && target->isDead()) {
-                    LogMessage log;
-                    log.type = "#NosJiefanNull2";
-                    log.from = target;
-                    log.to << handang;
-                    room->sendLog(log);
-                } else if (handang->hasFlag("Global_PreventPeach")) {
-                    LogMessage log;
-                    log.type = "#NosJiefanNull3";
-                    log.from = current;
-                    room->sendLog(log);
-                } else {
-                    Peach *peach = new Peach(Card::NoSuit, 0);
-                    peach->setSkillName("_nosjiefan");
-
-                    room->setCardFlag(damage.card, "nosjiefan_success");
-                    if ((target != NULL && (target->getGeneralName().contains("sunquan")
-                        || target->getGeneralName().contains("sunce")
-                        || target->getGeneralName().contains("sunjian"))
-                        && target->isLord()))
-                        handang->setFlags("NosJiefanToLord");
-                    room->useCard(CardUseStruct(peach, handang, target));
-                    handang->setFlags("-NosJiefanToLord");
-                }
+				Peach *peach = new Peach(Card::NoSuit, 0);
+				peach->setSkillName("_nosjiefan");
+				peach->deleteLater();
+				if(target&&handang->canUse(peach,target))
+					room->useCard(CardUseStruct(peach, handang, target));
                 return true;
             }
             return false;
-        } else if (triggerEvent == CardFinished && !room->getTag("NosJiefanTarget").isNull()) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash") && use.card->hasFlag("nosjiefan-slash")) {
-                if (!use.card->hasFlag("nosjiefan_success"))
-                    room->setPlayerFlag(handang, "Global_NosJiefanFailed");
-                room->removeTag("NosJiefanTarget");
-            }
         }
 
         return false;
-    }
-
-    int getEffectIndex(const ServerPlayer *player, const Card *) const
-    {
-        if (player->hasFlag("NosJiefanToLord"))
-            return 2;
-        else
-            return 1;
     }
 };
 

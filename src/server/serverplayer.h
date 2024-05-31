@@ -140,7 +140,7 @@ public:
     ServerPlayer *getSaver() const;
     bool isLowestHpPlayer(bool only = false);
     void ViewAsEquip(const QString &equip_name, bool can_duplication = false);
-    void removeViewAsEquip(const QString &equip_name, bool remove_all_duplication = true);
+    void removeViewAsEquip(const QString &equip_name, bool all_duplication = true);
     bool canUse(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>(), bool player_must_be_target = false);
     bool canUse(const Card *card, ServerPlayer *player, bool player_must_be_target = false);
     void endPlayPhase(bool sendLog = true);

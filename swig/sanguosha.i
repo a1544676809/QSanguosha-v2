@@ -441,7 +441,7 @@ public:
 	ServerPlayer *getSaver() const;
 	bool isLowestHpPlayer(bool only = false);
 	void ViewAsEquip(const char *equip_name, bool can_duplication = false);
-    void removeViewAsEquip(const char *equip_name, bool remove_all_duplication = true);
+    void removeViewAsEquip(const char *equip_name, bool all_duplication = true);
     bool canUse(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>(), bool player_must_be_target = false);
     bool canUse(const Card *card, ServerPlayer *player, bool player_must_be_target = false);
 	void endPlayPhase(bool sendLog = true);
@@ -1036,7 +1036,7 @@ public:
     bool targetFixed() const;
     virtual bool targetsFeasible(const QList<const Player *> &targets, const Player *self) const;
     virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const;
-    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const;
+    virtual bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self, int &maxVotes) const;
     virtual bool isAvailable(const Player *player) const;
     virtual const Card *validate(CardUseStruct &card_use) const;
     virtual const Card *validateInResponse(ServerPlayer *user) const;

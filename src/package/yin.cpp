@@ -944,7 +944,7 @@ public:
     {
 		DrawStruct draw = data.value<DrawStruct>();
         if(draw.reason!="InitialHandCards"){
-			room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+			room->sendCompulsoryTriggerLog(player, this, qrand()%2+1);
 			draw.top = false;
 			data = QVariant::fromValue(draw);
 		}

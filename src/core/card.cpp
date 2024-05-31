@@ -409,10 +409,10 @@ void Card::addCharTag(QString tag)
 QString Card::getDescription() const
 {
     QString yingbian = property("YingBianEffects").toString();
-    QString desc = yingbian.isEmpty() ? QString() : "<br />" + Sanguosha->translate(":" + yingbian);
+    QString desc = yingbian.isEmpty() ? QString() : "<br/>" + Sanguosha->translate(":" + yingbian);
     desc = Sanguosha->translate(":" + objectName()).append(QString("<font color=red><b>%1</b></font>").arg(desc));
 	foreach (QString tag, property("CharTag").toStringList()) {
-		tag = "<br />" + Sanguosha->translate(":" + tag);
+		tag = "<br/>" + Sanguosha->translate(":" + tag);
 		desc = desc + "<font color=red><b>" + tag + "</b></font>";
 	}
     if (desc.startsWith(":"))
@@ -703,7 +703,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		log.type = "#NullificationDetails";
 		log.from = effect.from;
 		log.to << effect.to;
-		log.arg = effect.card->objectName();
+		log.card_str = effect.card->toString();
 		room->sendLog(log);
 	}
 

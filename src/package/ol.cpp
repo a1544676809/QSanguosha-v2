@@ -13821,7 +13821,7 @@ public:
                 judge->who->objectName(),
                 QString(), QString(), judge->reason), true);
             judge->updateResult();
-            room->setTag("SkipGameRule", true);
+            room->setTag("SkipGameRule", (int)triggerEvent);
         } else {
             if (zhoufu != "newzhoufu") return false;
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -16406,7 +16406,7 @@ public:
     {
         QVariantList records = player->tag["DailiRecord"].toList();
         if (event == ShowCards) {
-            QList<int> ids = ListV2I(data.toList()), hands = player->handCards();
+            QList<int> ids = ListS2I(data.toString().split(":").first().split("+")), hands = player->handCards();
             foreach (int id, ids) {
                 if (!hands.contains(id) || records.contains(QVariant(id))) continue;
                 records << id;

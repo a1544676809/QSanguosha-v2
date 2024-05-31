@@ -680,8 +680,7 @@ QAbstractAnimation *QSanRoomSkin::createHuaShenAnimation(QPixmap &huashenAvatar,
         for (int i = 0; i < keyValues.size(); i++) {
             QVariant keyValue = keyValues[i];
             if (!keyValue.canConvert<JsonArray>() || keyValue.value<JsonArray>().length() != 2) continue;
-            double step;
-            double val;
+            double step, val;
             JsonArray keyArr = keyValue.value<JsonArray>();
             if (!tryParse(keyArr[0], step) || !tryParse(keyArr[1], val)) continue;
             animation->setKeyValueAt(step, val);

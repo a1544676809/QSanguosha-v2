@@ -382,7 +382,7 @@ bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
         move.from->removeCard(Sanguosha->getCard(card_id), move.from_place);
     else {
         if (move.from_place == Player::DiscardPile)
-            discarded_list.removeOne(Sanguosha->getCard(card_id));
+            discarded_list.removeOne(card_id);
         else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling"))
             pile_num--;
     }
@@ -397,7 +397,7 @@ bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
         if (move.to_place == Player::DrawPile)
             pile_num++;
         else if (move.to_place == Player::DiscardPile)
-            discarded_list.prepend(Sanguosha->getCard(card_id));
+            discarded_list.prepend(card_id);
     }
     return true;
 }
@@ -620,6 +620,7 @@ void Client::notifyRoleChange(const QString &new_role)
 
 void Client::activate(const QVariant &playerId)
 {
+    _m_roomState.setCurrentCardUsePattern(QString());
     setStatus(playerId.toString() == Self->objectName() ? Playing : NotActive);
 }
 
@@ -874,6 +875,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
     if (usage.size() >= 3 && JsonUtils::isNumber(usage[2])) {
         Card::HandlingMethod method = (Card::HandlingMethod)(usage[2].toInt());
         switch (method) {
+        case Card::MethodPlay: status = Playing; break;
         case Card::MethodDiscard: status = RespondingForDiscard; break;
         case Card::MethodUse: status = RespondingUse; break;
         case Card::MethodResponse: status = Responding; break;
@@ -1136,12 +1138,8 @@ void Client::synchronizeDiscardPile(const QVariant &discard_pile)
     if (JsonUtils::isNumberArray(discard_pile, 0, discard_pile.value<JsonArray>().length() - 1))
         return;
 
-    QList<int> discard;
-    if (JsonUtils::tryParse(discard_pile, discard)) {
-        foreach (int id, discard)
-            discarded_list.append(Sanguosha->getCard(id));
+    if (JsonUtils::tryParse(discard_pile, discarded_list))
         updatePileNum();
-    }
 }
 
 void Client::setCardMark(const QVariant &pattern_str)
@@ -1520,7 +1518,7 @@ void Client::takeAG(const QVariant &take_var)
 
     if (take[0].isNull()) {
         if (move_cards) {
-            discarded_list.prepend(Sanguosha->getCard(card_id));
+            discarded_list.prepend(card_id);
             updatePileNum();
         }
         emit ag_taken(NULL, card_id, move_cards);

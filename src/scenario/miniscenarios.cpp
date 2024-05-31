@@ -118,6 +118,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             general = this->players[i]["general2"];
             if (!general.isEmpty() && general != "select") all.removeOne(general);
         }
+		QList<int> draws;
         for (int j = 0; j < players.length(); j++) {
             int i = int_list[j];
             ServerPlayer *sp = players.at(j);
@@ -198,8 +199,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 
             str = this->players.at(i)["acquireSkills"];
             if (str != QString()) {
-                foreach(QString skill_name, str.split(","))
-                    room->acquireSkill(sp, skill_name);
+                room->handleAcquireDetachSkills(sp, str.split(","));
             }
 
             if (this->players.at(i)["chained"] != QString()) {
@@ -261,9 +261,16 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 
             str = this->players[i]["draw"];
             if (str == QString()) str = "4";
-            room->drawCards(sp, str.toInt(), "InitialHandCards");
+            //room->drawCards(sp, str.toInt(), "InitialHandCards");
             room->setTag("FirstRound", false);
+			draws << str.toInt();
         }
+		room->setTag("FirstRound", true);
+		room->drawCards(players, draws, "InitialHandCards");
+		room->setTag("FirstRound", false);
+        foreach (ServerPlayer *sp, players) {
+			room->getThread()->trigger(GameStart, room, sp);
+		}
 
         room->setTag("WaitForPlayer", QVariant(true));
         room->updateStateItem();

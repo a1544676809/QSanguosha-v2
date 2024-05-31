@@ -20,8 +20,7 @@ void ConnectionDialog::showAvatarList()
 {
     if (ui->avatarList->isVisible()) return;
     ui->avatarList->clear();
-    QList<const General *> generals = Sanguosha->findChildren<const General *>();
-    foreach (const General *general, generals) {
+    foreach (const General *general, Sanguosha->findChildren<const General *>()) {
         QIcon icon(G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE));
         QString text = Sanguosha->translate(general->objectName());
         QListWidgetItem *item = new QListWidgetItem(icon, text, ui->avatarList);
@@ -132,9 +131,8 @@ void ConnectionDialog::setAddress(const QString &address)
 
 void ConnectionDialog::on_pushButtonFindServer_clicked()
 {
-    if(!mwServerList)
-    {
-        mwServerList=new MainWindowServerList(this);
+    if(!mwServerList){
+        mwServerList = new MainWindowServerList(this);
     }
     mwServerList->initWindow();
 }
@@ -201,3 +199,4 @@ void UdpDetectorDialog::chooseAddress(QListWidgetItem *item)
     QString address = item->data(Qt::UserRole).toString();
     emit address_chosen(address);
 }
+

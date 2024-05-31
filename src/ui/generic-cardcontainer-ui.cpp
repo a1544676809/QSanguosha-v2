@@ -20,17 +20,14 @@ QList<CardItem *> GenericCardContainer::cloneCardItems(QList<int> card_ids)
 QList<CardItem *> GenericCardContainer::_createCards(QList<int> card_ids)
 {
     QList<CardItem *> result;
-    foreach (int card_id, card_ids) {
-        CardItem *item = _createCard(card_id);
-        result.append(item);
-    }
+    foreach (int card_id, card_ids)
+        result.append(_createCard(card_id));
     return result;
 }
 
 CardItem *GenericCardContainer::_createCard(int card_id)
 {
-    const Card *card = Sanguosha->getCard(card_id);
-    CardItem *item = new CardItem(card);
+    CardItem *item = new CardItem(Sanguosha->getCard(card_id));
     item->setOpacity(0.0);
     item->setParentItem(this);
     return item;
@@ -144,9 +141,8 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
 
         rKey = key.arg(getResourceKeyName());
         return G_ROOM_SKIN.getPixmap(rKey, sArg, cache); // then try "%1key = ..."
-    } else {
+    } else
         return G_ROOM_SKIN.getPixmap(key, sArg, cache); // finally, try "key = ..."
-    }
 }
 
 QPixmap PlayerCardContainer::_getPixmap(const QString &key, bool cache)
@@ -174,8 +170,8 @@ void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &
 
 void PlayerCardContainer::_clearPixmap(QGraphicsPixmapItem *pixmap)
 {
-    QPixmap dummy;
     if (pixmap == NULL) return;
+    QPixmap dummy;
     pixmap->setPixmap(dummy);
     pixmap->hide();
 }
@@ -571,14 +567,24 @@ void PlayerCardContainer::updateMarks()
 void PlayerCardContainer::_updateEquips()
 {
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];
-        if (equip){
+        CardItem *equip = _m_equipCards[i];/*
+		if(m_player && !m_player->hasEquipArea(i)){
+			CardItem *copy = new CardItem(NULL);
+			copy->setObjectName(QString("equip%1lose").arg(i));
+			copy->setOpacity(0.0);
+			copy->setParentItem(this);
+			_m_equipCards[i] = copy;
+			copy->setHomeOpacity(0.0);
+			copy->setHomePos(_m_layout->m_equipAreas[i].center());
+			_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
+			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft()+QPoint(_m_layout->m_equipAreas[i].width()/2,0));
+			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+			_m_equipRegions[i]->setOpacity(0);
+			_m_equipRegions[i]->show();
+		}else */if (equip){
 			_m_equipLabel[i]->setPixmap(_getEquipPixmap(equip->getCard()));
 			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
-		}/*else if(m_player && !m_player->hasEquipArea(i)){
-			_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
-			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
-		}*/
+		}
     }
 }
 
@@ -694,7 +700,7 @@ QList<CardItem *> PlayerCardContainer::removeDelayedTricks(const QList<int> &car
 
 void PlayerCardContainer::updateDelayedTricks()
 {
-    for (int i = 0; i < _m_judgeIcons.size(); i++) {
+    for (int i = 0; i < _m_judgeIcons.length(); i++) {
         QGraphicsPixmapItem *item = _m_judgeIcons[i];
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
@@ -800,7 +806,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
         QString description = equip_card->getDescription();
         if (Sanguosha->getEngineCard(equip_card->getEffectiveId())->objectName().startsWith("_zhizhe_"))
-            description.append("<br/> <br/>").append(Sanguosha->translate("zhizhe_card")).append(" ")
+            description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card")).append(" ")
 					.append(Sanguosha->translate(equip_card->getSuitString() + "_char"))
                     .append(equip_card->getNumberString());
         _m_equipRegions[index]->setToolTip(description);
@@ -833,11 +839,11 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
 
 QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 {
-    QList<CardItem *> result;
+    QList<CardItem *> result;/*
     foreach (int card_id, cardIds) {
 		CardItem *equip = NULL;
 		int index = -1;
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
 			index = i;
 			equip = _m_equipCards[i];
 			if(equip&&equip->getCard()->getEffectiveId()==card_id)
@@ -845,10 +851,6 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 			equip = NULL;
 		}
 		if(equip == NULL) continue;
-		/*const EquipCard *equip_card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(card_id));
-        int index = (int)equip_card->location();
-        CardItem *equip = _m_equipCards[index];
-        Q_ASSERT(equip != NULL);*/
         equip->setHomeOpacity(0.0);
         equip->setPos(_m_layout->m_equipAreas[index].center());
         result.append(equip);
@@ -868,10 +870,38 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
         connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
         _m_equipAnim[index]->start();
         _mutexEquipAnim.unlock();
-
         const Skill *skill = Sanguosha->getSkill(equip->getCard()->objectName());
         if (skill != NULL) emit remove_equip_skill(skill->objectName());
-    }
+    }*/
+	for (int index = 0; index < S_EQUIP_AREA_LENGTH; index++) {
+		CardItem *equip = _m_equipCards[index];
+		if(equip){
+			const Card *c = equip->getCard();
+			if(c&&cardIds.contains(c->getEffectiveId())){
+				equip->setHomeOpacity(0.0);
+				equip->setPos(_m_layout->m_equipAreas[index].center());
+				result.append(equip);
+				_m_equipCards[index] = NULL;
+				_mutexEquipAnim.lock();
+				_m_equipAnim[index]->stop();
+				_m_equipAnim[index]->clear();
+				QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
+				anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
+				anim->setDuration(200);
+				_m_equipAnim[index]->addAnimation(anim);
+				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
+				anim = new QPropertyAnimation(_m_equipRegions[index], "opacity");
+				anim->setEndValue(0);
+				anim->setDuration(200);
+				_m_equipAnim[index]->addAnimation(anim);
+				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
+				_m_equipAnim[index]->start();
+				_mutexEquipAnim.unlock();
+				const Skill *skill = Sanguosha->getSkill(equip->objectName());
+				if (skill != NULL) emit remove_equip_skill(skill->objectName());
+			}
+		}
+	}
     return result;
 }
 
@@ -882,9 +912,9 @@ void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
 
     _m_huashenGeneralName = generalName;
     _m_huashenSkillName = skillName;
-    Q_ASSERT(m_player->hasSkill("huashen"));
+    //Q_ASSERT(m_player->hasSkill("huashen",true));
 
-    bool second_zuoci = m_player && m_player->getGeneralName() != "zuoci" && m_player->getGeneral2Name() == "zuoci";
+    bool second_zuoci = !m_player->getGeneralName().contains("zuoci") && m_player->getGeneral2Name().contains("zuoci");
     int avatarSize = second_zuoci ? _m_layout->m_smallAvatarSize :
         (m_player->getGeneral2() ? _m_layout->m_primaryAvatarSize :
         _m_layout->m_avatarSize);
@@ -900,11 +930,9 @@ void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
     _m_huashenAnimation = G_ROOM_SKIN.createHuaShenAnimation(pixmap, animRect.topLeft(), _getAvatarParent(), _m_huashenItem);
     _m_huashenAnimation->start();
     _paintPixmap(_m_extraSkillBg, _m_layout->m_extraSkillArea, QSanRoomSkin::S_SKIN_KEY_EXTRA_SKILL_BG, _getAvatarParent());
-    if (!skillName.isEmpty())
-        _m_extraSkillBg->show();
-    _m_layout->m_extraSkillFont.paintText(_m_extraSkillText, _m_layout->m_extraSkillTextArea, Qt::AlignCenter,
-        Sanguosha->translate(skillName).left(2));
+    _m_layout->m_extraSkillFont.paintText(_m_extraSkillText, _m_layout->m_extraSkillTextArea, Qt::AlignCenter, Sanguosha->translate(skillName).left(2));
     if (!skillName.isEmpty()) {
+        _m_extraSkillBg->show();
         _m_extraSkillText->show();
         _m_extraSkillBg->setToolTip(Sanguosha->getSkill(skillName)->getDescription(m_player));
     }
@@ -953,7 +981,7 @@ PlayerCardContainer::PlayerCardContainer()
     m_player = NULL;
     _m_selectedFrame = NULL;
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         _m_equipCards[i] = NULL;
         _m_equipRegions[i] = NULL;
         _m_equipAnim[i] = NULL;

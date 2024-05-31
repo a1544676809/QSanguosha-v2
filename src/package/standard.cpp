@@ -67,7 +67,7 @@ bool EquipCard::isAvailable(const Player *player) const
 bool EquipCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
 	return targets.isEmpty()&&to_select->hasEquipArea(location())
-	&&Self->isProhibited(to_select,this);
+	&&!Self->isProhibited(to_select,this);
 }
 
 void EquipCard::onUse(Room *room, CardUseStruct &use) const
@@ -143,7 +143,7 @@ void EquipCard::onInstall(ServerPlayer *player) const
         if (isEquipSkillViewAsSkill(skill))
 			room->attachSkillToPlayer(player, objectName());
 		else
-			room->acquireSkill(player,skill,false,true,false);
+			room->acquireSkill(player,skill,true,true,false);
 			//player->acquireSkill(objectName());
     }
 }
@@ -330,7 +330,7 @@ DelayedTrick::DelayedTrick(Suit suit, int number, bool movable)
 
 bool DelayedTrick::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return !Self->isProhibited(to_select,this,targets)&&!to_select->containsTrick(objectName())&&to_select->hasJudgeArea();
+    return to_select->hasJudgeArea()&&!to_select->containsTrick(objectName())&&!Self->isProhibited(to_select,this,targets);
 }
 
 /*void DelayedTrick::onUse(Room *room, CardUseStruct &use) const
@@ -587,12 +587,13 @@ public:
 
     int getCorrect(const Player *from, const Player *to) const
     {
-        if (horse->inherits("OffensiveHorse"))
+        if (horse->inherits("OffensiveHorse")){
 			if (from->hasOffensiveHorse(horse->objectName()))
 				return horse->getCorrect();
-        if (horse->inherits("DefensiveHorse"))
+		}else if(horse->inherits("DefensiveHorse")){
 			if (to->hasDefensiveHorse(horse->objectName()))
 				return horse->getCorrect();
+		}
 		return 0;
     }
 private:

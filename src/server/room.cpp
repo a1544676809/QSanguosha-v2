@@ -223,6 +223,7 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
                     thread->trigger(AskForPeaches, this, saver, dying_data);
                     setPlayerProperty(saver, "currentdying", cd);
                 }
+				notifyMoveFocus(player, S_COMMAND_ASK_PEACH);
             }
             thread->trigger(AskForPeachesDone, this, player, dying_data);
         }
@@ -684,7 +685,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 						if (vsSkill) attachSkillToPlayer(player,equip_name);
 					}
 				}
-				if (getmark && skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
+				if (getmark && !skill->getLimitMark().isEmpty())
 					setPlayerMark(player, skill->getLimitMark(), 1);
 				if (skill->isVisible()) {
 					JsonArray args;
@@ -1075,9 +1076,9 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
             skillCommand << skill_name << data_str;
         }
         if (doRequest(player, S_COMMAND_INVOKE_SKILL, skillCommand, true)) {
-            QVariant clientReply = player->getClientReply();
-            if (clientReply.canConvert(QVariant::Bool))
-                invoked = clientReply.toBool();
+            skill_data = player->getClientReply();
+            if (skill_data.canConvert(QVariant::Bool))
+                invoked = skill_data.toBool();
         }else{
 			ai = player->getAI();
 			if(ai) invoked = ai->askForSkillInvoke(skill_name, data);
@@ -2301,6 +2302,7 @@ void Room::resetAI(ServerPlayer *player)
         index = ais.indexOf(smart_ai);
         ais.removeOne(smart_ai);
         //delete smart_ai;  changeHero后返回主菜单会闪退
+		smart_ai->deleteLater();
     }
     AI *new_ai = cloneAI(player);
     player->setAI(new_ai);
@@ -2368,7 +2370,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 					if (vsSkill) attachSkillToPlayer(player,equip_name);
 				}
 			}
-            if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()) {
+            if (!skill->getLimitMark().isEmpty()) {
                 if (player->tag["DontGiveLimitMark_" + skill->objectName()].toBool())
                     player->tag["DontGiveLimitMark_" + skill->objectName()] = false;
                 else
@@ -4066,9 +4068,9 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
     QVariant data = QVariant::fromValue(recover);
     if (thread->trigger(StartHpRecover,this,player,data)||player->getLostHp()<=0||thread->trigger(PreHpRecover,this,player,data)) return;
 
-    if (player->hasFlag("Global_Dying")) {
+    if (player->hasFlag("Global_Dying")&&recover.who) {
         QStringList list = player->tag["MyDyingSaver"].toStringList();
-        if (recover.who) list << recover.who->objectName();
+        list << recover.who->objectName();
         setPlayerProperty(player, "MyDyingSaver", list);
     }
 
@@ -4180,10 +4182,11 @@ void Room::damage(const DamageStruct &damage)
 		DamageStruct damage_struct = damage;
 		QVariant data = QVariant::fromValue(damage);
         do {
-            if (!damage_struct.chain && !damage_struct.transfer) {
+            if (!damage_struct.tips.contains("ConfirmDamage")){//(!damage_struct.chain && !damage_struct.transfer) {
                 damage_struct.tips << "STARTDAMAGE:" + QString::number(damage_struct.damage);
 				if(damage_struct.reason.isEmpty()&&damage_struct.card)
 					damage_struct.reason = damage_struct.card->getSkillName();
+                damage_struct.tips << "ConfirmDamage";
                 data.setValue(damage_struct);
                 if (thread->trigger(ConfirmDamage, this, damage_struct.from, data))
                     break;
@@ -5490,7 +5493,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 			if (vsSkill) attachSkillToPlayer(player,equip_name);
 		}
 	}
-    if (getmark && skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
+    if (getmark && !skill->getLimitMark().isEmpty())
         setPlayerMark(player, skill->getLimitMark(), 1);
 	
     if (skill->isVisible()) {
@@ -5851,7 +5854,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 		JsonArray gongxinArgs;
 		gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(jilei_list);
 		doBroadcastNotify(S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
-		QVariant data = ListI2V(jilei_list);
+		QVariant data = log.card_str;//ListI2V(jilei_list);
 		thread->trigger(ShowCards, this, player, data);
 	}
     if (to_discard.isEmpty()) return NULL;
@@ -6738,39 +6741,41 @@ void Room::sendShimingLog(ServerPlayer *player, const Skill *skill, bool finish_
 
 void Room::showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *only_viewer, bool self_can_see)
 {
-    QList<int> card_idss;
+    QList<int> has_ids;
     foreach (int card_id, card_ids) {
         if (getCardOwner(card_id) != player) continue;
-        card_idss << card_id;
+        has_ids << card_id;
     }
-    if (card_idss.isEmpty()) return;
+    if (has_ids.isEmpty()) return;
 
     tryPause();
     notifyMoveFocus(player);
     JsonArray show_arg;
-    show_arg << player->objectName() << ListI2S(card_idss).join("+");
+    show_arg << player->objectName() << ListI2S(has_ids).join("+");
 
     QList<ServerPlayer *> players;
     players << only_viewer;
     if (self_can_see)
         players << player;
 
-    foreach (int card_id, card_idss) {
+    foreach (int card_id, has_ids) {
         WrappedCard *card = Sanguosha->getWrappedCard(card_id);
         if (only_viewer) {
             if (card&&card->isModified()) notifyUpdateCard(only_viewer, card_id, card);
             else notifyResetCard(only_viewer, card_id);
         } else {
-            if (card_id > 0) Sanguosha->getCard(card_id)->setFlags("visible");
+            Sanguosha->getCard(card_id)->setFlags("visible");
             if (card&&card->isModified()) broadcastUpdateCard(getOtherPlayers(player), card_id, card);
             else broadcastResetCard(getOtherPlayers(player), card_id);
         }
     }
 
-    if (only_viewer) doBroadcastNotify(players, S_COMMAND_SHOW_CARD, show_arg);
-    else doBroadcastNotify(S_COMMAND_SHOW_CARD, show_arg);
+    QVariant data = show_arg[1];//ListI2V(has_ids);
+    if (only_viewer){
+		doBroadcastNotify(players, S_COMMAND_SHOW_CARD, show_arg);
+		data = ListI2S(has_ids).join("+")+":"+only_viewer->objectName();
+	}else doBroadcastNotify(S_COMMAND_SHOW_CARD, show_arg);
 
-    QVariant data = ListI2V(card_idss);
     thread->trigger(ShowCards, this, player, data);
 }
 
@@ -6785,10 +6790,11 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
         return;
     tryPause();
 
+    QList<int> has_ids = player->handCards();
     JsonArray gongxinArgs;
-    gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(player->handCards());
+    gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(has_ids);
 
-    foreach (int cardId, player->handCards()) {
+    foreach (int cardId, has_ids) {
         WrappedCard *card = Sanguosha->getWrappedCard(cardId);
         if (card&&card->isModified()) {
             if (to) notifyUpdateCard(to, cardId, card);
@@ -6804,7 +6810,7 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
         log.type = "$ViewAllCards";
         log.from = to;
         log.to << player;
-        log.card_str = ListI2S(player->handCards()).join("+");
+        log.card_str = ListI2S(has_ids).join("+");
         sendLog(log, to);
 
         QVariant decisionData = "viewCards:" + player->objectName();
@@ -6815,14 +6821,14 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
         LogMessage log;
         log.type = "$ShowAllCards";
         log.from = player;
-        log.card_str = ListI2S(player->handCards()).join("+");
+        log.card_str = ListI2S(has_ids).join("+");
         sendLog(log);
-        foreach(const Card *c, player->getHandcards())
-            c->setFlags("visible");
+        foreach(int id, has_ids)
+            Sanguosha->getCard(id)->setFlags("visible");
 
         doBroadcastNotify(getOtherPlayers(player), S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
 
-        QVariant data = ListI2V(player->handCards());
+        QVariant data = log.card_str;//ListI2V(has_ids);
         thread->trigger(ShowCards, this, player, data);
     }
 }

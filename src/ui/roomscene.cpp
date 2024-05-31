@@ -645,7 +645,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;
 
         ClientPlayer *player = ClientInstance->getPlayer(player_name);
-        if (player && player != Self && (player->hasSkill(skill_name, true) || player->hasEquipSkill(skill_name))) {
+        if (player && player->hasSkill(skill_name, true)) {
             PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
             Photo *photo = qobject_cast<Photo *>(container);
             if (photo) photo->showSkillName(skill_name);
@@ -1663,14 +1663,11 @@ void RoomScene::chooseGeneral(const QStringList &generals)
     if (!main_window->isActiveWindow())
         Sanguosha->playSystemAudioEffect("prelude");
 
-    QDialog *dialog;
-    if (generals.isEmpty())
-        dialog = new FreeChooseDialog(QString(), main_window);
-    else
-        dialog = new ChooseGeneralDialog(generals, main_window);
-
     delete m_choiceDialog;
-    m_choiceDialog = dialog;
+    if (generals.isEmpty())
+        m_choiceDialog = new FreeChooseDialog(QString(), main_window);
+    else
+        m_choiceDialog = new ChooseGeneralDialog(generals, main_window);
 }
 
 void RoomScene::chooseSuit(const QStringList &suits)
@@ -2053,8 +2050,8 @@ void RoomScene::toggleDiscards()
     CardOverview *overview = new CardOverview;
     overview->setWindowTitle(tr("Discarded pile"));
     QList<const Card *> cards;
-    foreach(const Card *card, ClientInstance->discarded_list)
-        cards << Sanguosha->getEngineCard(card->getId());
+    foreach(int id, ClientInstance->discarded_list)
+        cards << Sanguosha->getEngineCard(id);
     overview->loadFromList(cards);
     overview->show();
 }
@@ -2112,13 +2109,13 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
     int count = 0;
-    for (int i = 0; i < card_moves.size(); i++) {
+    for (int i = 0; i < card_moves.length(); i++) {
         CardsMoveStruct &movement = card_moves[i];
         if (_processCardsMove(movement, false)||_shouldIgnoreDisplayMove(movement)) continue;
         card_container->m_currentPlayer = (ClientPlayer *)movement.to;
         GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
         QList<CardItem *> cards = _m_cardsMoveStash[moveId][count];
-        for (int j = 0; j < cards.size(); j++) {
+        for (int j = 0; j < cards.length(); j++) {
             CardItem *card = cards[j];
             card->setFlag(QGraphicsItem::ItemIsMovable, false);
             if (card_moves[i].card_ids.contains(card->getId()))
@@ -2345,7 +2342,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 
 void RoomScene::addSkillButton(const Skill *skill)
 {
-    if (skill->inherits("SPConvertSkill")) return;
+    if (!skill||skill->inherits("SPConvertSkill")) return;
     // check duplication
     foreach(QSanSkillButton *button, m_skillButtons)
 		if(button->objectName()==skill->objectName()) return;
@@ -3749,28 +3746,23 @@ void RoomScene::takeAmazingGrace(ClientPlayer *taker, int card_id, bool move_car
     CardItem *copy = card_container->removeCardItems(card_ids, Player::PlaceHand).first();
     if (copy == NULL) return;
 
-    QList<CardItem *> items;
-    items << copy;
-
     if (taker) {
         GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, taker);
         bringToFront(container);
         if (move_cards) {
-            QString type = "$TakeAG";
-            QString from_general = taker->objectName();
-            QString card_str = QString::number(card_id);
-            log_box->appendLog(type, from_general, QStringList(), card_str);
+            log_box->appendLog("$TakeAG", taker->objectName(), QStringList(), QString::number(card_id));
             CardsMoveStruct move;
             move.card_ids.append(card_id);
             move.from_place = Player::PlaceWuGu;
             move.to_place = Player::PlaceHand;
             move.to = taker;
+			QList<CardItem *> items;
+			items << copy;
             container->addCardItems(items, move);
-        } else {
-            delete copy;
+			return;
         }
-    } else
-        delete copy;
+    }
+	delete copy;
 }
 
 void RoomScene::showCard(const QString &player_name, QList<int> card_ids)

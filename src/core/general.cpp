@@ -217,12 +217,9 @@ QString General::getSkillDescription(bool include_name) const
     QString description;
     foreach (const Skill *skill, skills) {
         QString skill_name = Sanguosha->translate(skill->objectName());
-        QString desc = skill->getDescription();//Sanguosha->initialTranslate(":" + skill->objectName());
-        desc.replace("\n", "<br/>");
-        if (relateds.contains(skill))
-            description.append(QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>").arg(skill_name).arg(desc));
-        else
-            description.append(QString("<b>%1</b>: %2<br/><br/>").arg(skill_name).arg(desc));
+        QString desc = skill->getDescription();
+        if (relateds.contains(skill)) description.append("<font color=\"#01A5AF\"><b>"+skill_name+"</b></font>: <font color=\"#01A5AF\">"+desc+"</font><br/><br/>");
+        else description.append("<b>"+skill_name+"</b>: "+desc+"<br/><br/>");
     }
 
     if (include_name) {
@@ -265,6 +262,7 @@ QString General::getSkillDescription(bool include_name) const
         }
         description.prepend(name);
     }
+	description.replace("\n", "<br/>");
     return description;
 }
 

@@ -225,7 +225,7 @@ int Player::getAttackRange(bool include_weapon) const
         include_weapon = false;
 
     if (include_weapon && hasWeaponArea()) {
-        QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
+        QStringList view_as_equips = property("View_As_Equips_List").toStringList();
 		foreach (const Card *card, getEquips(0))
 			view_as_equips << card->objectName();
 		foreach (QString skill_name, skills + acquired_skills) {
@@ -767,7 +767,7 @@ const EquipCard *Player::getEquip(int index) const
 
 bool Player::viewAsEquip(const QString &equip_name) const
 {
-    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
+    QStringList view_as_equips = property("View_As_Equips_List").toStringList();
     if (view_as_equips.contains(equip_name)) return true;
     foreach (QString skill_name, skills + acquired_skills) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
@@ -1112,8 +1112,7 @@ void Player::removeMark(const QString &mark, int remove_num)
 
 void Player::setMark(const QString &mark, int value)
 {
-    if (marks[mark] != value)
-        marks[mark] = value;
+    marks[mark] = value;
 }
 
 int Player::getMark(const QString &mark) const
@@ -1255,32 +1254,6 @@ int Player::usedTimes(const QString &card_class, bool actual) const
 
 bool Player::hasEquipSkill(const QString &skill_name) const
 {
-    /*if (getWeapon()) {
-        const Weapon *weaponc = qobject_cast<const Weapon *>(getWeapon()->getRealCard());
-        if (Sanguosha->getSkill(weaponc) && Sanguosha->getSkill(weaponc)->objectName() == skill_name)
-            return true;
-    }
-    if (getArmor()) {
-        const Armor *armorc = qobject_cast<const Armor *>(getArmor()->getRealCard());
-        if (Sanguosha->getSkill(armorc) && Sanguosha->getSkill(armorc)->objectName() == skill_name)
-            return true;
-    }
-    if (getTreasure()) {
-        const Treasure *treasurec = qobject_cast<const Treasure *>(getTreasure()->getRealCard());
-        if (Sanguosha->getSkill(treasurec) && Sanguosha->getSkill(treasurec)->objectName() == skill_name)
-            return true;
-    }
-    foreach (WrappedCard *e, equips) {
-		if (e->objectName()==skill_name&&Sanguosha->getSkill(skill_name))
-			return true;
-	}
-    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-    foreach (QString skillName, skills + acquired_skills) {
-		if(hasSkill(skillName)){
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skillName);
-			if(vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
-		}
-	}*/
 	static QStringList equipsName;
 	if(equipsName.isEmpty()){
 		foreach (const EquipCard*ec, Sanguosha->findChildren<const EquipCard*>()){
@@ -1288,7 +1261,7 @@ bool Player::hasEquipSkill(const QString &skill_name) const
 				equipsName.append(ec->objectName());
 		}
 	}
-    return equipsName.contains(skill_name);//&&(skills.contains(skill_name)||acquired_skills.contains(skill_name));
+    return equipsName.contains(skill_name)&&(acquired_skills.contains(skill_name)||viewAsEquip(skill_name));
 }
 
 QSet<const TriggerSkill *> Player::getTriggerSkills() const
@@ -1354,7 +1327,6 @@ QString Player::getSkillDescription() const
         if (skill->isAttachedLordSkill() || basara_list.contains(skill))
             continue;
         QString desc = skill->getDescription(this);
-        desc.replace("\n", "<br/>");
 		if (!hasSkill(skill)) desc = "<font color=\"#bab8ba\">"+desc+"</font>";
         description.append(QString("<b>%1</b>: %2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
 		waked_skillList << skill->getWakedSkills().split(",");
@@ -1367,13 +1339,13 @@ QString Player::getSkillDescription() const
 			new_desc = sk->getDescription(this);
 		}
 		if (new_desc==":"+sk_name) continue;
-		new_desc.replace("\n", "<br/>");
 		new_desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>")
 			.arg(Sanguosha->translate(sk_name)).arg(new_desc);
 		if (description.contains(new_desc)) continue;
 		description.append(new_desc);
 	}
     if (description.isEmpty()) description = tr("No skills");
+	else description.replace("\n", "<br/>");
     return description;
 }
 

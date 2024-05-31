@@ -1389,7 +1389,7 @@ public:
                 judge->who->objectName(),
                 QString(), QString(), judge->reason), true);
             judge->updateResult();
-            room->setTag("SkipGameRule", true);
+            room->setTag("SkipGameRule", (int)triggerEvent);
         } else {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::NotActive) {
@@ -8621,9 +8621,8 @@ void MobileLianjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
     QList<const Card *> weapons;
     foreach (int id, room->getDrawPile()) {
         const Card *card = Sanguosha->getCard(id);
-        if (!card->isKindOf("Weapon")) continue;
-        if (!first->canUse(card)) continue;
-        weapons << card;
+        if (card->isKindOf("Weapon")&&first->canUse(card,first))
+			weapons << card;
     }
     if (weapons.isEmpty()) return;
 

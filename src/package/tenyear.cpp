@@ -27,13 +27,12 @@ public:
     {
         if (event == GameStart) {
             if (player->getHandcardNum() >= 7) return false;
-            room->sendCompulsoryTriggerLog(player, this);
-            player->drawCards(7 - player->getHandcardNum(), objectName());
+            //room->sendCompulsoryTriggerLog(player, this);
+            //player->drawCards(7 - player->getHandcardNum(), objectName());
         } else {
             if (player->getPhase() != Player::Start) return false;
             int seven = 0, maxhp = player->getMaxHp();
-            QList<int> drawpile = room->getDrawPile();
-            foreach (int id, drawpile) {
+            foreach (int id, room->getDrawPile()) {
                 if (Sanguosha->getCard(id)->getNumber() == 7)
                     seven++;
                 if (seven >= maxhp)
@@ -8461,12 +8460,12 @@ void BazhanCard::BazhanEffect(ServerPlayer *from, ServerPlayer *to) const
     if (from->isDead() || to->isDead()) return;
     QStringList choices;
     if (to->getLostHp() > 0)
-        choices << "recover=" + to->objectName();
-    choices << "reset=" + to->objectName() << "cancel";
+        choices << "bazhan_recover=" + to->objectName();
+    choices << "bazhan_reset=" + to->objectName() << "cancel";
     Room *room = from->getRoom();
     QString choice = room->askForChoice(from, bazhan, choices.join("+"), QVariant::fromValue(to));
     if (choice == "cancel") return;
-    if (choice.startsWith("recover"))
+    if (choice.contains("recover"))
         room->recover(to, RecoverStruct(bazhan, from));
     else {
         if (to->isChained())
@@ -9861,25 +9860,24 @@ void XiaowuCard::onUse(Room *room, CardUseStruct &use) const
 
     RoomThread *thread = room->getThread();
 
-    CardUseStruct new_use = use;
-    new_use.to = players;
-    QVariant data = QVariant::fromValue(new_use);
+    use.to = players;
+    QVariant data = QVariant::fromValue(use);
 
     thread->trigger(PreCardUsed, room, source, data);
-    new_use = data.value<CardUseStruct>();
+    use = data.value<CardUseStruct>();
 
     //source->peiyin("xiaowu");
 
     LogMessage log;
     log.from = source;
-    log.to << new_use.to;
+    log.to << use.to;
     log.type = "#UseCard";
     log.card_str = toString();
     room->sendLog(log);
 
-    thread->trigger(CardUsed, room, new_use.from, data);
-    new_use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, new_use.from, data);
+    thread->trigger(CardUsed, room, use.from, data);
+    use = data.value<CardUseStruct>();
+    thread->trigger(CardFinished, room, use.from, data);
 }
 
 void XiaowuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -9914,7 +9912,7 @@ void XiaowuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
         source->gainMark("&lyexwsha");
     else {
         foreach (ServerPlayer *p, players)
-            room->damage(DamageStruct("xiaowu", source->isAlive() ? source : NULL, p));
+            room->damage(DamageStruct("xiaowu", source, p));
     }
 }
 

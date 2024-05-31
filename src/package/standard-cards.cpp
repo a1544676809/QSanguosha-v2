@@ -47,6 +47,7 @@ bool Slash::isAvailable(const Player *player) const
 			return BasicCard::isAvailable(player);
 	}
 	return false;
+	//return BasicCard::isAvailable(player)&&Slash::IsAvailable(player,this);
 }
 
 QString Slash::getSubtype() const
@@ -89,7 +90,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
         if (extra>0) {
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
-                targets_const << p;//qobject_cast<const Player *>(p);
+                targets_const << p;
 			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.card->targetFilter(targets_const, p, use.from))
@@ -352,8 +353,8 @@ QString Peach::getSubtype() const
 bool Peach::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     return targets.isEmpty()//目标表为空（未选择目标）
-		&& to_select->isWounded()//待选角色已受伤
-		&& !Self->isProhibited(to_select, this, targets);//使用者不是禁止选择待选角色
+	&& to_select->isWounded()//待选角色已受伤
+	&& !Self->isProhibited(to_select, this, targets);//使用者不是禁止选择待选角色
 }
 
 void Peach::onUse(Room *room, CardUseStruct &use) const
@@ -900,15 +901,18 @@ bool Collateral::targetFilter(const QList<const Player *> &targets, const Player
 {
     int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 	if (targets.length()>=collateral_targets*2) return false;
-	if (targets.length()%2==1) {//感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
+	if (targets.length()%2==1) {/*感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
         if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
-            return false;
+            return false;*/
         const Player *slashFrom = targets[targets.length()-1];
-        if (slashFrom->canSlash(to_select) && slashFrom->inMyAttackRange(to_select))
-			maxVotes = collateral_targets;
+        if (slashFrom->inMyAttackRange(to_select)){
+			Slash *newslash = new Slash(Card::NoSuit, 0);
+			if(!slashFrom->isProhibited(to_select, newslash))
+				maxVotes = collateral_targets;
+			delete newslash;
+		}
     } else {
-		if (Self->isProhibited(to_select, this, targets)) return false;
-		if (to_select->getWeapon()&&to_select!=Self)
+		if (to_select!=Self&&to_select->getWeapon()&&!Self->isProhibited(to_select, this, targets))
 			maxVotes = collateral_targets;
     }
     return false;
@@ -1263,7 +1267,7 @@ void Disaster::onUse(Room *room, CardUseStruct &use) const
 bool Disaster::isAvailable(const Player *player) const
 {
     return player->hasJudgeArea()&&DelayedTrick::isAvailable(player)
-		&&!player->containsTrick(objectName())&&!player->isProhibited(player,this);
+	&&!player->containsTrick(objectName())&&!player->isProhibited(player,this);
 }
 
 Lightning::Lightning(Suit suit, int number) :Disaster(suit, number)

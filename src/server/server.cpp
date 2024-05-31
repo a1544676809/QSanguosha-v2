@@ -144,7 +144,7 @@ QWidget *ServerDialog::createPackageTab()
 					cardNames += "，";
 				cardNames += trn;
 			}
-			if (cardNames.length()>0) cardNames += "<br /><br />";
+			if (cardNames.length()>0) cardNames += "<br/><br/>";
 			foreach (Card *card, package->findChildren<Card *>()) {
 				QString trn = Sanguosha->translate(card->objectName());
 				if (cardNames.contains(trn)||trn==card->objectName()) continue;

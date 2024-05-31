@@ -2177,7 +2177,7 @@
         <location filename="../src/dialog/generaloverview.cpp" line="483"/>
         <location filename="../src/dialog/generaloverview.cpp" line="541"/>
         <source>Translation missing.</source>
-        <translation>翻译缺失。</translation>
+        <translation>台词缺失~</translation>
     </message>
     <message>
         <location filename="../src/dialog/generaloverview.cpp" line="499"/>

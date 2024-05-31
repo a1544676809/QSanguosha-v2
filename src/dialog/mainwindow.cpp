@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 立夏测试版 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 芒种测试版 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
