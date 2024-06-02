@@ -254,7 +254,7 @@ public:
     QList<const Skill *> getVisibleSkillList(bool include_equip = false) const;
     QStringList getAcquiredSkills() const;
     QString getSkillDescription() const;
-    virtual void setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value);
+    virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
@@ -648,8 +648,8 @@ struct CardUseStruct {
                   const Card *whocard = NULL, ServerPlayer *who = NULL);
     CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target = NULL, bool isOwnerUse = true,
                   const Card *whocard = NULL, ServerPlayer *who = NULL);
-    bool isValid(const QString &pattern) const;
-    void parse(const QString &str, Room *room);
+    bool isValid(const char *pattern) const;
+    void parse(const char *str, Room *room);
     void clientReply();
 
     const Card *card;
@@ -1005,7 +1005,7 @@ public:
     QString getName() const;
     QString getSkillName(bool removePrefix = true) const;
     void setSkillName(const char *skill_name);
-    void addCharTag(QString tag);
+    void addCharTag(const char *tag);
     QString getDescription() const;
 	bool isGift() const;
     void setGift(bool flag);
@@ -1174,14 +1174,14 @@ public:
 
 class Scenario : public QObject {
 public:
-    Scenario(const QString &name);
+    Scenario(const char *name);
     ScenarioRule *getRule() const;
     void setRule(ScenarioRule *scenario_rule);
 
-    void setScenarioLord(const QString &lord);
-    void addScenarioLoyalists(const QString &loyalist);
-    void addScenarioRebels(const QString &rebel);
-    void addScenarioRenegades(const QString &renegade);
+    void setScenarioLord(const char *lord);
+    void addScenarioLoyalists(const char *loyalist);
+    void addScenarioRebels(const char *rebel);
+    void addScenarioRenegades(const char *renegade);
 
     virtual bool exposeRoles() const;
     void setExposeRoles(bool expose);
@@ -1192,14 +1192,14 @@ public:
 
 class LuaScenario : public Scenario {
 public:
-    LuaScenario(const QString &name);
+    LuaScenario(const char *name);
 };
 
 class Engine: public QObject {
 public:
-    void addTranslationEntry(const QString &key, const QString &value);
-    QString translate(const QString &to_translate) const;
-    QString initialTranslate(const QString &to_translate) const;
+    void addTranslationEntry(const char *key, const char *value);
+    QString translate(const char *to_translate) const;
+    QString initialTranslate(const char *to_translate) const;
     void addModes(const char *key, const char *value, const char *roles = "");
 
     void addPackage(Package *package);
@@ -1240,7 +1240,7 @@ public:
     int getGeneralCount(bool include_banned = false, const char *kingdom = "") const;
     const Skill *getSkill(const char *skill_name) const;
 	QStringList getSkillNames() const;
-    Skill *getRealSkill(const QString &skill_name);
+    Skill *getRealSkill(const char *skill_name);
     const TriggerSkill *getTriggerSkill(const char *skill_name) const;
     const ViewAsSkill *getViewAsSkill(const char *skill_name) const;
 	const ViewAsEquipSkill *getViewAsEquipSkill(const char *skill_name) const;
@@ -1275,8 +1275,8 @@ public:
 
     void playSystemAudioEffect(const char *name, bool superpose = true) const;
     void playAudioEffect(const char *filename, bool superpose = true) const;
-    void setAudioType(const QString &general_name, const QString &filename, const QString &types);
-    int revisesAudioType(const QString &general_name, const QString &filename, int type) const;
+    void setAudioType(const char *general_name, const char *filename, const char *types);
+    int revisesAudioType(const char *general_name, const char *filename, int type) const;
     void playSkillAudioEffect(const char *skill_name, int index, bool superpose = true) const;
 
     const ProhibitSkill *isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
@@ -1439,7 +1439,7 @@ public:
 	void gainMaxHp(ServerPlayer *player, int gain = 1, const char *reason = NULL);
     bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const char *reason = NULL);
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
-	void changeKingdom(ServerPlayer *player, const QString &kingdom);
+	void changeKingdom(ServerPlayer *player, const char *kingdom);
 	ServerPlayer *getSaver(ServerPlayer *player) const;
     bool cardEffect(const Card *card, ServerPlayer *from, ServerPlayer *to, bool multiple = false);
     bool cardEffect(CardEffectStruct &effect);

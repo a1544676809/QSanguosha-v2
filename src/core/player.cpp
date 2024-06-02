@@ -1844,9 +1844,9 @@ QString Player::getLogName() const
 	return general_name;
 }
 
-void Player::setSkillDescriptionSwap(const QString &skill, const QString &key, const QString &value)
+void Player::setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value)
 {
-	Skill *sk = Sanguosha->getRealSkill(skill);
+	Skill *sk = Sanguosha->getRealSkill(skill_name);
 	if(sk) sk->setDescriptionSwap(objectName(),key,value);
 }
 

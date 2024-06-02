@@ -228,9 +228,9 @@ public:
             if (yongjue_user) {
                 if (room->askForSkillInvoke(player, objectName(), QVariant::fromValue(yongjue_user))) {
                     room->broadcastSkillInvoke(objectName());
-                    yongjue_user->obtainCard(yongjue_card);
                     move.removeCardIds(move.card_ids);
                     data = QVariant::fromValue(move);
+                    yongjue_user->obtainCard(yongjue_card);
                 }
             }
         }

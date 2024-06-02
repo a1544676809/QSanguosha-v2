@@ -1411,8 +1411,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to == player || damage.to->isDead()) return false;
         int n = damage.to->getHp() - damage.damage;
-        if (n < 0)
-            n = 0;
+        if (n < 0) n = 0;
         if (!player->askForSkillInvoke(this, QString("jinyimie:%1::%2").arg(damage.to->objectName()).arg(QString::number(n)))) return false;
         room->broadcastSkillInvoke(objectName());
         room->addPlayerMark(player, "jinyimie-Clear");

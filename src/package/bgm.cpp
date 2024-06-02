@@ -140,35 +140,29 @@ public:
         }
 
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        QList<int> ids;
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, sp_pangtong->objectName(), "manjuan", QString());
-        if (room->getTag("FirstRound").toBool())
-            return false;
-        if (move.to != sp_pangtong || move.to_place != Player::PlaceHand)
+        if (room->getTag("FirstRound").toBool()||move.to!=sp_pangtong||move.to_place!=Player::PlaceHand)
             return false;
         room->broadcastSkillInvoke(objectName());
-        foreach (int card_id, move.card_ids) {
-            const Card *card = Sanguosha->getCard(card_id);
-            room->moveCardTo(card, NULL, NULL, Player::DiscardPile, reason);
-        }
-        ids = move.card_ids;
+        DummyCard *dummy = new DummyCard(move.card_ids);
+        dummy->deleteLater();
         move.card_ids.clear();
         data = QVariant::fromValue(move);
 
         LogMessage log;
         log.type = "$ManjuanGot";
         log.from = sp_pangtong;
-        log.card_str = ListI2S(ids).join("+");
+        log.card_str = ListI2S(dummy->getSubcards()).join("+");
         room->sendLog(log);
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, sp_pangtong->objectName(), "manjuan", QString());
+		room->moveCardTo(dummy, NULL, NULL, Player::DiscardPile, reason);
 
         if (!sp_pangtong->hasFlag("CurrentPlayer") || !sp_pangtong->askForSkillInvoke(this, data))
             return false;
 
-        foreach (int _card_id, ids) {
+        foreach (int _card_id, dummy->getSubcards()) {
             doManjuan(sp_pangtong, _card_id);
             if (!sp_pangtong->isAlive()) break;
         }
-
         return false;
     }
 };

@@ -52,56 +52,46 @@ class Luoying : public TriggerSkill
 public:
     Luoying() : TriggerSkill("luoying")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
         frequency = Frequent;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *caozhi, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from == caozhi || move.from == NULL)
-            return false;
-        if (move.to_place == Player::DiscardPile
+        if (move.to_place == Player::DiscardPile && move.from != caozhi
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD
             || move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE)) {
             QList<int> card_ids;
             int i = 0;
             foreach (int card_id, move.card_ids) {
                 if (Sanguosha->getCard(card_id)->getSuit() == Card::Club
-                    && ((move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE
-                    && move.from_places[i] == Player::PlaceJudge
-                    && move.to_place == Player::DiscardPile)
-                    || (move.reason.m_reason != CardMoveReason::S_REASON_JUDGEDONE
-                    && room->getCardOwner(card_id) == move.from
-                    && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip))))
+					&& room->getCardPlace(card_id) == Player::DiscardPile
+                    && (move.from_places[i] == Player::PlaceJudge
+					|| move.from_places[i] == Player::PlaceHand
+					|| move.from_places[i] == Player::PlaceEquip))
                     card_ids << card_id;
                 i++;
             }
-            if (card_ids.isEmpty())
-                return false;
-            else if (caozhi->askForSkillInvoke(this, data)) {
+            if (card_ids.length()>0 && caozhi->askForSkillInvoke(this, data)) {
+				room->broadcastSkillInvoke(objectName(),qrand()%2+1,caozhi);
                 int ai_delay = Config.AIDelay;
                 Config.AIDelay = 0;
-                while (card_ids.length() > 1) {
-                    room->fillAG(card_ids, caozhi);
-                    int id = room->askForAG(caozhi, card_ids, true, objectName(), "@luoying-remove");
-                    if (id == -1) {
-                        room->clearAG(caozhi);
-                        break;
-                    }
+				DummyCard *dummy = new DummyCard();
+				room->fillAG(card_ids, caozhi);
+                while (card_ids.length() > 0) {
+                    int id = room->askForAG(caozhi, card_ids, dummy->subcardsLength()>0, objectName(), "@luoying_get");
+                    if (id == -1) break;
+					room->takeAG(caozhi, id, false, QList<ServerPlayer *>() << caozhi);
                     card_ids.removeOne(id);
-                    room->clearAG(caozhi);
+                    dummy->addSubcard(id);
                 }
+				room->clearAG(caozhi);
                 Config.AIDelay = ai_delay;
-
-                if (!card_ids.isEmpty()) {
-                    room->broadcastSkillInvoke("luoying");
-                    move.removeCardIds(card_ids);
-                    data = QVariant::fromValue(move);
-                    DummyCard *dummy = new DummyCard(card_ids);
-                    room->moveCardTo(dummy, caozhi, Player::PlaceHand, move.reason, true);
-                    delete dummy;
-                }
+				//move.removeCardIds(dummy->getSubcards());
+				//data = QVariant::fromValue(move);
+				room->moveCardTo(dummy, caozhi, Player::PlaceHand, move.reason, true);
+				delete dummy;
             }
         }
         return false;

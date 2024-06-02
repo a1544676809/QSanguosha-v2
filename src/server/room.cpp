@@ -595,10 +595,9 @@ void Room::attachSkillToPlayer(ServerPlayer *player, const QString &skill_name)
 void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name, bool is_equip, bool acquire_only, bool event_and_log)
 {
     if (player->hasSkill(skill_name, true)){
-		if (player->getAcquiredSkills().contains(skill_name))
-			player->detachSkill(skill_name);
-		else if (!acquire_only)
-			player->loseSkill(skill_name);
+		if (player->getAcquiredSkills().contains(skill_name)) player->detachSkill(skill_name);
+		else if (!acquire_only) player->loseSkill(skill_name);
+		else return;
 
 		const Skill *skill = Sanguosha->getSkill(skill_name);
 		if(skill){
@@ -622,8 +621,8 @@ void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill&&skill_name!=vsSkill->objectName())
-						detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill&&skill_name!=equip_name)
+						detachSkillFromPlayer(player,equip_name,true);
 				}
 			}
 		}
@@ -638,10 +637,10 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
         if (skill_name.startsWith("-")) {
             skill_name = skill_name.mid(1);
             if (player->hasSkill(skill_name, true)){
-				if (player->getAcquiredSkills().contains(skill_name))
-					player->detachSkill(skill_name);
-				else if (!acquire_only)
-					player->loseSkill(skill_name);
+				if (player->getAcquiredSkills().contains(skill_name)) player->detachSkill(skill_name);
+				else if(!acquire_only) player->loseSkill(skill_name);
+				else continue;
+				
 				const Skill *skill = Sanguosha->getSkill(skill_name);
 				if(skill){
 					if (skill->isVisible()) {
@@ -664,7 +663,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 						const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 						foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 							const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-							if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
+							if (vsSkill) detachSkillFromPlayer(player,equip_name,true);
 						}
 					}
 				}
@@ -4091,7 +4090,7 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
         setPlayerFlag(player, "-Global_Dying");
         QStringList currentdying = getTag("CurrentDying").toStringList();
         currentdying.removeOne(player->objectName());
-        setTag("CurrentDying", QVariant::fromValue(currentdying));
+        setTag("CurrentDying", currentdying);
     }
 
     thread->trigger(HpRecover, this, player, data);
@@ -5351,7 +5350,7 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill) detachSkillFromPlayer(player,equip_name,true);
 				}
 			}
 		}
@@ -5387,7 +5386,7 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 					const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
-					if (vsSkill) detachSkillFromPlayer(player,vsSkill->objectName(),true);
+					if (vsSkill) detachSkillFromPlayer(player,equip_name,true);
 				}
 			}
         }

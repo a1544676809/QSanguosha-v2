@@ -59,15 +59,12 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         QList<int> ids;
-        if (card->isVirtualCard() && card->subcardsLength() > 0)
-            ids = card->getSubcards();
-        else if (!card->isVirtualCard())
-            ids << card->getEffectiveId();
-        if (from->hasWeapon("_liecuidao") && (!(from->getWeapon() && ids.contains(from->getWeapon()->getEffectiveId()))
-                                              || card->hasFlag("Global_SlashAvailabilityChecker")))
+        if (card->isVirtualCard()) ids = card->getSubcards();
+        else ids << card->getEffectiveId();
+        if (from->hasWeapon("_liecuidao")
+			&& (!(from->getWeapon() && ids.contains(from->getWeapon()->getEffectiveId())) || card->hasFlag("Global_SlashAvailabilityChecker")))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 

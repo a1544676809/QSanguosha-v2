@@ -3875,31 +3875,34 @@ public:
 
             if (player->isDead()) continue;
 
-            Card::Suit suit = Sanguosha->getCard(card->getSubcards().first())->getSuit();
-            if (suit == Card::Spade) {
+            if (card->getSuit() == Card::Spade) {
                 Analeptic *ana = new Analeptic(Card::NoSuit, 0);
                 ana->setSkillName("_mobileyongxizhan");
-                ana->deleteLater();
+                room->setCardFlag(ana,"YUANBEN");
                 if (player->canUse(ana, player, true))
                     room->useCard(CardUseStruct(ana, player, player), true);
-            } else if (suit == Card::Club) {
+                ana->deleteLater();
+            } else if (card->getSuit() == Card::Club) {
                 IronChain *ic = new IronChain(Card::NoSuit, 0);
                 ic->setSkillName("_mobileyongxizhan");
-                ic->deleteLater();
+                room->setCardFlag(ic,"YUANBEN");
                 if (p->canUse(ic, player, true))
                     room->useCard(CardUseStruct(ic, p, player), true);
-            } else if (suit == Card::Heart) {
+                ic->deleteLater();
+            } else if (card->getSuit() == Card::Heart) {
                 ExNihilo *ex = new ExNihilo(Card::NoSuit, 0);
                 ex->setSkillName("_mobileyongxizhan");
-                ex->deleteLater();
+                room->setCardFlag(ex,"YUANBEN");
                 if (p->canUse(ex, p, true))
                     room->useCard(CardUseStruct(ex, p, p), true);
-            } else if (suit == Card::Diamond) {
+                ex->deleteLater();
+            } else if (card->getSuit() == Card::Diamond) {
                 FireSlash *fire_slash = new FireSlash(Card::NoSuit, 0);
                 fire_slash->setSkillName("_mobileyongxizhan");
-                fire_slash->deleteLater();
+                room->setCardFlag(fire_slash,"YUANBEN");
                 if (p->canSlash(player, fire_slash, false))
                     room->useCard(CardUseStruct(fire_slash, p, player), true);
+                fire_slash->deleteLater();
             }
         }
         return false;

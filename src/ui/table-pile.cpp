@@ -156,7 +156,10 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
             card_item->setOpacity(0.0);
             card_item->setPos(rightMostPos);
             rightMostPos += QPointF(G_COMMON_LAYOUT.m_cardNormalWidth, 0);
-        }
+        }/*else if(moveInfo.from_place == Player::PlaceDelayedTrick// && moveInfo.from->getPhase()==Player::Judge
+			&& moveInfo.reason.m_reason == CardMoveReason::S_MASK_BASIC_REASON){
+			PixmapAnimation::GetPixmapAnimation(card_item, "question");
+		}*/
         card_item->m_uiHelper.tablePileClearTimeStamp = INT_MAX;
     }
 

@@ -2092,10 +2092,10 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 {
     _MoveCardsClassifier cls(move);
     // delayed trick processed;
-    if (move.from_place == Player::PlaceDelayedTrick && move.to_place == Player::PlaceTable) {
+    /*if (move.from_place == Player::PlaceDelayedTrick && move.to_place == Player::PlaceTable) {
         if (isLost) m_move_cache[cls] = move;
         return true;
-    }
+    }*/
     CardsMoveStruct tmpMove = m_move_cache.value(cls, CardsMoveStruct());
     if (tmpMove.from_place != Player::PlaceUnknown) {
         move.from = tmpMove.from;
@@ -4965,7 +4965,13 @@ QRect RoomScene::getBubbleChatBoxShowArea(const QString &who) const
 
 void RoomScene::setChatBoxVisible(bool show)
 {
-    if (!show) {
+    if (show) {
+        chat_box_widget->show();
+        chat_edit->show();
+        chat_widget->show();
+        log_box->resize(_m_infoPlane.width(),
+            _m_infoPlane.height() * _m_roomLayout->m_logBoxHeightPercentage);
+    } else {
         chat_box_widget->hide();
         chat_edit->hide();
         chat_widget->hide();
@@ -4973,12 +4979,6 @@ void RoomScene::setChatBoxVisible(bool show)
             _m_infoPlane.height() * (_m_roomLayout->m_logBoxHeightPercentage
             + _m_roomLayout->m_chatBoxHeightPercentage)
             + _m_roomLayout->m_chatTextBoxHeight);
-    } else {
-        chat_box_widget->show();
-        chat_edit->show();
-        chat_widget->show();
-        log_box->resize(_m_infoPlane.width(),
-            _m_infoPlane.height() * _m_roomLayout->m_logBoxHeightPercentage);
     }
 }
 

@@ -1470,9 +1470,8 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
     while (itor.hasNext()) {
         itor.next();
         if (ban.contains(itor.key())||isGeneralHidden(itor.key())) continue;
-        const General *gen = itor.value();
-		if(!Config.AddGodGeneral&&gen->getKingdoms().split("+").contains("god")) continue;
-        if ((kingdom.isEmpty()||gen->getKingdoms().split("+").contains(kingdom))&&!ban_packages.contains(gen->getPackage()))
+		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().split("+").contains("god")) continue;
+        if ((kingdom.isEmpty()||itor.value()->getKingdoms().split("+").contains(kingdom))&&!ban_packages.contains(itor.value()->getPackage()))
             general_names << itor.key();
     }
 
@@ -1544,7 +1543,7 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     qShuffle(all_generals);
 
 	QString general_names;
-	foreach (QString general_name, all_generals.mid(0, all_generals.length())) {
+	foreach (QString general_name, all_generals) {
 		if(general_names.contains(general_name.split("_").last())) continue;
 		general_list << general_name;
 		if (general_list.length()>=count) break;

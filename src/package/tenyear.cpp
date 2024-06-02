@@ -3422,8 +3422,7 @@ bool TianjiangCard::targetFilter(const QList<const Player *> &targets, const Pla
     const Card *card = Sanguosha->getCard(subcards.first());
     const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
     if (!equip) return false;
-    int equip_index = static_cast<int>(equip->location());
-    return targets.isEmpty() && to_select != Self && to_select->hasEquipArea(equip_index);
+    return targets.isEmpty() && to_select != Self && to_select->hasEquipArea(equip->location());
 }
 
 void TianjiangCard::onEffect(CardEffectStruct &effect) const
@@ -3431,20 +3430,20 @@ void TianjiangCard::onEffect(CardEffectStruct &effect) const
     const Card *card = Sanguosha->getCard(subcards.first());
     const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
     if (!equip) return;
-    int equip_index = static_cast<int>(equip->location());
-    if (!effect.to->hasEquipArea(equip_index)) return;
 
-    Room *room = effect.from->getRoom();
+    if (!effect.to->hasEquipArea(equip->location())) return;
+
     QList<CardsMoveStruct> exchangeMove;
-    CardsMoveStruct move1(subcards, effect.to, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(),
-                          "tianjiang", QString()));
+    CardsMoveStruct move1(subcards.first(), effect.to, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(),
+                          effect.to->objectName(), "tianjiang", QString()));
     exchangeMove.append(move1);
 
-    if (effect.to->getEquip(equip_index)) {
-        CardsMoveStruct move2(effect.to->getEquip(equip_index)->getEffectiveId(), NULL, Player::DiscardPile,
+    if (effect.to->getEquip(equip->location())) {
+        CardsMoveStruct move2(effect.to->getEquip(equip->location())->getEffectiveId(), NULL, Player::DiscardPile,
             CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, effect.to->objectName()));
         exchangeMove.append(move2);
     }
+    Room *room = effect.from->getRoom();
     room->moveCardsAtomic(exchangeMove, true);
 
     if (!effect.from->isAlive()) return;
@@ -10106,8 +10105,7 @@ public:
         if (n == 1) {
             QString remove = player->property("SkillDescriptionRecord_caiyi").toString();
             QStringList removes;
-            if (!remove.isEmpty())
-                removes = remove.split("+");
+            if (!remove.isEmpty()) removes = remove.split("+");
             if (removes.length() > 3) return false;
 
             ServerPlayer *t = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@caiyi-target", true, true);
@@ -10154,6 +10152,11 @@ public:
 
             removes << "caiyi_" + choice_copy;
             room->setPlayerProperty(player, "SkillDescriptionRecord_caiyi", removes.join("+"));
+			all_choices.clear();
+            foreach (QString cho, removes) {
+				all_choices << Sanguosha->translate(cho);
+			}
+			player->setSkillDescriptionSwap(objectName(),"%arg11",all_choices.join("|"));
             room->setChangeSkillState(player, objectName(), 2);
         } else {
             QString remove = player->property("SkillDescriptionChoiceRecord1_caiyi").toString();
@@ -10205,6 +10208,11 @@ public:
 
             removes << choice_copy;
             room->setPlayerProperty(player, "SkillDescriptionChoiceRecord1_caiyi", removes.join("+"));
+			all_choices.clear();
+            foreach (QString cho, removes) {
+				all_choices << Sanguosha->translate(cho);
+			}
+			player->setSkillDescriptionSwap(objectName(),"%arg21",all_choices.join("|"));
             room->setChangeSkillState(player, objectName(), 1);
         }
         return false;

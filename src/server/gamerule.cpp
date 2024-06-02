@@ -60,11 +60,11 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         while (tricks.length()>0 && player->isAlive()) {
             const Card *trick = tricks.takeLast();
 			if (jcards.contains(trick)) continue;
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, QString(), player->objectName(), trick->getSkillName(), QString());
-			reason.m_extraData = trick;
+            CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, player->objectName(), trick->getSkillName(), "delayed_effect");
+			reason.m_extraData = QVariant::fromValue(trick);
 			jcards << trick;
             room->moveCardTo(trick, NULL, Player::PlaceTable, reason, true);
-			
+            room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
             if (!room->cardEffect(trick, NULL, player)) trick->onNullified(player);
 			tricks = player->getJudgingArea();
         }
@@ -735,7 +735,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             foreach (QString flag, p->getFlagList()) {
-                if (flag.startsWith("Global_") && flag.endsWith("Failed"))
+                if (flag.endsWith("Failed"))
                     room->setPlayerFlag(p, "-" + flag);
             }
         }
@@ -779,7 +779,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             foreach (QString flag, p->getFlagList()) {
-                if (flag.startsWith("Global_") && flag.endsWith("Failed"))
+                if (flag.endsWith("Failed"))
                     room->setPlayerFlag(p, "-" + flag);
             }
         }
@@ -1243,7 +1243,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case ChoiceMade: {
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             foreach (QString flag, p->getFlagList()) {
-                if (flag.startsWith("Global_") && flag.endsWith("Failed"))
+                if (flag.endsWith("Failed"))
                     room->setPlayerFlag(p, "-" + flag);
             }
         }
