@@ -1137,22 +1137,21 @@ public:
         if (card->isKindOf("Slash"))
             name = "slash";
 
-        QStringList records;
+        QStringList records, _records;
         QString record = player->property("SkillDescriptionRecord_jiufa").toString();
         if (!record.isEmpty()) records = record.split("+");
         if (records.contains(name)) return false;
         records << name;
-		name = "|";
         foreach (QString str, records)
-			name.append(Sanguosha->translate(str)+"|");
+			_records << str << "|";
         room->setPlayerProperty(player, "SkillDescriptionRecord_jiufa", records.join("+"));
-		player->setSkillDescriptionSwap(objectName(),"%arg11",name);
+		player->setSkillDescriptionSwap(objectName(),"%arg11",_records.join("+"));
         room->changeTranslation(player, objectName(), 1);
 
         if (records.length() < 9 || !player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
         room->setPlayerProperty(player, "SkillDescriptionRecord_jiufa", QString());
-		player->setSkillDescriptionSwap(objectName(),"%arg11",".");
+		player->setSkillDescriptionSwap(objectName(),"%arg11","");
 
         QList<int> liangchu = room->showDrawPile(player, 9, objectName()), chongfu;
         foreach (int id, liangchu) {
@@ -10154,9 +10153,9 @@ public:
             room->setPlayerProperty(player, "SkillDescriptionRecord_caiyi", removes.join("+"));
 			all_choices.clear();
             foreach (QString cho, removes) {
-				all_choices << Sanguosha->translate(cho);
+				all_choices << cho << "|";
 			}
-			player->setSkillDescriptionSwap(objectName(),"%arg11",all_choices.join("|"));
+			player->setSkillDescriptionSwap(objectName(),"%arg11",all_choices.join("+"));
             room->setChangeSkillState(player, objectName(), 2);
         } else {
             QString remove = player->property("SkillDescriptionChoiceRecord1_caiyi").toString();
@@ -10210,9 +10209,9 @@ public:
             room->setPlayerProperty(player, "SkillDescriptionChoiceRecord1_caiyi", removes.join("+"));
 			all_choices.clear();
             foreach (QString cho, removes) {
-				all_choices << Sanguosha->translate(cho);
+				all_choices << cho << "|";
 			}
-			player->setSkillDescriptionSwap(objectName(),"%arg21",all_choices.join("|"));
+			player->setSkillDescriptionSwap(objectName(),"%arg21",all_choices.join("+"));
             room->setChangeSkillState(player, objectName(), 1);
         }
         return false;
@@ -10873,11 +10872,11 @@ public:
             room->sendLog(log);
             room->notifySkillInvoked(p, objectName());
             //p->peiyin(this);女BB机~~~
-			log.arg = "|";
+			QStringList _names;
 			foreach (QString str, names)
-				log.arg.append(Sanguosha->translate(str)+"|");
+				_names << str << "|";
             room->setPlayerProperty(p, "SkillDescriptionRecord_fengying", names.join("+"));
-			p->setSkillDescriptionSwap(objectName(),"%arg11",log.arg);
+			p->setSkillDescriptionSwap(objectName(),"%arg11",_names.join("+"));
             room->changeTranslation(p, objectName(), 1);
         }
         return false;

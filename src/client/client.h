@@ -138,6 +138,7 @@ public:
     void setCardFlag(const QVariant &pattern_str);
     void updateCard(const QVariant &arg);
     void updateBossLevel(const QVariant &arg);
+    void setSkillDescriptionSwap(const QVariant &reveal);
 
     void fillAG(const QVariant &cards_str);
     void takeAG(const QVariant &take_str);

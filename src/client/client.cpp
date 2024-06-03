@@ -118,6 +118,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_REVEAL_GENERAL] = &Client::revealGeneral;
     m_callbacks[S_COMMAND_UPDATE_SKILL] = &Client::updateSkill;
     m_callbacks[S_COMMAND_ADD_ROUND] = &Client::addRound;
+    m_callbacks[S_COMMAND_SKILL_DESCRIPTION_SWAP] = &Client::setSkillDescriptionSwap;
 
     m_noNullificationThisTime = false;
     m_noNullificationTrickName = ".";
@@ -417,8 +418,9 @@ void Client::getCards(const QVariant &arg)
         if (move.to_place == Player::PlaceSpecial)
             ((ClientPlayer *)move.to)->changePile(move.to_pile_name, true, move.card_ids);
         else {
-			if(move.to_place == Player::PlaceHand)
+			if(move.to_place == Player::PlaceHand){
 				((ClientPlayer *)move.to)->addHandIds(args[i].value<JsonArray>());
+			}
             foreach(int card_id, move.card_ids)
                 _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
         }
@@ -445,8 +447,9 @@ void Client::loseCards(const QVariant &arg)
         else {
             foreach (int card_id, move.card_ids)
                 _loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
-			if(move.from_place == Player::PlaceHand)
+			if(move.from_place == Player::PlaceHand){
 				((ClientPlayer *)move.from)->removeHandIds(args[i].value<JsonArray>());
+			}
         }
         moves.append(move);
     }
@@ -2147,3 +2150,12 @@ void Client::addRound(const QVariant &)
     updatePileNum();
     //emit round_add();
 }
+
+void Client::setSkillDescriptionSwap(const QVariant &reveal)
+{
+    JsonArray args = reveal.value<JsonArray>();
+    if (args.length()<4) return;
+	Skill *sk = Sanguosha->getRealSkill(args[0].toString());
+	if(sk) sk->setDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
+}
+

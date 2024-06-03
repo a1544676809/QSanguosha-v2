@@ -2020,3 +2020,17 @@ QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<Ser
     return targets;
 }
 
+void ServerPlayer::setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value)
+{
+	Skill *sk = Sanguosha->getRealSkill(skill_name);
+	if(sk){
+		sk->setDescriptionSwap(objectName(),key,value);
+		JsonArray arg;
+		arg << skill_name;
+		arg << objectName();
+		arg << key;
+		arg << value;
+		room->doBroadcastNotify(S_COMMAND_SKILL_DESCRIPTION_SWAP, arg);
+	}
+}
+

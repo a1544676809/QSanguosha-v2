@@ -68,8 +68,14 @@ bool Skill::shouldBeVisible(const Player *Self) const
 
 void Skill::setDescriptionSwap(const QString &player_name, const QString &key, const QString &value)
 {
+	QString _value;
+	if(value.contains("+")){
+		foreach (QString k, value.split("+"))
+			_value.append(Sanguosha->translate(k));
+	}else
+		_value = Sanguosha->translate(value);
 	QStringList values;
-	values << player_name << value;
+	values << player_name << _value;
 	description_swap.insert(key, values);
 }
 

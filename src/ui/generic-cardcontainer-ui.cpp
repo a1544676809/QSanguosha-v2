@@ -337,11 +337,10 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         }
     } else {
         // retrieve menu and create a new pile if necessary
-        QMenu* menu;
         QPushButton *button;
         if (_m_privatePiles.contains(pile_name)) {
             button = (QPushButton *)(_m_privatePiles[pile_name]->widget());
-            menu = button->menu();
+            //menu = button->menu();
         } else {
             button = new QPushButton;
             button->setObjectName(pile_name);
@@ -356,11 +355,11 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             button_widget->setWidget(button);
             _m_privatePiles[pile_name] = button_widget;
         }
+        QMenu* menu = new QMenu(button);
 
         QString text = Sanguosha->translate(pile_name);
 		text.append(QString("(%1)").arg(pile.length()));
         button->setText(text);
-        menu = new QMenu(button);
         if (treasure_name == pile_name)
             menu->setProperty("treasure", "true");
         else
@@ -386,9 +385,6 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         }
     }
 
-    QPoint start = _m_layout->m_privatePileStartPos;
-    QPoint step = _m_layout->m_privatePileStep;
-    QSize size = _m_layout->m_privatePileButtonSize;
     QList<QGraphicsProxyWidget *> widgets_t, widgets_p, widgets = _m_privatePiles.values();
     foreach (QGraphicsProxyWidget *widget, widgets) {
         if (widget->objectName() == treasure_name)
@@ -397,10 +393,12 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             widgets_p << widget;
     }
     widgets = widgets_t + widgets_p;
+    QPoint start = _m_layout->m_privatePileStartPos;
+    QPoint step = _m_layout->m_privatePileStep;
+    QSize size = _m_layout->m_privatePileButtonSize;
     for (int i = 0; i < widgets.length(); i++) {
-        QGraphicsProxyWidget *widget = widgets[i];
-        widget->setPos(start + i * step);
-        widget->resize(size);
+        widgets[i]->setPos(start + i * step);
+        widgets[i]->resize(size);
     }
 }
 
@@ -425,7 +423,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             _m_privatePiles[mark_name] = button_widget;
 		}
 
-        QString text, dest, arg, arg2, arg3, _arg = "arg:", _arg2 = "arg2:", _arg3 = "arg3:", new_mark;
+        QString text, new_mark, dest, arg, arg2, arg3, _arg = "arg:", _arg2 = "arg2:", _arg3 = "arg3:";
         foreach (QString name, mark_name.mid(1).split("+")) {
             if (name.startsWith("#")) {
                 if (dest.isEmpty()) {
@@ -523,9 +521,8 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
     QSize size = _m_layout->m_privatePileButtonSize;
     QList<QGraphicsProxyWidget *> widgets = _m_privatePiles.values();
     for (int i = 0; i < widgets.length(); i++) {
-        QGraphicsProxyWidget *widget = widgets[i];
-        widget->setPos(start + i * step);
-        widget->resize(size);
+        widgets[i]->setPos(start + i * step);
+        widgets[i]->resize(size);
     }
 }
 

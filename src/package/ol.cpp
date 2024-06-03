@@ -6123,18 +6123,18 @@ public:
 
     static void changeLuochongTranslation(ServerPlayer *player)
     {
-        QString str1, str2;
+        QStringList str1, str2;
 		foreach (QString str, player->property("SkillDescriptionRecord_luochong").toString().split("+")) {
 			if(str.isEmpty()) continue;
-			str1.append(Sanguosha->translate(str)+"|");
+			str1 << "luochong:"+str << "|";
 		}
 		foreach (QString str, player->property("SkillDescriptionChoiceRecord1_luochong").toString().split("+")) {
 			if(str.isEmpty()) continue;
-			str2.append(Sanguosha->translate("luochong:"+str)+"|");
+			str2 << "luochong:"+str << "|";
 		}
         Room *room = player->getRoom();
-		player->setSkillDescriptionSwap("luochong","%arg11",str1);
-		player->setSkillDescriptionSwap("luochong","%arg21",str2);
+		player->setSkillDescriptionSwap("luochong","%arg11",str1.join("+"));
+		player->setSkillDescriptionSwap("luochong","%arg21",str2.join("+"));
         room->changeTranslation(player, "luochong", 1);
     }
 

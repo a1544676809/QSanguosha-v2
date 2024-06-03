@@ -344,12 +344,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
 					if (player->hasSkill(strr, true)) lose << "-" + strr;
 				}
-				room->setPlayerProperty(player, st.toStdString().c_str(), QStringList());
+				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
 			}
-			room->setPlayerProperty(player, "NextTurnSkill", QStringList());
+			room->setPlayerProperty(player, "NextTurnSkill", QVariant());
             if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
 		}else if (change.to == Player::NotActive) {
-			
             room->setPlayerFlag(player, ".");
             room->addPlayerHistory(player, ".");
             room->clearPlayerCardLimitation(player, true);
@@ -404,15 +403,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if(ana > 0) room->addPlayerHistory(player, "Analeptic", ana);
             if(change.to==Player::Play)
 				room->setPlayerMark(player, "damage_point_play_phase", 0);
-
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                foreach (QString mark, p->getMarkNames()) {
-                    if (mark.endsWith("-PlayClear")||(player==p&&mark.endsWith("-SelfPlayClear")))
-                        room->setPlayerMark(p, mark, 0);
-                }
-            }
+			else{
+				foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+					foreach (QString mark, p->getMarkNames()) {
+						if (mark.endsWith("-PlayClear")||(player==p&&mark.endsWith("-SelfPlayClear")))
+							room->setPlayerMark(p, mark, 0);
+					}
+				}
+			}
         }
-
         QString phase = QString::number(int(change.from))+"Clear";
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {

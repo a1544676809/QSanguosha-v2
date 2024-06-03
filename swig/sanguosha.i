@@ -254,7 +254,6 @@ public:
     QList<const Skill *> getVisibleSkillList(bool include_equip = false) const;
     QStringList getAcquiredSkills() const;
     QString getSkillDescription() const;
-    virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
@@ -454,6 +453,7 @@ public:
     void skillInvoked(const char *skill_name, int type = 0, ServerPlayer *owner = NULL);
     void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
+    virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
 
     QString getClientReplyString();
     QVariant &getClientReply() const;

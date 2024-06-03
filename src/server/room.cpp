@@ -3435,22 +3435,37 @@ void Room::run()
 	startGame();
 
 	if (QFile::exists("aiHandCardVisible.txt")){
-		foreach (QString pn, Sanguosha->getLimitedGeneralNames()) {
+		QStringList pns;
+		foreach (General *general, Sanguosha->findChildren<General *>()) {
+			if(general->isTotallyHidden()) continue;
+			QString pn = general->objectName();
 			if (!QFile::exists("image/fullskin/generals/full/"+pn+".jpg"))
-				output(pn+"-full");
+				output(pn+"-full_jpg");
 			if (!QFile::exists("image/generals/card/"+pn+".jpg"))
-				output(pn+"-card");
+				output(pn+"-card_jpg");
 			if (!QFile::exists("audio/death/"+pn+".ogg"))
-				output(pn+"-death");
-		}
-		foreach (QString pn, Sanguosha->getSkillNames()) {
-			if (pn.contains("#")) continue;
-			if (!QFile::exists("audio/skill/"+pn+"1.ogg"))
-				output(pn+"-ogg1");
-			if (!QFile::exists("audio/skill/"+pn+"2.ogg"))
-				output(pn+"-ogg2");
-			QString t = Sanguosha->translate("$"+pn+"1");
-			if(t.contains(pn)) output(pn+"-translate");
+				output(pn+"-death_ogg");
+			foreach (const Skill *vs, general->getVisibleSkillList()) {
+				pn = vs->objectName();
+				if(pns.contains(pn)) continue;
+				if (!QFile::exists("audio/skill/"+pn+"1.ogg"))
+					output(pn+"-ogg1");
+				if (!QFile::exists("audio/skill/"+pn+"2.ogg"))
+					output(pn+"-ogg2");
+				QString t = Sanguosha->translate("$"+pn+"1");
+				if(t.contains(pn)) output(pn+"-translate");
+				pns << pn;
+			}
+			foreach (QString pn, general->getRelatedSkillNames()) {
+				if(pn.contains("#")||pns.contains(pn)) continue;
+				if (!QFile::exists("audio/skill/"+pn+"1.ogg"))
+					output(pn+"-ogg1");
+				if (!QFile::exists("audio/skill/"+pn+"2.ogg"))
+					output(pn+"-ogg2");
+				QString t = Sanguosha->translate("$"+pn+"1");
+				if(t.contains(pn)) output(pn+"-translate");
+				pns << pn;
+			}
 		}
 	}
 }
@@ -7321,13 +7336,13 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         move = CardsMoveStruct(cards, owner, player, place, Player::PlaceSpecial,
             CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.to_pile_name = "#" + reason;
-        player->tag[reason + "ForAI"] = ListI2S(cards);
+        player->tag[reason + "ForAI"] = ListI2V(cards);
     } else {
         foreach (int id, cards) {
             const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
-                if (!flag.startsWith("CardInformationHelper|")) continue;
-                setCardFlag(card, "-" + flag);
+                if (flag.startsWith("CardInformationHelper|"))
+					setCardFlag(card, "-" + flag);
             }
         }
 

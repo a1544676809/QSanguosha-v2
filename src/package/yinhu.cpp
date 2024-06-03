@@ -2549,8 +2549,6 @@ public:
                 QString last = choice.at(choice.length() - 1);
                 podi << last;
                 room->setPlayerProperty(player, "SkillDescriptionRecord_yhpodi", podi.join("+"));
-				//player->setSkillDescriptionSwap("yhpodi","%arg11",podi.join("|"));
-                //room->changeTranslation(player, "yhpodi", 1);
 				player->setSkillDescriptionSwap("yhpodi",last+"*.",last+".");
             }
         }
@@ -2681,7 +2679,6 @@ void YHPodiCard::onEffect(CardEffectStruct &effect) const
 
         podi.removeOne("4");
         room->setPlayerProperty(from, "SkillDescriptionRecord_yhpodi", podi.join("+"));
-        //room->changeTranslation(from, "yhpodi", podi.isEmpty() ? 2 : 1);
 		from->setSkillDescriptionSwap("yhpodi","4.","4*.");
     }
 }
@@ -3556,10 +3553,10 @@ public:
             if (!lostphases.contains(phase_name)) {
                 lostphases << phase_name;
                 room->setPlayerProperty(player, "SkillDescriptionRecord_yhkudu", lostphases.join("+"));
-				lostphase = "|";
+				QStringList _lostphases;
 				foreach (QString src, lostphases)
-					lostphase.append(Sanguosha->translate(src)+"|");
-				player->setSkillDescriptionSwap(objectName(),"%arg11",lostphase);
+					_lostphases << src << "|";
+				player->setSkillDescriptionSwap(objectName(),"%arg11",_lostphases.join("+"));
                 room->changeTranslation(player, objectName(), 1);
             }
             QVariant data = "yhkudu_lose_phase_" + phase_name;
