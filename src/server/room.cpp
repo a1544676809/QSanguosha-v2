@@ -3448,20 +3448,16 @@ void Room::run()
 			foreach (const Skill *vs, general->getVisibleSkillList()) {
 				pn = vs->objectName();
 				if(pns.contains(pn)) continue;
-				if (!QFile::exists("audio/skill/"+pn+"1.ogg"))
-					output(pn+"-ogg1");
-				if (!QFile::exists("audio/skill/"+pn+"2.ogg"))
-					output(pn+"-ogg2");
+				if (vs->getSources().isEmpty())
+					output(pn+"-ogg");
 				QString t = Sanguosha->translate("$"+pn+"1");
 				if(t.contains(pn)) output(pn+"-translate");
 				pns << pn;
 			}
 			foreach (QString pn, general->getRelatedSkillNames()) {
 				if(pn.contains("#")||pns.contains(pn)) continue;
-				if (!QFile::exists("audio/skill/"+pn+"1.ogg"))
-					output(pn+"-ogg1");
-				if (!QFile::exists("audio/skill/"+pn+"2.ogg"))
-					output(pn+"-ogg2");
+				if (!QFile::exists("audio/skill/"+pn+".ogg")&&!QFile::exists("audio/skill/"+pn+"1.ogg"))
+					output(pn+"-ogg");
 				QString t = Sanguosha->translate("$"+pn+"1");
 				if(t.contains(pn)) output(pn+"-translate");
 				pns << pn;

@@ -11574,6 +11574,7 @@ public:
     {
         events << CardsMoveOneTime << EventAcquireSkill;
         frequency = Compulsory;
+		waked_skills = "mashu,yingzi";
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -12249,8 +12250,8 @@ TenyearXdPackage::TenyearXdPackage()
     heqi->addSkill(new Qizhou("qizhou"));
     heqi->addSkill(new QizhouLose("qizhou"));
     heqi->addSkill(new Shanxi);
-    heqi->addRelateSkill("yingzi");
     heqi->addRelateSkill("duanbing");
+    heqi->addRelateSkill("fenwei");
     related_skills.insertMulti("qizhou", "#qizhou-lose");
     related_skills.insertMulti("olqizhou", "#olqizhou-lose");
 	skills << new Qizhou("olqizhou") << new QizhouLose("olqizhou");

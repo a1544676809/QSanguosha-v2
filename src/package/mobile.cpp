@@ -1733,6 +1733,7 @@ public:
     {
         events << CardsMoveOneTime << EventAcquireSkill;
         frequency = Compulsory;
+		waked_skills = "nosyingzi,qixi,xuanfeng";
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -9413,7 +9414,6 @@ mobileSpPackage::mobileSpPackage()
     mobile_heqi->addSkill(new MobileQizhouLose);
     mobile_heqi->addSkill(new MobileShanxi);
     mobile_heqi->addSkill(new MobileShanxiGet);
-    mobile_heqi->addRelateSkill("nosyingzi");
     related_skills.insertMulti("mobileqizhou", "#mobileqizhou-lose");
     related_skills.insertMulti("mobileshanxi", "#mobileshanxi-get");
     addMetaObject<MobileShanxiCard>();

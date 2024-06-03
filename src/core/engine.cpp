@@ -397,7 +397,7 @@ const Scenario *Engine::getScenario(const QString &name) const
 	return NULL;
 }
 
-void Engine::addSkills(const QList<const Skill *> &all_skills)
+void Engine::addSkills(QList<const Skill *> all_skills)
 {
     foreach (const Skill *skill, all_skills) {
         if (!skill) {
@@ -573,7 +573,6 @@ void Engine::addPackage(Package *package)
         }
     }
     foreach (General *general, package->findChildren<General *>()) {
-		//addSkills(general->findChildren<const Skill *>());
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
 			foreach(QString name, related_skills.values(skill_name))
@@ -591,7 +590,6 @@ void Engine::addPackage(Package *package)
             || extra_default_lords.contains(general->objectName()))
             lord_list << general->objectName();*/
     }
-
     foreach(const QMetaObject *meta, package->getMetaObjects())
 		metaobjects.insert(meta->className(), meta);
 }
@@ -650,7 +648,6 @@ void Engine::setPackage(Package *package)
 			const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
 			if (trigger_skill && trigger_skill->isGlobal()) global_trigger_skills << trigger_skill;
 		}*/
-		
 		QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
         foreach (QString sk_name, ws.split(",")) {
@@ -729,6 +726,7 @@ void Engine::setPackage(Package *package)
     }
 
     foreach (General *general, package->findChildren<General *>()) {
+        if (generals.contains(general->objectName())) continue;
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
 			foreach(QString name, related_skills.values(skill_name))
@@ -741,10 +739,10 @@ void Engine::setPackage(Package *package)
             lord_list << general->objectName();*/
         if (sp_convert_pairs.contains(general->objectName())) {
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
-            const Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
+            Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
 			if (skills.contains(skill->objectName())) continue;
             general->addSkill(skill->objectName());
-			const_cast<Skill *>(skill)->setParent(this);
+			skill->setParent(this);
 			skills.insert(skill->objectName(), skill);/*
 			if (skill->inherits("ProhibitSkill"))
 				prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);

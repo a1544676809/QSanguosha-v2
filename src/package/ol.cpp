@@ -1248,8 +1248,7 @@ public:
         QString name = who->getGeneralName();
         const General *g = Sanguosha->getGeneral(name);
         if (g) {
-            QList<const Skill *> skills = g->getSkillList();
-            foreach (const Skill *skill, skills) {
+            foreach (const Skill *skill, g->getSkillList()) {
                 if (!skill->isVisible()) continue;
                 //if (skill->getFrequency() == Skill::Limited) continue;
                 if (skill->isLimitedSkill()) continue;
@@ -1264,8 +1263,7 @@ public:
             QString name2 = who->getGeneral2Name();
             const General *g2 = Sanguosha->getGeneral(name2);
             if (g2) {
-                QList<const Skill *> skills2 = g2->getSkillList();
-                foreach (const Skill *skill, skills2) {
+                foreach (const Skill *skill, g2->getSkillList()) {
                     if (!skill->isVisible()) continue;
                     //if (skill->getFrequency() == Skill::Limited) continue;
                     if (skill->isLimitedSkill()) continue;
@@ -1367,8 +1365,7 @@ public:
         QString name = who->getGeneralName();
         const General *g = Sanguosha->getGeneral(name);
         if (g) {
-            QList<const Skill *> skills = g->getSkillList();
-            foreach (const Skill *skill, skills) {
+            foreach (const Skill *skill, g->getSkillList()) {
                 if (!skill->isVisible()) continue;
                 //if (skill->getFrequency() == Skill::Limited) continue;
                 if (skill->isLimitedSkill()) continue;
@@ -1383,8 +1380,7 @@ public:
             QString name2 = who->getGeneral2Name();
             const General *g2 = Sanguosha->getGeneral(name2);
             if (g2) {
-                QList<const Skill *> skills2 = g2->getSkillList();
-                foreach (const Skill *skill, skills2) {
+                foreach (const Skill *skill, g2->getSkillList()) {
                     if (!skill->isVisible()) continue;
                     //if (skill->getFrequency() == Skill::Limited) continue;
                     if (skill->isLimitedSkill()) continue;
@@ -18431,8 +18427,8 @@ OLCcxhPackage::OLCcxhPackage()
     General *ol_heqi = new General(this, "ol_heqi*xh_huben", "wu", 4);
     ol_heqi->addSkill("olqizhou");
     ol_heqi->addSkill("shanxi");
-    ol_heqi->addRelateSkill("yingzi");
     ol_heqi->addRelateSkill("olduanbing");
+    ol_heqi->addRelateSkill("fenwei");
 
     General *huangquan = new General(this, "huangquan*xh_huben", "shu", 3);
     huangquan->addSkill(new Dianhu);

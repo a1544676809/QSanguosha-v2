@@ -96,7 +96,7 @@ public:
     QList<const ViewAsEquipSkill *> getViewAsEquipSkills() const;
     QList<const CardLimitSkill *> getCardLimitSkills() const;
     QList<const ProhibitPindianSkill *> getProhibitPindianSkills() const;
-    void addSkills(const QList<const Skill *> &skills);
+    void addSkills(QList<const Skill *> all_skills);
 
     int getCardCount() const;
     const Card *getEngineCard(int cardId) const;
