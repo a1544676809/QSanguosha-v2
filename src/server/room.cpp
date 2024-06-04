@@ -2438,10 +2438,8 @@ void Room::reverseFor3v3(const Card *card, ServerPlayer *player, QList<ServerPla
 			if (JsonUtils::isString(clientReply))
 				isClockwise = (clientReply.toString() == "cw");
 		}
-    } else {
-        QVariant data = QVariant::fromValue(card);
-        isClockwise = (askForChoice(player, "3v3_direction", "cw+ccw", data) == "cw");
-    }
+    } else
+        isClockwise = (askForChoice(player, "3v3_direction", "cw+ccw", QVariant::fromValue(card)) == "cw");
 
     LogMessage log;
     log.type = "#TrickDirection";
@@ -3927,7 +3925,7 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
                 if (getCardPlace(id) == Player::PlaceTable)
                     move.card_ids << id;
             }
-            if (!move.card_ids.isEmpty()) moveCardsAtomic(move, true);
+            moveCardsAtomic(move, true);
             QVariant data = QVariant::fromValue(use);
             use.from->setFlags("Global_ProcessBroken");
             thread->trigger(CardFinished, this, use.from, data);
@@ -4555,25 +4553,19 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
 
     LogMessage log;
 	log.type = "$EnterDiscardPile";
-    QList<CardsMoveStruct> moves;
     if (who) {
+		log.type = "$DiscardCard";
+		log.from = who;
         if (thrower) {
             log.type = "$DiscardCardByOther";
             log.from = thrower;
             log.to << who;
-        } else {
-            log.type = "$DiscardCard";
-            log.from = who;
         }
-        CardsMoveStruct move(to_discard, who, NULL, Player::PlaceUnknown, Player::DiscardPile, reason);
-        moves.append(move);
-    }else{
-        CardsMoveStruct move(to_discard, NULL, Player::DiscardPile, reason);
-        moves.append(move);
-	}
+    }
     log.card_str = ListI2S(to_discard).join("+");
     sendLog(log);
-	moveCardsAtomic(moves, true);
+	CardsMoveStruct move(to_discard, who, Player::DiscardPile, reason);
+	moveCardsAtomic(move, true);
 }
 
 void Room::throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower)
@@ -4638,7 +4630,7 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
         move.card_ids = card->getSubcards();
         if (move.card_ids.isEmpty()) return;
     } else
-        move.card_ids << card->getEffectiveId();
+        move.card_ids << card->getId();
     move.to = dstPlayer;
     move.to_place = dstPlace;
     move.to_pile_name = pileName;
@@ -4778,9 +4770,7 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
 
 void Room::moveCardsAtomic(CardsMoveStruct cards_move, bool forceMoveVisible, bool guanxing)
 {
-    QList<CardsMoveStruct> cards_moves;
-    cards_moves.append(cards_move);
-    moveCardsAtomic(cards_moves, forceMoveVisible, guanxing);
+    moveCardsAtomic(QList<CardsMoveStruct>() << cards_move, forceMoveVisible, guanxing);
 }
 
 void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVisible, bool guanxing)

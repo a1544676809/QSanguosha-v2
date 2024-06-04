@@ -13,7 +13,7 @@ class LuaTriggerSkill : public TriggerSkill
 
 public:
     LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark, bool change_skill, bool limited_skill, bool hide_skill,
-                    bool shiming_skill, QString waked_skills);
+                    bool shiming_skill, const char *waked_skills);
     inline void addEvent(TriggerEvent triggerEvent)
     {
         events << triggerEvent;

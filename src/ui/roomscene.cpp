@@ -2139,7 +2139,7 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 
 void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
-    for (int i = 0; i < card_moves.size(); i++) {
+    for (int i = 0; i < card_moves.length(); i++) {
         CardsMoveStruct &movement = card_moves[i];
         if (_processCardsMove(movement, true)||_shouldIgnoreDisplayMove(movement)) continue;
         card_container->m_currentPlayer = (ClientPlayer *)movement.to;

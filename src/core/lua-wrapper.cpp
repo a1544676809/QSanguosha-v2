@@ -5,7 +5,7 @@
 #include "ol.h"
 
 LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark, bool change_skill, bool limited_skill,
-                                 bool hide_skill, bool shiming_skill, QString waked_skills)
+                                 bool hide_skill, bool shiming_skill, const char *waked_skills)
     : TriggerSkill(name), on_trigger(0), can_trigger(0), dynamic_frequency(0), can_wake(0)
 {
     this->frequency = frequency;
@@ -14,7 +14,7 @@ LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const ch
     this->limited_skill = limited_skill;
     this->hide_skill = hide_skill;
     this->shiming_skill = shiming_skill;
-    this->waked_skills = waked_skills;
+    this->waked_skills = QString(waked_skills);
     this->priority = 2;//(frequency == Skill::Wake) ? 3 : 2;
     this->guhuo_type = "";
     this->juguan_type = "";

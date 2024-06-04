@@ -78,8 +78,15 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
     QVariant data = QVariant::fromValue(use);
     RoomThread *thread = room->getThread();
     thread->trigger(PreCardUsed, room, use.from, data);
-
     use = data.value<CardUseStruct>();
+
+    LogMessage log;
+    log.from = use.from;
+    if (!use.card->targetFixed()||use.to.length()>1||!use.to.contains(use.from))
+        log.to = use.to;
+    log.type = "#UseCard";
+    log.card_str = use.card->toString();
+    room->sendLog(log);
 
     CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
     if (use.to.size()==1&&use.to.first()!=use.from) reason.m_targetId = use.to.first()->objectName();
@@ -98,8 +105,16 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
     if (!room->CardInTable(this)) return;
     CardUseStruct use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
     foreach (ServerPlayer *to, targets) {
-		if (use.nullified_list.contains("_ALL_TARGETS")) break;
-		if (to->isDead()||!to->hasEquipArea(location())||use.nullified_list.contains(to->objectName())) continue;
+		if (to->isDead()||!to->hasEquipArea(location())) continue;
+		if (use.nullified_list.contains("_ALL_TARGETS")||use.nullified_list.contains(to->objectName())){
+			LogMessage log;
+			log.type = "#CardNullified";
+			log.from = to;
+			log.card_str = toString();
+			room->sendLog(log);
+			room->setEmotion(to, "skill_nullify");
+			continue;
+		}
 		QList<CardsMoveStruct> exchangeMove;
 		if (to->getEquips(location()).length()>=to->getEquipArea(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
@@ -368,8 +383,16 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
 	reason.m_extraData = QVariant::fromValue(getRealCard());
 	foreach (ServerPlayer *to, targets) {
-		if (use.nullified_list.contains("_ALL_TARGETS")) break;
-		if (to->isDead()||!to->hasJudgeArea()||to->containsTrick(objectName())||use.nullified_list.contains(to->objectName())) continue;
+		if (to->isDead()||!to->hasJudgeArea()) continue;
+		if (use.nullified_list.contains("_ALL_TARGETS")||use.nullified_list.contains(to->objectName())){
+			LogMessage log;
+			log.type = "#CardNullified";
+			log.from = to;
+			log.card_str = toString();
+			room->sendLog(log);
+			room->setEmotion(to, "skill_nullify");
+			continue;
+		}
 		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 		if (isVirtualCard(true)){
             wrapped->takeOver(Sanguosha->cloneCard(this));

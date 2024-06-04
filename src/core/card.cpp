@@ -474,7 +474,6 @@ void Card::addSubcards(const QList<const Card *> &cards)
 void Card::addSubcards(const QList<int> &subcards_list)
 {
     subcards.append(subcards_list);
-	
 }
 
 int Card::subcardsLength() const
@@ -869,8 +868,7 @@ void Card::removeMark(const QString &mark, int remove_num) const
 
 void Card::setMark(const QString &mark, int value) const
 {
-    if (marks[mark] != value)
-        marks[mark] = value;
+    marks[mark] = value;
 }
 
 int Card::getMark(const QString &mark) const

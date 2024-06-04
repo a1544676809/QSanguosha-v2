@@ -153,7 +153,7 @@ void ServerPlayer::throwAllMarks(bool visible_only)
     }
 }
 
-void ServerPlayer::clearOnePrivatePile(QString pile_name)
+void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
     if (!piles.contains(pile_name))
         return;

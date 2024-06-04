@@ -15,8 +15,8 @@ public:
         $self->setValue(QVariant::fromValue(value));
     }
 
-    void setStringList(const QString &value) {
-        $self->setValue(QVariant::fromValue(value.split("+")));
+    void setStringList(const char *value) {
+		$self->setValue(QVariant::fromValue(QString(value).split("+")));
     }
 
     void setValue(DamageStruct *damage) {

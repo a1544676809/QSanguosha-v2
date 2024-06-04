@@ -407,54 +407,62 @@ void Client::getCards(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
     Q_ASSERT(args.size() >= 1);
-    int moveId = args[0].toInt();
     QList<CardsMoveStruct> moves;
     for (int i = 1; i < args.length(); i++) {
-        CardsMoveStruct move;
-        if (!move.tryParse(args[i])) continue;
-        move.from = getPlayer(move.from_player_name);
-        move.to = getPlayer(move.to_player_name);
-
-        if (move.to_place == Player::PlaceSpecial)
-            ((ClientPlayer *)move.to)->changePile(move.to_pile_name, true, move.card_ids);
-        else {
-			if(move.to_place == Player::PlaceHand){
-				((ClientPlayer *)move.to)->addHandIds(args[i].value<JsonArray>());
+		CardsMoveStruct move;
+        if (move.tryParse(args[i])){
+			ClientPlayer *from = getPlayer(move.from_player_name);
+			ClientPlayer *to = getPlayer(move.to_player_name);
+			move.from = from;
+			move.to = to;
+			if (move.to_place == Player::PlaceSpecial)
+				to->changePile(move.to_pile_name, true, move.card_ids);
+			else {
+				if(move.to_place == Player::PlaceHand){
+					if(move.from_place == Player::PlaceHand && move.card_ids.length() >= from->getHandcardNum()){
+						QList<int> ids;
+						foreach (const Card *h, from->getHandcards())
+							ids << h->getId();
+						to->setCards(ids);
+					}
+					to->addHandIds(args[i].value<JsonArray>());
+				}
+				foreach(int card_id, move.card_ids)
+					_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 			}
-            foreach(int card_id, move.card_ids)
-                _getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
-        }
-        moves.append(move);
+			moves.append(move);
+		}
     }
     updatePileNum();
-    emit move_cards_got(moveId, moves);
+    emit move_cards_got(args[0].toInt(), moves);
 }
 
 void Client::loseCards(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
     Q_ASSERT(args.size() >= 1);
-    int moveId = args[0].toInt();
     QList<CardsMoveStruct> moves;
     for (int i = 1; i < args.length(); i++) {
-        CardsMoveStruct move;
-        if (!move.tryParse(args[i])) continue;
-        move.from = getPlayer(move.from_player_name);
-        move.to = getPlayer(move.to_player_name);
-
-        if (move.from_place == Player::PlaceSpecial)
-            ((ClientPlayer *)move.from)->changePile(move.from_pile_name, false, move.card_ids);
-        else {
-            foreach (int card_id, move.card_ids)
-                _loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
-			if(move.from_place == Player::PlaceHand){
-				((ClientPlayer *)move.from)->removeHandIds(args[i].value<JsonArray>());
+		CardsMoveStruct move;
+        if (move.tryParse(args[i])){
+			ClientPlayer *from = getPlayer(move.from_player_name);
+			ClientPlayer *to = getPlayer(move.to_player_name);
+			move.from = from;
+			move.to = to;
+			if (move.from_place == Player::PlaceSpecial)
+				from->changePile(move.from_pile_name, false, move.card_ids);
+			else {
+				foreach (int card_id, move.card_ids)
+					_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+				if(move.from_place == Player::PlaceHand){
+					from->removeHandIds(args[i].value<JsonArray>());
+				}
 			}
-        }
-        moves.append(move);
+			moves.append(move);
+		}
     }
     updatePileNum();
-    emit move_cards_lost(moveId, moves);
+    emit move_cards_lost(args[0].toInt(), moves);
 }
 
 void Client::onPlayerChooseGeneral(const QString &item_name)

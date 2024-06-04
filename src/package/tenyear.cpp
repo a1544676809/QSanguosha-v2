@@ -15097,10 +15097,8 @@ void TenyearBingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
     }
 
     QStringList choices;
-    if (_slash)
-        choices << "slash";
-    if (_peach)
-        choices << "peach";
+    if (_slash) choices << "slash";
+    if (_peach) choices << "peach";
     if (choices.isEmpty()) return;
 
     QString choice = room->askForChoice(source, "tenyearbingji", choices.join("+"));

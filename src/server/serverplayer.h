@@ -45,7 +45,7 @@ public:
     void throwAllCards(const QString &reason = QString());
     void bury();
     void throwAllMarks(bool visible_only = true);
-    void clearOnePrivatePile(QString pile_name);
+    void clearOnePrivatePile(const QString &pile_name);
     void clearPrivatePiles();
     void drawCards(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
     QList<int> drawCardsList(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);

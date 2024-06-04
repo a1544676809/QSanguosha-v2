@@ -4728,7 +4728,7 @@ public:
 
             bool can_invoke = false;
             foreach (ServerPlayer *p, players) {
-                if (use.from->canSlash(p, use.card, false) && p->getMark("&zhengjian") > 0) {
+                if (p->getMark("&zhengjian") > 0 && use.from->canSlash(p, use.card, false)) {
                     can_invoke = true;
                     break;
                 }

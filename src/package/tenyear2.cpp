@@ -11521,6 +11521,7 @@ public:
 				if (player->getMark("&silve+#"+p->objectName())<1) continue;
 				if (p->getMark(damage.to->objectName()+"silve-Clear")>0) continue;
 				if(damage.to->getCardCount()>0&&p->askForSkillInvoke(this,data)){
+					room->broadcastSkillInvoke(objectName(),-1,p);
 					if(player->getMark("silve"+p->objectName())<1){
 						player->addMark("silve"+p->objectName());
 						room->setPlayerMark(player, "&silve+#"+p->objectName(), 0);
@@ -11583,6 +11584,7 @@ void ShuaijieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 			}
 			if(dummy->subcardsLength()>0)
 				room->obtainCard(source,dummy,false);
+			delete dummy;
 		}
     }
 	if(!has){
@@ -11596,6 +11598,7 @@ void ShuaijieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		}
 		if(dummy->subcardsLength()>0)
 			room->obtainCard(source,dummy,false);
+		delete dummy;
 	}
 	room->setPlayerMark(source, "&silve+#"+source->objectName(), 1);
 }

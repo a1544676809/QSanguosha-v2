@@ -48,13 +48,17 @@ void CardItem::setCard(const Card *card)
 {
     if (card != NULL) {
         m_cardId = card->getId();
-        const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
-        Q_ASSERT(engineCard != NULL);
-        setObjectName(engineCard->objectName());
-        QString description = engineCard->getDescription();
-        if (m_isShiny)
-            description = QString("<font color=#FF0000>%1</font>").arg(description);
-        setToolTip(description);
+		if(card->hasFlag("XumouHidden"))
+			setObjectName("unknown");
+		else{
+			const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
+			Q_ASSERT(engineCard != NULL);
+			setObjectName(engineCard->objectName());
+			QString description = engineCard->getDescription();
+			if (m_isShiny)
+				description = QString("<font color=#FF0000>%1</font>").arg(description);
+			setToolTip(description);
+		}
     } else {
         m_cardId = Card::S_UNKNOWN_CARD_ID;
         setObjectName("unknown");
