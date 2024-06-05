@@ -6376,7 +6376,7 @@ void Room::_setupChooseGeneralRequestArgs(ServerPlayer *player)
     player->m_commandArgs = options;
 }
 
-QString Room::askForGeneral(ServerPlayer *player, QStringList generals, QString default_choice)
+QString Room::askForGeneral(ServerPlayer *player, QStringList generals, const QString &default_choice)
 {
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_GENERAL);
@@ -6404,7 +6404,7 @@ QString Room::askForGeneral(ServerPlayer *player, QStringList generals, QString 
 	return generals.first();
 }
 
-QString Room::askForGeneral(ServerPlayer *player, const QString &generals, QString default_choice)
+QString Room::askForGeneral(ServerPlayer *player, const QString &generals, const QString &default_choice)
 {
     return askForGeneral(player, generals.split("+"), default_choice); // For Lua only!!!
 }

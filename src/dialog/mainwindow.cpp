@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 芒种测试版 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 仲夏版 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
@@ -939,3 +939,4 @@ QGraphicsScene* MainWindow::getScene()
 {
 	return scene;
 }
+

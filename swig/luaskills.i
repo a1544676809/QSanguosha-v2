@@ -717,7 +717,9 @@ Skill::Frequency LuaTriggerSkill::getFrequency(const Player *target) const
 {
     if (dynamic_frequency == 0)
         return Skill::getFrequency(target);
+
     lua_State *L = Sanguosha->getLuaState();
+
     lua_rawgeti(L, LUA_REGISTRYINDEX, dynamic_frequency);
 
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
@@ -1226,13 +1228,11 @@ bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card 
 
     lua_createtable(L, selected.length(), 0);
     for (int i = 0; i < selected.length(); i++) {
-        const Card *card = selected[i];
-        SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
+        SWIG_NewPointerObj(L, selected[i], SWIGTYPE_p_Card, 0);
         lua_rawseti(L, -2, i + 1);
     }
 
-    const Card *card = to_select;
-    SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
+    SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Card, 0);
 
     int error = lua_pcall(L, 3, 1, 0);
     if (error) {
@@ -1257,8 +1257,7 @@ const Card *LuaViewAsSkill::viewAs(const QList<const Card *> &cards) const
 
     lua_createtable(L, cards.length(), 0);
     for (int i = 0; i < cards.length(); i++) {
-        const Card *card = cards[i];
-        SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
+        SWIG_NewPointerObj(L, cards[i], SWIGTYPE_p_Card, 0);
         lua_rawseti(L, -2, i + 1);
     }
 
@@ -1373,6 +1372,7 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
 	lua_pop(L, 1);
 	return result;
 }
+
 // ---------------------
 
 void LuaSkillCard::pushSelf(lua_State *L) const
@@ -1384,9 +1384,9 @@ void LuaSkillCard::pushSelf(lua_State *L) const
 bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
     int &maxVotes) const
 {
-    if (filter == 0) {
+    if (filter == 0)
         return SkillCard::targetFilter(targets, to_select, self, maxVotes);
-    }
+
     lua_State *L = Sanguosha->getLuaState();
 
     // the callback
@@ -1488,7 +1488,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
-        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_ServerPlayer, 0);
+        SWIG_NewPointerObj(L, targets[i], SWIGTYPE_p_ServerPlayer, 0);
         lua_rawseti(L, -2, i + 1);
     }
 
@@ -1621,9 +1621,9 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
 bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
     int &maxVotes) const
 {
-    if (filter == 0) {
+    if (filter == 0)
         return BasicCard::targetFilter(targets, to_select, self, maxVotes);
-    }
+
     lua_State *L = Sanguosha->getLuaState();
 
     // the callback
@@ -1725,7 +1725,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
-        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_ServerPlayer, 0);
+        SWIG_NewPointerObj(L, targets[i], SWIGTYPE_p_ServerPlayer, 0);
         lua_rawseti(L, -2, i + 1);
     }
 
@@ -1826,9 +1826,9 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
 bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
     int &maxVotes) const
 {
-    if (filter == 0) {
+    if (filter == 0)
         return TrickCard::targetFilter(targets, to_select, self, maxVotes);
-    }
+
     lua_State *L = Sanguosha->getLuaState();
 
     // the callback
@@ -1976,7 +1976,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
-        SWIG_NewPointerObj(L, targets.at(i), SWIGTYPE_p_ServerPlayer, 0);
+        SWIG_NewPointerObj(L, targets[i], SWIGTYPE_p_ServerPlayer, 0);
         lua_rawseti(L, -2, i + 1);
     }
 
