@@ -2267,10 +2267,10 @@ QList<ServerPlayer *>Room::findPlayersBySkillName(const QString &skill_name) con
     return list;
 }
 
-ServerPlayer *Room::findPlayerBySkillName(const QString &skill_name) const
+ServerPlayer *Room::findPlayerBySkillName(const QString &skill_name, bool include_lose) const
 {
     foreach (ServerPlayer *player, getAllPlayers()) {
-        if (player->hasSkill(skill_name))
+        if (player->hasSkill(skill_name, include_lose))
             return player;
     }
     return NULL;
@@ -3432,7 +3432,7 @@ void Room::run()
         chooseGenerals();
 	startGame();
 
-	if (QFile::exists("aiHandCardVisible.txt")){
+	if (QFile::exists("lua/ai/cstring")){
 		QStringList pns;
 		foreach (General *general, Sanguosha->findChildren<General *>()) {
 			if(general->isTotallyHidden()) continue;
@@ -5236,7 +5236,7 @@ void Room::broadcastSkillInvoke(const QString &skill_name, ServerPlayer *player)
 {
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT << skill_name << true << -1;
-    if (!player) player = findPlayerBySkillName(skill_name);
+    if (!player) player = findPlayerBySkillName(skill_name, true);
     args << (player != NULL ? player->objectName() : QString());
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 }
@@ -5245,7 +5245,7 @@ void Room::broadcastSkillInvoke(const QString &skill_name, int type, ServerPlaye
 {
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT << skill_name << true << type;
-    if (!player) player = findPlayerBySkillName(skill_name);
+    if (!player) player = findPlayerBySkillName(skill_name, true);
     args << (player != NULL ? player->objectName() : QString());
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 }

@@ -340,6 +340,12 @@ QString Card::getName() const
     return Sanguosha->translate(objectName());
 }
 
+int Card::nameLength() const
+{
+    if(isKindOf("Slash")) return 1;
+	return getName().length();
+}
+
 QString Card::getSkillName(bool removePrefix) const
 {
     if (removePrefix && m_skillName.startsWith("_"))

@@ -1003,6 +1003,7 @@ public:
     QString getFullName(bool include_suit = false) const;
     QString getLogName() const;
     QString getName() const;
+    int nameLength() const;
     QString getSkillName(bool removePrefix = true) const;
     void setSkillName(const char *skill_name);
     void addCharTag(const char *tag);
@@ -1509,7 +1510,7 @@ public:
     QList<int> &getDrawPile();
     int getCardFromPile(const char *card_name);
     ServerPlayer *findPlayer(const char *general_name, bool include_dead = false) const;
-    ServerPlayer *findPlayerBySkillName(const char *skill_name) const;
+    ServerPlayer *findPlayerBySkillName(const char *skill_name, bool include_lose = false) const;
 	ServerPlayer *findPlayerByObjectName(const char *objectName, bool include_dead = false) const;
     QList<ServerPlayer *> findPlayersBySkillName(const char *skill_name) const;
     void installEquip(ServerPlayer *player, const char *equip_name);

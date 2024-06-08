@@ -6122,7 +6122,7 @@ public:
         QStringList str1, str2;
 		foreach (QString str, player->property("SkillDescriptionRecord_luochong").toString().split("+")) {
 			if(str.isEmpty()) continue;
-			str1 << "luochong:"+str << "|";
+			str1 << str << "|";
 		}
 		foreach (QString str, player->property("SkillDescriptionChoiceRecord1_luochong").toString().split("+")) {
 			if(str.isEmpty()) continue;
@@ -6146,8 +6146,7 @@ public:
 
         QString chosen = player->property("SkillDescriptionRecord_luochong").toString(),
                 remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
-        QStringList choices, chosens = chosen.isEmpty()?QStringList():chosen.split("+"),
-                removes = remove.isEmpty()?QStringList():remove.split("+");
+        QStringList choices, chosens = chosen.split("+"), removes = remove.split("+");
         if (!chosens.contains("luochong:recover") && !removes.contains("recover")) {
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isWounded()) {
@@ -6231,12 +6230,9 @@ public:
         DyingStruct dy = data.value<DyingStruct>();
         if (dy.who != player || !player->hasSkill("luochong", true)) return false;
 
-        QString chosen = player->property("SkillDescriptionRecord_luochong").toString(),
-                remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
-        QStringList chosens = chosen.isEmpty() ? QStringList() : chosen.split("+"),
-                removes = remove.isEmpty() ? QStringList() : remove.split("+");
+        QString remove = player->property("SkillDescriptionChoiceRecord1_luochong").toString();
 
-        QStringList choices, all;
+        QStringList choices, all, removes = remove.split("+");
         all << "recover" << "lose" << "discard" << "draw";
         foreach (QString str, all) {
             if (!removes.contains(str))

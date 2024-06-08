@@ -1003,7 +1003,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="66"/>
         <source>Setup background music</source>
-        <translation>设置BGM</translation>
+        <translation>设置对局BGM</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="165"/>
@@ -1013,7 +1013,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="126"/>
         <source>Enable effects</source>
-        <translation>启用武将技能及卡牌声效</translation>
+        <translation>武将技能及卡牌音效</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="51"/>
@@ -1023,7 +1023,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="136"/>
         <source>Enable last word</source>
-        <translation>启用阵亡音效</translation>
+        <translation>阵亡音效</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="143"/>
@@ -1058,7 +1058,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="335"/>
         <source>Use full skin</source>
-        <translation>启用全幅界面</translation>
+        <translation>武将全幅界面</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="349"/>

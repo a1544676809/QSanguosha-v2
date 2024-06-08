@@ -35,7 +35,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bgmVolumeSlider->setValue(200 * Config.BGMVolume);
     ui->effectVolumeSlider->setValue(200 * Config.EffectVolume);
     ui->frontVolumeSlider->setValue(200 * Config.FrontBGMVolume);
-	ui->frontVolumeSlider->setToolTip("默认BGM为：仲夏夜之梦");
+	//ui->frontVolumeSlider->setToolTip("默认BGM为：仲夏夜之梦");
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);
