@@ -634,17 +634,11 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        if (player->getPhase() == Player::NotActive) {
-            const Player *current = NULL;
+        if (player->getHp() >= (player->getMaxHp() + 1) / 2 && !skill->isAttachedLordSkill()) {
             foreach (const Player *p, player->getAliveSiblings()) {
-                if (p->getPhase() != Player::NotActive) {
-                    current = p;
-                    break;
-                }
+                if (p->hasFlag("CurrentPlayer")&&p->hasSkill("huoshui"))
+                    return false;
             }
-            if (current && current->hasSkill("huoshui")
-                && player->getHp() >= (player->getMaxHp() + 1) / 2 && !skill->isAttachedLordSkill())
-                return false;
         }
         return true;
     }
@@ -655,9 +649,8 @@ QingchengCard::QingchengCard()
     handling_method = Card::MethodDiscard;
 }
 
-void QingchengCard::onUse(Room *room, CardUseStruct &use) const
+void QingchengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct card_use = use;
     ServerPlayer *player = card_use.from, *to = card_use.to.first();
 
     LogMessage log;
@@ -795,7 +788,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("Qingcheng" + skill->objectName()) == 0;
+        return player->getMark("Qingcheng" + skill->objectName())<1;
     }
 };
 

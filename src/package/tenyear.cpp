@@ -13248,8 +13248,8 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("xiongrao_debuff") == 0 || skill->getFrequency(player) == Skill::Compulsory
-			|| skill->getFrequency(player) == Skill::Wake || skill->isLimitedSkill() || skill->isAttachedLordSkill() || !skill->isVisible();
+        return player->getMark("xiongrao_debuff")<1 || skill->getFrequency(player) == Skill::Compulsory
+			|| skill->getFrequency(player) == Skill::Wake || skill->isLimitedSkill() || skill->isAttachedLordSkill();
     }
 };
 

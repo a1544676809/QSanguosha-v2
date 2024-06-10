@@ -1570,8 +1570,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        QStringList sks = player->property("duorui_invalidity_skills").toStringList();
-        return !sks.contains(skill->objectName());
+        return !player->property("duorui_invalidity_skills").toStringList().contains(skill->objectName());
     }
 };
 
@@ -2041,8 +2040,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        QStringList sks = player->property("olduorui_invalidity_skills").toStringList();
-        return !sks.contains(skill->objectName());
+        return !player->property("olduorui_invalidity_skills").toStringList().contains(skill->objectName());
     }
 };
 

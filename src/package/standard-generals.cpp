@@ -1494,8 +1494,8 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("@skill_invalidity") == 0 || skill->getFrequency(player) == Skill::Compulsory ||
-                skill->getFrequency(player) == Skill::Wake || skill->isAttachedLordSkill() || !skill->isVisible();
+        return player->getMark("@skill_invalidity")<1 || skill->getFrequency(player) == Skill::Compulsory
+			|| skill->getFrequency(player) == Skill::Wake || skill->isAttachedLordSkill();
     }
 };
 
@@ -1511,8 +1511,7 @@ public:
     {
         if (from->hasSkill(this))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4999,7 +4998,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("gepi_" + skill->objectName()) == 0;
+        return player->getMark("gepi_" + skill->objectName())<1;
     }
 };
 

@@ -2828,24 +2828,23 @@ public:
     {
         if (event == TargetConfirmed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.to.contains(player) || !player->hasSkill(this)) return false;
-            if (player->getMark("tenyeardanshou-Clear") > 0) return false;
-            const Card *card = use.card;
-            if (!card->isKindOf("BasicCard") && !card->isKindOf("TrickCard")) return false;
-            int x = player->getMark("tenyeardanshou_target-Clear");
-            QString num = QString::number(x);
-            if (!player->askForSkillInvoke(this, QString("tenyeardanshou_invoke:%1").arg(num))) return false;
-            room->broadcastSkillInvoke(objectName());
-            room->addPlayerMark(player, "tenyeardanshou-Clear");
-            player->drawCards(x, objectName());
+			if(use.to.contains(player)&&use.card->getTypeId()>0){
+				room->addPlayerMark(player, "tenyeardanshou_target-Clear");
+				if(player->getMark("tenyeardanshou-Clear")<1&&use.card->getTypeId()<3&&player->hasSkill(this)){
+					int x = player->getMark("tenyeardanshou_target-Clear");
+					if(player->askForSkillInvoke(this, QString("tenyeardanshou_invoke:%1").arg(x))){
+						room->addPlayerMark(player, "tenyeardanshou-Clear");
+						room->broadcastSkillInvoke(objectName());
+						player->drawCards(x, objectName());
+					}
+				}
+			}
         } else {
             if (player->getPhase() != Player::Finish) return false;
             foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-                if (player->isDead()) break;
-                if (p->isDead() || !p->hasSkill(this)) continue;
-                if (p->getMark("tenyeardanshou-Clear") > 0) continue;
+                if (player->isDead()||p->isDead()||!p->hasSkill(this)||p->getMark("tenyeardanshou-Clear")>0) continue;
                 if (player->isKongcheng()) {
-                    if (!p->askForSkillInvoke(objectName(), QString("tenyeardanshou_damage:%1").arg(player->objectName()))) continue;
+                    if (!p->askForSkillInvoke(this, QString("tenyeardanshou_damage:%1").arg(player->objectName()))) continue;
                     room->broadcastSkillInvoke(objectName());
                     room->damage(DamageStruct(objectName(), p, player));
                 } else {
@@ -2858,37 +2857,11 @@ public:
                     if (candis < handnum) continue;
                     if (!room->askForDiscard(p, objectName(), handnum, handnum, true, true,
                     QString("@tenyeardanshou-dis:%1::%2").arg(player->objectName()).arg(handnum), ".", objectName())) continue;
+                    room->broadcastSkillInvoke(objectName());
                     room->damage(DamageStruct(objectName(), p, player));
                 }
             }
         }
-        return false;
-    }
-};
-
-class TenyearDanshouRecord : public TriggerSkill
-{
-public:
-    TenyearDanshouRecord() : TriggerSkill("#tenyeardanshou-record")
-    {
-        events << TargetConfirmed;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 5;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard")) return false;
-        if (!use.to.contains(player)) return false;
-        room->addPlayerMark(player, "tenyeardanshou_target-Clear");
         return false;
     }
 };
@@ -6011,8 +5984,6 @@ JXTPPackage::JXTPPackage()
 
     General *tenyear_zhuran = new General(this, "tenyear_zhuran", "wu", 4);
     tenyear_zhuran->addSkill(new TenyearDanshou);
-    tenyear_zhuran->addSkill(new TenyearDanshouRecord);
-    related_skills.insertMulti("tenyeardanshou", "#tenyeardanshou-record");
 
     General *tenyear_sunluban = new General(this, "tenyear_sunluban", "wu", 3, false);
     tenyear_sunluban->addSkill(new TenyearZenhui);

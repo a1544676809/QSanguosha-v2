@@ -470,12 +470,12 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        if (skill->getFrequency(player)==Skill::Compulsory)
-			return true;
-		foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->getPhase()!=Player::NotActive&&p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName()))
-                return false;
-        }
+        if (skill->getFrequency(player)!=Skill::Compulsory){
+			foreach (const Player *p, player->getAliveSiblings()) {
+				if (p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName()))
+					return false;
+			}
+		}
         return true;
     }
 };

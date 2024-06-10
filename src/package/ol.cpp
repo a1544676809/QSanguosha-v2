@@ -6546,10 +6546,8 @@ public:
 
     int getPriority(TriggerEvent event) const
     {
-        if (event == PreCardUsed)
-            return 6;
-        else
-            return TriggerSkill::getPriority(event);
+        if (event == PreCardUsed) return 6;
+        return TriggerSkill::getPriority(event);
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -13717,8 +13715,8 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("&yashi") == 0 || skill->getFrequency(player) == Skill::Compulsory ||
-                skill->getFrequency(player) == Skill::Wake || skill->isAttachedLordSkill() || !skill->isVisible();
+        return player->getMark("&yashi")<1 || skill->getFrequency(player) == Skill::Compulsory
+			|| skill->getFrequency(player) == Skill::Wake || skill->isAttachedLordSkill();
     }
 };
 

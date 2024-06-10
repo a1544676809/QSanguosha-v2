@@ -1861,7 +1861,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("&dev_gepi+:+" + skill->objectName() + "-Keep") == 0;
+        return player->getMark("&dev_gepi+:+" + skill->objectName() + "-Keep")<1;
     }
 };
 

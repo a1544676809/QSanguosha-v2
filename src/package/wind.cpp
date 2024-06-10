@@ -1484,8 +1484,8 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return skill->objectName() == "chanyuan" || !player->hasSkill("chanyuan")
-            || player->getHp() != 1 || skill->isAttachedLordSkill() || !skill->isVisible();
+        return player->getHp() != 1 || skill->isAttachedLordSkill()
+			|| skill->objectName() == "chanyuan" || !player->hasSkill("chanyuan");
     }
 };
 
