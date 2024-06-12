@@ -856,7 +856,7 @@ enum TriggerEvent {
     DamageForseen,    // the first event in a damage -- kuangfeng dawu
     DamageCaused,     // the moment for -- qianxi..
     DamageInflicted,  // the moment for -- tianxiang..
-    PreDamageDone,    // before reducing Hp
+    PreDamageDone,    // before reducing Hp --已废除，不再触发
     DamageDone,       // it's time to do the damage
     Damage,           // the moment for -- lieren..
     Damaged,          // the moment for -- yiji..

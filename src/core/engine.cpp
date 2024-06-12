@@ -326,10 +326,8 @@ Engine::Engine(bool isManualMode)
     modes["10p"] = tr("10 players (1 renegade)");
     modes["10pz"] = tr("10 players (0 renegade)");
 
-    foreach (const Skill *skill, skills.values()) {
-        Skill *mutable_skill = const_cast<Skill *>(skill);
-        mutable_skill->initMediaSource();
-    }
+    foreach (const Skill *skill, skills.values())
+        const_cast<Skill *>(skill)->initMediaSource();
 
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名

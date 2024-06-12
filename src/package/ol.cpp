@@ -10145,7 +10145,7 @@ ShefuDialog::ShefuDialog(const QString &object)
 
 bool ShefuDialog::isButtonEnabled(const QString &button_name) const
 {
-    return Self->getMark("Shefu_" + button_name) == 0;
+    return Self->getMark("Shefu_" + button_name)<1;
 }
 
 class ShefuViewAsSkill : public OneCardViewAsSkill
@@ -10168,44 +10168,23 @@ public:
             card->setUserString(user_string);
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 
-class Shefu : public PhaseChangeSkill
+class Shefu : public TriggerSkill
 {
 public:
-    Shefu() : PhaseChangeSkill("shefu")
+    Shefu() : TriggerSkill("shefu")
     {
+        events << CardUsed << EventPhaseStart;
         view_as_skill = new ShefuViewAsSkill;
-    }
-
-    bool onPhaseChange(ServerPlayer *target, Room *room) const
-    {
-        if (target->getPhase() != Player::Finish || target->isKongcheng())
-            return false;
-        room->askForUseCard(target, "@@shefu", "@shefu-prompt", -1, Card::MethodNone);
-        return false;
-    }
-
-    QDialog *getDialog() const
-    {
-        return ShefuDialog::getInstance("shefu");
-    }
-};
-
-class ShefuCancel : public TriggerSkill
-{
-public:
-    ShefuCancel() : TriggerSkill("#shefu-cancel")
-    {
-        events << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -10216,13 +10195,13 @@ public:
                 return false;
             QString card_name = use.card->objectName();
             if (card_name.contains("slash")) card_name = "slash";
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (ShefuTriggerable(p, player)) {
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (ShefuTriggerable(p)) {
                     room->setTag("ShefuData", data);
-                    if (!room->askForSkillInvoke(p, "shefu_cancel", "data:::" + card_name) || p->getMark("Shefu_" + card_name) == 0)
+                    if (p->getMark("Shefu_" + card_name)<1||!p->askForSkillInvoke("shefu_cancel", "data:::" + card_name))
                         continue;
 
-                    room->broadcastSkillInvoke("shefu", 2);
+                    room->broadcastSkillInvoke("shefu", 2, p);
 
                     LogMessage log;
                     log.type = "#ShefuEffect";
@@ -10241,8 +10220,15 @@ public:
                 }
             }
             data = QVariant::fromValue(use);
+		}else if(player->getPhase() == Player::Finish && !player->isKongcheng() && player->hasSkill(this)){
+			room->askForUseCard(player, "@@shefu", "@shefu-prompt", -1, Card::MethodNone);
         }
         return false;
+    }
+
+    QDialog *getDialog() const
+    {
+        return ShefuDialog::getInstance(objectName());
     }
 
     int getEffectIndex(const ServerPlayer *, const Card *) const
@@ -10251,9 +10237,9 @@ public:
     }
 
 private:
-    bool ShefuTriggerable(ServerPlayer *chengyu, ServerPlayer *user) const
+    bool ShefuTriggerable(ServerPlayer *chengyu) const
     {
-        return !chengyu->hasFlag("CurrentPlayer") && chengyu != user
+        return !chengyu->hasFlag("CurrentPlayer")
             && chengyu->hasSkill("shefu") && !chengyu->getPile("ambush").isEmpty();
     }
 };
@@ -18017,9 +18003,7 @@ OLCcxhPackage::OLCcxhPackage()
 
     General *chengyu = new General(this, "chengyu*xh_sibi", "wei", 3);
     chengyu->addSkill(new Shefu);
-    chengyu->addSkill(new ShefuCancel);
     chengyu->addSkill(new Benyu);
-    related_skills.insertMulti("shefu", "#shefu-cancel");
     addMetaObject<ShefuCard>();
 
     General *sp_zhugejin = new General(this, "sp_zhugejin*xh_sibi", "wu", 3, true, true); // SP 027
