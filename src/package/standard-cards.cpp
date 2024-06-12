@@ -1472,7 +1472,6 @@ public:
     {
         WoodenOxCard *card = new WoodenOxCard;
         card->addSubcard(originalCard);
-        card->setSkillName("wooden_ox");
         return card;
     }
 };

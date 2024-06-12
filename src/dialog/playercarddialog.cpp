@@ -82,7 +82,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
 	}else if(Self == player || handcard_visible){
         QGroupBox *area = new QGroupBox(tr("Handcard area"));
         QVBoxLayout *layout = new QVBoxLayout;
-		QList<int> ids = player->getHandIds();
+		QList<int> ids = player->handCards();
         for (int i = 0; i < n; i += 2) {
             const Card *card = Sanguosha->getEngineCard(ids.at(i));
             PlayerCardButton *button1 = new PlayerCardButton(card->getFullName());
@@ -124,7 +124,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
 		QVBoxLayout *layout = new QVBoxLayout;
 		QHBoxLayout *hlayout = new QHBoxLayout;
 		QGroupBox *area = new QGroupBox(tr("Handcard area"));
-		foreach (int id, player->getHandIds()) {
+		foreach (int id, player->handCards()) {
 			PlayerCardButton *button = new PlayerCardButton("手牌");
 			button->setIcon(QIcon("image/system/card-back.png"));
 			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));

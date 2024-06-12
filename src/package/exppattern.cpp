@@ -110,17 +110,14 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 			foreach (QString place, places) {
 				bool positive = place.startsWith('^');
 				if (positive) place = place.mid(1);
+				checkpoint = positive;
 				if (place == "equipped"){
 					if(player->getEquipsId().contains(id))
 						checkpoint = !positive;
-					else checkpoint = positive;
 				}else if (place == "hand"){
-					checkpoint = player->handCards().contains(id);
 					if(player->handCards().contains(id))
 						checkpoint = !positive;
-					else checkpoint = positive;
 				}else if (place.startsWith("%")) {
-					checkpoint = positive;
 					place = place.mid(1);
 					foreach(const Player *as, player->getAliveSiblings()){
 						if (as->getPile(place).contains(id)) {
@@ -131,7 +128,6 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 				} else{
 					if(player->getPile(place).contains(id))
 						checkpoint = !positive;
-					else checkpoint = positive;
 				}
 				if (checkpoint)
 					break;

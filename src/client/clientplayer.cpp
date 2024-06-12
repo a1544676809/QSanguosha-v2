@@ -102,7 +102,7 @@ QList<const Card *> ClientPlayer::getHandcards() const
 	return known_cards;
 }
 
-QList<int> ClientPlayer::getHandIds() const
+QList<int> ClientPlayer::handCards() const
 {
 	return hand_ids;
 }

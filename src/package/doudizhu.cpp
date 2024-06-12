@@ -13,9 +13,9 @@
 
 FeiyangCard::FeiyangCard()
 {
-    mute = true;
+    //mute = true;
     target_fixed = true;
-    will_throw = false;
+    //will_throw = false;
 }
 
 void FeiyangCard::onUse(Room *, CardUseStruct &) const
@@ -35,35 +35,23 @@ public:
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
         if (selected.length() > 2 || to_select->isEquipped()) return false;
-        QList<int> ids = Self->getPile("#feiyang");
 
-        if (selected.isEmpty()) return true;
-        if (selected.length() == 1) {
+        QList<int> ids = Self->getPile("#feiyang");
+		if (selected.length() == 1) {
             if (ids.contains(selected.first()->getEffectiveId()))
                 return !ids.contains(to_select->getEffectiveId());
-            else
-                return true;
         } else if (selected.length() == 2) {
             if (ids.contains(selected.first()->getEffectiveId()) || ids.contains(selected.last()->getEffectiveId()))
                 return !ids.contains(to_select->getEffectiveId());
             else
                 return ids.contains(to_select->getEffectiveId());
         }
-        return false;
+		return true;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        int hand = 0;
-        int pile = 0;
-        foreach (const Card *card, cards) {
-            if (Self->getHandcards().contains(card))
-                hand++;
-            else if (Self->getPile("#feiyang").contains(card->getEffectiveId()))
-                pile++;
-        }
-
-        if (hand == 2 && pile == 1) {
+        if (cards.length() == 3) {
             FeiyangCard *c = new FeiyangCard;
             c->addSubcards(cards);
             return c;
@@ -95,19 +83,19 @@ public:
         }
         if (n < 2) return false;
 
-        room->notifyMoveToPile(player, player->getJudgingAreaID(), objectName(), Player::PlaceDelayedTrick, true);
+        QList<int> ids = player->getJudgingAreaID();
+		room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, true);
         const Card *c = room->askForUseCard(player, "@@feiyang", "@feiyang");
-        room->notifyMoveToPile(player, player->getJudgingAreaID(), objectName(), Player::PlaceDelayedTrick, false);
+        room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, false);
         if (!c) return false;
 
         room->setPlayerFlag(player, objectName());
-        DummyCard *dummy = new DummyCard;
-        DummyCard *card = new DummyCard;
+        DummyCard *dummy = new DummyCard, *card = new DummyCard;
         foreach (int id, c->getSubcards()) {
-            if (!player->handCards().contains(id))
-                card->addSubcard(id);
-            else
+            if (player->handCards().contains(id))
                 dummy->addSubcard(id);
+            else
+                card->addSubcard(id);
         }
 
         LogMessage log;
@@ -116,17 +104,14 @@ public:
         log.arg = objectName();
         log.card_str = ListI2S(dummy->getSubcards()).join("+");
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(player, objectName());
 
-        CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), QString(), "feiyang", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "feiyang", QString());
         room->moveCardTo(dummy, player, NULL, Player::DiscardPile, reason, true);
 
-        if (player->isAlive() && card->subcardsLength() > 0) {
-            int id = card->getSubcards().first();
-            if (room->getCardOwner(id) && room->getCardOwner(id) == player && room->getCardPlace(id) == Player::PlaceDelayedTrick)
-                room->throwCard(card, NULL, player);
-        }
+        if (player->isAlive() && room->getCardPlace(card->getEffectiveId()) == Player::PlaceDelayedTrick)
+			room->throwCard(card, NULL, player);
 
         delete dummy;
         delete card;
@@ -164,8 +149,7 @@ public:
     {
         if (from->hasSkill("bahu"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 

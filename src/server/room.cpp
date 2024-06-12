@@ -4564,7 +4564,7 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
     }
     log.card_str = ListI2S(to_discard).join("+");
     sendLog(log);
-	CardsMoveStruct move(to_discard, who, Player::DiscardPile, reason);
+	CardsMoveStruct move(to_discard, who, NULL, Player::PlaceUnknown, Player::DiscardPile, reason);
 	moveCardsAtomic(move, true);
 }
 
