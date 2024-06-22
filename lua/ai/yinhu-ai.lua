@@ -715,7 +715,7 @@ addAiSkills("yhyuren").getTurnUseCard = function(self)
 		if c:isKindOf("Slash") then table.insert(tocs,c) end
 	end
 	if #tocs<1 then return end
-	for dc,pn in sgs.list(patterns)do
+	for dc,pn in sgs.list(patterns())do
 		dc = dummyCard(pn)
 		if dc and dc:isKindOf("BasicCard")
 		and dc:isAvailable(self.player)
@@ -1023,8 +1023,8 @@ sgs.ai_skill_invoke.yhjixiang = function(self,data)
 	end
 end
 
-sgs.ai_skill_askforyiji.yhjixiang = function(self,card_ids)
-    local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
+sgs.ai_skill_askforyiji.yhjixiang = function(self,card_ids,tos)
+    local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
 	if to and to:objectName()~=self.player:objectName()
 	then return to,id end
 	self:sort(self.friends_noself,"handcard")

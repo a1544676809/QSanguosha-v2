@@ -56,7 +56,7 @@ sgs.ai_skill_invoke.jinquanbian = function(self,data)
 	return self:canDraw()
 end
 
--[二版]权变
+--第二版权变
 sgs.ai_skill_invoke.secondjinquanbian = function(self,data)
 	return self:canDraw()
 end
@@ -353,7 +353,7 @@ caozhao.getTurnUseCard = function(self)
     self:sortByKeepValue(cards) -- 按保留值排序
 	if #cards<1 then return end
     local names = self.player:property("CaozhaoNames"):toStringList()
-	for _,name in sgs.list(patterns)do
+	for _,name in sgs.list(patterns())do
         if table.contains(names,name) then continue end
 		local card = dummyCard(name)
 		if not card or card:isKindOf("DelayedTrick") then continue end

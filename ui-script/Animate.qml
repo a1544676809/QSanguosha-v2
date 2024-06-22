@@ -41,7 +41,7 @@ Item {
         scale: 0.7
         z: 991
     }
-	
+
     Rectangle {
         id: heroPicBg
         color: "transparent"
@@ -62,18 +62,18 @@ Item {
             opacity: 0.5
             z: 991
         }
-    }    
+    }
 
     FontLoader {
         id: bwk
         source: "../font/FZBWKSK.TTF"
     }
-	
+
     Text {
         id: text
         color: "white"
         text: skill
-        font.family: bwk.name
+        font.family: "隶书"
         style: Text.Outline
         font.pointSize: 900
         opacity: 0
@@ -81,7 +81,7 @@ Item {
         x: sceneWidth / 2 + 75
         y: sceneHeight / 2 + 45
     }
-	
+
     ParallelAnimation {
         id: step1
         running: false
@@ -103,14 +103,13 @@ Item {
 			step2.start()
         }
     }
-	
+
     SequentialAnimation {
         id: step2
         onCompleted: {
             container.visible = false
             container.animationCompleted()
         }
-       
         ParallelAnimation {
 			PropertyAnimation {
                 target: heroPicBg
@@ -133,9 +132,7 @@ Item {
                 duration: 800
             }
         }
-		
         PauseAnimation { duration: 2500 }
-		
     }
 
     Component.onCompleted: {

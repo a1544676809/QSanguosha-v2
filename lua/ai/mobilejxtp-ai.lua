@@ -918,7 +918,7 @@ sgs.ai_skill_invoke.mobilexuanfeng = function(self,data)
 	if from and card and to then
 		sgs.ai_skill_choice.mobilexuanfeng = "move"
 		sgs.ai_skill_playerchosen.mobilexuanfeng_from = from
-		sgs.ai_skill_cardchosen.mobilexuanfeng = card
+		sgs.ai_skill_cardchosen.mobilexuanfeng = card:getId()
 		sgs.ai_skill_playerchosen.mobilexuanfeng_to = to
 		return true
 	end
@@ -1725,11 +1725,10 @@ addAiSkills("mobilejianying").getTurnUseCard = function(self)
     cards = sgs.QList2Table(cards) -- 将列表转换为表
     self:sortByKeepValue(cards) -- 按保留值排序
 	if #cards<1 then return end
-	for _,name in sgs.list(patterns)do
+	for _,name in sgs.list(patterns())do
 		local c = dummyCard(name)
 		local card = self.player:getTag("mobilejianying"):toCard()
-		if card
-		then
+		if card then
 			c = dummyCard(name,card:getSuit())
 		end
 		if c and c:isAvailable(self.player)

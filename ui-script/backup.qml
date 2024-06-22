@@ -22,9 +22,7 @@ import QtQuick 1.0
 
 Rectangle {
     id: container
-
     signal animationCompleted()
-
     Rectangle {
         id: mask
         x: 0
@@ -34,7 +32,6 @@ Rectangle {
         opacity: 0
         z: 990
     }
-
     Rectangle {
         id: flicker_mask
         x: 0
@@ -44,7 +41,6 @@ Rectangle {
         visible: false
         z: 1000
     }
-
     Image {
         id: heroPic
         x: -1000
@@ -54,7 +50,6 @@ Rectangle {
         scale: 0.3
         z: 991
     }
-	
     Text {
         id: text
         color: "white"
@@ -67,7 +62,6 @@ Rectangle {
         x: sceneWidth / 2
         y: sceneHeight / 2
     }
-
     ParallelAnimation {
         id: step1
         running: true
@@ -121,7 +115,6 @@ Rectangle {
             container.visible = false
             container.animationCompleted()
         }
-
         PropertyAnimation {
             id: zoom_in
             target: heroPic
@@ -147,6 +140,4 @@ Rectangle {
         }
         PauseAnimation { duration: 1700 }
     }
-	
 }
-

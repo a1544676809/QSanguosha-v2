@@ -113,9 +113,10 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 	local use = data:toCardUse()
 	if not use.from or use.from:isDead() then return false end
 	if self.role=="rebel" and sgs.ai_role[use.from:objectName()]=="rebel" and not use.from:hasSkill("jueqing")
-		and self.player:getHp()==1 and self:getAllPeachNum()<1 then return false end
+	and self.player:getHp()<2 and self:getAllPeachNum()<1 then return false end
 
-	if self:isEnemy(use.from) or (self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()==1) then
+	if self:isEnemy(use.from)
+	or (self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()<2) then
 		if use.card:isKindOf("Slash") then
 			if not self:slashIsEffective(use.card,self.player,use.from) then return false end
 			if self:ajustDamage(use.from,self.player,1,use.card)>1 then return true end
@@ -127,14 +128,11 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 					break
 				end
 			end
-			if self:getCardsNum("Jink")==0
-				or jink_num==0
-				or self:getCardsNum("Jink")<jink_num
-				or (use.from:hasSkill("dahe") and self.player:hasFlag("dahe") and not hasHeart) then
-
+			if self:getCardsNum("Jink")<1 or jink_num<1 or self:getCardsNum("Jink")<jink_num
+			or (use.from:hasSkill("dahe") and self.player:hasFlag("dahe") and not hasHeart) then
 				if use.card:isKindOf("NatureSlash") and self.player:isChained() and not self:isGoodChainTarget(self.player,use.card,use.from) then return true end
 				if use.from:hasSkill("nosqianxi") and use.from:distanceTo(self.player)==1 then return true end
-				if self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()==1 then return true end
+				if self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()<2 then return true end
 				if (not (self:hasSkills(sgs.masochism_skill) or (self.player:hasSkill("tianxiang") and getKnownCard(self.player,self.player,"heart")>0)) or use.from:hasSkill("jueqing"))
 				and self:doDisCard(use.from,"he") then
 					return true
@@ -167,39 +165,28 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 				end
 			end
 		elseif self:isEnemy(use.from) then
+			if not self:hasTrickEffective(use.card,self.player) then return false end
 			if use.card:isKindOf("FireAttack") and use.from:getHandcardNum()>0 then
-				if not self:hasTrickEffective(use.card,self.player) then return false end
 				if not self:damageIsEffective(self.player,sgs.DamageStruct_Fire,use.from) then return false end
                 if (self.player:hasArmorEffect("vine") or self.player:getMark("&kuangfeng")>0) and use.from:getHandcardNum()>3
-				and not (use.from:hasSkill("hongyan") and getKnownCard(self.player,self.player,"spade")>0) then
-				return self:doDisCard(use.from,"he")
+				and not(use.from:hasSkill("hongyan") and getKnownCard(self.player,self.player,"spade")>0)
+				then return self:doDisCard(use.from,"he")
 				elseif self.player:isChained() and not self:isGoodChainTarget(self.player,nil,use.from)
-				then
-					return self:doDisCard(use.from,"he")
-				end
+				then return self:doDisCard(use.from,"he") end
 			elseif (use.card:isKindOf("Snatch") or use.card:isKindOf("Dismantlement"))
 			and self:getCardsNum("Peach")==self.player:getHandcardNum() and not self.player:isKongcheng()
-			then
-				if not self:hasTrickEffective(use.card,self.player) then return false end
-				return self:doDisCard(use.from,"he")
-			elseif use.card:isKindOf("Duel")
-			then
-				if self:getCardsNum("Slash")==0 or self:getCardsNum("Slash")<getCardsNum("Slash",use.from,self.player)
-				then
-					if not self:hasTrickEffective(use.card,self.player) then return false end
+			then return self:doDisCard(use.from,"he")
+			elseif use.card:isKindOf("Duel") then
+				if self:getCardsNum("Slash")<1
+				or self:getCardsNum("Slash")<getCardsNum("Slash",use.from,self.player) then
 					if not self:damageIsEffective(self.player,sgs.DamageStruct_Normal,use.from) then return false end
 					return self:doDisCard(use.from,"he")
 				end
-			elseif use.card:isKindOf("TrickCard") and not use.card:isKindOf("AmazingGrace")
-			then
-				if self:doDisCard(use.from,"he") and self:needToLoseHp(self.player,nil,use.card)
-				then
-					return true
-				end
+			elseif use.card:isKindOf("TrickCard") and not use.card:isKindOf("AmazingGrace") then
+				return self:doDisCard(use.from,"he") and self:needToLoseHp(self.player,nil,use.card)
 			end
 		end
 	end
-	return false
 end
 
 sgs.ai_skill_choice.miji_draw = function(self,choices)
@@ -259,14 +246,14 @@ sgs.ai_skill_invoke.secondmiji = function(self,data)
 	return false
 end
 
-sgs.ai_skill_askforyiji.secondmiji = function(self,card_ids)
+sgs.ai_skill_askforyiji.secondmiji = function(self,card_ids,tos)
 	local optional = self.player:getTag("SecondMijiOptional"):toBool()
 	
 	if optional then
-		return sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
+		return sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
 	end
 	
-	return sgs.ai_skill_askforyiji.miji(self,card_ids)
+	return sgs.ai_skill_askforyiji.miji(self,card_ids,tos)
 end
 
 function sgs.ai_cardneed.jiangchi(to,card,self)
@@ -829,7 +816,7 @@ qice_skill.getTurnUseCard = function(self)
 	if #self.toUse>1 then return end
 	local ids = self.player:handCards()
 	local canCs = {}
-	for c,p in ipairs(patterns)do
+	for c,p in ipairs(patterns())do
 		c = dummyCard(p)
 		if c and c:isKindOf("TrickCard")
 		and (c:isDamageCard() or c:targetFixed())

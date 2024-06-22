@@ -81,7 +81,7 @@ function SmartAI:card_for_qiaobian(who,flag,to_friends,to_enemies)
 		if flag:match("e")
 		and who:hasEquip()
 		then
-			if self:hasSkills(sgs.lose_equip_skill,who) then return nil end
+			if self:hasSkills(sgs.lose_equip_skill,who) then return end
 			local card_id = self:askForCardChosen(who,"e","snatch")
 			if card_id>=0 and who:hasEquip(sgs.Sanguosha:getCard(card_id))
 			then card = sgs.Sanguosha:getCard(card_id) end

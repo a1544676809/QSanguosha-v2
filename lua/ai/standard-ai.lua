@@ -94,14 +94,15 @@ sgs.ai_skill_use_func.NosJujianCard = function(card,use,self)
 	end
 
 	if self:getOverflow()>0 then
-		local getOverflow = math.max(self:getOverflow(),0)
-		local discard = self:askForDiscard("dummyreason",math.min(getOverflow,3),nil,false,true)
 		if AssistTarget and not AssistTarget:hasSkill("manjuan") and not self:needKongcheng(AssistTarget,true) then
 			to = AssistTarget
 		else
 			to = self:findPlayerToDraw(false,math.min(getOverflow,3))
 		end
 		if not to then return end
+		local getOverflow = math.max(self:getOverflow(),0)
+		getOverflow = math.min(getOverflow,0)
+		local discard = self:askForDiscard("dummyreason",getOverflow,getOverflow,false,true)
 		use.card = sgs.Card_Parse("@NosJujianCard="..table.concat(discard,"+"))
 		use.to:append(to)
 		return
@@ -385,10 +386,10 @@ end
 
 function sgs.ai_cardsview_valuable.nosjiefan(self,class_name,player)
 	local dying = player:getRoom():getCurrentDyingPlayer()
-	if not dying then return nil end
+	if not dying or not player:canUse(dummyCard("peach"),dying) then return nil end
 	local current = player:getRoom():getCurrent()
-	if current:objectName()==player:objectName() or (current:hasSkill("wansha") and player:objectName()~=dying:objectName())
-	or (self:isEnemy(current) and self:findLeijiTarget(current,50,player)) then return nil end
+	if current==player or self:getCardsNum("Slash")<1 or player:hasFlag("Global_NosJiefanFailed")
+	or self:isEnemy(current) and self:findLeijiTarget(current,50,player) then return nil end
 	return "@NosJiefanCard=."
 end
 
@@ -508,21 +509,17 @@ sgs.ai_skill_use_func.NosRendeCard = function(card,use,self)
 		then continue end
 		local canJijiang = self.player:hasLordSkill("jijiang") and friend:getKingdom()=="shu"
 		if card:isAvailable(self.player)
-		and (card:isKindOf("Slash") and not canJijiang or card:isKindOf("Duel") or card:isKindOf("Snatch") or card:isKindOf("Dismantlement"))
-		then
+		and (card:isKindOf("Slash") and not canJijiang or card:isKindOf("Duel") or card:isKindOf("Snatch") or card:isKindOf("Dismantlement")) then
 			local dummy_use = self:aiUseCard(card)
-			if dummy_use.card and dummy_use.to:length()>0
-			then
-				if card:isKindOf("Slash") or card:isKindOf("Duel")
-				then
+			if dummy_use.card then
+				if card:isKindOf("Slash") or card:isKindOf("Duel") then
 					local t1 = dummy_use.to:first()
 					if dummy_use.to:length()>1 then continue
 					elseif t1:getHp()<2 or sgs.card_lack[t1:objectName()]["Jink"]==1
 					or t1:isCardLimited(dummyCard("jink"),sgs.Card_MethodResponse)
 					then continue end
 				elseif (card:isKindOf("Snatch") or card:isKindOf("Dismantlement"))
-				and self:getEnemyNumBySeat(self.player,friend)>0
-				then
+				and self:getEnemyNumBySeat(self.player,friend)>0 then
 					local hasDelayedTrick
 					for _,p in sgs.qlist(dummy_use.to)do
 						if self:isFriend(p) and (self:willSkipDrawPhase(p) or self:willSkipPlayPhase(p))
@@ -532,8 +529,8 @@ sgs.ai_skill_use_func.NosRendeCard = function(card,use,self)
 				end
 			end
 		elseif card:isAvailable(self.player)
-		and self:getEnemyNumBySeat(self.player,friend)>0
 		and (card:isKindOf("Indulgence") or card:isKindOf("SupplyShortage"))
+		and self:getEnemyNumBySeat(self.player,friend)>0
 		and self:aiUseCard(card).card then continue end
 		if friend:hasSkill("enyuan") and #cards>=1
 		and not (self.room:getMode()=="04_1v3" and self.player:getMark("nosrende")==1)
@@ -545,12 +542,10 @@ sgs.ai_skill_use_func.NosRendeCard = function(card,use,self)
 	if notFound
 	and self.player:isWounded()
 	and self.player:getHandcardNum()>3
-	and self.player:getMark("nosrende")<2
-	then
+	and self.player:getMark("nosrende")<2 then
 		cards = sgs.QList2Table(self.player:getHandcards())
 		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
-			if not self:isFriend(p) and hasManjuanEffect(p)
-			then
+			if not self:isFriend(p) and hasManjuanEffect(p) then
 				local to_give = {}
 				self:sortByUseValue(cards,true)
 				for _,card in ipairs(cards)do
@@ -560,8 +555,7 @@ sgs.ai_skill_use_func.NosRendeCard = function(card,use,self)
 					if #to_give>=2-self.player:getMark("nosrende")
 					then break end
 				end
-				if #to_give>0
-				then
+				if #to_give>0 then
 					use.card = sgs.Card_Parse("@NosRendeCard="..table.concat(to_give,"+"))
 					use.to:append(p)
 					break
@@ -757,20 +751,19 @@ nosguhuo_skill.getTurnUseCard = function(self)
     	if ep:getHp()>1 or #cards<2
 		then can = false break end
 	end
+	local ps = patterns()
 	for i=1,9 do
-        local name = patterns[math.random(1,#patterns)]
+        local name = ps[math.random(1,#ps)]
 		local c = dummyCard(name)
 		if c and can and math.random(1,5)<3
 		and c:isAvailable(self.player)
 		and (c:isKindOf("BasicCard") or c:isNDTrick())
 		and self.player:getMark(name.."-PlayClear")<1
-		and self:getRestCardsNum(c:getClassName())>0
-		then
+		and self:getRestCardsNum(c:getClassName())>0 then
          	c:setSkillName("nosguhuo")
 			c:addSubcard(cards[1])
 			local dummy = self:aiUseCard(c)
-    		if dummy.card
-	     	then
+    		if dummy.card then
 	         	self.guhuo_to = dummy.to
 	           	if c:canRecast() and dummy.to:length()<1 then continue end
                 return sgs.Card_Parse("@NosGuhuoCard="..cards[1]:getId()..":"..name)
@@ -1147,10 +1140,9 @@ end
 
 function sgs.ai_cardsview_valuable.nosrenxin(self,class_name,player)
 	local dying = self.room:getCurrentDyingPlayer()
-	if not dying or self:isEnemy(dying) or dying:objectName()==player:objectName() then return nil end
+	if not dying or dying==player or self:isEnemy(dying) then return nil end
 	if dying:isLord() and self:isFriend(dying) then return "@NosRenxinCard=." end
-	if hasManjuanEffect(dying)
-	then
+	if hasManjuanEffect(dying) then
 		local peach_num = 0
 		for _,c in sgs.qlist(player:getCards("he"))do
 			if isCard("Peach",c,player) then peach_num = peach_num+1 end
@@ -1159,8 +1151,7 @@ function sgs.ai_cardsview_valuable.nosrenxin(self,class_name,player)
 	end
 	if self:playerGetRound(dying)<self:playerGetRound(self.player)
 	then return nil end
-	if player:faceUp()
-	then
+	if player:faceUp() then
 		for _,c in sgs.qlist(player:getHandcards())do
 			if isCard("Peach",c,player) then return nil end
 		end
@@ -1170,14 +1161,6 @@ function sgs.ai_cardsview_valuable.nosrenxin(self,class_name,player)
 		then return nil end
 		return "@NosRenxinCard=."
 	end
-end
-
-function sgs.ai_cardsview.nosrenxin(self,class_name,player)
-	local dying = player:getRoom():getCurrentDyingPlayer()
-	if not dying or self:isEnemy(dying) or dying:objectName()==player:objectName() then return nil end
-	if dying:isLord() and self:isFriend(lord) then return "@NosRenxinCard=." end
-	if player:getHp()<2 and getCardsNum("Jink,Analeptic",player,self.player)>0 then return nil end
-	if not self:isWeak(player) then return "@NosRenxinCard=." end
 end
 
 sgs.ai_card_intention.NosRenxinCard = sgs.ai_card_intention.Peach
@@ -1226,19 +1209,19 @@ end
 
 sgs.ai_skill_cardchosen.nosfankui = function(self,who,flags)
 	local suit = sgs.ai_need_damaged.nosfankui(self,who,self.player)
-	if not suit then return nil end
+	if not suit then return -1 end
 
 	local cards = sgs.QList2Table(who:getEquips())
 	local handcards = sgs.QList2Table(who:getHandcards())
 	if #handcards==1 and handcards[1]:hasFlag("visible") then table.insert(cards,handcards[1]) end
 
-	for i=1,#cards,1 do
+	for i=1,#cards do
 		if (cards[i]:getSuit()==suit and suit~=sgs.Card_Spade) or
 			(cards[i]:getSuit()==suit and suit==sgs.Card_Spade and cards[i]:getNumber()>=2 and cards[i]:getNumber()<=9) then
-			return cards[i]
+			return cards[i]:getId()
 		end
 	end
-	return nil
+	return -1
 end
 
 
@@ -1685,45 +1668,42 @@ sgs.ai_skill_invoke.nosyiji = function(self)
 	end
 end
 
-sgs.ai_skill_askforyiji.nosyiji = function(self,card_ids)
+sgs.ai_skill_askforyiji.nosyiji = function(self,card_ids,tos)
 	local cards = {}
+	tos = tos or self.room:getAlivePlayers()
 	for _,id in ipairs(card_ids)do
 		table.insert(cards,sgs.Sanguosha:getCard(id))
 	end
 	local Shenfen_user
-	for _,player in sgs.qlist(self.room:getAlivePlayers())do
-		if player:hasFlag("ShenfenUsing")
-		then Shenfen_user = player break end
+	for _,p in sgs.list(tos)do
+		if p:hasFlag("ShenfenUsing") then Shenfen_user = p break end
 	end
-	for i,c in ipairs(self:poisonCards(cards))do
-		i = c:getEffectiveId()
+	for _,c in ipairs(self:poisonCards(cards))do
+		local i = c:getEffectiveId()
 		if self.player:getEquips():contains(c)
-		or self.player:getJudgingArea():contains(c)
-		then
-			for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+		or self.player:getJudgingArea():contains(c) then
+			for _,p in sgs.list(tos)do
 				if self:isFriend(p) then return p,i end
 			end
-			for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+			for _,p in sgs.list(tos)do
 				if not self:isEnemy(p) then return p,i end
 			end
-			for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+			for _,p in sgs.qlist(tos)do
 				return p,i
 			end
 		else
 			for _,p in ipairs(self.enemies)do
-				if self:isEnemy(p) then return p,i end
+				if self:isEnemy(p) and tos:contains(friend)
+				then return p,i end
 			end
-			for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+			for _,p in sgs.list(tos)do
 				if not self:isFriend(p) then return p,i end
 			end
 		end
 	end
-	if Shenfen_user
-	then
-		if self:isFriend(Shenfen_user)
-		then
-			if Shenfen_user:objectName()~=self.player:objectName()
-			then
+	if Shenfen_user then
+		if self:isFriend(Shenfen_user) then
+			if Shenfen_user:objectName()~=self.player:objectName() then
 				for _,id in ipairs(card_ids)do
 					return Shenfen_user,id
 				end
@@ -1734,18 +1714,16 @@ sgs.ai_skill_askforyiji.nosyiji = function(self,card_ids)
 			then return nil,-1 end
 			local card,friend = self:getCardNeedPlayer(cards)
 			if card and friend and friend:getHandcardNum()>=4
-			then return friend,card:getId() end
+			and tos:contains(friend) then return friend,card:getId() end
 		end
 	elseif self.player:getHandcardNum()<=2
 	then return nil,-1 end
 	local new_friends = {}
 	local CanKeep = self.player:hasShownRole()
 	for _,friend in ipairs(self.friends)do
-		if not hasManjuanEffect(friend)
-		and not self:isLihunTarget(friend)
-		and not self:needKongcheng(friend,true)
-		and (not Shenfen_user or friend:objectName()==Shenfen_user:objectName() or friend:getHandcardNum()>=4)
-		then
+		if tos:contains(target) and not hasManjuanEffect(friend)
+		and not self:isLihunTarget(friend) and not self:needKongcheng(friend,true)
+		and (not Shenfen_user or friend:objectName()==Shenfen_user:objectName() or friend:getHandcardNum()>=4) then
 			if friend:objectName()~=self.player:objectName()
 			then table.insert(new_friends,friend)
 			else CanKeep = true end
@@ -1753,7 +1731,7 @@ sgs.ai_skill_askforyiji.nosyiji = function(self,card_ids)
 	end
 	if #new_friends>0 then
 		local card,target = self:getCardNeedPlayer(cards)
-		if card and target then
+		if card and target and tos:contains(target) then
 			for _,friend in ipairs(new_friends)do
 				if target:objectName()==friend:objectName()
 				then return friend,card:getEffectiveId() end
@@ -1768,7 +1746,7 @@ sgs.ai_skill_askforyiji.nosyiji = function(self,card_ids)
 		return nil,-1
 	else
 		local other = {}
-		for _,player in sgs.qlist(self.room:getOtherPlayers(self.player))do
+		for _,player in sgs.list(tos)do
 			if not(self:isFriend(player) and self:isLihunTarget(player))
 			and (self:isFriend(player) or not player:hasSkill("lihun"))
 			then table.insert(other,player) end
@@ -2260,7 +2238,7 @@ end
 
 sgs.ai_skill_cardchosen.fankui = function(self,who,flags)
 	local suit = sgs.ai_need_damaged.fankui(self,who,self.player)
-	if not suit then return nil end
+	if not suit then return -1 end
 
 	local cards = sgs.QList2Table(who:getEquips())
 	local handcards = sgs.QList2Table(who:getHandcards())
@@ -2269,10 +2247,10 @@ sgs.ai_skill_cardchosen.fankui = function(self,who,flags)
 	for i=1,#cards,1 do
 		if (cards[i]:getSuit()==suit and suit~=sgs.Card_Spade) or
 			(cards[i]:getSuit()==suit and suit==sgs.Card_Spade and cards[i]:getNumber()>=2 and cards[i]:getNumber()<=9) then
-			return cards[i]
+			return cards[i]:getId()
 		end
 	end
-	return nil
+	return -1
 end
 
 sgs.ai_can_damagehp.fankui = function(self,from,card,to)
@@ -2435,10 +2413,10 @@ sgs.ai_choicemade_filter.skillInvoke.ganglie = function(self,player,promptlist)
 	end
 end
 
-sgs.ai_skill_askforyiji.qingjian = function(self,card_ids)
+sgs.ai_skill_askforyiji.qingjian = function(self,card_ids,tos)
 	local move_skill = self.player:getTag("QingjianCurrentMoveSkill"):toString()
 	if move_skill=="rende" or move_skill=="nosrende" then return nil,-1 end
-	return sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
+	return sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
 end
 
 sgs.ai_skill_use["@@tuxi"] = function(self,prompt)
@@ -3021,8 +2999,7 @@ end
 
 sgs.ai_use_revises.rende = function(self,card,use)
 	if self.player:getLostHp()>1 and self:findFriendsByType(sgs.Friend_Draw)
-	and self.player:usedTimes("RendeCard")<1
-	then
+	and self.player:usedTimes("RendeCard")<1 then
 		if card:getTypeId()==1 
 		or card:getTypeId()==3 and self:getSameEquip(card)
 		or card:getTypeId()==2 and not (card:targetFixed() and card:isDamageCard())
@@ -3076,8 +3053,7 @@ jijiang_skill.name = "jijiang"
 table.insert(sgs.ai_skills,jijiang_skill)
 jijiang_skill.getTurnUseCard = function(self)
 	for _,p in sgs.list(self.room:getLieges("shu",self.player))do
-		if self:isFriend(p)
-		then
+		if self:isFriend(p) then
 			return sgs.Card_Parse("@JijiangCard=.")
 		end
 	end
@@ -3126,13 +3102,13 @@ sgs.ai_choicemade_filter.cardResponded["@jijiang-slash"] = function(self,player,
 end
 
 sgs.ai_skill_cardask["@jijiang-slash"] = function(self,data)
-	if not sgs.jijiangsource or not self:isFriend(sgs.jijiangsource) then return "." end
+	local from = data:toPlayer()
+	if not from or not self:isFriend(from) then return "." end
 	if self:needBear() then return "." end
 	local jijiangtargets = {}
 	for _,player in sgs.list(self.room:getAllPlayers())do
-		if player:hasFlag("JijiangTarget")
-		then
-			if self:isFriend(player) and not self:needToLoseHp(player,sgs.jijiangsource,dummyCard()) then return "." end
+		if player:hasFlag("JijiangTarget") then
+			if self:isFriend(player) and not self:needToLoseHp(player,from,dummyCard()) then return "." end
 			table.insert(jijiangtargets,player)
 		end
 	end
@@ -3142,7 +3118,7 @@ sgs.ai_skill_cardask["@jijiang-slash"] = function(self,data)
 	self:sort(jijiangtargets,"defenseSlash")
 	for _,slash in ipairs(self:getCards("Slash"))do
 		for _,target in ipairs(jijiangtargets)do
-			if not self:slashProhibit(slash,target,sgs.jijiangsource) and self:slashIsEffective(slash,target,sgs.jijiangsource)
+			if not self:slashProhibit(slash,target,from) and self:slashIsEffective(slash,target,from)
 			then return slash:toString() end
 		end
 	end
@@ -3151,8 +3127,8 @@ end
 
 function sgs.ai_cardsview_valuable.jijiang(self,class_name,player)
 	local current = self.room:getCurrent()
-	if current:getKingdom()=="shu" and self:getOverflow(current)>2 and not self:hasCrossbowEffect(current)
-	then
+	if current:getKingdom()=="shu" and self:getOverflow(current)>2
+	and not self:hasCrossbowEffect(current) then
 		self.player:setFlags("stack_overflow_jijiang")
 		local isfriend = self:isFriend(current,player)
 		self.player:setFlags("-stack_overflow_jijiang")

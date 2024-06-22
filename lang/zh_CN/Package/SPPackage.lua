@@ -312,7 +312,7 @@ return {
 
 	["sp_cards"] = "SP卡牌包",
 	["sp_moonspear"] = "银月枪",
-	[":sp_moonspear"] = "装备牌·武器<br /><b>攻击范围</b>：３<br /><b>武器技能</b>：你的回合外，当你使用或打出一张黑色牌时，你可以令攻击范围内的一名角色打出一张【闪】，否则你对其造成1点伤害。",
+	[":sp_moonspear"] = "装备/武器<br/><b>攻击范围</b>：３<br/><b>武器技能</b>：你的回合外，当你使用或打出一张黑色牌时，你可以令攻击范围内的一名角色打出一张【闪】，否则你对其造成1点伤害。",
 	["@sp_moonspear"] = "你可以选择令攻击范围内的一名角色打出一张【闪】",
 	["@moon-spear-jink"] = "【银月枪】：请打出一张【闪】，否则将受到伤害",
 
@@ -786,7 +786,7 @@ return {
 	[":tenyearzhennan"] = "当你成为锦囊牌的目标后，若此牌的目标数大于1，你可以对一名其他角色造成1点伤害。",
 	["@tenyearzhennan-invoke"] = "你可以对一名其他角色造成1点伤害",
 	
-	["second_tenyear_baosanniang"] = "鲍三娘-[十周年第二版]",
+	["second_tenyear_baosanniang"] = "鲍三娘[十周年第二版]",
 	["&second_tenyear_baosanniang"] = "鲍三娘",
 	["illustrator:second_tenyear_baosanniang"] = "DH",
 	["secondwuniang"] = "武娘",
@@ -1130,6 +1130,7 @@ return {
 	["zhenxing:3"] = "观看牌堆顶的三张牌",
 	
 	["mobile_zhanggong"] = "张恭[手杀]",
+	["&mobile_zhanggong"] = "张恭",
 	["#mobile_zhanggong"] = "西域长歌",
 	["illustrator:mobile_zhanggong"] = "B_LEE",
 	["mobilespqianxin"] = "遣信",
@@ -1582,6 +1583,7 @@ return {
 	["#BeizhanEffect"] = "%from 的“%arg”效果被触发，本回合不能对其他角色使用牌",
 	
 	["mobile_shenpei"] = "审配[手杀]",
+	["&mobile_shenpei"] = "审配",
 	["illustrator:mobile_shenpei"] = "YanBai",
 	["mobileshouye"] = "守邺",
 	[":mobileshouye"] = "每个回合限一次，当你成为其他角色使用牌的唯一目标后，你可以与其进行对策：若你对策成功，此牌对你无效，且此牌进入弃牌堆时，你获得之。",
@@ -2226,7 +2228,7 @@ return {
 	[":xuezhao"] = "出牌阶段限一次，你可弃置一张手牌并选择至多X名其他角色（X为你的体力值），这些角色依次选择一项：交给你一张牌，然后摸一张牌且你本回合可额外使用一张【杀】；或本回合不能响应你使用的牌。",
 	["@xuezhao-give"] = "你可以交给 %src 一张牌",
 	
-	["second_tenyear_dongcheng"] = "董承-[十周年第二版]",
+	["second_tenyear_dongcheng"] = "董承[十周年第二版]",
 	["&second_tenyear_dongcheng"] = "董承",
 	["#second_tenyear_dongcheng"] = "扬义誓诛",
 	["illustrator:second_tenyear_dongcheng"] = "游漫美绘",
@@ -2391,7 +2393,7 @@ return {
 	["tenyearzhixi"] = "止息",
 	[":tenyearzhixi"] = "锁定技，当你于出牌阶段内使用【杀】或非延时类锦囊牌时，弃置一张手牌。",
 	
-	["second_tenyear_sunluyu"] = "孙鲁育-[十周年第二版]",
+	["second_tenyear_sunluyu"] = "孙鲁育[十周年第二版]",
 	["&second_tenyear_sunluyu"] = "孙鲁育",
 	["illustrator:second_tenyear_sunluyu"] = "匠人绘",
 	["secondtenyearmeibu"] = "魅步",
@@ -2637,8 +2639,8 @@ return {
 	[":bazhan"] = "转换技，出牌阶段限一次，①你可以交给一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令其回复1点体力或复原武将牌。②你可以获得一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令你回复1点体力或复原武将牌。",
 	[":bazhan1"] = "转换技，出牌阶段限一次，<font color=\"#01A5AF\"><s>①你可以交给一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令其回复1点体力或复原武将牌。</s></font>②你可以获得一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令你回复1点体力或复原武将牌。",
 	[":bazhan2"] = "转换技，出牌阶段限一次，①你可以交给一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令其回复1点体力或复原武将牌。<font color=\"#01A5AF\"><s>②你可以获得一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令你回复1点体力或复原武将牌。</s></font>",
-	["bazhan:recover"] = "令%src回复体力",
-	["bazhan:reset"] = "令%src复原武将牌",
+	["bazhan_recover"] = "令%src回复体力",
+	["bazhan_reset"] = "令%src复原武将牌",
 	[":&bazhan+1_num"] = "转换技，出牌阶段限一次，你可以交给一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令其回复1点体力或复原武将牌。",
 	[":&bazhan+2_num"] = "转换技，出牌阶段限一次，你可以获得一名其他角色一张手牌，若此牌为【酒】或红桃牌，你可令你回复1点体力或复原武将牌。",
 	["jiaoying"] = "醮影",
@@ -2689,7 +2691,7 @@ return {
 	["tenyearyirang"] = "揖让",
 	[":tenyearyirang"] = "出牌阶段开始时，你可以将所有非基本牌交给一名体力上限大于你的其他角色，然后调整体力上限至与该角色相同，你回复X点体力（X为你以此法交给其的牌数）。",
 	
-	["second_tenyear_taoqian"] = "陶谦-[十周年第二版]",
+	["second_tenyear_taoqian"] = "陶谦[十周年第二版]",
 	["&second_tenyear_taoqian"] = "陶谦",
 	["illustrator:second_tenyear_taoqian"] = "福州明暗",
 	["secondtenyearyirang"] = "揖让",
@@ -2809,10 +2811,10 @@ return {
 	["@secondmouni-invoke"] = "你可对一名其他角色依次使用你手牌中所有的【杀】",
 	
 	["__meirenji"] = "美人计",
-	[":__meirenji"] = "锦囊牌<br /><b>时机</b>：出牌阶段<br /><b>目标</b>：一名有手牌的其他男性角色<br /><b>效果</b>：每名女性角色各获得其一张手牌并将一张手牌交给你，然后比较你与其的手牌数，手牌少的角色对手牌多的角色造成1点伤害。",
+	[":__meirenji"] = "锦囊<br/><b>时机</b>：出牌阶段<br/><b>目标</b>：一名有手牌的其他男性角色<br/><b>效果</b>：每名女性角色各获得其一张手牌并将一张手牌交给你，然后比较你与其的手牌数，手牌少的角色对手牌多的角色造成1点伤害。",
 	["@__meirenji-give"] = "请交给 %src 一张手牌",
 	["__xiaolicangdao"] = "笑里藏刀",
-	[":__xiaolicangdao"] = "锦囊牌<br /><b>时机</b>：出牌阶段<br /><b>目标</b>一名其他角色<br /><b>效果</b>：目标角色摸X张牌（X为其已损失的体力值且至多为5），然后你对其造成1点伤害。",
+	[":__xiaolicangdao"] = "锦囊<br/><b>时机</b>：出牌阶段<br/><b>目标</b>一名其他角色<br/><b>效果</b>：目标角色摸X张牌（X为其已损失的体力值且至多为5），然后你对其造成1点伤害。",
 	
 	["wangyun"] = "王允",--qun 4
 	["#wangyun"] = "忠魂不泯",

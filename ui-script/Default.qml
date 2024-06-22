@@ -36,7 +36,7 @@ Item {
 		x:2333
 		y:sceneHeight*0.4
 		fillMode:Image.PreserveAspectFit
-		source:"../image/fullskin/generals/full/"+hero+".png"
+		source:"../image/fullskin/generals/full/"+hero+".jpg"
 		opacity:0.6
 		scale:0.8
 		z:991
@@ -50,7 +50,7 @@ Item {
         z:991
         Image {
             fillMode:Image.PreserveAspectFit
-            source:"../image/fullskin/generals/full/"+hero+".png"
+            source:"../image/fullskin/generals/full/"+hero+".jpg"
             scale:1.7
         }
         Image {
@@ -69,17 +69,11 @@ Item {
             scale:1.7
         }
     }
-	
-    FontLoader {
-        id:bwk
-        source:"../font/wenq.ttf"
-    }
-	
     Text {
         id:text
         color:"white"
         text:skill
-        font.family:bwk.name
+        font.family: "隶书"
         style:Text.Outline
         font.pointSize:900
         opacity:0
@@ -87,7 +81,6 @@ Item {
         x:sceneWidth/2-66
         y:sceneHeight/2+45
     }
-	
     ParallelAnimation {
         id:step1
         running:false
@@ -109,14 +102,12 @@ Item {
 			step2.start()
         }
     }
-	
     SequentialAnimation {
         id:step2
         onCompleted:{
             container.visible = false
             container.animationCompleted()
         }
-		
         ParallelAnimation {
 			PropertyAnimation {
                 target:heroPicBg
@@ -139,11 +130,8 @@ Item {
                 duration:800
             }
         }
-		
         PauseAnimation { duration:2500 }
-		
     }
-
     Component.onCompleted:{
         step1.start()
     }
@@ -158,7 +146,6 @@ Item {
         color:"black"
         opacity:0
     }
-    
     Image {
         id:heroPic
         x:sceneWidth/2-width/2
@@ -169,12 +156,10 @@ Item {
         rotation:-10
         z:998
     }
-    
     FontLoader {
         id:bwk
         source:"../font/FZBWKSK.TTF"
     }
-    
     Text {
         id:text
         color:"white"
@@ -187,7 +172,6 @@ Item {
         x:sceneWidth/2
         y:sceneHeight/2+45
     }
-    
     ParallelAnimation {
         id:step1
         running:false
@@ -209,18 +193,15 @@ Item {
 			step2.start()
         }
     }
-	
     SequentialAnimation {
         id:step2
         onCompleted:{
             container.visible = false
             container.animationCompleted()
         }
-        
         PauseAnimation {
             duration:100
         }
-        
         ParallelAnimation {
             PropertyAnimation {
                 target:heroPic
@@ -256,11 +237,8 @@ Item {
                 }
             }
         }
-		
         PauseAnimation { duration:2400 }
-		
     }
-
     Component.onCompleted:{
         step1.start()
     }

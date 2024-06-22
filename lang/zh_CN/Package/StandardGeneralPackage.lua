@@ -63,8 +63,8 @@ return {
 
 	["#zhenji"] = "薄幸的美人",
 	["zhenji"] = "甄姬",
-	["illustrator:zhenji"] = "Kayak",
-	["designer:zhenji"] = "Kayak",
+	["illustrator:zhenji"] = "KayaK",
+	["designer:zhenji"] = "KayaK",
 	["luoshen"] = "洛神",
 	[":luoshen"] = "准备阶段，你可以进行判定：若结果为黑色，判定牌生效后你获得之，然后你可以再次发动“洛神”。",
 	["qingguo"] = "倾国",
@@ -110,8 +110,8 @@ return {
 
 	["#zhugeliang"] = "迟暮的丞相",
 	["zhugeliang"] = "诸葛亮",
-	["illustrator:zhugeliang"] = "Kayak",
-	["designer:zhugeliang"] = "Kayak",
+	["illustrator:zhugeliang"] = "KayaK",
+	["designer:zhugeliang"] = "KayaK",
 	["guanxing"] = "观星",
 	[":guanxing"] = "准备阶段，你可以观看牌堆顶的X张牌，然后以任意顺序置于牌堆顶或牌堆底（X为存活角色数且至多为5）。",
 	["kongcheng"] = "空城",
@@ -166,8 +166,8 @@ return {
 	-- 吴势力
 	["#sunquan"] = "年轻的贤君",
 	["sunquan"] = "孙权",
-	["illustrator:sunquan"] = "Kayak",
-	["designer:sunquan"] = "Kayak",
+	["illustrator:sunquan"] = "KayaK",
+	["designer:sunquan"] = "KayaK",
 	["zhiheng"] = "制衡",
         [":zhiheng"] = "出牌阶段限一次，你可以弃置任意数量的牌，然后摸等量的牌。",
 	["jiuyuan"] = "救援",
@@ -233,8 +233,8 @@ return {
 
 	["#sunshangxiang"] = "弓腰姬",
 	["sunshangxiang"] = "孙尚香",
-	["illustrator:sunshangxiang"] = "Kayak",
-	["designer:sunshangxiang"] = "Kayak",
+	["illustrator:sunshangxiang"] = "KayaK",
+	["designer:sunshangxiang"] = "KayaK",
 	["jieyin"] = "结姻",
         [":jieyin"] = "出牌阶段限一次，你可以弃置两张手牌并选择一名已受伤的男性角色：若如此做，你和该角色各回复1点体力。",
 	["xiaoji"] = "枭姬",

@@ -302,39 +302,35 @@ sgs.ai_skill_cardask["@olguidao-card"]=function(self,data)
 		if c:getSuit()==0 and c:getNumber()>1 and c:getNumber()<10
 		then table.insert(cards,c) end
 	end
-	if #cards>0
-	then
+	if #cards>0 then
 		local id = self:getRetrialCardId(cards,judge,nil,true)
-		if id~=-1
-		then
+		if id>-1 then
 			if self:needRetrial(judge)
 			or judge.card:isKindOf("Jink") and self:getCardsNum("Jink")<1
 			or judge.card:getSuit()==0 and self:getSuitNum("spade",true)<1
 			or self:getUseValue(judge.card)>self:getUseValue(sgs.Sanguosha:getCard(id))
-			or #self.enemies>0 and judge.who:objectName()==self.player:objectName() and self.player:hasSkill("olleiji")
+			or #self.enemies>0 and judge.who==self.player and self.player:hasSkill("olleiji")
 			then return id end
 		end
 	end
 	cards = {}
 	for _,c in sgs.list(all_cards)do
-		if c:isBlack()
-		then
+		if c:isBlack() then
 			table.insert(cards,c)
 		end
 	end
-	if #cards>0
-	then
+	if #cards>0 then
 		local id = self:getRetrialCardId(cards,judge,nil,true)
-		if id~=-1
-		then
+		if id>-1 then
 			if self:needRetrial(judge)
 			or judge.card:isKindOf("Jink") and self:getCardsNum("Jink")<1
 			or judge.card:getSuit()==0 and self:getSuitNum("spade",true)<1
 			or self:getUseValue(judge.card)>self:getUseValue(sgs.Sanguosha:getCard(id))
-			or #self.enemies>0 and judge.who:objectName()==self.player:objectName() and self.player:hasSkill("olleiji")
+			or #self.enemies>0 and judge.who==self.player and self.player:hasSkill("olleiji")
 			then return id end
 		end
 	end
+	return "."
 end
 
 function sgs.ai_cardneed.olguidao(to,card,self)
@@ -516,12 +512,11 @@ olguhuo_skill.getTurnUseCard = function(self)
 	end
 	if math.random(1,5)<=3*ratio
 	then
-		for c,pn in ipairs(patterns)do
+		for c,pn in ipairs(patterns())do
 			c = dummyCard(pn)
 			if c and (c:getTypeId()==1 or c:isNDTrick())
 			and self:getRestCardsNum(c:getClassName())>0
-			and c:isDamageCard()
-			then
+			and c:isDamageCard() then
 				c:setSkillName("olguhuo") 
 				c:addSubcard(cards[1])
 				if c:isAvailable(self.player)
@@ -538,7 +533,7 @@ olguhuo_skill.getTurnUseCard = function(self)
 				end
 			end
 		end
-		for c,pn in ipairs(patterns)do
+		for c,pn in ipairs(patterns())do
 			c = dummyCard(pn)
 			if c and (c:getTypeId()==1 or c:isNDTrick())
 			and self:getRestCardsNum(c:getClassName())>0
@@ -671,7 +666,7 @@ sgs.ai_skill_invoke.olshebian = function(self,data)
 	local from,card,to = self:moveField(nil,"e")
 	if from and card and to then
 		sgs.ai_skill_playerchosen.olshebian_from = from
-		sgs.ai_skill_cardchosen.olshebian = card
+		sgs.ai_skill_cardchosen.olshebian = card:getId()
 		sgs.ai_skill_playerchosen.olshebian_to = to
 		return true
 	end
@@ -832,7 +827,7 @@ sgs.ai_skill_invoke.olxueyi = function(self,data)
 	return false
 end
 
---血裔[二版]
+--血裔-第二版
 sgs.ai_skill_invoke.secondolxueyi = function(self,data)
 	if not self:canDraw() then return false end
 	if self.player:getHandcardNum()>=4 then return false end
@@ -971,7 +966,7 @@ sgs.ai_skill_invoke.olhanzhan = function(self,data)
 	return false
 end
 
--[二版]酣战
+--第二版酣战
 sgs.ai_skill_invoke.secondolhanzhan = function(self,data)
 	return sgs.ai_skill_invoke.olhanzhan(self,data)
 end
@@ -1643,7 +1638,7 @@ end
 sgs.ai_skill_cardchosen.olqiaobian = function(self,who,flags,method)
 	for _,c in sgs.list(who:getCards(flags))do
 		if self.olqiaobian_ej and c:getEffectiveId()==self.olqiaobian_ej:getEffectiveId()
-		then return c end
+		then return c:getId() end
 	end
 end
 

@@ -305,7 +305,7 @@ sgs.ai_skill_choice.mobilezhizuici = function(self,choices,data)
 	return self:throwEquipArea(choices)
 end
 
--[二版]辅弼
+--第二版辅弼
 sgs.ai_skill_playerchosen.secondmobilezhifubi = function(self,targets)
 	return sgs.ai_skill_playerchosen.mobilezhifubi(self,targets)
 end
@@ -354,7 +354,7 @@ sgs.ai_skill_choice.secondmobilezhifubi = function(self,choices,data)
 	end
 end
 
--[二版]罪辞
+--第二版罪辞
 local secondmobilezhizuici_skill = {}
 secondmobilezhizuici_skill.name = "secondmobilezhizuici"
 table.insert(sgs.ai_skills,secondmobilezhizuici_skill)
@@ -557,11 +557,10 @@ mobilezhimiewu.getTurnUseCard = function(self)
     local cards = self:addHandPile("he")
     cards = self:sortByKeepValue(cards,nil,"l") -- 按保留值排序
 	if #cards<1 then return end
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isAvailable(self.player)
-       	and card:isDamageCard()
-		then
+       	and card:isDamageCard() then
 			if self:getCardsNum(card:getClassName())>1 and #cards>1 then continue end
             card:setSkillName("mobilezhimiewu")
             card:addSubcard(cards[1])
@@ -573,16 +572,14 @@ mobilezhimiewu.getTurnUseCard = function(self)
 			end
 		end
 	end
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
-        if card and card:isAvailable(self.player)
-		then
+        if card and card:isAvailable(self.player) then
 			if self:getCardsNum(card:getClassName())>1 and #cards>1 then continue end
             card:setSkillName("mobilezhimiewu")
             card:addSubcard(cards[1])
          	local dummy = self:aiUseCard(card)
-			if dummy.card
-			then
+			if dummy.card then
 				self.Miewudummy = dummy
 	           	if card:canRecast() and dummy.to:length()<1 then continue end
 				return sgs.Card_Parse("@MobileZhiMiewuCard="..cards[1]:getEffectiveId()..":"..name)

@@ -856,7 +856,7 @@ addAiSkills("taoluan").getTurnUseCard = function(self)
 	if #cards<2 then return end
    	self:sort(self.enemies,"hp")
    	self:sort(self.friends_noself,"card",true)
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isAvailable(self.player)
 		and self.player:getMark("taoluan_"..name)<1
@@ -878,7 +878,7 @@ addAiSkills("taoluan").getTurnUseCard = function(self)
 			end
 		end
 	end
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isAvailable(self.player)
 		and self.player:getMark("taoluan_"..name)<1
@@ -945,7 +945,7 @@ sgs.ai_skill_cardask["@taoluan-give"] = function(self,data,pattern,prompt)
 	return "."
 end
 
--[新服]滔乱
+--十周年滔乱
 addAiSkills("tenyeartaoluan").getTurnUseCard = function(self)
     local cards = self:addHandPile("he")
     self:sortByKeepValue(cards) -- 按保留值排序
@@ -957,7 +957,7 @@ addAiSkills("tenyeartaoluan").getTurnUseCard = function(self)
 	if cid==nil then return end
    	self:sort(self.enemies,"hp")
    	self:sort(self.friends_noself,"card",true)
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isAvailable(self.player)
 		and self.player:getMark("tenyeartaoluan_"..name)<1
@@ -979,7 +979,7 @@ addAiSkills("tenyeartaoluan").getTurnUseCard = function(self)
 			end
 		end
 	end
-    for _,name in sgs.list(patterns)do
+    for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isAvailable(self.player)
 		and self.player:getMark("tenyeartaoluan_"..name)<1

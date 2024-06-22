@@ -698,7 +698,7 @@ addAiSkills("zhenshan").getTurnUseCard = function(self)
 	end
 	if not can
 	then return end
-   	for _,name in sgs.list(patterns)do
+   	for _,name in sgs.list(patterns())do
    		local poi = dummyCard(name)
 		if not poi then continue end
 	   	if poi:isAvailable(self.player)
@@ -1122,7 +1122,7 @@ huomo_skill.getTurnUseCard = function(self)
     for _,h in sgs.list(handcards)do
         if h:isBlack() and h:getTypeId()~=1
 		then
-			for dc,pn in sgs.list(patterns)do
+			for dc,pn in sgs.list(patterns())do
 				dc = PatternsCard(pn)
 				if dc and dc:isKindOf("BasicCard")
 				and self:getCardsNum(dc:getClassName())<1

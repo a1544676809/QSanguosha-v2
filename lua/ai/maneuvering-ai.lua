@@ -102,13 +102,11 @@ function sgs.ai_armor_value.vine(player,self)
 end
 
 function SmartAI:useCardAnaleptic(card,use)
-	if card:subcardsLength()+self:getOverflow()>1
-	and not(self.player:hasEquip(card) or self:isWeak() or self:hasLoseHandcardEffective())
-	then use.card = card
-	elseif sgs.Sanguosha:getCurrentCardUseReason()==sgs.CardUseStruct_CARD_USE_REASON_PLAY
-	then
+	if card:subcardsLength()+self:getOverflow()>1 and not(self.player:hasEquip(card) or self:isWeak() or self:hasLoseHandcardEffective())
+	or card:getEffectiveId()>=0 and not self.player:hasCard(card) then use.card = card
+	elseif sgs.Sanguosha:getCurrentCardUseReason()==sgs.CardUseStruct_CARD_USE_REASON_PLAY then
 		if sgs.turncount<=1 and self.role=="renegade" and sgs.isLordHealthy() and self:getOverflow()<2
-		or self.player:hasSkill("canshi") and self.player:hasFlag("canshi") and self.player:getHandcardNum()<3
+		or self.player:hasFlag("canshi") and self.player:getHandcardNum()<3
 		then return end
 		local n,cs = 0,{}
 		for _,c in ipairs(self:sortByDynamicUsePriority(self:getCards("Slash")))do
@@ -117,8 +115,7 @@ function SmartAI:useCardAnaleptic(card,use)
 			local can = c:isAvailable(self.player)
 			self.player:addHistory("Slash",-n)
 			can = can and self:aiUseCard(c)
-			if can and can.card
-			then
+			if can and can.card then
 				table.insert(cs,can)
 				n = n+1
 			end
@@ -133,26 +130,25 @@ function SmartAI:useCardAnaleptic(card,use)
 				or to:hasSkill("mobilejxtpjinjiu")
 				or to:hasSkill("anxian") and to:getHandcardNum()>0 and self:getOverflow()<0
 				then return end
-				if to:hasArmorEffect("silver_lion") and d.card:hasFlag("Qinggang") then
+				if d.card:hasFlag("Qinggang") and to:hasArmorEffect("silver_lion") then
 				else
 					local da = self:ajustDamage(self.player,to,2,d.card)
 					if da==0 or da==1 then return end
 				end
 				n = getKnownCard(to,self.player,"Jink",true,"he")
-				if self.player:hasSkill("roulin") and to:isFemale()
+				if to:isFemale() and self.player:hasSkill("roulin")
 				or self.player:isFemale() and to:hasSkill("roulin")
 				or self.player:hasSkill("wushuang")
 				then if n>1 then return end end
-				if self.player:hasSkill("kofliegong") and n>=self.player:getHp()
-				or self.player:hasSkill("liegong") and (n>=self.player:getHp() or n<=self.player:getAttackRange())
+				if n>=self.player:getHp() and self.player:hasSkill("kofliegong")
+				or (n>=self.player:getHp() or n<=self.player:getAttackRange()) and self.player:hasSkill("liegong")
 				then use.card = card return end
 				if n>0 and sgs.card_lack[to:objectName()]["Jink"]~=1 and self:getOverflow()<2
 				then return end
 			end
 		end
 		use.card = card
-	elseif #self.toUse>0
-	then
+	elseif #self.toUse>1 then
 		for _,c in ipairs(self.toUse)do
 			if c:isKindOf("Slash")
 			or c:toString():match("slash")

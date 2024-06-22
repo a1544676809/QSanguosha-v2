@@ -749,8 +749,8 @@ sgs.ai_skill_invoke.tenyearyiji = function(self)
 	return sgs.ai_skill_invoke.nosyiji(self)
 end
 
-sgs.ai_skill_askforyiji.tenyearyiji = function(self,card_ids)
-	return sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
+sgs.ai_skill_askforyiji.tenyearyiji = function(self,card_ids,tos)
+	return sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
 end
 
 sgs.ai_need_damaged.tenyearyiji = function (self,attacker,player)
@@ -1237,7 +1237,7 @@ sgs.ai_skill_cardask["@tenyearjiewei"] = function(self,data)
 	local from,card,to = self:moveField(nil,"ej")
 	if from and card and to then
 		sgs.ai_skill_playerchosen.tenyearjiewei_from = from
-		sgs.ai_skill_cardchosen.tenyearjiewei = card
+		sgs.ai_skill_cardchosen.tenyearjiewei = card:getId()
 		sgs.ai_skill_playerchosen.tenyearjiewei_to = to
 		return "$"..id
 	end
@@ -1472,14 +1472,14 @@ sgs.ai_skill_cardchosen.tenyearzhenjun = function(self,who,flags)
 		self:sortByKeepValue(cards)
 		for _,c in ipairs(cards)do
 			if not c:isKindOf("EquipCard") and not c:isKindOf("Peach") and not c:isKindOf("ExNihilo") then
-				return c
+				return c:getId()
 			end
 		end
-		return cards[1]
+		return cards[1]:getId()
 	else
 		if who:getCards(flags):length()==1 then return who:getCards(flags):first() end
 		local id = self:askForCardChosen(who,flags,"dismantlement")
-		return sgs.Sanguosha:getCard(id)
+		return id
 	end
 end
 
@@ -1562,7 +1562,7 @@ sgs.ai_cardsview_valuable.tenyearchunlao = function(self,class_name,player)
 	end
 end
 
--[二版]疠火
+--第二版疠火
 function sgs.ai_cardneed.secondtenyearlihuo(to,card,self)
 	return sgs.ai_cardneed.lihuo(to,card,self)
 end
@@ -1609,7 +1609,7 @@ secondtenyearlihuo_skill.getTurnUseCard = function(self)
 	return sgs.Card_Parse(("fire_slash:secondtenyearlihuo[%s:%s]=%d"):format(suit,number,card_id))
 end
 
--[二版]醇醪
+--第二版醇醪
 sgs.ai_cardneed.secondtenyearchunlao = function(to,card)
 	return sgs.ai_cardneed.chunlao(to,card)
 end
@@ -1922,23 +1922,29 @@ end
 
 --胆守
 sgs.ai_skill_invoke.tenyeardanshou = function(self,data)
-	local name = data:toString():split(":")[2]
-	if not name then return false end
-	local target = self.room:findPlayerByObjectName(name)
+	local name = data:toString():split(":")
+	if #name<2 then return false end
+	if name[1]=="tenyeardanshou_invoke" then
+		local target = self.room:getCurrent()
+		return self:isFriend(target) or target:getHandcardNum()>self.player:getHandcardNum()
+	end
+	local target = self.room:findPlayerByObjectName(name[2])
 	if not target or target:isDead() then return false end
-	return (self:isFriend(target) and self:needToLoseHp(target,self.player)) or (not self:isFriend(target) and self:canAttack(target))
+	return self:isFriend(target) and self:needToLoseHp(target,self.player)
+	or not self:isFriend(target) and self:canAttack(target)
 end
 
-sgs.ai_skill_discard.tenyeardanshou = function(self,n,x)
+sgs.ai_skill_discard.tenyeardanshou = function(self,x,n)
 	local cards = {}
     local handcards = sgs.QList2Table(self.player:getCards("he"))
     self:sortByKeepValue(handcards) -- 按保留值排序
-   	local target = self.room:getCurrent()
    	for _,h in sgs.list(handcards)do
-		if #cards>=x then break end
+		if #cards>=n then break end
 		table.insert(cards,h:getEffectiveId())
 	end
-	return self:isEnemy(target) and self:isWeak(target) and cards or {}
+	if #cards<n then return {} end
+   	local target = self.room:getCurrent()
+	return self:isEnemy(target) and (self:isWeak(target) or #cards<2) and cards or {}
 end
 
 --谮毁
@@ -2552,11 +2558,7 @@ end
 
 --傲才
 sgs.ai_guhuo_card.tenyearaocai = function(self,toname,class_name)
-    local d = dummyCard(toname)
-	if d and d:isKindOf("BasicCard")
-	then
-       	return "@TenyearAocaiCard=.:"..toname
-    end
+    return "@TenyearAocaiCard=.:"..toname
 end
 
 sgs.ai_skill_invoke.tenyearaocai = function(self,data)
@@ -2567,8 +2569,7 @@ sgs.ai_skill_use["@@tenyearaocai"] = function(self,prompt)
     local c = self.player:getMark("tenyearaocaiId")
 	c = sgs.Sanguosha:getCard(c)
     local dummy = self:aiUseCard(c)
-   	if dummy.card and dummy.to
-   	then
+   	if dummy.card then
       	local tos = {}
        	for _,p in sgs.list(dummy.to)do
        		table.insert(tos,p:objectName())
@@ -2581,7 +2582,7 @@ sgs.ai_skill_askforag.tenyearaocai = function(self,card_ids)
 	local pattern = sgs.Sanguosha:getCurrentCardUsePattern()
 	if pattern~="" then return card_ids[1] end
     for _,id in sgs.list(card_ids)do
-		local c = sgs.Sanguosha:getCard(c)
+		local c = sgs.Sanguosha:getCard(id)
 		if self:aiUseCard(c).card
 		then return id end
 	end
@@ -2917,19 +2918,17 @@ sgs.ai_use_priority.TenyearyongjinCard = 50
 
 sgs.ai_skill_playerchosen.tenyearyongjin_from = function(self,targets)
 	local from,card,to = self:moveField(nil,"e")
-		if from then return from
-	end
+	if from then return from end
 end
 
 sgs.ai_skill_cardchosen.tenyearyongjin = function(self,who,flags)
 	local from,card,to = self:moveField(nil,"e")
-	if card then return card end
+	if card then return card:getId() end
 end
 
 sgs.ai_skill_playerchosen.tenyearyongjin_to = function(self,targets)
 	local from,card,to = self:moveField(nil,"e")
-		if to then return to
-	end
+	if to then return to end
 end
 
 --恩怨
@@ -3421,7 +3420,7 @@ sgs.ai_skill_cardask["@tenyearlongyin"] = function(self,data)
 	return sgs.ai_skill_cardask["@longyin"](self,data)
 end
 
--[二版]镇军
+--第二版镇军
 sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 	local destlist = sgs.QList2Table(players) -- 将列表转换为表
 	self:sort(destlist,"card",true)
@@ -3443,7 +3442,7 @@ sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 end
 
 
--[二版]精策
+--第二版精策
 sgs.ai_skill_invoke.secondtenyearjingce = function(self,data)
 	return true
 end
@@ -3457,7 +3456,7 @@ sgs.ai_skill_choice.secondtenyearjingce = function(self,choices)
 	then return "play" end
 end
 
--[二版]将驰
+--第二版将驰
 sgs.ai_skill_invoke.secondtenyearjiangchi = function(self,data)
 	return true
 end
@@ -3972,7 +3971,7 @@ sgs.ai_skill_playerchosen.tenyearjianyan = function(self,players)
 			return self.player
 		end
 	end
-	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,{cid})
+	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,{cid},players)
     for _,target in sgs.list(destlist)do
 		if to and target:objectName()==to:objectName()
 		then return target end
@@ -4404,7 +4403,7 @@ end
 
 sgs.ai_skill_invoke.tenyearzhiyu = function(self,data)
     local damage = data:toDamage()
-	return not damage.from or not self:isFriend(damage.from)
+	return not(damage.from and self:isFriend(damage.from))
 end
 
 sgs.ai_can_damagehp.tenyearzhiyu = function(self,from,card,to)

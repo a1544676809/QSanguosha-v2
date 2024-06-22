@@ -26,7 +26,7 @@ sgs.ai_event_callback[sgs.Dying].fuck_renegade=function(self,player,data)
 	local dying = data:toDying()
 	if dying.who~=player or not AIChat(player) or math.random()>0.5
 	or player:aliveCount()-#self.enemies<2 then return end
-	local chat ={
+	local chat = {
 		"999...999...",
 		"来捞一下啊....",
 	}
@@ -714,7 +714,7 @@ sgs.ai_chat.collateral_female={
 sgs.ai_chat.collateral={
 	"你的刀，就是我的刀",
 	"你的剑，就是我的剑！",
-	"替我——————杀了他",
+	"替我————杀了他",
 	"借汝之刀一用！"
 }
 

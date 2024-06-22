@@ -337,9 +337,9 @@ sgs.ai_skill_choice.caishi=function(self,choices,data)
 	return self.caishi_choice
 end
 
--[新服]忠鉴
+--十周年忠鉴
 
--[新服]才识
+--十周年才识
 
 --OL忠鉴
 local olzhongjian_skill = {}

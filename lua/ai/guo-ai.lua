@@ -1,37 +1,36 @@
 --推弑
 sgs.ai_skill_playerchosen.jintuishi = function(self,targets)
-	local player = self.player:getTag("jintuishi_from"):toPlayer()
-	if self:isFriend(player) then return nil end
+	local from = self.player:getTag("jintuishi_from"):toPlayer()
+	if self:isFriend(from) then return nil end
 	targets = self:sort(targets)
 	local slash = dummyCard()
 	
 	for _,p in sgs.list(targets)do
-		if self:isEnemy(player,p) and self:slashIsEffective(slash,p,player) and self:needLeiji(p,player) then
+		if self:isEnemy(from,p) and self:slashIsEffective(slash,p,from) and self:needLeiji(p,from) then
 			return p
 		end
 	end
 	for _,p in sgs.list(targets)do
-		if self:isFriend(player,p) and self:slashIsEffective(slash,p,player) then
+		if self:isFriend(from,p) and self:slashIsEffective(slash,p,from) then
 			return p
 		end
 	end
 	for _,p in sgs.list(targets)do
-		if self:isFriend(player,p) then
+		if self:isFriend(from,p) then
 			return p
 		end
 	end
 	
 	for _,p in sgs.list(targets)do
-		if not self:isFriend(player,p) and not self:isEnemy(player,p) then
+		if not self:isFriend(p) then
 			return p
 		end
 	end
 	
-	if getCardsNum("Slash",player,self.player)==0 then
+	if getCardsNum("Slash",from,self.player)==0 then
 		targets = sgs.reverse(targets)
 		return targets[1]
 	end
-	return nil
 end
 
 sgs.ai_skill_cardask["@jintuishi_slash"] = function(self,data,pattern,target)

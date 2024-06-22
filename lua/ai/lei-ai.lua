@@ -39,11 +39,18 @@ sgs.ai_playerchosen_intention.zuilun = function(self,from,to)
 	sgs.updateIntention(from,to,10)
 end
 
-sgs.ai_target_revises.fuyin = function(to,card)
-    if card:isKindOf("Slash")
-	or card:isKindOf("Duel")
-	then
+sgs.ai_target_revises.fuyin = function(to,card,self)
+    if self:getOverflow()>1 or to:getHandcardNum()>=self.player:getHandcardNum() then
+		return
+	end
+    if card:isKindOf("Slash") then
 		if to:getMark("fuyin-Clear")<1
+		and self:getCardsNum("Duel")<1
+		then return true end
+	end
+    if card:isKindOf("Duel") then
+		if to:getMark("fuyin-Clear")<1
+		and self:getCardsNum("Slash,Duel")<2
 		then return true end
 	end
 end
@@ -478,56 +485,43 @@ sgs.ai_skill_use["@@mobilehongju"] = function(self,prompt)
 end
 
 --伪帝
-sgs.ai_skill_askforyiji.leiweidi = function(self,card_ids)
+sgs.ai_skill_askforyiji.leiweidi = function(self,card_ids,targets)
 	local friends = {}
-	for _,friend in sgs.list(self.friends_noself)do
-		if hasManjuanEffect(friend)
-		or self:isLihunTarget(friend)
-		or friend:getKingdom()~="qun"
-		or friend:getMark("leiweidi_to-Clear")>0
-		then continue end
-		table.insert(friends,friend)
+	for _,p in sgs.list(targets)do
+		if hasManjuanEffect(p) or self:isLihunTarget(p)
+		or p:getKingdom()~="qun" or not self:isFriend(p) then continue end
+		table.insert(friends,p)
 	end
-	if #friends<1
-	then
-		for _,friend in sgs.list(self.room:getOtherPlayers(self.player))do
-			if hasManjuanEffect(friend)
-			or self:isLihunTarget(friend)
-			or friend:getKingdom()~="qun"
-			or friend:getMark("leiweidi_to-Clear")>0
-			or self:isEnemy(friend)
-			or not self:isWeak()
-			then continue end
-			table.insert(friends,friend)
+	if #friends<1 then
+		for _,p in sgs.list(targets)do
+			if hasManjuanEffect(p) or self:isLihunTarget(p)
+			or p:getKingdom()~="qun" or self:isEnemy(p) then continue end
+			table.insert(friends,p)
 		end
 	end
-	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
-	if id and to and table.contains(friends,to)
-	then
+	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids,targets)
+	if id and to and targets:contains(to) then
 		to:addMark("leiweidi_to-Clear")
 		return to,id
-	end
-	local card,friend = self:getCardNeedPlayer(allcards)
-	if card and friend and table.contains(friends,friend)
-	then
-		friend:addMark("leiweidi_to-Clear")
-		return friend,card:getId()
 	end
 	local keep,toGive,allcards = nil,{},{}
 	for _,id in sgs.list(card_ids)do
 		local card = sgs.Sanguosha:getCard(id)
-		if not keep
-		and (isCard("Jink",card,self.player) or isCard("Analeptic",card,self.player))
+		if not keep and isCard("Jink,Analeptic",card,self.player)
 		then keep = true
 		else
 			table.insert(toGive,card)
 		end
 		table.insert(allcards,card)
 	end
+	local card,friend = self:getCardNeedPlayer(allcards)
+	if card and friend and targets:contains(friend) then
+		friend:addMark("leiweidi_to-Clear")
+		return friend,card:getId()
+	end
 	allcards = #toGive>0 and toGive or allcards
 	self:sortByKeepValue(allcards,true)
-	if #friends>0
-	then
+	if #friends>0 then
 		local id = allcards[1]:getId()
 		self:sort(friends,"handcard")
 		for _,ap in sgs.list(friends)do
@@ -544,9 +538,8 @@ sgs.ai_skill_askforyiji.leiweidi = function(self,card_ids)
 end
 
 --从谏
-sgs.ai_skill_askforyiji.congjian = function(self,card_ids)
+sgs.ai_skill_askforyiji.congjian = function(self,card_ids,tos)
 	local equips,ces,cs = {},{},{}
-	local carduse = sgs.UsedData
 	for _,id in sgs.list(card_ids)do
 		local equip = sgs.Sanguosha:getCard(id)
 		table.insert(cs,equip)
@@ -556,30 +549,16 @@ sgs.ai_skill_askforyiji.congjian = function(self,card_ids)
 		table.insert(ces,equip)
 		table.insert(equips,id)
 	end
-	if carduse
-	then
-		carduse.to:removeOne(self.player)
-		local c,to = self:getCardNeedPlayer(ces,nil,carduse.to)
-		if c and to then return to,c:getEffectiveId() end
-		local c,to = self:getCardNeedPlayer(cs,nil,carduse.to)
-		if c and to then return to,c:getEffectiveId() end
-		if #equips>0
-		then
-			local to,id = sgs.ai_skill_askforyiji.nosyiji(self,equips)
-			if to and id>0 and carduse.to:contains(to) then return to,id end
-		end
-		local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
-		if to and id>0 and carduse.to:contains(to) then return to,id end
+	local c,to = self:getCardNeedPlayer(ces,nil,tos)
+	if c and to and to~=self.player then return to,c:getEffectiveId() end
+	local c,to = self:getCardNeedPlayer(cs,nil,tos)
+	if c and to and to~=self.player then return to,c:getEffectiveId() end
+	if #equips>0 then
+		local to,id = sgs.ai_skill_askforyiji.nosyiji(self,equips,tos)
+		if to and id>0 and to~=self.player then return to,id end
 	end
-	if #equips>0
-	then
-		local to,id = sgs.ai_skill_askforyiji.nosyiji(self,equips)
-		if to and to:objectName()~=self.player:objectName() and id>0
-		then return to,id end
-	end
-	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
-	if to and to:objectName()~=self.player:objectName() and id>0
-	then return to,id end
+	local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
+	if to and id>0 and to~=self.player then return to,id end
 	return nil,-1
 end
 
@@ -604,15 +583,15 @@ sgs.ai_skill_use_func.XiongluanCard = function(card,use,self)
 	if #slashes<1 then return end
 	self:sort(self.enemies,"hp")
 	for _,enemy in sgs.list(self.enemies)do
+		if enemy:getHp()<2 or #self.enemies<2
+		then continue end
 		local n = 0
 		for _,slash in sgs.list(slashes)do
 			local d = self:aiUseCard(slash)
 			if d.card and d.to:contains(enemy)
-			and not(self:hasEightDiagramEffect(enemy))
-			then
+			and not(self:hasEightDiagramEffect(enemy)) then
 				n = n+1
-				if n>=enemy:getHp()
-				then
+				if n>=enemy:getHp() then
 					use.card = card
 					use.to:append(enemy)
 					return

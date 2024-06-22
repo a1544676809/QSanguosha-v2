@@ -226,7 +226,7 @@ public:
     {
         if (triggerEvent == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
-            if ((effect.card->isKindOf("Slash") && !effect.card->isKindOf("NatureSlash"))
+            if ((effect.card->isKindOf("Slash") && effect.card->objectName() == "slash")
 				|| effect.card->isKindOf("SavageAssault") || effect.card->isKindOf("ArcheryAttack")
 				|| effect.card->isKindOf("Chuqibuyi")) {
                 room->setEmotion(player, "armor/vine");
@@ -256,7 +256,6 @@ public:
                 data = QVariant::fromValue(damage);
             }
         }
-
         return false;
     }
 };

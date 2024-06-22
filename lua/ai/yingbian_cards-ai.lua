@@ -237,7 +237,7 @@ addAiSkills("wuxinghelingshan").getTurnUseCard = function(self)
 	local cards = self:addHandPile()
 	cards = self:sortByKeepValue(cards)
 	for _,c in sgs.list(cards)do
-		for _,name in sgs.list(patterns)do
+		for _,name in sgs.list(patterns())do
 			local ns = dummyCard(name)
 			if ns and c:objectName()~=name
 			and ns:isKindOf("NatureSlash")

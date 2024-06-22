@@ -21,7 +21,12 @@ sgs.ai_skill_invoke.luoying = function(self)
 end
 
 sgs.ai_skill_askforag.luoying = function(self,card_ids)
-	if self:needKongcheng(self.player,true) then return card_ids[1] else return -1 end
+	for _,id in sgs.list(card_ids)do
+		if #self:poisonCards({id})<1 then
+			return id
+		end
+	end
+	return -1
 end
 
 sgs.ai_skill_use["@@jujian"] = function(self,prompt,method)
@@ -405,10 +410,10 @@ sgs.ai_skill_cardchosen.xuanfeng = function(self,who,flags)
 	local handcards = sgs.QList2Table(who:getHandcards())
 	if #handcards<3 or handcards[1]:hasFlag("visible") then table.insert(cards,handcards[1]) end
 
-	for i=1,#cards,1 do
-			return cards[i]
+	for i=1,#cards do
+		return cards[i]:getId()
 	end
-	return nil
+	return -1
 end
 sgs.ai_choicemade_filter.cardChosen.xuanfeng = sgs.ai_choicemade_filter.cardChosen.dismantlement
 

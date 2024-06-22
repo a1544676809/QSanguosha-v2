@@ -32,6 +32,11 @@ config = {
 		qunskill = "#8A807A",
 		jinskill = "#CC33CC",
 		godskill = "#96943D",
+		
+		turntwoskill = "#008000",
+		lunstartskill = "#008000",
+		zongzuskill = "#8B4513",
+		lunendskill = "#008000",
 	},
 
 	package_names = {
@@ -72,6 +77,7 @@ config = {
 		"MobileMouShi",
 		"MobileMouYu",
 		"MobileMouNeng",
+		"MobileMouTong",
 		"God",
 		"HulaoPass",
 		"YJCM",
@@ -88,9 +94,10 @@ config = {
 		"OLJXTP",
 		"MobileJXTP",
 		"SP",
-		"OLXhcc",
+		"OLCcxh",
 		"OLQifu",
 		"OLSp",
+		"OLMou",
 		"mobile",
 		"mobileSp",
 		"mobileStar",

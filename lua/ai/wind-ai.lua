@@ -1,37 +1,23 @@
 sgs.ai_skill_use["@@shensu1"]=function(self,prompt)
 	self:sort(self.enemies,"defense")
 	if self.player:containsTrick("lightning") and self.player:getCards("j"):length()==1
-	  and self:hasWizard(self.friends) and not self:hasWizard(self.enemies,true) then
-		return "."
-	end
+	and self:hasWizard(self.friends) and not self:hasWizard(self.enemies,true)
+	then return "." end
 
 	if self:needBear() then return "." end
 
 	local selfSub = self.player:getHp()-self.player:getHandcardNum()
 	local selfDef = sgs.getDefense(self.player)
 
-	for _,enemy in ipairs(self.enemies)do
-		local def = sgs.getDefenseSlash(enemy,self)
-		local slash = dummyCard()
-		local eff = self:isGoodTarget(enemy,self.enemies,slash)
-
-		if not self.player:canSlash(enemy,slash,false) then
-		elseif self:slashProhibit(nil,enemy) then
-		elseif def<6 and eff then return "@ShensuCard=.->"..enemy:objectName()
-
-		elseif selfSub>=2 then return "."
-		elseif selfDef<6 then return "." end
-	end
-
-	for _,enemy in ipairs(self.enemies)do
-		local def=sgs.getDefense(enemy)
-		local slash = dummyCard()
-		local eff = self:isGoodTarget(enemy,self.enemies,slash)
-
-		if not self.player:canSlash(enemy,slash,false) then
-		elseif self:slashProhibit(nil,enemy) then
-		elseif eff and def<8 then return "@ShensuCard=.->"..enemy:objectName()
-		else return "." end
+	local slash = dummyCard()
+	slash:setSkillName("shensu")
+	local dummy = self:aiUseCard(slash)
+	if dummy.card then
+		local tos = {}
+		for _,p in sgs.list(dummy.to)do
+			table.insert(tos,p:objectName())
+		end
+		return "@ShensuCard=.->"..table.concat(tos,"+")
 	end
 	return "."
 end
@@ -41,9 +27,6 @@ sgs.ai_get_cardType = function(card)
 end
 
 sgs.ai_skill_use["@@shensu2"] = function(self,prompt,method)
-	self:sort(self.enemies,"defenseSlash")
-	local selfSub = self.player:getHp()-self.player:getHandcardNum()
-	local selfDef = sgs.getDefense(self.player)
 	local cards = self.player:getCards("he")
 	cards = self:sortByKeepValue(cards,nil,true)
 	local eCard
@@ -51,11 +34,8 @@ sgs.ai_skill_use["@@shensu2"] = function(self,prompt,method)
 	if self:needToThrowArmor() then
 		eCard = self.player:getArmor()
 	end
-	if eCard and not table.contains(cards,eCard)
-	then eCard = nil end
 	for i,card in ipairs(cards)do
-		if card:isKindOf("EquipCard")
-		then
+		if card:isKindOf("EquipCard") then
 			i = sgs.ai_get_cardType(card)
 			hasCard[i] = (hasCard[i] or 0)+1
 		end
@@ -76,31 +56,16 @@ sgs.ai_skill_use["@@shensu2"] = function(self,prompt,method)
 		then eCard = card end
 	end
 	if not eCard then return "." end
-	local effectslash,best_target,target,throw_weapon
-	local defense = 6
-	local weapon = self.player:getWeapon()
-	if weapon and eCard:getId()==weapon:getId()
-	and (eCard:isKindOf("fan") or eCard:isKindOf("QinggangSword"))
-	then throw_weapon = true end
-	for _,enemy in ipairs(self.enemies)do
-		local def = sgs.getDefense(enemy)
-		local slash = dummyCard()
-		local eff = self:isGoodTarget(enemy,self.enemies,slash)
-		if not self.player:canSlash(enemy,slash,false) then
-		elseif throw_weapon and enemy:hasArmorEffect("vine") and not self.player:hasSkill("zonghuo") then
-		elseif self:slashProhibit(nil,enemy) then
-		elseif eff then
-			if enemy:getHp()==1 and getCardsNum("Jink",enemy)==0 then best_target = enemy break end
-			if def<defense then
-				best_target = enemy
-				defense = def
-			end
-			target = enemy
+	local slash = dummyCard()
+	slash:setSkillName("shensu")
+	local dummy = self:aiUseCard(slash)
+	if dummy.card then
+		local tos = {}
+		for _,p in sgs.list(dummy.to)do
+			table.insert(tos,p:objectName())
 		end
-		if selfSub<0 then return "." end
+		return "@ShensuCard="..eCard:getEffectiveId().."->"..table.concat(tos,"+")
 	end
-	if best_target then return "@ShensuCard="..eCard:getEffectiveId().."->"..best_target:objectName() end
-	if target then return "@ShensuCard="..eCard:getEffectiveId().."->"..target:objectName() end
 	return "."
 end
 
@@ -201,41 +166,27 @@ sgs.ai_skill_cardask["@guidao-card"]=function(self,data)
 	local needTokeep = judge.card:getSuit()~=sgs.Card_Spade and (not self.player:hasSkill("leiji") or judge.card:getSuit()~=sgs.Card_Club)
 		and sgs.ai_AOE_data and self:playerGetRound(judge.who)<self:playerGetRound(self.player) and self:findLeijiTarget(self.player,50)
 		and (self:getCardsNum("Jink")>0 or self:hasEightDiagramEffect()) and self:getFinalRetrial()==1
-	if not needTokeep
-	then
+	if not needTokeep then
 		if judge.who:getPhase()==sgs.Player_Judge and not judge.who:getJudgingArea():isEmpty()
 		and judge.who:containsTrick("lightning") and judge.reason~="lightning"
 		then needTokeep = true end
 	end
-	local keptspade,keptblack = 0,0
+	local keptspade = 0
 	if needTokeep then
 		if self.player:hasSkills("nosleiji|tenyearleiji") then keptspade = 2 end
-		if self.player:hasSkill("leiji") then keptblack = 2 end
 	end
 	local cards = {}
 	for _,card in sgs.list(all_cards)do
-		if card:isBlack() and not card:hasFlag("using")
-		then
+		if card:isBlack() and not card:hasFlag("using") then
 			if card:getSuit()==sgs.Card_Spade then keptspade = keptspade-1 end
-			keptblack = keptblack-1
 			table.insert(cards,card)
 		end
 	end
-	if #cards<1 or keptspade==1 and not self.player:hasSkills("leiji|olleiji|tenyearleiji") then return "." end
-	local card_id = self:getRetrialCardId(cards,judge)
-	if card_id==-1
-	then
-		if self:needRetrial(judge) and judge.reason~="beige"
-		then
-			self:sortByUseValue(cards,true)
-			if self:getUseValue(judge.card)>self:getUseValue(cards[1])
-			then return "$"..cards[1]:getId() end
-		end
-	elseif self:needRetrial(judge)
+	if #cards<1 or keptspade==1 then return "." end
+	local card_id = self:getRetrialCardId(cards,judge,nil,true)
+	if card_id>=0 and self:needRetrial(judge)
 	or self:getUseValue(judge.card)>self:getUseValue(sgs.Sanguosha:getCard(card_id))
-	then
-		return "$"..card_id
-	end
+	then return "$"..card_id end
 	return "."
 end
 
@@ -626,8 +577,7 @@ guhuo_skill.getTurnUseCard = function(self)
 	if #cards<1 then return end
 	local Guhuo_str = {}
 	for _,card in ipairs(cards)do
-		if card:isNDTrick() or card:isKindOf("BasicCard")
-		then
+		if card:isNDTrick() or card:isKindOf("BasicCard") then
 			table.insert(Guhuo_str,"@GuhuoCard="..card:getId()..":"..card:objectName())
 		end
 	end
@@ -640,8 +590,7 @@ guhuo_skill.getTurnUseCard = function(self)
 		then question = question-1 end
 	end
 	local ratio = question<1 and 100 or #self.enemies/question
-	if #Guhuo_str>0 and ratio<100
-	then
+	if #Guhuo_str>0 and ratio<100 then
 		for i=1,5 do
 			local guhuo_str = Guhuo_str[math.random(1,#Guhuo_str)]
 			local user = dummyCard(guhuo_str:split(":")[2])
@@ -649,17 +598,14 @@ guhuo_skill.getTurnUseCard = function(self)
 			user:setSkillName("guhuo")
 			guhuo_str = sgs.Card_Parse(guhuo_str)
 			user:addSubcards(guhuo_str:getSubcards())
-			if user:isAvailable(self.player)
-			then
+			if user:isAvailable(self.player) then
 				local dummy = self:aiUseCard(user)
-				if dummy.card and dummy.to
-				then
+				if dummy.card then
 					if user:canRecast()
 					and dummy.to:length()<1
 					then continue end
 					self.guhuo_to = dummy.to
-					if user=="ex_nihilo"
-					then
+					if user:targetFixed() then
 						if math.random(1,3)<=ratio
 						then return guhuo_str end
 					elseif math.random(1,4)<=ratio
@@ -668,21 +614,17 @@ guhuo_skill.getTurnUseCard = function(self)
 			end
 		end
 	end
-	if math.random(1,5)<=3*ratio
-	then
-		for c,pn in ipairs(patterns)do
-			c = dummyCard(pn)
+	if math.random(1,5)<=3*ratio then
+		for _,pn in ipairs(patterns())do
+			local c = dummyCard(pn)
 			if c and (c:getTypeId()==1 or c:isNDTrick())
 			and self:getRestCardsNum(c:getClassName())>0
-			and c:isDamageCard()
-			then
+			and c:isDamageCard() then
 				c:setSkillName("guhuo") 
 				c:addSubcard(cards[1])
-				if c:isAvailable(self.player)
-				then
+				if c:isAvailable(self.player) then
 					local dummy = self:aiUseCard(c)
-					if dummy.card and dummy.to
-					then
+					if dummy.card then
 						if c:canRecast()
 						and dummy.to:length()<1
 						then continue end
@@ -692,18 +634,15 @@ guhuo_skill.getTurnUseCard = function(self)
 				end
 			end
 		end
-		for c,pn in ipairs(patterns)do
-			c = dummyCard(pn)
+		for _,pn in ipairs(patterns())do
+			local c = dummyCard(pn)
 			if c and (c:getTypeId()==1 or c:isNDTrick())
-			and self:getRestCardsNum(c:getClassName())>0
-			then
+			and self:getRestCardsNum(c:getClassName())>0 then
 				c:setSkillName("guhuo") 
 				c:addSubcard(cards[1])
-				if c:isAvailable(self.player)
-				then
+				if c:isAvailable(self.player) then
 					local dummy = self:aiUseCard(c)
-					if dummy.card and dummy.to
-					then
+					if dummy.card then
 						if c:canRecast()
 						and dummy.to:length()<1
 						then continue end
@@ -714,17 +653,13 @@ guhuo_skill.getTurnUseCard = function(self)
 			end
 		end
 	end
-	if self:isWeak()
-	then
+	if self:isWeak() then
 		ratio = sgs.ai_guhuo_card.guhuo(self,"peach","Peach")
-		if ratio
-		then
+		if ratio then
 			local dummy = dummyCard("peach")
-			if dummy:isAvailable(self.player)
-			then
+			if dummy:isAvailable(self.player) then
 				local dummy = self:aiUseCard(dummy)
-				if dummy.card and dummy.to
-				then
+				if dummy.card and dummy.to then
 					self.guhuo_to = dummy.to
 					return sgs.Card_Parse(ratio)
 				end
@@ -732,11 +667,9 @@ guhuo_skill.getTurnUseCard = function(self)
 		end
 	end
 	ratio = sgs.ai_guhuo_card.guhuo(self,"slash","Slash")
-	if ratio and self:slashIsAvailable()
-	then
+	if ratio and self:slashIsAvailable() then
 		local dummy = self:aiUseCard(dummyCard())
-		if dummy.card and dummy.to
-		then
+		if dummy.card then
 	       	self.guhuo_to = dummy.to
 		   	return sgs.Card_Parse(ratio)
 		end

@@ -10,7 +10,7 @@ dofile "extensions/addFunction.lua"
 if not sgs.GetConfig("DisableLua", false) then
 	local package_names = {}
 	for _, script in ipairs(sgs.GetFileNames("extensions")) do
-		if script:match(".+%.lua$") and not script:match("addFunction") then
+		if script:match(".+%.lua$") and not script:startsWith("addFunction") then
 			local loaded = require("extensions." .. script:sub(script:find("%w+")))
 			if type(loaded) == "table" and loaded.hidden ~= true then -- need to consider the compatibility of 'module'
 				if #loaded > 0 then
@@ -132,7 +132,7 @@ if not sgs.Sanguosha:property("DoneLoading"):toBool() then
 		sgs.LoadTranslationTable(t)
 	end
 	local lang = sgs.GetConfig("Language", "zh_CN")
-	for _, dir in ipairs({ "", "Audio", "Package" }) do
+	for _, dir in ipairs({"", "Audio", "Package"}) do
 		local lang_dir = "lang/" .. lang .. "/" .. dir
 		for _, file in ipairs(sgs.GetFileNames(lang_dir)) do
 			load_translation(("%s/%s"):format(lang_dir, file))

@@ -233,8 +233,8 @@ end
 sgs.ai_use_value.MobileXinLirangCard = 3.4
 sgs.ai_use_priority.MobileXinLirangCard = 5.2
 
-sgs.ai_skill_askforyiji.mobilexinlirang = function(self,card_ids)
-    local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids)
+sgs.ai_skill_askforyiji.mobilexinlirang = function(self,card_ids,tos)
+    local to,id = sgs.ai_skill_askforyiji.nosyiji(self,card_ids,tos)
 	if to and id then return to,id end
 	to = self.friends_noself[1]
 	return to,card_ids[1]

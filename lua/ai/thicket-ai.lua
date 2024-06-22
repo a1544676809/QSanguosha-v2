@@ -195,17 +195,13 @@ function sgs.ai_skill_pindian.lieren(minusecard,self,requestor)
 	return self:getMaxCard(self.player):getId()
 end
 
-sgs.ai_skill_choice.yinghun = function(self,choices)
-	return self.yinghunchoice
-end
-
 sgs.ai_skill_playerchosen.yinghun = function(self,targets)
 	if self.player:hasFlag("AI_doNotInvoke_yinghun") then
 		self.player:setFlags("-AI_doNotInvoke_yinghun")
 		return
 	end
+	self.yinghunchoice = "d1tx"
 	local x = self.player:getLostHp()
-	local n = x-1
 	if x==1 and #self.friends==1 then
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasSkill("manjuan") then
@@ -214,6 +210,7 @@ sgs.ai_skill_playerchosen.yinghun = function(self,targets)
 		end
 		return nil
 	end
+	local n = x-1
 
 	self.yinghun = nil
 	local player = self:AssistTarget()

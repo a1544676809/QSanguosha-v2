@@ -51,7 +51,7 @@ dev_lvedong.getTurnUseCard = function(self)
 		end
 		return
 	end
-	for _,name in sgs.list(patterns)do
+	for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
         if card and card:isKindOf("BasicCard")
 		and card:isAvailable(self.player)
@@ -1057,3 +1057,92 @@ sgs.ai_skill_use["@@dev_jiaohua"] = function(self,prompt)
 end
 
 
+--图谋
+local dev_tumou = {}
+dev_tumou.name = "dev_tumou"
+table.insert(sgs.ai_skills,dev_tumou)
+dev_tumou.getTurnUseCard = function(self)
+	local cards = sgs.QList2Table(self.player:getCards("h"))
+	self:sortByKeepValue(cards)
+	local id = -1
+	for _,h in sgs.list(cards)do
+		if self.player:isLocked(h,true)
+		or table.contains(self.toUse,h)
+		or h:getTypeId()~=1
+		then continue end
+		id = h:getId()
+		break
+	end
+	if id<0 then return end
+	for _,name in sgs.list(patterns())do
+		if(self.player:getMark("dev_tumou_guhuo_remove"..name)>0)
+		then continue end
+        local card = dummyCard(name)
+        if card and card:isNDTrick()
+		and not card:isDamageCard()
+		and card:isAvailable(self.player)
+		then
+            card:setSkillName("dev_lvedong")
+			card:addSubcard(id)
+         	local dummy = self:aiUseCard(card)
+			if dummy.card
+			then
+				if card:canRecast()
+				and dummy.to:length()<1
+				then continue end
+				self.DevTumou = dummy
+				sgs.ai_use_priority.DevTumouCard = sgs.ai_use_priority[card:getClassName()]+2
+				return sgs.Card_Parse("@DevTumouCard="..id..":"..name)
+			end
+		end
+	end
+	for _,name in sgs.list(patterns())do
+		if(self.player:getMark("dev_tumou_guhuo_remove"..name)>0)
+		then continue end
+        local card = dummyCard(name)
+        if card and card:isNDTrick()
+		and card:isAvailable(self.player)
+		then
+            card:setSkillName("dev_lvedong")
+			card:addSubcard(id)
+         	local dummy = self:aiUseCard(card)
+			if dummy.card
+			then
+				if card:canRecast()
+				and dummy.to:length()<1
+				then continue end
+				self.DevTumou = dummy
+				sgs.ai_use_priority.DevTumouCard = sgs.ai_use_priority[card:getClassName()]
+				return sgs.Card_Parse("@DevTumouCard="..id..":"..name)
+			end
+		end
+	end
+end
+
+sgs.ai_skill_use_func.DevTumouCard = function(card,use,self)
+	use.card = card
+	use.to = self.DevTumou.to
+end
+
+sgs.ai_use_priority.DevTumouCard = 3
+
+sgs.ai_guhuo_card.dev_tumou = function(self,toname,class_name)
+	if self:getCardsNum(class_name)>1 then return end
+	local cards = sgs.QList2Table(self.player:getCards("h"))
+	self:sortByKeepValue(cards)
+	local id = -1
+	for _,h in sgs.list(cards)do
+		if self.player:isLocked(h,true)
+		or h:getTypeId()~=1
+		then continue end
+		id = h:getId()
+		break
+	end
+	if id<0 then return end
+   	return "@DevTumouCard="..id..":"..toname
+end
+
+--机应
+sgs.ai_skill_invoke.dev_jiying = function(self,data)
+	return self:canDraw()
+end

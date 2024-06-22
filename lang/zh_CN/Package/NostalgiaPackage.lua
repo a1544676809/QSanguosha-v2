@@ -4,7 +4,7 @@ return {
 	["nostalgia"] = "怀旧卡牌",
 
 	["moon_spear"] = "银月枪X",
-	[":moon_spear"] = "装备牌·武器<br /><b>攻击范围</b>：３<br /><b>武器技能</b>：你的回合外，当你使用或打出了一张黑色牌时，你可以使用一张【杀】。",
+	[":moon_spear"] = "装备/武器<br/><b>攻击范围</b>：３<br/><b>武器技能</b>：你的回合外，当你使用或打出了一张黑色牌时，你可以使用一张【杀】。",
 	["@moon-spear-slash"] = "【银月枪】：你可以使用一张【杀】",
 
 	["nostal_general"] = "怀旧·测试",
@@ -143,10 +143,12 @@ return {
         [":noslijian"] = "出牌阶段限一次，你可以弃置一张牌令一名男性角色视为对另一名男性角色使用一张【决斗】，且此【决斗】不能被【无懈可击】响应。",
 
 	["nos_caoren"] = "曹仁-旧",
+	["&nos_caoren"] = "曹仁",
 	["nosjushou"] = "据守",
 	[":nosjushou"] = "结束阶段，你可以摸三张牌，然后将武将牌翻面。",
 
 	["nos_zhoutai"] = "周泰-旧",
+	["&nos_zhoutai"] = "周泰",
 	["nosbuqu"] = "不屈",
 	[":nosbuqu"] = "当你扣减1点体力后，若你的体力值为0或更低，你可以将牌堆顶的一张牌置于你的武将牌上，然后若无同点数的“不屈牌”，你不进入濒死状态。当你回复1点体力后，你将一张“不屈牌”置入弃牌堆。",
 	["#NosBuquDuplicate"] = "%from 发动“<font color=\"yellow\"><b>不屈</b></font>”失败，其“不屈牌”中有 %arg 组重复点数",
@@ -161,12 +163,14 @@ return {
 	[":nosleiji"] = "当你使用或打出一张【闪】时，你可以令一名角色进行判定：若结果为黑桃，你对该角色造成2点雷电伤害。",
 
 	["nos_yuji"] = "于吉-旧",
+	["&nos_yuji"] = "于吉",
 	["nosguhuo"] = "蛊惑",
 	[":nosguhuo"] = "你可以扣置一张手牌当做一张基本牌或非延时锦囊牌使用或打出，体力值大于0的其他角色选择是否质疑，然后你展示此牌：若无角色质疑，此牌按你所述继续结算；若有角色质疑：若此牌为真，质疑角色各失去1点体力，否则质疑角色各摸一张牌；且若此牌为红桃且为真，则按你所述继续结算结算，否则将之置入弃牌堆。",
 	["nosguhuo_saveself"] = "“蛊惑”【桃】或【酒】",
 	["nosguhuo_slash"] = "“蛊惑”【杀】",
 
 	["nos_fazheng"] = "法正-旧",
+	["&nos_fazheng"] = "法正",
 	["designer:nos_fazheng"] = "Michael_Lee",
 	["illustrator:nos_fazheng"] = "雷没才",
 	["nosenyuan"] = "恩怨",
@@ -177,6 +181,7 @@ return {
 	["@nosxuanhuo-give"] = "你可以将此牌交给除 %src 外的一名角色",
 
 	["nos_xushu"] = "徐庶-旧",
+	["&nos_xushu"] = "徐庶",
 	["designer:nos_xushu"] = "双叶松",
 	["illustrator:nos_xushu"] = "XINA",
 	["noswuyan"] = "无言",
@@ -188,6 +193,7 @@ return {
 	["#JujianRecover"] = "%from 发动“<font color=\"yellow\"><b>举荐</b></font>”弃置了三张 %arg ，回复1点体力",
 
 	["nos_lingtong"] = "凌统-旧",
+	["&nos_lingtong"] = "凌统",
 	["designer:nos_lingtong"] = "ShadowLee",
 	["illustrator:nos_lingtong"] = "绵Myan",
 	["nosxuanfeng"] = "旋风",
@@ -198,12 +204,14 @@ return {
 	["@nosxuanfeng-damage"] = "请选择距离1的一名角色",
 
 	["nos_zhangchunhua"] = "张春华-旧",
+	["&nos_zhangchunhua"] = "张春华",
 	["designer:nos_zhangchunhua"] = "JZHIEI",
 	["illustrator:nos_zhangchunhua"] = "樱花闪乱",
 	["nosshangshi"] = "伤逝",
 	[":nosshangshi"] = "当你的手牌数、体力值或体力上限改变后，若你的手牌数小于X，你可以将手牌补至X张。（X为你已损失的体力值）",
 
 	["nos_handang"] = "韩当-旧",
+	["&nos_handang"] = "韩当",
 	["designer:nos_handang"] = "ByArt",
 	["illustrator:nos_handang"] = "DH",
 	["nosgongqi"] = "弓骑",
@@ -217,6 +225,7 @@ return {
 	["#NosJiefanNull3"] = "因为当前回合角色 %from 拥有“<font color=\"yellow\"><b>完杀</b></font>”技能， %to 不处于濒死状态，“<font color=\"yellow\"><b>解烦</b></font>”第二项效果无法执行",
 
 	["nos_wangyi"] = "王异-旧",
+	["&nos_wangyi"] = "王异",
 	["designer:nos_wangyi"] = "Virgopal",
 	["illustrator:nos_wangyi"] = "木美人",
 	["noszhenlie"] = "贞烈",
@@ -225,6 +234,7 @@ return {
 	[":nosmiji"] = "回合开始或结束阶段，若你已受伤，你可以进行判定：若结果为黑色，你观看牌堆顶的X张牌然后将之交给一名角色。（X为你已损失的体力值）",
 
 	["nos_madai"] = "马岱-旧",
+	["&nos_madai"] = "马岱",
 	["designer:nos_madai"] = "凌天翼",
 	["illustrator:nos_madai"] = "大佬荣",
 	["nosqianxi"] = "潜袭",
@@ -237,6 +247,7 @@ return {
 	[":nosfuhun"] = "摸牌阶段开始时，你可以放弃摸牌，亮出牌堆顶的两张牌并获得之：若亮出的牌不为同一颜色，你拥有“武圣”、“咆哮”，直到回合结束。",
 
 	["nos_caochong"] = "曹冲-旧",
+	["&nos_caochong"] = "曹冲",
 	["designer:nos_caochong"] = "红魔7号",
 	["illustrator:nos_caochong"] = "Amo",
 	["noschengxiang"] = "称象",
@@ -245,12 +256,14 @@ return {
 	[":nosrenxin"] = "当一名其他角色处于濒死状态时，若你有手牌，你可以将武将牌翻面并将所有手牌交给该角色：若如此做，该角色回复1点体力。",
 
 	["nos_zhuran"] = "朱然-旧",
+	["&nos_zhuran"] = "朱然",
 	["designer:nos_zhuran"] = "迁迁婷婷",
 	["illustrator:nos_zhuran"] = "Ccat",
 	["nosdanshou"] = "胆守",
 	[":nosdanshou"] = "当你造成伤害后，你可以摸一张牌，然后结束当前回合并结束一切结算。",
 
 	["nos_fuhuanghou"] = "伏皇后-旧",
+	["&nos_fuhuanghou"] = "伏皇后",
 	["designer:nos_fuhuanghou"] = "萌D",
 	["illustrator:nos_fuhuanghou"] = "小莘",
 	["noszhuikong"] = "惴恐",
@@ -261,6 +274,7 @@ return {
 	["@nosqiuyuan-give"] = "请交给 %src 一张手牌",
 
 	["nos_liru"] = "李儒-旧",
+	["&nos_liru"] = "李儒",
 	["designer:nos_liru"] = "进化论",
 	["illustrator:nos_liru"] = "MSNZero",
 	["nosjuece"] = "绝策",
@@ -273,6 +287,7 @@ return {
 	["$NosFenchengAnimate"] = "image=image/animate/nosfencheng.png",
 
 	["nos_zhonghui"] = "钟会-旧",
+	["&nos_zhonghui"] = "钟会",
 	["illustrator:nos_zhonghui"] = "雪君S",
 	["noszhenggong"] = "争功",
 	[":noszhenggong"] = "当你受到伤害后，你可以获得伤害来源装备区中的一张装备牌，然后将之置入你的装备区。",

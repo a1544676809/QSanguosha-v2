@@ -58,8 +58,7 @@ function SmartAI:cantbeHurt(player,from,damageNum)
 	from = from or self.player
 	if hasJueqingEffect(from,player) then return false end
 	damageNum = damageNum or 1
-	if player:hasSkill("wuhun") and not player:isLord() and #self:getFriendsNoself(player)>0
-	then
+	if player:hasSkill("wuhun") and not player:isLord() and #self:getFriendsNoself(player)>0 then
 		local maxfriendmark,maxenemymark = 0,0
 		for friendmark,friend in sgs.list(self:getFriends(from))do
             friendmark = friend:getMark("&nightmare")
@@ -70,8 +69,7 @@ function SmartAI:cantbeHurt(player,from,damageNum)
 			if enemymark>maxenemymark and enemy:objectName()~=player:objectName()
 			then maxenemymark = enemymark end
 		end
-		if self:isEnemy(player,from)
-		then
+		if self:isEnemy(player,from) then
 			if maxfriendmark+damageNum-player:getHp()/2>=maxenemymark
 			and not (#self:getEnemies(from)==1 and #self:getFriends(from)+#self:getEnemies(from)==self.room:alivePlayerCount())
             and not (from:getMark("&nightmare")==maxfriendmark and from:getRole()=="loyalist")
@@ -79,17 +77,15 @@ function SmartAI:cantbeHurt(player,from,damageNum)
 		elseif maxfriendmark+damageNum-player:getHp()/2>maxenemymark
 		then return true end
 	end
-	if player:hasSkill("duanchang") and not player:isLord() and #self:getFriendsNoself(player)>0 and player:getHp()<=1
-	then
-		if not (from:getMaxHp()==3 and from:getArmor() and from:getDefensiveHorse())
-		then
+	if player:hasSkill("duanchang") and not player:isLord()
+	and #self:getFriendsNoself(player)>0 and player:getHp()<=1 then
+		if not (from:getMaxHp()==3 and from:getArmor() and from:getDefensiveHorse()) then
 			if from:getMaxHp()<=3 or from:isLord() and self:isWeak(from) then return true end
 			if from:getMaxHp()<=3 or self.room:getLord() and from:getRole()=="renegade" then return true end
 		end
 	end
 	if player:hasSkill("tianxiang")
-	and getKnownCard(player,from,"diamond,club",false)<player:getHandcardNum()
-	then
+	and getKnownCard(player,from,"diamond,club",false)<player:getHandcardNum() then
 		for _,friend in sgs.list(self:getFriends(from))do
 			if friend:getHp()+getCardsNum("Peach",from,self.player)<2
 			and player:getHandcardNum()>0

@@ -110,6 +110,12 @@ sgs.ai_skill_askforag.sangu = function(self,card_ids)
 		if self.player:getMark("SanguRecord_"..c:objectName().."-PlayClear")>0
 		and i<#cards/3 then return c:getEffectiveId() end
 	end
+	for i,c in sgs.list(cards)do
+		if self:isEnemy(self.sangu_to) and c:isAvailable(self.sangu_to)
+		or self:isFriend(self.sangu_to) and not c:isAvailable(self.sangu_to)
+		then continue end
+		return c:getEffectiveId()
+	end
 	return cards[1]:getEffectiveId()
 end
 

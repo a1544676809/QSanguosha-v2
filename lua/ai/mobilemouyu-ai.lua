@@ -3,7 +3,7 @@
 
 sgs.ai_skill_invoke.mobilemouliegong = function(self,data)
 	local target = data:toPlayer()
-	local record = self.player:property("MobileMouLiegongRecords"):toString():split(",")
+	local record = self.player:getTag("MobileMouLiegongRecords"):toStringList()
 	if target and #record>2 then return not self:isFriend(target) end
 end
 

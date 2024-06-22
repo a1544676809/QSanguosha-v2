@@ -549,8 +549,7 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 	self.qiaoshui_collateral = nil
 	local use = data:toCardUse()
 	local dummy_use = dummy(true,0,use.to)
-	if use.card:isKindOf("Collateral")
-	then
+	if use.card:isKindOf("Collateral") then
 		self:useCardCollateral(use.card,dummy_use)
 		if dummy_use.card and dummy_use.to:length()==2 then
 			local first = dummy_use.to:at(0):objectName()
@@ -601,9 +600,8 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 				return "remove"
 			end
 		end
-	elseif use.card:targetFixed()
-	then
-		local friends = self:findPlayerToDraw(false,2,#self.friends_noself)
+	elseif use.card:targetFixed() then
+		local friends = self:findPlayerToDraw(false,2,#self.friends_noself,true)
 		if #friends>0 then
 			for _,p in ipairs(friends)do
 				if not self:hasTrickEffective(card,p,self.player) or self.player:isProhibited(p,use.card) then continue end

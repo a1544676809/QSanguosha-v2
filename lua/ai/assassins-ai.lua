@@ -90,8 +90,7 @@ mizhao_skill.name = "mizhao"
 table.insert(sgs.ai_skills,mizhao_skill)
 mizhao_skill.getTurnUseCard = function(self)
 	if self.player:isKongcheng()
-	or self:needBear()
-	then return end
+	or self:needBear() then return end
 	return sgs.Card_Parse("@MizhaoCard=.")
 end
 
@@ -110,8 +109,7 @@ sgs.ai_skill_use_func.MizhaoCard = function(card,use,self)
 			then target = enemy break end
 		end
 	end
-	if not target
-	then
+	if not target then
 		self:sort(self.friends_noself,"defense")
 		self.friends_noself = sgs.reverse(self.friends_noself)
 		if count<1 then return end
@@ -143,8 +141,6 @@ sgs.ai_card_intention.MizhaoCard = 0
 sgs.ai_playerchosen_intention.mizhao = 10
 
 sgs.ai_skill_playerchosen.mizhao = function(self,targets)
-	self:sort(self.enemies,"defense")
-	local slash = dummyCard()
 	local from
 	for _,player in sgs.qlist(self.room:getOtherPlayers(self.player))do
 		if player:hasFlag("AI_MizhaoTarget") then
@@ -153,10 +149,12 @@ sgs.ai_skill_playerchosen.mizhao = function(self,targets)
 			break
 		end
 	end
+	self:sort(self.enemies,"defense")
 	if from then
+		local slash = dummyCard()
 		for _,to in sgs.list(self.enemies)do
 			if targets:contains(to) and self:slashIsEffective(slash,to,from) and not self:needToLoseHp(to,from,slash)
-				and not self:needToLoseHp(to,from,dummyCard()) and not self:findLeijiTarget(to,50,from) then
+				and not self:needToLoseHp(to,from,slash) and not self:findLeijiTarget(to,50,from) then
 				return to
 			end
 		end

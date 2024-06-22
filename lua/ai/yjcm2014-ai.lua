@@ -70,13 +70,13 @@ sgs.ai_skill_invoke.sidi = true
 
 sgs.ai_skill_use["@@sidi"] = function(self)
 	local current = self.room:getCurrent()
-	local slash = dummyCard()
 	if self:isEnemy(current) then
-		if (getCardsNum("Slash",current,self.player)>=1 or self.player:getPile("sidi"):length()>2)
-		and not (current:hasWeapon("crossbow") or current:hasSkill("paoxiao")) then
-			for _,player in sgs.qlist(self.room:getOtherPlayers(current))do
-				if self:isFriend(player) and player:distanceTo(current)<=current:getAttackRange()
-				and self:slashIsEffective(slash,player) and (self:isWeak(player) or self.player:getPile("sidi"):length()>1) then
+		if (getCardsNum("Slash",current,self.player)>0 or self.player:getPile("sidi"):length()>1)
+		and not self:hasCrossbowEffect(current) then
+			for _,p in sgs.qlist(self.room:getOtherPlayers(current))do
+				if self:isFriend(p) and current:distanceTo(p)<=current:getAttackRange()
+				and self:slashIsEffective(dummyCard(),p)
+				and (self:isWeak(p) or self.player:getPile("sidi"):length()>1) then
 					return "@SidiCard="..self.player:getPile("sidi"):first()
 				end
 			end

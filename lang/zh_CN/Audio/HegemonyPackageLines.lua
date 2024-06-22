@@ -56,10 +56,11 @@ return {
 	["~tianfeng"] = "主公为何不听吾言啊！",
 
 	-- 潘凤
-	["$kuangfu1"] = "我的大斧早就饥渴难耐了！",
-	["$kuangfu2"] = "吾有上将潘凤，可斩华雄。",
-	["~panfeng"] = "报！潘凤又被华雄斩了！",
-	["cv:panfeng"] = "HeLi，小鱼儿",
+	["$kuangfu1"] = "我乃上将潘凤，可斩华雄！",
+	["$kuangfu2"] = "这家伙还是给我用吧！",
+	["~panfeng"] = "潘凤又被华雄斩了！",
+--	["cv:panfeng"] = "HeLi，小鱼儿",
+    ["cv:panfeng"] = "官方",
 
 	-- 邹氏
 	["cv:zoushi"] = "叔音",

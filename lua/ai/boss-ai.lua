@@ -168,7 +168,63 @@ sgs.ai_use_priority.GodNihilo = 1
 
 sgs.dynamic_value.benefit.GodNihilo = true
 
-SmartAI.useCardGodFlower = SmartAI.useCardSnatch
+function SmartAI:useCardGodFlower(card,use)
+	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
+	if use.extra_target then extraTarget = extraTarget+use.extra_target end
+	local function addTarget(to,ft)
+		if isCurrent(use,to) then return end
+		if not use.to:contains(to) and self:doDisCard(to,ft,true,2) then
+			use.card = card
+			use.to:append(to)
+			if use.to:length()>extraTarget then return true end
+		end
+	end
+	local players = self:exclude(self.room:getOtherPlayers(self.player),card)
+	local dummy = self:getCard("Slash")
+	if dummy and dummy:isAvailable(self.player) then
+		dummy = self:aiUseCard(dummy)
+		if dummy.card then
+			for _,to in sgs.qlist(dummy.to)do
+				if table.contains(players,to) and to:getHp()<=2
+				and to:getHandcardNum()<=to:getHp()
+				and addTarget(to,"h") then return end
+			end
+		end
+	end
+	self:sort(players,"defense")
+	for _,enemy in ipairs(players)do
+		if enemy:hasEquip() and addTarget(enemy,"he")
+		then return end
+	end
+	for _,enemy in ipairs(players)do
+		local n = 0
+		for _,h in sgs.qlist(enemy:getHandcards())do
+			if (h:hasFlag("visible") or h:hasFlag("visible_"..self.player:objectName().."_"..enemy:objectName()))
+			and isCard("Peach,Analeptic",h,enemy) then
+				n = n+1
+				if n>=enemy:getHandcardNum()/2 and addTarget(enemy,"h")
+				then return end
+			end
+		end
+	end
+	for _,enemy in ipairs(players)do
+		if enemy:getHandcardNum()>0 and enemy:hasSkills(sgs.cardneed_skill)
+		and addTarget(enemy,"h")
+		then return end
+	end
+	for _,enemy in ipairs(players)do
+		if enemy:getHandcardNum()>0 and self:isEnemy(enemy)
+		and addTarget(enemy,"h") then return end
+	end
+	for _,enemy in ipairs(players)do
+		if enemy:getHandcardNum()>0 and not self:isFriend(enemy)
+		and addTarget(enemy,"h") then return end
+	end
+	for _,enemy in ipairs(players)do
+		if enemy:getHandcardNum()>0
+		and addTarget(enemy,"h") then return end
+	end
+end
 
 sgs.ai_use_value.GodFlower = 9
 sgs.ai_use_priority.GodFlower = 4.3
@@ -189,8 +245,7 @@ sgs.ai_use_value.GodSword = 9
 
 sgs.ai_skill_invoke.god_double_sword = function(self,data)
 	local target = data:toPlayer()
-	if target
-	then
+	if target then
 		return not self:isFriend(target)
 	end
 end
@@ -213,8 +268,7 @@ sgs.ai_skill_cardask["god_axe0"] = function(self,data)
     self:sortByKeepValue(cards) -- 按保留值排序
 	if #cards>2 and self:isEnemy(use.to:at(0))
 	and use.to:at(0):getMark("god_axeArmorNullified-Clear")<1
-	and use.card:isDamageCard()
-  	then
+	and use.card:isDamageCard() 	then
 		local dc = dummyCard()
 		for _,c in sgs.list(cards)do
 			if c:objectName()~="god_axe"
@@ -228,11 +282,8 @@ end
 sgs.ai_use_value.GodAxe = 5.4
 sgs.ai_use_priority.GodAxe = 6.6
 sgs.ai_use_revises.god_axe = function(self,card,use)
-	if card:isDamageCard() and use.to:length()==1
-	and self.player:getCardCount()>3
-	then
-	   	card:setFlags("Qinggang")
-	end
+	if card:isDamageCard() and use.to:length()==1 and self.player:getCardCount()>3
+	then card:setFlags("Qinggang") end
 end
 
 sgs.ai_skill_invoke.god_edict = function(self,data)
@@ -250,14 +301,13 @@ sgs.ai_skill_cardask["god_edict0"] = function(self,data)
     local cards = self.player:getCards("he")
     cards = sgs.QList2Table(cards) -- 将列表转换为表
     self:sortByKeepValue(cards) -- 按保留值排序
-	if self:isFriend(target)
-	then
+	if self:isFriend(target) then
 		local pc = self:poisonCards("e")
 		if #pc>0 then return pc[1]:getId() end
-		if #cards>target:getCardCount()
-		then
+		if #cards>target:getCardCount() then
 			for i,c in sgs.list(cards)do
-				if i>#cards/2 then return c:getId() end
+				if i>#cards/2 and c:objectName()~="god_edict"
+				then return c:getId() end
 			end
 		end
 	else
@@ -318,8 +368,7 @@ function SmartAI:useCardGodSpeel(card,use)
 		if isCurrent(use,ep) then continue end
 		if #ep:getTag("god_speelSkills"):toStringList()<1
 		and ep:getVisibleSkillList():length()>0
-	   	and CanToCard(card,self.player,ep,use.to)
-		then
+	   	and CanToCard(card,self.player,ep,use.to) then
 	    	use.card = card
 	    	use.to:append(ep)
 		end
@@ -333,3 +382,21 @@ sgs.ai_nullification.GodSpeel = function(self,trick,from,to,positive)
     return self:isFriend(to) and (to:getHandcardNum()>3 or to==self.player)
 	and positive
 end
+
+
+
+
+sgs.ai_target_revises.yl_remen = function(to,card)
+    if to:hasEquipArea() and to:getArmor()==nil then
+		if card:isKindOf("SavageAssault")
+		or card:isKindOf("ArcheryAttack")
+		or card:objectName()=="slash"
+		then return true end
+	end
+end
+
+
+
+
+
+

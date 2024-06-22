@@ -28,8 +28,21 @@ end
 
 function sgs.reverse(list)
 	local new = {}
-	for i=#list,1,-1 do
-		table.insert(new,list[i])
+	if type(list)=="table" then
+		for i=#list,1,-1 do
+			table.insert(new,list[i])
+		end
+	else
+		for _,a in sgs.qlist(list)do
+			table.insert(new,a)
+		end
+		for _,e in ipairs(new)do
+			list:removeOne(e)
+		end
+		for i=#new,1,-1 do
+			list:append(new[i])
+		end
+		new = list
 	end
 	return new
 end
@@ -101,7 +114,7 @@ end
 
 function table.copyFrom(list)
 	local l = {}
-	for _,e in sgs.list(list)do
+	for _,e in ipairs(list)do
 		table.insert(l,e)
 	end
 	return l
@@ -121,14 +134,14 @@ end
 
 function string:startsWith(substr)
 	local len = string.len(substr)
-	if len==0 or len>string.len(self) then return false end
-	return string.sub(self,1,len)==substr
+	return len>0 and len<=string.len(self)
+	and string.sub(self,1,len)==substr
 end
 
 function string:endsWith(substr)
 	local len = string.len(substr)
-	if len==0 or len>string.len(self) then return false end
-	return string.sub(self,-len,-1)==substr
+	return len>0 and len<=string.len(self)
+	and string.sub(self,-len,-1)==substr
 end
 
 function math:mod(num)
@@ -157,6 +170,7 @@ sgs.CommandType = {
 	"S_COMMAND_ASK_PEACH",
 	"S_COMMAND_SET_MARK",
 	"S_COMMAND_SET_FLAG",
+	"S_COMMAND_CARD_MARK",
 	"S_COMMAND_CARD_FLAG",
 	"S_COMMAND_NULLIFICATION",
 	"S_COMMAND_MULTIPLE_CHOICE",
@@ -223,7 +237,8 @@ sgs.CommandType = {
 	"S_COMMAND_ADD_ROBOT",
 	"S_COMMAND_SIGN_UP",
 	"S_COMMAND_UPDATE_SKILL",
-	"S_COMMAND_ADD_ROUND"
+	"S_COMMAND_ADD_ROUND",
+	"S_COMMAND_CHANGE_TABLE_BG"
 }
 
 for i,command in ipairs(sgs.CommandType)do
