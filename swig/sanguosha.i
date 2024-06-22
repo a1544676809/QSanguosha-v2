@@ -475,6 +475,7 @@ public:
     explicit ClientPlayer(Client *client);
     virtual int aliveCount() const;
     virtual int getHandcardNum() const;
+    virtual QList<const Card *> getKnownCards() const;
     virtual QList<const Card *> getHandcards() const;
     virtual void removeCard(const Card *card, Place place);
     virtual void addCard(const Card *card, Place place);

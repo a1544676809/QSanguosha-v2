@@ -85,13 +85,13 @@ int Card::getNumber() const
     foreach (QString flag, getFlags()) {
         if (flag.startsWith("CardInformationHelper|")){
 			QStringList info = flag.split("|");
-			if (info.length() != 3) continue;
-			return info.last().toInt();
+			if (info.length() == 3)
+				return info.last().toInt();
 		}
     }
-	if(isVirtualCard()&&subcardsLength() == 1)
-		return Sanguosha->getCard(subcards.first())->getNumber();
 	if(m_number>0) return m_number;
+	if(isVirtualCard()&&subcards.size() == 1)
+		return Sanguosha->getCard(subcards.first())->getNumber();
 	return 0;
 }
 
@@ -112,8 +112,7 @@ Card::Suit Card::getSuit() const
 {
     foreach (QString flag, getFlags()) {
         if (flag.startsWith("CardInformationHelper|")){
-			QStringList info = flag.split("|");
-			QString suit_str = info.at(1);
+			QString suit_str = flag.split("|").at(1);
 			if (suit_str == "spade") return Spade;
 			if (suit_str == "heart") return Heart;
 			if (suit_str == "club") return Club;
@@ -123,24 +122,21 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
     }
-	if(isVirtualCard()&&subcardsLength()>0){
-		if(subcardsLength()<2)
+	if(m_suit>=0&&m_suit<=5) return m_suit;
+
+	if(isVirtualCard()&&subcards.length()>0){
+		if(subcards.size()<2)
 			return Sanguosha->getCard(subcards.first())->getSuit();
 		else{
 			Color color = Sanguosha->getCard(subcards.first())->getColor();
 			foreach (int id, subcards) {
 				Color color2 = Sanguosha->getCard(id)->getColor();
-				if (color != color2){
-					//color = Colorless;
-					return NoSuit;
-				}
+				if (color != color2) return NoSuit;
 			}
 			if(color == Red) return NoSuitRed;
 			else if(color == Black) return NoSuitBlack;
 		}
 	}
-	if(m_suit!=SuitToBeDecided)
-		return m_suit;
 	return NoSuit;
 }
 
@@ -189,7 +185,7 @@ bool Card::hasSuit() const
 
 bool Card::isEquipped() const
 {
-    return Self->hasEquip(this);
+    return Self && Self->hasEquip(this);
 }
 
 bool Card::match(const QString &pattern) const
@@ -489,7 +485,7 @@ int Card::subcardsLength() const
 
 bool Card::isVirtualCard(bool include_filter) const
 {
-    return m_id < 0 || (include_filter && getFullName(true) != Sanguosha->getEngineCard(m_id)->getFullName(true));
+    return m_id < 0 || (include_filter && Sanguosha->getWrappedCard(m_id)->isModified());
 }
 
 const Card *Card::Parse(const QString &str)

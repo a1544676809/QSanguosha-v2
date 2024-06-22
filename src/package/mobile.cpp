@@ -200,8 +200,8 @@ public:
         for (int i = 0; i < move.card_ids.length(); i++) {
             if (move.from_places[i] == Player::PlaceEquip)
                 n++;
-            if (Sanguosha->getCard(move.card_ids.at(i))->isKindOf("EquipCard") && move.reason.m_reason != CardMoveReason::S_REASON_USE &&
-                    (move.from_places[i] == Player::PlaceEquip || move.from_places[i] == Player::PlaceHand))
+            if (Sanguosha->getCard(move.card_ids.at(i))->isKindOf("EquipCard") && move.reason.m_reason != CardMoveReason::S_REASON_USE
+				&& (move.from_places[i] == Player::PlaceEquip || move.from_places[i] == Player::PlaceHand))
                 m++;
         }
         n = qMin(n, 3 - player->getMark("&shanjia") - player->getMark("shanjiaMark"));
@@ -671,8 +671,6 @@ mobilePackage::mobilePackage()
     caochun->addSkill(new ShanjiaRecord);
     related_skills.insertMulti("shanjia", "#shanjia-record");
 
-    related_skills.insertMulti("olshanjia", "#shanjia-record");
-    related_skills.insertMulti("olshanjia", "#olshanjia-slash-ndl");
 	skills << new Shanjia("olshanjia") << new SlashNoDistanceLimitSkill("olshanjia");
     addMetaObject<ShanjiaCard>();
     addMetaObject<OLShanjiaCard>();

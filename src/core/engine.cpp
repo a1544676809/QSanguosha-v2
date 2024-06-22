@@ -855,8 +855,10 @@ Card::HandlingMethod Engine::getCardHandlingMethod(const QString &method_name) c
 QList<const Skill *> Engine::getRelatedSkills(const QString &skill_name) const
 {
     QList<const Skill *> skills;
-    foreach(QString name, related_skills.values(skill_name))
-        skills << getSkill(name);
+    foreach(QString name, related_skills.values(skill_name)){
+		const Skill *sk = getSkill(name);
+		if(sk) skills << sk;
+	}
     return skills;
 }
 
@@ -996,9 +998,9 @@ bool Engine::isGeneralHidden(const QString &general_name) const
 
 WrappedCard *Engine::getWrappedCard(int cardId)
 {
-    WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(getCard(cardId));
-    Q_ASSERT(wrappedCard && wrappedCard->getId() == cardId);
-    return wrappedCard;
+    //WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(getCard(cardId));
+    //Q_ASSERT(wrappedCard && wrappedCard->getId() == cardId);
+    return qobject_cast<WrappedCard *>(getCard(cardId));//wrappedCard;
 }
 
 Card *Engine::getCard(int cardId, bool)

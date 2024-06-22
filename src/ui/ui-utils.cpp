@@ -134,7 +134,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
     QSize &fontSize, int spacing, int weight, QRect boundingBox,
     Qt::Orientation orient, Qt::Alignment align)
 {
-    if (!_ftLibInitialized || font == NULL || painter == NULL || text.isNull())
+    if (!_ftLibInitialized || font == NULL || painter == NULL || text.isEmpty())
         return false;
 
     QVector<uint> charcodes = text.toUcs4();

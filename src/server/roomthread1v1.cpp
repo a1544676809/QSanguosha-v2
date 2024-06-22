@@ -250,7 +250,6 @@ void RoomThread1v1::arrange(ServerPlayer *player, const QStringList &arranged)
 		general = "yinni_hide";
 		player->setGeneralName(general);
 	}
-    room->broadcastProperty(player, "general", general);
 
     foreach (QString general, arranged) {
         room->doNotify(player, S_COMMAND_REVEAL_GENERAL, JsonUtils::toJsonArray(QStringList() << player->objectName() << general));

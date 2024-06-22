@@ -54,21 +54,21 @@ bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
 		QList<int> ids = card->getSubcards();
 		if(ids.length()>0){
 			if (contain) {
-				foreach (const Card *h, known_cards) {
-					if (!ids.contains(h->getId()))
+				foreach (int hid, hand_ids) {
+					if (!ids.contains(hid))
 						return false;
 				}
 				return true;
-			} else if(ids.length()>=known_cards.length()){
+			} else if(ids.length()>=hand_ids.length()){
 				foreach (int id, ids) {
-					if (!known_cards.contains(Sanguosha->getCard(id)))
+					if (!hand_ids.contains(id))
 						return false;
 				}
 				return true;
 			}
 		}
-	}else if(known_cards.length()==1)
-		return known_cards.contains(card);
+	}else if(hand_ids.length()==1)
+		return hand_ids.contains(card->getId());
     return false;
 }
 
@@ -97,9 +97,18 @@ void ClientPlayer::removeCard(const Card *card, Place place)
     }
 }
 
-QList<const Card *> ClientPlayer::getHandcards() const
+QList<const Card *> ClientPlayer::getKnownCards() const
 {
 	return known_cards;
+}
+
+QList<const Card *> ClientPlayer::getHandcards() const
+{
+	QList<const Card *> cards;
+	foreach (int id, hand_ids)
+		cards << Sanguosha->getCard(id);
+
+	return cards;
 }
 
 QList<int> ClientPlayer::handCards() const

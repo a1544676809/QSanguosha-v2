@@ -247,7 +247,7 @@ void CloseButton::mouseReleaseEvent(QGraphicsSceneMouseEvent *)
 void CardContainer::view(const ClientPlayer *player)
 {
     QList<int> card_ids;
-    foreach(const Card *card, player->getHandcards())
+    foreach(const Card *card, player->getKnownCards())
         card_ids << card->getEffectiveId();
 
     fillCards(card_ids);

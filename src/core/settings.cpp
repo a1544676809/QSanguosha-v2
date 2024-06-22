@@ -253,13 +253,12 @@ void Settings::init()
     foreach(QString key, jiange_defense_soul.keys())
         Config.JianGeDefenseSoul[key] = jiange_defense_soul[key].toString().split("+");
 
-
-    QStringList exp_skills = GetConfigFromLuaState(lua, "bossmode_exp_skills").toStringList();
     QMap<QString, int> exp_skill_map;
-    foreach (QString skill, exp_skills) {
+    foreach (QString skill, GetConfigFromLuaState(lua, "bossmode_exp_skills").toStringList()) {
         QString name = skill.split(":").first();
         int cost = skill.split(":").last().toInt();
         exp_skill_map.insert(name, cost);
     }
     Config.BossExpSkills = exp_skill_map;
 }
+

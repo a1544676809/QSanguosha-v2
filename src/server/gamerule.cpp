@@ -47,7 +47,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
 {
     switch (player->getPhase()) {
     case Player::PhaseNone: {
-        Q_ASSERT(false);
+        //Q_ASSERT(false);
     }
     case Player::RoundStart:{
         break;
@@ -140,7 +140,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->handleAcquireDetachSkills(lord, "feiyang|bahu");
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
 			const General *general = p->getGeneral();
-			Q_ASSERT(general != NULL);
+			//Q_ASSERT(general != NULL);
 			if (general->getKingdoms().split("+").length() > 1)
 				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p, general->objectName() + "_ChooseKingdom")); 
 			if (Sanguosha->getBanPackages().contains("Godlailailai")){
@@ -368,7 +368,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						||(player==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
-				p->tag.remove("Suijiyingbian");
+				room->setPlayerProperty(p,"Suijiyingbian","");
                 foreach (const Card *c, p->getHandcards() + p->getEquips()) {
                     foreach (const QString &tip, c->getTips(false)) {
                         if (tip.endsWith("-Clear"))
@@ -449,12 +449,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
 			QString cardName = card_use.card->objectName();
 			
-            if (card_use.card->hasFlag("JINGYIN"))
-                card_use.card->setFlags("-JINGYIN");
-            else if (card_use.card->hasFlag("YUANBEN")) {
-                card_use.card->setFlags("-YUANBEN");
+            if (card_use.card->hasFlag("YUANBEN")) {
                 card_use.from->broadcastSkillInvoke(cardName);
-            } else
+            } else if(!card_use.card->hasFlag("JINGYIN"))
                 card_use.from->broadcastSkillInvoke(card_use.card);
 			
             if (card_use.card->hasFlag("RemoveFromHistory")) {
@@ -471,13 +468,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			else if(cardName.contains("slash"))
 				room->setEmotion(player, "slash");
 			
-			QString cardSkill = card_use.card->getSkillName(false);
-            if (!cardSkill.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardSkill,true))
-                room->notifySkillInvoked(card_use.from, cardSkill);
+			cardName = card_use.card->getSkillName(false);
+            if (!cardName.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
+                room->notifySkillInvoked(card_use.from, cardName);
 			
-			if (player->hasFlag("CurrentPlayer")&&cardSkill!="suijiyingbian"
-				&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
-				foreach (const Card *c, player->getHandcards()) {
+			if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
+				QList<int> ids = ((Player*)player)->getHandPile();
+				cardName = card_use.card->objectName();
+				ids << player->handCards();
+				foreach (int id, ids) {
+					if(card_use.card->getSubcards().contains(id)) continue;
+					const Card *c = Sanguosha->getCard(id);
 					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
@@ -486,7 +487,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						room->notifyUpdateCard(player,c->getId(),w_card);
 					}
 				}
-				player->tag["Suijiyingbian"] = cardName;
+				room->setPlayerProperty(player,"Suijiyingbian",cardName);
 			}
         }
         break;
@@ -639,7 +640,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				thread->trigger(TargetSpecified, room, card_use.from, data);
 				foreach(ServerPlayer *p, room->getAllPlayers())
 					thread->trigger(TargetConfirmed, room, p, data);
-				card_use = data.value<CardUseStruct>();
+				//card_use = data.value<CardUseStruct>();
 			}
 			room->setTag("UseHistory"+card_use.card->toString(),data);
 			card_use.card->use(room, card_use.from, card_use.to);
@@ -742,18 +743,21 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-		if (player->hasFlag("CurrentPlayer")&&resp.m_card->getSkillName()!="suijiyingbian"
-			&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
-			foreach (const Card *c, player->getHandcards()) {
+		if (player->hasFlag("CurrentPlayer")&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
+			QList<int> ids = ((Player*)player)->getHandPile();
+			ids << player->handCards();
+			foreach (int id, ids) {
+				if(resp.m_card->getSubcards().contains(id)) continue;
+				const Card *c = Sanguosha->getCard(id);
 				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 					Card *clone = Sanguosha->cloneCard(resp.m_card->objectName(),c->getSuit(),c->getNumber());
 					clone->setSkillName("suijiyingbian");
-					WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
+					WrappedCard *w_card = Sanguosha->getWrappedCard(id);
 					w_card->takeOver(clone);
-					room->notifyUpdateCard(player,c->getId(),w_card);
+					room->notifyUpdateCard(player,id,w_card);
 				}
 			}
-			player->tag["Suijiyingbian"] = resp.m_card->objectName();
+			room->setPlayerProperty(player,"Suijiyingbian",resp.m_card->objectName());
 		}
         break;
     }
@@ -1262,7 +1266,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerProperty(player, "My_Visible_HandCards", ListI2S(player->handCards()).join("+"));
 		}*/
 		if (move.to == player && move.to_place == Player::PlaceHand){
-			QString name = player->tag["Suijiyingbian"].toString();
+			QString name = player->property("Suijiyingbian").toString();
 			if (!name.isEmpty()){
 				foreach (int id, move.card_ids) {
 					const Card *c = Sanguosha->getCard(id);
@@ -1319,7 +1323,7 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     room->changeHero(player, new_general, true, true);
 
     const General *general = player->getGeneral();
-    Q_ASSERT(general != NULL);
+    //Q_ASSERT(general != NULL);
 
     QStringList kingdoms = general->getKingdoms().split("+");
     if (kingdoms.length() > 1) {
@@ -1371,7 +1375,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
 
     Room *room = player->getRoom();
     ServerPlayer *leader = player->tag["XModeLeader"].value<ServerPlayer *>();
-    Q_ASSERT(leader);
+    //Q_ASSERT(leader);
     QStringList backup = leader->tag["XModeBackup"].toStringList();
     QString general_name = room->askForGeneral(leader, backup);
     if (backup.contains(general_name)) backup.removeOne(general_name);
@@ -1385,7 +1389,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     room->changeHero(player, general_name, true, true);
 
     const General *general = player->getGeneral();
-    Q_ASSERT(general != NULL);
+    //Q_ASSERT(general != NULL);
 
     QStringList kingdoms = general->getKingdoms().split("+");
     if (kingdoms.length() > 1) {
@@ -1617,6 +1621,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                 }
                 int len = qMin(4, acquired.length() + 1);
                 foreach (QString skillname, Config.BossExpSkills.keys()) {
+                    if (!Sanguosha->getSkill(skillname)) continue;
                     int cost = Config.BossExpSkills[skillname] * len;
                     allchoices << QString("[%1]||%2").arg(cost).arg(skillname);
                     if (p->hasSkill(skillname, true)) continue;
@@ -2079,7 +2084,7 @@ void BasaraMode::generalShowed(ServerPlayer *player, QString general_name) const
         room->changeHero(player, general_name, false, false, false, false);
 
         const General *general = player->getGeneral();
-        Q_ASSERT(general != NULL);
+        //Q_ASSERT(general != NULL);
 
         QStringList kingdoms = general->getKingdoms().split("+");
         if (kingdoms.length() > 1) {
@@ -2118,7 +2123,6 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
 		player->tag["triggerEvent"] = triggerEvent;
 		player->tag["triggerEventData"] = data; // For AI
 	}
-
     switch (triggerEvent) {
     case GameReady: {
 		if (player) break;
@@ -2142,8 +2146,7 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
 			room->sendLog(log, sp);
 		}
         break;
-    }
-    case CardEffected: {
+    }case CardEffected: {
         if (player->getPhase() == Player::NotActive) {
             CardEffectStruct ces = data.value<CardEffectStruct>();
             if (ces.card)
@@ -2183,18 +2186,14 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
             }
         }
         break;
-    }
-    case EventPhaseStart: {
+    }case EventPhaseStart: {
         if (player->getPhase() == Player::RoundStart)
             playerShowed(player);
-
         break;
-    }
-    case DamageInflicted: {
+    }case DamageInflicted: {
         playerShowed(player);
         break;
-    }
-    case BeforeGameOverJudge: {
+    }case BeforeGameOverJudge: {
         if (player->getGeneralName() == "anjiang") {
             QStringList generals = player->property("basara_generals").toString().split("+");
             room->changePlayerGeneral(player, generals.at(0));
@@ -2214,8 +2213,7 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
             room->notifyProperty(player, player, "basara_generals");
         }
         break;
-    }
-    case BuryVictim: {
+    }case BuryVictim: {
         DeathStruct death = data.value<DeathStruct>();
         player->bury();
         if (Config.EnableHegemony) {
@@ -2228,10 +2226,8 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
             }
             return true;
         }
-
         break;
-    }
-    default:
+    }default:
         break;
     }
     return false;

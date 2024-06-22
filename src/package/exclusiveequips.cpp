@@ -19,25 +19,26 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getMark("_hongduanqiang-Clear") > 0) return false;
+        if (player->getMark("_hongduanqiang-Clear") > 0) return false;
 
         DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card || !damage.card->isKindOf("Slash") || !damage.by_user) return false;
-        if (!player->askForSkillInvoke(this)) return false;
-        room->setEmotion(player, "weapon/_hongduanqiang");
-        room->addPlayerMark(player, "_hongduanqiang-Clear");
-
-        JudgeStruct judge;
-        judge.who = player;
-        judge.reason = objectName();
-        judge.pattern = ".";
-        judge.play_animation = false;
-        room->judge(judge);
-
-        if (judge.card->getColor() == Card::Red)
-            room->recover(player, RecoverStruct(objectName(), player));
-        else if (judge.card->getColor() == Card::Black)
-            player->drawCards(2, objectName());
+        if (damage.card && damage.card->isKindOf("Slash")
+			&& damage.by_user && player->askForSkillInvoke(this, data)){
+			room->setEmotion(player, "weapon/_hongduanqiang");
+			room->addPlayerMark(player, "_hongduanqiang-Clear");
+	
+			JudgeStruct judge;
+			judge.who = player;
+			judge.reason = objectName();
+			judge.pattern = ".";
+			judge.play_animation = false;
+			room->judge(judge);
+	
+			if (judge.card->getColor() == Card::Red)
+				room->recover(player, RecoverStruct(objectName(), player));
+			else if (judge.card->getColor() == Card::Black)
+				player->drawCards(2, objectName());
+		}
         return false;
     }
 };
@@ -926,9 +927,7 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
 
     skills << new ExclusiveEquipSkill;
 
-    related_skills.insertMulti("_hongduanqiang", "#_hongduanqiang-judge");
     related_skills.insertMulti("_liecuidao", "#_liecuidao-target");
-    related_skills.insertMulti("_tianleiren", "#_tianleiren-judge");
 }
 
 ADD_PACKAGE(ExclusiveEquip)

@@ -1217,7 +1217,7 @@ class TenyearYixiang : public TriggerSkill
 public:
     TenyearYixiang() : TriggerSkill("tenyearyixiang")
     {
-        events << PreCardUsed << PreCardResponded << DamageCaused << CardEffected << CardUsed;
+        events << PreCardUsed << PreCardResponded << DamageCaused << CardUsed;
         frequency = Compulsory;
     }
 
@@ -1228,30 +1228,36 @@ public:
         return TriggerSkill::getPriority(triggerEvent);
     }
 
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == DamageCaused) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card && damage.card->hasFlag("tenyearyixiang_first_card") && damage.to->isAlive() && damage.to->hasSkill(this)) {
                 if (damage.to->getPhase() == Player::Play) return false;
-                room->sendCompulsoryTriggerLog(damage.to, objectName(), true, true);
+                room->sendCompulsoryTriggerLog(damage.to, this);
                 damage.damage -= 1;
                 data = QVariant::fromValue(damage);
-                if (damage.damage <= 0)
-                    return true;
+                return damage.damage <= 0;
             }
-        } else if (event == CardEffected) {
-            if (!player->hasSkill(this) || player->getPhase() == Player::Play) return false;
-            const Card *card = data.value<CardEffectStruct>().card;
-            if (!card->isBlack() || !card->hasFlag("tenyearyixiang_second_card")) return false;
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            return true;
         } else if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("DelayedTrick") || !use.card->isBlack() || !use.card->hasFlag("tenyearyixiang_second_card")) return false;
-            if (!use.to.first()->hasSkill(this)) return false;
-            room->sendCompulsoryTriggerLog(use.to.first(), objectName(), true, true);
-            return true;
+            if (!use.card->isBlack() || !use.card->hasFlag("tenyearyixiang_second_card")) return false;
+			foreach (ServerPlayer *p, use.to) {
+				if(use.from!=p&&p->hasSkill(this)){
+					use.nullified_list << p->objectName();
+					room->sendCompulsoryTriggerLog(p, this);
+				}
+			}
+			foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
+				if(p->hasSkill(this))
+					use.nullified_list << p->objectName();
+			}
+			data.setValue(use);
         } else {
             if (player->getPhase() != Player::Play) return false;
             const Card *card = NULL;

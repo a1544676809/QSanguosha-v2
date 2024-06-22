@@ -142,8 +142,6 @@ QWidget *GeneralSearch::createInfoTab()
     package_buttons = new QButtonGroup;
     package_buttons->setExclusive(false);
 
-    QStringList extensions = Sanguosha->getExtensions();
-
     QGroupBox *package_box = new QGroupBox(tr("Packages"));
     package_box->setToolTip(tr("Select packages. Every package meets the condition if none is selected."));
 
@@ -161,10 +159,9 @@ QWidget *GeneralSearch::createInfoTab()
     QGridLayout *packages_layout = new QGridLayout;
 
     i = 0;
-    foreach (QString extension, extensions) {
+    foreach (QString extension, Sanguosha->getExtensions()) {
         const Package *package = Sanguosha->findChild<const Package *>(extension);
-        if (package == NULL || package->getType() != Package::GeneralPack)
-            continue;
+        if (package->getType() != Package::GeneralPack) continue;
         QCheckBox *checkbox = new QCheckBox;
         checkbox->setObjectName(extension);
         checkbox->setText(Sanguosha->translate(extension));

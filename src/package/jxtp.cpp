@@ -1354,8 +1354,7 @@ public:
     {
         if (from->hasSkill("tenyearliegong") || from->hasSkill("mobilemouliegong"))
             return qMax(0, card->getNumber() - from->getAttackRange());
-        else
-            return 0;
+        return 0;
     }
 };
 

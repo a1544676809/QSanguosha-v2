@@ -150,11 +150,11 @@ void EquipCard::onInstall(ServerPlayer *player) const
 {
     const Skill *skill = Sanguosha->getSkill(this);
     if (skill) {
-        Room *room = player->getRoom();
+        Room *room = player->getRoom();/*
         if (skill->inherits("TriggerSkill")) {
             const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
             room->getThread()->addTriggerSkill(trigger_skill);
-        }
+        }*/
         if (isEquipSkillViewAsSkill(skill))
 			room->attachSkillToPlayer(player, objectName());
 		else
@@ -395,7 +395,9 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		}
 		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 		if (isVirtualCard(true)){
-            wrapped->takeOver(Sanguosha->cloneCard(this));
+            Card *dt = Sanguosha->cloneCard(this);
+			dt->setId(-1);
+			wrapped->takeOver(dt);
             room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
 		}
         reason.m_targetId = to->objectName();

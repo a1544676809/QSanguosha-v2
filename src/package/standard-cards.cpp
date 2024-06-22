@@ -1451,7 +1451,7 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     ServerPlayer *target = room->askForPlayerChosen(source, targets, "wooden_ox", "@wooden_ox-move", true);
     if (target) {
 		room->moveCardTo(treasure, source, target, Player::PlaceEquip,
-		CardMoveReason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), "wooden_ox", ""));
+		CardMoveReason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), target->objectName(),  "wooden_ox", ""));
     }
 }
 
@@ -1506,7 +1506,7 @@ public:
 				}
 			}
 			if (move.from==player&&player->hasTreasure("wooden_ox")&&move.from_pile_names.contains("wooden_ox")
-				&& (move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE||(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)){
+				&&(move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE||(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)){
 				int count = 0;
 				for (int i = 0; i < move.card_ids.length(); i++)
 					if (move.from_pile_names[i] == "wooden_ox") count++;

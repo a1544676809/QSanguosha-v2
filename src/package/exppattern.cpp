@@ -45,7 +45,7 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
         if (checkpoint) break;
     }
 	if(checkpoint){
-		if (factors.size() < 2) return true;
+		if (factors.length() < 2) return true;
 	}else return false;
 
     checkpoint = false;
@@ -55,15 +55,14 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
         else{
 			bool positive = suit.startsWith('^');
 			if (positive) suit = suit.mid(1);
+			checkpoint = positive;
 			if (card->getSuitString() == suit || card->getColorString() == suit)
 				checkpoint = !positive;
-			else
-				checkpoint = positive;
 		}
         if (checkpoint) break;
     }
 	if(checkpoint){
-		if (factors.size() < 3) return true;
+		if (factors.length() < 3) return true;
 	}else return false;
 
     checkpoint = false;
@@ -73,38 +72,37 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
         else{
 			bool positive = number.startsWith('^');
 			if (positive) number = number.mid(1);
+			checkpoint = positive;
 			if(number.contains('~')){
 				int from = 1, to = 13;
 				QStringList params = number.split('~');
 				if (params.at(0).size()) from = params.at(0).toInt();
 				if (params.at(1).size()) to = params.at(1).toInt();
 				int cdn = card->getNumber();
-				if(cdn >= from && cdn <= to) checkpoint = !positive;
-				else checkpoint = positive;
+				if(cdn >= from && cdn <= to)
+					checkpoint = !positive;
 			}else{
 				bool can;
 				int n = number.toInt(&can);
 				if(can){
-					if(n==card->getNumber()) checkpoint = !positive;
-					else checkpoint = positive;
+					if(n==card->getNumber())
+						checkpoint = !positive;
 				}else if(number==card->getNumberString())
 					checkpoint = !positive;
-				else
-					checkpoint = positive;
 			}
 		}
         if (checkpoint) break;
     }
 	if(checkpoint){
-		if (factors.size() < 4) return true;
+		if (factors.length() < 4) return true;
 	}else return false;
 
 	checkpoint = factors.at(3) == "." || !player;
     if (!checkpoint){
         QList<int> ids;
-		QStringList places = factors.at(3).split(',');
         if (card->isVirtualCard()) ids = card->getSubcards();
         else ids << card->getEffectiveId();
+		QStringList places = factors.at(3).split(',');
 		foreach (int id, ids) {
 			checkpoint = false;
 			foreach (QString place, places) {

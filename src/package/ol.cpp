@@ -2695,7 +2695,7 @@ public:
                 new_card->setSkillName("zhenyi");
                 new_card->setNumber(5);
                 new_card->setModified(true);
-                new_card->deleteLater();
+                //new_card->deleteLater();
 
                 if (choice == "spade")
                     new_card->setSuit(Card::Spade);
@@ -2946,6 +2946,9 @@ OLQifuPackage::OLQifuPackage()
 
     General *ol_caochun = new General(this, "ol_caochun*qifu", "wei", 4);
     ol_caochun->addSkill("olshanjia");
+    ol_caochun->addSkill("#shanjia-record");
+    related_skills.insertMulti("olshanjia", "#shanjia-record");
+    related_skills.insertMulti("olshanjia", "#olshanjia-slash-ndl");
 
     General *xurong = new General(this, "xurong*qifu", "qun", 4);
     xurong->addSkill(new Shajue);

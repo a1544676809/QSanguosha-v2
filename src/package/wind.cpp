@@ -973,6 +973,9 @@ QGroupBox *GuhuoDialog::createRight()
     QGroupBox *box = new QGroupBox(Sanguosha->translate("trick"));
     QHBoxLayout *layout = new QHBoxLayout;
 
+    /*if (layout1->count()>15)
+		box1->setExclusive(false);*/
+
     box->setLayout(layout);
     box1->setLayout(layout1);
     box2->setLayout(layout2);

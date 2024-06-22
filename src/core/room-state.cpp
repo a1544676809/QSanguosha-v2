@@ -19,13 +19,14 @@ Card *RoomState::getCard(int cardId) const
 void RoomState::resetCard(int cardId)
 {
     Card *newCard = Card::Clone(Sanguosha->getEngineCard(cardId));
-    if (newCard == NULL) return;
-    newCard->setFlags(m_cards[cardId]->getFlags());
-    newCard->tag = m_cards[cardId]->tag;
-    m_cards[cardId]->copyEverythingFrom(newCard);
-    newCard->clearFlags();
-    newCard->tag.clear();
-    m_cards[cardId]->setModified(false);
+    if (newCard){
+		newCard->setFlags(m_cards[cardId]->getFlags());
+		newCard->tag = m_cards[cardId]->tag;
+		m_cards[cardId]->copyEverythingFrom(newCard);
+		m_cards[cardId]->setModified(false);
+		newCard->clearFlags();
+		newCard->tag.clear();
+	}
 }
 
 // Reset all cards, generals' states of the room instance

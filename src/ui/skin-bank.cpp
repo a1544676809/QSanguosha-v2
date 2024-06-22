@@ -614,15 +614,16 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
 
     QPixmap pixmap = getPixmapFromFileName(fileName, cache);
     if (clipping) {
-        if (clipRegion.right() > pixmap.width())
-            clipRegion.setRight(pixmap.width());
-        if (clipRegion.bottom() > pixmap.height())
-            clipRegion.setBottom(pixmap.height());
+		QRect clipRegion2 = clipRegion;
+        if (clipRegion2.right() > pixmap.width())
+            clipRegion2.setRight(pixmap.width());
+        if (clipRegion2.bottom() > pixmap.height())
+            clipRegion2.setBottom(pixmap.height());
 
         QPixmap clipped = QPixmap(clipRegion.size());
         clipped.fill(Qt::transparent);
         QPainter painter(&clipped);
-        painter.drawPixmap(0, 0, pixmap.copy(clipRegion));
+        painter.drawPixmap(0, 0, pixmap.copy(clipRegion2));
 
         if (scaled)
             clipped = clipped.scaled(scaleRegion, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);

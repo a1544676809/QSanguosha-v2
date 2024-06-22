@@ -658,22 +658,16 @@ public:
             room->setCardFlag(use.card, "mobilemouliegongUsed");
             room->setCardFlag(use.card, "mobilemouliegongUsed_" + player->objectName());
 
-            QString record = player->property("MobileMouLiegongRecords").toString();
-            if (record.isEmpty()) return false;
-            QStringList records = record.split(",");
+            QStringList records = player->tag["MobileMouLiegongRecords"].toStringList();
 
             int attack = records.length() - 1;
             if (attack <= 0) return false;
 
             QList<int> shows = room->showDrawPile(player, attack, objectName(), false);
-            room->fillAG(shows);
             room->getThread()->delay(1000);
-            room->clearAG();
-
             int damage = 0;
             foreach (int id, shows) {
-                const Card *c = Sanguosha->getCard(id);
-                if (records.contains(c->getSuitString()))
+                if (records.contains(Sanguosha->getCard(id)->getSuitString()))
                     damage++;
             }
             if (damage > 0)
@@ -690,22 +684,20 @@ public:
                 card = use.card;
             }
             if (!card || card->isKindOf("SkillCard") || !card->hasSuit()) return false;
-
-            QString record = player->property("MobileMouLiegongRecords").toString(), suit = card->getSuitString();
-            QStringList records;
-            if (!record.isEmpty())
-                records = record.split(",");
+			
+			QStringList records = player->tag["MobileMouLiegongRecords"].toStringList();
+			QString suit = card->getSuitString();
             if (records.contains(suit)) return false;
-            records << suit;
-            room->setPlayerProperty(player, "MobileMouLiegongRecords", records.join(","));
+			records << suit;
+			player->tag["MobileMouLiegongRecords"] = records;
             foreach (QString mark, player->getMarkNames()) {
-                if (mark.startsWith("&mobilemouliegong+#record"))
+                if (mark.startsWith("&mobilemouliegong+"))
 					room->setPlayerMark(player, mark, 0);
             }
-            QString mark = "&mobilemouliegong+#record";
-            foreach (QString suit, records)
-                mark = mark + "+" + suit + "_char";
-            room->setPlayerMark(player, mark, 1);
+			suit = "&mobilemouliegong";
+            foreach (QString s, records)
+                suit = suit + "+" + s + "_char";
+            room->setPlayerMark(player, suit, 1);
         }
         return false;
     }
@@ -735,9 +727,8 @@ public:
     {
         if (event == EventLoseSkill) {
             if (data.toString() != "mobilemouliegong") return false;
-            //room->setPlayerProperty(player, "MobileMouLiegongRecords", QString());
             foreach (QString mark, player->getMarkNames()) {
-                if (mark.startsWith("&mobilemouliegong+#record"))
+                if (mark.startsWith("&mobilemouliegong+"))
 					room->setPlayerMark(player, mark, 0);
             }
         } else if (event == CardOnEffect || event == CardOffset) {
@@ -746,34 +737,29 @@ public:
             room->setPlayerProperty(effect.to, "MobileMouLiegongTargetRecords", QString());
         } else if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || !use.card->hasFlag("mobilemouliegongUsed")) return false;
-            ServerPlayer *from = NULL;
+            if (!use.card->hasFlag("mobilemouliegongUsed")) return false;
             foreach (QString flag, use.card->getFlags()) {
-                if (!flag.startsWith("mobilemouliegongUsed_")) continue;
-                QStringList flags = flag.split("_");
-                if (flags.length() != 2) continue;
-                QString name = flags.last();
-                from = room->findPlayerByObjectName(name, true);
-                if (from)
-                    break;
-            }
-            if (!from) return false;
-            room->setPlayerProperty(from, "MobileMouLiegongRecords", QString());
-            foreach (QString mark, from->getMarkNames()) {
-                if (mark.startsWith("&mobilemouliegong+#record"))
-					room->setPlayerMark(from, mark, 0);
+                if (flag.startsWith("mobilemouliegongUsed_")){
+					QStringList flags = flag.split("_");
+					ServerPlayer *from = room->findPlayerByObjectName(flags.last(), true);
+					if (from){
+						from->tag["MobileMouLiegongRecords"] = QStringList();
+						foreach (QString mark, from->getMarkNames()) {
+							if (mark.startsWith("&mobilemouliegong+"))
+								room->setPlayerMark(from, mark, 0);
+						}
+					}
+				}
             }
         } else if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Slash") || !damage.to || damage.to->isDead()) return false;
+            if (!damage.card || !damage.card->hasFlag("mobilemouliegongUsed") || !damage.to || damage.to->isDead()) return false;
             int d = 0;
             foreach (QString flag, damage.card->getFlags()) {
                 if (!flag.startsWith("mobilemouliegongAddDamage_")) continue;
                 QStringList flags = flag.split("_");
-                if (flags.length() != 2) continue;
                 d = flags.last().toInt();
-                if (d > 0)
-                    break;
+                if (d > 0) break;
             }
             if (d <= 0) return false;
 

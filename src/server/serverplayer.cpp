@@ -218,8 +218,8 @@ bool ServerPlayer::askForSkillInvoke(const QString &skill_name, const QVariant &
 
 bool ServerPlayer::askForSkillInvoke(const Skill *skill, const QVariant &data, bool notify)
 {
-    Q_ASSERT(skill != NULL);
-    return askForSkillInvoke(skill->objectName(), data, notify);
+    //Q_ASSERT(skill != NULL);
+    return skill&&askForSkillInvoke(skill->objectName(), data, notify);
 }
 
 bool ServerPlayer::askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify)
@@ -229,8 +229,8 @@ bool ServerPlayer::askForSkillInvoke(const QString &skill_name, ServerPlayer *pl
 
 bool ServerPlayer::askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify)
 {
-    Q_ASSERT(skill != NULL);
-    return askForSkillInvoke(skill->objectName(), player, notify);
+    //Q_ASSERT(skill != NULL);
+    return skill&&askForSkillInvoke(skill->objectName(), player, notify);
 }
 
 QList<int> ServerPlayer::forceToDiscard(int discard_num, bool include_equip, bool is_discard, const QString &pattern)
@@ -579,7 +579,7 @@ int ServerPlayer::pindianInt(ServerPlayer *target, const QString &reason, const 
 
 PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason, const Card *card1)
 {
-    Q_ASSERT(canPindian(target, false));
+    //Q_ASSERT(canPindian(target, false));
 
     LogMessage log;
     log.type = "#Pindian";
@@ -880,7 +880,7 @@ void ServerPlayer::gainMark(const QString &mark, int n)
     log.arg = mark;
     if (mark.startsWith("&"))
         log.arg = log.arg.mid(1);
-	if (log.arg.contains("+#"))
+	if (log.arg.contains("+"))
 		log.arg = log.arg.split("+").first();
     log.arg2 = QString::number(n);
 
@@ -900,7 +900,7 @@ void ServerPlayer::loseMark(const QString &mark, int n)
     QString new_mark = mark;
     if (mark.startsWith("&"))
         new_mark = new_mark.mid(1);
-	if (new_mark.contains("+#"))
+	if (new_mark.contains("+"))
 		new_mark = new_mark.split("+").at(0);
 
     LogMessage log;
@@ -1707,7 +1707,7 @@ bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool 
 		int maxVotes = 0;
 		if (card->targetFilter(QList<const Player *>(),p,this,maxVotes)||maxVotes>0)
 			return true;
-		else if(card->isKindOf("Slash")&&canSlash(p, this))
+		else if(card->isKindOf("Slash")&&canSlash(p, card))
 			return true;
     }
     return false;

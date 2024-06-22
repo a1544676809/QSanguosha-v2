@@ -784,7 +784,7 @@ public:
                 new_card->setSkillName("tenyearzhenyi");
                 new_card->setNumber(5);
                 new_card->setModified(true);
-                new_card->deleteLater();
+                //new_card->deleteLater();
 
                 if (choice == "spade")
                     new_card->setSuit(Card::Spade);
@@ -7942,10 +7942,10 @@ public:
         room->doSuperLightbox(player, objectName());
         room->removePlayerMark(player, "@juetaoMark");
 
-        room->setPlayerMark(player, "juetao_buff", 1);
-        room->setPlayerMark(t, "juetao_buff", 1);
+        room->setPlayerMark(player, "juetao_buff-PalyClear", 1);
+        room->setPlayerMark(t, "juetao_buff-PalyClear", 1);
 
-        try {
+		try {
             while (player->isAlive()) {
                 QList<int> drawpile = room->getDrawPile();
                 if (drawpile.isEmpty()) break;
@@ -7958,38 +7958,39 @@ public:
                 const Card *card = Sanguosha->getCard(id);
                 room->setCardFlag(card, "juetao_card");
 
+				room->getThread()->delay();
                 if (!player->canUse(card)) {
-                    room->getThread()->delay();
                     room->clearAG(player);
                     break;
                 }
 
                 if (card->targetFixed()) {
                     room->clearAG(player);
-                    room->useCard(CardUseStruct(card, player), true);
+                    room->useCard(CardUseStruct(card, player));
                 } else {
                     room->setPlayerMark(player, "juetao_card_id", id);
-                    if (!room->askForUseCard(player, "@@juetao!", "@juetao:" + card->objectName())) {
+                    if (room->askForUseCard(player, "@@juetao!", "@juetao:" + card->objectName(), -1, Card::MethodUse, false))
+						room->clearAG(player);
+                    else{
 						room->clearAG(player);
 						room->setCardFlag(card, "-juetao_card");
                         QList<ServerPlayer *> players = player->getRandomTargets(card);
                         if (players.isEmpty()) break;
-                        room->useCard(CardUseStruct(card, player, players), true);
-                    }else
-						room->clearAG(player);
+                        room->useCard(CardUseStruct(card, player, players));
+					}
                 }
                 room->setCardFlag(card, "-juetao_card");
             }
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-                room->setPlayerMark(player, "juetao_buff", 0);
-                room->setPlayerMark(t, "juetao_buff", 0);
+                room->setPlayerMark(player, "juetao_buff-PalyClear", 0);
+                room->setPlayerMark(t, "juetao_buff-PalyClear", 0);
             }
             throw triggerEvent;
         }
-        room->setPlayerMark(player, "juetao_buff", 0);
-        room->setPlayerMark(t, "juetao_buff", 0);
+        room->setPlayerMark(player, "juetao_buff-PalyClear", 0);
+        room->setPlayerMark(t, "juetao_buff-PalyClear", 0);
         return false;
     }
 };
@@ -8003,7 +8004,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return card->hasFlag("juetao_card") && to->getMark("juetao_buff") <= 0;
+        return card->hasFlag("juetao_card") && to->getMark("juetao_buff-PalyClear") <= 0;
     }
 };
 
@@ -14789,55 +14790,68 @@ class Zuojian : public TriggerSkill
 public:
     Zuojian() : TriggerSkill("zuojian")
     {
-        events << EventPhaseEnd;
+        events << EventPhaseEnd << CardUsed << CardResponded;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (player->getPhase() != Player::Play || player->getMark("zuojian_num-PlayClear") < player->getHp()) return false;
+        return target && target->isAlive()
+		&& target->getPhase() == Player::Play;
+    }
 
-        QStringList choices;
-        int equip_num = player->getEquips().length();
-
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            int p_num = p->getEquips().length();
-            if (p_num > equip_num && !choices.contains("draw"))
-                choices << "draw";
-            else if (p_num < equip_num && player->canDiscard(p, "h") && !choices.contains("discard"))
-                choices << "discard";
-            if (choices.contains("draw") && choices.contains("discard"))
-                break;
-        }
-        if (choices.isEmpty()) return false;
-        choices << "cancel";
-
-        QString choice = room->askForChoice(player, objectName(), choices.join("+"));
-        if (choice == "cancel") return false;
-
-        LogMessage log;
-        log.from = player;
-        log.type = "#InvokeSkill";
-        log.arg = objectName();
-        room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
-        player->peiyin(this);
-
-        equip_num = player->getEquips().length();
-        if (choice == "draw") {
-            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                int p_num = p->getEquips().length();
-                if (p_num > equip_num)
-                    p->drawCards(1, objectName());
-            }
-        } else {
-            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                int p_num = p->getEquips().length();
-                if (p_num < equip_num && player->canDiscard(p, "h")) {
-                    int id = room->askForCardChosen(player, p, "h", objectName(), false, Card::MethodDiscard);
-                    room->throwCard(id, objectName(), p, player);
-                }
-            }
-        }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==EventPhaseEnd){
+			if (player->getMark("zuojian_num-PlayClear") < player->getHp() || !player->hasSkill(this)) return false;
+			QStringList choices;
+			int equip_num = player->getEquips().length();
+	
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				int p_num = p->getEquips().length();
+				if (p_num > equip_num && !choices.contains("draw"))
+					choices << "draw";
+				else if (p_num < equip_num && player->canDiscard(p, "h") && !choices.contains("discard"))
+					choices << "discard";
+				if (choices.contains("draw") && choices.contains("discard"))
+					break;
+			}
+			if (choices.isEmpty()) return false;
+			choices << "cancel";
+	
+			QString choice = room->askForChoice(player, objectName(), choices.join("+"));
+			if (choice == "cancel") return false;
+	
+			LogMessage log;
+			log.from = player;
+			log.type = "#InvokeSkill";
+			log.arg = objectName();
+			room->sendLog(log);
+			player->peiyin(this);
+			room->notifySkillInvoked(player, objectName());
+	
+			equip_num = player->getEquips().length();
+			if (choice == "draw") {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->getEquips().length() > equip_num)
+						p->drawCards(1, objectName());
+				}
+			} else {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->getEquips().length() < equip_num && player->canDiscard(p, "h")) {
+						int id = room->askForCardChosen(player, p, "h", objectName(), false, Card::MethodDiscard);
+						room->throwCard(id, objectName(), p, player);
+					}
+				}
+			}
+		}else{
+            const Card *c = NULL;
+            if (event == CardUsed)
+                c = data.value<CardUseStruct>().card;
+            else if(data.value<CardResponseStruct>().m_isUse)
+                c = data.value<CardResponseStruct>().m_card;
+            if (c && c->getTypeId()>0)
+				player->addMark("zuojian_num-PlayClear");
+		}
         return false;
     }
 };

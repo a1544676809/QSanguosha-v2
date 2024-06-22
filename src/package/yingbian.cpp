@@ -793,14 +793,14 @@ YingbianPackage::YingbianPackage()
 
     cards << new Taigongyinfu(Card::Spade, 1)
           << new Tianjitu(Card::Club, 12)
-          << new Tongque(Card::Club, 13)
-          << new WoodenOx(Card::Diamond, 5);
+          << new Tongque(Card::Club, 13);
+          //<< new WoodenOx(Card::Diamond, 5);
 
     foreach(Card *card, cards)
         card->setParent(this);
 
     skills << new WuxinghelingshanSkill << new WutiesuolianSkill << new HeiguangkaiSkill 
-	<< new HuxinjingSkill << new TaigongyinfuSkill << new TianjituSkill;
+		<< new HuxinjingSkill << new TaigongyinfuSkill << new TianjituSkill;
 }
 
 ADD_PACKAGE(Yingbian)

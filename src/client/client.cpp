@@ -173,8 +173,8 @@ void Client::updateCard(const QVariant &val)
         // reset card
         int cardId = val.toInt();
         Card *card = _m_roomState.getCard(cardId);
-        if (!card->isModified()) return;
-        _m_roomState.resetCard(cardId);
+        if (card && card->isModified())
+			_m_roomState.resetCard(cardId);
     } else {
         // update card
         JsonArray args = val.value<JsonArray>();
@@ -1593,8 +1593,7 @@ void Client::askForSinglePeach(const QVariant &arg)
 void Client::askForCardShow(const QVariant &requestor)
 {
     if (!JsonUtils::isString(requestor)) return;
-    QString name = Sanguosha->translate(requestor.toString());
-    prompt_doc->setHtml(tr("%1 request you to show one hand card").arg(name));
+    prompt_doc->setHtml(tr("%1 request you to show one hand card").arg(getPlayerName(requestor.toString())));
 
     _m_roomState.setCurrentCardUsePattern(".");
     setStatus(AskForShowOrPindian);
@@ -1768,8 +1767,7 @@ void Client::askForPindian(const QVariant &ask_str)
     if (from == Self->objectName())
         prompt_doc->setHtml(tr("Please play a card for pindian"));
     else {
-        QString requestor = getPlayerName(from);
-        prompt_doc->setHtml(tr("%1 ask for you to play a card to pindian").arg(requestor));
+        prompt_doc->setHtml(tr("%1 ask for you to play a card to pindian").arg(getPlayerName(from)));
     }
     _m_roomState.setCurrentCardUsePattern(".");
     setStatus(AskForShowOrPindian);

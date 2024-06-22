@@ -1612,7 +1612,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
             foreach (PlayerCardContainer *container, item2player.keys()) {
                 const ClientPlayer *player = item2player.value(container, NULL);
                 if (player == Self) continue;
-                QList<const Card *> known = player->getHandcards();
+                QList<const Card *> known = player->getKnownCards();
                 if (Self->canSeeHandcard(player)) {
                     known.clear();
                     //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
@@ -1776,12 +1776,11 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
         }
         if (tooltip != original_tooltip) button->setToolTip(tooltip);
 
-        if (!enabled)
-            button->setEnabled(false);
-        else {
+        if (enabled){
             connect(button, SIGNAL(clicked()), dialog, SLOT(accept()));
             connect(button, SIGNAL(clicked()), ClientInstance, SLOT(onPlayerMakeChoice()));
-        }
+		}else
+            button->setEnabled(false);
 
         layout1->addWidget(button);
     }
@@ -2956,8 +2955,8 @@ void RoomScene::onSkillActivated()
         if (card && card->targetFixed() && card->isAvailable(Self)) {
             bool instance_use = skill->inherits("ZeroCardViewAsSkill");
             if (!instance_use) {
-                QList<const Card *> cards;
-                cards << Self->getHandcards() << Self->getEquips();
+                QList<const Card *> cards = Self->getKnownCards();
+                cards << Self->getEquips();
 
                 foreach (const QString &name, dashboard->getPileExpanded()) {
                     foreach(int id, Self->getPile(name))
@@ -3970,7 +3969,7 @@ void RoomScene::showPlayerCards()
             overview->show();
         } else {
             QList<const Card *> cards;
-            QList<const Card *> known = player->getHandcards();
+            QList<const Card *> known = player->getKnownCards();
 
             if (Self->canSeeHandcard(player)) {
                 known.clear();
@@ -4723,7 +4722,7 @@ void RoomScene::startArrange(const QString &to_arrange)
     }
 
     if (ServerInfo.GameMode == "06_XMode") {
-        Q_ASSERT(!to_arrange.isNull());
+        Q_ASSERT(!to_arrange.isEmpty());
         down_generals.clear();
         foreach (QString name, to_arrange.split("+")) {
             CardItem *item = new CardItem(name);

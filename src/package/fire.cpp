@@ -820,18 +820,16 @@ public:
     {
         int hand = 0, pile = 0;
         foreach (const Card *card, cards) {
-            if (Self->getHandcards().contains(card))
-                hand++;
-            else
+            if (Self->getPile("stars").contains(card->getId()))
 				pile++;
+            else
+                hand++;
         }
-
         if (hand == pile) {
             QixingCard *c = new QixingCard;
             c->addSubcards(cards);
             return c;
         }
-
         return NULL;
     }
 };

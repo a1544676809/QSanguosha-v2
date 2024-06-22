@@ -15,6 +15,7 @@ class ClientPlayer : public Player
 
 public:
     explicit ClientPlayer(Client *client);
+    QList<const Card *> getKnownCards() const;
     QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
     void addHandIds(JsonArray args);

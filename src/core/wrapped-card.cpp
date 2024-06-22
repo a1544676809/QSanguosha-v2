@@ -31,7 +31,8 @@ void WrappedCard::takeOver(Card *card)
 	if(card != this && m_card != card){
 		if(m_card){
 			m_isModified = true;
-			delete m_card;
+			m_card->setId(-1);
+			m_card->deleteLater();
 		}
 		m_card = card;
 		m_card->setId(getId());
@@ -61,6 +62,7 @@ void WrappedCard::copyEverythingFrom(Card *card)
 	if(card->getId() >= 0 && card != this && m_card != card){
 		if (m_card) {
 			m_isModified = true;
+			m_card->setId(-1);
 			m_card->deleteLater();
 		}
 		m_card = card;
