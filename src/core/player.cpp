@@ -435,7 +435,7 @@ const General *Player::getAvatarGeneral() const
         return general;
 
     QString general_name = property("avatar").toString();
-    if (general_name.isNull()) return NULL;
+    if (general_name.isEmpty()) return NULL;
 
     return Sanguosha->getGeneral(general_name);
 }

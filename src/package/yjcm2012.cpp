@@ -354,7 +354,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return !target->tag["qianxi"].toString().isNull();
+        return !target->tag["qianxi"].toString().isEmpty();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1655,7 +1655,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return !target->tag["olqianxi"].toString().isNull();
+        return !target->tag["olqianxi"].toString().isEmpty();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

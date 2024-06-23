@@ -123,7 +123,7 @@ void RoomThread3v3::askForTakeGeneral(ServerPlayer *player)
     if (general_names.length() == 1 || player->getState() != "online")
         name = GeneralSelector::getInstance()->select3v3(player, general_names);
 
-    if (name.isNull()) {
+    if (name.isEmpty()) {
         bool success = room->doRequest(player, S_COMMAND_ASK_GENERAL, QVariant(), true);
         QVariant clientReply = player->getClientReply();
         if (success && JsonUtils::isString(clientReply)) {

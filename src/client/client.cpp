@@ -697,7 +697,6 @@ void Client::cardLimitation(const QVariant &limit)
     JsonArray args = limit.value<JsonArray>();
     if (args.size() != 4) return;
 
-    bool set = args[0].toBool();
     bool single_turn = args[3].toBool();
     if (args[1].isNull() && args[2].isNull()) {
         Self->clearCardLimitation(single_turn);
@@ -705,7 +704,7 @@ void Client::cardLimitation(const QVariant &limit)
         if (!JsonUtils::isString(args[1]) || !JsonUtils::isString(args[2])) return;
         QString limit_list = args[1].toString();
         QString pattern = args[2].toString();
-        if (set)
+        if (args[0].toBool())
             Self->setCardLimitation(limit_list, pattern, single_turn);
         else
             Self->removeCardLimitation(limit_list, pattern);

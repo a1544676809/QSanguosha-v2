@@ -116,7 +116,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             name = "olpaoxiao";
         else if (use.from->hasSkill("huxiao") && use.from->getMark("huxiao") > 0)
             name = "huxiao";
-        if (!name.isNull()) {
+        if (!name.isEmpty()) {
             int index = qrand() % 2 + 1;
             if (name == "paoxiao") {
                 if (!use.from->hasInnateSkill("paoxiao") && use.from->hasSkill("baobian"))
@@ -135,7 +135,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		if (use.from->hasSkill("shenji")) {
 			room->broadcastSkillInvoke("shenji");
 			room->notifySkillInvoked(use.from, "shenji");
-		} else if (use.from->hasSkill("lihuo") && use.card->isKindOf("FireSlash") && use.card->getSkillName() != "lihuo") {
+		} else if (use.card->isKindOf("FireSlash") && use.card->getSkillName() != "lihuo" && use.from->hasSkill("lihuo")) {
 			int n = 1;
 			if (use.from->isJieGeneral()) n = 3;
 			room->broadcastSkillInvoke("lihuo", n);
@@ -158,7 +158,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		}
 	}
     foreach (ServerPlayer *p, use.to) {
-        if (p->hasSkill("tongji") && p->getHandcardNum() > p->getHp()) {
+        if (p->getHandcardNum() > p->getHp() && p->hasSkill("tongji")) {
 			int rangefix = 0;
 			if (use.card->isVirtualCard()) {
 				if (use.from->getWeapon() && use.card->getSubcards().contains(use.from->getWeapon()->getId())) {

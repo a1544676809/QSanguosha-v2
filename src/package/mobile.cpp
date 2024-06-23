@@ -7118,7 +7118,7 @@ public:
                 QStringList skills;
                 QString skill = player->property("qianchong_skill").toString();
                 if(QianchongJudge(player, "black")){
-					if(!player->hasSkill("weimu", true) && skill.isNull()){
+					if(!player->hasSkill("weimu", true) && skill.isEmpty()){
 						room->setPlayerProperty(player, "qianchong_skill", "weimu");
 						skills << "weimu";
 					}
@@ -7127,7 +7127,7 @@ public:
                     skills << "-weimu";
 				}
                 if(QianchongJudge(player, "red")){
-					if(!player->hasSkill("mingzhe", true) && skill.isNull()){
+					if(!player->hasSkill("mingzhe", true) && skill.isEmpty()){
 						room->setPlayerProperty(player, "qianchong_skill", "mingzhe");
 						skills << "mingzhe";
 						index = 2;
