@@ -886,13 +886,9 @@ public:
                 const Card *card = NULL;
                 if (triggerEvent == CardUsed)
                     card = data.value<CardUseStruct>().card;
-                if (card != NULL && (card->isKindOf("BasicCard") || card->isKindOf("TrickCard"))) {
+                if (card&&(card->isKindOf("BasicCard")||card->isKindOf("TrickCard"))&&player->canDiscard(player,"he")) {
                     room->sendCompulsoryTriggerLog(player, objectName());
-                    if (!room->askForDiscard(player, objectName(), 1, 1, false, true, "@canshi-discard")) {
-                        QList<const Card *> cards = player->getCards("he");
-                        const Card *c = cards.at(qrand() % cards.length());
-                        room->throwCard(c, player);
-                    }
+                    room->askForDiscard(player, objectName(), 1, 1, false, true, "@canshi-discard");
                 }
             }
         }

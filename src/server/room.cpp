@@ -5415,7 +5415,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
     QList<const FilterSkill *> filterSkills;
     foreach (const Skill *skill, player->getSkills(true, false)) {
         if (skill->inherits("FilterSkill") && player->hasSkill(skill))
-            filterSkills.append(qobject_cast<const FilterSkill *>(skill));
+            filterSkills << qobject_cast<const FilterSkill *>(skill);
     }
     if (filterSkills.length() < 1) return;
 	setTag("CurrentFilterCardsPlayer", QVariant::fromValue(player));
@@ -5443,11 +5443,6 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
             }
         }
 	}
-}
-
-ServerPlayer *Room::getCurrentFilterCardsPlayer() const
-{
-    return getTag("CurrentFilterCardsPlayer").value<ServerPlayer *>();
 }
 
 void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, bool getmark, bool event_and_log)
@@ -5490,8 +5485,8 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
                 sendLog(log);
             }
         }
-        foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name))
-            acquireSkill(player, related_skill);
+        foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name))
+            acquireSkill(player, rs);
         if (event_and_log) {
             QVariant data = skill_name;
             thread->trigger(EventAcquireSkill, this, player, data);

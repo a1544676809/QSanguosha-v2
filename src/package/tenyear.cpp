@@ -7656,7 +7656,7 @@ public:
         } else {
             if (player->hasFlag(objectName())) {
                 const Card *card = data.value<CardUseStruct>().card;
-                if (card && (card->isKindOf("Slash") || card->isNDTrick())) {
+                if (card && (card->isKindOf("Slash") || card->isNDTrick()) && player->canDiscard(player, "he")) {
                     room->sendCompulsoryTriggerLog(player, objectName());
                     room->askForDiscard(player, objectName(), 1, 1, false, true, "@tenyearcanshi-discard");
                 }

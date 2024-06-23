@@ -609,7 +609,12 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
             fileName.replace("image/", "image/heroskin/");
             fileName.replace(arg, QString("%1_%2").arg(arg).arg(skin_index));
         }/*else if(!QFile::exists("image/generals/card/"+arg+".jpg"))
-			fileName.replace(arg, "no_generals");*/
+			fileName.replace(arg, "no_generals");
+		if(fileName.contains("generals/full")&&!QFile::exists("image/fullskin/generals/full/"+arg+".jpg")){
+			totalKey = arg.split("_").last();
+			if(QFile::exists("image/fullskin/generals/full/"+totalKey+".jpg"))
+				fileName.replace(arg, totalKey);
+		}*/
     }
 
     QPixmap pixmap = getPixmapFromFileName(fileName, cache);

@@ -283,7 +283,6 @@ public:
     void changePlayerGeneral(ServerPlayer *player, const QString &new_general);
     void changePlayerGeneral2(ServerPlayer *player, const QString &new_general);
     void filterCards(ServerPlayer *player, QList<const Card *> cards, bool refilter);
-    ServerPlayer *getCurrentFilterCardsPlayer() const;
 
     void acquireSkill(ServerPlayer *player, const Skill *skill, bool open = true, bool getmark = true, bool event_and_log = true);
     void acquireSkill(ServerPlayer *player, const QString &skill_name, bool open = true, bool getmark = true, bool event_and_log = true);

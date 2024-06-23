@@ -392,7 +392,6 @@ public slots:
 private:
     explicit JuguanDialog(const QString &object, const QString &card_names);
 
-    virtual bool MarkJudge(const QString &button_name) const;
     virtual bool isButtonEnabled(const QString &button_name) const;
     QAbstractButton *createButton(const Card *card);
     QHash<QString, const Card *> map;
@@ -623,18 +622,6 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
-};
-
-class XiaosiUseCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XiaosiUseCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class AocaiCard : public SkillCard

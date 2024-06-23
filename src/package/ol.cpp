@@ -11210,23 +11210,15 @@ JuguanDialog::JuguanDialog(const QString &object, const QString &card_names)
     connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(selectCard(QAbstractButton *)));
 }
 
-bool JuguanDialog::MarkJudge(const QString &button_name) const
-{
-    bool judge = true;
-    QString mark = objectName() + "_juguan_remove_" + button_name;
-    foreach (QString m, Self->getMarkNames()) {
-        if (m.startsWith(mark) && Self->getMark(m) > 0) {
-            judge = false;
-            break;
-        }
-    }
-    return judge;
-}
-
 bool JuguanDialog::isButtonEnabled(const QString &button_name) const
 {
+    QString mark = objectName() + "_juguan_remove_" + button_name;
+    foreach (QString m, Self->getMarkNames()) {
+        if (m.startsWith(mark) && Self->getMark(m) > 0)
+            return false;
+    }
     const Card *card = map[button_name];
-    return !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self) && MarkJudge(button_name);
+    return !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
 }
 
 void JuguanDialog::popup()
@@ -11238,7 +11230,7 @@ void JuguanDialog::popup()
         delete button;
     }
 
-    if (cards.isEmpty()) {
+    if (cards.isEmpty()||(!cards.endsWith("!")&&Sanguosha->currentRoomState()->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY)) {
         emit onButtonClick();
         return;
     }
@@ -11246,8 +11238,7 @@ void JuguanDialog::popup()
     QStringList names = cards.split(","), created;
     if (names.contains("all_slashs")) {
         names.removeOne("all_slashs");
-        QStringList all_slashs = Sanguosha->getSlashNames();
-        foreach (const QString name, all_slashs) {
+        foreach (const QString name, Sanguosha->getSlashNames()) {
             if (created.contains(name)) continue;
             created << name;
             Card *card = Sanguosha->cloneCard(name);
@@ -11271,8 +11262,7 @@ void JuguanDialog::popup()
     bool has_enabled_button = false;
     foreach (QAbstractButton *button, group->buttons()) {
         bool enabled = isButtonEnabled(button->objectName());
-        if (enabled)
-            has_enabled_button = true;
+        if (enabled) has_enabled_button = true;
         button->setEnabled(enabled);
     }
     if (!has_enabled_button) {
@@ -16166,13 +16156,13 @@ void XiaosiCard::onEffect(CardEffectStruct &effect) const
     if (!basics.isEmpty()) {
         to->tag["XiaosiFrom"] = QVariant::fromValue(from);
         const Card *dis = room->askForDiscard(to, "xiaosi", 1, 1, false, true, "@xiaosi-discard", "BasicCard");
-        to->tag.remove("XiaosiFrom");
 
-        if (!dis) {
+        if (dis)
+            to_id = dis->getEffectiveId();
+		else {
             to_id = basics.at(qrand() % basics.length());
             room->throwCard(to_id, to);
-        } else
-            to_id = dis->getEffectiveId();
+        } 
     }
 
     basics.clear();
@@ -16180,80 +16170,25 @@ void XiaosiCard::onEffect(CardEffectStruct &effect) const
     if (to_id > -1)
         basics << to_id;
 
-    try {
-        while (!basics.isEmpty()) {
-            if (from->isDead()) break;
+	while (!basics.isEmpty()) {
+		if (from->isDead()) break;
 
-            room->setPlayerProperty(from, "XiaosiCards", ListI2S(basics).join("+"));
+		room->setPlayerProperty(from, "XiaosiCards", ListI2S(basics).join("+"));
 
-            foreach (int id, basics)
-                room->notifyMoveToPile(from, QList<int>() << id, "xiaosi", room->getCardPlace(id), true);
+		foreach (int id, basics)
+			room->notifyMoveToPile(from, QList<int>() << id, "xiaosi", room->getCardPlace(id), true);
 
-            const Card *c = room->askForUseCard(from, "@@xiaosi", "@xiaosi");
+		const Card *c = room->askForUseCard(from, "@@xiaosi", "@xiaosi");
 
-            foreach (int id, basics)
-                room->notifyMoveToPile(from, QList<int>() << id, "xiaosi", room->getCardPlace(id), false);
+		foreach (int id, basics)
+			room->notifyMoveToPile(from, QList<int>() << id, "xiaosi", room->getCardPlace(id), false);
 
-            room->setPlayerProperty(from, "XiaosiCards", QString());
-
-            if (!c) break;
-
-            int id  = c->getSubcards().first();
-            basics.removeOne(id);
-
-            const Card *card = Sanguosha->getCard(id);
-            if (card->targetFixed())
-                room->useCard(CardUseStruct(card, from));
-            else {
-                QList<ServerPlayer *> targets;
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (p->hasFlag("xiaosiTarget")) {
-                        room->setPlayerFlag(p, "-xiaosiTarget");
-                        targets << p;
-                    }
-                }
-                if (targets.isEmpty()) break;
-                room->useCard(CardUseStruct(card, from, targets));
-            }
-        }
-    }
-    catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-            room->setPlayerProperty(from, "XiaosiCards", QString());
-        throw triggerEvent;
-    }
+		if (c) basics.removeOne(c->getEffectiveId());
+		else break;
+	}
 
     if (to_id < 0)
         from->drawCards(1, "xiaosi");
-}
-
-XiaosiUseCard::XiaosiUseCard()
-{
-    will_throw = false;
-    handling_method = Card::MethodNone;
-    mute = true;
-    m_skillName = "xiaosi";
-}
-
-bool XiaosiUseCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    const Card *c = Sanguosha->getCard(subcards.first());
-    return c->targetFilter(targets, to_select, Self);
-}
-
-bool XiaosiUseCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
-{
-    const Card *c = Sanguosha->getCard(subcards.first());
-    return c->targetsFeasible(targets, Self);
-}
-
-void XiaosiUseCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    const Card *c = Sanguosha->getCard(subcards.first());
-    if (c->targetFixed()) return;
-
-    foreach (ServerPlayer *p, card_use.to)
-        room->setPlayerFlag(p, "xiaosiTarget");
 }
 
 class Xiaosi : public OneCardViewAsSkill
@@ -16291,11 +16226,8 @@ public:
             return card;
         } else {
             QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-            if (pattern == "@@xiaosi") {
-                XiaosiUseCard *card = new XiaosiUseCard;
-                card->addSubcard(originalCard);
-                return card;
-            }
+            if (pattern == "@@xiaosi")
+                return originalCard;
         }
         return NULL;
     }
@@ -16314,16 +16246,14 @@ public:
     {
         if (from->getPile("#xiaosi").contains(card->getEffectiveId()))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (from->getPile("#xiaosi").contains(card->getEffectiveId()))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -18494,7 +18424,6 @@ OLCcxhPackage::OLCcxhPackage()
     ol_furong->addSkill(new Xiaosi);
     ol_furong->addSkill(new XiaosiTargetMod);
     addMetaObject<XiaosiCard>();
-    addMetaObject<XiaosiUseCard>();
 
     General *luoxian = new General(this, "luoxian*xh_huben", "shu", 4);
     luoxian->addSkill(new Daili);

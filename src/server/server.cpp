@@ -521,11 +521,14 @@ void ServerDialog::updateButtonEnablility(QAbstractButton *button)
         || button->objectName().contains("1v3")) {
         basara_checkbox->setChecked(false);
         basara_checkbox->setEnabled(false);
-    } else {
+    } else
         basara_checkbox->setEnabled(true);
-    }
 
-    if (button->objectName().contains("mini")) {
+    if (button->objectName().contains("mini")
+		||button->objectName()=="02_1v1"
+		||button->objectName()=="06_3v3"
+		||button->objectName()=="06_XMode"
+		||button->objectName()=="04_1v3") {
         mini_scene_button->setEnabled(true);
         second_general_checkbox->setChecked(false);
         second_general_checkbox->setEnabled(false);
