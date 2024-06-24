@@ -178,7 +178,7 @@ void Client::updateCard(const QVariant &val)
     } else {
         // update card
         JsonArray args = val.value<JsonArray>();
-        Q_ASSERT(args.size() >= 5);
+        //Q_ASSERT(args.size() >= 5);
         int cardId = args[0].toInt();
         Card::Suit suit = (Card::Suit) args[1].toInt();
         int number = args[2].toInt();
@@ -193,7 +193,7 @@ void Client::updateCard(const QVariant &val)
         card->setSkillName(skillName);
         card->setObjectName(objectName);
         WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
-        Q_ASSERT(wrapped != NULL);
+        //Q_ASSERT(wrapped != NULL);
         wrapped->copyEverythingFrom(card);
     }
 }
@@ -406,7 +406,7 @@ bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 void Client::getCards(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    Q_ASSERT(args.size() >= 1);
+    //Q_ASSERT(args.size() >= 1);
     QList<CardsMoveStruct> moves;
     for (int i = 1; i < args.length(); i++) {
 		CardsMoveStruct move;
@@ -440,7 +440,7 @@ void Client::getCards(const QVariant &arg)
 void Client::loseCards(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    Q_ASSERT(args.size() >= 1);
+    //Q_ASSERT(args.size() >= 1);
     QList<CardsMoveStruct> moves;
     for (int i = 1; i < args.length(); i++) {
 		CardsMoveStruct move;
@@ -599,7 +599,7 @@ void Client::arrangeSeats(const QVariant &seats_arr)
     for (int i = 0; i < player_names.length(); i++) {
         ClientPlayer *player = findChild<ClientPlayer *>(player_names.at(i));
 
-        Q_ASSERT(player != NULL);
+        //Q_ASSERT(player != NULL);
 
         player->setSeat(i + 1);
         m_players << player;
@@ -608,14 +608,14 @@ void Client::arrangeSeats(const QVariant &seats_arr)
     QList<const ClientPlayer *> seats;
     int self_index = m_players.indexOf(Self);
 
-    Q_ASSERT(self_index != -1);
+    //Q_ASSERT(self_index != -1);
 
     for (int i = self_index + 1; i < m_players.length(); i++)
         seats.append(m_players.at(i));
     for (int i = 0; i < self_index; i++)
         seats.append(m_players.at(i));
 
-    Q_ASSERT(seats.length() == m_players.length() - 1);
+    //Q_ASSERT(seats.length() == m_players.length() - 1);
 
     emit seats_arranged(seats);
 }
@@ -1274,7 +1274,7 @@ void Client::gameOver(const QVariant &arg)
         roles << role.toString();
 
 
-    Q_ASSERT(roles.length() == m_players.length());
+    //Q_ASSERT(roles.length() == m_players.length());
 
     for (int i = 0; i < roles.length(); i++) {
         QString name = m_players.at(i)->objectName();
@@ -1692,7 +1692,7 @@ void Client::askForAssign(const QVariant &)
 
 void Client::onPlayerAssignRole(const QList<QString> &names, const QList<QString> &roles)
 {
-    Q_ASSERT(names.size() == roles.size());
+    //Q_ASSERT(names.size() == roles.size());
 
     JsonArray reply;
     reply << JsonUtils::toJsonArray(names) << JsonUtils::toJsonArray(roles);
@@ -1940,7 +1940,7 @@ void Client::moveFocus(const QVariant &focus)
     Countdown countdown;
 
     JsonArray args = focus.value<JsonArray>();
-    Q_ASSERT(!args.isEmpty());
+    //Q_ASSERT(!args.isEmpty());
 
     QStringList players;
     JsonArray json_players = args[0].value<JsonArray>();

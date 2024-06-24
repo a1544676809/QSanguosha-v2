@@ -99,6 +99,14 @@ public:
     Q_INVOKABLE GodDeer(Card::Suit suit, int number);
 };
 
+class GodShip: public OffensiveHorse {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GodShip(Card::Suit suit, int number);
+    void onUninstall(ServerPlayer *player) const;
+};
+
 class GodHat: public Treasure {
     Q_OBJECT
 

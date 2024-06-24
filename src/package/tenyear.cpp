@@ -8026,11 +8026,9 @@ public:
         if (!room->hasCurrent() || player != room->getCurrent()) return false;
         QList<ServerPlayer *> caomaos;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isDead() || !p->hasLordSkill(this)) continue;
-            if (p->getMark("zhushi_used_" + player->objectName() + "-Clear") > 0) continue;
+            if (!p->hasLordSkill(this)||p->getMark("zhushi_used_" + player->objectName() + "-Clear") > 0) continue;
             caomaos << p;
         }
-        if (caomaos.isEmpty()) return false;
 
         QList<ServerPlayer *> drawers = room->askForPlayersChosen(player, caomaos, objectName(), 0, 999, "@zhushi-draw", false, false);
         if (drawers.isEmpty()) return false;
@@ -11782,14 +11780,12 @@ public:
 			}
         } else if (event == Death){
             DeathStruct death = data.value<DeathStruct>();
-			if(death.damage&&death.damage->from){
-				foreach (ServerPlayer *p, room->getOtherPlayers(death.damage->from)) {
-					if(death.who->hasSkill(this)&&p->getMark("&fudao+#"+death.who->objectName())>0){
-						death.damage->from->gainMark("&fdjuelie+#"+p->objectName());
-					}
-					if(death.who->getMark("&fudao+#"+p->objectName())>0&&p->hasSkill(this)){
-						death.damage->from->gainMark("&fdjuelie+#"+p->objectName());
-					}
+			if(death.damage&&death.damage->from==player){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if(death.who->hasSkill(this)&&p->getMark("&fudao+#"+death.who->objectName())>0)
+						player->gainMark("&fdjuelie+#"+p->objectName());
+					if(death.who->getMark("&fudao+#"+p->objectName())>0&&p->hasSkill(this))
+						player->gainMark("&fdjuelie+#"+p->objectName());
 				}
 			}
         } else if (event == ConfirmDamage){

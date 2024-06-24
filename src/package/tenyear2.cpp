@@ -9866,9 +9866,7 @@ public:
                 if (!pattern.endsWith("2"))
                     room->notifyMoveToPile(player, ids, objectName(), Player::PlaceTable, true);
 
-                room->fillAG(ids, player);
                 const Card *c = room->askForUseCard(player, pattern, prompt, 1);
-                room->clearAG(player);
 
                 if (!pattern.endsWith("2"))
                     room->notifyMoveToPile(player, ids, objectName(), Player::PlaceTable, false);

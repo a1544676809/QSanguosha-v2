@@ -23,8 +23,10 @@ void ClientPlayer::addCard(const Card *card, Place place)
         handcard_num++;
         if (card){
 			known_cards << card;
-			if(!hand_ids.contains(card->getId()))
+			if(!hand_ids.contains(card->getId())){
 				hand_ids << card->getId();
+				if (hand_ids.size()>1) qShuffle(hand_ids);
+			}
 		}
         break;
     }
@@ -119,7 +121,7 @@ QList<int> ClientPlayer::handCards() const
 void ClientPlayer::addHandIds(JsonArray args)
 {
 	JsonUtils::tryParse(args.first(), hand_ids);
-	if (hand_ids.length()>1) qShuffle(hand_ids);
+	if (hand_ids.size()>1) qShuffle(hand_ids);
 }
 
 void ClientPlayer::removeHandIds(JsonArray args)

@@ -1767,7 +1767,8 @@ const Card *Room::askForCardShow(ServerPlayer *player, ServerPlayer *requestor, 
 		}
 	}
 	if (!card&&player->getHandcardNum()>0) card = player->getRandomHandCard();
-    QVariant decisionData = "cardShow:" + reason + ":_" + card->toString() + "_";
+    QVariant decisionData = "cardShow:" + reason + ":_nil_";
+	if(card) decisionData = "cardShow:" + reason + ":_" + card->toString() + "_";
     thread->trigger(ChoiceMade, this, player, decisionData);
     return card;
 }
@@ -5782,7 +5783,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 		if (include_equip) cards << player->getEquips();
 		ExpPattern exp_pattern(pattern);
 		foreach (const Card *card, cards) {
-			if (player->isCardLimited(card, Card::MethodIgnore)) {
+			if (reason=="gamerule"&&player->isCardLimited(card,Card::MethodIgnore)) {
 				setPlayerCardLimitation(player, "discard", card->toString(), true);
 				ignore_list << card->toString();
 			}else if(exp_pattern.match(player, card)){
@@ -5821,7 +5822,8 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 			WrappedCard *card = Sanguosha->getWrappedCard(id);
 			if (card && card->isModified()) broadcastUpdateCard(getOtherPlayers(player), id, card);
 			else broadcastResetCard(getOtherPlayers(player), id);
-			Sanguosha->getCard(id)->setFlags("visible");
+			//Sanguosha->getCard(id)->setFlags("visible");
+			setCardFlag(id, "visible");
 		}
 		LogMessage log;
 		log.type = "$JileiShowAllCards";
@@ -6604,7 +6606,8 @@ void Room::takeAG(ServerPlayer *player, int card_id, bool move_cards, QList<Serv
 					const Card *c = Sanguosha->getCard(id);
 					move.to->addCard(c, Player::PlaceHand);
 					setCardMapping(id, (ServerPlayer *)move.to, Player::PlaceHand);
-					c->setFlags("visible");
+					setCardFlag(c, "visible");
+					//c->setFlags("visible");
 					QList<const Card *> cards;
 					cards << c;
 					filterCards((ServerPlayer *)move.to, cards, false);
@@ -6741,7 +6744,8 @@ void Room::showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *onl
             if (card&&card->isModified()) notifyUpdateCard(only_viewer, card_id, card);
             else notifyResetCard(only_viewer, card_id);
         } else {
-            Sanguosha->getCard(card_id)->setFlags("visible");
+			setCardFlag(card_id, "visible");
+            //Sanguosha->getCard(card_id)->setFlags("visible");
             if (card&&card->isModified()) broadcastUpdateCard(getOtherPlayers(player), card_id, card);
             else broadcastResetCard(getOtherPlayers(player), card_id);
         }
@@ -6801,7 +6805,8 @@ void Room::showAllCards(ServerPlayer *player, ServerPlayer *to)
         log.card_str = ListI2S(has_ids).join("+");
         sendLog(log);
         foreach(int id, has_ids)
-            Sanguosha->getCard(id)->setFlags("visible");
+			setCardFlag(id, "visible");
+            //Sanguosha->getCard(id)->setFlags("visible");
 
         doBroadcastNotify(getOtherPlayers(player), S_COMMAND_SHOW_ALL_CARDS, gongxinArgs);
 

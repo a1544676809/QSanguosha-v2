@@ -832,6 +832,7 @@ public:
             }
         }else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			
 			if (move.to_place == Player::PlaceEquip) {
 				DummyCard *dummy = new DummyCard;
 				foreach (int id, move.card_ids) {

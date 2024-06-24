@@ -4190,15 +4190,10 @@ public:
             show_num++;
 
         QList<int> list = room->showDrawPile(player, show_num, objectName(), false);
-        room->fillAG(list);
-        room->getThread()->delay();
+				
         room->notifyMoveToPile(player, list, objectName(), Player::DrawPile, true);
-
         const Card *c = room->askForUseCard(player, "@@mubing", "@mubing");
-
-        room->clearAG();
         room->notifyMoveToPile(player, list, objectName(), Player::DrawPile, false);
-
         if (!c) return false;
 
         DummyCard *dummy = new DummyCard;

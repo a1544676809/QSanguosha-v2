@@ -864,12 +864,10 @@ public:
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             QList<int> ids = room->showDrawPile(player, 3, objectName());
             QList<int> card_to_throw;
-            room->fillAG(ids, player);
             player->tag["tenyearluoyi_ids"] = ListI2V(ids);
             bool invoke = player->askForSkillInvoke(this);
             player->tag.remove("tenyearluoyi_ids");
             if (!invoke) {
-                room->clearAG(player);
                 foreach (int id, ids) {
                     if (room->getCardPlace(id) == Player::PlaceTable)
                         card_to_throw << id;
@@ -883,7 +881,6 @@ public:
                 return false;
             }
             room->broadcastSkillInvoke(objectName());
-            room->clearAG(player);
             room->addPlayerMark(player, "&tenyearluoyi");
             QList<int> card_to_gotback;
             for (int i = 0; i < 3; i++) {

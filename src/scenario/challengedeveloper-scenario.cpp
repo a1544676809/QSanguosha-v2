@@ -277,7 +277,7 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
 
     room->fillAG(show_ids, source, disable_ids);
     int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
-    room->clearAG();
+    room->clearAG(source);
 
 	if(id<0) id = enable_ids.first();
 
@@ -343,7 +343,7 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
 
     room->fillAG(show_ids, source, disable_ids);
     int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
-    room->clearAG();
+    room->clearAG(source);
 
 	if(id<0) id = enable_ids.first();
 

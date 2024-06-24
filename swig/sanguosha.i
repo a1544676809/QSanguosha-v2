@@ -1581,6 +1581,7 @@ public:
     const Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
                                bool include_equip = false, const char *prompt = NULL, bool optional = false, const char *pattern = ".");
     bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
+    bool useNullified(const Card *use_card);
     bool isCanceled(const CardEffectStruct &effect);
     int askForCardChosen(ServerPlayer *player, ServerPlayer *who, const char *flags, const char *reason,
                          bool handcard_visible = false, Card::HandlingMethod method = Card::MethodNone, const QList<int> &disabled_ids = QList<int>(), bool can_cancel = false);

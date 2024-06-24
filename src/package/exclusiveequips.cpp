@@ -807,52 +807,37 @@ public:
         if (move.from != player || move.to_place == Player::PlaceTable) return false;
 
         QList<int> destroy;
-        QStringList destroy_when_goto_discardpile, destroy_when_leave_equiparea, destroy_when_not_into_equiparea;
-        destroy_when_goto_discardpile << "_hongduanqiang" << "_liecuidao" << "_shuibojian" << "_hunduwanbi" << "_tianleiren";
-
-        destroy_when_leave_equiparea << "_piliche" << "_sichengliangyu" << "_tiejixuanyu" << "_feilunzhanyu" << "_tenyearpiliche";
-
-        destroy_when_not_into_equiparea << "_qiongshu" << "_xishu" << "_jinshu";
-
 		if(move.to_place != Player::PlaceEquip){
+			static QStringList to_places;
+			if(to_places.isEmpty()) to_places << "_qiongshu" << "_xishu" << "_jinshu";
 			foreach (int id, move.card_ids) {
 				const Card *card = Sanguosha->getEngineCard(id);
-				if (destroy_when_not_into_equiparea.contains(card->objectName()))
+				if (to_places.contains(card->objectName())||to_places.contains(room->ZhizheCardViewAsEquip(card)))
 					destroy << id;
-				else{
-					QString zhizhe = room->ZhizheCardViewAsEquip(card);
-					if(destroy_when_not_into_equiparea.contains(zhizhe))
-						destroy << id;
-				}
 			}
 		}
 		if(move.from_places.contains(Player::PlaceEquip)){
+			static QStringList equiparea;
+			if(equiparea.isEmpty()) equiparea << "_piliche" << "_sichengliangyu" << "_tiejixuanyu" << "_feilunzhanyu"
+			<< "_tenyearpiliche" << "god_ship";
 			for (int i = 0; i < move.card_ids.length(); i++) {
 				if (move.from_places.at(i)!=Player::PlaceEquip||destroy.contains(move.card_ids.at(i))) continue;
 				const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
-				if (destroy_when_leave_equiparea.contains(card->objectName()))
+				if (equiparea.contains(card->objectName())||equiparea.contains(room->ZhizheCardViewAsEquip(card)))
 					destroy << move.card_ids.at(i);
-				else{
-					QString zhizhe = room->ZhizheCardViewAsEquip(card);
-					if(destroy_when_leave_equiparea.contains(zhizhe))
-						destroy << move.card_ids.at(i);
-				}
 			}
 		}
 		if (move.to_place == Player::DiscardPile) {
+			static QStringList discardpile;
+			if(discardpile.isEmpty()) discardpile << "_hongduanqiang" << "_liecuidao" << "_shuibojian" << "_hunduwanbi" << "_tianleiren";
 			foreach (int id, move.card_ids) {
 				if (destroy.contains(id)) continue;
 				const Card *card = Sanguosha->getEngineCard(id);
-				if (destroy_when_goto_discardpile.contains(card->objectName()))
+				if (discardpile.contains(card->objectName())||discardpile.contains(room->ZhizheCardViewAsEquip(card)))
 					destroy << id;
-				else{
-					QString zhizhe = room->ZhizheCardViewAsEquip(card);
-					if(destroy_when_goto_discardpile.contains(zhizhe))
-						destroy << id;
-				}
 			}
 		}
-        if (!destroy.isEmpty()) {
+        if (destroy.length()>0) {
             move.removeCardIds(destroy);
             data = QVariant::fromValue(move);
             CardsMoveStruct new_move;

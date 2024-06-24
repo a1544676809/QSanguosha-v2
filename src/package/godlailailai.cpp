@@ -1953,6 +1953,43 @@ GodHeaddress::GodHeaddress(Suit suit, int number)
     setObjectName("god_headdress");
 }
 
+GodShip::GodShip(Suit suit, int number)
+    : OffensiveHorse(suit, number, -2)
+{
+    setObjectName("god_ship");
+}
+
+void GodShip::onUninstall(ServerPlayer *player) const
+{
+	OffensiveHorse::onUninstall(player);
+	if(!player->isAlive()) return;
+	Room*room = player->getRoom();
+	QList<ServerPlayer *> tos;
+	foreach (ServerPlayer *to, room->getAlivePlayers()) {
+		foreach (const Card*c, to->getCards("ej")) {
+			if(c->getNumber()>1&&c->getNumber()<11&&!player->canDiscard(to,c->getId()))
+				continue;
+			tos << to;
+			break;
+		}
+	}
+	ServerPlayer *p = room->askForPlayerChosen(player,tos,objectName(),"god_ship0:",true,true);
+	if(p){
+		QList<int> ids;
+		foreach (const Card*c, p->getCards("ej")) {
+			if(c->getNumber()>1&&c->getNumber()<11&&!player->canDiscard(p,c->getId()))
+				ids << c->getId();
+		}
+		int id = room->askForCardChosen(player,p,"ej",objectName(),false,Card::MethodNone,ids);
+		if(id>-1){
+			const Card*c = Sanguosha->getCard(id);
+			if(c->getNumber()>1&&c->getNumber()<11)
+				room->throwCard(c,objectName(),p,player);
+			else
+				player->obtainCard(c);
+		}
+	}
+}
 
 
 GodSlash::GodSlash(Suit suit, int number)
@@ -2213,6 +2250,7 @@ GodlailailaiPackage::GodlailailaiPackage()
 		  << new GodAxe(Card::Diamond, 5)
 		  << new GodEdict(Card::Spade, 13)
 		  << new GodHeaddress(Card::Club, 12)
+		  << new GodShip(Card::Heart, 10)
           << slash
           << new GodNihilo(Card::Heart, 7)
           << new GodNihilo(Card::Heart, 8)

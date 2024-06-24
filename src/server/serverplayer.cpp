@@ -1952,12 +1952,13 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
         room->notifyMoveCards(true, _moves, false, _guojia);
         room->notifyMoveCards(false, _moves, false, _guojia);
 	}
-	while (min_num>=0&&cards.length()>min_num) {
+	while (min_num>n&&cards.length()>0) {
         int id = cards.at(qrand()%cards.length());
         ServerPlayer *to = players.at(qrand()%players.length());
 		CardsMoveStruct move(id, to, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
 		cards.removeOne(id);
         moves.append(move);
+		n++;
 	}
 	_moves.clear();
 	if (!ids2.isEmpty()){

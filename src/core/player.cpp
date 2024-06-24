@@ -466,8 +466,8 @@ bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 
 bool Player::hasSkill(const Skill *skill, bool include_lose) const
 {
-    Q_ASSERT(skill != NULL);
-    return hasSkill(skill->objectName(), include_lose);
+    //Q_ASSERT(skill != NULL);
+    return skill&&hasSkill(skill->objectName(), include_lose);
 }
 
 bool Player::hasSkills(const QString &skill_name, bool include_lose) const
@@ -498,8 +498,8 @@ bool Player::hasInnateSkill(const QString &skill_name) const
 
 bool Player::hasInnateSkill(const Skill *skill) const
 {
-    Q_ASSERT(skill != NULL);
-    return hasInnateSkill(skill->objectName());
+    //Q_ASSERT(skill != NULL);
+    return skill&&hasInnateSkill(skill->objectName());
 }
 
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
@@ -549,8 +549,8 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 
 bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
 {
-    Q_ASSERT(skill != NULL);
-    return hasLordSkill(skill->objectName(), include_lose);
+    //Q_ASSERT(skill != NULL);
+    return skill&&hasLordSkill(skill->objectName(), include_lose);
 }
 
 void Player::acquireSkill(const QString &skill_name)
