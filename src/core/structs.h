@@ -264,6 +264,7 @@ struct CardsMoveStruct {
         to = NULL;
         is_last_handcard = false;
         last_hand_suits = QStringList();
+        open = false;
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *from, Player *to, Player::Place from_place,
@@ -279,6 +280,7 @@ struct CardsMoveStruct {
         this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
+        open = false;
     }
 
     inline CardsMoveStruct(const QList<int> &ids, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -292,6 +294,7 @@ struct CardsMoveStruct {
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
+        open = false;
     }
 
     inline CardsMoveStruct(int id, Player *from, Player *to, Player::Place from_place,
@@ -307,6 +310,7 @@ struct CardsMoveStruct {
         this->last_hand_suits = QStringList();
         if (from) this->from_player_name = from->objectName();
         if (to) this->to_player_name = to->objectName();
+        open = false;
     }
 
     inline CardsMoveStruct(int id, Player *to, Player::Place to_place, CardMoveReason reason)
@@ -320,6 +324,7 @@ struct CardsMoveStruct {
         this->is_last_handcard = false;
         this->last_hand_suits = QStringList();
         if (to) this->to_player_name = to->objectName();
+        open = false;
     }
 
     inline bool operator == (const CardsMoveStruct &other) const
@@ -350,7 +355,7 @@ struct CardsMoveStruct {
 		if(player == from) return from_place != Player::PlaceSpecial || from->pileOpen(from_pile_name, from->objectName());
 		else if(player == to) return to_place != Player::PlaceSpecial || to->pileOpen(to_pile_name, to->objectName());
 		*/
-		return to_place == Player::PlaceEquip || from_place == Player::PlaceEquip
+		return open || to_place == Player::PlaceEquip || from_place == Player::PlaceEquip
 		|| to_place == Player::PlaceDelayedTrick || from_place == Player::PlaceDelayedTrick
 		|| to_place == Player::DiscardPile || from_place == Player::DiscardPile
 		// any card from/to discard pile should be visible

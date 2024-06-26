@@ -3239,7 +3239,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill("linglong") && !target->getDefensiveHorse() && !target->getOffensiveHorse())
+        if (target->hasSkill("linglong")&&!target->getDefensiveHorse()&&!target->getOffensiveHorse())
             return 1;
         return 0;
     }
@@ -3373,7 +3373,7 @@ public:
 
     int getFixed(const Player *from, const Player *to) const
     {
-        if (from->hasSkill(this) && to->getHp()<from->getHp())
+        if (to->getHp()<from->getHp()&&from->hasSkill(this))
             return 1;
         return 0;
     }
@@ -3650,10 +3650,12 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
-        QStringList chixin_list = from->property("chixin").toString().split("+");
-        if (from->hasSkill("chixin") && from->getPhase() == Player::Play && to
-			&& from->inMyAttackRange(to) && !chixin_list.contains(to->objectName()))
-            return 1000;
+		if(from->getPhase() == Player::Play && to && from->inMyAttackRange(to)){
+			if(from->hasSkill("chixin")){
+				QStringList chixin_list = from->property("chixin").toString().split("+");
+				if(!chixin_list.contains(to->objectName())) return 1000;
+			}
+		}
         return 0;
     }
 };
@@ -4652,7 +4654,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill("zhenlve") && card->isKindOf("DelayedTrick");
+        return card->isKindOf("DelayedTrick")&&to->hasSkill("zhenlve");
     }
 };
 
@@ -4931,7 +4933,7 @@ public:
 
     int getFixed(const Player *from, const Player *to) const
     {
-        if (from->hasSkill(this)&&from->getMark(to->objectName()+"weikuibf-Clear")>0)
+        if (from->getMark(to->objectName()+"weikuibf-Clear")>0&&from->hasSkill(this))
             return 1;
         return 0;
     }
@@ -5199,7 +5201,7 @@ public:
 
     int getFixed(const Player *from, const Player *to) const
     {
-        if (from->hasSkill(this) && to->getHp()<=from->getHp())
+        if (to->getHp()<=from->getHp()&&from->hasSkill(this))
             return 1;
         return 0;
     }
@@ -5220,9 +5222,8 @@ public:
                 return qMax(1, from->getLostHp());
             else if (shichou == "olnewshichou")
                 return from->getLostHp() + 1;
-            return 0;
-        } else
-            return 0;
+        }
+		return 0;
     }
 private:
     QString shichou;
@@ -5290,7 +5291,7 @@ public:
 
     int getFixed(const Player *from, const Player *to) const
     {
-        if (from->hasSkill(this) && to->getHp()<=from->getHp())
+        if (to->getHp()<=from->getHp()&&from->hasSkill(this))
             return 1;
         return 0;
     }
@@ -8268,8 +8269,7 @@ public:
     {
         if (card->hasFlag("yidian_distance") && (card->isNDTrick() || card->isKindOf("BasicCard")))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -8863,8 +8863,8 @@ public:
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         foreach (QString m, to->getMarkNames()) {
-            if (!m.startsWith("&bixiong+") || to->getMark(m) <= 0) continue;
-            return m.contains(card->getSuitString() + "_char");
+            if (m.startsWith("&bixiong+")&&to->getMark(m)>0)
+				return m.contains(card->getSuitString() + "_char");
         }
         return false;
     }
@@ -10485,8 +10485,7 @@ public:
     {
         if (card->hasFlag("sheyan_distance") && card->isNDTrick())
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -10721,10 +10720,8 @@ public:
             QSet<QString> kingdoms;
             foreach (const Player *p, sib)
                 kingdoms.insert(p->getKingdom());
-
             return kingdoms.count();
         }
-
         return 0;
     }
 };
@@ -11177,10 +11174,9 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("wangong") && from->getMark("&wangong") + from->getMark("wangong") > 0)
+        if (from->getMark("&wangong")+from->getMark("wangong")>0&&from->hasSkill("wangong"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -11961,7 +11957,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasSkill("olluanzhan") && (card->isKindOf("Slash") || (card->isBlack() && card->isNDTrick())))
+        if ((card->isKindOf("Slash") || (card->isBlack() && card->isNDTrick()))&&from->hasSkill("olluanzhan"))
             return from->getMark("&luanzhanMark") + from->getMark("luanzhanMark") + from->getMark("olluanzhanMark");
         return 0;
     }
@@ -13098,8 +13094,7 @@ public:
     {
         if (card->hasFlag("spcanshi_distance") && from->hasSkill("spcanshi"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -13399,7 +13394,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (!target->getPile("sflu").isEmpty() && hasShoufuPlayer(target)) {
+        if (target->getPile("sflu").length()>0 && hasShoufuPlayer(target)) {
             QStringList patterns;
             foreach (int id, target->getPile("sflu")) {
                 const Card *card = Sanguosha->getCard(id);
@@ -15681,9 +15676,8 @@ public:
     int getCorrect(const Player *from, const Player *to) const
     {
         if (from->hasSkill("zhuitao"))
-            return -to->getMark("&zhuitao+#" + from->objectName());
-        else
-            return 0;
+            return -to->getMark("&zhuitao+#"+from->objectName());
+        return 0;
     }
 };
 
@@ -15834,16 +15828,14 @@ public:
     {
         if (card->hasFlag("tongxie_slash"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->hasFlag("tongxie_slash"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -17472,7 +17464,7 @@ public:
 
     int getFixed(const Player *from, const Player *to) const
     {
-        if (from->hasSkill(this)&&from->getMark(to->objectName()+"olfenxunbf-Clear")>0)
+        if (from->getMark(to->objectName()+"olfenxunbf-Clear")>0&&from->hasSkill(this))
             return 1;
         return 0;
     }

@@ -1842,10 +1842,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill(this))
-            return -from->getLostHp();
-        else
-            return 0;
+        int n = from->getLostHp();
+		if (n>0&&from->hasSkill(this))
+            return -n;
+        return 0;
     }
 };
 
@@ -1960,8 +1960,7 @@ public:
     {
         if (from->getMark("&newmingjian") > 0)
             return from->getMark("&newmingjian");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1977,8 +1976,7 @@ public:
     {
         if (target->getMark("&newmingjian") > 0)
             return target->getMark("&newmingjian");
-        else
-            return 0;
+        return 0;
     }
 };
 

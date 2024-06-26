@@ -706,7 +706,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from == to && card->getSkillName() == "tenyearjiaozhao" && from->property("tenyearjiaozhao_level") < 2;
+        return from == to && card->getSkillName() == "tenyearjiaozhao" && from->property("tenyearjiaozhao_level").toInt() < 2;
     }
 };
 

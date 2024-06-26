@@ -82,13 +82,13 @@ int Card::getEffectiveId() const
 
 int Card::getNumber() const
 {
-    foreach (QString flag, getFlags()) {
+    /*foreach (QString flag, getFlags()) {
         if (flag.startsWith("CardInformationHelper|")){
 			QStringList info = flag.split("|");
 			if (info.length() == 3)
 				return info.last().toInt();
 		}
-    }
+    }*/
 	if(m_number>0) return m_number;
 	if(isVirtualCard()&&subcards.size() == 1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
@@ -110,7 +110,7 @@ QString Card::getNumberString() const
 
 Card::Suit Card::getSuit() const
 {
-    foreach (QString flag, getFlags()) {
+    /*foreach (QString flag, getFlags()) {
         if (flag.startsWith("CardInformationHelper|")){
 			QString suit_str = flag.split("|").at(1);
 			if (suit_str == "spade") return Spade;
@@ -121,7 +121,7 @@ Card::Suit Card::getSuit() const
 			if (suit_str == "no_suit_red") return NoSuitRed;
 			return NoSuit;
 		}
-    }
+    }*/
 	if(m_suit>=0&&m_suit<=5) return m_suit;
 
 	if(isVirtualCard()&&subcards.length()>0){

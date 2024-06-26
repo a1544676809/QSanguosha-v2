@@ -750,8 +750,7 @@ public:
     {
         if (target->hasSkill("mobilezhiyuejian"))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -2130,8 +2129,8 @@ public:
     {
         int reduce = 0;
         foreach (const Player *p, target->getAliveSiblings()) {
-            if (!p->hasSkill("mobilexinxianghai")) continue;
-            reduce--;
+            if (p->hasSkill("mobilexinxianghai"))
+				reduce--;
         }
         return reduce;
     }
@@ -3663,10 +3662,9 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (!target->hasLordSkill(this)) return 0;
-        int num = MobileRenYaohu::getYaohuTargetsNum(target);
-        num = qMax(num, 0);
-        return num;
+        if (target->hasLordSkill(this))
+			return qMax(MobileRenYaohu::getYaohuTargetsNum(target), 0);
+		return 0;
     }
 };
 
@@ -3818,8 +3816,8 @@ public:
     {
         if (from->getMark("mobileyongxizhan-Clear") > 0 || to->getMark("mobileyongxizhan-Clear") > 0) return false;
         if (!card->isDamageCard() || card->isKindOf("DelayedTrick")) return false;
-        return (from->hasSkill(this) && from->inMyAttackRange(to) && from->getPhase() == Player::Play) ||
-                (to->hasSkill(this) && from->inMyAttackRange(to));
+        return (from->hasSkill(this) && from->inMyAttackRange(to) && from->getPhase() == Player::Play)
+			|| (to->hasSkill(this) && from->inMyAttackRange(to));
     }
 };
 
@@ -3987,8 +3985,7 @@ public:
     QString limitPattern(const Player *target) const
     {
         if (target->getPhase() == Player::Play && target->hasSkill(this)) {
-            QStringList zaoli_list = target->property("zaoli_list").toString().split("+");
-            QStringList patterns;
+            QStringList patterns, zaoli_list = target->property("zaoli_list").toString().split("+");
             foreach (const Card *card, target->getHandcards()) {
                 QString str = card->toString();
                 if (!zaoli_list.contains(str))
@@ -4139,8 +4136,7 @@ public:
     {
         if (card->getSkillName() == "mobileyongjungong")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

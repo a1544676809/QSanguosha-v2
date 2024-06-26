@@ -61,10 +61,10 @@ public:
 
     int getCorrect(const Player *from, const Player *to) const
     {
-        int dist = 0;
         if (!isJianGeFriend(from, to)) {
+			int dist = 0;
             foreach (const Player *p, from->getAliveSiblings()) {
-                if (p->hasSkill(this) && isJianGeFriend(p, from))
+                if (p->hasSkill(this)&&isJianGeFriend(p, from))
                     dist--;
             }
             return dist;
@@ -306,7 +306,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill(this) && card->isKindOf("Indulgence");
+        return card->isKindOf("Indulgence")&&to->hasSkill(this);
     }
 };
 
@@ -841,7 +841,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return isJianGeFriend(from, to) && card->isKindOf("ArcheryAttack") && card->getSkillName() == "jgmojian";
+        return card->isKindOf("ArcheryAttack") && card->getSkillName() == "jgmojian" && isJianGeFriend(from, to);
     }
 };
 

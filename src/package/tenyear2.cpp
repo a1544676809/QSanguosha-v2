@@ -782,7 +782,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill("fuzhong") && target->getMark("&fzzhong") >= 3)
+        if (target->getMark("&fzzhong") >= 3&&target->hasSkill("fuzhong"))
             return 3;
         return 0;
     }
@@ -797,7 +797,7 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("fuzhong") && from->getMark("&fzzhong") >= 2)
+        if (from->getMark("&fzzhong")>=2&&from->hasSkill("fuzhong"))
             return -2;
         return 0;
     }
@@ -3304,8 +3304,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        int turn = from->getMark("Global_TurnCount2");
-        return from->getMark("&juying_cishu+#" + QString::number(turn));
+        return from->getMark("&juying_cishu+#" + QString::number(from->getMark("Global_TurnCount2")));
     }
 };
 
@@ -4414,14 +4413,14 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("kuangcai")&&from->hasFlag("CurrentPlayer"))
+        if (from->hasFlag("CurrentPlayer")&&from->hasSkill("kuangcai"))
             return 1000;
         return 0;
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("kuangcai")&&from->hasFlag("CurrentPlayer"))
+        if (from->hasFlag("CurrentPlayer")&&from->hasSkill("kuangcai"))
             return 1000;
         return 0;
     }
@@ -7248,9 +7247,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int mark1 = target->getMark("&yongbi_buff1") * 2;
-        int mark2 = target->getMark("&yongbi_buff2") * 2;
-        return mark1 + mark2;
+        return target->getMark("&yongbi_buff1") * 2 + target->getMark("&yongbi_buff2") * 2;
     }
 };
 
@@ -9571,7 +9568,7 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("fuping") && from->getMark("fuping_lose_all_area") > 0)
+        if (from->getMark("fuping_lose_all_area")>0&&from->hasSkill("fuping"))
             return 1000;
         return 0;
     }
@@ -10206,16 +10203,14 @@ public:
     {
         if (card->hasFlag("jinhui_card"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->hasFlag("jinhui_card"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

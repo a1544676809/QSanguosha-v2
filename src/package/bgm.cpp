@@ -1999,10 +1999,10 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        if (to->hasSkill("diyyicong"))
-            return to->getPile("retinue").length();
-        else
-            return 0;
+        int n = to->getPile("retinue").length();
+		if (n>0&&to->hasSkill("diyyicong"))
+            return n;
+        return 0;
     }
 };
 
@@ -2052,10 +2052,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("tuqi"))
-            return -from->getMark("tuqi_dist");
-        else
-            return 0;
+        int n = from->getMark("tuqi_dist");
+		if (n>0&&from->hasSkill("tuqi"))
+            return -n;
+        return 0;
     }
 };
 

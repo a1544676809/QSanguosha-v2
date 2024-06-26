@@ -567,11 +567,9 @@ public:
 
     int getFixed(const Player *target) const
     {
-        int len = target->getPile("buqu").length();
-        if (len > 0 && target->hasSkill("buqu"))
-            return len;
-        else
-            return -1;
+        if (target->hasSkill("buqu"))
+            return target->getPile("buqu").length();
+        return -1;
     }
 };
 
@@ -2160,10 +2158,9 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("wushen") && card->getSuit() == Card::Heart)
+        if (card->getSuit() == Card::Heart&&from->hasSkill("wushen"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2292,18 +2289,16 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("olwushen") && card->getSuit() == Card::Heart)
+        if (card->getSuit() == Card::Heart&&from->hasSkill("olwushen"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("olwushen") && card->getSuit() == Card::Heart)
+        if (card->getSuit() == Card::Heart&&from->hasSkill("olwushen"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

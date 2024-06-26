@@ -357,10 +357,9 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("tenyearwusheng") && card->getSuit() == Card::Diamond && card->isKindOf("Slash"))
+        if (card->getSuit()==Card::Diamond&&card->isKindOf("Slash")&&from->hasSkill("tenyearwusheng"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -498,8 +497,7 @@ public:
     {
         if (from->hasSkill(this))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
@@ -2430,10 +2428,9 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasSkill("secondtenyearlihuo") && card->isKindOf("FireSlash"))
+        if (card->isKindOf("FireSlash")&&from->hasSkill("secondtenyearlihuo"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2612,16 +2609,14 @@ public:
     {
         if (from->getMark("secondtenyearjiangchi_slash-PlayClear") > 0)
             return 1;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->getMark("secondtenyearjiangchi_slash-PlayClear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3234,10 +3229,9 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
-        if (from->hasSkill("tenyearduanliang") && to && from->getHandcardNum() <= to->getHandcardNum())
+        if (to&&from->getHandcardNum()<=to->getHandcardNum()&&from->hasSkill("tenyearduanliang"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3733,8 +3727,7 @@ public:
     {
         if (card->getSkillName() == "tenyearshenduan")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4197,16 +4190,14 @@ public:
     {
         if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 private:
     QString xianzhen;
@@ -4363,20 +4354,16 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int extra = 0;
-        QSet<QString> kingdom_set;
-        if (target->parent()) {
-            foreach(const Player *player, target->parent()->findChildren<const Player *>())
-            {
-                if (player->isAlive())
-                    kingdom_set << player->getKingdom();
-            }
-        }
-        extra = kingdom_set.size();
-        if (target->hasSkill(this))
-            return extra;
-        else
-            return 0;
+        if (target->hasSkill(this)){
+			QSet<QString> kingdom_set;
+			if (target->parent()) {
+				foreach(const Player *player, target->parent()->findChildren<const Player *>()) {
+					if (player->isAlive()) kingdom_set << player->getKingdom();
+				}
+			}
+            return kingdom_set.size();
+		}
+        return 0;
     }
 };
 
@@ -5245,8 +5232,7 @@ public:
     {
         if (from->getMark("tenyeargongqi_slash_" + card->getSuitString() + "-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

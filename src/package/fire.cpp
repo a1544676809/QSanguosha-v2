@@ -196,14 +196,13 @@ public:
     {
         if (target->hasLordSkill(this)) {
             int extra = 0;
-            QList<const Player *> players = target->getAliveSiblings();
-            foreach (const Player *player, players) {
+            foreach (const Player *player, target->getAliveSiblings()) {
                 if (player->getKingdom() == "qun")
                     extra += 2;
             }
             return extra;
-        } else
-            return 0;
+        }
+		return 0;
     }
 };
 
@@ -528,24 +527,21 @@ public:
     {
         if (from->hasFlag("TianyiSuccess"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->hasFlag("TianyiSuccess"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getExtraTargetNum(const Player *from, const Card *) const
     {
         if (from->hasFlag("TianyiSuccess"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 

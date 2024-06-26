@@ -279,8 +279,7 @@ public:
     {
         if (from->hasSkill("olpaoxiao"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1371,8 +1370,7 @@ public:
     {
         if (target->hasLordSkill(xueyi))
             return xueyi == "olxueyi" ? 2 * target->getMark("&olyi") : target->getMark("&olyi");
-        else
-            return 0;
+        return 0;
     }
 private:
     QString xueyi;
@@ -1523,8 +1521,7 @@ public:
     {
         if (from->hasSkill("ollianhuan"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2294,7 +2291,7 @@ public:
         int correct = 0;
         if (from->hasSkill(this))
             correct--;
-        if (to->hasSkill(this) && to->getHp() <= 2)
+        if (to->getHp()<=2&&to->hasSkill(this))
             correct++;
 
         return correct;
@@ -2697,8 +2694,7 @@ public:
     {
         if (from->hasSkill("oljiuchi"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2938,10 +2934,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("oltuntian"))
-            return -from->getPile("field").length();
-        else
-            return 0;
+        int n = from->getPile("field").length();
+		if (n>0&&from->hasSkill("oltuntian"))
+            return -n;
+        return 0;
     }
 };
 
@@ -3348,7 +3344,7 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("olduanliang") && from->getMark("damage_point_round") <= 0)
+        if (from->getMark("damage_point_round")<1&&from->hasSkill("olduanliang"))
             return 1000;
         return 0;
     }

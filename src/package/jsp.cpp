@@ -375,7 +375,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill("yinshiy") && card->isKindOf("DelayedTrick");
+        return card->isKindOf("DelayedTrick")&&to->hasSkill("yinshiy");
     }
 };
 

@@ -25,8 +25,7 @@ public:
         min = new QLineEdit;
         in_attack = new QLineEdit;
 
-        QList<const DistanceSkill *> skills = Sanguosha->getDistanceSkills();
-        foreach (const DistanceSkill *skill, skills) {
+        foreach (const DistanceSkill *skill, Sanguosha->getDistanceSkills()) {
             bool show_skill = false;
             foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
                 if (p->hasSkill(skill, true)) {

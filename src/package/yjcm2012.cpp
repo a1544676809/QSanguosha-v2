@@ -271,16 +271,14 @@ public:
     {
         if (from->hasFlag("JiangchiInvoke"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->hasFlag("JiangchiInvoke"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -485,20 +483,14 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int extra = 0;
-        QSet<QString> kingdom_set;
-        if (target->parent()) {
-            foreach(const Player *player, target->parent()->findChildren<const Player *>())
-            {
-                if (player->isAlive())
-                    kingdom_set << player->getKingdom();
+        if (target->hasSkill(this)){
+			QSet<QString> kingdom_set;
+            foreach(const Player *player, target->parent()->findChildren<const Player *>()) {
+                if (player->isAlive()) kingdom_set << player->getKingdom();
             }
-        }
-        extra = kingdom_set.size();
-        if (target->hasSkill(this))
-            return extra;
-        else
-            return 0;
+            return kingdom_set.size();
+		}
+        return 0;
     }
 };
 
@@ -541,11 +533,7 @@ public:
     {
         if (card->isKindOf("SkillCard"))
             return false;
-
-        if (from->hasFlag("newzishou"))
-            return from != to;
-
-        return false;
+        return from != to && from->hasFlag("newzishou");
     }
 };
 
@@ -981,10 +969,9 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasSkill("lihuo") && card->isKindOf("FireSlash"))
+        if (card->isKindOf("FireSlash")&&from->hasSkill("lihuo"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1282,15 +1269,14 @@ public:
     {
         if (card->getSkillName() == "nosgongqi")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
 NosJiefanCard::NosJiefanCard()
 {
     target_fixed = true;
-    mute = true;
+    //mute = true;
 }
 
 void NosJiefanCard::use(Room *room, ServerPlayer *handang, QList<ServerPlayer *> &) const
@@ -1359,14 +1345,14 @@ public:
                 ServerPlayer *target = room->getTag("NosJiefanTarget").value<ServerPlayer *>();
 				Peach *peach = new Peach(Card::NoSuit, 0);
 				peach->setSkillName("_nosjiefan");
-				peach->deleteLater();
+				peach->setFlags("YUANBEN");
 				if(target&&handang->canUse(peach,target))
 					room->useCard(CardUseStruct(peach, handang, target));
+				peach->deleteLater();
                 return true;
             }
             return false;
         }
-
         return false;
     }
 };

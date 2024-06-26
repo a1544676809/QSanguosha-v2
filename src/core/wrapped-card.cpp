@@ -9,7 +9,7 @@ WrappedCard::WrappedCard(Card *card)
 
 WrappedCard::~WrappedCard()
 {
-    Q_ASSERT(m_card != NULL);
+    //Q_ASSERT(m_card != NULL);
     delete m_card;
 }
 
@@ -31,7 +31,6 @@ void WrappedCard::takeOver(Card *card)
 	if(card != this && m_card != card){
 		if(m_card){
 			m_isModified = true;
-			m_card->setId(-1);
 			m_card->deleteLater();
 		}
 		m_card = card;
@@ -62,7 +61,6 @@ void WrappedCard::copyEverythingFrom(Card *card)
 	if(card->getId() >= 0 && card != this && m_card != card){
 		if (m_card) {
 			m_isModified = true;
-			m_card->setId(-1);
 			m_card->deleteLater();
 		}
 		m_card = card;
@@ -77,25 +75,25 @@ void WrappedCard::copyEverythingFrom(Card *card)
 
 void WrappedCard::setFlags(const QString &flag) const
 {
-    Q_ASSERT(m_card != NULL);
+    //Q_ASSERT(m_card != NULL);
+    //m_isModified = true;
     Card::setFlags(flag);
     m_card->setFlags(flag);
-    m_isModified = true;
 }
 
 void WrappedCard::setTag(const QString &key, const QVariant &data) const
 {
-    Q_ASSERT(m_card != NULL);
+    //Q_ASSERT(m_card != NULL);
+    //m_isModified = true;
     Card::setTag(key, data);
     m_card->setTag(key, data);
-    m_isModified = true;
 }
 
 void WrappedCard::removeTag(const QString &key) const
 {
-    Q_ASSERT(m_card != NULL);
+    //Q_ASSERT(m_card != NULL);
+    //m_isModified = true;
     Card::removeTag(key);
     m_card->removeTag(key);
-    m_isModified = true;
 }
 

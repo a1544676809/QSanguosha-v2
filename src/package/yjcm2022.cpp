@@ -520,12 +520,10 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         QString suit = from->property("SkillDescriptionSuit1_bushilk").toString();
-        if (suit.isEmpty())
-            suit = "spade";
-        if (from->hasSkill("bushilk") && card->getSuitString() == suit)
+        if (suit.isEmpty()) suit = "spade";
+        if (card->getSuitString() == suit && from->hasSkill("bushilk"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -674,8 +672,7 @@ public:
     {
         if (card->getSkillName() == "koujing")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -803,13 +803,12 @@ public:
 
     int getExtra(const Player *target) const
     {
+		int max = 0;
         if (target->hasSkill(this)) {
-            int max = 0;
             foreach(const Player *p, target->getAliveSiblings())
                 if (p->getHp() > max) max = p->getHp();
-            return max;
-        } else
-            return 0;
+        }
+		return max;
     }
 };
 

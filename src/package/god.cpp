@@ -50,10 +50,9 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill("chuyuan"))
+		if (target->hasSkill("chuyuan"))
             return target->getPile("cychu").length();
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -228,8 +227,7 @@ public:
     {
         if (target->hasSkill("qixian"))
             return 7;
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -431,8 +429,7 @@ public:
     {
         if (target->hasSkill(this))
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -445,10 +442,9 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *) const
     {
-        if (from->hasSkill(this) && from->getWeapon() == NULL)
+        if (from->hasSkill(this)&&!from->getWeapon())
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -1944,12 +1944,11 @@ class Zhengfeng : public AttackRangeSkill
 public:
     Zhengfeng() : AttackRangeSkill("zhengfeng")
     {
-
     }
 
     int getFixed(const Player *target, bool) const
     {
-        if (target->hasSkill(this) && !target->getWeapon() && target->getHp() > 0)
+        if (target->getHp() > 0 && target->hasSkill(this) && !target->getWeapon())
             return target->getHp();
         return -1;
     }

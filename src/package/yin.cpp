@@ -66,7 +66,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from->getMark("juzhan_from-Clear") > 0 && to->getMark("juzhan_to-Clear") > 0 && !card->isKindOf("SkillCard");
+        return !card->isKindOf("SkillCard") && from->getMark("juzhan_from-Clear") > 0 && to->getMark("juzhan_to-Clear") > 0;
     }
 };
 
@@ -483,7 +483,8 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from->hasSkill("chezheng") && from->getPhase() == Player::Play && !to->inMyAttackRange(from) && from != to && !card->isKindOf("SkillCard");
+        return !card->isKindOf("SkillCard") && from != to && from->getPhase() == Player::Play
+		&& !to->inMyAttackRange(from) && from->hasSkill("chezheng");
     }
 };
 
@@ -863,16 +864,14 @@ public:
     {
         if (!card->isKindOf("SkillCard") && from->getMark("chenglve_" + card->getSuitString() + "-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (!card->isKindOf("SkillCard") && from->getMark("chenglve_" + card->getSuitString() + "-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1301,18 +1300,16 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("longnu") && card->isKindOf("ThunderSlash") && card->getSkillName() == "longnu")
+        if (card->isKindOf("ThunderSlash")&&card->getSkillName()=="longnu"&&from->hasSkill("longnu"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("longnu") && card->isKindOf("FireSlash") && card->getSkillName() == "longnu")
+        if (card->isKindOf("FireSlash")&&card->getSkillName()=="longnu"&&from->hasSkill("longnu"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1364,8 +1361,8 @@ public:
                     x++;
             }
             return 2 * x;
-        } else
-            return 0;
+        }
+		return 0;
     }
 };
 

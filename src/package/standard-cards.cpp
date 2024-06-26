@@ -43,6 +43,7 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool)
 bool Slash::isAvailable(const Player *player) const
 {
     foreach (const Player *p, player->getAliveSiblings()) {
+		if(player->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, player, this, p)) continue;
 		if(targetFilter(QList<const Player *>(), p, player))
 			return BasicCard::isAvailable(player);
 	}

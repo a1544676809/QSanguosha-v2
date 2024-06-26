@@ -48,10 +48,9 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill("wanglie") && from->getPhase() == Player::Play && from->getMark("wanglie-PlayClear") <= 0)
+        if (from->getPhase() == Player::Play && from->getMark("wanglie-PlayClear")<1 && from->hasSkill("wanglie"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -284,7 +283,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill("qianjie") && card->isKindOf("DelayedTrick");
+        return card->isKindOf("DelayedTrick")&&to->hasSkill("qianjie");
     }
 };
 
@@ -365,8 +364,7 @@ public:
     {
         if (from->hasFlag("jueyan_distance"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -798,10 +796,9 @@ public:
 
     int getFixed(const Player *target) const
     {
-        if (target->hasSkill("leiyongsi") && target->getMark("leiyongsi-Clear") > 0)
+        if (target->getMark("leiyongsi-Clear")>0&&target->hasSkill("leiyongsi"))
             return target->getLostHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -987,16 +984,14 @@ public:
     {
         if (from->getMark("xiongluan_from-Clear") > 0 && to && to->getMark("xiongluan_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("xiongluan_from-Clear") > 0 && to && to->getMark("xiongluan_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1584,15 +1579,13 @@ public:
     int getExtra(const Player *target) const
     {
         int extra = 0;
-        foreach(const Player *p, target->parent()->findChildren<const Player *>())
-        {
-            if (p->isAlive() && p->hasSkill(this) && p->inMyAttackRange(target))
-                extra++;
-        }
-        if (target->isWounded())
-            return -extra;
-        else
-            return 0;
+        if (target->isWounded()){
+			foreach(const Player *p, target->parent()->findChildren<const Player *>()) {
+				if (p->isAlive() && p->hasSkill(this) && p->inMyAttackRange(target))
+					extra--;
+			}
+		}
+        return extra;
     }
 };
 
@@ -1886,15 +1879,14 @@ public:
 
     int getExtra(const Player *target) const
     {
+		int n = 0;
         if (target->getMark("&jygying") > 0) {
-            int n = 0;
             foreach (const Player *p, target->parent()->findChildren<const Player *>()) {
                 if (p->isAlive() && p->hasSkill("jieyingg"))
                     n++;
             }
-            return n;
-        } else
-            return 0;
+        }
+		return n;
     }
 };
 
@@ -1915,8 +1907,8 @@ public:
                     n++;
             }
             return n;
-        } else
-            return 0;
+        }
+		return 0;
     }
 };
 
@@ -2053,17 +2045,16 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int extra = 0;
-        int wounded = 0;
-        foreach(const Player *p, target->parent()->findChildren<const Player *>())
-        {
-            if (p->isAlive() && p->hasSkill(this) && p->inMyAttackRange(target) && target->isWounded())
-                extra++;
-            if (p->isAlive() && p->isWounded() && target->hasSkill(this))
-                wounded++;
+        int wounded = 0, extra = 0;
+        foreach(const Player *p, target->parent()->findChildren<const Player *>()) {
+			if(p->isAlive()){
+				if (p->hasSkill(this)&&p->inMyAttackRange(target)&&target->isWounded())
+					extra--;
+				if (target->hasSkill(this)&&p->isWounded())
+					wounded++;
+			}
         }
-        wounded = qMin(1, wounded);
-        return -extra + wounded;
+        return extra + qMin(1, wounded);
     }
 };
 

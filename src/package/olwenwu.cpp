@@ -243,7 +243,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->getPhase() == Player::Play && target->hasSkill(name) && target->getMark(name + "_used-PlayClear") >= target->getMaxHp())
+        if (target->getPhase() == Player::Play && target->getMark(name + "_used-PlayClear") >= target->getMaxHp() && target->hasSkill(name))
             return ".|.|.|hand";
         return QString();
     }
@@ -861,10 +861,9 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill(this) && from->getTreasure())
+        if (from->hasSkill(this)&&from->getTreasure())
             return -1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1032,7 +1031,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from && from->getMark("olxibing_from-Clear") > 0 && to->getMark("olxibing_to-Clear") > 0 && !card->isKindOf("SkillCard");
+        return from->getMark("olxibing_from-Clear") > 0 && to->getMark("olxibing_to-Clear") > 0 && !card->isKindOf("SkillCard");
     }
 };
 
@@ -1863,11 +1862,9 @@ public:
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->isVirtualCard() && card->subcardsLength() != 1) return 0;
-        int id = card->getEffectiveId();
         QStringList ids = from->property("jinzhuosheng_ids").toString().split("+");
-        if (!ids.contains(QString::number(id))) return 0;
 
-        if (from->hasSkill("jinzhuosheng"))
+        if (ids.contains(QString::number(card->getEffectiveId()))&&from->hasSkill("jinzhuosheng"))
             return 1000;
         return 0;
     }
@@ -3803,7 +3800,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (!target->getPile("jinwanyi").isEmpty() && target->hasSkill("jinwanyi")) {
+        if (target->getPile("jinwanyi").length()>0 && target->hasSkill("jinwanyi")) {
             QStringList suits;
             foreach (int id, target->getPile("jinwanyi")) {
                 QString str = Sanguosha->getCard(id)->getSuitString();

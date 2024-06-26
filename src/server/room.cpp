@@ -673,10 +673,9 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
             player->acquireSkill(skill_name);
             const Skill *skill = Sanguosha->getSkill(skill_name);
 			if(skill){
-				if (skill->inherits("TriggerSkill")) {
-					const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-					thread->addTriggerSkill(trigger_skill);
-				}
+				if (skill->inherits("TriggerSkill"))
+					thread->addTriggerSkill(qobject_cast<const TriggerSkill *>(skill));
+
 				if (skill->inherits("ViewAsEquipSkill")) {
 					const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
@@ -1143,7 +1142,11 @@ void Room::obtainCard(ServerPlayer *target, const Card *card, const CardMoveReas
 void Room::obtainCard(ServerPlayer *target, const Card *card, bool unhide)
 {
     CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, target->objectName());
-	if(getCardOwner(card->getEffectiveId())) reason.m_reason = CardMoveReason::S_REASON_EXTRACTION;
+	ServerPlayer *from = getCardOwner(card->getEffectiveId());
+	if(from){
+		reason.m_reason = CardMoveReason::S_REASON_EXTRACTION;
+		reason.m_targetId = from->objectName();
+	}
 	reason.m_extraData = QVariant::fromValue(card);
     obtainCard(target, card, reason, unhide);
 }
@@ -4468,6 +4471,7 @@ QList<int> Room::drawCardsList(ServerPlayer *player, int n, const QString &reaso
 	
     CardsMoveStruct move;
     move.card_ids = getNCards(draw.num, false, draw.top);
+	move.open = draw.visible;
     move.from = NULL;
     move.to = draw.who;
     move.to_place = Player::PlaceHand;
@@ -4513,6 +4517,7 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
 		
 		CardsMoveStruct move;
         move.card_ids = getNCards(draw.num, false, draw.top);
+        move.open = draw.visible;
         move.from = NULL;
         move.to = draw.who;
         move.to_place = Player::PlaceHand;
@@ -5459,10 +5464,9 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 		Sanguosha->addSkills(skills);
 	}*/
 	
-    if (skill->inherits("TriggerSkill")) {
-        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-        thread->addTriggerSkill(trigger_skill);
-    }
+    if (skill->inherits("TriggerSkill"))
+        thread->addTriggerSkill(qobject_cast<const TriggerSkill *>(skill));
+
 	if (skill->inherits("ViewAsEquipSkill")) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
@@ -7291,19 +7295,28 @@ void Room::ignoreCards(ServerPlayer *player, const Card *card)
 
 void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool is_visible)
 {
-    CardsMoveStruct move;
-    ServerPlayer *owner = getCardOwner(cards.first());
+    QList<CardsMoveStruct> moves;
     if (in) {
-        foreach (int id, cards) {  //为了处理锁定视为技影响的卡牌，先用这个蠢方法
-            const Card *card = Sanguosha->getCard(id);
-            QStringList info;
-            info << "CardInformationHelper" << card->getSuitString() << QString::number(card->getNumber());
-            setCardFlag(card, info.join("|"));
+        foreach (int id, ListV2I(player->tag[reason + "ForAI"].toList())) {
+			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, getCardPlace(id), CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+			move.from_pile_name = "#" + reason;
+			moves << move;
         }
-        move = CardsMoveStruct(cards, owner, player, place, Player::PlaceSpecial, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+        foreach (int id, cards) {/*
+            const Card *card = Sanguosha->getCard(id);
+            QStringList info;//为了处理锁定视为技影响的卡牌，先用这个蠢方法
+            info << "CardInformationHelper" << card->getSuitString() << QString::number(card->getNumber());
+            setCardFlag(card, info.join("|"));*/
+			if(place==Player::PlaceUnknown) place = getCardPlace(id);
+			CardsMoveStruct move = CardsMoveStruct(id, getCardOwner(id), player, place, Player::PlaceSpecial, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+			move.to_pile_name = "#" + reason;
+			moves << move;
+        }
+        player->tag[reason + "ForAI"] = ListI2V(cards);/*
+        CardsMoveStruct move = CardsMoveStruct(cards, getCardOwner(cards.first()), player, place, Player::PlaceSpecial, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.to_pile_name = "#" + reason;
-        player->tag[reason + "ForAI"] = ListI2V(cards);
-    } else {
+		moves << move;*/
+    }/* else {
         foreach (int id, cards) {
             const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
@@ -7311,14 +7324,12 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
 					setCardFlag(card, "-" + flag);
             }
         }
-        move = CardsMoveStruct(cards, player, owner, Player::PlaceSpecial, place, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+        CardsMoveStruct move = CardsMoveStruct(cards, player, getCardOwner(cards.first()), Player::PlaceSpecial, place, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.from_pile_name = "#" + reason;
-        player->tag.remove(reason + "ForAI");
-    }
-    QList<CardsMoveStruct> moves;
-    moves.append(move);
+		moves << move;
+    }*/
     QList<ServerPlayer *> _player;
-    _player.append(player);
+    _player << player;
     notifyMoveCards(true, moves, is_visible, _player);
     notifyMoveCards(false, moves, is_visible, _player);
 }

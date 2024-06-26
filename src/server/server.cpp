@@ -1,4 +1,4 @@
-﻿#include "server.h"
+#include "server.h"
 #include "settings.h"
 #include "room.h"
 #include "engine.h"
@@ -1093,8 +1093,7 @@ Select3v3GeneralDialog::Select3v3GeneralDialog(QDialog *parent)
 
 void Select3v3GeneralDialog::fillTabWidget()
 {
-    QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
-    foreach (const Package *package, packages) {
+    foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
         if (package->getType() == Package::GeneralPack) {
             QListWidget *list = new QListWidget;
             list->setViewMode(QListView::IconMode);
@@ -1108,8 +1107,7 @@ void Select3v3GeneralDialog::fillTabWidget()
 
 void Select3v3GeneralDialog::fillListWidget(QListWidget *list, const Package *pack)
 {
-    QList<const General *> generals = pack->findChildren<const General *>();
-    foreach (const General *general, generals) {
+    foreach (const General *general, pack->findChildren<const General *>()) {
         if (Sanguosha->isGeneralHidden(general->objectName())) continue;
 
         QListWidgetItem *item = new QListWidgetItem(list);
@@ -1658,7 +1656,7 @@ void Server::checkUpnpAndListServer()
     bool listServer=Config.value("serverconfig/addtolistserver",false).toBool();
     if(upnp) {
         if(upnpPortMapping) upnpPortMapping->deleteLater();
-        upnpPortMapping=new QtUpnpPortMapping();
+        upnpPortMapping = new QtUpnpPortMapping();
         connect(upnpPortMapping,SIGNAL(finished()),this,SLOT(upnpFinished()));
         upnpPortMapping->addPortMapping(Config.ServerPort,Config.ServerPort,"Sanguosha",true);
         QTimer::singleShot(10000,this,SLOT(upnpTimeout()));
@@ -1690,7 +1688,7 @@ void Server::sendListServerRequest()
     if(!serverListFirstReg)
         regUrl+="&r=1";
     if(networkReply) networkReply->deleteLater();
-    networkReply=networkAccessManager.get(QNetworkRequest(QUrl(regUrl)));
+    networkReply = networkAccessManager.get(QNetworkRequest(QUrl(regUrl)));
     connect(networkReply,SIGNAL(finished()),this,SLOT(listServerReply()));
 }
 
@@ -1698,7 +1696,7 @@ void Server::upnpTimeout()
 {
     if(upnpPortMapping) {
         upnpPortMapping->deleteLater();
-        upnpPortMapping=NULL;
+        upnpPortMapping = NULL;
     }
 }
 
@@ -1708,14 +1706,14 @@ void Server::listServerReply()
     bool isOK = false, isOfficialServer = Config.value("OfficialServer",false).toBool();
     if(networkReply->bytesAvailable()==1) {
         networkReply->read(&buf,1);
-        if(buf=='1') {
+        if(buf == '1') {
             emit server_message("加入列表服务器失败 失败原因：外网无法访问此服务器。");
             if(!isOfficialServer) {
                 networkReply->deleteLater();
                 networkReply = NULL;
                 return;
             }
-        } else if(buf=='0') {
+        } else if(buf == '0') {
             isOK = true;
             serverListFirstReg = false;
             emit server_message("加入“查找服务器”列表成功！");

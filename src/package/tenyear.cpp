@@ -334,9 +334,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        QString limit = limitIds(target, false);
-        if (!limit.isEmpty()) return limit;
-        return QString();
+        return limitIds(target, false);
     }
 };
 
@@ -1272,8 +1270,7 @@ public:
     {
         if (target->getMark("&pingxiangmax") > 0)
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -1857,14 +1854,14 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("xunshi") && card->getSuit()>5)
+        if (card->getSuit()>5&&from->hasSkill("xunshi"))
             return 1000;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill("xunshi") && card->getSuit()>5)
+        if (card->getSuit()>5&&from->hasSkill("xunshi"))
             return 1000;
         return 0;
     }
@@ -2184,16 +2181,14 @@ public:
     {
         if (card->hasTip("sdatyqingqu") || card->hasFlag("sdatyqingqu"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->hasTip("sdatyqingqu") || card->hasFlag("sdatyqingqu"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2399,16 +2394,14 @@ public:
     {
         if (card->getSkillName() == "cuixin" || (card->isKindOf("Slash") && card->hasFlag("cuixin_used_slash")))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "cuixin" || (card->isKindOf("Slash") && card->hasFlag("cuixin_used_slash")))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2933,8 +2926,7 @@ public:
     {
         if (from->hasSkill("zhuilie"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -7545,8 +7537,9 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        if (to->hasSkill(this))
-            return to->property("tenyearbiluan_distance").toInt();
+        int n = to->property("tenyearbiluan_distance").toInt();
+		if (n>0&&to->hasSkill(this))
+            return n;
         return 0;
     }
 };
@@ -7589,8 +7582,9 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        if (to->hasSkill(this))
-            return -to->property("tenyearlixia_distance").toInt();
+        int n = to->property("tenyearlixia_distance").toInt();
+		if (n>0&&to->hasSkill(this))
+            return -n;
         return 0;
     }
 };
@@ -7781,7 +7775,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from != to && to->hasSkill("spdushi") && card->isKindOf("Peach") && to->hasFlag("Global_Dying");
+        return from != to && card->isKindOf("Peach") && to->hasFlag("Global_Dying") && to->hasSkill("spdushi");
     }
 };
 
@@ -11245,34 +11239,32 @@ FengyanCard::FengyanCard()
 
 bool FengyanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    QString choice = Self->tag["fengyan"].toString();
-    if (choice == "hp")
+    if (user_string == "hp")
         return targets.isEmpty() && to_select != Self && to_select->getHp() <= Self->getHp() && !to_select->isKongcheng();
     else {
         Slash *slash = new Slash(Card::NoSuit, 0);
-        slash->deleteLater();
         slash->setSkillName("_fengyan");
-        return targets.isEmpty() && to_select != Self && to_select->getHandcardNum() <= Self->getHandcardNum() &&
-                slash->targetFilter(targets, to_select, Self);
+        slash->deleteLater();
+        return targets.isEmpty() && to_select != Self && to_select->getHandcardNum() <= Self->getHandcardNum()
+		&& !Self->isProhibited(to_select, slash);
     }
     return false;
 }
 
 void FengyanCard::onEffect(CardEffectStruct &effect) const
 {
-    QString choice = user_string;
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
-    room->addPlayerMark(from, "fengyan_tiansuan_remove_" + choice + "-PlayClear");
+    room->addPlayerMark(from, "fengyan_tiansuan_remove_" + user_string + "-PlayClear");
 
-    if (choice == "hp") {
+    if (user_string == "hp") {
         if (to->isKongcheng()) return;
         const Card *c = room->askForExchange(to, "fengyan", 1, 1, false, "@fengyan-give");
         room->giveCard(to, from, c, "fengyan");
     } else {
         Slash *slash = new Slash(Card::NoSuit, 0);
-        slash->deleteLater();
         slash->setSkillName("_fengyan");
+        slash->deleteLater();
         if (!from->canSlash(to, slash, false)) return;
         room->useCard(CardUseStruct(slash, from, to));
     }
@@ -11298,9 +11290,8 @@ public:
 
     const Card *viewAs() const
     {
-        QString choice = Self->tag["fengyan"].toString();
         FengyanCard *c = new FengyanCard;
-        c->setUserString(choice);
+        c->setUserString(Self->tag["fengyan"].toString());
         return c;
     }
 };

@@ -218,9 +218,9 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
         previous = glyph_index;
 
         FT_Bitmap bitmap;
-        if (weight == 0) {
+        if (weight == 0)
             FT_Load_Glyph(face, glyph_index, FT_LOAD_RENDER);
-        } else {
+        else {
             FT_Outline_Embolden(&slot->outline, weight);
             FT_Render_Glyph(face->glyph, FT_RENDER_MODE_NORMAL);
         }
@@ -228,8 +228,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
         bitmap = slot->bitmap;
         Q_ASSERT(bitmap.pitch == bitmap.width || bitmap.pitch == (bitmap.width - 1) / 8 + 1);
 
-        int fontRows = bitmap.rows;
-        int fontCols = bitmap.width;
+        int fontRows = bitmap.rows, fontCols = bitmap.width;
         int tmpYOffset = fontSize.height() - slot->bitmap_top;
         currentY = currentY + tmpYOffset;
 
@@ -244,11 +243,10 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
                 break;
             uchar *fontPtr = &_FONT_PIXEL(0, y);
             uchar *imagePtr = &_NEW_PIXEL(currentX, currentY + y, 3);
-            int fontClippedCols;
+            int fontClippedCols = cols - 1 - currentX;
             if (fontCols + currentX < cols)
                 fontClippedCols = fontCols;
-            else
-                fontClippedCols = cols - 1 - currentX;
+
             if (bitmap.pitch == bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;

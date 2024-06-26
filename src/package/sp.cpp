@@ -363,11 +363,10 @@ public:
     int getCorrect(const Player *from, const Player *to) const
     {
         int correct = 0;
-        if (from->hasSkill(this) && from->getHp() > 2)
+        if (from->getHp()>2&&from->hasSkill(this))
             correct--;
-        if (to->hasSkill(this) && to->getHp() <= 2)
+        if (to->getHp()<=2&&to->hasSkill(this))
             correct++;
-
         return correct;
     }
 };
@@ -2056,7 +2055,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasSkill("tunchu") && !target->getPile("food").isEmpty())
+        if (target->getPile("food").length()>0&&target->hasSkill("tunchu"))
             return "Slash,Duel";
         return QString();
     }

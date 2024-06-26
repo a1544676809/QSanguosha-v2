@@ -366,8 +366,7 @@ public:
     {
         if (target->getMark("CaorenMaxCards") > 0)
             return -1;
-        else
-            return 0;
+        return 0;
     }
 };
 

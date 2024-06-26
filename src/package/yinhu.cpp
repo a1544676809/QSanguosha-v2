@@ -110,8 +110,7 @@ public:
     QString limitPattern(const Player *target) const
     {
         if (target->getPhase() != Player::NotActive && target->getMark("&yhshecuo1") > 0) {
-            QStringList fulin_list = target->property("fulin_list").toString().split("+");
-            QStringList patterns;
+            QStringList patterns, fulin_list = target->property("fulin_list").toString().split("+");
             foreach (const Card *card, target->getHandcards()) {
                 QString str = card->toString();
                 if (fulin_list.contains(str))
@@ -564,8 +563,7 @@ public:
     {
         if (from->getMark("yhxinghan-PlayClear") == 2 && from->getPhase() == Player::Play)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1334,8 +1332,7 @@ public:
     {
         if (from->hasSkill("yhdujian"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2260,7 +2257,7 @@ public:
     QString limitPattern(const Player *target) const
     {
         int phase = (int)Player::RoundStart;
-        if (target->getMark("&yhhankai-Self" + QString::number(phase) + "Clear") > 0) return "Analeptic|.|.|.";
+        if (target->getMark("&yhhankai-Self" + QString::number(phase) + "Clear") > 0) return "Analeptic";
         return QString();
     }
 };
@@ -2759,16 +2756,14 @@ public:
     {
         if (to && from->getMark("yhpodi_cishu_" + to->objectName() + "-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (to && from->getMark("yhpodi_juli_" + to->objectName() + "-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2865,8 +2860,7 @@ public:
     {
         if (card->hasFlag("yhduwei_used_slash") || card->getSkillName() == "yhduwei")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3141,7 +3135,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasSkill("yhhuairen") && !target->getPile("yhlmren").isEmpty())
+        if (target->getPile("yhlmren").length()>0&&target->hasSkill("yhhuairen"))
             return "Slash|black";
         return QString();
     }
@@ -4159,8 +4153,7 @@ public:
     {
         if (card->getSkillName() == "yhshanhai" || card->hasFlag("yhshanhai_used_slash"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4721,7 +4714,6 @@ public:
             break;
         }
         if (!color.isEmpty()) {
-            //return ".|^" + color;
             QStringList colors;
             colors << "red" << "black" << "no_color";
             colors.removeOne(color);

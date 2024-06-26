@@ -504,19 +504,17 @@ public:
 
     int getCorrect(const Player *from, const Player *to) const
     {
-        if (ServerInfo.GameMode.startsWith("06_") || ServerInfo.GameMode.startsWith("04_")
-            || ServerInfo.GameMode == "08_defense") {
+        if (ServerInfo.GameMode.startsWith("06_") || ServerInfo.GameMode.startsWith("04_") || ServerInfo.GameMode == "08_defense") {
             int dist = 0;
             if (from->getRole().at(0) != to->getRole().at(0)) {
                 foreach (const Player *p, to->getAliveSiblings()) {
-                    if (p->hasSkill("zhenwei") && p->getRole().at(0) == to->getRole().at(0))
+                    if (p->getRole().at(0) == to->getRole().at(0)&&p->hasSkill("zhenwei"))
                         dist++;
                 }
             }
             return dist;
-        } else if (to->getMark("@defense") > 0 && from->getMark("@defense") == 0  && from->objectName() != to->property("zhenwei_from").toString()) {
+        } else if (to->getMark("@defense") > 0 && from->getMark("@defense") == 0  && from->objectName() != to->property("zhenwei_from").toString())
             return 1;
-        }
         return 0;
     }
 };
@@ -610,8 +608,7 @@ public:
     {
         if (from->hasWeapon("vscrossbow"))
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 

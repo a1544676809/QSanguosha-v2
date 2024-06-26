@@ -98,7 +98,6 @@ bool Player::isWounded() const
 				return true;
 		}
 	}
-
     return hp < 0 || hp < max_hp;
 }
 
@@ -357,7 +356,7 @@ void Player::setGeneral(const General *new_general)
 void Player::setGeneralName(const QString &general_name)
 {
     const General *new_general = Sanguosha->getGeneral(general_name);
-    //Q_ASSERT(general_name.isNull() || general_name.isEmpty() || new_general != NULL);
+    //Q_ASSERT(general_name.isEmpty() || new_general);
     if(new_general) setGeneral(new_general);
 }
 
@@ -650,7 +649,7 @@ void Player::removeEquip(WrappedCard *equip)
 
 bool Player::hasEquip(const Card *card) const
 {
-    Q_ASSERT(card != NULL);
+    //Q_ASSERT(card != NULL);
     QList<int> ids;
     if (card->isVirtualCard())
         ids << card->getSubcards();

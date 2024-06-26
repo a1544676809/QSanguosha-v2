@@ -379,8 +379,7 @@ public:
     {
         if (card->getSkillName() == "shenduan")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -538,7 +537,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasSkill("benxi") && isAllAdjacent(from, card))
+        if (isAllAdjacent(from, card)&&from->hasSkill("benxi"))
             return 1;
         return 0;
     }
@@ -567,7 +566,7 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("benxi") && from->getPhase() != Player::NotActive)
+        if (from->hasFlag("CurrentPlayer")&&from->hasSkill("benxi"))
             return -from->getMark("&benxi-Clear");
         return 0;
     }

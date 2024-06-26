@@ -1858,7 +1858,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill(this) && (card->isKindOf("Slash") || card->isKindOf("Duel")) && to->isKongcheng();
+        return (card->isKindOf("Slash") || card->isKindOf("Duel")) && to->isKongcheng() && to->hasSkill(this);
     }
 };
 
@@ -1974,10 +1974,10 @@ public:
 
     QString limitPattern(const Player *target, const Card *card) const
     {
+		if(card->isKindOf("Horse")) return QString();
 		foreach (const Player *p, target->getAliveSiblings()) {//获取其他角色
-			if (p->hasSkill("qicai")//如果这个角色拥有奇才
-				&&!card->isKindOf("Horse")//且这张牌不是坐骑
-				&&p->getEquipsId().contains(card->getId()))//且这张牌在他的装备区
+			if (p->getEquipsId().contains(card->getId())//这张牌在他的装备区
+				&&p->hasSkill("qicai"))//且这个角色拥有奇才
 				return card->toString();//则这张牌不能被target弃置
 		}
 		return QString();
@@ -2213,8 +2213,7 @@ public:
     {
         if (target->hasSkill("yingzi"))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -3072,8 +3071,7 @@ public:
     {
         if (from->hasSkill(this))
             return -1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3196,22 +3194,21 @@ public:
             int rangefix = 0;
             if (card->isVirtualCard()) {
                 QList<int> subcards = card->getSubcards();
-                if (from->getWeapon() && subcards.contains(from->getWeapon()->getId())) {
-                    const Weapon *weapon = qobject_cast<const Weapon *>(from->getWeapon()->getRealCard());
+				const Card *c = from->getWeapon();
+                if (c && subcards.contains(c->getId())) {
+                    const Weapon *weapon = qobject_cast<const Weapon *>(c->getRealCard());
                     rangefix += weapon->getRange() - from->getAttackRange(false);
                 }
-
-                if (from->getOffensiveHorse() && subcards.contains(from->getOffensiveHorse()->getId())) {
-                    const Horse *horse = qobject_cast<const Horse *>(from->getOffensiveHorse()->getRealCard());
+				c = from->getOffensiveHorse();
+                if (c && subcards.contains(c->getId())) {
+                    const Horse *horse = qobject_cast<const Horse *>(c->getRealCard());
                     rangefix -= horse->getCorrect();
                 }
             }
             // find yuanshu
             foreach (const Player *p, from->getAliveSiblings()) {
-                if (p->hasSkill(this) && p != to && p->getHandcardNum() > p->getHp()
-                    && from->inMyAttackRange(p, rangefix)) {
+                if (p!=to&&p->getHandcardNum()>p->getHp()&&p->hasSkill(this)&&from->inMyAttackRange(p,rangefix))
                     return true;
-                }
             }
         }
         return false;
@@ -3794,8 +3791,7 @@ public:
     {
         if (from->hasSkill(this))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4726,10 +4722,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill(this))
-            return -from->getMark("@offensive_distance_test");
-        else
-            return 0;
+        int n = from->getMark("@offensive_distance_test");
+		if (n>0&&from->hasSkill(this))
+            return -n;
+        return 0;
     }
 };
 
@@ -4742,10 +4738,10 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        if (to->hasSkill(this))
-            return to->getMark("@defensive_distance_test");
-        else
-            return 0;
+        int n = to->getMark("@defensive_distance_test");
+		if (n>0&&to->hasSkill(this))
+            return n;
+        return 0;
     }
 };
 

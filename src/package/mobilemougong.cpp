@@ -859,8 +859,7 @@ public:
     {
         if (target->hasSkill("mobilemoukeji"))
             return qMax(target->getHujia(), 0);
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1172,16 +1171,14 @@ public:
     {
         if (from->getPhase() == Player::Play)
             return from->getMark("mobilemouyangwei-PlayClear");
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->getPhase() == Player::Play && from->getMark("mobilemouyangwei-PlayClear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -46,7 +46,7 @@ public:
     XiongshouBf(): DistanceSkill("#xiongshoubf") {
     }
 
-    virtual int getCorrect(const Player *from, const Player *) const{
+    int getCorrect(const Player *from, const Player *) const{
         if (from->hasSkill("xiongshou"))
             return -1;
         return 0;
@@ -75,7 +75,7 @@ public:
     WuzangZ(): MaxCardsSkill("#wuzang") {
     }
 
-    virtual int getFixed(const Player *target) const{
+    int getFixed(const Player *target) const{
         if (target->hasSkill("wuzang"))
             return 0;
         return -1;
@@ -110,7 +110,7 @@ public:
         return false;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -136,7 +136,7 @@ public:
         return false;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -167,7 +167,7 @@ public:
         return false;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -225,11 +225,11 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const {
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const {
         if (player->getPhase() == Player::NotActive && player->getMark("damage_point_round") == 0) {
             foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
                 int card_id = room->askForCardChosen(p, player, "he", objectName());
@@ -286,8 +286,8 @@ public:
     MingwanZ(): ProhibitSkill("#mingwan") {
     }
 
-    virtual bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
-		if (from->hasSkill("mingwan")&&from->getMark("@ming-Clear")>0&&to->getMark("@ming-Clear")<1&&to!=from)
+    bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
+		if (to!=from&&from->getMark("@ming-Clear")>0&&to->getMark("@ming-Clear")<1&&from->hasSkill("mingwan"))
 			return true;
         return false;
     }
@@ -385,7 +385,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().to == Player::Discard) {
             room->sendCompulsoryTriggerLog(player, objectName());
             player->skip(Player::Discard);
@@ -410,7 +410,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual int getDrawNum(ServerPlayer *player, int) const{
+    int getDrawNum(ServerPlayer *player, int) const{
         Room *room = player->getRoom();
         room->broadcastSkillInvoke(objectName());
         room->sendCompulsoryTriggerLog(player, objectName());
@@ -442,7 +442,7 @@ public:
         return false;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -454,7 +454,7 @@ public:
     Yaoshou(): DistanceSkill("yaoshou") {
     }
 
-    virtual int getCorrect(const Player *from, const Player *) const{
+    int getCorrect(const Player *from, const Player *) const{
         if (from->hasSkill(objectName()))
             return -2;
         return 0;
@@ -487,11 +487,11 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         if (data.value<PhaseChangeStruct>().from == Player::NotActive) {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (!p->hasSkill(this)) continue;
@@ -520,7 +520,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->getTypeId()>0&&player->getPhase()==Player::Play){
 			room->addPlayerMark(player,"sipu-PlayClear");
@@ -544,7 +544,7 @@ public:
     QString limitPattern(const Player *target) const
     {		
 		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->getPhase() == Player::Play && p->hasSkill("sipu") && p->getMark("sipu-PlayClear")<2)
+			if (p->getPhase() == Player::Play && p->getMark("sipu-PlayClear")<2 && p->hasSkill("sipu"))
 				return ".";
 		}
 		return QString();
@@ -582,7 +582,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
@@ -620,7 +620,7 @@ public:
     Jiushou(): MaxCardsSkill("jiushou") {
     }
 
-    virtual int getFixed(const Player *target) const{
+    int getFixed(const Player *target) const{
         if (target->hasSkill(objectName()))
             return 9;
         return -1;
@@ -636,7 +636,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target && target->hasSkill("jiushou");
     }
 
@@ -671,11 +671,11 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const {
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Peach")||use.card->isKindOf("Analeptic")){
 			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
@@ -697,11 +697,11 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
         if (event==EventPhaseChanging){
 			if (data.value<PhaseChangeStruct>().to != Player::NotActive)
 				return false;
@@ -730,8 +730,8 @@ public:
     Juyuan(): TargetModSkill("juyuan") {
     }
 
-    virtual int getExtraTargetNum(const Player *from, const Card *) const{
-        if (from->getPhase()==Player::Play&&from->hasSkill(this)&&from->getHp()<from->getMark("&juyuanHp"))
+    int getExtraTargetNum(const Player *from, const Card *) const{
+        if (from->getPhase()==Player::Play&&from->getHp()<from->getMark("&juyuanHp")&&from->hasSkill(this))
             return 1;
         return 0;
     }
@@ -744,7 +744,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
         if (data.value<PhaseChangeStruct>().to == Player::NotActive)
 			room->setPlayerMark(player,"&juyuanHp",player->getHp());
 		return false;
@@ -914,11 +914,11 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
         if (event==EventPhaseChanging){
 			if (data.value<PhaseChangeStruct>().from != Player::NotActive)
 				return false;
@@ -1017,11 +1017,11 @@ public:
         events << CardFinished;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const {
+    bool triggerable(const ServerPlayer *target) const {
         return target != NULL && target->isAlive();
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
         CardUseStruct use = data.value<CardUseStruct>();
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
             if (use.from != p && use.card->getTypeId()>0 && use.to.contains(p))
@@ -1092,27 +1092,33 @@ public:
     Jiaoxia(): MaxCardsSkill("jiaoxia") {
     }
 
-    virtual int getExtra(const Player *target) const{
+    int getExtra(const Player *target) const{
         int m = 0;
-        foreach (const Player *p, target->getAliveSiblings()) {
-            if ((p->hasSkill(objectName()) && p->isYourFriend(target)) || target->hasSkill(objectName())) {
-                foreach (const Card *card, target->getHandcards()) {
-                    if (card->isBlack())
-                        m++;
-                }
-                break;
-            }
-        }
+		if(target->hasSkill(objectName())){
+			foreach (const Card *card, target->getHandcards()) {
+				if (card->isBlack()) m++;
+			}
+		}else{
+			foreach (const Player *p, target->getAliveSiblings()) {
+				if (p->hasSkill(objectName())&&p->isYourFriend(target)) {
+					foreach (const Card *card, target->getHandcards()) {
+						if (card->isBlack()) m++;
+					}
+					break;
+				}
+			}
+		}
         return m;
     }
 };
 
 class BossFengying: public ProhibitSkill {
 public:
-    BossFengying(): ProhibitSkill("boss_fengying") {
+    BossFengying(): ProhibitSkill("boss_fengying")
+	{
     }
 
-    virtual bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
+    bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const{
         if (!from->isYourFriend(to)){
 			bool can = false;
 			foreach (const Player *p, to->getAliveSiblings()) {
@@ -1124,7 +1130,7 @@ public:
 			if (can){
 				if (to->hasSkill(objectName())) return true;
 				foreach (const Player *p, to->getAliveSiblings()) {
-					if (p->isYourFriend(to)&&p->hasSkill(objectName()))
+					if (p->hasSkill(objectName())&&p->isYourFriend(to))
 						return true;
 				}
 			}
@@ -1150,11 +1156,11 @@ public:
     KuangxiViewAsSkill(): ZeroCardViewAsSkill("kuangxi") {
     }
 
-    virtual const Card *viewAs() const{
+    const Card *viewAs() const{
         return new KuangxiCard;
     }
 
-    virtual bool isEnabledAtPlay(const Player *player) const{
+    bool isEnabledAtPlay(const Player *player) const{
         return player->getHp() > 0 && !player->hasFlag("KuangxiEnterDying");
     }
 };
@@ -1166,11 +1172,11 @@ public:
         view_as_skill = new KuangxiViewAsSkill;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
         DyingStruct dying = data.value<DyingStruct>();
         if (dying.damage && dying.damage->getReason() == "kuangxi" && !dying.damage->chain && !dying.damage->transfer) {
             ServerPlayer *from = dying.damage->from;
@@ -1191,12 +1197,12 @@ public:
         limit_mark = "@baoying";
     }
 
-     virtual bool triggerable(const ServerPlayer *target) const
+    bool triggerable(const ServerPlayer *target) const
     {
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
             if (TriggerSkill::triggerable(p) && p->getMark("@baoying") > 0 && p->askForSkillInvoke(this, data)) {
@@ -1270,7 +1276,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual int getDrawNum(ServerPlayer *player, int n) const{
+    int getDrawNum(ServerPlayer *player, int n) const{
         Room *room = player->getRoom();
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
             if (TriggerSkill::triggerable(p) && p->isYourFriend(player)) {
@@ -1282,7 +1288,7 @@ public:
         return n;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -1292,9 +1298,9 @@ public:
     Jingqi(): DistanceSkill("jingqi") {
     }
 
-    virtual int getCorrect(const Player *from, const Player *to) const{
+    int getCorrect(const Player *from, const Player *to) const{
         foreach (const Player *p, from->getAliveSiblings()) {
-            if (p->hasSkill(objectName()) && p->isYourFriend(from) && !p->isYourFriend(to))
+            if (p->hasSkill(objectName())&&p->isYourFriend(from)&&!p->isYourFriend(to))
                 return -1;
         }
         return 0;
@@ -1339,7 +1345,7 @@ public:
         return false;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 };
@@ -1350,11 +1356,11 @@ public:
         events << EventPhaseChanging << Damaged;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target != NULL;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
         if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
@@ -1381,7 +1387,7 @@ public:
         events << TargetSpecified;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash") || !use.card->isRed())
             return false;
@@ -1414,7 +1420,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.card->isKindOf("Slash")) {
             LogMessage log;
@@ -1443,8 +1449,8 @@ public:
     GodPaoSkill(): ProhibitSkill("god_pao") {
     }
 
-    virtual bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const{
-        return from != to && to->hasArmorEffect("god_pao") && card->isNDTrick();
+    bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const{
+        return from != to && card->isNDTrick() && to->hasArmorEffect("god_pao");
     }
 };
 
@@ -1460,7 +1466,7 @@ public:
         events << ConfirmDamage;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature != DamageStruct::Fire) {
 			room->sendCompulsoryTriggerLog(player, objectName());
@@ -1483,7 +1489,7 @@ public:
     GodHalberdsSkill(): TargetModSkill("#god_halberd") {
     }
 
-    virtual int getExtraTargetNum(const Player *from, const Card *) const{
+    int getExtraTargetNum(const Player *from, const Card *) const{
         if (from->hasWeapon("god_halberd"))
             return 1000;
         return 0;
@@ -1503,7 +1509,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash")) {
 			room->notifySkillInvoked(player, objectName());
@@ -1527,11 +1533,11 @@ public:
         events << DamageComplete;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target && target->isAlive();
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash") && damage.from && damage.from->hasWeapon("god_halberd")) {
 			room->recover(damage.to, RecoverStruct("god_halberd",damage.from));
@@ -1547,7 +1553,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
 		DrawStruct draw = data.value<DrawStruct>();
 		if(draw.reason!="draw_phase") return false;
 		room->sendCompulsoryTriggerLog(player, objectName());
@@ -1569,7 +1575,7 @@ public:
     GodHatBuff(): MaxCardsSkill("#god_hat") {
     }
 
-    virtual int getExtra(const Player *target) const{
+    int getExtra(const Player *target) const{
         if (target->hasTreasure("god_hat"))
             return -1;
         return 0;
@@ -1583,7 +1589,7 @@ public:
         frequency = Compulsory;
     }
 
-    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const{
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const{
         CardUseStruct use = data.value<CardUseStruct>();
 		if (event == TargetSpecified) {
 			if (use.card->isKindOf("Slash")) {
@@ -1837,7 +1843,7 @@ public:
         events << EventPhaseChanging;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target && target->hasFlag("god_axeArmorNullified");
     }
 
@@ -1929,7 +1935,7 @@ public:
         events << EventPhaseChanging;
     }
 
-    virtual bool triggerable(const ServerPlayer *target) const{
+    bool triggerable(const ServerPlayer *target) const{
         return target && !target->getPile("god_headdress").isEmpty();
     }
 

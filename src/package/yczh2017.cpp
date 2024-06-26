@@ -537,8 +537,7 @@ public:
     {
         if (target->hasSkill("zhongjian"))
             return -target->getMark("zhongjian_debuff");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -601,8 +600,7 @@ public:
     {
         if (target->hasSkill("caishi"))
             return target->getMark("caishi_buff");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1482,8 +1480,7 @@ public:
     {
         if (target->hasSkill("bizhuan"))
             return target->getPile("book").length();
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1966,8 +1963,7 @@ public:
     {
         if (target->hasSkill("olzhongjian"))
             return -target->getMark("olzhongjian_debuff");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2030,8 +2026,7 @@ public:
     {
         if (target->hasSkill("olcaishi"))
             return target->getMark("olcaishi_buff");
-        else
-            return 0;
+        return 0;
     }
 };
 

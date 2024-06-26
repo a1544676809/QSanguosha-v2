@@ -1083,8 +1083,7 @@ public:
     {
         if (target->hasSkill("quanji"))
             return target->getPile("power").length();
-        else
-            return 0;
+        return 0;
     }
 };
 

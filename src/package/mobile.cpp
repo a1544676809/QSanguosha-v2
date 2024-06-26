@@ -375,7 +375,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill("yinshiy") && card->isKindOf("DelayedTrick");
+        return card->isKindOf("DelayedTrick")&&to->hasSkill("yinshiy");
     }
 };
 
@@ -985,7 +985,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return from->getMark("xingzhiyan_draw-PlayClear") > 0 && from != to && !card->isKindOf("SkillCard");
+        return from != to && from->getMark("xingzhiyan_draw-PlayClear") > 0 && !card->isKindOf("SkillCard");
     }
 };
 
@@ -2051,7 +2051,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasSkill("luanzhan") && (card->isKindOf("Slash") || (card->isBlack() && card->isNDTrick())))
+        if ((card->isKindOf("Slash") || (card->isBlack() && card->isNDTrick()))&&from->hasSkill("luanzhan"))
             return from->getMark("&luanzhanMark") + from->getMark("luanzhanMark");
         return 0;
     }
@@ -2694,8 +2694,7 @@ public:
         if (from->hasSkill(this)) {
             if (from->isFemale()) x--;
             foreach (const Player *p, from->getAliveSiblings()) {
-                if (p->isFemale())
-                    x--;
+                if (p->isFemale()) x--;
             }
         }
 		return x;
@@ -3485,14 +3484,14 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
-        if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && to && from->inMyAttackRange(to))
+        if (from->getJudgingArea().length()>0&&to&&from->inMyAttackRange(to)&&from->hasSkill("limu"))
             return 1000;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
-        if (from->hasSkill("limu") && !from->getJudgingArea().isEmpty() && to && from->inMyAttackRange(to))
+        if (from->getJudgingArea().length()>0&&to&&from->inMyAttackRange(to)&&from->hasSkill("limu"))
             return 1000;
         return 0;
     }
@@ -5633,16 +5632,12 @@ public:
     int getCorrect(const Player *, const Player *to) const
     {
         if (to->hasSkill(this)) {
-            int extra = 0;
             QSet<QString> kingdom_set;
-            if (to->parent()) {
-                foreach(const Player *player, to->parent()->findChildren<const Player *>()){
-                    if (player->isAlive())
-                        kingdom_set << player->getKingdom();
-                }
-            }
-            extra = kingdom_set.size();
-            return qMax(0, extra - 1);
+			foreach(const Player *player, to->parent()->findChildren<const Player *>()){
+				if (player->isAlive())
+					kingdom_set << player->getKingdom();
+			}
+            return qMax(0, kingdom_set.size() - 1);
         }
 		return 0;
     }
@@ -6058,8 +6053,7 @@ public:
     {
         if (target->hasFlag("fengji"))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -6292,16 +6286,11 @@ public:
     int getCorrect(const Player *, const Player *to) const
     {
         if (to->getMark("&bihuo_lun") > 0) {
-            int extra = 0;
             QSet<QString> kingdom_set;
-            if (to->parent()) {
-                foreach(const Player *player, to->parent()->findChildren<const Player *>()) {
-                    if (player->isAlive())
-                        kingdom_set << player->getKingdom();
-                }
+			foreach(const Player *player, to->parent()->findChildren<const Player *>()) {
+				if (player->isAlive()) kingdom_set << player->getKingdom();
             }
-            extra = kingdom_set.size();
-            return to->getMark("&bihuo_lun") * extra;
+            return to->getMark("&bihuo_lun") * kingdom_set.size();
         }
         return 0;
     }
@@ -6609,8 +6598,7 @@ public:
     {
         if (target->hasSkill("huaizi"))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -6752,7 +6740,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasSkill("newtunchu") && !target->getPile("food").isEmpty())
+        if (target->getPile("food").length()>0&&target->hasSkill("newtunchu"))
             return "Slash";
         return QString();
     }
@@ -8962,8 +8950,7 @@ public:
     {
         if (from->getMark("newhuxiao_from-Clear") > 0 && to && to->getMark("newhuxiao_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -200,8 +200,7 @@ public:
     {
         if (card->isKindOf("Slash") && card->getSkillName() == "mizhao")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -644,8 +643,7 @@ public:
     {
         if (target->hasSkill(this))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 

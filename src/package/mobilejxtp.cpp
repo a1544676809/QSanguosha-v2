@@ -61,15 +61,15 @@ public:
             data = QVariant::fromValue(use);
         } else if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->isKindOf("Slash") || !damage.card->hasFlag("mobileliyong_damage")) return false;
-            ++damage.damage;
+            if (damage.card&&damage.card->hasFlag("mobileliyong_damage"))
+				++damage.damage;
             data = QVariant::fromValue(damage);
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->isKindOf("Slash") || !damage.card->hasFlag("mobileliyong_damage")) return false;
-            if (damage.to->isDead()) return false;
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->loseHp(HpLostStruct(player, 1, objectName(), player));
+            if (damage.card&&damage.card->hasFlag("mobileliyong_damage")&&damage.to->isAlive()){
+				room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+				room->loseHp(HpLostStruct(player, 1, objectName(), player));
+			}
         }
         return false;
     }
@@ -105,9 +105,8 @@ public:
             if (death.who != target || target->getPhase() != Player::Play)
                 return false;
         }
-        QList<ServerPlayer *> players = room->getAllPlayers();
-        foreach (ServerPlayer *player, players) {
-            if (player->getMark("mobileliyong") == 0) continue;
+        foreach (ServerPlayer *player, room->getAllPlayers()) {
+            if (player->getMark("mobileliyong")<1) continue;
             room->removePlayerMark(player, "@skill_invalidity", player->getMark("mobileliyong"));
             player->setMark("mobileliyong", 0);
 
@@ -1020,10 +1019,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("mobiletuntian"))
-            return -from->getPile("field").length();
-        else
-            return 0;
+        int n = from->getPile("field").length();
+		if (n>0&&from->hasSkill("mobiletuntian"))
+            return -n;
+        return 0;
     }
 };
 
@@ -1386,8 +1385,7 @@ public:
     {
         if (target->hasFlag("mobilefangquan"))
             return target->getMaxHp();
-        else
-            return -1;
+        return -1;
     }
 };
 
@@ -1841,20 +1839,14 @@ public:
 
     int getExtra(const Player *target) const
     {
-        int extra = 0;
-        QSet<QString> kingdom_set;
-        if (target->parent()) {
-            foreach(const Player *player, target->parent()->findChildren<const Player *>())
-            {
-                if (player->isAlive())
-                    kingdom_set << player->getKingdom();
+        if (target->hasSkill("mobilezongshi")){
+			QSet<QString> kingdom_set;
+            foreach(const Player *p, target->parent()->findChildren<const Player *>()) {
+                if (p->isAlive()) kingdom_set << p->getKingdom();
             }
-        }
-        extra = kingdom_set.size();
-        if (target->hasSkill("mobilezongshi"))
-            return extra;
-        else
-            return 0;
+            return kingdom_set.size();
+		}
+        return 0;
     }
 };
 
@@ -2156,7 +2148,7 @@ public:
 
     int getExtra(const Player *target, bool) const
     {
-        if (target->hasSkill("mobilegongqi") && (target->getOffensiveHorse() || target->getDefensiveHorse()))
+        if ((target->getOffensiveHorse() || target->getDefensiveHorse())&&target->hasSkill("mobilegongqi"))
             return 1000;
         return 0;
     }
@@ -2219,8 +2211,7 @@ public:
     {
         if (target->hasSkill("mobilequanji"))
             return target->getPile("power").length();
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -2800,16 +2791,14 @@ public:
     {
         if (from->getMark("mobilexianzhen_from-PlayClear") > 0 && to && to->getMark("mobilexianzhen_to-PlayClear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("mobilexianzhen_from-PlayClear") > 0 && to && to->getMark("mobilexianzhen_to-PlayClear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -3075,8 +3064,7 @@ public:
     {
         if (from->hasFlag("MobileQiaoshuiExtraTarget"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -4077,8 +4065,7 @@ public:
     {
         if (card->getSkillName() == "mobilejianying" || card->hasFlag("mobilejianying"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

@@ -358,7 +358,7 @@ bool QiaoshuiCard::targetFilter(const QList<const Player *> &targets, const Play
 void QiaoshuiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     if (!source->canPindian(targets.first(), false)) return;
-    if (source->pindian(targets.first(), "qiaoshui", NULL))
+    if (source->pindian(targets.first(), "qiaoshui"))
         source->setFlags("QiaoshuiSuccess");
     else
         room->setPlayerCardLimitation(source, "use", "TrickCard", true);
@@ -401,19 +401,13 @@ public:
     bool onPhaseChange(ServerPlayer *jianyong, Room *room) const
     {
         if (jianyong->getPhase() == Player::Play) {
-            bool can_invoke = false;
-            QList<ServerPlayer *> other_players = room->getOtherPlayers(jianyong);
-            foreach (ServerPlayer *player, other_players) {
+            foreach (ServerPlayer *player, room->getOtherPlayers(jianyong)) {
                 if (jianyong->canPindian(player)) {
-                    can_invoke = true;
+                    room->askForUseCard(jianyong, "@@qiaoshui", "@qiaoshui-card", 1);
                     break;
                 }
             }
-
-            if (can_invoke)
-                room->askForUseCard(jianyong, "@@qiaoshui", "@qiaoshui-card", 1);
         }
-
         return false;
     }
 };
@@ -448,10 +442,10 @@ public:
                 room->setPlayerFlag(jianyong, "-QiaoshuiExtraTarget");
             }
             QStringList choices;
-            choices << "cancel";
             if (use.to.length() > 1) choices.prepend("remove");
             if (!available_targets.isEmpty()) choices.prepend("add");
-            if (choices.length() == 1) return false;
+            if (choices.isEmpty()) return false;
+            choices << "cancel";
 
             QString choice = room->askForChoice(jianyong, "qiaoshui", choices.join("+"), data);
             if (choice == "cancel")
@@ -529,8 +523,7 @@ public:
     {
         if (from->hasFlag("QiaoshuiExtraTarget"))
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1468,9 +1461,7 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        if (card->getTypeId() != Card::TypeSkill && from->hasFlag("zhuikong"))
-            return to != from;
-        return false;
+        return card->getTypeId() != Card::TypeSkill && to != from && from->hasFlag("zhuikong");
     }
 };
 
@@ -1606,8 +1597,7 @@ public:
     {
         if (target->hasSkill("oljingce"))
             return target->getMark("oljingce_maxcard-Clear");
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1828,8 +1818,7 @@ public:
     {
         if (from->hasSkill("nosmieji"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 

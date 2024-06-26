@@ -1652,7 +1652,7 @@ public:
 	void ignoreCards(ServerPlayer *player, QList<int> ids);
 	void ignoreCards(ServerPlayer *player, int id);
 	void ignoreCards(ServerPlayer *player, const Card *card);
-	void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place, bool in, bool is_visible = true);
+    void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
 	QString ZhizheCardViewAsEquip(const Card *card);
 
     void broadcastInvoke(const char *method, const char *arg = ".", ServerPlayer *except = NULL);

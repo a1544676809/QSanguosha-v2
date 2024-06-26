@@ -323,10 +323,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("tuntian"))
-            return -from->getPile("field").length();
-        else
-            return 0;
+        int n = from->getPile("field").length();
+		if (n>0&&from->hasSkill("tuntian"))
+            return -n;
+        return 0;
     }
 };
 
@@ -1778,8 +1778,7 @@ public:
     {
         if (target->hasSkill(this))
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1926,8 +1925,7 @@ public:
     {
         if (target->hasSkill(this))
             return 2;
-        else
-            return 0;
+        return 0;
     }
 };
 

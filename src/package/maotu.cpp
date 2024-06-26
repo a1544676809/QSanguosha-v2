@@ -285,8 +285,7 @@ public:
     {
         if (from->getMark("mtnianchou_from-Clear") > 0 && to && to->getMark("mtnianchou_to-Clear") > 0)
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -449,8 +448,7 @@ public:
     {
         if (from->hasSkill("mtjieli"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -999,10 +997,9 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
-        if (from->isWounded() && card->getSkillName() == "mtchuanjiu")
+        if (card->getSkillName() == "mtchuanjiu"&&from->isWounded())
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1215,8 +1212,7 @@ public:
     {
         if (card->getSkillName() == "mtrenyi")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1330,8 +1326,7 @@ public:
     {
         if (card->getSkillName() == "mtfeiren")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -1541,8 +1536,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        QString phase = QString::number((int)Player::Finish);
-        return -target->getMark("&mtfengshang_debuff-Self" + phase + "Clear");
+        return -target->getMark("&mtfengshang_debuff-Self" + QString::number((int)Player::Finish) + "Clear");
     }
 };
 
@@ -1883,8 +1877,7 @@ public:
     {
         if (card->getSkillName() == "mtguzhao")
             return 1000;
-        else
-            return 0;
+        return 0;
     }
 };
 

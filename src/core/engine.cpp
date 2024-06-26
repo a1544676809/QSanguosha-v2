@@ -1785,7 +1785,6 @@ int Engine::correctMaxCards(const Player *target, bool fixed) const
             extra += skill->getExtra(target);
         return extra;
     }
-    return 0;
 }
 
 int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *from, const Card *card, const Player *to) const

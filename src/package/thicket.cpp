@@ -154,8 +154,7 @@ public:
     {
         if (from->hasSkill("duanliang"))
             return 1;
-        else
-            return 0;
+        return 0;
     }
 };
 
@@ -766,8 +765,8 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill(this) && card->isKindOf("TrickCard")
-            && card->isBlack(); // Be care!!!!!!
+        return card->isKindOf("TrickCard")
+            && card->isBlack() && to->hasSkill(this); // Be care!!!!!!
     }
 };
 
@@ -1054,9 +1053,8 @@ public:
     int getCorrect(const Player *, const Player *to) const
     {
         if (to->hasSkill(this))
-            return +1;
-        else
-            return 0;
+            return 1;
+        return 0;
     }
 };
 

@@ -4814,7 +4814,7 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/ui/startscene.cpp" line="140"/>
         <source>Your LAN address: %1, this address is available only for hosts that in the same LAN</source>
-        <translation>你的局域网地址: %1, 这个地址仅对处于同于同一局域网的用户可用</translation>
+        <translation>你的局域网地址: %1, 这个地址仅对处于同一局域网的用户可用</translation>
     </message>
     <message>
         <location filename="../src/ui/startscene.cpp" line="142"/>
