@@ -493,6 +493,15 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class JiaohuaCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JiaohuaCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 

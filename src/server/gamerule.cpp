@@ -1551,8 +1551,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
                 p->tag["BossModeAcquiredSkills"] = QVariant::fromValue(acquired);
                 room->handleAcquireDetachSkills(p, acquired, true);
                 foreach (const Skill *skill, p->getSkillList()) {
-                    //if (skill->getFrequency() == Skill::Limited && !skill->getLimitMark().isEmpty())
-                    if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty())
+                    if (!skill->getLimitMark().isEmpty())
                         room->setPlayerMark(p, skill->getLimitMark(), 1);
                 }
             }

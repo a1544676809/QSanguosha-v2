@@ -767,7 +767,7 @@ void ChexuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     room->sendLog(log);
 
     CardMoveReason reason(CardMoveReason::S_REASON_PUT, "chexuan");
-    CardsMoveStruct move(id, NULL, (Player *)source, Player::PlaceTable, Player::PlaceEquip, reason);
+    CardsMoveStruct move(id, NULL, source, Player::PlaceTable, Player::PlaceEquip, reason);
     room->moveCardsAtomic(move, true);
 }
 
@@ -844,7 +844,7 @@ public:
                 room->sendLog(log);
 
                 CardMoveReason reason(CardMoveReason::S_REASON_PUT, "chexuan");
-                CardsMoveStruct move(id, NULL, (Player *)player, Player::PlaceTable, Player::PlaceEquip, reason);
+                CardsMoveStruct move(id, NULL, player, Player::PlaceTable, Player::PlaceEquip, reason);
                 room->moveCardsAtomic(move, true);
             }
         }

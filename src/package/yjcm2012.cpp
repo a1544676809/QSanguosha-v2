@@ -865,8 +865,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Card *acard = new FireSlash(originalCard->getSuit(), originalCard->getNumber());
-        acard->addSubcard(originalCard->getId());
         acard->setSkillName(objectName());
+        acard->addSubcard(originalCard);
         return acard;
     }
 };
@@ -907,7 +907,9 @@ public:
             }
             if (!has_changed || (use.card->isVirtualCard() && use.card->subcardsLength() == 0)) {
                 FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
-                if (!use.card->isVirtualCard() || use.card->subcardsLength() > 0)
+                if (use.card->isVirtualCard())
+                    fire_slash->addSubcards(use.card->getSubcards());
+				else
                     fire_slash->addSubcard(use.card);
                 fire_slash->setSkillName("lihuo");
                 bool can_use = true;

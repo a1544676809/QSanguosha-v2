@@ -1323,14 +1323,13 @@ public:
                     Indulgence *indulgence = new Indulgence(card->getSuit(), card->getNumber());
                     indulgence->setSkillName("shanzhuan");
                     c->takeOver(indulgence);
-                    room->broadcastUpdateCard(room->getAllPlayers(true), id, c);
                 } else if (card->isBlack()) {
                     SupplyShortage *supply_shortage = new SupplyShortage(card->getSuit(), card->getNumber());
                     supply_shortage->setSkillName("shanzhuan");
                     c->takeOver(supply_shortage);
-                    room->broadcastUpdateCard(room->getAllPlayers(true), id, c);
                 }
                 log.arg = card->objectName();
+				room->broadcastUpdateCard(room->getAllPlayers(true), id, c);
             }
             room->sendLog(log);
 			room->moveCardTo(card, to, Player::PlaceDelayedTrick, reason, true);
@@ -13750,7 +13749,7 @@ class NewZhoufu : public TriggerSkill
 public:
     NewZhoufu(const QString &zhoufu) : TriggerSkill(zhoufu), zhoufu(zhoufu)
     {
-        events << StartJudge << EventPhaseChanging;
+        events << StartJudge << EventPhaseChanging << CardsMoveOneTime;
         view_as_skill = new NewZhoufuVS(zhoufu);
     }
 
@@ -13776,11 +13775,15 @@ public:
             room->sendLog(log);
 
             room->moveCardTo(judge->card, NULL, judge->who, Player::PlaceJudge,
-                CardMoveReason(CardMoveReason::S_REASON_JUDGE,
-                judge->who->objectName(),
-                QString(), QString(), judge->reason), true);
+                CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), QString(), QString(), judge->reason), true);
             judge->updateResult();
             room->setTag("SkipGameRule", (int)triggerEvent);
+        }else if (triggerEvent == CardsMoveOneTime) {
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if (move.from == player && move.from_places.contains(Player::PlaceSpecial)
+					&& move.from_pile_names.contains("incantation")) {
+				room->addPlayerMark(player, "newzhoufu_lost-Clear");
+			}
         } else {
             if (zhoufu != "newzhoufu") return false;
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -13803,25 +13806,6 @@ public:
     }
 private:
     QString zhoufu;
-};
-
-class NewZhoufuRecord : public TriggerSkill
-{
-public:
-    NewZhoufuRecord() : TriggerSkill("#newzhoufu-record")
-    {
-        events << CardsMoveOneTime;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from && move.from == player && move.from_places.contains(Player::PlaceSpecial)
-                && move.from_pile_names.contains("incantation")) {
-            room->addPlayerMark(player, "newzhoufu_lost-Clear");
-        }
-        return false;
-    }
 };
 
 class NewYingbing : public TriggerSkill
@@ -15605,8 +15589,6 @@ public:
         QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
         if (choice == "cancel") return false;
 
-        room->sortByActionOrder(lefts);
-
         LogMessage log;
         log.type = "#QiaoshuiAdd";
         log.from = player;
@@ -15622,6 +15604,7 @@ public:
         room->broadcastSkillInvoke(this);
 
         use.to << log.to;
+        room->sortByActionOrder(use.to);
         data = QVariant::fromValue(use);
         return false;
     }
@@ -18220,9 +18203,7 @@ OLCcxhPackage::OLCcxhPackage()
 
     General *new_zhangbao = new General(this, "new_zhangbao*xh_shaowei", "qun", 3);
     new_zhangbao->addSkill(new NewZhoufu("newzhoufu"));
-    new_zhangbao->addSkill(new NewZhoufuRecord);
     new_zhangbao->addSkill(new NewYingbing);
-    related_skills.insertMulti("newzhoufu", "#newzhoufu-record");
     addMetaObject<NewZhoufuCard>();
     addMetaObject<TenyearZhoufuCard>();
 	skills << new NewZhoufu("tenyearzhoufu");

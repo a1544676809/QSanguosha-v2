@@ -1050,7 +1050,7 @@ bool Duel::isAvailable(const Player *player) const
 
 bool Duel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
+    return to_select!=Self&&targets.length()<=Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
 		&&!Self->isProhibited(to_select, this, targets);
 }
 
@@ -1188,7 +1188,7 @@ bool Dismantlement::isAvailable(const Player *player) const
 
 bool Dismantlement::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return to_select!=Self&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
+    return to_select!=Self&&targets.length()<=Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)
 	&&to_select->getCardCount(true,!(ServerInfo.GameMode=="02_1v1"&&ServerInfo.GameRuleMode!="Classical"))>0
 	&&!Self->isProhibited(to_select, this, targets);
 }

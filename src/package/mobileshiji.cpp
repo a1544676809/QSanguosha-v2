@@ -2222,8 +2222,8 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getMark("mobilexinchuhai_from-PlayClear") > 0 && target->hasEquipArea()
-                && target->getEquips().length() < 5;
+        return target != NULL && target->isAlive() && target->getMark("mobilexinchuhai_from-PlayClear") > 0
+			&& target->hasEquipArea() && target->getEquips().length() < 5;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2231,15 +2231,13 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->getMark("mobilexinchuhai_to-PlayClear") <= 0) return false;
 
-        QList<int> cards = room->getDiscardPile() + room->getDrawPile();
         QList<const Card *> equips;
-        foreach (int id, cards) {
+        foreach (int id, room->getDiscardPile() + room->getDrawPile()) {
             const Card *card = Sanguosha->getCard(id);
             if (!card->isKindOf("EquipCard")) continue;
             const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
             if (!equip) continue;
-            int equip_index = static_cast<int>(equip->location());
-            if (player->getEquip(equip_index) || !player->hasEquipArea(equip_index)) continue;
+            if (player->getEquip(equip->location()) || !player->hasEquipArea(equip->location())) continue;
             equips << card;
         }
 
@@ -2257,7 +2255,6 @@ public:
         room->moveCardTo(equip, NULL, player, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_PUT,
             player->objectName(), "mobilexinchuhai", QString()));
-
 
         return false;
     }
@@ -2292,7 +2289,7 @@ MobileXinLirangCard::MobileXinLirangCard()
 void MobileXinLirangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     QList<int> hands = source->handCards(), handcards;
-    source->throwAllHandCards();
+    source->throwAllHandCards(getSkillName());
     if (source->isDead()) return;
 
     foreach (int id, hands) {

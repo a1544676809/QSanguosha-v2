@@ -34,7 +34,9 @@ Chuqibuyi::Chuqibuyi(Card::Suit suit, int number)
 
 bool Chuqibuyi::isAvailable(const Player *player) const
 {
-	foreach (const Player *p, player->getAliveSiblings()) {
+	QList<const Player *> tos = player->getAliveSiblings();
+	tos << player;
+	foreach (const Player *p, tos) {
 		if(targetFilter(QList<const Player *>(), p, player))
 			return SingleTargetTrick::isAvailable(player);
 	}
@@ -43,9 +45,9 @@ bool Chuqibuyi::isAvailable(const Player *player) const
 
 bool Chuqibuyi::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
     return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
-	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this, targets);
 }
 
 void Chuqibuyi::onEffect(CardEffectStruct &effect) const
@@ -53,7 +55,7 @@ void Chuqibuyi::onEffect(CardEffectStruct &effect) const
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
 
-    int hand_id = room->askForCardChosen(effect.from, effect.to, "h", "chuqibuyi");
+    int hand_id = room->askForCardChosen(effect.from, effect.to, "h", objectName());
     room->showCard(effect.to, hand_id);
 
     if (Sanguosha->getCard(hand_id)->getSuit() != getSuit())
@@ -108,8 +110,8 @@ bool Zhujinqiyuan::isAvailable(const Player *player) const
 
 bool Zhujinqiyuan::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Self->isProhibited(to_select, this, targets)) return false;
-    if (to_select!=Self&&!to_select->isAllNude()&&targets.length()<1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)) {
+    if (to_select!=Self&&!to_select->isAllNude()&&targets.length()<=Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget,Self,this)) {
+		if (Self->isProhibited(to_select, this, targets)) return false;
         if (Self->distanceTo(to_select) <= 1) return true;
         else return Self->canDiscard(to_select, "hej");
     }

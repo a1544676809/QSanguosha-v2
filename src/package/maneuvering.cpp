@@ -339,7 +339,7 @@ bool FireAttack::isAvailable(const Player *player) const
 bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
-	&& targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
 	&& !Self->isProhibited(to_select, this, targets);
 }
 

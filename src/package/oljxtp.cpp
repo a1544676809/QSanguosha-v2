@@ -468,12 +468,12 @@ public:
     {
         if (event == FinishJudge) {
             JudgeStruct *judge = data.value<JudgeStruct *>();
-            if (!judge->reason.isEmpty() && Sanguosha->translate(judge->reason) == "暴虐") return false;
+            if (Sanguosha->translate(judge->reason) == "暴虐") return false;
             if (judge->card->getSuit() != Card::Club && judge->card->getSuit() != Card::Spade) return false;
             int n = 2;
             if (judge->card->getSuit() == Card::Club) {
-                n = 1;
                 room->recover(player, RecoverStruct("olleiji", player));
+                n = 1;
             }
             if (player->isDead()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@olleiji-invoke:" + QString::number(n),
@@ -494,7 +494,6 @@ public:
                 judge.negative = true;
                 judge.reason = objectName();
                 judge.who = player;
-
                 room->judge(judge);
             }
         }

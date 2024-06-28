@@ -1470,9 +1470,10 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			thread->trigger(ChoiceMade, this, player, askedData);
 			break;
 		}
-		
 		card = card->validateInResponse(player);
-		if (card&&!player->isCardLimited(card, method)&&!isRetrial) {
+		if(card&&player->isCardLimited(card, method))
+			card = NULL;
+		if(card&&!isRetrial){
 			QList<int> ids;
 			if (card->isVirtualCard())
 				ids = card->getSubcards();
@@ -1538,15 +1539,14 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				cardName = card->getSkillName(false);
 				if (!cardName.isEmpty()&&player->hasSkill(cardName,true))
 					notifySkillInvoked(player, cardName);
-				cardName = card->getSkillName();
 
 				if (method == Card::MethodUse) {
-					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), cardName, QString());
+					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					CardsMoveStruct move(ids, NULL, Player::PlaceTable, reason);
 					moveCardsAtomic(move, true);
 				} else {
-					CardMoveReason reason(CardMoveReason::S_REASON_RESPONSE, player->objectName(), cardName, QString());
+					CardMoveReason reason(CardMoveReason::S_REASON_RESPONSE, player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					CardsMoveStruct move(ids, NULL, isProvision ? Player::PlaceTable : Player::DiscardPile, reason);
 					moveCardsAtomic(move, true);
@@ -1555,7 +1555,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				resp = askedData.value<CardResponseStruct>();
 				if (method == Card::MethodUse) {
 					QList<CardsMoveStruct> moves;
-					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE,player->objectName(), cardName, QString());
+					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE,player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
 					foreach (int id, ids) {
 						if (getCardPlace(id) == Player::PlaceTable) {
@@ -5246,8 +5246,7 @@ void Room::broadcastSkillInvoke(const QString &skill_name, bool isMale, int type
 
 void Room::broadcastSkillInvoke(const Skill *skill, int type, ServerPlayer *player)
 {
-    if (!skill) return;
-    broadcastSkillInvoke(skill->objectName(), type, player);
+    if (skill) broadcastSkillInvoke(skill->objectName(), type, player);
 }
 
 void Room::doLightbox(const QString &lightboxName, int duration, int pixelSize)
@@ -7233,7 +7232,6 @@ bool Room::CardInPlace(const Card *card, Player::Place place)
         if (getCardPlace(id) != place)
             return false;
     }
-
     return true;
 }
 
@@ -7316,7 +7314,7 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         CardsMoveStruct move = CardsMoveStruct(cards, getCardOwner(cards.first()), player, place, Player::PlaceSpecial, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.to_pile_name = "#" + reason;
 		moves << move;*/
-    }/* else {
+    } else {/*
         foreach (int id, cards) {
             const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
@@ -7326,8 +7324,14 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         }
         CardsMoveStruct move = CardsMoveStruct(cards, player, getCardOwner(cards.first()), Player::PlaceSpecial, place, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.from_pile_name = "#" + reason;
-		moves << move;
-    }*/
+		moves << move;*/
+        foreach (int id, ListV2I(player->tag[reason + "ForAI"].toList())) {
+			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, getCardPlace(id), CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+			move.from_pile_name = "#" + reason;
+			moves << move;
+        }
+		player->tag[reason + "ForAI"] = QVariantList();
+    }
     QList<ServerPlayer *> _player;
     _player << player;
     notifyMoveCards(true, moves, is_visible, _player);
