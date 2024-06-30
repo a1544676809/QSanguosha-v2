@@ -1450,9 +1450,9 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				JsonArray arg;
 				arg << pattern << prompt << int(method);
 				if (doRequest(player, S_COMMAND_RESPONSE_CARD, arg, true)){
-					JsonArray clientReply = player->getClientReply().value<JsonArray>();
-					if (clientReply.size()>0){
-						card = Card::Parse(clientReply[0].toString());
+					arg = player->getClientReply().value<JsonArray>();
+					if (arg.size()>0){
+						card = Card::Parse(arg[0].toString());
 						tag["AiResult"] = player->getClientReply();
 					}
 				}else{
@@ -1741,10 +1741,8 @@ int Room::askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusa
         if (!card_ids.contains(card_id))
             card_id = refusable ? -1 : card_ids.first();
     }
-
     QVariant decisionData = "AGChosen:" + reason + ":" + QString::number(card_id);
     thread->trigger(ChoiceMade, this, player, decisionData);
-
     return card_id;
 }
 
@@ -1795,9 +1793,9 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
         JsonArray arg;
         arg << dying->objectName() << 1-dying->getHp();
         if (doRequest(player, S_COMMAND_ASK_PEACH, arg, true)){
-			JsonArray clientReply = player->getClientReply().value<JsonArray>();
-			if (clientReply.size()>0 && JsonUtils::isString(clientReply[0]))
-				card = Card::Parse(clientReply[0].toString());
+			arg = player->getClientReply().value<JsonArray>();
+			if (arg.size()>0 && JsonUtils::isString(arg[0]))
+				card = Card::Parse(arg[0].toString());
 		}else{
 			ai = player->getAI();
 			if(ai) card = ai->askForSinglePeach(dying);
@@ -5781,23 +5779,23 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
     min_num = qMin(min_num, discard_num);
     QList<int> to_discard, jilei_list;
     QStringList ignore_list;
+	QList<const Card *> cards = player->getHandcards();
+	if (include_equip) cards << player->getEquips();
     if (!optional) {
-        QList<const Card *> cards = player->getHandcards();
-		if (include_equip) cards << player->getEquips();
 		ExpPattern exp_pattern(pattern);
-		foreach (const Card *card, cards) {
-			if (reason=="gamerule"&&player->isCardLimited(card,Card::MethodIgnore)) {
-				setPlayerCardLimitation(player, "discard", card->toString(), true);
-				ignore_list << card->toString();
-			}else if(exp_pattern.match(player, card)){
-				if(player->isJilei(card,true)) jilei_list << card->getId();
-				else to_discard << card->getId();
+		foreach (const Card *c, cards) {
+			if (reason=="gamerule"&&player->isCardLimited(c,Card::MethodIgnore)) {
+				setPlayerCardLimitation(player, "discard", c->toString(), true);
+				ignore_list << c->toString();
+			}else if(exp_pattern.match(player, c)){
+				if(player->isJilei(c,true)) jilei_list << c->getId();
+				else to_discard << c->getId();
 			}
 		}
-        if (to_discard.length() > min_num)
+        if (to_discard.length()>min_num)
             to_discard.clear();
     }
-	if(to_discard.isEmpty()){
+	if(to_discard.isEmpty()&&cards.length()>0){
 		AI *ai = player->getAI();
 		if (ai) {
 			QElapsedTimer timer;
@@ -5809,8 +5807,8 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 			JsonArray ask_str;
 			ask_str << discard_num << min_num << optional << include_equip << prompt << pattern;
 			if(doRequest(player, S_COMMAND_DISCARD_CARD, ask_str, true)){
-				JsonArray clientReply = player->getClientReply().value<JsonArray>();
-				JsonUtils::tryParse(clientReply,to_discard);
+				ask_str = player->getClientReply().value<JsonArray>();
+				JsonUtils::tryParse(ask_str,to_discard);
 			}else{
 				ai = player->getAI();
 				if(ai) to_discard = ai->askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
@@ -5900,8 +5898,8 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
         JsonArray exchange_str;
         exchange_str << exchange_num << min_num << include_equip << prompt << optional << pattern;
 		if (doRequest(player, S_COMMAND_EXCHANGE_CARD, exchange_str, true)){
-			JsonArray clientReply = player->getClientReply().value<JsonArray>();
-			JsonUtils::tryParse(clientReply, to_exchange);
+			exchange_str = player->getClientReply().value<JsonArray>();
+			JsonUtils::tryParse(exchange_str, to_exchange);
 		}else{
 			ai = player->getAI();
 			if(ai) to_exchange = ai->askForDiscard(reason, exchange_num, min_num, optional, include_equip, pattern);
@@ -5975,10 +5973,10 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 			JsonArray guanxingArgs;
 			guanxingArgs << JsonUtils::toJsonArray(cards) << (guanxing_type != GuanxingBothSides);
 			if(doRequest(zhuge, S_COMMAND_SKILL_GUANXING, guanxingArgs, true)){
-				JsonArray clientReply = zhuge->getClientReply().value<JsonArray>();
-				if (clientReply.size() > 1) {
-					JsonUtils::tryParse(clientReply[0], top_cards);
-					JsonUtils::tryParse(clientReply[1], bottom_cards);
+				guanxingArgs = zhuge->getClientReply().value<JsonArray>();
+				if (guanxingArgs.size() > 1) {
+					JsonUtils::tryParse(guanxingArgs[0], top_cards);
+					JsonUtils::tryParse(guanxingArgs[1], bottom_cards);
 					if (guanxing_type == GuanxingDownOnly) {
 						bottom_cards << top_cards;
 						top_cards.clear();
@@ -6918,17 +6916,17 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
         arg << QVariant(player_names);
         if (!prompt.isEmpty()) arg << prompt;
 		if (doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true)){
-			JsonArray clientReply = guojia->getClientReply().value<JsonArray>();
-			if (clientReply.size()>1&&JsonUtils::isString(clientReply[1])&&JsonUtils::tryParse(clientReply[0],move.card_ids))
-				target = findChild<ServerPlayer *>(clientReply[1].toString());
+			arg = guojia->getClientReply().value<JsonArray>();
+			if (arg.size()>1&&JsonUtils::isString(arg[1])&&JsonUtils::tryParse(arg[0],move.card_ids))
+				target = findChild<ServerPlayer *>(arg[1].toString());
 		}else{
 			ai = guojia->getAI();
 			if(ai){
 				int card_id = -1;
-				QStringList player_names;
+				QStringList names;
 				foreach(ServerPlayer *p, players)
-					player_names << p->objectName();
-				guojia->tag["yijiForAI"] = player_names;
+					names << p->objectName();
+				guojia->tag["yijiForAI"] = names;
 				target = ai->askForYiji(cards, skill_name, card_id);
 				if (card_id>=0) move.card_ids << card_id;
 			}

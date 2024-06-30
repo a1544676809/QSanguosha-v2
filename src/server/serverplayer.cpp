@@ -1920,7 +1920,7 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
     _guojia.append(this);
 	if (!ids.isEmpty()){
 		foreach (int id, ids) {
-			CardsMoveStruct move(id, room->getCardOwner(id), this, room->getCardPlace(id), Player::PlaceHand,
+			CardsMoveStruct move(id, room->getCardOwner(id), this, Player::PlaceTable, Player::PlaceHand,
 				CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 			_moves.append(move);
 		}

@@ -5,7 +5,7 @@ IndicatorItem::IndicatorItem(const QPointF &start, const QPointF &real_finish, P
     : start(start), finish(start), real_finish(real_finish)
 {
     color = Sanguosha->getKingdomColor(player->getKingdom());
-    width = player->isLord() ? 4 : 3;
+    width = player->isLord() ? 8 : 7;
 }
 
 void IndicatorItem::doAnimation()

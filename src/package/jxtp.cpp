@@ -1224,15 +1224,11 @@ public:
 
                 QList<ServerPlayer *> targets;
                 foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                    if (p != damage.to && !player->isProhibited(p, duel))
+                    if (p != damage.to && player->canUse(duel, p))
                         targets << p;
                 }
-                if (targets.isEmpty()) {
-                    delete duel;
-                    return false;
-                }
                 ServerPlayer *target = room->askForPlayerChosen(damage.to, targets, objectName(), "@tenyearliyu:" + player->objectName());
-                if (player->isAlive() && target->isAlive() && !player->isLocked(duel))
+                if (target&&player->isAlive())
                     room->useCard(CardUseStruct(duel, player, target));
                 delete duel;
             }

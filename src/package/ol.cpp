@@ -613,8 +613,7 @@ public:
                 player->tag["fengpoaddDamage" + use.card->toString()] = n;
         } else if (e == DamageCaused) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || damage.from == NULL)
-                return false;
+            if (!damage.card || !damage.from) return false;
             if (damage.from->tag.contains("fengpoaddDamage" + damage.card->toString()) && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel"))) {
                 damage.damage += damage.from->tag.value("fengpoaddDamage" + damage.card->toString()).toInt();
                 data = QVariant::fromValue(damage);
@@ -938,7 +937,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.to->isAlive() && damage.to->hasFlag("lingren_damage_to") && damage.card->hasFlag("lingren_damage_card")) {
+        if (damage.card&&damage.to->isAlive()&&damage.to->hasFlag("lingren_damage_to")&&damage.card->hasFlag("lingren_damage_card")) {
             room->setPlayerFlag(damage.to, "-lingren_damage_to");
             room->setCardFlag(damage.card, "-lingren_damage_card");
             LogMessage log;
@@ -3484,8 +3483,8 @@ public:
             }
         } else if (triggerEvent == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL && damage.card->hasFlag("nuzhan_slash")) {
-                if (damage.from != NULL)
+            if (damage.card && damage.card->hasFlag("nuzhan_slash")) {
+                if (damage.from)
                     room->sendCompulsoryTriggerLog(damage.from, objectName(), true);
 
                 room->broadcastSkillInvoke(objectName(), 2);
@@ -6331,7 +6330,7 @@ public:
             }
         } else if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->isKindOf("Duel") || damage.card->getSkillName() != objectName()) return false;
+            if (!damage.card||!damage.card->isKindOf("Duel") || damage.card->getSkillName() != objectName()) return false;
             if (damage.transfer || damage.chain) return false;
 
             ServerPlayer *user = NULL;
@@ -11097,7 +11096,7 @@ public:
     {
         if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->hasFlag("wangong_ConfirmDamage")) return false;
+            if (!damage.card||!damage.card->hasFlag("wangong_ConfirmDamage")) return false;
             LogMessage log;
             log.type = "#WangongDamage";
             log.from = player;

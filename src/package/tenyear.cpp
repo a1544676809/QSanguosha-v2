@@ -7926,8 +7926,8 @@ public:
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        if (player->getPhase() != Player::Play || player->getMark("@juetaoMark") <= 0 ||
-                player->getHp() != 1 || room->getDrawPile().isEmpty()) return false;
+        if (player->getPhase() != Player::Play || player->getMark("@juetaoMark") <= 0
+		|| player->getHp() != 1 || room->getDrawPile().isEmpty()) return false;
 
         ServerPlayer *t = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@juetao-use", true, true);
         if (!t) return false;
@@ -7967,8 +7967,8 @@ public:
 						room->clearAG(player);
                     else{
 						room->clearAG(player);
-						room->setCardFlag(card, "-juetao_card");
                         QList<ServerPlayer *> players = player->getRandomTargets(card);
+						room->setCardFlag(card, "-juetao_card");
                         if (players.isEmpty()) break;
                         room->useCard(CardUseStruct(card, player, players));
 					}
@@ -7998,7 +7998,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return card->hasFlag("juetao_card") && to->getMark("juetao_buff-PalyClear") <= 0;
+        return card->hasFlag("juetao_card") && to->getMark("juetao_buff-PalyClear")<1;
     }
 };
 
@@ -15214,7 +15214,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card->isKindOf("Slash")) return false;
+        if (!damage.card||!damage.card->isKindOf("Slash")) return false;
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead()) continue;

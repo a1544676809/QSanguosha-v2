@@ -1159,7 +1159,7 @@ public:
     {
         if (triggerEvent == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || !damage.card->isKindOf("Slash") || damage.to->isDead())
+            if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead())
                 return false;
 
             foreach (ServerPlayer *caiwenji, room->getAllPlayers()) {
@@ -2865,7 +2865,7 @@ public:
     {
         if (!player->hasSkill("mobilejinjiu")) return false;
         DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card->isKindOf("Slash")) return false;
+        if (!damage.card||!damage.card->isKindOf("Slash")) return false;
         int drank = damage.card->tag["drank"].toInt();
         if (drank <= 0) return false;
         room->notifySkillInvoked(player, "mobilejinjiu");
@@ -3660,7 +3660,7 @@ public:
             room->setPlayerMark(player, "&mobilezhongyong", 0);
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->isKindOf("Slash")) return false;
+            if (!damage.card||!damage.card->isKindOf("Slash")) return false;
             int damage_num = 0;
             foreach (QString flag, damage.card->getFlags()) {
                 if (!flag.startsWith("mobilezhongyong_damage_")) continue;

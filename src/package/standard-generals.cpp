@@ -2923,32 +2923,27 @@ public:
 
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p != damage.to && !player->isProhibited(p, duel))
+                if (p != damage.to && player->canUse(duel, p))
                     targets << p;
             }
-            if (targets.isEmpty()) {
-                delete duel;
-            } else {
-                ServerPlayer *target = room->askForPlayerChosen(damage.to, targets, objectName(), "@liyu:" + player->objectName(), true);
-                if (target) {
-                    room->broadcastSkillInvoke(objectName());
-                    room->notifySkillInvoked(player, objectName());
+            ServerPlayer *target = room->askForPlayerChosen(damage.to, targets, objectName(), "@liyu:" + player->objectName(), true);
+			if (target) {
+				room->broadcastSkillInvoke(objectName());
+				room->notifySkillInvoked(player, objectName());
 
-                    LogMessage log;
-                    log.type = "#InvokeOthersSkill";
-                    log.from = damage.to;
-                    log.to << player;
-                    log.arg = objectName();
-                    room->sendLog(log);
+				LogMessage log;
+				log.type = "#InvokeOthersSkill";
+				log.from = damage.to;
+				log.to << player;
+				log.arg = objectName();
+				room->sendLog(log);
 
-                    int id = room->askForCardChosen(player, damage.to, "he", objectName());
-                    room->obtainCard(player, id);
-                    if (player->isAlive() && target->isAlive() && !player->isLocked(duel))
-                        room->useCard(CardUseStruct(duel, player, target));
-                    delete duel;
-                } else
-                    delete duel;
+				int id = room->askForCardChosen(player, damage.to, "he", objectName());
+				room->obtainCard(player, id);
+				if (player->isAlive() && target->isAlive())
+					room->useCard(CardUseStruct(duel, player, target));
             }
+			delete duel;
         }
         return false;
     }
@@ -3145,9 +3140,8 @@ public:
             if (room->askForSkillInvoke(player, objectName(), QVariant::fromValue(target))) {
                 room->broadcastSkillInvoke(objectName(), (triggerEvent == Damaged) ? 1 : 2);
                 room->drawCards(players, 1, objectName());
-            } else {
+            } else
                 break;
-            }
         }
         return false;
     }

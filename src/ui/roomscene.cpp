@@ -330,7 +330,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
     m_pileCardNumInfoTextBox->setDefaultTextColor(Config.TextEditColor);
     updateRoles(roles);
 
-
     control_panel = addRect(0, 0, 500, 150, Qt::NoPen);
     control_panel->hide();
 

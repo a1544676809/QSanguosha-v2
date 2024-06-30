@@ -612,7 +612,7 @@ public:
             data = QVariant::fromValue(use);
         } else if (event == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card->isKindOf("Slash") || damage.card->getSkillName() != "koujing") return false;
+            if (!damage.card||!damage.card->isKindOf("Slash")||damage.card->getSkillName() != "koujing") return false;
 
             ServerPlayer *user = room->getCardUser(damage.card);
             if (!user || user->isDead()) return false;

@@ -3560,7 +3560,7 @@ public:
     {
         if (triggerEvent == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || !damage.card->isKindOf("Slash"))
+            if (!damage.card || !damage.card->isKindOf("Slash"))
                 return false;
 
             foreach (ServerPlayer *caiwenji, room->getAllPlayers()) {

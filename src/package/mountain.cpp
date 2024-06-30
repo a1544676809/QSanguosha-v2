@@ -172,7 +172,7 @@ public:
     {
         if (triggerEvent == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || !damage.card->isKindOf("Slash") || damage.to->isDead())
+            if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead())
                 return false;
 
             foreach (ServerPlayer *caiwenji, room->getAllPlayers()) {
