@@ -419,6 +419,13 @@ void RoomScene::handleGameEvent(const QVariant &args)
     JsonArray arg = args.value<JsonArray>();
     if (arg.isEmpty())
         return;
+    if (Config.value("recorder/eventsave",false).toBool()){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists())
+			QDir().mkpath(path);
+		QString filename = path+"/debug.txt";
+		ClientInstance->save(filename);
+	}
 
     GameEventType eventType = (GameEventType)arg[0].toInt();
     switch (eventType) {
@@ -3131,11 +3138,9 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
         else if (nature == DamageStruct::Thunder)
             doAnimation(S_ANIMATE_LIGHTNING, QStringList() << who);
     } else {
-        QString type = "#Recover";
         QString from_general = player->objectName();
-        QString n = QString::number(delta);
 
-        log_box->appendLog(type, from_general, QStringList(), QString(), n);
+        log_box->appendLog("#Recover", from_general, QStringList(), QString(), QString::number(delta));
         log_box->appendLog("#GetHp", from_general, QStringList(), QString(), hp, maxhp);
     }
 }
@@ -5093,10 +5098,10 @@ void RoomScene::recorderAutoSave()
             return;
     }
 
-    QString path=QDir::currentPath()+"/record";
+    QString path = QDir::currentPath()+"/record";
     if(!QDir(path).exists())
         QDir().mkpath(path);
-    QString filename=path+"/"+QDateTime::currentDateTime().toString("yyyy年MM月dd日HH时mm分ss秒")+".txt";
+    QString filename = path+"/"+QDateTime::currentDateTime().toString("yyyy年MM月dd日HH时mm分ss秒")+".txt";
     ClientInstance->save(filename);
 }
 

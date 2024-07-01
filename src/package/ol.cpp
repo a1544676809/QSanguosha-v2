@@ -11077,7 +11077,6 @@ public:
             use.to.append(p);
             room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
-            room->getThread()->trigger(TargetConfirming, room, p, data);
         }
         return false;
     }
@@ -14638,7 +14637,7 @@ public:
             return false;
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card == NULL || use.to.length() != 1 || !(use.card->isKindOf("Slash") || (use.card->getTypeId() == Card::TypeTrick && use.card->isBlack())))
+            if (use.to.length() != 1 || !(use.card->isKindOf("Slash") || (use.card->getTypeId() == Card::TypeTrick && use.card->isBlack())))
                 return false;
             ServerPlayer *wp = room->findPlayerBySkillName(objectName());
             if (wp == NULL || wp->getHp() <= player->getHp())
@@ -14684,18 +14683,18 @@ public:
                     use.to << wp;
                     data = QVariant::fromValue(use);
                 } else {
-                    if (use.from->isProhibited(wp, use.card) || wp->containsTrick(use.card->objectName()))
+                    if (!use.from||use.from->isProhibited(wp, use.card) || wp->containsTrick(use.card->objectName()))
                         return false;
                     room->moveCardTo(use.card, wp, Player::PlaceDelayedTrick, true);
                 }
             } else {
                 room->setCardFlag(use.card, "zhenweinull");
-                use.from->addToPile("zhenweipile", use.card);
+				if(use.from)
+        	        use.from->addToPile("zhenweipile", use.card);
 
                 use.nullified_list << "_ALL_TARGETS";
                 data = QVariant::fromValue(use);
             }
-            return false;
         }
         return false;
     }

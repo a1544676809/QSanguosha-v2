@@ -59,7 +59,7 @@ YitianSword::YitianSword(Suit suit, int number)
 
 void YitianSword::onUninstall(ServerPlayer *player) const
 {
-    if (player->isAlive() && player->getMark("Equips_Nullified_to_Yourself") == 0 && player->hasWeapon(objectName()))
+    if (player->isAlive() && player->hasWeapon(objectName()))
         player->setFlags("YitianSwordDamage");
 }
 

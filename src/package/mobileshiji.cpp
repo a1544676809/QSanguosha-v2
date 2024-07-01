@@ -3014,8 +3014,8 @@ public:
     {
         if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from == player && move.to && move.to != player && player->getPile("mrhxren").length() < player->getMaxHp() &&
-                    (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))) {
+            if (move.from == player && move.to && move.to != player && player->getPile("mrhxren").length() < player->getMaxHp()
+				&& (move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))) {
                 room->sendCompulsoryTriggerLog(player, this);
                 player->addToPile("mrhxren", room->drawCard());
             }
@@ -4566,7 +4566,7 @@ public:
             data = QVariant::fromValue(use);
 
             QStringList choices;
-            if (use.from && use.from->isAlive() && jw->canDiscard(use.from, "h"))
+            if (use.from->isAlive() && jw->canDiscard(use.from, "h"))
                 choices << "discard=" + use.from->objectName();
             choices << "draw" << "cancel";
 

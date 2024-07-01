@@ -693,7 +693,7 @@ public:
                 hua->setFlags("-badaoresponding");
             }
         } else {
-            if (use.card && use.card->isKindOf("Slash") && use.from->hasFlag("badaoresponding")) {
+            if (use.card->isKindOf("Slash") && use.from->hasFlag("badaoresponding")) {
                 room->broadcastSkillInvoke(objectName());
                 room->notifySkillInvoked(hua, "badao");
                 room->setPlayerFlag(use.from, "-badaoresponding");
@@ -731,7 +731,7 @@ public:
             }
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card && use.card->isKindOf("Slash") && use.card->isRed() && use.to.contains(player)) {
+            if (use.card->isKindOf("Slash") && use.card->isRed() && use.to.contains(player)) {
                 QVariantList jink_list = use.from->tag["Jink_" + use.card->toString()].toList();
                 int index = use.to.indexOf(player);
                 LogMessage log;

@@ -9625,6 +9625,145 @@ public:
     }
 };
 
+class Guimou : public TriggerSkill
+{
+public:
+    Guimou() : TriggerSkill("guimou")
+    {
+        events << CardsMoveOneTime << EventPhaseStart << GameStart;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+
+            if (player==move.from&&(move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					if(p->getMark("&guimou+-+discard")>0){
+						room->addPlayerMark(player,"&guimou_discard",move.card_ids.length());
+						break;
+					}
+				}
+            }
+            if (player==move.from&&move.reason.m_reason == CardMoveReason::S_REASON_USE) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					if(p->getMark("&guimou+-+use")>0){
+						room->addPlayerMark(player,"&guimou_use",move.card_ids.length());
+						break;
+					}
+				}
+            }
+            if (player==move.to&&move.to_place == Player::PlaceHand) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					if(p->getMark("&guimou+-+gain")>0){
+						room->addPlayerMark(player,"&guimou_gain",move.card_ids.length());
+						break;
+					}
+				}
+            }
+        } else{
+			if(!player->hasSkill(this)) return false;
+			QString choice,choices = "use+discard+gain";
+			if(triggerEvent == GameStart){
+				room->sendCompulsoryTriggerLog(player,this);
+				choice = choices.split("+").at(qrand()%3);
+				room->setPlayerMark(player,"&guimou+-+"+choice,1);
+			}else if(player->getPhase()==Player::NotActive){
+				room->sendCompulsoryTriggerLog(player,this);
+				choice = room->askForChoice(player,objectName(),choices);
+				room->setPlayerMark(player,"&guimou+-+"+choice,1);
+			}else if(player->getPhase()==Player::Start){
+				foreach (QString m, player->getMarkNames()) {
+					if(m.startsWith("&guimou+-+")&&player->getMark(m)>0){
+						room->setPlayerMark(player,m,0);
+						choice = m.split("+").last();
+					}
+				}
+				if(choice.isEmpty()) return false;
+				room->sendCompulsoryTriggerLog(player,this);
+				int n = 998;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					n = qMin(n,p->getMark("&guimou_"+choice));
+				}
+				QList<ServerPlayer *> tos;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					if(p->getMark("&guimou_"+choice)<=n)
+						tos << p;
+					room->setPlayerMark(p,"&guimou_"+choice,0);
+				}
+				ServerPlayer *to = room->askForPlayerChosen(player,tos,objectName(),"guimou0:",false,true);
+				if(to){
+					int id = room->doGongxin(player,to,to->handCards(),objectName());
+					if(id>=0){
+						tos = room->getOtherPlayers(player);
+						tos.removeOne(to);
+						ServerPlayer *to1 = room->askForPlayerChosen(player,tos,"guimou1","guimou1:",player->canDiscard(to,id));
+						if(to1){
+							room->giveCard(player,to1,Sanguosha->getCard(id),objectName());
+							n = -1;
+						}else if(player->canDiscard(to,id)){
+							room->throwCard(id,objectName(),to,player);
+							n = -1;
+						}
+					}
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class Zhouxian : public TriggerSkill
+{
+public:
+    Zhouxian() : TriggerSkill("zhouxian")
+    {
+        events << TargetConfirming;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == TargetConfirming) {
+			CardUseStruct use = data.value<CardUseStruct>();
+
+            if (use.from&&use.from!=player&&use.card->isDamageCard()){
+				room->sendCompulsoryTriggerLog(player,this);
+				QList<int> ids = room->showDrawPile(player,3,objectName(),true);
+				QStringList sts;
+				foreach (int id, ids){
+					sts << Sanguosha->getCard(id)->getType();
+				}
+				if(!room->askForDiscard(use.from,objectName(),1,1,true,true,"zhouxian0:",sts.join(","))){
+					use.to.removeOne(player);
+					data.setValue(use);
+				}
+				room->throwCard(ids,objectName(),NULL);
+			}
+        }
+        return false;
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -9636,6 +9775,23 @@ mobileSpPackage::mobileSpPackage()
 {
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    General *mobile_chengui = new General(this, "mobile_chengui", "qun", 3);
+    mobile_chengui->addSkill(new Guimou);
+    mobile_chengui->addSkill(new Zhouxian);
 
     General *qianzhao = new General(this, "qianzhao", "wei", 4);
     qianzhao->addSkill(new Shihe);

@@ -1594,11 +1594,9 @@ public:
 		if (event == TargetSpecified) {
 			if (use.card->isKindOf("Slash")) {
 				foreach (ServerPlayer *p, use.to) {
-					if (p->getMark("Equips_of_Others_Nullified_to_You") == 0) {
-						room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", true);
-						p->addMark("god_sword"+use.card->toString());
-						p->addQinggangTag(use.card);
-					}
+					room->setPlayerCardLimitation(p, "use,response", ".|.|.|hand", true);
+					p->addMark("god_sword"+use.card->toString());
+					p->addQinggangTag(use.card);
 				}
 				room->sendCompulsoryTriggerLog(use.from, objectName());
 				room->setEmotion(use.from, "weapon/"+objectName());
@@ -2062,8 +2060,8 @@ bool GodFlower::isAvailable(const Player *player) const
 }
 
 bool GodFlower::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
-    if (Self->isProhibited(to_select, this)) return false;
-    return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this);
 }
 
 void GodFlower::onEffect(CardEffectStruct &effect) const{
@@ -2096,21 +2094,20 @@ bool GodSpeel::isAvailable(const Player *player) const
 }
 
 bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const{
-    if (Self->isProhibited(to_select, this)) return false;
-	return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this);
 }
 
 void GodSpeel::onEffect(CardEffectStruct &effect) const{
-	QStringList sks;
+	QStringList sks,skills = effect.to->tag["god_speelSkills"].toStringList();
     Room *room = effect.to->getRoom();
     foreach(const Skill *skill, effect.to->getVisibleSkillList())
         if (!skill->isAttachedLordSkill()) sks << skill->objectName();
 	if (sks.isEmpty()) return;
 	QString sk = sks.at(qrand() % sks.length());
-    QStringList skills = effect.to->tag["god_speelSkills"].toStringList();
 	if (!skills.contains(sk)){
 		skills << sk;
-		effect.to->tag["god_speelSkills"] = QVariant::fromValue(skills);
+		effect.to->tag["god_speelSkills"] = skills;
 		room->addPlayerMark(effect.to,"Qingcheng"+sk);
 		room->setPlayerMark(effect.to,"&god_speel+:+"+sk,1);
 	}

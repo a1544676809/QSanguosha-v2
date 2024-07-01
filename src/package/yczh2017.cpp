@@ -85,8 +85,8 @@ public:
             }
             player->tag["Jink_" + use.card->toString()] = QVariant::fromValue(jink_list);
         } else {
-            if (use.from->isAlive() && use.to.contains(player) && player->canPindian(use.from) &&
-                    player->askForSkillInvoke(this, use.from)) {
+            if (use.from&&use.from->isAlive() && use.to.contains(player) && player->canPindian(use.from)
+				 && player->askForSkillInvoke(this, use.from)) {
                 room->broadcastSkillInvoke(objectName());
                 if (player->pindian(use.from, objectName())) {
                     use.nullified_list << player->objectName();

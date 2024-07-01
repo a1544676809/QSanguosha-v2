@@ -651,8 +651,7 @@ public:
                     room->detachSkillFromPlayer(p, "xiansi_slash", true);
             }
         } else if (triggerEvent == Debut) {
-            QList<ServerPlayer *> liufengs = room->findPlayersBySkillName("xiansi");
-            foreach (ServerPlayer *liufeng, liufengs) {
+            foreach (ServerPlayer *liufeng, room->findPlayersBySkillName("xiansi")) {
                 if (player != liufeng && !player->hasSkill("xiansi_slash", true)) {
                     room->attachSkillToPlayer(player, "xiansi_slash");
                     break;
@@ -670,37 +669,29 @@ XiansiSlashCard::XiansiSlashCard()
 
 bool XiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    const Player *liufeng = NULL;
     foreach (const Player *p, targets) {
         if (p->hasSkill("xiansi")) {
-            liufeng = p;
-            break;
+			Slash *slash = new Slash(Card::NoSuit, 0);
+			slash->setSkillName("_xiansi");
+			slash->addSpecificAssignee(p);
+			slash->deleteLater();
+			return slash->targetsFeasible(targets, Self);
         }
     }
-
-    if (liufeng == NULL)
-        return false;
-
-    Slash *slash = new Slash(Card::NoSuit, 0);
-    slash->addSpecificAssignee(liufeng);
-    bool feasible = slash->targetsFeasible(targets, Self);
-    delete slash;
-    return feasible;
+    return false;
 }
 
 bool XiansiSlashCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->setSkillName("_xiansi");
+	slash->deleteLater();
     if (targets.isEmpty()) {
-        bool filter = to_select->hasSkill("xiansi") && to_select->getPile("counter").length() >= 2
-            && slash->targetFilter(QList<const Player *>(), to_select, Self);
-        delete slash;
-        return filter;
+        return to_select->hasSkill("xiansi") && to_select->getPile("counter").length() >= 2
+            && slash->targetFilter(targets, to_select, Self);
     } else {
         slash->addSpecificAssignee(targets.first());
-        bool filter = slash->targetFilter(targets, to_select, Self);
-        delete slash;
-        return filter;
+        return slash->targetFilter(targets, to_select, Self);
     }
     return false;
 }
@@ -708,44 +699,14 @@ bool XiansiSlashCard::targetFilter(const QList<const Player *> &targets, const P
 const Card *XiansiSlashCard::validate(CardUseStruct &cardUse) const
 {
     Room *room = cardUse.from->getRoom();
-    /*
-        if (cardUse.to.isEmpty()) {
-        QList<ServerPlayer *> liufengs = room->findPlayersBySkillName("xiansi");
-        foreach (ServerPlayer *liufeng, liufengs) {
-        if (liufeng->getPile("counter").length() < 2) continue;
-        if (cardUse.from->canSlash(liufeng)) {
-        cardUse.to << liufeng;
-        break;
-        }
-        }
-        if (cardUse.to.isEmpty())
-        return NULL;
-        }
-        */
-    /*
-        ServerPlayer *liufeng = cardUse.to.first();
-        if (liufeng->getPile("counter").length() < 2) return NULL;
-        */
 
-    ServerPlayer *source = cardUse.from;
-
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "xiansi", QString());
+	CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), cardUse.to.first()->objectName(), "xiansi", QString());
     room->throwCard(this, reason, NULL);
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("_xiansi");
-	  slash->deleteLater();
-
-    QList<ServerPlayer *> targets = cardUse.to;
-    foreach (ServerPlayer *target, targets) {
-        if (!source->canSlash(target, slash, false)) // for zhuhai, I don't know whether it could cause other problems or not
-            cardUse.to.removeOne(target);
-    }
-    if (cardUse.to.length() > 0)
-        return slash;
-    else {
-        return NULL;
-    }
+	slash->deleteLater();
+	return slash;
 }
 
 class XiansiSlashViewAsSkill : public ViewAsSkill
@@ -773,13 +734,11 @@ public:
     {
         if (selected.length() >= 2)
             return false;
-
         foreach (const Player *p, Self->getAliveSiblings()) {
             if (p->hasSkill("xiansi") && p->getPile("counter").length() > 1) {
                 return p->getPile("counter").contains(to_select->getId());
             }
         }
-
         return false;
     }
 
@@ -790,7 +749,6 @@ public:
             xs->addSubcards(cards);
             return xs;
         }
-
         return NULL;
     }
 
@@ -798,15 +756,15 @@ private:
     static bool canSlashLiufeng(const Player *player)
     {
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+		slash->setSkillName("_xiansi");
+		slash->deleteLater();
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasSkill("xiansi") && p->getPile("counter").length() > 1) {
                 if (slash->targetFilter(QList<const Player *>(), p, player)) {
-                    delete slash;
                     return true;
                 }
             }
         }
-        delete slash;
         return false;
     }
 };

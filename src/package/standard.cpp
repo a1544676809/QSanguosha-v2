@@ -395,9 +395,7 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		}
 		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 		if (isVirtualCard(true)){
-            Card *dt = Sanguosha->cloneCard(this);
-			dt->setId(-1);
-			wrapped->takeOver(dt);
+			wrapped->takeOver(Sanguosha->cloneCard(this));
             room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
 		}
         reason.m_targetId = to->objectName();

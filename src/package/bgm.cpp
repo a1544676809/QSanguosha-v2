@@ -175,10 +175,6 @@ public:
         events << EventPhaseStart << CardEffected;
         frequency = Limited;
         limit_mark = "@sleep";
-
-        type[Card::TypeBasic] = "BasicCard";
-        type[Card::TypeTrick] = "TrickCard";
-        type[Card::TypeEquip] = "EquipCard";
     }
 
     void doZuixiang(ServerPlayer *player) const
@@ -186,14 +182,7 @@ public:
         Room *room = player->getRoom();
         room->broadcastSkillInvoke("zuixiang");
         if (player->getPile("dream").isEmpty())
-            //room->doLightbox("$ZuixiangAnimate", 3000);
             room->doSuperLightbox(player, "zuixiang");
-
-        QList<Card::CardType> type_list;
-        foreach (int card_id, player->getPile("dream")) {
-            const Card *c = Sanguosha->getCard(card_id);
-            type_list << c->getTypeId();
-        }
 
         QList<int> ids = room->getNCards(3, false);
         CardsMoveStruct move(ids, NULL, Player::PlaceTable,
@@ -201,53 +190,30 @@ public:
         room->moveCardsAtomic(move, true);
 
         room->getThread()->delay();
-        room->getThread()->delay();
 
         player->addToPile("dream", ids, true);
-        foreach (int id, ids) {
-            const Card *cd = Sanguosha->getCard(id);
-            if (type[cd->getTypeId()] == "EquipCard") {
-                if (player->getMark("Equips_Nullified_to_Yourself") == 0)
-                    room->setPlayerMark(player, "Equips_Nullified_to_Yourself", 1);
-                if (player->getMark("Equips_of_Others_Nullified_to_You") == 0)
-                    room->setPlayerMark(player, "Equips_of_Others_Nullified_to_You", 1);
-            }
-            if (!type_list.contains(cd->getTypeId())) {
-                type_list << cd->getTypeId();
-                room->setPlayerCardLimitation(player, "use,response", type[cd->getTypeId()], false);
-            }
-        }
 
-        QList<int> zuixiang = player->getPile("dream");
         QSet<int> numbers;
-        bool zuixiangDone = false;
-        foreach (int id, zuixiang) {
+        ids = player->getPile("dream");
+        foreach (int id, ids) {
             const Card *card = Sanguosha->getCard(id);
             if (numbers.contains(card->getNumber())) {
-                zuixiangDone = true;
+				player->addMark("zuixiangHasTrigger");
+	
+				LogMessage log;
+				log.type = "$ZuixiangGot";
+				log.from = player;
+	
+				log.card_str = ListI2S(ids).join("+");
+				room->sendLog(log);
+	
+				player->setFlags("ManjuanInvoke");
+				CardsMoveStruct move(ids, player, Player::PlaceHand,
+					CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), "zuixiang", QString()));
+				room->moveCardsAtomic(move, true);
                 break;
             }
             numbers.insert(card->getNumber());
-        }
-        if (zuixiangDone) {
-            player->addMark("zuixiangHasTrigger");
-            room->setPlayerMark(player, "Equips_Nullified_to_Yourself", 0);
-            room->setPlayerMark(player, "Equips_of_Others_Nullified_to_You", 0);
-            room->removePlayerCardLimitation(player, "use,response", "BasicCard$0");
-            room->removePlayerCardLimitation(player, "use,response", "TrickCard$0");
-            room->removePlayerCardLimitation(player, "use,response", "EquipCard$0");
-
-            LogMessage log;
-            log.type = "$ZuixiangGot";
-            log.from = player;
-
-            log.card_str = ListI2S(zuixiang).join("+");
-            room->sendLog(log);
-
-            player->setFlags("ManjuanInvoke");
-            CardsMoveStruct move(zuixiang, player, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), QString(), "zuixiang", QString()));
-            room->moveCardsAtomic(move, true);
         }
     }
 
@@ -258,44 +224,33 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *sp_pangtong, QVariant &data) const
     {
-        QList<int> zuixiang = sp_pangtong->getPile("dream");
-
-        if (triggerEvent == EventPhaseStart && sp_pangtong->getMark("zuixiangHasTrigger") == 0) {
-            if (sp_pangtong->getPhase() == Player::Start) {
+        if (triggerEvent == EventPhaseStart) {
+            if (sp_pangtong->getPhase() == Player::Start&&sp_pangtong->getMark("zuixiangHasTrigger")<1) {
                 if (TriggerSkill::triggerable(sp_pangtong) && sp_pangtong->getMark("@sleep") > 0) {
-                    if (!sp_pangtong->askForSkillInvoke(this))
-                        return false;
-                    room->removePlayerMark(sp_pangtong, "@sleep");
-                    doZuixiang(sp_pangtong);
+                    if (sp_pangtong->askForSkillInvoke(this)){
+						room->removePlayerMark(sp_pangtong, "@sleep");
+						doZuixiang(sp_pangtong);
+					}
                 } else if (!sp_pangtong->getPile("dream").isEmpty())
                     doZuixiang(sp_pangtong);
             }
         } else if (triggerEvent == CardEffected && TriggerSkill::triggerable(sp_pangtong)) {
-            if (zuixiang.isEmpty())
-                return false;
-
-            CardEffectStruct effect = data.value<CardEffectStruct>();
-            bool eff = true;
-            foreach (int card_id, zuixiang) {
-                const Card *c = Sanguosha->getCard(card_id);
-                if (c->getTypeId() == effect.card->getTypeId()) {
-                    eff = false;
-                    break;
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+            foreach (int id, sp_pangtong->getPile("dream")) {
+                if (Sanguosha->getCard(id)->getTypeId() == effect.card->getTypeId()) {
+					LogMessage log;
+					log.type = "#ZuiXiang2";
+					log.from = effect.to;
+					if (effect.from){
+						log.to << effect.from;
+						log.type = "#ZuiXiang1";
+					}
+					log.arg = effect.card->objectName();
+					log.arg2 = objectName();
+					room->sendLog(log);
+					room->broadcastSkillInvoke(objectName());
+					return true;
                 }
-            }
-
-            if (!eff) {
-                LogMessage log;
-                log.type = effect.from ? "#ZuiXiang1" : "#ZuiXiang2";
-                log.from = effect.to;
-                if (effect.from)
-                    log.to << effect.from;
-                log.arg = effect.card->objectName();
-                log.arg2 = objectName();
-
-                room->sendLog(log);
-                room->broadcastSkillInvoke(objectName());
-                return true;
             }
         }
         return false;
@@ -305,20 +260,28 @@ private:
     QMap<Card::CardType, QString> type;
 };
 
-class ZuixiangClear : public DetachEffectSkill
+class ZuixiangClear : public CardLimitSkill
 {
 public:
-    ZuixiangClear() : DetachEffectSkill("zuixiang")
+    ZuixiangClear() : CardLimitSkill("#zuixiang-limit")
     {
     }
 
-    void onSkillDetached(Room *room, ServerPlayer *player) const
+    QString limitList(const Player *) const
     {
-        room->setPlayerMark(player, "Equips_Nullified_to_Yourself", 0);
-        room->setPlayerMark(player, "Equips_of_Others_Nullified_to_You", 0);
-        room->removePlayerCardLimitation(player, "use,response", "BasicCard$0");
-        room->removePlayerCardLimitation(player, "use,response", "TrickCard$0");
-        room->removePlayerCardLimitation(player, "use,response", "EquipCard$0");
+        return "use,response";
+    }
+
+    QString limitPattern(const Player *target) const
+    {
+        if (target->hasSkill("zuixiang")){
+            QStringList trs;
+			foreach (int id, target->getPile("dream")) {
+				trs << Sanguosha->getCard(id)->getType();
+			}
+            return trs.join(",");
+		}
+        return QString();
     }
 };
 
@@ -1356,7 +1319,7 @@ BGMPackage::BGMPackage() : Package("BGM")
     bgm_pangtong->addSkill(new Manjuan);
     bgm_pangtong->addSkill(new Zuixiang);
     bgm_pangtong->addSkill(new ZuixiangClear);
-    related_skills.insertMulti("zuixiang", "#zuixiang-clear");
+    related_skills.insertMulti("zuixiang", "#zuixiang-limit");
 
     General *bgm_zhangfei = new General(this, "bgm_zhangfei", "shu"); // *SP 005
     bgm_zhangfei->addSkill(new Jie);
@@ -1861,7 +1824,7 @@ public:
             break;
         }case TargetConfirmed: {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Peach") || use.from == NULL || use.from->getKingdom() != "wu"
+            if (!use.card->isKindOf("Peach") || !use.from || use.from->getKingdom() != "wu"
                 || liuxie == use.from || !liuxie->hasFlag("Global_Dying"))
                 return false;
 

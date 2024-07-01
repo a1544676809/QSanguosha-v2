@@ -50,6 +50,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     connect(ui->checkBoxRecorderAutoSave, SIGNAL(toggled(bool)), ui->checkBoxRecorderNetworkOnly, SLOT(setEnabled(bool)));
     ui->checkBoxRecorderAutoSave->setChecked(Config.value("recorder/autosave", true).toBool());
     ui->checkBoxRecorderNetworkOnly->setChecked(Config.value("recorder/networkonly", true).toBool());
+    ui->checkBoxRecorderEventSave->setChecked(Config.value("recorder/eventsave", false).toBool());
 
     connect(this, SIGNAL(accepted()), this, SLOT(saveConfig()));
 
@@ -171,6 +172,8 @@ void ConfigDialog::saveConfig()
     Config.setValue("recorder/autosave", enabled);
     enabled = ui->checkBoxRecorderNetworkOnly->isChecked();
     Config.setValue("recorder/networkonly", enabled);
+    enabled = ui->checkBoxRecorderEventSave->isChecked();
+    Config.setValue("recorder/eventsave", enabled);
 
     /*if (RoomSceneInstance)
         RoomSceneInstance->updateVolumeConfig();*/

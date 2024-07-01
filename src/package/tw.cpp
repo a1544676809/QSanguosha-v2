@@ -161,7 +161,7 @@ public:
     {
         if (triggerEvent == TargetConfirming) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Slash") && use.to.length() == 1) {
+            if (use.card->isKindOf("Slash") && use.to.length() == 1) {
                 ServerPlayer *caoang = room->findPlayerBySkillName(objectName());
                 if (!TriggerSkill::triggerable(caoang) || use.to.first() == caoang)
                     return false;

@@ -4437,8 +4437,8 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || use.from == player || player->getMark("shejian-Clear") > 2 || !use.to.contains(player) ||
-           player->hasFlag("Global_Dying") || !player->canDiscard(player, "h") || player->getHandcardNum() < 2) return false;
+        if (use.card->isKindOf("SkillCard") || !use.from || use.from == player || player->getMark("shejian-Clear") > 2 || !use.to.contains(player)
+		|| player->hasFlag("Global_Dying") || !player->canDiscard(player, "h") || player->getHandcardNum() < 2) return false;
         const Card *card = room->askForDiscard(player, objectName(), 99999, 2, true, false, "@shejian:" + use.from->objectName(), ".", objectName());
         if (!card) return false;
         room->addPlayerMark(player, "shejian-Clear");
@@ -4478,7 +4478,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isBlack() || use.from == player || !use.to.contains(player) || player->getMark("yusui-Clear") > 0) return false;
+        if (!use.card->isBlack() || !use.from || use.from == player || !use.to.contains(player) || player->getMark("yusui-Clear") > 0) return false;
 
         if (!player->askForSkillInvoke(this, use.from)) return false;
         player->peiyin(this);
@@ -4973,8 +4973,8 @@ public:
     {
         if (!room->hasCurrent() || player->getMark("zhente-Clear") > 0) return false;
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.to.contains(player) || (!use.card->isRed() && !use.card->isBlack()) || use.from->isDead() || use.from == player) return false;
         if (!use.card->isKindOf("BasicCard") && !use.card->isNDTrick()) return false;
+        if (!use.to.contains(player) || (!use.card->isRed() && !use.card->isBlack()) || !use.from || use.from->isDead() || use.from == player) return false;
 
         player->tag["zhente_data"] = data;
         bool invoke = player->askForSkillInvoke(this, use.from);

@@ -1110,8 +1110,7 @@ QString Engine::getVersionNumber() const
 
 QString Engine::getVersion() const
 {
-    QString version_number = getVersionNumber();
-    QString mod_name = getMODName();
+    QString version_number = getVersionNumber(), mod_name = getMODName();
     if (mod_name == "official") return version_number;
     else return QString("%1:%2").arg(version_number).arg(mod_name);
 }

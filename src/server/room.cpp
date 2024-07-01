@@ -1363,7 +1363,6 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 		timer.start();
         player->tag["cardChosenForAI"] = ListI2V(disabled_ids);
         card_id = ai->askForCardChosen(who, flags, reason, method);
-        player->tag.remove("cardChosenForAI");
 		if (Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
@@ -1379,7 +1378,6 @@ int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QStrin
 			if(ai){
 				player->tag["cardChosenForAI"] = ListI2V(disabled_ids);
 				card_id = ai->askForCardChosen(who, flags, reason, method);
-				player->tag.remove("cardChosenForAI");
 			}
 		}
     }
@@ -5120,7 +5118,6 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
                 Card *trick = Sanguosha->cloneCard(card->getRealCard());
 				trick->setNumber(engine_card->getNumber());
 				trick->setSuit(engine_card->getSuit());
-				trick->setId(-1);
                 card->takeOver(trick);
                 broadcastUpdateCard(m_players, cardId, card);
             }

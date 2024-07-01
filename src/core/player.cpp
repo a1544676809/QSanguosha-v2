@@ -215,10 +215,10 @@ int Player::getAttackRange(bool include_weapon) const
     if (hasFlag("InfinityAttackRange") || getMark("InfinityAttackRange") > 0)
         return 1000;
 
-    int fixeddis = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (fixeddis >= 0) return fixeddis;
+    int range = Sanguosha->correctAttackRange(this, include_weapon, true);
+    if (range >= 0) return range;
 
-    int original_range = 1;
+    range = 1;
 
     if (hasSkill("benshi"))
         include_weapon = false;
@@ -239,16 +239,16 @@ int Player::getAttackRange(bool include_weapon) const
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
 					if (origin){
 						origin = false;
-						original_range = w->getRange();
+						range = w->getRange();
 					}else
-						original_range = qMax(original_range, w->getRange());
+						range = qMax(range, w->getRange());
 				}
 			}
 		}
     }
-    original_range += Sanguosha->correctAttackRange(this, include_weapon, false);
+    range += Sanguosha->correctAttackRange(this, include_weapon, false);
 
-    return qMax(original_range, 0);
+    return qMax(range, 0);
 }
 
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
@@ -312,7 +312,7 @@ void Player::removeAttackRangePair(const Player *player)
     attack_range_pair.removeOne(player);
 }
 
-int Player::distanceTo(const Player *other, int distance_fix, const Card *card) const
+int Player::distanceTo(const Player *other, int distance_fix) const
 {
     if (!other || this == other)
         return 0;
@@ -331,14 +331,12 @@ int Player::distanceTo(const Player *other, int distance_fix, const Card *card) 
     }
 
     right = qAbs(seat - other->seat);
-    int distance = qMin(aliveCount() - right, right);
+    right = qMin(aliveCount() - right, right);
 
-    distance += Sanguosha->correctDistance(this, other);
-    distance += distance_fix;
-	if (card)
-		distance -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, card, other);
+    right += Sanguosha->correctDistance(this, other);
+    right += distance_fix;
 
-    return qMax(distance, 1);
+    return qMax(right, 1);
 }
 
 void Player::setGeneral(const General *new_general)
@@ -521,7 +519,7 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 		}
 		return acquired_skills.contains(skill_name)&&hasSkill(skill_name, include_lose);
 	}/*
-	
+
 	if (!isLord() && hasSkill("weidi")) {
         foreach (const Player *player, getAliveSiblings()) {
             if (player->isLord()&&player->hasLordSkill(skill_name, true))
@@ -966,15 +964,11 @@ int Player::getMaxCards() const
 {
     int origin = Sanguosha->correctMaxCards(this, true);
     if (origin < 0) origin = qMax(hp, 0);
-    int rule = 0, total = 0, extra = 0;
-    if (Config.MaxHpScheme == 3 && general2) {
-        total = general->getMaxHp() + general2->getMaxHp();
-        if (total % 2 != 0 && getMark("AwakenLostMaxHp") == 0)
-            rule = 1;
+    if (Config.MaxHpScheme==3&&general2) {
+        if ((general->getMaxHp()+general2->getMaxHp())%2!=0&&getMark("AwakenLostMaxHp")<1)
+            origin += 1;
     }
-    extra += Sanguosha->correctMaxCards(this);
-
-    return qMax(origin + rule + extra, 0);
+    return qMax(origin+Sanguosha->correctMaxCards(this),0);
 }
 
 QString Player::getKingdom() const
@@ -1033,7 +1027,6 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
     if (flags.contains("h")){
 		foreach (const Card *card, to->getHandcards())
 			if (canDiscard(to,card->getId())) return true;
-		if (to->getHandcardNum()>0) return true;
 	}
     if (flags.contains("e")){
 		foreach (int id, to->getEquipsId())
@@ -1141,7 +1134,7 @@ bool Player::canSlash(const Player *other, const Card *slash, bool distance_limi
 	}
     if (isLocked(slash) || isProhibited(other, slash, others)) return false;
 	if (attack_range_pair.contains(other)) return true;
-    if (distance_limit&&rangefix>-500&&Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other)<500)
+    if (distance_limit&&rangefix>-500)
         return inMyAttackRange(other, rangefix);
 	return this != other;
 }

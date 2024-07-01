@@ -573,7 +573,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->getTypeId() == Card::TypeSkill || use.from == player || !use.to.contains(player))
+        if (use.card->getTypeId() == Card::TypeSkill || !use.from || use.from == player || !use.to.contains(player))
             return false;
 
         if (player->askForSkillInvoke(this, data)) {

@@ -169,13 +169,13 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return NatureSlash::IsAvailable(player) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+        return NatureSlash::IsAvailable(player);
     }
 
-    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
     {
         return Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
-            && (pattern.contains("slash") || pattern.contains("Slash")) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+            && (pattern.contains("slash") || pattern.contains("Slash"));
     }
 
     const Card *viewAs(const Card *originalCard) const

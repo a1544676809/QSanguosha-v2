@@ -1741,18 +1741,17 @@ TenyearSanyaoCard::TenyearSanyaoCard()
 
 bool TenyearSanyaoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    QList<const Player *> players = Self->getAliveSiblings();
     int max = -1000;
-    foreach (const Player *p, players) {
+    foreach (const Player *p, Self->getAliveSiblings()) {
         if (max < p->getHp())
             max = p->getHp();
     }
-    return to_select->getHp() == max && targets.length() < this->getSubcards().length() && to_select != Self;
+    return to_select->getHp() == max && targets.length() < getSubcards().length() && to_select != Self;
 }
 
 bool TenyearSanyaoCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    return targets.length() == this->getSubcards().length();
+    return targets.length() == getSubcards().length();
 }
 
 void TenyearSanyaoCard::onEffect(CardEffectStruct &effect) const

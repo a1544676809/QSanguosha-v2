@@ -301,13 +301,12 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
             return Self->distanceTo(to_select, rangefix) == 1;
 		return false;
     }
-    //rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
-
 	card = Self->getWeapon();
 	if (card&&subcards.contains(card->getId())&&Self->hasWeapon(card->objectName())) {
         const Weapon *weapon = qobject_cast<const Weapon *>(card->getRealCard());
         rangefix += weapon->getRange() - Self->getAttackRange(false);
     }
+    rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
     return Self->canSlash(to_select, this, !Self->hasFlag("slashNoDistanceLimit"), rangefix, targets);
 }
 
@@ -449,8 +448,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
             foreach (ServerPlayer *p, use.to.toSet()) {
-                if (p->getMark("Equips_of_Others_Nullified_to_You") == 0)
-                    p->addQinggangTag(use.card);
+                p->addQinggangTag(use.card);
             }
             room->setEmotion(use.from, "weapon/qinggang_sword");
             room->notifySkillInvoked(use.from, "qinggang_sword");
@@ -677,8 +675,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 
         QList<int> horses;
-        if (damage.card && damage.card->isKindOf("Slash") && damage.by_user && !damage.chain && !damage.transfer
-            && damage.to->getMark("Equips_of_Others_Nullified_to_You") == 0) {
+        if (damage.card && damage.card->isKindOf("Slash") && damage.by_user && !damage.chain && !damage.transfer) {
             if (damage.to->getDefensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getDefensiveHorse()->getId()))
                 horses << damage.to->getDefensiveHorse()->getId();
             if (damage.to->getOffensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getOffensiveHorse()->getId()))
@@ -1301,9 +1298,8 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 
         if (damage.card && damage.card->isKindOf("Slash")
-            && damage.to->getMark("Equips_of_Others_Nullified_to_You") == 0
-            && !damage.to->isNude() && damage.by_user
-            && !damage.chain && !damage.transfer && player->askForSkillInvoke("ice_sword", data)) {
+            && !damage.to->isNude() && damage.by_user && !damage.chain
+			 && !damage.transfer && player->askForSkillInvoke("ice_sword", data)) {
             room->setEmotion(player, "weapon/ice_sword");
 			room->notifySkillInvoked(player, "ice_sword");
             if (damage.from->canDiscard(damage.to, "he")) {

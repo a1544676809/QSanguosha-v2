@@ -20,7 +20,7 @@ GameRule::GameRule(QObject *)
     events << GameReady
 		<< TurnStart << EventPhaseStart << EventPhaseProceeding << EventPhaseChanging
         << ChangeSlash
-        << PreCardUsed << CardUsed << TargetSpecified << CardFinished << CardEffected
+        << PreCardUsed << CardUsed << TargetSpecifying << CardFinished << CardEffected
         << PreCardResponded << CardResponded
         << TrickCardCanceling
         << HpChanged
@@ -523,7 +523,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							if (card_use.to.length() > 1) {
 								player->tag["yb_fujia2_data"] = data;
 								ServerPlayer *reduce = room->askForPlayerChosen(player, card_use.to, "yb_fujia2", "yb_fujia2-reduce:" + card_use.card->objectName(), true);
-								player->tag.remove("yb_fujia2_data");
 								if (reduce) {
 									LogMessage log;
 									log.type = "#QiaoshuiRemove";
@@ -565,7 +564,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							}else
 								add = room->askForPlayerChosen(player, adds, "yb_kongchao3", "yb_kongchao3-add:" + card_use.card->objectName(), true);
 						}
-						player->tag.remove("yb_kongchao3_data");
 						if (add) {
 							LogMessage log;
 							log.type = "#QiaoshuiAdd";
@@ -599,7 +597,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							} else 
 								add = room->askForPlayerChosen(player, adds, "yb_canqu2", "yb_canqu2-add:" + card_use.card->objectName(), true);
 						}
-						player->tag.remove("yb_canqu2_data");
 						if (add) {
 							LogMessage log;
 							log.type = "#QiaoshuiAdd";
@@ -615,9 +612,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
                 }
             }
+			data.setValue(card_use);
             RoomThread *thread = room->getThread();
             if (card_use.to.length()>0) {
-				data.setValue(card_use);
                 thread->trigger(TargetSpecifying, room, card_use.from, data);
 				QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
                 card_use = data.value<CardUseStruct>();
@@ -637,7 +634,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					for (int i=jink_list.length();i<card_use.to.length();i++) jink_list << 1;
 					card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
 				}
-				data.setValue(card_use);
 				thread->trigger(TargetSpecified, room, card_use.from, data);
 				foreach(ServerPlayer *p, room->getAllPlayers())
 					thread->trigger(TargetConfirmed, room, p, data);
@@ -648,7 +644,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         break;
     }
-    case TargetSpecified: {
+    case TargetSpecifying: {
         CardUseStruct use = data.value<CardUseStruct>();
 		if (use.card->getTypeId()>0&&!use.card->isVirtualCard(true)) {
 			QString yingbian = Sanguosha->getEngineCard(use.card->getId())->property("YingBianEffects").toString();
@@ -661,9 +657,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
 						if (use.to.contains(p) || !p->canDiscard(p, "h")) continue;
 						p->tag["yb_zhuzhan_data"] = data;
-						const Card *discard = room->askForDiscard(p, yingbian, 1, 1, true, false, "yb_zhuzhan-discard:" + use.card->objectName(), pattern);
-						p->tag.remove("yb_zhuzhan_data");
-						if (discard) {
+						if (room->askForDiscard(p, yingbian, 1, 1, true, false, "yb_zhuzhan-discard:" + use.card->objectName(), pattern)) {
 							buff = true;
 							break;
 						}
@@ -688,7 +682,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 								use.from->tag.remove("ExtraCollateralTarget");
 							} else
 								add = room->askForPlayerChosen(player, adds, "yb_zhuzhan2", "yb_zhuzhan2-add:" + use.card->objectName(), true);
-							player->tag.remove("yb_zhuzhan2_data");
 							if (add) {
 								LogMessage log;
 								log.type = "#QiaoshuiAdd";
