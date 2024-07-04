@@ -767,8 +767,7 @@ void QixingCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     QList<int> pile = card_use.from->getPile("stars");
     QList<int> subCards = card_use.card->getSubcards();
-    QList<int> to_handcard;
-    QList<int> to_pile;
+    QList<int> to_handcard, to_pile;
     foreach (int id, subCards) {
         if (pile.contains(id))
             to_handcard << id;
@@ -776,9 +775,7 @@ void QixingCard::onUse(Room *room, CardUseStruct &card_use) const
             to_pile << id;
     }
 
-    Q_ASSERT(to_handcard.length() == to_pile.length());
-
-    if (to_pile.length() == 0 || to_handcard.length() != to_pile.length())
+    if (to_handcard.length() != to_pile.length())
         return;
 
     room->broadcastSkillInvoke("qixing");
@@ -836,7 +833,7 @@ public:
     Qixing() : TriggerSkill("qixing")
     {
         view_as_skill = new QixingVS;
-        events << EventPhaseEnd << DrawNCards;
+        events << EventPhaseEnd << DrawNCards << AfterDrawNCards;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *shenzhuge, QVariant &data) const
@@ -844,59 +841,18 @@ public:
         if(event==DrawNCards){
 			DrawStruct draw = data.value<DrawStruct>();
 			if(draw.reason!="InitialHandCards") return false;
-            room->sendCompulsoryTriggerLog(shenzhuge, objectName());
-            room->broadcastSkillInvoke(objectName());
+            room->sendCompulsoryTriggerLog(shenzhuge, this);
 			shenzhuge->addMark(objectName());
             draw.num += 7;
 			data = QVariant::fromValue(draw);
+        }else if(event == AfterDrawNCards){
+			DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards"||shenzhuge->getMark(objectName())<1) return false;
+			shenzhuge->setMark(objectName(),0);
+            const Card *exchange_card = room->askForExchange(shenzhuge, "qixing", 7, 7);
+            shenzhuge->addToPile("stars", exchange_card->getSubcards(), false);
 		}else if(shenzhuge->getPhase()==Player::Draw&&shenzhuge->getPile("stars").length()>0)
 			room->askForUseCard(shenzhuge, "@@qixing", "@qixing-exchange", -1, Card::MethodNone);
-        return false;
-    }
-};
-
-class QixingStart : public TriggerSkill
-{
-public:
-    QixingStart() : TriggerSkill("#qixing")
-    {
-        events << AfterDrawNCards << EventPhaseStart << Death << EventLoseSkill;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target&&target->hasSkill(this);
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == AfterDrawNCards) {
-			DrawStruct draw = data.value<DrawStruct>();
-			if(draw.reason!="InitialHandCards"||player->getMark("qixing")<1) return false;
-			player->setMark("qixing",0);
-            const Card *exchange_card = room->askForExchange(player, "qixing", 7, 7);
-            player->addToPile("stars", exchange_card->getSubcards(), false);
-        }else if(triggerEvent == EventPhaseStart && player->getPhase() == Player::Finish){
-            if (player->getPile("stars").length() > 0 && player->hasSkill("kuangfeng"))
-                room->askForUseCard(player, "@@kuangfeng", "@kuangfeng-card", -1, Card::MethodNone);
-            if (player->getPile("stars").length() > 0 && player->hasSkill("dawu"))
-                room->askForUseCard(player, "@@dawu", "@dawu-card", -1, Card::MethodNone);
-		}else if(triggerEvent == EventLoseSkill && data.toString() == "qixing")
-            player->clearOnePrivatePile("stars");
-		if (triggerEvent == EventPhaseStart || triggerEvent == Death) {
-            if (triggerEvent == Death) {
-                DeathStruct death = data.value<DeathStruct>();
-                if (death.who != player) return false;
-            }else if(player->getPhase() != Player::RoundStart)
-                return false;
-            if (!player->tag.value("Qixing_user", false).toBool())
-                return false;
-            player->tag.remove("Qixing_user");
-			foreach (ServerPlayer *player, room->getAllPlayers()) {
-                player->loseAllMarks("&kuangfeng");
-                player->loseAllMarks("&dawu");
-            }
-        }
         return false;
     }
 };
@@ -914,10 +870,10 @@ bool KuangfengCard::targetFilter(const QList<const Player *> &targets, const Pla
 
 void KuangfengCard::onEffect(CardEffectStruct &effect) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "kuangfeng", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, effect.from->objectName(), "kuangfeng", QString());
     effect.to->getRoom()->throwCard(this, reason, NULL);
-    effect.from->tag["Qixing_user"] = true;
     effect.to->gainMark("&kuangfeng");
+	effect.from->tag["kuangfengUse"] = true;
 }
 
 class KuangfengViewAsSkill : public OneCardViewAsSkill
@@ -943,29 +899,47 @@ class Kuangfeng : public TriggerSkill
 public:
     Kuangfeng() : TriggerSkill("kuangfeng")
     {
-        events << DamageForseen;
+        events << DamageForseen << EventPhaseStart << Death;
         view_as_skill = new KuangfengViewAsSkill;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getMark("&kuangfeng") > 0;
+        return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (damage.nature == DamageStruct::Fire) {
-            LogMessage log;
-            log.type = "#GalePower";
-            log.from = player;
-            log.arg = QString::number(damage.damage);
-            log.arg2 = QString::number(++damage.damage);
-            room->sendLog(log);
-
-            data = QVariant::fromValue(damage);
-        }
-
+		if(event==DamageForseen){
+			DamageStruct damage = data.value<DamageStruct>();
+			if (damage.nature == DamageStruct::Fire && player->getMark("&kuangfeng") > 0) {
+				LogMessage log;
+				log.type = "#GalePower";
+				log.from = player;
+				log.arg = QString::number(damage.damage);
+				log.arg2 = QString::number(++damage.damage);
+				room->sendLog(log);
+				data = QVariant::fromValue(damage);
+			}
+		}else {
+			if(event==EventPhaseStart){
+				if(player->getPhase()==Player::Finish){
+					if (player->getPile("stars").length()>0&&player->hasSkill(this))
+						room->askForUseCard(player, "@@kuangfeng", "@kuangfeng-card", -1, Card::MethodNone);
+				}
+				if(player->getPhase() != Player::RoundStart)
+					return false;
+			}else if(event==Death){
+                DeathStruct death = data.value<DeathStruct>();
+                if (death.who != player) return false;
+			}
+			if(player->tag["kuangfengUse"].toBool()){
+				player->tag["kuangfengUse"] = false;
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
+					p->loseMark("&kuangfeng");
+				}
+			}
+		}
         return false;
     }
 };
@@ -988,10 +962,10 @@ bool DawuCard::targetsFeasible(const QList<const Player *> &targets, const Playe
 
 void DawuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "dawu", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "dawu", QString());
     room->throwCard(this, reason, NULL);
 
-    source->tag["Qixing_user"] = true;
+    source->tag["dawuUse"] = true;
 
     foreach(ServerPlayer *target, targets)
         target->gainMark("&dawu");
@@ -1028,29 +1002,49 @@ class Dawu : public TriggerSkill
 public:
     Dawu() : TriggerSkill("dawu")
     {
-        events << DamageForseen;
+        events << DamageForseen << EventPhaseStart << Death;
         view_as_skill = new DawuViewAsSkill;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getMark("&dawu") > 0;
+        return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (damage.nature != DamageStruct::Thunder) {
-            LogMessage log;
-            log.type = "#FogProtect";
-            log.from = player;
-            log.arg = QString::number(damage.damage);
-			log.arg2 = "normal_nature";
-            if (damage.nature == DamageStruct::Fire)
-                log.arg2 = "fire_nature";
-            room->sendLog(log);
-            return true;
-        }
+        if(event==DamageForseen){
+			DamageStruct damage = data.value<DamageStruct>();
+			if (damage.nature!=DamageStruct::Thunder&&player->getMark("&dawu")>0) {
+				LogMessage log;
+				log.type = "#FogProtect";
+				log.from = player;
+				log.arg = QString::number(damage.damage);
+				log.arg2 = "normal_nature";
+				if (damage.nature == DamageStruct::Fire)
+					log.arg2 = "fire_nature";
+				room->sendLog(log);
+				return true;
+			}
+		}else{
+			if(event==EventPhaseStart){
+				if(player->getPhase()==Player::Finish){
+					if (player->getPile("stars").length()>0&&player->hasSkill(this))
+						room->askForUseCard(player, "@@dawu", "@dawu-card", -1, Card::MethodNone);
+				}
+				if(player->getPhase() != Player::RoundStart)
+					return false;
+			}else if(event==Death){
+                DeathStruct death = data.value<DeathStruct>();
+                if (death.who != player) return false;
+			}
+			if(player->tag["dawuUse"].toBool()){
+				player->tag["dawuUse"] = false;
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
+					p->loseMark("&dawu");
+				}
+			}
+		}
 		return false;
     }
 };
@@ -1101,10 +1095,8 @@ FirePackage::FirePackage()
 
     General *shenzhugeliang = new General(this, "shenzhugeliang", "god", 3); // LE 004
     shenzhugeliang->addSkill(new Qixing);
-    shenzhugeliang->addSkill(new QixingStart);
     shenzhugeliang->addSkill(new Kuangfeng);
     shenzhugeliang->addSkill(new Dawu);
-    related_skills.insertMulti("qixing", "#qixing");
     addMetaObject<QixingCard>();
     addMetaObject<KuangfengCard>();
     addMetaObject<DawuCard>();

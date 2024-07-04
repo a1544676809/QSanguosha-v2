@@ -1990,9 +1990,19 @@ void Client::animate(const QVariant &animate_str)
     if (animate.size() != 3 || !JsonUtils::isNumber(animate[0])
         || !JsonUtils::isString(animate[1]) || !JsonUtils::isString(animate[2]))
         return;
-
+	QString arg1 = animate[1].toString();
+	if(arg1.contains(":@sgs")){
+        foreach (QString ar, arg1.split(":")) {
+			if(ar.contains("@sgs")){
+				QString _ar = ar;
+				_ar.remove("@");
+				const ClientPlayer *who = getPlayer(_ar);
+				if(who) arg1.replace(ar,who->screenName());
+			}
+		}
+	}
     QStringList args;
-    args << animate[1].toString() << animate[2].toString();
+    args << arg1 << animate[2].toString();
     int name = animate[0].toInt();
     emit animated(name, args);
 }

@@ -559,10 +559,10 @@ void Engine::addPackage(Package *package)
         }
     }
 
-	addSkills(package->getSkills());
+	QList<const Skill *> sks = package->getSkills();
 
     foreach (const Skill *skill, package->findChildren<const Skill *>()) {
-		skills.insert(skill->objectName(), skill);
+		sks << skill;
 		QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
         foreach (QString sk_name, ws.split(",")) {
@@ -580,7 +580,7 @@ void Engine::addPackage(Package *package)
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
             const Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
             general->addSkill(skill->objectName());
-			addSkills(QList<const Skill *>() << skill);
+			sks << skill;
         }
         generals.insert(general->objectName(), general);/*
         if (isGeneralHidden(general->objectName())) continue;
@@ -588,6 +588,7 @@ void Engine::addPackage(Package *package)
             || extra_default_lords.contains(general->objectName()))
             lord_list << general->objectName();*/
     }
+	addSkills(sks);
     foreach(const QMetaObject *meta, package->getMetaObjects())
 		metaobjects.insert(meta->className(), meta);
 }
@@ -1794,14 +1795,13 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
         foreach (int id, card->getSubcards())
             subcardNames << Sanguosha->getCard(id)->objectName();
 	}
-
     if (type == TargetModSkill::Residue) {
         foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
 			ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 x += skill->getResidueNum(from, card, to);
-                if (x >= 998) break;
+                if (x > 500) break;
             }
         }
     } else if (type == TargetModSkill::DistanceLimit) {
@@ -1810,7 +1810,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)) {
                 x += skill->getDistanceLimit(from, card, to);
-                if (x >= 998) break;
+                if (x > 500) break;
             }
         }
     } else if (type == TargetModSkill::ExtraTarget) {
@@ -1819,11 +1819,10 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
             ExpPattern p(skill->getPattern());
             if (p.match(from, card)){
                 x += skill->getExtraTargetNum(from, card);
-                if (x >= 998) break;
+                if (x > 500) break;
 			}
         }
     }
-
     return x;
 }
 

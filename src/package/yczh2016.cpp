@@ -1233,7 +1233,6 @@ public:
         if (card) {
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
             room->obtainCard(zhangrang, card, reason, true);
-            delete card;
         } else {
             room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TaoluanInvalid-Clear");
@@ -1351,7 +1350,6 @@ public:
         if (card) {
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
             room->obtainCard(zhangrang, card, reason, true);
-            delete card;
         } else {
             room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TenyearTaoluanInvalid-Clear");

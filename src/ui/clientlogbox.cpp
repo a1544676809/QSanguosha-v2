@@ -28,6 +28,14 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         return;
     }
 
+    if (Config.value("recorder/eventsave",false).toBool()){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists())
+			QDir().mkpath(path);
+		QString filename = path+"/debug.txt";
+		ClientInstance->save(filename);
+	}
+
     QString from;
     if (!from_general.isEmpty()) {
         from = ClientInstance->getPlayerName(from_general);

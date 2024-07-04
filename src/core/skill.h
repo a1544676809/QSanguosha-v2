@@ -382,22 +382,6 @@ public:
     virtual QString limitPattern(const Player *target, const Card *card) const;
 };
 
-// a nasty way for 'fake moves', usually used in the process of multi-card chosen
-class FakeMoveSkill : public TriggerSkill
-{
-    Q_OBJECT
-
-public:
-    FakeMoveSkill(const QString &skillname);
-
-    int getPriority(TriggerEvent triggerEvent) const;
-    bool triggerable(const ServerPlayer *target) const;
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-
-private:
-    QString name;
-};
-
 class DetachEffectSkill : public TriggerSkill
 {
     Q_OBJECT

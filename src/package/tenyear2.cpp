@@ -3222,52 +3222,43 @@ public:
         waked_skills = "#juying,#juying-target";
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (player->getPhase() != Player::Play) return false;
-
-        int times = player->getMark("JuyingUsedSlashTimes-PlayClear");
-        Slash *slash = new Slash(Card::NoSuit, 0);
-        int limit = 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash);
-        delete slash;
-        if (times >= limit) return false;
-
-        QStringList choices, chosen;
-        choices << "cishu" << "maxcards" << "draw" << "cancel";
-        while (player->isAlive()) {
-            QString choice = room->askForChoice(player, objectName(), choices.join("+"), QVariant(), chosen.join("+"));
-            if (choice == "cancel") break;
-
-            choices.removeOne(choice);
-            chosen << choice;
-
-            LogMessage log;
-            log.from = player;
-
-            if (chosen.length()<2) {
-                log.type = "#InvokeSkill";
-                log.arg = objectName();
-                room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
-                player->peiyin(this);
-            }
-
-            log.type = "#FumianFirstChoice";
-            log.arg = "juying:" + choice.split("=").first();
-            room->sendLog(log);
-
-            if (choice == "cishu") {
-                int turn = player->getMark("Global_TurnCount2") + 1;
-                room->addPlayerMark(player, "&juying_cishu+#" + QString::number(turn));
-            } else if (choice == "maxcards")
-                room->addMaxCards(player, 2);
-            else
-                player->drawCards(3, objectName());
-        }
-
-        int length = chosen.length(), cha = qAbs(player->getHp() - chosen.length());
-        if (player->isDead() || length <= player->getHp() || player->isNude() || player->getCardCount() < cha) return false;
-        room->askForDiscard(player, objectName(), cha, cha, false, true);
+		int times = player->getMark("JuyingUsedSlashTimes-PlayClear");
+		Slash *slash = new Slash(Card::NoSuit, 0);
+		slash->deleteLater();
+		if (times >= 1 + Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash)) return false;
+		QStringList choices, chosen;
+		choices << "cishu" << "maxcards" << "draw" << "cancel";
+		while (player->isAlive()) {
+			QString choice = room->askForChoice(player, objectName(), choices.join("+"), data, chosen.join("+"));
+			if (choice == "cancel") break;
+			choices.removeOne(choice);
+			chosen << choice;
+			LogMessage log;
+			log.from = player;
+			if (chosen.length()<2) {
+				log.type = "#InvokeSkill";
+				log.arg = objectName();
+				room->sendLog(log);
+				room->notifySkillInvoked(player, objectName());
+				player->peiyin(this);
+			}
+			log.type = "#FumianFirstChoice";
+			log.arg = "juying:" + choice.split("=").first();
+			room->sendLog(log);
+			if (choice == "cishu") {
+				int turn = player->getMark("Global_TurnCount2") + 1;
+				room->addPlayerMark(player, "&juying_cishu+#" + QString::number(turn));
+			} else if (choice == "maxcards")
+				room->addMaxCards(player, 2);
+			else
+				player->drawCards(3, objectName());
+		}
+		int length = chosen.length(), cha = qAbs(player->getHp() - chosen.length());
+		if (player->isDead() || length <= player->getHp() || player->isNude() || player->getCardCount() < cha) return false;
+		room->askForDiscard(player, objectName(), cha, cha, false, true);
         return false;
     }
 };
@@ -3277,19 +3268,21 @@ class JuyingClear : public TriggerSkill
 public:
     JuyingClear() : TriggerSkill("#juying")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << PreCardUsed;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        int turn = player->getMark("Global_TurnCount2");
-        room->setPlayerMark(player, "&juying_cishu+#" + QString::number(turn), 0);
+        if(event==PreCardUsed){
+			if (player->getPhase() != Player::Play) return false;
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash"))
+				player->addMark("JuyingUsedSlashTimes-PlayClear");
+		}else{
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			int turn = player->getMark("Global_TurnCount2");
+			room->setPlayerMark(player, "&juying_cishu+#" + QString::number(turn), 0);
+		}
         return false;
     }
 };
@@ -7023,8 +7016,8 @@ public:
     {
         if (room->getTag("FirstRound").toBool() || !room->hasCurrent() || player->getMark("yingtuUsed-Clear") > 0) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.to || !move.to->isAdjacentTo(player) || move.to->getPhase() == Player::Draw || move.to->isNude()) return false;
         if (move.to_place != Player::PlaceHand) return false;
+        if (!move.to->isAdjacentTo(player) || move.to->getPhase() == Player::Draw || move.to->isNude()) return false;
 
         ServerPlayer *to = (ServerPlayer *)move.to;
         if (!player->askForSkillInvoke(this, to)) return false;
@@ -7044,12 +7037,11 @@ public:
 
         player->tag["YingtuAdjacentPlayer"] = QVariant::fromValue(adjacent);
         const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@yingtu-give:" + adjacent->objectName());
-        player->tag.remove("YingtuAdjacentPlayer");
         room->giveCard(player, adjacent, c, objectName());
-        const Card *card = Sanguosha->getCard(c->getEffectiveId());
+        c = Sanguosha->getCard(c->getEffectiveId());
 
-        if (card->isKindOf("EquipCard") && adjacent->canUse(card, adjacent, true) && !adjacent->getEquipsId().contains(card->getEffectiveId()))
-            room->useCard(CardUseStruct(card, adjacent));
+        if (c->isKindOf("EquipCard") && adjacent->handCards().contains(c->getEffectiveId()) && adjacent->canUse(c, adjacent, true))
+            room->useCard(CardUseStruct(c, adjacent));
 
         return false;
     }

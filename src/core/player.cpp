@@ -1277,9 +1277,7 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
     QList<const Skill *> skillList;
     foreach (QString skill_name, skills + acquired_skills) {
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && !skillList.contains(skill)
-            && (include_equip || !hasEquipSkill(skill_name))
-            && (!visible_only || skill->isVisible()))
+        if (skill&&!skillList.contains(skill)&&(include_equip||!hasEquipSkill(skill_name))&&(!visible_only||skill->isVisible()))
             skillList << skill;
     }
     return skillList;

@@ -2124,18 +2124,13 @@ public:
         events << CardsMoveOneTime;
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from || move.from != player || move.from->getPhase() != Player::Play || !move.from_places.contains(Player::PlaceHand)) return false;
+        if (move.from != player || move.from->getPhase() != Player::Play || !move.from_places.contains(Player::PlaceHand)) return false;
         if (player->getMark("jinzhaoran-PlayClear") <= 0) return false;
 
-        for (int i = 0; i< move.card_ids.length(); i++) {
+        for (int i = 0; i < move.card_ids.length(); i++) {
             if (player->isDead()) return false;
             const Card *card = Sanguosha->getCard(move.card_ids.at(i));
             if (move.from_places.at(i) != Player::PlaceHand) continue;
@@ -2150,19 +2145,13 @@ public:
                 if (player->canDiscard(p, "he"))
                     targets << p;
             }
-            if (targets.isEmpty())
-                player->drawCards(1, "jinzhaoran");
-            else {
-                ServerPlayer *target = room->askForPlayerChosen(player, targets, "jinzhaoran", "@jinzhaoran-discard", true);
-                if (!target)
-                    player->drawCards(1, "jinzhaoran");
-                else {
-                    room->doAnimate(1, player->objectName(), target->objectName());
-                    if (!player->canDiscard(target, "he")) continue;
-                    int id = room->askForCardChosen(player, target, "he", "jinzhaoran", false, Card::MethodDiscard);
-                    room->throwCard(Sanguosha->getCard(id), target, player);
-                }
-            }
+            ServerPlayer *target = room->askForPlayerChosen(player, targets, "jinzhaoran", "@jinzhaoran-discard", true);
+			if (target){
+				room->doAnimate(1, player->objectName(), target->objectName());
+				int id = room->askForCardChosen(player, target, "he", "jinzhaoran", false, Card::MethodDiscard);
+				room->throwCard(Sanguosha->getCard(id), "jinzhaoran", target, player);
+			}else
+				player->drawCards(1, "jinzhaoran");
         }
         return false;
     }

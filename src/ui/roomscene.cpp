@@ -164,7 +164,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(move_cards_lost(int, QList<CardsMoveStruct>)), this, SLOT(loseCards(int, QList<CardsMoveStruct>)));
     connect(ClientInstance, SIGNAL(move_cards_got(int, QList<CardsMoveStruct>)), this, SLOT(getCards(int, QList<CardsMoveStruct>)));
 
-
     connect(ClientInstance, SIGNAL(nullification_asked(bool)), dashboard, SLOT(controlNullificationButton(bool)));
 
     connect(ClientInstance, SIGNAL(assign_asked()), this, SLOT(startAssign()));
@@ -399,7 +398,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     _m_isInDragAndUseMode = false;
     _m_superDragStarted = false;
-
 
 #ifndef QT_DEBUG
     _m_animationEngine = new QDeclarativeEngine(this);
@@ -2263,13 +2261,6 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
 
 void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 {
-    if (move.card_ids.isEmpty()) return;
-    if (move.from_place != Player::DrawPile
-	&& (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip || move.to_place == Player::PlaceSpecial)) {
-        foreach(QString flag, move.to->getFlagList())
-            if (flag.endsWith("_InTempMoving"))
-                return;
-    }
 	QStringList tos;
 	tos << move.to_player_name;
 	QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
@@ -4402,7 +4393,7 @@ void RoomScene::showIndicator(const QString &from, const QString &to)
     QGraphicsObject *obj1 = getAnimationObject(from);
     QGraphicsObject *obj2 = getAnimationObject(to);
 
-    if (obj1 == NULL || obj2 == NULL || obj1 == obj2)
+    if (!obj1 || !obj2)
         return;
 
     QPointF start = obj1->sceneBoundingRect().center();

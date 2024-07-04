@@ -417,19 +417,11 @@ void ServerPlayer::removeCard(const Card *card, Place place)
         equip->onUninstall(this);
         removeEquip(wrapped);
 
-        bool show_log = true;
-        foreach(QString flag, flags)
-            if (flag.endsWith("_InTempMoving")) {
-                show_log = false;
-                break;
-            }
-        if (show_log) {
-            LogMessage log;
-            log.type = "#Uninstall";
-            log.card_str = wrapped->toString();
-            log.from = this;
-            room->sendLog(log);
-        }
+        LogMessage log;
+        log.type = "#Uninstall";
+        log.card_str = wrapped->toString();
+        log.from = this;
+        room->sendLog(log);
         break;
     }case PlaceDelayedTrick: {
         removeDelayedTrick(card);

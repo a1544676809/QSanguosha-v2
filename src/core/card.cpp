@@ -706,6 +706,9 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		log.to << effect.to;
 		log.card_str = effect.card->toString();
 		room->sendLog(log);
+		QString tn = card_use.from->objectName();
+		if (effect.to) tn = effect.to->objectName();
+		room->doAnimate(QSanProtocol::S_ANIMATE_NULLIFICATION, card_use.from->objectName(), tn);
 	}
 
     QList<int> used_cards;

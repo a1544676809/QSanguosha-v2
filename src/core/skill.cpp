@@ -12,20 +12,16 @@
 #include "exppattern.h"
 
 Skill::Skill(const QString &name, Frequency frequency)
-    : frequency(frequency), limit_mark(QString()), attached_lord_skill(false), change_skill(false), limited_skill(false),
+    : frequency(frequency), limit_mark(QString()), attached_lord_skill(false), change_skill(false),
       hide_skill(false), shiming_skill(false), waked_skills(QString()), lord_skill(false)
 {
-    static QChar lord_symbol('$');
-    static QChar attached_lord_symbol('&');
-
-    if (frequency == Limited)
-        limited_skill = true;
+    limited_skill = frequency == Limited;
     QString copy = name;
-    if (name.endsWith(lord_symbol)) {
-        copy.remove(lord_symbol);
+    if (name.endsWith("$")) {
+        copy.remove("$");
         lord_skill = true;
-    } else if (name.endsWith(attached_lord_symbol)) {
-        copy.remove(attached_lord_symbol);
+    } else if (name.endsWith("&")) {
+        copy.remove("&");
         attached_lord_skill = true;
     }
     setObjectName(copy);
@@ -400,7 +396,7 @@ FilterSkill::FilterSkill(const QString &name)
 }
 
 TriggerSkill::TriggerSkill(const QString &name)
-    : Skill(name), view_as_skill(NULL), global(false), dynamic_priority(0.0)
+    : Skill(name), view_as_skill(NULL), global(false), dynamic_priority(0)
 {
 }
 
@@ -427,13 +423,12 @@ bool TriggerSkill::triggerable(const ServerPlayer *target, Room *, TriggerEvent)
 
 bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
 {
-    return getFrequency(player) != Skill::Wake || player->getMark(objectName()) == 0;
+    return getFrequency(player) != Skill::Wake || player->getMark(objectName())<1;
 }
 
 bool TriggerSkill::triggerable(const ServerPlayer *target) const
 {
-    return target && (global || (target->isAlive() && (target->hasSkill(this)
-		|| target->property("pingjian_triggerskill").toString() == objectName())));
+    return target && (global || (target->isAlive() && target->hasSkill(objectName())));
 }
 
 bool TriggerSkill::hasEvent(TriggerEvent triggerEvent) const
@@ -711,30 +706,6 @@ QString CardLimitSkill::limitList(const Player *player, const Card *) const
 QString CardLimitSkill::limitPattern(const Player *player, const Card *) const
 {
     return limitPattern(player);
-}
-
-FakeMoveSkill::FakeMoveSkill(const QString &name)
-    : TriggerSkill(QString("#%1-fake-move").arg(name)), name(name)
-{
-    events << BeforeCardsMove << CardsMoveOneTime;
-}
-
-int FakeMoveSkill::getPriority(TriggerEvent) const
-{
-    return 10;
-}
-
-bool FakeMoveSkill::triggerable(const ServerPlayer *target) const
-{
-    return target != NULL;
-}
-
-bool FakeMoveSkill::trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
-{
-    foreach(ServerPlayer *p, room->getAllPlayers())
-        if (p->hasFlag(name+"_InTempMoving")) return true;
-
-    return false;
 }
 
 DetachEffectSkill::DetachEffectSkill(const QString &skillname, const QString &pilename)

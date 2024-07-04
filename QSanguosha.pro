@@ -53,7 +53,7 @@ SOURCES += \
     src/package/package.cpp \
     src/package/standard.cpp \
     src/package/standard-cards.cpp \
-	src/package/exclusiveequips.cpp \
+	src/package/exclusive-cards.cpp \
 	src/package/yingbian.cpp \
     src/package/standard-generals.cpp \
     src/package/thicket.cpp \
@@ -193,7 +193,7 @@ HEADERS += \
     src/package/package.h \
     src/package/standard.h \
     src/package/standard-cards.h \
-	src/package/exclusiveequips.h \
+	src/package/exclusive-cards.h \
 	src/package/yingbian.h \
     src/package/standard-generals.h \
     src/scenario/boss-mode-scenario.h \

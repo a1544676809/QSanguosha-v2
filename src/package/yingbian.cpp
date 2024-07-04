@@ -318,11 +318,9 @@ public:
                 log.arg = objectName();
                 log.arg2 = use.card->objectName();
                 room->sendLog(log);
-
                 room->setEmotion(player, "armor/heiguangkai");
 
                 use.nullified_list << player->objectName();
-
                 data = QVariant::fromValue(use);
             }
         }
@@ -441,37 +439,29 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (player->hasFlag("TianjituDiscard")) {
-            if (move.to == player && move.to_place == Player::PlaceEquip) {
-                for (int i = 0; i < move.card_ids.size(); i++) {
-                    const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                    if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
-                        player->setFlags("-TianjituDiscard");
-                        room->setEmotion(player, "treasure/tianjitu");
-
-                        bool discard = true;
-                        if (player->getCardCount() == 1 && player->getCards("he").first()->objectName() == objectName())
-                            discard = false;
-                        if (discard) {
-                            LogMessage log;
-                            log.type = "#TriggerEquipSkill";
-                            log.from = player;
-                            log.arg = objectName();
-                            room->sendLog(log);
-                            room->notifySkillInvoked(player, "tianjitu");
-                            player->tag["TianjituDiscardForAI"] = move.card_ids[i];
-                            room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
-                            player->tag.remove("TianjituDiscardForAI");
-                        }
-                    }
+        if (player->hasFlag("TianjituDiscard")&&move.to == player&&move.to_place==Player::PlaceEquip) {
+			for (int i = 0; i < move.card_ids.length(); i++) {
+				const Card *card = Sanguosha->getCard(move.card_ids[i]);
+				if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
+					player->setFlags("-TianjituDiscard");
+					if (player->getCardCount() == 1 && player->getCards("he").first()->objectName() == objectName())
+						continue;
+					LogMessage log;
+					log.type = "#TriggerEquipSkill";
+					log.from = player;
+					log.arg = objectName();
+					room->sendLog(log);
+					room->setEmotion(player, "treasure/tianjitu");
+					room->notifySkillInvoked(player, "tianjitu");
+					player->tag["TianjituDiscardForAI"] = move.card_ids[i];
+					room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
                 }
             }
         }
-        if (player->hasFlag("TianjituDraw")) {
-            if (move.from != player || !move.from_places.contains(Player::PlaceEquip)) return false;
-            for (int i = 0; i < move.card_ids.size(); i++) {
+        if (player->hasFlag("TianjituDraw")&&move.from==player&&move.from_places.contains(Player::PlaceEquip)) {
+            for (int i = 0; i < move.card_ids.length(); i++) {
                 if (move.from_places[i] != Player::PlaceEquip) continue;
-                const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
+                const Card *card = Sanguosha->getCard(move.card_ids[i]);
                 if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
                     player->setFlags("-TianjituDraw");
                     LogMessage log;
@@ -483,7 +473,7 @@ public:
                     room->setEmotion(player, "treasure/tianjitu");
                     player->drawCards(5 - player->getHandcardNum(), objectName());
                 }
-            }
+			}
         }
         return false;
     }

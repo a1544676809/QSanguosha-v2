@@ -594,7 +594,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 								room->askForUseCard(card_use.from, "@@extra_collateral", "@qiaoshui-add:::collateral");
 								add = card_use.from->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
 								card_use.from->tag.remove("ExtraCollateralTarget");
-							} else 
+							} else
 								add = room->askForPlayerChosen(player, adds, "yb_canqu2", "yb_canqu2-add:" + card_use.card->objectName(), true);
 						}
 						if (add) {

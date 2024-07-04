@@ -463,10 +463,7 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
             }
             if (cardUse.to.length() > 0)
                 return slash;
-            else {
-                delete slash;
-                return NULL;
-            }
+            return NULL;
         }
     }
     foreach(ServerPlayer *target, targets)
@@ -2276,13 +2273,9 @@ public:
                 card = data.value<CardUseStruct>().card;
             else
                 card = data.value<CardResponseStruct>().m_card;
-            if (card && card->isKindOf("Slash")) {
+            if (card && card->isKindOf("Slash"))
                 lvmeng->setFlags("KejiSlashInPlayPhase");
-                if (triggerEvent == PreCardUsed)
-                    room->addPlayerMark(lvmeng, "JuyingUsedSlashTimes-PlayClear");
-            }
         }
-
         return false;
     }
 };

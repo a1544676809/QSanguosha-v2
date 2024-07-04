@@ -276,7 +276,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-	bool zhizhe = card_now && card && card->objectName().startsWith("_zhizhe_");
+	bool zhizhe = card_now && card->objectName().startsWith("_zhizhe_");
     if (_m_isUnknownGeneral)
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
     else{

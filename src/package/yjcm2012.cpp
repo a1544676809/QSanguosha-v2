@@ -1283,17 +1283,14 @@ NosJiefanCard::NosJiefanCard()
 
 void NosJiefanCard::use(Room *room, ServerPlayer *handang, QList<ServerPlayer *> &) const
 {
-	room->setPlayerFlag(handang, "Global_NosJiefanFailed");
     ServerPlayer *current = room->getCurrent();
     if (!current || current->isDead()) return;
     ServerPlayer *who = room->getCurrentDyingPlayer();
     if (!who) return;
 
-	room->setPlayerFlag(handang, "-Global_NosJiefanFailed");
     room->setTag("NosJiefanTarget", QVariant::fromValue(who));
     if (room->askForUseSlashTo(handang, current, "nosjiefan-slash:" + current->objectName(), false,false,false,NULL,NULL,"NosJiefanUsed"))
         return;
-	room->setPlayerFlag(handang, "Global_NosJiefanFailed");
 }
 
 class NosJiefanViewAsSkill : public ZeroCardViewAsSkill
@@ -1310,7 +1307,7 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        if (!pattern.contains("peach")||player->hasFlag("Global_NosJiefanFailed")) return false;
+        if (!pattern.contains("peach")) return false;
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasFlag("CurrentPlayer"))
                 return true;

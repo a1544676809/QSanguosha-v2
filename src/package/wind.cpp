@@ -1589,10 +1589,10 @@ public:
         events << HpRecover;
     }
 
-    static void Remove(ServerPlayer *zhoutai)
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhoutai, QVariant &) const
     {
-        Room *room = zhoutai->getRoom();
         QList<int> nosbuqu = zhoutai->getPile("nosbuqu");
+        if (nosbuqu.isEmpty()) return false;
 
         int need = 1 - zhoutai->getHp();
         if (need <= 0) {
@@ -1620,12 +1620,6 @@ public:
 			room->sendLog(log);
 			room->throwCard(ids, "nosbuqu", NULL);
         }
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *zhoutai, QVariant &) const
-    {
-        if (zhoutai->getPile("nosbuqu").length() > 0)
-            Remove(zhoutai);
 
         return false;
     }
@@ -1636,7 +1630,7 @@ class NosBuqu : public TriggerSkill
 public:
     NosBuqu() : TriggerSkill("nosbuqu")
     {
-        events << HpChanged;
+        events << HpChanged << AskForPeachesDone;
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -1677,90 +1671,23 @@ public:
                 log.card_str = ListI2S(ids).join("+");
                 room->sendLog(log);
 			}
-		}/*
-		if (triggerEvent == HpChanged && !data.isNull() && !data.canConvert<RecoverStruct>() && zhoutai->getHp() < 1) {
-            if (room->askForSkillInvoke(zhoutai, objectName(), data)) {
-                room->setTag("NosBuqu", zhoutai->objectName());
-                room->broadcastSkillInvoke("nosbuqu");
-                const QList<int> &nosbuqu = zhoutai->getPile("nosbuqu");
-
-                int need = 1 - zhoutai->getHp(); // the buqu cards that should be turned over
-                int n = need - nosbuqu.length();
-                if (n > 0) {
-                    zhoutai->addToPile("nosbuqu", room->getNCards(n, false));
-                }
-                QSet<int> numbers;
-                QList<int> duplicate_numbers;
-                foreach (int card_id, zhoutai->getPile("nosbuqu")) {
-                    int number = Sanguosha->getCard(card_id)->getNumber();
-                    if (numbers.contains(number))
-                        duplicate_numbers << number;
-                    else
-                        numbers << number;
-                }
-
-                if (duplicate_numbers.isEmpty()) {
-                    room->setTag("NosBuqu", QVariant());
-                    return true;
-                }
-            }
-        } else if (triggerEvent == AskForPeachesDone) {
-
-            if (zhoutai->getHp() > 0)
-                return false;
-            if (room->getTag("NosBuqu").toString() != zhoutai->objectName())
-                return false;
-            room->setTag("NosBuqu", QVariant());
-
-            QSet<int> numbers;
-            QList<int> duplicate_numbers;
-            const QList<int> &nosbuqu = zhoutai->getPile("nosbuqu");
-            foreach (int card_id, nosbuqu) {
-                int number = Sanguosha->getCard(card_id)->getNumber();
-
-                if (numbers.contains(number) && !duplicate_numbers.contains(number))
-                    duplicate_numbers << number;
-                else
-                    numbers << number;
-            }
-
-            if (duplicate_numbers.isEmpty()) {
-                room->setPlayerFlag(zhoutai, "-Global_Dying");
-                return true;
-            } else {
-                LogMessage log;
-                log.type = "#NosBuquDuplicate";
-                log.from = zhoutai;
-                log.arg = QString::number(duplicate_numbers.length());
-                room->sendLog(log);
-
-                for (int i = 0; i < duplicate_numbers.length(); i++) {
-                    int number = duplicate_numbers.at(i);
-
-                    LogMessage log;
-                    log.type = "#NosBuquDuplicateGroup";
-                    log.from = zhoutai;
-                    log.arg = QString::number(i + 1);
-                    if (number == 10)
-                        log.arg2 = "10";
-                    else {
-                        const char *number_string = "-A23456789-JQK";
-                        log.arg2 = QString(number_string[number]);
-                    }
-                    room->sendLog(log);
-
-                    foreach (int card_id, nosbuqu) {
-                        if (Sanguosha->getCard(card_id)->getNumber() == number) {
-                            LogMessage log;
-                            log.type = "$NosBuquDuplicateItem";
-                            log.from = zhoutai;
-                            log.card_str = QString::number(card_id);
-                            room->sendLog(log);
-                        }
-                    }
-                }
-            }
-        }*/
+		}else if (triggerEvent == AskForPeachesDone) {
+			DyingStruct dying = data.value<DyingStruct>();
+			if (dying.who!=zhoutai||zhoutai->getHp()>0)
+				return false;
+			QList<int>nosbuqu = zhoutai->getPile("nosbuqu");
+			foreach (int id1, nosbuqu) {
+				int number = Sanguosha->getCard(id1)->getNumber();
+				nosbuqu.removeOne(id1);
+				foreach (int id2, nosbuqu) {
+					if(number==Sanguosha->getCard(id2)->getNumber()){
+						return false;
+					}
+				}
+			}
+			room->setPlayerFlag(zhoutai, "-Global_Dying");
+			return true;
+        }
         return false;
     }
 };

@@ -1328,7 +1328,6 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 */
 	QString tn = repliedPlayer->objectName();
 	if (to) tn = to->objectName();
-    doAnimate(S_ANIMATE_NULLIFICATION, repliedPlayer->objectName(), tn);
     thread->delay(Config.AIDelay/2);
     QVariant data = "Nullification:"+trick->getClassName()+":"+tn+":"+(positive?"true":"false");
     thread->trigger(ChoiceMade, this, repliedPlayer, data);
@@ -3933,7 +3932,7 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
             foreach (ServerPlayer *p, m_alivePlayers) {
                 p->removeQinggangTag(use.card);
                 foreach (QString flag, p->getFlagList()) {
-                    if (flag == "Global_GongxinOperator" || flag.endsWith("_InTempMoving"))
+                    if (flag == "Global_GongxinOperator")
                         setPlayerFlag(p, "-" + flag);
                 }
             }
@@ -5413,8 +5412,8 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
         }
     }
     QList<const FilterSkill *> filterSkills;
-    foreach (const Skill *skill, player->getSkills(true, false)) {
-        if (skill->inherits("FilterSkill") && player->hasSkill(skill))
+    foreach (const Skill *skill, player->getSkillList(true, false)) {
+        if (skill->inherits("FilterSkill") && player->hasSkill(skill->objectName()))
             filterSkills << qobject_cast<const FilterSkill *>(skill);
     }
     if (filterSkills.length() < 1) return;
@@ -5836,6 +5835,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 	}
     if (to_discard.isEmpty()) return NULL;
     DummyCard *dummy_card = new DummyCard(to_discard);
+	CardMoveReason mreason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
     if (skill_name != QString()) {
         LogMessage log;
         log.from = player;
@@ -5844,18 +5844,13 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
         log.card_str = ListI2S(to_discard).join("+");
         sendLog(log);
         //player->peiyin(skill_name);
-        CardMoveReason mreason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, QString());
         CardsMoveStruct move(to_discard, NULL, Player::DiscardPile, mreason);
         notifySkillInvoked(player, skill_name);
         moveCardsAtomic(move, true);
     } else {
-        if (reason == "gamerule") {
-            CardMoveReason mreason(CardMoveReason::S_REASON_RULEDISCARD, player->objectName(), reason, QString());
-			throwCard(dummy_card, mreason, player);
-        } else {
-            CardMoveReason mreason(CardMoveReason::S_REASON_THROW, player->objectName(), reason, QString());
-			throwCard(dummy_card, mreason, player);
-        }
+        if (reason == "gamerule")
+			mreason.m_reason = CardMoveReason::S_REASON_RULEDISCARD;
+		throwCard(dummy_card, mreason, player);
     }
     QVariant data = QString("cardDiscard:%1:%2").arg(reason).arg(dummy_card->toString());
     thread->trigger(ChoiceMade, this, player, data);

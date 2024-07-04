@@ -564,7 +564,6 @@ public:
             room->broadcastSkillInvoke(objectName());
             jianyong->obtainCard(to_obtain);
         }
-
         return false;
     }
 };

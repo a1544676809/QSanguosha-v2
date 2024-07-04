@@ -513,9 +513,44 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class ZhoulinCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE ZhoulinCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
+class LuanqunCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE LuanqunCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NaxueCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NaxueCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+class XietuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE XietuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 

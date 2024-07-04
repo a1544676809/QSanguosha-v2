@@ -1,13 +1,13 @@
-#ifndef EXCLUSIVEEQUIPS_H
-#define EXCLUSIVEEQUIPS_H
+#ifndef EXCLUSIVE_CARDS_H
+#define EXCLUSIVE_CARDS_H
 
 #include "yingbian.h"
 
-class ExclusiveEquipPackage : public Package
+class ExclusiveCardsPackage : public Package
 {
     Q_OBJECT
 public:
-    ExclusiveEquipPackage();
+    ExclusiveCardsPackage();
 };
 
 class Hongduanqiang : public Weapon

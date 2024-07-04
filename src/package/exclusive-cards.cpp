@@ -1,4 +1,4 @@
-#include "exclusiveequips.h"
+#include "exclusive-cards.h"
 //#include "client.h"
 #include "engine.h"
 //#include "general.h"
@@ -856,8 +856,8 @@ public:
     }
 };
 
-ExclusiveEquipPackage::ExclusiveEquipPackage()
-    : Package("exclusiveequips", Package::CardPack)
+ExclusiveCardsPackage::ExclusiveCardsPackage()
+    : Package("exclusive_cards", Package::CardPack)
 {
     QList<Card *> cards;
 
@@ -920,5 +920,5 @@ ExclusiveEquipPackage::ExclusiveEquipPackage()
     related_skills.insertMulti("_liecuidao", "#_liecuidao-target");
 }
 
-ADD_PACKAGE(ExclusiveEquip)
+ADD_PACKAGE(ExclusiveCards)
 
