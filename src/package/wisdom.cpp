@@ -359,7 +359,7 @@ void BawangCard::onEffect(CardEffectStruct &effect) const
     use.card = slash;
     use.from = effect.from;
     use.to << effect.to;
-	  slash->deleteLater();
+	slash->deleteLater();
     room->useCard(use, false);
 }
 
@@ -431,12 +431,9 @@ const Card *WeidaiCard::validate(CardUseStruct &card_use) const
     room->notifySkillInvoked(sunce, "weidai");
 
     foreach (ServerPlayer *liege, room->getLieges("wu", sunce)) {
-        QVariant tohelp = QVariant::fromValue((ServerPlayer *)sunce);
-        QString prompt = QString("@weidai-analeptic:%1").arg(sunce->objectName());
-        const Card *card = room->askForCard(liege, ".|spade|2~9|hand", prompt, tohelp, Card::MethodNone);
+        QString prompt = "@weidai-analeptic:"+sunce->objectName();
+        const Card *card = room->askForCard(liege,".|spade|2~9|hand",prompt,QVariant::fromValue(sunce),Card::MethodResponse,sunce,false,"",true);
         if (card) {
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, liege->objectName(), "weidai", QString());
-            room->moveCardTo(card, NULL, Player::DiscardPile, reason, true);
             Analeptic *ana = new Analeptic(card->getSuit(), card->getNumber());
             ana->setSkillName("weidai");
             ana->addSubcard(card);
@@ -450,7 +447,6 @@ const Card *WeidaiCard::validate(CardUseStruct &card_use) const
 
 const Card *WeidaiCard::validateInResponse(ServerPlayer *user) const
 {
-    //continuable = true;
     Room *room = user->getRoom();
     if (!user->isLord() && user->hasSkill("weidi"))
         room->broadcastSkillInvoke("weidi");
@@ -459,9 +455,8 @@ const Card *WeidaiCard::validateInResponse(ServerPlayer *user) const
     room->notifySkillInvoked(user, "weidai");
 
     foreach (ServerPlayer *liege, room->getLieges("wu", user)) {
-        QVariant tohelp = QVariant::fromValue((ServerPlayer *)user);
-        QString prompt = QString("@weidai-analeptic:%1").arg(user->objectName());
-        const Card *card = room->askForCard(liege, ".|spade|2~9|hand", prompt, tohelp, Card::MethodDiscard, user);
+        QString prompt = "@weidai-analeptic:"+user->objectName();
+        const Card *card = room->askForCard(liege,".|spade|2~9|hand",prompt,QVariant::fromValue(user),Card::MethodResponse,user,false,"",true);
         if (card) {
             Analeptic *ana = new Analeptic(card->getSuit(), card->getNumber());
             ana->setSkillName("weidai");

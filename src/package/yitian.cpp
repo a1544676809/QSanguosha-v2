@@ -476,8 +476,10 @@ const Card *LianliSlashCard::validate(CardUseStruct &cardUse) const
     ServerPlayer *xiahoujuan = room->findPlayerBySkillName("lianli");
     if (xiahoujuan) {
         const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", QVariant(), Card::MethodResponse, NULL, false, QString(), true);
-        if (slash)
-            return slash;
+        if (slash){
+            room->setCardFlag(slash,"YUANBEN");
+			return slash;
+		}
     }
     room->setPlayerFlag(zhangfei, "Global_LianliFailed");
     return NULL;
@@ -524,8 +526,8 @@ public:
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
-        QString pattern = data.toStringList().first();
-        if (pattern != "slash")
+        QStringList patterns = data.toStringList();
+        if (patterns.first() != "slash" || patterns.at(1).contains("lianli-slash") || patterns.last() != "response")
             return false;
 
         if (!player->askForSkillInvoke("lianli-slash", data))
@@ -535,11 +537,11 @@ public:
         if (xiahoujuan) {
             const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", data, Card::MethodResponse, NULL, false, QString(), true);
             if (slash) {
+				room->setCardFlag(slash,"YUANBEN");
                 room->provide(slash);
                 return true;
             }
         }
-
         return false;
     }
 };
@@ -559,28 +561,24 @@ public:
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *xiahoujuan, QVariant &data) const
     {
-        QString pattern = data.toStringList().first();
-        if (pattern != "jink")
+        QStringList patterns = data.toStringList();
+        if (patterns.first() != "jink" || patterns.at(1).contains("lianli-jink"))
             return false;
 
         if (!xiahoujuan->askForSkillInvoke("lianli-jink", data))
             return false;
 
-        QList<ServerPlayer *> players = room->getOtherPlayers(xiahoujuan);
-        foreach (ServerPlayer *player, players) {
+        foreach (ServerPlayer *player, room->getOtherPlayers(xiahoujuan)) {
             if (player->getMark("@tied") > 0) {
                 ServerPlayer *zhangfei = player;
-
                 const Card *jink = room->askForCard(zhangfei, "jink", "@lianli-jink", data, Card::MethodResponse, NULL, false, QString(), true);
                 if (jink) {
+					room->setCardFlag(jink,"YUANBEN");
                     room->provide(jink);
                     return true;
                 }
-
-                break;
             }
         }
-
         return false;
     }
 };

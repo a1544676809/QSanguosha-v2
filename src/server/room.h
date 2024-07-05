@@ -368,7 +368,8 @@ public:
     void activate(ServerPlayer *player, CardUseStruct &card_use);
     void askForLuckCard();
     Card::Suit askForSuit(ServerPlayer *player, const QString &reason);
-    QString askForKingdom(ServerPlayer *player, const QString &reason = QString());
+    QString askForKingdom(ServerPlayer *player, const QString &reason, QStringList kingdoms, bool send_log = true);
+    QString askForKingdom(ServerPlayer *player, const QString &reason = QString(), const QString &kingdoms = QString(), bool send_log = true);
     bool askForSkillInvoke(ServerPlayer *player, const QString &skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const QString &skill_name, const QString &choices, const QVariant &data = QVariant(),
                          const QString &except_choices = QString(), const QString &tip = QString());

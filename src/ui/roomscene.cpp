@@ -540,7 +540,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         // stop huashen animation
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-        if (!player->hasSkill("huashen")) container->stopHuaShen();
+        if (!player->hasSkill("huashen",true)) container->stopHuaShen();
         container->updateAvatarTooltip();
         break;
     }
@@ -623,7 +623,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         if (hero) {
             foreach(const Skill *skill, hero->getVisibleSkills())
                 detachSkill(skill->objectName());
-            if (hero->hasSkill("huashen")) {
+            if (hero->hasSkill("huashen",true)) {
                 PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
                 container->stopHuaShen();
             }
@@ -1477,7 +1477,7 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
         break;
     }
     case Qt::Key_F12: {
-        if (Self->hasSkill("huashen") || Self->hasSkill("olhuashen")) {
+        if (Self->hasSkill("huashen",true) || Self->hasSkill("olhuashen",true)) {
             const Skill *huashen_skill = Sanguosha->getSkill("huashen");
             if (!huashen_skill)
                 huashen_skill = Sanguosha->getSkill("olhuashen");
@@ -2742,7 +2742,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
                     ClientInstance->onPlayerResponseCard(NULL);
                     return;
                 }
-                if (Self->hasSkill(skill_name, true)) {
+                if (Self->hasSkill(skill_name)) {
                     foreach (QSanSkillButton *button, m_skillButtons) {
 						if(!button) continue;
                         const ViewAsSkill *vsSkill = button->getViewAsSkill();
@@ -4180,13 +4180,10 @@ void RoomScene::changeTableBg(const QString &tableBg)
 void RoomScene::showSkillInvocation(const QString &who, const QString &skill_name)
 {
     const ClientPlayer *player = ClientInstance->findChild<const ClientPlayer *>(who);
-    if (!player->hasSkill(skill_name) && !player->hasEquipSkill(skill_name)) return;
+    if (!player->hasSkill(skill_name,true)) return;
     const Skill *skill = Sanguosha->getSkill(skill_name);
     if (skill && skill->inherits("SPConvertSkill")) return;
-    QString type = "#InvokeSkill";
-    QString from_general = player->objectName();
-    QString arg = skill_name;
-    log_box->appendLog(type, from_general, QStringList(), QString(), arg);
+    log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), QString(), skill_name);
 }
 
 void RoomScene::removeLightBox()

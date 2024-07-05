@@ -5242,11 +5242,11 @@ void XunliCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
             to_pile << id;
     }
 
-    Q_ASSERT(to_handcard.length() == to_pile.length());
-
-    if (to_pile.length() == 0 || to_handcard.length() != to_pile.length()) return;
+    if (to_handcard.length() != to_pile.length()) return;
 
     source->addToPile("jpxlli", to_pile);
+
+	if (source->isDead()) return;
 
     DummyCard to_handcard_x(to_handcard);
     CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, source->objectName());

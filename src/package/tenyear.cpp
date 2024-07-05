@@ -12761,15 +12761,13 @@ public:
     {
         if (player->getPhase() != Player::Play || player->getMark("yisuan-PlayClear") > 0) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to_place != Player::DiscardPile || !move.from || move.from != player) return false;
-        if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-          move.reason.m_reason == CardMoveReason::S_REASON_LETUSE))) {
+        if (move.to_place != Player::DiscardPile || move.from != player) return false;
+        if (move.from_places.contains(Player::PlaceTable)
+			&& (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) {
             const Card *card = move.reason.m_extraData.value<const Card *>();
             if (!card || !card->isKindOf("TrickCard")) return false;
             player->tag["yisuanForAI"] = QVariant::fromValue(card);
-            bool invoke = player->askForSkillInvoke(this, QString("yisuan_invoke:%1").arg(card->objectName()));
-            player->tag.remove("yisuanForAI");
-            if (!invoke) return false;
+            if (!player->askForSkillInvoke(this, QString("yisuan_invoke:%1").arg(card->objectName()))) return false;
             room->broadcastSkillInvoke(objectName());
             room->addPlayerMark(player, "yisuan-PlayClear");
             room->loseMaxHp(player, 1, "yisuan");

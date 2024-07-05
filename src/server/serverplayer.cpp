@@ -1816,8 +1816,7 @@ int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place plac
 
        if (card->isKindOf("EquipCard")) {
            const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-           int equip_index = static_cast<int>(equip->location());
-           if (!hasEquipArea(equip_index) && place == Player::PlaceEquip) return id;
+           if (!hasEquipArea(equip->location()) && place == Player::PlaceEquip) return id;
 
            CardMoveReason reason;
            if (place == Player::PlaceEquip)

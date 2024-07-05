@@ -310,8 +310,8 @@ public:
 
     void copyFrom(Player *p);
 
-    QList<const Player *> getSiblings() const;
-    QList<const Player *> getAliveSiblings() const;
+    QList<const Player *> getSiblings(bool include_self = false) const;
+    QList<const Player *> getAliveSiblings(bool include_self = false) const;
 
     static bool isNostalGeneral(const Player *p, const char *general_name);
 };
@@ -1573,7 +1573,7 @@ public:
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
     Card::Suit askForSuit(ServerPlayer *player, const char *reason);
-    QString askForKingdom(ServerPlayer *player, const char *reason = QString());
+    QString askForKingdom(ServerPlayer *player, const char *reason = QString(), const char *kingdoms = QString(), bool send_log = true);
     bool askForSkillInvoke(ServerPlayer *player, const char *skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
 						const char *except_choices = NULL, const char *tip = NULL);

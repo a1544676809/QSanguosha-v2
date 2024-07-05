@@ -1480,19 +1480,19 @@ void Player::copyFrom(Player *p)
     b->tag = QVariantMap(a->tag);
 }
 
-QList<const Player *> Player::getSiblings() const
+QList<const Player *> Player::getSiblings(bool include_self) const
 {
     QList<const Player *> siblings;
     if (parent()) {
         siblings = parent()->findChildren<const Player *>();
-        siblings.removeOne(this);
+        if(!include_self) siblings.removeOne(this);
     }
     return siblings;
 }
 
-QList<const Player *> Player::getAliveSiblings() const
+QList<const Player *> Player::getAliveSiblings(bool include_self) const
 {
-    QList<const Player *> siblings = getSiblings();
+    QList<const Player *> siblings = getSiblings(include_self);
     foreach (const Player *p, siblings) {
         if (!p->isAlive())
             siblings.removeOne(p);

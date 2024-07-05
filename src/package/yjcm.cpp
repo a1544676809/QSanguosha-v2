@@ -1886,10 +1886,11 @@ public:
     {
         if (triggerEvent == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Slash") && TriggerSkill::triggerable(player) && player->getPhase() == Player::Play) {
+            if (use.card->isKindOf("Slash") && TriggerSkill::triggerable(player) && player->getPhase() == Player::Play) {
                 foreach (ServerPlayer *t, use.to) {
                     int n = qMin(t->getCards("he").length(), t->getHp());
                     if (n > 0 && player->askForSkillInvoke(this, QVariant::fromValue(t))) {
+						room->broadcastSkillInvoke(objectName());
                         DummyCard *dummy = new DummyCard;
                         for (int i = 0; i < n; ++i) {
 							int id = room->askForCardChosen(player, t, "he", objectName() + "_dis", false, Card::MethodNone, dummy->getSubcards(), i>0);

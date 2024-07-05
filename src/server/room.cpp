@@ -4641,7 +4641,8 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
 
 void Room::_fillMoveInfo(CardsMoveStruct &moves, int id) const
 {
-	moves.from = getCardOwner(id);
+	if(!moves.from)
+		moves.from = getCardOwner(id);
 	moves.from_place = getCardPlace(id);
     if (moves.from) { // Hand/Equip/Judge
         moves.from_player_name = moves.from->objectName();
@@ -4844,8 +4845,6 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> cards_mo
     foreach(CardsMoveStruct move, cards_moves){
         QMap<_MoveSourceClassifier, QList<int> > moveMap;
         // reassemble move sources
-		if (move.from)
-			move.from_player_name = move.from->objectName();
 		foreach(int id, move.card_ids){
             if(ids.contains(id)) continue;
 			_fillMoveInfo(move, id);
@@ -5710,59 +5709,63 @@ Card::Suit Room::askForSuit(ServerPlayer *player, const QString &reason)
     return suit;
 }
 
-QString Room::askForKingdom(ServerPlayer *player, const QString &reason)
+QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QStringList kingdoms, bool send_log)
 {
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_KINGDOM);
-
-    QString kingdoms = QString(), new_reason = reason, chop = "_ChooseKingdom";
+    QString gk = QString(), new_reason = reason, chop = "_ChooseKingdom";
     bool ends = reason.endsWith(chop);
     if (ends) {
         new_reason.chop(chop.length());
         const General *general = Sanguosha->getGeneral(new_reason);
-        if (general) kingdoms = general->getKingdoms();
+        if (general) gk = general->getKingdoms();
     }
-
-    QStringList all = Sanguosha->getKingdoms();
-    all.removeOne("god");
-	QStringList _all = (kingdoms.isEmpty()||kingdoms=="god") ? all : kingdoms.split("+");
+    if(kingdoms.isEmpty()){
+		kingdoms = Sanguosha->getKingdoms();
+		kingdoms.removeOne("god");
+	}
+	QStringList _all = (gk.isEmpty()||gk=="god") ? kingdoms : gk.split("+");
     if (_all.isEmpty()) return "god";
 	else if (_all.length() == 1) return _all.first();
-
     QString result = ends ? _all.first() : "wei";
     AI *ai = player->getAI();
     if (ai) {
-        if (ends) result = ai->askForChoice(reason, kingdoms, QVariant());
-        else if (!reason.isEmpty()) result = ai->askForChoice(reason, all.join("+"), QVariant());
+        if (ends) result = ai->askForChoice(reason, gk, QVariant());
+        else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
         else result = ai->askForKingdom();
     } else {
         JsonArray arg;
-        if (ends) arg << kingdoms;
-        else arg << all.join("+");
+        if (ends) arg << gk;
+        else arg << kingdoms.join("+");
         if (doRequest(player, S_COMMAND_CHOOSE_KINGDOM, arg, true)) {
 			const QVariant &clientReply = player->getClientReply();
 			if (JsonUtils::isString(clientReply)){
-				if (ends) all = _all;
+				if (ends) kingdoms = _all;
 				QString kingdom = clientReply.toString();
-				if (all.contains(kingdom)) result = kingdom;
+				if (kingdoms.contains(kingdom)) result = kingdom;
 			}
         }else{
 			ai = player->getAI();
 			if(ai){
-				if (ends) result = ai->askForChoice(reason, kingdoms, QVariant());
-				else if (!reason.isEmpty()) result = ai->askForChoice(reason, all.join("+"), QVariant());
+				if (ends) result = ai->askForChoice(reason, gk, QVariant());
+				else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
 				else result = ai->askForKingdom();
 			}
 		}
     }
-
-    LogMessage log;
-    log.type = "#ChooseKingdom";
-    log.from = player;
-    log.arg = result;
-    sendLog(log);
-
+    if(send_log){
+		LogMessage log;
+		log.type = "#ChooseKingdom";
+		log.from = player;
+		log.arg = result;
+		sendLog(log);
+	}
     return result;
+}
+
+QString Room::askForKingdom(ServerPlayer *player, const QString &reason, const QString &kingdoms, bool send_log)
+{
+    return askForKingdom(player,reason,kingdoms.split("+"),send_log);
 }
 
 const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,

@@ -147,10 +147,9 @@ public:
         else if (cards.length() == 1) {
             QiangxiCard *card = new QiangxiCard;
             card->addSubcards(cards);
-
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 
@@ -167,10 +166,9 @@ public:
         if (selected.isEmpty())
             return !to_select->isEquipped();
         else if (selected.length() == 1) {
-            const Card *card = selected.first();
-            return !to_select->isEquipped() && to_select->getSuit() == card->getSuit();
-        } else
-            return false;
+            return !to_select->isEquipped() && to_select->getSuit() == selected.first()->getSuit();
+        }
+		return false;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
@@ -180,24 +178,48 @@ public:
             aa->addSubcards(cards);
             aa->setSkillName(objectName());
             return aa;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 
-class Xueyi : public MaxCardsSkill
+class Xueyi : public TriggerSkill
 {
 public:
-    Xueyi() : MaxCardsSkill("xueyi$")
+    Xueyi() : TriggerSkill("xueyi$")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive() && target->hasLordSkill(objectName());
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::Discard)
+				room->broadcastSkillInvoke(objectName());
+        }
+        return false;
+    }
+};
+
+class XueyiMCS : public MaxCardsSkill
+{
+public:
+    XueyiMCS() : MaxCardsSkill("#xueyi")
     {
     }
 
     int getExtra(const Player *target) const
     {
-        if (target->hasLordSkill(this)) {
+        if (target->hasLordSkill("xueyi")) {
             int extra = 0;
-            foreach (const Player *player, target->getAliveSiblings()) {
-                if (player->getKingdom() == "qun")
+            foreach (const Player *p, target->getAliveSiblings()) {
+                if (p->getKingdom() == "qun")
                     extra += 2;
             }
             return extra;
@@ -1078,6 +1100,7 @@ FirePackage::FirePackage()
     General *yuanshao = new General(this, "yuanshao$", "qun"); // QUN 004
     yuanshao->addSkill(new Luanji);
     yuanshao->addSkill(new Xueyi);
+    yuanshao->addSkill(new XueyiMCS);
 
     General *yanliangwenchou = new General(this, "yanliangwenchou", "qun"); // QUN 005
     yanliangwenchou->addSkill(new Shuangxiong);

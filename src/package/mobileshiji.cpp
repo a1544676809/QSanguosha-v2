@@ -3385,44 +3385,24 @@ public:
     }
 };
 
-/*class MobileRenYaohuVS : public OneCardViewAsSkill
+class MobileRenYaohu : public TriggerSkill
 {
 public:
-    MobileRenYaohuVS() : OneCardViewAsSkill("mobilerenyaohu")
+    MobileRenYaohu() : TriggerSkill("mobilerenyaohu")
     {
-        filter_pattern = ".|.|.|#mobilerenyaohu";
-        expand_pile = "#mobilerenyaohu";
-        response_pattern = "@@mobilerenyaohu!";
-    }
-
-    const Card *viewAs(const Card *originalCard) const
-    {
-        MobileRenYaohuCard *c = new MobileRenYaohuCard;
-        c->addSubcard(originalCard);
-        return c;
-    }
-};*/
-
-class MobileRenYaohu : public PhaseChangeSkill
-{
-public:
-    MobileRenYaohu() : PhaseChangeSkill("mobilerenyaohu")
-    {
-        //view_as_skill = new MobileRenYaohuVS;
+        events << TargetSpecifying << EventPhaseStart;
     }
 
     static QString getYaohuKingdom(const Player *player)
     {
-        QString kingdom;
         foreach (QString mark, player->getMarkNames()) {
-            if (!mark.startsWith("&mobilerenyaohu+:+") || player->getMark(mark) <= 0) continue;
-            QStringList marks = mark.split("+");
-            if (marks.length() != 3) continue;
-            kingdom = marks.last();
-            break;
+            if (mark.startsWith("&mobilerenyaohu+:+") && player->getMark(mark)>0){
+				QString kingdom = mark.split("+").last();
+				if(Sanguosha->getKingdoms().contains(kingdom))
+					return kingdom;
+			}
         }
-        if (kingdom.isEmpty() || !Sanguosha->getKingdoms().contains(kingdom)) return QString();
-        return kingdom;
+        return QString();
     }
 
     static int getYaohuTargetsNum(const Player *player)
@@ -3433,76 +3413,103 @@ public:
         if (kingdom.isEmpty()) return -1;
 
         int num = 0;
-        QList<const Player *> players = player->getAliveSiblings();
-        players << player;
-        foreach (const Player *p, players) {
-            if (p->getKingdom() != kingdom) continue;
-            num++;
+        foreach (const Player *p, player->getAliveSiblings(true)) {
+            if (p->getKingdom() == kingdom)
+				num++;
         }
         return num;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getPhase() == Player::Play;
+        return target != NULL && target->isAlive();
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this)) continue;
-
-            QList<int> sheng = p->getPile("mrlzsheng");
-            if (sheng.isEmpty()) continue;
-
-            QString kingdom = player->getKingdom(), yaohu_kingdom = getYaohuKingdom(p);
-            if (kingdom != yaohu_kingdom || yaohu_kingdom.isEmpty()) continue;
-            room->sendCompulsoryTriggerLog(p, this);
-
-            //room->notifyMoveToPile(player, sheng, objectName(), Player::PlaceSpecial, true);  //会闪退
-            //const Card *card = room->askForUseCard(player, "@@mobilerenyaohu!" , "@mobilerenyaohu:" + p->objectName());
-            //room->notifyMoveToPile(player, sheng, objectName(), Player::PlaceSpecial, false);
-            /*int id = -1;
-            if (card)
-                id = card->getEffectiveId();
-            else
-                id = sheng.at(qrand() % sheng.length());
-            if (id < 0) continue;*/
-
-            room->fillAG(sheng, player);
-            int id = room->askForAG(player, sheng, false, objectName());
-            room->clearAG(player);
-            room->obtainCard(player, id);
-
-            QStringList choices;
-            foreach (ServerPlayer *q, room->getOtherPlayers(player)) {
-                if (p == q || !p->canSlash(q, true)) continue;
-                choices << "slash=" + p->objectName();
-                break;
-            }
-            choices << "damagecard=" + p->objectName();
-            QString choice = room->askForChoice(player, objectName(), choices.join("+"));
-
-            if (choice.startsWith("slash")) {
-                QList<ServerPlayer *> targets;
-                foreach (ServerPlayer *q, room->getOtherPlayers(player)) {
-                    if (p == q || !p->canSlash(q, true) || !player->inMyAttackRange(q)) continue;
-                    targets << q;
-                }
-
-                if (targets.isEmpty()) {
-                    room->addPlayerMark(player, "mobilerenyaohu_" + p->objectName() + "-PlayClear");
-                    continue;
-                }
-
-                ServerPlayer *t = room->askForPlayerChosen(p, targets, objectName(), "@mobilerenyaohu-slash:" + player->objectName());
-                room->doAnimate(1, p->objectName(), t->objectName());
-                if (room->askForUseSlashTo(player, t, "@mobilerenyaohu-use:" + t->objectName(), true, false, true)) continue;
-                room->addPlayerMark(player, "mobilerenyaohu_" + p->objectName() + "-PlayClear");
-            } else
-                room->addPlayerMark(player, "mobilerenyaohu_" + p->objectName() + "-PlayClear");
-        }
+        if(event==TargetSpecifying){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isDamageCard()){
+				foreach (ServerPlayer *p, use.to) {
+					if (p->isDead()||player->getMark(p->objectName()+"mobilerenyaohu-PlayClear")<1) continue;
+					LogMessage log;
+					log.type = "#ZhenguEffect";
+					log.from = player;
+					log.arg = "mobilerenyaohu";
+					room->sendLog(log);
+					if (player->getCardCount()>1){
+						const Card *ex = room->askForExchange(player, "mobilerenyaohu", 2, 2, true, "@mobilerenyaohu-give:" + p->objectName(), true);
+						if (ex){
+							room->giveCard(player, p, ex, "mobilerenyaohu");
+							continue;
+						}
+					}
+					use.to.removeOne(p);
+					data = QVariant::fromValue(use);
+				}
+			}
+		}else{
+			if(player->getPhase() == Player::RoundStart){
+				if(player->getMark("mobilerenyaohu_lun")<1&&player->hasSkill(objectName())){
+					QStringList kingdoms;
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						QString kingdom = p->getKingdom();
+						if (kingdoms.contains(kingdom)) continue;
+						kingdoms << kingdom;
+					}
+					if (kingdoms.isEmpty()) return false;
+			
+					room->sendCompulsoryTriggerLog(player, this);
+					room->addPlayerMark(player, "mobilerenyaohu_lun");
+			
+					QString kingdom = room->askForKingdom(player, "mobilerenyaohu", kingdoms);
+			
+					foreach (QString mark, player->getMarkNames()) {
+						if (mark.startsWith("&mobilerenyaohu+:+"))
+							room->setPlayerMark(player, mark, 0);
+					}
+					room->setPlayerMark(player, "&mobilerenyaohu+:+" + kingdom, 1);
+				}
+			}else if(player->getPhase() == Player::Play){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (player->isDead()) break;
+					if (p->isDead() || !p->hasSkill(this)) continue;
+		
+					QList<int> sheng = p->getPile("mrlzsheng");
+					if (sheng.isEmpty()) continue;
+		
+					QString kingdom = player->getKingdom(), yaohu_kingdom = getYaohuKingdom(p);
+					if (kingdom != yaohu_kingdom) continue;
+					room->sendCompulsoryTriggerLog(p, this);
+		
+					room->fillAG(sheng, player);
+					int id = room->askForAG(player, sheng, false, objectName());
+					room->clearAG(player);
+					room->obtainCard(player, id);
+					if (player->isDead()) break;
+		
+					QStringList choices;
+					QList<ServerPlayer *> targets;
+					foreach (ServerPlayer *q, room->getOtherPlayers(p)) {
+						if (!player->canSlash(q) || !player->inMyAttackRange(q)) continue;
+						if(targets.isEmpty())
+							choices << "slash=" + p->objectName();
+						targets << q;
+					}
+					choices << "damagecard=" + p->objectName();
+					QString choice = room->askForChoice(player, objectName(), choices.join("+"));
+		
+					if (choice.startsWith("slash")) {
+						ServerPlayer *t = room->askForPlayerChosen(p, targets, objectName(), "@mobilerenyaohu-slash:" + player->objectName());
+						if(t){
+							room->doAnimate(1, p->objectName(), t->objectName());
+							if (room->askForUseSlashTo(player, t, "@mobilerenyaohu-use:" + t->objectName(), true, false, true)) continue;
+						}
+					}
+					room->addPlayerMark(player, p->objectName()+"mobilerenyaohu-PlayClear");
+				}
+			}
+		}
         return false;
     }
 };
@@ -3550,116 +3557,41 @@ public:
     }
 };
 
-/*MobileRenYaohuCard::MobileRenYaohuCard()
-{
-    target_fixed = true;
-    will_throw = false;
-    handling_method = Card::MethodNone;
-    mute = true;
-}
-
-void MobileRenYaohuCard::onUse(Room *, CardUseStruct &) const
-{
-}*/
-
-class MobileRenYaohuChooseKingdom : public PhaseChangeSkill
+class MobileRenHuaibi : public TriggerSkill
 {
 public:
-    MobileRenYaohuChooseKingdom() : PhaseChangeSkill("#mobilerenyaohu-choosekingdom")
+    MobileRenHuaibi() : TriggerSkill("mobilerenhuaibi$")
     {
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::RoundStart || player->getMark("mobilerenyaohu_lun") > 0) return false;
-
-        QStringList kingdoms;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            QString kingdom = p->getKingdom();
-            if (kingdoms.contains(kingdom)) continue;
-            kingdoms << kingdom;
-        }
-        if (kingdoms.isEmpty()) return false;
-
-        room->sendCompulsoryTriggerLog(player, "mobilerenyaohu", true, true);
-        room->addPlayerMark(player, "mobilerenyaohu_lun");
-
-        QString kingdom = room->askForChoice(player, "mobilerenyaohu_choose_kingdom", kingdoms.join("+"));
-        LogMessage log;
-        log.type = "#ChooseKingdom";
-        log.from = player;
-        log.arg = kingdom;
-        room->sendLog(log);
-
-        foreach (QString mark, player->getMarkNames()) {
-            if (!mark.startsWith("&mobilerenyaohu+:+") || player->getMark(mark) <= 0) continue;
-            room->setPlayerMark(player, mark, 0);
-        }
-        room->setPlayerMark(player, "&mobilerenyaohu+:+" + kingdom, 1);
-        return false;
-    }
-};
-
-class MobileRenYaohuDamageCard : public TriggerSkill
-{
-public:
-    MobileRenYaohuDamageCard() : TriggerSkill("#mobilerenyaohu-damagecard")
-    {
-        events << TargetSpecifying;
+        events << EventPhaseChanging;
+		waked_skills = "#mobilerenhuaibi";
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive() && target->hasLordSkill(objectName());
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || !use.card->isDamageCard() || use.card->isKindOf("DelayedTrick")) return false;
-        foreach (ServerPlayer *p, use.to) {
-            if (player->isDead()) return false;
-            if (p->isDead()) continue;
-            int mark = player->getMark("mobilerenyaohu_" + p->objectName() + "-PlayClear");
-            for (int i = 0; i < mark; i++) {
-                if (player->isDead()) return false;
-                if (p->isDead()) break;
-                LogMessage log;
-                log.type = "#ZhenguEffect";
-                log.from = player;
-                log.arg = "mobilerenyaohu";
-                room->sendLog(log);
-                room->notifySkillInvoked(p, "mobilerenyaohu");
-                room->broadcastSkillInvoke("mobilerenyaohu");
-
-                if (player->getCardCount() < 2) {
-                    use.to.removeOne(p);
-                    data = QVariant::fromValue(use);
-                } else {
-                    const Card *ex = room->askForExchange(player, "mobilerenyaohu", 2, 2, true, "@mobilerenyaohu-give:" + p->objectName(), true);
-                    if (ex) {
-                        room->giveCard(player, p, ex, "mobilerenyaohu");
-                    } else {
-                        use.to.removeOne(p);
-                        data = QVariant::fromValue(use);
-                    }
-                }
-            }
+        if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::Discard)
+				room->broadcastSkillInvoke(objectName());
         }
         return false;
     }
 };
 
-class MobileRenHuaibi : public MaxCardsSkill
+class MobileRenHuaibiMCS : public MaxCardsSkill
 {
 public:
-    MobileRenHuaibi() : MaxCardsSkill("mobilerenhuaibi$")
+    MobileRenHuaibiMCS() : MaxCardsSkill("#mobilerenhuaibi")
     {
     }
 
     int getExtra(const Player *target) const
     {
-        if (target->hasLordSkill(this))
+        if (target->hasLordSkill("mobilerenhuaibi"))
 			return qMax(MobileRenYaohu::getYaohuTargetsNum(target), 0);
 		return 0;
     }
@@ -3690,17 +3622,13 @@ MobileRenPackage::MobileRenPackage()
     General *mobileren_liuzhang = new General(this, "mobileren_liuzhang$", "qun", 3);
     mobileren_liuzhang->addSkill(new MobileRenJutu);
     mobileren_liuzhang->addSkill(new MobileRenYaohu);
-    mobileren_liuzhang->addSkill(new MobileRenYaohuChooseKingdom);
-    mobileren_liuzhang->addSkill(new MobileRenYaohuDamageCard);
     mobileren_liuzhang->addSkill(new MobileRenHuaibi);
-    related_skills.insertMulti("mobilerenyaohu", "#mobilerenyaohu-choosekingdom");
-    related_skills.insertMulti("mobilerenyaohu", "#mobilerenyaohu-damagecard");
+    mobileren_liuzhang->addSkill(new MobileRenHuaibiMCS);
 
     addMetaObject<MobileRenRenshiCard>();
     addMetaObject<MobileRenBuqiCard>();
     addMetaObject<MobileRenBomingCard>();
     addMetaObject<MobileRenMuzhenCard>();
-    //addMetaObject<MobileRenYaohuCard>();
 }
 
 ADD_PACKAGE(MobileRen)

@@ -302,8 +302,8 @@ public:
 
     void copyFrom(Player *p);
 
-    QList<const Player *> getSiblings() const;
-    QList<const Player *> getAliveSiblings() const;
+    QList<const Player *> getSiblings(bool include_self = false) const;
+    QList<const Player *> getAliveSiblings(bool include_self = false) const;
 
     QVariantMap tag;
 

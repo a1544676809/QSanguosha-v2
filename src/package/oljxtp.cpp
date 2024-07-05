@@ -152,20 +152,14 @@ public:
     {
         if (event == CardAsked) {
             if (!liubei->hasLordSkill("oljijiang")) return false;
-
-            QString pattern = data.toStringList().first();
-            QString prompt = data.toStringList().at(1);
-            if (pattern != "slash" || prompt.startsWith("@jijiang-slash") || prompt.startsWith("@oljijiang-slash"))
+            QStringList patterns = data.toStringList();
+            if (patterns.first() != "slash" || patterns.at(1).contains("jijiang-slash:") || patterns.last() != "response")
                 return false;
-
             QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
             if (lieges.isEmpty())
                 return false;
-
-
             if (!liubei->hasFlag("qinwangjijiang") && !room->askForSkillInvoke(liubei, objectName(), data))
                 return false;
-
             if (!liubei->isLord() && liubei->hasSkill("weidi"))
                 room->broadcastSkillInvoke("weidi");
             else {
@@ -174,14 +168,13 @@ public:
                     r += 2;
                 else if (liubei->isJieGeneral())
                     r = qrand() % 2 + 5;
-
                 room->broadcastSkillInvoke("jijiang", r);
             }
-
             foreach (ServerPlayer *liege, lieges) {
                 const Card *slash = room->askForCard(liege, "slash", "@oljijiang-slash:" + liubei->objectName(),
                     QVariant(), Card::MethodResponse, liubei, false, QString(), true);
                 if (slash) {
+                    room->setCardFlag(slash,"YUANBEN");
                     room->provide(slash);
                     return true;
                 }

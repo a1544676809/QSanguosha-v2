@@ -411,7 +411,6 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
 {
     cardUse.m_isOwnerUse = false;
     ServerPlayer *liubei = cardUse.from;
-    QList<ServerPlayer *> targets = cardUse.to;
     Room *room = liubei->getRoom();
 
     if (!liubei->isLord() && liubei->hasSkill("weidi"))
@@ -429,47 +428,41 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
 
     LogMessage log;
     log.from = liubei;
-    log.to = targets;
+    log.to = cardUse.to;
     log.type = "#UseCard";
     log.card_str = toString();
     room->sendLog(log);
 
-    const Card *slash = NULL;
-	
-
-    QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
-    foreach(ServerPlayer *target, targets)
+	const Card *slash = NULL;
+    foreach(ServerPlayer *target, log.to)
         target->setFlags(jijiang == "jijiang" ? "JijiangTarget" : "OLJijiangTarget");
-    foreach (ServerPlayer *liege, lieges) {
+    foreach (ServerPlayer *liege, room->getLieges("shu", liubei)) {
         try {
             slash = room->askForCard(liege, "slash", "@" + jijiang + "-slash:" + liubei->objectName(),
                 QVariant::fromValue(liubei), Card::MethodResponse, liubei, false, QString(), true);
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-                foreach(ServerPlayer *target, targets)
+                foreach(ServerPlayer *target, log.to)
                     target->setFlags(jijiang == "jijiang" ? "-JijiangTarget" : "-OLJijiangTarget");
             }
             throw triggerEvent;
         }
 
         if (slash) {
-            foreach(ServerPlayer *target, targets)
-                target->setFlags(jijiang == "jijiang" ? "-JijiangTarget" : "-OLJijiangTarget");
-
-            foreach (ServerPlayer *target, targets) {
-                if (!liubei->canSlash(target, slash))
+            foreach (ServerPlayer *target, log.to) {
+                if (!liubei->canSlash(target, slash, false))
                     cardUse.to.removeOne(target);
             }
-            if (cardUse.to.length() > 0)
-                return slash;
-            return NULL;
+            if (cardUse.to.isEmpty()) slash = NULL;
+			else room->setCardFlag(slash,"YUANBEN");
+            break;
         }
     }
-    foreach(ServerPlayer *target, targets)
+    foreach(ServerPlayer *target, log.to)
         target->setFlags(jijiang == "jijiang" ? "-JijiangTarget" : "-OLJijiangTarget");
     room->setPlayerFlag(liubei, "Global_JijiangFailed");
-    return NULL;
+    return slash;
 }
 
 YijiCard::YijiCard()
@@ -622,9 +615,8 @@ bool Hujia::triggerable(const ServerPlayer *target) const
 
 bool Hujia::trigger(TriggerEvent, Room *room, ServerPlayer *caocao, QVariant &data) const
 {
-    QString pattern = data.toStringList().first();
-    QString prompt = data.toStringList().at(1);
-    if (pattern != "jink" || prompt.startsWith("@hujia-jink"))
+    QStringList patterns = data.toStringList();
+    if (patterns.first() != "jink" || patterns.at(1).contains("hujia-jink"))
         return false;
 
     QList<ServerPlayer *> lieges = room->getLieges("wei", caocao);
@@ -645,11 +637,11 @@ bool Hujia::trigger(TriggerEvent, Room *room, ServerPlayer *caocao, QVariant &da
             room->broadcastSkillInvoke(objectName(), index);
         }
     }
-    QVariant tohelp = QVariant::fromValue(caocao);
     foreach (ServerPlayer *liege, lieges) {
         const Card *jink = room->askForCard(liege, "jink", "@hujia-jink:" + caocao->objectName(),
-            tohelp, Card::MethodResponse, caocao, false, QString(), true);
+            QVariant::fromValue(caocao), Card::MethodResponse, caocao, false, QString(), true);
         if (jink) {
+			room->setCardFlag(jink,"YUANBEN");
             room->provide(jink);
             return true;
         }
@@ -804,9 +796,8 @@ public:
                 room->broadcastSkillInvoke(objectName());
                 target->drawCards(2, objectName());
                 room->askForUseCard(target, "@@yiji", "@yiji");
-            } else {
+            } else
                 break;
-            }
         }
     }
 };
@@ -1322,19 +1313,14 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *liubei, QVariant &data) const
     {
-        QString pattern = data.toStringList().first();
-        QString prompt = data.toStringList().at(1);
-        if (pattern != "slash" || prompt.startsWith("@jijiang-slash") || prompt.startsWith("@oljijiang-slash"))
+        QStringList patterns = data.toStringList();
+        if (patterns.first() != "slash" || patterns.last() != "response" || patterns.at(1).contains("jijiang-slash"))
             return false;
-
         QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
         if (lieges.isEmpty())
             return false;
-
-
         if (!liubei->hasFlag("qinwangjijiang") && !room->askForSkillInvoke(liubei, objectName(), data))
             return false;
-
         if (!liubei->isLord() && liubei->hasSkill("weidi"))
             room->broadcastSkillInvoke("weidi");
         else {
@@ -1343,19 +1329,17 @@ public:
                 r += 2;
             else if (liubei->isJieGeneral())
                 r = qrand() % 2 + 5;
-
             room->broadcastSkillInvoke("jijiang", r);
         }
-
         foreach (ServerPlayer *liege, lieges) {
             const Card *slash = room->askForCard(liege, "slash", "@jijiang-slash:" + liubei->objectName(),
                 QVariant::fromValue(liubei), Card::MethodResponse, liubei, false, QString(), true);
             if (slash) {
-                room->provide(slash);
+                room->setCardFlag(slash,"YUANBEN");
+				room->provide(slash);
                 return true;
             }
         }
-
         return false;
     }
 };

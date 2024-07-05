@@ -4,7 +4,7 @@
 //#include "skill.h"
 //#include "standard-generals.h"
 #include "engine.h"
-//#include "maneuvering.h"
+#include "maneuvering.h"
 //#include "json.h"
 #include "wind.h"
 #include "clientplayer.h"
@@ -1186,11 +1186,239 @@ public:
     }
 };
 
+class Gulivs : public ZeroCardViewAsSkill
+{
+public:
+    Gulivs() : ZeroCardViewAsSkill("guli")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("guliUse-PlayClear")<1&&player->getHandcardNum()>0;
+    }
+
+    const Card *viewAs() const
+    {
+        Card*c = Sanguosha->cloneCard("slash");
+		c->setSkillName(objectName());
+		c->addSubcards(Self->getHandcards());
+		return c;
+    }
+};
+
+class Guli : public TriggerSkill
+{
+public:
+    Guli() : TriggerSkill("guli")
+    {
+        events << PreCardUsed << TargetSpecified << CardFinished;
+		view_as_skill = new Gulivs;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardUseStruct use = data.value<CardUseStruct>();
+		if(use.card->getSkillName()!=objectName()) return false;
+		if(event==PreCardUsed){
+			room->addPlayerMark(player,"guliUse-PlayClear");
+		}else if(event==TargetSpecified){
+			foreach (ServerPlayer *p, use.to){
+				p->addQinggangTag(use.card);
+			}
+		}else{
+			if(use.card->hasFlag("DamageDone")&&player->askForSkillInvoke(this,data)){
+				room->loseHp(player,1,true,player,objectName());
+				if(player->isAlive()){
+					player->drawCards(player->getMaxHp()-player->getHandcardNum(),objectName());
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Aoshi : public TriggerSkill
+{
+public:
+    Aoshi() : TriggerSkill("aoshi")
+    {
+        events << Damage;
+        frequency = Compulsory;
+		waked_skills = "#aoshibf";
+    }
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		DamageStruct damage = data.value<DamageStruct>();
+		if (damage.to==player||damage.to->isDead()||player->getPhase()!=Player::Play||!player->inMyAttackRange(damage.to)) return false;
+		room->sendCompulsoryTriggerLog(player,this);
+		room->setPlayerMark(damage.to,"&aoshi+#"+player->objectName()+"-PlayClear",1);
+        return false;
+    }
+};
+
+class AoshiBf : public TargetModSkill
+{
+public:
+    AoshiBf() : TargetModSkill("#aoshibf")
+    {
+        pattern = "^SkillCard";
+    }
+    int getResidueNum(const Player *from, const Card *, const Player *to) const
+    {
+        if (to&&to->getMark("&aoshi+#"+from->objectName()+"-PlayClear")>0)
+            return 1000;
+        return 0;
+    }
+};
+
+class Shidi : public TriggerSkill
+{
+public:
+    Shidi() : TriggerSkill("shidi")
+    {
+        events << CardUsed << EventPhaseStart;
+        frequency = Compulsory;
+		change_skill = true;
+		waked_skills = "#shidi";
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")){
+				if(use.card->isBlack()){
+					if(player->getMark("shidiEffect")==1&&player->hasSkill(this,true)){
+						use.no_respond_list << "_ALL_TARGETS";
+						room->sendCompulsoryTriggerLog(player,this,1);
+						data.setValue(use);
+					}
+				}else if(use.card->isRed()){
+					foreach (ServerPlayer *p, use.to){
+						if(p->getMark("shidiEffect")==2&&p->hasSkill(this,true)){
+							room->sendCompulsoryTriggerLog(p,this,2);
+							use.no_respond_list << p->objectName();
+						}
+					}
+					data.setValue(use);
+				}
+			}
+		}else if(event==EventPhaseStart&&player->hasSkill(this)){
+			if(player->getPhase()==Player::Start){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				room->setChangeSkillState(player,objectName(),2);
+				room->setPlayerMark(player,"shidiEffect",1);
+			}else if(player->getPhase()==Player::Finish){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				room->setChangeSkillState(player,objectName(),1);
+				room->setPlayerMark(player,"shidiEffect",2);
+			}
+		}
+        return false;
+    }
+};
+
+class ShidiDistance : public DistanceSkill
+{
+public:
+    ShidiDistance() : DistanceSkill("#shidi")
+    {
+    }
+
+    int getCorrect(const Player *from, const Player *to) const
+    {
+        int n = 0;
+		if (to->getMark("shidiEffect")==2&&to->hasSkill("shidi",true)) {
+            n += 1;
+        }
+		if (from->getMark("shidiEffect")==1&&from->hasSkill("shidi",true)) {
+            n -= 1;
+        }
+        return n;
+    }
+};
+
+class Yishihz : public TriggerSkill
+{
+public:
+    Yishihz() : TriggerSkill("yishihz")
+    {
+        events << DamageCaused;
+    }
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		DamageStruct damage = data.value<DamageStruct>();
+		if (damage.to==player||!damage.to->hasEquip()||!player->askForSkillInvoke(this,damage.to)) return false;
+		room->broadcastSkillInvoke(objectName());
+		int id = room->askForCardChosen(player,damage.to,"e",objectName());
+		if(id>-1) room->obtainCard(player,id);
+        return true;
+    }
+};
+
+class Qishe : public OneCardViewAsSkill
+{
+public:
+    Qishe() : OneCardViewAsSkill("qishe")
+    {
+        filter_pattern = "EquipCard";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return Analeptic::IsAvailable(player);
+    }
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    {
+        return pattern.contains("analeptic")&&player->getCardCount()>0;
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        Card *c = Sanguosha->cloneCard("analeptic");
+		c->setSkillName(objectName());
+        c->addSubcard(originalCard);
+        return c;
+    }
+};
+
+class QisheMax : public MaxCardsSkill
+{
+public:
+    QisheMax() : MaxCardsSkill("#qishe")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->hasSkill("qishe"))
+            return target->getEquips().length();
+        return 0;
+    }
+};
 
 
 mobileStarPackage::mobileStarPackage()
     : Package("mobile_star")
 {
+
+
+    General *xinghuangzhong = new General(this, "xinghuangzhong", "qun", 4);
+    xinghuangzhong->addSkill(new Shidi);
+    xinghuangzhong->addSkill(new ShidiDistance);
+    xinghuangzhong->addSkill(new Yishihz);
+    xinghuangzhong->addSkill(new Qishe);
+    xinghuangzhong->addSkill(new QisheMax);
+
+    General *xingweiyan = new General(this, "xingweiyan", "qun", 4);
+    xingweiyan->addSkill(new Guli);
+    xingweiyan->addSkill(new Aoshi);
+    xingweiyan->addSkill(new AoshiBf);
+
     General *xingzhangliao = new General(this, "xingzhangliao", "qun", 4);
     xingzhangliao->addSkill(new XingWeifeng);
 
@@ -10470,90 +10698,14 @@ public:
     }
 };
 
-class Gulivs : public ZeroCardViewAsSkill
-{
-public:
-    Gulivs() : ZeroCardViewAsSkill("guli")
-    {
-    }
 
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return player->getMark("guliUse-PlayClear")<1&&player->getHandcardNum()>0;
-    }
 
-    const Card *viewAs() const
-    {
-        Card*c = Sanguosha->cloneCard("slash");
-		c->setSkillName(objectName());
-		c->addSubcards(Self->getHandcards());
-		return c;
-    }
-};
 
-class Guli : public TriggerSkill
-{
-public:
-    Guli() : TriggerSkill("guli")
-    {
-        events << PreCardUsed << TargetSpecified << CardFinished;
-		view_as_skill = new Gulivs;
-    }
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-		CardUseStruct use = data.value<CardUseStruct>();
-		if(use.card->getSkillName()!=objectName()) return false;
-		if(event==PreCardUsed){
-			room->addPlayerMark(player,"guliUse-PlayClear");
-		}else if(event==TargetSpecified){
-			foreach (ServerPlayer *p, use.to){
-				p->addQinggangTag(use.card);
-			}
-		}else{
-			if(use.card->hasFlag("DamageDone")&&player->askForSkillInvoke(this,data)){
-				room->loseHp(player,1,true,player,objectName());
-				if(player->isAlive()){
-					player->drawCards(player->getMaxHp()-player->getHandcardNum(),objectName());
-				}
-			}
-		}
-        return false;
-    }
-};
 
-class Aoshi : public TriggerSkill
-{
-public:
-    Aoshi() : TriggerSkill("aoshi")
-    {
-        events << Damage;
-        frequency = Compulsory;
-		waked_skills = "#aoshibf";
-    }
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-		DamageStruct damage = data.value<DamageStruct>();
-		if (damage.to==player||damage.to->isDead()||player->getPhase()!=Player::Play||!player->inMyAttackRange(damage.to)) return false;
-		room->sendCompulsoryTriggerLog(player,this);
-		room->setPlayerMark(damage.to,"&aoshi+#"+player->objectName()+"-PlayClear",1);
-        return false;
-    }
-};
 
-class AoshiBf : public TargetModSkill
-{
-public:
-    AoshiBf() : TargetModSkill("#aoshibf")
-    {
-        pattern = "^SkillCard";
-    }
-    int getResidueNum(const Player *from, const Card *, const Player *to) const
-    {
-        if (to&&to->getMark("&aoshi+#"+from->objectName()+"-PlayClear")>0)
-            return 1000;
-        return 0;
-    }
-};
+
+
+
 
 
 
@@ -10575,11 +10727,6 @@ mobileSpPackage::mobileSpPackage()
 
 
 
-
-    General *xingweiyan = new General(this, "xingweiyan", "qun", 4);
-    xingweiyan->addSkill(new Guli);
-    xingweiyan->addSkill(new Aoshi);
-    xingweiyan->addSkill(new AoshiBf);
 
     General *zhangbu = new General(this, "zhangbu", "qun", 4);
     zhangbu->addSkill(new Chengxiong);
