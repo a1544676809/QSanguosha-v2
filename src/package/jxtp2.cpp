@@ -462,6 +462,7 @@ void TenyearJiaozhaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
         ids << id;
     }
     if (ids.isEmpty()) return;
+	room->broadcastSkillInvoke(getSkillName(),1);
 
     room->fillAG(ids, target);
     int id = room->askForAG(target, ids, false, "tenyearjiaozhao");
@@ -620,6 +621,7 @@ public:
 
             use_card->setCanRecast(false);
             use_card->setSkillName("tenyearjiaozhao");
+            use_card->deleteLater();
             return use_card->isAvailable(player);
         } else if (level >= 2)
             return true;

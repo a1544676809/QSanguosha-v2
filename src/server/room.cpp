@@ -4641,8 +4641,8 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
 
 void Room::_fillMoveInfo(CardsMoveStruct &moves, int id) const
 {
-	if(!moves.from)
-		moves.from = getCardOwner(id);
+	ServerPlayer *owner = getCardOwner(id);
+	if(moves.from!=owner&&owner) moves.from = owner;
 	moves.from_place = getCardPlace(id);
     if (moves.from) { // Hand/Equip/Judge
         moves.from_player_name = moves.from->objectName();
@@ -4844,17 +4844,16 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> cards_mo
 	QList<CardsMoveStruct> all_sub_moves;
     foreach(CardsMoveStruct move, cards_moves){
         QMap<_MoveSourceClassifier, QList<int> > moveMap;
-        // reassemble move sources
+		Player*m_from = move.from;
 		foreach(int id, move.card_ids){
             if(ids.contains(id)) continue;
+			move.from = m_from;
 			_fillMoveInfo(move, id);
             _MoveSourceClassifier classifier(move);
-            //if(moveMap[classifier].contains(id)) continue;
             moveMap[classifier] << id;
 			ids << id;
         }
         foreach (_MoveSourceClassifier cls, moveMap.keys()){
-			//CardsMoveStruct move1 = move;
 			cls.copyTo(move);
             if (move.from!=move.to||move.from_place!=move.to_place||move.from_pile_name!=move.to_pile_name){
 				move.card_ids = moveMap[cls];
@@ -5553,6 +5552,8 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
         ai->activate(card_use);
         if (Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
+		else if(Config.OperationTimeout*1000-timer.elapsed()<0)
+			card_use.card = NULL;
     } else {
         bool success = doRequest(player, S_COMMAND_PLAY_CARD, player->objectName(), true);
 
@@ -7060,25 +7061,24 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
     return targets;
 }
 
-bool Room::canMoveField(const QString &flags, const QList<ServerPlayer *> &froms, const QList<ServerPlayer *> &tos)
+bool Room::canMoveField(const QString &flags, QList<ServerPlayer *> froms, QList<ServerPlayer *> tos)
 {
     QString newflags = flags;
     if (flags.isEmpty()) newflags = "ej";
 
-    QList<ServerPlayer *> new_froms = froms;
-    if (froms.isEmpty()) new_froms = getAlivePlayers();
+    if (froms.isEmpty()) froms = getAlivePlayers();
 
-    foreach (ServerPlayer *p, new_froms) {
+    foreach (ServerPlayer *p, froms) {
 		QList<ServerPlayer *> new_tos = tos;
-		if (tos.isEmpty()) new_tos = getOtherPlayers(p);
+		if (new_tos.isEmpty()) new_tos = getOtherPlayers(p);
         foreach (const Card *c, p->getCards(newflags)) {
             foreach (ServerPlayer *d, new_tos) {
                 if (c->isKindOf("EquipCard")) {
                     const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-                    if (d->hasEquipArea(equip->location())&&!d->getEquip(equip->location())&&!p->isProhibited(d, c))
+                    if (d->hasEquipArea(equip->location())&&!p->isProhibited(d, c))
                         return true;
                 } else if (c->isKindOf("DelayedTrick")) {
-                    if (d->hasJudgeArea()&&!d->containsTrick(c->objectName())&&!p->isProhibited(d, c))
+                    if (!p->isProhibited(d, c))
                         return true;
                 }
             }
@@ -7087,22 +7087,21 @@ bool Room::canMoveField(const QString &flags, const QList<ServerPlayer *> &froms
     return false;
 }
 
-bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional, const QString &flags, const QList<ServerPlayer *> &froms,
-                    const QList<ServerPlayer *> &tos)
+bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional, const QString &flags, QList<ServerPlayer *> froms,
+                    QList<ServerPlayer *> tos)
 {
     QString newflags = flags;
     if (flags.isEmpty()) newflags = "ej";
 
-    QList<ServerPlayer *> from_players, new_froms = froms;
-    if (froms.isEmpty()) new_froms = getAlivePlayers();
+    QList<ServerPlayer *> from_players;
+    if (froms.isEmpty()) froms = getAlivePlayers();
 
-    foreach (ServerPlayer *p, new_froms) {
+    foreach (ServerPlayer *p, froms) {
         QList<ServerPlayer *> newFroms;
 		newFroms << p;
 		if (canMoveField(newflags, newFroms, tos))
 			from_players << p;
     }
-    if (from_players.isEmpty()) return false;
 
     QString prompt = "@movefield-from";
     if (newflags.contains("e") && !newflags.contains("j"))
@@ -7115,20 +7114,18 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 	if(!from) return false;
 
     QList<int> disabled_ids;
-    QList<ServerPlayer *> new_tos = tos;
-    if (tos.isEmpty()) new_tos = getOtherPlayers(from);
+    if (tos.isEmpty()) tos = getOtherPlayers(from);
 	foreach (const Card *c, from->getCards(newflags)) {
 		bool add = true;
-		foreach (ServerPlayer *d, new_tos) {
+		foreach (ServerPlayer *d, tos) {
 			if (c->isKindOf("EquipCard")) {
 				const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-				int n = static_cast<int>(equip->location());
-				if (!d->getEquip(n) && !from->isProhibited(from, c) && d->hasEquipArea(n)){
+				if (!d->getEquip(equip->location()) && !from->isProhibited(from, c)){
 					add = false;
 					break;
 				}
 			} else if (c->isKindOf("DelayedTrick")) {
-				if (!from->isProhibited(d, c) && !d->containsTrick(c->objectName()) && d->hasJudgeArea()){
+				if (!from->isProhibited(d, c)){
 					add = false;
 					break;
 				}
@@ -7143,14 +7140,13 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
     const Card *c = Sanguosha->getCard(id);
 
     QList<ServerPlayer *> to_players;
-    foreach (ServerPlayer *p, new_tos) {
+    foreach (ServerPlayer *p, tos) {
         if (place == Player::PlaceEquip) {
             const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-            int n = static_cast<int>(equip->location());
-            if (!p->getEquip(n) && !from->isProhibited(p, c) && p->hasEquipArea(n))
+            if (!p->getEquip(equip->location()) && !from->isProhibited(p, c))
                 to_players << p;
         } else if (place == Player::PlaceDelayedTrick) {
-            if (!from->isProhibited(p, c) && !p->containsTrick(c->objectName()) && p->hasJudgeArea())
+            if (!from->isProhibited(p, c))
                 to_players << p;
         }
     }
@@ -7319,7 +7315,9 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         move.from_pile_name = "#" + reason;
 		moves << move;*/
         foreach (int id, ListV2I(player->tag[reason + "ForAI"].toList())) {
-			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, getCardPlace(id), CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
+			Player::Place place_ = place;
+			if(place==Player::PlaceUnknown) place_ = getCardPlace(id);
+			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, place_, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
 			move.from_pile_name = "#" + reason;
 			moves << move;
         }

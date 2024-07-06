@@ -464,10 +464,10 @@ public:
                                     bool except_delayedtrick = true);
     QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>(),
                                     bool isHandcard = false);
-    bool canMoveField(const QString &flags = QString(), const QList<ServerPlayer *> &froms = QList<ServerPlayer *>(),
-                      const QList<ServerPlayer *> &tos = QList<ServerPlayer *>());
+    bool canMoveField(const QString &flags = QString(), QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
+                      QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = QString(),
-                   const QList<ServerPlayer *> &froms = QList<ServerPlayer *>(), const QList<ServerPlayer *> &tos = QList<ServerPlayer *>());
+                   QList<ServerPlayer *> froms = QList<ServerPlayer *>(), QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     bool isWeidi(ServerPlayer *player);
     void changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num = -1);
     void changeTranslation(ServerPlayer *player, const QString &skill_name, int num = 1);

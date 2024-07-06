@@ -707,7 +707,7 @@ public:
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         if (card->isKindOf("DelayedTrick"))
-            return !to->hasJudgeArea();
+            return !to->hasJudgeArea()||to->containsTrick(card->objectName());
         else if (card->isKindOf("EquipCard")) {
             const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
             return !to->hasEquipArea(equip->location());

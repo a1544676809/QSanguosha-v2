@@ -193,7 +193,7 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
 
     // progress bar & free choose button
     QHBoxLayout *last_layout = new QHBoxLayout;
-    if (view_only || ServerInfo.OperationTimeout == 0) {
+    if (view_only || ServerInfo.OperationTimeout <= 0) {
         progress_bar = NULL;
     } else {
         progress_bar = new QSanCommandProgressBar();

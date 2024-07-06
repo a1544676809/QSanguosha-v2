@@ -167,7 +167,8 @@ namespace QSanProtocol {
         S_COMMAND_UPDATE_SKILL,
         S_COMMAND_ADD_ROUND,
         S_COMMAND_CHANGE_TABLE_BG,
-        S_COMMAND_SKILL_DESCRIPTION_SWAP
+        S_COMMAND_SKILL_DESCRIPTION_SWAP,
+        S_COMMAND_OPERATION_TIMEOUT
     };
 
     enum GameEventType

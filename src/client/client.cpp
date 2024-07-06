@@ -76,6 +76,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_SYNCHRONIZE_DISCARD_PILE] = &Client::synchronizeDiscardPile;
     m_callbacks[S_COMMAND_CARD_MARK] = &Client::setCardMark;
     m_callbacks[S_COMMAND_CARD_FLAG] = &Client::setCardFlag;
+    m_callbacks[S_COMMAND_OPERATION_TIMEOUT] = &Client::setTimeout;
 
     // interactive methods
     m_interactions[S_COMMAND_CHOOSE_GENERAL] = &Client::askForGeneral;
@@ -1138,6 +1139,13 @@ void Client::setPileNumber(const QVariant &pile_str)
     if (!pile_str.canConvert<int>()) return;
     pile_num = pile_str.toInt();
     updatePileNum();
+}
+
+void Client::setTimeout(const QVariant &time)
+{
+    if (!time.canConvert<int>()) return;
+    Config.OperationTimeout = time.toInt();
+	ServerInfo.OperationTimeout = time.toInt();
 }
 
 void Client::synchronizeDiscardPile(const QVariant &discard_pile)

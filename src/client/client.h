@@ -106,6 +106,7 @@ public:
     void resetPiles(const QVariant &);
     void addRound(const QVariant &);
     void setPileNumber(const QVariant &pile_str);
+    void setTimeout(const QVariant &time);
     void synchronizeDiscardPile(const QVariant &discard_pile);
     void gameOver(const QVariant &);
     void loseCards(const QVariant &);

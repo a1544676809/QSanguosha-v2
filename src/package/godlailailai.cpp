@@ -1983,6 +1983,8 @@ void GodShip::onUninstall(ServerPlayer *player) const
 		foreach (const Card*c, p->getCards("ej")) {
 			if(c->getNumber()>1&&c->getNumber()<11&&!player->canDiscard(p,c->getId()))
 				ids << c->getId();
+			else if(c->getId()==getId())
+				ids << c->getId();
 		}
 		int id = room->askForCardChosen(player,p,"ej",objectName(),false,Card::MethodNone,ids);
 		if(id>-1){
