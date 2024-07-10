@@ -28,7 +28,7 @@ public:
         developers << "dev_chongmei" << "dev_duguanhe" << "dev_dudu" << "dev_db" << "dev_amira" << "dev_mye" << "dev_yizhiyongheng"
                    << "dev_yuanjiati" << "dev_funima" << "dev_para" << "dev_rara" << "dev_fsu" << "dev_hmqgg" << "dev_tak" << "dev_lzx"
                    << "dev_cheshen" << "dev_36li" << "dev_tan" << "dev_zhangzheng" << "dev_jiaqi" << "dev_zy" << "dev_jiaoshen";
-        developers << "dev_xusine" << "dev_luaxs";
+        developers << "dev_ysister" << "dev_xusine" << "dev_luaxs";
 		if(Sanguosha->getGeneral("xiaxiaoke"))//当武将库中有时加入小珂酱
 			developers << "xiaxiaoke";
         return developers;
@@ -3084,7 +3084,53 @@ public:
     }
 };
 
+class DevDouzha : public TriggerSkill
+{
+public:
+    DevDouzha() : TriggerSkill("dev_douzha")
+    {
+        events << TurnedOver;
+        frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
 
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->isDead()||!p->hasSkill(this)) continue;
+            room->sendCompulsoryTriggerLog(p,this);
+			p->drawCards(1,objectName());
+			p->turnOver();
+        }
+        return false;
+    }
+};
+
+class DevKoujiao : public TriggerSkill
+{
+public:
+    DevKoujiao() : TriggerSkill("dev_koujiao")
+    {
+        events << EventPhaseStart;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive() && target->getPhase() == Player::RoundStart;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->isDead()||!p->hasSkill(this)||!player->askForSkillInvoke(this,p)) continue;
+			p->drawCards(1,objectName());
+        }
+		return false;
+    }
+};
 
 
 ChallengeDeveloperScenario::ChallengeDeveloperScenario()
@@ -3095,7 +3141,7 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
 
     rule = new ChallengeDeveloperRule(this);
 
-    General *dev_xusine = new General(this, "dev_xusine", "god", 2, false, true, true);
+    General *dev_xusine = new General(this, "dev_xusine", "wei", 2, false, true, true);
     dev_xusine->addSkill(new DevLvedong);
     dev_xusine->addSkill(new DevCaiyi);
 
@@ -3116,7 +3162,7 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
     dev_dudu->addSkill(new DevPofeng);
     dev_dudu->addSkill(new DevXiaohun);
 
-    General *dev_db = new General(this, "dev_db", "god", 3, true, true, true);
+    General *dev_db = new General(this, "dev_db", "wei", 3, true, true, true);
     dev_db->addSkill(new DevSaiche);
     dev_db->addSkill(new DevSaichePro);
     dev_db->addSkill(new DevZhuaji);
@@ -3127,13 +3173,13 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
     related_skills.insertMulti("dev_saiche", "#dev_saiche");
     related_skills.insertMulti("dev_zhuaji", "#dev_zhuaji-mark");
 
-    General *dev_amira = new General(this, "dev_amira", "god", 3, false, true, true);
+    General *dev_amira = new General(this, "dev_amira", "qun", 3, false, true, true);
     dev_amira->addSkill(new DevJiayao);
     dev_amira->addSkill(new DevJiayaoEffect);
     dev_amira->addSkill(new DevShangyin);
     related_skills.insertMulti("dev_jiayao", "#dev_jiayao");
 
-    General *dev_mye = new General(this, "dev_mye", "god", 3, true, true, true);
+    General *dev_mye = new General(this, "dev_mye", "qun", 3, true, true, true);
     dev_mye->addSkill(new DevXiancheng);
     dev_mye->addSkill(new DevChengzhi);
     dev_mye->addSkill(new DevBancheng);
@@ -3213,7 +3259,11 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
     dev_jiaoshen->addSkill(new DevAojiao);
     dev_jiaoshen->addRelateSkill("dev_jiaohua");
 
-    General *dev_luaxs = new General(this, "dev_luaxs", "god", 3, true, true, true);
+    General *dev_ysister = new General(this, "dev_ysister", "shu", 3, true, true, true);
+    dev_ysister->addSkill(new DevDouzha);
+    dev_ysister->addSkill(new DevKoujiao);
+
+    General *dev_luaxs = new General(this, "dev_luaxs", "qun", 3, true, true, true);
     dev_luaxs->addSkill(new DevTumou);
     dev_luaxs->addSkill(new DevJiying);
 

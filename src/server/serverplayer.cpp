@@ -251,7 +251,6 @@ QList<int> ServerPlayer::forceToDiscard(int discard_num, bool include_equip, boo
         if (to_discard.length() >= discard_num)
             break;
     }
-
     return to_discard;
 }
 
@@ -1807,37 +1806,36 @@ void ServerPlayer::enterYinniState(int type)
 
 int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place place, bool visible) const
 {
-   if (card_name.isEmpty()) return -1;
-
-   foreach (int id, Sanguosha->getRandomCards(true)) {
+	if (card_name.isEmpty()) return -1;
+	foreach (int id, Sanguosha->getRandomCards(true)) {
        const Card *card = Sanguosha->getCard(id);
        if (card->objectName() != card_name || room->getCardPlace(id) != Player::PlaceTable) continue;
        if (place == Player::PlaceTable) return id;
-
        if (card->isKindOf("EquipCard")) {
-           const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-           if (!hasEquipArea(equip->location()) && place == Player::PlaceEquip) return id;
-
-           CardMoveReason reason;
-           if (place == Player::PlaceEquip)
-               reason.m_reason = CardMoveReason::S_REASON_PUT;
-           else
-               reason.m_reason = CardMoveReason::S_REASON_EXCLUSIVE;
-           reason.m_playerId = objectName();
-
-           CardsMoveStruct move(id, NULL, (Player *)this, Player::PlaceTable, place, reason);
-           room->moveCardsAtomic(move, visible);
-           return id;
+			CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
+			QList<CardsMoveStruct> moves;
+			if (place == Player::PlaceEquip){
+				reason.m_reason = CardMoveReason::S_REASON_PUT;
+				const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+				if(!hasEquipArea(equip->location())) return id;
+				if(getEquip(equip->location())){
+					CardsMoveStruct move(getEquip(equip->location())->getEffectiveId(), NULL, Player::DiscardPile, reason);
+					moves << move;
+				}
+			}
+			CardsMoveStruct move(id, (Player *)this, place, reason);
+			moves << move;
+			room->moveCardsAtomic(move, visible);
+			return id;
        } else {
-           if (place == Player::PlaceEquip) return id;
-
-            CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
-            CardsMoveStruct move(id, NULL, (Player *)this, Player::PlaceTable, place, reason);
+			if (place == Player::PlaceEquip) return id;
+			CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
+            CardsMoveStruct move(id, (Player *)this, place, reason);
             room->moveCardsAtomic(move, visible);
-           return id;
-       }
-   }
-   return -1;
+			return id;
+		}
+	}
+	return -1;
 }
 
 void ServerPlayer::setCanWake(const QString &skill_name, const QString &waked_skill_name)
@@ -1897,7 +1895,7 @@ const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QStri
     return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), isProvision, m_toCard);
 }
 
-void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QList<ServerPlayer *> players, int max_num, int min_num, bool visible)
+QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QList<ServerPlayer *> players, int max_num, int min_num, bool visible)
 {
 	if (max_num<0) max_num = cards.length();
     if (players.isEmpty()) players = room->getAlivePlayers();
@@ -1907,7 +1905,7 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
 			ids << id;
 	}
     QList<CardsMoveStruct> moves,_moves;
-	QList<ServerPlayer *> _guojia;
+	QList<ServerPlayer *> _guojia,tos;
     _guojia.append(this);
 	if (!ids.isEmpty()){
 		foreach (int id, ids) {
@@ -1927,6 +1925,8 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
 		CardsMoveStruct yiji = room->askForYijiStruct(this, cards, prompt1.split("=").first(),
 			true, visible, optional, max_num-n, players, CardMoveReason(), prompt2, false, false);
 		if (!yiji.to || yiji.card_ids.isEmpty()) break;
+		ServerPlayer *to = (ServerPlayer *)yiji.to;
+		if(!tos.contains(to)) tos << to;
         moves.append(yiji);
 		QList<int> ids3;
 		foreach (int id, yiji.card_ids) {
@@ -1947,6 +1947,7 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
         int id = cards.at(qrand()%cards.length());
         ServerPlayer *to = players.at(qrand()%players.length());
 		CardsMoveStruct move(id, to, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
+		if(!tos.contains(to)) tos << to;
 		cards.removeOne(id);
         moves.append(move);
 		n++;
@@ -1966,8 +1967,8 @@ void ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QLi
         room->notifyMoveCards(true, _moves, false, _guojia);
         room->notifyMoveCards(false, _moves, false, _guojia);
 	}
-    if (moves.isEmpty()) return;
     room->moveCardsAtomic(moves, visible);
+	return tos;
 }
 
 void ServerPlayer::skillInvoked(const QString &skill_name, int type, ServerPlayer *owner)

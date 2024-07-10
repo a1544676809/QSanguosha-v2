@@ -1261,7 +1261,7 @@ QSet<const TriggerSkill *> Player::getTriggerSkills() const
     QSet<const TriggerSkill *> skillList;
     foreach (QString skill_name, skills + acquired_skills) {
         const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
-        if (skill && !hasEquipSkill(skill->objectName()))
+        if (skill && !hasEquipSkill(skill_name))
             skillList << skill;
     }
     return skillList;

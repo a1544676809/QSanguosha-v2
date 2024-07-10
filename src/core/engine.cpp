@@ -1772,19 +1772,18 @@ int Engine::correctDistance(const Player *from, const Player *to, bool fixed) co
 
 int Engine::correctMaxCards(const Player *target, bool fixed) const
 {
+	int ex = -1;
     if (fixed) {
-        int max = -1;
         foreach (const MaxCardsSkill *skill, getMaxCardsSkills()) {
             int f = skill->getFixed(target);
-            if (f > max) max = f;
+            if (f > ex) ex = f;
         }
-        return max;
     } else {
-        int extra = 0;
+        ex++;
         foreach(const MaxCardsSkill *skill, getMaxCardsSkills())
-            extra += skill->getExtra(target);
-        return extra;
+            ex += skill->getExtra(target);
     }
+	return ex;
 }
 
 int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *from, const Card *card, const Player *to) const
@@ -1837,19 +1836,18 @@ bool Engine::correctSkillValidity(const Player *player, const Skill *skill) cons
 
 int Engine::correctAttackRange(const Player *target, bool include_weapon, bool fixed) const
 {
+	int extra = -1;
     if (fixed) {
-		int extra = -1;
 		foreach (const AttackRangeSkill *skill, getAttackRangeSkills()) {
             int f = skill->getFixed(target, include_weapon);
             if (f > extra) extra = f;
 		}
-		return extra;
 	} else {
-		int extra = 0;
+		extra++;
 		foreach (const AttackRangeSkill *skill, getAttackRangeSkills())
             extra += skill->getExtra(target, include_weapon);
-		return extra;
     }
+	return extra;
 }
 
 QString Engine::removeNumberInQString(const QString &str) const

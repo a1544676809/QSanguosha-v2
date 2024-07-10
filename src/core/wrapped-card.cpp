@@ -97,3 +97,11 @@ void WrappedCard::removeTag(const QString &key) const
     m_card->removeTag(key);
 }
 
+void WrappedCard::setMark(const QString &mark, int value) const
+{
+    //Q_ASSERT(m_card != NULL);
+    //m_isModified = true;
+    Card::setMark(mark, value);
+    m_card->setMark(mark, value);
+}
+

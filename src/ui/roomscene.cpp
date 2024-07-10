@@ -1667,7 +1667,8 @@ void RoomScene::chooseGeneral(const QStringList &generals)
     if (!main_window->isActiveWindow())
         Sanguosha->playSystemAudioEffect("prelude");
 
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     if (generals.isEmpty())
         m_choiceDialog = new FreeChooseDialog(QString(), main_window);
     else
@@ -1696,7 +1697,8 @@ void RoomScene::chooseSuit(const QStringList &suits)
     dialog->setObjectName(".");
     dialog->setWindowTitle(tr("Please choose a suit"));
     dialog->setLayout(layout);
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -1727,7 +1729,8 @@ void RoomScene::chooseKingdom(const QStringList &kingdoms)
     dialog->setObjectName(".");
     dialog->setWindowTitle(tr("Please choose a kingdom"));
     dialog->setLayout(layout);
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -1924,7 +1927,8 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerMakeChoice()));
 
     Sanguosha->playSystemAudioEffect("pop-up");
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -1935,7 +1939,8 @@ void RoomScene::chooseCard(const ClientPlayer *player, const QString &flags, con
     dialog->setWindowTitle(Sanguosha->translate(reason));
     connect(dialog, SIGNAL(card_id_chosen(int)), ClientInstance, SLOT(onPlayerChooseCard(int)));
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerChooseCard()));
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -1967,7 +1972,8 @@ void RoomScene::chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand reason)
     connect(warm_button, SIGNAL(clicked()), dialog, SLOT(accept()));
     connect(cool_button, SIGNAL(clicked()), dialog, SLOT(accept()));
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerChooseOrder()));
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -2012,7 +2018,8 @@ void RoomScene::chooseRole(const QString &scheme, const QStringList &roles)
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerChooseRole3v3()));
 
     dialog->setLayout(layout);
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 
@@ -2044,7 +2051,8 @@ void RoomScene::chooseDirection()
     connect(cw_button, SIGNAL(clicked()), ClientInstance, SLOT(onPlayerMakeChoice()));
     connect(cw_button, SIGNAL(clicked()), dialog, SLOT(accept()));
     connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerMakeChoice()));
-    delete m_choiceDialog;
+    if(m_choiceDialog!=NULL)
+		delete m_choiceDialog;
     m_choiceDialog = dialog;
 }
 

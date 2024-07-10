@@ -5,7 +5,6 @@
 #include "clientstruct.h"
 #include "client.h"
 #include "skin-bank.h"
-//#include "clientplayer.h"
 
 static CardOverview *Overview;
 
@@ -28,10 +27,8 @@ CardOverview::CardOverview(QWidget *parent)
     ui->tableWidget->setColumnWidth(3, 60);
     ui->tableWidget->setColumnWidth(4, 70);
 
-    if (ServerInfo.EnableCheat)
-        connect(ui->getCardButton, SIGNAL(clicked()), this, SLOT(askCard()));
-    else
-        ui->getCardButton->hide();
+    connect(ui->getCardButton, SIGNAL(clicked()), this, SLOT(askCard()));
+	ui->getCardButton->hide();
 
     ui->cardDescriptionBox->setProperty("description", true);
     ui->malePlayButton->hide();
@@ -62,15 +59,18 @@ void CardOverview::loadFromAll()
             ui->femalePlayButton->show();
         }
     }*/
-    int n = Sanguosha->getCardCount();
-    //ui->tableWidget->setRowCount(n);
+
+	if(ServerInfo.DuringGame && ServerInfo.EnableCheat)
+        ui->getCardButton->show();
+	else
+        ui->getCardButton->hide();
 
     QList<const Card *> list;
     QList<int> ava = Sanguosha->getRandomCards(true);
-    for (int i = 0; i < n; i++) {
-		if(ava.isEmpty()||ava.contains(i)){
+    for (int i = 0; i < Sanguosha->getCardCount(); i++) {
+		if(ava.isEmpty()||ava.contains(i)||!ServerInfo.DuringGame){
 			const Card *card = Sanguosha->getEngineCard(i);
-			if (card->objectName().startsWith("_zhizhe_")) continue;
+			if (card->objectName().contains("_zhizhe_")||card->objectName().startsWith("__")) continue;
 			list << card;
 		}
     }
@@ -114,7 +114,7 @@ void CardOverview::addCard(int i, const Card *card)
     item->setTextAlignment(Qt::AlignCenter);
 
     ui->tableWidget->setItem(i, 0, item);
-	item = new QTableWidgetItem(QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString())), Sanguosha->translate(card->getSuitString()));
+	item = new QTableWidgetItem(QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString())), Sanguosha->translate(card->getSuitString()));
     item->setTextAlignment(Qt::AlignCenter);
     ui->tableWidget->setItem(i, 1, item);
 
@@ -169,9 +169,8 @@ void CardOverview::on_tableWidget_itemSelectionChanged()
 
 void CardOverview::askCard()
 {
-    if (!ServerInfo.EnableCheat) return;
-    int row = ui->tableWidget->currentRow();
-    if (row >= 0) {
+	int row = ui->tableWidget->currentRow();
+    if (row >= 0 && ServerInfo.DuringGame && ServerInfo.EnableCheat) {
         int card_id = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toInt();
         if (ClientInstance->getAvailableCards().contains(card_id))
 			ClientInstance->requestCheatGetOneCard(card_id);

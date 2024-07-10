@@ -125,8 +125,8 @@ void General::addSkill(Skill *skill)
 void General::addSkill(const QString &skill_name)
 {
     if (!skillname_list.contains(skill_name)) {
-        extra_set.insert(skill_name);
         skillname_list << skill_name;
+        extra_set.insert(skill_name);
     }
 }
 

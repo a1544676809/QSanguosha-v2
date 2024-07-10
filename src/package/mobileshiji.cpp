@@ -4255,28 +4255,17 @@ public:
         } else {
             if (player->getPhase() != Player::Play || !player->canPindian()) return false;
             QString fulin = player->property("fulin_list").toString();
-            if (fulin.isEmpty()) return false;
 
-            QStringList this_turn_cards, fulinlist = fulin.split("+");
-            foreach (QString str, fulinlist) {
+            QStringList this_turn_cards;
+            foreach (QString str, fulin.split("+")) {
                 int id = str.toInt();
-                if (!id || id < 0) continue;
                 if (!player->hasCard(id)) continue;
                 this_turn_cards << str;
             }
             if (this_turn_cards.isEmpty()) return false;
 
             room->setPlayerProperty(player, "MobileYanYajunIds", this_turn_cards.join("+"));
-            try {
-                room->askForUseCard(player, "@@mobileyanyajun1", "@mobileyanyajun1", 1, Card::MethodPindian);
-            }
-            catch (TriggerEvent triggerEvent) {
-                if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-                    room->setPlayerProperty(player, "MobileYanYajunIds", QString());
-                throw triggerEvent;
-            }
-
-            room->setPlayerProperty(player, "MobileYanYajunIds", QString());
+            room->askForUseCard(player, "@@mobileyanyajun1", "@mobileyanyajun1", 1, Card::MethodPindian);
         }
         return false;
     }
@@ -4668,6 +4657,8 @@ MobileYanPackage::MobileYanPackage()
     General *mobileyan_cuiyan = new General(this, "mobileyan_cuiyan", "wei", 3);
     mobileyan_cuiyan->addSkill(new MobileYanYajun);
     mobileyan_cuiyan->addSkill(new MobileYanZundi);
+    mobileyan_cuiyan->addSkill("#fulinbf");
+    related_skills.insertMulti("mobileyanyajun", "#fulinbf");
 
     General *mobileyan_zhangchangpu = new General(this, "mobileyan_zhangchangpu", "wei", 3, false);
     mobileyan_zhangchangpu->addSkill(new MobileYanDifei);

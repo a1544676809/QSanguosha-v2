@@ -483,9 +483,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
-						WrappedCard *w_card = Sanguosha->getWrappedCard(c->getId());
+						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
 						w_card->takeOver(clone);
-						room->notifyUpdateCard(player,c->getId(),w_card);
+						room->notifyUpdateCard(player,id,w_card);
 					}
 				}
 				room->setPlayerProperty(player,"Suijiyingbian",cardName);
@@ -868,55 +868,48 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case ConfirmDamage: {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card && damage.card->hasFlag("drank")) {
-            LogMessage log;
-            log.type = "#AnalepticBuff";
-            log.from = damage.from;
-            log.to << damage.to;
-			log.card_str = damage.card->toString();
-            log.arg = "+"+damage.card->tag["drank"].toString();
-            room->sendLog(log);
-            damage.damage += damage.card->tag["drank"].toInt();
-            data.setValue(damage);
+        if (damage.card) {
+            int n = damage.card->tag["drank"].toInt();
+			if(n>0){
+				LogMessage log;
+				log.type = "#AnalepticBuff";
+				log.from = damage.from;
+				log.to << damage.to;
+				log.card_str = damage.card->toString();
+				log.arg = "+"+damage.card->tag["drank"].toString();
+				room->sendLog(log);
+				damage.damage += n;
+				data.setValue(damage);
+			}
+			if(damage.card->hasFlag("yb_canqu1_add_damage")){
+				LogMessage log;
+				log.type = "#CanQu1AddDamage";
+				log.from = damage.from;
+				log.to << damage.to;
+				log.arg = "yb_canqu1";
+				room->sendLog(log);
+				damage.damage++;
+				data.setValue(damage);
+			}
         }
         break;
     }
     case DamageCaused: {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card && damage.card->hasFlag("yb_canqu1_add_damage")) {
-            LogMessage log;
-            log.type = "#CanQu1AddDamage";
-            log.from = damage.from;
-            log.to << damage.to;
-            log.arg = "yb_canqu1";
-            room->sendLog(log);
-            damage.damage++;
-            data.setValue(damage);
-        }
-
-        if (damage.card && damage.nature == DamageStruct::Ice && damage.from && damage.from->isAlive() && damage.to->isAlive()
-			&& damage.from->canDiscard(damage.to, "he") && damage.damage > 0 && !damage.chain) {
-
+        if (damage.nature == DamageStruct::Ice && !damage.chain && damage.from && damage.from->isAlive() && damage.from->canDiscard(damage.to, "he")) {
             damage.from->tag["IceDamageData"] = data;
-            bool invoke = damage.from->askForSkillInvoke("IceDamagePrevent",
-                            QString("IceDamagePrevent_info:%1::%2").arg(damage.to->objectName()).arg(QString::number(damage.damage)), false);
-            damage.from->tag.remove("IceDamageData");
-
-            if (invoke) {
-
+            if (damage.from->askForSkillInvoke("IceDamagePrevent",QString("info:%1::%2").arg(damage.to->objectName()).arg(damage.damage), false)) {
                 LogMessage log;
                 log.type = "#IceDamageEffect";
                 log.from = damage.from;
                 log.to << damage.to;
                 log.arg = "ice_nature";
                 room->sendLog(log);
-
                 int card_id = room->askForCardChosen(damage.from, damage.to, "he", "IceDamagePrevent", false, Card::MethodDiscard);
-                room->throwCard(Sanguosha->getCard(card_id), damage.to, damage.from);
-
+                room->throwCard(card_id, "IceDamagePrevent", damage.to, damage.from);
                 if (damage.from->isAlive() && damage.to->isAlive() && damage.from->canDiscard(damage.to, "he")) {
                     card_id = room->askForCardChosen(damage.from, damage.to, "he", "IceDamagePrevent", false, Card::MethodDiscard);
-                    room->throwCard(Sanguosha->getCard(card_id), damage.to, damage.from);
+                    room->throwCard(card_id, "IceDamagePrevent", damage.to, damage.from);
                 }
                 return true;
             }
@@ -1007,28 +1000,24 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case DamageComplete: {
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.prevented) break;
-
         /*if (damage.nature != DamageStruct::Normal && player->isChained())
             room->setPlayerChained(player);*/
-
-        if (damage.tips.contains("need_chain_damage")&&!damage.tips.contains("not_need_chain_damage")&&damage.nature!=DamageStruct::Normal&&!damage.chain) {
+        if (damage.tips.contains("need_chain_damage")&&damage.nature!=DamageStruct::Normal) {
 			// iron chain effect
-
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if (p->isAlive()&&p->isChained()) {
-					room->getThread()->delay();
 					LogMessage log;
 					log.type = "#IronChainDamage";
 					log.from = p;
 					log.arg = QString::number(damage.damage);
 					room->sendLog(log);
+					room->getThread()->delay();
 
 					DamageStruct chain_damage = damage;
 					chain_damage.to = p;
 					chain_damage.chain = true;
 					chain_damage.transfer = false;
 					chain_damage.transfer_reason = QString();
-
 					room->damage(chain_damage);
 				}
 			}

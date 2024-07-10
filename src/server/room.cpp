@@ -797,7 +797,6 @@ bool Room::doRequest(ServerPlayer *player, QSanProtocol::CommandType command, co
     Packet packet(S_SRC_ROOM | S_TYPE_REQUEST | S_DEST_CLIENT, command);
     packet.setMessageBody(arg);
 	ServerPlayer *onsole_owner = player->getOnsoleOwner();
-	//if (!onsole_owner) onsole_owner = player;
     onsole_owner->acquireLock(ServerPlayer::SEMA_MUTEX);
     onsole_owner->m_isClientResponseReady = false;
     onsole_owner->drainLock(ServerPlayer::SEMA_COMMAND_INTERACTIVE);
@@ -3086,7 +3085,7 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
 
     doBroadcastRequest(to_assign, S_COMMAND_CHOOSE_GENERAL);
     foreach (ServerPlayer *player, to_assign) {
-        if (player->getGeneral() != NULL) continue;
+        if (player->getGeneral()) continue;
 		QString generalName = player->getClientReply().toString();
 		if((player->m_isClientResponseReady&&_setPlayerGeneral(player, generalName, true))
 			||_setPlayerGeneral(player, _chooseDefaultGeneral(player), true)){
@@ -4397,7 +4396,6 @@ void Room::startGame()
     preparePlayers();
 
     doBroadcastNotify(S_COMMAND_AVAILABLE_CARDS, JsonUtils::toJsonArray(*m_drawPile));
-
     doBroadcastNotify(S_COMMAND_GAME_START, QVariant());
 
     game_state = 1;
@@ -5112,7 +5110,7 @@ void Room::updateCardsOnGet(const CardsMoveStruct &move)
             WrappedCard *card = Sanguosha->getWrappedCard(cardId);
             const Card *engine_card = Sanguosha->getEngineCard(cardId);
             if (card->getSuit() != engine_card->getSuit() || card->getNumber() != engine_card->getNumber()) {
-                Card *trick = Sanguosha->cloneCard(card->getRealCard());
+                Card *trick = Sanguosha->cloneCard(card);
 				trick->setNumber(engine_card->getNumber());
 				trick->setSuit(engine_card->getSuit());
                 card->takeOver(trick);
@@ -6352,18 +6350,13 @@ void Room::_setupChooseGeneralRequestArgs(ServerPlayer *player)
     player->m_commandArgs = options;
 }
 
-QString Room::askForGeneral(ServerPlayer *player, QStringList generals, const QString &default_choice)
+QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, const QString &default_choice)
 {
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_GENERAL);
 
-	/*if(game_state<1){
-		QVariant generalsData = QVariant::fromValue(generals);
-		thread->trigger(GeneralChoice, this, player, generalsData);
-		generals = generalsData.toStringList();
-	}*/
-    if (generals.length() == 1)
-        return generals.first();
+    if(generals.isEmpty()) return "caocao";
+    else if(generals.length()<2) return generals.first();
 
     if (player->isOnline()) {
         JsonArray options = JsonUtils::toJsonArray(generals).value<JsonArray>();
@@ -6376,7 +6369,7 @@ QString Room::askForGeneral(ServerPlayer *player, QStringList generals, const QS
 		}
     }
     if (default_choice.isEmpty())
-        return generals.at(qrand() % generals.length());
+        return generals.at(qrand()%generals.length());
 	return generals.first();
 }
 

@@ -427,7 +427,7 @@ public:
     QList<ServerPlayer *> askForPlayersChosen(ServerPlayer *player, const QList<ServerPlayer *> &targets,
         const QString &reason, int min_num = 0, int max_num = 2, const QString &prompt = QString(),
         bool notify_skill = false, bool sort_ActionOrder = true);
-    QString askForGeneral(ServerPlayer *player, QStringList generals, const QString &default_choice = QString());
+    QString askForGeneral(ServerPlayer *player, const QStringList &generals, const QString &default_choice = QString());
     QString askForGeneral(ServerPlayer *player, const QString &generals, const QString &default_choice = QString());
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const QString &key, int times = 1);

@@ -2018,7 +2018,7 @@ public:
                 player->turnOver();
         } else if (triggerEvent == TurnedOver) {
             if (!player->property("mobilejiushi_levelup").toBool()) return false;
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+            room->sendCompulsoryTriggerLog(player, this, qrand()%2+1);
             getTrick(player);
         } else if (triggerEvent == Damaged) {
             bool facedown = player->tag.value("MobilePredamagedFace").toBool();

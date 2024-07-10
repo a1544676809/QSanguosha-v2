@@ -68,6 +68,9 @@ void Skill::setDescriptionSwap(const QString &player_name, const QString &key, c
 	if(value.contains("+")){
 		foreach (QString k, value.split("+"))
 			_value.append(Sanguosha->translate(k));
+	}else if(value.contains("|")){
+		foreach (QString k, value.split("|"))
+			_value.append(Sanguosha->translate(k)+"|");
 	}else
 		_value = Sanguosha->translate(value);
 	QStringList values;

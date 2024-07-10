@@ -4434,6 +4434,7 @@ public:
 		|| player->hasFlag("Global_Dying") || !player->canDiscard(player, "h") || player->getHandcardNum() < 2) return false;
         const Card *card = room->askForDiscard(player, objectName(), 99999, 2, true, false, "@shejian:" + use.from->objectName(), ".", objectName());
         if (!card) return false;
+        player->peiyin(this);
         room->addPlayerMark(player, "shejian-Clear");
         int num = card->subcardsLength();
         QStringList choices;
@@ -6310,14 +6311,12 @@ public:
                 skills << sk->objectName();
             }
         }
-
         for (int i = 0; i < 3; i++) {
             if (skills.isEmpty()) break;
             QString choice = skills.at(qrand() % skills.length());
             skills.removeOne(choice);
             choices << choice;
         }
-
         return choices;
     }
 
@@ -6325,35 +6324,22 @@ public:
     {
         ServerPlayer *current = room->getCurrent();
         if (player != current) return false;
-
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             int mark = p->getMark("dunshi_card-Clear");
             if (mark <= 0) continue;
-
             room->setPlayerMark(p, "dunshi_card-Clear", 0);
             room->sendCompulsoryTriggerLog(p, this);
-
             QStringList cards;
             cards << "slash" << "jink" << "peach" << "analeptic";
             QString card = cards[mark - 1];
-
             bool prevent = false, draw_card = false, delete_card = false;
-
             for (int i = 0; i < 2; i++) {
                 if (p->isDead()) break;
-
                 QStringList choices;
-                if (!prevent)
-                    choices << "skill=" + player->objectName();
-                if (!draw_card) {
-                    int draw = p->getMark("SkillDescriptionArg1_dunshi");
-                    choices << "draw=" + QString::number(draw);
-                }
-                if (!delete_card)
-                    choices << "delete=" + card;
-
+                if (!prevent) choices << "skill=" + player->objectName();
+                if (!draw_card) choices << "draw=" + QString::number(p->getMark("SkillDescriptionArg1_dunshi"));
+                if (!delete_card) choices << "delete=" + card;
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), data);
-
                 if (choice.startsWith("skill")) {
                     prevent = true;
                     if (player->isAlive()) {
@@ -6371,31 +6357,26 @@ public:
                     delete_card = true;
                     room->addPlayerMark(p, "SkillDescriptionArg1_dunshi");
                     room->addPlayerMark(p, "dunshi_used_" + card);
-
-                    QStringList delete_list;
-                    QString deletes = p->property("SkillDescriptionRecord_dunshi").toString();
-                    if (!deletes.isEmpty()) delete_list = deletes.split("+");
-
-                    if (!delete_list.contains(card)) {
+                    choices = p->property("SkillDescriptionRecord_dunshi").toStringList();
+                    if (!choices.contains(card)) {
                         LogMessage log;
                         log.type = "#DunshiDelete";
                         log.from = p;
                         log.arg = objectName();
                         log.arg2 = card;
                         room->sendLog(log);
-
-                        delete_list << card;
-                        room->setPlayerProperty(p, "SkillDescriptionRecord_dunshi", delete_list.join("+"));
+                        choices << card;
+                        room->setPlayerProperty(p, "SkillDescriptionRecord_dunshi", choices);
                     }
-					deletes = "|";
-					foreach (QString src, delete_list)
-						deletes.append(Sanguosha->translate(src)+"|");
-					p->setSkillDescriptionSwap(objectName(),"%arg11",deletes);
+					choice = "|";
+					foreach (QString src, choices)
+						choice.append(src+"|");
+					p->setSkillDescriptionSwap(objectName(),"%arg11",choice);
+					p->setSkillDescriptionSwap(objectName(),"%arg1",QString::number(choices.length()));
                     room->changeTranslation(p, objectName(), 1);
                 }
             }
-            if (prevent)
-                return true;
+            return prevent;
         }
         return false;
     }

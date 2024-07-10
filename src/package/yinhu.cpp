@@ -2739,7 +2739,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *) const
     {
-        return player->getMark("&yhpodi_wuxiao-Keep") <= 0;
+        return player->getMark("&yhpodi_wuxiao-Keep")<1;
     }
 };
 
@@ -4803,8 +4803,10 @@ YinhuPackage::YinhuPackage()
 {
     General *yh_zhangwenyuan = new General(this, "yh_zhangwenyuan", "wei", 4);
     yh_zhangwenyuan->addSkill(new YHShecuo);
+    yh_zhangwenyuan->addSkill("#fulinbf");
     yh_zhangwenyuan->addSkill(new YHShecuoliLimit);
     related_skills.insertMulti("yhshecuo", "#yhshecuo-limit");
+    related_skills.insertMulti("yhshecuo", "#fulinbf");
 
     General *yh_sunquan = new General(this, "yh_sunquan", "wei", 4);
     yh_sunquan->setStartHp(3);

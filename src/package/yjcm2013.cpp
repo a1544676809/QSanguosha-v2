@@ -390,86 +390,78 @@ public:
     }
 };
 
-class Qiaoshui : public PhaseChangeSkill
+class Qiaoshui : public TriggerSkill
 {
 public:
-    Qiaoshui() : PhaseChangeSkill("qiaoshui")
+    Qiaoshui() : TriggerSkill("qiaoshui")
     {
+        events << PreCardUsed << EventPhaseStart;
         view_as_skill = new QiaoshuiViewAsSkill;
     }
-
-    bool onPhaseChange(ServerPlayer *jianyong, Room *room) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (jianyong->getPhase() == Player::Play) {
-            foreach (ServerPlayer *player, room->getOtherPlayers(jianyong)) {
-                if (jianyong->canPindian(player)) {
-                    room->askForUseCard(jianyong, "@@qiaoshui", "@qiaoshui-card", 1);
-                    break;
-                }
-            }
-        }
-        return false;
+        return target != NULL && target->getPhase() == Player::Play;
     }
-};
-
-class QiaoshuiUse : public TriggerSkill
-{
-public:
-    QiaoshuiUse() : TriggerSkill("#qiaoshui-use")
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *jianyong, QVariant &data) const
     {
-        events << PreCardUsed;
-        view_as_skill = new QiaoshuiViewAsSkill;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *jianyong, QVariant &data) const
-    {
-        if (!jianyong->hasFlag("QiaoshuiSuccess")) return false;
-
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isNDTrick() || use.card->isKindOf("BasicCard")) {
-            jianyong->setFlags("-QiaoshuiSuccess");
-            if (Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
-                return false;
-
-            QList<ServerPlayer *> available_targets;
-            if (!use.card->isKindOf("AOE") && !use.card->isKindOf("GlobalEffect")) {
-                room->setPlayerFlag(jianyong, "QiaoshuiExtraTarget");
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (use.to.contains(p)) continue;
-                    if (jianyong->canUse(use.card,p))
-                        available_targets << p;
-                }
-                room->setPlayerFlag(jianyong, "-QiaoshuiExtraTarget");
-            }
-            QStringList choices;
-            if (use.to.length() > 1) choices.prepend("remove");
-            if (!available_targets.isEmpty()) choices.prepend("add");
-            if (choices.isEmpty()) return false;
-            choices << "cancel";
-
-            QString choice = room->askForChoice(jianyong, "qiaoshui", choices.join("+"), data);
-            if (choice == "cancel")
-                return false;
-            else if (choice == "add") {
-                ServerPlayer *extra = NULL;
-                if (use.card->isKindOf("Collateral")){
-                    QStringList tos;
-					tos << use.card->toString();
-                    foreach(ServerPlayer *t, use.to)
-                        tos << t->objectName();
-					tos << "qiaoshui";
-                    room->setPlayerProperty(jianyong, "extra_collateral", tos.join("+"));
-                    room->askForUseCard(jianyong, "@@qiaoshui!", "@qiaoshui-add:::collateral");
-                    extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
-					jianyong->tag.remove("ExtraCollateralTarget");
-                    if (!extra) {
-                        QList<ServerPlayer *> victims;
-                        extra = available_targets.at(qrand() % available_targets.length());
-                        foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
-                            if (extra->canSlash(p))
-                                victims << p;
-                        }
-                        extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+        if(event==EventPhaseStart){
+			if (jianyong->hasSkill(this)) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(jianyong)) {
+					if (jianyong->canPindian(p)) {
+						room->askForUseCard(jianyong, "@@qiaoshui", "@qiaoshui-card", 1);
+						break;
+					}
+				}
+			}
+		}else{
+			if (!jianyong->hasFlag("QiaoshuiSuccess")) return false;
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->isNDTrick() || use.card->isKindOf("BasicCard")) {
+				jianyong->setFlags("-QiaoshuiSuccess");
+				QList<ServerPlayer *> available_targets;
+				if (!use.card->isKindOf("AOE") && !use.card->isKindOf("GlobalEffect")) {
+					room->setPlayerFlag(jianyong, "QiaoshuiExtraTarget");
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						if (use.to.contains(p)) continue;
+						if (jianyong->canUse(use.card,p))
+							available_targets << p;
+					}
+					room->setPlayerFlag(jianyong, "-QiaoshuiExtraTarget");
+				}
+				QStringList choices;
+				if (available_targets.length()>0) choices.append("add");
+				if (use.to.length() > 1) choices.append("remove");
+				if (choices.isEmpty()) return false;
+				choices << "cancel";
+				QString choice = room->askForChoice(jianyong, "qiaoshui", choices.join("+"), data);
+				if (choice == "cancel")
+					return false;
+				else if (choice == "add") {
+					ServerPlayer *extra = NULL;
+					if (use.card->isKindOf("Collateral")){
+						QStringList tos;
+						tos << use.card->toString();
+						foreach(ServerPlayer *t, use.to)
+							tos << t->objectName();
+						tos << "qiaoshui";
+						room->setPlayerProperty(jianyong, "extra_collateral", tos.join("+"));
+						room->askForUseCard(jianyong, "@@qiaoshui!", "@qiaoshui-add:::collateral");
+						extra = jianyong->tag["ExtraCollateralTarget"].value<ServerPlayer *>();
+						jianyong->tag.remove("ExtraCollateralTarget");
+						if (!extra) {
+							QList<ServerPlayer *> victims;
+							extra = available_targets.at(qrand() % available_targets.length());
+							foreach (ServerPlayer *p, room->getOtherPlayers(extra)) {
+								if (extra->canSlash(p))
+									victims << p;
+							}
+							if(victims.length()>0)
+								extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+						}
+					}else{
+						extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
+					}
+					if(extra){
 						LogMessage log;
 						log.type = "#QiaoshuiAdd";
 						log.from = jianyong;
@@ -478,34 +470,23 @@ public:
 						log.arg = "qiaoshui";
 						room->sendLog(log);
 						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
-                    }
-				}else{
-                    extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
+						use.to.append(extra);
+						room->sortByActionOrder(use.to);
+					}
+				} else {
+					ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
+					use.to.removeOne(removed);
 					LogMessage log;
-					log.type = "#QiaoshuiAdd";
+					log.type = "#QiaoshuiRemove";
 					log.from = jianyong;
-					log.to << extra;
+					log.to << removed;
 					log.card_str = use.card->toString();
 					log.arg = "qiaoshui";
 					room->sendLog(log);
-					room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
 				}
-                use.to.append(extra);
-                room->sortByActionOrder(use.to);
-           } else {
-                ServerPlayer *removed = room->askForPlayerChosen(jianyong, use.to, "qiaoshui", "@qiaoshui-remove:::" + use.card->objectName());
-                use.to.removeOne(removed);
-
-                LogMessage log;
-                log.type = "#QiaoshuiRemove";
-                log.from = jianyong;
-                log.to << removed;
-                log.card_str = use.card->toString();
-                log.arg = "qiaoshui";
-                room->sendLog(log);
-            }
-        }
-        data = QVariant::fromValue(use);
+				data = QVariant::fromValue(use);
+			}
+		}
         return false;
     }
 };
@@ -544,25 +525,19 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         PindianStruct *pindian = data.value<PindianStruct *>();
-        const Card *to_obtain = NULL;
-        ServerPlayer *jianyong = NULL;
+        const Card *to_obtain = pindian->from_card;
+		if (pindian->success) to_obtain = pindian->to_card;
         if (TriggerSkill::triggerable(pindian->from)) {
-            jianyong = pindian->from;
-            if (pindian->from_number > pindian->to_number)
-                to_obtain = pindian->to_card;
-            else
-                to_obtain = pindian->from_card;
-        } else if (TriggerSkill::triggerable(pindian->to)) {
-            jianyong = pindian->to;
-            if (pindian->from_number < pindian->to_number)
-                to_obtain = pindian->from_card;
-            else
-                to_obtain = pindian->to_card;
+			if(room->getCardPlace(to_obtain->getEffectiveId())==Player::PlaceTable&&pindian->from->askForSkillInvoke(this,data)){
+				room->broadcastSkillInvoke(objectName());
+				pindian->from->obtainCard(to_obtain);
+			}
         }
-        if (jianyong && to_obtain && room->getCardPlace(to_obtain->getEffectiveId()) == Player::PlaceTable
-            && room->askForSkillInvoke(jianyong, objectName(), data)) {
-            room->broadcastSkillInvoke(objectName());
-            jianyong->obtainCard(to_obtain);
+		if (TriggerSkill::triggerable(pindian->to)) {
+			if (room->getCardPlace(to_obtain->getEffectiveId())==Player::PlaceTable&&pindian->to->askForSkillInvoke(this,data)) {
+				room->broadcastSkillInvoke(objectName());
+				pindian->to->obtainCard(to_obtain);
+			}
         }
         return false;
     }
@@ -1981,10 +1956,8 @@ YJCM2013Package::YJCM2013Package()
 
     General *jianyong = new General(this, "jianyong", "shu", 3); // YJ 205
     jianyong->addSkill(new Qiaoshui);
-    jianyong->addSkill(new QiaoshuiUse);
     jianyong->addSkill(new QiaoshuiTargetMod);
     jianyong->addSkill(new Zongshih);
-    related_skills.insertMulti("qiaoshui", "#qiaoshui-use");
     related_skills.insertMulti("qiaoshui", "#qiaoshui-target");
 
     General *nos_liru = new General(this, "nos_liru", "qun", 3);

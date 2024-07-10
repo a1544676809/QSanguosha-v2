@@ -328,9 +328,8 @@ void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
 
     //We should make someone trigger a whole GameReady event instead of trigger a skill only.
     if (invoke_verify) {
-		QVariant void_data;
         room->removeDerivativeCards();
-        trigger(GameReady, room, player, void_data);
+        trigger(GameReady, room, player);
     }
 }
 
@@ -412,8 +411,7 @@ void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer *> &first, QList<Server
         ServerPlayer *player = room->getCurrent();
         trigger(TurnBroken, room, player);
         if (player->getPhase() != Player::NotActive) {
-            QVariant v;
-            game_rule->trigger(EventPhaseEnd, room, player, v);
+            game_rule->trigger(EventPhaseEnd, room, player);
             player->changePhase(player->getPhase(), Player::NotActive);
         }
         if (!player->hasFlag("actioned"))
@@ -514,8 +512,7 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
                         room->setPlayerFlag(player, "-actioned");
 
                     if (player->getPhase() != Player::NotActive) {
-                        QVariant v;
-                        game_rule->trigger(EventPhaseEnd, room, player, v);
+                        game_rule->trigger(EventPhaseEnd, room, player);
                         player->changePhase(player->getPhase(), Player::NotActive);
                     }
                 }
@@ -537,8 +534,7 @@ void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer *shenlvbu, QList<Server
         trigger(TurnBroken, room, player);
         ServerPlayer *next = findHulaoPassNext(shenlvbu, league, stage);
         if (player->getPhase() != Player::NotActive) {
-            QVariant v;
-            game_rule->trigger(EventPhaseEnd, room, player, v);
+            game_rule->trigger(EventPhaseEnd, room, player);
             player->changePhase(player->getPhase(), Player::NotActive);
             if (player != shenlvbu && stage == 1)
                 room->setPlayerFlag(player, "actioned");
@@ -576,8 +572,7 @@ void RoomThread::_handleTurnBrokenNormal(GameRule *game_rule)
         trigger(TurnBroken, room, player);
         ServerPlayer *next = player->getNextAlive();
         if (player->getPhase() != Player::NotActive) {
-            QVariant data = QVariant();
-            game_rule->trigger(EventPhaseEnd, room, player, data);
+            game_rule->trigger(EventPhaseEnd, room, player);
             player->changePhase(player->getPhase(), Player::NotActive);
         }
         room->setCurrent(next);

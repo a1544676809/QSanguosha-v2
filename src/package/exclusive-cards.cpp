@@ -372,11 +372,66 @@ public:
     }
 };
 
-
 Tianleiren::Tianleiren(Suit suit, int number)
     : Weapon(suit, number, 4)
 {
     setObjectName("_tianleiren");
+}
+
+Meirenji::Meirenji(Suit suit, int number)
+    : SingleTargetTrick(suit, number)
+{
+    setObjectName("__meirenji");
+    damage_card = true;
+}
+
+bool Meirenji::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return to_select->isMale() && !to_select->isKongcheng() && to_select != Self
+	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this) 
+	&& !Self->isProhibited(to_select, this);
+}
+
+void Meirenji::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (effect.to->isDead() || effect.to->isKongcheng()) break;
+        if (p->isDead() || !p->isFemale()) continue;
+        int id = room->askForCardChosen(p, effect.to, "h", objectName());
+        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());
+        room->obtainCard(p, Sanguosha->getCard(id), reason, false);
+        if (p->isAlive() && effect.from->isAlive() && !p->isKongcheng()) {
+            const Card *card = room->askForCard(p, ".|.|.|hand", "@__meirenji-give:" + effect.from->objectName(),
+                                                QVariant::fromValue(effect.from), Card::MethodNone);
+            room->giveCard(p, effect.from, card, objectName());
+        }
+    }
+    if (effect.from->isDead() || effect.to->isDead()) return;
+    if (effect.from->getHandcardNum() > effect.to->getHandcardNum())
+        room->damage(DamageStruct(this, effect.to, effect.from));
+    else if (effect.from->getHandcardNum() < effect.to->getHandcardNum())
+        room->damage(DamageStruct(this, effect.from, effect.to));
+}
+
+Xiaolicangdao::Xiaolicangdao(Suit suit, int number)
+    : SingleTargetTrick(suit, number)
+{
+    setObjectName("__xiaolicangdao");
+    damage_card = true;
+}
+
+bool Xiaolicangdao::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return to_select != Self && targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this);
+}
+
+void Xiaolicangdao::onEffect(CardEffectStruct &effect) const
+{
+    effect.to->drawCards(qMin(5, effect.to->getLostHp()), objectName());
+    if (effect.to->isDead()) return;
+    effect.to->getRoom()->damage(DamageStruct(this, effect.from, effect.to));
 }
 
 class PilicheSkill : public WeaponSkill
@@ -875,6 +930,8 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 		<< new Piliche(Card::Diamond, 9)
 		<< new SecondPiliche(Card::Diamond, 9)
         << new TenyearPiliche(Card::Diamond, 9);
+
+    cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
 
     for (int i = 0; i < 5; i++) {
         cards << new ZhizheBasic(Card::NoSuit, 0);

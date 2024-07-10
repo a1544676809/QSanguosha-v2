@@ -164,6 +164,8 @@ public:
     void setTag(const QString &key, const QVariant &data) const;
     void removeTag(const QString &key) const;
 
+    void setMark(const QString &mark, int value) const;
+
     inline QString getType() const
     {
         return m_card->getType();

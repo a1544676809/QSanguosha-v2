@@ -306,6 +306,125 @@ public:
     }
 };
 
+MobileMouLeijiCard::MobileMouLeijiCard()
+{
+}
+
+bool MobileMouLeijiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select!=Self;
+}
+
+void MobileMouLeijiCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+	if(!effect.from->hasFlag("CurrentPlayer"))
+		room->addPlayerMark(effect.from,"ban_daobing");
+	effect.from->loseMark("&mou_daobing",4);
+    room->damage(DamageStruct(getSkillName(), effect.from, effect.to, 1,DamageStruct::Thunder));
+}
+
+class MobileMouLeiji : public ZeroCardViewAsSkill
+{
+public:
+    MobileMouLeiji() : ZeroCardViewAsSkill("mobilemouleiji")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+		return player->getMark("&mou_daobing")>=4;
+    }
+
+    const Card *viewAs() const
+    {
+        return new MobileMouLeijiCard;
+    }
+};
+
+class MobileMouGuidao : public TriggerSkill
+{
+public:
+    MobileMouGuidao() : TriggerSkill("mobilemouguidao")
+    {
+        events << GameStart << Damaged << DamageInflicted << EventPhaseChanging;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == GameStart) {
+            if (player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player,this);
+				player->gainMark("&mou_daobing",2);
+			}
+        } else if (triggerEvent == Damaged) {
+			DamageStruct damage = data.value<DamageStruct>();
+            if (damage.nature != DamageStruct::Normal){
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
+					if(p->hasSkill(this)&&p->getMark("&mou_daobing")<8&&p->getMark("ban_daobing")<1){
+						room->sendCompulsoryTriggerLog(p,this);
+						p->gainMark("&mou_daobing");
+					}
+				}
+			}
+        } else if (triggerEvent == DamageInflicted) {
+			DamageStruct damage = data.value<DamageStruct>();
+            if (player->getMark("&mou_daobing")>=2&&player->hasSkill(this)&&player->askForSkillInvoke(this,data)){
+				player->peiyin(this);
+				player->loseMark("&mou_daobing",2);
+				if(!player->hasFlag("CurrentPlayer"))
+					room->addPlayerMark(player,"ban_daobing");
+				return true;
+			}
+        }else if (triggerEvent == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.from == Player::NotActive)
+				room->setPlayerMark(player,"ban_daobing",0);
+		}
+        return false;
+    }
+};
+
+class MobileMouHuangtian : public TriggerSkill
+{
+public:
+    MobileMouHuangtian() : TriggerSkill("mobilemouhuangtian$")
+    {
+        events << EventPhaseStart << Damage;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseStart) {
+            if (player->getPhase()==Player::RoundStart&&room->getTag("TurnLengthCount").toInt()==1&&player->hasLordSkill(this)){
+				room->sendCompulsoryTriggerLog(player,this);
+				player->getDerivativeCard("_taipingyaoshu");
+			}
+        } else if (triggerEvent == Damage) {
+			DamageStruct damage = data.value<DamageStruct>();
+            if (player->getKingdom() == "qun"){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if(p->hasLordSkill(this)&&p->getMark("&mou_daobing")<8&&p->getMark("ban_daobing_lun")<4){
+						room->sendCompulsoryTriggerLog(p,this);
+						int n = qMin(2,8-p->getMark("&mou_daobing"));
+						p->gainMark("&mou_daobing",n);
+						room->addPlayerMark(player,"ban_daobing_lun",n);
+					}
+				}
+			}
+        }
+        return false;
+    }
+};
+
 MobileMouZhiPackage::MobileMouZhiPackage()
     : Package("mobilemouzhi")
 {
@@ -317,6 +436,13 @@ MobileMouZhiPackage::MobileMouZhiPackage()
     related_skills.insertMulti("mobilemoutongye", "#mobilemoutongye");
 
     addMetaObject<MobileMouZhihengCard>();
+
+    General *mobilemou_zhangjiao = new General(this, "mobilemou_zhangjiao$", "qun", 3);
+    mobilemou_zhangjiao->addSkill(new MobileMouLeiji);
+    mobilemou_zhangjiao->addSkill(new MobileMouGuidao);
+    mobilemou_zhangjiao->addSkill(new MobileMouHuangtian);
+
+    addMetaObject<MobileMouLeijiCard>();
 }
 
 ADD_PACKAGE(MobileMouZhi)

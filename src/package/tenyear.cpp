@@ -11264,9 +11264,10 @@ void FengyanCard::onEffect(CardEffectStruct &effect) const
     } else {
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_fengyan");
+        slash->setFlags("YUANBEN");
         slash->deleteLater();
-        if (!from->canSlash(to, slash, false)) return;
-        room->useCard(CardUseStruct(slash, from, to));
+        if (from->canSlash(to, slash, false))
+			room->useCard(CardUseStruct(slash, from, to));
     }
 }
 
@@ -11295,62 +11296,6 @@ public:
         return c;
     }
 };
-
-Meirenji::Meirenji(Suit suit, int number)
-    : SingleTargetTrick(suit, number)
-{
-    setObjectName("__meirenji");
-    damage_card = true;
-}
-
-bool Meirenji::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    return to_select->isMale() && !to_select->isKongcheng() && to_select != Self
-	&&targets.length() < 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this) 
-	&& !Self->isProhibited(to_select, this);
-}
-
-void Meirenji::onEffect(CardEffectStruct &effect) const
-{
-    Room *room = effect.to->getRoom();
-    foreach (ServerPlayer *p, room->getAllPlayers()) {
-        if (effect.to->isDead() || effect.to->isKongcheng()) break;
-        if (p->isDead() || !p->isFemale()) continue;
-        int id = room->askForCardChosen(p, effect.to, "h", objectName());
-        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());
-        room->obtainCard(p, Sanguosha->getCard(id), reason, false);
-        if (p->isAlive() && effect.from->isAlive() && !p->isKongcheng()) {
-            const Card *card = room->askForCard(p, ".|.|.|hand", "@__meirenji-give:" + effect.from->objectName(),
-                                                QVariant::fromValue(effect.from), Card::MethodNone);
-            room->giveCard(p, effect.from, card, objectName());
-        }
-    }
-    if (effect.from->isDead() || effect.to->isDead()) return;
-    if (effect.from->getHandcardNum() > effect.to->getHandcardNum())
-        room->damage(DamageStruct(this, effect.to, effect.from));
-    else if (effect.from->getHandcardNum() < effect.to->getHandcardNum())
-        room->damage(DamageStruct(this, effect.from, effect.to));
-}
-
-Xiaolicangdao::Xiaolicangdao(Suit suit, int number)
-    : SingleTargetTrick(suit, number)
-{
-    setObjectName("__xiaolicangdao");
-    damage_card = true;
-}
-
-bool Xiaolicangdao::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    return to_select != Self && targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
-	&& !Self->isProhibited(to_select, this);
-}
-
-void Xiaolicangdao::onEffect(CardEffectStruct &effect) const
-{
-    effect.to->drawCards(qMin(5, effect.to->getLostHp()), objectName());
-    if (effect.to->isDead()) return;
-    effect.to->getRoom()->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
-}
 
 class Tuiyan : public PhaseChangeSkill
 {
@@ -12526,16 +12471,6 @@ TenyearXdPackage::TenyearXdPackage()
     wumiao_zhugeliang->addSkill(new ZhizheLimit);
     addMetaObject<ZhizheCard>();
     skills << new ZhizheFilter;
-
-
-
-    QList<Card *> cards;
-    cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
-    foreach(Card *card, cards)
-        card->setParent(this);
-
-
-
 }
 
 ADD_PACKAGE(TenyearXd)

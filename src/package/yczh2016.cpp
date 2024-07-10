@@ -498,7 +498,8 @@ public:
             }
             if (player->hasFlag("CurrentPlayer") && move.to == player && move.to_place == Player::PlaceHand) {
                 foreach (int id, move.card_ids) {
-					room->setCardTip(id, "fulin-Clear");
+					if(player->hasSkill("fulin",true))
+						room->setCardTip(id, "fulin-Clear");
                     QString str = QString::number(id);
                     if (fulinlist.contains(str)) continue;
                     fulinlist << str;
