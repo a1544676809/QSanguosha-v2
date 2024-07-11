@@ -4472,7 +4472,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isBlack() || !use.from || use.from == player || !use.to.contains(player) || player->getMark("yusui-Clear") > 0) return false;
+        if (!use.from || use.from == player || !use.to.contains(player) || !use.card->isBlack() || player->getMark("yusui-Clear") > 0) return false;
 
         if (!player->askForSkillInvoke(this, use.from)) return false;
         player->peiyin(this);
@@ -4494,12 +4494,10 @@ public:
 
         if (choice.startsWith("discard")) {
             int dis = use.from->getHandcardNum() - player->getHandcardNum();
-            if (dis > 0)
-                room->askForDiscard(use.from, objectName(), dis, dis);
+            if (dis > 0) room->askForDiscard(use.from, objectName(), dis, dis);
         } else if (choice.startsWith("hp")) {
             int lose = use.from->getHp() - player->getHp();
-            if (lose > 0)
-                room->loseHp(HpLostStruct(use.from, lose, objectName(), player));
+            if (lose > 0) room->loseHp(HpLostStruct(use.from, lose, objectName(), player));
         }
         return false;
     }

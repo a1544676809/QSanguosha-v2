@@ -1328,7 +1328,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("guliUse-PlayClear")<1&&player->getHandcardNum()>0;
+        return player->getMark("guliUse-PlayClear")<1&&player->getHandcardNum()>0&&Slash::IsAvailable(player);
     }
 
     const Card *viewAs() const
@@ -9991,7 +9991,7 @@ class Guimou : public TriggerSkill
 public:
     Guimou() : TriggerSkill("guimou")
     {
-        events << CardsMoveOneTime << EventPhaseStart << GameStart;
+        events << CardsMoveOneTime << EventPhaseStart << GameStart << CardUsed;
         frequency = Compulsory;
     }
 
@@ -10013,14 +10013,6 @@ public:
 					}
 				}
             }
-            if (player==move.from&&move.reason.m_reason == CardMoveReason::S_REASON_USE) {
-				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
-					if(p->getMark("&guimou+-+use")>0){
-						room->addPlayerMark(player,"&guimou_use",move.card_ids.length());
-						break;
-					}
-				}
-            }
             if (player==move.to&&move.to_place == Player::PlaceHand) {
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
 					if(p->getMark("&guimou+-+gain")>0){
@@ -10029,6 +10021,16 @@ public:
 					}
 				}
             }
+		}else if(triggerEvent==CardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(!use.card->isKindOf("SkillCard")){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+					if(p->getMark("&guimou+-+use")>0){
+						room->addPlayerMark(player,"&guimou_use");
+						break;
+					}
+				}
+			}
         } else{
 			if(!player->hasSkill(this)) return false;
 			QString choice,choices = "use+discard+gain";
@@ -10140,6 +10142,13 @@ public:
 						yeshou = "yeshou_bao+yeshou_ying+yeshou_xiong+yeshou_tu";
 						yeshou = yeshou.split("+").at(qrand()%4);
 					}
+					LogMessage log;
+					log.type = "#shoufa";
+					log.from = player;
+					log.to << to;
+					log.arg = yeshou;
+					log.arg2 = "shoufa";
+					room->sendLog(log);
 					if(yeshou=="yeshou_bao"){
 						room->damage(DamageStruct(yeshou,NULL,to));
 					}else if(yeshou=="yeshou_ying"){
@@ -10178,6 +10187,13 @@ public:
 					yeshou = "yeshou_bao+yeshou_ying+yeshou_xiong+yeshou_tu";
 					yeshou = yeshou.split("+").at(qrand()%4);
 				}
+				LogMessage log;
+				log.type = "#shoufa";
+				log.from = player;
+				log.to << to;
+				log.arg = yeshou;
+				log.arg2 = "shoufa";
+				room->sendLog(log);
 				if(yeshou=="yeshou_bao"){
 					room->damage(DamageStruct(yeshou,NULL,to));
 				}else if(yeshou=="yeshou_ying"){
@@ -11054,19 +11070,19 @@ void QlQingzhengCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
 	int id = room->doGongxin(from,to,to->handCards(),getSkillName());
+	DummyCard *dummy = new DummyCard();
 	if(id>-1){
 		QString su = Sanguosha->getCard(id)->getSuitString();
-		DummyCard *dummy = new DummyCard();
 		foreach (const Card *h, to->getHandcards()){
 			if(su==h->getSuitString()&&from->canDiscard(to,h->getId()))
 				dummy->addSubcard(h);
 		}
-		dummy->deleteLater();
-		if(dummy->subcardsLength()>0)
-			room->throwCard(dummy,getSkillName(),to,from);
-		if(subcardsLength()>dummy->subcardsLength())
-			room->damage(DamageStruct(getSkillName(),from,to));
 	}
+	dummy->deleteLater();
+	if(dummy->subcardsLength()>0)
+		room->throwCard(dummy,getSkillName(),to,from);
+	if(subcardsLength()>dummy->subcardsLength())
+		room->damage(DamageStruct(getSkillName(),from,to));
 }
 
 class QlQingzhengVs : public ViewAsSkill
@@ -11270,7 +11286,8 @@ public:
     {
         if(player->hasLordSkill(this)&&player->hasSkill("mobile_qianlong",true)){
 			room->sendCompulsoryTriggerLog(player,this);
-			player->gainMark("&daoxin",room->getLieges("wei", player).length()*20);
+			int n = qMin(99,room->getLieges("wei", player).length()*20);
+			player->gainMark("&daoxin",n);
 		}
         return false;
     }
@@ -11722,10 +11739,10 @@ public:
     {
         if(event==EventPhaseChanging){
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-			if(change.to==Player::NotActive){
+			if(change.to==Player::NotActive&&player->getMark("&jiejian")>0){
+				player->loseMark("&jiejian");
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
-					if(player->getMark("&jiejian-SelfClear")>0&&p->hasSkill(this,true)){
-						player->loseMark("&jiejian-SelfClear");
+					if(p->hasSkill(this,true)){
 						if(player->getMark("jiejianHp+#"+p->objectName())<=player->getHp()){
 							room->sendCompulsoryTriggerLog(p,this);
 							p->drawCards(2,objectName());
@@ -11737,7 +11754,7 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&use.to.size()==1){
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
-					if(player->getMark("&jiejian-SelfClear")>0&&p->hasSkill(this)&&p->askForSkillInvoke(this,player)){
+					if(player->getMark("&jiejian")>0&&p->hasSkill(this)&&p->askForSkillInvoke(this,data)){
 						p->peiyin(this);
 						use.to.removeOne(player);
 						use.to.append(p);
@@ -11751,7 +11768,7 @@ public:
 			QList<int> ids = player->handCards();
 			QList<ServerPlayer *> tos = player->assignmentCards(ids,"jiejian",room->getOtherPlayers(player),-1,1);
 			foreach (ServerPlayer *p, tos){
-				p->gainMark("&jiejian-SelfClear");
+				p->gainMark("&jiejian");
 				room->setPlayerMark(p,"jiejianHp+#"+player->objectName(),p->getHp());
 			}
 		}
@@ -12148,7 +12165,8 @@ mobileSpPackage::mobileSpPackage()
     mobile_chengui->addSkill(new Guimou);
     mobile_chengui->addSkill(new Zhouxian);
 
-    General *muludawang = new General(this, "muludawang", "qun");
+    General *muludawang = new General(this, "muludawang", "qun" ,3);
+	muludawang->setStartHujia(1);
     muludawang->addSkill(new Shoufa);
     muludawang->addSkill(new Zhoulin);
     muludawang->addSkill(new Yuxiang);
@@ -12172,8 +12190,9 @@ mobileSpPackage::mobileSpPackage()
     General *yangfeng = new General(this, "yangfeng", "qun", 4);
     yangfeng->addSkill(new Xietu);
     yangfeng->addSkill(new Weiming);
+    addMetaObject<XietuCard>();
 
-    General *zhangbu = new General(this, "zhangbu", "qun", 4);
+    General *zhangbu = new General(this, "zhangbu", "wu", 4);
     zhangbu->addSkill(new Chengxiong);
     zhangbu->addSkill(new Wangzhuan);	
 }
@@ -12210,10 +12229,22 @@ mobileXhPackage::mobileXhPackage()
     addMetaObject<ZuoyouCard>();
 
     General *mobile_caomao = new General(this, "mobile_caomao$", "wei", 4);
-    mobile_caomao->addSkill(new MobileQianlong);
+	Skill* chj = new MobileQianlong;
+	chj->setProperty("IgnoreInvalidity",true);
+    mobile_caomao->addSkill(chj);
     mobile_caomao->addSkill(new Weitong);
-	skills << new QlQingzheng << new QlJiushi << new QlFangzhu
-		<< new QlJuejin << new QlFangzhuBf;
+	chj = new QlQingzheng;
+	chj->setProperty("IgnoreInvalidity",true);
+	skills << chj;
+	chj = new QlJiushi;
+	chj->setProperty("IgnoreInvalidity",true);
+	skills << chj;
+	chj = new QlFangzhu;
+	chj->setProperty("IgnoreInvalidity",true);
+	skills << chj;
+	chj = new QlJuejin;
+	chj->setProperty("IgnoreInvalidity",true);
+	skills << chj << new QlFangzhuBf;
     addMetaObject<QlQingzhengCard>();
     addMetaObject<QlFangzhuCard>();
     addMetaObject<QlJuejinCard>();

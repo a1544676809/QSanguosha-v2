@@ -132,7 +132,11 @@ void CardOverview::addCard(int i, const Card *card)
     ui->tableWidget->setItem(i, 4, item);
 
     item = new QTableWidgetItem(Sanguosha->translate(card->getPackage()));
-    if (Config.value("LuaPackages", QString()).toString().split("+").contains(card->getPackage())) {
+	
+	static QStringList LuaPackages;
+	if(LuaPackages.isEmpty())
+		LuaPackages = Config.value("LuaPackages", QString()).toString().split("+");
+    if (LuaPackages.contains(card->getPackage())) {
         item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
         item->setToolTip(tr("This is an Lua extension"));
     }

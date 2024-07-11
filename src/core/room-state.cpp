@@ -20,8 +20,9 @@ void RoomState::resetCard(int cardId)
 {
     Card *newCard = Card::Clone(Sanguosha->getEngineCard(cardId));
     if (newCard){
-		newCard->setFlags(m_cards[cardId]->getFlags());
 		newCard->tag = m_cards[cardId]->tag;
+		newCard->setFlags(m_cards[cardId]->getFlags());
+		newCard->setMarks(m_cards[cardId]->getMarks());
 		m_cards[cardId]->copyEverythingFrom(newCard);
 		m_cards[cardId]->setModified(false);
 		newCard->clearFlags();
@@ -35,11 +36,7 @@ void RoomState::reset()
     foreach(WrappedCard *card, m_cards.values())
         delete card;
     m_cards.clear();
-    for (int i = 0; i < Sanguosha->getCardCount(); i++) {
-        const Card *card = Sanguosha->getEngineCard(i);
-        //Card *clonedCard = Card::Clone(card);
-        //m_cards[i] = new WrappedCard(Card::Clone(clonedCard));
-        m_cards[i] = new WrappedCard(Card::Clone(card));
-    }
+    for (int i = 0; i < Sanguosha->getCardCount(); i++)
+        m_cards[i] = new WrappedCard(Card::Clone(Sanguosha->getEngineCard(i)));
 }
 
