@@ -691,9 +691,9 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 	QList<TriggerSkill *> triggered, &skills = skill_table[triggerEvent];
 	QList<ServerPlayer *> players = room->getAllPlayers(true);
 	foreach (TriggerSkill *skill, skills) {
-		int len = players.length(), priority = skill->getPriority(triggerEvent);
+		double len = players.length(), priority = skill->getPriority(triggerEvent);
 		foreach (ServerPlayer *p, players) {
-			if (p->hasSkill(skill)) {
+			if (p->hasSkill(skill->objectName())) {
 				priority += len/100;
 				break;
 			}
@@ -769,9 +769,9 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 		if (skill_table[event].contains(mutable_skill)) break;
         skill_table[event] << mutable_skill;
         foreach (TriggerSkill *askill, skill_table[event]) {
-            int len = players.length(), priority = askill->getPriority(event);
+            double len = players.length(), priority = askill->getPriority(event);
             foreach (ServerPlayer *p, players) {
-                if (p->hasSkill(askill,true)) {
+                if (p->hasSkill(askill->objectName(),true)) {
                     priority += len / 100;
                     break;
                 }

@@ -223,6 +223,7 @@ public:
     void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     virtual void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
+    void setAvatarIcon(const QString &avatar_name, bool small = false);
 
 protected:
     //Synchronization helpers

@@ -10342,7 +10342,7 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)){
 				if(player->getMark("&spyilie+#"+p->objectName())>0&&p->hasSkill(this)&&p->getMark("&yi_lie")<1){
-					room->sendCompulsoryTriggerLog(p,this);
+					room->sendCompulsoryTriggerLog(p,this,qrand()%2+1);
 					p->gainMark("&yi_lie",damage.damage);
 					return true;
 				}
@@ -10351,7 +10351,7 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)){
 				if(damage.to!=p&&player->getMark("&spyilie+#"+p->objectName())>0&&p->hasSkill(this)&&p->isWounded()){
-					room->sendCompulsoryTriggerLog(p,this);
+					room->sendCompulsoryTriggerLog(p,this,qrand()%2+1);
 					room->recover(p,RecoverStruct(objectName()));
 				}
 			}
@@ -10359,14 +10359,14 @@ public:
 			if(player->hasSkill(this)){
 				ServerPlayer *to = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"spyilie0:",false,true);
 				if(to){
-					room->broadcastSkillInvoke(objectName());
+					room->broadcastSkillInvoke(objectName(),player,qrand()%2+1);
 					room->setPlayerMark(to,"&spyilie+#"+player->objectName(),1);
 				}
 			}
         }else if(player->getPhase()==Player::Finish){
 			int n = player->getMark("&yi_lie");
 			if(n>0){
-				room->sendCompulsoryTriggerLog(player,this);
+				room->sendCompulsoryTriggerLog(player,this,3);
 				player->drawCards(1,objectName());
 				room->loseHp(player,n,true,player,objectName());
 				player->loseAllMarks("&yi_lie");
@@ -10390,13 +10390,13 @@ public:
         if (triggerEvent == DamageInflicted) {
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.damage>=player->getHp()+player->getHujia()&&player->getMaxHp()<9){
-				room->sendCompulsoryTriggerLog(player,this);
+				room->sendCompulsoryTriggerLog(player,this,qrand()%2+1);
 				room->gainMaxHp(player,damage.damage,objectName());
 				return true;
 			}
         }else if(player->getPhase()==Player::Start){
 			if(player->getMaxHp()>=9){
-				room->sendCompulsoryTriggerLog(player,this);
+				room->sendCompulsoryTriggerLog(player,this,3);
 				room->killPlayer(player);
 			}
 		}
@@ -10629,6 +10629,7 @@ public:
 
 XietuCard::XietuCard()
 {
+	mute = true;
 }
 
 bool XietuCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const
@@ -10647,6 +10648,7 @@ void XietuCard::onEffect(CardEffectStruct &effect) const
 		if(from->getMark("xietu2-PlayClear")<1)
 			choices << "xietu2";
 		if(choices.isEmpty()) return;
+		from->peiyin(getSkillName(),qrand()%2+1);
 		if(room->askForChoice(from,getSkillName(),choices.join("+"),QVariant::fromValue(to))=="xietu1"){
 			from->addMark("xietu1-PlayClear");
 			room->recover(to,RecoverStruct(getSkillName(),from));
@@ -10657,17 +10659,23 @@ void XietuCard::onEffect(CardEffectStruct &effect) const
 	}else if(from->getChangeSkillState(getSkillName())==1){
 		room->setChangeSkillState(from,getSkillName(),2);
 		if(from->getMark("weimingShiming")==2){
+			from->peiyin(getSkillName(),qrand()%2+3);
 			room->recover(from,RecoverStruct(getSkillName(),from));
 			room->askForDiscard(to,getSkillName(),2,2,false,true);
-		}else
+		}else{
+			from->peiyin(getSkillName(),qrand()%2+1);
 			room->recover(to,RecoverStruct(getSkillName(),from));
+		}
 	}else{
 		room->setChangeSkillState(from,getSkillName(),1);
 		if(from->getMark("weimingShiming")==2){
+			from->peiyin(getSkillName(),qrand()%2+3);
 			from->drawCards(1,getSkillName());
 			room->damage(DamageStruct(getSkillName(),from,to));
-		}else
+		}else{
+			from->peiyin(getSkillName(),qrand()%2+1);
 			to->drawCards(2,getSkillName());
+		}
 	}
 }
 
@@ -10719,7 +10727,7 @@ public:
 				}
 				ServerPlayer *to = room->askForPlayerChosen(player,tos,objectName(),"weiming0",false,true);
 				if(to){
-					room->broadcastSkillInvoke(objectName());
+					room->broadcastSkillInvoke(objectName(),player,2);
 					room->setPlayerMark(to,"&weiming+#"+player->objectName(),1);
 				}
 			}
@@ -10730,7 +10738,7 @@ public:
 					if(p->hasSkill(this)){
 						if(player->getMark("&weiming+#"+p->objectName())>0){
 							room->setPlayerMark(p,"weimingShiming",2);
-							room->sendShimingLog(player,objectName(),false);
+							room->sendShimingLog(player,objectName(),false,1);
 							foreach (ServerPlayer *q, room->getOtherPlayers(p)){
 								room->setPlayerMark(q,"&weiming+#"+p->objectName(),0);
 							}
@@ -10738,7 +10746,7 @@ public:
 							Sanguosha->addTranslationEntry(":xietu2",Sanguosha->translate(":xietu5"));
 						}else if(death.damage&&death.damage->from==p){
 							room->setPlayerMark(p,"weimingShiming",1);
-							room->sendShimingLog(player,objectName(),true);
+							room->sendShimingLog(player,objectName(),true,3);
 							foreach (ServerPlayer *q, room->getOtherPlayers(p)){
 								room->setPlayerMark(q,"&weiming+#"+p->objectName(),0);
 							}
@@ -11040,6 +11048,10 @@ public:
 				int n = player->getMark("&daoxin");
 				if(n>=99){
 					room->acquireSkill(player,"qljuejin");
+					if(player->getGeneralName().endsWith("caomao"))
+						player->setAvatarIcon("mobile_caomao2");
+					else if(player->getGeneral2Name().endsWith("caomao"))
+						player->setAvatarIcon("mobile_caomao2",true);
 				}
 				if(n>=75){
 					room->acquireSkill(player,"qlfangzhu");
@@ -11280,14 +11292,23 @@ class Weitong : public TriggerSkill
 public:
     Weitong() : TriggerSkill("weitong$")
     {
-        events << GameStart;
+        events << GameStart << GameOverJudge;
     }
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if(player->hasLordSkill(this)&&player->hasSkill("mobile_qianlong",true)){
+        return target!=NULL;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==GameOverJudge){
+            DeathStruct death = data.value<DeathStruct>();
+			if(death.who==player&&player->getGeneralName().startsWith("mobile_caomao")){
+				room->doLightbox("image=image/animate/mobile_caomao_death.png",4444);
+			}
+		}else if(player->hasLordSkill(this)&&player->hasSkill("mobile_qianlong",true)){
 			room->sendCompulsoryTriggerLog(player,this);
-			int n = qMin(99,room->getLieges("wei", player).length()*20);
-			player->gainMark("&daoxin",n);
+			int n = room->getLieges("wei", player).length()*20;
+			player->gainMark("&daoxin",qMin(99-player->getMark("&daoxin"),n));
 		}
         return false;
     }
@@ -11303,7 +11324,9 @@ void QlJuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	foreach (ServerPlayer *p, room->getOtherPlayers(source)){
 		room->doAnimate(1,source->objectName(),p->objectName());
 	}
-    room->doSuperLightbox(source, "qljuejin");
+	QString gn = source->getGeneralName();
+	if(gn.endsWith("caomao")) gn = "mobile_caomao2";
+    room->doSuperLightbox(gn, "qljuejin");
     room->removePlayerMark(source, "@qljuejin");
 	foreach (ServerPlayer *p, room->getAllPlayers()){
 		int n = p->getHp();
@@ -12176,7 +12199,7 @@ mobileSpPackage::mobileSpPackage()
     General *mobile_huban = new General(this, "mobile_huban", "wei", 4);
     mobile_huban->addSkill(new spYilie);
 
-    General *laimin = new General(this, "laimin", "qun", 3);
+    General *laimin = new General(this, "laimin", "shu", 3);
     laimin->addSkill(new Laishou);
     laimin->addSkill(new Luanqun);
     laimin->addSkill(new LuanqunPro);
@@ -12228,7 +12251,7 @@ mobileXhPackage::mobileXhPackage()
     lizhaojiaobo->addSkill(new ShishouLJ);
     addMetaObject<ZuoyouCard>();
 
-    General *mobile_caomao = new General(this, "mobile_caomao$", "wei", 4);
+    General *mobile_caomao = new General(this, "mobile_caomao$", "wei", 3);
 	Skill* chj = new MobileQianlong;
 	chj->setProperty("IgnoreInvalidity",true);
     mobile_caomao->addSkill(chj);

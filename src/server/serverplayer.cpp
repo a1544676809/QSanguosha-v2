@@ -2027,3 +2027,16 @@ void ServerPlayer::setSkillDescriptionSwap(const QString &skill_name, const QStr
 	}
 }
 
+void ServerPlayer::setAvatarIcon(const QString &avatar_name, bool small)
+{
+	if(small) room->setPlayerProperty(this,"avatarIcon2",avatar_name);
+	else room->setPlayerProperty(this,"avatarIcon",avatar_name);/*
+    const General *general = getGeneral();
+	if(small) general = getGeneral2();
+	const_cast<General *>(general)->setObjectName(avatar_name);*/
+    JsonArray args;
+    args << (int)QSanProtocol::S_GAME_EVENT_AVATAR_ICON << objectName() << small << avatar_name;
+    room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
+}
+
+

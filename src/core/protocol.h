@@ -190,7 +190,8 @@ namespace QSanProtocol {
         S_GAME_EVENT_SKILL_INVOKED,
         S_GAME_EVENT_PAUSE,
         S_GAME_EVENT_REVEAL_PINDIAN,
-        S_GAME_EVENT_CHANGE_BGM
+        S_GAME_EVENT_CHANGE_BGM,
+		S_GAME_EVENT_AVATAR_ICON
     };
 
     enum AnimateType

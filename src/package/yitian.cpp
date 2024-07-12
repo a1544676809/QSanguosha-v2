@@ -1047,10 +1047,12 @@ public:
             bool is_male = player->isMale();
             if (gender == "female") {
                 if (is_male) {
+					room->setPlayerProperty(player,"avatarIcon","luboyanf");
                     player->setGender(General::Female);
                 }
             } else if (gender == "male") {
                 if (!is_male) {
+					room->setPlayerProperty(player,"avatarIcon","luboyan");
                     player->setGender(General::Male);
                 }
             }
@@ -1066,28 +1068,27 @@ public:
                 log.type = "#ShenjunFlip";
                 log.arg = objectName();
                 room->sendLog(log);
-
-                if (player->isMale())
+                if (player->isMale()){
+					room->setPlayerProperty(player,"avatarIcon","luboyanf");
                     player->setGender(General::Female);
-                else
+				}else{
+					room->setPlayerProperty(player,"avatarIcon","luboyan");
                     player->setGender(General::Male);
+				}
             }
         } else if (triggerEvent == DamageInflicted) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.nature != DamageStruct::Thunder && damage.from &&
                 damage.from->isMale() != player->isMale()) {
-
                 LogMessage log;
                 log.type = "#ShenjunProtect";
                 log.to << player;
                 log.from = damage.from;
                 log.arg = objectName();
                 room->sendLog(log);
-
                 return true;
             }
         }
-
         return false;
     }
 };

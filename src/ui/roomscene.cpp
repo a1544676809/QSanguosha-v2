@@ -598,6 +598,16 @@ void RoomScene::handleGameEvent(const QVariant &args)
         container->updateAvatar(); // For Lu Boyan
         break;
     }
+    case S_GAME_EVENT_AVATAR_ICON: {
+		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());/*
+		const General *general = player->getGeneral();
+		if(arg[2].toBool()) general = player->getGeneral2();
+		const_cast<General *>(general)->setObjectName(arg[3].toString());*/
+		PlayerCardContainer *container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand, player);
+		if(arg[2].toBool()) container->updateSmallAvatar();
+		else container->updateAvatar();
+		break;
+		}
     case S_GAME_EVENT_CHANGE_HERO: {
         QString playerName = arg[1].toString();
         QString newHeroName = arg[2].toString();

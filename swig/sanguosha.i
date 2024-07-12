@@ -454,6 +454,7 @@ public:
     void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
+    void setAvatarIcon(const char *avatar_name, bool small = false);
 
     QString getClientReplyString();
     QVariant &getClientReply() const;

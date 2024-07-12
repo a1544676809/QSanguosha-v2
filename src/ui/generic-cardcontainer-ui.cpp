@@ -205,10 +205,8 @@ void PlayerCardContainer::updateAvatar()
     }
     if (general != NULL) {
         _m_avatarArea->setToolTip(m_player->getSkillDescription());
-        QString name = general->objectName();
-        // for luboyan
-        if (name == "luboyan" && m_player->isFemale())
-            name = "luboyanf";
+        QString name = m_player->property("avatarIcon").toString();
+        if (name.isEmpty()) name = general->objectName();
         QPixmap avatarIcon = _getAvatarIcon(name);
         _paintPixmap(_m_avatarIcon, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
@@ -259,7 +257,9 @@ void PlayerCardContainer::updateSmallAvatar()
     const General *general = NULL;
     if (m_player) general = m_player->getGeneral2();
     if (general != NULL) {
-        QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
+        QString name = m_player->property("avatarIcon2").toString();
+        if (name.isEmpty()) name = general->objectName();
+		QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
         smallAvatarIcon = paintByMask(smallAvatarIcon);
         _paintPixmap(_m_smallAvatarIcon, _m_layout->m_smallAvatarArea,
             smallAvatarIcon, _getAvatarParent());
@@ -267,9 +267,8 @@ void PlayerCardContainer::updateSmallAvatar()
             QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize),
             _getAvatarParent());
         _m_smallAvatarArea->setToolTip(m_player->getSkillDescription());
-        QString name = Sanguosha->translate("&" + general->objectName());
-        if (name.startsWith("&"))
-            name = Sanguosha->translate(general->objectName());
+        name = Sanguosha->translate("&" + general->objectName());
+        if (name.startsWith("&")) name = Sanguosha->translate(general->objectName());
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
             _m_layout->m_smallAvatarNameArea,
             Qt::AlignLeft | Qt::AlignJustify, name);

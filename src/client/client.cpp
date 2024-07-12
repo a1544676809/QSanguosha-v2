@@ -1327,14 +1327,14 @@ void Client::killPlayer(const QVariant &player_name)
         if (last_word.startsWith("~")) {
             QStringList origin_generals = general_name.split("_");
             if (origin_generals.length() > 1)
-                last_word = Sanguosha->translate(("~") + origin_generals.at(1));
+                last_word = Sanguosha->translate("~"+origin_generals.at(1));
         }
 
         if (last_word.startsWith("~") && general_name.endsWith("f")) {
             QString origin_general = general_name;
             origin_general.chop(1);
             if (Sanguosha->getGeneral(origin_general))
-                last_word = Sanguosha->translate(("~") + origin_general);
+                last_word = Sanguosha->translate("~"+origin_general);
         }
         updatePileNum();
     }
@@ -2181,4 +2181,7 @@ void Client::setSkillDescriptionSwap(const QVariant &reveal)
 	Skill *sk = Sanguosha->getRealSkill(args[0].toString());
 	if(sk) sk->setDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
 }
+
+
+
 
