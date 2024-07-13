@@ -1652,10 +1652,8 @@ bool PoxiCard::targetFilter(const QList<const Player *> &targets, const Player *
 void PoxiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    QList<int> hand;
-    if (!effect.to->isKongcheng()) {
-        hand = effect.to->handCards();
-
+    QList<int> hand = effect.to->handCards();
+    if (!hand.isEmpty()) {
         LogMessage log;
         log.type = "$ViewAllCards";
         log.from = effect.from;

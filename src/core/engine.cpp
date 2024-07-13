@@ -1513,7 +1513,7 @@ bool Engine::hasCard(const QString &name) const
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
 {
     QStringList general_list, all_generals = getLimitedGeneralNames(kingdom);
-    Q_ASSERT(all_generals.count() >= count);
+    Q_ASSERT(all_generals.count() > count);
 
     QSet<QString> general_set = all_generals.toSet();
     if (Config.EnableBasara)
@@ -1542,6 +1542,12 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 
 	QString general_names;
 	foreach (QString general_name, all_generals) {
+		if(all_generals.length()>count*10){
+			bool ban = false;
+			foreach (QString bn, ban_set)
+				ban = general_name.contains(bn)||bn.contains(general_name);
+			if(ban) continue;
+		}
 		if(general_names.contains(general_name.split("_").last())) continue;
 		general_list << general_name;
 		if (general_list.length()>=count) break;

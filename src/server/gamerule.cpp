@@ -1124,7 +1124,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (list.length() > ((rule == "2013") ? 3 : 0)) break;
         }
 
-        QString winner = getWinner(player);
+        QString winner = getWinner(player, room);
         if (!winner.isEmpty()) {
             room->gameOver(winner);
             return true;
@@ -1748,9 +1748,8 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
 
 }
 
-QString GameRule::getWinner(ServerPlayer *victim) const
+QString GameRule::getWinner(ServerPlayer *victim, Room *room) const
 {
-    Room *room = victim->getRoom();
     QString winner;
 
     if (room->getMode() == "06_3v3") {
@@ -1855,7 +1854,6 @@ QString GameRule::getWinner(ServerPlayer *victim) const
             break;
         }
     }
-
     return winner;
 }
 

@@ -619,4 +619,76 @@ public:
     mobileXhPackage();
 };
 
+class CsPicaiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsPicaiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class CsYaozhuoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsYaozhuoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class CsXiaoluCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsXiaoluCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class CsXiaolu2Card : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsXiaolu2Card();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+class CsKuijiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsKuijiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class CsKuijiDisCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsKuijiDisCard();
+    void onUse(Room *, CardUseStruct &) const;
+};
+
+class CsNiquCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE CsNiquCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+
+
+
+
 #endif

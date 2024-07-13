@@ -349,7 +349,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
     death.damage = reason;
     death.hplost = hplost;
     QVariant data = QVariant::fromValue(death);
-    thread->trigger(BeforeGameOverJudge, this, victim, data);
+	if(thread->trigger(BeforeGameOverJudge, this, victim, data))
+		return;
 
     updateStateItem();
 
@@ -478,11 +479,10 @@ QList<int> Room::getNCards(int n, bool update_pile_number, bool isTop)
 QStringList Room::aliveRoles(ServerPlayer *except) const
 {
     QStringList roles;
-    foreach (ServerPlayer *player, m_alivePlayers) {
-        if (player != except)
-            roles << player->getRole();
+    foreach (ServerPlayer *p, m_players) {
+        if (p != except && (p->isAlive() || p->property("RestPlayer").toBool()))
+            roles << p->getRole();
     }
-
     return roles;
 }
 

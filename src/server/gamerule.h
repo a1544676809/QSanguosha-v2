@@ -33,7 +33,7 @@ private:
     void changeGeneralBossMode(ServerPlayer *player, Room *room) const;
     void acquireBossSkills(ServerPlayer *player, int level) const;
     void doBossModeDifficultySettings(ServerPlayer *lord) const;
-    QString getWinner(ServerPlayer *victim) const;
+    QString getWinner(ServerPlayer *victim, Room *room) const;
 };
 
 class HulaoPassMode : public GameRule
