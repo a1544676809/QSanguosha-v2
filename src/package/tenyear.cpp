@@ -7736,28 +7736,31 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != NULL;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EnterDying) {
 			DyingStruct dying = data.value<DyingStruct>();
-			room->sendCompulsoryTriggerLog(dying.who, "spdushi", true, true);
-			foreach (ServerPlayer *p, room->getOtherPlayers(dying.who)) {
-                room->addPlayerMark(p, "Global_PreventPeach");
-                p->setFlags("spdushi");
+			if(dying.who==player&&player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player, "spdushi", true, true);
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					room->addPlayerMark(p, "Global_PreventPeach");
+					p->addMark("spdushi");
+				}
 			}
         } else if (event == QuitDying) {
             DyingStruct dying = data.value<DyingStruct>();
 			foreach (ServerPlayer *p, room->getOtherPlayers(dying.who)) {
-                if(!p->hasFlag("spdushi")) continue;
-				room->addPlayerMark(p, "Global_PreventPeach");
-                p->setFlags("-spdushi");
+                if(p->getMark("spdushi")>0){
+					p->loseMark("spdushi");
+					room->addPlayerMark(p, "Global_PreventPeach");
+				}
 			}
         }else{
 			DeathStruct death = data.value<DeathStruct>();
-			if (death.who != player) return false;
+			if (death.who != player || !player->hasSkill(this)) return false;
 			room->broadcastSkillInvoke(objectName());
 			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@spdushi-invoke", false, true);
 			room->handleAcquireDetachSkills(target, "spdushi");

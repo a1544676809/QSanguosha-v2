@@ -1005,7 +1005,7 @@ public:
                 foreach (ServerPlayer *t, use.to) {
                     if (player->isDead()) return false;
                     if (t->isDead()) continue;
-                    if (t->getCardCount() > 0 && player->askForSkillInvoke(this, QVariant::fromValue(t))) {
+                    if (t->getCardCount() > 0 && player->askForSkillInvoke(this, t)) {
                         room->broadcastSkillInvoke(objectName());
 						int id = room->askForCardChosen(player, t, "he", objectName(), false, Card::MethodNone);
                         t->addToPile(objectName(), id, false);
@@ -1095,8 +1095,7 @@ void CsPicaiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 		pcj << judge.card->getSuitString();
 		dummy->addSubcard(judge.card->getEffectiveId());
 		if(judge.isGood()&&source->isAlive()&&source->askForSkillInvoke(getSkillName())){
-		}else
-			break;
+		}else break;
 	}
 	dummy->deleteLater();
 	if(dummy->subcardsLength()>0){
@@ -6628,8 +6627,8 @@ public:
             if (player->isLocked(c)) return false;
             room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
 
-			if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
-	
+			if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName(), -1, Card::MethodUse, false)) return false;
+
 			QList<ServerPlayer *> targets = room->getCardTargets(player,c);
 			if (targets.isEmpty()) return false;
 			room->useCard(CardUseStruct(c, player, targets.at(qrand() % targets.length())), false);
@@ -6638,7 +6637,7 @@ public:
             const Card *card = data.value<CardUseStruct>().card;
             if (!card || !card->isKindOf("BasicCard")) return false;
 
-            room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+            room->sendCompulsoryTriggerLog(player, this);
             room->addPlayerMark(player, "zhiyi-Clear");
 
             QStringList choices;
@@ -6676,7 +6675,7 @@ public:
             if (choice == "use") {
                 room->setPlayerProperty(player, "zhiyi_card_name", c->objectName());
 
-				if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName())) return false;
+				if (room->askForUseCard(player, "@@zhiyi!", "@zhiyi:" + c->objectName(), -1, Card::MethodUse, false)) return false;
 
 				QList<ServerPlayer *> targets = room->getCardTargets(player,c);
 				if(!targets.isEmpty())
@@ -12274,9 +12273,9 @@ public:
     {
     }
 
-    bool isSkillValid(const Player *player, const Skill *) const
+    bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("&qlfangzhu-SelfClear")<1;
+        return player->getMark("&qlfangzhu-SelfClear")<1||skill->isAttachedLordSkill();
     }
 };
 

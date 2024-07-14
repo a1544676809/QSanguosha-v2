@@ -3109,48 +3109,35 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
 {
     // update
     Photo *photo = name2photo.value(who, NULL);
-    if (photo)
-        photo->updateHp();
-    else
-        dashboard->update();
-
+    if (photo) photo->updateHp();
+    else dashboard->update();
     ClientPlayer *player = ClientInstance->getPlayer(who);
     QString hp = QString::number(player->getHp() + delta);
     QString maxhp = QString::number(player->getMaxHp());
-    if (delta < 0) {
+	QStringList tos;
+    if (delta <= 0) {
         if (losthp) {
             Sanguosha->playSystemAudioEffect("hplost");
-            QString from_general = ClientInstance->getPlayer(who)->objectName();
-            log_box->appendLog("#GetHp", from_general, QStringList(), QString(), hp, maxhp);
+            log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
             return;
         }
-
-        QString damage_effect;
-        QString from_general = ClientInstance->getPlayer(who)->objectName();
-        log_box->appendLog("#GetHp", from_general, QStringList(), QString(), hp, maxhp);
-        switch (delta) {
-        case -1: damage_effect = "injure1"; break;
-        case -2: damage_effect = "injure2"; break;
-        case -3:
-        default: damage_effect = "injure3"; break;
-        }
-
+        QString damage_effect = "injure3";
+		if(delta>=-1) damage_effect = "injure1";
+		else if(delta>=-2) damage_effect = "injure2";
         Sanguosha->playSystemAudioEffect(damage_effect);
-
+        log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
         if (photo) {
             setEmotion(who, "damage");
             photo->tremble();
         }
-
-        if (nature == DamageStruct::Fire)
-            doAnimation(S_ANIMATE_FIRE, QStringList() << who);
+        tos << who;
+		if (nature == DamageStruct::Fire)
+            doAnimation(S_ANIMATE_FIRE, tos);
         else if (nature == DamageStruct::Thunder)
-            doAnimation(S_ANIMATE_LIGHTNING, QStringList() << who);
+            doAnimation(S_ANIMATE_LIGHTNING, tos);
     } else {
-        QString from_general = player->objectName();
-
-        log_box->appendLog("#Recover", from_general, QStringList(), QString(), QString::number(delta));
-        log_box->appendLog("#GetHp", from_general, QStringList(), QString(), hp, maxhp);
+        log_box->appendLog("#Recover", player->objectName(), tos, QString(), QString::number(delta));
+        log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
     }
 }
 

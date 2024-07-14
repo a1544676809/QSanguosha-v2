@@ -976,12 +976,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         default: break;
         }  //这一段有啥用？
 */
-        JsonArray arg;
-        arg << damage.to->objectName() << -damage.damage << damage.nature;
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
+        damage.to->loseHujia(lose_hujia);
 
-        if (lose_hujia > 0)
-            damage.to->loseHujia(lose_hujia);
+        JsonArray arg;
+        arg << damage.to->objectName() << -damage.damage+lose_hujia << damage.nature;
+        room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
 
         if (damage.nature != DamageStruct::Normal && player->isChained()) {
             room->setPlayerChained(player);
@@ -1004,7 +1003,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setPlayerChained(player);*/
         if (damage.tips.contains("need_chain_damage")&&damage.nature!=DamageStruct::Normal) {
 			// iron chain effect
+			QList<ServerPlayer *> chains;
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->isChained()) chains << p;
+			}
+			foreach (ServerPlayer *p, chains) {
 				if (p->isAlive()&&p->isChained()) {
 					LogMessage log;
 					log.type = "#IronChainDamage";

@@ -942,7 +942,7 @@ void ServerPlayer::gainHujia(int n, int max_num)
 
 void ServerPlayer::loseHujia(int n)
 {
-    if (getHujia() == 0 || n <= 0) return;
+    if (n<1||getHujia()<1) return;
 
     QVariant data = n;
     RoomThread *thread = room->getThread();

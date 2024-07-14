@@ -6366,10 +6366,10 @@ public:
                         choices << card;
                         room->setPlayerProperty(p, "SkillDescriptionRecord_dunshi", choices);
                     }
-					choice = "|";
+					QStringList choices2;
 					foreach (QString src, choices)
-						choice.append(src+"|");
-					p->setSkillDescriptionSwap(objectName(),"%arg11",choice);
+						choices2 << src << "|";
+					p->setSkillDescriptionSwap(objectName(),"%arg11",choices2.join("+"));
 					p->setSkillDescriptionSwap(objectName(),"%arg1",QString::number(choices.length()));
                     room->changeTranslation(p, objectName(), 1);
                 }
@@ -9496,11 +9496,11 @@ public:
                 p->throwEquipArea(area);
 
                 records << name;
-				name = "|";
+				choices.clear();
 				foreach (QString src, records)
-					name.append(Sanguosha->translate(src)+"|");
+					choices << src << "|";
                 room->setPlayerProperty(p, "SkillDescriptionRecord_fuping", records.join("+"));
-				p->setSkillDescriptionSwap(objectName(),"%arg11",name);
+				p->setSkillDescriptionSwap(objectName(),"%arg11",choices.join("+"));
                 room->changeTranslation(p, objectName(), 1);
                 QVariant _data = "fuping_record";
                 room->getThread()->trigger(EventForDiy, room, p, _data);

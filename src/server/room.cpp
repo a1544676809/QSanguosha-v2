@@ -5644,7 +5644,7 @@ void Room::askForLuckCard()
             QList<ServerPlayer *> tmp_list;
             tmp_list << player;
 
-            notifyMoveCards(true, moves, false);
+            notifyMoveCards(true, moves, false, tmp_list);
 			foreach(int id, move.card_ids)
                 player->removeCard(Sanguosha->getCard(id), Player::PlaceHand);
 
@@ -5653,9 +5653,9 @@ void Room::askForLuckCard()
                 setCardMapping(id, NULL, Player::DrawPile);
             updateCardsOnGet(move);
 
-            notifyMoveCards(false, moves, false);
+            notifyMoveCards(false, moves, false, tmp_list);
 			foreach(int id, move.card_ids)
-                m_drawPile->prepend(id);
+                m_drawPile->append(id);
         }
         qShuffle(*m_drawPile);
         foreach (ServerPlayer *player, used) {
@@ -5672,14 +5672,14 @@ void Room::askForLuckCard()
             QList<ServerPlayer *> tmp_list;
             tmp_list << player;
 
-            notifyMoveCards(true, moves, false);
+            notifyMoveCards(true, moves, false, tmp_list);
 
             updateCardsOnLose(move);
 			foreach(int id, move.card_ids)
                 setCardMapping(id, player, Player::PlaceHand);
             updateCardsOnGet(move);
 
-            notifyMoveCards(false, moves, false);
+            notifyMoveCards(false, moves, false, tmp_list);
 			foreach(int id, move.card_ids)
                 player->addCard(Sanguosha->getCard(id), Player::PlaceHand);
         }

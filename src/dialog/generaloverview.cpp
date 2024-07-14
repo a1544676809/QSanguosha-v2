@@ -332,72 +332,71 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
             gender = tr("Sexless");
         else
             gender = tr("NoGender");
-        int start_hp = general->getStartHp();
         int maxhp = general->getMaxHp();
-        if (start_hp > maxhp) start_hp = maxhp;
-        if (start_hp != maxhp) max_hp = QString::number(start_hp)+"/"+QString::number(maxhp);
+        int start_hp = qMin(general->getStartHp(),maxhp);
+        if (start_hp != maxhp) max_hp = QString("%1/%2").arg(start_hp).arg(maxhp);
         else max_hp = QString::number(maxhp);
         package = Sanguosha->translate(general->getPackage());
 
         QString nickname = Sanguosha->translate("#" + general_name);
         if (nickname.startsWith("#") && general_name.contains("_"))
             nickname = Sanguosha->translate("#" + general_name.split("_").last());
-        QTableWidgetItem *nickname_item;
+        QTableWidgetItem *g_item;
         if (nickname.startsWith("#"))
-			nickname_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
+			g_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
         else
-			nickname_item = new QTableWidgetItem(nickname);
-        nickname_item->setData(Qt::UserRole, general_name);
-        nickname_item->setTextAlignment(Qt::AlignCenter);
+			g_item = new QTableWidgetItem(nickname);
+        g_item->setData(Qt::UserRole, general_name);
+        g_item->setTextAlignment(Qt::AlignCenter);
 
         if (Sanguosha->isGeneralHidden(general_name)) {
-            nickname_item->setBackgroundColor(Qt::gray);
-            nickname_item->setToolTip(tr("This general is hidden"));
+            g_item->setBackgroundColor(Qt::gray);
+            g_item->setToolTip(tr("This general is hidden"));
         }
+        ui->tableWidget->setItem(i, 0, g_item);
 
-        QTableWidgetItem *name_item = new QTableWidgetItem(name);
-        name_item->setTextAlignment(Qt::AlignCenter);
-        name_item->setData(Qt::UserRole, general_name);
+        g_item = new QTableWidgetItem(name);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        g_item->setData(Qt::UserRole, general_name);
         if (general->isLord()) {
-            name_item->setIcon(lord_icon);
-            name_item->setTextAlignment(Qt::AlignCenter);
+            g_item->setIcon(lord_icon);
+            g_item->setTextAlignment(Qt::AlignCenter);
         }
 
         if (Sanguosha->isGeneralHidden(general_name)) {
-            name_item->setBackgroundColor(Qt::gray);
-            name_item->setToolTip(tr("This general is hidden"));
+            g_item->setBackgroundColor(Qt::gray);
+            g_item->setToolTip(tr("This general is hidden"));
         }
+        ui->tableWidget->setItem(i, 1, g_item);
 
-        QTableWidgetItem *kingdom_item = new QTableWidgetItem(kingdom);
-        kingdom_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(kingdom);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 2, g_item);
 
-        QTableWidgetItem *gender_item = new QTableWidgetItem(gender);
-        gender_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(gender);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 3, g_item);
 
-        QTableWidgetItem *max_hp_item = new QTableWidgetItem(max_hp);
-        max_hp_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(max_hp);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 4, g_item);
 
-        QTableWidgetItem *package_item = new QTableWidgetItem(package);
-        package_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(package);
+        g_item->setTextAlignment(Qt::AlignCenter);
         if (LuaPackages.contains(general->getPackage())) {
-            package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-            package_item->setToolTip(tr("This is an Lua extension"));
+            g_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
+            g_item->setToolTip(tr("This is an Lua extension"));
         }
-        ui->tableWidget->setItem(i, 0, nickname_item);
-        ui->tableWidget->setItem(i, 1, name_item);
-        ui->tableWidget->setItem(i, 2, kingdom_item);
-        ui->tableWidget->setItem(i, 3, gender_item);
-        ui->tableWidget->setItem(i, 4, max_hp_item);
-        ui->tableWidget->setItem(i, 5, package_item);
+        ui->tableWidget->setItem(i, 5, g_item);
 		/*package = general->getSubPackage();
 		if(!package.isEmpty()){
-			package_item = new QTableWidgetItem(Sanguosha->translate(package));
-			package_item->setTextAlignment(Qt::AlignCenter);
+			g_item = new QTableWidgetItem(Sanguosha->translate(package));
+			g_item->setTextAlignment(Qt::AlignCenter);
 			if (LuaPackages.contains(general->getPackage())) {
-				package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-				package_item->setToolTip(tr("This is an Lua extension"));
+				g_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
+				g_item->setToolTip(tr("This is an Lua extension"));
 			}
-			ui->tableWidget->setItem(i, 6, package_item);
+			ui->tableWidget->setItem(i, 6, g_item);
 		}*/
     }
 
