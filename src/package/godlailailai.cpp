@@ -2070,13 +2070,13 @@ void GodFlower::onEffect(CardEffectStruct &effect) const{
 	QList<ServerPlayer *> targets;
     Room *room = effect.to->getRoom();
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
-		if (effect.to->canSlash(p, NULL, false))
+		if (effect.to->canSlash(p, false))
 			targets << p;
     }
 	if (!room->askForUseSlashTo(effect.to, targets, "@god_flower:"+effect.from->objectName(),true,false,false,effect.from,this)
-		&& effect.to->getCardCount()>0) {
+		&& effect.to->getCardCount()>0 && effect.from->isAlive()) {
 		const Card *card = room->askForExchange(effect.to, objectName(), 2, 2, true, "@god_flower0:"+effect.from->objectName());
-		room->giveCard(effect.to, effect.from, card, objectName());
+		if(card) room->giveCard(effect.to, effect.from, card, objectName());
 	}
 }
 

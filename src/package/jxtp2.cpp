@@ -1700,15 +1700,21 @@ void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
     room->doSuperLightbox(source, "tenyearfencheng");
     room->setTag("TenyearFenchengDiscard", 0);
 
-    ServerPlayer *t = targets.first();
-    QList<ServerPlayer *> players = room->getOtherPlayers(t);
-    players.prepend(t);
+    QList<ServerPlayer *> tos,players = room->getAlivePlayers();
+	foreach (ServerPlayer *p, players) {
+		if(p==targets.first()||tos.contains(targets.first()))
+			tos << p;
+	}
+	foreach (ServerPlayer *p, players) {
+		if(!tos.contains(p))
+			tos << p;
+	}
     source->setFlags("TenyearFenchengUsing");
 
     try {
-        foreach (ServerPlayer *player, players) {
-            if (player->isAlive() && player != source) {
-                room->cardEffect(this, source, player);
+        foreach (ServerPlayer *p, tos) {
+            if (p->isAlive() && p != source) {
+                room->cardEffect(this, source, p);
                 room->getThread()->delay();
             }
         }
@@ -1726,18 +1732,15 @@ void TenyearFenchengCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.to->getRoom();
 
     int length = room->getTag("TenyearFenchengDiscard").toInt() + 1;
-    if (!effect.to->canDiscard(effect.to, "he") || effect.to->getCardCount(true) < length) {
-        room->setTag("TenyearFenchengDiscard", 0);
-        room->damage(DamageStruct("tenyearfencheng", effect.from, effect.to, 2, DamageStruct::Fire));
-    } else {
+	if(effect.to->getCardCount(true)>=length&&effect.to->canDiscard(effect.to, "he")){
         const Card *c = room->askForDiscard(effect.to, "tenyearfencheng", 1000, length, true, true, "@fencheng:::" + QString::number(length));
-        if (c)
+        if (c){
             room->setTag("TenyearFenchengDiscard", c->subcardsLength());
-        else {
-            room->setTag("TenyearFenchengDiscard", 0);
-            room->damage(DamageStruct("tenyearfencheng", effect.from, effect.to, 2, DamageStruct::Fire));
-        }
-    }
+			return;
+		}
+	}
+	room->setTag("TenyearFenchengDiscard", 0);
+	room->damage(DamageStruct("tenyearfencheng", effect.from, effect.to, 2, DamageStruct::Fire));
 }
 
 class TenyearFencheng : public ZeroCardViewAsSkill

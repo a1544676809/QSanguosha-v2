@@ -1878,7 +1878,6 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
 		QVariant data = QVariant::fromValue(maxhp);
 		thread->trigger(MaxHpChanged, this, player, data);
     }else if (strcmp(property_name, "chained") == 0) {
-        //if (!getThread()->trigger(ChainStateChange, this, player))  已经横置或重置了，这个时机给了也没用
         thread->trigger(ChainStateChanged, this, player);
     }else if (strcmp(property_name, "kingdom") == 0) {
         QVariant data = value;
@@ -2514,7 +2513,7 @@ void Room::prepareForStart()
             scenario->assign(generals, roles);
             for (int i = 0; i < m_players.length(); i++) {
                 ServerPlayer *player = m_players[i];
-                if (generals.size() > i && !generals[i].isNull()) {
+                if (generals.length() > i && !generals[i].isEmpty()) {
                     player->setGeneralName(generals[i]);
                     broadcastProperty(player, "general");
                 }
@@ -5105,7 +5104,22 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
 
 void Room::updateCardsOnGet(const CardsMoveStruct &move)
 {
-    if (move.to_place == Player::PlaceDelayedTrick) {
+    if(move.from_place==Player::PlaceTable){
+		QVariantList ren = getTag("ren_pile").toList();
+		foreach(int id, move.card_ids) {
+			if(ren.contains(QVariant(id)))
+				ren.removeAll(QVariant(id));
+		}
+		setTag("ren_pile",ren);
+	}else if(move.to_pile_name=="ren_pile"){
+		QVariantList ren = getTag("ren_pile").toList();
+		foreach(int id, move.card_ids) {
+			if(!ren.contains(QVariant(id)))
+				ren.append(QVariant(id));
+		}
+		setTag("ren_pile",ren);
+	}
+	if (move.to_place == Player::PlaceDelayedTrick) {
         foreach(int cardId, move.card_ids) {
             WrappedCard *card = Sanguosha->getWrappedCard(cardId);
             const Card *engine_card = Sanguosha->getEngineCard(cardId);

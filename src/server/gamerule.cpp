@@ -1196,6 +1196,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         room->moveCardTo(judge->card, judge->who, Player::PlaceJudge,
             CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, QString()), true);
         judge->updateResult();
+		data.setValue(judge);
         break;
     }
     case FinishRetrial: {

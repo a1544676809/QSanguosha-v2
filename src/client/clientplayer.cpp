@@ -171,18 +171,15 @@ void ClientPlayer::changePile(const QString &name, bool add, QList<int> card_ids
 
 QString ClientPlayer::getDeathPixmapPath() const
 {
-    QString basename;
+    QString basename = getRole();
     if (ServerInfo.GameMode == "06_3v3" || ServerInfo.GameMode == "06_XMode") {
-        if (getRole() == "lord" || getRole() == "renegade")
+        if (basename == "lord" || basename == "renegade")
             basename = "marshal";
         else
             basename = "guard";
-    } else if (ServerInfo.EnableHegemony)
-        basename.clear();
-    else
-        basename = getRole();
+    }
 
-    if (basename.isEmpty())
+    if (ServerInfo.EnableHegemony||property("RestPlayer").toBool())
         basename = "unknown";
 
     return QString("image/system/death/%1.png").arg(basename);

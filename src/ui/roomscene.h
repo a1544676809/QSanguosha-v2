@@ -11,7 +11,7 @@
 //#include "chatwidget.h"
 #include "skin-bank.h"
 //#include "sprite.h"
-//#include "qsanbutton.h"
+#include "timed-progressbar.h"
 
 class Window;
 class Button;
@@ -289,6 +289,8 @@ private:
 
     QList<const Player *> selected_targets;
 
+    QList<int> RenPile;
+
     GuanxingBox *guanxing_box;
 
     QList<CardItem *> gongxin_items;
@@ -313,7 +315,11 @@ private:
 
     QMenu *m_add_robot_menu;
 
+    TimerLabel *m_timerLabel;
+
     QMap<QString, BubbleChatBox *> bubbleChatBoxes;
+    //QMap<QString, QGraphicsProxyWidget *> _m_privatePiles;
+    QGraphicsProxyWidget *ren_widget;
 
     // for 3v3 & 1v1 mode
     QSanSelectableItem *selector_box;

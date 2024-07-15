@@ -2716,7 +2716,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getPile("incantation").length() > 0;
+        return target && target->getPile("incantation").length() > 0;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2731,14 +2731,13 @@ public:
             log.type = "$ZhoufuJudge";
             log.from = player;
             log.arg = objectName();
-            log.card_str = QString::number(judge->card->getEffectiveId());
+            log.card_str = QString::number(card_id);
             room->sendLog(log);
 
             room->moveCardTo(judge->card, NULL, judge->who, Player::PlaceJudge,
-                CardMoveReason(CardMoveReason::S_REASON_JUDGE,
-                judge->who->objectName(),
-                QString(), QString(), judge->reason), true);
+                CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), "zhoufu", judge->reason), true);
             judge->updateResult();
+			data.setValue(judge);
             room->setTag("SkipGameRule", (int)triggerEvent);
         } else {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -2764,7 +2763,7 @@ public:
 
     int getPriority(TriggerEvent) const
     {
-        return -1;
+        return -2;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2777,10 +2776,9 @@ public:
         JudgeStruct *judge = data.value<JudgeStruct *>();
         int id = judge->card->getEffectiveId();
         ServerPlayer *zhangbao = player->tag["ZhoufuSource" + QString::number(id)].value<ServerPlayer *>();
-        if (zhangbao && TriggerSkill::triggerable(zhangbao)
-            && zhangbao->askForSkillInvoke(this, data)) {
+        if (zhangbao&&TriggerSkill::triggerable(zhangbao)&&zhangbao->askForSkillInvoke(this,data)) {
             room->broadcastSkillInvoke(objectName());
-            zhangbao->drawCards(2, "yingbing");
+            zhangbao->drawCards(2, objectName());
         }
         return false;
     }

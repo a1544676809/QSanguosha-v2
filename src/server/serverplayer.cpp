@@ -1335,6 +1335,50 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
     room->moveCardsAtomic(move, open);
 }
 
+void ServerPlayer::addToRenPile(const Card *card, const QString &skill_name)
+{
+    QList<int> card_ids;
+    if (card->isVirtualCard())
+        card_ids = card->getSubcards();
+    else card_ids << card->getId();
+    return addToRenPile(card_ids, skill_name);
+}
+
+void ServerPlayer::addToRenPile(int card_id, const QString &skill_name)
+{
+    QList<int> card_ids;
+    card_ids << card_id;
+    return addToRenPile(card_ids, skill_name);
+}
+
+void ServerPlayer::addToRenPile(QList<int> card_ids, const QString &skill_name)
+{
+    if(card_ids.isEmpty()) return;
+
+    QVariantList ren = room->getTag("ren_pile").toList();
+	CardsMoveStruct move1;
+    move1.to = NULL;
+    move1.to_place = Player::DiscardPile;
+    move1.reason = CardMoveReason(CardMoveReason::S_REASON_RULEDISCARD, objectName(),skill_name,"removeRenPile");
+	move1.from_pile_name = "ren_pile";
+    foreach (int id, card_ids) {
+		if(ren.length()>=6)
+			move1.card_ids << ren.takeFirst().toInt();
+		ren << id;
+	}
+	//room->setTag("ren_pile",ren);
+	CardsMoveStruct move2;
+    move2.card_ids = card_ids;
+    move2.to = NULL;
+    move2.to_place = Player::PlaceTable;
+    move2.reason = CardMoveReason(CardMoveReason::S_REASON_RECYCLE, objectName(),skill_name,"addRenPile");
+	move2.to_pile_name = "ren_pile";
+	QList<CardsMoveStruct> moves;
+	moves << move1;
+	moves << move2;
+    room->moveCardsAtomic(moves, true);
+}
+
 void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, const QString &pile_name, int upperlimit, bool include_equip)
 {
     QList<int> pile = getPile(pile_name);

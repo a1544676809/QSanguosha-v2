@@ -127,6 +127,9 @@ public:
     void addToPile(const QString &pile_name, int card_id, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players, CardMoveReason reason);
+    void addToRenPile(const Card *card, const QString &skill_name = QString());
+    void addToRenPile(int card_id, const QString &skill_name = QString());
+    void addToRenPile(QList<int> card_ids, const QString &skill_name = QString());
     void exchangeFreelyFromPrivatePile(const QString &skill_name, const QString &pile_name, int upperlimit = 1000, bool include_equip = false);
     void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
     void throwEquipArea(int i);

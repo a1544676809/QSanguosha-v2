@@ -94,13 +94,11 @@ public:
         if (!c || c->isKindOf("SkillCard")) return false;
 
         QString name = c->objectName();
-        if (c->isKindOf("Slash"))
-            name = "slash";
+        if (c->isKindOf("Slash")) name = "slash";
         if (player->getMark("qingshiUsed_" + name + "-Clear") > 0) return false;
 
-        QList<const Card *> handcards = player->getHandcards();
         bool same = false;
-        foreach (const Card *card, handcards) {
+        foreach (const Card *card, player->getHandcards()) {
             if (card->sameNameWith(c)) {
                 same = true;
                 break;
@@ -165,7 +163,7 @@ public:
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card || !damage.to || !damage.card->hasFlag("QingshiDamage_" + damage.to->objectName())) return false;
+        if (!damage.card || !damage.card->hasFlag("QingshiDamage_" + damage.to->objectName())) return false;
         damage.damage++;
         data = QVariant::fromValue(damage);
         return false;
@@ -263,23 +261,21 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QList<int> zhizhes = ListV2I(player->tag["ZhizheIds"].toList());
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to_place != Player::DiscardPile) return false;
-        if (move.reason.m_reason != CardMoveReason::S_REASON_USE && move.reason.m_reason != CardMoveReason::S_REASON_LETUSE &&
-                move.reason.m_reason != CardMoveReason::S_REASON_RESPONSE) return false;
+        if (move.reason.m_reason != CardMoveReason::S_REASON_USE && move.reason.m_reason != CardMoveReason::S_REASON_LETUSE
+			&& move.reason.m_reason != CardMoveReason::S_REASON_RESPONSE) return false;
         if (move.from != player && move.reason.m_playerId != player->objectName()) return false;
+        QList<int> zhizhes = ListV2I(player->tag["ZhizheIds"].toList());
 
         foreach (int id, move.card_ids) {
-            if (player->isDead()) break;
-            if (!zhizhes.contains(id) || Sanguosha->getEngineCard(id)->getSubtype() != "zhizhe_card") continue;
+            if (!zhizhes.contains(id)) continue;
             const Card *c = Sanguosha->getCard(id);
             if (!room->CardInPlace(c, Player::DiscardPile)) continue;
             room->sendCompulsoryTriggerLog(player, this);
             player->obtainCard(c);
-
             room->setPlayerMark(player, "zhizheLimit_" + QString::number(id) + "_-Clear", 1);
-            //room->setPlayerCardLimitation(player, "use,response", QString::number(id), true); 别人的回合使用或打出这张牌，要到自己回合结束才清除limit
+            if (player->isDead()) break;
         }
         return false;
     }
@@ -352,8 +348,6 @@ public:
         if (room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return false;
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
         if (info.isEmpty() || info.split("+").length() != 3) return false;
-        ServerPlayer *p = room->getCardOwner(id);
-        if (!p) return false;
         return true;
     }
 
@@ -361,42 +355,15 @@ public:
     {
         Room *room = Sanguosha->currentRoom();
         int id = originalCard->getEffectiveId();
-        if (room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return originalCard;
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
-        if (info.isEmpty() || info.split("+").length() != 3) return originalCard;
-        ServerPlayer *p = room->getCardOwner(id);
-        if (!p) return originalCard;
-
         QStringList infos = info.split("+");
         QString name = infos.first();
-
-        const Horse *horse = Sanguosha->findChild<const Horse *>(name);
-        if (horse) {
-            if (horse->isKindOf("OffensiveHorse")) {
-                OffensiveHorse *c = new OffensiveHorse(getSuit(infos.at(1)), infos.last().toInt());
-                c->setSkillName("zhizhe");
-                c->setObjectName(name);
-                WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-                card->takeOver(c);
-                return card;
-            } else if (horse->isKindOf("DefensiveHorse")) {
-                DefensiveHorse *c = new DefensiveHorse(getSuit(infos.at(1)), infos.last().toInt());
-                c->setSkillName("zhizhe");
-                c->setObjectName(name);
-                WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-                card->takeOver(c);
-                return card;
-            }
-        } else {
-            Card *c = Sanguosha->cloneCard(name, getSuit(infos.at(1)), infos.last().toInt());
-            if (!c) return originalCard;
-            c->setSkillName("zhizhe");
-            WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-            card->takeOver(c);
-            return card;
-        }
-
-        return originalCard;
+		Card *c = Sanguosha->cloneCard(name, getSuit(infos.at(1)), infos.last().toInt());
+		if (!c) return originalCard;
+		c->setSkillName("zhizhe");
+		WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+		card->takeOver(c);
+		return card;
     }
 
     Card::Suit getSuit(const QString &str) const

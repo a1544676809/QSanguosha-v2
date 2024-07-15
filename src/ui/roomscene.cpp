@@ -270,6 +270,38 @@ RoomScene::RoomScene(QMainWindow *main_window)
     log_box_widget->setParent(this);
     connect(ClientInstance, SIGNAL(log_received(QStringList)), log_box, SLOT(appendLog(QStringList)));
 
+	m_timerLabel = new TimerLabel(this);
+    m_timerLabel->setPos(QPointF(width()*1.27, -1));
+    m_timerLabel->resize(60, 30);
+	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
+
+
+	QPushButton *button = new QPushButton;
+	button->setObjectName("ren_widget");
+	button->setProperty("private_pile", "true");
+	ren_widget = new QGraphicsProxyWidget(dashboard);
+	ren_widget->setObjectName("ren_widget");
+	ren_widget->setWidget(button);
+	button->setText("仁(%1)");
+    ren_widget->setPos(QPointF(width()*0.1, -height()*0.2));
+    ren_widget->resize(70, 30);
+    ren_widget->setParent(this);
+    ren_widget->setZValue(10);
+    ren_widget->setVisible(false);
+	button->setToolTip("这里是显示具体卡牌的");
+	/*QMenu* menu = new QMenu(button);
+	menu->setProperty("private_pile", "true");
+	QList<const Card *> cards;
+    for (int i = 0; i < 6; i++) {
+		const Card *card = Sanguosha->getCard(i);
+		if (card != NULL) cards << card;
+	}
+
+	foreach(const Card *card, cards)
+		menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
+	button->setMenu(menu);*/
+
+
     /*prompt_box = new Window(NULL, QSize(480, 200));
     prompt_box->setOpacity(0);
     prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
@@ -291,7 +323,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     prompt_box_widget = new QGraphicsTextItem(prompt_box);
     prompt_box_widget->setParent(prompt_box);
-    prompt_box_widget->setPos(40, 45);
+    prompt_box_widget->setPos(16, 15);
     prompt_box_widget->setDefaultTextColor(Qt::white);
 
     QTextDocument *prompt_doc = ClientInstance->getPromptDoc();
@@ -670,11 +702,13 @@ void RoomScene::handleGameEvent(const QVariant &args)
         bool paused = arg[1].toBool();
         if (pausing_item->isVisible() != paused) {
             if (paused) {
+				m_timerLabel->pause();
                 QBrush pausing_brush(QColor(qrand() % 256, qrand() % 256, qrand() % 256));
                 pausing_item->setBrush(pausing_brush);
                 bringToFront(pausing_item);
                 bringToFront(pausing_text);
-            }
+            }else
+				m_timerLabel->resume();
             pausing_item->setVisible(paused);
             if (ServerInfo.GameMode == "04_boss")
                 pausing_text->setText(tr("Boss Mode Level %1").arg(ClientInstance->m_bossLevel + 1));
@@ -1299,7 +1333,6 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
         updateSelectedTargets();
     }
 }
-
 
 void RoomScene::enableTargets(const Card *card)
 {
@@ -2095,22 +2128,67 @@ GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, P
 
 bool RoomScene::_shouldIgnoreDisplayMove(CardsMoveStruct &movement)
 {
-    Player::Place from = movement.from_place, to = movement.to_place;
-    QString from_pile = movement.from_pile_name, to_pile = movement.to_pile_name;
-    if ((from == Player::PlaceSpecial && !from_pile.isEmpty() && from_pile.startsWith('#'))
-        || (to == Player::PlaceSpecial && !to_pile.isEmpty() && to_pile.startsWith('#')))
+    if ((movement.from_place == Player::PlaceSpecial && movement.from_pile_name.startsWith('#'))
+        || (movement.to_place == Player::PlaceSpecial && movement.to_pile_name.startsWith('#')))
         return true;
     else {
         static QList<Player::Place> ignore_place;
         if (ignore_place.isEmpty())
             ignore_place << Player::DiscardPile << Player::PlaceTable << Player::PlaceJudge;
         return movement.reason.m_skillName != "manjuan"
-            && ignore_place.contains(from) && ignore_place.contains(to);
+            && ignore_place.contains(movement.from_place)
+			&& ignore_place.contains(movement.to_place);
     }
 }
 
 bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 {
+    if (!isLost && move.to_place == Player::PlaceTable && move.to_pile_name == "ren_pile") {
+		QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
+        log_box->appendLog("$addRenPile", move.reason.m_playerId, QStringList(), join, length, "ren_pile");
+		RenPile << move.card_ids;
+		QStringList Rens;
+		foreach(int id, RenPile){
+			const Card*c = Sanguosha->getEngineCard(id);
+			if(c) Rens << c->getLogName();
+		}
+		if(Rens.isEmpty())
+			ren_widget->setVisible(false);
+		else{
+			QPushButton *button = (QPushButton *)ren_widget->widget();
+			button->setToolTip(Rens.join("<br/>"));
+			ren_widget->setWidget(button);
+			button->setText(QString("仁(%1)").arg(Rens.length()));
+			ren_widget->setVisible(true);
+		}
+    }
+    if (!isLost && move.from_place == Player::PlaceTable) {
+        QList<int> ids;
+		foreach(int id, move.card_ids){
+			if(RenPile.contains(id)){
+				RenPile.removeAll(id);
+				ids << id;
+			}
+		}
+		if(ids.length()>0){
+			QString join = ListI2S(ids).join("+");
+			log_box->appendLog("$removeRenPile", QString(), QStringList(), join, QString::number(ids.length()), "ren_pile");
+			QStringList Rens;
+			foreach(int id, RenPile){
+				const Card*c = Sanguosha->getEngineCard(id);
+				if(c) Rens << c->getLogName();
+			}
+			if(Rens.isEmpty())
+				ren_widget->setVisible(false);
+			else{
+				QPushButton *button = (QPushButton *)ren_widget->widget();
+				button->setToolTip(Rens.join("<br/>"));
+				ren_widget->setWidget(button);
+				button->setText(QString("仁(%1)").arg(Rens.length()));
+				ren_widget->setVisible(true);
+			}
+		}
+    }
     _MoveCardsClassifier cls(move);
     // delayed trick processed;
     /*if (move.from_place == Player::PlaceDelayedTrick && move.to_place == Player::PlaceTable) {
@@ -2338,20 +2416,64 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
     if (move.from && move.to_place == Player::PlaceDelayedTrick) {
         // both src and dest are player
         QString type = "$PasteCard";
-		if (move.from_place == Player::PlaceDelayedTrick && move.from != move.to){
+		if (move.from != move.to && move.reason.m_reason == CardMoveReason::S_REASON_TRANSFER)
 			type = "$LightningMove";
-			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				type = "#LightningMove";
-		}
+		if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+			type = "#LightningMove";
         if (!type.isEmpty())
 			log_box->appendLog(type, move.from_player_name, tos, join, length);
     }
     if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
-        foreach(int card_id, move.card_ids)
-            log_box->appendLog("#Install", move.to_player_name, tos, QString::number(card_id));
+        foreach(int id, move.card_ids)
+            log_box->appendLog("#Install", move.to_player_name, tos, QString::number(id));
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, join);
+    /*if (move.to_place == Player::PlaceTable && move.to_pile_name == "ren_pile") {
+        log_box->appendLog("$addRenPile", move.reason.m_playerId, tos, join, length, "RenPile");
+		RenPile << move.card_ids;
+		QStringList Rens;
+		foreach(int id, RenPile){
+			const Card*c = Sanguosha->getEngineCard(id);
+			if(c) Rens << c->getLogName();
+		}
+		if(Rens.isEmpty())
+			ren_widget->setVisible(false);
+		else{
+			QPushButton *button = (QPushButton *)ren_widget->widget();
+			button->setToolTip(Rens.join("、"));
+			ren_widget->setWidget(button);
+			button->setText(QString("仁(%1)").arg(Rens.length()));
+			ren_widget->setVisible(true);
+		}
+    }
+    if (move.from_place == Player::PlaceTable) {
+        QList<int> ids;
+		foreach(int id, move.card_ids){
+			if(RenPile.contains(id)){
+				RenPile.removeAll(id);
+				ids << id;
+			}
+		}
+		if(ids.length()>0){
+			join = ListI2S(ids).join("+");
+			log_box->appendLog("$removeRenPile", QString(), tos, join, QString::number(ids.length()), "RenPile");
+			QStringList Rens;
+			foreach(int id, RenPile){
+				const Card*c = Sanguosha->getEngineCard(id);
+				if(c) Rens << c->getLogName();
+			}
+			if(Rens.isEmpty())
+				ren_widget->setVisible(false);
+			else{
+				QPushButton *button = (QPushButton *)ren_widget->widget();
+				button->setToolTip(Rens.join("、"));
+				ren_widget->setWidget(button);
+				button->setText(QString("仁(%1)").arg(Rens.length()));
+				ren_widget->setVisible(true);
+			}
+		}
+    }*/
 }
 
 void RoomScene::addSkillButton(const Skill *skill)
@@ -4055,6 +4177,10 @@ void RoomScene::onGameStart()
         }
     }
 
+    if (!ClientInstance->isReplayState()) {
+        m_timerLabel->start();
+    }
+
     if (control_panel)
         control_panel->hide();
 
@@ -4112,6 +4238,7 @@ void RoomScene::freeze()
         photo->stopHuaShen();
         photo->setEnabled(false);
     }
+    m_timerLabel->stop();
     item2player.clear();
     chat_edit->setEnabled(false);
 #ifdef AUDIO_SUPPORT
