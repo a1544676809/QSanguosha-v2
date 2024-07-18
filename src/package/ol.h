@@ -802,6 +802,13 @@ public:
     OLMouPackage();
 };
 
+class GodPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    GodPackage();
+};
 
 
 

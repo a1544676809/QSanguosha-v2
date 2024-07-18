@@ -41,7 +41,6 @@ public:
     bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
     void onEffect(CardEffectStruct &effect) const;
 };
 

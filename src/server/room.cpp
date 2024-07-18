@@ -4082,8 +4082,10 @@ void Room::recover(ServerPlayer *player, const RecoverStruct &recover, bool set_
     RecoverStruct recover_struct = data.value<RecoverStruct>();
     recover_struct.recover = qMin(player->getMaxHp() - player->getHp(), recover_struct.recover);
 
-    JsonArray arg;
-    arg << player->objectName() << recover_struct.recover << 0;
+	setEmotion(player, "recover_hp");
+
+	JsonArray arg;
+    arg << player->objectName() << recover_struct.recover << (recover.card&&recover.card->isKindOf("Peach")?0:1);
     doBroadcastNotify(S_COMMAND_CHANGE_HP, arg);
 
     setTag("HpChangedData", data);
@@ -4234,8 +4236,8 @@ void Room::damage(const DamageStruct &damage)
             }
 
             thread->trigger(DamageDone, this, damage_struct.to, data);
+            damage_struct = data.value<DamageStruct>();
 
-			//data.setValue(damage_struct);
             if (damage_struct.from && !damage_struct.from->hasFlag("Global_DebutFlag"))
                 thread->trigger(Damage, this, damage_struct.from, data);
 
@@ -4243,10 +4245,9 @@ void Room::damage(const DamageStruct &damage)
                 thread->trigger(Damaged, this, damage_struct.to, data);
         } while (false);
 
-        if (prevented) {
-            damage_struct.prevented = true;
-            data.setValue(damage_struct);
-        }
+        damage_struct.prevented = prevented;
+		data.setValue(damage_struct);
+
         thread->trigger(DamageComplete, this, damage_struct.to, data);
 
         if (!prevented) {

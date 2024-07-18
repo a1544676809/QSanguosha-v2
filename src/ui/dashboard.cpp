@@ -268,10 +268,10 @@ void Dashboard::killPlayer()
 {
     trusting_item->hide();
     trusting_text->hide();
-	if(!m_player->property("RestPlayer").toBool()){
-		_m_roleComboBox->fix(m_player->getRole());
+	if(m_player->property("RestPlayer").toBool())
 		_m_roleComboBox->setEnabled(false);
-	}
+	_m_roleComboBox->fix(m_player->getRole());
+	_m_roleComboBox->setEnabled(false);
     _updateDeathIcon();
     _m_saveMeIcon->hide();
     if (_m_votesItem) _m_votesItem->hide();

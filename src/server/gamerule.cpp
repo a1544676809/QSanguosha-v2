@@ -963,25 +963,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         room->sendLog(log);
 
-        int new_hp = damage.to->getHp() - damage.damage;
-        int lose_hujia = damage.ignore_hujia ? 0 : qMin(damage.to->getHujia(), damage.damage);
-        new_hp += lose_hujia;
-/*
-        QString change_str = QString("%1:%2").arg(damage.to->objectName()).arg(-damage.damage);
-        switch (damage.nature) {
-        case DamageStruct::Fire: change_str.append("F"); break;
-        case DamageStruct::Thunder: change_str.append("T"); break;
-        case DamageStruct::Ice: change_str.append("I"); break;
-        case DamageStruct::Poison: change_str.append("P"); break;
-        default: break;
-        }  //这一段有啥用？
-*/
-        damage.to->loseHujia(lose_hujia);
-
-        JsonArray arg;
-        arg << damage.to->objectName() << -damage.damage+lose_hujia << damage.nature;
-        room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
-
         if (damage.nature != DamageStruct::Normal && player->isChained()) {
             room->setPlayerChained(player);
             if (!damage.chain) {
@@ -989,6 +970,16 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 data.setValue(damage);
             }
         }
+
+        int lose_hujia = damage.ignore_hujia ? 0 : qMin(damage.to->getHujia(), damage.damage);
+        int new_hp = damage.to->getHp() + lose_hujia - damage.damage;
+
+        damage.to->loseHujia(lose_hujia);
+		room->setPlayerMark(damage.to, "lose_hujia", lose_hujia);
+
+        JsonArray arg;
+        arg << damage.to->objectName() << -damage.damage << damage.nature;
+        room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
 
         if (new_hp != damage.to->getHp()){
             room->setTag("HpChangedData", data);
@@ -999,9 +990,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case DamageComplete: {
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.prevented) break;
-        /*if (damage.nature != DamageStruct::Normal && player->isChained())
-            room->setPlayerChained(player);*/
-        if (damage.tips.contains("need_chain_damage")&&damage.nature!=DamageStruct::Normal) {
+        if (damage.tips.contains("need_chain_damage")) {
 			// iron chain effect
 			QList<ServerPlayer *> chains;
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
@@ -1021,6 +1010,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					chain_damage.chain = true;
 					chain_damage.transfer = false;
 					chain_damage.transfer_reason = QString();
+					chain_damage.tips.removeAll("need_chain_damage");
 					room->damage(chain_damage);
 				}
 			}

@@ -6369,7 +6369,7 @@ public:
 					QStringList choices2;
 					foreach (QString src, choices)
 						choices2 << src << "|";
-					p->setSkillDescriptionSwap(objectName(),"%arg11",choices2.join("+"));
+					p->setSkillDescriptionSwap(objectName(),"%arg22",choices2.join("+"));
 					p->setSkillDescriptionSwap(objectName(),"%arg1",QString::number(choices.length()));
                     room->changeTranslation(p, objectName(), 1);
                 }

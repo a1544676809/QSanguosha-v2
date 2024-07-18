@@ -275,7 +275,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
     m_timerLabel->resize(60, 30);
 	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
 
-
 	QPushButton *button = new QPushButton;
 	button->setObjectName("ren_widget");
 	button->setProperty("private_pile", "true");
@@ -283,24 +282,12 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	ren_widget->setObjectName("ren_widget");
 	ren_widget->setWidget(button);
 	button->setText("仁(%1)");
+	button->setToolTip("这里是显示具体卡牌的");
     ren_widget->setPos(QPointF(width()*0.1, -height()*0.2));
     ren_widget->resize(70, 30);
     ren_widget->setParent(this);
     ren_widget->setZValue(10);
     ren_widget->setVisible(false);
-	button->setToolTip("这里是显示具体卡牌的");
-	/*QMenu* menu = new QMenu(button);
-	menu->setProperty("private_pile", "true");
-	QList<const Card *> cards;
-    for (int i = 0; i < 6; i++) {
-		const Card *card = Sanguosha->getCard(i);
-		if (card != NULL) cards << card;
-	}
-
-	foreach(const Card *card, cards)
-		menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
-	button->setMenu(menu);*/
-
 
     /*prompt_box = new Window(NULL, QSize(480, 200));
     prompt_box->setOpacity(0);
@@ -2353,6 +2340,14 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
         else
             log_box->appendLog(type, from_general, QStringList(), ListI2S(move.card_ids).join("+"));
     }
+    if (move.from_place == Player::DrawPile) {
+        if(move.to_place == Player::PlaceHand){
+			for (int i = 0; i < move.card_ids.length(); i++)
+				Sanguosha->playSystemAudioEffect(QString("draw%1").arg(qrand()%2+1));
+		}else{
+			Sanguosha->playSystemAudioEffect("judge");
+		}
+    }
 }
 
 void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
@@ -3234,33 +3229,39 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
     if (photo) photo->updateHp();
     else dashboard->update();
     ClientPlayer *player = ClientInstance->getPlayer(who);
-    QString hp = QString::number(player->getHp() + delta);
+	int hj = player->getMark("lose_hujia");
+    QString hp = QString::number(player->getHp() + hj + delta);
     QString maxhp = QString::number(player->getMaxHp());
-	QStringList tos;
     if (delta <= 0) {
-        if (losthp) {
+        if (losthp)
             Sanguosha->playSystemAudioEffect("hplost");
-            log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
-            return;
-        }
-        QString damage_effect = "injure3";
-		if(delta>=-1) damage_effect = "injure1";
-		else if(delta>=-2) damage_effect = "injure2";
-        Sanguosha->playSystemAudioEffect(damage_effect);
-        log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
-        if (photo) {
-            setEmotion(who, "damage");
-            photo->tremble();
-        }
-        tos << who;
-		if (nature == DamageStruct::Fire)
-            doAnimation(S_ANIMATE_FIRE, tos);
-        else if (nature == DamageStruct::Thunder)
-            doAnimation(S_ANIMATE_LIGHTNING, tos);
-    } else {
-        log_box->appendLog("#Recover", player->objectName(), tos, QString(), QString::number(delta));
-        log_box->appendLog("#GetHp", player->objectName(), tos, QString(), hp, maxhp);
-    }
+        else{
+			QString damage_effect = "injure3";
+			if(delta>=-1) damage_effect = "injure1";
+			else if(delta==-2) damage_effect = "injure2";
+			if(hj>0) Sanguosha->playSystemAudioEffect("hujia");
+			else Sanguosha->playSystemAudioEffect(damage_effect);
+			if (nature == DamageStruct::Fire){
+				doAnimation(S_ANIMATE_FIRE, QStringList() << who);
+				damage_effect.append("_fire");
+			}else if (nature == DamageStruct::Thunder){
+				doAnimation(S_ANIMATE_LIGHTNING, QStringList() << who);
+				damage_effect.append("_thunder");
+			}else if (nature == DamageStruct::Ice){
+				damage_effect.append("_ice");
+			}
+			Sanguosha->playSystemAudioEffect(damage_effect);
+			if (photo) {
+				setEmotion(who, "damage");
+				photo->tremble();
+			}
+		}
+    } else{
+		if(nature != DamageStruct::Normal)
+			Sanguosha->playSystemAudioEffect("recover");
+        log_box->appendLog("#Recover", player->objectName(), QStringList(), QString(), QString::number(delta));
+	}
+	log_box->appendLog("#GetHp", player->objectName(), QStringList(), QString(), hp, maxhp);
 }
 
 void RoomScene::changeMaxHp(const QString &who, int delta)
@@ -3947,7 +3948,7 @@ void RoomScene::detachSkill(const QString &skill_name)
     // for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
     if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
-        Self->addMark("ViewAsSkill_" + skill_name + "Lost", 1);
+        Self->addMark("ViewAsSkill_" + skill_name + "Lost");
     else {
         QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
         if (!btn) return;    //be care LordSkill and SPConvertSkill

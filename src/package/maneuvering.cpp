@@ -75,21 +75,19 @@ bool Analeptic::targetFilter(const QList<const Player *> &targets, const Player 
 void Analeptic::onUse(Room *room, CardUseStruct &use) const
 {
     if (use.to.isEmpty()) use.to << use.from;
+	foreach (ServerPlayer *p, use.to) {
+		if(p->hasFlag("Global_Dying") && Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
+			setFlags("AnalepticRecover");
+		break;
+	}
     BasicCard::onUse(room, use);
-}
-
-void Analeptic::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
-{
-    if (targets.isEmpty()) return; //targets << source;
-    BasicCard::use(room, source, targets);
 }
 
 void Analeptic::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-    //room->setEmotion(effect.to, "analeptic");
 
-    if (effect.to->hasFlag("Global_Dying") && Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
+    if (hasFlag("AnalepticRecover"))
         room->recover(effect.to, RecoverStruct(effect.from, this));
     else
         room->addPlayerMark(effect.to, "drank");

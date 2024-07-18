@@ -36,6 +36,12 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		ClientInstance->save(filename);
 	}
 
+    /*if (type == "$InitialJudge") {
+        Sanguosha->playSystemAudioEffect("judge");
+    }else if (type == "#TurnOver") {
+        Sanguosha->playSystemAudioEffect("faceup");
+    }*/
+
     QString from;
     if (!from_general.isEmpty()) {
         from = ClientInstance->getPlayerName(from_general);

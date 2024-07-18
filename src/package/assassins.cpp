@@ -32,11 +32,15 @@ public:
                         choice = "draw";
                     else
                         choice = room->askForChoice(player, objectName(), "draw+discard", QVariant::fromValue(p));
-                    if (choice == "draw") {
-                        room->broadcastSkillInvoke(objectName(), 1);
+                    int n = 1;
+					if(player->getGeneralName().contains("fuwan"))
+						n += 3;
+					if (choice == "draw") {
+                        room->broadcastSkillInvoke(objectName(), n);
                         player->drawCards(1, objectName());
                     } else {
-                        room->broadcastSkillInvoke(objectName(), 2);
+						n++;
+                        room->broadcastSkillInvoke(objectName(), n);
                         room->setTag("MoukuiDiscard", data);
                         int disc = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);
                         room->removeTag("MoukuiDiscard");

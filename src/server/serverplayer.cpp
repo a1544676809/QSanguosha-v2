@@ -745,7 +745,7 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
     }
 	if (!set_phases.contains(NotActive))
         set_phases << NotActive;
-	
+
 	room->setPlayerFlag(this,"CurrentPlayer");
 
     static QStringList phase_names;
@@ -790,15 +790,16 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 				data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
 				if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
 					thread->trigger(EventPhaseSkipped, room, this);
+					//Sanguosha->playSystemAudioEffect("skip");
 					continue;
 				}
 			}
 			skip = thread->trigger(EventPhaseStart, room, this);
 			if (!skip) thread->trigger(EventPhaseProceeding, room, this);
 			thread->trigger(EventPhaseEnd, room, this);
-		}/*
+		}
 
-        if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
+        /*if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
             data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
             if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
                 thread->trigger(EventPhaseSkipped, room, this);

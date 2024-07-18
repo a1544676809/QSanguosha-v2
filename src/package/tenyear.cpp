@@ -4590,21 +4590,18 @@ void DaoshuCard::onEffect(CardEffectStruct &effect) const
     } else {
         QList<const Card *> cards;
         foreach (const Card *c, effect.from->getCards("h")) {
-            if (c->getSuit() != card->getSuit()) {
+            if (c->getSuit() != card->getSuit())
                 cards << c;
-            }
         }
         if (cards.isEmpty())
             room->showAllCards(effect.from);
         else {
             QStringList data;
             data << effect.to->objectName() << card->getSuitString();
-            const Card *give = room->askForCard(effect.from, ".|^" + card->getSuitString() + "|.|hand!", "daoshu-give:" + effect.to->objectName(),
-                                                data, Card::MethodNone);
+            const Card *give = room->askForCard(effect.from, ".|^" + card->getSuitString() + "|.|hand!",
+				"daoshu-give:" + effect.to->objectName(), data, Card::MethodNone);
 
-            if (!give)
-                give = cards.at(qrand() % cards.length());
-
+            if (!give) give = cards.at(qrand() % cards.length());
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "daoshu", QString());
             room->obtainCard(effect.to, give, reason, true);
         }

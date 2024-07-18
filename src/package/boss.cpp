@@ -628,3 +628,214 @@ BossModePackage::BossModePackage()
     yecha->addSkill(new BossDanshu);
 }
 ADD_PACKAGE(BossMode)
+
+class Shenqu : public TriggerSkill
+{
+public:
+    Shenqu() : TriggerSkill("shenqu")
+    {
+        events << EventPhaseStart << Damaged;
+        frequency = Frequent;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseStart) {
+            if (player->getPhase() != Player::RoundStart) return false;
+            foreach (ServerPlayer *p, room->getAllPlayers()) {
+                if (p->isDead() || !p->hasSkill(this) || p->getHandcardNum() > p->getMaxHp()) continue;
+                if (!p->askForSkillInvoke(this)) return false;
+                room->broadcastSkillInvoke(objectName());
+                p->drawCards(2, objectName());
+            }
+        } else {
+            if (!player->hasSkill(this) || player->getLostHp() <= 0) return false;
+            Card *peach = new Peach(Card::NoSuit, 0);
+            peach->deleteLater();
+            if (player->isLocked(peach)) return false;
+            const Card *card = room->askForCard(player, "Peach", "@shenqu-peach", data, Card::MethodUse, NULL, true);
+            if (!card) return false;
+            LogMessage log;
+            log.type = "#InvokeSkill";
+            log.from = player;
+            log.arg = objectName();
+            room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
+            room->broadcastSkillInvoke(objectName());
+            room->useCard(CardUseStruct(card, player, player));
+        }
+        return false;
+    }
+};
+
+JiwuCard::JiwuCard()
+{
+    target_fixed = true;
+}
+
+void JiwuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+    QStringList skills;
+    if (!source->hasSkill("wansha", true))
+        skills << "wansha";
+    if (!source->hasSkill("lieren", true))
+        skills << "lieren";
+    if (!source->hasSkill("qiangxi", true))
+        skills << "qiangxi";
+    if (!source->hasSkill("xuanfeng", true))
+        skills << "xuanfeng";
+    if (skills.isEmpty()) return;
+    QString skill = room->askForChoice(source, "jiwu", skills.join("+"));
+    room->acquireOneTurnSkills(source, "jiwu", skill);
+}
+
+class Jiwu : public OneCardViewAsSkill
+{
+public:
+    Jiwu() : OneCardViewAsSkill("jiwu")
+    {
+        filter_pattern = ".|.|.|hand!";
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        JiwuCard *c = new JiwuCard;
+        c->addSubcard(originalCard);
+        return c;
+    }
+};
+
+
+class Xiuluo : public PhaseChangeSkill
+{
+public:
+    Xiuluo() : PhaseChangeSkill("xiuluo")
+    {
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return PhaseChangeSkill::triggerable(target)
+            && target->getPhase() == Player::Start
+            && target->canDiscard(target, "h")
+            && hasDelayedTrick(target);
+    }
+
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    {
+        while (hasDelayedTrick(target) && target->canDiscard(target, "h")) {
+            QStringList suits;
+            foreach (const Card *jcard, target->getJudgingArea()) {
+                if (!suits.contains(jcard->getSuitString()))
+                    suits << jcard->getSuitString();
+            }
+
+            const Card *card = room->askForCard(target, QString(".|%1|.|hand").arg(suits.join(",")),
+                "@xiuluo", QVariant(), objectName());
+            if (!card || !hasDelayedTrick(target)) break;
+            room->broadcastSkillInvoke(objectName());
+
+            QList<int> avail_list, other_list;
+            foreach (const Card *jcard, target->getJudgingArea()) {
+                if (jcard->isKindOf("SkillCard")) continue;
+                if (jcard->getSuit() == card->getSuit())
+                    avail_list << jcard->getEffectiveId();
+                else
+                    other_list << jcard->getEffectiveId();
+            }
+            room->fillAG(avail_list + other_list, NULL, other_list);
+            int id = room->askForAG(target, avail_list, false, objectName());
+            room->clearAG();
+            room->throwCard(id, NULL);
+        }
+
+        return false;
+    }
+
+private:
+    static bool hasDelayedTrick(const ServerPlayer *target)
+    {
+        foreach(const Card *card, target->getJudgingArea())
+            if (!card->isKindOf("SkillCard")) return true;
+        return false;
+    }
+};
+
+class Shenwei : public DrawCardsSkill
+{
+public:
+    Shenwei() : DrawCardsSkill("#shenwei-draw")
+    {
+        frequency = Compulsory;
+    }
+
+    int getDrawNum(ServerPlayer *player, int n) const
+    {
+        Room *room = player->getRoom();
+
+        room->broadcastSkillInvoke("shenwei");
+        room->sendCompulsoryTriggerLog(player, "shenwei");
+
+        return n + 2;
+    }
+};
+
+class ShenweiKeep : public MaxCardsSkill
+{
+public:
+    ShenweiKeep() : MaxCardsSkill("shenwei")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->hasSkill(this))
+            return 2;
+        return 0;
+    }
+};
+
+class Shenji : public TargetModSkill
+{
+public:
+    Shenji() : TargetModSkill("shenji")
+    {
+    }
+
+    int getExtraTargetNum(const Player *from, const Card *) const
+    {
+        if (from->hasSkill(this)&&!from->getWeapon())
+            return 2;
+        return 0;
+    }
+};
+
+HulaoPassPackage::HulaoPassPackage()
+    : Package("HulaoPass")
+{
+    General *shenlvbu1 = new General(this, "shenlvbu1", "god", 8, true, true); // SP 008 (2-1)
+    shenlvbu1->addSkill("mashu");
+    shenlvbu1->addSkill("wushuang");
+
+    General *shenlvbu2 = new General(this, "shenlvbu2", "god", 4, true, true); // SP 008 (2-2)
+    shenlvbu2->addSkill("mashu");
+    shenlvbu2->addSkill("wushuang");
+    shenlvbu2->addSkill(new Xiuluo);
+    shenlvbu2->addSkill(new ShenweiKeep);
+    shenlvbu2->addSkill(new Shenwei);
+    shenlvbu2->addSkill(new Shenji);
+    related_skills.insertMulti("shenwei", "#shenwei-draw");
+
+    General *shenlvbu3 = new General(this, "shenlvbu3", "god", 4, true, true);
+    shenlvbu3->addSkill("wushuang");
+    shenlvbu3->addSkill(new Shenqu);
+    shenlvbu3->addSkill(new Jiwu);
+	addMetaObject<JiwuCard>();
+}
+
+ADD_PACKAGE(HulaoPass)
