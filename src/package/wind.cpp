@@ -422,7 +422,6 @@ public:
                 }
             }
         }
-        if (targets.isEmpty()) return false;
         ServerPlayer *to_discard = room->askForPlayerChosen(player, targets, objectName(), "@jiewei-discard", true);
         if (to_discard) {
             QList<int> disabled_ids;

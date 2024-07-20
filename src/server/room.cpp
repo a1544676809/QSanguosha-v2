@@ -1414,13 +1414,14 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
     else if (method == Card::MethodUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
     _m_roomState.setCurrentCardUseReason(reason);
     if ((method==Card::MethodUse||method==Card::MethodResponse)&&!isRetrial){
+		QStringList asked;
+		asked << pattern << prompt << (method==Card::MethodUse?"use":"response");
 		if (m_toCard){
+			asked << m_toCard->toString();
 			CardUseStruct use = getTag("UseHistory"+m_toCard->toString()).value<CardUseStruct>();
 			if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
 				return NULL;
 		}
-		QStringList asked;
-		asked << pattern << prompt << (method==Card::MethodUse?"use":"response");
 		QVariant askedData = QVariant::fromValue(asked);
         thread->trigger(CardAsked, this, player, askedData);
 	}
@@ -1599,14 +1600,15 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 	}else
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	
+	QStringList asked;
+	asked << pattern << prompt << "use";
 	if (whocard){
+		asked << whocard->toString();
 		CardUseStruct use = getTag("UseHistory"+whocard->toString()).value<CardUseStruct>();
 		if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
 			return CardUseStruct();
 	}
 	int n = 0;
-	QStringList asked;
-	asked << pattern << prompt << "use";
 	QVariant asked_data = QVariant::fromValue(asked);
     thread->trigger(CardAsked, this, player, asked_data);
 	while (n < 9 && player->isAlive()) {

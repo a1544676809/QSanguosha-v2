@@ -12018,7 +12018,7 @@ public:
 			}
 		}else if(event==GameStart){
 			room->sendCompulsoryTriggerLog(player,this);
-			player->gainMark("&daoxin",20);
+			player->gainMark("&daoxin",qMin(99-player->getMark("&daoxin"),20));
 		}else if(event==Damaged){
 			DamageStruct damage = data.value<DamageStruct>();
 			for (int i = 0; i < damage.damage; i++) {
@@ -12878,7 +12878,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->usedTimes("PoxiangCard")<1;
+        return player->usedTimes("PoxiangCard")<1&&player->getCardCount()>0;
     }
 
     bool isEnabledAtResponse(const Player *, const QString &pattern) const
@@ -12891,9 +12891,14 @@ ZhujianCard::ZhujianCard()
 {
 }
 
-bool ZhujianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
+bool ZhujianCard::targetFilter(const QList<const Player *> &, const Player *to_select, const Player *) const
 {
-	return targets.length()<2&&to_select->hasEquip();
+	return to_select->hasEquip();
+}
+
+bool ZhujianCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return targets.length()>1;
 }
 
 void ZhujianCard::onEffect(CardEffectStruct &effect) const
@@ -13228,7 +13233,7 @@ public:
 					dummy->addSubcard(id);
 			}
 			room->getThread()->delay();
-			if(dummy->subcardsLength()>0&&player->askForSkillInvoke(this)){
+			if(dummy->subcardsLength()>0&&player->askForSkillInvoke(this,dummy->subcardsLength())){
 				foreach (int id, dummy->getSubcards())
 					ids.removeOne(id);
 				player->peiyin(this);

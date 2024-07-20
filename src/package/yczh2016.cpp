@@ -1197,7 +1197,7 @@ public:
     Taoluan() : TriggerSkill("taoluan")
     {
         view_as_skill = new TaoluanVS;
-        events << CardFinished;
+        events << CardFinished << PostCardResponded;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1215,12 +1215,18 @@ public:
         return TaoluanDialog::getInstance("taoluan");
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangrang, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *zhangrang, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || !use.card->hasFlag(objectName())) return false;
+        const Card *card = NULL;
+		if(event==CardFinished)
+			card = data.value<CardUseStruct>().card;
+		else{
+            CardResponseStruct res = data.value<CardResponseStruct>();
+            if (!res.m_isUse) return false;
+            card = res.m_card;
+		}
+        if (card->isKindOf("SkillCard") || !card->hasFlag(objectName())) return false;
 
-        //room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(zhangrang, objectName());
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
@@ -1228,12 +1234,12 @@ public:
         QString type_name[4] = { QString(), "BasicCard", "TrickCard", "EquipCard" };
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
-        types.removeOne(type_name[use.card->getTypeId()]);
-        const Card *card = room->askForCard(target, types.join(",") + "|.|.|.",
-                "@taoluan-give:" + zhangrang->objectName() + "::" + use.card->getType(), data, Card::MethodNone);
-        if (card) {
+        types.removeOne(type_name[card->getTypeId()]);
+        const Card *c = room->askForCard(target, types.join(",") + "|.|.|.",
+                "@taoluan-give:" + zhangrang->objectName() + "::" + card->getType(), data, Card::MethodNone);
+        if (c) {
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
-            room->obtainCard(zhangrang, card, reason, true);
+            room->obtainCard(zhangrang, c, reason, true);
         } else {
             room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TaoluanInvalid-Clear");

@@ -68,7 +68,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
         Photo *photo = new Photo;
         photos << photo;
         addItem(photo);
-        photo->setZValue(-0.5);
+        photo->setZValue(1);
     }
 
     // create table pile
@@ -79,7 +79,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     // create dashboard
     dashboard = new Dashboard(createDashboardButtons());
     dashboard->setObjectName("dashboard");
-    dashboard->setZValue(0.8);
+    dashboard->setZValue(2);
     addItem(dashboard);
 
     dashboard->setPlayer(Self);
@@ -174,7 +174,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     guanxing_box = new GuanxingBox;
     guanxing_box->hide();
     addItem(guanxing_box);
-    guanxing_box->setZValue(20000.0);
+    guanxing_box->setZValue(20);
 
     connect(ClientInstance, SIGNAL(guanxing(QList<int>, bool)), guanxing_box, SLOT(doGuanxing(QList<int>, bool)));
     guanxing_box->moveBy(-120, 0);
@@ -182,7 +182,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     card_container = new CardContainer();
     card_container->hide();
     addItem(card_container);
-    card_container->setZValue(9.0);
+    card_container->setZValue(9);
 
     connect(card_container, SIGNAL(item_chosen(int)), ClientInstance, SLOT(onPlayerChooseAG(int)));
     connect(card_container, SIGNAL(item_gongxined(int)), ClientInstance, SLOT(onPlayerReplyGongxin(int)));
@@ -225,7 +225,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     chat_box = new QTextEdit;
     chat_box->setObjectName("chat_box");
     chat_box_widget = addWidget(chat_box);
-    chat_box_widget->setZValue(-2.0);
+    chat_box_widget->setZValue(1);
     chat_box_widget->setObjectName("chat_box_widget");
     chat_box->setReadOnly(true);
     chat_box->setTextColor(Config.TextEditColor);
@@ -246,12 +246,12 @@ RoomScene::RoomScene(QMainWindow *main_window)
     chat_edit->setMaxLength(500);
     chat_edit_widget = addWidget(chat_edit);
     chat_edit_widget->setObjectName("chat_edit_widget");
-    chat_edit_widget->setZValue(-2.0);
+    chat_edit_widget->setZValue(1);
     connect(chat_edit, SIGNAL(returnPressed()), this, SLOT(speak()));
     chat_edit->setPlaceholderText(tr("Please enter text to chat ... "));
 
     chat_widget = new ChatWidget();
-    chat_widget->setZValue(-0.1);
+    chat_widget->setZValue(2);
     addItem(chat_widget);
     connect(chat_widget, SIGNAL(return_button_click()), this, SLOT(speak()));
     connect(chat_widget, SIGNAL(chat_widget_msg(QString)), this, SLOT(appendChatEdit(QString)));
@@ -266,7 +266,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     log_box_widget = addWidget(log_box);
     log_box_widget->setObjectName("log_box_widget");
-    log_box_widget->setZValue(-1.0);
+    log_box_widget->setZValue(1);
     log_box_widget->setParent(this);
     connect(ClientInstance, SIGNAL(log_received(QStringList)), log_box, SLOT(appendLog(QStringList)));
 
@@ -327,7 +327,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     addItem(prompt_box);
 
     m_tableBg = new QGraphicsPixmapItem;
-    m_tableBg->setZValue(-100000);
+    m_tableBg->setZValue(-1);
 
     addItem(m_tableBg);
 
@@ -391,13 +391,13 @@ RoomScene::RoomScene(QMainWindow *main_window)
     addItem(pausing_text);
 
     pausing_item->setOpacity(0.36);
-    pausing_item->setZValue(1002.0);
+    pausing_item->setZValue(10);
 
     QFont font = Config.BigFont;
     font.setPixelSize(100);
     pausing_text->setFont(font);
     pausing_text->setBrush(Qt::white);
-    pausing_text->setZValue(1002.1);
+    pausing_text->setZValue(11);
 
     pausing_item->hide();
     pausing_text->hide();
@@ -406,7 +406,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     pindian_box->setOpacity(0);
     pindian_box->setFlag(QGraphicsItem::ItemIsMovable);
     pindian_box->shift();
-    pindian_box->setZValue(10);
+    pindian_box->setZValue(9);
     pindian_box->keepWhenDisappear();
     addItem(pindian_box);
 
@@ -4293,7 +4293,7 @@ void RoomScene::setEmotion(const QString &who, const QString &emotion)
         PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(dashboard, emotion);
         if (pma) {
             pma->moveBy(0, -dashboard->boundingRect().height() / 1.5);
-            pma->setZValue(20002.0);
+            pma->setZValue(20);
         }
     }
 }
@@ -4347,7 +4347,7 @@ QGraphicsObject *RoomScene::getAnimationObject(const QString &name) const
 void RoomScene::doMovingAnimation(const QString &name, const QStringList &args)
 {
     QSanSelectableItem *item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
-    item->setZValue(10086.0);
+    item->setZValue(16);
     addItem(item);
 
     QGraphicsObject *fromItem = getAnimationObject(args.at(0));
@@ -4381,7 +4381,7 @@ void RoomScene::doMovingAnimation(const QString &name, const QStringList &args)
 void RoomScene::doAppearingAnimation(const QString &name, const QStringList &args)
 {
     QSanSelectableItem *item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
-    item->setZValue(10086.0);
+    item->setZValue(16);
     addItem(item);
 
     QGraphicsObject *fromItem = getAnimationObject(args.at(0));
@@ -4411,7 +4411,7 @@ void RoomScene::doLightboxAnimation(const QString &, const QStringList &args)
 
     if (!word.startsWith("skill=")) {
         lightbox->setBrush(QColor(32, 32, 32, 204));
-        lightbox->setZValue(20001.0);
+        lightbox->setZValue(21);
         word = Sanguosha->translate(word);
     }
 
@@ -4436,7 +4436,7 @@ void RoomScene::doLightboxAnimation(const QString &, const QStringList &args)
     } else if (word.startsWith("anim=")) {
         PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(lightbox, word.mid(5));
         if (pma) {
-            pma->setZValue(20002.0);
+            pma->setZValue(22);
             pma->moveBy(-sceneRect().width() * _m_roomLayout->m_infoPlaneWidthPercentage / 2, 0);
             connect(pma, SIGNAL(finished()), this, SLOT(removeLightBox()));
         }
@@ -4534,7 +4534,7 @@ void RoomScene::showIndicator(const QString &from, const QString &to)
     qreal x = qMin(start.x(), finish.x());
     qreal y = qMin(start.y(), finish.y());
     indicator->setPos(x, y);
-    indicator->setZValue(30000.0);
+    indicator->setZValue(30);
 
     addItem(indicator);
     indicator->doAnimation();
@@ -4610,7 +4610,7 @@ void RoomScene::fillGenerals1v1(const QStringList &names)
     selector_box->setPos(m_tableCenterPos);
     selector_box->setFlag(QGraphicsItem::ItemIsMovable);
     addItem(selector_box);
-    selector_box->setZValue(10000);
+    selector_box->setZValue(10);
 
     const static int start_x = 42 + G_COMMON_LAYOUT.m_cardNormalWidth / 2;
     const static int width = 86;
@@ -4657,7 +4657,7 @@ void RoomScene::fillGenerals3v3(const QStringList &names)
     selector_box = new QSanSelectableItem(path, true);
     selector_box->setFlag(QGraphicsItem::ItemIsMovable);
     addItem(selector_box);
-    selector_box->setZValue(10000);
+    selector_box->setZValue(10);
     selector_box->setPos(m_tableCenterPos);
 
     const static int start_x = 109;
@@ -4706,9 +4706,9 @@ void RoomScene::bringToFront(QGraphicsItem *front_item)
         m_zValueMutex.unlock();
         bringToFront(pindian_box);
         m_zValueMutex.lock();
-        front_item->setZValue(9999);
+        front_item->setZValue(9);
     } else
-        front_item->setZValue(10000);
+        front_item->setZValue(10);
     m_zValueMutex.unlock();
 }
 
@@ -4838,7 +4838,7 @@ void RoomScene::startArrange(const QString &to_arrange)
         selector_box->setFlag(QGraphicsItem::ItemIsMovable);
         selector_box->setPos(m_tableCenterPos);
         addItem(selector_box);
-        selector_box->setZValue(10000);
+        selector_box->setZValue(10);
     } else {
         QString suffix = (mode == "1v1" && down_generals.length() == 6) ? "2" : QString();
         QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
@@ -5145,10 +5145,9 @@ void RoomScene::addRobot()
 
 void RoomScene::doAddRobotAction()
 {
-    QAction *action = qobject_cast<QAction *>(sender());
     int num = 1;
-    if (action)
-        num = action->data().toInt();
+    QAction *action = qobject_cast<QAction *>(sender());
+    if (action) num = action->data().toInt();
 
     ClientInstance->addRobot(num);
 }

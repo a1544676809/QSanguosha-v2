@@ -12504,7 +12504,7 @@ public:
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if ((move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceEquip))
-				&& move.to_place == Player::PlaceHand && move.from != move.to and move.from == player) {
+				&& move.to_place == Player::PlaceHand && move.from != move.to && move.from == player) {
 				ServerPlayer *to = (ServerPlayer *)move.to;
 				if (!to || to->isDead()) return false;
 				QString string = xiahui + "_limited" + player->objectName();
@@ -12594,7 +12594,7 @@ public:
             }
         } else {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who == player && player->hasSkill("xiahui")) {
+            if (death.who == player && player->hasSkill("xiahui",true)) {
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
                     QString string = xiahui + "_limited" + player->objectName();
                     QVariantList limited = p->tag[string].toList();
@@ -18146,7 +18146,6 @@ OLCcxhPackage::OLCcxhPackage()
     addMetaObject<TenyearLianzhuCard>();
 	skills << new Lianzhu("tenyearlianzhu") << new Xiahui("tenyearxiahui") << new XiahuiClear("tenyearxiahui");
     related_skills.insertMulti("tenyearxiahui", "#tenyearxiahui-clear");
-    related_skills.insertMulti("tenyearxiahui", "#tenyearxiahui-move");
 
     General *ol_zhaoxiang = new General(this, "ol_zhaoxiang*xh_nvshi", "shu", 4, false);
     ol_zhaoxiang->addSkill("olfanghun");
@@ -18281,6 +18280,7 @@ OLCcxhPackage::OLCcxhPackage()
 
     General *ol_heqi = new General(this, "ol_heqi*xh_huben", "wu", 4);
     ol_heqi->addSkill("olqizhou");
+    ol_heqi->addSkill("#olqizhou-lose");
     ol_heqi->addSkill("shanxi");
     ol_heqi->addRelateSkill("olduanbing");
     ol_heqi->addRelateSkill("fenwei");

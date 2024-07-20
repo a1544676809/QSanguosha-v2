@@ -11751,7 +11751,9 @@ TenyearHcPackage::TenyearHcPackage()
     General *tenyear_dongbai = new General(this, "tenyear_dongbai", "qun", 3, false);
     tenyear_dongbai->addSkill("tenyearlianzhu");
     tenyear_dongbai->addSkill("tenyearxiahui");
+    tenyear_dongbai->addSkill("#tenyearxiahui-clear");
     tenyear_dongbai->addSkill(new TenyearXiahuiMove);
+    related_skills.insertMulti("tenyearxiahui", "#tenyearxiahui-move");
 
     General *heyan = new General(this, "heyan", "wei", 3);
     heyan->addSkill(new Yachai);
@@ -11867,6 +11869,7 @@ TenyearHcPackage::TenyearHcPackage()
     General *tenyear_kanze = new General(this, "tenyear_kanze*xh_sibi", "wu", 3);
     tenyear_kanze->addSkill("xiashu");
     tenyear_kanze->addSkill("tenyearkuanshi");
+    tenyear_kanze->addSkill("#tenyearkuanshi-mark");
     tenyear_kanze->addSkill(new TenyearKuanshiEffect);
     related_skills.insertMulti("tenyearkuanshi", "#tenyearkuanshi-effect");
 
@@ -11907,6 +11910,7 @@ TenyearHcPackage::TenyearHcPackage()
 
     General *tenyear_tangzi = new General(this, "tenyear_tangzi", "wei", 4);
     tenyear_tangzi->addSkill("tenyearxingzhao");
+    tenyear_tangzi->addSkill("#tenyearxingzhao-xunxun");
     tenyear_tangzi->addRelateSkill("xunxun");
 
     General *qinlang = new General(this, "qinlang", "wei", 4);
@@ -12030,6 +12034,7 @@ TenyearHcPackage::TenyearHcPackage()
 
     General *tenyear_yangyi = new General(this, "tenyear_yangyi", "shu", 3);
     tenyear_yangyi->addSkill("tenyearjuanxia");
+    tenyear_yangyi->addSkill("#tenyearjuanxia-slash");
     tenyear_yangyi->addSkill("dingcuo");
 
     General *tenyear_huangquan = new General(this, "tenyear_huangquan", "shu", 3);

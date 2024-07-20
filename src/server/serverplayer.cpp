@@ -1968,7 +1968,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 		bool optional = n>=min_num;
 		if (min_num<0&&n>0) optional = false;
 		CardsMoveStruct yiji = room->askForYijiStruct(this, cards, prompt1.split("=").first(),
-			true, visible, optional, max_num-n, players, CardMoveReason(), prompt2, false, false);
+			true, visible, optional||players.contains(this), max_num-n, players, CardMoveReason(), prompt2, false, false);
 		if (!yiji.to || yiji.card_ids.isEmpty()) break;
 		ServerPlayer *to = (ServerPlayer *)yiji.to;
 		if(!tos.contains(to)) tos << to;
@@ -1991,6 +1991,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	while (min_num>n&&cards.length()>0) {
         int id = cards.at(qrand()%cards.length());
         ServerPlayer *to = players.at(qrand()%players.length());
+		if(players.contains(this)) to = this;
 		CardsMoveStruct move(id, to, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
 		if(!tos.contains(to)) tos << to;
 		cards.removeOne(id);
