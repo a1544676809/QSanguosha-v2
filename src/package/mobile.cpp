@@ -1029,6 +1029,7 @@ public:
 			&&damage.from->getHandcardNum()>=damage.to->getHandcardNum()
 			&&damage.from->getEquips().length()>=damage.to->getEquips().length()){
 				room->sendCompulsoryTriggerLog(damage.from, objectName());
+				damage.damage++;
 				data = QVariant::fromValue(damage);
 			}
         }
@@ -12340,8 +12341,8 @@ void QlJuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 			}
 		}
 	}
-	room->moveCardsAtomic(moves,true);
 	room->setTag("xiansicunwei",true);
+	room->moveCardsAtomic(moves,true);
 }
 
 class QlJuejinVs : public ZeroCardViewAsSkill
@@ -12371,10 +12372,6 @@ public:
 		view_as_skill = new QlJuejinVs;
         frequency = Limited;
         limit_mark = "@qljuejin";
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {

@@ -116,6 +116,7 @@ public:
     {
         return findChildren<const General *>();
     }
+    bool sameNameWith(const QString &name1, const QString &name2) const;
 
     void playSystemAudioEffect(const QString &name, bool superpose = true) const;
     void playAudioEffect(const QString &filename, bool superpose = true) const;

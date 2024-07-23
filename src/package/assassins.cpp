@@ -103,7 +103,7 @@ public:
                     return false;
             }
             ServerPlayer *mosthp = maxs.first();
-            if (room->askForSkillInvoke(mosthp, objectName())) {
+            if (room->askForSkillInvoke(mosthp, objectName(), false)) {
                 room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), mosthp->objectName());
                 int index = 2;
                 if (mosthp->isFemale())
@@ -152,7 +152,7 @@ void MizhaoCard::onEffect(CardEffectStruct &effect) const
         ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "mizhao", "@mizhao-pindian:" + effect.to->objectName());
         room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, effect.to->objectName(), target->objectName());
         target->setFlags("MizhaoPindianTarget");
-        int i = effect.to->pindianInt(target, "mizhao", NULL);
+        int i = effect.to->pindianInt(target, "mizhao");
         target->setFlags("-MizhaoPindianTarget");
         //if (i == 0 || i == -2) return;
         if (i == -2) return;
@@ -190,21 +190,6 @@ public:
     const Card *viewAs() const
     {
         return new MizhaoCard;
-    }
-};
-
-class MizhaoSlashNoDistanceLimit : public TargetModSkill
-{
-public:
-    MizhaoSlashNoDistanceLimit() : TargetModSkill("#mizhao-slash-ndl")
-    {
-    }
-
-    int getDistanceLimit(const Player *, const Card *card, const Player *) const
-    {
-        if (card->isKindOf("Slash") && card->getSkillName() == "mizhao")
-            return 1000;
-        return 0;
     }
 };
 
@@ -419,7 +404,7 @@ public:
                 recover.reason = objectName();
                 room->recover(player, recover);
             } else
-                player->drawCards(2);
+                player->drawCards(2,objectName());
 
             room->broadcastSkillInvoke("cangni", 1);
             player->turnOver();
@@ -589,7 +574,7 @@ public:
 				dummy->addSubcard(id);
             }
             if (dummy->subcardsLength() > 0)
-                room->throwCard(dummy, use.from, player);
+                room->throwCard(dummy, objectName(), use.from, player);
             delete dummy;
             room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
@@ -602,7 +587,7 @@ class Fengyin :public TriggerSkill
 public:
     Fengyin() :TriggerSkill("fengyin")
     {
-        events << EventPhaseChanging << EventPhaseStart;
+        events << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -612,26 +597,20 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *splayer = room->findPlayerBySkillName(objectName());
-        if (!splayer || splayer == player)
-            return false;
-
-        if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().to == Player::Start
-            && player->getHp() >= splayer->getHp()) {
-            const Card *card = room->askForCard(splayer, "Slash|.|.|hand", "@fengyin", QVariant(), Card::MethodNone);
-            if (card) {
-                room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, splayer->objectName(), player->objectName());
-                player->obtainCard(card);
-                room->broadcastSkillInvoke("fengyin");
-                room->setPlayerFlag(player, "fengyin_target");
-            }
+        if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().to == Player::Start) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if(p->getHp()<=player->getHp()&&p->hasSkill(this)){
+					const Card *card = room->askForCard(p, "Slash|.|.|hand", "@fengyin", data, Card::MethodNone);
+					if (card) {
+						p->skillInvoked(this,-1);
+						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), player->objectName());
+						room->giveCard(p,player,card,objectName(),true);
+						player->skip(Player::Play);
+						player->skip(Player::Discard);
+					}
+				}
+			}
         }
-
-        if (triggerEvent == EventPhaseStart && player->hasFlag("fengyin_target")) {
-            player->skip(Player::Play);
-            player->skip(Player::Discard);
-        }
-
         return false;
     }
 };
@@ -665,15 +644,8 @@ public:
         if (death.who == player)
             return false;
 
-        room->setPlayerProperty(player, "maxhp", player->getMaxHp() + 1);
-        // @todo_P: log message here
-        LogMessage log;
-        log.type = "#TriggerSkill";
-        log.from = player;
-        log.arg = "chizhong";
-        room->sendLog(log);
-        room->broadcastSkillInvoke("chizhong", 2);
-
+        room->sendCompulsoryTriggerLog(player,this);
+        room->gainMaxHp(player, 1, objectName());
         return false;
     }
 };
@@ -700,8 +672,6 @@ AssassinsPackage::AssassinsPackage() : Package("assassins")
     General *hanxiandi = new General(this, "as_liuxie", "qun", 3);
     hanxiandi->addSkill(new Tianming);
     hanxiandi->addSkill(new Mizhao);
-    hanxiandi->addSkill(new MizhaoSlashNoDistanceLimit);
-    related_skills.insertMulti("mizhao", "#mizhao-slash-ndl");
 
     General *lingju = new General(this, "as_lingju", "qun", 3, false);
     lingju->addSkill(new Jieyuan);

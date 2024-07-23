@@ -8098,12 +8098,13 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() != Player::Finish) return false;
-        QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getAlivePlayers(), objectName(), 0, 999, "@tenyearpijing-target", true);
+		QList<ServerPlayer *> targets = room->askForPlayersChosen(player, room->getAlivePlayers(), objectName(), 0, 999, "@tenyearpijing-target", true);
         if (targets.isEmpty()) return false;
+		player->peiyin(this);
         QStringList names = player->tag["TenyearPijingTargets"].toStringList();
         foreach (ServerPlayer *p, room->getAllPlayers()){
-            if(!names.contains(p->objectName())) continue;
-			room->handleAcquireDetachSkills(p, "-tenyearzimu");
+            if(names.contains(p->objectName()))
+				room->handleAcquireDetachSkills(p, "-tenyearzimu");
 		}
         if (!targets.contains(player)) {
             targets << player;
@@ -8112,8 +8113,8 @@ public:
         names.clear();
         foreach (ServerPlayer *p, targets) {
             if (p->isDead() || p->hasSkill("tenyearzimu", true)) continue;
-            names << p->objectName();
             room->handleAcquireDetachSkills(p, "tenyearzimu");
+            names << p->objectName();
         }
         player->tag["TenyearPijingTargets"] = names;
         return false;

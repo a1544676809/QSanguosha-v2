@@ -21,7 +21,7 @@ class MTLiaoshi : public TriggerSkill
 public:
     MTLiaoshi() :TriggerSkill("mtliaoshi")
     {
-        events << HpChanged << CardsMoveOneTime << EventForDiy;
+        events << MarkChanged << CardsMoveOneTime << HpChanged;
         waked_skills = "#mtliaoshi";
     }
 
@@ -29,49 +29,42 @@ public:
     {
         Room *room = player->getRoom();
         int num = player->getMark("&mtliaoshi_num");
-        int new_num = num;
 
         if (choice == "discard") {
-            new_num++;
-            if (new_num > 8)
-                new_num = 1;
+            num++;
+            if (num > 8) num = 1;
             if (player->canDiscard(player, "he"))
                 room->askForDiscard(player, reason, 2, 2, false, true); //objectName()会报错
         } else if (choice == "lose") {
-            new_num++;
-            if (new_num > 8)
-                new_num = 1;
+            num++;
+            if (num > 8) num = 1;
             room->loseHp(HpLostStruct(player, 1, reason, player));
         } else if (choice == "draw") {
-            new_num--;
-            if (new_num < 1)
-                new_num = 8;
+            num--;
+            if (num < 1) num = 8;
             player->drawCards(2, reason);
         } else {
-            new_num--;
-            if (new_num < 1)
-                new_num = 8;
+            num--;
+            if (num < 1) num = 8;
             room->recover(player, RecoverStruct("mtliaoshi", player));
         }
         if (change_num && player->isAlive()) {  //复活后数字应该也变化了，这里为了ui，偷懒
-            room->setPlayerMark(player, "&mtliaoshi_num", new_num);
-            QVariant data = QString("mtliaoshiChangeNum_%1_%2_%3").arg(player->getHandcardNum()).arg(player->getHp()).arg(new_num);
-            RoomThread *thread = room->getThread();
-            thread->trigger(EventForDiy, room, player, data);
-            data = "mtliaoshi_choice_" + choice;
-            thread->trigger(EventForDiy, room, player, data);
+            room->setPlayerMark(player, "&mtliaoshi_num", num);
+            QVariant data = "mtliaoshi_choice_" + choice;
+            room->getThread()->trigger(EventForDiy, room, player, data);
         }
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (event == EventForDiy) {
-            QString str = data.toString();
-            if (!str.startsWith("mtliaoshiChangeNum_")) return false;
-            QStringList strs = str.split("_");
-            if (strs.length() != 4) return false;
-            int hand = strs.at(1).toInt(), hp = strs.at(2).toInt(), mark = strs.last().toInt();
-            if (hand != mark && hp != mark) return false;
+        if (event == MarkChanged) {
+			MarkStruct mark = data.value<MarkStruct>();
+			if(mark.name != "&mtliaoshi_num")
+				return false;
+			int num = player->getMark("&mtliaoshi_num");
+			if(num <= 0) return false;
+			if(num != player->getHp() && num != player->getHandcardNum())
+				return false;
         } else {
             int num = player->getMark("&mtliaoshi_num");
             if (num <= 0) return false;
@@ -90,10 +83,8 @@ public:
                 if (!ok) return false;
             }
         }
-
-        QStringList choices;
         int dis = 0;
-
+        QStringList choices;
         foreach (int id, player->handCards() + player->getEquipsId()) {
             if (player->canDiscard(player, id))
                 dis++;
@@ -101,8 +92,11 @@ public:
         if (dis > 1) choices << "discard";
         choices << "lose" << "draw";
         if (player->isWounded()) choices << "recover";
+		choices << "cancel";
 
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
+		if(choice=="cancel") return false;
+		player->skillInvoked(this);
         DOSTH(player, choice, true, objectName());
         return false;
     }
@@ -120,16 +114,14 @@ public:
         Room *room = player->getRoom();
         room->sendCompulsoryTriggerLog(player, "mtliaoshi", true, true);
         QStringList choices;
-        for (int i = 0; i < 8; i++) {
-            int j = i + 1;
-            if (j == player->getHp() || j == player->getHandcardNum()) continue;
-            choices << QString::number(j);
+        for (int i = 1; i < 9; i++) {
+            if (i == player->getHp() || i == player->getHandcardNum()) continue;
+            choices << QString::number(i);
         }
         if (choices.isEmpty()) return;
         QString choice = room->askForChoice(player, "mtliaoshi_num", choices.join("+"));
         int num = choice.toInt();
-        if (num <= 0)
-            num = 1;
+        if (num <= 0) num = 1;
         room->setPlayerMark(player, "&mtliaoshi_num", num);
     }
 };

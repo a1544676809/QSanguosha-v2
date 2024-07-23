@@ -689,6 +689,8 @@ void JiwuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) co
         skills << "qiangxi";
     if (!source->hasSkill("xuanfeng", true))
         skills << "xuanfeng";
+    if (!source->hasSkill("tieji", true))
+        skills << "tieji";
     if (skills.isEmpty()) return;
     QString skill = room->askForChoice(source, "jiwu", skills.join("+"));
     room->acquireOneTurnSkills(source, "jiwu", skill);
@@ -709,7 +711,6 @@ public:
         return c;
     }
 };
-
 
 class Xiuluo : public PhaseChangeSkill
 {
@@ -777,11 +778,12 @@ public:
     int getDrawNum(ServerPlayer *player, int n) const
     {
         Room *room = player->getRoom();
-
-        room->broadcastSkillInvoke("shenwei");
-        room->sendCompulsoryTriggerLog(player, "shenwei");
-
-        return n + 2;
+        room->sendCompulsoryTriggerLog(player, this);
+		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+			if (!player->isYourFriend(p))
+				n++;
+		}
+        return n;
     }
 };
 
@@ -794,8 +796,14 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill(this))
-            return 2;
+        if (target->hasSkill(objectName())){
+			int n = 0;
+			foreach (const Player *p, target->getAliveSiblings()) {
+				if (!target->isYourFriend(p))
+					n++;
+			}
+            return n;
+		}
         return 0;
     }
 };
@@ -805,15 +813,260 @@ class Shenji : public TargetModSkill
 public:
     Shenji() : TargetModSkill("shenji")
     {
+        frequency = NotCompulsory;
     }
 
     int getExtraTargetNum(const Player *from, const Card *) const
     {
-        if (from->hasSkill(this)&&!from->getWeapon())
+        if (from->hasSkill(objectName()))
             return 2;
         return 0;
     }
+    int getResidueNum(const Player *from, const Card *, const Player *) const
+    {
+        if (from->hasSkill(objectName()))
+			return 1;
+        return 0;
+    }
 };
+
+class Jingjia : public TriggerSkill
+{
+public:
+    Jingjia() : TriggerSkill("jingjia")
+    {
+        events << GameStart;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        room->sendCompulsoryTriggerLog(player,this);
+		foreach (int id, Sanguosha->getRandomCards()) {
+			if(room->getCardOwner(id)) continue;
+			const Card *c = Sanguosha->getCard(id);
+			if (c->objectName()=="wushuangji"||c->objectName()=="baohuapao"||c->objectName()=="shimandai"||c->objectName()=="zijinguan"){
+				const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
+				if(player->getEquip(equip->location())) continue;
+				room->moveCardTo(c,NULL,Player::PlaceTable);
+				c->use(room,player,QList<ServerPlayer *>() << player);
+			}
+		}
+        return false;
+    }
+};
+
+class BossAozhan : public TriggerSkill
+{
+public:
+    BossAozhan() : TriggerSkill("bossaozhan")
+    {
+        events << DamageForseen << EventPhaseChanging << DrawNCards;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==DamageForseen){
+			DamageStruct damage = data.value<DamageStruct>();
+			if (damage.damage>1) {
+				foreach (const Card *e, player->getEquips()) {
+					if (e->isKindOf("Armor")){
+						room->sendCompulsoryTriggerLog(player,this);
+						return true;
+					}
+				}
+			}
+		}else if(event==EventPhaseChanging){
+			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.to == Player::Judge){
+				foreach (const Card *e, player->getEquips()) {
+					if (e->isKindOf("Treasure")){
+						room->sendCompulsoryTriggerLog(player,this);
+						player->skip(Player::Judge);
+						return false;
+					}
+				}
+			}
+		}else if(event==DrawNCards){
+			DrawStruct draw = data.value<DrawStruct>();
+            if (draw.reason=="draw_phase"){
+				foreach (const Card *e, player->getEquips()) {
+					if (e->isKindOf("Horse")){
+						room->sendCompulsoryTriggerLog(player,this);
+						draw.num += 1;
+						data = QVariant::fromValue(draw);
+						return false;
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class BossAozhanMod : public TargetModSkill
+{
+public:
+    BossAozhanMod() : TargetModSkill("#bossaozhan-mod")
+    {
+    }
+
+    int getResidueNum(const Player *from, const Card *, const Player *) const
+    {
+        if (from->hasSkill("bossaozhan")){
+			foreach (const Card *e, from->getEquips()) {
+				if (e->isKindOf("Weapon"))
+					return 1;
+			}
+		}
+        return 0;
+    }
+};
+
+
+class WushuangjiSkill: public WeaponSkill {
+public:
+    WushuangjiSkill(): WeaponSkill("wushuangji") {
+        events << Damage;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.card&&damage.card->isKindOf("Slash")&&damage.to->isAlive()) {
+			CardUseStruct use = room->getUseStruct(damage.card);
+			if(use.to.contains(damage.to)&&player->askForSkillInvoke(this,damage.to)){
+				room->setEmotion(player, "weapon/"+objectName());
+				if(player->canDiscard(damage.to,"he")){
+					int id = room->askForCardChosen(player,damage.to,"he",objectName(),false,Card::MethodDiscard,QList<int>(),true);
+					if(id>-1){
+						room->throwCard(id,objectName(),damage.to,player);
+						return false;
+					}
+				}
+				player->drawCards(1,objectName());
+			}
+		}
+		return false;
+    }
+};
+
+Wushuangji::Wushuangji(Suit suit, int number)
+    : Weapon(suit, number, 4)
+{
+    setObjectName("wushuangji");
+}
+
+class BaohuapaoSkill: public ArmorSkill {
+public:
+    BaohuapaoSkill(): ArmorSkill("baohuapao") {
+        events << DamageInflicted;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.nature != DamageStruct::Normal) {
+			room->setEmotion(player, "armor/"+objectName());
+			room->sendCompulsoryTriggerLog(player, this);
+			return true;
+		}
+		return false;
+    }
+};
+
+Baohuapao::Baohuapao(Suit suit, int number)
+    : Armor(suit, number)
+{
+    setObjectName("baohuapao");
+}
+
+class ShimandaiSkill: public ArmorSkill {
+public:
+    ShimandaiSkill(): ArmorSkill("shimandai")
+	{
+        events << TargetSpecified;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+	{
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->getTypeId()>0&&use.to.size()==1) {
+			foreach (ServerPlayer *p, use.to) {
+				if(p!=use.from&&p->hasArmorEffect(objectName())&&p->askForSkillInvoke(this,data)){
+					room->setEmotion(p, "armor/"+objectName());
+					JudgeStruct judge;
+					judge.who = p;
+					judge.reason = objectName();
+					judge.good = true;
+					judge.pattern = ".|heart";
+					room->judge(judge);
+					if (judge.isGood())
+						use.nullified_list << p->objectName();
+					data.setValue(use);
+				}
+			}
+		}
+		return false;
+    }
+};
+
+Shimandai::Shimandai(Suit suit, int number)
+    : Armor(suit, number)
+{
+    setObjectName("shimandai");
+}
+
+class ZijinguanSkill : public TreasureSkill
+{
+public:
+    ZijinguanSkill() : TreasureSkill("zijinguan")
+    {
+        events << EventPhaseStart;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+		if (player->getPhase()!=Player::Start) return false;
+        ServerPlayer *to = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"zijinguan0:",true,true);
+        if (to){
+			room->setEmotion(player, "treasure/"+objectName());
+			room->damage(DamageStruct(objectName(),player,to));
+		}
+        return false;
+    }
+};
+
+Zijinguan::Zijinguan(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("zijinguan");
+}
+
+Lianjunshengyan::Lianjunshengyan(Suit suit, int number)
+    : GlobalEffect(suit, number)
+{
+    setObjectName("lianjunshengyan");
+}
+
+void Lianjunshengyan::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.from->getRoom();
+    if(effect.from==effect.to){
+		CardUseStruct use = room->getUseStruct(this);
+		effect.from->drawCards(use.to.length(),objectName());
+	}else{
+		if(effect.to->getLostHp()>0&&room->askForChoice(effect.to,objectName(),"r+d")=="r"){
+			room->recover(effect.to,RecoverStruct(effect.from,this));
+			return;
+		}
+		effect.to->drawCards(1,objectName());
+	}
+}
 
 HulaoPassPackage::HulaoPassPackage()
     : Package("HulaoPass")
@@ -821,6 +1074,10 @@ HulaoPassPackage::HulaoPassPackage()
     General *shenlvbu1 = new General(this, "shenlvbu1", "god", 8, true, true); // SP 008 (2-1)
     shenlvbu1->addSkill("mashu");
     shenlvbu1->addSkill("wushuang");
+    shenlvbu1->addSkill(new Jingjia);
+    shenlvbu1->addSkill(new BossAozhan);
+    shenlvbu1->addSkill(new BossAozhanMod);
+    related_skills.insertMulti("bossaozhan", "#bossaozhan-mod");
 
     General *shenlvbu2 = new General(this, "shenlvbu2", "god", 4, true, true); // SP 008 (2-2)
     shenlvbu2->addSkill("mashu");
@@ -835,7 +1092,28 @@ HulaoPassPackage::HulaoPassPackage()
     shenlvbu3->addSkill("wushuang");
     shenlvbu3->addSkill(new Shenqu);
     shenlvbu3->addSkill(new Jiwu);
+    shenlvbu3->addRelateSkill("wansha");
+    shenlvbu3->addRelateSkill("lieren");
+    shenlvbu3->addRelateSkill("qiangxi");
+    shenlvbu3->addRelateSkill("xuanfeng");
+    shenlvbu3->addRelateSkill("tieji");
 	addMetaObject<JiwuCard>();
+
+    QList<Card *> cards;
+    cards << new Wushuangji(Card::Diamond, 12)
+		<< new Baohuapao(Card::Diamond, 1)
+		<< new Shimandai(Card::Spade, 2)
+		<< new Shimandai(Card::Club, 2)
+		<< new Zijinguan(Card::Club, 1)
+		<< new Lianjunshengyan(Card::Heart, 1)
+		<< new Lianjunshengyan(Card::Heart, 3)
+		<< new Lianjunshengyan(Card::Heart, 4);
+
+    foreach (Card *card, cards)
+        card->setParent(this);
+
+    skills << new WushuangjiSkill << new BaohuapaoSkill << new ShimandaiSkill << new ZijinguanSkill;
+
 }
 
 ADD_PACKAGE(HulaoPass)

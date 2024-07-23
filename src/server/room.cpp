@@ -5457,6 +5457,39 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
 	}
 }
 
+/*const Card *Room::filterCard(ServerPlayer *owner, const Card *card, Player::Place place, bool refilter)
+{
+    setCardMapping(card->getEffectiveId(),owner,place);
+	if (refilter) {
+        resetCard(card->getEffectiveId());
+		if (place != Player::PlaceHand) {
+			QList<ServerPlayer *> players = m_players;
+			if (place == Player::PlaceSpecial) {
+				QString pilename = owner->getPileName(card->getEffectiveId());
+				foreach (ServerPlayer *p, m_players) {
+					if (!owner->pileOpen(pilename, p->objectName()))
+						players.removeOne(p);
+				}
+			}
+			broadcastResetCard(players, card->getEffectiveId());
+		} else
+			notifyResetCard(owner, card->getEffectiveId());
+    }
+	QList<const FilterSkill *> filterSkills;
+	foreach (const Skill *skill, owner->getSkillList(true, false)) {
+		if (skill->inherits("FilterSkill") && owner->hasSkill(skill->objectName()))
+			filterSkills << qobject_cast<const FilterSkill *>(skill);
+	}
+	if (filterSkills.length() < 1) return card;
+	const Card *newcard = NULL;
+	foreach (const FilterSkill *skill, filterSkills) {
+		if (skill->viewFilter(card))
+			newcard = skill->viewAs(card);
+	}
+	if (newcard) return newcard;
+	return card;
+}*/
+
 void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, bool getmark, bool event_and_log)
 {
     //Q_ASSERT(skill != NULL);
@@ -7085,7 +7118,7 @@ bool Room::canMoveField(const QString &flags, QList<ServerPlayer *> froms, QList
             foreach (ServerPlayer *d, new_tos) {
                 if (c->isKindOf("EquipCard")) {
                     const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-                    if (d->hasEquipArea(equip->location())&&!p->isProhibited(d, c))
+                    if (!d->getEquip(equip->location())&&!p->isProhibited(d, c))
                         return true;
                 } else if (c->isKindOf("DelayedTrick")) {
                     if (!p->isProhibited(d, c))
@@ -7163,7 +7196,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
     if (to_players.isEmpty()) return false;
 
     ServerPlayer *to = askForPlayerChosen(player, to_players, reason + "_to", "@movefield-to:" + c->objectName());
-	doAnimate(S_ANIMATE_INDICATE, from->objectName(), to->objectName());
+	doAnimate(S_ANIMATE_INDICATE, player->objectName(), to->objectName());
     moveCardTo(c, from, to, place, CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), reason, QString()), true);
     return true;
 }

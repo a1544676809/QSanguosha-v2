@@ -282,11 +282,11 @@ bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
 
 void CardUseStruct::parse(const QString &str, Room *room)
 {
-    QStringList words = str.split("->", QString::KeepEmptyParts);
+    QStringList words = str.split("->");//, QString::KeepEmptyParts);
 	if(words.length()>0){
-		card = Card::Parse(words.at(0));
-		if (words.length()>1&&words.at(1).contains("sgs")){
-			foreach(const QString &target_name, words.at(1).split("+"))
+		card = Card::Parse(words.first());
+		if (words.length()>1&&words.last().contains("sgs")){
+			foreach(QString target_name, words.at(1).split("+"))
 				to << room->findChild<ServerPlayer *>(target_name);
 		}
 	}
@@ -691,10 +691,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 	QList<TriggerSkill *> triggered, &skills = skill_table[triggerEvent];
 	QList<ServerPlayer *> players = room->getAllPlayers(true);
 	foreach (TriggerSkill *skill, skills) {
-		double len = players.length(), priority = skill->getPriority(triggerEvent);
+		double priority = skill->getPriority(triggerEvent);
+		int len = players.length();
 		foreach (ServerPlayer *p, players) {
 			if (p->hasSkill(skill->objectName())) {
-				priority += len/100;
+				priority += (double)len/100;
 				break;
 			}
 			len--;

@@ -1510,6 +1510,17 @@ bool Engine::hasCard(const QString &name) const
     return false;
 }
 
+bool Engine::sameNameWith(const QString &name1, const QString &name2) const
+{
+    if (name1.contains(name2)||name2.contains(name1)) return true;
+    if (name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last())) return true;
+    QString t_name1 = translate(name1), t_name2 = translate(name2);
+    if (name1.contains(name2)||name2.contains(name1)) return true;
+	t_name1 = translate("&"+name1);
+	t_name2 = translate("&"+name2);
+    return name1.contains(name2)||name2.contains(name1);
+}
+
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
 {
     QStringList general_list, all_generals = getLimitedGeneralNames(kingdom);
@@ -1540,18 +1551,25 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     all_generals = general_set.subtract(ban_set).toList();
     qShuffle(all_generals);
 
-	QString general_names;
 	foreach (QString general_name, all_generals) {
-		if(all_generals.length()>count*10){
-			bool ban = false;
-			foreach (QString bn, ban_set)
-				ban = general_name.contains(bn)||bn.contains(general_name);
-			if(ban) continue;
+		bool ban = false;
+		foreach (QString bn, ban_set){
+			if(sameNameWith(bn,general_name)){
+				ban = true;
+				break;
+			}
 		}
-		if(general_names.contains(general_name.split("_").last())) continue;
+		if(ban) continue;
+		foreach (QString bn, general_list){
+			if(sameNameWith(bn,general_name)){
+				ban = true;
+				break;
+			}
+		}
+		if(ban) continue;
 		general_list << general_name;
-		if (general_list.length()>=count) break;
-		general_names = general_list.join("|");
+		if(general_list.length()>=count)
+			break;
 	}
     return general_list;
 }

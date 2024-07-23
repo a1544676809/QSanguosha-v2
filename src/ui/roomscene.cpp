@@ -1323,27 +1323,26 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 
 void RoomScene::enableTargets(const Card *card)
 {
-    bool enabled = true;
     if (card != NULL) {
+		bool enabled = true;
         Client::Status status = ClientInstance->getStatus();
-        if (status == Client::Playing && !card->isAvailable(Self))
-            enabled = false;
-        if (status == Client::Responding || status == Client::RespondingUse) {
-            Card::HandlingMethod method = card->getHandlingMethod();
-            if (status == Client::Responding && method == Card::MethodUse)
-                method = Card::MethodResponse;
-            if (Self->isCardLimited(card, method))
-                enabled = false;
-        }
-        if (status == Client::RespondingUse && ClientInstance->m_respondingUseFixedTarget
-            && Sanguosha->isProhibited(Self, ClientInstance->m_respondingUseFixedTarget, card))
-            enabled = false;
-        if (status == Client::RespondingForDiscard && Self->isCardLimited(card, Card::MethodDiscard))
-            enabled = false;
-    }
-    if (!enabled) {
-        ok_button->setEnabled(false);
-        return;
+        if (status == Client::Playing)
+            enabled = card->isAvailable(Self);
+		else if (status == Client::Responding || status == Client::RespondingUse) {
+            if(status == Client::RespondingUse && ClientInstance->m_respondingUseFixedTarget)
+				enabled = !Sanguosha->isProhibited(Self, ClientInstance->m_respondingUseFixedTarget, card);
+			else{
+				Card::HandlingMethod method = card->getHandlingMethod();
+				if (status == Client::Responding && method == Card::MethodUse)
+					method = Card::MethodResponse;
+				enabled = !Self->isCardLimited(card, method);
+			}
+        }else if (status == Client::RespondingForDiscard)
+            enabled = !Self->isCardLimited(card, Card::MethodDiscard);
+		if (!enabled) {
+			ok_button->setEnabled(false);
+			return;
+		}
     }
 
     selected_targets.clear();
@@ -1354,8 +1353,7 @@ void RoomScene::enableTargets(const Card *card)
 
     if (card == NULL) {
         foreach (PlayerCardContainer *item, item2player.keys()) {
-            QGraphicsItem *animationTarget = item->getMouseClickReceiver();
-            animations->effectOut(animationTarget);
+            animations->effectOut(item->getMouseClickReceiver());
             item->setFlag(QGraphicsItem::ItemIsSelectable, false);
             item->setEnabled(true);
         }
@@ -1367,11 +1365,10 @@ void RoomScene::enableTargets(const Card *card)
     Client::Status status = ClientInstance->getStatus();
     if (card->targetFixed()
         || ((status & Client::ClientStatusBasicMask) == Client::Responding
-        && (status == Client::Responding || (card->getTypeId() != Card::TypeSkill && status != Client::RespondingUse)))
-        || ClientInstance->getStatus() == Client::AskForShowOrPindian) {
+			&& (status == Client::Responding || (card->getTypeId() != Card::TypeSkill && status != Client::RespondingUse)))
+        || status == Client::AskForShowOrPindian) {
         foreach (PlayerCardContainer *item, item2player.keys()) {
-            QGraphicsItem *animationTarget = item->getMouseClickReceiver();
-            animations->effectOut(animationTarget);
+            animations->effectOut(item->getMouseClickReceiver());
             item->setFlag(QGraphicsItem::ItemIsSelectable, false);
         }
 
@@ -1441,8 +1438,7 @@ void RoomScene::updateTargetsEnablity(const Card *card)
         QGraphicsItem *animationTarget = item->getMouseClickReceiver();
         if (enabled)
             animations->effectOut(animationTarget);
-        else if (!animationTarget->graphicsEffect()
-            || !animationTarget->graphicsEffect()->inherits("SentbackEffect"))
+        else if (!animationTarget->graphicsEffect() || !animationTarget->graphicsEffect()->inherits("SentbackEffect"))
             animations->sendBack(animationTarget);
 
         if (card)
@@ -1543,7 +1539,8 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
     case Qt::Key_Right: dashboard->selectCard(".", true, control_is_down); break; // iterate all cards
 
     case Qt::Key_Return: {
-        if (ok_button->isEnabled()) doOkButton();
+        //if (ok_button->isEnabled()) doOkButton();
+		doOkButton();
         break;
     }
     case Qt::Key_Escape: {
@@ -2356,13 +2353,13 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 	tos << move.to_player_name;
 	QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
     // private pile
-    if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.isEmpty() && !move.to_pile_name.startsWith('#')) {
+    if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, length);
         else
             log_box->appendLog("$AddToPile", QString(), tos, join, move.to_pile_name);
     }
-    if (move.from_place == Player::PlaceSpecial && move.to
+    if (move.from_place == Player::PlaceSpecial && move.to_place == Player::PlaceHand
         && move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
@@ -2424,51 +2421,6 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
     }
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, join);
-    /*if (move.to_place == Player::PlaceTable && move.to_pile_name == "ren_pile") {
-        log_box->appendLog("$addRenPile", move.reason.m_playerId, tos, join, length, "RenPile");
-		RenPile << move.card_ids;
-		QStringList Rens;
-		foreach(int id, RenPile){
-			const Card*c = Sanguosha->getEngineCard(id);
-			if(c) Rens << c->getLogName();
-		}
-		if(Rens.isEmpty())
-			ren_widget->setVisible(false);
-		else{
-			QPushButton *button = (QPushButton *)ren_widget->widget();
-			button->setToolTip(Rens.join("、"));
-			ren_widget->setWidget(button);
-			button->setText(QString("仁(%1)").arg(Rens.length()));
-			ren_widget->setVisible(true);
-		}
-    }
-    if (move.from_place == Player::PlaceTable) {
-        QList<int> ids;
-		foreach(int id, move.card_ids){
-			if(RenPile.contains(id)){
-				RenPile.removeAll(id);
-				ids << id;
-			}
-		}
-		if(ids.length()>0){
-			join = ListI2S(ids).join("+");
-			log_box->appendLog("$removeRenPile", QString(), tos, join, QString::number(ids.length()), "RenPile");
-			QStringList Rens;
-			foreach(int id, RenPile){
-				const Card*c = Sanguosha->getEngineCard(id);
-				if(c) Rens << c->getLogName();
-			}
-			if(Rens.isEmpty())
-				ren_widget->setVisible(false);
-			else{
-				QPushButton *button = (QPushButton *)ren_widget->widget();
-				button->setToolTip(Rens.join("、"));
-				ren_widget->setWidget(button);
-				button->setText(QString("仁(%1)").arg(Rens.length()));
-				ren_widget->setVisible(true);
-			}
-		}
-    }*/
 }
 
 void RoomScene::addSkillButton(const Skill *skill)

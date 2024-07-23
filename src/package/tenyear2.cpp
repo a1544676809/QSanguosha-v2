@@ -3948,6 +3948,7 @@ void TenyearQuanjianCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
     ServerPlayer *first = use.to.first();
 
     if (choice == "card") {
+		source->peiyin("tenyearquanjian",2);
         int hand = first->getHandcardNum(), max = first->getMaxCards();
         if (hand > max) {
             if (room->askForDiscard(first, "tenyearquanjian", hand - max, hand - max, true, false, "@tenyearquanjian-discard:" + QString::number(hand - max)))
@@ -3971,6 +3972,7 @@ void TenyearQuanjianCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
         }
     } else if (choice == "damage") {
         ServerPlayer *last = use.to.last();
+		source->peiyin("tenyearquanjian",1);
         if (first->askForSkillInvoke("tenyearquanjian", "dodamage:" + last->objectName(), false))
             room->damage(DamageStruct("tenyearquanjian", first, last));
         else
@@ -8235,22 +8237,100 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QList<ServerPlayer *> players = room->getAlivePlayers();
-
         if (event == Damaged) {
-            if (!player->hasSkill(this) || player->isDead()) return false;
+            if (player->isDead()||!player->hasSkill(this)) return false;
             room->sendCompulsoryTriggerLog(player, this);
+			QList<ServerPlayer *> players = room->getAlivePlayers();
             qSort(players.begin(), players.end(), sortByXi);
-
             int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
-            if (mark1 > 0 && mark2 != mark1)
+            if (mark2 != mark1)
                 room->recover(players.first(), RecoverStruct("fengxiang", player));
             else
                 player->drawCards(1, objectName());
         } else {
-            /*CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from != player) return false;
-            if (!move.from_places.contains(Player::PlaceHand) && move.to_place != Player::PlaceHand) return false;
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to==player&&move.reason.m_reason==CardMoveReason::S_REASON_GIVE
+				&&move.to_place==Player::PlaceHand&&move.reason.m_skillName=="zhuning"){
+				//QVariantList xi = room->getTag("ZhuningXi").toList();
+                int n = 0;
+				foreach (int id, player->handCards()) {
+					if(move.card_ids.contains(id))
+						room->setCardTip(id, "lyznxi");
+					if(Sanguosha->getCard(id)->hasTip("lyznxi"))
+						n++;
+				}
+                room->setPlayerMark(player, "&lyznxi", n);
+
+				QList<ServerPlayer *> players = room->getAlivePlayers();
+				qSort(players.begin(), players.end(), sortByXi);
+				int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
+				ServerPlayer *mostxi = room->getTag("MostXiPlayer").value<ServerPlayer *>();
+				if(mostxi){
+					if(mark1>0){
+						if(mostxi!=players.first()){
+							room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
+							foreach (ServerPlayer *p, room->getAllPlayers()) {
+								if (p->isDead() || !p->hasSkill(this)) continue;
+								room->sendCompulsoryTriggerLog(p, this);
+								p->drawCards(1, objectName());
+							}
+						}
+					}else{
+						room->removeTag("MostXiPlayer");
+						foreach (ServerPlayer *p, room->getAllPlayers()) {
+							if (p->isDead() || !p->hasSkill(this)) continue;
+							room->sendCompulsoryTriggerLog(p, this);
+							p->drawCards(1, objectName());
+						}
+					}
+				}else if(mark2 != mark1){
+					room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
+                    foreach (ServerPlayer *p, room->getAllPlayers()) {
+                        if (p->isDead() || !p->hasSkill(this)) continue;
+                        room->sendCompulsoryTriggerLog(p, this);
+                        p->drawCards(1, objectName());
+                    }
+				}
+			}else if(move.from==player&&move.from_places.contains(Player::PlaceHand)){
+                int n = 0;
+				foreach (const Card*c, player->getHandcards()) {
+					if(c->hasTip("lyznxi"))
+						n++;
+				}
+                room->setPlayerMark(player, "&lyznxi", n);
+				QList<ServerPlayer *> players = room->getAlivePlayers();
+				qSort(players.begin(), players.end(), sortByXi);
+				int mark1 = players.first()->getMark("&lyznxi"), mark2 = players.at(1)->getMark("&lyznxi");
+				ServerPlayer *mostxi = room->getTag("MostXiPlayer").value<ServerPlayer *>();
+				if(mostxi){
+					if(mark1>0){
+						if(mostxi!=players.first()){
+							room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
+							foreach (ServerPlayer *p, room->getAllPlayers()) {
+								if (p->isDead() || !p->hasSkill(this)) continue;
+								room->sendCompulsoryTriggerLog(p, this);
+								p->drawCards(1, objectName());
+							}
+						}
+					}else{
+						room->removeTag("MostXiPlayer");
+						foreach (ServerPlayer *p, room->getAllPlayers()) {
+							if (p->isDead() || !p->hasSkill(this)) continue;
+							room->sendCompulsoryTriggerLog(p, this);
+							p->drawCards(1, objectName());
+						}
+					}
+				}else if(mark2 != mark1){
+					room->setTag("MostXiPlayer", QVariant::fromValue(players.first()));
+                    foreach (ServerPlayer *p, room->getAllPlayers()) {
+                        if (p->isDead() || !p->hasSkill(this)) continue;
+                        room->sendCompulsoryTriggerLog(p, this);
+                        p->drawCards(1, objectName());
+                    }
+				}
+			}
+			
+            /*if (!move.from_places.contains(Player::PlaceHand) && move.to_place != Player::PlaceHand) return false;
 
             ServerPlayer *mostxi = room->getTag("MostXiPlayer").value<ServerPlayer *>();
             qSort(players.begin(), players.end(), sortByXi);
@@ -8265,10 +8345,10 @@ public:
                         p->drawCards(1, objectName());
                     }
                 }
-            }*/
+            }
             if (data.toString() != "fengxiang") return false;
             room->sendCompulsoryTriggerLog(player, this);
-            player->drawCards(1, objectName());
+            player->drawCards(1, objectName());*/
         }
         return false;
     }
@@ -8301,17 +8381,8 @@ void ZhuningCard::onEffect(CardEffectStruct &effect) const
     if (id < 0) return;
     room->setPlayerMark(from, "zhuning_id-PlayClear", id + 1);
 
-    try {
-        room->askForUseCard(from, "@@zhuning", "@zhuning:" + Sanguosha->getEngineCard(id)->objectName(), -1,
-			Card::MethodUse, false, NULL, NULL, "zhuning_used_card_" + from->objectName());
-    } catch (TriggerEvent e) {
-        if (e == TurnBroken || e == StageChange) {
-            room->setPlayerMark(from, "zhuning_id-PlayClear", 0);
-        }
-        throw e;
-    }
-
-    room->setPlayerMark(from, "zhuning_id-PlayClear", 0);
+    room->askForUseCard(from, "@@zhuning", "@zhuning:" + Sanguosha->getEngineCard(id)->objectName(), -1,
+		Card::MethodUse, false, NULL, NULL, "zhuning_used_card_" + from->objectName());
 }
 
 class ZhuningVS : public ViewAsSkill
@@ -8366,7 +8437,7 @@ class Zhuning : public TriggerSkill
 public:
     Zhuning() : TriggerSkill("zhuning")
     {
-        events << CardsMoveOneTime << DamageDone << CardFinished;
+        events << DamageDone << CardFinished;
         view_as_skill = new ZhuningVS;
     }
 
@@ -8383,16 +8454,15 @@ public:
 
             if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
                 foreach (int id, move.card_ids) {
-                    if (!xi.contains(QVariant(id))) continue;
-                    xi.removeOne(id);
+                    if (xi.contains(QVariant(id)))
+						xi.removeOne(id);
                 }
                 room->setTag("ZhuningXi", xi);
 
                 int mark = 0;
                 foreach (int id, player->handCards()) {
-                    if (!xi.contains(QVariant(id))) continue;
-                    mark++;
-                    room->setCardTip(id, "lyznxi");
+                    if (xi.contains(QVariant(id)))
+						mark++;
                 }
                 room->setPlayerMark(player, "&lyznxi", mark);
 
@@ -8415,18 +8485,19 @@ public:
                 }
             }
 
-            if (move.to != player || move.to_place != Player::PlaceHand || move.reason.m_reason != CardMoveReason::S_REASON_GIVE ||
-                    move.reason.m_skillName != objectName()) return false;
+            if (move.to != player || move.to_place != Player::PlaceHand || move.reason.m_reason != CardMoveReason::S_REASON_GIVE
+				|| move.reason.m_skillName != objectName()) return false;
             foreach (int id, move.card_ids) {
                 if (xi.contains(QVariant(id))) continue;
+				room->setCardTip(id, "lyznxi");
                 xi << id;
             }
             room->setTag("ZhuningXi", xi);
 
             int mark = 0;
             foreach (int id, player->handCards()) {
-                if (!xi.contains(QVariant(id))) continue;
-                mark++;
+                if (xi.contains(QVariant(id)))
+					mark++;
             }
             room->setPlayerMark(player, "&lyznxi", mark);
 
@@ -8467,7 +8538,6 @@ public:
                     room->addPlayerMark(user, "zhuning_extra-PlayClear");
             }
         }
-
         return false;
     }
 };

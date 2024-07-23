@@ -138,32 +138,28 @@ public:
 		if (skill_name=="fan"){
 			room->setEmotion(player, "weapon/fan");
 			return false;
-		} else if (use.card->objectName() != "slash") return false;
-        bool has_changed = false;
-        if (!skill_name.isEmpty()) {
+		} else if (use.card->objectName() != "slash")
+			return false;/*
+        if (!skill_name.isEmpty()) {//防止二次转化
             const Skill *skill = Sanguosha->getSkill(skill_name);
-            if (skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
-                has_changed = true;
-        }
-        if (!has_changed || (use.card->isVirtualCard() && use.card->subcardsLength() == 0)) {
-            FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
-            if (!use.card->isVirtualCard() || use.card->subcardsLength() > 0)
-                fire_slash->addSubcard(use.card);
-            fire_slash->setSkillName("fan");
-            bool can_use = true;
-            foreach (ServerPlayer *p, use.to) {
-                if (!player->canSlash(p, fire_slash, false)) {
-                    can_use = false;
-                    break;
-                }
-            }
-            if (can_use && player->askForSkillInvoke(this, data ,false)) {
-                use.card = fire_slash;
-                data = QVariant::fromValue(use);
-				room->setEmotion(player, "weapon/fan");
-				room->notifySkillInvoked(player, "fan");
-            }
-        }
+            if(skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
+				return false;
+        }*/
+		FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
+		if (use.card->isVirtualCard()) fire_slash->addSubcards(use.card->getSubcards());
+		else fire_slash->addSubcard(use.card);
+		fire_slash->setSkillName("fan");
+		fire_slash->deleteLater();
+		foreach (ServerPlayer *p, use.to) {
+			if (!player->canSlash(p, fire_slash, false))
+				return false;
+		}
+		if (player->askForSkillInvoke(this, data ,false)) {
+			room->setEmotion(player, "weapon/fan");
+			//room->notifySkillInvoked(player, "fan");
+			use.card = fire_slash;
+			data = QVariant::fromValue(use);
+		}
         return false;
     }
 };

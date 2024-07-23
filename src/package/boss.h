@@ -4,7 +4,7 @@
 #include "package.h"
 #include "skill.h"
 //#include "standard.h"
-//#include "maneuvering.h"
+#include "maneuvering.h"
 
 class BossModePackage : public Package
 {
@@ -29,6 +29,44 @@ class JiwuCard : public SkillCard
 public:
     Q_INVOKABLE JiwuCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class Wushuangji: public Weapon {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Wushuangji(Card::Suit suit, int number);
+};
+
+class Baohuapao: public Armor {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Baohuapao(Card::Suit suit, int number);
+};
+
+class Shimandai: public Armor {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Shimandai(Card::Suit suit, int number);
+};
+
+class Zijinguan: public Treasure {
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Zijinguan(Card::Suit suit, int number);
+};
+
+class Lianjunshengyan : public GlobalEffect
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Lianjunshengyan(Card::Suit suit, int number);
+    void onEffect(CardEffectStruct &effect) const;
+
 };
 
 

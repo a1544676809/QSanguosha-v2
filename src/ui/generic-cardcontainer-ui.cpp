@@ -547,7 +547,7 @@ void PlayerCardContainer::updateHandcardNum()
 {
     QString num = "0";
     if (m_player && m_player->getGeneral())
-		num = QString::number(m_player->getHandcardNum());
+		num = QString("%1").arg(m_player->getHandcardNum());
     //Q_ASSERT(num >= 0);
     _m_layout->m_handCardFont.paintText(_m_handCardNumText, _m_layout->m_handCardArea, Qt::AlignCenter, num);
     _m_handCardNumText->setVisible(true);
@@ -1166,7 +1166,7 @@ void PlayerCardContainer::_updateDeathIcon()
 void PlayerCardContainer::killPlayer()
 {
     _m_roleComboBox->fix(m_player->getRole());
-    _m_roleComboBox->setEnabled(false);
+	_m_roleComboBox->setEnabled(m_player->property("RestPlayer").toBool());
     _updateDeathIcon();
     _m_saveMeIcon->hide();
     if (_m_votesItem) _m_votesItem->hide();

@@ -40,7 +40,6 @@ Dashboard::Dashboard(QGraphicsPixmapItem *widget)
     // Note that 20 is just a random plug-in so that we can proceed with
     // control creation, the actual width is updated when setWidth() is
     // called by its graphics parent.
-    //
     _m_width = G_DASHBOARD_LAYOUT.m_leftWidth + G_DASHBOARD_LAYOUT.m_rightWidth + 20;
 
     _createLeft();
@@ -90,7 +89,7 @@ void Dashboard::_createLeft()
 {
     _paintLeftFrame();
 
-    _m_leftFrame->setZValue(-1000); // nobody should be under me.
+    _m_leftFrame->setZValue(0); // nobody should be under me.
     _createEquipBorderAnimations();
 }
 
@@ -105,7 +104,7 @@ void Dashboard::_createMiddle()
     _m_middleFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_middleFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_middleFrame->setZValue(-1000); // nobody should be under me.
+    _m_middleFrame->setZValue(0); // nobody should be under me.
     button_widget->setParentItem(_m_middleFrame);
 
     trusting_item = new QGraphicsPathItem(this);
@@ -114,11 +113,11 @@ void Dashboard::_createMiddle()
     QBrush trusting_brush(G_DASHBOARD_LAYOUT.m_trustEffectColor);
     trusting_item->setBrush(trusting_brush);
     trusting_item->setOpacity(0.36);
-    trusting_item->setZValue(1002.0);
+    trusting_item->setZValue(2);
 
     trusting_text->setFont(Config.BigFont);
     trusting_text->setBrush(Qt::white);
-    trusting_text->setZValue(1002.1);
+    trusting_text->setZValue(3);
 
     trusting_item->hide();
     trusting_text->hide();
@@ -163,7 +162,7 @@ void Dashboard::_createRight()
     _m_rightFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_rightFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_rightFrame->setZValue(-1000); // nobody should be under me.
+    _m_rightFrame->setZValue(0); // nobody should be under me.
     _m_skillDock = new QSanInvokeSkillDock(_m_rightFrame);
 }
 
@@ -268,10 +267,8 @@ void Dashboard::killPlayer()
 {
     trusting_item->hide();
     trusting_text->hide();
-	if(m_player->property("RestPlayer").toBool())
-		_m_roleComboBox->setEnabled(false);
 	_m_roleComboBox->fix(m_player->getRole());
-	_m_roleComboBox->setEnabled(false);
+	_m_roleComboBox->setEnabled(m_player->property("RestPlayer").toBool());
     _updateDeathIcon();
     _m_saveMeIcon->hide();
     if (_m_votesItem) _m_votesItem->hide();
@@ -339,7 +336,7 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
     card_item->setFlag(ItemIsFocusable);
     if (Config.EnableSuperDrag)
         card_item->setFlag(ItemIsMovable);
-    card_item->setZValue(0.1);
+    card_item->setZValue(1);
 
     QString _footnote = footnote;
 

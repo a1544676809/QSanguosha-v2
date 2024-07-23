@@ -433,10 +433,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				card_use.card = gs;
                 data.setValue(card_use);
 			}
-			if (card_use.from->getMark("drank") > 0) {
+			int n = card_use.from->getMark("drank");
+			if (n > 0) {
 				room->setCardFlag(card_use.card, "drank");
-				card_use.card->setTag("drank", card_use.from->getMark("drank"));
 				room->setPlayerMark(card_use.from, "drank", 0);
+				card_use.card->setTag("drank", n);
 			}
         }
         break;
@@ -869,8 +870,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case ConfirmDamage: {
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.card) {
-            int n = damage.card->tag["drank"].toInt();
-			if(n>0){
+			if(damage.card->hasFlag("drank")){
 				LogMessage log;
 				log.type = "#AnalepticBuff";
 				log.from = damage.from;
@@ -878,7 +878,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				log.card_str = damage.card->toString();
 				log.arg = "+"+damage.card->tag["drank"].toString();
 				room->sendLog(log);
-				damage.damage += n;
+				damage.damage += damage.card->tag["drank"].toInt();
 				data.setValue(damage);
 			}
 			if(damage.card->hasFlag("yb_canqu1_add_damage")){

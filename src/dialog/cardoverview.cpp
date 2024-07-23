@@ -113,6 +113,9 @@ void CardOverview::addCard(int i, const Card *card)
     item->setData(Qt::UserRole, card->getId());
     item->setTextAlignment(Qt::AlignCenter);
 
+	if (!ServerInfo.DuringGame&&QFile::exists("lua/ai/cstring"))
+		i = card->getId();
+
     ui->tableWidget->setItem(i, 0, item);
 	item = new QTableWidgetItem(QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString())), Sanguosha->translate(card->getSuitString()));
     item->setTextAlignment(Qt::AlignCenter);
