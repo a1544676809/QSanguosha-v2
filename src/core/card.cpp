@@ -972,6 +972,7 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
+    handling_method = will_throw ? Card::MethodDiscard : Card::MethodNone;
 }
 
 void SkillCard::setUserString(const QString &user_string)

@@ -197,4 +197,26 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class Bintieshuangji : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Bintieshuangji(Card::Suit suit, int number);
+};
+
+class Sanlve : public Treasure
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE Sanlve(Card::Suit suit, int number);
+};
+
+class Zhaogujing : public Treasure
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE Zhaogujing(Card::Suit suit, int number);
+};
+
 #endif

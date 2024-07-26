@@ -306,7 +306,6 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
         const Weapon *weapon = qobject_cast<const Weapon *>(card->getRealCard());
         rangefix += weapon->getRange() - Self->getAttackRange(false);
     }
-    rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
     return Self->canSlash(to_select, this, !Self->hasFlag("slashNoDistanceLimit"), rangefix, targets);
 }
 

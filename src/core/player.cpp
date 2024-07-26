@@ -472,10 +472,8 @@ bool Player::hasSkills(const QString &skill_name, bool include_lose) const
     foreach(QString skill, skill_name.split("|")){
         bool checkpoint = true;
         foreach (QString sk, skill.split("+")) {
-            if (!hasSkill(sk, include_lose)) {
-                checkpoint = false;
-                break;
-            }
+			checkpoint = hasSkill(sk, include_lose);
+            if (!checkpoint) break;
         }
         if (checkpoint) return true;
     }
@@ -1134,8 +1132,10 @@ bool Player::canSlash(const Player *other, const Card *slash, bool distance_limi
 	}
     if (isLocked(slash) || isProhibited(other, slash, others)) return false;
 	if (attack_range_pair.contains(other)) return true;
-    if (distance_limit&&rangefix>-500)
-        return inMyAttackRange(other, rangefix);
+	if(distance_limit){
+		rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other);
+		if (rangefix>-500) return inMyAttackRange(other, rangefix);
+	}
 	return this != other;
 }
 

@@ -227,6 +227,7 @@ public:
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     virtual void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
     void setAvatarIcon(const QString &avatar_name, bool small = false);
+    bool damageRevises(QVariant &data, int n);
 
 protected:
     //Synchronization helpers

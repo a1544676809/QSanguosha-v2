@@ -3933,68 +3933,89 @@ MobileJianyingCard::MobileJianyingCard()
 
 bool MobileJianyingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    const Card *_card = Self->tag.value("mobilejianying").value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
+    Card *card = Sanguosha->cloneCard(user_string);
+    card->addSubcard(subcards.first());
     card->setCanRecast(false);
-    card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
-    if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
-    return card && card->targetFilter(targets, to_select, Self);
+    if (!suitstring.isEmpty()){
+        //card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
+		if(suitstring=="spade")
+			card->setSuit(Card::Spade);
+		else if(suitstring=="club")
+			card->setSuit(Card::Club);
+		else if(suitstring=="heart")
+			card->setSuit(Card::Heart);
+		else
+			card->setSuit(Card::Diamond);
+	}
+    card->deleteLater();
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool MobileJianyingCard::targetFixed() const
 {
-    const Card *_card = Self->tag.value("mobilejianying").value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
+    Card *card = Sanguosha->cloneCard(user_string);
+    card->addSubcard(subcards.first());
     card->setCanRecast(false);
-    card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
-    if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
-    return card && card->targetFixed();
+    if (!suitstring.isEmpty()){
+        //card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
+		if(suitstring=="spade")
+			card->setSuit(Card::Spade);
+		else if(suitstring=="club")
+			card->setSuit(Card::Club);
+		else if(suitstring=="heart")
+			card->setSuit(Card::Heart);
+		else
+			card->setSuit(Card::Diamond);
+	}
+    card->deleteLater();
+    return card->targetFixed();
 }
 
 bool MobileJianyingCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    const Card *_card = Self->tag.value("mobilejianying").value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
+    Card *card = Sanguosha->cloneCard(user_string);
     card->setCanRecast(false);
-    card->deleteLater();
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
-    if (!suitstring.isEmpty())
-        card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
-    return card && card->targetsFeasible(targets, Self);
+    if (!suitstring.isEmpty()){
+        //card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
+		if(suitstring=="spade")
+			card->setSuit(Card::Spade);
+		else if(suitstring=="club")
+			card->setSuit(Card::Club);
+		else if(suitstring=="heart")
+			card->setSuit(Card::Heart);
+		else
+			card->setSuit(Card::Diamond);
+	}
+    card->deleteLater();
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *MobileJianyingCard::validate(CardUseStruct &card_use) const
 {
-    ServerPlayer *player = card_use.from;
-    Room *room = player->getRoom();
+    Room *room = card_use.from->getRoom();
 
-    QString tl = user_string;
-
-    const Card *card = Sanguosha->getCard(subcards.first());
-    Card *use_card = Sanguosha->cloneCard(tl, card->getSuit(), card->getNumber());
+    Card *use_card = Sanguosha->cloneCard(user_string);
     use_card->setSkillName("mobilejianying");
     use_card->addSubcard(subcards.first());
     use_card->deleteLater();
 
-    room->setCardFlag(use_card, "RemoveFromHistory");
-
-    QString suitstring = player->property("MobileJianyingLastSuitString").toString();
-    if (!suitstring.isEmpty())
-        room->setCardFlag(use_card, "CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
-
+    QString suitstring = card_use.from->property("MobileJianyingLastSuitString").toString();
+    if (!suitstring.isEmpty()){
+        //room->setCardFlag(use_card, "CardInformationHelper|" + suitstring + "|" + QString::number(getNumber()));
+		if(suitstring=="spade")
+			use_card->setSuit(Card::Spade);
+		else if(suitstring=="club")
+			use_card->setSuit(Card::Club);
+		else if(suitstring=="heart")
+			use_card->setSuit(Card::Heart);
+		else
+			use_card->setSuit(Card::Diamond);
+	}
+	room->addPlayerMark(card_use.from,"mobilejianyingUse-PlayClear");
+	card_use.m_addHistory = false;
     return use_card;
 }
 
@@ -4008,14 +4029,13 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return !player->hasUsed("MobileJianyingCard");
+        return player->getMark("mobilejianyingUse-PlayClear")<1;
     }
 
     bool viewFilter(const Card *card) const
     {
         const Card *_card = Self->tag.value("mobilejianying").value<const Card *>();
-        if (_card == NULL)
-            return false;
+        if (_card == NULL) return false;
         Card *c = Sanguosha->cloneCard(_card);
         c->addSubcard(card);
         c->setSkillName(objectName());

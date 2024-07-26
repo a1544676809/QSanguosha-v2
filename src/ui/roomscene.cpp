@@ -3182,8 +3182,6 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
     else dashboard->update();
     ClientPlayer *player = ClientInstance->getPlayer(who);
 	int hj = player->getMark("lose_hujia");
-    QString hp = QString::number(player->getHp() + hj + delta);
-    QString maxhp = QString::number(player->getMaxHp());
     if (delta <= 0) {
         if (losthp)
             Sanguosha->playSystemAudioEffect("hplost");
@@ -3213,6 +3211,8 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
 			Sanguosha->playSystemAudioEffect("recover");
         log_box->appendLog("#Recover", player->objectName(), QStringList(), QString(), QString::number(delta));
 	}
+    QString hp = QString::number(player->getHp() + hj + delta);
+    QString maxhp = QString::number(player->getMaxHp());
 	log_box->appendLog("#GetHp", player->objectName(), QStringList(), QString(), hp, maxhp);
 }
 

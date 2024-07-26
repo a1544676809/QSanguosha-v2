@@ -456,11 +456,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             } else if(!card_use.card->hasFlag("JINGYIN"))
                 card_use.from->broadcastSkillInvoke(card_use.card);
 			
-            if (card_use.card->hasFlag("RemoveFromHistory")) {
-                room->setCardFlag(card_use.card, "-RemoveFromHistory");
-                card_use.m_addHistory = false;
-                data.setValue(card_use);
-            }
 			if(cardName=="slash"){
 				if(card_use.card->isRed()) cardName = "slash_red";
 				else if(card_use.card->isBlack()) cardName = "slash_black";

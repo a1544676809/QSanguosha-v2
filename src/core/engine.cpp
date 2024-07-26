@@ -1105,7 +1105,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20240610";
+    return "20240807";
 }
 #endif
 
@@ -1593,10 +1593,8 @@ QList<int> Engine::getRandomCards(bool derivative) const
         if (exclude_disaters && card->isKindOf("Disaster")) continue;
         bool removed = false;
         foreach (QString banned_pattern, Config.value("Banlist/Cards").toStringList()) {
-            if (matchExpPattern(banned_pattern, NULL, card)) {
-                removed = true;
-                break;
-            }
+            removed = matchExpPattern(banned_pattern, NULL, card);
+			if (removed) break;
         }
         if (removed) continue;
         card->clearFlags();
@@ -1624,7 +1622,7 @@ QList<int> Engine::getRandomCards(bool derivative) const
 
 QString Engine::getRandomGeneralName() const
 {
-    return generals.keys().at(qrand() % generals.size());
+    return generals.keys().at(qrand()%generals.size());
 }
 
 void Engine::playSystemAudioEffect(const QString &name, bool superpose) const
@@ -1634,10 +1632,9 @@ void Engine::playSystemAudioEffect(const QString &name, bool superpose) const
 
 void Engine::playAudioEffect(const QString &filename, bool superpose) const
 {
+    if(filename.isEmpty()||!Config.EnableEffects||!QFile::exists(filename)) return;
 #ifdef AUDIO_SUPPORT
-    if(filename.isEmpty()) return;
-	if(Config.EnableEffects&&QFile::exists(filename))
-		Audio::play(filename, superpose);
+	Audio::play(filename, superpose);
 #endif
 }
 

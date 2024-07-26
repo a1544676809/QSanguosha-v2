@@ -458,6 +458,7 @@ public:
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
     void setAvatarIcon(const char *avatar_name, bool small = false);
+    bool damageRevises(QVariant &data, int n);
 
     QString getClientReplyString();
     QVariant &getClientReply() const;

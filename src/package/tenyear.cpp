@@ -1364,7 +1364,7 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
             args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
-		room->setCardFlag(slash, "RemoveFromHistory");
+		card_use.m_addHistory = false;
 		slash->deleteLater();
         return slash;
 	}

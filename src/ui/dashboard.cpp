@@ -336,7 +336,7 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
     card_item->setFlag(ItemIsFocusable);
     if (Config.EnableSuperDrag)
         card_item->setFlag(ItemIsMovable);
-    card_item->setZValue(1);
+    card_item->setZValue(3);
 
     QString _footnote = footnote;
 
@@ -935,7 +935,7 @@ static bool CompareByType(const CardItem *a, const CardItem *b)
 
 void Dashboard::sortCards()
 {
-    if (m_handCards.length() == 0) return;
+    if (m_handCards.isEmpty()||(m_player&&m_player->property("NotSortHands").toBool())) return;
 
     QMenu *menu = _m_sort_menu;
     menu->clear();

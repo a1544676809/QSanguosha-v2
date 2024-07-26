@@ -293,7 +293,6 @@ const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, c
         if(self->isCardLimited(card, method)) continue;
 		if(response_skill->matchPattern(self, card)) return card;
 	}
-
     return NULL;
 }
 

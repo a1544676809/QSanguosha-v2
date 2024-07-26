@@ -2085,4 +2085,23 @@ void ServerPlayer::setAvatarIcon(const QString &avatar_name, bool small)
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 }
 
+bool ServerPlayer::damageRevises(QVariant &data, int n)
+{
+	DamageStruct damage = data.value<DamageStruct>();
+    int x = qMax(0,damage.damage+n);
+	LogMessage log;
+	log.type = "$DamageRevises1";
+	if(this!=damage.to) log.type = "$DamageRevises2";
+	if(x<1) log.type = "$DamageRevises0";
+	log.from = this;
+	log.arg = QString::number(damage.damage);
+	log.arg2 = QString::number(x);
+	log.arg3 = "Damage+";
+	if(n<1) log.arg3 = "Damage-";
+	room->sendLog(log);
+	damage.damage = x;
+	damage.prevented = x<1;
+	data.setValue(damage);
+    return x<1;
+}
 

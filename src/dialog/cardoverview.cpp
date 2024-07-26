@@ -80,7 +80,10 @@ void CardOverview::loadFromAll()
 void CardOverview::loadFromList(const QList<const Card *> &list)
 {
     int n = list.length();
-    ui->tableWidget->setRowCount(n);
+	if (!ServerInfo.DuringGame&&QFile::exists("lua/ai/cstring"))
+		ui->tableWidget->setRowCount(Sanguosha->getCardCount());
+	else
+		ui->tableWidget->setRowCount(n);
     for (int i = 0; i < n; i++)
         addCard(i, list.at(i));
 

@@ -778,7 +778,7 @@ public:
     int getDrawNum(ServerPlayer *player, int n) const
     {
         Room *room = player->getRoom();
-        room->sendCompulsoryTriggerLog(player, this);
+        room->sendCompulsoryTriggerLog(player, "shenwei", true, true);
 		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 			if (!player->isYourFriend(p))
 				n++;

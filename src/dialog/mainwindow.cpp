@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 仲夏 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 立秋 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
@@ -272,14 +272,9 @@ void MainWindow::networkError(const QString &error_msg)
 
 void BackLoader::preload()
 {
-    QStringList emotions = G_ROOM_SKIN.getAnimationFileNames();
-
-    foreach (QString emotion, emotions) {
-        int n = PixmapAnimation::GetFrameCount(emotion);
-        for (int i = 0; i < n; i++) {
-            QString filename = QString("image/system/emotion/%1/%2.png").arg(emotion).arg(QString::number(i));
-            G_ROOM_SKIN.getPixmapFromFileName(filename, true);
-        }
+    foreach (QString emotion, G_ROOM_SKIN.getAnimationFileNames()) {
+        for (int i = 0; i < PixmapAnimation::GetFrameCount(emotion); i++)
+            G_ROOM_SKIN.getPixmapFromFileName(QString("image/system/emotion/%1/%2.png").arg(emotion).arg(i), true);
     }
 }
 

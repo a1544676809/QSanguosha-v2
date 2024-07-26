@@ -881,8 +881,7 @@ ServerPlayer *Room::getRaceResult(QList<ServerPlayer *> &players, QSanProtocol::
             continue;
         }
 
-        if (validateFunc == NULL
-            || (_m_raceWinner->m_isClientResponseReady
+        if (validateFunc == NULL || (_m_raceWinner->m_isClientResponseReady
             && (this->*validateFunc)(_m_raceWinner, _m_raceWinner->getClientReply(), funcArg))) {
             validResult = true;
             break;
@@ -1245,7 +1244,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 	
     const Card *card = NULL;
     ServerPlayer *repliedPlayer = NULL;
-    if (!validHumanPlayers.isEmpty()) {
+    if (validHumanPlayers.length()>0) {
         if (card_use.to.length()>1) {
             foreach(ServerPlayer *p, validHumanPlayers)
                 doNotify(p, S_COMMAND_NULLIFICATION_ASKED, QVariant(trick->objectName()));
@@ -5158,10 +5157,8 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 			bool visibles = moves[i].from_place == Player::DrawPile;
 			if (visibles){
 				foreach(int id, moves[i].card_ids){
-					if (!Sanguosha->getCard(id)->hasFlag("visible")){
-						visibles = false;
-						break;
-					}//只能先这样了
+					visibles = Sanguosha->getCard(id)->hasFlag("visible");
+					if (!visibles) break;//只能先这样了
 				}
 			}
             moves[i].open = forceVisible || visibles || moves[i].isRelevant(player)
@@ -5769,7 +5766,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
         const General *general = Sanguosha->getGeneral(new_reason);
         if (general) gk = general->getKingdoms();
     }
-    if(kingdoms.isEmpty()){
+    if(kingdoms.isEmpty()||kingdoms.first().isEmpty()){
 		kingdoms = Sanguosha->getKingdoms();
 		kingdoms.removeOne("god");
 	}
@@ -5980,7 +5977,8 @@ ServerPlayer *Room::getCardOwner(int card_id) const
 
 Player::Place Room::getCardPlace(int card_id) const
 {
-    if (card_id < 0) return Player::PlaceUnknown;
+    if (card_id<0) return Player::PlaceUnknown;
+	if(!place_map.contains(card_id)) return Player::PlaceTable;
     return place_map.value(card_id);
 }
 

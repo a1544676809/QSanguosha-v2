@@ -2480,7 +2480,9 @@ public:
 		room->broadcastSkillInvoke(objectName());
 		int id = room->askForCardChosen(player,damage.to,"e",objectName());
 		if(id>-1) room->obtainCard(player,id);
-        return true;
+		damage.damage--;
+		data.setValue(damage);
+        return damage.damage<1;
     }
 };
 
@@ -13754,9 +13756,257 @@ mobileSpPackage::mobileSpPackage()
 ADD_PACKAGE(mobileSp)
 
 
+class Beiming : public TriggerSkill
+{
+public:
+    Beiming() : TriggerSkill("beiming")
+    {
+        events << GameStart;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if(event==GameStart){
+			QList<ServerPlayer *> tos = room->askForPlayersChosen(player,room->getAlivePlayers(),objectName(),0,2,"beiming0:",true);
+			if(tos.length()>0){
+				room->broadcastSkillInvoke(objectName());
+				foreach (ServerPlayer *p, tos){
+					QStringList suits;
+					foreach (const Card *c, p->getHandcards()){
+						if(!suits.contains(c->getSuitString()))
+							suits.append(c->getSuitString());
+					}
+					foreach (int id, room->getDrawPile()){
+						const Card *c = Sanguosha->getCard(id);
+						if(c->isKindOf("Weapon")){
+							const Weapon *w = qobject_cast<const Weapon *>(c->getRealCard());
+							if(w->getRange()==suits.length()){
+								p->obtainCard(c);
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
 
+class Choumang : public TriggerSkill
+{
+public:
+    Choumang() : TriggerSkill("choumang")
+    {
+        events << TargetSpecified << TargetConfirmed;
+		waked_skills = "#choumang_bf";
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(player->getMark("choumangUse-Clear")>0) return false;
+		if(event==TargetSpecified){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")&&use.to.size()==1&&player->askForSkillInvoke(this)){
+				room->addPlayerMark(player,"choumangUse-Clear");
+				room->broadcastSkillInvoke(objectName());
+				QStringList choices;
+				choices << "choumang1" << "choumang2";
+				if(player->getWeapon()||use.to.first()->getWeapon())
+					choices << "choumang3";
+				QString choice = room->askForChoice(player,objectName(),choices.join("+"),data);
+				if(choice=="choumang3"){
+					const Card *w = player->getWeapon();
+					if(w) room->throwCard(w,objectName(),player);
+					w = use.to.first()->getWeapon();
+					if(w) room->throwCard(w,objectName(),use.to.first(),player);
+				}
+				if(choice!="choumang2"){
+					room->setCardFlag(use.card,"choumangDamage");
+				}
+				if(choice!="choumang1"){
+					room->setCardFlag(use.card,"choumangJink");
+					player->setFlags("choumangJink"+use.card->toString());
+				}
+			}
+		}else{
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")&&use.to.size()==1&&use.to.contains(player)&&player->askForSkillInvoke(this)){
+				room->addPlayerMark(player,"choumangUse-Clear");
+				room->broadcastSkillInvoke(objectName());
+				QStringList choices;
+				choices << "choumang1" << "choumang2";
+				if(player->getWeapon()||use.to.first()->getWeapon())
+					choices << "choumang3";
+				QString choice = room->askForChoice(player,objectName(),choices.join("+"),data);
+				if(choice=="choumang3"){
+					const Card *w = player->getWeapon();
+					if(w) room->throwCard(w,objectName(),player);
+					w = use.to.first()->getWeapon();
+					if(w) room->throwCard(w,objectName(),use.to.first(),player);
+				}
+				if(choice!="choumang2"){
+					room->setCardFlag(use.card,"choumangDamage");
+				}
+				if(choice!="choumang1"){
+					room->setCardFlag(use.card,"choumangJink");
+					player->setFlags("choumangJink"+use.card->toString());
+				}
+			}
+		}
+        return false;
+    }
+};
 
+class ChoumangBf : public TriggerSkill
+{
+public:
+    ChoumangBf() : TriggerSkill("#choumang_bf")
+    {
+        events << ConfirmDamage << CardOffset;
+    }
 
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target!=NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        if (triggerEvent == ConfirmDamage) {
+            DamageStruct damage = data.value<DamageStruct>();
+            if (damage.card&&damage.card->hasFlag("choumangDamage")) {
+				damage.damage++;
+				data.setValue(damage);
+            }
+        }else if(triggerEvent==CardOffset){
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->hasFlag("choumangJink")&&effect.offset_card->isKindOf("Jink")){
+				foreach (ServerPlayer *p, room->getAllPlayers()){
+					if(p->hasFlag("choumangJink"+effect.card->toString())){
+						p->setFlags("-choumangJink"+effect.card->toString());
+						QList<ServerPlayer *>tos;
+						foreach (ServerPlayer *q, room->getAlivePlayers()){
+							if(p->distanceTo(q)==1&&q->getCardCount()>0)
+								tos << q;
+						}
+						ServerPlayer *to = room->askForPlayerChosen(p,tos,objectName(),"choumang_bf0:",true);
+						if(to){
+							int id = room->askForCardChosen(p,to,"hej",objectName());
+							if(id>-1) room->obtainCard(p,id,false);
+						}
+					}
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class Bifeng : public TriggerSkill
+{
+public:
+    Bifeng() : TriggerSkill("bifeng")
+    {
+        events << TargetSpecified << CardFinished << PreCardResponded;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target!=NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == TargetSpecified) {
+			CardUseStruct use = data.value<CardUseStruct>();
+            if ((use.card->isKindOf("BasicCard")||use.card->isNDTrick())&&use.to.length()<=4) {
+				if(player->isAlive()&&player->hasSkill(this)&&player->askForSkillInvoke(this)){
+					room->setCardFlag(use.card,"bifengUse");
+					use.nullified_list << player->objectName();
+					player->setFlags("bifengUse"+use.card->toString());
+					data.setValue(use);
+				}
+            }
+        }else if(triggerEvent==CardFinished){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("bifengUse")){
+				foreach (ServerPlayer *p, room->getAllPlayers()){
+					if(p->hasFlag("bifengUse"+use.card->toString())){
+						p->setFlags("-bifengUse"+use.card->toString());
+						if(use.card->hasFlag("bifengUseWho"))
+							room->loseHp(p,1,true,p,objectName());
+						else
+							p->drawCards(2,objectName());
+					}
+				}
+			}else if(use.whocard&&use.whocard->hasFlag("bifengUse")){
+				room->setCardFlag(use.whocard,"bifengUseWho");
+			}
+        }else{
+			CardResponseStruct res = data.value<CardResponseStruct>();
+			if(res.m_toCard&&res.m_toCard->hasFlag("bifengUse")){
+				room->setCardFlag(res.m_toCard,"bifengUseWho");
+			}
+		}
+        return false;
+    }
+};
+
+class Suwang : public TriggerSkill
+{
+public:
+    Suwang() : TriggerSkill("suwang")
+    {
+        events << EventPhaseChanging << CardFinished << Damage << EventPhaseProceeding;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventPhaseChanging) {
+			Player::Phase phase = data.value<PhaseChangeStruct>().to;
+            if (phase==Player::NotActive) {
+				foreach (ServerPlayer *p, room->getAllPlayers()){
+					if(p->hasFlag("suwangUse")&&!p->hasFlag("suwangDamage")&&p->hasSkill(this)){
+						room->sendCompulsoryTriggerLog(p,this);
+						p->addToPile("suwang",room->getNCards(1));
+					}
+				}
+            }
+        }else if(triggerEvent==CardFinished){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&player->hasFlag("CurrentPlayer")){
+				foreach (ServerPlayer *p, use.to){
+					if(p->isAlive())
+						p->setFlags("suwangUse");
+				}
+			}
+        }else if(triggerEvent==EventPhaseProceeding){
+			if(player->getPhase()==Player::Draw&&player->hasSkill(this)){
+				QList<int>ids = player->getPile("suwang");
+				if(ids.length()>0&&player->askForSkillInvoke(this,"suwang0:")){
+					DummyCard*dummy = new DummyCard(ids);
+					player->obtainCard(dummy);
+					if(dummy->subcardsLength()>=3){
+						ServerPlayer *p = room->askForPlayerChosen(player,room->getAlivePlayers(),objectName(),"suwang1",true);
+						if(p){
+							room->doAnimate(1,player->objectName(),p->objectName());
+							p->drawCards(2,objectName());
+						}
+					}
+					return true;
+				}
+			}
+        }else{
+			DamageStruct damage = data.value<DamageStruct>();
+			damage.to->setFlags("suwangDamage");
+		}
+        return false;
+    }
+};
 
 
 
@@ -13765,7 +14015,6 @@ ADD_PACKAGE(mobileSp)
 mobileXhPackage::mobileXhPackage()
     : Package("mobile_xh")
 {
-
 
 
 
@@ -13814,6 +14063,18 @@ mobileXhPackage::mobileXhPackage()
     gwangjing->addSkill(new Zhujin);
     gwangjing->addSkill(new Jiejian);
     addMetaObject<JiejianCard>();
+
+    General *mobile_wenqin = new General(this, "mobile_wenqin", "wei", 4);
+    mobile_wenqin->addSkill(new Beiming);
+    mobile_wenqin->addSkill(new Choumang);
+    mobile_wenqin->addSkill(new ChoumangBf);
+
+    General *mobile_simazhou = new General(this, "mobile_simazhou", "wei", 4);
+    mobile_simazhou->addSkill(new Bifeng);
+    mobile_simazhou->addSkill(new Suwang);
+
+
+
 
 }
 ADD_PACKAGE(mobileXh)

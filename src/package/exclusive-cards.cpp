@@ -59,18 +59,23 @@ public:
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
+		int n = from->getMark("_bintieshuangji-Clear");
 		if(from->hasWeapon("_liecuidao")){
 			if(card->hasFlag("Global_SlashAvailabilityChecker"))
-				return 1;
-			QList<int> ids;
-			if (card->isVirtualCard()) ids = card->getSubcards();
-			else ids << card->getEffectiveId();
-			const Card *c = from->getWeapon();
-			if(c && ids.contains(c->getEffectiveId()))
-				return 0;
-			return 1;
+				n++;
+			else{
+				QList<int> ids;
+				if (card->isVirtualCard()) ids = card->getSubcards();
+				else ids << card->getEffectiveId();
+				const Card *c = from->getWeapon();
+				if(c && ids.contains(c->getEffectiveId()))
+					n--;
+				n++;
+			}
 		}
-        return 0;
+		if(from->hasTreasure("_sanlve"))
+			n++;
+        return n;
     }
 };
 
@@ -846,6 +851,134 @@ QString ZhizheTreasure::getSubtype() const
     return "zhizhe_card";
 }
 
+class BintieshuangjiSkill : public WeaponSkill
+{
+public:
+    BintieshuangjiSkill() : WeaponSkill("_bintieshuangji")
+    {
+        events << CardOffset;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if (!effect.card->isKindOf("Slash")||!player->askForSkillInvoke(this)) return false;
+        room->loseHp(player,1,true,player,objectName());
+		if(player->isAlive()){
+			if(!room->getCardOwner(effect.card->getEffectiveId()))
+				player->obtainCard(effect.card);
+			player->drawCards(1,objectName());
+			room->addPlayerMark(player,"_bintieshuangji-Clear");
+		}
+        return false;
+    }
+};
+
+Bintieshuangji::Bintieshuangji(Suit suit, int number)
+    : Weapon(suit, number, 3)
+{
+    setObjectName("_bintieshuangji");
+}
+
+class SanlveMax : public MaxCardsSkill
+{
+public:
+    SanlveMax() : MaxCardsSkill("#_sanlve_max")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->hasTreasure("_sanlve"))
+            return 1;
+        return 0;
+    }
+};
+
+class SanlveAttack : public AttackRangeSkill
+{
+public:
+    SanlveAttack() : AttackRangeSkill("#_sanlve_attack")
+    {
+    }
+
+    int getExtra(const Player *target, bool) const
+    {
+        if (target->hasTreasure("_sanlve"))
+            return 1;
+        return 0;
+    }
+};
+
+Sanlve::Sanlve(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("_sanlve");
+}
+
+class ZhaogujingVS : public ZeroCardViewAsSkill
+{
+public:
+    ZhaogujingVS() : ZeroCardViewAsSkill("_zhaogujing")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.startsWith("@@_zhaogujing");
+    }
+
+    const Card *viewAs() const
+    {
+		Card*dc = Sanguosha->cloneCard(Self->property("_zhaogujingUse").toString());
+		dc->setSkillName("_zhaogujing");
+        return dc;
+    }
+};
+
+class ZhaogujingSkill : public TreasureSkill
+{
+public:
+    ZhaogujingSkill() : TreasureSkill("_zhaogujing")
+    {
+        events << EventPhaseEnd;
+        view_as_skill = new ZhaogujingVS;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (player->getPhase() != Player::Play || player->isKongcheng()) return false;
+        const Card*dc = room->askForCard(player,"BasicCard,TrickCard+^DelayedTrick|.|.|hand","_zhaogujing0:",data,Card::MethodNone);
+        if (dc){
+			player->skillInvoked(this);
+			room->setEmotion(player, "treasure/_zhaogujing");
+			room->showCard(player,dc->getEffectiveId());
+			Card*dc = Sanguosha->cloneCard(dc->objectName());
+			dc->setSkillName("_zhaogujing");
+			if(dc->isAvailable(player)){
+				room->setPlayerProperty(player,"_zhaogujingUse",dc->objectName());
+				room->askForUseCard(player,"@@_zhaogujing","_zhaogujing0:"+dc->objectName());
+			}
+			dc->deleteLater();
+		}
+        return false;
+    }
+};
+
+Zhaogujing::Zhaogujing(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("_zhaogujing");
+}
+
+
+
+
 class ExclusiveEquipSkill : public TriggerSkill
 {
 public:
@@ -929,7 +1062,9 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 		<< new Jinshu(Card::Heart, 12)
 		<< new Piliche(Card::Diamond, 9)
 		<< new SecondPiliche(Card::Diamond, 9)
-        << new TenyearPiliche(Card::Diamond, 9);
+        << new TenyearPiliche(Card::Diamond, 9)
+        << new Bintieshuangji(Card::Diamond, 13)
+        << new Sanlve(Card::Spade, 5);
 
     cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
 
@@ -970,7 +1105,8 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
     skills << new HongduanqiangSkill << new LiecuidaoTargetMod << new LiecuidaoSkill << new ShuibojianSkill
            << new HunduwanbiSkill << new TianleirenSkill << new PilicheSkill << new SecondPilicheSkill
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new QiongshuSkill
-           << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill;
+           << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill << new BintieshuangjiSkill
+		   << new SanlveMax << new SanlveAttack;
 
     skills << new ExclusiveEquipSkill;
 
