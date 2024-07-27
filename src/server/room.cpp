@@ -1139,19 +1139,30 @@ void Room::obtainCard(ServerPlayer *target, const Card *card, const CardMoveReas
 
 void Room::obtainCard(ServerPlayer *target, const Card *card, bool unhide)
 {
+    obtainCard(target, card, QString(),unhide);
+}
+
+void Room::obtainCard(ServerPlayer *target, int card_id, bool unhide)
+{
+    obtainCard(target, Sanguosha->getCard(card_id), unhide);
+}
+
+void Room::obtainCard(ServerPlayer *target, const Card *card, const QString &skill_name, bool unhide)
+{
     CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, target->objectName());
 	ServerPlayer *from = getCardOwner(card->getEffectiveId());
 	if(from){
 		reason.m_reason = CardMoveReason::S_REASON_EXTRACTION;
 		reason.m_targetId = from->objectName();
 	}
+	reason.m_skillName = skill_name;
 	reason.m_extraData = QVariant::fromValue(card);
     obtainCard(target, card, reason, unhide);
 }
 
-void Room::obtainCard(ServerPlayer *target, int card_id, bool unhide)
+void Room::obtainCard(ServerPlayer *target, int card_id, const QString &skill_name, bool unhide)
 {
-    obtainCard(target, Sanguosha->getCard(card_id), unhide);
+    obtainCard(target, Sanguosha->getCard(card_id), skill_name, unhide);
 }
 
 bool Room::useNullified(const Card *use_card)

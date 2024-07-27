@@ -1512,13 +1512,8 @@ bool Engine::hasCard(const QString &name) const
 
 bool Engine::sameNameWith(const QString &name1, const QString &name2) const
 {
-    if (name1.contains(name2)||name2.contains(name1)) return true;
-    if (name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last())) return true;
-    QString t_name1 = translate(name1), t_name2 = translate(name2);
-    if (name1.contains(name2)||name2.contains(name1)) return true;
-	t_name1 = translate("&"+name1);
-	t_name2 = translate("&"+name2);
-    return name1.contains(name2)||name2.contains(name1);
+    return name1.contains(name2)||name2.contains(name1)
+	||name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last());
 }
 
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const

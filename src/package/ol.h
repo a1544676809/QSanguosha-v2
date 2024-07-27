@@ -885,4 +885,31 @@ public:
     const Card *validate(CardUseStruct &card_use) const;
 };
 
+class ZuolianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZuolianCard();
+    bool targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class WeifuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE WeifuCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+
+
+
+
+
+
+
+
 #endif

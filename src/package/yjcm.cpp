@@ -1979,9 +1979,9 @@ YJCMPackage::YJCMPackage()
     masu->addSkill(new Xinzhan);
     masu->addSkill(new Huilei);
 
-    General *olmasu = new General(this, "olmasu", "shu", 3);
-    olmasu->addSkill(new Sanyao);
-    olmasu->addSkill(new Zhiman);
+    General *ol_masu = new General(this, "ol_masu", "shu", 3);
+    ol_masu->addSkill(new Sanyao);
+    ol_masu->addSkill(new Zhiman);
     addMetaObject<SanyaoCard>();
 
     General *mobile_masu = new General(this, "mobile_masu", "shu", 3);

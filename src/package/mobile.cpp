@@ -12041,11 +12041,6 @@ public:
 				int n = player->getMark("&daoxin");
 				if(n>=99){
 					room->acquireSkill(player,"qljuejin");
-					if(player->getGeneralName().endsWith("caomao"))
-						player->setAvatarIcon("mobile_caomao2");
-					else if(player->getGeneral2Name().endsWith("caomao"))
-						player->setAvatarIcon("mobile_caomao2",true);
-					room->changeBGM("caomaoBGM",true);
 				}
 				if(n>=75){
 					room->acquireSkill(player,"qlfangzhu");
@@ -12318,6 +12313,11 @@ void QlJuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	foreach (ServerPlayer *p, room->getOtherPlayers(source)){
 		room->doAnimate(1,source->objectName(),p->objectName());
 	}
+	if(source->getGeneralName().endsWith("caomao"))
+		source->setAvatarIcon("mobile_caomao2");
+	else if(source->getGeneral2Name().endsWith("caomao"))
+		source->setAvatarIcon("mobile_caomao2",true);
+	room->changeBGM("caomaoBGM",true);
 	QString gn = source->getGeneralName();
 	if(gn.endsWith("caomao")) gn = "mobile_caomao2";
     room->doSuperLightbox(gn, "qljuejin");
