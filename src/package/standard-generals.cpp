@@ -3018,8 +3018,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Peach *peach = new Peach(originalCard->getSuit(), originalCard->getNumber());
-        peach->addSubcard(originalCard->getId());
         peach->setSkillName(objectName());
+        peach->addSubcard(originalCard);
         return peach;
     }
 

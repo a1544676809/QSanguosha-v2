@@ -121,8 +121,8 @@
        <widget class="QLabel" name="cvLabel">
         <property name="geometry">
          <rect>
-          <x>0</x>
-          <y>32</y>
+          <x>5</x>
+          <y>35</y>
           <width>51</width>
           <height>16</height>
          </rect>
@@ -150,8 +150,8 @@
        <widget class="QLabel" name="designerLabel">
         <property name="geometry">
          <rect>
-          <x>0</x>
-          <y>5</y>
+          <x>5</x>
+          <y>7</y>
           <width>64</width>
           <height>16</height>
          </rect>
@@ -163,8 +163,8 @@
        <widget class="QLabel" name="illustratorLabel">
         <property name="geometry">
          <rect>
-          <x>0</x>
-          <y>57</y>
+          <x>5</x>
+          <y>60</y>
           <width>88</width>
           <height>16</height>
          </rect>

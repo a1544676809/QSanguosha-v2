@@ -6337,9 +6337,9 @@ void TiansuanDialog::selectChoice(QAbstractButton *button)
 QAbstractButton *TiansuanDialog::createChoiceButton(const QString &choice)
 {
 
-    QString name = choice.split("=").last();
     QString _choice = objectName() + ":" + choice.split("=").first();
     QString translate = Sanguosha->translate(_choice);
+    QString name = choice.split("=").last();
     if (!name.isEmpty())
         translate.replace("%src", Sanguosha->translate(name));
 
@@ -6356,7 +6356,7 @@ QAbstractButton *TiansuanDialog::createChoiceButton(const QString &choice)
 
 TiansuanCard::TiansuanCard()
 {
-    //target_fixed = true;  Դ��bug�����Ѷ�Ϊ֮
+    //target_fixed = true;
 }
 
 bool TiansuanCard::targetFilter(const QList<const Player *> &, const Player *, const Player *) const
@@ -6374,14 +6374,13 @@ void TiansuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     room->addPlayerMark(source, "tiansuan_lun");
     room->setEmotion(source, "chouqian");
 
-    QString choice = user_string;
     QList<int> mingyunqians;
     int num = -1;
-    if (!choice.isEmpty())
-        num = choice.split(":").last().toInt();
+    if (!user_string.isEmpty())
+        num = user_string.split(":").last().toInt();
     if (num > 0)
         mingyunqians << num;
-    mingyunqians << 1 << 2 << 3 << 4 << 5;
+    mingyunqians << 1 << 2 << 2 << 3 << 3 << 3 << 4 << 4 << 5;
 
     int mingyunqian = mingyunqians.at(qrand() % mingyunqians.length());
 
@@ -13805,7 +13804,7 @@ public:
         if(player->getMark("choumangUse-Clear")>0) return false;
 		if(event==TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isKindOf("Slash")&&use.to.size()==1&&player->askForSkillInvoke(this)){
+			if(use.card->isKindOf("Slash")&&use.to.size()==1&&player->askForSkillInvoke(this,data)){
 				room->addPlayerMark(player,"choumangUse-Clear");
 				room->broadcastSkillInvoke(objectName());
 				QStringList choices;
@@ -13829,7 +13828,7 @@ public:
 			}
 		}else{
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isKindOf("Slash")&&use.to.size()==1&&use.to.contains(player)&&player->askForSkillInvoke(this)){
+			if(use.card->isKindOf("Slash")&&use.to.size()==1&&use.to.contains(player)&&player->askForSkillInvoke(this,data)){
 				room->addPlayerMark(player,"choumangUse-Clear");
 				room->broadcastSkillInvoke(objectName());
 				QStringList choices;
@@ -13888,9 +13887,9 @@ public:
 							if(p->distanceTo(q)==1&&q->getCardCount()>0)
 								tos << q;
 						}
-						ServerPlayer *to = room->askForPlayerChosen(p,tos,objectName(),"choumang_bf0:",true);
+						ServerPlayer *to = room->askForPlayerChosen(p,tos,"choumang","choumang_bf0:",true);
 						if(to){
-							int id = room->askForCardChosen(p,to,"hej",objectName());
+							int id = room->askForCardChosen(p,to,"hej","choumang");
 							if(id>-1) room->obtainCard(p,id,false);
 						}
 					}
@@ -13906,7 +13905,7 @@ class Bifeng : public TriggerSkill
 public:
     Bifeng() : TriggerSkill("bifeng")
     {
-        events << TargetSpecified << CardFinished << PreCardResponded;
+        events << TargetConfirming << CardFinished << PreCardResponded;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -13916,10 +13915,10 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == TargetSpecified) {
+        if (triggerEvent == TargetConfirming) {
 			CardUseStruct use = data.value<CardUseStruct>();
             if ((use.card->isKindOf("BasicCard")||use.card->isNDTrick())&&use.to.length()<=4) {
-				if(player->isAlive()&&player->hasSkill(this)&&player->askForSkillInvoke(this)){
+				if(player->isAlive()&&player->hasSkill(this)&&player->askForSkillInvoke(this,data)){
 					room->setCardFlag(use.card,"bifengUse");
 					use.nullified_list << player->objectName();
 					player->setFlags("bifengUse"+use.card->toString());
@@ -13933,9 +13932,9 @@ public:
 					if(p->hasFlag("bifengUse"+use.card->toString())){
 						p->setFlags("-bifengUse"+use.card->toString());
 						if(use.card->hasFlag("bifengUseWho"))
-							room->loseHp(p,1,true,p,objectName());
-						else
 							p->drawCards(2,objectName());
+						else
+							room->loseHp(p,1,true,p,objectName());
 					}
 				}
 			}else if(use.whocard&&use.whocard->hasFlag("bifengUse")){
@@ -13970,7 +13969,7 @@ public:
 			Player::Phase phase = data.value<PhaseChangeStruct>().to;
             if (phase==Player::NotActive) {
 				foreach (ServerPlayer *p, room->getAllPlayers()){
-					if(p->hasFlag("suwangUse")&&!p->hasFlag("suwangDamage")&&p->hasSkill(this)){
+					if(p->getMark("suwangUse-Clear")>0&&p->getMark("suwangDamage-Clear")<1&&p->hasSkill(this)){
 						room->sendCompulsoryTriggerLog(p,this);
 						p->addToPile("suwang",room->getNCards(1));
 					}
@@ -13981,7 +13980,7 @@ public:
 			if(use.card->getTypeId()>0&&player->hasFlag("CurrentPlayer")){
 				foreach (ServerPlayer *p, use.to){
 					if(p->isAlive())
-						p->setFlags("suwangUse");
+						p->addMark("suwangUse-Clear");
 				}
 			}
         }else if(triggerEvent==EventPhaseProceeding){
@@ -13997,12 +13996,13 @@ public:
 							p->drawCards(2,objectName());
 						}
 					}
+					dummy->deleteLater();
 					return true;
 				}
 			}
         }else{
 			DamageStruct damage = data.value<DamageStruct>();
-			damage.to->setFlags("suwangDamage");
+			damage.to->addMark("suwangDamage-Clear");
 		}
         return false;
     }

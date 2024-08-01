@@ -904,11 +904,82 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class olYichengCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE olYichengCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class olYicheng2Card : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE olYicheng2Card();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
 
+class ChanshuangCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE ChanshuangCard();
+    bool targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class Xuanzhu2Card : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Xuanzhu2Card();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+class XuanzhuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE XuanzhuCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validateInResponse(ServerPlayer *user) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
+class QushiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE QushiCard();
+    bool targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class WeijieCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE WeijieCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validateInResponse(ServerPlayer *user) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
 
 
 

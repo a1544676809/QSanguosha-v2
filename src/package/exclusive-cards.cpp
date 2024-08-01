@@ -407,9 +407,9 @@ void Meirenji::onEffect(CardEffectStruct &effect) const
         CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());
         room->obtainCard(p, Sanguosha->getCard(id), reason, false);
         if (p->isAlive() && effect.from->isAlive() && !p->isKongcheng()) {
-            const Card *card = room->askForCard(p, ".|.|.|hand", "@__meirenji-give:" + effect.from->objectName(),
-                                                QVariant::fromValue(effect.from), Card::MethodNone);
-            room->giveCard(p, effect.from, card, objectName());
+            const Card *card = room->askForCard(p, ".|.|.|hand!", "@__meirenji-give:" + effect.from->objectName(), QVariant::fromValue(effect.from), Card::MethodNone);
+            if(!card) card = p->getHandcards().at(qrand()%p->getHandcardNum());
+			if(card) room->giveCard(p, effect.from, card, objectName());
         }
     }
     if (effect.from->isDead() || effect.to->isDead()) return;
@@ -953,12 +953,12 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (player->getPhase() != Player::Play || player->isKongcheng()) return false;
-        const Card*dc = room->askForCard(player,"BasicCard,TrickCard+^DelayedTrick|.|.|hand","_zhaogujing0:",data,Card::MethodNone);
-        if (dc){
+        const Card*c = room->askForCard(player,"BasicCard,TrickCard+^DelayedTrick|.|.|hand","_zhaogujing0:",data,Card::MethodNone);
+        if (c){
 			player->skillInvoked(this);
 			room->setEmotion(player, "treasure/_zhaogujing");
-			room->showCard(player,dc->getEffectiveId());
-			Card*dc = Sanguosha->cloneCard(dc->objectName());
+			room->showCard(player,c->getEffectiveId());
+			Card*dc = Sanguosha->cloneCard(c->objectName());
 			dc->setSkillName("_zhaogujing");
 			if(dc->isAvailable(player)){
 				room->setPlayerProperty(player,"_zhaogujingUse",dc->objectName());
@@ -1064,7 +1064,8 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 		<< new SecondPiliche(Card::Diamond, 9)
         << new TenyearPiliche(Card::Diamond, 9)
         << new Bintieshuangji(Card::Diamond, 13)
-        << new Sanlve(Card::Spade, 5);
+        << new Sanlve(Card::Spade, 5)
+        << new Zhaogujing(Card::Diamond, 4);
 
     cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
 
@@ -1106,7 +1107,7 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
            << new HunduwanbiSkill << new TianleirenSkill << new PilicheSkill << new SecondPilicheSkill
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new QiongshuSkill
            << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill << new BintieshuangjiSkill
-		   << new SanlveMax << new SanlveAttack;
+		   << new SanlveMax << new SanlveAttack << new ZhaogujingSkill;
 
     skills << new ExclusiveEquipSkill;
 

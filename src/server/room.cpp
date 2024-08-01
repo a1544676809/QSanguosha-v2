@@ -1706,7 +1706,6 @@ CardUseStruct Room::askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPl
         setPlayerFlag(slasher, "-slashNoDistanceLimit");
         setPlayerFlag(slasher, "-slashDisableExtraTarget");
     }
-
     return use;
 }
 

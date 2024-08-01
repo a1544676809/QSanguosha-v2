@@ -413,7 +413,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 			}
         }
-        QString phase = QString::number(int(change.from))+"Clear";
+        QString phase = QString("%1Clear").arg(change.from);
         foreach (ServerPlayer *p, room->getAllPlayers(true)) {
             foreach (QString mark, p->getMarkNames()) {
                 if (mark.endsWith("-"+phase)||(player==p&&mark.endsWith("-Self"+phase)))

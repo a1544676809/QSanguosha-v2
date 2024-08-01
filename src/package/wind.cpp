@@ -20,7 +20,6 @@ class Guidao : public RetrialSkill
 public:
     Guidao() : RetrialSkill("guidao", true)
     {
-
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -28,25 +27,18 @@ public:
         if (!TriggerSkill::triggerable(target))
             return false;
 
-        if (target->isKongcheng()) {
-            bool has_black = false;
-            for (int i = 0; i < 5; i++) {
-                const EquipCard *equip = target->getEquip(i);
-                if (equip && equip->isBlack()) {
-                    has_black = true;
-                    break;
-                }
-            }
-            return has_black;
-        } else
-            return true;
+		foreach (const Card *e, target->getEquips()) {
+			if (e->isBlack())
+				return true;
+		}
+		return !target->isKongcheng();
     }
 
     const Card *onRetrial(ServerPlayer *player, JudgeStruct *judge) const
     {
         QStringList prompt_list;
-        prompt_list << "@guidao-card" << judge->who->objectName()
-            << objectName() << judge->reason << QString::number(judge->card->getEffectiveId());
+        prompt_list << "@guidao-card" << judge->who->objectName() << objectName()
+			<< judge->reason << QString::number(judge->card->getEffectiveId());
         QString prompt = prompt_list.join(":");
 
         Room *room = player->getRoom();
@@ -59,10 +51,8 @@ public:
                 index += 2;
             room->broadcastSkillInvoke(objectName(), index);
         }
-
         return card;
     }
-
 };
 
 class Leiji : public TriggerSkill
