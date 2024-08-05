@@ -566,6 +566,7 @@ public:
             return false;
 
         if (player->askForSkillInvoke(this, data)) {
+			room->broadcastSkillInvoke(objectName());
             DummyCard *dummy = new DummyCard;
             for (int i = 1; i <= 2; i++) {
                 if (use.from->getCardCount()<i) break;
@@ -575,8 +576,8 @@ public:
             }
             if (dummy->subcardsLength() > 0)
                 room->throwCard(dummy, objectName(), use.from, player);
-            delete dummy;
             room->loseHp(HpLostStruct(player, 1, objectName(), player));
+            delete dummy;
         }
         return false;
     }

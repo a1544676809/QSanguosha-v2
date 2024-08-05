@@ -2040,7 +2040,7 @@ void ServerPlayer::skillInvoked(const Skill* skill, int type, ServerPlayer *owne
 
 QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<ServerPlayer *> players)
 {
-    if (players.isEmpty()) players = room->getAllPlayers();
+	if (players.isEmpty()) players = room->getAlivePlayers();
 	qShuffle(players);
     QList<const Player *> tos;
 	for (int i = 0; i < players.length(); i++) {

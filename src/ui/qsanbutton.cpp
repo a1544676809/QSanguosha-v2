@@ -37,6 +37,24 @@ void QSanButton::click()
         _onMouseClick(true);
 }
 
+bool QSanButton::isMouseInside() const
+{
+    QGraphicsScene *scenePtr = scene();
+    if (NULL == scenePtr) {
+        return false;
+    }
+
+    QPoint cursorPos = QCursor::pos();
+    foreach (QGraphicsView *view, scenePtr->views()) {
+        QPointF pos = mapFromScene(view->mapToScene(view->mapFromGlobal(cursorPos)));
+        if (_isMouseInside(pos)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 QRectF QSanButton::boundingRect() const
 {
     return QRectF(0, 0, _m_size.width(), _m_size.height());

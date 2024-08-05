@@ -108,6 +108,7 @@ SOURCES += \
     src/ui/table-pile.cpp \
     src/ui/timed-progressbar.cpp \
     src/ui/ui-utils.cpp \
+    src/ui/graphicspixmaphoveritem.cpp \
     src/package/assassins.cpp \
     src/package/bgm.cpp \
     src/package/boss.cpp \
@@ -277,6 +278,7 @@ HEADERS += \
     src/ui/table-pile.h \
     src/ui/timed-progressbar.h \
     src/ui/ui-utils.h \
+    src/ui/graphicspixmaphoveritem.h \
     src/package/thicket.h \
     src/package/wind.h \
     src/dialog/banipdialog.h \

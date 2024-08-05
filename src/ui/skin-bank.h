@@ -136,6 +136,9 @@ public:
         AnchoredRect m_markTextArea;
         QPoint m_roleComboBoxPos;
 
+        QPoint m_changePrimaryHeroSkinBtnPos;
+        QPoint m_changeSecondaryHeroSkinBtnPos;
+
         // photo area
         QRect m_avatarArea;
         int m_avatarSize;

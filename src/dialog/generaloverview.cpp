@@ -427,7 +427,7 @@ GeneralOverview::~GeneralOverview()
 
 bool GeneralOverview::hasSkin(const QString &general_name)
 {
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
     if (skin_index == 0) {
         Config.beginGroup("HeroSkin");
         Config.setValue(general_name, 1);
@@ -436,15 +436,14 @@ bool GeneralOverview::hasSkin(const QString &general_name)
         Config.beginGroup("HeroSkin");
         Config.remove(general_name);
         Config.endGroup();
-        if (pixmap.width() <= 1 && pixmap.height() <= 1)
-            return false;
+        return pixmap.width()>1 || pixmap.height()>1;
     }
     return true;
 }
 
 QString GeneralOverview::getIllustratorInfo(const QString &general_name)
 {
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
 	if(skin_index > 0){
 		QString suffix = Sanguosha->translate(QString("illustrator:%1_%2").arg(general_name).arg(skin_index));
 		if (!suffix.startsWith("illustrator:")) return suffix;
@@ -719,7 +718,7 @@ void GeneralOverview::askChangeSkin()
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
 
-    int n = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    int n = Config.value("HeroSkin/"+general_name, 0).toInt();
     n++;
     Config.beginGroup("HeroSkin");
     Config.setValue(general_name, n);

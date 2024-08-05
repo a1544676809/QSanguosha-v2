@@ -4,12 +4,20 @@
 //#include "carditem.h"
 //#include "player.h"
 //#include "qsan-selectable-item.h"
-//#include "skin-bank.h"
 //#include "timed-progressbar.h"
 #include "skin-bank.h"
 //#include "util.h"
 #include "protocol.h"
 //#include "rolecombobox.h"
+
+#include <QGraphicsScene>
+#include <QGraphicsItem>
+#include <QMutex>
+
+#include <qparallelanimationgroup.h>
+#include <qgraphicseffect.h>
+#include <qvariant.h>
+#include <qlabel.h>
 
 class CardItem;
 struct CardsMoveStruct;
@@ -54,6 +62,10 @@ private:
 signals:
     void animation_finished();
 };
+
+class GraphicsPixmapHoverItem;
+class GraphicsWidgetHoverItem;
+class HeroSkinContainer;
 
 class PlayerCardContainer : public GenericCardContainer
 {
@@ -102,6 +114,10 @@ public:
     QPixmap paintByMask(QPixmap& source);
 
     bool canBeSelected();
+    GraphicsPixmapHoverItem *getAvartarItem() const { return _m_avatarIcon; }
+    GraphicsPixmapHoverItem *getSmallAvartarItem() const { return _m_smallAvatarIcon; }
+    QPixmap _getAvatarIcon(const QString &heroName);
+    QPixmap getSmallAvatarIcon(const QString &generalName);
 
 public slots:
     virtual void updateAvatar();
@@ -170,8 +186,6 @@ protected:
     void _layBetween(QGraphicsItem *middle, QGraphicsItem *item1, QGraphicsItem *item2);
     void _layUnder(QGraphicsItem *item);
 
-    QPixmap _getAvatarIcon(QString generalName);
-
     // layout
     const QSanRoomSkin::PlayerCardContainerLayout *_m_layout;
     QGraphicsRectItem *_m_avatarArea, *_m_smallAvatarArea;
@@ -180,8 +194,8 @@ protected:
     // painting large shadowtext every frame is very costly, so we use a
     // graphicsitem to cache the result
     QGraphicsPixmapItem *_m_avatarNameItem, *_m_smallAvatarNameItem;
-    QGraphicsPixmapItem *_m_avatarIcon, *_m_smallAvatarIcon, *_m_circleItem;
-    QGraphicsPixmapItem *_m_screenNameItem;
+    GraphicsPixmapHoverItem *_m_avatarIcon, *_m_smallAvatarIcon;
+    QGraphicsPixmapItem *_m_screenNameItem, *_m_circleItem;
     QGraphicsPixmapItem *_m_chainIcon, *_m_faceTurnedIcon;
     QGraphicsPixmapItem *_m_handCardBg, *_m_handCardNumText;
     QGraphicsPixmapItem *_m_kingdomColorMaskIcon;
@@ -237,15 +251,29 @@ protected:
     QGraphicsItem *_m_huashenItem;
     QString _m_huashenGeneralName;
     QString _m_huashenSkillName;
+    QSanButton *m_changePrimaryHeroSKinBtn;
+    QSanButton *m_changeSecondaryHeroSkinBtn;
+    HeroSkinContainer *m_primaryHeroSkinContainer;
+    HeroSkinContainer *m_secondaryHeroSkinContainer;
 
 protected slots:
     virtual void _onEquipSelectChanged();
+
+    void showHeroSkinList();
+    void heroSkinBtnMouseOutsideClicked();
+    virtual void onAvatarHoverEnter();
+    virtual void onAvatarHoverLeave();
+    virtual void doAvatarHoverLeave() {}
 
 private:
     bool _startLaying();
     void clearVotes();
     int _lastZ;
     bool _allZAdjusted;
+
+    void showHeroSkinListHelper(const General *general,
+        GraphicsPixmapHoverItem *avatarIcon,
+        HeroSkinContainer *&heroSkinContainer);
 
 signals:
     void selected_changed();

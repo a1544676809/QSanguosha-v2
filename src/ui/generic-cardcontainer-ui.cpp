@@ -1,7 +1,7 @@
 #include "generic-cardcontainer-ui.h"
 #include "engine.h"
 #include "standard.h"
-//#include "clientplayer.h"
+#include "graphicspixmaphoveritem.h"
 #include "roomscene.h"
 #include "wrapped-card.h"
 #include "timed-progressbar.h"
@@ -9,6 +9,7 @@
 #include "rolecombobox.h"
 #include "clientstruct.h"
 #include "carditem.h"
+#include "generaloverview.h"
 
 using namespace QSanProtocol;
 
@@ -187,7 +188,16 @@ void PlayerCardContainer::showProgressBar(Countdown countdown)
     _m_progressBar->show();
 }
 
-QPixmap PlayerCardContainer::_getAvatarIcon(QString heroName)
+QPixmap PlayerCardContainer::getSmallAvatarIcon(const QString &generalName)
+{
+    QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(generalName,
+        QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
+    smallAvatarIcon = paintByMask(smallAvatarIcon);
+
+    return smallAvatarIcon;
+}
+
+QPixmap PlayerCardContainer::_getAvatarIcon(const QString &heroName)
 {
     int avatarSize = m_player->getGeneral2() ? _m_layout->m_primaryAvatarSize : _m_layout->m_avatarSize;
     return G_ROOM_SKIN.getGeneralPixmap(heroName, (QSanRoomSkin::GeneralIconSize)avatarSize);
@@ -195,22 +205,26 @@ QPixmap PlayerCardContainer::_getAvatarIcon(QString heroName)
 
 void PlayerCardContainer::updateAvatar()
 {
+    if (_m_avatarIcon == NULL) {
+        _m_avatarIcon = new GraphicsPixmapHoverItem(this, _getAvatarParent());
+        _m_avatarIcon->setTransformationMode(Qt::SmoothTransformation);
+        _m_avatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
+    }
     const General *general = NULL;
     if (m_player) {
         general = m_player->getAvatarGeneral();
-        _m_layout->m_screenNameFont.paintText(_m_screenNameItem,
-            _m_layout->m_screenNameArea,
-            Qt::AlignCenter,
-            m_player->screenName());
+		if(m_player!=Self)
+			_m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, m_player->screenName());
     }
-    if (general != NULL) {
+    if (general) {
         _m_avatarArea->setToolTip(m_player->getSkillDescription());
         QString name = m_player->property("avatarIcon").toString();
         if (name.isEmpty()) name = general->objectName();
         QPixmap avatarIcon = _getAvatarIcon(name);
 		if(!m_player->property("avatarIcon2").toString().isEmpty())
 			avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
-        _paintPixmap(_m_avatarIcon, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
+        QGraphicsPixmapItem *avatarIconTmp = _m_avatarIcon;
+        _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
         if (m_player->getGeneral() != NULL) {
             QString kingdom = m_player->getKingdom();
@@ -230,7 +244,8 @@ void PlayerCardContainer::updateAvatar()
                 _getAvatarParent());
         }
     } else {
-        _paintPixmap(_m_avatarIcon, _m_layout->m_avatarArea,
+        QGraphicsPixmapItem *avatarIconTmp = _m_avatarIcon;
+        _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea,
             QSanRoomSkin::S_SKIN_KEY_BLANK_GENERAL, _getAvatarParent());
         _clearPixmap(_m_kingdomColorMaskIcon);
         _clearPixmap(_m_kingdomIcon);
@@ -256,6 +271,13 @@ QPixmap PlayerCardContainer::paintByMask(QPixmap &source)
 void PlayerCardContainer::updateSmallAvatar()
 {
     updateAvatar();
+
+    if (_m_smallAvatarIcon == NULL) {
+        _m_smallAvatarIcon = new GraphicsPixmapHoverItem(this, _getAvatarParent());
+        _m_smallAvatarIcon->setTransformationMode(Qt::SmoothTransformation);
+        _m_smallAvatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
+    }
+
     QString name;
     if (m_player){
 		name = m_player->property("avatarIcon2").toString();
@@ -264,7 +286,8 @@ void PlayerCardContainer::updateSmallAvatar()
     if (!name.isEmpty()) {
 		QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
         smallAvatarIcon = paintByMask(smallAvatarIcon);
-        _paintPixmap(_m_smallAvatarIcon, _m_layout->m_smallAvatarArea,
+        QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
+        _paintPixmap(smallAvatarIconTmp, _m_layout->m_smallAvatarArea,
             smallAvatarIcon, _getAvatarParent());
         _paintPixmap(_m_circleItem, _m_layout->m_circleArea,
             QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize),
@@ -279,7 +302,8 @@ void PlayerCardContainer::updateSmallAvatar()
             Qt::AlignLeft | Qt::AlignJustify, name);
         _m_smallAvatarIcon->show();
     } else {
-        _clearPixmap(_m_smallAvatarIcon);
+        QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
+        _clearPixmap(smallAvatarIconTmp);
         _clearPixmap(_m_circleItem);
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
             _m_layout->m_smallAvatarNameArea,
@@ -633,6 +657,14 @@ void PlayerCardContainer::repaintAll()
         _getAvatarParent());
     _paintPixmap(_m_actionIcon, _m_layout->m_actionedIconRegion, QSanRoomSkin::S_SKIN_KEY_ACTIONED_ICON,
         _getAvatarParent());
+
+    if (NULL != m_changePrimaryHeroSKinBtn) {
+        m_changePrimaryHeroSKinBtn->setPos(_m_layout->m_changePrimaryHeroSkinBtnPos);
+    }
+    if (NULL != m_changeSecondaryHeroSkinBtn) {
+        m_changeSecondaryHeroSkinBtn->setPos(_m_layout->m_changeSecondaryHeroSkinBtnPos);
+    }
+
     if (_m_roleComboBox != NULL)
         _m_roleComboBox->setPos(_m_layout->m_roleComboBoxPos);
 
@@ -929,6 +961,7 @@ void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
 
     stopHuaShen();
     _m_huashenAnimation = G_ROOM_SKIN.createHuaShenAnimation(pixmap, animRect.topLeft(), _getAvatarParent(), _m_huashenItem);
+
     _m_huashenAnimation->start();
     _paintPixmap(_m_extraSkillBg, _m_layout->m_extraSkillArea, QSanRoomSkin::S_SKIN_KEY_EXTRA_SKILL_BG, _getAvatarParent());
     _m_layout->m_extraSkillFont.paintText(_m_extraSkillText, _m_layout->m_extraSkillTextArea, Qt::AlignCenter, Sanguosha->translate(skillName).left(2));
@@ -953,6 +986,75 @@ void PlayerCardContainer::stopHuaShen()
     }
 }
 
+void PlayerCardContainer::onAvatarHoverEnter()
+{
+    if (m_player) {
+        QObject *senderObj = sender();
+
+        //bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
+		if(m_player==Self)
+			_m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, m_player->screenName());
+
+        const General *general = NULL;
+        GraphicsPixmapHoverItem *avatarItem = NULL;
+        QSanButton *heroSKinBtn = NULL;
+
+        if (senderObj == _m_avatarIcon) {
+			general = m_player->getGeneral();
+			avatarItem = _m_avatarIcon;
+			heroSKinBtn = m_changePrimaryHeroSKinBtn;
+
+			m_changeSecondaryHeroSkinBtn->hide();
+        }else if (senderObj == _m_smallAvatarIcon) {
+			general = m_player->getGeneral2();
+			avatarItem = _m_smallAvatarIcon;
+			heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+
+			m_changePrimaryHeroSKinBtn->hide();
+        }
+
+        if (general// && GeneralOverview::hasSkin(general->objectName())
+            && avatarItem->isSkinChangingFinished()) {
+			int skin_index = Config.value("HeroSkin/"+general->objectName(), 0).toInt();
+			bool hasSkin = skin_index>0;
+			if(!hasSkin){
+				Config.beginGroup("HeroSkin");
+				Config.setValue(general->objectName(), 1);
+				Config.endGroup();
+				QPixmap pixmap = G_ROOM_SKIN.getCardMainPixmap(general->objectName());
+				Config.beginGroup("HeroSkin");
+				Config.remove(general->objectName());
+				Config.endGroup();
+				hasSkin = pixmap.width()>1 || pixmap.height()>1;
+			}
+			if(hasSkin)
+				heroSKinBtn->show();
+        }
+    }
+}
+
+void PlayerCardContainer::onAvatarHoverLeave()
+{
+    if (m_player) {
+        QObject *senderObj = sender();
+
+        //bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
+
+        QSanButton *heroSKinBtn = NULL;
+
+        if (senderObj == _m_avatarIcon) {
+                heroSKinBtn = m_changePrimaryHeroSKinBtn;
+        }else if (senderObj == _m_smallAvatarIcon) {
+                heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+        }
+
+        if (heroSKinBtn && !heroSKinBtn->isMouseInside()) {
+            heroSKinBtn->hide();
+            doAvatarHoverLeave();
+        }
+    }
+}
+
 void PlayerCardContainer::updateAvatarTooltip()
 {
     if (m_player) {
@@ -968,7 +1070,9 @@ PlayerCardContainer::PlayerCardContainer()
     _m_layout = NULL;
     _m_avatarArea = _m_smallAvatarArea = NULL;
     _m_avatarNameItem = _m_smallAvatarNameItem = NULL;
-    _m_avatarIcon = _m_smallAvatarIcon = _m_circleItem = NULL;
+    _m_avatarIcon = NULL;
+    _m_smallAvatarIcon = NULL;
+	_m_circleItem = NULL;
     _m_screenNameItem = NULL;
     _m_chainIcon = _m_faceTurnedIcon = NULL;
     _m_handCardBg = _m_handCardNumText = NULL;
@@ -1005,6 +1109,10 @@ PlayerCardContainer::PlayerCardContainer()
     _m_groupDeath->setFlag(ItemHasNoContents);
     _m_groupDeath->setPos(0, 0);
     _allZAdjusted = false;
+    m_changePrimaryHeroSKinBtn = NULL;
+    m_changeSecondaryHeroSkinBtn = NULL;
+    m_primaryHeroSkinContainer = NULL;
+    m_secondaryHeroSkinContainer = NULL;
 }
 
 void PlayerCardContainer::hideAvatars()
@@ -1151,8 +1259,101 @@ void PlayerCardContainer::_createControls()
     _m_markItem = new QGraphicsTextItem(_getMarkParent());
     _m_markItem->setDefaultTextColor(Qt::white);
 
+    m_changePrimaryHeroSKinBtn = new QSanButton("player_container",
+        "change-heroskin", _getAvatarParent());
+    m_changePrimaryHeroSKinBtn->hide();
+    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
+    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+
+    m_changeSecondaryHeroSkinBtn = new QSanButton("player_container",
+        "change-heroskin", _getAvatarParent());
+    m_changeSecondaryHeroSkinBtn->hide();
+    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
+    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+
     _createRoleComboBox();
     repaintAll();
+	
+    connect(_m_avatarIcon, SIGNAL(hover_enter()), this, SLOT(onAvatarHoverEnter()));
+    connect(_m_avatarIcon, SIGNAL(hover_leave()), this, SLOT(onAvatarHoverLeave()));
+    connect(_m_smallAvatarIcon, SIGNAL(hover_enter()), this, SLOT(onAvatarHoverEnter()));
+    connect(_m_smallAvatarIcon, SIGNAL(hover_leave()), this, SLOT(onAvatarHoverLeave()));
+}
+
+void PlayerCardContainer::showHeroSkinList()
+{
+    if (m_player) {
+        if (sender() == m_changePrimaryHeroSKinBtn) {
+            showHeroSkinListHelper(m_player->getGeneral(), _m_avatarIcon, m_primaryHeroSkinContainer);
+        }else {
+            showHeroSkinListHelper(m_player->getGeneral2(), _m_smallAvatarIcon, m_secondaryHeroSkinContainer);
+        }
+    }
+}
+
+void PlayerCardContainer::showHeroSkinListHelper(const General *general,
+    GraphicsPixmapHoverItem *avatarIcon,
+    HeroSkinContainer *&heroSkinContainer)
+{
+    if (!general) return;
+    QString generalName = general->objectName();
+
+	int skin_index = Config.value("HeroSkin/"+generalName, 0).toInt();
+	skin_index++;
+	Config.beginGroup("HeroSkin");
+	Config.setValue(generalName, skin_index);
+	Config.endGroup();
+	QPixmap pixmap = G_ROOM_SKIN.getCardMainPixmap(generalName);
+	if(pixmap.width()<=1 && pixmap.height()<=1){
+		Config.beginGroup("HeroSkin");
+		Config.remove(generalName);
+		Config.endGroup();
+	}
+	updateSmallAvatar();
+    /*
+	if (NULL == heroSkinContainer) {
+        heroSkinContainer = RoomSceneInstance->findHeroSkinContainer(generalName);
+    }
+
+    if (NULL == heroSkinContainer) {
+        heroSkinContainer = new HeroSkinContainer(generalName, general->getKingdom());
+
+        connect(heroSkinContainer, SIGNAL(skin_changed(const QString &)),
+            avatarIcon, SLOT(startChangeHeroSkinAnimation(const QString &)));
+
+        RoomSceneInstance->addHeroSkinContainer(m_player, heroSkinContainer);
+        RoomSceneInstance->addItem(heroSkinContainer);
+
+        heroSkinContainer->setPos(getHeroSkinContainerPosition());
+        RoomSceneInstance->bringToFront(heroSkinContainer);
+    }
+
+    if (!heroSkinContainer->isVisible()) {
+        heroSkinContainer->show();
+    }
+
+    heroSkinContainer->bringToTopMost();*/
+}
+
+void PlayerCardContainer::heroSkinBtnMouseOutsideClicked()
+{
+    if (m_player) {
+        QSanButton *heroSKinBtn = NULL;
+        if (sender() == m_changePrimaryHeroSKinBtn) {
+            heroSKinBtn = m_changePrimaryHeroSKinBtn;
+        }else {
+            heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+        }
+
+        QGraphicsItem *parent = heroSKinBtn->parentItem();
+        if (parent && !parent->isUnderMouse()) {
+            heroSKinBtn->hide();
+
+            if (Self == m_player && _m_screenNameItem && _m_screenNameItem->isVisible()) {
+                _m_screenNameItem->hide();
+            }
+        }
+    }
 }
 
 void PlayerCardContainer::_updateDeathIcon()
@@ -1239,12 +1440,8 @@ void PlayerCardContainer::showDistance()
 
 void PlayerCardContainer::updateScreenName(const QString &screenName)
 {
-    if (_m_screenNameItem != NULL) {
-        _m_layout->m_screenNameFont.paintText(_m_screenNameItem,
-                                              _m_layout->m_screenNameArea,
-                                              Qt::AlignCenter,
-                                              screenName);
-    }
+    if (_m_screenNameItem&&m_player!=Self)
+        _m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, screenName);
 }
 
 void PlayerCardContainer::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)

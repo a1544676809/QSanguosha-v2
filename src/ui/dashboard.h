@@ -278,6 +278,8 @@ protected:
 protected slots:
     virtual void _onEquipSelectChanged();
 
+    virtual void doAvatarHoverLeave() { _m_screenNameItem->hide(); }
+
 private slots:
     void onCardItemClicked();
     void onCardItemDoubleClicked();

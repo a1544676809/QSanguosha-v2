@@ -5769,29 +5769,29 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
 {
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_KINGDOM);
-    QString gk = QString(), new_reason = reason, chop = "_ChooseKingdom";
+    QString gkd = QString(), new_reason = reason, chop = "_ChooseKingdom";
     bool ends = reason.endsWith(chop);
     if (ends) {
         new_reason.chop(chop.length());
         const General *general = Sanguosha->getGeneral(new_reason);
-        if (general) gk = general->getKingdoms();
+        if (general) gkd = general->getKingdoms();
     }
     if(kingdoms.isEmpty()||kingdoms.first().isEmpty()){
 		kingdoms = Sanguosha->getKingdoms();
 		kingdoms.removeOne("god");
 	}
-	QStringList _all = (gk.isEmpty()||gk=="god") ? kingdoms : gk.split("+");
+	QStringList _all = (gkd.isEmpty()||gkd=="god") ? kingdoms : gkd.split("+");
     if (_all.isEmpty()) return "god";
 	else if (_all.length() == 1) return _all.first();
     QString result = ends ? _all.first() : "wei";
     AI *ai = player->getAI();
     if (ai) {
-        if (ends) result = ai->askForChoice(reason, gk, QVariant());
+        if (ends) result = ai->askForChoice(reason, gkd, QVariant());
         else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
         else result = ai->askForKingdom();
     } else {
         JsonArray arg;
-        if (ends) arg << gk;
+        if (ends) arg << gkd;
         else arg << kingdoms.join("+");
         if (doRequest(player, S_COMMAND_CHOOSE_KINGDOM, arg, true)) {
 			const QVariant &clientReply = player->getClientReply();
@@ -5803,7 +5803,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
         }else{
 			ai = player->getAI();
 			if(ai){
-				if (ends) result = ai->askForChoice(reason, gk, QVariant());
+				if (ends) result = ai->askForChoice(reason, gkd, QVariant());
 				else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
 				else result = ai->askForKingdom();
 			}
@@ -7442,7 +7442,7 @@ void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 
 void Room::sortByActionOrder(QList<ServerPlayer *> &players)
 {
-    if (players.length()>1){
+    if (players.size()>1){
 		QList<ServerPlayer *> newplayers;
 		foreach (ServerPlayer *p, getAllPlayers(true)) {
 			while (players.contains(p)){

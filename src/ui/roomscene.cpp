@@ -79,7 +79,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     // create dashboard
     dashboard = new Dashboard(createDashboardButtons());
     dashboard->setObjectName("dashboard");
-    dashboard->setZValue(2);
+    dashboard->setZValue(20);
     addItem(dashboard);
 
     dashboard->setPlayer(Self);
@@ -182,7 +182,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     card_container = new CardContainer();
     card_container->hide();
     addItem(card_container);
-    card_container->setZValue(9);
+    card_container->setZValue(29);
 
     connect(card_container, SIGNAL(item_chosen(int)), ClientInstance, SLOT(onPlayerChooseAG(int)));
     connect(card_container, SIGNAL(item_gongxined(int)), ClientInstance, SLOT(onPlayerReplyGongxin(int)));
@@ -271,7 +271,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(log_received(QStringList)), log_box, SLOT(appendLog(QStringList)));
 
 	m_timerLabel = new TimerLabel(this);
-    m_timerLabel->setPos(QPointF(width()*1.27, -1));
+    m_timerLabel->setPos(QPointF(width()*1.32, -1));
     m_timerLabel->resize(60, 30);
 	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
 
@@ -1602,83 +1602,78 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
     QGraphicsScene::contextMenuEvent(event);
     QTransform transform;
     QGraphicsItem *item = itemAt(event->scenePos(), transform);
-    if (!item || item->zValue() < -99999) {
-        QMenu *menu = miscellaneous_menu;
-        menu->clear();
-        menu->setTitle(tr("Miscellaneous"));
+    if (!item || item->zValue() < 0) {
+        miscellaneous_menu->clear();
+        miscellaneous_menu->setTitle(tr("Miscellaneous"));
 
-        QMenu *private_pile = menu->addMenu(tr("Private Piles"));
+        QMenu *private_pile = miscellaneous_menu->addMenu(tr("Private Piles"));
 
-        bool enabled = false;
+        private_pile->setEnabled(false);
         foreach (PlayerCardContainer *container, item2player.keys()) {
             const ClientPlayer *player = item2player.value(container, NULL);
 			foreach (QString pile_name, player->getPileNames()) {
 				foreach (int id, player->getPile(pile_name)) {
 					if (id != Card::S_UNKNOWN_CARD_ID) {
-						enabled = true;
 						QAction *action = private_pile->addAction(QString("%1 %2")
-							.arg(ClientInstance->getPlayerName(player->objectName()))
+							.arg(player->getLogName())
 							.arg(Sanguosha->translate(pile_name)));
 						action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
 						connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
+						private_pile->setEnabled(true);
 						break;
                     }
                 }
             }
         }
-        private_pile->setEnabled(enabled);
-        menu->addSeparator();
+        miscellaneous_menu->addSeparator();
 
-        bool canseehandcard = false;
-        foreach (PlayerCardContainer *container, item2player.keys()) {
-            const ClientPlayer *player = item2player.value(container, NULL);
-            if (player == Self || !Self->canSeeHandcard(player)) continue;
-            canseehandcard = true;
-            break;
-        }
+		QMenu *known_cards = miscellaneous_menu->addMenu(tr("Known cards"));
 
-        if (ServerInfo.EnableCheat || canseehandcard) {
-            QMenu *known_cards = menu->addMenu(tr("Known cards"));
+		foreach (PlayerCardContainer *container, item2player.keys()) {
+			const ClientPlayer *player = item2player.value(container, NULL);
+			if (player == Self) continue;
+			QList<const Card *> known = player->getKnownCards();
+			if (Self->canSeeHandcard(player)) {
+				known.clear();
+				//QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
+				foreach (int id, player->handCards())
+					known << Sanguosha->getEngineCard(id);
+			}else if(!ServerInfo.EnableCheat)
+				known.clear();
 
-            foreach (PlayerCardContainer *container, item2player.keys()) {
-                const ClientPlayer *player = item2player.value(container, NULL);
-                if (player == Self) continue;
-                QList<const Card *> known = player->getKnownCards();
-                if (Self->canSeeHandcard(player)) {
-                    known.clear();
-                    //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
-                    foreach (int id, player->handCards())
-                        known << Sanguosha->getEngineCard(id);
-                }
-                if (!ServerInfo.EnableCheat && !Self->canSeeHandcard(player))
-                    known.clear();
+			if (known.isEmpty()) {
+				known_cards->addAction(player->getLogName())->setEnabled(false);
+			} else {
+				QMenu *submenu = known_cards->addMenu(player->getLogName());
+				QAction *action = submenu->addAction(tr("View in new dialog"));
+				action->setData(player->objectName());
+				connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
 
-                if (known.isEmpty()) {
-                    known_cards->addAction(ClientInstance->getPlayerName(player->objectName()))->setEnabled(false);
-                } else {
-                    QMenu *submenu = known_cards->addMenu(ClientInstance->getPlayerName(player->objectName()));
-                    QAction *action = submenu->addAction(tr("View in new dialog"));
-                    action->setData(player->objectName());
-                    connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
+				submenu->addSeparator();
+				foreach (const Card *card, known) {
+					const Card *engine_card = Sanguosha->getEngineCard(card->getId());
+					submenu->addAction(G_ROOM_SKIN.getCardSuitPixmap(engine_card->getSuit()), engine_card->getFullName());
+				}
+			}
+		}
+		miscellaneous_menu->addSeparator();
 
-                    submenu->addSeparator();
-                    foreach (const Card *card, known) {
-                        const Card *engine_card = Sanguosha->getEngineCard(card->getId());
-                        submenu->addAction(G_ROOM_SKIN.getCardSuitPixmap(engine_card->getSuit()), engine_card->getFullName());
-                    }
-                }
-            }
-            menu->addSeparator();
-        }
-
-        QAction *distance = menu->addAction(tr("View distance"));
+        QAction *distance = miscellaneous_menu->addAction(tr("View distance"));
         connect(distance, SIGNAL(triggered()), this, SLOT(viewDistance()));
-        QAction *discard = menu->addAction(tr("View Discard pile"));
+        QAction *discard = miscellaneous_menu->addAction(tr("View Discard pile"));
         connect(discard, SIGNAL(triggered()), this, SLOT(toggleDiscards()));
-        QAction *maxcards = menu->addAction(tr("View Maxcards"));
-        connect(maxcards, SIGNAL(triggered()), this, SLOT(viewMaxCards()));
+        //QAction *maxcards = miscellaneous_menu->addAction(tr("View Maxcards"));
+        //connect(maxcards, SIGNAL(triggered()), this, SLOT(viewMaxCards()));
 
-        menu->popup(event->screenPos());
+		known_cards = miscellaneous_menu->addMenu(tr("View Maxcards"));
+
+		foreach (PlayerCardContainer *container, item2player.keys()) {
+			const ClientPlayer *player = item2player.value(container, NULL);
+			known_cards->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString(player->getLogName()+"：%1").arg(player->getMaxCards()));
+		}
+		miscellaneous_menu->addSeparator();
+
+        miscellaneous_menu->popup(event->screenPos());
     } else if (ServerInfo.FreeChoose && arrange_button) {
         QGraphicsObject *obj = item->toGraphicsObject();
         if (obj && Sanguosha->getGeneral(obj->objectName())) {
@@ -1836,7 +1831,7 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
     if (skillName.startsWith("BossModeExpStore")) {
         QString objectname = Self->property("bossmodeexp").toString();
         ClientPlayer *clientplayer = ClientInstance->getPlayer(objectname);
-        QString labelname = ClientInstance->getPlayerName(objectname);
+        QString labelname = clientplayer->getLogName();
         labelname = QString("%1 %2").arg(labelname).arg(clientplayer->getMark("@bossExp"));
         layout->addWidget(new QLabel(labelname));
     }
@@ -3673,7 +3668,7 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
         const ClientPlayer *player = players[i];
 
         QTableWidgetItem *item = new QTableWidgetItem;
-        item->setText(ClientInstance->getPlayerName(player->objectName()));
+        item->setText(player->getLogName());
         table->setItem(i, 0, item);
 
         item = new QTableWidgetItem;
@@ -4038,7 +4033,7 @@ void RoomScene::showPlayerCards()
 
             CardOverview *overview = new CardOverview;
             overview->setWindowTitle(QString("%1 %2")
-                .arg(ClientInstance->getPlayerName(player_name))
+                .arg(player->getLogName())
                 .arg(Sanguosha->translate(pile_name)));
             overview->loadFromList(cards);
             overview->show();
@@ -4059,7 +4054,7 @@ void RoomScene::showPlayerCards()
 
             CardOverview *overview = new CardOverview;
             overview->setWindowTitle(QString("%1 %2")
-                .arg(ClientInstance->getPlayerName(player_name))
+                .arg(player->getLogName())
                 .arg(tr("Known cards")));
             overview->loadFromList(cards);
             overview->show();
@@ -4150,9 +4145,9 @@ void RoomScene::onGameStart()
         Audio::setBGMVolume(Config.BGMVolume);
 #endif
         _m_bgEnabled = true;
-    } else {
+    } else
         _m_bgEnabled = false;
-    }
+
     game_started = true;
 
     // for tablebg change
@@ -5119,11 +5114,9 @@ void RoomScene::updateVolumeConfig()
         if (bgMusicPath != _m_bgMusicPath) {
 #ifdef AUDIO_SUPPORT
             Audio::stopBGM();
-#endif
             _m_bgMusicPath = bgMusicPath;
             modified = true;
         }
-#ifdef AUDIO_SUPPORT
         if (modified || !_m_bgEnabled)
             Audio::playBGM(_m_bgMusicPath);
         Audio::setBGMVolume(Config.BGMVolume);

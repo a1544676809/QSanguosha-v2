@@ -46,6 +46,7 @@ public:
     bool insideButton(QPointF pos) const;
     void setEnabled(bool enabled);
     bool isDown();
+    bool isMouseInside() const;
     void redraw();
 public slots:
     void click();
@@ -68,6 +69,11 @@ protected:
     // get rid of it.
     bool _m_mouseEntered;
     QPixmap _m_bgPixmap[S_NUM_BUTTON_STATES];
+private:
+    void _init(const QSize &size);
+    bool _isMouseInside(const QPointF &pos) const {
+        return _m_mask.contains(QPoint(pos.x(), pos.y()));
+    }
 
 signals:
     void clicked();

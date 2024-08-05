@@ -125,7 +125,7 @@ bool IQSanComponentSkin::QSanShadowTextFont::tryParse(const QVariant &arg)
 
 bool IQSanComponentSkin::isImageKeyDefined(const QString &key) const
 {
-    const QVariant & val = _m_imageConfig[key];
+    const QVariant &val = _m_imageConfig[key];
     return val.canConvert<JsonArray>() || JsonUtils::isString(val);
 }
 
@@ -449,8 +449,7 @@ bool IQSanComponentSkin::_loadImageConfig(const QVariant &config)
         _m_imageConfig = config.value<JsonObject>();
     else {
         JsonObject object = config.value<JsonObject>();
-        const QList<QString> &keys = object.keys();
-        foreach(const QString &key, keys)
+        foreach(const QString &key, object.keys())
             _m_imageConfig[key] = object[key];
     }
     return true;
@@ -578,7 +577,7 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
     // 1. if no arg, then just use key to find fileName.
     // 2. try key.arg(arg), if exists, then return the pixmap
     // 3. try key.arg(default), get fileName, and try fileName.arg(arg)
-    QString totalKey, groupKey, fileName = key;
+    QString totalKey, fileName = key;
     bool clipping = false, scaled = false;
     QRect clipRegion;
     QSize scaleRegion;
@@ -591,30 +590,28 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
         fileName = _readImageConfig(totalKey, clipRegion, clipping, scaleRegion, scaled);
     else if(!arg.isEmpty()){ // case 3: use default
         //Q_ASSERT(!arg.isEmpty());
-        groupKey = key.arg(S_SKIN_KEY_DEFAULT);
+        QString groupKey = key.arg(S_SKIN_KEY_DEFAULT);
         QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
         fileName = fileNameToResolve.arg(arg);
         if (!QFile::exists(fileName)) {
             groupKey = key.arg(S_SKIN_KEY_DEFAULT_SECOND);
-            QString fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
+            fileNameToResolve = _readImageConfig(groupKey, clipRegion, clipping, scaleRegion, scaled);
             fileName = fileNameToResolve.arg(arg);
         }
     }
 
     // Hero skin?
-    //QString general_name = fileName.split("/").last().split(".").first();
-    if (!arg.isEmpty()&&Sanguosha->getGeneral(arg)) {
-        int skin_index = Config.value("HeroSkin/"+arg, 0).toInt();
-        if (skin_index > 0) {
-            fileName.replace("image/", "image/heroskin/");
-            fileName.replace(arg, QString("%1_%2").arg(arg).arg(skin_index));
-        }/*else if(!QFile::exists("image/generals/card/"+arg+".jpg"))
-			fileName.replace(arg, "no_generals");
-		if(fileName.contains("generals/full")&&!QFile::exists("image/fullskin/generals/full/"+arg+".jpg")){
-			totalKey = arg.split("_").last();
-			if(QFile::exists("image/fullskin/generals/full/"+totalKey+".jpg"))
-				fileName.replace(arg, totalKey);
-		}*/
+    if (fileName.contains("/generals")) {
+        QString gn = fileName.split("/").last().split(".").first();
+		if(Sanguosha->getGeneral(gn)){
+			int skin_index = Config.value("HeroSkin/"+gn, 0).toInt();
+			if (skin_index > 0) {
+				fileName.replace("image/", "image/heroskin/");
+				fileName.replace(gn, QString(gn+"_%1").arg(skin_index));
+			}else if(!QFile::exists(fileName)){
+				fileName.replace(gn, gn.split("_").last());
+			}
+		}
     }
 
     QPixmap pixmap = getPixmapFromFileName(fileName, cache);
@@ -816,6 +813,11 @@ bool QSanRoomSkin::_loadLayoutConfig(const QVariant &layout)
 
         layout->m_markTextArea.tryParse(playerConfig["markTextArea"]);
         tryParse(playerConfig["roleComboBoxPos"], layout->m_roleComboBoxPos);
+
+        tryParse(playerConfig["changePrimaryHeroSkinBtnPos"],
+            layout->m_changePrimaryHeroSkinBtnPos);
+        tryParse(playerConfig["changeSecondaryHeroSkinBtnPos"],
+            layout->m_changeSecondaryHeroSkinBtnPos);
 
         tryParse(playerConfig["avatarArea"], layout->m_avatarArea);
         tryParse(playerConfig["secondaryAvatarArea"], layout->m_smallAvatarArea);
