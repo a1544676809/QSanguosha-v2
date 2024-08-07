@@ -845,7 +845,7 @@ public:
 		foreach (int id, Sanguosha->getRandomCards()) {
 			if(room->getCardOwner(id)) continue;
 			const Card *c = Sanguosha->getCard(id);
-			if (c->objectName()=="wushuangji"||c->objectName()=="baohuapao"||c->objectName()=="shimandai"||c->objectName()=="zijinguan"){
+			if (c->objectName()=="wushuangji"||c->objectName()=="baihuapao"||c->objectName()=="shimandai"||c->objectName()=="zijinguan"){
 				const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
 				if(player->getEquip(equip->location())) continue;
 				room->moveCardTo(c,NULL,Player::PlaceTable);
@@ -957,9 +957,9 @@ Wushuangji::Wushuangji(Suit suit, int number)
     setObjectName("wushuangji");
 }
 
-class BaohuapaoSkill: public ArmorSkill {
+class BaihuapaoSkill: public ArmorSkill {
 public:
-    BaohuapaoSkill(): ArmorSkill("baohuapao") {
+    BaihuapaoSkill(): ArmorSkill("baihuapao") {
         events << DamageInflicted;
         frequency = Compulsory;
     }
@@ -975,10 +975,10 @@ public:
     }
 };
 
-Baohuapao::Baohuapao(Suit suit, int number)
+Baihuapao::Baihuapao(Suit suit, int number)
     : Armor(suit, number)
 {
-    setObjectName("baohuapao");
+    setObjectName("baihuapao");
 }
 
 class ShimandaiSkill: public ArmorSkill {
@@ -1062,9 +1062,8 @@ void Lianjunshengyan::onEffect(CardEffectStruct &effect) const
 	}else{
 		if(effect.to->getLostHp()>0&&room->askForChoice(effect.to,objectName(),"r+d")=="r"){
 			room->recover(effect.to,RecoverStruct(effect.from,this));
-			return;
-		}
-		effect.to->drawCards(1,objectName());
+		}else
+			effect.to->drawCards(1,objectName());
 	}
 }
 
@@ -1101,7 +1100,7 @@ HulaoPassPackage::HulaoPassPackage()
 
     QList<Card *> cards;
     cards << new Wushuangji(Card::Diamond, 12)
-		<< new Baohuapao(Card::Diamond, 1)
+		<< new Baihuapao(Card::Diamond, 1)
 		<< new Shimandai(Card::Spade, 2)
 		<< new Shimandai(Card::Club, 2)
 		<< new Zijinguan(Card::Club, 1)
@@ -1112,7 +1111,7 @@ HulaoPassPackage::HulaoPassPackage()
     foreach (Card *card, cards)
         card->setParent(this);
 
-    skills << new WushuangjiSkill << new BaohuapaoSkill << new ShimandaiSkill << new ZijinguanSkill;
+    skills << new WushuangjiSkill << new BaihuapaoSkill << new ShimandaiSkill << new ZijinguanSkill;
 
 }
 

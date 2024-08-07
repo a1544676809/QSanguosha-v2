@@ -1030,3 +1030,19 @@ const QString &QSanSkinFactory::getCurrentSkinName() const
     return _m_skinName;
 }
 
+/*GraphicsWidgetHoverItem::GraphicsWidgetHoverItem(QGraphicsItem *parent)
+    : QGraphicsProxyWidget(parent)
+{
+    setAcceptHoverEvents(true);
+}
+
+void GraphicsWidgetHoverItem::hoverEnterEvent(QGraphicsSceneHoverEvent *)
+{
+    emit hover_enter();
+}
+
+void GraphicsWidgetHoverItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
+{
+    emit hover_leave();
+}*/
+

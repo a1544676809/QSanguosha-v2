@@ -862,7 +862,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (!effect.card->isKindOf("Slash")||!player->askForSkillInvoke(this)) return false;
+        if (!effect.card->isKindOf("Slash")||!player->askForSkillInvoke(this,data)) return false;
         room->loseHp(player,1,true,player,objectName());
 		if(player->isAlive()){
 			if(!room->getCardOwner(effect.card->getEffectiveId()))

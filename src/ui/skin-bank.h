@@ -88,6 +88,23 @@ protected:
     JsonObject _m_animationConfig;
 };
 
+/*#include <QGraphicsProxyWidget>
+class GraphicsWidgetHoverItem : public QGraphicsProxyWidget
+{
+    Q_OBJECT
+
+public:
+    explicit GraphicsWidgetHoverItem(QGraphicsItem *parent = 0);
+
+protected:
+    virtual void hoverEnterEvent(QGraphicsSceneHoverEvent *);
+    virtual void hoverLeaveEvent(QGraphicsSceneHoverEvent *);
+
+signals:
+    void hover_enter();
+    void hover_leave();
+};*/
+
 class QSanRoomSkin : public IQSanComponentSkin
 {
 public:

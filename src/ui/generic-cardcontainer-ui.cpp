@@ -216,6 +216,7 @@ void PlayerCardContainer::updateAvatar()
 		if(m_player!=Self)
 			_m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, m_player->screenName());
     }
+	QGraphicsPixmapItem *avatarIconTmp = _m_avatarIcon;
     if (general) {
         _m_avatarArea->setToolTip(m_player->getSkillDescription());
         QString name = m_player->property("avatarIcon").toString();
@@ -223,14 +224,13 @@ void PlayerCardContainer::updateAvatar()
         QPixmap avatarIcon = _getAvatarIcon(name);
 		if(!m_player->property("avatarIcon2").toString().isEmpty())
 			avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
-        QGraphicsPixmapItem *avatarIconTmp = _m_avatarIcon;
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
         if (m_player->getGeneral() != NULL) {
             QString kingdom = m_player->getKingdom();
             _paintPixmap(_m_kingdomIcon, _m_layout->m_kingdomIconArea,
                 G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom), _getAvatarParent());
-            QString keyKingdomColorMask = (inherits("Photo")) ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
+            QString keyKingdomColorMask = inherits("Photo") ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
             _paintPixmap(_m_kingdomColorMaskIcon, _m_layout->m_kingdomMaskArea,
                 G_ROOM_SKIN.getPixmap(keyKingdomColorMask, kingdom), _getAvatarParent());
             _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
@@ -244,7 +244,6 @@ void PlayerCardContainer::updateAvatar()
                 _getAvatarParent());
         }
     } else {
-        QGraphicsPixmapItem *avatarIconTmp = _m_avatarIcon;
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea,
             QSanRoomSkin::S_SKIN_KEY_BLANK_GENERAL, _getAvatarParent());
         _clearPixmap(_m_kingdomColorMaskIcon);
@@ -283,10 +282,17 @@ void PlayerCardContainer::updateSmallAvatar()
 		name = m_player->property("avatarIcon2").toString();
 		if (name.isEmpty()&&m_player->getGeneral2()) name = m_player->getGeneral2()->objectName();
 	}
-    if (!name.isEmpty()) {
+	QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
+    if (name.isEmpty()) {
+        _clearPixmap(smallAvatarIconTmp);
+        _clearPixmap(_m_circleItem);
+        _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
+            _m_layout->m_smallAvatarNameArea,
+            Qt::AlignLeft | Qt::AlignJustify, QString());
+        _m_smallAvatarArea->setToolTip(QString());
+    } else {
 		QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
         smallAvatarIcon = paintByMask(smallAvatarIcon);
-        QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
         _paintPixmap(smallAvatarIconTmp, _m_layout->m_smallAvatarArea,
             smallAvatarIcon, _getAvatarParent());
         _paintPixmap(_m_circleItem, _m_layout->m_circleArea,
@@ -301,14 +307,6 @@ void PlayerCardContainer::updateSmallAvatar()
             _m_layout->m_smallAvatarNameArea,
             Qt::AlignLeft | Qt::AlignJustify, name);
         _m_smallAvatarIcon->show();
-    } else {
-        QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
-        _clearPixmap(smallAvatarIconTmp);
-        _clearPixmap(_m_circleItem);
-        _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
-            _m_layout->m_smallAvatarNameArea,
-            Qt::AlignLeft | Qt::AlignJustify, QString());
-        _m_smallAvatarArea->setToolTip(QString());
     }
     _adjustComponentZValues();
 }
@@ -334,7 +332,7 @@ void PlayerCardContainer::updatePhase()
 
 void PlayerCardContainer::updateHp()
 {
-    Q_ASSERT(_m_hpBox && _m_saveMeIcon && m_player);
+    //Q_ASSERT(_m_hpBox && _m_saveMeIcon && m_player);
     _m_hpBox->setHp(m_player->getHp());
     _m_hpBox->setMaxHp(m_player->getMaxHp());
     _m_hpBox->update();

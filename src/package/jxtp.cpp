@@ -4381,7 +4381,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.to.contains(player) || !player->hasSkill("tenyearzongshi") || player->getHandcardNum() < player->getMaxCards()) return false;
         if (use.card->isKindOf("DelayedTrick") || (!use.card->isBlack() && !use.card->isRed())) {
-            room->sendCompulsoryTriggerLog(player, "tenyearzongshi", true);
+            room->notifySkillInvoked(player, "tenyearzongshi");
             LogMessage log;
             log.type = "#TenyearzongshiAvoid";
             log.from = player;

@@ -38,11 +38,11 @@ public:
     Q_INVOKABLE Wushuangji(Card::Suit suit, int number);
 };
 
-class Baohuapao: public Armor {
+class Baihuapao: public Armor {
     Q_OBJECT
 
 public:
-    Q_INVOKABLE Baohuapao(Card::Suit suit, int number);
+    Q_INVOKABLE Baihuapao(Card::Suit suit, int number);
 };
 
 class Shimandai: public Armor {

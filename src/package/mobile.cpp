@@ -873,7 +873,7 @@ public:
     {
         if (triggerEvent == BeforeGameOverJudge) {
             DeathStruct death = data.value<DeathStruct>();
-			if(death.who==player&&player->hasSkill(this)&&!player->tag["ChangshiCards"].toStringList().isEmpty()){
+			if(death.who==player&&player->getMaxHp()>0&&player->hasSkill(this)&&!player->tag["ChangshiCards"].toStringList().isEmpty()){
 				room->sendCompulsoryTriggerLog(player,this);
 				room->setPlayerProperty(player,"RestPlayer",true);
 				room->broadcastProperty(player, "alive");

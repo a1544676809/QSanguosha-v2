@@ -162,7 +162,7 @@ void Dashboard::_createRight()
     _m_rightFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_rightFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_rightFrame->setZValue(0); // nobody should be under me.
+    _m_rightFrame->setZValue(-1); // nobody should be under me.
     _m_skillDock = new QSanInvokeSkillDock(_m_rightFrame);
 }
 
