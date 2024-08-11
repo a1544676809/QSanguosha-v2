@@ -4368,18 +4368,17 @@ public:
     TenyearZongshiProtect() : TriggerSkill("#tenyearzongshi-protect")
     {
         events << TargetConfirmed;
-        frequency = Compulsory;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->hasSkill("tenyearzongshi") && target->getHandcardNum() >= target->getMaxCards();
+        return target && target->isAlive() && target->getHandcardNum() >= target->getMaxCards() && target->hasSkill("tenyearzongshi");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.to.contains(player) || !player->hasSkill("tenyearzongshi") || player->getHandcardNum() < player->getMaxCards()) return false;
+        if (!use.to.contains(player)||use.card->getTypeId()<1) return false;
         if (use.card->isKindOf("DelayedTrick") || (!use.card->isBlack() && !use.card->isRed())) {
             room->notifySkillInvoked(player, "tenyearzongshi");
             LogMessage log;

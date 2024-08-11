@@ -360,10 +360,13 @@ void Client::updateProperty(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
     if (!JsonUtils::isStringArray(args, 0, 2)) return;
-    QString object_name = args[0].toString();
-    ClientPlayer *player = getPlayer(object_name);
-    if (!player) return;
-    player->setProperty(args[1].toString().toLatin1().constData(), args[2].toString());
+    ClientPlayer *player = getPlayer(args[0].toString());
+    if (player){
+		player->setProperty(args[1].toString().toLatin1().constData(), args[2].toString());
+		if(args[1].toString().endsWith("area")){
+			emit update_areas(args[0].toString());
+		}
+	}
 }
 
 void Client::removePlayer(const QVariant &player_name)

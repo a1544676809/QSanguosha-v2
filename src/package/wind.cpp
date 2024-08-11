@@ -520,29 +520,21 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *zhoutai, QVariant &data) const
     {
         DyingStruct dying_data = data.value<DyingStruct>();
-        if (dying_data.who != zhoutai)
+        if (dying_data.who != zhoutai || zhoutai->getHp() > 0)
             return false;
 
-        if (zhoutai->getHp() > 0) return false;
-        room->broadcastSkillInvoke(objectName());
-        room->sendCompulsoryTriggerLog(zhoutai, objectName());
-
+        room->sendCompulsoryTriggerLog(zhoutai, this);
         int id = room->drawCard();
+        zhoutai->addToPile("buqu", id);
         int num = Sanguosha->getCard(id)->getNumber();
-        bool duplicate = false;
         foreach (int card_id, zhoutai->getPile("buqu")) {
-            if (Sanguosha->getCard(card_id)->getNumber() == num) {
-                duplicate = true;
-                break;
+            if (card_id!=id&&Sanguosha->getCard(card_id)->getNumber()==num) {
+				CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
+				room->throwCard(Sanguosha->getCard(id), reason, NULL);
+                return false;
             }
         }
-        zhoutai->addToPile("buqu", id);
-        if (duplicate) {
-            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
-            room->throwCard(Sanguosha->getCard(id), reason, NULL);
-        } else {
-            room->recover(zhoutai, RecoverStruct(zhoutai, NULL, 1 - zhoutai->getHp(), "buqu"));
-        }
+        room->recover(zhoutai, RecoverStruct(zhoutai, NULL, 1 - zhoutai->getHp(), objectName()));
         return false;
     }
 };
@@ -556,8 +548,9 @@ public:
 
     int getFixed(const Player *target) const
     {
-        if (target->hasSkill("buqu"))
-            return target->getPile("buqu").length();
+        int n = target->getPile("buqu").length();
+		if (n>0&&target->hasSkill("buqu"))
+            return n;
         return -1;
     }
 };

@@ -316,6 +316,7 @@ signals:
     void maxhp_changed(const QString &who, int delta);
     void status_changed(Client::Status oldStatus, Client::Status newStatus);
     void avatars_hiden();
+    void update_areas(const QString &who);
     void pile_reset();
     //void round_add();
     void player_killed(const QString &who);

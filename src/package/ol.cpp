@@ -3320,7 +3320,7 @@ public:
             player->removeMark("linglong_qicai");
 			room->detachSkillFromPlayer(player, "qicai", false, true);
         } else if (event == InvokeSkill && player->hasSkill("linglong")) {
-			if (data.toString() != "eight_diagram") return false;
+			if (data.toString() != "eight_diagram" || player->getArmor()) return false;
 			room->sendCompulsoryTriggerLog(player, "linglong", true, true);
         }else{
 			if (player->getTreasure()){
@@ -21222,7 +21222,190 @@ public:
     }
 };
 
+ChenglieCard::ChenglieCard()
+{
+    will_throw = false;
+}
 
+bool ChenglieCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+	int n = 0;
+	foreach (const Player *p, Self->getAliveSiblings()) {
+		if(p->hasFlag("chenglieTo")) n++;
+	}
+    return targets.length()<n&&to_select->hasFlag("chenglieTo");
+}
+
+bool ChenglieCard::targetFixed() const
+{
+	QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+    return pattern.contains("1");
+}
+
+bool ChenglieCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
+{
+	int n = 0;
+	foreach (const Player *p, Self->getAliveSiblings()) {
+		if(p->hasFlag("chenglieTo")) n++;
+	}
+    return targets.length()==n;
+}
+
+void ChenglieCard::onUse(Room *, CardUseStruct &use) const
+{
+	int n = 0;
+	foreach (ServerPlayer *tp, use.to) {
+		tp->addToPile("chenglie",subcards[n],false);
+		n++;
+	}
+}
+
+class ChenglieVs : public ViewAsSkill
+{
+public:
+    ChenglieVs() : ViewAsSkill("chenglie")
+    {
+		expand_pile = "#chenglie";
+    }
+
+    bool viewFilter(const QList<const Card *> &selects, const Card *card) const
+    {
+		if(card->isEquipped()) return false;
+		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		if(pattern.contains("1")){
+			if(selects.length()>1) return false;
+			return selects.isEmpty()
+			||Self->getPile("#chenglie").contains(card->getEffectiveId())!=Self->getPile("#chenglie").contains(selects[0]->getEffectiveId());
+		}
+		int n = 0;
+		foreach (const Player *p, Self->getAliveSiblings()) {
+			if(p->hasFlag("chenglieTo")) n++;
+		}
+        return selects.length()<n&&Self->getPileName(card->getEffectiveId())=="#chenglie";
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+		return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+		return pattern.contains("chenglie");
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		if(pattern.contains("1")){
+			if(cards.length()<2) return NULL;
+		}else{
+			int n = 0;
+			foreach (const Player *p, Self->getAliveSiblings()) {
+				if(p->hasFlag("chenglieTo")) n++;
+			}
+			if(cards.length()<n) return NULL;
+		}
+		ChenglieCard *card = new ChenglieCard;
+		card->addSubcards(cards);
+		return card;
+    }
+};
+
+class Chenglie : public TriggerSkill
+{
+public:
+    Chenglie() : TriggerSkill("chenglie")
+    {
+        events << CardFinished << CardUsed << CardOnEffect;
+		view_as_skill = new ChenglieVs;
+		waked_skills = "#chenglie_mod";
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("chenglieUse")){
+				room->setCardFlag(use.card,"-chenglieUse");
+				foreach (ServerPlayer *tp, use.to) {
+					room->throwCard(tp->getPile("chenglie"),"chenglie",NULL);
+					tp->setFlags("-chenglieRespond");
+				}
+			}
+		}else if(event==CardOnEffect){
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->hasFlag("chenglieUse")&&!effect.to->hasFlag("chenglieRespond")){
+				QList<int> ids = effect.to->getPile("chenglie");
+				if(ids.length()>0&&Sanguosha->getCard(ids.first())->isRed()){
+					room->recover(effect.to,RecoverStruct(objectName()));
+				}
+			}
+		}else if(event==CardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.whocard&&use.whocard->hasFlag("chenglieUse")&&use.who&&use.who->isAlive()){
+				player->setFlags("chenglieRespond");
+				QList<int> ids = player->getPile("chenglie");
+				if(ids.length()>0&&Sanguosha->getCard(ids.first())->isRed()){
+					const Card*dc = room->askForExchange(player,objectName(),1,1,true,"chenglie0:"+use.who->objectName());
+					if(dc){
+						room->giveCard(player,use.who,dc,objectName());
+					}
+				}
+			}
+			if(!use.card->isKindOf("Slash")||use.to.length()<2||!player->hasSkill(this)) return false;
+			room->sendCompulsoryTriggerLog(player,this);
+			QList<int> ids = room->showDrawPile(player,use.to.length(),objectName(),false);
+			room->notifyMoveToPile(player,ids,"chenglie",Player::DrawPile);
+			const Card*dc = room->askForUseCard(player,"@@chenglie1","chenglie1:");
+			if(dc){
+				QList<CardsMoveStruct> moves;
+				CardMoveReason reason(CardMoveReason::S_REASON_OVERRIDE, player->objectName(),objectName(),"");
+				foreach (int id, dc->getSubcards()) {
+					if(ids.contains(id)){
+						CardsMoveStruct move2(id, player, Player::PlaceHand, reason);
+						moves << move2;
+						ids.removeOne(id);
+					}else{
+						CardsMoveStruct move1(id, NULL, Player::DrawPile, reason);
+						moves << move1;
+						ids << id;
+					}
+				}
+				room->moveCardsAtomic(moves, false);
+			}
+			foreach (ServerPlayer *tp, use.to) {
+				room->setPlayerFlag(tp,"chenglieTo");
+			}
+			room->notifyMoveToPile(player,ids,"chenglie",Player::DrawPile);
+			room->askForUseCard(player,"@@chenglie2","chenglie2:");
+			foreach (ServerPlayer *tp, use.to) {
+				room->setPlayerFlag(tp,"-chenglieTo");
+			}
+			room->setCardFlag(use.card,"chenglieUse");
+		}
+        return false;
+    }
+};
+
+class ChenglieMod : public TargetModSkill
+{
+public:
+    ChenglieMod() : TargetModSkill("#chenglie_mod")
+    {
+        frequency = NotFrequent;
+    }
+
+    int getExtraTargetNum(const Player *from, const Card *) const
+    {
+        if (from->hasSkill("chenglie"))
+            return 2;
+        return 0;
+    }
+};
 
 
 
@@ -21859,6 +22042,12 @@ OLCcxhPackage::OLCcxhPackage()
     yadan->addSkill(new Qingzhe);
     yadan->addSkill(new Tielun);
     yadan->addSkill(new TielunDist);
+
+    General *macheng = new General(this, "macheng", "qun", 4);
+    macheng->addSkill("mashu");
+    macheng->addSkill(new Chenglie);
+    macheng->addSkill(new ChenglieMod);
+    addMetaObject<ChenglieCard>();
 
     General *ol_hujinding = new General(this, "ol_hujinding", "shu", 3, false);
     ol_hujinding->addSkill(new Qingyuan);

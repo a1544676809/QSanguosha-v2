@@ -136,6 +136,8 @@ public slots:
     void showDistance();
     void updateScreenName(const QString &screenName);
     virtual void refresh(bool killed = false);
+    void _updateEquips();
+    virtual void updateDelayedTricks();
 
 protected:
     // overrider parent functions
@@ -160,7 +162,6 @@ protected:
     void _createRoleComboBox();
     void _updateProgressBar(); // a dirty function used by the class itself only.
     void _updateDeathIcon();
-    void _updateEquips();
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QString &key);
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QString &key, QGraphicsItem *parent);
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QPixmap &pixmap);
@@ -177,7 +178,6 @@ protected:
     virtual QList<CardItem *> removeEquips(const QList<int> &cardIds);
     virtual void addDelayedTricks(QList<CardItem *> &judges);
     virtual QList<CardItem *> removeDelayedTricks(const QList<int> &cardIds);
-    virtual void updateDelayedTricks();
 
     // This is a dirty but easy design, we require children class to call create controls after
     // everything specific to the children has been setup (such as the frames that we attach

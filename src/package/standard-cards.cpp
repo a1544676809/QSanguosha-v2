@@ -297,8 +297,8 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
     int slash_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 
     if (targets.length() >= slash_targets) {
-        if (targets.length()>0&&targets.length()==slash_targets&&Self->hasSkill("duanbing"))
-            return Self->distanceTo(to_select, rangefix) == 1;
+        if (slash_targets>0&&targets.length()==slash_targets&&Self->hasSkill("duanbing"))
+            return Self->distanceTo(to_select, rangefix)==1&&!Self->isProhibited(to_select, this);
 		return false;
     }
 	card = Self->getWeapon();
@@ -409,21 +409,15 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         foreach (ServerPlayer *to, use.to) {
-            if (((use.from->isMale() && to->isFemale()) || (use.from->isFemale() && to->isMale()))
-                && use.card->isKindOf("Slash")) {
+            if (use.from->getGender() != to->getGender() && use.card->isKindOf("Slash")) {
                 if (use.from->askForSkillInvoke(this)) {
-                    to->getRoom()->setEmotion(use.from, "weapon/double_sword");
-                    bool draw_card = true;
-                    if (to->canDiscard(to, "h")){
-                        QString prompt = "double-sword-card:" + use.from->objectName();
-                        if (room->askForCard(to, ".", prompt, data)) draw_card = false;
-					}
-                    if (draw_card)
-                        use.from->drawCards(1, objectName());
+                    room->setEmotion(use.from, "weapon/double_sword");
+                    if (to->canDiscard(to,"h")&&room->askForCard(to,".","double-sword-card:"+use.from->objectName(),data))
+                        continue;
+                    use.from->drawCards(1, objectName());
                 }
             }
         }
-
         return false;
     }
 };
@@ -446,11 +440,11 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
-            foreach (ServerPlayer *p, use.to.toSet()) {
+            room->setEmotion(use.from, "weapon/qinggang_sword");
+            room->sendCompulsoryTriggerLog(use.from, this);
+            foreach (ServerPlayer *p, use.to) {
                 p->addQinggangTag(use.card);
             }
-            room->setEmotion(use.from, "weapon/qinggang_sword");
-            room->notifySkillInvoked(use.from, "qinggang_sword");
         }
         return false;
     }
@@ -537,13 +531,10 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.length() != 2)
-            return NULL;
-
+        if (cards.length() != 2) return NULL;
         Slash *slash = new Slash(Card::SuitToBeDecided, 0);
         slash->setSkillName(objectName());
         slash->addSubcards(cards);
-
         return slash;
     }
 };
@@ -553,7 +544,7 @@ class SpearSkill : public TriggerSkill
 public:
     SpearSkill() : TriggerSkill("spear")
     {
-        events << PreCardUsed << CardResponded;
+        events << PreCardUsed << PreCardResponded;
         view_as_skill = new SpearViewAsSkill;
     }
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -673,14 +664,16 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
 
-        QList<int> horses;
         if (damage.card && damage.card->isKindOf("Slash") && damage.by_user && !damage.chain && !damage.transfer) {
-            if (damage.to->getDefensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getDefensiveHorse()->getId()))
-                horses << damage.to->getDefensiveHorse()->getId();
-            if (damage.to->getOffensiveHorse() && damage.from->canDiscard(damage.to, damage.to->getOffensiveHorse()->getId()))
-                horses << damage.to->getOffensiveHorse()->getId();
+			QList<int> horses;
+            const Card*h = damage.to->getDefensiveHorse();
+			if (h && damage.from->canDiscard(damage.to, h->getId()))
+                horses << h->getId();
+			h = damage.to->getOffensiveHorse();
+            if (h && damage.from->canDiscard(damage.to, h->getId()))
+                horses << h->getId();
 
-            if (!player||horses.isEmpty()||!player->askForSkillInvoke(this, data)) return false;
+            if (horses.isEmpty()||!player->askForSkillInvoke(this, data)) return false;
 
             room->setEmotion(player, "weapon/kylin_bow");
 

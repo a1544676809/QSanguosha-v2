@@ -1526,12 +1526,13 @@ void ServerPlayer::throwEquipArea(QList<int> list)
             log.arg = areas.at(i);
             room->sendLog(log);
             if (getEquip(i)) card->addSubcard(getEquip(i));
-            room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
+            //room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
         }
     }
     if (card->subcardsLength() > 0){
 		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
 		room->throwCard(card, reason, NULL);
+		room->broadcastProperty(this, "weapon_area");
 	}
     delete card;
     if (newlist.isEmpty()) return;
@@ -1549,11 +1550,11 @@ void ServerPlayer::throwEquipArea()
 		for (int n = 0; n < getEquipArea(i); n++) {
             setEquipArea(i, false);
 			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
-			room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
+			//room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
     }
-    room->setPlayerMark(this, "@Equip5lose", 1);
+    //room->setPlayerMark(this, "@Equip5lose", 1);
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ThrowArea";
@@ -1561,11 +1562,11 @@ void ServerPlayer::throwEquipArea()
         log.arg = "equip_area";
         room->sendLog(log);
     }
-    DummyCard *card = new DummyCard;
-	card->addSubcards(getEquips());
+    DummyCard *card = new DummyCard(getEquipsId());
     if (card->subcardsLength() > 0){
 		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
 		room->throwCard(card, reason, NULL);
+		room->broadcastProperty(this, "weapon_area");
 	}
     delete card;
     if (!list.isEmpty()) {
@@ -1599,15 +1600,15 @@ void ServerPlayer::obtainEquipArea(QList<int> list)
             log.from = this;
             log.arg = areas.at(i);
             room->sendLog(log);
-			room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 0);
+			//room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 0);
         }
     }
     if (newlist.isEmpty()) return;
-    room->setPlayerMark(this, "@Equip5lose", 0);
+    /*room->setPlayerMark(this, "@Equip5lose", 0);
     for (int m = 0; m < 5; m++) {
         if (!hasEquipArea(m))
             room->setPlayerMark(this, "@Equip" + QString::number(m) + "lose", 1);
-    }
+    }*/
     QVariant data = newlist;
     room->getThread()->trigger(ObtainEquipArea, room, this, data);
 }
@@ -1622,11 +1623,11 @@ void ServerPlayer::obtainEquipArea()
         if (!hasEquipArea(i)) {
             setEquipArea(i, true);
 			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
-			room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
+			//room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
     }
-    room->setPlayerMark(this, "@Equip5lose", 0);
+    //room->setPlayerMark(this, "@Equip5lose", 0);
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ObtainArea";
@@ -1640,7 +1641,6 @@ void ServerPlayer::obtainEquipArea()
 
 void ServerPlayer::throwJudgeArea()
 {
-    bool flag = false;
     if (hasJudgeArea()) {
         setJudgeArea(false);
         room->broadcastProperty(this, "hasjudgearea");
@@ -1651,23 +1651,19 @@ void ServerPlayer::throwJudgeArea()
         log.arg = "judge_area";
         room->sendLog(log);
 
-        DummyCard *card = new DummyCard;
-        card->addSubcards(getJudgingArea());
+        DummyCard *card = new DummyCard(getJudgingAreaID());
         if (card->subcardsLength() > 0) {
             CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
             room->throwCard(card, reason, NULL);
         }
         delete card;
-        flag = true;
-    }
-    room->setPlayerMark(this, "@Judgelose", 1);
-    if (flag)
+		//room->setPlayerMark(this, "@Judgelose", 1);
         room->getThread()->trigger(ThrowJudgeArea, room, this);
+    }
 }
 
 void ServerPlayer::obtainJudgeArea()
 {
-    bool flag = false;
     if (!hasJudgeArea()) {
         setJudgeArea(true);
         room->broadcastProperty(this, "hasjudgearea");
@@ -1676,11 +1672,9 @@ void ServerPlayer::obtainJudgeArea()
         log.from = this;
         log.arg = "judge_area";
         room->sendLog(log);
-        flag = true;
-    }
-    room->setPlayerMark(this, "@Judgelose", 0);
-    if (flag)
+		//room->setPlayerMark(this, "@Judgelose", 0);
         room->getThread()->trigger(ObtainJudgeArea, room, this);
+    }
 }
 
 ServerPlayer *ServerPlayer::getSaver() const
@@ -1707,10 +1701,10 @@ bool ServerPlayer::isLowestHpPlayer(bool only)
 void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
 {
     if (equip_name.isEmpty()) return;
-    QStringList equips = property("View_As_Equips_List").toStringList();
+    QStringList equips = property("View_As_Equips_List").toString().split("+");
     if (!can_duplication && equips.contains(equip_name)) return;
     equips << equip_name;
-    room->setPlayerProperty(this, "View_As_Equips_List", equips);
+    room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
 	const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 	if (vsSkill) room->attachSkillToPlayer(this,equip_name);
 	//else room->acquireSkill(this,equip_name,true,true,false);
@@ -1719,13 +1713,13 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool all_duplication)
 {
     if (equip_name.length()<2)
-        room->setPlayerProperty(this, "View_As_Equips_List", QStringList());
+        room->setPlayerProperty(this, "View_As_Equips_List", QString());
     else{
-		QStringList equips = property("View_As_Equips_List").toStringList();
+		QStringList equips = property("View_As_Equips_List").toString().split("+");
 		if (!equips.contains(equip_name)) return;
 		if (all_duplication) equips.removeAll(equip_name);
 		else equips.removeOne(equip_name);
-		room->setPlayerProperty(this, "View_As_Equips_List", equips);
+		room->setPlayerProperty(this, "View_As_Equips_List", equips.join("+"));
 		if (!equips.contains(equip_name)){
 			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 			if (vsSkill) room->detachSkillFromPlayer(this,equip_name,true,true);

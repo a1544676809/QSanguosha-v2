@@ -143,6 +143,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(hp_changed(QString, int, DamageStruct::Nature, bool)), SLOT(changeHp(QString, int, DamageStruct::Nature, bool)));
     connect(ClientInstance, SIGNAL(maxhp_changed(QString, int)), SLOT(changeMaxHp(QString, int)));
     connect(ClientInstance, SIGNAL(pile_reset()), this, SLOT(resetPiles()));
+    connect(ClientInstance, SIGNAL(update_areas(QString)), this, SLOT(updateAreas(QString)));
     //connect(ClientInstance, SIGNAL(round_add()), this, SLOT(addRound()));
     connect(ClientInstance, SIGNAL(player_killed(QString)), this, SLOT(killPlayer(QString)));
     connect(ClientInstance, SIGNAL(player_revived(QString)), this, SLOT(revivePlayer(QString)));
@@ -672,13 +673,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
         break;
     }
     case S_GAME_EVENT_SKILL_INVOKED: {
-        QString player_name = arg[1].toString();
         QString skill_name = arg[2].toString();
         const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;
 
-        ClientPlayer *player = ClientInstance->getPlayer(player_name);
-        if (player && player->hasSkill(skill_name, true)) {
+        ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
+        if (player && (player->hasSkill(skill_name, true)||player->hasEquipSkill(skill_name))) {
             PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
             Photo *photo = qobject_cast<Photo *>(container);
             if (photo) photo->showSkillName(skill_name);
@@ -3758,6 +3758,16 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
         table->resizeColumnToContents(i);
 }
 
+void RoomScene::updateAreas(const QString &who)
+{
+    ClientPlayer *player = ClientInstance->getPlayer(who);
+    if (player) {
+        PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
+        container->_updateEquips();
+        container->updateDelayedTricks();
+    }
+}
+
 void RoomScene::killPlayer(const QString &who)
 {
     m_roomMutex.lock();
@@ -4260,10 +4270,11 @@ void RoomScene::changeTableBg(const QString &tableBg)
 void RoomScene::showSkillInvocation(const QString &who, const QString &skill_name)
 {
     const ClientPlayer *player = ClientInstance->findChild<const ClientPlayer *>(who);
-    if (!player->hasSkill(skill_name,true)) return;
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill && skill->inherits("SPConvertSkill")) return;
-    log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), QString(), skill_name);
+    if (player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name)){
+		const Skill *skill = Sanguosha->getSkill(skill_name);
+		if (skill && skill->inherits("SPConvertSkill")) return;
+		log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), QString(), skill_name);
+	}
 }
 
 void RoomScene::removeLightBox()

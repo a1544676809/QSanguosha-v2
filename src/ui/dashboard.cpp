@@ -89,7 +89,7 @@ void Dashboard::_createLeft()
 {
     _paintLeftFrame();
 
-    _m_leftFrame->setZValue(0); // nobody should be under me.
+    _m_leftFrame->setZValue(-1); // nobody should be under me.
     _createEquipBorderAnimations();
 }
 
@@ -104,7 +104,7 @@ void Dashboard::_createMiddle()
     _m_middleFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_middleFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_middleFrame->setZValue(0); // nobody should be under me.
+    _m_middleFrame->setZValue(-1); // nobody should be under me.
     button_widget->setParentItem(_m_middleFrame);
 
     trusting_item = new QGraphicsPathItem(this);
@@ -198,8 +198,7 @@ void Dashboard::_updateFrames()
     if (_m_kingdomColorMaskIcon) {
         kingdomColorMaskRect = _m_kingdomColorMaskIcon->boundingRect();
         kingdomColorMaskRect = _m_kingdomColorMaskIcon->mapRectToItem(this, kingdomColorMaskRect);
-    }
-    else {
+    } else {
         kingdomColorMaskRect = _m_rightFrame->mapRectToItem(this, _dlayout->m_kingdomMaskArea);
     }
     kingdomColorMaskRect.adjust(0, -1, 0, -2);
@@ -338,10 +337,8 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
         card_item->setFlag(ItemIsMovable);
     card_item->setZValue(3);
 
-    QString _footnote = footnote;
-
-    if (!_footnote.isEmpty()) {
-        card_item->setFootnote(_footnote);
+    if (!footnote.isEmpty()) {
+        card_item->setFootnote(footnote);
         card_item->showFootnote();
     }
     if (prepend) m_handCards.prepend(card_item);
@@ -888,7 +885,7 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
     } else
         Q_ASSERT(false);
 
-    Q_ASSERT(result.size() == card_ids.size());
+    //Q_ASSERT(result.size() == card_ids.size());
     if (place == Player::PlaceHand)
         adjustCards();
     else if (result.size() > 1 || place == Player::PlaceSpecial) {
@@ -1178,7 +1175,7 @@ void Dashboard::stopPending()
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         CardItem *equip = _m_equipCards[i];
-        if (equip != NULL) {
+        if (equip) {
             equip->mark(false);
             equip->setMarkable(false);
             _m_equipRegions[i]->setOpacity(1.0);

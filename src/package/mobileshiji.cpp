@@ -1997,7 +1997,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
 
     QList<ServerPlayer *> getYiTargets(ServerPlayer *player, int type, bool discard) const

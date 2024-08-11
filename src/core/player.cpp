@@ -224,7 +224,7 @@ int Player::getAttackRange(bool include_weapon) const
         include_weapon = false;
 
     if (include_weapon && hasWeaponArea()) {
-        QStringList view_as_equips = property("View_As_Equips_List").toStringList();
+        QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
 		foreach (const Card *card, getEquips(0))
 			view_as_equips << card->objectName();
 		foreach (QString skill_name, skills + acquired_skills) {
@@ -725,7 +725,6 @@ QList<const Card *> Player::getEquips(int index) const
         equips << offensive_horse;
     if (treasure)
         equips << treasure;*/
-
     return _equips;
 }
 
@@ -762,7 +761,7 @@ const EquipCard *Player::getEquip(int index) const
 
 bool Player::viewAsEquip(const QString &equip_name) const
 {
-    QStringList view_as_equips = property("View_As_Equips_List").toStringList();
+    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
     if (view_as_equips.contains(equip_name)) return true;
     foreach (QString skill_name, skills + acquired_skills) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
@@ -1171,7 +1170,6 @@ QString Player::getPileName(int card_id) const
         if (piles[pile_name].contains(card_id))
             return pile_name;
     }
-
     return QString();
 }
 

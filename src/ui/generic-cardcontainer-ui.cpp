@@ -29,7 +29,7 @@ QList<CardItem *> GenericCardContainer::_createCards(QList<int> card_ids)
 CardItem *GenericCardContainer::_createCard(int card_id)
 {
     CardItem *item = new CardItem(Sanguosha->getCard(card_id));
-    item->setOpacity(0.0);
+    item->setOpacity(0);
     item->setParentItem(this);
     return item;
 }
@@ -57,22 +57,19 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
     double step = qMin((double)cardWidth, (maxWidth - cardWidth) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
-        CardItem *card = cards[i];
         double newX = 0;
         if (align == Qt::AlignHCenter)
             newX = fillRegion.center().x() + step * (i - (numCards - 1) / 2.0);
         else if (align == Qt::AlignLeft)
-            newX = fillRegion.left() + step * i + card->boundingRect().width() / 2.0;
+            newX = fillRegion.left() + step * i + cards[i]->boundingRect().width() / 2.0;
         else if (align == Qt::AlignRight)
-            newX = fillRegion.right() + step * (i - numCards) + card->boundingRect().width() / 2.0;
+            newX = fillRegion.right() + step * (i - numCards) + cards[i]->boundingRect().width() / 2.0;
         else
             continue;
         QPointF newPos = QPointF(newX, fillRegion.center().y());
-        if (useHomePos)
-            card->setHomePos(newPos);
-        else
-            card->setPos(newPos);
-        card->setZValue(_m_highestZ++);
+        if (useHomePos) cards[i]->setHomePos(newPos);
+        else cards[i]->setPos(newPos);
+        cards[i]->setZValue(_m_highestZ++);
     }
 }
 
@@ -133,7 +130,7 @@ void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &
 
 QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg, bool cache)
 {
-    Q_ASSERT(key.contains("%1"));
+    //Q_ASSERT(key.contains("%1"));
     if (key.contains("%2")) {
         QString rKey = key.arg(getResourceKeyName()).arg(sArg);
 
@@ -142,16 +139,15 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
 
         rKey = key.arg(getResourceKeyName());
         return G_ROOM_SKIN.getPixmap(rKey, sArg, cache); // then try "%1key = ..."
-    } else
-        return G_ROOM_SKIN.getPixmap(key, sArg, cache); // finally, try "key = ..."
+    }
+	return G_ROOM_SKIN.getPixmap(key, sArg, cache); // finally, try "key = ..."
 }
 
 QPixmap PlayerCardContainer::_getPixmap(const QString &key, bool cache)
 {
     if (key.contains("%1") && G_ROOM_SKIN.isImageKeyDefined(key.arg(getResourceKeyName())))
         return G_ROOM_SKIN.getPixmap(key.arg(getResourceKeyName()), QString(), cache);
-    else return G_ROOM_SKIN.getPixmap(key, QString(), cache);
-
+    return G_ROOM_SKIN.getPixmap(key, QString(), cache);
 }
 
 void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect,
@@ -590,23 +586,19 @@ void PlayerCardContainer::updateMarks()
 void PlayerCardContainer::_updateEquips()
 {
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];/*
-		if(m_player && !m_player->hasEquipArea(i)){
-			CardItem *copy = new CardItem(NULL);
-			copy->setObjectName(QString("equip%1lose").arg(i));
-			copy->setOpacity(0.0);
-			copy->setParentItem(this);
-			_m_equipCards[i] = copy;
-			copy->setHomeOpacity(0.0);
-			copy->setHomePos(_m_layout->m_equipAreas[i].center());
-			_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
-			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft()+QPoint(_m_layout->m_equipAreas[i].width()/2,0));
-			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
-			_m_equipRegions[i]->setOpacity(0);
-			_m_equipRegions[i]->show();
-		}else */if (equip){
-			_m_equipLabel[i]->setPixmap(_getEquipPixmap(equip->getCard()));
-			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+		if(m_player){
+			if(m_player->hasEquipArea(i)){
+				if(_m_equipCards[i]){
+					_m_equipLabel[i]->setPixmap(_getEquipPixmap(_m_equipCards[i]->getCard()));
+					_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+				}else
+					_m_equipRegions[i]->setOpacity(0);
+			}else{
+				_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
+				_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+				_m_equipRegions[i]->setOpacity(1);
+				_m_equipRegions[i]->show();
+			}
 		}
     }
 }
@@ -656,10 +648,10 @@ void PlayerCardContainer::repaintAll()
     _paintPixmap(_m_actionIcon, _m_layout->m_actionedIconRegion, QSanRoomSkin::S_SKIN_KEY_ACTIONED_ICON,
         _getAvatarParent());
 
-    if (NULL != m_changePrimaryHeroSKinBtn) {
+    if (m_changePrimaryHeroSKinBtn) {
         m_changePrimaryHeroSKinBtn->setPos(_m_layout->m_changePrimaryHeroSkinBtnPos);
     }
-    if (NULL != m_changeSecondaryHeroSkinBtn) {
+    if (m_changeSecondaryHeroSkinBtn) {
         m_changeSecondaryHeroSkinBtn->setPos(_m_layout->m_changeSecondaryHeroSkinBtnPos);
     }
 
@@ -719,7 +711,7 @@ QList<CardItem *> PlayerCardContainer::removeDelayedTricks(const QList<int> &car
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
         start.translate(step * index);
-        item->setOpacity(0.0);
+        item->setOpacity(0);
         item->setPos(start.center());
         _m_judgeCards.removeAt(index);
         delete _m_judgeIcons.takeAt(index);
@@ -731,13 +723,28 @@ QList<CardItem *> PlayerCardContainer::removeDelayedTricks(const QList<int> &car
 
 void PlayerCardContainer::updateDelayedTricks()
 {
-    for (int i = 0; i < _m_judgeIcons.length(); i++) {
-        QGraphicsPixmapItem *item = _m_judgeIcons[i];
+	for (int i = 0; i < _m_judgeIcons.length(); i++) {
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
         start.translate(step * i);
-        item->setPos(start.topLeft());
+        _m_judgeIcons[i]->setPos(start.topLeft());
     }
+    if(m_player){
+		if(m_player->hasJudgeArea()){
+			if(_m_judgeCards.isEmpty()){
+				foreach (QGraphicsPixmapItem *item, _m_judgeIcons) {
+					item->setOpacity(0);
+					delete _m_judgeIcons.takeAt(_m_judgeIcons.indexOf(item));
+				}
+			}
+		}else{
+			QRect start = _m_layout->m_delayedTrickFirstRegion;
+			QGraphicsPixmapItem *item = new QGraphicsPixmapItem(_getDelayedTrickParent());
+			_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap("Judgelose"));
+			item->setOpacity(1);
+			_m_judgeIcons.append(item);
+		}
+	}
 }
 
 void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
@@ -749,7 +756,7 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
         start.translate(step * _m_judgeCards.size());
         const Card *tc = trick->getCard(), *ec = Sanguosha->getEngineCard(tc->getEffectiveId());
         _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(tc->objectName()));
-        trick->setHomeOpacity(0.0);
+        trick->setHomeOpacity(0);
         trick->setHomePos(start.center());
         QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height=12/><b>%3]</b> ")
             .arg(Sanguosha->translate(ec->objectName())).arg(ec->getSuitString()).arg(ec->getNumberString());
@@ -808,7 +815,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		if (arg.contains("2")||arg.contains("3"))
 			pointArea = _m_layout->m_horsePointArea;
 		_m_layout->m_equipPointFontBlack.paintText(&painter,
-			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "0");
+			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
 	}
     return equipIcon;
 }
@@ -829,7 +836,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
 {
     foreach (CardItem *equip, equips) {
         const EquipCard *equip_card = qobject_cast<const EquipCard *>(equip->getCard()->getRealCard());
-        int index = (int)equip_card->location();
+        int index = equip_card->location();
         //Q_ASSERT(_m_equipCards[index] == NULL);
         _m_equipCards[index] = equip;
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
@@ -842,7 +849,9 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
                     .append(equip_card->getNumberString());
         _m_equipRegions[index]->setToolTip(description);
 
-        _m_equipLabel[index]->setPixmap(_getEquipPixmap(equip_card));
+        QPixmap pixmap = _getEquipPixmap(equip_card);
+        _m_equipLabel[index]->setPixmap(pixmap);
+        _m_equipLabel[index]->setFixedSize(pixmap.size());
 
         _mutexEquipAnim.lock();
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
@@ -917,12 +926,18 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 				_m_equipAnim[index]->stop();
 				_m_equipAnim[index]->clear();
 				QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
-				anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
+				if(m_player->hasEquipArea(index))
+					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
+				else
+					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft());
 				anim->setDuration(200);
 				_m_equipAnim[index]->addAnimation(anim);
 				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
 				anim = new QPropertyAnimation(_m_equipRegions[index], "opacity");
-				anim->setEndValue(0);
+				if(m_player->hasEquipArea(index))
+					anim->setEndValue(0);
+				else
+					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft());
 				anim->setDuration(200);
 				_m_equipAnim[index]->addAnimation(anim);
 				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
@@ -1041,9 +1056,9 @@ void PlayerCardContainer::onAvatarHoverLeave()
         QSanButton *heroSKinBtn = NULL;
 
         if (senderObj == _m_avatarIcon) {
-                heroSKinBtn = m_changePrimaryHeroSKinBtn;
+			heroSKinBtn = m_changePrimaryHeroSKinBtn;
         }else if (senderObj == _m_smallAvatarIcon) {
-                heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+			heroSKinBtn = m_changeSecondaryHeroSkinBtn;
         }
 
         if (heroSKinBtn && !heroSKinBtn->isMouseInside()) {
@@ -1152,7 +1167,7 @@ void PlayerCardContainer::_adjustComponentZValues(bool killed)
 
     // layout
     if (!_startLaying()) return;
-    bool second_zuoci = m_player && m_player->getGeneralName() != "zuoci" && m_player->getGeneral2Name() == "zuoci";
+    bool second_zuoci = m_player && !m_player->getGeneralName().contains("zuoci") && m_player->getGeneral2Name().contains("zuoci");
 
     _layUnder(_m_floatingArea);
     _layUnder(_m_distanceItem);

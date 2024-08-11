@@ -13221,23 +13221,17 @@ public:
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
             QStringList choices = Choices(player);
-            if (choices.isEmpty()) return false;
+            if (choices.isEmpty()) continue;
+			QString prompt = "@secondlangmie:";
             if (choices.length() == 1) {
-                if (choices.first() == "draw") {
-                    if (room->askForCard(p, "..", "@secondlangmie-draw", QVariant(), objectName())) {
-                        room->broadcastSkillInvoke(this);
-                        p->drawCards(2, objectName());
-                    }
-                } else {
-                    if (room->askForCard(p, "..", "@secondlangmie-damage:" + player->objectName(), QVariant::fromValue(player), objectName())) {
-                        room->broadcastSkillInvoke(this);
-                        room->damage(DamageStruct(objectName(), p, player));
-                    }
-                }
-            } else {
-                choices << "cancel";
+                if (choices.first() == "draw")
+                    prompt = "@secondlangmie-draw:";
+                else
+                    prompt = "@secondlangmie-damage:";
+            }
+			if (room->askForCard(p, "..", prompt + player->objectName(), QVariant::fromValue(player), objectName())){
+				room->broadcastSkillInvoke(this);
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
-                if (choice == "cancel") continue;
                 room->askForDiscard(p, objectName(), 1, 1, false, true, QString(), ".", objectName());
                 if (choice == "draw")
                     p->drawCards(2, objectName());

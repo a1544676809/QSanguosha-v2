@@ -13677,9 +13677,9 @@ mobileSpPackage::mobileSpPackage()
     mobile_mamidi->addSkill(new Buxu);
     addMetaObject<BuxuCard>();
 
-    General *luanhui = new General(this, "luanhui", "wei", 3, false);
-    luanhui->addSkill(new Mingcha);
-    luanhui->addSkill(new Jingzhong);
+    General *ruanhui = new General(this, "ruanhui", "wei", 3, false);
+    ruanhui->addSkill(new Mingcha);
+    ruanhui->addSkill(new Jingzhong);
 
     General *yangbiao = new General(this, "yangbiao", "qun", 3);
     yangbiao->addSkill(new Zhaohan);

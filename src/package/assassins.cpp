@@ -642,10 +642,9 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DeathStruct death = data.value<DeathStruct>();
-        if (death.who == player)
-            return false;
+        if (death.who == player) return false;
 
-        room->sendCompulsoryTriggerLog(player,this);
+        room->sendCompulsoryTriggerLog(player,"chizhong",true,true);
         room->gainMaxHp(player, 1, objectName());
         return false;
     }

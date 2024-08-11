@@ -196,7 +196,6 @@ public:
 
             data = QVariant::fromValue(damage);
         }
-
         return false;
     }
 };
@@ -267,14 +266,9 @@ public:
         events << DamageInflicted;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target != NULL && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == DamageInflicted && ArmorSkill::triggerable(player)) {
+        if (player->isAlive()) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.damage > 1) {
                 room->setEmotion(player, "armor/silver_lion");
