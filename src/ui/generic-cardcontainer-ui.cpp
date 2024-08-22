@@ -50,11 +50,10 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
     Qt::Alignment align, bool useHomePos, bool keepOrder)
 {
     int numCards = cards.size();
-    if (numCards == 0) return;
+    if (numCards<1) return;
     if (!keepOrder) qSort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
-    double maxWidth = fillRegion.width();
-    int cardWidth = G_COMMON_LAYOUT.m_cardNormalWidth;
-    double step = qMin((double)cardWidth, (maxWidth - cardWidth) / (numCards - 1));
+    double cardWidth = G_COMMON_LAYOUT.m_cardNormalWidth;
+    double step = qMin(cardWidth, (fillRegion.width() - cardWidth) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
         double newX = 0;
@@ -69,7 +68,8 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
         QPointF newPos = QPointF(newX, fillRegion.center().y());
         if (useHomePos) cards[i]->setHomePos(newPos);
         else cards[i]->setPos(newPos);
-        cards[i]->setZValue(_m_highestZ++);
+		newX = _m_highestZ++;
+        cards[i]->setZValue(newX);
     }
 }
 
@@ -92,7 +92,8 @@ void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, boo
 {
     QParallelAnimationGroup *animation = new QParallelAnimationGroup;
     foreach (CardItem *card_item, cards) {
-        if (destroyCards)
+        //card_item->setZValue(33);
+		if (destroyCards)
             connect(card_item, SIGNAL(movement_animation_finished()), this, SLOT(_destroyCard()));
         animation->addAnimation(card_item->getGoBackAnimation(true));
     }
@@ -108,8 +109,7 @@ void GenericCardContainer::addCardItems(QList<CardItem *> &card_items, const Car
         card_item->setPos(mapFromScene(card_item->scenePos()));
         card_item->setParentItem(this);
     }
-    bool destroy = _addCardItems(card_items, moveInfo);
-    _playMoveCardsAnimation(card_items, destroy);
+    _playMoveCardsAnimation(card_items, _addCardItems(card_items, moveInfo));
 }
 
 void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QString &key)
@@ -203,8 +203,8 @@ void PlayerCardContainer::updateAvatar()
 {
     if (_m_avatarIcon == NULL) {
         _m_avatarIcon = new GraphicsPixmapHoverItem(this, _getAvatarParent());
-        _m_avatarIcon->setTransformationMode(Qt::SmoothTransformation);
-        _m_avatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
+        //_m_avatarIcon->setTransformationMode(Qt::SmoothTransformation);
+        //_m_avatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
     }
     const General *general = NULL;
     if (m_player) {
@@ -1014,14 +1014,14 @@ void PlayerCardContainer::onAvatarHoverEnter()
 
         if (senderObj == _m_avatarIcon) {
 			general = m_player->getGeneral();
-			avatarItem = _m_avatarIcon;
 			heroSKinBtn = m_changePrimaryHeroSKinBtn;
+			avatarItem = _m_avatarIcon;
 
 			m_changeSecondaryHeroSkinBtn->hide();
         }else if (senderObj == _m_smallAvatarIcon) {
 			general = m_player->getGeneral2();
-			avatarItem = _m_smallAvatarIcon;
 			heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+			avatarItem = _m_smallAvatarIcon;
 
 			m_changePrimaryHeroSKinBtn->hide();
         }
@@ -1137,11 +1137,9 @@ void PlayerCardContainer::hideAvatars()
 void PlayerCardContainer::_layUnder(QGraphicsItem *item)
 {
     _lastZ--;
-    Q_ASSERT((unsigned long)item != 0xcdcdcdcd);
-    if (item)
-        item->setZValue(_lastZ--);
-    else
-        _allZAdjusted = false;
+    //Q_ASSERT((unsigned long)item != 0xcdcdcdcd);
+    if (item) item->setZValue(_lastZ--);
+    else _allZAdjusted = false;
 }
 
 bool PlayerCardContainer::_startLaying()
@@ -1374,7 +1372,7 @@ void PlayerCardContainer::_updateDeathIcon()
     if (!m_player || !m_player->isDead()) return;
     QRect deathArea = _m_layout->m_deathIconRegion.getTranslatedRect(_getDeathIconParent()->boundingRect().toRect());
     _paintPixmap(_m_deathIcon, deathArea, QPixmap(m_player->getDeathPixmapPath()), _getDeathIconParent());
-    _m_deathIcon->setZValue(30000.0);
+    _m_deathIcon->setZValue(30);
 }
 
 void PlayerCardContainer::killPlayer()

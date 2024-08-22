@@ -1730,7 +1730,7 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool all_duplica
 bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)
 {
     if(isCardLimited(card,Card::MethodUse)) return false;
-    if (players.isEmpty()) players = room->getAlivePlayers();
+    if(players.isEmpty()) players = room->getAlivePlayers();
     foreach (ServerPlayer *p, players) {
 		if((player_must_be_target||p==this)&&!card->isAvailable(this))
 			continue;

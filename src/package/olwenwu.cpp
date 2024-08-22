@@ -1928,6 +1928,200 @@ public:
     }
 };
 
+TousuiCard::TousuiCard()
+{
+    will_throw = false;
+}
+
+bool TousuiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    Card *use_card = Sanguosha->cloneCard("slash");
+    use_card->setSkillName("tousui");
+	use_card->deleteLater();
+    return use_card->targetFilter(targets, to_select, Self);
+}
+
+const Card *TousuiCard::validate(CardUseStruct &use) const
+{
+    Room *room = use.from->getRoom();
+	room->moveCardsToEndOfDrawpile(use.from,subcards,getSkillName(),false);
+
+    Card *use_card = Sanguosha->cloneCard("slash");
+    use_card->setSkillName("tousui");
+	room->setCardMark(use_card,"tousuiNum",subcardsLength());
+	use_card->deleteLater();
+    return use_card;
+}
+
+class TousuiVs : public ViewAsSkill
+{
+public:
+    TousuiVs() : ViewAsSkill("tousui")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return Slash::IsAvailable(player);
+    }
+
+    bool viewFilter(const QList<const Card *> &, const Card *) const
+    {
+        return true;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+		return Sanguosha->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_RESPONSE
+		&& pattern.contains("slash");
+	}
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+		if(cards.isEmpty()) return NULL;
+		Card*sc = new TousuiCard;
+		sc->addSubcards(cards);
+        return sc;
+    }
+};
+
+class Tousui : public TriggerSkill
+{
+public:
+    Tousui() : TriggerSkill("tousui")
+    {
+        events << CardEffect;
+		view_as_skill = new TousuiVs;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *, ServerPlayer *, QVariant &data) const
+    {
+        if (event == CardEffect) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if(effect.card->getMark("tousuiNum")>0){
+				effect.offset_num = effect.card->getMark("tousuiNum");
+				data.setValue(effect);
+			}
+        }
+        return false;
+    }
+};
+
+class ChumingVs : public ZeroCardViewAsSkill
+{
+public:
+    ChumingVs() : ZeroCardViewAsSkill("chuming")
+    {
+        response_pattern = "@@chuming!";
+    }
+
+    const Card *viewAs() const
+    {
+		Card*dc = Sanguosha->cloneCard(Self->property("chumingUse").toString());
+		QString subcards = Self->property("chumingSubcard").toString();
+		if(subcards!="."){
+			foreach (QString t, subcards.split("+")) {
+				dc->addSubcard(t.toInt());
+			}
+		}
+		dc->setSkillName("_"+objectName());
+        return dc;
+    }
+};
+
+class Chuming : public TriggerSkill
+{
+public:
+    Chuming() : TriggerSkill("chuming")
+    {
+        events << DamageCaused << DamageInflicted << EventPhaseChanging;
+		view_as_skill = new ChumingVs;
+		waked_skills = "#chuming_pro";
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseChanging) {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if(change.to==Player::NotActive){
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
+					foreach (QString qv, p->tag["chumingUse"].toStringList()) {
+						QStringList tp = qv.split("&");
+						ServerPlayer *from = room->findPlayerByObjectName(tp.first(),true),*to = room->findPlayerByObjectName(tp.at(1),true);
+						if(from->isDead()||to->isDead()) continue;
+						if(from==p){
+							from = to;
+							to = p;
+						}
+						const Card*pc = Card::Parse(tp.last());
+						if(room->getCardOwner(pc->getEffectiveId())) continue;
+						Card*dc = Sanguosha->cloneCard("collateral");
+						dc->addSubcards(pc->getSubcards());
+						dc->setSkillName(objectName());
+						dc->deleteLater();
+						QStringList choices;
+						room->addPlayerMark(to,"chumingUse-Clear");
+						if(from->canUse(dc,to))
+							choices << "collateral";
+						dc = Sanguosha->cloneCard("dismantlement");
+						dc->addSubcards(pc->getSubcards());
+						dc->setSkillName(objectName());
+						dc->deleteLater();
+						if(from->canUse(dc,to))
+							choices << "dismantlement";
+						if(!choices.isEmpty()){
+							room->setPlayerProperty(from,"chumingSubcard",pc->subcardString());
+							QString choice = room->askForChoice(from,objectName(),choices.join("+"));
+							room->setPlayerProperty(from,"chumingUse",choice);
+							room->askForUseCard(from,"@@chuming!","chuming0:"+choice);
+						}
+						room->removePlayerMark(to,"chumingUse-Clear");
+					}
+					p->tag.remove("chumingUse");
+				}
+			}
+        }else{
+            DamageStruct damage = data.value<DamageStruct>();
+			if(!damage.from||damage.from==damage.to) return false;
+			if(damage.card&&damage.card->getEffectiveId()>=0){
+				if(player->hasSkill(this,true)){
+					QStringList uses = player->tag["chumingUse"].toStringList();
+					uses << damage.from->objectName()+"&"+damage.to->objectName()+"&"+damage.card->toString();
+					player->tag["chumingUse"] = uses;
+				}
+			}else{
+				if(player->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(player,this);
+					player->damageRevises(data,1);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class ChumingPro : public ProhibitSkill
+{
+public:
+    ChumingPro() : ProhibitSkill("#chuming_pro")
+    {
+    }
+
+    bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
+    {
+        return card->getSkillName()=="chuming"
+		&&to->getMark("chumingUse-Clear")<1;
+    }
+};
+
 BeiPackage::BeiPackage()
     : Package("bei")
 {
@@ -1960,6 +2154,12 @@ BeiPackage::BeiPackage()
     jin_shibao->addSkill(new JinZhuoshengRecord);
     related_skills.insertMulti("jinzhuosheng", "#jinzhuosheng-target");
     related_skills.insertMulti("jinzhuosheng", "#jinzhuosheng-record");
+
+    General *ol_ercheng = new General(this, "ol_ercheng", "wei", 4);
+    ol_ercheng->addSkill(new Tousui);
+    ol_ercheng->addSkill(new Chuming);
+    ol_ercheng->addSkill(new ChumingPro);
+    addMetaObject<TousuiCard>();
 
     addMetaObject<JinYishiCard>();
     addMetaObject<JinShiduCard>();

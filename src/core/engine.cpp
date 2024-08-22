@@ -453,7 +453,7 @@ QList<const MaxCardsSkill *> Engine::getMaxCardsSkills() const
 {
 	static QList<const MaxCardsSkill *> maxcardsSkills;
 	if(maxcardsSkills.isEmpty()) maxcardsSkills = findChildren<const MaxCardsSkill *>();
-    return maxcardsSkills;//maxcards_skills
+    return maxcardsSkills;//maxcards_skills;
 }
 
 QList<const TargetModSkill *> Engine::getTargetModSkills() const
@@ -823,6 +823,13 @@ const CardPattern *Engine::getPattern(const QString &name, bool extra) const
 	return NULL;
 }
 
+bool Engine::matchPattern(const QString &pattern, const Player *player, const Card *card) const
+{
+    const CardPattern *ptn = getPattern(pattern, true);
+    if (ptn) return ptn->match(player, card);
+	return false;
+}
+
 bool Engine::matchExpPattern(const QString &pattern, const Player *player, const Card *card) const
 {
     /*const CardPattern *ptn = patterns.value(pattern, NULL);
@@ -1105,7 +1112,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20240807";
+    return "20240822";
 }
 #endif
 
@@ -1791,13 +1798,14 @@ int Engine::correctMaxCards(const Player *target, bool fixed) const
 	int ex = -1;
     if (fixed) {
         foreach (const MaxCardsSkill *skill, getMaxCardsSkills()) {
-            int f = skill->getFixed(target);
+			int f = skill->getFixed(target);
             if (f > ex) ex = f;
         }
     } else {
         ex++;
-        foreach(const MaxCardsSkill *skill, getMaxCardsSkills())
+        foreach(const MaxCardsSkill *skill, getMaxCardsSkills()){
             ex += skill->getExtra(target);
+		}
     }
 	return ex;
 }

@@ -86,7 +86,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		foreach (QString flag, flags)
 			room->setCardFlag(use.card, flag);
     }
-    if (this != use.card && !use.from->hasFlag("slashDisableExtraTarget")) {
+    if (!use.from->hasFlag("slashDisableExtraTarget")&&this!=use.card) {
 		int extra = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
         if (extra>0) {
             QList<const Player *> targets_const;
@@ -94,7 +94,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
                 targets_const << p;
 			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                if (!use.to.contains(p) && use.card->targetFilter(targets_const, p, use.from))
+                if (!use.to.contains(p) && use.from->canSlash(p, use.card))
                     targets << p;
             targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, extra, "@slash_extra_targets", false, false);
             if (targets.length()>0){

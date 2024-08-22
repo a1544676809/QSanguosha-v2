@@ -2423,7 +2423,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (card->isKindOf("FireSlash")&&from->hasSkill("secondtenyearlihuo"))
+        if (card->isKindOf("FireSlash")&&from->hasSkills("secondtenyearlihuo|ollihuo"))
             return 1;
         return 0;
     }

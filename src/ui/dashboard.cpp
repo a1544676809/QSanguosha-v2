@@ -296,8 +296,7 @@ void Dashboard::revivePlayer()
 
 bool Dashboard::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo)
 {
-    Player::Place place = moveInfo.to_place;
-    if (place == Player::PlaceSpecial) {
+    if (moveInfo.to_place == Player::PlaceSpecial) {
         foreach(CardItem *card, card_items)
             card->setHomeOpacity(0.0);
         QPointF center = mapFromItem(_getAvatarParent(), _dlayout->m_avatarArea.center());
@@ -307,11 +306,11 @@ bool Dashboard::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
         return true;
     }
 
-    if (place == Player::PlaceEquip)
+    if (moveInfo.to_place == Player::PlaceEquip)
         addEquips(card_items);
-    else if (place == Player::PlaceDelayedTrick)
+    else if (moveInfo.to_place == Player::PlaceDelayedTrick)
         addDelayedTricks(card_items);
-    else if (place == Player::PlaceHand)
+    else if (moveInfo.to_place == Player::PlaceHand)
         addHandCards(card_items);
 
     adjustCards(true);

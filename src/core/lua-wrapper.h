@@ -273,8 +273,8 @@ class LuaCardLimitSkill : public CardLimitSkill
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    /*QString limitList(const Player *target) const;
-    QString limitPattern(const Player *target) const;*/
+    QString limitList(const Player *target) const;
+    QString limitPattern(const Player *target) const;
     QString limitList(const Player *target, const Card *card) const;
     QString limitPattern(const Player *target, const Card *card) const;
 

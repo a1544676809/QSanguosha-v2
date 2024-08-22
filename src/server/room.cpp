@@ -30,7 +30,8 @@ using namespace QSanProtocol;
 Room::Room(QObject *parent, const QString &mode)
     : QThread(parent), mode(mode), current(NULL), pile1(Sanguosha->getRandomCards(true)),
     m_drawPile(&pile1), m_discardPile(&pile2),
-	game_state(0), game_paused(false), lua(NULL), thread(NULL),//game_started(false), game_finished(false),
+	game_state(0), game_paused(false), lua(Sanguosha->getLuaState()),//CreateLuaState();
+	thread(NULL),//game_started(false), game_finished(false),
     thread_3v3(NULL), thread_xmode(NULL), thread_1v1(NULL), _m_semRaceRequest(0), _m_semRoomMutex(1),
     _m_raceStarted(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
 {
@@ -42,7 +43,6 @@ Room::Room(QObject *parent, const QString &mode)
 
     initCallbacks();
 
-    lua = Sanguosha->getLuaState();//CreateLuaState();
     if (!DoLuaScript(lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(lua, "lua/sanguosha.lua") || !DoLuaScript(lua, "lua/ai/smart-ai.lua"))
         lua = NULL;
 
@@ -1183,14 +1183,14 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
             if (jink&&!useNullified(jink))
 				return jink;
 		} else {
-            Card *jinks = Sanguosha->cloneCard("jink");
-			jinks->deleteLater();
+            //Card *jinks = Sanguosha->cloneCard("jink");
+			//jinks->deleteLater();
             for (int i=effect.offset_num;i>0;i--) {
                 QString prompt = QString("@multi-jink%1:%2::%3").arg(i==effect.offset_num?"-start":QString()).arg(effect.from->objectName()).arg(i);
 				const Card *jink = askForUseCard(effect.to,"jink",prompt,-1,Card::MethodUse,true,effect.from,effect.card);
                 if (jink&&!useNullified(jink)) {
-					jinks->addSubcard(jink);
-					if (i==1) return jinks;
+					//jinks->addSubcard(jink);
+					if (i==1) return jink;
 				}else break;
             }
         }
@@ -1846,20 +1846,18 @@ void Room::setPlayerFlag(ServerPlayer *player, const QString &flag)
 
 void Room::_setAreaMark(ServerPlayer *player, int i, bool flag)
 {
-    if (flag == true) {
+    if (flag == true) {/*
         setPlayerMark(player, "@Equip5lose", 0);
         for (int m = 0; m < 5; m++) {
             if (!player->hasEquipArea(m))
                 setPlayerMark(player, "@Equip" + QString::number(m) +"lose", 1);
-        }
+        }*/
     } else {
-        if (player->getEquip(i)) {
-			DummyCard *card = new DummyCard;
-            card->addSubcard(player->getEquip(i));
-            throwCard(card, player);
-			delete card;
-        }
-        setPlayerMark(player, "@Equip" + QString::number(i) +"lose", 1);
+        if (player->getEquip(i)){
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+            throwCard(player->getEquip(i), reason, NULL);
+		}
+        //setPlayerMark(player, "@Equip" + QString::number(i) +"lose", 1);
     }
 }
 
@@ -1950,7 +1948,6 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         }
     }else if (strcmp(property_name, "hasjudgearea") == 0) {
         if (player->hasJudgeArea()) {
-            setPlayerMark(player, "@Judgelose", 0);
             thread->trigger(ObtainJudgeArea, this, player);
         } else {
             DummyCard *card = new DummyCard(player->getJudgingAreaID());
@@ -1959,7 +1956,6 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
                 throwCard(card, reason, NULL);
             }
             delete card;
-            setPlayerMark(player, "@Judgelose", 1);
             thread->trigger(ThrowJudgeArea, this, player);
         }
     }
@@ -1975,11 +1971,11 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
 {
     int gain = value - player->getMark(mark);
     if (gain == 0) return;
-	
+
     if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
 
     bool trigger = game_state>0&&!(mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||mark.endsWith("_lun")||mark.endsWith("-Keep")
-			||mark.startsWith("ExtraBf")||mark=="@HuJia"||mark.startsWith("damage_point_")||mark.startsWith("@Equip"));
+			||mark.startsWith("ExtraBf")||mark=="@HuJia"||mark.startsWith("damage_point_"));
 
     MarkStruct mark_struct;
     mark_struct.who = player;
@@ -5834,9 +5830,10 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
     min_num = qMin(min_num, discard_num);
     QList<int> to_discard, jilei_list;
     QStringList ignore_list;
-	QList<const Card *> cards = player->getHandcards();
-	if (include_equip) cards << player->getEquips();
+	bool hasDis = true;
     if (!optional) {
+		QList<const Card *> cards = player->getHandcards();
+		if (include_equip) cards << player->getEquips();
 		ExpPattern exp_pattern(pattern);
 		foreach (const Card *c, cards) {
 			if (reason=="gamerule"&&player->isCardLimited(c,Card::MethodIgnore)) {
@@ -5847,10 +5844,10 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 				else to_discard << c->getId();
 			}
 		}
-        if (to_discard.length()>min_num)
-            to_discard.clear();
+		hasDis = to_discard.length()>min_num;
+        if (hasDis) to_discard.clear();
     }
-	if(to_discard.isEmpty()&&cards.length()>0){
+	if(hasDis){
 		AI *ai = player->getAI();
 		if (ai) {
 			QElapsedTimer timer;

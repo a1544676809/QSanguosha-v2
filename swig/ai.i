@@ -107,13 +107,10 @@ bool LuaAI::askForSkillInvoke(const QString &skill_name, const QVariant &data)
         const char *error_msg = lua_tostring(lua, -1);
         lua_pop(lua, 1);
         room->output(error_msg);
-    } else {
-        bool invoke = lua_toboolean(lua, -1);
-        lua_pop(lua, 1);
-        return invoke;
     }
-
-    return false;
+	bool invoke = lua_toboolean(lua, -1);
+	lua_pop(lua, 1);
+	return invoke;
 }
 
 QString LuaAI::askForChoice(const QString &skill_name, const QString &choices, const QVariant &data)
@@ -181,7 +178,6 @@ AI *Room::cloneAI(ServerPlayer *player)
             return ai;
         }
     }
-
     return new TrustAI(player);
 }
 
@@ -395,8 +391,7 @@ const Card *LuaAI::askForNullification(const Card *trick, ServerPlayer *from, Se
     lua_pop(lua, 1);
     if (SWIG_IsOK(result))
         return static_cast<const Card *>(card_ptr);
-    else
-        return TrustAI::askForNullification(trick, from, to, positive);
+    return TrustAI::askForNullification(trick, from, to, positive);
 }
 
 const Card *LuaAI::askForCardShow(ServerPlayer *requestor, const QString &reason)
@@ -420,8 +415,7 @@ const Card *LuaAI::askForCardShow(ServerPlayer *requestor, const QString &reason
     lua_pop(lua, 1);
     if (SWIG_IsOK(result))
         return static_cast<const Card *>(card_ptr);
-    else
-        return TrustAI::askForCardShow(requestor, reason);
+    return TrustAI::askForCardShow(requestor, reason);
 }
 
 const Card *LuaAI::askForSinglePeach(ServerPlayer *dying)
@@ -443,7 +437,6 @@ const Card *LuaAI::askForSinglePeach(ServerPlayer *dying)
     lua_pop(lua, 1);
     if (result == NULL)
         return TrustAI::askForSinglePeach(dying);
-
     return Card::Parse(result);
 }
 
@@ -469,8 +462,7 @@ const Card *LuaAI::askForPindian(ServerPlayer *requestor, const QString &reason)
     lua_pop(lua, 1);
     if (SWIG_IsOK(result))
         return static_cast<const Card *>(card_ptr);
-    else
-        return TrustAI::askForPindian(requestor, reason);
+    return TrustAI::askForPindian(requestor, reason);
 }
 
 Card::Suit LuaAI::askForSuit(const QString &reason)
@@ -493,7 +485,6 @@ Card::Suit LuaAI::askForSuit(const QString &reason)
         lua_pop(lua, 1);
         return result;
     }
-
     return TrustAI::askForSuit(reason);
 }
 

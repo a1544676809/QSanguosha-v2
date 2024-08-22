@@ -673,7 +673,7 @@ static bool CompareByPriority(TriggerSkill *a, TriggerSkill *b)
 {
     int va = a->getDynamicPriority(), vb = b->getDynamicPriority();
 	if (va != vb) return va > vb;
-	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("GameRule");
+	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("TreasureSkill") || b->inherits("GameRule");
 }
 
 /*static bool CompareByInt(int a, int b)

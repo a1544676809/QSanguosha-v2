@@ -849,14 +849,8 @@ public:
 
                 room->showCard(player, card->getEffectiveId());
 
-                if (card->getTypeId() != Card::TypeBasic) {
-                    if (!player->isJilei(card)) {
-                        CardMoveReason reason;
-                        reason.m_reason = CardMoveReason::S_REASON_THROW;
-                        reason.m_playerId = player->objectName();
-                        reason.m_skillName = objectName();
-                        room->throwCard(card, reason, player);
-                    }
+                if (card->getTypeId()!=Card::TypeBasic&&!player->isJilei(card)) {
+					room->throwCard(card, objectName(), player);
                     room->recover(player, RecoverStruct("tenyearbuyi", wuguotai));
                 }
             }

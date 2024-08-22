@@ -993,5 +993,31 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
+class PingduanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE PingduanCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #endif

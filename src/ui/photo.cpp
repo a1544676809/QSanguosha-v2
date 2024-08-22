@@ -215,23 +215,18 @@ QList<CardItem *> Photo::removeCardItems(const QList<int> &card_ids, Player::Pla
 bool Photo::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo)
 {
     _disperseCards(card_items, G_PHOTO_LAYOUT.m_cardMoveRegion, Qt::AlignCenter, true, false);
-    double homeOpacity = 0.0;
-    bool destroy = true;
-
-    Player::Place place = moveInfo.to_place;
 
     foreach(CardItem *card_item, card_items)
-        card_item->setHomeOpacity(homeOpacity);
-    if (place == Player::PlaceEquip) {
+        card_item->setHomeOpacity(0);
+    if (moveInfo.to_place == Player::PlaceEquip) {
         addEquips(card_items);
-        destroy = false;
-    } else if (place == Player::PlaceDelayedTrick) {
+    } else if (moveInfo.to_place == Player::PlaceDelayedTrick) {
         addDelayedTricks(card_items);
-        destroy = false;
-    } else if (place == Player::PlaceHand) {
+    } else if (moveInfo.to_place == Player::PlaceHand) {
         updateHandcardNum();
+		return true;
     }
-    return destroy;
+    return false;
 }
 
 void Photo::setFrame(FrameType type)

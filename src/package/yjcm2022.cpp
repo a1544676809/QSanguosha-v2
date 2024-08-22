@@ -668,13 +668,361 @@ public:
         frequency = NotFrequent;
     }
 
-    int getResidueNum(const Player *, const Card *card, const Player *) const
+    int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "koujing")
+            return 1000;
+		if(card->isKindOf("Slash")&&from->hasSkill("diezhang")&&from->getMark("diezhang")<1)
+			return 1;
+        return 0;
+    }
+};
+
+class Diezhang : public TriggerSkill
+{
+public:
+    Diezhang() : TriggerSkill("diezhang")
+    {
+        events << CardOffset;
+		change_skill = true;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    void diezhangEffect(ServerPlayer *player, ServerPlayer *to, int n, int x) const
+    {
+        Room *room = player->getRoom();
+		if(n==1){
+			if(player->canDiscard(player,"he")&&room->askForCard(player,"..","diezhang0:1:"+to->objectName())){
+				if(x==1) room->setChangeSkillState(player, objectName(), 2);
+				else player->addMark("diezhangUse-Clear");
+				Card*dc = Sanguosha->cloneCard("slash");
+				dc->setSkillName("_diezhang");
+				for (int i = 0; i < x; i++) {
+					if(player->canSlash(to,dc,false))
+						room->useCard(CardUseStruct(dc,player,to));
+				}
+				dc->deleteLater();
+			}
+		}else{
+			if(player->askForSkillInvoke(this,to)){
+				if(x==1) room->setChangeSkillState(player, objectName(), 2);
+				else player->addMark("diezhangUse-Clear");
+				player->drawCards(x,objectName());
+				Card*dc = Sanguosha->cloneCard("slash");
+				dc->setSkillName("_diezhang");
+				if(player->canSlash(to,dc,false))
+					room->useCard(CardUseStruct(dc,player,to));
+				dc->deleteLater();
+			}
+		}
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardOffset) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            CardUseStruct use = room->getUseStruct(effect.offset_card);
+            if (use.from!=player&&use.from->isAlive()){
+				if(player->hasSkill(this)){
+					if(player->getMark("diezhang")<1){
+						if(player->getChangeSkillState(objectName()) == 1)
+							diezhangEffect(player,use.from,1,1);
+					}else if(player->getMark("diezhangUse-Clear")<1){
+						if(player->getChangeSkillState(objectName()) == 2)
+							diezhangEffect(player,use.from,1,2);
+					}
+				}
+				if(use.from->hasSkill(this)){
+					if(use.from->getMark("diezhang")<1){
+						if(use.from->getChangeSkillState(objectName()) == 2)
+							diezhangEffect(use.from,player,2,1);
+					}else if(use.from->getMark("diezhangUse-Clear")<1){
+						if(use.from->getChangeSkillState(objectName()) == 1)
+							diezhangEffect(use.from,player,2,2);
+					}
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class Duanwan : public TriggerSkill
+{
+public:
+    Duanwan() : TriggerSkill("duanwan")
+    {
+        events << Dying;
+        frequency = Limited;
+        limit_mark = "@duanwan";
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DyingStruct dying = data.value<DyingStruct>();
+        if (dying.who!=player||player->getMark("@duanwan")<1||!player->askForSkillInvoke(this)) return false;
+        room->broadcastSkillInvoke(objectName());
+        room->doSuperLightbox(player, objectName());
+        room->removePlayerMark(player, "@duanwan");
+        int n = qMin(2, dying.who->getMaxHp()) - dying.who->getHp();
+        room->recover(dying.who, RecoverStruct(player, NULL, n, objectName()));
+		n = player->getChangeSkillState("diezhang");
+		room->addPlayerMark(player,"diezhang");
+		n += 2;
+		room->changeTranslation(player, "diezhang", n);
+		foreach (QString m, player->getMarkNames()) {
+			if(m.contains("&diezhang+"))
+				room->setPlayerMark(player,m,0);
+		}
+        return false;
+    }
+};
+
+class Duwang : public TriggerSkill
+{
+public:
+    Duwang() : TriggerSkill("duwang")
+    {
+        events << GameStart;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        room->sendCompulsoryTriggerLog(player,this);
+		Card*dc = Sanguosha->cloneCard("slash");
+		foreach (int id, room->getDrawPile()) {
+			if(!Sanguosha->getCard(id)->isKindOf("Slash")){
+				dc->addSubcard(id);
+				if(dc->subcardsLength()>4)
+					break;
+			}
+		}
+		player->addToPile("dw_ci",dc);
+		dc->deleteLater();
+        return false;
+    }
+};
+
+class DuwangBf : public DistanceSkill
+{
+public:
+    DuwangBf() : DistanceSkill("#duwangbf")
+    {
+    }
+
+    int getFixed(const Player *from, const Player *to) const
+    {
+        int n = 0;
+		if (from->getPile("dw_ci").length()>0&&from->hasSkill("duwang"))
+            n++;
+		if (to->getPile("dw_ci").length()>0&&to->hasSkill("duwang"))
+            n++;
+        return n;
+    }
+};
+
+class Cibei : public TriggerSkill
+{
+public:
+    Cibei() : TriggerSkill("cibei")
+    {
+        events << CardFinished << EventPhaseChanging;
+		waked_skills = "#cibei_limit,#cibei_mod";
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    {
+        if (event == CardFinished) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (!use.card->isKindOf("Slash") || !use.card->hasFlag("DamageDone")) return false;
+            if (use.card->getEffectiveId()<0) return false;
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				QList<int> can,ids = p->getPile("dw_ci");
+				if(ids.isEmpty()||room->getCardOwner(use.card->getEffectiveId())||!p->hasSkill(this)) continue;
+				foreach (int id, ids) {
+					if(Sanguosha->getCard(id)->isKindOf("Slash")) continue;
+					can << id;
+				}
+				if(can.length()>0&&p->askForSkillInvoke(this)){
+					p->peiyin(this);
+					room->fillAG(can,p);
+					int id = room->askForAG(p,can,can.length()<2,objectName());
+					if(id<0) id = can.first();
+					room->clearAG(p);
+					room->throwCard(id,objectName(),NULL);
+					p->addToPile("dw_ci",use.card);
+					if(p->isDead()) continue;
+					QList<ServerPlayer *>aps;
+					foreach (ServerPlayer *q, room->getAllPlayers()) {
+						if(p->canDiscard(q,"hej")) aps << q;
+					}
+					ServerPlayer *to = room->askForPlayerChosen(p,aps,objectName(),"cibei0:");
+					if(to){
+						room->doAnimate(1,p->objectName(),to->objectName());
+						int id = room->askForCardChosen(p,to,"hej",objectName(),false,Card::MethodDiscard);
+						if(id>-1) room->throwCard(id,objectName(),to,p);
+					}
+				}
+			}
+        }else{
+            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				QList<int> ids = p->getPile("dw_ci");
+				if(ids.isEmpty()||!p->hasSkill(this)) continue;
+				QStringList can;
+				foreach (int id, ids) {
+					if(Sanguosha->getCard(id)->isKindOf("Slash"))
+						can << QString::number(id);
+				}
+				if(can.length()>=ids.length()){
+					room->sendCompulsoryTriggerLog(p,this);
+					Card*dc = Sanguosha->cloneCard("slash");
+					dc->addSubcards(ids);
+					room->obtainCard(p,dc);
+					dc->deleteLater();
+					room->setPlayerProperty(p,"cibeiIds",can.join(","));
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class CibeiLimit : public CardLimitSkill
+{
+public:
+    CibeiLimit() : CardLimitSkill("#cibei_limit")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "discard,ignore";
+    }
+
+    QString limitPattern(const Player *target) const
+    {
+        QString ids = target->property("cibeiIds").toString();
+        if (!ids.isEmpty()&&target->hasSkill("cibei")) return ids;
+		return QString();
+    }
+};
+
+class CibeiMod : public TargetModSkill
+{
+public:
+    CibeiMod() : TargetModSkill("#cibei_mod")
+    {
+    }
+
+    int getResidueNum(const Player *from, const Card *card, const Player *) const
+    {
+        QStringList ids = from->property("cibeiIds").toString().split(",");
+		if (ids.contains(card->toString())&&from->hasSkill("cibei"))
+            return 1000;
+        return 0;
+    }
+
+    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
+    {
+        QStringList ids = from->property("cibeiIds").toString().split(",");
+		if (ids.contains(card->toString())&&from->hasSkill("cibei"))
             return 1000;
         return 0;
     }
 };
+
+ShujianCard::ShujianCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+bool ShujianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select != Self;
+}
+
+void ShujianCard::onEffect(CardEffectStruct &effect) const
+{
+    ServerPlayer *from = effect.from, *to = effect.to;
+    Room *room = from->getRoom();
+    room->giveCard(from, to, this, getSkillName());
+	int x = 3, n = from->getMark("shujianNum-PlayClear");
+	x -= n;
+	Card*dc = Sanguosha->cloneCard("dismantlement");
+	dc->setSkillName("_shujian");
+	QString p = "shujian1"+QString::number(x)+"+shujian2="+QString::number(x);
+	if(to->canUse(dc)&&room->askForChoice(to,getSkillName(),p,QVariant::fromValue(from)).contains("shujian2")){
+		for (int i = 0; i < x; i++) {
+			room->askForUseCard(to,"@@shujian","shujian0:");
+		}
+		room->setPlayerMark(from,"shujianBan-PlayClear",1);
+	}else{
+		from->drawCards(x,getSkillName());
+		x--;
+		if(x>0)
+			room->askForDiscard(from,getSkillName(),x,x,false,true);
+	}
+	dc->deleteLater();
+	foreach (QString m, from->getMarkNames()) {
+		if(m.contains("&shujian+-"))
+			room->setPlayerMark(from,m,0);
+	}
+	n++;
+	from->addMark("shujianNum-PlayClear");
+	room->setPlayerMark(from,"&shujian+-"+QString::number(n)+"-PlayClear",1);
+}
+
+class Shujian : public ViewAsSkill
+{
+public:
+    Shujian() : ViewAsSkill("shujian")
+    {
+        response_pattern = "@@shujian";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->usedTimes("ShujianCard")<3&&player->getMark("shujianBan-PlayClear")<1;
+    }
+
+    bool viewFilter(const QList<const Card *> &cards, const Card *) const
+    {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern == "@@shujian") return false;
+        return cards.isEmpty();
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern == "@@shujian") {
+			Card*dc = Sanguosha->cloneCard("dismantlement");
+			dc->setSkillName("_shujian");
+			return dc;
+		}
+        if (cards.isEmpty()) return NULL;
+		ShujianCard *card = new ShujianCard;
+        card->addSubcards(cards);
+        return card;
+    }
+};
+
+
+
+
+
 
 YJCM2022Package::YJCM2022Package()
     : Package("YJCM2022")
@@ -701,6 +1049,21 @@ YJCM2022Package::YJCM2022Package()
     kebineng->addSkill(new Koujing);
     kebineng->addSkill(new KoujingEffect);
     kebineng->addSkill(new KoujingTargetMod);
+
+    General *wuanguo = new General(this, "wuanguo", "qun", 4);
+    wuanguo->addSkill(new Diezhang);
+    wuanguo->addSkill(new Duanwan);
+
+    General *hanlong = new General(this, "hanlong", "wei", 4);
+    hanlong->addSkill(new Duwang);
+    hanlong->addSkill(new DuwangBf);
+    hanlong->addSkill(new Cibei);
+    hanlong->addSkill(new CibeiLimit);
+    hanlong->addSkill(new CibeiMod);
+
+    General *ty_sufei = new General(this, "ty_sufei", "wu", 4);
+    ty_sufei->addSkill(new Shujian);
+    addMetaObject<ShujianCard>();
 
     addMetaObject<BiejunCard>();
 

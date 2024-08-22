@@ -461,8 +461,8 @@ QString Card::subcardString() const
         return ".";
 
     QStringList str;
-    foreach(int subcard, subcards)
-        str << QString::number(subcard);
+    foreach(int id, subcards)
+        str << QString::number(id);
 
     return str.join("+");
 }

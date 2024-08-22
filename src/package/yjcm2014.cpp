@@ -1008,84 +1008,56 @@ class Qieting : public TriggerSkill
 public:
     Qieting() : TriggerSkill("qieting")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << TargetSpecified;
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to != Player::NotActive || player->getMark("qieting") > 0) return false;
-        foreach (ServerPlayer *caifuren, room->getAllPlayers()) {
-            if (!TriggerSkill::triggerable(caifuren) || caifuren == player) continue;
-            QStringList choices;
-            for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-                if (player->getEquip(i) && !caifuren->getEquip(i) && caifuren->hasEquipArea(i))
-                    choices << QString::number(i);
-            }
-            choices << "draw" << "cancel";
-            QString choice = room->askForChoice(caifuren, objectName(), choices.join("+"), QVariant::fromValue(player));
-            if (choice == "cancel") {
-                continue;
-            } else {
-                LogMessage log;
-                log.type = "#InvokeSkill";
-                log.arg = objectName();
-                log.from = caifuren;
-                room->sendLog(log);
-                room->notifySkillInvoked(caifuren, objectName());
-                if (choice == "draw") {
-                    room->broadcastSkillInvoke(objectName(), 2);
-                    caifuren->drawCards(1, objectName());
-                } else {
-                    room->broadcastSkillInvoke(objectName(), 1);
-                    int index = choice.toInt();
-                    const Card *card = player->getEquip(index);
-                    room->moveCardTo(card, caifuren, Player::PlaceEquip);
-                }
-            }
-        }
-        return false;
-    }
-};
-
-class QietingRecord : public TriggerSkill
-{
-public:
-    QietingRecord() : TriggerSkill("#qieting-record")
-    {
-        events << PreCardUsed << TurnStart;
-    }
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
     }
 
-    int getPriority(TriggerEvent) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return 6;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == PreCardUsed && player->isAlive() && player->getPhase() != Player::NotActive
-            && player->getMark("qieting") == 0) {
+        if(event==EventPhaseChanging){
+			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.to != Player::NotActive || player->getMark("qieting-Clear") > 0) return false;
+			foreach (ServerPlayer *caifuren, room->getOtherPlayers(player)) {
+				if (!TriggerSkill::triggerable(caifuren)) continue;
+				QStringList choices;
+				for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+					if (player->getEquip(i) && !caifuren->getEquip(i) && caifuren->hasEquipArea(i))
+						choices << QString::number(i);
+				}
+				choices << "draw" << "cancel";
+				QString choice = room->askForChoice(caifuren, objectName(), choices.join("+"), QVariant::fromValue(player));
+				if (choice != "cancel") {
+					LogMessage log;
+					log.type = "#InvokeSkill";
+					log.arg = objectName();
+					log.from = caifuren;
+					room->sendLog(log);
+					room->notifySkillInvoked(caifuren, objectName());
+					if (choice == "draw") {
+						room->broadcastSkillInvoke(objectName(), 2);
+						caifuren->drawCards(1, objectName());
+					} else {
+						room->broadcastSkillInvoke(objectName(), 1);
+						int index = choice.toInt();
+						const Card *card = player->getEquip(index);
+						room->moveCardTo(card, caifuren, Player::PlaceEquip);
+					}
+				}
+			}
+		}else{
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getTypeId() != Card::TypeSkill) {
                 foreach (ServerPlayer *p, use.to) {
                     if (p != player) {
-                        player->addMark("qieting");
-                        return false;
+                        player->addMark("qieting-Clear");
                     }
                 }
             }
-        } else if (triggerEvent == TurnStart) {
-            player->setMark("qieting", 0);
-        }
+		}
         return false;
     }
 };
@@ -1857,9 +1829,7 @@ YJCM2014Package::YJCM2014Package()
 {
     General *caifuren = new General(this, "caifuren", "qun", 3, false); // YJ 301
     caifuren->addSkill(new Qieting);
-    caifuren->addSkill(new QietingRecord);
     caifuren->addSkill(new Xianzhou);
-    related_skills.insertMulti("qieting", "#qieting-record");
 
     General *caozhen = new General(this, "caozhen", "wei"); // YJ 302
     caozhen->addSkill(new Sidi);

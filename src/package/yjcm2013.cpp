@@ -1074,31 +1074,15 @@ void MiejiCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), QString(), "mieji", QString());
     room->moveCardTo(this, effect.from, NULL, Player::DrawPile, reason, true);
-    
-    /*
-    int trick_num = 0, nontrick_num = 0;
-    foreach (const Card *c, effect.to->getCards("he")) {
-        if (effect.to->canDiscard(effect.to, c->getId())) {
-            if (c->isKindOf("TrickCard"))
-                trick_num++;
-            else
-                nontrick_num++;
-        }
-    }
-    bool discarded = room->askForDiscard(effect.to, "mieji", 1, qMin(1, trick_num), nontrick_num > 1, true, "@mieji-trick", "TrickCard");
-    if (trick_num == 0 || !discarded)
-        room->askForDiscard(effect.to, "mieji", 2, 2, false, true, "@mieji-nontrick", "^TrickCard");
-        */
 
     QList<const Card *> cards = effect.to->getCards("he");
-    QList<const Card *> cardsCopy = cards;
 
-    foreach (const Card *c, cardsCopy) {
+    foreach (const Card *c, cards) {
         if (effect.to->isJilei(c))
             cards.removeOne(c);
     }
 
-    if (cards.length() == 0)
+    if (cards.isEmpty())
         return;
 
     bool instanceDiscard = false;

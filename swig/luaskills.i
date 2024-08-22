@@ -204,8 +204,8 @@ class CardLimitSkill : public Skill {
 public:
     CardLimitSkill(const QString &name);
 
-    /*virtual QString limitList(const Player *target) const;
-    virtual QString limitPattern(const Player *target) const;*/
+    virtual QString limitList(const Player *target) const;
+    virtual QString limitPattern(const Player *target) const;
     virtual QString limitList(const Player *target, const Card *card) const;
     virtual QString limitPattern(const Player *target, const Card *card) const;
 };
@@ -214,8 +214,8 @@ class LuaCardLimitSkill : public CardLimitSkill {
 public:
     LuaCardLimitSkill(const char *name, Frequency frequency);
 
-    /*QString limitList(const Player *target) const;
-    QString limitPattern(const Player *target) const;*/
+    QString limitList(const Player *target) const;
+    QString limitPattern(const Player *target) const;
     QString limitList(const Player *target, const Card *card) const;
     QString limitPattern(const Player *target, const Card *card) const;
 
@@ -549,7 +549,7 @@ bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, Trigge
     if (can_trigger == 0)
         return TriggerSkill::triggerable(target, room, event);
 
-    static lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     int e = static_cast<int>(event);
 	
@@ -577,7 +577,7 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
     if (can_wake == 0)
         return TriggerSkill::canWake(event, player, data, room);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     int e = static_cast<int>(event);
 
@@ -607,7 +607,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
     if (on_trigger == 0)
         return false;
 
-    static lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     int e = static_cast<int>(event);
 
@@ -646,7 +646,7 @@ bool LuaScenarioRule::triggerable(const ServerPlayer *target) const
     if (can_trigger == 0)
         return ScenarioRule::triggerable(target);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback function
     lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
@@ -670,7 +670,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
     if (on_trigger == 0)
         return false;
 
-    static lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     int e = static_cast<int>(event);
 
@@ -718,7 +718,7 @@ Skill::Frequency LuaTriggerSkill::getFrequency(const Player *target) const
     if (dynamic_frequency == 0)
         return Skill::getFrequency(target);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, dynamic_frequency);
 
@@ -741,7 +741,7 @@ bool LuaProhibitSkill::isProhibited(const Player *from, const Player *to, const 
     if (is_prohibited == 0)
         return false;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, is_prohibited);
 
@@ -772,7 +772,7 @@ bool LuaProhibitPindianSkill::isPindianProhibited(const Player *from, const Play
     if (is_pindianprohibited == 0)
         return false;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, is_pindianprohibited);
 
@@ -796,7 +796,7 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
     if (correct_func == 0)
         return 0;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, correct_func);
 
@@ -821,7 +821,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
     if (fixed_func == 0)
         return DistanceSkill::getFixed(from,to);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, fixed_func);
 
@@ -846,7 +846,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
     if (extra_func == 0)
         return MaxCardsSkill::getExtra(target);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, extra_func);
 
@@ -870,7 +870,7 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
     if (fixed_func == 0)
         return MaxCardsSkill::getFixed(target);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, fixed_func);
 
@@ -894,7 +894,7 @@ int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const
     if (residue_func == 0)
         return 0;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, residue_func);
 
@@ -920,7 +920,7 @@ int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, co
     if (distance_limit_func == 0)
         return 0;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, distance_limit_func);
 
@@ -946,7 +946,7 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
     if (extra_target_func == 0)
         return 0;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, extra_target_func);
 
@@ -971,7 +971,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
     if (extra_func == 0)
         return AttackRangeSkill::getExtra(target, include_weapon);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, extra_func);
 
@@ -996,7 +996,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
     if (fixed_func == 0)
         return AttackRangeSkill::getFixed(target, include_weapon);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, fixed_func);
 
@@ -1021,7 +1021,7 @@ bool LuaInvaliditySkill::isSkillValid(const Player *player, const Skill *skill) 
     if (skill_valid == 0)
         return true;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, skill_valid);
 
@@ -1046,7 +1046,7 @@ bool LuaFilterSkill::viewFilter(const Card *to_select) const
     if (view_filter == 0)
         return false;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_filter);
 
@@ -1069,7 +1069,7 @@ const Card *LuaFilterSkill::viewAs(const Card *originalCard) const
     if (view_as == 0)
         return NULL;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_as);
 
@@ -1095,7 +1095,7 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
     if (view_as_equip == 0)
         return QString();
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_as_equip);
 
@@ -1112,13 +1112,13 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
     lua_pop(L, 1);
     return QString(result);
 }
-/*
+
 QString LuaCardLimitSkill::limitList(const Player *target) const
 {
     if (limit_list == 0)
         return QString();
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, limit_list);
 
@@ -1141,7 +1141,7 @@ QString LuaCardLimitSkill::limitPattern(const Player *target) const
     if (limit_pattern == 0)
         return QString();
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, limit_pattern);
 
@@ -1157,14 +1157,14 @@ QString LuaCardLimitSkill::limitPattern(const Player *target) const
     const char *result = lua_tostring(L, -1);
     lua_pop(L, 1);
     return QString(result);
-}*/
+}
 
 QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) const
 {
     if (limit_list == 0)
         return QString();
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, limit_list);
 
@@ -1188,7 +1188,7 @@ QString LuaCardLimitSkill::limitPattern(const Player *target, const Card *card) 
     if (limit_pattern == 0)
         return QString();
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, limit_pattern);
 
@@ -1220,7 +1220,7 @@ bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card 
     if (view_filter == 0)
         return false;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_filter);
 
@@ -1249,7 +1249,7 @@ const Card *LuaViewAsSkill::viewAs(const QList<const Card *> &cards) const
     if (view_as == 0)
         return NULL;
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_as);
 
@@ -1280,7 +1280,7 @@ bool LuaViewAsSkill::shouldBeVisible(const Player *player) const
     if (should_be_visible == 0)
         return ViewAsSkill::shouldBeVisible(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, should_be_visible);
@@ -1304,7 +1304,7 @@ bool LuaViewAsSkill::isEnabledAtPlay(const Player *player) const
     if (enabled_at_play == 0)
         return ViewAsSkill::isEnabledAtPlay(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_play);
@@ -1328,7 +1328,7 @@ bool LuaViewAsSkill::isEnabledAtResponse(const Player *player, const QString &pa
     if (enabled_at_response == 0)
         return ViewAsSkill::isEnabledAtResponse(player, pattern);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_response);
@@ -1354,7 +1354,7 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
     if (enabled_at_nullification == 0)
         return ViewAsSkill::isEnabledAtNullification(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_nullification);
@@ -1387,7 +1387,7 @@ bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Play
     if (filter == 0)
         return SkillCard::targetFilter(targets, to_select, self, maxVotes);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -1423,7 +1423,7 @@ bool LuaSkillCard::targetsFeasible(const QList<const Player *> &targets, const P
     if (feasible == 0)
         return SkillCard::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -1453,7 +1453,7 @@ void LuaSkillCard::onUse(Room *room, CardUseStruct &card_use) const
     if (about_to_use == 0)
         return SkillCard::onUse(room, card_use);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1476,7 +1476,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (on_use == 0)
         return SkillCard::use(room, source, targets);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1505,7 +1505,7 @@ void LuaSkillCard::onEffect(CardEffectStruct &effect) const
     if (on_effect == 0)
         return SkillCard::onEffect(effect);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
@@ -1528,7 +1528,7 @@ const Card *LuaSkillCard::validate(CardUseStruct &cardUse) const
     if (on_validate == 0)
         return SkillCard::validate(cardUse);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_validate);
@@ -1556,7 +1556,7 @@ const Card *LuaSkillCard::validateInResponse(ServerPlayer *user) const
     if (on_validate_in_response == 0)
         return SkillCard::validateInResponse(user);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_validate_in_response);
@@ -1592,7 +1592,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
     if (filter == 0)
         return BasicCard::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -1624,7 +1624,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
     if (filter == 0)
         return BasicCard::targetFilter(targets, to_select, self, maxVotes);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -1660,7 +1660,7 @@ bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const P
     if (feasible == 0)
         return BasicCard::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -1690,7 +1690,7 @@ void LuaBasicCard::onUse(Room *room, CardUseStruct &card_use) const
     if (about_to_use == 0)
         return BasicCard::onUse(room, card_use);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1713,7 +1713,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (on_use == 0)
         return BasicCard::use(room, source, targets);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1742,7 +1742,7 @@ void LuaBasicCard::onEffect(CardEffectStruct &effect) const
     if (on_effect == 0)
         return BasicCard::onEffect(effect);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
@@ -1765,7 +1765,7 @@ bool LuaBasicCard::isAvailable(const Player *player) const
     if (available == 0)
         return BasicCard::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -1797,7 +1797,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
     if (filter == 0)
         return TrickCard::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -1829,7 +1829,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
     if (filter == 0)
         return TrickCard::targetFilter(targets, to_select, self, maxVotes);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -1865,7 +1865,7 @@ bool LuaTrickCard::targetsFeasible(const QList<const Player *> &targets, const P
     if (feasible == 0)
         return TrickCard::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -1895,7 +1895,7 @@ void LuaTrickCard::onNullified(ServerPlayer *target) const
     if (on_nullified == 0)
         return TrickCard::onNullified(target);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_nullified);
@@ -1917,7 +1917,7 @@ bool LuaTrickCard::isCancelable(const CardEffectStruct &effect) const
     if (is_cancelable == 0)
         return TrickCard::isCancelable(effect);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, is_cancelable);
@@ -1941,7 +1941,7 @@ void LuaTrickCard::onUse(Room *room, CardUseStruct &card_use) const
     if (about_to_use == 0)
         return TrickCard::onUse(room, card_use);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1964,7 +1964,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (on_use == 0)
         return TrickCard::use(room, source, targets);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = room->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1993,7 +1993,7 @@ void LuaTrickCard::onEffect(CardEffectStruct &effect) const
     if (on_effect == 0)
         return TrickCard::onEffect(effect);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
@@ -2016,7 +2016,7 @@ bool LuaTrickCard::isAvailable(const Player *player) const
     if (available == 0)
         return TrickCard::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2046,7 +2046,7 @@ bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player 
     if (filter == 0)
         return Weapon::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2077,7 +2077,7 @@ bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Play
     if (feasible == 0)
         return Weapon::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2107,7 +2107,7 @@ bool LuaWeapon::isAvailable(const Player *player) const
     if (available == 0)
         return Weapon::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2131,7 +2131,7 @@ void LuaWeapon::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return Weapon::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2154,7 +2154,7 @@ void LuaWeapon::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return Weapon::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
@@ -2183,7 +2183,7 @@ bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *
     if (filter == 0)
         return Armor::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2214,7 +2214,7 @@ bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Playe
     if (feasible == 0)
         return Armor::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2244,7 +2244,7 @@ bool LuaArmor::isAvailable(const Player *player) const
     if (available == 0)
         return Armor::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2268,7 +2268,7 @@ void LuaArmor::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return Armor::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2291,7 +2291,7 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return Armor::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
@@ -2320,7 +2320,7 @@ bool LuaHorse::targetFilter(const QList<const Player *> &targets, const Player *
     if (filter == 0)
         return Horse::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2351,7 +2351,7 @@ bool LuaHorse::targetsFeasible(const QList<const Player *> &targets, const Playe
     if (feasible == 0)
         return Horse::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2381,7 +2381,7 @@ bool LuaHorse::isAvailable(const Player *player) const
     if (available == 0)
         return Horse::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2405,7 +2405,7 @@ void LuaHorse::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return Horse::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2428,7 +2428,7 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return Horse::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
@@ -2457,7 +2457,7 @@ bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const
     if (filter == 0)
         return OffensiveHorse::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2488,7 +2488,7 @@ bool LuaOffensiveHorse::isAvailable(const Player *player) const
     if (available == 0)
         return OffensiveHorse::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2512,7 +2512,7 @@ bool LuaOffensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
     if (feasible == 0)
         return OffensiveHorse::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2542,7 +2542,7 @@ void LuaOffensiveHorse::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return OffensiveHorse::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2565,7 +2565,7 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return OffensiveHorse::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
@@ -2594,7 +2594,7 @@ bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const
     if (filter == 0)
         return DefensiveHorse::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2625,7 +2625,7 @@ bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
     if (feasible == 0)
         return DefensiveHorse::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2655,7 +2655,7 @@ bool LuaDefensiveHorse::isAvailable(const Player *player) const
     if (available == 0)
         return DefensiveHorse::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2679,7 +2679,7 @@ void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return DefensiveHorse::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2702,7 +2702,7 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return DefensiveHorse::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
@@ -2731,7 +2731,7 @@ bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Playe
     if (filter == 0)
         return Treasure::targetFilter(targets, to_select, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
@@ -2762,7 +2762,7 @@ bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Pl
     if (feasible == 0)
         return Treasure::targetsFeasible(targets, self);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
@@ -2792,7 +2792,7 @@ bool LuaTreasure::isAvailable(const Player *player) const
     if (available == 0)
         return Treasure::isAvailable(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
@@ -2816,7 +2816,7 @@ void LuaTreasure::onInstall(ServerPlayer *player) const
     if (on_install == 0)
         return Treasure::onInstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
@@ -2839,7 +2839,7 @@ void LuaTreasure::onUninstall(ServerPlayer *player) const
     if (on_uninstall == 0)
         return Treasure::onUninstall(player);
 
-    static lua_State *L = Sanguosha->getLuaState();
+    lua_State*L = Sanguosha->getLuaState();
 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);

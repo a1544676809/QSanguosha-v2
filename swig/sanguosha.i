@@ -1162,13 +1162,6 @@ public:
     DummyCard(const QList<int> &subcards);
 };
 
-class CardPattern {
-public:
-
-    virtual bool match(const Player *player, const Card *card) const = 0;
-    virtual bool willThrow() const;
-};
-
 class Package: public QObject {
 public:
     enum Type { GeneralPack, CardPack, SpecialPack };
@@ -1234,6 +1227,7 @@ public:
     int getRoleIndex() const;
 
     const CardPattern *getPattern(const char *name) const;
+    bool matchPattern(const char *pattern, const Player *player, const Card *card) const;
     bool matchExpPattern(const char *pattern, const Player *player, const Card *card) const;
     Card::HandlingMethod getCardHandlingMethod(const char *method_name) const;
     QList<const Skill *> getRelatedSkills(const char *skill_name) const;

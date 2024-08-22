@@ -216,3 +216,4 @@ bool GraphicsPixmapHoverItem::isSecondaryAvartarItem() const
 {
     return (this == m_playerCardContainer->getSmallAvartarItem());
 }
+
