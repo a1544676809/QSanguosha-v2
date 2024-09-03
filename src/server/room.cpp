@@ -1871,7 +1871,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
     if(currentThread()!=player->thread()){
 		playerPropertySet = false;
         emit signalSetProperty(player,property_name,value);
-		while (!playerPropertySet) {}
+		//while (!playerPropertySet) {}
     }else
         player->setProperty(property_name, value);
 #else
@@ -2209,7 +2209,8 @@ void Room::broadcast(const QString &message, ServerPlayer *except)
 
 void Room::swapPile()
 {
-    if (m_discardPile->isEmpty())// the standoff
+    swapPile(m_discardPile);/*
+	if (m_discardPile->isEmpty())// the standoff
         gameOver(".");
 
     int times = tag.value("SwapPile", 0).toInt() + 1;
@@ -2239,21 +2240,54 @@ void Room::swapPile()
 	}
 
     foreach (ServerPlayer *p, getAllPlayers())
+        thread->trigger(SwappedPile, this, p, data);*/
+}
+
+void Room::swapPile(QList<int>*&swap_ids)
+{
+    if (swap_ids->isEmpty())// the standoff
+        gameOver(".");
+
+    int times = tag.value("SwapPile", 0).toInt() + 1;
+    tag.insert("SwapPile", times);
+
+    QVariant data = times;
+    foreach (ServerPlayer *p, getAllPlayers())
+        thread->trigger(SwapPile, this, p, data);
+
+    int limit = Config.value("PileSwappingLimitation", 5).toInt() + 1;
+    if (mode == "04_1v3")
+        limit = qMin(limit, Config.BanPackages.contains("maneuvering") ? 3 : 2);
+    else if (mode == "08_defense")
+        limit = qMin(limit, Config.BanPackages.contains("maneuvering") ? 9 : 6);
+    if (limit > 0 && times >= limit)
+        gameOver(".");
+
+    qSwap(m_drawPile, swap_ids);
+
+    doBroadcastNotify(S_COMMAND_RESET_PILE, QVariant());
+    doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
+
+    qShuffle(*m_drawPile);
+    foreach(int card_id, *m_drawPile){
+        setCardMapping(card_id, NULL, Player::DrawPile);
+		clearCardFlag(card_id);
+	}
+
+    foreach (ServerPlayer *p, getAllPlayers())
         thread->trigger(SwappedPile, this, p, data);
 }
 
 ServerPlayer *Room::findPlayer(const QString &general_name, bool include_dead) const
 {
-    const QList<ServerPlayer *> &list = include_dead ? m_players : m_alivePlayers;
-
     if (general_name.contains("+")) {
         QStringList names = general_name.split("+");
-        foreach (ServerPlayer *player, list) {
+        foreach (ServerPlayer *player, include_dead ? m_players : m_alivePlayers) {
             if (names.contains(player->getGeneralName()))
                 return player;
         }
     }else{
-		foreach (ServerPlayer *player, list) {
+		foreach (ServerPlayer *player, include_dead ? m_players : m_alivePlayers) {
 			if (player->getGeneralName() == general_name)
 				return player;
 		}
@@ -2435,34 +2469,33 @@ void Room::reverseFor3v3(const Card *card, ServerPlayer *player, QList<ServerPla
     tryPause();
     notifyMoveFocus(player, S_COMMAND_CHOOSE_DIRECTION);
 
-    bool isClockwise = false;
+    QString isClockwise = "ccw";
     if (player->isOnline()) {
         if (doRequest(player, S_COMMAND_CHOOSE_DIRECTION, QVariant(), true)){
 			QVariant clientReply = player->getClientReply();
 			if (JsonUtils::isString(clientReply))
-				isClockwise = (clientReply.toString() == "cw");
+				isClockwise = clientReply.toString();
 		}
     } else
-        isClockwise = (askForChoice(player, "3v3_direction", "cw+ccw", QVariant::fromValue(card)) == "cw");
+        isClockwise = askForChoice(player, "3v3_direction", "cw+ccw", QVariant::fromValue(card));
 
     LogMessage log;
     log.type = "#TrickDirection";
     log.from = player;
-    log.arg = isClockwise ? "cw" : "ccw";
+    log.arg = isClockwise;
     log.arg2 = card->objectName();
     sendLog(log);
 
-    if (isClockwise) {
+    if (isClockwise == "cw") {
         QList<ServerPlayer *> new_list;
 
-        while (!list.isEmpty())
+        while (list.length()>0)
             new_list << list.takeLast();
 
-        if (card->isKindOf("GlobalEffect")) {
+        if (new_list.contains(current)) {
             new_list.removeLast();
-            new_list.prepend(player);
+            new_list.prepend(current);
         }
-
         list = new_list;
     }
 }
@@ -2639,8 +2672,7 @@ void Room::reportDisconnection()
             m_players.removeOne(player);
 
             if (player->getState() != "robot") {
-                QString screen_name = player->screenName();
-                QString leaveStr = tr("<font color=#000000>Player <b>%1</b> left the game</font>").arg(screen_name);
+                QString leaveStr = tr("<font color=#000000>Player <b>%1</b> left the game</font>").arg(player->screenName());
                 speakCommand(player, QString(leaveStr.toUtf8().toBase64()));
             }
 

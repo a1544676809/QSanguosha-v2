@@ -13198,14 +13198,13 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getPhase() == Player::Finish;
+        return target && target->getPhase() == Player::Finish;
     }
 
     QStringList Choices(ServerPlayer *player) const
     {
         QStringList choices;
-        for (int i = 0; i < S_CARD_TYPE_LENGTH; i++) {
-            if (i == 0) continue;
+        for (int i = 1; i < S_CARD_TYPE_LENGTH; i++) {
             if (player->getMark("secondlangmie_" + QString::number(i) + "-Clear") >= 2) {
                 choices << "draw";
                 break;
@@ -13232,7 +13231,6 @@ public:
 			if (room->askForCard(p, "..", prompt + player->objectName(), QVariant::fromValue(player), objectName())){
 				room->broadcastSkillInvoke(this);
                 QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
-                room->askForDiscard(p, objectName(), 1, 1, false, true, QString(), ".", objectName());
                 if (choice == "draw")
                     p->drawCards(2, objectName());
                 else
@@ -17397,10 +17395,12 @@ TenyearZzPackage::TenyearZzPackage()
 
     General *duanwei = new General(this, "duanwei", "qun", 4);
     duanwei->addSkill(new Langmie);
+    duanwei->addSkill("#dingpinbf");
     related_skills.insertMulti("langmie", "#dingpinbf");
 
     General *second_duanwei = new General(this, "second_duanwei", "qun", 4);
     second_duanwei->addSkill(new SecondLangmie);
+    second_duanwei->addSkill("#dingpinbf");
     related_skills.insertMulti("secondlangmie", "#dingpinbf");
 
     General *niufu = new General(this, "niufu", "qun", 7);

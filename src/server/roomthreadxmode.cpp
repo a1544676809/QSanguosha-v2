@@ -19,11 +19,9 @@ void RoomThreadXMode::run()
 {
     // initialize the random seed for this thread
     qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
-
     QString scheme = Config.value("XMode/RoleChooseX", "Normal").toString();
     assignRoles(scheme);
     room->adjustSeats();
-
     foreach (ServerPlayer *player, room->m_players) {
         switch (player->getRoleEnum()) {
         case Player::Lord: warm_leader = player; break;
@@ -32,33 +30,26 @@ void RoomThreadXMode::run()
             break;
         }
     }
-
     foreach (QString gen_name, GetConfigFromLuaState(Sanguosha->getLuaState(), "xmode_generals").toStringList()) {
         if (gen_name.startsWith("-")) { // means banned generals
             general_names.removeOne(gen_name.mid(1));
         } else if (gen_name.startsWith("package:")) {
-            QString pack_name = gen_name.mid(8);
-            const Package *pack = Sanguosha->findChild<const Package *>(pack_name);
+            const Package *pack = Sanguosha->findChild<const Package *>(gen_name.split(":").last());
             if (pack) {
                 foreach (const General *general, pack->findChildren<const General *>()) {
-                    if (general->isTotallyHidden())
-                        continue;
-                    if (!general_names.contains(general->objectName()))
-                        general_names << general->objectName();
+                    if (general->isTotallyHidden()||general_names.contains(general->objectName())) continue;
+                    general_names << general->objectName();
                 }
             }
         } else if (!general_names.contains(gen_name)) {
             general_names << gen_name;
         }
     }
-
     qShuffle(general_names);
-
     int index = 0;
     QList<QStringList> all_names;
-    QStringList names;
     for (int i = 0; i < room->m_players.length(); i++) {
-        names.clear();
+		QStringList names;
         for (int j = 0; j < 5; j++) {
             names << general_names.at(index);
             index++;
@@ -66,7 +57,6 @@ void RoomThreadXMode::run()
         all_names << names;
     }
     startArrange(room->m_players, all_names);
-
     QStringList warm_backup, cool_backup;
     foreach (ServerPlayer *player, room->m_players) {
         if (player->getRole().startsWith("r")) {
@@ -78,39 +68,33 @@ void RoomThreadXMode::run()
         }
         player->tag.remove("XModeBackup");
     }
-    startArrange(QList<ServerPlayer *>() << warm_leader << cool_leader,
-        QList<QStringList>() << warm_backup << cool_backup);
+    startArrange(QList<ServerPlayer *>() << warm_leader << cool_leader, QList<QStringList>() << warm_backup << cool_backup);
 }
 
-void RoomThreadXMode::startArrange(QList<ServerPlayer *> &players, QList<QStringList> &to_arrange)
+void RoomThreadXMode::startArrange(QList<ServerPlayer *> players, QList<QStringList> to_arrange)
 {
     room->tryPause();
-    QList<ServerPlayer *> online;
     QList<int> online_index;
+    QList<ServerPlayer *> online;
     for (int i = 0; i < players.length(); i++) {
         ServerPlayer *player = players.at(i);
-        if (!player->isOnline()) {
+        if (player->isOnline()) {
+            online << player;
+            online_index << i;
+        } else {
             // @todo: AI
             QStringList mutable_to_arrange = to_arrange.at(i);
             qShuffle(mutable_to_arrange);
-            QStringList arranged = mutable_to_arrange.mid(0, 3);
-            arrange(player, arranged);
-        } else {
-            online << player;
-            online_index << i;
+            arrange(player, mutable_to_arrange.mid(0, 3));
         }
     }
     if (online.isEmpty()) return;
-
     for (int i = 0; i < online.length(); i++) {
-        ServerPlayer *player = online.at(i);
-        player->m_commandArgs = JsonUtils::toJsonArray(to_arrange.at(online_index.at(i)));
+        online[i]->m_commandArgs = JsonUtils::toJsonArray(to_arrange.at(online_index.at(i)));
     }
-
     room->doBroadcastRequest(online, S_COMMAND_ARRANGE_GENERAL);
-
     for (int i = 0; i < online.length(); i++) {
-        ServerPlayer *player = online.at(i);
+        ServerPlayer *player = online[i];
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
         if (player->m_isClientResponseReady && clientReply.size() == 3) {
             QStringList arranged;
@@ -119,37 +103,32 @@ void RoomThreadXMode::startArrange(QList<ServerPlayer *> &players, QList<QString
         } else {
             QStringList mutable_to_arrange = to_arrange.at(online_index.at(i));
             qShuffle(mutable_to_arrange);
-            QStringList arranged = mutable_to_arrange.mid(0, 3);
-            arrange(player, arranged);
+            arrange(player, mutable_to_arrange.mid(0, 3));
         }
     }
 }
 
-void RoomThreadXMode::arrange(ServerPlayer *player, const QStringList &arranged)
+void RoomThreadXMode::arrange(ServerPlayer *player, QStringList arranged)
 {
-    Q_ASSERT(arranged.length() == 3);
-
-    if (!player->hasFlag("Global_XModeGeneralSelected")) {
-        QStringList left = arranged.mid(1, 2);
-        player->tag["XModeBackup"] = QVariant::fromValue(left);
+    //Q_ASSERT(arranged.length() == 3);
+    if (player->hasFlag("Global_XModeGeneralSelected")) {
+        player->setFlags("-Global_XModeGeneralSelected");
+        player->tag["XModeBackup"] = arranged;
+    } else {
         player->setGeneralName(arranged.first());
         player->setFlags("Global_XModeGeneralSelected");
-    } else {
-        player->setFlags("-Global_XModeGeneralSelected");
-        QStringList backup = arranged;
-        player->tag["XModeBackup"] = QVariant::fromValue(backup);
+		arranged.removeAt(0);
+        player->tag["XModeBackup"] = arranged;
     }
 }
 
 void RoomThreadXMode::assignRoles(const QStringList &roles, const QString &scheme)
 {
-    QStringList all_roles = roles;
-    QStringList roleChoices = all_roles;
+    QStringList all_roles = roles, roleChoices = roles;
     roleChoices.removeDuplicates();
     QList<ServerPlayer *> new_players, abstained;
     for (int i = 0; i < 6; i++)
         new_players << NULL;
-
     foreach (ServerPlayer *player, room->m_players) {
         if (player->isOnline()) {
             QString role = room->askForRole(player, roleChoices, scheme);
@@ -158,32 +137,26 @@ void RoomThreadXMode::assignRoles(const QStringList &roles, const QString &schem
                 all_roles.removeOne(role);
                 if (!all_roles.contains(role))
                     roleChoices.removeAll(role);
-
                 for (int i = 0; i < 6; i++) {
-                    if (roles.at(i) == role && new_players.at(i) == NULL) {
+                    if (roles[i] == role && new_players[i] == NULL) {
                         new_players[i] = player;
                         break;
                     }
                 }
-
                 continue;
             }
         }
-
         abstained << player;
     }
-
     if (!abstained.isEmpty()) {
         qShuffle(abstained);
-
         for (int i = 0; i < 6; i++) {
-            if (new_players.at(i) == NULL) {
+            if (new_players[i] == NULL) {
                 new_players[i] = abstained.takeFirst();
-                new_players.at(i)->setRole(roles.at(i));
+                new_players[i]->setRole(roles[i]);
             }
         }
     }
-
     room->m_players = new_players;
 }
 
@@ -208,7 +181,6 @@ void RoomThreadXMode::assignRoles(const QString &scheme)
         all_roles << "leader1" << "guard1" << "guard2"
             << "leader2" << "guard2" << "guard1";
         assignRoles(all_roles, scheme);
-
         QMap<QString, QString> map;
         if (qrand() % 2 == 0) {
             map["leader1"] = "lord";
@@ -221,7 +193,6 @@ void RoomThreadXMode::assignRoles(const QString &scheme)
             map["leader2"] = "lord";
             map["guard2"] = "loyalist";
         }
-
         foreach(ServerPlayer *player, room->m_players)
             player->setRole(map[player->getRole()]);
     }
@@ -244,7 +215,7 @@ void RoomThreadXMode::assignRoles(const QString &scheme)
     } while (!valid);
     room->m_players = players;
 
-    foreach(ServerPlayer *player, room->m_players)
+    foreach(ServerPlayer *player, players)
         room->broadcastProperty(player, "role");
 }
 

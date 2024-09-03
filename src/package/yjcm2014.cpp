@@ -106,20 +106,17 @@ public:
                     card = data.value<CardUseStruct>().card;
                 } else {
                     CardResponseStruct resp = data.value<CardResponseStruct>();
-                    if (resp.m_isUse)
-                        card = resp.m_card;
+                    if (resp.m_isUse) card = resp.m_card;
                 }
                 if (!card || card->getTypeId() == Card::TypeSkill) return false;
                 recordDingpinCardType(room, player, card, true);
             } else if (triggerEvent == BeforeCardsMove) {
                 CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-                if (player != move.from
-                    || ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) != CardMoveReason::S_REASON_DISCARD))
-                    return false;
-                foreach (int id, move.card_ids) {
-                    const Card *c = Sanguosha->getCard(id);
-                    recordDingpinCardType(room, player, c, false);
-                }
+                if (player==move.from&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
+					foreach (int id, move.card_ids) {
+						recordDingpinCardType(room, player, Sanguosha->getCard(id), false);
+					}
+				}
             }
         }
         return false;

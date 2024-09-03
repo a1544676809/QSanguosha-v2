@@ -1003,7 +1003,24 @@ public:
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 };
 
+class YanliangCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE YanliangCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+};
+
+class RenxianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE RenxianCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

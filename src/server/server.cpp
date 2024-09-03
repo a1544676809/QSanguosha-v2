@@ -1425,8 +1425,7 @@ int ServerDialog::config()
     Config.endGroup();
 
     QSet<QString> ban_packages;
-    QList<QAbstractButton *> checkboxes = extension_group->buttons();
-    foreach (QAbstractButton *checkbox, checkboxes) {
+    foreach (QAbstractButton *checkbox, extension_group->buttons()) {
         if (!checkbox->isChecked()) {
             QString package_name = checkbox->objectName();
             Sanguosha->addBanPackage(package_name);

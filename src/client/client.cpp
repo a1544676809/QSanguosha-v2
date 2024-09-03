@@ -251,18 +251,14 @@ void Client::notifyServer(CommandType command, const QVariant &arg)
 
 void Client::checkVersion(const QVariant &server_version)
 {
-    QString version = server_version.toString();
-    QString version_number, mod_name;
-    if (version.contains(QChar(':'))) {
-        QStringList texts = version.split(QChar(':'));
-        version_number = texts.value(0);
-        mod_name = texts.value(1);
-    } else {
-        version_number = version;
-        mod_name = "official";
+    QString version = server_version.toString(), mod_name = "official";
+    if (version.contains(":")) {
+        QStringList texts = version.split(":");
+        version = texts.first();
+        mod_name = texts.last();
     }
 
-    emit version_checked(version_number, mod_name);
+    emit version_checked(version, mod_name);
 }
 
 void Client::setup(const QVariant &setup_json)

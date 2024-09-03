@@ -12330,19 +12330,19 @@ void QlJuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		}
 	}
 	room->getThread()->delay();
-	room->doLightbox("xiansicunwei", 2000, 100);
+	room->doLightbox("xiangsicunwei", 2000, 100);
 	QList<CardsMoveStruct> moves;
 	foreach (int id, Sanguosha->getRandomCards()){
 		const Card *c = Sanguosha->getCard(id);
 		if(c->isKindOf("Jink")||c->isKindOf("Peach")||c->isKindOf("Analeptic")){
 			if(room->getCardPlace(id)!=Player::PlaceSpecial&&room->getCardPlace(id)!=Player::PlaceTable){
 				CardsMoveStruct move = CardsMoveStruct(id,NULL,Player::PlaceTable,CardMoveReason(CardMoveReason::S_MASK_BASIC_REASON, source->objectName()));
-				move.reason.m_skillName = "xiansicunwei";
+				move.reason.m_skillName = "xiangsicunwei";
 				moves << move;
 			}
 		}
 	}
-	room->setTag("xiansicunwei",true);
+	room->setTag("xiangsicunwei",true);
 	room->moveCardsAtomic(moves,true);
 }
 
@@ -12378,14 +12378,14 @@ public:
     {
         if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place!=Player::PlaceSpecial&&move.to_place!=Player::PlaceTable&&room->getTag("xiansicunwei").toBool()){
+			if(move.to_place!=Player::PlaceSpecial&&move.to_place!=Player::PlaceTable&&room->getTag("xiangsicunwei").toBool()){
 				QList<CardsMoveStruct> moves;
 				foreach (int id, move.card_ids){
 					const Card *c = Sanguosha->getCard(id);
 					if(c->isKindOf("Jink")||c->isKindOf("Peach")||c->isKindOf("Analeptic")){
 						if(room->getCardPlace(id)!=Player::PlaceSpecial&&room->getCardPlace(id)!=Player::PlaceTable){
 							CardsMoveStruct move1 = CardsMoveStruct(id,NULL,Player::PlaceTable,CardMoveReason(CardMoveReason::S_MASK_BASIC_REASON, ""));
-							move1.reason.m_skillName = "xiansicunwei";
+							move1.reason.m_skillName = "xiangsicunwei";
 							moves << move1;
 						}
 					}

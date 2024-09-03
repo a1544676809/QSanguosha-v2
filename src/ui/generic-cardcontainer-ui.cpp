@@ -188,9 +188,7 @@ QPixmap PlayerCardContainer::getSmallAvatarIcon(const QString &generalName)
 {
     QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(generalName,
         QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
-    smallAvatarIcon = paintByMask(smallAvatarIcon);
-
-    return smallAvatarIcon;
+    return paintByMask(smallAvatarIcon);
 }
 
 QPixmap PlayerCardContainer::_getAvatarIcon(const QString &heroName)
@@ -203,8 +201,8 @@ void PlayerCardContainer::updateAvatar()
 {
     if (_m_avatarIcon == NULL) {
         _m_avatarIcon = new GraphicsPixmapHoverItem(this, _getAvatarParent());
-        //_m_avatarIcon->setTransformationMode(Qt::SmoothTransformation);
-        //_m_avatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
+        _m_avatarIcon->setTransformationMode(Qt::SmoothTransformation);
+        _m_avatarIcon->setFlag(QGraphicsItem::ItemStacksBehindParent);
     }
     const General *general = NULL;
     if (m_player) {
@@ -222,7 +220,7 @@ void PlayerCardContainer::updateAvatar()
 			avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
-        if (m_player->getGeneral() != NULL) {
+        if (m_player->getGeneral()) {
             QString kingdom = m_player->getKingdom();
             _paintPixmap(_m_kingdomIcon, _m_layout->m_kingdomIconArea,
                 G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom), _getAvatarParent());

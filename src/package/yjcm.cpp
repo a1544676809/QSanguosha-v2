@@ -88,8 +88,7 @@ public:
                 }
 				room->clearAG(caozhi);
                 Config.AIDelay = ai_delay;
-				//move.removeCardIds(dummy->getSubcards());
-				//data = QVariant::fromValue(move);
+				move.reason.m_skillName = objectName();
 				room->moveCardTo(dummy, caozhi, Player::PlaceHand, move.reason, true);
 				delete dummy;
             }

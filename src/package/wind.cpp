@@ -1003,34 +1003,23 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
 
     ServerPlayer *questioned = NULL;
     foreach (ServerPlayer *player, players) {
+        QString choice = "noquestion+question";
         if (player->hasSkill("chanyuan")) {
-            LogMessage log;
-            log.type = "#Chanyuan";
-            log.from = player;
-            log.arg = "chanyuan";
-            room->sendLog(log);
-
-            room->notifySkillInvoked(player, "chanyuan");
-            room->broadcastSkillInvoke("chanyuan");
-            room->setEmotion(player, "no-question");
-            continue;
+            room->sendCompulsoryTriggerLog(player, "chanyuan", true, true);
+            choice = "noquestion";
         }
-
-        QString choice = room->askForChoice(player, "guhuo", "noquestion+question");
-        if (choice == "question")
-            room->setEmotion(player, "question");
-        else
-            room->setEmotion(player, "no-question");
-
+        choice = room->askForChoice(player, "guhuo", choice, yuji->objectName()+":"+user_string);
         LogMessage log;
         log.type = "#GuhuoQuery";
         log.from = player;
         log.arg = choice;
         room->sendLog(log);
-        if (choice == "question") {
+        if (choice == "question"){
+            room->setEmotion(player, "question");
             questioned = player;
             break;
-        }
+		}else
+            room->setEmotion(player, "no-question");
     }
 
     LogMessage log;
@@ -1704,18 +1693,17 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     room->setTag("NosGuhuoType", user_string);
 
     foreach (ServerPlayer *player, players) {
+        QString choice = "noquestion+question";
         if (player->getHp() <= 0) {
             LogMessage log;
             log.type = "#GuhuoCannotQuestion";
             log.from = player;
             log.arg = QString::number(player->getHp());
             room->sendLog(log);
-
-            room->setEmotion(player, "no-question");
-            continue;
+			choice = "noquestion";
         }
 
-        QString choice = room->askForChoice(player, "nosguhuo", "noquestion+question");
+        choice = room->askForChoice(player, "nosguhuo", choice, yuji->objectName()+":"+user_string);
         if (choice == "question") {
             room->setEmotion(player, "question");
             questioned << player;
@@ -1726,7 +1714,6 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
         log.type = "#GuhuoQuery";
         log.from = player;
         log.arg = choice;
-
         room->sendLog(log);
     }
 
