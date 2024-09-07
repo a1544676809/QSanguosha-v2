@@ -964,12 +964,13 @@ public:
         frequency = Compulsory;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+	{
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature != DamageStruct::Normal) {
 			room->setEmotion(player, "armor/"+objectName());
 			room->sendCompulsoryTriggerLog(player, this);
-			return true;
+			return player->damageRevises(data,-damage.damage);
 		}
 		return false;
     }

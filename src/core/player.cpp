@@ -237,6 +237,7 @@ int Player::getAttackRange(bool include_weapon) const
 			if(weapons.isEmpty()) weapons = Sanguosha->findChildren<const Weapon *>();
 			foreach (const Weapon *w, weapons) {
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
+					if(!hasWeapon(w->objectName(),false)) continue;
 					if (origin){
 						origin = false;
 						range = w->getRange();
@@ -247,7 +248,6 @@ int Player::getAttackRange(bool include_weapon) const
 		}
     }
     range += Sanguosha->correctAttackRange(this, include_weapon, false);
-
     return qMax(range, 0);
 }
 
@@ -809,17 +809,14 @@ bool Player::isEquipsNullified(const Card *card) const
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(0))) return false;
-    const EquipCard *card = getEquip(0);
-	if (card){
-		if (card->objectName()==weapon_name||card->isKindOf(weapon_name.toStdString().c_str()))
-			return !isEquipsNullified(card);
-		//const Card *real_weapon = Sanguosha->getEngineCard(card->getEffectiveId());
-		//return real_weapon->objectName()==weapon_name||real_weapon->isKindOf(weapon_name.toStdString().c_str());
+	foreach (const Card *w, getEquips(0)) {
+		if(w->objectName()==weapon_name||w->isKindOf(weapon_name.toStdString().c_str()))
+			return !isEquipsNullified(w);
 	}
 	Card *wc = Sanguosha->cloneCard(weapon_name);
 	if (wc){
 		wc->deleteLater();
-		if (isEquipsNullified(wc))
+		if (!wc->isKindOf("Weapon")||isEquipsNullified(wc))
 			return false;
 	}
 	return viewAsEquip(weapon_name);
@@ -829,33 +826,33 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(1))||getMark("Armor_Nullified")>0)
         return false;
-    const EquipCard *card = getEquip(1);
     if (armor_name.isEmpty()) {
-        if (card&&!isEquipsNullified(card)) return true;
+		foreach (const Card *a, getEquips(1)) {
+			if(!isEquipsNullified(a))
+				return true;
+		}
+		QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
 		foreach (QString skill_name, skills + acquired_skills) {
 			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-			if(vaes&&hasSkill(skill_name)){
-				foreach (QString an, vaes->viewAsEquip(this).split(",")) {
-					Card *ac = Sanguosha->cloneCard(an);
-					if (ac){
-						ac->deleteLater();
-						if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
-							return true;
-					}
-				}
+			if(vaes&&hasSkill(skill_name)) view_as_equips << vaes->viewAsEquip(this).split(",");
+		}
+		foreach (QString an, view_as_equips) {
+			Card *ac = Sanguosha->cloneCard(an);
+			if (ac){
+				ac->deleteLater();
+				if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
+					return true;
 			}
-        }
+		}
     } else {
-        if (card){
-			if (card->objectName() == armor_name || card->isKindOf(armor_name.toStdString().c_str()))
-				return !isEquipsNullified(card);
-			//const Card *real_armor = Sanguosha->getEngineCard(card->getEffectiveId());
-			//return real_armor->objectName() == armor_name || real_armor->isKindOf(armor_name.toStdString().c_str());
+		foreach (const Card *a, getEquips(1)) {
+			if(a->objectName()==armor_name||a->isKindOf(armor_name.toStdString().c_str()))
+				return !isEquipsNullified(a);
 		}
 		Card *ac = Sanguosha->cloneCard(armor_name);
 		if (ac){
 			ac->deleteLater();
-			if (isEquipsNullified(ac))
+			if (!ac->isKindOf("Armor")||isEquipsNullified(ac))
 				return false;
 		}
 		return viewAsEquip(armor_name);
@@ -866,17 +863,14 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(2))) return false;
-    const EquipCard *card = getEquip(2);
-	if (card){
-		if (card->objectName()==horse_name||card->isKindOf(horse_name.toStdString().c_str()))
-			return !isEquipsNullified(card);
-		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
-		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
+	foreach (const Card *h, getEquips(2)) {
+		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(h);
 	}
 	Card *hc = Sanguosha->cloneCard(horse_name);
 	if (hc){
 		hc->deleteLater();
-		if (isEquipsNullified(hc))
+		if (!hc->isKindOf("DefensiveHorse")||isEquipsNullified(hc))
 			return false;
 	}
 	return viewAsEquip(horse_name);
@@ -885,17 +879,14 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(3))) return false;
-    const EquipCard *card = getEquip(3);
-	if (card){
-		if (card->objectName()==horse_name||card->isKindOf(horse_name.toStdString().c_str()))
-			return !isEquipsNullified(card);
-		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
-		//return real_treasure->objectName()==horse_name||real_treasure->isKindOf(horse_name.toStdString().c_str());
+	foreach (const Card *h, getEquips(3)) {
+		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
+			return !isEquipsNullified(h);
 	}
 	Card *hc = Sanguosha->cloneCard(horse_name);
 	if (hc){
 		hc->deleteLater();
-		if (isEquipsNullified(hc))
+		if (!hc->isKindOf("OffensiveHorse")||isEquipsNullified(hc))
 			return false;
 	}
 	return viewAsEquip(horse_name);
@@ -904,17 +895,14 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
     if (!alive||(need_area&&!hasEquipArea(4))) return false;
-    const EquipCard *card = getEquip(4);
-	if (card){
-		if (card->objectName()==treasure_name||card->isKindOf(treasure_name.toStdString().c_str()))
-			return !isEquipsNullified(card);
-		//const Card *real_treasure = Sanguosha->getEngineCard(card->getEffectiveId());
-		//return real_treasure->objectName()==treasure_name||real_treasure->isKindOf(treasure_name.toStdString().c_str());
+	foreach (const Card *t, getEquips(4)) {
+		if(t->objectName()==treasure_name||t->isKindOf(treasure_name.toStdString().c_str()))
+			return !isEquipsNullified(t);
 	}
 	Card *tc = Sanguosha->cloneCard(treasure_name);
 	if (tc){
 		tc->deleteLater();
-		if (isEquipsNullified(tc))
+		if (!tc->isKindOf("OffensiveHorse")||isEquipsNullified(tc))
 			return false;
 	}
 	return viewAsEquip(treasure_name);

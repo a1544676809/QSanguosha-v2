@@ -2912,8 +2912,9 @@ public:
     {
         if (to_select->isEquipped()) return false;
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        QList<int> ids = Self->getPile("xufa");
 		if(pattern=="@@xufa"){
-			if (selected.length()>0) return false;
+			if (selected.length()>0||ids.contains(to_select->getEffectiveId())) return false;
 			pattern = Self->property("xufaUse").toString();
 			Card*c = Sanguosha->cloneCard(pattern);
 			c->setSkillName(objectName());
@@ -2921,7 +2922,6 @@ public:
 			c->deleteLater();
 			return c->isAvailable(Self);
 		}
-        QList<int> ids = Self->getPile("xufa");
 		if(Self->getMark("xufa1-PlayClear")>0){
 			if (!ids.contains(to_select->getEffectiveId())) return false;
 		}
@@ -2929,10 +2929,9 @@ public:
 			if (ids.contains(to_select->getEffectiveId())) return false;
 		}
 		if(selected.length()>0){
-			if(ids.contains(selected[1]->getEffectiveId()))
+			if(ids.contains(selected[0]->getEffectiveId()))
 				return ids.contains(to_select->getEffectiveId());
-			else
-				return !ids.contains(to_select->getEffectiveId());
+			return !ids.contains(to_select->getEffectiveId());
 		}
         return true;
     }
@@ -2954,7 +2953,7 @@ public:
 			return c;
 		}
         QList<int> ids = Self->getPile("xufa");
-		if(ids.contains(cards[1]->getEffectiveId())){
+		if(ids.contains(cards[0]->getEffectiveId())){
 			if (cards.length()<ids.length()/2) return NULL;
 		}else{
 			if (cards.length()<Self->getHandcardNum()/2) return NULL;
@@ -22122,6 +22121,10 @@ public:
         return false;
     }
 };
+
+
+
+
 
 
 

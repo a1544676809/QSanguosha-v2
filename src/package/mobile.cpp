@@ -14059,9 +14059,9 @@ mobileXhPackage::mobileXhPackage()
     nsw_simafu->addSkill(new Panxiang);
     nsw_simafu->addSkill(new NewChenjie);
 
-    General *gwangjing = new General(this, "gwangjing", "wei", 4);
-    gwangjing->addSkill(new Zhujin);
-    gwangjing->addSkill(new Jiejian);
+    General *mobile_wangjing = new General(this, "mobile_wangjing", "wei", 4);
+    mobile_wangjing->addSkill(new Zhujin);
+    mobile_wangjing->addSkill(new Jiejian);
     addMetaObject<JiejianCard>();
 
     General *mobile_wenqin = new General(this, "mobile_wenqin", "wei", 4);

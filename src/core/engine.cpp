@@ -1112,7 +1112,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20240822";
+    return "20240907";
 }
 #endif
 

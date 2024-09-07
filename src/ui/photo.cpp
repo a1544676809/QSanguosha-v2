@@ -41,7 +41,7 @@ Photo::Photo() : PlayerCardContainer()
 
     _m_duanchangMask = new QGraphicsRectItem(_m_groupMain);
     _m_duanchangMask->setRect(boundingRect());
-    _m_duanchangMask->setZValue(32767.0);
+    _m_duanchangMask->setZValue(320);
     _m_duanchangMask->setOpacity(0.4);
     _m_duanchangMask->hide();
     QBrush duanchang_brush(G_PHOTO_LAYOUT.m_duanchangMaskColor);

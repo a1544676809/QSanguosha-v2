@@ -4414,7 +4414,6 @@ public:
     {
         filter_pattern = "EquipCard";
     }
-
     const Card *viewAs(const Card *originalCard) const
     {
         OLZhijianCard *olzhijian_card = new OLZhijianCard();
@@ -4447,7 +4446,8 @@ public:
 				}
 				i++;
 			}
-            if (move.from->isAlive()&&ids.length()>1&&player->askForSkillInvoke(this,(ServerPlayer *)move.from)) {
+			player->setMark("olguzhengNum",ids.length());
+            if (move.from->isAlive()&&ids.length()>1&&player->askForSkillInvoke(this,(ServerPlayer*)move.from)) {
 				player->peiyin(this);
 				player->addMark("olguzheng-"+QString::number(move.from->getPhase())+"Clear");
 				room->fillAG(ids,player);
@@ -4743,9 +4743,9 @@ OLJXTPPackage::OLJXTPPackage()
     ol_dianwei->addSkill(new OLQiangxi);
     ol_dianwei->addSkill(new OLNinge);
 
-    General *ol_erzhang = new General(this, "ol_erzhang", "wu", 3);
-    ol_erzhang->addSkill(new OLZhijian);
-    ol_erzhang->addSkill(new OLGuzheng);
+    General *oljie_erzhang = new General(this, "oljie_erzhang", "wu", 3);
+    oljie_erzhang->addSkill(new OLZhijian);
+    oljie_erzhang->addSkill(new OLGuzheng);
     addMetaObject<OLZhijianCard>();
 
     General *oljie_caifuren = new General(this, "oljie_caifuren", "qun", 3,false);

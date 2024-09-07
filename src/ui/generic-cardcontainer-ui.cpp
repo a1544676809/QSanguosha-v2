@@ -52,24 +52,23 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
     int numCards = cards.size();
     if (numCards<1) return;
     if (!keepOrder) qSort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
-    double cardWidth = G_COMMON_LAYOUT.m_cardNormalWidth;
-    double step = qMin(cardWidth, (fillRegion.width() - cardWidth) / (numCards - 1));
+    double w = G_COMMON_LAYOUT.m_cardNormalWidth;
+    double step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
-        double newX = 0;
         if (align == Qt::AlignHCenter)
-            newX = fillRegion.center().x() + step * (i - (numCards - 1) / 2.0);
+            w = fillRegion.center().x() + step * (i - (numCards - 1) / 2.0);
         else if (align == Qt::AlignLeft)
-            newX = fillRegion.left() + step * i + cards[i]->boundingRect().width() / 2.0;
+            w = fillRegion.left() + step * i + cards[i]->boundingRect().width() / 2.0;
         else if (align == Qt::AlignRight)
-            newX = fillRegion.right() + step * (i - numCards) + cards[i]->boundingRect().width() / 2.0;
+            w = fillRegion.right() + step * (i - numCards) + cards[i]->boundingRect().width() / 2.0;
         else
             continue;
-        QPointF newPos = QPointF(newX, fillRegion.center().y());
+        QPointF newPos = QPointF(w, fillRegion.center().y());
         if (useHomePos) cards[i]->setHomePos(newPos);
         else cards[i]->setPos(newPos);
-		newX = _m_highestZ++;
-        cards[i]->setZValue(newX);
+		_m_highestZ++;
+        cards[i]->setZValue(11+_m_highestZ*0.01);
     }
 }
 
@@ -92,7 +91,6 @@ void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, boo
 {
     QParallelAnimationGroup *animation = new QParallelAnimationGroup;
     foreach (CardItem *card_item, cards) {
-        //card_item->setZValue(33);
 		if (destroyCards)
             connect(card_item, SIGNAL(movement_animation_finished()), this, SLOT(_destroyCard()));
         animation->addAnimation(card_item->getGoBackAnimation(true));

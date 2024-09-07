@@ -113,11 +113,11 @@ void Dashboard::_createMiddle()
     QBrush trusting_brush(G_DASHBOARD_LAYOUT.m_trustEffectColor);
     trusting_item->setBrush(trusting_brush);
     trusting_item->setOpacity(0.36);
-    trusting_item->setZValue(2);
+    trusting_item->setZValue(20);
 
     trusting_text->setFont(Config.BigFont);
     trusting_text->setBrush(Qt::white);
-    trusting_text->setZValue(3);
+    trusting_text->setZValue(21);
 
     trusting_item->hide();
     trusting_text->hide();
@@ -334,7 +334,6 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
     card_item->setFlag(ItemIsFocusable);
     if (Config.EnableSuperDrag)
         card_item->setFlag(ItemIsMovable);
-    card_item->setZValue(3);
 
     if (!footnote.isEmpty()) {
         card_item->setFootnote(footnote);
@@ -764,21 +763,18 @@ void Dashboard::adjustCards(bool playAnimation)
 
 void Dashboard::_adjustCards()
 {
-    int maxCards = Config.MaxCards;
-
     int n = m_handCards.length();
-    if (n == 0) return;
-
+    if (n<1) return;
+    int maxCards = Config.MaxCards;
     if (maxCards >= n)
         maxCards = n;
     else if (maxCards <= (n - 1) / 2 + 1)
         maxCards = (n - 1) / 2 + 1;
     QList<CardItem *> row;
     QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
-    int leftWidth = layout->m_leftWidth;
     int cardHeight = G_COMMON_LAYOUT.m_cardNormalHeight;
-    int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - this->getButtonWidgetWidth();
-    QRect rowRect = QRect(leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
+    int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - getButtonWidgetWidth();
+    QRect rowRect = QRect(layout->m_leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
     for (int i = 0; i < maxCards; i++)
         row.push_back(m_handCards[i]);
 
@@ -794,11 +790,10 @@ void Dashboard::_adjustCards()
     _disperseCards(row, rowRect, Qt::AlignLeft, true, true);
 
     for (int i = 0; i < n; i++) {
-        CardItem *card = m_handCards[i];
-        if (card->isSelected()) {
-            QPointF newPos = card->homePos();
+        if (m_handCards[i]->isSelected()) {
+            QPointF newPos = m_handCards[i]->homePos();
             newPos.setY(newPos.y() + S_PENDING_OFFSET_Y);
-            card->setHomePos(newPos);
+            m_handCards[i]->setHomePos(newPos);
         }
     }
 }
@@ -811,7 +806,6 @@ int Dashboard::getMiddleWidth()
 QList<CardItem *> Dashboard::cloneCardItems(QList<int> card_ids)
 {
     QList<CardItem *> result;
-
     foreach (int card_id, card_ids) {
         CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
         CardItem *new_card = _createCard(card_id);
@@ -863,8 +857,7 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
             foreach (const QList<int> &expanded, _m_pile_expanded) {
                 if (expanded.contains(card_id)) {
                     QString key = _m_pile_expanded.key(expanded);
-                    if (key.isEmpty())
-                        continue;
+                    if (key.isEmpty()) continue;
 
                     _m_pile_expanded[key].removeOne(card_id);
 

@@ -437,10 +437,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 void Room::judge(JudgeStruct &judge_struct)
 {
     //Q_ASSERT(judge_struct.who != NULL);
-	
     QVariant data = QVariant::fromValue(&judge_struct);
     thread->trigger(StartJudge, this, judge_struct.who, data);
-	
     foreach (ServerPlayer *player, getAllPlayers()) {
         if (thread->trigger(AskForRetrial, this, player, data))
             break;
@@ -825,7 +823,6 @@ bool Room::doBroadcastRequest(QList<ServerPlayer *> &players, QSanProtocol::Comm
 {
     foreach(ServerPlayer *player, players)
         doRequest(player, command, player->m_commandArgs, timeOut, false);
-
     QTime timer;
     timer.start();
     time_t remainTime = timeOut;
@@ -4095,8 +4092,7 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude, const 
     int n = player->getMark("@waked");
     if (magnitude < 0) {
         if (Config.Enable2ndGeneral && player->getGeneral() && player->getGeneral2()
-            && Config.MaxHpScheme > 0 && Config.PreventAwakenBelow3
-            && player->getMaxHp() <= 3) {
+            && Config.MaxHpScheme > 0 && Config.PreventAwakenBelow3 && player->getMaxHp() <= 3) {
             setPlayerMark(player, "AwakenLostMaxHp", 1);
         } else
             loseMaxHp(player, -magnitude, reason);
@@ -4990,7 +4986,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QStrin
 void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n, bool forceMoveVisible)
 {
     //Q_ASSERT(card_ids.length()>0);
-	
     int length = m_drawPile->length();
     if (n <= 0) n = qrand()%length + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
@@ -6566,7 +6561,7 @@ void Room::makeDamage(const QString &source, const QString &target, QSanProtocol
     }
 
     if (targetPlayer == NULL) return;
-    this->damage(DamageStruct("cheat", sourcePlayer, targetPlayer, point, nature_map[nature]));
+    damage(DamageStruct("cheat", sourcePlayer, targetPlayer, point, nature_map[nature]));
 }
 
 void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nature, int point)
@@ -6616,14 +6611,9 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
 
 void Room::makeKilling(const QString &killerName, const QString &victimName)
 {
-    ServerPlayer *killer, *victim;
-
-    killer = findChild<ServerPlayer *>(killerName);
-    victim = findChild<ServerPlayer *>(victimName);
-
+    ServerPlayer *killer = findChild<ServerPlayer *>(killerName), *victim = findChild<ServerPlayer *>(victimName);
     if (victim == NULL) return;
     if (killer == NULL) return killPlayer(victim);
-
     DamageStruct damage("cheat", killer, victim);
     killPlayer(victim, &damage);
 }
@@ -6649,9 +6639,7 @@ void Room::fillAG(const QList<int> &card_ids, ServerPlayer *who, const QList<int
 {
     JsonArray arg;
     arg << JsonUtils::toJsonArray(card_ids) << JsonUtils::toJsonArray(disabled_ids);
-
     m_fillAGarg = arg;
-
     if (who) doNotify(who, S_COMMAND_FILL_AMAZING_GRACE, arg);
     else doBroadcastNotify(S_COMMAND_FILL_AMAZING_GRACE, arg);
 }
@@ -6736,11 +6724,10 @@ void Room::provide(const Card *card, QList<ServerPlayer *> tos)
 QList<ServerPlayer *> Room::getLieges(const QString &kingdom, ServerPlayer *lord) const
 {
     QList<ServerPlayer *> lieges;
-    foreach (ServerPlayer *player, getAllPlayers()) {
-        if (player != lord && player->getKingdom() == kingdom)
-            lieges << player;
+    foreach (ServerPlayer *p, getAllPlayers()) {
+        if (p != lord && p->getKingdom() == kingdom)
+            lieges << p;
     }
-
     return lieges;
 }
 
@@ -7126,10 +7113,8 @@ QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card,
 {
     QList<ServerPlayer *> targets;
     if (from->isCardLimited(card, Card::MethodUse, isHandcard)) return targets;
-
     //if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
     //这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
-
     foreach (ServerPlayer *p, getAllPlayers()) {
         if (except_players.contains(p)) continue;
 		int x = 0;
@@ -7145,9 +7130,7 @@ bool Room::canMoveField(const QString &flags, QList<ServerPlayer *> froms, QList
 {
     QString newflags = flags;
     if (flags.isEmpty()) newflags = "ej";
-
     if (froms.isEmpty()) froms = getAlivePlayers();
-
     foreach (ServerPlayer *p, froms) {
 		QList<ServerPlayer *> new_tos = tos;
 		if (new_tos.isEmpty()) new_tos = getOtherPlayers(p);
@@ -7248,11 +7231,11 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
     Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
     if (!player->hasSkill(skill_name, true)) return;
 	JsonArray args1, args2;
-	args1 << QSanProtocol::S_GAME_EVENT_DETACH_SKILL << player->objectName() << skill_name;
+	args1 << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL << player->objectName() << skill_name;
 	args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
 	if (num>0) args1 << num;
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
-	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
+	//doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
     //更新技能图标上的技能描述
     doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }
@@ -7411,15 +7394,14 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
 
 QString Room::ZhizheCardViewAsEquip(const Card *card)
 {
-    if (card->isVirtualCard() && card->subcardsLength() != 1) return QString();
-    int id = card->getEffectiveId();
-    const Card *zhizhe = Sanguosha->getEngineCard(id);
-    if (!zhizhe->objectName().startsWith("_zhizhe_")) return QString();
-    QString info = getTag("ZhizheFilter_" + QString::number(id)).toString();
-    if (info.isEmpty()) return QString();
-    QStringList infos = info.split("+");
-    if (infos.length() != 3) return QString();
-    return infos.first();
+	if(!card->isVirtualCard()||card->subcardsLength()==1){
+		int id = card->getEffectiveId();
+		if(Sanguosha->getEngineCard(id)->objectName().contains("_zhizhe_")){
+			QStringList infos = getTag("ZhizheFilter_"+QString::number(id)).toString().split("+");
+			if (infos.length()==3) return infos.first();
+		}
+	}
+	return QString();
 }
 
 QString Room::generatePlayerName()
@@ -7463,8 +7445,7 @@ QString Room::askForRole(ServerPlayer *player, const QStringList &roles, const Q
 void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 {
     qint64 delay = player->endNetworkDelayTest();
-    QString reportStr = tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>")
-        .arg(player->screenName()).arg(QString::number(delay));
+    QString reportStr = tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(QString::number(delay));
     speakCommand(player, QVariant(reportStr.toUtf8().toBase64()));
     return ;
 }
@@ -7481,15 +7462,14 @@ void Room::sortByActionOrder(QList<ServerPlayer *> &players)
 		}
 		players = newplayers;
 	}
-        //qSort(players.begin(), players.end(), ServerPlayer::CompareByActionOrder);
+	//qSort(players.begin(), players.end(), ServerPlayer::CompareByActionOrder);
 }
 
 int Room::getBossModeExpMult(int level) const
 {
     lua_getglobal(lua, "bossModeExpMult");
     lua_pushinteger(lua, level);
-    int ret = lua_pcall(lua, 1, 1, 0);
-    int res = 0;
+    int res = 0, ret = lua_pcall(lua, 1, 1, 0);
     if (ret == 0) {
         res = lua_tointeger(lua, -1);
         lua_pop(lua, 1);

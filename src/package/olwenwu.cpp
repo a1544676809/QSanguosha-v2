@@ -42,6 +42,7 @@ void JinYingshiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     int maxhp = card_use.from->getMaxHp();
     if (maxhp <= 0) return;
+	card_use.from->peiyin(getSkillName());
     QList<int> list = room->getNCards(maxhp, false);
     room->returnToTopDrawPile(list);
     room->fillAG(list, card_use.from);

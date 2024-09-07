@@ -79,7 +79,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     // create dashboard
     dashboard = new Dashboard(createDashboardButtons());
     dashboard->setObjectName("dashboard");
-    dashboard->setZValue(20);
+    dashboard->setZValue(5);
     addItem(dashboard);
 
     dashboard->setPlayer(Self);
@@ -600,6 +600,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
     }
     case S_GAME_EVENT_PREPARE_SKILL:
     case S_GAME_EVENT_UPDATE_SKILL: {
+	    if(arg.size()>3){
+			QString skill_name = arg[2].toString();
+	    	Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
+		}
         foreach(Photo *photo, photos)
             photo->updateAvatarTooltip();
         dashboard->updateAvatarTooltip();
@@ -996,9 +1000,8 @@ void RoomScene::_dispersePhotos(QList<Photo *> &photos, QRectF fillRegion,
     }
 
     for (int i = 0; i < numPhotos; i++) {
-        Photo *photo = photos[i];
         QPointF newPos = QPointF(startX + stepX * i, startY + stepY * i);
-        photo->setPos(newPos);
+        photos[i]->setPos(newPos);
     }
 }
 
@@ -3867,8 +3870,7 @@ void RoomScene::chooseSkillButton()
 {
     QList<QSanSkillButton *> enabled_buttons;
     foreach (QSanSkillButton *btn, m_skillButtons) {
-        if(!btn) continue;
-        if (btn->isEnabled())
+        if (btn&&btn->isEnabled())
             enabled_buttons << btn;
     }
 
@@ -3916,6 +3918,11 @@ void RoomScene::detachSkill(const QString &skill_name)
 
 void RoomScene::updateSkill(const QString &skill_name)
 {
+    foreach(QSanSkillButton *button, m_skillButtons){
+		if(button->objectName()==skill_name){
+			button->setToolTip(Sanguosha->getSkill(skill_name)->getDescription(Self));
+		}
+	}/*
     bool effectMark = false;
     QString effectMarkName = "ViewAsSkill_" + skill_name + "Effect"; // Be care!! Before using RoomScene::detachSkill to remove the skill button, we should guarentee this mark doesn't exist
     if (Self && Self->getMark(effectMarkName) > 0) {
@@ -3926,7 +3933,7 @@ void RoomScene::updateSkill(const QString &skill_name)
     attachSkill(skill_name);
 
     if (effectMark)
-        Self->setMark(effectMarkName, 1);
+        Self->setMark(effectMarkName, 1);*/
 }
 
 void RoomScene::viewDistance()
@@ -4298,8 +4305,7 @@ QGraphicsObject *RoomScene::getAnimationObject(const QString &name) const
 {
     if (name == Self->objectName())
         return dashboard;
-    else
-        return name2photo.value(name);
+    return name2photo.value(name);
 }
 
 void RoomScene::doMovingAnimation(const QString &name, const QStringList &args)
