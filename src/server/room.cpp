@@ -492,13 +492,10 @@ void Room::gameOver(const QString &winner)
     QStringList all_roles;
     foreach (ServerPlayer *player, m_players) {
         all_roles << player->getRole();
-        if (player->getHandcardNum() > 0) {
-            QStringList handcards;
-            foreach(int id, player->handCards())
-                handcards << Sanguosha->getEngineCard(id)->getLogName();
-            QString handcard = handcards.join(", ").toUtf8().toBase64();
-            setPlayerProperty(player, "last_handcards", handcard);
-        }
+		QStringList handcards;
+		foreach(const Card*h, player->getHandcards())
+			handcards << h->getLogName();
+		setPlayerProperty(player, "last_handcards", handcards.join(", ").toUtf8().toBase64());
     }
 
     game_state = -1;
@@ -1861,8 +1858,9 @@ void Room::_setAreaMark(ServerPlayer *player, int i, bool flag)
 void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, const QVariant &value)
 {
     int old = 0;
-    if (QString(property_name) == "maxhp")
-        old = player->getMaxHp();
+	QString propertyName = QString(property_name);
+    if (propertyName == "maxhp") old = player->getMaxHp();
+	bool has = player->property(property_name).toString()!=value.toString();
 
 #ifdef QT_DEBUG
     if(currentThread()!=player->thread()){
@@ -1876,74 +1874,85 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
 #endif // QT_DEBUG
 	broadcastProperty(player, property_name);
 
-    if (strcmp(property_name, "hp") == 0) {
+	if(!has) return;
+    if (propertyName == "hp") {
         QVariant data = getTag("HpChangedData");
         thread->trigger(HpChanged, this, player, data);
-    }else if (strcmp(property_name, "maxhp") == 0 && player->getMaxHp() != old) {
+    }else if (propertyName == "maxhp" && player->getMaxHp() != old) {
 		MaxHpStruct maxhp(player, player->getMaxHp() - old);
 		QVariant data = QVariant::fromValue(maxhp);
 		thread->trigger(MaxHpChanged, this, player, data);
-    }else if (strcmp(property_name, "chained") == 0) {
+    }else if (propertyName == "chained") {
         thread->trigger(ChainStateChanged, this, player);
-    }else if (strcmp(property_name, "kingdom") == 0) {
+    }else if (propertyName == "kingdom") {
         QVariant data = value;
         thread->trigger(KingdomChanged, this, player, data);
-    }else if (strcmp(property_name, "weapon_area") == 0) {
-        QList<int> list;
+    }else if (propertyName == "weapon_area") {
+        QVariantList list;
         list << 0;
-        QVariant data = QVariant::fromValue(list);
-        if (player->hasEquipArea(0)) {
-            _setAreaMark(player, 0, true);
+        QVariant data = list;
+        if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-            _setAreaMark(player, 0, false);
+			if (player->getEquip(0)){
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				throwCard(player->getEquip(0), reason, NULL);
+			}
             thread->trigger(ThrowEquipArea, this, player, data);
         }
-    }else if (strcmp(property_name, "armor_area") == 0) {
-        QList<int> list;
+    }else if (propertyName == "armor_area") {
+        QVariantList list;
         list << 1;
-        QVariant data = QVariant::fromValue(list);
-        if (player->hasEquipArea(1)) {
-            _setAreaMark(player, 1, true);
+        QVariant data = list;
+        if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-            _setAreaMark(player, 1, false);
+			if (player->getEquip(1)){
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				throwCard(player->getEquip(1), reason, NULL);
+			}
             thread->trigger(ThrowEquipArea, this, player, data);
         }
-    }else if (strcmp(property_name, "defensive_horse_area") == 0) {
-        QList<int> list;
+    }else if (propertyName == "defensive_horse_area") {
+        QVariantList list;
         list << 2;
-        QVariant data = QVariant::fromValue(list);
-        if (player->hasEquipArea(2)) {
-            _setAreaMark(player, 2, true);
+        QVariant data = list;
+        if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-            _setAreaMark(player, 2, false);
+			if (player->getEquip(1)){
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				throwCard(player->getEquip(1), reason, NULL);
+			}
             thread->trigger(ThrowEquipArea, this, player, data);
         }
-    }else if (strcmp(property_name, "offensive_horse_area") == 0) {
-        QList<int> list;
+    }else if (propertyName == "offensive_horse_area") {
+        QVariantList list;
         list << 3;
-        QVariant data = QVariant::fromValue(list);
-        if (player->hasEquipArea(3)) {
-            _setAreaMark(player, 3, true);
+        QVariant data = list;
+        if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-            _setAreaMark(player, 3, false);
+			if (player->getEquip(3)){
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				throwCard(player->getEquip(3), reason, NULL);
+			}
             thread->trigger(ThrowEquipArea, this, player, data);
         }
-    }else if (strcmp(property_name, "treasure_area") == 0) {
-        QList<int> list;
+    }else if (propertyName == "treasure_area") {
+        QVariantList list;
         list << 4;
-        QVariant data = QVariant::fromValue(list);
-        if (player->hasEquipArea(4)) {
-            _setAreaMark(player, 4, true);
+        QVariant data = list;
+        if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-            _setAreaMark(player, 4, false);
+			if (player->getEquip(4)){
+				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
+				throwCard(player->getEquip(4), reason, NULL);
+			}
             thread->trigger(ThrowEquipArea, this, player, data);
         }
-    }else if (strcmp(property_name, "hasjudgearea") == 0) {
+    }else if (propertyName == "hasjudgearea") {
         if (player->hasJudgeArea()) {
             thread->trigger(ObtainJudgeArea, this, player);
         } else {
@@ -6011,9 +6020,9 @@ ServerPlayer *Room::getCardOwner(int card_id) const
 
 Player::Place Room::getCardPlace(int card_id) const
 {
-    if (card_id<0) return Player::PlaceUnknown;
-	if(!place_map.contains(card_id)) return Player::PlaceTable;
-    return place_map.value(card_id);
+    if(card_id<0) return Player::PlaceUnknown;
+	if(place_map.contains(card_id)) return place_map.value(card_id);
+    return Player::PlaceTable;
 }
 
 ServerPlayer *Room::getLord() const
@@ -6585,13 +6594,13 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
     } else if (nature == S_CHEAT_DrawCards) {
         drawCards(targetPlayer, point, "cheat");
     } else if (nature == S_CHEAT_ThrowAllEquips) {
-        targetPlayer->throwAllEquips();
+        targetPlayer->throwAllEquips("cheat");
     } else if (nature == S_CHEAT_ThrowAllHandCards) {
-        targetPlayer->throwAllHandCards();
+        targetPlayer->throwAllHandCards("cheat");
     } else if (nature == S_CHEAT_ThrowAllHandCardsAndEquips) {
-        targetPlayer->throwAllHandCardsAndEquips();
+        targetPlayer->throwAllHandCardsAndEquips("cheat");
     } else if (nature == S_CHEAT_ThrowAllCards) {
-        targetPlayer->throwAllCards();
+        targetPlayer->throwAllCards("cheat");
     } else if (nature == S_CHEAT_ThrowCards) {
         askForDiscard(targetPlayer, "cheat", point, point, false, true);
     } else if (nature == S_CHEAT_ThrowCardsWithoutEquips) {
@@ -6605,7 +6614,7 @@ void Room::stateChange(const QString &target, QSanProtocol::StateEditorCheat nat
         ana->setSkillName("cheat");
         ana->deleteLater();
         if (!targetPlayer->isCardLimited(ana, Card::MethodUse)&&!targetPlayer->isProhibited(targetPlayer, ana))
-			useCard(CardUseStruct(ana, targetPlayer, targetPlayer));
+			useCard(CardUseStruct(ana, targetPlayer));
     }
 }
 
@@ -7230,9 +7239,9 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 {
     Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
     if (!player->hasSkill(skill_name, true)) return;
-	JsonArray args1, args2;
+	JsonArray args1;//, args2;
 	args1 << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL << player->objectName() << skill_name;
-	args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
+	//args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
 	if (num>0) args1 << num;
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
 	//doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
@@ -7242,8 +7251,9 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)
 {
-    QString new_translation = Sanguosha->translate(":" + skill_name + QString::number(num));
-	if(num==0) new_translation = Sanguosha->initialTranslate(":" + skill_name);
+    QString new_translation = ":"+skill_name;
+	if(num==0) new_translation = Sanguosha->translate(new_translation, true);
+	else new_translation = Sanguosha->translate(new_translation+QString::number(num));
     changeTranslation(player, skill_name, new_translation, num);
 }
 
@@ -7341,6 +7351,48 @@ void Room::ignoreCards(ServerPlayer *player, const Card *card)
 		ids = card->getSubcards();
     else ids << card->getId();
     return ignoreCards(player, ids);
+}
+
+void Room::breakCard(QList<int> ids,ServerPlayer *player)
+{
+	if (ids.isEmpty()) return;
+	LogMessage log;
+	log.type = player?"$BreakCard":"$BreakCard2";
+	log.from = player;
+	log.card_str = ListI2S(ids).join("+");
+	sendLog(log);
+	QVariantList bds = getTag("BreakCard").toList();
+    foreach (QVariant qv, bds){
+		if(getCardPlace(qv.toInt())!=Player::PlaceTable)
+			bds.removeAll(qv);
+	}
+    foreach (int id, ids){
+		if(!bds.contains(QVariant(id)))
+			bds << id;
+	}
+	setTag("BreakCard",bds);
+    CardsMoveStruct move;
+    move.card_ids = ids;
+    move.to_place = Player::PlaceTable;
+    CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, player?player->objectName():"", "BreakCard", QString());
+    move.reason = reason;
+    moveCardsAtomic(move, true, false);
+}
+
+void Room::breakCard(int id,ServerPlayer *player)
+{
+    QList<int> ids;
+    ids << id;
+    return breakCard(ids,player);
+}
+
+void Room::breakCard(const Card *card,ServerPlayer *player)
+{
+    QList<int> ids;
+    if (card->isVirtualCard())
+		ids = card->getSubcards();
+    else ids << card->getId();
+    return breakCard(ids,player);
 }
 
 void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool is_visible)

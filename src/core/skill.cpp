@@ -92,8 +92,8 @@ QString Skill::getDescription(const Player *target) const
 				des_src.replace(key, description_swap[key].last());
 		}
 	}else
-        des_src = Sanguosha->initialTranslate(":" + objectName());/*
-
+        des_src = Sanguosha->translate(":" + objectName(), true);/*
+	
     if (Self) {
         name = objectName();
 
@@ -174,11 +174,10 @@ QString Skill::getDescription(const Player *target) const
         if (!des_src.startsWith(limitmark)) des_src = limitmark + des_src;
     }
     if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
-        QMap<QString, QColor> skilltype_color_map = Sanguosha->getSkillTypeColorMap();
-        foreach (QString skill_type, skilltype_color_map.keys()) {
+        QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
+        foreach (QString skill_type, colorMap.keys()) {
             QString type_name = Sanguosha->translate(skill_type);
-            name = skilltype_color_map[skill_type].name();
-            des_src.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(name).arg(type_name));
+            des_src.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(type_name));
         }
     }
     if (Config.value("AutoSuitReplacement", true).toBool()) {

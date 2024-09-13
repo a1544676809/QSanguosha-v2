@@ -3003,11 +3003,6 @@ public:
 		}
         return NULL;
     }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("dev_tumou", false, true);
-    }
 };
 
 class DevTumou : public TriggerSkill
@@ -3022,6 +3017,11 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
+    }
+
+    QDialog *getDialog() const
+    {
+        return GuhuoDialog::getInstance("dev_tumou", false, true);
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

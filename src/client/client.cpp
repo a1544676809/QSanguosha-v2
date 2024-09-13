@@ -2178,7 +2178,11 @@ void Client::setSkillDescriptionSwap(const QVariant &reveal)
     JsonArray args = reveal.value<JsonArray>();
     if (args.length()<4) return;
 	Skill *sk = Sanguosha->getRealSkill(args[0].toString());
-	if(sk) sk->setDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
+	if(sk){
+        //QString key = QString::fromUtf8(QByteArray::fromBase64(args[2].toString().toLatin1()));
+        //QString value = QString::fromUtf8(QByteArray::fromBase64(args[3].toString().toLatin1()));
+		sk->setDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
+	}
 }
 
 

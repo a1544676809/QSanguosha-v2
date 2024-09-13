@@ -412,10 +412,10 @@ void HuairouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     LogMessage log;
     log.type = "#UseCard_Recast";
     log.from = source;
-    log.card_str = QString::number(this->getSubcards().first());
+    log.card_str = QString::number(getSubcards().first());
     room->sendLog(log);
-    room->moveCardTo(this, source, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, source->objectName(), objectName(), ""));
-    source->drawCards(1, objectName());
+    room->moveCardTo(this, source, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, source->objectName(), getSkillName(), ""));
+    source->drawCards(1, "recast");
 }
 
 class Huairou : public OneCardViewAsSkill

@@ -219,4 +219,28 @@ public:
     Q_INVOKABLE Zhaogujing(Card::Suit suit, int number);
 };
 
+class DagongcheJinji : public Weapon
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE DagongcheJinji(Card::Suit suit, int number);
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
+};
+
+class DagongcheShouyu : public Weapon
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE DagongcheShouyu(Card::Suit suit, int number);
+    void onInstall(ServerPlayer *player) const;
+    void onUninstall(ServerPlayer *player) const;
+};
+
+
+
+
+
+
+
 #endif

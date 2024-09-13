@@ -70,22 +70,16 @@ public:
                     scenario->remarry(room->getLord(), widow);
             } else if (player->getRoleEnum() == Player::Loyalist) {
                 room->setPlayerProperty(player, "role", "renegade");
-
-                QList<ServerPlayer *> players = room->getAllPlayers();
                 QList<ServerPlayer *> widows;
-                foreach (ServerPlayer *player, players) {
+                foreach (ServerPlayer *player, room->getAllPlayers()) {
                     if (scenario->isWidow(player))
                         widows << player;
                 }
-
-                if (!widows.isEmpty()) {
-                    ServerPlayer *new_wife = room->askForPlayerChosen(room->getLord(), widows, "remarry");
-                    if (new_wife) {
-                        scenario->remarry(room->getLord(), new_wife);
-                    }
-                }
+				ServerPlayer *new_wife = room->askForPlayerChosen(room->getLord(), widows, "remarry");
+				if (new_wife) {
+					scenario->remarry(room->getLord(), new_wife);
+				}
             }
-
             QList<ServerPlayer *> players = room->getAlivePlayers();
             if (players.length() == 1) {
                 ServerPlayer *survivor = players.first();
@@ -94,7 +88,6 @@ public:
                     room->gameOver(QString("%1+%2").arg(survivor->objectName()).arg(spouse->objectName()));
                 else
                     room->gameOver(survivor->objectName());
-
                 return true;
             } else if (players.length() == 2) {
                 ServerPlayer *first = players.at(0);
@@ -104,10 +97,8 @@ public:
                     return true;
                 }
             }
-
             return true;
         }
-
         case BuryVictim: {
             DeathStruct death = data.value<DeathStruct>();
             player->bury();
@@ -116,19 +107,16 @@ public:
                 ServerPlayer *killer = death.damage->from;
                 if (killer == player)
                     return false;
-
                 if (scenario->getSpouse(killer) == player)
-                    killer->throwAllHandCardsAndEquips();
+                    killer->throwAllHandCardsAndEquips("kill");
                 else
                     killer->drawCards(3, "kill");
             }
-
             break;
         }
         default:
             break;
         }
-
         return false;
     }
 };
@@ -136,8 +124,7 @@ public:
 CoupleScenario::CoupleScenario()
     : Scenario("couple")
 {
-    lua_State *lua = Sanguosha->getLuaState();
-    lord = GetConfigFromLuaState(lua, "couple_lord").toString();
+    lord = GetConfigFromLuaState(Sanguosha->getLuaState(), "couple_lord").toString();
     loadCoupleMap();
 
     rule = new CoupleScenarioRule(this);
@@ -162,19 +149,14 @@ void CoupleScenario::marryAll(Room *room) const
 {
     foreach (QString husband_name, husband_map.keys()) {
         ServerPlayer *husband = room->findPlayer(husband_name, true);
-        if (husband == NULL)
-            continue;
-
-        QStringList wife_names = husband_map.value(husband_name, QStringList());
-        if (!wife_names.isEmpty()) {
-            foreach (QString wife_name, wife_names) {
-                ServerPlayer *wife = room->findPlayer(wife_name, true);
-                if (wife != NULL) {
-                    marry(husband, wife);
-                    break;
-                }
-            }
-        }
+        if (husband == NULL) continue;
+		foreach (QString wife_name, husband_map.value(husband_name, QStringList())) {
+			ServerPlayer *wife = room->findPlayer(wife_name, true);
+			if (wife != NULL) {
+				marry(husband, wife);
+				break;
+			}
+		}
     }
 }
 
@@ -300,3 +282,4 @@ QMap<QString, QString> CoupleScenario::getOriginalMap(bool isHusband) const
 {
     return isHusband ? original_husband_map : original_wife_map;
 }
+

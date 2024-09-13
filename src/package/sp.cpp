@@ -424,67 +424,51 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == EventPhaseStart) {
-            ServerPlayer *xiahou = room->findPlayerBySkillName(objectName());
-            if (xiahou && player->getPhase() == Player::Play) {
-                if (!xiahou->canDiscard(xiahou, "he")) return false;
-                const Card *card = room->askForCard(xiahou, "..", "@yanyu-discard", QVariant(), objectName());
-                if (card) {
-                    room->broadcastSkillInvoke(objectName(), 1);
-                    xiahou->addMark("YanyuDiscard" + QString::number(card->getTypeId()), 3);
-                }
-            }
+        if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Play) {
+			foreach (ServerPlayer *xiahou, room->findPlayersBySkillName(objectName())) {
+				if (xiahou->canDiscard(xiahou, "he")) {
+					const Card *card = room->askForCard(xiahou, "..", "@yanyu-discard", data, objectName());
+					if (card) {
+						room->broadcastSkillInvoke(objectName(), 1);
+						xiahou->addMark(card->getType()+"YanyuDiscard-PlayClear", 3);
+					}
+				}
+			}
         } else if (triggerEvent == BeforeCardsMove && TriggerSkill::triggerable(player)) {
-            ServerPlayer *current = room->getCurrent();
-            if (!current || current->getPhase() != Player::Play) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to_place == Player::DiscardPile) {
-                QList<int> ids, disabled;
-                QList<int> all_ids = move.card_ids;
+                QList<int> ids;
                 foreach (int id, move.card_ids) {
                     const Card *card = Sanguosha->getCard(id);
-                    if (player->getMark("YanyuDiscard" + QString::number(card->getTypeId())) > 0)
+                    if (player->getMark(card->getType()+"YanyuDiscard-PlayClear") > 0)
                         ids << id;
-                    else
-                        disabled << id;
                 }
-                if (ids.isEmpty()) return false;
-                while (!ids.isEmpty()) {
-                    room->fillAG(all_ids, player, disabled);
-                    bool only = (all_ids.length() == 1);
-                    int card_id = -1;
-                    if (only)
-                        card_id = ids.first();
-                    else
-                        card_id = room->askForAG(player, ids, true, objectName());
+                while (ids.length()>0&&player->isAlive()) {
+                    room->fillAG(ids, player);
+                    int card_id = room->askForAG(player, ids, true, objectName());
                     room->clearAG(player);
-                    if (card_id == -1) break;
-                    if (only)
-                        player->setMark("YanyuOnlyId", card_id + 1); // For AI
+                    if (card_id < 0) break;
+                    player->setMark("YanyuOnlyId", card_id + 1); // For AI
                     const Card *card = Sanguosha->getCard(card_id);
                     ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(),
                         QString("@yanyu-give:::%1:%2\\%3").arg(card->objectName())
                         .arg(card->getSuitString() + "_char")
                         .arg(card->getNumberString()),
-                        only, true);
-                    player->setMark("YanyuOnlyId", 0);
+                        true, true);
                     if (target) {
-                        player->removeMark("YanyuDiscard" + QString::number(card->getTypeId()));
+                        player->removeMark(card->getType()+"YanyuDiscard-PlayClear");
                         Player::Place place = move.from_places.at(move.card_ids.indexOf(card_id));
                         QList<int> _card_id;
                         _card_id << card_id;
                         move.removeCardIds(_card_id);
                         data = QVariant::fromValue(move);
                         ids.removeOne(card_id);
-                        disabled << card_id;
                         foreach (int id, ids) {
-                            const Card *card = Sanguosha->getCard(id);
-                            if (player->getMark("YanyuDiscard" + QString::number(card->getTypeId())) == 0) {
+                            if (player->getMark(Sanguosha->getCard(id)->getTypeId()+"YanyuDiscard-PlayClear")<1) {
                                 ids.removeOne(id);
-                                disabled << id;
                             }
                         }
-                        if (move.from && move.from->objectName() == target->objectName() && place != Player::PlaceTable) {
+                        if (move.from == target && place != Player::PlaceTable) {
                             // just indicate which card she chose...
                             LogMessage log;
                             log.type = "$MoveCard";
@@ -493,20 +477,10 @@ public:
                             log.card_str = QString::number(card_id);
                             room->sendLog(log);
                         }
-
                         room->broadcastSkillInvoke(objectName(), 2);
                         target->obtainCard(card);
                     } else
                         break;
-                }
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::NotActive) {
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    p->setMark("YanyuDiscard1", 0);
-                    p->setMark("YanyuDiscard2", 0);
-                    p->setMark("YanyuDiscard3", 0);
                 }
             }
         }

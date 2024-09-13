@@ -19206,7 +19206,7 @@ public:
 			MarkStruct mark = data.value<MarkStruct>();
 			if(mark.name=="&xianLW"&&mark.gain<0){
 				foreach (ServerPlayer *p, room->getAllPlayers()){
-					if(p->hasSkill(this)<3){
+					if(p->hasSkill(this)){
 						room->sendCompulsoryTriggerLog(p,this);
 						p->drawCards(-mark.gain,objectName());
 					}
@@ -19216,7 +19216,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&player->hasSkill(this,true)){
 				foreach (QString m, player->getMarkNames()){
-					if(m.contains("&liwen+:+")&&player->getMark(m)>0){
+					if(m.contains("&liwen+")&&player->getMark(m)>0){
 						room->setPlayerMark(player,m,0);
 						if(m.contains(use.card->getSuitString())||m.contains(use.card->getNumberString())){
 							if(player->getMark("&xianLW")<3&&player->hasSkill(this)){
@@ -19227,7 +19227,7 @@ public:
 						}
 					}
 				}
-				room->setPlayerMark(player,"&liwen+:+"+use.card->getSuitString()+use.card->getNumberString()+"-Clear",1);
+				room->setPlayerMark(player,"&liwen+"+use.card->getSuitString()+"_char+"+use.card->getNumberString()+"-Clear",1);
 			}
 		}
         return false;
@@ -21859,7 +21859,10 @@ public:
 					if(player->getMark("jinming1-Clear")<1){
 						room->loseHp(player, 1, true, player, objectName());
 						player->addMark("jinming1");
-						player->setSkillDescriptionSwap(objectName(),"%arg1","");
+						QStringList args = player->tag["jinmingNum"].toStringList();
+						args << "jinming1" << "|";
+						player->tag["jinmingNum"] = args;
+						player->setSkillDescriptionSwap(objectName(),"%arg11",args.join("+"));
 						room->changeTranslation(player, objectName());
 					}
 				}
@@ -21869,7 +21872,10 @@ public:
 					if(player->getMark("jinming2-Clear")<2){
 						room->loseHp(player, 1, true, player, objectName());
 						player->addMark("jinming2");
-						player->setSkillDescriptionSwap(objectName(),"%arg2","");
+						QStringList args = player->tag["jinmingNum"].toStringList();
+						args << "jinming2" << "|";
+						player->tag["jinmingNum"] = args;
+						player->setSkillDescriptionSwap(objectName(),"%arg11",args.join("+"));
 						room->changeTranslation(player, objectName());
 					}
 				}
@@ -21879,7 +21885,10 @@ public:
 					if(player->getMark("jinming3-Clear")<3){
 						room->loseHp(player, 1, true, player, objectName());
 						player->addMark("jinming3");
-						player->setSkillDescriptionSwap(objectName(),"%arg3","");
+						QStringList args = player->tag["jinmingNum"].toStringList();
+						args << "jinming3" << "|";
+						player->tag["jinmingNum"] = args;
+						player->setSkillDescriptionSwap(objectName(),"%arg11",args.join("+"));
 						room->changeTranslation(player, objectName());
 					}
 				}
@@ -21889,7 +21898,10 @@ public:
 					if(player->getMark("jinming4-Clear")<4){
 						room->loseHp(player, 1, true, player, objectName());
 						player->addMark("jinming4");
-						player->setSkillDescriptionSwap(objectName(),"%arg4","");
+						QStringList args = player->tag["jinmingNum"].toStringList();
+						args << "jinming4" << "|";
+						player->tag["jinmingNum"] = args;
+						player->setSkillDescriptionSwap(objectName(),"%arg11",args.join("+"));
 						room->changeTranslation(player, objectName());
 					}
 				}

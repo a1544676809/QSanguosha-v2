@@ -786,19 +786,11 @@ void Engine::setZhinangCard(const QString &flag)
 		ZhinangCards << flag;
 }
 
-QString Engine::translate(const QString &to_translate) const
+QString Engine::translate(const QString &to_translate, bool initial) const
 {
     QString res;
     foreach(QString str, to_translate.split("\\"))
-		res.append(translations.value(str, str));
-    return res;
-}
-
-QString Engine::initialTranslate(const QString &to_translate) const
-{
-    QString res;
-    foreach(QString str, to_translate.split("\\"))
-		res.append(engine_translations.value(str, str));
+		res.append((initial?engine_translations:translations).value(str, str));
     return res;
 }
 

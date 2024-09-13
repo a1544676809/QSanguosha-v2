@@ -355,14 +355,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->clearPlayerCardLimitation(player, true);
             foreach (ServerPlayer *p, room->getAllPlayers(true)) {
 				if (p->getMark("drank") > 0) {
-					if (p->isAlive()) {
+					room->setPlayerMark(p, "drank", 0);
+					if (p->getMark("drank")<1&&p->isAlive()) {
 						LogMessage log;
 						log.type = "#UnsetDrankEndOfTurn";
 						log.from = player;
 						log.to << p;
 						room->sendLog(log);
 					}
-					room->setPlayerMark(p, "drank", 0);
 				}
                 foreach (QString mark, p->getMarkNames()) {
                     if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
@@ -1709,19 +1709,10 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
                 break;
             }
         }
-    }else if(killer&&killer->isAlive()){
+    }else if(killer&&killer->isAlive()&&victim->getMark("wujieNoRewardAndPunish-Keep")<1){
 		if (room->getMode() == "06_XMode" || room->getMode() == "04_boss" || room->getMode() == "06_ol"
 			|| room->getMode() == "05_ol" || room->getMode() == "08_defense")
 			return;
-		if (victim->getMark("wujieNoRewardAndPunish-Keep") > 0) {
-			LogMessage log;
-			log.type = "#WujieNoRewardAndPunish";
-			log.from = victim;
-			log.to << killer;
-			log.arg = "wujie";
-			room->sendLog(log);
-			return;
-		}
 		if (room->getMode() == "06_3v3") {
 			if (Config.value("3v3/OfficialRule", "2013").toString().startsWith("201"))
 				killer->drawCards(2, "kill");
@@ -1731,10 +1722,9 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
 			if (victim->getRole() == "rebel" && killer != victim)
 				killer->drawCards(3, "kill");
 			else if (victim->getRole() == "loyalist" && killer->getRole() == "lord")
-				killer->throwAllHandCardsAndEquips();
+				killer->throwAllHandCardsAndEquips("kill");
 		}
 	}
-
 }
 
 QString GameRule::getWinner(ServerPlayer *victim, Room *room) const

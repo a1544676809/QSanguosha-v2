@@ -456,7 +456,7 @@ public:
     void skillInvoked(const char *skill_name, int type = 0, ServerPlayer *owner = NULL);
     void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
-    virtual void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
+    void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
     void setAvatarIcon(const char *avatar_name, bool small = false);
     bool damageRevises(QVariant &data, int n);
 
@@ -1198,8 +1198,7 @@ public:
 class Engine: public QObject {
 public:
     void addTranslationEntry(const char *key, const char *value);
-    QString translate(const char *to_translate) const;
-    QString initialTranslate(const char *to_translate) const;
+    QString translate(const char *to_translate, bool initial = false) const;
     void addModes(const char *key, const char *value, const char *roles = "");
 
     void addPackage(Package *package);

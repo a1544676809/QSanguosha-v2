@@ -3335,7 +3335,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getPhase() == Player::Play;
+        return target && target->getPhase() == Player::Play;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -3351,6 +3351,7 @@ public:
                                 QString("@jinxiongshu-discard:%1::%2").arg(player->objectName()).arg(mark), ".", objectName());
             if (!invoke) continue;
             room->addPlayerMark(p, "&jinxiongshu_num_lun");
+			p->peiyin(this);
 
             if (p->isDead() || player->isKongcheng()) continue;
 
@@ -3407,7 +3408,7 @@ public:
                 int guess = getMark(p, "show");
                 if (guess <= 0) continue;
 
-                room->sendCompulsoryTriggerLog(p, "jinxiongshu", true, true);
+                room->sendCompulsoryTriggerLog(p, "jinxiongshu");
 
                 int use = getMark(p, "used");
                 if ((guess == 2 && use == 1) || (guess == 1 && use <= 0))
@@ -3424,8 +3425,7 @@ public:
             if (!card || card->isKindOf("SkillCard")) return false;
 
             QString name = card->objectName();
-            if (card->isKindOf("Slash"))
-                name = "slash";
+            if (card->isKindOf("Slash")) name = "slash";
 
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->getMark("jinxiongshu_show_" + name + "-PlayClear") <= 0) continue;

@@ -347,8 +347,7 @@ public:
         int id = to_select->getEffectiveId();
         if (room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return false;
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
-        if (info.isEmpty() || info.split("+").length() != 3) return false;
-        return true;
+        return info.split("+").length()>2;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -357,11 +356,12 @@ public:
         int id = originalCard->getEffectiveId();
         QString info = room->getTag("ZhizheFilter_" + QString::number(id)).toString();
         QStringList infos = info.split("+");
-        QString name = infos.first();
-		Card *c = Sanguosha->cloneCard(name, getSuit(infos.at(1)), infos.last().toInt());
+		Card *c = Sanguosha->cloneCard(infos[0], getSuit(infos[1]), infos[2].toInt());
 		if (!c) return originalCard;
-		c->setSkillName("zhizhe");
-		WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+		if(infos.length()==3) info = "zhizhe";
+		else info = infos[3];
+		c->setSkillName(info);
+		WrappedCard *card = Sanguosha->getWrappedCard(id);
 		card->takeOver(c);
 		return card;
     }
@@ -11677,7 +11677,7 @@ public:
 				}
 				if(p->getMark("&fudao+#"+use.from->objectName())>0&&use.from->hasSkill(this)
 					&&p->getMark(use.from->objectName()+"fudao-Clear")<1){
-					room->addPlayerMark(p,p->objectName()+"fudao-Clear");
+					room->addPlayerMark(p,use.from->objectName()+"fudao-Clear");
 					p->drawCards(2,objectName());
 					use.from->drawCards(2,objectName());
 				}
@@ -14323,6 +14323,16 @@ public:
         if(event==BuryVictim){
 			room->sendCompulsoryTriggerLog(player, this);
 			player->setMark("wujieNoRewardAndPunish-Keep", 1);
+			DeathStruct death = data.value<DeathStruct>();
+			ServerPlayer *killer = death.damage ? death.damage->from : NULL;
+			if(killer){
+				LogMessage log;
+				log.type = "#WujieNoRewardAndPunish";
+				log.from = player;
+				log.to << killer;
+				log.arg = "wujie";
+				room->sendLog(log);
+			}
 		}else{
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("SkillCard") || use.card->isRed() || use.card->isBlack()) return false;

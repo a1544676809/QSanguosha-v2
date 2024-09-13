@@ -1707,7 +1707,7 @@ void RoomScene::chooseSuit(const QStringList &suits)
 
     foreach (QString suit, suits) {
         QCommandLinkButton *button = new QCommandLinkButton;
-        button->setIcon(QIcon(QString("image/system/suit/%1.png").arg(suit)));
+        button->setIcon(QIcon(QString("image/system/cardsuit/%1.png").arg(suit)));
         button->setText(Sanguosha->translate(suit));
         button->setObjectName(suit);
 
@@ -3644,7 +3644,7 @@ void RoomScene::viewGenerals(const QString &reason, const QStringList &names)
 
 void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *> &players)
 {
-    table->setColumnCount(11);
+    table->setColumnCount(10);
     table->setRowCount(players.length());
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
@@ -3653,7 +3653,7 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
 
     static QStringList labels;
     if (labels.isEmpty()) {
-        labels << tr("General") << tr("Name") << tr("Alive");
+        labels << tr("General") << tr("Name");// << tr("Alive");
         if (ServerInfo.EnableHegemony)
             labels << tr("Nationality");
         else
@@ -3676,14 +3676,14 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
 
         item = new QTableWidgetItem;
         item->setText(player->screenName());
-        table->setItem(i, 1, item);
+        table->setItem(i, 1, item);/*
 
         item = new QTableWidgetItem;
         if (player->isAlive())
             item->setText(tr("Alive"));
         else
             item->setText(tr("Dead"));
-        table->setItem(i, 2, item);
+        table->setItem(i, 2, item);*/
 
         item = new QTableWidgetItem;
 
@@ -3718,34 +3718,33 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
         }
         if (!player->isAlive())
             item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
-        table->setItem(i, 3, item);
+        table->setItem(i, 2, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(player->getMark("Global_TurnCount")));
-        table->setItem(i, 4, item);
+        table->setItem(i, 3, item);
 
         PlayerRecordStruct *rec = record_map.value(player->objectName());
-		if (!rec)
-			return;
+		if (!rec) return;
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_recover));
-        table->setItem(i, 5, item);
+        table->setItem(i, 4, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_damage));
-        table->setItem(i, 6, item);
+        table->setItem(i, 5, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_damaged));
-        table->setItem(i, 7, item);
+        table->setItem(i, 6, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_kill));
-        table->setItem(i, 8, item);
+        table->setItem(i, 7, item);
 
         item = new QTableWidgetItem;
         item->setText(rec->m_designation.join(", "));
-        table->setItem(i, 9, item);
+        table->setItem(i, 8, item);
 
         item = new QTableWidgetItem;
         QString handcards = QString::fromUtf8(QByteArray::fromBase64(player->property("last_handcards").toString().toLatin1()));
@@ -3754,10 +3753,10 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
         handcards.replace("<img src='image/system/log/club.png' height=12/>", tr("Club"));
         handcards.replace("<img src='image/system/log/diamond.png' height=12/>", tr("Diamond"));
         item->setText(handcards);
-        table->setItem(i, 10, item);
+        table->setItem(i, 9, item);
     }
 
-    for (int i = 2; i <= 10; i++)
+    for (int i = 2; i < 10; i++)
         table->resizeColumnToContents(i);
 }
 

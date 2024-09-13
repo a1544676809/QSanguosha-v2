@@ -976,6 +976,166 @@ Zhaogujing::Zhaogujing(Suit suit, int number)
     setObjectName("_zhaogujing");
 }
 
+class DagongcheJinjiSkill : public WeaponSkill
+{
+public:
+    DagongcheJinjiSkill() : WeaponSkill("_dagongche_jinji")
+    {
+        events << BeforeCardsMove << DamageCaused;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==BeforeCardsMove){
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to==player&&move.to_place==Player::PlaceEquip){
+				room->sendCompulsoryTriggerLog(player,this);
+				move.to_place = Player::DiscardPile;
+				data.setValue(move);
+			}else if(move.from==player&&move.from_places.contains(Player::PlaceEquip)){
+				QList<int>ids;
+				int n = 0;
+				foreach (int id, move.card_ids) {
+					if(move.from_places[n]==Player::PlaceEquip&&Sanguosha->getCard(id)->objectName().contains("_dagongche_"))
+						ids << id;
+					n++;
+				}
+				if(ids.length()>0&&move.reason.m_skillName!="quchong"&&move.reason.m_skillName!="BreakCard"){
+					QString tt = "durable"+QString::number(ids[0]);
+					n = room->getTag(tt).toInt();
+					move.removeCardIds(ids);
+					data.setValue(move);
+					n--;
+					room->setTag(tt,n);
+					room->sendCompulsoryTriggerLog(player,this);
+					if(n<1){
+						room->breakCard(ids,player);
+					}
+				}
+			}
+		}else{
+			DamageStruct damage = data.value<DamageStruct>();
+			if(player->askForSkillInvoke(this,damage.to)){
+				if(player->getWeapon()){
+					QString tt = "durable"+player->getWeapon()->toString();
+					int n = room->getTag(tt).toInt();
+					n--;
+					room->setTag(tt,n);
+					if(n<1){
+						room->breakCard(player->getWeapon(),player);
+					}
+				}
+				int n = qMin(3,room->getTag("TurnLengthCount").toInt());
+				player->damageRevises(data,n);
+			}
+		}
+        return false;
+    }
+};
+
+DagongcheJinji::DagongcheJinji(Suit suit, int number)
+    : Weapon(suit, number, 9)
+{
+    setObjectName("_dagongche_jinji");
+}
+
+void DagongcheJinji::onInstall(ServerPlayer *player) const
+{
+	Room *room = player->getRoom();
+	room->setTag("durable"+toString(),2);
+	Weapon::onInstall(player);
+}
+
+void DagongcheJinji::onUninstall(ServerPlayer *player) const
+{
+	Room *room = player->getRoom();
+	room->setTag("dagongche"+toString(),"");
+	Weapon::onUninstall(player);
+}
+
+class DagongcheShouyuSkill : public WeaponSkill
+{
+public:
+    DagongcheShouyuSkill() : WeaponSkill("_dagongche_shouyu")
+    {
+        events << BeforeCardsMove << DamageInflicted;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==BeforeCardsMove){
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to==player&&move.to_place==Player::PlaceEquip){
+				room->sendCompulsoryTriggerLog(player,this);
+				move.to_place = Player::DiscardPile;
+				data.setValue(move);
+			}else if(move.from==player&&move.from_places.contains(Player::PlaceEquip)){
+				QList<int>ids;
+				int n = 0;
+				foreach (int id, move.card_ids) {
+					if(move.from_places[n]==Player::PlaceEquip&&Sanguosha->getCard(id)->objectName().contains("_dagongche_"))
+						ids << id;
+					n++;
+				}
+				if(ids.length()>0&&move.reason.m_skillName!="quchong"&&move.reason.m_skillName!="BreakCard"){
+					QString tt = "durable"+QString::number(ids[0]);
+					n = room->getTag(tt).toInt();
+					move.removeCardIds(ids);
+					data.setValue(move);
+					n--;
+					room->setTag(tt,n);
+					room->sendCompulsoryTriggerLog(player,this);
+					if(n<1){
+						room->breakCard(ids,player);
+					}
+				}
+			}
+		}else{
+			DamageStruct damage = data.value<DamageStruct>();
+			int x = 0;
+			if(player->getWeapon()){
+				room->sendCompulsoryTriggerLog(player,this);
+				QString tt = "durable"+player->getWeapon()->toString();
+				int n = room->getTag(tt).toInt();
+				x = qMin(damage.damage,n);
+				n -= x;
+				room->setTag(tt,n);
+				if(n<1){
+					room->breakCard(player->getWeapon(),player);
+				}
+			}
+			if(x>0)
+				return player->damageRevises(data,-x);
+		}
+        return false;
+    }
+};
+
+DagongcheShouyu::DagongcheShouyu(Suit suit, int number)
+    : Weapon(suit, number, 9)
+{
+    setObjectName("_dagongche_shouyu");
+}
+
+void DagongcheShouyu::onInstall(ServerPlayer *player) const
+{
+	Room *room = player->getRoom();
+	room->setTag("durable"+toString(),4);
+	Weapon::onInstall(player);
+}
+
+void DagongcheShouyu::onUninstall(ServerPlayer *player) const
+{
+	Room *room = player->getRoom();
+	room->setTag("dagongche"+toString(),"");
+	Weapon::onUninstall(player);
+}
+
+
+
+
+
+
 
 
 
@@ -1065,7 +1225,9 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
         << new TenyearPiliche(Card::Diamond, 9)
         << new Bintieshuangji(Card::Diamond, 13)
         << new Sanlve(Card::Spade, 5)
-        << new Zhaogujing(Card::Diamond, 4);
+        << new Zhaogujing(Card::Diamond, 4)
+        << new DagongcheJinji(Card::NoSuit, 0)
+        << new DagongcheShouyu(Card::NoSuit, 0);
 
     cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
 
@@ -1107,7 +1269,8 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
            << new HunduwanbiSkill << new TianleirenSkill << new PilicheSkill << new SecondPilicheSkill
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new QiongshuSkill
            << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill << new BintieshuangjiSkill
-		   << new SanlveMax << new SanlveAttack << new ZhaogujingSkill;
+		   << new SanlveMax << new SanlveAttack << new ZhaogujingSkill << new DagongcheJinjiSkill
+		   << new DagongcheShouyuSkill;
 
     skills << new ExclusiveEquipSkill;
 

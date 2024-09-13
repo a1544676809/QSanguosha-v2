@@ -615,7 +615,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int equip_id, player_equips[name]) {
         const Card *card = Sanguosha->getEngineCard(equip_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -627,7 +627,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int hand_id, player_handcards[name]) {
         const Card *card = Sanguosha->getEngineCard(hand_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -639,7 +639,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int judge_id, player_judges[name]) {
         const Card *card = Sanguosha->getEngineCard(judge_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -688,7 +688,7 @@ void CustomAssignDialog::updatePileInfo(int row)
     foreach (int card_id, set_pile) {
         const Card *card = Sanguosha->getEngineCard(card_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -1707,7 +1707,7 @@ CardAssignDialog::CardAssignDialog(QWidget *parent, QString card_type, QString c
 void CardAssignDialog::addCard(const Card *card)
 {
     QString name = Sanguosha->translate(card->objectName());
-    QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+    QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
     QString point = card->getNumberString();
 
     QString card_info = point + "  " + name + "\t\t" + Sanguosha->translate(card->getSubtype());

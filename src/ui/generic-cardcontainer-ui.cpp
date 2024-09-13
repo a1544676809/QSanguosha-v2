@@ -1177,7 +1177,7 @@ void PlayerCardContainer::_adjustComponentZValues(bool killed)
     _layUnder(_m_roleComboBox);
     _layUnder(_m_chainIcon);
     _layUnder(_m_hpBox);
-    _layUnder(_m_handCardNumText);
+    //_layUnder(_m_handCardNumText);
     _layUnder(_m_handCardBg);
     _layUnder(_m_actionIcon);
     _layUnder(_m_saveMeIcon);
@@ -1240,6 +1240,7 @@ void PlayerCardContainer::_createControls()
     _m_extraSkillText->hide();
 
     _m_handCardNumText = new QGraphicsPixmapItem(_getAvatarParent());
+    _m_handCardNumText->setZValue(22);
 
     _m_hpBox = new MagatamasBoxItem(_getAvatarParent());
 
