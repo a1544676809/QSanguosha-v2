@@ -33,14 +33,11 @@ void Engine::_loadMiniScenarios()
 {
     static bool loaded = false;
     if (loaded) return;
-    int i = 1;
-    while (true) {
-        if (!QFile::exists(QString("etc/customScenes/%1.txt").arg(QString::number(i))))
+    for (int i = 1;; i++){
+        if (QFile::exists(QString("etc/customScenes/%1.txt").arg(i)))
+			m_miniScenes[QString(MiniScene::S_KEY_MINISCENE).arg(i)] = new LoadedScenario(QString::number(i));
+		else
             break;
-
-        QString sceneKey = QString(MiniScene::S_KEY_MINISCENE).arg(QString::number(i));
-        m_miniScenes[sceneKey] = new LoadedScenario(QString::number(i));
-        i++;
     }
     loaded = true;
 }
@@ -58,10 +55,8 @@ void Engine::_loadModScenarios()
 void Engine::addPackage(const QString &name)
 {
     Package *pack = PackageAdder::packages()[name];
-    if (pack)
-        addPackage(pack);
-    else
-        qWarning("Package %s cannot be loaded!", qPrintable(name));
+    if (pack) addPackage(pack);
+    else qWarning("Package %s cannot be loaded!", qPrintable(name));
 }
 
 struct ManualSkill
@@ -235,14 +230,13 @@ Engine::Engine(bool isManualMode)
         QList<ManualSkill *>::iterator i = j;
         for (char c = 'a'; c <= 'z'; ++c) {
             while (j != allSkills.end()) {
-                if (!(*j)->baseName.startsWith(c))
-                    break;
-                else
+                if ((*j)->baseName.startsWith(c))
                     ++j;
+                else
+                    break;
             }
             if (j - i > 1)
                 allSkills.sortByTranslatedName(i, j);
-
             i = j;
         }
 
@@ -266,9 +260,8 @@ Engine::Engine(bool isManualMode)
                     if ((*iter)->baseName.startsWith(c)) {
                         list.insert(*iter);
                         ++iter;
-                    } else {
+                    } else
                         break;
-                    }
                 }
 
                 QString info;
@@ -279,16 +272,14 @@ Engine::Engine(bool isManualMode)
 						<< endl;
 
                 for (QList<ManualSkill *>::iterator it = list.begin();
-                     it < list.end(); ++it) {
+                    it < list.end(); ++it) {
                     ManualSkill *skill = *it;
                     QStringList generals;
 
                     foreach(const General *general, skill->relatedGenerals) {
-                        generals << QString("%1-%2").arg(translate(general->getPackage()))
-									.arg(general->getBriefName());
+                        generals << QString("%1-%2").arg(translate(general->getPackage())).arg(general->getBriefName());
                     }
-                    stream << translate("Manual_Skill").arg(translate(skill->skill->objectName()))
-								.arg(generals.join(" ")).arg(skill->skill->getDescription())
+                    stream << translate("Manual_Skill").arg(translate(skill->skill->objectName())).arg(generals.join(" ")).arg(skill->skill->getDescription())
                            << endl << endl;
                 }
 
@@ -324,25 +315,14 @@ Engine::Engine(bool isManualMode)
     modes["09p"] = tr("9 players");
     modes["10pd"] = tr("10 players");
     modes["10p"] = tr("10 players (1 renegade)");
-    modes["10pz"] = tr("10 players (0 renegade)");
+    modes["10pz"] = tr("10 players (0 renegade)");/*
 
     foreach (const Skill *skill, skills.values())
-        const_cast<Skill *>(skill)->initMediaSource();
+        const_cast<Skill *>(skill)->initMediaSource();*/
 
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 	available_generals = generals;
-#ifdef AUDIO_SUPPORT
-	Audio::init();
-	//Audio::stopBGM();
-    bool enabled = Config.value("EnableBgMusic", true).toBool();
-    Config.EnableBgMusic = enabled;
-	if (enabled&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
-		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
-		Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
-		Audio::setBGMVolume(Config.FrontBGMVolume);
-	}
-#endif
 }
 
 lua_State *Engine::getLuaState() const
@@ -1467,7 +1447,7 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
     while (itor.hasNext()) {
         itor.next();
         if (ban.contains(itor.key())||isGeneralHidden(itor.key())) continue;
-		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().split("+").contains("god")) continue;
+		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().contains("god")) continue;
         if ((kingdom.isEmpty()||itor.value()->getKingdoms().split("+").contains(kingdom))&&!ban_packages.contains(itor.value()->getPackage()))
             general_names << itor.key();
     }

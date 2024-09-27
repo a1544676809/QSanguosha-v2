@@ -2542,7 +2542,7 @@ public:
         const Card *card = NULL;
         if (event == CardFinished)
             card = data.value<CardUseStruct>().card;
-        if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mtzhihe") && card->getSkillName() != objectName())) return false;
+        if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mtzhihe") && !card->getSkillNames().contains(objectName()))) return false;
 
         QList<int> remove;
         foreach (int id, player->getPile("yhjyye")) {
@@ -2681,17 +2681,17 @@ MaotuPackage::MaotuPackage()
     mt_wangjun->addSkill(new MTGuzhao);
     mt_wangjun->addSkill(new MTGuzhaoTargetMod);
 
-    General *yh_shenzhouyu = new General(this, "yh_shenzhouyu", "god", 4);
-    yh_shenzhouyu->addSkill(new MTGuqu);
-    yh_shenzhouyu->addSkill(new MTGuquRecord);
-    yh_shenzhouyu->addSkill(new MTLunhuan);
-    yh_shenzhouyu->addSkill(new MTLunhuanDamage);
-    yh_shenzhouyu->addSkill("yingzi");
+    General *mt_shenzhouyu = new General(this, "mt_shenzhouyu", "god", 4);
+    mt_shenzhouyu->addSkill(new MTGuqu);
+    mt_shenzhouyu->addSkill(new MTGuquRecord);
+    mt_shenzhouyu->addSkill(new MTLunhuan);
+    mt_shenzhouyu->addSkill(new MTLunhuanDamage);
+    mt_shenzhouyu->addSkill("yingzi");
 
-    General *yh_shencaopi = new General(this, "yh_shencaopi", "god", 3);
-    yh_shencaopi->addSkill(new MTJiye);
-    yh_shencaopi->addSkill(new MTZhihe);
-    yh_shencaopi->addSkill(new MTWenqi);
+    General *mt_shencaopi = new General(this, "mt_shencaopi", "god", 3);
+    mt_shencaopi->addSkill(new MTJiye);
+    mt_shencaopi->addSkill(new MTZhihe);
+    mt_shencaopi->addSkill(new MTWenqi);
 
     addMetaObject<MTJieliCard>();
     addMetaObject<MTWeiqieCard>();

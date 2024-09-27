@@ -425,11 +425,10 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
             uchar *imagePtr = &_NEW_PIXEL(currentX, currentY + y, 3);
 #undef _NEW_PIXEL
 #undef _FONT_PIXEL
-            int fontClippedCols;
+            int fontClippedCols = cols - 1 - currentX;
             if (fontCols + currentX < cols)
                 fontClippedCols = fontCols;
-            else
-                fontClippedCols = cols - 1 - currentX;
+
             if (bitmap.pitch == bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;

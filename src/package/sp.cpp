@@ -761,7 +761,7 @@ public:
             }
             if (can_use && room->askForSkillInvoke(player, "fulu", data, false)) {
                 //room->broadcastSkillInvoke("fulu");
-                use.card = thunder_slash;
+                use.changeCard(thunder_slash);
                 data = QVariant::fromValue(use);
             }
         }

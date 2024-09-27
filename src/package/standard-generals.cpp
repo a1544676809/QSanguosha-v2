@@ -2547,7 +2547,7 @@ public:
     bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->getSkillName() == objectName())
+        if (use.card->getSkillNames().contains(objectName()))
             player->drawCards(1, objectName());
         return false;
     }

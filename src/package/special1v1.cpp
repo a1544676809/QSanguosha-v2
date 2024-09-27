@@ -638,10 +638,10 @@ void MouzhuCard::onEffect(CardEffectStruct &effect) const
         use.to << hejin;
         if (choice == "slash") {
             delete duel;
-            use.card = slash;
+            use.changeCard(slash);
         } else {
             delete slash;
-            use.card = duel;
+            use.changeCard(duel);
         }
         room->useCard(use);
     }

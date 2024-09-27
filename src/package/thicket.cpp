@@ -575,7 +575,7 @@ void DimengCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets)
                 arr << a->objectName() << b->objectName();
                 room->doNotify(p, QSanProtocol::S_COMMAND_EXCHANGE_KNOWN_CARDS, arr);
             }
-        }*/
+        }
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(a->handCards(), b, Player::PlaceHand,
             CardMoveReason(CardMoveReason::S_REASON_SWAP, a->objectName(), b->objectName(), "dimeng", QString()));
@@ -583,7 +583,8 @@ void DimengCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets)
             CardMoveReason(CardMoveReason::S_REASON_SWAP, b->objectName(), a->objectName(), "dimeng", QString()));
         exchangeMove.push_back(move1);
         exchangeMove.push_back(move2);
-        room->moveCardsAtomic(exchangeMove, false);
+        room->moveCardsAtomic(exchangeMove, false);*/
+		room->swapCards(a,b,"h","dimeng");
 
         LogMessage log;
         log.type = "#Dimeng";

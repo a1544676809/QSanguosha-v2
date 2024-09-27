@@ -146,7 +146,7 @@ public:
     {
         if (triggerEvent == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "jiushi")
+            if (use.card->getSkillNames().contains("jiushi"))
                 player->turnOver();
         } else if (triggerEvent == DamageDone) {
             player->tag["PredamagedFace"] = !player->faceUp();

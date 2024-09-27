@@ -162,8 +162,8 @@ public:
     bool hasLordSkill(const Skill *skill, bool include_lose = false) const;
     virtual QString getGameMode() const = 0;
 
-    void setEquip(WrappedCard *equip);
-    void removeEquip(WrappedCard *equip);
+    void setEquip(const Card *equip);
+    void removeEquip(const Card *equip);
     bool hasEquip(const Card *card) const;
     bool hasEquip() const;
 
@@ -173,17 +173,20 @@ public:
     void removeDelayedTrick(const Card *trick);
     bool containsTrick(const QString &trick_name) const;
 
-    virtual int getHandcardNum() const = 0;
-    virtual void removeCard(const Card *card, Place place) = 0;
-    virtual void addCard(const Card *card, Place place) = 0;
-    virtual QList<const Card *> getHandcards() const = 0;
+    virtual int getHandcardNum() const;
+    virtual void removeCard(const Card *card, Place place);
+    virtual void addCard(const Card *card, Place place);
+    virtual QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
+    int getRandomHandCardId() const;
+    const Card *getRandomHandCard() const;
+    void drawCard(const Card *card);
 
-    WrappedCard *getWeapon() const;
-    WrappedCard *getArmor() const;
-    WrappedCard *getDefensiveHorse() const;
-    WrappedCard *getOffensiveHorse() const;
-    WrappedCard *getTreasure() const;
+    const EquipCard *getWeapon() const;
+    const EquipCard *getArmor() const;
+    const EquipCard *getDefensiveHorse() const;
+    const EquipCard *getOffensiveHorse() const;
+    const EquipCard *getTreasure() const;
     QList<const Card *> getEquips(int index = -1) const;
     QList<int> getEquipsId() const;
     const EquipCard *getEquip(int index) const;
@@ -241,7 +244,7 @@ public:
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
     bool canSlashWithoutCrossbow(const Card *slash = NULL) const;
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const = 0;
+    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
@@ -323,15 +326,13 @@ private:
     const General *general, *general2;
     General::Gender m_gender;
     int hp, max_hp;
-    QString kingdom;
-    QString role;
-    QString state;
+    QString kingdom, role, state;
     int seat, player_seat;
     bool alive;
 
     Phase phase;
     QList<int> equip_area;
-    QList<WrappedCard *> equips;
+    QList<const EquipCard *> equips;
     //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
     bool face_up;
     bool chained;
@@ -344,7 +345,7 @@ private:
     bool role_shown;
     QMap<QString, QStringList> pile_open;
 
-    QList<const Card *> judging_area;
+    QList<const Card *> handcards, judging_area;
     QMultiHash<const Player *, int> fixed_distance;
     QList<const Player *> attack_range_pair;
 

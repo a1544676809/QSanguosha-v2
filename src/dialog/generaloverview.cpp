@@ -485,10 +485,23 @@ void GeneralOverview::addLines(const Skill *skill)
     QString skill_name = Sanguosha->translate(skill->objectName());
 
     if (sources.isEmpty()) {
-        QCommandLinkButton *button = new QCommandLinkButton(skill_name);
-
-        button->setEnabled(false);
-        button_layout->addWidget(button);
+		bool has = false;
+		for (int i = 1; i < 99; i++) {
+			QString skill_line = Sanguosha->translate(QString("$%1%2").arg(skill->objectName()).arg(i));
+			if (skill_line.startsWith("$")) break;
+			QCommandLinkButton *button = new QCommandLinkButton(skill_name+QString(" (%1)").arg(i));
+			button->setEnabled(false);
+			button_layout->addWidget(button);
+			button->setDescription(skill_line);
+			has = true;
+		}
+		if(!has){
+			QCommandLinkButton *button = new QCommandLinkButton(skill_name);
+			button->setEnabled(false);
+			button_layout->addWidget(button);
+			QString skill_line = Sanguosha->translate("$"+skill->objectName());
+			if (!skill_line.startsWith("$")) button->setDescription(skill_line);
+		}
     } else {
         if (has_files) {
             for (int i = 0; i < sources.length(); i++) {
@@ -619,6 +632,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         button_layout->addWidget(death_button);
 
         death_button->setObjectName(death_audio);
+		death_button->setEnabled(QFile::exists(death_audio));
         connect(death_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
 
         addCopyAction(death_button);

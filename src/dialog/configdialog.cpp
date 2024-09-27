@@ -217,7 +217,6 @@ void ConfigDialog::on_changeAppFontButton_clicked()
     }
 }
 
-
 void ConfigDialog::on_setTextEditFontButton_clicked()
 {
     bool ok;

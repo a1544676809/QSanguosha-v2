@@ -46,13 +46,14 @@ QRectF CardItem::boundingRect() const
 
 void CardItem::setCard(const Card *card)
 {
-    if (card != NULL) {
+    if (card) {
         m_cardId = card->getId();
 		if(card->hasFlag("XumouHidden"))
 			setObjectName("unknown");
 		else{
 			const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
-			Q_ASSERT(engineCard != NULL);
+			if (engineCard->objectName().contains("_zhizhe_")) engineCard = card;
+			//Q_ASSERT(engineCard != NULL);
 			setObjectName(engineCard->objectName());
 			QString description = engineCard->getDescription();
 			if (m_isShiny)
@@ -289,6 +290,10 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         if (zhizhe) {
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
+			QString description = card_now->getDescription();
+			if (m_isShiny)
+				description = QString("<font color=#FF0000>%1</font>").arg(description);
+			setToolTip(description);
         } else {
 			painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
 			painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));

@@ -530,7 +530,7 @@ public:
             room->setPlayerProperty(player, "mobileshuangxiong", QString());
         } else if (event == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.from || !damage.card->isKindOf("Duel") || damage.card->getSkillName() != "mobileshuangxiong") return false;
+            if (!damage.card || !damage.from || !damage.card->isKindOf("Duel") || !damage.card->getSkillNames().contains("mobileshuangxiong")) return false;
             QVariantList slash_list = damage.from->tag["DuelSlash" + damage.card->toString()].toList();
             QList<int> get;
             foreach (int id, ListV2I(slash_list)) {
@@ -594,7 +594,7 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("ArcheryAttack") || use.card->getSkillName() != "mobileluanji") return false;
+            if (!use.card->isKindOf("ArcheryAttack") || use.card->getSkillNames().contains("mobileluanji")) return false;
             if (!use.card->isVirtualCard() || use.card->getSubcards().isEmpty()) return false;
             QStringList suits = player->property("mobileluanji_suitstring").toString().split("+");
             foreach (int id, use.card->getSubcards()) {
@@ -2014,7 +2014,7 @@ public:
     {
         if (triggerEvent == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "mobilejiushi")
+            if (use.card->getSkillNames().contains("mobilejiushi"))
                 player->turnOver();
         } else if (triggerEvent == TurnedOver) {
             if (!player->property("mobilejiushi_levelup").toBool()) return false;
@@ -2256,19 +2256,19 @@ public:
             }
             if (can_use && room->askForSkillInvoke(player, "mobilelihuo", data, false)) {
                 room->broadcastSkillInvoke(objectName());
-                use.card = fire_slash;
+                use.changeCard(fire_slash);
                 if (has_chained)
                     room->setCardFlag(use.card, "mobilelihuo");
                 data = QVariant::fromValue(use);
             }
         } else if (event == DamageCaused) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || damage.card->getSkillName() != objectName() || !damage.card->hasFlag("mobilelihuo")) return false;
+            if (!damage.card || !damage.card->getSkillNames().contains(objectName()) || !damage.card->hasFlag("mobilelihuo")) return false;
             ++damage.damage;
             data = QVariant::fromValue(damage);
         } else if (event == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || damage.card->getSkillName() != objectName()) return false;
+            if (!damage.card || !damage.card->getSkillNames().contains(objectName())) return false;
             if (damage.from->isDead() || !damage.from->hasSkill(this)) return false;
             int n = damage.from->tag["mobilelihuo" + damage.card->toString()].toInt();
             n += damage.damage;
@@ -2276,7 +2276,7 @@ public:
         } else if (event == CardFinished) {
             if (TriggerSkill::triggerable(player) && !player->hasFlag("Global_ProcessBroken")) {
                 CardUseStruct use = data.value<CardUseStruct>();
-                if (use.card->getSkillName() != objectName()) return false;
+                if (!use.card->getSkillNames().contains(objectName())) return false;
                 int n = player->tag["mobilelihuo" + use.card->toString()].toInt();
                 n = floor(n / 2);
                 player->tag.remove("mobilelihuo" + use.card->toString());

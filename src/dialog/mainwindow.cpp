@@ -99,7 +99,7 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(view);
     restoreFromConfig();
 
-    BackLoader::preload();
+    //BackLoader::preload();
     gotoScene(start_scene);
 
     addAction(ui->actionShow_Hide_Menu);
@@ -109,6 +109,16 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
 
     systray = NULL;
+#ifdef AUDIO_SUPPORT
+	Audio::init();
+	//Audio::stopBGM();
+    Config.EnableBgMusic = Config.value("EnableBgMusic", true).toBool();
+	if (Config.EnableBgMusic&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
+		Audio::setBGMVolume(Config.FrontBGMVolume);
+	}
+#endif
 }
 
 void MainWindow::restoreFromConfig()

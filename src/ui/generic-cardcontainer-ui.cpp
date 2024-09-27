@@ -49,7 +49,7 @@ bool GenericCardContainer::_horizontalPosLessThan(const CardItem *card1, const C
 void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillRegion,
     Qt::Alignment align, bool useHomePos, bool keepOrder)
 {
-    int numCards = cards.size();
+    int numCards = cards.length();
     if (numCards<1) return;
     if (!keepOrder) qSort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
     double w = G_COMMON_LAYOUT.m_cardNormalWidth;
@@ -310,10 +310,9 @@ void PlayerCardContainer::updatePhase()
     else if (m_player->getPhase() != Player::NotActive) {
         if (m_player->getPhase() == Player::PhaseNone)
             return;
-        int index = static_cast<int>(m_player->getPhase());
         QRect phaseArea = _m_layout->m_phaseArea.getTranslatedRect(_getPhaseParent()->boundingRect().toRect());
         _paintPixmap(_m_phaseIcon, phaseArea,
-            _getPixmap(QSanRoomSkin::S_SKIN_KEY_PHASE, QString::number(index), true),
+            _getPixmap(QSanRoomSkin::S_SKIN_KEY_PHASE, QString::number(m_player->getPhase()), true),
             _getPhaseParent());
         _m_phaseIcon->show();
     } else {
@@ -411,12 +410,9 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             widgets_p << widget;
     }
     widgets = widgets_t + widgets_p;
-    QPoint start = _m_layout->m_privatePileStartPos;
-    QPoint step = _m_layout->m_privatePileStep;
-    QSize size = _m_layout->m_privatePileButtonSize;
     for (int i = 0; i < widgets.length(); i++) {
-        widgets[i]->setPos(start + i * step);
-        widgets[i]->resize(size);
+        widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
+        widgets[i]->resize(_m_layout->m_privatePileButtonSize);
     }
 }
 
@@ -534,13 +530,10 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
         }
     }
 
-    QPoint start = _m_layout->m_privatePileStartPos;
-    QPoint step = _m_layout->m_privatePileStep;
-    QSize size = _m_layout->m_privatePileButtonSize;
     QList<QGraphicsProxyWidget *> widgets = _m_privatePiles.values();
     for (int i = 0; i < widgets.length(); i++) {
-        widgets[i]->setPos(start + i * step);
-        widgets[i]->resize(size);
+        widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
+        widgets[i]->resize(_m_layout->m_privatePileButtonSize);
     }
 }
 
@@ -770,8 +763,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
     QPainter painter(&equipIcon);
 	if(equip){
 		const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
-		if (realCard->objectName().startsWith("_zhizhe_"))
-			realCard = Sanguosha->getCard(equip->getEffectiveId());
+		if (realCard->objectName().contains("_zhizhe_")) realCard = equip;
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
 		if (equip->isKindOf("Horse"))
@@ -831,25 +823,24 @@ void PlayerCardContainer::setFloatingArea(QRect rect)
 void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
 {
     foreach (CardItem *equip, equips) {
-        const EquipCard *equip_card = qobject_cast<const EquipCard *>(equip->getCard()->getRealCard());
-        int index = equip_card->location();
+        const Card *card = equip->getCard();
+        int index = qobject_cast<const EquipCard *>(card->getRealCard())->location();
         //Q_ASSERT(_m_equipCards[index] == NULL);
         _m_equipCards[index] = equip;
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
         equip->setHomeOpacity(0.0);
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
-        QString description = equip_card->getDescription();
-        if (Sanguosha->getEngineCard(equip_card->getEffectiveId())->objectName().startsWith("_zhizhe_"))
-            description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card")).append(" ")
-					.append(Sanguosha->translate(equip_card->getSuitString() + "_char"))
-                    .append(equip_card->getNumberString());
+        QString description = card->getDescription();
+        if (Sanguosha->getEngineCard(card->getEffectiveId())->objectName().contains("_zhizhe_"))
+            description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card"));
         _m_equipRegions[index]->setToolTip(description);
 
-        QPixmap pixmap = _getEquipPixmap(equip_card);
+        QPixmap pixmap = _getEquipPixmap(card);
         _m_equipLabel[index]->setPixmap(pixmap);
         _m_equipLabel[index]->setFixedSize(pixmap.size());
 
         _mutexEquipAnim.lock();
+		_m_equipRegions[index]->setZValue(0.1*index+11);
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
         _m_equipRegions[index]->setOpacity(0);
         _m_equipRegions[index]->show();
@@ -868,7 +859,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _m_equipAnim[index]->start();
         _mutexEquipAnim.unlock();
 
-        const Skill *skill = Sanguosha->getSkill(equip_card->objectName());
+        const Skill *skill = Sanguosha->getSkill(card->objectName());
         if (skill) emit add_equip_skill(skill, true);
     }
 }

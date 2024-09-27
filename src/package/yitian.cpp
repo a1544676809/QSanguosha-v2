@@ -1197,7 +1197,7 @@ public:
             log.arg = objectName();
             room->sendLog(log);
 
-            use.card = fire_slash;
+            use.changeCard(fire_slash);
             data = QVariant::fromValue(use);
         }
 

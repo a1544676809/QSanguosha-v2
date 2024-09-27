@@ -26,15 +26,11 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
 
 	vlayout1 = new QVBoxLayout;
 
-    static QChar handcard_flag('h');
-    static QChar equip_flag('e');
-    static QChar judging_flag('j');
-
-    if (flags.contains(judging_flag))
+    if (flags.contains("j"))
         vlayout1->addWidget(createJudgingArea());
-    if (flags.contains(equip_flag))
+    if (flags.contains("e"))
         vlayout1->addWidget(createEquipArea());
-    if (flags.contains(handcard_flag))
+    if (flags.contains("h"))
         vlayout1->addWidget(createHandcardButton());
 
     layout->addLayout(vlayout1);
@@ -73,33 +69,35 @@ QWidget *PlayerCardDialog::createAvatar()
 QWidget *PlayerCardDialog::createHandcardButton()
 {
     int n = player->getHandcardNum();
+    QVBoxLayout *layout = new QVBoxLayout;
 	if (n < 1) {
-		PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
+		/*PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
 		button->setObjectName("handcard_button");
         button->setDescription(tr("This guy has no any hand cards"));
         button->setEnabled(false);
-		return button;
+		return button;*/
+		PlayerCardButton *button = new PlayerCardButton(tr("This guy has no any hand cards"));
+        button->setEnabled(false);
+		layout->addWidget(button);
 	}else if(Self == player || handcard_visible){
-        QGroupBox *area = new QGroupBox(tr("Handcard area"));
-        QVBoxLayout *layout = new QVBoxLayout;
 		QList<int> ids = player->handCards();
         for (int i = 0; i < n; i += 2) {
-            const Card *card = Sanguosha->getEngineCard(ids.at(i));
+            const Card *card = Sanguosha->getEngineCard(ids[i]);
             PlayerCardButton *button1 = new PlayerCardButton(card->getFullName());
             button1->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-			button1->setEnabled(!disabled_ids.contains(ids.at(i))&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids.at(i))));
+			button1->setEnabled(!disabled_ids.contains(ids[i])&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids[i])));
 
-            mapper.insert(button1, ids.at(i));
+            mapper.insert(button1, ids[i]);
             connect(button1, SIGNAL(clicked()), this, SLOT(emitId()));
 
             PlayerCardButton *button2 = NULL;
-            if (i < n - 1) {
-                card = Sanguosha->getEngineCard(ids.at(i+1));;
+            if (i < n-1) {
+                card = Sanguosha->getEngineCard(ids[i+1]);;
                 button2 = new PlayerCardButton(card->getFullName());
                 button2->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-				button2->setEnabled(!disabled_ids.contains(ids.at(i+1))&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids.at(i+1))));
+				button2->setEnabled(!disabled_ids.contains(ids[i+1])&&(method!=Card::MethodDiscard||Self->canDiscard(player,ids[i+1])));
 
-                mapper.insert(button2, ids.at(i+1));
+                mapper.insert(button2, ids[i+1]);
                 connect(button2, SIGNAL(clicked()), this, SLOT(emitId()));
             }
             if (button2) {
@@ -112,8 +110,6 @@ QWidget *PlayerCardDialog::createHandcardButton()
             } else
                 layout->addWidget(button1);
         }
-        area->setLayout(layout);
-        return area;
     } else {/*
         button->setDescription(tr("This guy has %1 hand card(s)").arg(n));
         button->setEnabled(method != Card::MethodDiscard || Self->canDiscard(player, "h"));
@@ -121,9 +117,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));*/
 
 		int m = 1;
-		QVBoxLayout *layout = new QVBoxLayout;
 		QHBoxLayout *hlayout = new QHBoxLayout;
-		QGroupBox *area = new QGroupBox(tr("Handcard area"));
 		foreach (int id, player->handCards()) {
 			PlayerCardButton *button = new PlayerCardButton("手牌");
 			button->setIcon(QIcon("image/system/card-back.png"));
@@ -143,14 +137,14 @@ QWidget *PlayerCardDialog::createHandcardButton()
                 hlayout->addWidget(button);
 			m++;
 		}
-		area->setLayout(layout);
-		return area;
     }
+    QGroupBox *area = new QGroupBox(tr("Handcard area"));
+    area->setLayout(layout);
+    return area;
 }
 
 QWidget *PlayerCardDialog::createEquipArea()
 {
-    QGroupBox *area = new QGroupBox(tr("Equip area"));
     QVBoxLayout *layout = new QVBoxLayout;/*
 
     WrappedCard *weapon = player->getWeapon();
@@ -217,12 +211,16 @@ QWidget *PlayerCardDialog::createEquipArea()
 		layout->addWidget(button);
 	}
     if (layout->count() == 0) {
-        delete layout;
+        /*delete layout;
         PlayerCardButton *button = new PlayerCardButton(tr("No equip"));
         button->setObjectName("noequip_button");
         button->setEnabled(false);
-        return button;
+        return button;*/
+		PlayerCardButton *button = new PlayerCardButton(tr("No equip"));
+        button->setEnabled(false);
+		layout->addWidget(button);
     }
+    QGroupBox *area = new QGroupBox(tr("Equip area"));
 	area->setLayout(layout);
 	return area;
 }
@@ -230,7 +228,6 @@ QWidget *PlayerCardDialog::createEquipArea()
 QWidget *PlayerCardDialog::createJudgingArea()
 {
     QVBoxLayout *layout = new QVBoxLayout;
-    QGroupBox *area = new QGroupBox(tr("Judging Area"));
     foreach (int id, player->getJudgingAreaID()) {
         const Card *real = Sanguosha->getEngineCard(id);
         PlayerCardButton *button = new PlayerCardButton(real->getFullName());
@@ -242,12 +239,16 @@ QWidget *PlayerCardDialog::createJudgingArea()
         connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
     }
     if (layout->count() == 0) {
-        delete layout;
+        /*delete layout;
         PlayerCardButton *button = new PlayerCardButton(tr("No judging cards"));
         button->setObjectName("nojuding_button");
         button->setEnabled(false);
-        return button;
+        return button;*/
+		PlayerCardButton *button = new PlayerCardButton(tr("No judging cards"));
+        button->setEnabled(false);
+		layout->addWidget(button);
     }
+    QGroupBox *area = new QGroupBox(tr("Judging Area"));
 	area->setLayout(layout);
 	return area;
 }

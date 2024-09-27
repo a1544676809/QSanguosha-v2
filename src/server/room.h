@@ -144,8 +144,7 @@ public:
     void showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *only_viewer = NULL , bool self_can_see = true);
     void showCard(ServerPlayer *player, int card_id, ServerPlayer *only_viewer = NULL , bool self_can_see = true);
     void showAllCards(ServerPlayer *player, ServerPlayer *to = NULL);
-    void retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge,
-        const QString &skill_name, bool exchange = false);
+    void retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, const QString &skill_name, bool exchange = false);
 
     // Ask a player to send a server request and returns the client response. Call is blocking until client
     // replies or server times out, whichever is earlier.
@@ -438,7 +437,6 @@ public:
     bool changeBGM(const QString &bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
 
     void toggleReadyCommand(ServerPlayer *player, const QVariant &);
-    void speakCommand(ServerPlayer *player, const QString &arg);
     void speakCommand(ServerPlayer *player, const QVariant &arg);
     void trustCommand(ServerPlayer *player, const QVariant &arg);
     void pauseCommand(ServerPlayer *player, const QVariant &arg);
@@ -455,6 +453,8 @@ public:
     void removeDerivativeCards();
     void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool unhide = false);
     void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool unhide = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, const QString &flags, const QString &reason = "", bool unhide = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const QString &reason = "", bool unhide = false);
     void setPlayerChained(ServerPlayer *player);
     void setPlayerChained(ServerPlayer *player, bool is_chained);
     void addMaxCards(ServerPlayer *player, int num, bool one_turn = true);

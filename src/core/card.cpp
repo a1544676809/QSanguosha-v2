@@ -684,6 +684,13 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     if (!card_use.card->targetFixed()||card_use.to.length()>1||!card_use.to.contains(card_use.from))
         log.to = card_use.to;
     log.type = "#UseCard";
+	foreach (const Card *c, card_use.card->change_cards) {
+		if(c->isVirtualCard(true)){
+			log.card_str = c->toString(c->getTypeId()<1&&!c->willThrow());
+			room->sendLog(log);
+		}
+	}
+
     log.card_str = card_use.card->toString(card_use.card->getTypeId()<1&&!card_use.card->willThrow());
     room->sendLog(log);
 
@@ -886,6 +893,21 @@ QStringList Card::getMarkNames() const
     return marks.keys();
 }
 
+void Card::addChange(const Card *card)
+{
+    change_cards << card;
+}
+
+QStringList Card::getSkillNames(bool removePrefix) const
+{
+    QStringList names;
+	foreach (const Card *c, change_cards) {
+		names << c->getSkillName(removePrefix);
+	}
+	names << getSkillName(removePrefix);
+    return names;
+}
+
 void Card::setFlags(const QString &flag) const
 {
     if(flag.isEmpty()) return;
@@ -898,7 +920,7 @@ void Card::setFlags(const QString &flag) const
 			while (copy.startsWith("-"))
 				copy = copy.mid(1);
 			flags.removeAll(copy);
-		} else
+		} else if(!flags.contains(flag))
 			flags << flag;
 	}
 }

@@ -238,15 +238,15 @@ public:
         QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
 
         room->setEmotion(player, "weapon/wuxinghelingshan");
-        Card *card = Sanguosha->cloneCard(choice, Card::SuitToBeDecided, 0);
-        if (use.card->isVirtualCard() && use.card->subcardsLength() > 0)
+        Card *card = Sanguosha->cloneCard(choice);
+        if (use.card->isVirtualCard())
             card->addSubcards(use.card->getSubcards());
-        else if (!use.card->isVirtualCard())
+        else
             card->addSubcard(use.card);
         card->setSkillName(objectName());
         card->deleteLater();
 
-        use.card = card;
+        use.changeCard(card);
         data = QVariant::fromValue(use);
 
         return false;

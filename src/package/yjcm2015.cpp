@@ -557,7 +557,7 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "zhanjue" && damage.from) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillNames().contains("zhanjue") && damage.from) {
                 QVariantMap m = room->getTag("zhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);
@@ -566,7 +566,7 @@ public:
             }
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillName() == "zhanjue") {
+            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillNames().contains("zhanjue")) {
                 QVariantMap m = room->getTag("zhanjue").toMap();
                 QVariantList l = m.value(use.card->toString(), QVariantList()).toList();
                 if (!l.isEmpty()) {
@@ -1120,7 +1120,7 @@ void YjYanyuCard::onUse(Room *room, CardUseStruct &card_use) const
     ServerPlayer *xiahou = card_use.from;
 
     CardMoveReason reason(CardMoveReason::S_REASON_RECAST, xiahou->objectName());
-    reason.m_skillName = this->getSkillName();
+    reason.m_skillName = getSkillName();
     room->moveCardTo(this, xiahou, NULL, Player::DiscardPile, reason);
     //xiahou->broadcastSkillInvoke("@recast");
 
@@ -2100,7 +2100,7 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "olzhanjue" && damage.from) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillNames().contains("olzhanjue") && damage.from) {
                 QVariantMap m = room->getTag("olzhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);
@@ -2109,7 +2109,7 @@ public:
             }
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillName() == "olzhanjue") {
+            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillNames().contains("olzhanjue")) {
                 QList<ServerPlayer *> l_copy;
                 l_copy << use.from;
                 QVariantMap m = room->getTag("olzhanjue").toMap();

@@ -421,7 +421,7 @@ void Client::getCards(const QVariant &arg)
 				if(move.to_place == Player::PlaceHand){
 					if(move.from_place == Player::PlaceHand && move.card_ids.length() >= from->getHandcardNum()){
 						QList<int> ids;
-						foreach (const Card *h, from->getHandcards())
+						foreach (const Card *h, from->getKnownCards())
 							ids << h->getId();
 						to->setCards(ids);
 					}
@@ -1894,10 +1894,10 @@ void Client::log(const QVariant &log_str)
         else if (log.first() == "#Zombify") {
             ClientPlayer *from = getPlayer(log.at(1));
             if (from) Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isMale() ? "male" : "female"));
-        } else if (log.first() == "#UseLuckCard") {
+        } else if (log.first() == "#UseLuckCard") {/*
             ClientPlayer *from = getPlayer(log.at(1));
             if (from && from != Self)
-                from->setHandcardNum(0);
+                from->setHandcardNum(0);*/
         }
         emit log_received(log);
     }
@@ -2153,9 +2153,7 @@ void Client::updateBossLevel(const QVariant &arg)
 
 void Client::setAvailableCards(const QVariant &pile)
 {
-    QList<int> drawPile;
-    if (JsonUtils::tryParse(pile, drawPile))
-        available_cards = drawPile;
+    JsonUtils::tryParse(pile, available_cards);
 }
 
 void Client::updateSkill(const QVariant &skill_name)

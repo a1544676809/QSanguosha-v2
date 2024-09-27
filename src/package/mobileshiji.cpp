@@ -1273,7 +1273,7 @@ public:
             if (res.m_isUse) return false;
             card = res.m_card;
         }
-        if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mobilezhimiewu") && card->getSkillName() != objectName())) return false;
+        if (!card || card->isKindOf("SkillCard") || (!card->hasFlag("mobilezhimiewu") && !card->getSkillNames().contains(objectName()))) return false;
         player->drawCards(1, objectName());
         return false;
     }
@@ -4027,7 +4027,7 @@ public:
     {
         if (event == PreChangeSlash) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || use.card->getSkillName() != "mobileyongjungong") return false;
+            if (!use.card->isKindOf("Slash") || !use.card->getSkillNames().contains("mobileyongjungong")) return false;
             room->setCardFlag(use.card, "mobileyongjungong_slash_" + use.from->objectName());
         } else {
             if (!room->hasCurrent()) return false;

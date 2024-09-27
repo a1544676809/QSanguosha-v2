@@ -108,6 +108,7 @@ struct CardUseStruct {
     void parse(const QString &str, Room *room);
     bool tryParse(const QVariant &usage, Room *room);
     void clientReply();
+    void changeCard(Card *newcard);
 
     const Card *card;
     ServerPlayer *from;
@@ -510,6 +511,7 @@ struct CardResponseStruct {
         m_toCard = NULL;
         nullified = false;
     }
+    void changeCard(Card *newcard);
 
     const Card *m_card;
     ServerPlayer *m_who;

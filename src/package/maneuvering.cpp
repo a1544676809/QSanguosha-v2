@@ -157,7 +157,8 @@ public:
 		if (player->askForSkillInvoke(this, data ,false)) {
 			room->setEmotion(player, "weapon/fan");
 			//room->notifySkillInvoked(player, "fan");
-			use.card = fire_slash;
+			//use.card = fire_slash;
+			use.changeCard(fire_slash);
 			data = QVariant::fromValue(use);
 		}
         return false;

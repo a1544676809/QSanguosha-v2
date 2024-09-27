@@ -390,7 +390,7 @@ public:
         if (event == CardUsed) {
             if (!player->hasSkill(this)) return false;
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard") || use.card->getSkillName() != objectName()) return false;
+            if (use.card->isKindOf("SkillCard") || !use.card->getSkillNames().contains(objectName())) return false;
             QStringList target_names = player->property("jinqingleng_targets").toStringList();
             int num = 0;
             foreach (ServerPlayer *p, use.to) {
@@ -2597,12 +2597,12 @@ public:
     {
         if (event == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Chuqibuyi") || damage.card->getSkillName() != "jinpozhu" ||
+            if (!damage.card || !damage.card->isKindOf("Chuqibuyi") || !damage.card->getSkillNames().contains("jinpozhu") ||
                     !damage.from || damage.from->isDead() || damage.from->getPhase() != Player::Play) return false;
             room->setCardFlag(damage.card, "jinpozhu_damage");
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Chuqibuyi") || !use.from || use.from->isDead() || use.card->getSkillName() != "jinpozhu" ||
+            if (!use.card->isKindOf("Chuqibuyi") || !use.from || use.from->isDead() || !use.card->getSkillNames().contains("jinpozhu") ||
                     use.from->getPhase() != Player::Play) return false;
             if (use.card->hasFlag("jinpozhu_damage")) return false;
             room->addPlayerMark(use.from, "jinpozhu_wuxiao-Clear");
@@ -3761,7 +3761,7 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash")) return false;
-        if (use.card->getSkillName() != objectName() && !use.card->hasFlag("jinxuanbei_used_slash")) return false;
+        if (!use.card->getSkillNames().contains(objectName()) && !use.card->hasFlag("jinxuanbei_used_slash")) return false;
 
         ServerPlayer *drawer = NULL;
         foreach (QString flag, use.card->getFlags()) {
@@ -4021,7 +4021,7 @@ public:
         if (event == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") || use.card->isVirtualCard() || !use.card->getSkillName().isEmpty() ||
-                    use.card->hasFlag("jinmaihuo_using")) return false;
+				use.card->hasFlag("jinmaihuo_using")) return false;
             foreach (ServerPlayer *p, use.to) {
                 if (!use.from || !use.from->getPile("jinmhhuo").isEmpty()) return false;
                 if (p->isDead() || !p->hasSkill(this) || use.from == p) continue;

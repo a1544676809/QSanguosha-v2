@@ -333,7 +333,7 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card || !use.card->isKindOf("Duel") || use.card->getSkillName() != objectName()) return false;
+            if (!use.card || !use.card->isKindOf("Duel") || !use.card->getSkillNames().contains(objectName())) return false;
             QString name = player->property("ChanniSkillFrom").toString();
             if (name.isEmpty()) return false;
             room->setPlayerProperty(player, "ChanniSkillFrom", QString());
@@ -341,7 +341,7 @@ public:
             room->setCardFlag(use.card, "channi_from_" + name);
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Duel") || damage.card->getSkillName() != objectName()) return false;
+            if (!damage.card || !damage.card->isKindOf("Duel") || !damage.card->getSkillNames().contains(objectName())) return false;
             if (!damage.card->hasFlag("channi_use_from_" + player->objectName())) return false;
 
             if (event == Damage) {
@@ -473,7 +473,7 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash")) return false;
-        if (use.card->getSkillName() != objectName() && !use.card->hasFlag(objectName())) return false;
+        if (!use.card->getSkillNames().contains(objectName()) && !use.card->hasFlag(objectName())) return false;
 		if(event==CardFinished){
             if (use.card->hasFlag("DamageDone")) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
@@ -2774,7 +2774,7 @@ public:
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-		if (use.card->getSkillName() != objectName() && !use.card->hasFlag("spniluan_slash")) return false;
+		if (!use.card->getSkillNames().contains(objectName()) && !use.card->hasFlag("spniluan_slash")) return false;
 		if (use.card->hasFlag("DamageDone")) return false;
 		use.m_addHistory = false;
 		data = QVariant::fromValue(use);
@@ -3697,7 +3697,7 @@ public:
         } else if (event == DamageDone){
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("Slash")) return false;
-            if (damage.card->getSkillName() == objectName() || damage.card->hasFlag("tenyearsigong_used_slash")) {
+            if (damage.card->getSkillNames().contains(objectName()) || damage.card->hasFlag("tenyearsigong_used_slash")) {
                 foreach (QString flag, damage.card->getFlags()) {
                     if (!flag.startsWith("tenyearsigong_useFrom_")) continue;
                     QStringList flags = flag.split("_");
@@ -3711,7 +3711,7 @@ public:
         } else if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("Slash")) return false;
-            if (damage.card->getSkillName() == objectName() || damage.card->hasFlag("tenyearsigong_used_slash")) {
+            if (damage.card->getSkillNames().contains(objectName()) || damage.card->hasFlag("tenyearsigong_used_slash")) {
                 damage.damage++;
                 data = QVariant::fromValue(damage);
             }
@@ -6574,43 +6574,28 @@ public:
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.card || !damage.card->isKindOf("Slash")) return false;
 
-            int add = 0;
             foreach (QString flag, damage.card->getFlags()) {
                 if (!flag.startsWith("cuijinAddDamage_")) continue;
                 QStringList flags = flag.split("_");
                 if (flags.length() != 2) continue;
-                add = flags.last().toInt();
-                if (add > 0)
-                    break;
+                damage.damage += flags.last().toInt();
+				data = QVariant::fromValue(damage);
             }
-            if (add <= 0) return false;
-
-            damage.damage += add;
-            data = QVariant::fromValue(damage);
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash") || use.card->hasFlag("DamageDone")) return false;
 
-            QList<ServerPlayer *> drawers;
             foreach (QString flag, use.card->getFlags()) {
                 if (!flag.startsWith("cuijin_invoker_")) continue;
                 QStringList flags = flag.split("_");
                 if (flags.length() != 3) continue;
-                QString name = flags.last();
-                ServerPlayer *p = room->findChild<ServerPlayer *>(name);
-                if (p && p->isAlive())
-                    drawers << p;
-            }
-            if (drawers.isEmpty()) return false;
-
-            ServerPlayer *user = room->getCardUser(use.card);
-            room->sortByActionOrder(drawers);
-            foreach (ServerPlayer *p, drawers) {
-                if (p->isDead()) continue;
-                room->sendCompulsoryTriggerLog(p, this);
-                p->drawCards(1, objectName());
-                if (user && user->isAlive())
-                    room->damage(DamageStruct(objectName(), p, user));
+                ServerPlayer *p = room->findChild<ServerPlayer *>(flags.last());
+                if (p && p->isAlive()){
+					room->sendCompulsoryTriggerLog(p, this);
+					p->drawCards(1, objectName());
+					if (use.from->isAlive())
+						room->damage(DamageStruct(objectName(), p, use.from));
+				}
             }
         }
         return false;
@@ -6821,6 +6806,7 @@ public:
         } else if (hand > max) {
             if (!room->askForDiscard(player, objectName(), hand - max, hand - max, true, false,
                             QString("@haochong-discard:%1").arg(hand - max), ".", objectName())) return false;
+            player->peiyin(this);
             room->addMaxCards(player, 1, false);
         }
         return false;
@@ -7735,7 +7721,7 @@ public:
             card = data.value<CardResponseStruct>().m_card;
         else
             card = data.value<CardUseStruct>().card;
-        if (card == NULL || card->isKindOf("SkillCard") || card->getSkillName() != "yizan") return false;
+        if (card == NULL || card->isKindOf("SkillCard") || card->getSkillNames().contains("yizan")) return false;
         room->addPlayerMark(player, "tenyearqingren_yizan-Clear");
         return false;
     }
@@ -11304,7 +11290,7 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
         if (!damage.card || !damage.card->isKindOf("Slash")
-			|| (damage.card->getSkillName() != objectName() && !damage.card->hasFlag("liushi_slash"))) return false;
+			|| (!damage.card->getSkillNames().contains(objectName()) && !damage.card->hasFlag("liushi_slash"))) return false;
         int n = player->tag["LiushiDamage"].toInt();
         player->tag["LiushiDamage"] = ++n;
         room->addMaxCards(player, -1, false);
@@ -11517,13 +11503,13 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == "tenyearkuangfu" && !use.card->isKindOf("SkillCard")){
+            if (use.card->getSkillNames().contains("tenyearkuangfu") && !use.card->isKindOf("SkillCard")){
 				use.m_addHistory = false;
 				data = QVariant::fromValue(use);
 			}
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->getSkillName() == "tenyearkuangfu" && !damage.card->isKindOf("SkillCard"))
+            if (damage.card && damage.card->getSkillNames().contains("tenyearkuangfu") && !damage.card->isKindOf("SkillCard"))
                 room->setPlayerMark(player, "tenyearkuangfu_damage-Clear", 1);
         }
         return false;

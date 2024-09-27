@@ -355,7 +355,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SupplyShortage") && use.card->getSkillName() == "shenduan") {
+        if (use.card->isKindOf("SupplyShortage") && use.card->getSkillNames().contains("shenduan")) {
             QList<int> ids = ListS2I(player->property("shenduan").toString().split("+"));
             ids.removeOne(use.card->getEffectiveId());
             room->setPlayerProperty(player, "shenduan", ListI2S(ids).join("+"));
@@ -432,11 +432,11 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == "yonglve")
+            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillNames().contains("yonglve"))
                 damage.card->setFlags("YonglveDamage");
         } else if (!player->hasFlag("Global_ProcessBroken")) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash") && use.card->getSkillName() == "yonglve" && !use.card->hasFlag("YonglveDamage")) {
+            if (use.card->isKindOf("Slash") && use.card->getSkillNames().contains("yonglve") && !use.card->hasFlag("YonglveDamage")) {
                 ServerPlayer *hs = room->getTag("YonglveUser").value<ServerPlayer *>();
                 if (hs)
                     hs->drawCards(1, "yonglve");

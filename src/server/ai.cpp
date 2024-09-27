@@ -197,10 +197,8 @@ bool TrustAI::useCard(const Card *card)
         const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
         switch (equip->location()) {
         case EquipCard::WeaponLocation: {
-            WrappedCard *weapon = self->getWeapon();
-            if (weapon == NULL) return true;
             const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
-            const Weapon *ole_weapon = qobject_cast<const Weapon *>(weapon->getRealCard());
+            const Weapon *ole_weapon = qobject_cast<const Weapon *>(self->getWeapon());
             return new_weapon->getRange() > ole_weapon->getRange();
         }
         case EquipCard::ArmorLocation: return !self->getArmor();

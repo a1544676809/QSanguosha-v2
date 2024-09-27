@@ -201,34 +201,32 @@ void GlobalEffect::onUse(Room *room, CardUseStruct &card_use) const
 		LogMessage log;
 		log.to = skillBans[skill];
 		if (log.to.isEmpty()) continue;
-		log.type = "#SkillAvoidFrom";
+		log.type = "#SkillAvoid";
 		log.from = log.to.first();
 		log.arg = skill->objectName();
 		log.arg2 = objectName();
 		room->broadcastSkillInvoke(log.arg);
 		if (log.to.length()==1){
 			if (log.from->hasSkill(log.arg)){
-				log.type = "#SkillAvoid";
 				room->sendLog(log);
 				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
+					log.type = "#SkillAvoidFrom";
 					log.from = p;
 					room->sendLog(log);
 					room->notifySkillInvoked(p, log.arg);
-				}else{
-					log.type = "#SkillAvoid";
+				}else
 					room->sendLog(log);
-				}
 			}
 		}else{
 			log.from = room->findPlayerBySkillName(log.arg);
 			if (log.from){
+				log.type = "#SkillAvoidFrom";
 				room->sendLog(log);
 				room->notifySkillInvoked(log.from, log.arg);
 			}else{
-				log.type = "#SkillAvoid";
 				foreach (ServerPlayer *t, log.to) {
 					log.from = t;
 					room->sendLog(log);
@@ -289,34 +287,32 @@ void AOE::onUse(Room *room, CardUseStruct &card_use) const
 		LogMessage log;
 		log.to = skillBans[skill];
 		if (log.to.isEmpty()) continue;
-		log.type = "#SkillAvoidFrom";
+		log.type = "#SkillAvoid";
 		log.from = log.to.first();
 		log.arg = skill->objectName();
 		log.arg2 = objectName();
 		room->broadcastSkillInvoke(log.arg);
 		if (log.to.length()==1){
 			if (log.from->hasSkill(log.arg)){
-				log.type = "#SkillAvoid";
 				room->sendLog(log);
 				room->notifySkillInvoked(log.from, log.arg);
 			}else{
 				ServerPlayer *p = room->findPlayerBySkillName(log.arg);
 				if (p){
+					log.type = "#SkillAvoidFrom";
 					log.from = p;
 					room->sendLog(log);
 					room->notifySkillInvoked(p, log.arg);
-				}else{
-					log.type = "#SkillAvoid";
+				}else
 					room->sendLog(log);
-				}
 			}
 		}else{
 			log.from = room->findPlayerBySkillName(log.arg);
 			if (log.from){
+				log.type = "#SkillAvoidFrom";
 				room->sendLog(log);
 				room->notifySkillInvoked(log.from, log.arg);
 			}else{
-				log.type = "#SkillAvoid";
 				foreach (ServerPlayer *t, log.to) {
 					log.from = t;
 					room->sendLog(log);

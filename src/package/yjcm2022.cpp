@@ -555,47 +555,13 @@ public:
     }
 };
 
-class Koujing : public PhaseChangeSkill
+class Koujing : public TriggerSkill
 {
 public:
-    Koujing() : PhaseChangeSkill("koujing")
+    Koujing() : TriggerSkill("koujing")
     {
-        waked_skills = "#koujing,#koujing-target";
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getPhase() != Player::Play || player->isKongcheng()) return false;
-        const Card *c = room->askForExchange(player, objectName(), 999, 1, false, "@koujing-slash", true);
-        if (!c) return false;
-
-        LogMessage log;
-        log.type = "#InvokeSkill";
-        log.from = player;
-        log.arg = objectName();
-        room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
-        player->peiyin(this);
-
-        foreach (int id, c->getSubcards()) {
-            room->addPlayerMark(player, "koujing_slash_" + QString::number(id) + "-Clear");
-            const Card *cc = Sanguosha->getCard(id);
-            Slash *c = new Slash(cc->getSuit(), cc->getNumber());
-            c->setSkillName("koujing");
-            WrappedCard *card = Sanguosha->getWrappedCard(id);
-            card->takeOver(c);
-            room->notifyUpdateCard(player, id, card);
-        }
-        return false;
-    }
-};
-
-class KoujingEffect : public TriggerSkill
-{
-public:
-    KoujingEffect() : TriggerSkill("#koujing")
-    {
-        events << Damaged << CardsMoveOneTime << EventPhaseChanging << CardUsed;
+        events << Damaged << EventPhaseChanging << EventPhaseStart;
+        waked_skills = "#koujing-target";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -607,12 +573,34 @@ public:
     {
         if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || use.card->getSkillName() != "koujing") return false;
+            if (!use.card->isKindOf("Slash") || use.card->getSkillNames().contains("koujing")) return false;
             use.m_addHistory = false;
             data = QVariant::fromValue(use);
+        } else if (event == EventPhaseStart) {
+			if(player->isAlive()&&player->getPhase()==Player::Play&&!player->isKongcheng()&&player->hasSkill(this)){
+				const Card *c = room->askForExchange(player, objectName(), 999, 1, false, "@koujing-slash", true);
+				if (!c) return false;
+		
+				LogMessage log;
+				log.type = "#InvokeSkill";
+				log.from = player;
+				log.arg = objectName();
+				room->sendLog(log);
+				player->peiyin(this);
+				room->notifySkillInvoked(player, objectName());
+				foreach (int id, c->getSubcards()) {
+					room->addPlayerMark(player, "koujing_slash_" + QString::number(id) + "-Clear");
+					const Card *cc = Sanguosha->getCard(id);
+					Slash *c = new Slash(cc->getSuit(), cc->getNumber());
+					c->setSkillName("koujing");
+					WrappedCard *card = Sanguosha->getWrappedCard(id);
+					card->takeOver(c);
+					room->notifyUpdateCard(player, id, card);
+				}
+			}
         } else if (event == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card||!damage.card->isKindOf("Slash")||damage.card->getSkillName() != "koujing") return false;
+            if (!damage.card||!damage.card->isKindOf("Slash")||!damage.card->getSkillNames().contains("koujing")) return false;
 
             ServerPlayer *user = room->getCardUser(damage.card);
             if (!user || user->isDead()) return false;
@@ -629,9 +617,8 @@ public:
             if (player->isDead() || player->isKongcheng()) return false;
             room->fillAG(shows, player);
             player->tag["KoujingShowCards"] = ListI2V(shows);
-            bool invoke = player->askForSkillInvoke("koujing", "koujing");
+            bool invoke = player->askForSkillInvoke("koujing", "koujing", false);
             room->clearAG(player);
-            player->tag.remove("KoujingShowCards");
             if (!invoke) return false;
 
             QList<CardsMoveStruct> exchangeMove;
@@ -644,7 +631,12 @@ public:
             room->moveCardsAtomic(exchangeMove, false);
         } else if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->filterCards(player, player->getCards("he"), true);
+            QList<const Card *> shows;
+            foreach (const Card *c, player->getCards("he")) {
+				if(c->getSkillName()=="koujing")
+					shows << c;
+			}
+            room->filterCards(player, shows, true);
         } else if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
@@ -672,7 +664,7 @@ public:
     {
         if (card->getSkillName() == "koujing")
             return 1000;
-		if(card->isKindOf("Slash")&&from->hasSkill("diezhang")&&from->getMark("diezhang")<1)
+		if(card->isKindOf("Slash")&&from->getMark("diezhang")<1&&from->hasSkill("diezhang"))
 			return 1;
         return 0;
     }
@@ -1047,7 +1039,6 @@ YJCM2022Package::YJCM2022Package()
 
     General *kebineng = new General(this, "kebineng", "qun", 4);
     kebineng->addSkill(new Koujing);
-    kebineng->addSkill(new KoujingEffect);
     kebineng->addSkill(new KoujingTargetMod);
 
     General *wuanguo = new General(this, "wuanguo", "qun", 4);

@@ -28,7 +28,7 @@ public:
     void invoke(const QSanProtocol::AbstractPacket *packet);
     QString reportHeader() const;
     void unicast(const QString &message);
-    void drawCard(const Card *card);
+    //void drawCard(const Card *card);
     Room *getRoom() const;
     void setOnsoleOwner(ServerPlayer *onsole_owner);
     ServerPlayer *getOnsoleOwner() const;
@@ -36,8 +36,8 @@ public:
     void broadcastSkillInvoke(const QString &card_name) const;
     void peiyin(const Skill *skill, int type = -1);
     void peiyin(const QString &skillName, int type = -1);
-    int getRandomHandCardId() const;
-    const Card *getRandomHandCard() const;
+    //int getRandomHandCardId() const;
+    //const Card *getRandomHandCard() const;
     void obtainCard(const Card *card, bool unhide = true);
     void throwAllEquips(const QString &reason = QString());
     void throwAllHandCards(const QString &reason = QString());
@@ -54,7 +54,7 @@ public:
     bool askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
     QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const QString &pattern = ".");
-    virtual QList<const Card *> getHandcards() const;
+    //virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
     bool hasNullification() const;
@@ -93,10 +93,10 @@ public:
     }
 
     virtual int aliveCount() const;
-    virtual int getHandcardNum() const;
+    //virtual int getHandcardNum() const;
     virtual void removeCard(const Card *card, Place place);
     virtual void addCard(const Card *card, Place place);
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
+    //virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     void addVictim(ServerPlayer *victim);
     QList<ServerPlayer *> getVictims() const;
@@ -236,7 +236,7 @@ protected:
 
 private:
     ClientSocket *socket;
-    QList<const Card *> handcards;
+    //QList<const Card *> handcards;
     Room *room;
 	ServerPlayer *onsole_owner;
     AI *ai;

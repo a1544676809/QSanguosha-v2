@@ -1248,7 +1248,7 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillName() == "tenyearzhanjue" && damage.from) {
+            if (damage.card && damage.card->isKindOf("Duel") && damage.card->getSkillNames().contains("tenyearzhanjue") && damage.from) {
                 QVariantMap m = room->getTag("tenyearzhanjue").toMap();
                 QVariantList l = m.value(damage.card->toString(), QVariantList()).toList();
                 l << QVariant::fromValue(damage.to);
@@ -1257,7 +1257,7 @@ public:
             }
         } else if (triggerEvent == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillName() == "tenyearzhanjue") {
+            if (use.card != NULL && use.card->isKindOf("Duel") && use.card->getSkillNames().contains("tenyearzhanjue")) {
                 QVariantMap m = room->getTag("tenyearzhanjue").toMap();
                 QVariantList l = m.value(use.card->toString(), QVariantList()).toList();
                 if (!l.isEmpty()) {
@@ -2078,13 +2078,12 @@ public:
 	
 				if (card && room->CardInPlace(card, Player::DiscardPile))
 					room->obtainCard(player, card);
-				room->addPlayerMark(player, "&tenyearzhiyu_buff");
+				room->addPlayerMark(player, "&tenyearzhiyu_buff-SelfClear");
 			}
 		}else if (event == EventPhaseStart) {
             if (player->getPhase() != Player::RoundStart) return false;
-            int mark = player->getMark("&tenyearzhiyu_buff");
+            int mark = player->getMark("&tenyearzhiyu_buff-SelfClear");
             if (mark <= 0) return false;
-            room->setPlayerMark(player, "&tenyearzhiyu_buff", 0);
 
             LogMessage log;
             log.type = "#TenyearZhiyuQice";
@@ -2099,7 +2098,7 @@ public:
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             room->setPlayerMark(player, "SkillDescriptionArg1_qice", 0);
-            room->changeTranslation(player, "qice", 2);
+            room->changeTranslation(player, "qice", 0);
         }
         return false;
     }

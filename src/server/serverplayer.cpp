@@ -41,10 +41,10 @@ ServerPlayer::~ServerPlayer()
     delete trust_ai;
 }
 
-void ServerPlayer::drawCard(const Card *card)
+/*void ServerPlayer::drawCard(const Card *card)
 {
     handcards << card;
-}
+}*/
 
 Room *ServerPlayer::getRoom() const
 {
@@ -100,7 +100,7 @@ void ServerPlayer::peiyin(const QString &skillName, int type)
     room->broadcastSkillInvoke(skillName, type, this);
 }
 
-int ServerPlayer::getRandomHandCardId() const
+/*int ServerPlayer::getRandomHandCardId() const
 {
     const Card * c = getRandomHandCard();
 	if (c) return c->getEffectiveId();
@@ -111,7 +111,7 @@ const Card *ServerPlayer::getRandomHandCard() const
 {
 	if (handcards.isEmpty()) return NULL;
     return handcards.at(qrand()%handcards.length());
-}
+}*/
 
 void ServerPlayer::obtainCard(const Card *card, bool unhide)
 {
@@ -259,10 +259,10 @@ int ServerPlayer::aliveCount() const
     return room->alivePlayerCount();
 }
 
-int ServerPlayer::getHandcardNum() const
+/*int ServerPlayer::getHandcardNum() const
 {
     return handcards.size();
-}
+}*/
 
 void ServerPlayer::setSocket(ClientSocket *socket)
 {
@@ -403,7 +403,16 @@ QString ServerPlayer::reportHeader() const
 
 void ServerPlayer::removeCard(const Card *card, Place place)
 {
-    switch (place) {
+    if(place==PlaceEquip){
+        qobject_cast<const EquipCard *>(card->getRealCard())->onUninstall(this);
+        LogMessage log;
+        log.type = "#Uninstall";
+        log.card_str = card->toString();
+        log.from = this;
+        room->sendLog(log);
+	}
+	Player::removeCard(card, place);
+	/*switch (place) {
     case PlaceHand: {
         handcards.removeAll(card);
         break;
@@ -436,12 +445,16 @@ void ServerPlayer::removeCard(const Card *card, Place place)
         break;
     }default:
         break;
-    }
+    }*/
 }
 
 void ServerPlayer::addCard(const Card *card, Place place)
 {
-    switch (place) {
+	Player::addCard(card, place);
+    if(place==PlaceEquip){
+        qobject_cast<const EquipCard *>(card->getRealCard())->onInstall(this);
+	}
+	/*switch (place) {
     case PlaceHand: {
         handcards << card;
         break;
@@ -456,10 +469,10 @@ void ServerPlayer::addCard(const Card *card, Place place)
         break;
     }default:
         break;
-    }
+    }*/
 }
 
-bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
+/*bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
 {
 	if(card->isVirtualCard()){
 		QList<int> ids = card->getSubcards();
@@ -486,13 +499,13 @@ bool ServerPlayer::isLastHandCard(const Card *card, bool contain) const
 QList<const Card *> ServerPlayer::getHandcards() const
 {
     return handcards;
-}
+}*/
 
 QList<const Card *> ServerPlayer::getCards(const QString &flags) const
 {
     QList<const Card *> cards;
     if (flags.contains("h"))
-        cards << handcards;
+        cards << getHandcards();
     if (flags.contains("e"))
         cards << getEquips();
     if (flags.contains("j"))
@@ -506,7 +519,7 @@ DummyCard *ServerPlayer::wholeHandCards() const
     if (isKongcheng()) return NULL;
 
     DummyCard *dummy_card = new DummyCard;
-    foreach(const Card *card, handcards)
+    foreach(const Card *card, getHandcards())
         dummy_card->addSubcard(card->getId());
 
     return dummy_card;
@@ -526,7 +539,7 @@ QList<int> ServerPlayer::getHandPile() const
 
 bool ServerPlayer::hasNullification() const
 {
-    foreach (const Card *card, handcards) {
+    foreach (const Card *card, getHandcards()) {
         if (card->objectName() == "nullification")
             return true;
     }
@@ -1485,7 +1498,7 @@ void ServerPlayer::copyFrom(ServerPlayer *sp)
     ServerPlayer *b = this;
     ServerPlayer *a = sp;
 
-    b->handcards = QList<const Card *>(a->handcards);
+    //b->handcards = QList<const Card *>(a->handcards);
     b->phases = QList<ServerPlayer::Phase>(a->phases);
     b->selected = QStringList(a->selected);
 

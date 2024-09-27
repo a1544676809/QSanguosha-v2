@@ -301,6 +301,36 @@ void CardUseStruct::clientReply()
 	}
 }
 
+void CardUseStruct::changeCard(Card *newcard)
+{
+	QVariantMap tag = newcard->tag;
+	tag.unite(card->tag);
+    newcard->tag = tag;
+	QMap<QString, int> marks = newcard->getMarks();
+	marks.unite(card->getMarks());
+    newcard->setMarks(marks);
+	QStringList flags = newcard->getFlags();
+	flags << card->getFlags();
+    newcard->setFlags(flags);
+	newcard->change_cards << card;
+	card = newcard;
+}
+
+void CardResponseStruct::changeCard(Card *newcard)
+{
+	QVariantMap tag = newcard->tag;
+	tag.unite(m_card->tag);
+    newcard->tag = tag;
+	QMap<QString, int> marks = newcard->getMarks();
+	marks.unite(m_card->getMarks());
+    newcard->setMarks(marks);
+	QStringList flags = newcard->getFlags();
+	flags << m_card->getFlags();
+    newcard->setFlags(flags);
+	newcard->change_cards << m_card;
+	m_card = newcard;
+}
+
 QString EventTriplet::toString() const
 {
     return QString("event[%1], room[%2], target = %3[%4]\n")

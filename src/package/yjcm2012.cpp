@@ -620,7 +620,7 @@ public:
     {
         if (triggerEvent == Damage && TriggerSkill::triggerable(player)) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == objectName()
+            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillNames().contains(objectName())
                 && player->getPhase() == Player::Play) {
                 room->handleAcquireDetachSkills(player, "wusheng|paoxiao");
                 room->broadcastSkillInvoke(objectName(), 2);
@@ -889,7 +889,7 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == objectName()) {
+            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillNames().contains(objectName())) {
                 QVariantList slash_list = damage.from->tag["InvokeLihuo"].toList();
                 slash_list << QVariant::fromValue(damage.card);
                 damage.from->tag["InvokeLihuo"] = slash_list;
@@ -921,7 +921,7 @@ public:
                 }
                 if (can_use && room->askForSkillInvoke(player, "lihuo", data, false)) {
                     //room->broadcastSkillInvoke("lihuo");
-                    use.card = fire_slash;
+                    use.changeCard(fire_slash);
                     data = QVariant::fromValue(use);
                 }
             }

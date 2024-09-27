@@ -13,7 +13,7 @@
 
 Skill::Skill(const QString &name, Frequency frequency)
     : frequency(frequency), limit_mark(QString()), attached_lord_skill(false), change_skill(false),
-      hide_skill(false), shiming_skill(false), waked_skills(QString()), lord_skill(false)
+	hide_skill(false), shiming_skill(false), waked_skills(QString()), lord_skill(false)
 {
     limited_skill = frequency == Limited;
     QString copy = name;
@@ -25,6 +25,8 @@ Skill::Skill(const QString &name, Frequency frequency)
         attached_lord_skill = true;
     }
     setObjectName(copy);
+	if(!name.startsWith("#"))
+		initMediaSource();
 }
 
 bool Skill::isLordSkill() const

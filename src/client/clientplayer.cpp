@@ -6,7 +6,7 @@
 ClientPlayer *Self = NULL;
 
 ClientPlayer::ClientPlayer(Client *client)
-    : Player(client), handcard_num(0)
+    : Player(client)//, handcard_num(0)
 {
     mark_doc = new QTextDocument(this);
 }
@@ -16,9 +16,24 @@ int ClientPlayer::aliveCount() const
     return ClientInstance->alivePlayerCount();
 }
 
+void ClientPlayer::addKnownHandCard(const Card *card)
+{
+    if (!known_cards.contains(card))
+        known_cards << card;
+}
+
 void ClientPlayer::addCard(const Card *card, Place place)
 {
-    switch (place) {
+    if(!card) return;
+    if(place==PlaceHand){
+		known_cards << card;
+		if(!hand_ids.contains(card->getId())){
+			hand_ids << card->getId();
+			if (hand_ids.size()>1) qShuffle(hand_ids);
+		}
+	}
+	Player::addCard(card, place);
+	/*switch (place) {
     case PlaceHand: {
         handcard_num++;
         if (card){
@@ -31,8 +46,7 @@ void ClientPlayer::addCard(const Card *card, Place place)
         break;
     }
     case PlaceEquip: {
-        WrappedCard *equip = Sanguosha->getWrappedCard(card->getEffectiveId());
-        setEquip(equip);
+        setEquip(card);
         break;
     }
     case PlaceDelayedTrick: {
@@ -41,15 +55,42 @@ void ClientPlayer::addCard(const Card *card, Place place)
     }
     default:
         break;
-    }
+    }*/
 }
 
-void ClientPlayer::addKnownHandCard(const Card *card)
+void ClientPlayer::removeCard(const Card *card, Place place)
 {
-    if (!known_cards.contains(card))
-        known_cards << card;
+    if(!card) return;
+	if(place==PlaceHand){
+		known_cards.removeAll(card);
+		hand_ids.removeAll(card->getId());
+		if(hand_ids.isEmpty())
+			known_cards.clear();
+	}
+	Player::removeCard(card,place);
+	/*switch (place) {
+    case PlaceHand: {
+        handcard_num--;
+        if (card){
+			known_cards.removeAll(card);
+			hand_ids.removeAll(card->getId());
+		}
+        break;
+    }
+    case PlaceEquip:{
+        removeEquip(card);
+        break;
+    }
+    case PlaceDelayedTrick:{
+        removeDelayedTrick(card);
+        break;
+    }
+    default:
+        break;
+    }*/
 }
 
+/*
 bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
 {
 	if(card->isVirtualCard()){
@@ -74,36 +115,6 @@ bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
     return false;
 }
 
-void ClientPlayer::removeCard(const Card *card, Place place)
-{
-    switch (place) {
-    case PlaceHand: {
-        handcard_num--;
-        if (card){
-			known_cards.removeAll(card);
-			hand_ids.removeAll(card->getId());
-		}
-        break;
-    }
-    case PlaceEquip:{
-        WrappedCard *equip = Sanguosha->getWrappedCard(card->getEffectiveId());
-        removeEquip(equip);
-        break;
-    }
-    case PlaceDelayedTrick:{
-        removeDelayedTrick(card);
-        break;
-    }
-    default:
-        break;
-    }
-}
-
-QList<const Card *> ClientPlayer::getKnownCards() const
-{
-	return known_cards;
-}
-
 QList<const Card *> ClientPlayer::getHandcards() const
 {
 	QList<const Card *> cards;
@@ -113,14 +124,31 @@ QList<const Card *> ClientPlayer::getHandcards() const
 	return cards;
 }
 
+int ClientPlayer::getHandcardNum() const
+{
+    return hand_ids.size();
+}*/
+
 QList<int> ClientPlayer::handCards() const
 {
 	return hand_ids;
 }
 
+QList<const Card *> ClientPlayer::getKnownCards() const
+{
+	return known_cards;
+}
+
 void ClientPlayer::addHandIds(JsonArray args)
 {
-	JsonUtils::tryParse(args.first(), hand_ids);
+	/*JsonUtils::tryParse(args.first(), hand_ids);
+	if (hand_ids.size()>1) qShuffle(hand_ids);*/
+	QList<int> ids;
+	JsonUtils::tryParse(args.first(), ids);
+	foreach(int id, ids){
+		hand_ids << id;
+		Player::addCard(Sanguosha->getCard(id),PlaceHand);
+	}
 	if (hand_ids.size()>1) qShuffle(hand_ids);
 }
 
@@ -128,12 +156,12 @@ void ClientPlayer::removeHandIds(JsonArray args)
 {
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
-	foreach(int id, ids) hand_ids.removeAll(id);
-}
-
-int ClientPlayer::getHandcardNum() const
-{
-    return hand_ids.size();
+	foreach(int id, ids){
+		hand_ids.removeAll(id);
+		Player::removeCard(Sanguosha->getCard(id),PlaceHand);
+	}
+	if(hand_ids.isEmpty())
+		known_cards.clear();
 }
 
 void ClientPlayer::setCards(const QList<int> &card_ids)
@@ -185,10 +213,10 @@ QString ClientPlayer::getDeathPixmapPath() const
     return QString("image/system/death/%1.png").arg(basename);
 }
 
-void ClientPlayer::setHandcardNum(int n)
+/*void ClientPlayer::setHandcardNum(int n)
 {
     handcard_num = n;
-}
+}*/
 
 QString ClientPlayer::getGameMode() const
 {

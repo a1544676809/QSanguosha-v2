@@ -2316,7 +2316,7 @@ public:
     {
         if (triggerEvent == DamageDone) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillName() == objectName()) {
+            if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillNames().contains(objectName())) {
                 QVariantList slash_list = damage.from->tag["InvokeSecondTenyearLihuo"].toList();
                 slash_list << QVariant::fromValue(damage.card);
                 damage.from->tag["InvokeSecondTenyearLihuo"] = slash_list;
@@ -2345,7 +2345,7 @@ public:
                     }
                 }
                 if (can_use && room->askForSkillInvoke(player, "secondtenyearlihuo", data, false)) {
-                    use.card = fire_slash;
+                    use.changeCard(fire_slash);
                     data = QVariant::fromValue(use);
                 }
             }
@@ -2720,7 +2720,7 @@ public:
         if (triggerEvent == Damage) {
             if (!player->hasSkill("secondtenyearshizhi") || !player->isWounded()) return false;
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Slash") || !damage.by_user || damage.card->getSkillName() != "secondtenyearshizhi")
+            if (!damage.card || !damage.card->isKindOf("Slash") || !damage.by_user || !damage.card->getSkillNames().contains("secondtenyearshizhi"))
                 return false;
             room->sendCompulsoryTriggerLog(player, "secondtenyearshizhi", true, true);
             room->recover(player, RecoverStruct("secondtenyearshizhi", player));
@@ -6008,7 +6008,6 @@ JXTPPackage::JXTPPackage()
     related_skills.insertMulti("tenyearqiaoshui", "#tenyearqiaoshui-target");
 
 
-
     General *tenyear_gaoshun = new General(this, "tenyear_gaoshun", "qun", 4);
     tenyear_gaoshun->addSkill(new TenyearXianzhen("tenyearxianzhen"));
     tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("tenyearxianzhen"));
@@ -6034,6 +6033,7 @@ JXTPPackage::JXTPPackage()
     tenyear_liubiao->addSkill(new TenyearZongshiProtect);
     related_skills.insertMulti("tenyearzongshi", "#tenyearzongshi-protect");
     related_skills.insertMulti("tenyearzishou", "#qieting-record");
+    tenyear_liubiao->addSkill("#qieting-record");
 
     General *tenyear_lingtong = new General(this, "tenyear_lingtong", "wu", 4);
     tenyear_lingtong->addSkill(new TenyearXuanfeng);
@@ -6088,6 +6088,7 @@ JXTPPackage::JXTPPackage()
     tenyear_caifuren->addSkill(new TenyearQieting);
     tenyear_caifuren->addSkill(new TenyearXianzhou);
     related_skills.insertMulti("tenyearqieting", "#qieting-record");
+    tenyear_caifuren->addSkill("#qieting-record");
 
     General *tenyear_guyong = new General(this, "tenyear_guyong", "wu", 3);
     tenyear_guyong->addSkill(new TenyearShenxing);

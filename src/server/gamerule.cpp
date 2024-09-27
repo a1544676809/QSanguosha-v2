@@ -269,7 +269,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         room->addPlayerMark(player, "Global_TurnCount");
         room->setPlayerMark(player, "damage_point_round", 0);
         if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool())
-            room->addPlayerMark(player, "@extra_turn");
+            room->setPlayerMark(player, "@extra_turn", 1);
 		else if (player == room->getAlivePlayers().first()) {
 			QVariant rsdata = room->getTag("TurnLengthCount");
 			if(player->getMark("TurnLengthCount")<=rsdata.toInt()){
@@ -430,7 +430,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				gs->setSkillName("_god_effect");
 				gs->addSubcard(card_use.card);
 				gs->deleteLater();
-				card_use.card = gs;
+				card_use.changeCard(gs);
                 data.setValue(card_use);
 			}
 			int n = card_use.from->getMark("drank");

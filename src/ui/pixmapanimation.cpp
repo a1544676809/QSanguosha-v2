@@ -74,8 +74,7 @@ PixmapAnimation *PixmapAnimation::GetPixmapAnimation(QGraphicsItem *parent, cons
     pma->setPath(QString("image/system/emotion/%1/").arg(emotion));
     if (pma->valid()) {
         if (emotion == "no-success") {
-            pma->moveBy(pma->boundingRect().width() * 0.25,
-                pma->boundingRect().height() * 0.25);
+            pma->moveBy(pma->boundingRect().width() * 0.25, pma->boundingRect().height() * 0.25);
             pma->setScale(0.5);
         } else if (emotion == "success") {
             pma->moveBy(pma->boundingRect().width() * 0.1,
@@ -92,7 +91,7 @@ PixmapAnimation *PixmapAnimation::GetPixmapAnimation(QGraphicsItem *parent, cons
             (parent->boundingRect().height() - pma->boundingRect().height()) / 2);
 
         pma->setParentItem(parent);
-        pma->setZValue(20002.0);
+        pma->setZValue(22);
         if (emotion.contains("weapon")) {
             pma->hide();
             QTimer::singleShot(600, pma, SLOT(preStart()));

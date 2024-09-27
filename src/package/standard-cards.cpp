@@ -136,7 +136,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		if (use.from->hasSkill("shenji")) {
 			room->broadcastSkillInvoke("shenji");
 			room->notifySkillInvoked(use.from, "shenji");
-		} else if (use.card->isKindOf("FireSlash") && use.card->getSkillName() != "lihuo" && use.from->hasSkill("lihuo")) {
+		} else if (use.card->isKindOf("FireSlash") && use.card->getSkillNames().contains("lihuo") && use.from->hasSkill("lihuo",true)) {
 			int n = 1;
 			if (use.from->isJieGeneral()) n = 3;
 			room->broadcastSkillInvoke("lihuo", n);
@@ -554,7 +554,7 @@ public:
             card = data.value<CardUseStruct>().card;
         else
             card = data.value<CardResponseStruct>().m_card;
-        if (card->isKindOf("Slash") && card->getSkillName() == "spear")
+        if (card->isKindOf("Slash") && card->getSkillNames().contains("spear"))
             room->setEmotion(player, "weapon/spear");
         return false;
     }

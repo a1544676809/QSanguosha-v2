@@ -109,6 +109,9 @@ public:
     int getMark(const QString &mark) const;
     QStringList getMarkNames() const;
 
+    void addChange(const Card *card);
+    QStringList getSkillNames(bool removePrefix = true) const;
+
     virtual void setFlags(const QString &flag) const;
     inline virtual void setFlags(const QStringList &fs)
     {
@@ -211,6 +214,7 @@ public:
     virtual QString toString(bool hidden = false) const;
 
     mutable QVariantMap tag;
+    mutable QList<const Card *> change_cards;
 
 protected:
     QList<int> subcards;

@@ -1611,9 +1611,19 @@
         <translation>火焰</translation>
     </message>
     <message>
+        <location filename="../src/ui/roomscene.cpp" line="3447"/>
+        <source>Ice</source>
+        <translation>冰冻</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/roomscene.cpp" line="3448"/>
+        <source>God</source>
+        <translation>神圣</translation>
+    </message>
+    <message>
         <location filename="../src/ui/roomscene.cpp" line="3234"/>
         <source>Recover HP</source>
-        <translation>体力回复</translation>
+        <translation>回复体力</translation>
     </message>
     <message>
         <location filename="../src/ui/roomscene.cpp" line="3235"/>
@@ -1629,6 +1639,16 @@
         <location filename="../src/ui/roomscene.cpp" line="3237"/>
         <source>Reset Max HP</source>
         <translation>重置体力上限</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/roomscene.cpp" line="3453"/>
+        <source>Gain Hujia</source>
+        <translation>获得护甲</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/roomscene.cpp" line="3453"/>
+        <source>Lose Hujia</source>
+        <translation>失去护甲</translation>
     </message>
     <message>
         <location filename="../src/ui/roomscene.cpp" line="3243"/>

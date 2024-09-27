@@ -1612,8 +1612,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
         QMenu *private_pile = miscellaneous_menu->addMenu(tr("Private Piles"));
 
         private_pile->setEnabled(false);
-        foreach (PlayerCardContainer *container, item2player.keys()) {
-            const ClientPlayer *player = item2player.value(container, NULL);
+		foreach (const ClientPlayer *player, item2player.values()) {
 			foreach (QString pile_name, player->getPileNames()) {
 				foreach (int id, player->getPile(pile_name)) {
 					if (id != Card::S_UNKNOWN_CARD_ID) {
@@ -1632,8 +1631,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 
 		QMenu *known_cards = miscellaneous_menu->addMenu(tr("Known cards"));
 
-		foreach (PlayerCardContainer *container, item2player.keys()) {
-			const ClientPlayer *player = item2player.value(container, NULL);
+		foreach (const ClientPlayer *player, item2player.values()) {
 			if (player == Self) continue;
 			QList<const Card *> known = player->getKnownCards();
 			if (Self->canSeeHandcard(player)) {
@@ -1644,11 +1642,12 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 			}else if(!ServerInfo.EnableCheat)
 				known.clear();
 
+			QPixmap ap = G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName());
 			if (known.isEmpty()) {
-				known_cards->addAction(player->getLogName())->setEnabled(false);
+				known_cards->addAction(ap,player->getLogName())->setEnabled(false);
 			} else {
-				QMenu *submenu = known_cards->addMenu(player->getLogName());
-				QAction *action = submenu->addAction(tr("View in new dialog"));
+				QMenu *submenu = known_cards->addMenu(ap,player->getLogName());
+				QAction *action = submenu->addAction(ap,tr("View in new dialog"));
 				action->setData(player->objectName());
 				connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
 
@@ -1670,8 +1669,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 
 		known_cards = miscellaneous_menu->addMenu(tr("View Maxcards"));
 
-		foreach (PlayerCardContainer *container, item2player.keys()) {
-			const ClientPlayer *player = item2player.value(container, NULL);
+		foreach (const ClientPlayer *player, item2player.values()) {
 			known_cards->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString(player->getLogName()+"：%1").arg(player->getMaxCards()));
 		}
 		miscellaneous_menu->addSeparator();
@@ -4141,14 +4139,13 @@ void RoomScene::onGameStart()
         }
     }
 
-    if (!ClientInstance->isReplayState()) {
+    if (!ClientInstance->isReplayState())
         m_timerLabel->start();
-    }
 
     if (control_panel)
         control_panel->hide();
 
-    if (!Self->hasFlag("marshalling"))
+    if (Self&&!Self->hasFlag("marshalling"))
         log_box->append(QString(tr("<font color='%1'>---------- Game Start ----------</font>").arg(Config.TextEditColor.name())));
 
     trust_button->setEnabled(true);
@@ -4167,18 +4164,17 @@ void RoomScene::onGameStart()
     game_started = true;
 
     // for tablebg change
-    if (Config.EnableAutoBackgroundChange && Self != NULL) {
-        const Player *the_player = Self;
+    if (Config.EnableAutoBackgroundChange && Self) {
+        QString kingdom = Self->getKingdom();
         if (isNormalGameMode(ServerInfo.GameMode)) {
             foreach (const Player *p, Self->getSiblings()) {
                 if (p->isLord()) {
-                    the_player = p;
+                    kingdom = p->getKingdom();
                     break;
                 }
             }
         }
 
-        QString kingdom = the_player->getKingdom();
         if (Sanguosha->getKingdoms().contains(kingdom)) {
             QPixmap pixmap = G_ROOM_SKIN.getPixmap("tableBg" + kingdom);
             if (pixmap.width() == 1 || pixmap.height() == 1) {
@@ -4240,14 +4236,13 @@ void RoomScene::moveFocus(const QStringList &players, Countdown countdown)
 
 void RoomScene::setEmotion(const QString &who, const QString &emotion)
 {
-    if (emotion.startsWith("weapon/") || emotion.startsWith("armor/")) {
-        if (Config.value("NoEquipAnim", false).toBool()) return;
-        QString name = emotion.split("/").last();
-        Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(name, QString("equip"), -1));
-    }
-
     if (emotion == "chain")
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath("chain", QString("common")), true);
+	else if (emotion.startsWith("weapon/") || emotion.startsWith("armor/")) {
+        if (Config.value("NoEquipAnim", false).toBool()) return;
+        QString name = emotion.split("/").last();
+        Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(name, QString("equip")));
+    }
 
     Photo *photo = name2photo[who];
     if (photo){

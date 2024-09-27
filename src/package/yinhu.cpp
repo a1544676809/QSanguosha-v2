@@ -427,7 +427,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isKindOf("GodSalvation") || use.card->getSkillName() != objectName()) return false;
+        if (!use.card->isKindOf("GodSalvation") || !use.card->getSkillNames().contains(objectName())) return false;
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->getMark("yhyijie_target-PlayClear") > 0) {
@@ -2832,7 +2832,7 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillName() == objectName() || use.card->hasFlag("yhduwei_used_slash")) {
+            if (use.card->getSkillNames().contains(objectName()) || use.card->hasFlag("yhduwei_used_slash")) {
                 room->addPlayerMark(player, "yhduwei-PlayClear");
                 use.m_addHistory = false;
                 data = QVariant::fromValue(use);

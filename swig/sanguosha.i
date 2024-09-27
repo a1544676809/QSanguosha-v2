@@ -187,10 +187,10 @@ public:
     void removeDelayedTrick(const Card *trick);
     bool containsTrick(const char *trick_name) const;
 
-    virtual int getHandcardNum() const = 0;
-    virtual void removeCard(const Card *card, Place place) = 0;
-    virtual void addCard(const Card *card, Place place) = 0;
-    virtual QList<const Card *> getHandcards() const = 0;
+    virtual int getHandcardNum() const;
+    virtual void removeCard(const Card *card, Place place);
+    virtual void addCard(const Card *card, Place place);
+    virtual QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
 
     WrappedCard *getWeapon() const;
@@ -258,7 +258,7 @@ public:
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
     bool canSlashWithoutCrossbow() const;
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const = 0;
+    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
@@ -314,6 +314,10 @@ public:
     QList<const Player *> getAliveSiblings(bool include_self = false) const;
 
     static bool isNostalGeneral(const Player *p, const char *general_name);
+
+    void drawCard(const Card *card);
+    int getRandomHandCardId() const;
+    const Card *getRandomHandCard() const;
 };
 
 %extend Player {
@@ -336,7 +340,6 @@ public:
 
     void setSocket(ClientSocket *socket);
     QString reportHeader() const;
-    void drawCard(const Card *card);
     Room *getRoom() const;
     void setOnsoleOwner(ServerPlayer *onsole_owner);
     ServerPlayer *getOnsoleOwner() const;
@@ -344,8 +347,6 @@ public:
     void broadcastSkillInvoke(const char *card_name) const;
 	void peiyin(const Skill *skill, int type = -1);
     void peiyin(const char *skillName, int type = -1);
-    int getRandomHandCardId() const;
-    const Card *getRandomHandCard() const;
     void obtainCard(const Card *card, bool unhide = true);
     void throwAllEquips(const char *reason = QString());
     void throwAllHandCards(const char *reason = QString());
@@ -363,7 +364,6 @@ public:
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
 	
     QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const char *pattern = ".");
-    virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const char *flags) const;
     DummyCard *wholeHandCards() const;
     bool hasNullification() const;
@@ -392,10 +392,8 @@ public:
     AI *getSmartAI() const;
 
     virtual int aliveCount() const;
-    virtual int getHandcardNum() const;
     virtual void removeCard(const Card *card, Place place);
     virtual void addCard(const Card *card, Place place);
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     void addVictim(ServerPlayer *victim);
     QList<ServerPlayer *> getVictims() const;
@@ -657,6 +655,7 @@ struct CardUseStruct {
     bool isValid(const char *pattern) const;
     void parse(const char *str, Room *room);
     void clientReply();
+    void changeCard(Card *newcard);
 
     const Card *card;
     ServerPlayer *from;
@@ -783,6 +782,8 @@ struct PhaseChangeStruct {
 
 struct CardResponseStruct {
     CardResponseStruct();
+
+    void changeCard(Card *newcard);
 
     const Card *m_card;
     ServerPlayer *m_who;
@@ -1486,6 +1487,8 @@ public:
 	void removeDerivativeCards();
 	void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const char *skill_name, bool unhide = false);
     void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const char *skill_name, bool unhide = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, const char *flags, const char *reason = "", bool unhide = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const char *reason = "", bool unhide = false);
 
     void doSuperLightbox(const char *heroName, const char *skillName);
     void doSuperLightbox(ServerPlayer *player, const char *skillName);

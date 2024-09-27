@@ -2078,7 +2078,7 @@ public:
     {
         if (event == PreHpRecover) {
             RecoverStruct recover = data.value<RecoverStruct>();
-            if (!recover.card || recover.card->getSkillName() != objectName()) return false;
+            if (!recover.card || !recover.card->getSkillNames().contains(objectName())) return false;
             if (recover.card->subcardsLength() != 2) return false;
             foreach (int id, recover.card->getSubcards()) {
                 if (!Sanguosha->getCard(id)->isRed()) return false;
@@ -2102,7 +2102,7 @@ public:
             data = QVariant::fromValue(recover);
         } else if (event == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || damage.card->getSkillName() != objectName() || damage.to->isDead()) return false;
+            if (!damage.card || !damage.card->getSkillNames().contains(objectName()) || damage.to->isDead()) return false;
             if (damage.card->subcardsLength() != 2) return false;
             foreach (int id, damage.card->getSubcards()) {
                 if (!Sanguosha->getCard(id)->isRed()) return false;
@@ -2125,7 +2125,7 @@ public:
             else
                 card = data.value<CardResponseStruct>().m_card;
 
-            if (!card || card->isKindOf("SkillCard") || card->getSkillName() != objectName()) return false;
+            if (!card || card->isKindOf("SkillCard") || !card->getSkillNames().contains(objectName())) return false;
             if (card->subcardsLength() != 2) return false;
             foreach (int id, card->getSubcards()) {
                 if (!Sanguosha->getCard(id)->isBlack()) return false;
