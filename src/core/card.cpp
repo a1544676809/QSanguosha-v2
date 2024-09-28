@@ -252,8 +252,8 @@ bool Card::CompareByType(const Card *a, const Card *b)
             const EquipCard *eq_b = qobject_cast<const EquipCard *>(b->getRealCard());
             if (eq_a->location() == eq_b->location()) {
                 if (eq_a->isKindOf("Weapon")) {
-                    const Weapon *wep_a = qobject_cast<const Weapon *>(a->getRealCard());
-                    const Weapon *wep_b = qobject_cast<const Weapon *>(b->getRealCard());
+                    const Weapon *wep_a = qobject_cast<const Weapon *>(eq_a);
+                    const Weapon *wep_b = qobject_cast<const Weapon *>(eq_b);
                     if (wep_a->getRange() == wep_b->getRange())
                         return CompareBySuit(a, b);
                     return wep_a->getRange() < wep_b->getRange();
@@ -356,8 +356,7 @@ void Card::setSkillName(const QString &name)
 
 bool Card::isGift() const
 {
-    const Card *c = qobject_cast<const Card *>(getRealCard());
-    return c && c->is_gift;
+    return getRealCard()->is_gift;
 }
 
 void Card::setGift(bool flag)
@@ -368,8 +367,7 @@ void Card::setGift(bool flag)
 
 bool Card::isDamageCard() const
 {
-    const Card *c = qobject_cast<const Card *>(getRealCard());
-    return c && c->damage_card;
+    return getRealCard()->damage_card;
 }
 
 void Card::setDamageCard(bool flag)
@@ -382,8 +380,7 @@ bool Card::isSingleTargetCard() const
 {
     if (isKindOf("EquipCard") || isKindOf("DelayedTrick")
 		|| (isKindOf("SingleTargetTrick") && !isKindOf("Nullification"))) return true;
-    const Card *c = qobject_cast<const Card *>(getRealCard());
-    return c && c->single_target;
+    return getRealCard()->single_target;
 }
 
 void Card::setSingleTargetCard(bool flag)

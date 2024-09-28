@@ -217,22 +217,19 @@ void Skill::initMediaSource()
 
     for (int i = 1;; i++) {
         QString effect_file = QString("audio/skill/%1%2.ogg").arg(objectName()).arg(i);
-        if (QFile::exists(effect_file))
-            sources << effect_file;
-        else
-            break;
+        if (QFile::exists(effect_file)) sources << effect_file;
+        else break;
     }
 
     if (sources.isEmpty()) {
         QString effect_file = QString("audio/skill/%1.ogg").arg(objectName());
-        if (QFile::exists(effect_file))
-            sources << effect_file;
+        if (QFile::exists(effect_file)) sources << effect_file;
     }
 }
 
 void Skill::playAudioEffect(int index, bool superpose) const
 {
-    if (!sources.isEmpty()) {
+    if (sources.length()>0) {
         if (index == -1)
             index = qrand() % sources.length();
         else
@@ -249,7 +246,6 @@ void Skill::playAudioEffect(int index, bool superpose) const
 				filename = sources.at(index);
 			}
 		}
-
         Sanguosha->playAudioEffect(filename, superpose);
     }
 }

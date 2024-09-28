@@ -1012,6 +1012,7 @@ public:
     QString getName() const;
     int nameLength() const;
     QString getSkillName(bool removePrefix = true) const;
+	QStringList getSkillNames(bool removePrefix = true) const;
     void setSkillName(const char *skill_name);
     void addCharTag(const char *tag);
     QString getDescription() const;

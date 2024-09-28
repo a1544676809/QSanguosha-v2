@@ -1849,7 +1849,7 @@ public:
                     !use.card->isKindOf("ArcheryAttack") && !use.card->isKindOf("SavageAssault")) return false;
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, use.to) {
-                if (hasJuMark(p) || p == player) continue;
+                if (p == player || p->isDead() || hasJuMark(p)) continue;
                 targets << p;
             }
             if (targets.isEmpty()) return false;
@@ -1862,12 +1862,11 @@ public:
                 name = "slash";
             target->gainMark("&xingju+[+" + name + "+]");
         } else if (event == DamageInflicted) {
-            if (player->isDead() || !hasJuMark(player)) return false;
             DamageStruct damage = data.value<DamageStruct>();
             const Card *card = damage.card;
-            if (!card) return false;
-            if (!card->isKindOf("Slash") && !card->isKindOf("FireAttack") && !card->isKindOf("Duel") &&
-                    !card->isKindOf("ArcheryAttack") && !card->isKindOf("SavageAssault")) return false;
+            if (!card || player->isDead() || !hasJuMark(player)) return false;
+            if (!card->isKindOf("Slash") && !card->isKindOf("FireAttack") && !card->isKindOf("Duel")
+				&& !card->isKindOf("ArcheryAttack") && !card->isKindOf("SavageAssault")) return false;
 
             QString name = card->objectName();
             if (card->isKindOf("Slash"))

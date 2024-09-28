@@ -169,7 +169,7 @@ void ClientPlayer::setCards(const QList<int> &card_ids)
     known_cards.clear();
     foreach(int cardId, card_ids){
         if(cardId < 0) continue;
-		known_cards.append(Sanguosha->getCard(cardId));
+		known_cards << Sanguosha->getCard(cardId);
 	}
 }
 

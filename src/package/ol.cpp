@@ -5095,7 +5095,8 @@ public:
             CardResponseStruct resp = data.value<CardResponseStruct>();
             if (resp.m_card->getSkillNames().contains("longdan")
                 && resp.m_who && !resp.m_who->isKongcheng()) {
-                if (player->askForSkillInvoke(this, QVariant::fromValue(resp.m_who))) {
+                if (player->askForSkillInvoke(this, resp.m_who)) {
+					room->doAnimate(1,player->objectName(),resp.m_who->objectName());
                     room->broadcastSkillInvoke("chongzhen", 1);
                     int card_id = room->askForCardChosen(player, resp.m_who, "h", objectName());
                     CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
@@ -5107,7 +5108,8 @@ public:
             if (use.card->getSkillNames().contains("longdan")) {
                 foreach (ServerPlayer *p, use.to) {
                     if (p->isKongcheng()) continue;
-                    if (player->askForSkillInvoke(this, QVariant::fromValue(p))) {
+                    if (player->askForSkillInvoke(this, p)) {
+                        room->doAnimate(1,player->objectName(),p->objectName());
                         room->broadcastSkillInvoke("chongzhen", 2);
                         int card_id = room->askForCardChosen(player, p, "h", objectName());
                         CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
@@ -5115,7 +5117,8 @@ public:
                     }
                 }
 				if(use.to.isEmpty()&&use.who&&use.who!=player&&!use.who->isKongcheng()){
-                    if (player->askForSkillInvoke(this, QVariant::fromValue(use.who))) {
+                    if (player->askForSkillInvoke(this, use.who)) {
+                        room->doAnimate(1,player->objectName(),use.who->objectName());
                         room->broadcastSkillInvoke("chongzhen", 2);
                         int card_id = room->askForCardChosen(player, use.who, "h", objectName());
                         CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, player->objectName());
