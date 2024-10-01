@@ -508,12 +508,12 @@ void Room::gameOver(const QString &winner)
             if (sp->getState() != "robot" && (winners.contains(sp->getRole())
                 || winners.contains(sp->objectName()))) {
 				QString id = Config.GameMode;
-				id.replace("_mini_", QString());
+				id.replace("_mini_", "");
 				int current = id.toInt();
 				if (current < Sanguosha->getMiniSceneCounts()) {
 					int stage = Config.value("MiniSceneStage", 1).toInt();
 					if (current + 1 > stage) Config.setValue("MiniSceneStage", current + 1);
-					id = QString(MiniScene::S_KEY_MINISCENE).arg(QString::number(current + 1));
+					id = QString(MiniScene::S_KEY_MINISCENE).arg(current + 1);
 					Config.setValue("GameMode", id);
 					Config.GameMode = id;
 				}
@@ -2215,7 +2215,6 @@ void Room::broadcast(const QString &message, ServerPlayer *except)
 
 void Room::swapPile()
 {
-    swapPile(m_discardPile);/*
 	if (m_discardPile->isEmpty())// the standoff
         gameOver(".");
 
@@ -2236,42 +2235,7 @@ void Room::swapPile()
 
     qSwap(m_drawPile, m_discardPile);
 
-    doBroadcastNotify(S_COMMAND_RESET_PILE, QVariant());
-    doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
-
-    qShuffle(*m_drawPile);
-    foreach(int card_id, *m_drawPile){
-        setCardMapping(card_id, NULL, Player::DrawPile);
-		clearCardFlag(card_id);
-	}
-
-    foreach (ServerPlayer *p, getAllPlayers())
-        thread->trigger(SwappedPile, this, p, data);*/
-}
-
-void Room::swapPile(QList<int>*&swap_ids)
-{
-    if (swap_ids->isEmpty())// the standoff
-        gameOver(".");
-
-    int times = tag.value("SwapPile", 0).toInt() + 1;
-    tag.insert("SwapPile", times);
-
-    QVariant data = times;
-    foreach (ServerPlayer *p, getAllPlayers())
-        thread->trigger(SwapPile, this, p, data);
-
-    int limit = Config.value("PileSwappingLimitation", 5).toInt() + 1;
-    if (mode == "04_1v3")
-        limit = qMin(limit, Config.BanPackages.contains("maneuvering") ? 3 : 2);
-    else if (mode == "08_defense")
-        limit = qMin(limit, Config.BanPackages.contains("maneuvering") ? 9 : 6);
-    if (limit > 0 && times >= limit)
-        gameOver(".");
-
-    qSwap(m_drawPile, swap_ids);
-
-    doBroadcastNotify(S_COMMAND_RESET_PILE, QVariant());
+    doBroadcastNotify(S_COMMAND_RESET_PILE, data);
     doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
 
     qShuffle(*m_drawPile);
@@ -2559,7 +2523,7 @@ void Room::prepareForStart()
             scenario->assign(generals, roles);
             for (int i = 0; i < m_players.length(); i++) {
                 ServerPlayer *player = m_players[i];
-                if (generals.length() > i && !generals[i].isEmpty()) {
+                if (generals.length() > i) {
                     player->setGeneralName(generals[i]);
                     broadcastProperty(player, "general");
                 }
@@ -4357,8 +4321,7 @@ void Room::marshal(ServerPlayer *player)
     if (game_state>0) {
         doNotify(player, S_COMMAND_GAME_START, QVariant());
 
-        QList<int> drawPile = Sanguosha->getRandomCards();
-        doNotify(player, S_COMMAND_AVAILABLE_CARDS, JsonUtils::toJsonArray(drawPile));
+        doNotify(player, S_COMMAND_AVAILABLE_CARDS, JsonUtils::toJsonArray(Sanguosha->getRandomCards()));
     }
 
     foreach(ServerPlayer *p, m_players)
@@ -4383,16 +4346,16 @@ void Room::marshal(ServerPlayer *player)
 void Room::startGame()
 {
     m_alivePlayers = m_players;
-    if (mode != "08_defense") {
-        for (int i = 0; i < player_count - 1; i++)
-            m_players.at(i)->setNext(m_players.at(i + 1));
-        m_players.last()->setNext(m_players.first());
-    } else {
+    if (mode == "08_defense") {
         QList<int> next_list;
         next_list << 0 << 7 << 1 << 6 << 2 << 5 << 3 << 4;
         for (int i = 0; i < player_count - 1; i++)
-            m_players.at(next_list.at(i))->setNext(m_players.at(next_list.at(i + 1)));
-        m_players.at(4)->setNext(m_players.first());
+            m_players[next_list[i]]->setNext(m_players[next_list[i+1]]);
+        m_players[4]->setNext(m_players.first());
+    } else {
+        for (int i = 0; i < player_count - 1; i++)
+            m_players[i]->setNext(m_players[i+1]);
+        m_players.last()->setNext(m_players.first());
     }
 
     foreach (ServerPlayer *player, m_players) {
@@ -5390,6 +5353,7 @@ void Room::preparePlayers()
 void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 {
     const General *gen = player->getGeneral();
+	QStringList sks;
 	if (gen) {
         foreach(const Skill *skill, gen->getSkillList()) {
             player->loseSkill(skill->objectName());
@@ -5399,6 +5363,7 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
                         setPlayerMark(player, mark, 0);
                 }
             }
+			sks << skill->objectName();
  			if (skill->inherits("ViewAsEquipSkill")) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
@@ -5408,6 +5373,10 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 			}
 		}
     }
+	QList<const Card *>fc;
+    foreach(const Card *c, player->getCards("he"))
+        if (sks.contains(c->getSkillName())||c->getSkillName().isEmpty()) fc << c;
+
     setPlayerProperty(player, "general", new_general);
 	gen = player->getGeneral();
     player->setGender(gen->getGender());
@@ -5420,7 +5389,7 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 		if (player->hasSkill(skill,true)) continue;
         player->addSkill(skill->objectName());
     }
-    filterCards(player, player->getCards("he"), true);
+    filterCards(player, fc, true);
 }
 
 void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general)
@@ -5640,8 +5609,7 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
 {
     tryPause();
 
-    if (player->getPhase() != Player::Play) return;
-    if (player->hasFlag("Global_PlayPhaseTerminated")) {
+    if (player->getPhase()!=Player::Play||player->hasFlag("Global_PlayPhaseTerminated")) {
         setPlayerFlag(player, "-Global_PlayPhaseTerminated");
         return;
     }

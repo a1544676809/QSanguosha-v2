@@ -1229,7 +1229,32 @@ YHJuxianCard::YHJuxianCard()
 
 void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QList<int> drawpile = room->getDrawPile();
+    QList<int> &drawpile = room->getDrawPile();
+    if (drawpile.isEmpty()) return;
+    int times = room->getTag("SwapPile").toInt() + 1;
+    QVariant data = times;
+	room->setTag("SwapPile",data);
+    foreach (ServerPlayer *p, room->getAllPlayers())
+        room->getThread()->trigger(SwapPile, room, p, data);
+	
+	QList<int> drawpile2 = drawpile, drawpile3 = drawpile;
+	drawpile.clear();
+    qShuffle(drawpile2);
+	drawpile = drawpile2;
+    room->doBroadcastNotify(QSanProtocol::S_COMMAND_RESET_PILE, data);
+	QVariant discard = JsonUtils::toJsonArray(room->getDiscardPile());
+	room->doBroadcastNotify(QSanProtocol::S_COMMAND_SYNCHRONIZE_DISCARD_PILE, discard);
+    foreach (ServerPlayer *p, room->getAllPlayers())
+        room->getThread()->trigger(SwappedPile, room, p, data);
+	
+    QList<int> ids;
+    for (int i = 0; i < drawpile2.length(); i++) {
+        if (drawpile2[i] == drawpile3[i])
+            ids << drawpile2[i];
+    }
+    if (ids.isEmpty()) return;
+
+    /*QList<int> drawpile = room->getDrawPile();
     if (drawpile.isEmpty()) return;
 
     QList<int> _drawpile;
@@ -1251,7 +1276,7 @@ void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
         if (_drawpile.at(i) == drawpile.at(i))
             ids << drawpile.at(i);
     }
-    if (ids.isEmpty()) return;
+    if (ids.isEmpty()) return;*/
 
     source->tag["YHJuxianIDS"] = ListI2V(ids);  //for AI
 
@@ -1271,9 +1296,9 @@ void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (geter) {
         room->doAnimate(1, source->objectName(), geter->objectName());
         DummyCard *dummy = new DummyCard(ids);
-        dummy->deleteLater();
         CardMoveReason reason(CardMoveReason::S_REASON_PREVIEWGIVE, source->objectName(), geter->objectName(), "yhjuxian", QString());
         room->obtainCard(geter, dummy, reason, false);
+        dummy->deleteLater();
     }
 }
 

@@ -1125,10 +1125,10 @@ QTextDocument *Client::getPromptDoc() const
     return prompt_doc;
 }
 
-void Client::resetPiles(const QVariant &)
+void Client::resetPiles(const QVariant &arg)
 {
     discarded_list.clear();
-    swap_pile++;
+    swap_pile = arg.toInt();
     updatePileNum();
     emit pile_reset();
 }
@@ -2153,7 +2153,8 @@ void Client::updateBossLevel(const QVariant &arg)
 
 void Client::setAvailableCards(const QVariant &pile)
 {
-    JsonUtils::tryParse(pile, available_cards);
+    available_cards.clear();
+	JsonUtils::tryParse(pile, available_cards);
 }
 
 void Client::updateSkill(const QVariant &skill_name)

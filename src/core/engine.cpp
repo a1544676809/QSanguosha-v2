@@ -417,36 +417,31 @@ void Engine::addSkills(QList<const Skill *> all_skills)
 
 QList<const ProhibitSkill *> Engine::getProhibitSkills() const
 {
-	static QList<const ProhibitSkill *> prohibitSkills;
-	if(prohibitSkills.isEmpty()) prohibitSkills = findChildren<const ProhibitSkill *>();
+	static QList<const ProhibitSkill *> prohibitSkills = findChildren<const ProhibitSkill *>();
     return prohibitSkills;//prohibit_skills;
 }
 
 QList<const DistanceSkill *> Engine::getDistanceSkills() const
 {
-	static QList<const DistanceSkill *> distanceSkills;
-	if(distanceSkills.isEmpty()) distanceSkills = findChildren<const DistanceSkill *>();
+	static QList<const DistanceSkill *> distanceSkills = findChildren<const DistanceSkill *>();
     return distanceSkills;//distance_skills;
 }
 
 QList<const MaxCardsSkill *> Engine::getMaxCardsSkills() const
 {
-	static QList<const MaxCardsSkill *> maxcardsSkills;
-	if(maxcardsSkills.isEmpty()) maxcardsSkills = findChildren<const MaxCardsSkill *>();
+	static QList<const MaxCardsSkill *> maxcardsSkills = findChildren<const MaxCardsSkill *>();
     return maxcardsSkills;//maxcards_skills;
 }
 
 QList<const TargetModSkill *> Engine::getTargetModSkills() const
 {
-	static QList<const TargetModSkill *> targetmodSkills;
-	if(targetmodSkills.isEmpty()) targetmodSkills = findChildren<const TargetModSkill *>();
+	static QList<const TargetModSkill *> targetmodSkills = findChildren<const TargetModSkill *>();
     return targetmodSkills;//targetmod_skills;
 }
 
 QList<const InvaliditySkill *> Engine::getInvaliditySkills() const
 {
-	static QList<const InvaliditySkill *> invaliditySkills;
-	if(invaliditySkills.isEmpty()) invaliditySkills = findChildren<const InvaliditySkill *>();
+	static QList<const InvaliditySkill *> invaliditySkills = findChildren<const InvaliditySkill *>();
     return invaliditySkills;//invalidity_skills;
 }
 
@@ -463,29 +458,25 @@ QList<const TriggerSkill *> Engine::getGlobalTriggerSkills() const
 
 QList<const AttackRangeSkill *> Engine::getAttackRangeSkills() const
 {
-	static QList<const AttackRangeSkill *> attackRangeSkills;
-	if(attackRangeSkills.isEmpty()) attackRangeSkills = findChildren<const AttackRangeSkill *>();
+	static QList<const AttackRangeSkill *> attackRangeSkills = findChildren<const AttackRangeSkill *>();
     return attackRangeSkills;//attack_range_skills;
 }
 
 QList<const ViewAsEquipSkill *> Engine::getViewAsEquipSkills() const
 {
-	static QList<const ViewAsEquipSkill *> viewAsEquipSkills;
-	if(viewAsEquipSkills.isEmpty()) viewAsEquipSkills = findChildren<const ViewAsEquipSkill *>();
+	static QList<const ViewAsEquipSkill *> viewAsEquipSkills = findChildren<const ViewAsEquipSkill *>();
     return viewAsEquipSkills;//view_as_equip_skills;
 }
 
 QList<const CardLimitSkill *> Engine::getCardLimitSkills() const
 {
-	static QList<const CardLimitSkill *> cardLimitSkills;
-	if(cardLimitSkills.isEmpty()) cardLimitSkills = findChildren<const CardLimitSkill *>();
+	static QList<const CardLimitSkill *> cardLimitSkills = findChildren<const CardLimitSkill *>();
     return cardLimitSkills;//card_limit_skills;
 }
 
 QList<const ProhibitPindianSkill *> Engine::getProhibitPindianSkills() const
 {
-	static QList<const ProhibitPindianSkill *> prohibitPindiankills;
-	if(prohibitPindiankills.isEmpty()) prohibitPindiankills = findChildren<const ProhibitPindianSkill *>();
+	static QList<const ProhibitPindianSkill *> prohibitPindiankills = findChildren<const ProhibitPindianSkill *>();
     return prohibitPindiankills;//prohibitpindian_skills;
 }
 
@@ -1117,10 +1108,7 @@ QStringList Engine::getExtensions() const
 
 QStringList Engine::getKingdoms() const
 {
-    static QStringList kingdoms;
-    if (kingdoms.isEmpty())
-        kingdoms = GetConfigFromLuaState(lua, "kingdoms").toStringList();
-
+    static QStringList kingdoms = GetConfigFromLuaState(lua, "kingdoms").toStringList();
     return kingdoms;
 }
 
@@ -1139,9 +1127,8 @@ QColor Engine::getKingdomColor(const QString &kingdom) const
             }
             color_map[itor.key()] = color;
         }
-        Q_ASSERT(!color_map.isEmpty());
+        //Q_ASSERT(!color_map.isEmpty());
     }
-
     return color_map.value(kingdom);
 }
 
@@ -1160,18 +1147,14 @@ QMap<QString, QColor> Engine::getSkillTypeColorMap() const
             }
             color_map[itor.key()] = color;
         }
-        Q_ASSERT(!color_map.isEmpty());
+        //Q_ASSERT(!color_map.isEmpty());
     }
-
     return color_map;
 }
 
 QStringList Engine::getChattingEasyTexts() const
 {
-    static QStringList easy_texts;
-    if (easy_texts.isEmpty())
-        easy_texts = GetConfigFromLuaState(lua, "easy_text").toStringList();
-
+    static QStringList easy_texts = GetConfigFromLuaState(lua, "easy_text").toStringList();
     return easy_texts;
 }
 
@@ -1633,13 +1616,12 @@ void Engine::playSkillAudioEffect(const QString &skill_name, int index, bool sup
 
 const Skill *Engine::getSkill(const QString &skill_name) const
 {
-    if (skill_name.isEmpty()) return NULL;
     return skills.value(skill_name, NULL);
 }
 
 const Skill *Engine::getSkill(const EquipCard *equip) const
 {
-    if (equip) return /*Sanguosha->*/getSkill(equip->objectName());
+    if (equip) return getSkill(equip->objectName());
     return NULL;
 }
 
@@ -1668,10 +1650,8 @@ const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
 	if(skill){
 		if (skill->inherits("ViewAsSkill"))
 			return qobject_cast<const ViewAsSkill *>(skill);
-		else if (skill->inherits("TriggerSkill")) {
-			const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-			return trigger_skill->getViewAsSkill();
-		}
+		else if (skill->inherits("TriggerSkill"))
+			return qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
 	}
 	return NULL;
 }

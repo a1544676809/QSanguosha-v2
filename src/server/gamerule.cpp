@@ -784,41 +784,43 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             return true;
         break;
     }
-    case EventAcquireSkill:
+    case EventAcquireSkill:{
+		room->filterCards(player, player->getCards("he"), false);
+        break;
+	}
     case EventLoseSkill: {
         QString skill_name = data.toString();
-        const Skill *skill = Sanguosha->getSkill(skill_name);
 
-        if (skill->inherits("FilterSkill"))
-            room->filterCards(player, player->getCards("he"), triggerEvent == EventLoseSkill);
-
-        if (triggerEvent == EventLoseSkill) {
-            QString st = skill->getLimitMark();
-			if(!st.isEmpty()) room->removePlayerMark(player,st);
-			QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
-            if (skilllist.contains(skill_name)) {
-                st = "OneTurnSkill_" + skill_name;
-                foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
-                    if (player->hasSkill(str, true) && !lose.contains("-" + str))
-                        lose << "-" + str;
-                }
-                skilllist.removeOne(skill_name);
-                room->setPlayerProperty(player, "OneTurnSkill", skilllist);
-                room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-            }
-            skilllist = player->property("NextTurnSkill").toStringList();
-            if (skilllist.contains(skill_name)) {
-                st = "NextTurnSkill_" + skill_name;
-                foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
-                    if (player->hasSkill(str, true) && !lose.contains("-" + str))
-                        lose << "-" + str;
-                }
-                skilllist.removeOne(skill_name);
-                room->setPlayerProperty(player, "NextTurnSkill", skilllist);
-                room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
-            }
-			room->handleAcquireDetachSkills(player, lose);
-        }
+		QList<const Card*> fc;
+		foreach (const Card*c, player->getCards("he")) {
+			if(c->getSkillName()==skill_name) fc << c;
+		}
+		room->filterCards(player, fc, true);
+		QString st = Sanguosha->getSkill(skill_name)->getLimitMark();
+		if(!st.isEmpty()) room->removePlayerMark(player,st);
+		QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
+		if (skilllist.contains(skill_name)) {
+			st = "OneTurnSkill_" + skill_name;
+			foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
+				if (player->hasSkill(str, true) && !lose.contains("-" + str))
+					lose << "-" + str;
+			}
+			skilllist.removeOne(skill_name);
+			room->setPlayerProperty(player, "OneTurnSkill", skilllist);
+			room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+		}
+		skilllist = player->property("NextTurnSkill").toStringList();
+		if (skilllist.contains(skill_name)) {
+			st = "NextTurnSkill_" + skill_name;
+			foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
+				if (player->hasSkill(str, true) && !lose.contains("-" + str))
+					lose << "-" + str;
+			}
+			skilllist.removeOne(skill_name);
+			room->setPlayerProperty(player, "NextTurnSkill", skilllist);
+			room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+		}
+		room->handleAcquireDetachSkills(player, lose);
         break;
     }
     case HpChanged: {

@@ -2685,6 +2685,13 @@ void RoomScene::unselectAllTargets(const QGraphicsItem *except)
 
 void RoomScene::doTimeout()
 {
+    if (Config.value("recorder/eventsave",false).toBool()){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists())
+			QDir().mkpath(path);
+		QString filename = path+"/debug.txt";
+		ClientInstance->save(filename);
+	}
     switch (ClientInstance->getStatus() & Client::ClientStatusBasicMask) {
     case Client::Playing: {
         discard_button->click();
@@ -2774,6 +2781,13 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
     }
 
     _m_superDragStarted = false;
+    if (Config.value("recorder/eventsave",false).toBool()){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists())
+			QDir().mkpath(path);
+		QString filename = path+"/debug.txt";
+		ClientInstance->save(filename);
+	}
 
     switch (newStatus & Client::ClientStatusBasicMask) {
     case Client::NotActive: {

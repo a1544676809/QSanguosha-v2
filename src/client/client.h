@@ -105,7 +105,7 @@ public:
     void startGame(const QVariant &);
     void hpChange(const QVariant &change_str);
     void maxhpChange(const QVariant &change_str);
-    void resetPiles(const QVariant &);
+    void resetPiles(const QVariant &arg);
     void addRound(const QVariant &);
     void setPileNumber(const QVariant &pile_str);
     void setTimeout(const QVariant &time);

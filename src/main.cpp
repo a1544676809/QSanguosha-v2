@@ -12,10 +12,7 @@
 
 using namespace google_breakpad;
 
-static bool callback(const wchar_t *dump_path, const wchar_t *id,
-    void *, EXCEPTION_POINTERS *,
-    MDRawAssertionInfo *,
-    bool succeeded) {
+static bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
     if (succeeded)
         qWarning("Dump file created in %s, dump guid is %ws\n", dump_path, id);
     else
@@ -30,15 +27,14 @@ int main(int argc, char *argv[]) {
 int main(int argc, char *argv[])
 {
 #endif
-    if (argc > 1 && strcmp(argv[1], "-server") == 0) {
+    if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);
-    } else if (argc > 1 && strcmp(argv[1], "-manual") == 0) {
+    else if (argc > 1 && strcmp(argv[1], "-manual") == 0) {
         new QCoreApplication(argc, argv);
         Sanguosha = new Engine(true);
         return 0;
-    } else {
+    } else
         new QApplication(argc, argv);
-    }
 
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath() + "/plugins");
 
@@ -52,9 +48,8 @@ int main(int argc, char *argv[])
     QDir dir(QString("lua"));
     if (dir.exists() && (dir.exists(QString("config.lua")))) {
         // things look good and use current dir
-    } else {
+    } else
         QDir::setCurrent(qApp->applicationFilePath().replace("games", "share"));
-    }
 #endif
 
     // initialize random seed for later use

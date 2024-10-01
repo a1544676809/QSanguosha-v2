@@ -670,27 +670,25 @@ public:
     {
 		if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard")||!player->tag["MobileKuangcaiUse"].toBool()) return false;
+            if (use.card->isKindOf("SkillCard")||player->getMark("MobileKuangcaiUse-PlayClear")<1) return false;
 			room->sendCompulsoryTriggerLog(player, this);
             player->drawCards(1,objectName());
 			Config.OperationTimeout -= 1;
 			if(Config.OperationTimeout<1) room->setPlayerFlag(player, "Global_PlayPhaseTerminated");
-			else room->doBroadcastNotify(QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, QVariant(Config.OperationTimeout));
+			else room->doNotify(player,QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, Config.OperationTimeout);
         } else if (event == EventPhaseStart) {
             if (player->getPhase()==Player::Play&&player->hasSkill(this)&&player->askForSkillInvoke(this)){
 				room->broadcastSkillInvoke(objectName());//NullificationCountDown
-				room->addPlayerMark(player, "MobileKuangcaiUse-PlayClear");
-				player->tag["MobileKuangcaiUse"] = true;
-				player->tag["MobileKuangcaiTimeout"] = QVariant(Config.OperationTimeout);
+				room->addPlayerMark(player, "MobileKuangcaiUse-PlayClear",999);
+				player->tag["MobileKuangcaiTimeout"] = Config.OperationTimeout;
 				Config.OperationTimeout = 5;
-				room->doBroadcastNotify(QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, QVariant(5));
+				room->doNotify(player,QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, 5);
 			}
         } else if (event == EventPhaseChanging) {
             //PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (!player->tag["MobileKuangcaiUse"].toBool()) return false;
-			player->tag["MobileKuangcaiUse"] = false;
+            if (player->getMark("MobileKuangcaiUse-PlayClear")<1) return false;
 			Config.OperationTimeout = player->tag["MobileKuangcaiTimeout"].toInt();
-			room->doBroadcastNotify(QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, QVariant(Config.OperationTimeout));
+			room->doNotify(player,QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, Config.OperationTimeout);
         }
         return false;
     }
@@ -706,16 +704,12 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->getMark("MobileKuangcaiUse-PlayClear")>0)
-            return 1000;
-        return 0;
+        return from->getMark("MobileKuangcaiUse-PlayClear");
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->getMark("MobileKuangcaiUse-PlayClear")>0)
-            return 1000;
-        return 0;
+        return from->getMark("MobileKuangcaiUse-PlayClear");
     }
 };
 
@@ -10818,7 +10812,7 @@ public:
 					}
 				}
 				player->obtainCard(dummy, false);
-				delete dummy;
+				dummy->deleteLater();
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 					foreach (QString m, p->getMarkNames()) {
 						if(m.startsWith("&que_yc+-+")&&m.endsWith(player->objectName()))
@@ -10834,7 +10828,7 @@ public:
 						room->setPlayerMark(p,m,0);
 				}
 			}
-		}else{
+		}else if(event==Death){
             DeathStruct death = data.value<DeathStruct>();
 			foreach (ServerPlayer *p, room->getOtherPlayers(death.who)) {
 				foreach (QString m, p->getMarkNames()) {

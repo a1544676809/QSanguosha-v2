@@ -991,7 +991,6 @@ void ServerPlayer::addSkill(const QString &skill_name)
 {
     if(room->getMode() == "03_1v2"){
 		const Skill *skill = Sanguosha->getMainSkill(skill_name);
-		if (!skill) skill = Sanguosha->getSkill(skill_name);
 		if (skill && skill->isLordSkill()) return;
 	}
 

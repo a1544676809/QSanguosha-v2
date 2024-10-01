@@ -288,7 +288,6 @@ public:
     void acquireSkill(ServerPlayer *player, const QString &skill_name, bool open = true, bool getmark = true, bool event_and_log = true);
     void adjustSeats();
     void swapPile();
-    void swapPile(QList<int> *&swap_ids);
     inline QList<int> getDiscardPile()
     {
         return *m_discardPile;
