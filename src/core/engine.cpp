@@ -337,7 +337,7 @@ void Engine::addTranslationEntry(const QString &key, const QString &value)
 	translations.insert(key, value);
 }
 
-void Engine::addModes(const char *key, const char *value, const QString &roles)
+void Engine::addModes(const QString &key, const QString &value, const QString &roles)
 {
     modes[key] = value;
 	if (!roles.isEmpty())
@@ -1240,7 +1240,9 @@ int Engine::getPlayerCount(const QString &mode) const
 
 QString Engine::getRoles(const QString &mode) const
 {
-    if (mode == "02_1v1")
+	if (mode_roles.contains(mode))
+		return mode_roles.value(mode);
+    else if (mode == "02_1v1")
         return "ZN";
     else if (mode == "03_1v2")
         return "ZFF";
@@ -1254,8 +1256,6 @@ QString Engine::getRoles(const QString &mode) const
         return "ZCCFFF";
     else if (mode == "08_defense")
         return "CCCCFFFF";
-	if (mode_roles.contains(mode))
-		return mode_roles.value(mode);
 
     int n = getPlayerCount(mode);
     if (modes.contains(mode) || isNormalGameMode(mode)) { // hidden pz settings?

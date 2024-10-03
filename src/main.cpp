@@ -86,15 +86,20 @@ int main(int argc, char *argv[])
         QTextStream stream(&file);
         qApp->setStyleSheet(stream.readAll());
     }
-/*
-#ifdef AUDIO_SUPPORT
-    Audio::init();
-#endif
-*/
-    MainWindow *main_window = new MainWindow;
 
+    MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
     main_window->show();
+
+#ifdef AUDIO_SUPPORT
+    Audio::init();
+    Config.EnableBgMusic = Config.value("EnableBgMusic", true).toBool();
+	if (Config.EnableBgMusic&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
+		Audio::setBGMVolume(Config.FrontBGMVolume);
+	}
+#endif
 
     foreach (QString arg, qApp->arguments()) {
         if (arg.startsWith("-connect:")) {

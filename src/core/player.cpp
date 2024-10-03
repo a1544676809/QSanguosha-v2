@@ -10,8 +10,9 @@
 
 Player::Player(QObject *parent)
     : QObject(parent), owner(false), general(NULL), general2(NULL),
-    m_gender(General::Sexless), hp(-1), max_hp(-1), role("unknown"), state("online"), seat(0), player_seat(0), alive(true),
-    phase(NotActive), equip_area(QList<int>()), equips(QList<const EquipCard *>()),
+    m_gender(General::Sexless), hp(-1), max_hp(-1), role("unknown"), state("online"),
+	seat(0), player_seat(0), alive(true), phase(NotActive),
+	equip_area(QList<int>()), equips(QList<const EquipCard *>()),
     //weapon(NULL), armor(NULL), defensive_horse(NULL), offensive_horse(NULL), treasure(NULL),
     face_up(true), chained(false),
     //hasweaponarea(true), hasarmorarea(true), hasdefensivehorsearea(true), hasoffensivehorsearea(true), hastreasurearea(true),
@@ -19,9 +20,9 @@ Player::Player(QObject *parent)
     role_shown(false), pile_open(QMap<QString, QStringList>())
 {
 	equip_area << 0 << 1 << 2 << 3 << 4;
-	QStringList areas;
-	areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
-    foreach (int i, equip_area) setProperty(areas.at(i).toStdString().c_str(), true);
+	static QStringList areas;
+	if(areas.isEmpty()) areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
+	foreach (int ea, equip_area) setProperty(areas[ea].toStdString().c_str(), true);
 }
 
 void Player::setScreenName(const QString &screen_name)
@@ -599,7 +600,6 @@ void Player::setPhaseString(const QString &phase_str)
         phase_map.insert("finish", Finish);
         phase_map.insert("not_active", NotActive);
     }
-
     setPhase(phase_map.value(phase_str, NotActive));
 }
 
@@ -612,8 +612,8 @@ void Player::setEquip(const Card *equip)
 {
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     //Q_ASSERT(card != NULL);
-	equips << qobject_cast<const EquipCard *>(equip->getRealCard());/*
-    switch (card->location()) {
+	equips << qobject_cast<const EquipCard *>(equip->getRealCard());
+	/*switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = equip; break;
     case EquipCard::ArmorLocation: armor = equip; break;
     case EquipCard::DefensiveHorseLocation: defensive_horse = equip; break;
@@ -629,8 +629,11 @@ void Player::removeEquip(const Card *equip)
     //const EquipCard *card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(equip->getId()));
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     //Q_ASSERT(card != NULL);
-	equips.removeOne(qobject_cast<const EquipCard *>(equip->getRealCard()));/*
-    switch (card->location()) {
+    foreach (const EquipCard *e, equips) {
+        if (e->getEffectiveId()==equip->getEffectiveId())
+			equips.removeAll(e);
+    }
+	/*switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = NULL; break;
     case EquipCard::ArmorLocation: armor = NULL; break;
     case EquipCard::DefensiveHorseLocation: defensive_horse = NULL; break;
@@ -703,7 +706,8 @@ QList<const Card *> Player::getEquips(int index) const
 {
     QList<const Card *> _equips;
     foreach (const EquipCard *e, equips) {
-        if (index<0||e->location()==index) _equips << e;
+        if (index<0||e->location()==index)
+			_equips << e;
     }/*
     if (weapon)
         equips << weapon;
@@ -723,7 +727,6 @@ QList<int> Player::getEquipsId() const
     QList<int> _equips;
     foreach (const EquipCard *e, equips)
         _equips << e->getEffectiveId();
-
     return _equips;
 }
 
@@ -744,7 +747,6 @@ const EquipCard *Player::getEquip(int index) const
     }
     if (equip != NULL)
         return qobject_cast<const EquipCard *>(equip->getRealCard());*/
-
     return NULL;
 }
 
@@ -759,9 +761,9 @@ bool Player::viewAsEquip(const QString &equip_name) const
 			if (view_as_equips.contains(equip_name)) return true;
 		}
     }
-	static QList<const EquipCard *> equips;
-	if(equips.isEmpty()) equips = Sanguosha->findChildren<const EquipCard *>();
-	foreach (const EquipCard *equip, equips) {
+	static QList<const EquipCard *> Equips;
+	if(Equips.isEmpty()) Equips = Sanguosha->findChildren<const EquipCard *>();
+	foreach (const EquipCard *equip, Equips) {
 		if (equip->isKindOf(equip_name.toStdString().c_str())) {
 			if (view_as_equips.contains(equip->getClassName())) return true;
 		}
@@ -1000,7 +1002,7 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
     }*/
     if (flags.contains("h")){
 		foreach (const Card *card, to->getHandcards())
-			if (canDiscard(to,card->getId())) return true;
+			if (canDiscard(to,card->getEffectiveId())) return true;
 	}
     if (flags.contains("e")){
 		foreach (int id, to->getEquipsId())
@@ -1036,8 +1038,10 @@ void Player::addDelayedTrick(const Card *trick)
 
 void Player::removeDelayedTrick(const Card *trick)
 {
-    int index = judging_area.indexOf(trick);
-    if (index >= 0) judging_area.removeAt(index);
+    foreach (const Card *j, judging_area) {
+        if (j->getEffectiveId() == trick->getEffectiveId())
+            judging_area.removeOne(j);
+    }
 }
 
 bool Player::containsTrick(const QString &trick_name) const
@@ -1699,7 +1703,7 @@ bool Player::hasCard(const Card *card) const
 bool Player::hasCard(int id) const
 {
 	foreach (const Card *card, getHandcards())
-		if (card->getId() == id) return true;
+		if (card->getEffectiveId() == id) return true;
 	return getEquipsId().contains(id);
 }
 
@@ -1707,7 +1711,7 @@ QList<int> Player::handCards() const
 {
     QList<int> cardIds;
     foreach(const Card *card, getHandcards())
-        cardIds << card->getId();
+        cardIds << card->getEffectiveId();
     return cardIds;
 }
 
@@ -1746,14 +1750,12 @@ bool Player::isJieGeneral() const
         return true;
     if (getGeneralName().startsWith("mobile_") || getGeneral2Name().startsWith("mobile_"))
         return true;/*
-
     QString translate, translate2;
     if (translate.startsWith("界") || translate2.startsWith("界")) return true;
     if (translate.startsWith("OL界") || translate2.startsWith("OL界")) return true;
     if (translate.startsWith("手杀界") || translate2.startsWith("手杀界")) return true;
     if ((translate.startsWith("界") && translate.endsWith("-手杀")) ||
             (translate2.startsWith("界") && translate2.endsWith("-手杀"))) return true;*/
-
     return false;
 }
 
@@ -1811,10 +1813,12 @@ QString Player::getLogName() const
 
 void Player::removeCard(const Card *card, Place place)
 {
-	if (!card) return;
     switch (place) {
     case PlaceHand: {
-        handcards.removeAll(card);
+		foreach (const Card *c, handcards) {
+			if(c->getEffectiveId()==card->getEffectiveId())
+				handcards.removeOne(c);
+		}
         break;
     }case PlaceEquip: {
         removeEquip(card);
@@ -1841,7 +1845,6 @@ QList<const Card *> Player::getHandcards() const
 
 void Player::addCard(const Card *card, Place place)
 {
-	if (!card) return;
     switch (place) {
     case PlaceHand: {
         if(!handcards.contains(card))
@@ -1879,7 +1882,7 @@ bool Player::isLastHandCard(const Card *card, bool contain) const
 			}
 		}
 	}
-    return hids.length()==1&&hids.contains(card->getId());
+    return hids.length()==1&&hids.contains(card->getEffectiveId());
 }
 
 int Player::getHandcardNum() const

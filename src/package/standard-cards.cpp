@@ -759,8 +759,7 @@ void AmazingGrace::clearRestCards(Room *room) const
     QVariantList ag_list = room->getTag("AmazingGrace").toList();
     if (ag_list.isEmpty()) return;
     DummyCard *dummy = new DummyCard(ListV2I(ag_list));
-    CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", "");
-    room->throwCard(dummy, reason, NULL);
+    room->throwCard(dummy, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), NULL);
     delete dummy;
 }
 

@@ -31,7 +31,7 @@ public:
     void addTranslationEntry(const QString &key, const QString &value);
     QString translate(const QString &to_translate, bool initial = false) const;
     lua_State *getLuaState() const;
-    void addModes(const char *key, const char *value, const QString &roles = "");
+    void addModes(const QString &key, const QString &value, const QString &roles = "");
 
     int getMiniSceneCounts();
 

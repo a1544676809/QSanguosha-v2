@@ -7721,7 +7721,7 @@ public:
             card = data.value<CardResponseStruct>().m_card;
         else
             card = data.value<CardUseStruct>().card;
-        if (card == NULL || card->isKindOf("SkillCard") || card->getSkillNames().contains("yizan")) return false;
+        if (card == NULL || card->isKindOf("SkillCard") || !card->getSkillNames().contains("yizan")) return false;
         room->addPlayerMark(player, "tenyearqingren_yizan-Clear");
         return false;
     }

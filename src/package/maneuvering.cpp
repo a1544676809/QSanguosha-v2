@@ -411,8 +411,7 @@ void IronChain::onUse(Room *room, CardUseStruct &card_use) const
         log.card_str = toString();
         room->sendLog(log);
 
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName(),getSkillName(),"");
-        room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
+        room->moveCardTo(this, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName(),getSkillName(),""), true);
         card_use.from->drawCards(1, "recast");
     } else
         TrickCard::onUse(room, card_use);

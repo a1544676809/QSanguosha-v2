@@ -132,8 +132,7 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 		room->moveCardsAtomic(exchangeMove, true);
         return;
 	}
-	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
-	room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
+	room->moveCardTo(this, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), ""), true);
 }
 
 static bool isEquipSkillViewAsSkill(const Skill *skill)
@@ -428,10 +427,8 @@ void DelayedTrick::onEffect(CardEffectStruct &effect) const
 
     if (judge_struct.isBad()) {
         takeEffect(effect.to);
-        if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable) {
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
-            room->throwCard(this, reason, NULL);
-        }
+        if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable)
+            room->throwCard(this, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, QString()), NULL);
     } else
         onNullified(effect.to);
 }
@@ -544,9 +541,7 @@ void Weapon::onUse(Room *room, CardUseStruct &use) const
 {
     if (room->getMode()=="04_1v3"&&use.card->isKindOf("Weapon")&&(use.from->isCardLimited(use.card,Card::MethodUse)
         ||(!use.from->getHandPile().contains(getEffectiveId())&&use.from->askForSkillInvoke("weapon_recast",QVariant::fromValue(use))))) {
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, use.from->objectName());
-        reason.m_eventName = "weapon_recast";
-        room->moveCardTo(use.card, use.from, NULL, Player::DiscardPile, reason);
+        room->moveCardTo(use.card, use.from, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, use.from->objectName(),"","weapon_recast"));
         use.from->broadcastSkillInvoke("@recast");
 
         LogMessage log;
@@ -841,8 +836,7 @@ public:
 				if (dummy->subcardsLength()<1) return false;
 				move.removeCardIds(dummy->getSubcards());
 				data = QVariant::fromValue(move);
-				CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():QString());
-				room->throwCard(dummy, reason, NULL);
+				room->throwCard(dummy, CardMoveReason(move.reason.m_reason, move.from?move.from->objectName():""), NULL);
 			} else if (move.to_place == Player::PlaceDelayedTrick){
 				DummyCard *dummy = new DummyCard;
 				foreach (int id, move.card_ids) {
@@ -857,8 +851,7 @@ public:
 				if (dummy->subcardsLength()<1) return false;
 				move.removeCardIds(dummy->getSubcards());
 				data = QVariant::fromValue(move);
-				CardMoveReason reason(move.reason.m_reason, move.from?move.from->objectName():QString());
-				room->throwCard(dummy, reason, NULL);
+				room->throwCard(dummy, CardMoveReason(move.reason.m_reason, move.from?move.from->objectName():""), NULL);
 			}
 		}
         return false;

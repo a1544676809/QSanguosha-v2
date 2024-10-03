@@ -5495,7 +5495,7 @@ class Zhouyu : public TriggerSkill
 public:
     Zhouyu() : TriggerSkill("olzhouyu")
     {
-        events << DamageCaused;
+        events << DamageCaused << Damaged;
         frequency = Compulsory;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -5512,6 +5512,19 @@ public:
 					if(p->hasSkill(this)){
 						room->sendCompulsoryTriggerLog(p,this);
 						return p->damageRevises(data,-damage.damage);
+					}
+				}
+            }
+		}else{
+			DamageStruct damage = data.value<DamageStruct>();
+            if (damage.nature==DamageStruct::Thunder) {
+                foreach (ServerPlayer *p, room->getAllPlayers()) {
+					if(p->hasSkill(this)){
+						room->sendCompulsoryTriggerLog(p,this);
+						foreach (ServerPlayer *q, room->getAllPlayers()) {
+							if(player->isAdjacentTo(q))
+								room->loseHp(q,1,true,p,objectName());
+						}
 					}
 				}
             }
@@ -13431,7 +13444,7 @@ public:
     {
         if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
         if (player->canWake(objectName())) return true;
-        int mark = player->getMark("&baijia_num") + player->getMark("baijia_num");
+        int mark = player->getMark("&baijia") + player->getMark("baijia");
         if (mark >= 7) {
             LogMessage log;
             log.type = "#BaijiaWake";
@@ -13458,6 +13471,9 @@ public:
             }
             room->handleAcquireDetachSkills(player, "-guju|spcanshi");
         }
+        int mark = player->getMark("&baijia");
+		room->addPlayerMark(player, "baijia", mark);
+		room->setPlayerMark(player, "&baijia", 0);
         return false;
     }
 };
@@ -13473,11 +13489,11 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to && move.to->isAlive() && move.to == player && move.to_place == Player::PlaceHand && move.reason.m_skillName == "guju") {
+        if (move.to == player && move.to_place == Player::PlaceHand && move.reason.m_skillName == "guju") {
             if (player->hasSkill("baijia", true))
-                room->addPlayerMark(player, "&baijia_num", move.card_ids.length());
+                room->addPlayerMark(player, "&baijia", move.card_ids.length());
             else
-                room->addPlayerMark(player, "baijia_num", move.card_ids.length());
+                room->addPlayerMark(player, "baijia", move.card_ids.length());
         }
         return false;
     }
@@ -16740,6 +16756,7 @@ public:
     Daili() : TriggerSkill("daili")
     {
         events << EventPhaseChanging << EventAcquireSkill;
+		waked_skills = "#daili";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -19642,7 +19659,7 @@ void ZuolianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 {
 	QList<int>ids;
 	foreach (ServerPlayer *p, targets) {
-		if(source->isKongcheng()) continue;
+		if(p->isKongcheng()) continue;
 		int id = p->handCards().at(qrand()%p->getHandcardNum());
 		room->showCard(p,id);
 		ids << id;

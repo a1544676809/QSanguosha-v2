@@ -176,8 +176,8 @@ public:
     bool hasInnateSkill(const Skill *skill) const;
     virtual QString getGameMode() const = 0;
 
-    void setEquip(WrappedCard *equip);
-    void removeEquip(WrappedCard *equip);
+    void setEquip(Card *equip);
+    void removeEquip(Card *equip);
     bool hasEquip(const Card *card) const;
     bool hasEquip() const;
 
@@ -1658,6 +1658,9 @@ public:
 	void ignoreCards(ServerPlayer *player, QList<int> ids);
 	void ignoreCards(ServerPlayer *player, int id);
 	void ignoreCards(ServerPlayer *player, const Card *card);
+    void breakCard(QList<int> ids, ServerPlayer *player = NULL);
+    void breakCard(int id, ServerPlayer *player = NULL);
+    void breakCard(const Card *card, ServerPlayer *player = NULL);
     void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
 	QString ZhizheCardViewAsEquip(const Card *card);
 

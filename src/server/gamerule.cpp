@@ -1441,6 +1441,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     int actualmaxhp = player->getMaxHp();
     if (level >= Config.BossLevel)
         actualmaxhp = level * 5 + 5;
+
 	if (!Config.value("BossYanluo", false).toBool()){
 		int difficulty = Config.value("BossModeDifficulty", 0).toInt();
 		if ((difficulty & (1 << BMDDecMaxHp)) > 0) {
@@ -1449,6 +1450,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 			else if (level>0) actualmaxhp -= 5;
 		}
 	}
+
     if (actualmaxhp != player->getMaxHp()) {
         player->setProperty("maxhp", actualmaxhp);
         player->setProperty("hp", actualmaxhp);
@@ -1464,7 +1466,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 
     if (!player->faceUp()) player->turnOver();
     if (player->isChained()) room->setPlayerChained(player);
-
+	
     room->setTag("FirstRound", true); //For Manjuan
     /*QVariant data(4);
     room->getThread()->trigger(DrawInitialCards, room, player, data);

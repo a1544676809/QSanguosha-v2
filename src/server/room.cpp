@@ -445,8 +445,7 @@ void Room::judge(JudgeStruct &judge_struct)
     }
 	if(thread->trigger(FinishRetrial, this, judge_struct.who, data)){
 		if(getCardPlace(judge_struct.card->getEffectiveId())==Player::PlaceJudge){
-			CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, judge_struct.who->objectName(),"judge",QString());
-			moveCardTo(judge_struct.card,NULL,Player::DiscardPile,reason,true);
+			moveCardTo(judge_struct.card,NULL,Player::DiscardPile,CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, judge_struct.who->objectName(),"judge",""),true);
 		}
 		judge_struct.card = NULL;
 		judge(judge_struct);//终止判定后的再判
@@ -1847,10 +1846,8 @@ void Room::_setAreaMark(ServerPlayer *player, int i, bool flag)
                 setPlayerMark(player, "@Equip" + QString::number(m) +"lose", 1);
         }*/
     } else {
-        if (player->getEquip(i)){
-			CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-            throwCard(player->getEquip(i), reason, NULL);
-		}
+        if (player->getEquip(i))
+            throwCard(player->getEquip(i), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
         //setPlayerMark(player, "@Equip" + QString::number(i) +"lose", 1);
     }
 }
@@ -1894,10 +1891,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-			if (player->getEquip(0)){
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-				throwCard(player->getEquip(0), reason, NULL);
-			}
+			if (player->getEquip(0))
+				throwCard(player->getEquip(0), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowEquipArea, this, player, data);
         }
     }else if (propertyName == "armor_area") {
@@ -1907,10 +1902,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-			if (player->getEquip(1)){
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-				throwCard(player->getEquip(1), reason, NULL);
-			}
+			if (player->getEquip(1))
+				throwCard(player->getEquip(1), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowEquipArea, this, player, data);
         }
     }else if (propertyName == "defensive_horse_area") {
@@ -1920,10 +1913,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-			if (player->getEquip(1)){
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-				throwCard(player->getEquip(1), reason, NULL);
-			}
+			if (player->getEquip(1))
+				throwCard(player->getEquip(1), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowEquipArea, this, player, data);
         }
     }else if (propertyName == "offensive_horse_area") {
@@ -1933,10 +1924,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-			if (player->getEquip(3)){
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-				throwCard(player->getEquip(3), reason, NULL);
-			}
+			if (player->getEquip(3))
+				throwCard(player->getEquip(3), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowEquipArea, this, player, data);
         }
     }else if (propertyName == "treasure_area") {
@@ -1946,10 +1935,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (value.toBool()) {
             thread->trigger(ObtainEquipArea, this, player, data);
         } else {
-			if (player->getEquip(4)){
-				CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-				throwCard(player->getEquip(4), reason, NULL);
-			}
+			if (player->getEquip(4))
+				throwCard(player->getEquip(4), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowEquipArea, this, player, data);
         }
     }else if (propertyName == "hasjudgearea") {
@@ -1957,10 +1944,8 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
             thread->trigger(ObtainJudgeArea, this, player);
         } else {
             DummyCard *card = new DummyCard(player->getJudgingAreaID());
-            if (card->subcardsLength() > 0) {
-                CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName());
-                throwCard(card, reason, NULL);
-            }
+            if (card->subcardsLength() > 0)
+                throwCard(card, CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             delete card;
             thread->trigger(ThrowJudgeArea, this, player);
         }
@@ -4524,9 +4509,7 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
 
 void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
 {
-    CardMoveReason reason;
-	reason.m_reason = CardMoveReason::S_REASON_THROW;
-	reason.m_playerId = who ? who->objectName() : QString();
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW,who?who->objectName():"");
 	if (thrower) {
         reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
         reason.m_targetId = who ? who->objectName() : QString();
@@ -4575,9 +4558,7 @@ void Room::throwCard(int card_id, const QString &skill_name, ServerPlayer *who, 
 
 void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
-    CardMoveReason reason;
-	reason.m_reason = CardMoveReason::S_REASON_THROW;
-	reason.m_playerId = who ? who->objectName() : QString();
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW,who?who->objectName():"");
     if (thrower) {
         reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
         reason.m_targetId = who ? who->objectName() : QString();
@@ -5706,14 +5687,13 @@ void Room::askForLuckCard()
         foreach (ServerPlayer *player, used) {
             draw_list << player->getHandcardNum();
 
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "luck_card", QString());
             CardsMoveStruct move;
             move.from = player;
             move.from_place = Player::PlaceHand;
             move.to = NULL;
             move.to_place = Player::DrawPile;
             move.card_ids = player->handCards();
-            move.reason = reason;
+            move.reason = CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), "luck_card", QString());
             QList<CardsMoveStruct> moves;
             moves << move;
             moves = _breakDownCardMoves(moves);
@@ -6497,10 +6477,9 @@ bool Room::makeCheat(ServerPlayer *player)
         sendLog(log);
 
 		const Card *c = Sanguosha->getCard(card_id);
-        if (c->objectName().startsWith("_")) {
-            CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
-            obtainCard(player, c, reason);
-        } else
+        if (c->objectName().startsWith("_"))
+            obtainCard(player, c, CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName()));
+        else
             obtainCard(player, c);
 
     } else if (code == S_CHEAT_CHANGE_GENERAL) {
@@ -7362,8 +7341,7 @@ void Room::breakCard(QList<int> ids,ServerPlayer *player)
     CardsMoveStruct move;
     move.card_ids = ids;
     move.to_place = Player::PlaceTable;
-    CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, player?player->objectName():"", "BreakCard", QString());
-    move.reason = reason;
+    move.reason = CardMoveReason(CardMoveReason::S_MASK_BASIC_REASON, player?player->objectName():"", "BreakCard", "");
     moveCardsAtomic(move, true, false);
 }
 
