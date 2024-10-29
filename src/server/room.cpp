@@ -1416,17 +1416,19 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
     if (method == Card::MethodResponse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
     else if (method == Card::MethodUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
     _m_roomState.setCurrentCardUseReason(reason);
+	QString _pattern = pattern;
     if ((method==Card::MethodUse||method==Card::MethodResponse)&&!isRetrial){
 		QStringList asked;
 		asked << pattern << prompt << (method==Card::MethodUse?"use":"response");
 		if (m_toCard){
 			asked << m_toCard->toString();
-			CardUseStruct use = getTag("UseHistory"+m_toCard->toString()).value<CardUseStruct>();
+			CardUseStruct use = getTag("UseHistory"+asked.last()).value<CardUseStruct>();
 			if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
 				return NULL;
 		}
 		QVariant askedData = QVariant::fromValue(asked);
         thread->trigger(CardAsked, this, player, askedData);
+		_pattern = askedData.toStringList().first();
 	}
 	int n = 0;
     const Card *card = NULL;
@@ -1441,14 +1443,14 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			if (ai) {
 				QElapsedTimer timer;
 				timer.start();
-				card = ai->askForCard(pattern, prompt, data, method);
+				card = ai->askForCard(_pattern, prompt, data, method);
 				if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
 					card = Sanguosha->getCard(card->getEffectiveId());
 				if (Config.AIDelay-timer.elapsed()>0)
 					thread->delay(Config.AIDelay-timer.elapsed());
 			} else {
 				JsonArray arg;
-				arg << pattern << prompt << int(method);
+				arg << _pattern << prompt << int(method);
 				if (doRequest(player, S_COMMAND_RESPONSE_CARD, arg, true)){
 					arg = player->getClientReply().value<JsonArray>();
 					if (arg.size()>0){
@@ -1458,14 +1460,14 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				}else{
 					ai = player->getAI();
 					if(ai){
-						card = ai->askForCard(pattern, prompt, data, method);
+						card = ai->askForCard(_pattern, prompt, data, method);
 						if(card&&card->isKindOf("DummyCard")&&card->subcardsLength()==1)
 							card = Sanguosha->getCard(card->getEffectiveId());
 					}
 				}
 			}
 		}
-		QVariant askedData = QString("cardResponded:%1:%2:_nil_").arg(pattern).arg(prompt);
+		QVariant askedData = QString("cardResponded:%1:%2:_nil_").arg(_pattern).arg(prompt);
 		if (!card) {
 			thread->trigger(ChoiceMade, this, player, askedData);
 			break;
@@ -1486,7 +1488,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					broadcastResetCard(m_players, ids.first());
 			}
 			
-			askedData = QString("cardResponded:%1:%2:_%3_").arg(pattern).arg(prompt).arg(card->toString());
+			askedData = QString("cardResponded:%1:%2:_%3_").arg(_pattern).arg(prompt).arg(card->toString());
 			thread->trigger(ChoiceMade, this, player, askedData);
 			
 			if (method == Card::MethodDiscard) {
@@ -3387,7 +3389,6 @@ void Room::run()
             if (player->getRole() == "loyalist")
                 setPlayerProperty(player, "general", "zhuyin");
             else if (player->isLord()) {
-
                 QString general = askForGeneral(player, gui_list);
                 setPlayerProperty(player, "general", general);
             }
@@ -3404,7 +3405,6 @@ void Room::run()
             if (player->getRole() == "rebel") {
 				list = Sanguosha->getRandomGenerals(5);
                 list << god_list;
-
                 QString general = askForGeneral(player, list);
                 setPlayerProperty(player, "general", general);
                 if (god_list.contains(general))
@@ -3465,8 +3465,7 @@ void Room::assignRoles()
     } else if (mode != "08_defense" && mode != "05_ol" && mode != "06_ol")
         qShuffle(roles);
 
-    int n = m_players.count();
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < m_players.count(); i++) {
         ServerPlayer *player = m_players[i];
         QString role = roles.at(i);
         player->setRole(role);
@@ -5186,7 +5185,7 @@ void Room::swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first
         CardMoveReason(CardMoveReason::S_REASON_SWAP, first->objectName(), second->objectName(), reason, QString()));
     CardsMoveStruct move4(second_ids, second, first, getCardPlace(second_ids.first()), getCardPlace(first_ids.first()),
         CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), reason, QString()));
-    moveCardsAtomic(exchangeMove, unhide);
+    //moveCardsAtomic(exchangeMove, unhide);
     exchangeMove.clear();
 	exchangeMove << move3;
     exchangeMove << move4;
@@ -5414,8 +5413,8 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
     if (refilter) {
         for (int i = 0; i < cards.length(); i++) {
 			int cardId = cards[i]->getEffectiveId();
-            WrappedCard *card = Sanguosha->getWrappedCard(cardId);
-            if (card) {
+            //WrappedCard *card = Sanguosha->getWrappedCard(cardId);
+            //if (card) {
                 resetCard(cardId);
                 Player::Place place = getCardPlace(cardId);
                 if (place != Player::PlaceHand) {
@@ -5430,7 +5429,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
                     broadcastResetCard(players, cardId);
                 } else
                     notifyResetCard(player, cardId);
-            }
+            //}
         }
     }
     QList<const FilterSkill *> filterSkills;

@@ -188,7 +188,7 @@ void ServerPlayer::bury()
 
 void ServerPlayer::throwAllCards(const QString &reason)
 {
-    DummyCard *card = isKongcheng() ? new DummyCard : wholeHandCards();
+    DummyCard *card = wholeHandCards();
     foreach(const Card *equip, getEquips())
         card->addSubcard(equip);
     if (card->subcardsLength() > 0)
@@ -516,13 +516,7 @@ QList<const Card *> ServerPlayer::getCards(const QString &flags) const
 
 DummyCard *ServerPlayer::wholeHandCards() const
 {
-    if (isKongcheng()) return NULL;
-
-    DummyCard *dummy_card = new DummyCard;
-    foreach(const Card *card, getHandcards())
-        dummy_card->addSubcard(card->getId());
-
-    return dummy_card;
+    return new DummyCard(handCards());
 }
 
 QList<int> ServerPlayer::getHandPile() const

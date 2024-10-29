@@ -8836,7 +8836,7 @@ public:
             log.arg = "guanchao:" + choice;
             room->sendLog(log);
             room->setPlayerFlag(player, "guanchao_" + choice);
-            room->setPlayerMark(player, "guanchao-PlayClear", -1); //闁灝鍘ょ粭顑跨瀵姳濞囬悽銊ф畱閻楀瞼鍋ｉ弫棰佽礋0閻ㄥ嫰妫舵０?
+            room->setPlayerMark(player, "guanchao-PlayClear", -1); //闂備緡鍓欓悘婵嬪储閵堝洨绠旀い鎴ｆ硶椤忚京鈧鍠氭慨铏箾閸ヮ剚鍋ㄩ柕濞у嫮鏆犻梺缁橆殔閻ジ宕戦敐澶婃瀬濡娴囩粈?闂佹眹鍔岀€氭澘螞閼哥绱?
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.from != Player::Play) return false;
@@ -22270,6 +22270,11 @@ public:
         return false;
     }
 };
+
+
+
+
+
 
 
 

@@ -532,6 +532,11 @@ int Weapon::getRange() const
     return range;
 }
 
+void Weapon::setRange(int n)
+{
+    range = n;
+}
+
 QString Weapon::getSubtype() const
 {
     return "weapon";
@@ -699,10 +704,8 @@ public:
     {
         if (card->isKindOf("DelayedTrick"))
             return !to->hasJudgeArea()||to->containsTrick(card->objectName());
-        else if (card->isKindOf("EquipCard")) {
-            const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-            return !to->hasEquipArea(equip->location());
-        }
+        else if (card->isKindOf("EquipCard"))
+            return !to->hasEquipArea(qobject_cast<const EquipCard *>(card->getRealCard())->location());
         return false;
     }
 };

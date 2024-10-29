@@ -501,7 +501,7 @@ const Card *Card::Parse(const QString &str)
 	QString copy = str;
 	if (copy.contains("->")) copy = copy.split("->").first();
 	
-    if (str.startsWith(QChar('@'))) {
+    if (str.startsWith("@")) {
         // skill card
         QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
         QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
@@ -550,16 +550,16 @@ const Card *Card::Parse(const QString &str)
         }
         card->deleteLater();
         return card;
-    } else if (str.startsWith(QChar('$'))) {
-        copy.remove(QChar('$'));
+    } else if (str.startsWith("$")) {
+        copy.remove("$");
         DummyCard *dummy = new DummyCard(ListS2I(copy.split("+")));
         dummy->deleteLater();
         return dummy;
-    } else if (str.startsWith(QChar('#'))) {
+    } else if (str.startsWith("#")) {
         LuaSkillCard *new_card = LuaSkillCard::Parse(copy);
         new_card->deleteLater();
         return new_card;
-    } else if (str.contains(QChar('='))) {
+    } else if (str.contains("=")) {
         QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
         if (!pattern.exactMatch(copy)) return NULL;
 		

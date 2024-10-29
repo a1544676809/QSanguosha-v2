@@ -203,7 +203,7 @@ QString Skill::getNotice(int index) const
 
 bool Skill::isVisible() const
 {
-    return !objectName().startsWith("#") && !inherits("SPConvertSkill");
+    return !(objectName().startsWith("#")||inherits("SPConvertSkill"));
 }
 
 int Skill::getEffectIndex(const ServerPlayer *, const Card *) const

@@ -273,6 +273,7 @@ class Weapon : public EquipCard
 public:
     Weapon(Suit suit, int number, int range);
     int getRange() const;
+    void setRange(int n);
 
     virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual QString getSubtype() const;

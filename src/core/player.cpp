@@ -191,10 +191,9 @@ void Player::setFlags(const QString &flag)
     if (flag == ".")
         clearFlags();
     else{
-		static QChar unset_symbol('-');
-		if (flag.startsWith(unset_symbol)) {
+		if (flag.startsWith("-")) {
 			QString copy = flag;
-			copy.remove(unset_symbol);
+			copy.remove("-");
 			flags.remove(copy);
 		} else
 			flags.insert(flag);
@@ -423,7 +422,6 @@ Player::Role Player::getRoleEnum() const
         role_map.insert("rebel", Rebel);
         role_map.insert("renegade", Renegade);
     }
-
     return role_map.value(role);
 }
 
