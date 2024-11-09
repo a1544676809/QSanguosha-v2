@@ -1367,14 +1367,6 @@ public:
         fire_attack->setSkillName(objectName());
         return fire_attack;
     }
-
-    int getEffectIndex(const ServerPlayer *player, const Card *) const
-    {
-        int index = qrand() % 2 + 1;
-        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
-            index += 2;
-        return index;
-    }
 };
 
 class OLHuoji : public TriggerSkill
@@ -1393,6 +1385,13 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
+    }
+    int getEffectIndex(const ServerPlayer *player, const Card *) const
+    {
+        int index = qrand() % 2 + 1;
+        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
+            index += 2;
+        return index;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -1465,14 +1464,6 @@ public:
             black = true;
         return black || !player->getHandPile().isEmpty();
     }
-
-    int getEffectIndex(const ServerPlayer *player, const Card *) const
-    {
-        int index = qrand() % 2 + 1;
-        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
-            index += 2;
-        return index;
-    }
 };
 
 class OLKanpo : public TriggerSkill
@@ -1486,6 +1477,13 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
+    }
+    int getEffectIndex(const ServerPlayer *player, const Card *) const
+    {
+        int index = qrand() % 2 + 1;
+        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
+            index += 2;
+        return index;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4526,7 +4524,7 @@ public:
 			int i = 0;
 			QList<int>ids;
 			foreach (int id, move.card_ids) {
-				if (move.from_places[i] == Player::PlaceHand||move.from_places[i] == Player::PlaceHand){
+				if (move.from_places[i] == Player::PlaceHand||move.from_places[i] == Player::PlaceEquip){
 					if(room->getCardPlace(id)==Player::DiscardPile)
 						ids << id;
 				}

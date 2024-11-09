@@ -15,7 +15,7 @@ class Xiongshou : public TriggerSkill
 public:
     Xiongshou() : TriggerSkill("xiongshou")
     {
-        events << ConfirmDamage << TurnOver;
+        events << DamageCaused << TurnOver;
         frequency = Compulsory;
     }
 
@@ -36,7 +36,6 @@ public:
             room->sendLog(log);
             data = QVariant::fromValue(damage);
         }
-
         return false;
     }
 };
@@ -811,8 +810,7 @@ public:
 		DamageStruct damage = data.value<DamageStruct>();
         if (event == ConfirmDamage) {
             if (damage.nature != DamageStruct::Fire) {
-                room->sendCompulsoryTriggerLog(player, objectName());
-                room->broadcastSkillInvoke(objectName());
+                room->sendCompulsoryTriggerLog(player, this);
                 LogMessage log;
                 log.type = "#boss_zhaohuo";
                 log.from = damage.from;
@@ -822,8 +820,7 @@ public:
                 data = QVariant::fromValue(damage);
             }
         } else if (event == DamageForseen&&damage.nature==DamageStruct::Fire){
-            room->sendCompulsoryTriggerLog(player, objectName());
-            room->broadcastSkillInvoke(objectName());
+            room->sendCompulsoryTriggerLog(player, this);
             return true;
         }
         return false;

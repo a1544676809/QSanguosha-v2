@@ -3499,11 +3499,11 @@ public:
 					choices << "damagecard=" + p->objectName();
 					QString choice = room->askForChoice(player, objectName(), choices.join("+"));
 		
-					if (choice.startsWith("slash")) {
+					if (choice.contains("slash=")) {
 						ServerPlayer *t = room->askForPlayerChosen(p, targets, objectName(), "@mobilerenyaohu-slash:" + player->objectName());
 						if(t){
 							room->doAnimate(1, p->objectName(), t->objectName());
-							if (room->askForUseSlashTo(player, t, "@mobilerenyaohu-use:" + t->objectName(), true, false, true)) continue;
+							if (room->askForUseSlashTo(player, t, "@mobilerenyaohu-use:" + t->objectName())) continue;
 						}
 					}
 					room->addPlayerMark(player, p->objectName()+"mobilerenyaohu-PlayClear");

@@ -1003,12 +1003,12 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="66"/>
         <source>Setup background music</source>
-        <translation>设置对局BGM</translation>
+        <translation>设置游戏背景音乐</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="165"/>
         <source>BGM    Volume</source>
-        <translation>对局BGM音量</translation>
+        <translation>游戏背景音乐</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="126"/>
@@ -1028,12 +1028,12 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="143"/>
         <source>Enable background music</source>
-        <translation>启用BGM</translation>
+        <translation>启用背景音乐</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="200"/>
         <source>Effect Volume</source>
-        <translation>对局音效音量</translation>
+        <translation>游戏音效音量</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="233"/>
@@ -1043,7 +1043,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="253"/>
         <source>Front  Volume</source>
-        <translation>主页BGM音量</translation>
+        <translation>主页背景音乐</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="309"/>
@@ -1098,7 +1098,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="502"/>
         <source>Never nullify my single target trick</source>
-        <translation>从不对自己使用的单目标锦囊使用【无懈可击】</translation>
+        <translation>自己使用单目标锦囊时不请求自己用【无懈可击】</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="515"/>
@@ -1118,7 +1118,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="564"/>
         <source>Enable auto background change according to Lord</source>
-        <translation>启用主公“疆土”背景自动切换</translation>
+        <translation>自动切换主公“疆土”背景</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="580"/>
@@ -1148,7 +1148,7 @@
     <message>
         <location filename="../src/dialog/configdialog.ui" line="554"/>
         <source>Enable super-drag</source>
-        <translation>启用超级拖拽</translation>
+        <translation>拖拽使用牌</translation>
     </message>
     <message>
         <location filename="../src/dialog/configdialog.cpp" line="43"/>

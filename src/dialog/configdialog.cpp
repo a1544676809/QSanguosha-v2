@@ -195,6 +195,19 @@ void ConfigDialog::on_browseBgMusicButton_clicked()
         ui->bgMusicPathLineEdit->setText(filename);
         Config.setValue("BackgroundMusic", filename);
     }
+    /*QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Select a background music"), "audio/system", tr("Audio files (*.wav *.mp3 *.ogg)"));
+	if(fileNames.isEmpty()) return;
+    QString app_path = QApplication::applicationDirPath();
+    app_path.replace("\\", "/");
+    int app_path_len = app_path.length();
+    foreach (const QString &name, fileNames) {
+        const_cast<QString &>(name).replace("\\", "/");
+        if (name.startsWith(app_path)) {
+            const_cast<QString &>(name) = name.right(name.length() - app_path_len - 1);
+        }
+    }
+    ui->bgMusicPathLineEdit->setText(fileNames.join(";"));
+	Config.setValue("BackgroundMusic", fileNames.join(";"));*/
 }
 
 void ConfigDialog::on_resetBgMusicButton_clicked()

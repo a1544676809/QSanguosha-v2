@@ -994,63 +994,47 @@ TaoluanCard::TaoluanCard(QString this_skill_name) : this_skill_name(this_skill_n
 bool TaoluanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        if (!user_string.isEmpty()){
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+			card->deleteLater();
+			return card->targetFilter(targets, to_select, Self);
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
-
-    const Card *_card = Self->tag.value(this_skill_name).value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    const Card *card = Self->tag.value(this_skill_name).value<const Card *>();
+    return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool TaoluanCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFixed();
+        if (!user_string.isEmpty()){
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+			card->deleteLater();
+			return card->targetFixed();
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return true;
     }
 
-    const Card *_card = Self->tag.value(this_skill_name).value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
+    const Card *card = Self->tag.value(this_skill_name).value<const Card *>();
     return card && card->targetFixed();
 }
 
 bool TaoluanCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetsFeasible(targets, Self);
+        if (!user_string.isEmpty()){
+            Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+			card->deleteLater();
+			return card->targetsFeasible(targets, Self);
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return true;
     }
 
-    const Card *_card = Self->tag.value(this_skill_name).value<const Card *>();
-    if (_card == NULL)
-        return false;
-
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
+    const Card *card = Self->tag.value(this_skill_name).value<const Card *>();
     return card && card->targetsFeasible(targets, Self);
 }
 
@@ -1076,15 +1060,14 @@ const Card *TaoluanCard::validate(CardUseStruct &card_use) const
     }
     if (card_use.from->getMark(this_skill_name + "_" + tl) > 0) return NULL;
 
-    const Card *card = Sanguosha->getCard(subcards.first());
-    Card *use_card = Sanguosha->cloneCard(tl, card->getSuit(), card->getNumber());
+    Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName(this_skill_name);
     use_card->addSubcard(subcards.first());
 	use_card->deleteLater();
 
     room->setCardFlag(use_card, this_skill_name);
     room->addPlayerMark(card_use.from, this_skill_name + "_" + tl);
-    room->addPlayerMark(zhangrang, this_skill_name + "_" + card->getSuitString() + "-Clear");
+    room->addPlayerMark(zhangrang, this_skill_name + "_" + getSuitString() + "-Clear");
 
     return use_card;
 }
@@ -1093,7 +1076,7 @@ const Card *TaoluanCard::validateInResponse(ServerPlayer *zhangrang) const
 {
     Room *room = zhangrang->getRoom();
 
-    QString tl;
+    QString tl = user_string;
     if (user_string == "peach+analeptic") {
         QStringList tl_list;
         if (zhangrang->getMark(this_skill_name + "_peach") <= 0)
@@ -1114,20 +1097,18 @@ const Card *TaoluanCard::validateInResponse(ServerPlayer *zhangrang) const
         }
         if (tl_list.isEmpty()) return NULL;
         tl = room->askForChoice(zhangrang, "taoluan_slash", tl_list.join("+"));
-    } else
-        tl = user_string;
+    }
 
     if (zhangrang->getMark(this_skill_name + "_" + tl) > 0) return NULL;
 
-    const Card *card = Sanguosha->getCard(subcards.first());
-    Card *use_card = Sanguosha->cloneCard(tl, card->getSuit(), card->getNumber());
+    Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName(this_skill_name);
     use_card->addSubcard(subcards.first());
 	use_card->deleteLater();
 
     room->setCardFlag(use_card, this_skill_name);
     room->addPlayerMark(zhangrang, this_skill_name + "_" + tl);
-    room->addPlayerMark(zhangrang, this_skill_name + "_" + card->getSuitString() + "-Clear");
+    room->addPlayerMark(zhangrang, this_skill_name + "_" + getSuitString() + "-Clear");
 
     return use_card;
 }
@@ -1185,8 +1166,7 @@ public:
             card->setUserString(c->objectName());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
         return NULL;
     }
 };
@@ -1227,7 +1207,7 @@ public:
 		}
         if (card->isKindOf("SkillCard") || !card->hasFlag(objectName())) return false;
 
-        room->notifySkillInvoked(zhangrang, objectName());
+        //room->notifySkillInvoked(zhangrang, objectName());
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
 
@@ -1235,7 +1215,7 @@ public:
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
         types.removeOne(type_name[card->getTypeId()]);
-        const Card *c = room->askForCard(target, types.join(",") + "|.|.|.",
+        const Card *c = room->askForCard(target, types.join(","),
                 "@taoluan-give:" + zhangrang->objectName() + "::" + card->getType(), data, Card::MethodNone);
         if (c) {
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
@@ -1308,8 +1288,7 @@ public:
             card->setUserString(c->objectName());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
         return NULL;
     }
 };
@@ -1343,8 +1322,8 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard") || !use.card->hasFlag(objectName())) return false;
 
-        room->broadcastSkillInvoke(objectName());
-        room->notifySkillInvoked(zhangrang, objectName());
+        //room->broadcastSkillInvoke(objectName());
+        //room->notifySkillInvoked(zhangrang, objectName());
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
 
@@ -1352,7 +1331,7 @@ public:
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
         types.removeOne(type_name[use.card->getTypeId()]);
-        const Card *card = room->askForCard(target, types.join(",") + "|.|.|.",
+        const Card *card = room->askForCard(target, types.join(","),
                 "@taoluan-give:" + zhangrang->objectName() + "::" + use.card->getType(), data, Card::MethodNone);
         if (card) {
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());

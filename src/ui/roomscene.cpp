@@ -439,8 +439,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         return;
     if (Config.value("recorder/eventsave",false).toBool()){
 		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists())
-			QDir().mkpath(path);
+		if(!QDir(path).exists()) QDir().mkpath(path);
 		QString filename = path+"/debug.txt";
 		ClientInstance->save(filename);
 	}
@@ -1243,8 +1242,7 @@ void RoomScene::arrangeSeats(const QList<const ClientPlayer *> &seats)
         setChatBoxVisible(false);
 
     //update the positions of bubbles after setting seats
-    QList<QString> names = name2photo.keys();
-    foreach (const QString &who, names) {
+    foreach (const QString &who, name2photo.keys()) {
         if (bubbleChatBoxes.contains(who))
             bubbleChatBoxes[who]->setArea(getBubbleChatBoxShowArea(who));
     }
@@ -2096,12 +2094,12 @@ GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, P
         || place == Player::DrawPile || place == Player::PlaceTable)
         return m_tablePile;
     // @todo: AG must be a pile with name rather than simply using the name special...
-    else if (player == NULL && place == Player::PlaceSpecial)
-        return card_container;
     else if (player == Self)
         return dashboard;
-    else if (player != NULL)
+    else if (player)
         return name2photo.value(player->objectName(), NULL);
+    else if (place == Player::PlaceSpecial)
+        return card_container;
     else Q_ASSERT(false);
     return NULL;
 }
@@ -2192,7 +2190,6 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
         CardsMoveStruct &movement = card_moves[i];
         if (_processCardsMove(movement, false)||_shouldIgnoreDisplayMove(movement)) continue;
         card_container->m_currentPlayer = (ClientPlayer *)movement.to;
-        GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
         QList<CardItem *> cards = _m_cardsMoveStash[moveId][count];
         for (int j = 0; j < cards.length(); j++) {
             CardItem *card = cards[j];
@@ -2208,6 +2205,7 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
             card->setFootnote(_translateMovement(movement));
             card->hideFootnote();
         }
+        GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
         bringToFront(to_container);
         to_container->addCardItems(cards, movement);
         keepGetCardLog(movement);
@@ -2327,11 +2325,10 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
         else if (move.reason.m_reason == CardMoveReason::S_REASON_PUT_END)
             type = hidden ? "#PutCardEnd" : "$PutCardEnd";
 		
-        QString from_general = move.from != NULL ? move.from->objectName() : "";
         if (hidden)
-            log_box->appendLog(type, from_general, QStringList(), QString(), QString::number(move.card_ids.length()));
+            log_box->appendLog(type, move.from?move.from->objectName():"", QStringList(), "", QString::number(move.card_ids.length()));
         else
-            log_box->appendLog(type, from_general, QStringList(), ListI2S(move.card_ids).join("+"));
+            log_box->appendLog(type, move.from?move.from->objectName():"", QStringList(), ListI2S(move.card_ids).join("+"));
     }
     if (move.from_place == Player::DrawPile) {
         if(move.to_place == Player::PlaceHand){
@@ -2687,8 +2684,7 @@ void RoomScene::doTimeout()
 {
     if (Config.value("recorder/eventsave",false).toBool()){
 		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists())
-			QDir().mkpath(path);
+		if(!QDir(path).exists()) QDir().mkpath(path);
 		QString filename = path+"/debug.txt";
 		ClientInstance->save(filename);
 	}
@@ -2783,8 +2779,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
     _m_superDragStarted = false;
     if (Config.value("recorder/eventsave",false).toBool()){
 		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists())
-			QDir().mkpath(path);
+		if(!QDir(path).exists()) QDir().mkpath(path);
 		QString filename = path+"/debug.txt";
 		ClientInstance->save(filename);
 	}
@@ -3992,15 +3987,13 @@ void RoomScene::speak()
             Audio::stopBGM();
             Audio::playBGM(path);
             Audio::setBGMVolume(Config.BGMVolume);
-#endif
         } else if (text == ".StopBgMusic") {
+            Audio::stopBGM();
+#endif
             broadcast = false;
             Config.EnableBgMusic = false;
             Config.setValue("EnableBgMusic", false);
             _m_bgEnabled = false;
-#ifdef AUDIO_SUPPORT
-            Audio::stopBGM();
-#endif
         }
         if (broadcast)
             ClientInstance->speakToServer(text);
@@ -4163,17 +4156,6 @@ void RoomScene::onGameStart()
         log_box->append(QString(tr("<font color='%1'>---------- Game Start ----------</font>").arg(Config.TextEditColor.name())));
 
     trust_button->setEnabled(true);
-    if (Config.EnableBgMusic) {
-        // start playing background music
-        _m_bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
-#ifdef AUDIO_SUPPORT
-		Audio::stopBGM();
-        Audio::playBGM(_m_bgMusicPath);
-        Audio::setBGMVolume(Config.BGMVolume);
-#endif
-        _m_bgEnabled = true;
-    } else
-        _m_bgEnabled = false;
 
     game_started = true;
 
@@ -4188,7 +4170,6 @@ void RoomScene::onGameStart()
                 }
             }
         }
-
         if (Sanguosha->getKingdoms().contains(kingdom)) {
             QPixmap pixmap = G_ROOM_SKIN.getPixmap("tableBg" + kingdom);
             if (pixmap.width() == 1 || pixmap.height() == 1) {
@@ -4201,6 +4182,17 @@ void RoomScene::onGameStart()
         }
     }
     // end
+    if (Config.EnableBgMusic) {
+        // start playing background music
+        _m_bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
+#ifdef AUDIO_SUPPORT
+		Audio::stopBGM();
+        Audio::playBGM(_m_bgMusicPath);
+        Audio::setBGMVolume(Config.BGMVolume);
+#endif
+        _m_bgEnabled = true;
+    } else
+        _m_bgEnabled = false;
 }
 
 void RoomScene::freeze()
@@ -4455,10 +4447,8 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
 {
     Q_ASSERT(args.length() >= 2);
 
-    QStringList hargs = args;
-    QString name = hargs.first();
-    hargs.removeOne(name);
-    hargs = hargs.first().split(":");
+    QString name = args.first();
+    QStringList hargs = args.last().split(":");
     ClientPlayer *player = ClientInstance->getPlayer(name);
     bool owner = (hargs.first() != "unknown");
 
@@ -4470,7 +4460,7 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
     foreach (QString arg, hargs) {
         if (owner) huashen_list << arg;
         CardItem *item = new CardItem(arg);
-        item->setPos(this->m_tableCenterPos);
+        item->setPos(m_tableCenterPos);
         addItem(item);
         generals.append(item);
     }
@@ -4489,7 +4479,7 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
 
 void RoomScene::showIndicator(const QString &from, const QString &to)
 {
-    if (Config.value("NoIndicator", false).toBool())
+    if (from==to||Config.value("NoIndicator", false).toBool())
         return;
 
     QGraphicsObject *obj1 = getAnimationObject(from);
@@ -5137,18 +5127,16 @@ void RoomScene::updateVolumeConfig()
         QString bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
         bool modified = false;
         if (bgMusicPath != _m_bgMusicPath) {
-#ifdef AUDIO_SUPPORT
-            Audio::stopBGM();
             _m_bgMusicPath = bgMusicPath;
             modified = true;
+#ifdef AUDIO_SUPPORT
+            Audio::stopBGM();
         }
         if (modified || !_m_bgEnabled)
             Audio::playBGM(_m_bgMusicPath);
         Audio::setBGMVolume(Config.BGMVolume);
-#endif
         _m_bgEnabled = true;
     } else {
-#ifdef AUDIO_SUPPORT
         Audio::stopBGM();
 #endif
         _m_bgEnabled = false;

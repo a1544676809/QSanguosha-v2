@@ -2014,17 +2014,16 @@ public:
     {
         if (triggerEvent == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getSkillNames().contains("mobilejiushi"))
+            if (use.card->getSkillNames().contains(objectName()))
                 player->turnOver();
-        } else if (triggerEvent == TurnedOver) {
-            if (!player->property("mobilejiushi_levelup").toBool()) return false;
+        } else if (triggerEvent == TurnedOver&&player->property("mobilejiushi_levelup").toBool()) {
             room->sendCompulsoryTriggerLog(player, this, qrand()%2+1);
             getTrick(player);
         } else if (triggerEvent == Damaged) {
             bool facedown = player->tag.value("MobilePredamagedFace").toBool();
             player->tag.remove("MobilePredamagedFace");
-            if (facedown && !player->faceUp() && player->askForSkillInvoke("mobilejiushi", data)) {
-                room->broadcastSkillInvoke("mobilejiushi");
+            if (facedown && !player->faceUp() && player->askForSkillInvoke(this, data)) {
+                room->broadcastSkillInvoke(objectName());
                 player->turnOver();
                 if (player->property("mobilejiushi_levelup").toBool()) return false;
                 getTrick(player);

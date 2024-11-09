@@ -12239,15 +12239,15 @@ public:
             room->sendCompulsoryTriggerLog(player, this);
             getTrick(player);
         } else if (triggerEvent == Damaged) {
-            bool facedown = player->tag.value("MobilePredamagedFace").toBool();
-            player->tag.remove("MobilePredamagedFace");
+            bool facedown = player->tag.value("qljiushiFace").toBool();
+            player->tag.remove("qljiushiFace");
             if (facedown && !player->faceUp() && player->askForSkillInvoke(this, data)) {
                 room->broadcastSkillInvoke(objectName());
                 player->turnOver();
-                getTrick(player);
+                //getTrick(player);
             }
         } else if (triggerEvent == DamageDone)
-            player->tag["MobilePredamagedFace"] = !player->faceUp();
+            player->tag["qljiushiFace"] = !player->faceUp();
         return false;
     }
 };
@@ -13565,14 +13565,14 @@ public:
 			}
 			player->setMark("bojianUse",n);
 			player->setMark("bojianSuit",sus.size());
-			player->tag.remove("bojianUse");
+			player->tag.remove("bojianSuit");
 			player->tag.remove("bojianIds");
 		}else if(event==CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				player->addMark("bojianUse-PlayClear");
 				QStringList sus = player->tag["bojianSuit"].toStringList();
-				sus << use.card->getSuitString();
+				if(!sus.contains(use.card->getSuitString())) sus << use.card->getSuitString();
 				player->tag["bojianSuit"] = sus;
 				if(player->hasSkill(this,true)){
 					int n = player->getMark("bojianUse-PlayClear");
@@ -13635,8 +13635,8 @@ public:
 				if(room->getTag("jiweiMove").toBool()) n++;
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
 					if(n>0&&p->hasSkill(this)){
-						room->sendCompulsoryTriggerLog(player,this);
-						player->drawCards(2,objectName());
+						room->sendCompulsoryTriggerLog(p,this);
+						p->drawCards(n,objectName());
 					}
 				}
 				room->setTag("jiweiDamage",false);

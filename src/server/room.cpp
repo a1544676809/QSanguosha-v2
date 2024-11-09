@@ -2344,7 +2344,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
         if (gen->getKingdoms().split("+").length() > 1)
             setPlayerProperty(player, "kingdom", askForKingdom(player, gen->objectName() + "_ChooseKingdom"));
         else if (gen->getKingdom() == "god" && player->getGeneralName() != "anjiang"
-			&& !player->getGeneralName().startsWith("boss_") && !getScenario())
+			&& !player->getGeneralName().startsWith("boss_") && !scenario)
             setPlayerProperty(player, "kingdom", old_kingdom == "god" ? askForKingdom(player) : old_kingdom);
     }
 
@@ -4397,10 +4397,15 @@ void Room::startGame()
 
     thread = new RoomThread(this);
 
+	if(scenario){
+        const ScenarioRule *rule = scenario->getRule();
+        if (rule) thread->addTriggerSkill(rule);
+	}
 	foreach (const EquipCard *e, Sanguosha->findChildren<const EquipCard *>()) {
 		const TriggerSkill *ts = Sanguosha->getTriggerSkill(e->objectName());
 		if (ts) thread->addTriggerSkill(ts);
 	}
+
     if (mode != "02_1v1" && mode != "06_3v3" && mode != "06_XMode")
         _m_roomState.reset();
     connect(thread, SIGNAL(started()), this, SIGNAL(game_start()));
@@ -5641,49 +5646,38 @@ void Room::askForLuckCard()
 
     tryPause();
 
-	QList<ServerPlayer *> players;
+	QList<ServerPlayer *> players = m_players;
     for (int i = 0; i < luck; i++) {
-		if (i<1){
-			foreach (ServerPlayer *player, m_players) {
-				if (player->isOnline()) {
-					player->m_commandArgs = QVariant();
-					players << player;
-				}
-			}
-		}else{
-			foreach (ServerPlayer *player, players) {
-				if (player->isOnline()) player->m_commandArgs = QVariant();
-				else players.removeOne(player);
-			}
+		foreach (ServerPlayer *player, players) {
+			if (player->isOnline()) player->m_commandArgs = QVariant();
+			else players.removeOne(player);
 		}
+        if (players.isEmpty())
+            break;
 		Countdown countdown;
         countdown.max = ServerInfo.getCommandTimeout(S_COMMAND_LUCK_CARD, S_CLIENT_INSTANCE);
         countdown.type = Countdown::S_COUNTDOWN_USE_SPECIFIED;
         notifyMoveFocus(players, S_COMMAND_LUCK_CARD, countdown);
         doBroadcastRequest(players, S_COMMAND_LUCK_CARD);
 
-		QList<ServerPlayer *> used;
         foreach (ServerPlayer *player, players) {
 			if(player->m_isClientResponseReady){
 				const QVariant &clientReply = player->getClientReply();
 				if(JsonUtils::isBool(clientReply)&&clientReply.toBool())
-					used << player;
+					continue;
 			}
+			players.removeOne(player);
         }
-        if (used.isEmpty())
-            break;
-
-        players = used;
 
         LogMessage log;
         log.type = "#UseLuckCard";
-        foreach (ServerPlayer *player, used) {
+        foreach (ServerPlayer *player, players) {
             log.from = player;
             sendLog(log);
         }
 
         QList<int> draw_list;
-        foreach (ServerPlayer *player, used) {
+        foreach (ServerPlayer *player, players) {
             draw_list << player->getHandcardNum();
 
             CardsMoveStruct move;
@@ -5714,7 +5708,7 @@ void Room::askForLuckCard()
                 m_drawPile->append(id);
         }
         qShuffle(*m_drawPile);
-        foreach (ServerPlayer *player, used) {
+        foreach (ServerPlayer *player, players) {
             CardsMoveStruct move;
             move.from = NULL;
             move.from_place = Player::DrawPile;

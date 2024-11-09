@@ -709,7 +709,7 @@ public:
 		Jink *jink = new Jink(Card::NoSuit, 0);
 		jink->setSkillName("_"+objectName());
 		jink->deleteLater();
-        Card::HandlingMethod method = asked.last()=="use"?Card::MethodUse:Card::MethodResponse;
+        Card::HandlingMethod method = asked.at(2)=="use"?Card::MethodUse:Card::MethodResponse;
         if(player->isCardLimited(jink,method)||!player->askForSkillInvoke(this,data)) return false;
 		room->setEmotion(player, "armor/eight_diagram");
 		int armor_id = -1;

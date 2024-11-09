@@ -619,21 +619,13 @@ void RoomThread::run()
 {
     qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
     Sanguosha->registerRoom(room);
-    GameRule *game_rule;
-    if (room->getMode() == "04_1v3")
-        game_rule = new HulaoPassMode(this);
-    else
-        game_rule = new GameRule(this);
-
+    GameRule *game_rule = room->getMode() == "04_1v3" ? new HulaoPassMode(this) : new GameRule(this);
     addTriggerSkill(game_rule);
+
     foreach(const TriggerSkill *triggerSkill, Sanguosha->getGlobalTriggerSkills())
         addTriggerSkill(triggerSkill);
-    if (Config.EnableBasara) addTriggerSkill(new BasaraMode(this));
 
-    if (room->getScenario() != NULL) {
-        const ScenarioRule *rule = room->getScenario()->getRule();
-        if (rule) addTriggerSkill(rule);
-    }
+    if (Config.EnableBasara) addTriggerSkill(new BasaraMode(this));
 
     // start game
     try {

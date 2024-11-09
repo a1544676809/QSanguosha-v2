@@ -370,21 +370,16 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
     const int columns = 5;
 
     for (int i = 0; i < generals.length(); i++) {
-        const General *general = generals.at(i);
-        QString general_name = general->objectName();
-        QString text = QString("%1[%2]")
-            .arg(Sanguosha->translate(general_name))
-            .arg(Sanguosha->translate(general->getPackage()));
+        QString text = QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage()));
 
         QAbstractButton *button;
-        if (type == Exclusive)
-            button = new QRadioButton(text);
-        else
-            button = new QCheckBox(text);
-        button->setObjectName(general_name);
-        button->setToolTip(general->getSkillDescription(true));
-        if (general->isLord())
-            button->setIcon(lord_icon);
+        if (type == Exclusive) button = new QRadioButton(text);
+        else button = new QCheckBox(text);
+
+        button->setObjectName(generals[i]->objectName());
+        button->setToolTip(generals[i]->getSkillDescription(true));
+
+        if (generals[i]->isLord()) button->setIcon(lord_icon);
 
         group->addButton(button);
 
@@ -402,10 +397,8 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
 
     tab->setLayout(tablayout);
 
-    if (type == Pair) {
-        connect(group, SIGNAL(buttonClicked(QAbstractButton *)),
-            this, SLOT(uncheckExtraButton(QAbstractButton *)));
-    }
+    if (type == Pair)
+        connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(uncheckExtraButton(QAbstractButton *)));
 
     return tab;
 }

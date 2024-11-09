@@ -1512,8 +1512,7 @@ void Server::processNewConnection(ClientSocket *socket)
 			socket->disconnectFromHost();
 			emit server_message(tr("Forbid the connection of address %1").arg(addr));
 			return;
-		}
-		else
+		}else
 			addresses.insert(addr);
 	}
 
@@ -1651,23 +1650,20 @@ void ServerDialog::selectReverseCards()
 
 void Server::checkUpnpAndListServer()
 {
-    bool upnp=Config.value("serverconfig/upnp",true).toBool();
-    bool listServer=Config.value("serverconfig/addtolistserver",false).toBool();
-    if(upnp) {
+    if(Config.value("serverconfig/upnp",true).toBool()) {
         if(upnpPortMapping) upnpPortMapping->deleteLater();
         upnpPortMapping = new QtUpnpPortMapping();
         connect(upnpPortMapping,SIGNAL(finished()),this,SLOT(upnpFinished()));
         upnpPortMapping->addPortMapping(Config.ServerPort,Config.ServerPort,"Sanguosha",true);
         QTimer::singleShot(10000,this,SLOT(upnpTimeout()));
-    } else if(listServer)
+    } else if(Config.value("serverconfig/addtolistserver",false).toBool())
         addToListServer();
 }
 
 void Server::upnpFinished()
 {
     disconnect(upnpPortMapping,0,0,0);
-    bool listServer=Config.value("serverconfig/addtolistserver",false).toBool();
-    if(listServer)
+    if(Config.value("serverconfig/addtolistserver",false).toBool())
         addToListServer();
 }
 

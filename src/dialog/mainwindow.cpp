@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 白露 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 小雪 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 

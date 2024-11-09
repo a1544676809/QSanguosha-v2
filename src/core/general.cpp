@@ -269,8 +269,15 @@ QString General::getSkillDescription(bool include_name) const
 
 QString General::getBriefName() const
 {
-    QString name = Sanguosha->translate("&" + objectName());
-    if (name.startsWith("&")) name = Sanguosha->translate(objectName());
+    static QMap<QString, QString> BriefNames;
+	if(BriefNames.contains(objectName())) return BriefNames[objectName()];
+	QString name = Sanguosha->translate("&" + objectName());
+    if (name.startsWith("&")){
+		name = Sanguosha->translate(objectName());
+		name = name.split("[").first().split("-").first().split("·").first();
+	}
+	name.remove("&");
+	BriefNames[objectName()] = name;
     return name;
 }
 

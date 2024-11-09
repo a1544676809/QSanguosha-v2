@@ -427,13 +427,8 @@ Player::Role Player::getRoleEnum() const
 
 const General *Player::getAvatarGeneral() const
 {
-    if (general)
-        return general;
-
-    QString general_name = property("avatar").toString();
-    if (general_name.isEmpty()) return NULL;
-
-    return Sanguosha->getGeneral(general_name);
+    if (general) return general;
+    return Sanguosha->getGeneral(property("avatar").toString());
 }
 
 const General *Player::getGeneral() const
@@ -497,10 +492,7 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
 	if(isLord()){
 		if (ServerInfo.EnableHegemony
-		|| ServerInfo.GameMode == "06_3v3"
-		|| ServerInfo.GameMode == "06_XMode"
-		|| ServerInfo.GameMode == "02_1v1"
-		|| ServerInfo.GameMode == "03_1v2"
+		|| QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode)
 		|| Config.value("WithoutLordskill", false).toBool())
 			return false;
 		return hasSkill(skill_name, include_lose);
@@ -891,7 +883,7 @@ bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 	Card *tc = Sanguosha->cloneCard(treasure_name);
 	if (tc){
 		tc->deleteLater();
-		if (!tc->isKindOf("OffensiveHorse")||isEquipsNullified(tc))
+		if (!tc->isKindOf("Treasure")||isEquipsNullified(tc))
 			return false;
 	}
 	return viewAsEquip(treasure_name);

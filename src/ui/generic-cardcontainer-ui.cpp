@@ -291,10 +291,8 @@ void PlayerCardContainer::updateSmallAvatar()
             QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize),
             _getAvatarParent());
         _m_smallAvatarArea->setToolTip(m_player->getSkillDescription());
-		QString g_name = name;
-		if(m_player->getGeneral2()) g_name = m_player->getGeneral2()->objectName();
-        name = Sanguosha->translate("&" + g_name);
-        if (name.startsWith("&")) name = Sanguosha->translate(g_name);
+		if(m_player->getGeneral2()) name = m_player->getGeneral2()->getBriefName();
+		else name = Sanguosha->translate(name);
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
             _m_layout->m_smallAvatarNameArea,
             Qt::AlignLeft | Qt::AlignJustify, name);
@@ -367,10 +365,9 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
                 button->setProperty("private_pile", "true");
                 button->setStyleSheet("background-color:black");
             }
-            QGraphicsProxyWidget *button_widget = new QGraphicsProxyWidget(_getPileParent());
-            button_widget->setObjectName(pile_name);
-            button_widget->setWidget(button);
-            _m_privatePiles[pile_name] = button_widget;
+            _m_privatePiles[pile_name] = new QGraphicsProxyWidget(_getPileParent());
+            _m_privatePiles[pile_name]->setObjectName(pile_name);
+            _m_privatePiles[pile_name]->setWidget(button);
         }
         QMenu* menu = new QMenu(button);
 
@@ -431,56 +428,51 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             button->setObjectName(mark_name);
             button->setProperty("private_pile", "true");
             //button->setStyleSheet("background-color:transparent");  把标记背景变透明
-            QGraphicsProxyWidget *button_widget = new QGraphicsProxyWidget(_getPileParent());
-            button_widget->setObjectName(mark_name);
-            button_widget->setWidget(button);
-            _m_privatePiles[mark_name] = button_widget;
+            _m_privatePiles[mark_name] = new QGraphicsProxyWidget(_getPileParent());
+            _m_privatePiles[mark_name]->setObjectName(mark_name);
+            _m_privatePiles[mark_name]->setWidget(button);
 		}
 
-        QString text, new_mark, dest, arg, arg2, arg3, _arg = "arg:", _arg2 = "arg2:", _arg3 = "arg3:";
+        QString text, new_mark, dest, arg, arg2, arg3;
         foreach (QString name, mark_name.mid(1).split("+")) {
             if (name.startsWith("#")) {
                 if (dest.isEmpty()) {
-                    if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
-                        dest = name.mid(1).split("-").first();
+                    dest = name.mid(1);
+					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
+                        dest = dest.split("-").first();
                     else if (name.endsWith("_lun"))
-                        dest = name.mid(1).split("_").first();
-                    else
-                        dest = name.mid(1);
+                        dest = dest.split("_lun").first();
                 }
-            }else if (name.startsWith(_arg)) {
+            }else if (name.startsWith("arg:")) {
                 if (arg.isEmpty()) {
-                    if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
-                        arg = name.mid(1).split("-").first();
+                    arg = name.mid(1);
+					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
+                        arg = arg.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg = name.mid(1).split("_").first();
-                    else
-                        arg =  name.mid(1);
+                        arg = arg.split("_lun").first();
                 }
-            }else if (name.startsWith(_arg2)) {
+            }else if (name.startsWith("arg2:")) {
                 if (arg2.isEmpty()) {
-                    if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
-                        arg2 = name.mid(1).split("-").first();
+                    arg2 = name.mid(1);
+					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
+                        arg2 = arg2.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg2 = name.mid(1).split("_").first();
-                    else
-                        arg2 =  name.mid(1);
+                        arg2 = arg2.split("_lun").first();
                 }
-            }else if (name.startsWith(_arg3)) {
+            }else if (name.startsWith("arg3:")) {
                 if (arg3.isEmpty()) {
-                    if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
-                        arg3 = name.mid(1).split("-").first();
+                    arg3 = name.mid(1);
+					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
+                        arg3 = arg3.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg3 = name.mid(1).split("_").first();
-                    else
-                        arg3 = name.mid(1);
+                        arg3 = arg3.split("_lun").first();
                 }
             }else if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
                 QString f_name = name.split("-").first();
                 text.append(Sanguosha->translate(f_name));
                 new_mark.append(f_name).append("+");
             } else if (name.endsWith("_lun")) {
-                QString f_name = name.split("_").first();
+                QString f_name = name.split("_lun").first();
                 text.append(Sanguosha->translate(f_name));
                 new_mark.append(f_name).append("+");
             } else {
@@ -497,31 +489,26 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
         if (new_mark.endsWith("+"))
             new_mark.chop(1);
 
-        QString translate = Sanguosha->translate(":&" + new_mark);
-        if (mark_name.endsWith("+#tuoyu")) {
-            translate = Sanguosha->translate(":tuoyuarea");
-            button->setToolTip(translate);
-        } else if (translate != ":&" + new_mark) {
-            if (!dest.isEmpty() && ClientInstance->getPlayerName(dest) != dest)
-                translate.replace("%dest", ClientInstance->getPlayerName(dest));
-            if (!arg.isEmpty() && ClientInstance->getPlayerName(arg) != arg)
-                translate.replace("%arg", ClientInstance->getPlayerName(arg));
-            if (!arg2.isEmpty() && ClientInstance->getPlayerName(arg2) != arg2)
-                translate.replace("%arg2", ClientInstance->getPlayerName(arg2));
-            if (!arg3.isEmpty() && ClientInstance->getPlayerName(arg3) != arg3)
-                translate.replace("%arg3", ClientInstance->getPlayerName(arg3));
-            if (translate.contains("%src+1"))
-                translate.replace("%src+1", QString::number(player->getMark(mark_name) + 1));
-            else
-                translate.replace("%src", QString::number(player->getMark(mark_name)));
-            button->setToolTip(translate);
-        } else {
-            if (!dest.isEmpty() && ClientInstance->getPlayerName(dest) != dest) {
-                translate = Sanguosha->translate(":&commonmarktooltip");
-                translate.replace("%dest", ClientInstance->getPlayerName(dest));
-                button->setToolTip(translate);
-            }
-        }
+        if (mark_name.endsWith("+#tuoyu"))
+            button->setToolTip(Sanguosha->translate(":tuoyuarea"));
+        else{
+			text = Sanguosha->translate(":&" + new_mark);
+			if (text != ":&" + new_mark) {
+				if (!dest.isEmpty()) text.replace("%dest", ClientInstance->getPlayerName(dest));
+				if (!arg.isEmpty()) text.replace("%arg", ClientInstance->getPlayerName(arg));
+				if (!arg2.isEmpty()) text.replace("%arg2", ClientInstance->getPlayerName(arg2));
+				if (!arg3.isEmpty()) text.replace("%arg3", ClientInstance->getPlayerName(arg3));
+				if (text.contains("%src+1")) text.replace("%src+1", QString::number(mark_num+1));
+				else text.replace("%src", QString::number(mark_num));
+				button->setToolTip(text);
+			} else {
+				if (!dest.isEmpty()) {
+					text = Sanguosha->translate(":&commonmarktooltip");
+					text.replace("%dest", ClientInstance->getPlayerName(dest));
+					button->setToolTip(text);
+				}
+			}
+		}
     } else {
         if (_m_privatePiles.contains(mark_name)) {
             delete _m_privatePiles[mark_name];
@@ -585,6 +572,7 @@ void PlayerCardContainer::_updateEquips()
 			}else{
 				_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
 				_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+				_m_equipRegions[i]->setToolTip("");
 				_m_equipRegions[i]->setOpacity(1);
 				_m_equipRegions[i]->show();
 			}
@@ -840,7 +828,6 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _m_equipLabel[index]->setFixedSize(pixmap.size());
 
         _mutexEquipAnim.lock();
-		_m_equipRegions[index]->setZValue(0.1*index+11);
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
         _m_equipRegions[index]->setOpacity(0);
         _m_equipRegions[index]->show();
@@ -1152,7 +1139,6 @@ void PlayerCardContainer::_adjustComponentZValues(bool killed)
 
     // layout
     if (!_startLaying()) return;
-    bool second_zuoci = m_player && !m_player->getGeneralName().contains("zuoci") && m_player->getGeneral2Name().contains("zuoci");
 
     _layUnder(_m_floatingArea);
     _layUnder(_m_distanceItem);
@@ -1178,7 +1164,7 @@ void PlayerCardContainer::_adjustComponentZValues(bool killed)
     _layUnder(_m_kingdomIcon);
     _layUnder(_m_kingdomColorMaskIcon);
     _layUnder(_m_screenNameItem);
-    for (int i = 0; i < 5; i++)
+    for (int i = S_EQUIP_AREA_LENGTH; i > 0; i--)
         _layUnder(_m_equipRegions[i]);
     _layUnder(_m_selectedFrame);
     _layUnder(_m_extraSkillText);
@@ -1187,6 +1173,7 @@ void PlayerCardContainer::_adjustComponentZValues(bool killed)
     _layUnder(_m_smallAvatarArea);
     _layUnder(_m_avatarArea);
     _layUnder(_m_circleItem);
+    bool second_zuoci = m_player && !m_player->getGeneralName().contains("zuoci") && m_player->getGeneral2Name().contains("zuoci");
     if (!second_zuoci)
         _layUnder(_m_smallAvatarIcon);
     if (!killed)

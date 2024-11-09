@@ -57,7 +57,6 @@ void IndicatorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, Q
     linearGrad.setColorAt(0, start_color);
     linearGrad.setColorAt(1, color.lighter());
 
-
     QBrush brush(linearGrad);
     pen.setBrush(brush);
 
@@ -73,8 +72,7 @@ void IndicatorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, Q
 QRectF IndicatorItem::boundingRect() const
 {
     qreal width = qAbs(start.x() - real_finish.x());
-    qreal height=qAbs(start.y() - real_finish.y());
-
+    qreal height = qAbs(start.y() - real_finish.y());
     return QRectF(0, 0, width, height).adjusted(-2, -2, 2, 2);
 }
 

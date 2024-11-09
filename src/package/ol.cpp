@@ -20898,7 +20898,7 @@ void QushiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 	source->drawCards(1,getSkillName());
 	foreach (ServerPlayer *p, targets) {
 		if(p->isAlive()&&!source->isKongcheng()){
-			const Card*dc = room->askForDiscard(source,getSkillName(),1,1);
+			const Card*dc = room->askForExchange(source,getSkillName(),1,1);
 			p->addToPile("qu_shi",dc,false);
 		}
 	}

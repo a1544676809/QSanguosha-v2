@@ -240,7 +240,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 		room->drawCards(room->getAlivePlayers(), n_list, "InitialHandCards");
 
-		//if (Config.value("LuckCardTimes").toInt() != 0) room->askForLuckCard();
+		if (Config.value("LuckCardTimes").toInt() > 0) room->askForLuckCard();
 
 		foreach (ServerPlayer *p, room->getAlivePlayers())
 			room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
@@ -1252,9 +1252,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						room->notifyUpdateCard(player,id,w_card);
 					}
 				}
-			}
+			}/*
 			if(move.reason.m_skillName=="InitialHandCards"&&player==room->getPlayers().last())
-				room->askForLuckCard();
+				room->askForLuckCard();*/
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
             QVariantList hands = player->property("InitialHandCards").toList();
 			if(hands.isEmpty()) break;

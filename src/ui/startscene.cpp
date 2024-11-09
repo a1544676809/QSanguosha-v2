@@ -108,6 +108,7 @@ void StartScene::switchToServer(Server *server)
     printServerInfo();
     connect(server, SIGNAL(server_message(QString)), server_log, SLOT(append(QString)));
     update();
+	//QString logt = server_log->toPlainText();
 }
 
 static bool isLanAddress(const QString &address)
@@ -127,11 +128,9 @@ static bool isLanAddress(const QString &address)
 void StartScene::printServerInfo()
 {
     QStringList items;
-    QList<QHostAddress> addresses = QNetworkInterface::allAddresses();
-    foreach (QHostAddress address, addresses) {
+    foreach (QHostAddress address, QNetworkInterface::allAddresses()) {
         quint32 ipv4 = address.toIPv4Address();
-        if (ipv4)
-            items << address.toString();
+        if (ipv4) items << address.toString();
     }
 
     items.sort();

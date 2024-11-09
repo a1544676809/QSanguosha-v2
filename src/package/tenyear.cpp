@@ -16681,10 +16681,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     QStringList choices;
     QList<ServerPlayer *> players, slash_to;
     const Card *card = Sanguosha->getCard(ids.first());
-    card->setFlags("tunan_distance");
-    if (effect.to->canUse(card))
-        choices << "use";
-    card->setFlags("-tunan_distance");
+	room->setCardFlag(card,"tunan_distance");
 
     Slash *slash = new Slash(card->getSuit(), card->getNumber());
     slash->addSubcard(card);
@@ -16692,14 +16689,19 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     slash->deleteLater();
 
     foreach (ServerPlayer *p, room->getAlivePlayers()) {
+        if (effect.to->canUse(card, p))
+            players << p;
         if (effect.to->canSlash(p, slash, true))
             slash_to << p;
     }
+    if (!players.isEmpty())
+        choices << "use";
     if (!slash_to.isEmpty())
         choices << "slash";
 
     if (choices.isEmpty()) {
         room->clearAG(effect.to);
+		room->setCardFlag(card,"-tunan_distance");
         return;
     }
 
@@ -16718,7 +16720,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
                 else
                     target = players.at(qrand() % players.length());
 
-                if (target != NULL) {
+                if (target) {
                     if (card->isKindOf("Collateral")) {
                         QList<ServerPlayer *> victims;
                         foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
@@ -16735,12 +16737,10 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     } else {
         if (!room->askForUseCard(effect.to, "@@tunan2!", "@tunan2", 2)) {
             target = slash_to.at(qrand() % slash_to.length());
-            if (target != NULL)
+            if (target)
                 room->useCard(CardUseStruct(slash, effect.to, target), false);
         }
     }
-    if (card->hasFlag("tunan_distance"))
-        card->setFlags("-tunan_distance");
     room->setPlayerMark(effect.to, "tunan_id-PlayClear", 0);
 }
 
@@ -16767,9 +16767,7 @@ public:
         if (pattern == "@@tunan1!") {
             int id = Self->getMark("tunan_id-PlayClear") - 1;
             if (id < 0) return NULL;
-            const Card *card = Sanguosha->getEngineCard(id);
-            card->setFlags("tunan_distance");
-            return card;
+            return Sanguosha->getCard(id);
         } else if (pattern == "@@tunan2!") {
             int id = Self->getMark("tunan_id-PlayClear") - 1;
             if (id < 0) return NULL;
