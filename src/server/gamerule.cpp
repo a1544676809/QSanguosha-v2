@@ -240,7 +240,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 		room->drawCards(room->getAlivePlayers(), n_list, "InitialHandCards");
 
-		if (Config.value("LuckCardTimes").toInt() > 0) room->askForLuckCard();
+		//if (Config.value("LuckCardTimes").toInt() > 0) room->askForLuckCard();
 
 		foreach (ServerPlayer *p, room->getAlivePlayers())
 			room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
@@ -938,6 +938,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         LogMessage log;
 		log.type = "#DamageNoSource";
         if (damage.from) {
+			room->doAnimate(1,damage.from->objectName(),damage.to->objectName());
             log.from = damage.from;
             if(damage.from->isAlive())
 				log.type = "#Damage";
@@ -946,7 +947,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				damage.from = NULL;
 				data.setValue(damage);
 			}
-        }
+        }else
+			room->doAnimate(1,"tablePile",damage.to->objectName());
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
 		log.arg2 = "normal_nature";
@@ -1252,9 +1254,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						room->notifyUpdateCard(player,id,w_card);
 					}
 				}
-			}/*
-			if(move.reason.m_skillName=="InitialHandCards"&&player==room->getPlayers().last())
-				room->askForLuckCard();*/
+			}
+			if(move.reason.m_skillName=="InitialHandCards"&&player->hasFlag("InitialCardsLast")){
+				player->setFlags("-InitialCardsLast");
+				room->askForLuckCard();
+			}
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
             QVariantList hands = player->property("InitialHandCards").toList();
 			if(hands.isEmpty()) break;

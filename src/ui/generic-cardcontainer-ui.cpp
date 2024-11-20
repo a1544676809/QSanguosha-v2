@@ -340,30 +340,30 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
     if (!player) player = m_player;
     if (!player) return;
 
-    QString treasure_name;
-    if (player->getTreasure()) treasure_name = player->getTreasure()->objectName();
+    QStringList treasureNames;
+	foreach(const Card *e, player->getEquips())
+		treasureNames << e->objectName();
 
     const QList<int> &pile = player->getPile(pile_name);
     if (pile.length()<1) {
         if (_m_privatePiles.contains(pile_name)) {
             delete _m_privatePiles[pile_name];
-            _m_privatePiles[pile_name] = NULL;
             _m_privatePiles.remove(pile_name);
         }
     } else {
         // retrieve menu and create a new pile if necessary
         QPushButton *button;
         if (_m_privatePiles.contains(pile_name)) {
-            button = (QPushButton *)(_m_privatePiles[pile_name]->widget());
-            //menu = button->menu();
+            button = (QPushButton *)_m_privatePiles[pile_name]->widget();
+			if(button->menu()) button->menu()->deleteLater();
         } else {
             button = new QPushButton;
             button->setObjectName(pile_name);
-            if (treasure_name == pile_name)
+            if (treasureNames.contains(pile_name))
                 button->setProperty("treasure", "true");
             else {
                 button->setProperty("private_pile", "true");
-                button->setStyleSheet("background-color:black");
+                //button->setStyleSheet("background-color:brown");
             }
             _m_privatePiles[pile_name] = new QGraphicsProxyWidget(_getPileParent());
             _m_privatePiles[pile_name]->setObjectName(pile_name);
@@ -372,9 +372,9 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         QMenu* menu = new QMenu(button);
 
         QString text = Sanguosha->translate(pile_name);
-		text.append(QString("(%1)").arg(pile.length()));
+		text.append(QString(" (%1)").arg(pile.length()));
         button->setText(text);
-        if (treasure_name == pile_name)
+        if (treasureNames.contains(pile_name))
             menu->setProperty("treasure", "true");
         else
             menu->setProperty("private_pile", "true");
@@ -382,26 +382,24 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         //Sort the cards in pile by number can let players know what is in this pile more clear.
         //If someone has "buqu", we can got which card he need or which he hate easier.
         QList<const Card *> cards;
-        foreach (int card_id, pile) {
-            const Card *card = Sanguosha->getCard(card_id);
-            if (card != NULL) cards << card;
-        }
+        foreach (int id, pile){
+            const Card *card = Sanguosha->getEngineCard(id);
+			if(card) cards << card;
+		}
         qSort(cards.begin(), cards.end(), CompareByNumber);
-
         foreach(const Card *card, cards)
             menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
-
-        if (cards.count() > 0)
-            button->setMenu(menu);
-        else {
-            delete menu;
-            button->setMenu(NULL);
-        }
+        if(cards.length()>0)
+			button->setMenu(menu);
+		else{
+			delete menu;
+			button->setMenu(NULL);
+		}
     }
 
     QList<QGraphicsProxyWidget *> widgets_t, widgets_p, widgets = _m_privatePiles.values();
     foreach (QGraphicsProxyWidget *widget, widgets) {
-        if (widget->objectName() == treasure_name)
+        if (treasureNames.contains(widget->objectName()))
             widgets_t << widget;
         else
             widgets_p << widget;
@@ -427,7 +425,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             button = new QPushButton;
             button->setObjectName(mark_name);
             button->setProperty("private_pile", "true");
-            //button->setStyleSheet("background-color:transparent");  把标记背景变透明
+            //button->setStyleSheet("background-color:transparent");//把标记背景变透明
             _m_privatePiles[mark_name] = new QGraphicsProxyWidget(_getPileParent());
             _m_privatePiles[mark_name]->setObjectName(mark_name);
             _m_privatePiles[mark_name]->setWidget(button);
@@ -512,7 +510,6 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
     } else {
         if (_m_privatePiles.contains(mark_name)) {
             delete _m_privatePiles[mark_name];
-            _m_privatePiles[mark_name] = NULL;
             _m_privatePiles.remove(mark_name);
         }
     }

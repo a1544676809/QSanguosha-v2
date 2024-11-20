@@ -524,9 +524,9 @@ void Engine::addPackage(Package *package)
             luaTreasures.insert(card->objectName(), card);
         } else if(!metaobjects.contains(card->objectName())){
             const QMetaObject *meta = card->metaObject();
-			metaobjects.insert(meta->className(), meta);
+			metaobjects.insert(card->getClassName(), meta);
 			metaobjects.insert(card->objectName(), meta);
-			className2objectName.insert(meta->className(), card->objectName());
+			className2objectName.insert(card->getClassName(), card->objectName());
         }
     }
 
@@ -1075,7 +1075,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20240907";
+    return "20241122";
 }
 #endif
 

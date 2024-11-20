@@ -3266,26 +3266,28 @@ void RoomScene::onGameOver()
     freeze();
 
     bool victory = Self->property("win").toBool();
-#ifdef AUDIO_SUPPORT
     QString win_effect = "audio/system/lose.ogg";
     if (victory) {
         win_effect = "audio/system/win.ogg";
         foreach (const Player *player, ClientInstance->getPlayers()) {
             if (!(player->isAlive()&&player->property("win").toBool())) continue;
 			if (QFile::exists("audio/win/"+player->getGeneralName()+".ogg")) {
+#ifdef AUDIO_SUPPORT
                 Audio::stop();
 				Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg");
+				showBubbleChatBox(player->objectName(),Sanguosha->translate("$"+player->getGeneralName()));
                 break;
             }
 			if (player->getGeneral2()&&QFile::exists("audio/win/"+player->getGeneral2Name()+".ogg")) {
                 Audio::stop();
+#endif
 				Sanguosha->playAudioEffect("audio/win/"+player->getGeneral2Name()+".ogg");
+				showBubbleChatBox(player->objectName(),Sanguosha->translate("$"+player->getGeneral2Name()));
                 break;
             }
         }
     }
     Sanguosha->playAudioEffect(win_effect);
-#endif
     QDialog *dialog = new QDialog(main_window);
     dialog->resize(800, 600);
     dialog->setWindowTitle(victory ? tr("Victory") : tr("Failure"));
@@ -4303,7 +4305,9 @@ void RoomScene::removeLightBox()
 
 QGraphicsObject *RoomScene::getAnimationObject(const QString &name) const
 {
-    if (name == Self->objectName())
+    if(name=="tablePile")
+        return m_tablePile;
+	if (name == Self->objectName())
         return dashboard;
     return name2photo.value(name);
 }

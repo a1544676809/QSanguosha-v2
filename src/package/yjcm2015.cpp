@@ -20,50 +20,24 @@ class Huituo : public MasochismSkill
 public:
     Huituo() : MasochismSkill("huituo")
     {
-
     }
 
     void onDamaged(ServerPlayer *target, const DamageStruct &damage) const
     {
         Room *room = target->getRoom();
-        JudgeStruct j;
-
-        j.who = room->askForPlayerChosen(target, room->getAlivePlayers(), objectName(), "@huituo-select", true, true);
-        if (j.who == NULL)
-            return;
+        JudgeStruct judge;
+        judge.who = room->askForPlayerChosen(target, room->getAlivePlayers(), objectName(), "@huituo-select", true, true);
+        if (!judge.who) return;
         room->broadcastSkillInvoke(objectName());
-        j.pattern = ".";
-        j.play_animation = false;
-        j.reason = "huituo";
-        room->judge(j);
+        judge.pattern = ".";
+        judge.play_animation = false;
+        judge.reason = "huituo";
+        room->judge(judge);
 
-        if (j.pattern == "red")
-            room->recover(j.who, RecoverStruct("huituo", target));
-        else if (j.pattern == "black")
-            room->drawCards(j.who, damage.damage, objectName());
-    }
-};
-
-class HuituoJudge : public TriggerSkill
-{
-public:
-    HuituoJudge() : TriggerSkill("#huituo")
-    {
-        events << FinishJudge;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
-    {
-        JudgeStruct *j = data.value<JudgeStruct *>();
-        if (j->reason == "huituo")
-            j->pattern = j->card->isRed() ? "red" : (j->card->isBlack() ? "black" : "no_suit");
-
-        return false;
+        if (judge.card->getColorString() == "red")
+            room->recover(judge.who, RecoverStruct("huituo", target));
+        else if (judge.card->getColorString() == "black")
+            room->drawCards(judge.who, damage.damage, objectName());
     }
 };
 
@@ -78,10 +52,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to != Player::Play)
-            return false;
-
-        if (player->isSkipped(Player::Play))
+        if (change.to != Player::Play || player->isSkipped(Player::Play))
             return false;
 
         ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@mingjian-give", true, true);
@@ -121,15 +92,11 @@ public:
     {
         ServerPlayer *p = target->tag.value("mingjian").value<ServerPlayer *>();
         target->tag.remove("mingjian");
-
-        if (p == NULL)
-            return false;
-
-        QList<Player::Phase> phase;
-        phase << Player::Play;
-
-        p->play(phase);
-
+        if (p){
+			QList<Player::Phase> phase;
+			phase << Player::Play;
+			p->play(phase);
+		}
         return false;
     }
 };
@@ -2193,8 +2160,6 @@ YJCM2015Package::YJCM2015Package()
 {
     General *caorui = new General(this, "caorui$", "wei", 3);
     caorui->addSkill(new Huituo);
-    caorui->addSkill(new HuituoJudge);
-    related_skills.insertMulti("huituo", "#huituo");
     caorui->addSkill(new Mingjian);
     caorui->addSkill(new MingjianGive);
     related_skills.insertMulti("mingjian", "#mingjian-give");

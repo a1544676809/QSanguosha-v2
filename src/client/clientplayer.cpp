@@ -242,7 +242,6 @@ void ClientPlayer::setMark(const QString &mark, int value)
     else if (mark.startsWith("@")) {
         // @todo: consider move all the codes below to PlayerCardContainerUI.cpp
         // set mark doc
-        QString text = "";
         static QStringList marklist;
         if (marklist.isEmpty())
             marklist << "@huashen" << "@yongsi_test" << "@jushou_test"
@@ -255,17 +254,17 @@ void ClientPlayer::setMark(const QString &mark, int value)
                 keys.prepend(key);
             }
         }
+        QString text = "";
         foreach (QString key, keys) {
             if (key.startsWith("@") && marks[key] > 0) {
-                int val = marks[key];
                 QString mark_text = QString("<img src='image/mark/%1.png' />").arg(key);
-                if (val != 1) mark_text.append(QString("%1").arg(val));
+                if (marks[key] != 1) mark_text.append(QString("%1").arg(marks[key]));
                 if (this != Self) mark_text.append("<br>");
                 text.append(mark_text);
                 if (key == "@substitute") {
                     QString hp_str = property("tishen_hp").toString();
                     if (hp_str.isEmpty()) continue;
-                    QString mark_text = QString("<img src='image/mark/@substitute_hp.png' />%1").arg(hp_str);
+                    mark_text = QString("<img src='image/mark/@substitute_hp.png' />%1").arg(hp_str);
                     if (this != Self) mark_text.append("<br>");
                     text.append(mark_text);
                 }
@@ -275,6 +274,6 @@ void ClientPlayer::setMark(const QString &mark, int value)
         if (mark == "@duanchang")
             emit duanchang_invoked();
     } else if (mark.startsWith("&"))
-        emit Mark_changed(mark, value > 0 ? true : false);
+        emit Mark_changed(mark, value > 0);
 }
 

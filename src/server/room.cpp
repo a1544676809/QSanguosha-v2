@@ -43,7 +43,7 @@ Room::Room(QObject *parent, const QString &mode)
 
     initCallbacks();
 
-    if (!DoLuaScript(lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(lua, "lua/sanguosha.lua") || !DoLuaScript(lua, "lua/ai/smart-ai.lua"))
+    if (_m_Id<1&&!DoLuaScript(lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(lua, "lua/sanguosha.lua") || !DoLuaScript(lua, "lua/ai/smart-ai.lua"))
         lua = NULL;
 
     connect(this,SIGNAL(signalSetProperty(ServerPlayer*,const char*,QVariant)),this, SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
@@ -1056,13 +1056,13 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
         JsonArray skillCommand;
+		skillCommand << skill_name;
         if (data.type() == QVariant::String)
-            skillCommand << skill_name << data.toString();
+            skillCommand << data.toString();
         else {
-            QString data_str;
             ServerPlayer *p = data.value<ServerPlayer *>();
-            if (p != NULL) data_str = "playerdata:" + p->objectName();
-            skillCommand << skill_name << data_str;
+            if (p != NULL) skillCommand << "playerdata:" + p->objectName();
+			else skillCommand << "";
         }
         if (doRequest(player, S_COMMAND_INVOKE_SKILL, skillCommand, true)) {
             skill_data = player->getClientReply();
@@ -4448,6 +4448,8 @@ QList<int> Room::drawCardsList(ServerPlayer *player, int n, const QString &reaso
 	thread->trigger(DrawNCards, this, draw.who, data);
 	draw = data.value<DrawStruct>();
 	
+	if(reason=="InitialHandCards")
+		player->setFlags("InitialCardsLast");
     CardsMoveStruct move;
     move.card_ids = getNCards(draw.num, false, draw.top);
 	move.open = draw.visible;
@@ -4505,6 +4507,8 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
 		draw.card_ids = move.card_ids;
 		datas[draw.who] = QVariant::fromValue(draw);
     }
+	if(reason=="InitialHandCards")
+		players.last()->setFlags("InitialCardsLast");
     moveCardsAtomic(moves, visible);
 	
     foreach (ServerPlayer *p, datas.keys())

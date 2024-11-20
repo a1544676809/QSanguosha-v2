@@ -244,8 +244,7 @@ bool LijianCard::targetsFeasible(const QList<const Player *> &targets, const Pla
 
 void LijianCard::onUse(Room *room, CardUseStruct &use) const
 {
-    QVariant data = QVariant::fromValue(use);
-	use.from->tag["LijianUse"] = data;
+	use.from->tag["LijianUse"] = QVariant::fromValue(use);
 	SkillCard::onUse(room,use);
 }
 
@@ -257,7 +256,9 @@ void LijianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 
     Duel *duel = new Duel(Card::NoSuit, 0);
     duel->setCancelable(duel_cancelable);
-    duel->setSkillName("_"+getSkillName());
+	QString sn = getSkillName();
+	if(sn.isEmpty()) sn = "lijian";
+    duel->setSkillName("_"+sn);
     if (from->canUse(duel, to))
         room->useCard(CardUseStruct(duel, from, to));
     delete duel;

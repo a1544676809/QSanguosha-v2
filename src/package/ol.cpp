@@ -11752,35 +11752,26 @@ bool JuguanDialog::isButtonEnabled(const QString &button_name) const
 
 void JuguanDialog::popup()
 {
-    Self->tag.remove(objectName());
+    Self->tag.remove(objectName());/*
     foreach (QAbstractButton *button, group->buttons()) {
         button_layout->removeWidget(button);
         group->removeButton(button);
         delete button;
-    }
+    }*/
 
     if (cards.isEmpty()||(!cards.endsWith("!")&&Sanguosha->currentRoomState()->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY)) {
         emit onButtonClick();
         return;
     }
 
-    QStringList names = cards.split(","), created;
+    QStringList names = cards.split(",");
     if (names.contains("all_slashs")) {
-        names.removeOne("all_slashs");
-        foreach (const QString name, Sanguosha->getSlashNames()) {
-            if (created.contains(name)) continue;
-            created << name;
-            Card *card = Sanguosha->cloneCard(name);
-            if (!card) continue;
-            card->setSkillName(objectName());
-            card->setParent(this);
-            button_layout->addWidget(createButton(card));
-        }
+        names.removeAll("all_slashs");
+		names << Sanguosha->getSlashNames();
     }
 
     foreach (const QString name, names) {
-        if (created.contains(name)) continue;
-        created << name;
+        if (map.contains(name)) continue;
         Card *card = Sanguosha->cloneCard(name);
         if (!card) continue;
         card->setSkillName(objectName());
@@ -11798,14 +11789,12 @@ void JuguanDialog::popup()
         emit onButtonClick();
         return;
     }
-
     exec();
 }
 
 void JuguanDialog::selectCard(QAbstractButton *button)
 {
-    const Card *card = map.value(button->objectName());
-    Self->tag[objectName()] = QVariant::fromValue(card);
+    Self->tag[objectName()] = QVariant::fromValue(map[button->objectName()]);
     emit onButtonClick();
     accept();
 }
@@ -11818,7 +11807,6 @@ QAbstractButton *JuguanDialog::createButton(const Card *card)
 
     map.insert(card->objectName(), card);
     group->addButton(button);
-
     return button;
 }
 
@@ -21786,6 +21774,7 @@ public:
 				foreach (ServerPlayer *tp, use.to) {
 					if(tp->hasFlag("fuchaoUse2"+use.card->toString())){
 						tp->setFlags("-fuchaoUse2"+use.card->toString());
+						room->setCardFlag(use.card,"-fuchaoUse2");
 						use.to.clear();
 						use.to << tp;
 						use.card->use(room,use.from,use.to);

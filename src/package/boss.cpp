@@ -933,7 +933,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card&&damage.card->isKindOf("Slash")&&damage.to->isAlive()) {
+        if (damage.card&&damage.card->isKindOf("Slash")) {
 			CardUseStruct use = room->getUseStruct(damage.card);
 			if(use.to.contains(damage.to)&&player->askForSkillInvoke(this,damage.to)){
 				room->setEmotion(player, "weapon/"+objectName());

@@ -1421,9 +1421,10 @@ public:
 					room->sendCompulsoryTriggerLog(effect.from,objectName(),true,!effect.card->getSkillName().contains("huoji"));
 					const Card*c = effect.to->getRandomHandCard();
 					room->showCard(effect.to,c->getId());
-					if(room->askForCard(effect.from,".|"+c->getColorString()+"|.|hand","olhuoji0:"+effect.to->objectName()+"::"+c->getColorString())){
-						room->damage(DamageStruct(effect.card,effect.from,effect.to));
-					}
+					if(room->askForCard(effect.from,".|"+c->getColorString()+"|.|hand","olhuoji0:"+effect.to->objectName()+"::"+c->getColorString(),data)){
+						room->damage(DamageStruct(effect.card,effect.from,effect.to,1,DamageStruct::Fire));
+					}else
+						effect.from->setFlags("FireAttackFailed_" + effect.to->objectName()); // For AI
 				}
 				return true;
 			}
@@ -4536,7 +4537,7 @@ public:
 				player->addMark("olguzheng-"+QString::number(move.from->getPhase())+"Clear");
 				room->fillAG(ids,player);
 				i = room->askForAG(player, ids, false, objectName());
-				room->takeAG(player, i, false);
+				room->takeAG(player, i, false ,QList<ServerPlayer *>()<<player);
 				room->obtainCard((ServerPlayer *)move.from,i);
 				ids.removeOne(i);
 				if(player->askForSkillInvoke(this,"olguzheng0",false)){

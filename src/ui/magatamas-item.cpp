@@ -24,17 +24,14 @@ void MagatamasBoxItem::setOrientation(Qt::Orientation orientation)
 
 void MagatamasBoxItem::_updateLayout()
 {
-    int xStep, yStep;
+    int xStep = 0, yStep = m_iconSize.height();
     if (this->m_orientation == Qt::Horizontal) {
         xStep = m_iconSize.width();
         yStep = 0;
-    } else {
-        xStep = 0;
-        yStep = m_iconSize.height();
     }
 
     for (int i = 0; i < 6; i++) {
-        _icons[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(QString::number(i)), QString(), true)
+        _icons[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(i), QString(), true)
             .scaled(m_iconSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
 
@@ -47,7 +44,7 @@ void MagatamasBoxItem::_updateLayout()
             bgSize.setWidth((yStep + 1) * i);
             bgSize.setHeight(m_iconSize.width());
         }
-        _bgImages[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(QString::number(i)))
+        _bgImages[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(i))
             .scaled(bgSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
 }
@@ -118,15 +115,14 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
     if (newHp >= m_hp) return;
 
     int width = m_imageArea.width();
-    int height=m_imageArea.height();
-    int xStep, yStep;
+    int height = m_imageArea.height();
+    int xStep = 0, yStep = height;
     if (this->m_orientation == Qt::Horizontal) {
         xStep = width;
         yStep = 0;
-    } else {
-        xStep = 0;
-        yStep = height;
     }
+    if (newHp < 0)
+        newHp = 0;
 
     int mHp = m_hp;
     if (m_hp < 0) {
@@ -139,21 +135,21 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
         aniMaga->setParentItem(this);
         aniMaga->setOffset(QPoint(-(width - m_imageArea.left()) / 2, -(height - m_imageArea.top()) / 2));
 
-        int pos = m_maxHp > 5 ? 0 : i;
+        int pos = m_maxHp > 5 ? 1 : (m_maxHp - 1 - newHp);
         aniMaga->setPos(QPoint(xStep * pos - aniMaga->offset().x(), yStep * pos - aniMaga->offset().y()));
 
         QPropertyAnimation *fade = new QPropertyAnimation(aniMaga, "opacity");
         fade->setEndValue(0);
         fade->setDuration(500);
-        QPropertyAnimation *grow = new QPropertyAnimation(aniMaga, "scale");
-        grow->setEndValue(4);
-        grow->setDuration(500);
 
         connect(fade, SIGNAL(finished()), aniMaga, SLOT(deleteLater()));
 
         QParallelAnimationGroup *group = new QParallelAnimationGroup;
         group->addAnimation(fade);
-        group->addAnimation(grow);
+        fade = new QPropertyAnimation(aniMaga, "scale");
+        fade->setEndValue(4);
+        fade->setDuration(500);
+        group->addAnimation(fade);
 
         group->start(QAbstractAnimation::DeleteWhenStopped);
 
@@ -167,41 +163,41 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     int imageIndex = qBound(0, m_hp, 5);
     if (m_hp == m_maxHp) imageIndex = 5;
 
-    int xStep, yStep;
+    int xStep = 0, yStep = m_iconSize.height();
     if (this->m_orientation == Qt::Horizontal) {
         xStep = m_iconSize.width();
         yStep = 0;
-    } else {
-        xStep = 0;
-        yStep = m_iconSize.height();
     }
 
     if (m_showBackground) {
+        QPoint bgImagePos = m_imageArea.topLeft();
         if (this->m_orientation == Qt::Vertical) {
             painter->save();
             painter->translate(m_iconSize.width(), 0);
             painter->rotate(90);
+			bgImagePos = QPoint(0, 0);
         }
-        painter->drawPixmap(0, 0, _bgImages[qMin(m_maxHp, 5)]);
+        //painter->drawPixmap(0, 0, _bgImages[qMin(m_maxHp, 5)]);
+        painter->drawPixmap(bgImagePos,_bgImages[qMin(m_maxHp, 5)]);
         if (this->m_orientation == Qt::Vertical)
             painter->restore();
     }
 
     if (m_maxHp <= 5) {
         int i;
-        for (i = 0; i < m_hp; i++) {
-            QRect rect(xStep * i, yStep * i, m_imageArea.width(), m_imageArea.height());
-            rect.translate(m_imageArea.topLeft());
-            painter->drawPixmap(rect, _icons[imageIndex]);
-        }
-        for (; i < m_maxHp; i++) {
+        for (i = 0; i < qMin(m_maxHp-m_hp, m_maxHp); i++) {
             QRect rect(xStep * i, yStep * i, m_imageArea.width(), m_imageArea.height());
             rect.translate(m_imageArea.topLeft());
             painter->drawPixmap(rect, _icons[0]);
         }
+        for (; i < m_maxHp; i++) {
+            QRect rect(xStep * i, yStep * i, m_imageArea.width(), m_imageArea.height());
+            rect.translate(m_imageArea.topLeft());
+            painter->drawPixmap(rect, _icons[imageIndex]);
+        }
     } else {
         painter->drawPixmap(m_imageArea, _icons[imageIndex]);
-        QRect rect(xStep, yStep, m_imageArea.width(), m_imageArea.height());
+        QRect rect(xStep-2, yStep, m_imageArea.width()+2, m_imageArea.height());
         rect.translate(m_imageArea.topLeft());
         if (this->m_orientation == Qt::Horizontal)
             rect.translate(xStep * 0.5, yStep * 0.5);

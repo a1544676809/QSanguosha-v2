@@ -25,7 +25,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.by_user && damage.card && damage.card->isKindOf("Slash") && damage.to->getHp() < player->getHp()) {
             room->broadcastSkillInvoke(objectName());
-            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.from->objectName(), damage.to->objectName());
+            //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.from->objectName(), damage.to->objectName());
             room->notifySkillInvoked(player, objectName());
             LogMessage log;
             log.type = "#xiongshou";
@@ -254,9 +254,8 @@ public:
         if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.to == player || !player->hasFlag("CurrentPlayer")) return false;
-            room->broadcastSkillInvoke(objectName());
-            room->sendCompulsoryTriggerLog(player, objectName());
-            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), damage.to->objectName());
+            room->sendCompulsoryTriggerLog(player, this);
+            //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), damage.to->objectName());
             room->addPlayerMark(damage.to, "@ming-Clear");
             room->addPlayerMark(damage.from, "@ming-Clear");
         } else {
@@ -430,8 +429,7 @@ public:
     {
         RecoverStruct recover = data.value<RecoverStruct>();
         foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-            room->broadcastSkillInvoke(objectName());
-            room->sendCompulsoryTriggerLog(p, objectName());
+            room->sendCompulsoryTriggerLog(p, this);
             room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), recover.who->objectName());
             QList<ServerPlayer *> players;
             players << p << player;
@@ -679,8 +677,7 @@ public:
         if (use.card->isKindOf("Peach")||use.card->isKindOf("Analeptic")){
 			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
 				if (p==use.from) continue;
-				room->sendCompulsoryTriggerLog(p, objectName());
-				room->broadcastSkillInvoke(objectName());
+				room->sendCompulsoryTriggerLog(p, this);
 				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), use.from->objectName());
 				use.from->gainMark("&boss_shendu+#"+p->objectName());
 			}

@@ -2187,9 +2187,7 @@ QAbstractButton *PingjianDialog::createSkillButton(const QString &skill_name)
 {
     const Skill *skill = Sanguosha->getSkill(skill_name);
     if (!skill) {
-        const General *general = Sanguosha->getGeneral(skill_name);
-        if (!general)
-            return NULL;
+        if (!Sanguosha->getGeneral(skill_name)) return NULL;
     }
 
     QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(skill_name));

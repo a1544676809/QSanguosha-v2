@@ -27,8 +27,8 @@ public:
     {
         if (event == GameStart) {
             if (player->getHandcardNum() >= 7) return false;
-            //room->sendCompulsoryTriggerLog(player, this);
-            //player->drawCards(7 - player->getHandcardNum(), objectName());
+            room->sendCompulsoryTriggerLog(player, this);
+            player->drawCards(7 - player->getHandcardNum(), objectName());
         } else {
             if (player->getPhase() != Player::Start) return false;
             int seven = 0, maxhp = player->getMaxHp();

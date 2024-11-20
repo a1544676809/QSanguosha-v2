@@ -1100,7 +1100,7 @@ bool Player::canSlash(const Player *other, const Card *slash, bool distance_limi
 		newslash->deleteLater();
 		slash = newslash;
 	}
-    if (isLocked(slash) || isProhibited(other, slash, others)) return false;
+    if (isCardLimited(slash,Card::MethodUse) || isProhibited(other, slash, others)) return false;
 	if (attack_range_pair.contains(other)) return true;
 	if(distance_limit){
 		rangefix -= Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, this, slash, other);

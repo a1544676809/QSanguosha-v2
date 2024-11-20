@@ -162,13 +162,13 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
         if (p->getHandcardNum() > p->getHp() && p->hasSkill("tongji")) {
 			int rangefix = 0;
 			if (use.card->isVirtualCard()) {
-				if (use.from->getWeapon() && use.card->getSubcards().contains(use.from->getWeapon()->getId())) {
-					const Weapon *weapon = qobject_cast<const Weapon *>(use.from->getWeapon()->getRealCard());
-					rangefix += weapon->getRange() - use.from->getAttackRange(false);
+				const Card *c = use.from->getWeapon();
+				if (c && use.card->getSubcards().contains(c->getId())) {
+					rangefix += qobject_cast<const Weapon *>(c->getRealCard())->getRange() - use.from->getAttackRange(false);
 				}
-				if (use.from->getOffensiveHorse() && use.card->getSubcards().contains(use.from->getOffensiveHorse()->getId())) {
-					const Horse *OffensiveHorse = qobject_cast<const Horse *>(use.from->getOffensiveHorse()->getRealCard());
-					rangefix -= OffensiveHorse->getCorrect();
+				c = use.from->getOffensiveHorse();
+				if (c && use.card->getSubcards().contains(c->getId())) {
+					rangefix -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect();
 				}
 			}
 			if (use.from->inMyAttackRange(p, rangefix)){
@@ -271,10 +271,9 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 
 	int rangefix = 0;
 	const Card *card = Self->getOffensiveHorse();
-    if (card&&subcards.contains(card->getId())&&Self->hasOffensiveHorse(card->objectName())) {
-        const Horse *horse = qobject_cast<const Horse *>(card->getRealCard());
-        rangefix -= horse->getCorrect();
-    }
+    if (card&&subcards.contains(card->getId())&&Self->hasOffensiveHorse(card->objectName()))
+        rangefix -= qobject_cast<const Horse *>(card->getRealCard())->getCorrect();
+
 	/*foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
 			if (targets.isEmpty())
@@ -302,10 +301,9 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 		return false;
     }
 	card = Self->getWeapon();
-	if (card&&subcards.contains(card->getId())&&Self->hasWeapon(card->objectName())) {
-        const Weapon *weapon = qobject_cast<const Weapon *>(card->getRealCard());
-        rangefix += weapon->getRange() - Self->getAttackRange(false);
-    }
+	if (card&&subcards.contains(card->getId())&&Self->hasWeapon(card->objectName()))
+        rangefix += qobject_cast<const Weapon *>(card->getRealCard())->getRange() - Self->getAttackRange(false);
+
     return Self->canSlash(to_select, this, !Self->hasFlag("slashNoDistanceLimit"), rangefix, targets);
 }
 

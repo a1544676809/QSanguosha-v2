@@ -758,6 +758,7 @@ bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
 
 void GuhuoDialog::popup()
 {
+    Self->tag.remove(object_name);
     if (objectName() == "zhanyi" && Self->getMark("ViewAsSkill_zhanyiEffect")<1) {
         emit onButtonClick();
         return;
@@ -780,15 +781,12 @@ void GuhuoDialog::popup()
         emit onButtonClick();
         return;
     }
-
-    Self->tag.remove(object_name);
     exec();
 }
 
 void GuhuoDialog::selectCard(QAbstractButton *button)
 {
-    const Card *card = map.value(button->objectName());
-    Self->tag[object_name] = QVariant::fromValue(card);
+    Self->tag[object_name] = QVariant::fromValue(map[button->objectName()]);
     if (button->objectName().contains("slash")) {
         if (objectName() == "guhuo")
             Self->tag["GuhuoSlash"] = button->objectName();
@@ -978,8 +976,7 @@ QAbstractButton *GuhuoDialog::createButton(const Card *card)
 	button->setToolTip(card->getDescription());
 	button->setObjectName(card->objectName());
 	group->addButton(button);
-	if (map.value(card->objectName())) delete card;
-	else map.insert(card->objectName(), card);
+	map.insert(card->objectName(), card);
 	return button;
 }
 
@@ -993,16 +990,11 @@ GuhuoCard::GuhuoCard()
 bool GuhuoCard::guhuo(ServerPlayer *yuji) const
 {
     Room *room = yuji->getRoom();
-    QList<ServerPlayer *> players = room->getOtherPlayers(yuji);
 
-    QList<int> used_cards;
-    QList<CardsMoveStruct> moves;
-    foreach(int card_id, getSubcards())
-        used_cards << card_id;
     room->setTag("GuhuoType", user_string);
 
     ServerPlayer *questioned = NULL;
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
         QString choice = "noquestion+question";
         if (player->hasSkill("chanyuan")) {
             room->sendCompulsoryTriggerLog(player, "chanyuan", true, true);
@@ -1027,17 +1019,16 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     log.from = yuji;
     log.card_str = QString::number(subcards.first());
     room->sendLog(log);
+    room->addPlayerMark(yuji, "guhuoUsed-Clear");
+	foreach(ServerPlayer *player, room->getAlivePlayers())
+		room->setEmotion(player, ".");
 
     bool success = false;
     if (!questioned) {
         success = true;
-        foreach(ServerPlayer *player, players)
-            room->setEmotion(player, ".");
-
         CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "guhuo");
-        CardsMoveStruct move(used_cards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
-        moves.append(move);
-        room->moveCardsAtomic(moves, true);
+        CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
+        room->moveCardsAtomic(move, true);
     } else {
         const Card *card = Sanguosha->getCard(subcards.first());
         if (user_string == "peach+analeptic")
@@ -1051,22 +1042,16 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
 
         if (success) {
             CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "guhuo");
-            CardsMoveStruct move(used_cards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
-            moves.append(move);
-            room->moveCardsAtomic(moves, true);
+            CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
+            room->moveCardsAtomic(move, true);
+			room->acquireSkill(questioned, "chanyuan");
         } else {
             room->moveCardTo(this, yuji, NULL, Player::DiscardPile,
                 CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "guhuo"), true);
         }
-        foreach (ServerPlayer *player, players) {
-            room->setEmotion(player, ".");
-            if (success && questioned == player)
-                room->acquireSkill(questioned, "chanyuan");
-        }
     }
     yuji->tag.remove("GuhuoSaveSelf");
     yuji->tag.remove("GuhuoSlash");
-    room->addPlayerMark(yuji, "guhuoUsed-Clear");
     return success;
 }
 
@@ -1687,12 +1672,11 @@ NosGuhuoCard::NosGuhuoCard()
 bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
 {
     Room *room = yuji->getRoom();
-    QList<ServerPlayer *> players = room->getOtherPlayers(yuji);
-    QSet<ServerPlayer *> questioned;
+    QList<ServerPlayer *> questioned;
 
     room->setTag("NosGuhuoType", user_string);
 
-    foreach (ServerPlayer *player, players) {
+    foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
         QString choice = "noquestion+question";
         if (player->getHp() <= 0) {
             LogMessage log;
@@ -1722,48 +1706,34 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     log.from = yuji;
     log.card_str = QString::number(subcards.first());
     room->sendLog(log);
-	foreach(ServerPlayer *player, players)
+	foreach(ServerPlayer *player, room->getAlivePlayers())
 		room->setEmotion(player, ".");
-    QList<CardsMoveStruct> moves;
 
-    bool success = false;
-    if (questioned.isEmpty()) {
-        success = true;
-
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
-        CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
-        moves.append(move);
-        room->moveCardsAtomic(moves, true);
-    } else {
+    bool success = questioned.isEmpty();
+    if (!success) {
         const Card *card = Sanguosha->getCard(subcards.first());
-        bool real;
+        bool real = card->match(user_string);
         if (user_string == "peach+analeptic")
             real = card->objectName() == yuji->tag["NosGuhuoSaveSelf"].toString();
         else if (user_string == "slash")
             real = card->objectName().contains("slash");
         else if (user_string == "normal_slash")
             real = card->objectName() == "slash";
-        else
-            real = card->match(user_string);
 
         success = real && card->getSuit() == Card::Heart;
-        if (success) {
-            CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
-            CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
-            moves.append(move);
-            room->moveCardsAtomic(moves, true);
-        } else {
+        if (!success) {
             room->moveCardTo(this, yuji, NULL, Player::DiscardPile,
                 CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "nosguhuo"), true);
         }
-        foreach (ServerPlayer *player, players) {
-            if (questioned.contains(player)) {
-                if (real)
-                    room->loseHp(HpLostStruct(player, 1, "nosguhuo", yuji));
-                else
-                    player->drawCards(1, "nosguhuo");
-            }
+        foreach (ServerPlayer *player, questioned) {
+			if (real) room->loseHp(HpLostStruct(player, 1, "nosguhuo", yuji));
+            else player->drawCards(1, "nosguhuo");
         }
+    }
+    if (success) {
+        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
+        CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
+        room->moveCardsAtomic(move, true);
     }
     yuji->tag.remove("NosGuhuoSaveSelf");
     yuji->tag.remove("NosGuhuoSlash");
