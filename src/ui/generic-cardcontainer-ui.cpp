@@ -363,7 +363,7 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
                 button->setProperty("treasure", "true");
             else {
                 button->setProperty("private_pile", "true");
-                //button->setStyleSheet("background-color:brown");
+                button->setStyleSheet("background-color:black");
             }
             _m_privatePiles[pile_name] = new QGraphicsProxyWidget(_getPileParent());
             _m_privatePiles[pile_name]->setObjectName(pile_name);
@@ -372,7 +372,7 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         QMenu* menu = new QMenu(button);
 
         QString text = Sanguosha->translate(pile_name);
-		text.append(QString(" (%1)").arg(pile.length()));
+		text.append(QString("(%1)").arg(pile.length()));
         button->setText(text);
         if (treasureNames.contains(pile_name))
             menu->setProperty("treasure", "true");
@@ -406,8 +406,8 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
     }
     widgets = widgets_t + widgets_p;
     for (int i = 0; i < widgets.length(); i++) {
+        //widgets[i]->resize(_m_layout->m_privatePileButtonSize);
         widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
-        widgets[i]->resize(_m_layout->m_privatePileButtonSize);
     }
 }
 
@@ -418,18 +418,15 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
     if (!player) return;
 
     if (get) {
-        QPushButton *button;
         if (_m_privatePiles.contains(mark_name))
-            button = (QPushButton *)(_m_privatePiles[mark_name]->widget());
-        else{
-            button = new QPushButton;
-            button->setObjectName(mark_name);
-            button->setProperty("private_pile", "true");
-            //button->setStyleSheet("background-color:transparent");//把标记背景变透明
-            _m_privatePiles[mark_name] = new QGraphicsProxyWidget(_getPileParent());
-            _m_privatePiles[mark_name]->setObjectName(mark_name);
-            _m_privatePiles[mark_name]->setWidget(button);
-		}
+			_m_privatePiles[mark_name]->deleteLater();
+        QPushButton *button = new QPushButton;
+		button->setObjectName(mark_name);
+		button->setProperty("private_pile", "true");
+		//button->setStyleSheet("background-color:transparent");//把标记背景变透明
+		_m_privatePiles[mark_name] = new QGraphicsProxyWidget(_getPileParent());
+		_m_privatePiles[mark_name]->setObjectName(mark_name);
+		_m_privatePiles[mark_name]->setWidget(button);
 
         QString text, new_mark, dest, arg, arg2, arg3;
         foreach (QString name, mark_name.mid(1).split("+")) {
@@ -516,8 +513,8 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
 
     QList<QGraphicsProxyWidget *> widgets = _m_privatePiles.values();
     for (int i = 0; i < widgets.length(); i++) {
+        //widgets[i]->resize(_m_layout->m_privatePileButtonSize);
         widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
-        widgets[i]->resize(_m_layout->m_privatePileButtonSize);
     }
 }
 
@@ -706,12 +703,18 @@ void PlayerCardContainer::updateDelayedTricks()
     if(m_player){
 		if(m_player->hasJudgeArea()){
 			if(_m_judgeCards.isEmpty()){
-				foreach (QGraphicsPixmapItem *item, _m_judgeIcons) {
-					item->setOpacity(0);
-					delete _m_judgeIcons.takeAt(_m_judgeIcons.indexOf(item));
+				for (int i = 0; i < _m_judgeIcons.length(); i++){
+					_m_judgeIcons[i]->setOpacity(0);
+					delete _m_judgeIcons[i];
 				}
 			}
 		}else{
+			_m_judgeCards.clear();
+			for (int i = 0; i < _m_judgeIcons.length(); i++){
+				_m_judgeIcons[i]->setOpacity(0);
+				delete _m_judgeIcons[i];
+			}
+			_m_judgeIcons.clear();
 			QRect start = _m_layout->m_delayedTrickFirstRegion;
 			QGraphicsPixmapItem *item = new QGraphicsPixmapItem(_getDelayedTrickParent());
 			_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap("Judgelose"));
@@ -728,13 +731,12 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
         start.translate(step * _m_judgeCards.size());
-        const Card *tc = trick->getCard(), *ec = Sanguosha->getEngineCard(tc->getEffectiveId());
+        const Card *tc = trick->getCard();
         _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(tc->objectName()));
         trick->setHomeOpacity(0);
         trick->setHomePos(start.center());
-        QString toolTip = QString("<b>%1 [</b><img src='image/system/log/%2.png' height=12/><b>%3]</b> ")
-            .arg(Sanguosha->translate(ec->objectName())).arg(ec->getSuitString()).arg(ec->getNumberString());
-		toolTip.append(tc->getDescription());
+        QString toolTip = Sanguosha->getEngineCard(tc->getEffectiveId())->getLogName();
+		toolTip.append("<br/>").append(tc->getDescription());
         item->setToolTip(toolTip);
         _m_judgeCards.append(trick);
         _m_judgeIcons.append(item);

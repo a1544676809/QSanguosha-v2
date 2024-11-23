@@ -488,6 +488,7 @@ public:
     void breakCard(const Card *card, ServerPlayer *player = NULL);
     void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
     QString ZhizheCardViewAsEquip(const Card *card);
+    void notifyWeaponRange(const QString &weapon_name, int range = 1);
 
     inline RoomState *getRoomState()
     {

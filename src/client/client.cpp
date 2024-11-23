@@ -77,6 +77,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_CARD_MARK] = &Client::setCardMark;
     m_callbacks[S_COMMAND_CARD_FLAG] = &Client::setCardFlag;
     m_callbacks[S_COMMAND_OPERATION_TIMEOUT] = &Client::setTimeout;
+    m_callbacks[S_COMMAND_WEAPON_RANGE] = &Client::updateWeaponRange;
 
     // interactive methods
     m_interactions[S_COMMAND_CHOOSE_GENERAL] = &Client::askForGeneral;
@@ -959,42 +960,36 @@ void Client::askForLuckCard(const QVariant &)
 void Client::askForNullification(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 3 || !JsonUtils::isString(args[0])
-        || !(args[1].isNull() || JsonUtils::isString(args[1]))
-        || !JsonUtils::isString(args[2]))
-        return;
+    if (args.size() != 3) return;
 
-    QString trick_name = args[0].toString();
-    const QVariant &source_name = args[1];
     ClientPlayer *target_player = getPlayer(args[2].toString());
 
     if (!target_player || !target_player->getGeneral()) return;
 
-    ClientPlayer *source = NULL;
-    if (!source_name.isNull())
-        source = getPlayer(source_name.toString());
+    QString trick_name = args[0].toString();
+    ClientPlayer *source = getPlayer(args[1].toString());
 
-    const Card *trick_card = Sanguosha->findChild<const Card *>(trick_name);
     if (Config.NeverNullifyMyTrick && source == Self) {
+		const Card *trick_card = Sanguosha->findChild<const Card *>(trick_name);
         if (trick_card->isKindOf("SingleTargetTrick") || trick_card->isKindOf("IronChain")) {
             onPlayerResponseCard(NULL);
             return;
         }
     }
     if (m_noNullificationThisTime && m_noNullificationTrickName == trick_name) {
-        if (trick_card->isKindOf("AOE") || trick_card->isKindOf("GlobalEffect")) {
+        //if (trick_card->isKindOf("AOE") || trick_card->isKindOf("GlobalEffect")) {
             onPlayerResponseCard(NULL);
             return;
-        }
+        //}
     }
 
-    if (source == NULL) {
-        prompt_doc->setHtml(tr("Do you want to use nullification to trick card %1 from %2?")
-            .arg(Sanguosha->translate(trick_card->objectName()))
-            .arg(getPlayerName(target_player->objectName())));
-    } else {
+    if (source) {
         prompt_doc->setHtml(tr("%1 used trick card %2 to %3 <br>Do you want to use nullification?")
             .arg(getPlayerName(source->objectName()))
+            .arg(Sanguosha->translate(trick_name))
+            .arg(getPlayerName(target_player->objectName())));
+    } else {
+        prompt_doc->setHtml(tr("Do you want to use nullification to trick card %1 from %2?")
             .arg(Sanguosha->translate(trick_name))
             .arg(getPlayerName(target_player->objectName())));
     }
@@ -1145,6 +1140,16 @@ void Client::setTimeout(const QVariant &time)
     if (!time.canConvert<int>()) return;
     Config.OperationTimeout = time.toInt();
 	ServerInfo.OperationTimeout = time.toInt();
+}
+
+void Client::updateWeaponRange(const QVariant &arg)
+{
+    JsonArray req = arg.value<JsonArray>();
+	Weapon*w = Sanguosha->findChild<Weapon*>(req[0].toString());
+	if(w) w->setRange(req[1].toInt());
+	QString translated = Sanguosha->translate(":"+req[0].toString()+"1");
+	translated.replace("%src", req[1].toString());
+	Sanguosha->addTranslationEntry(":"+req[0].toString(),translated);
 }
 
 void Client::synchronizeDiscardPile(const QVariant &discard_pile)

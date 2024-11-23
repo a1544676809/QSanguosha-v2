@@ -3422,9 +3422,9 @@ void Room::run()
         chooseGenerals();
 	startGame();
 
-	if (QFile::exists("lua/ai/cstring")){
+	if (_m_Id<1&&QFile::exists("lua/ai/cstring")){
 		QStringList pns;
-		foreach (General *general, Sanguosha->findChildren<General *>()) {
+		foreach (const General *general, Sanguosha->findChildren<const General *>()) {
 			if(general->isTotallyHidden()) continue;
 			QString pn = general->objectName();
 			if (!QFile::exists("image/fullskin/generals/full/"+pn+".jpg"))
@@ -7417,6 +7417,19 @@ QString Room::ZhizheCardViewAsEquip(const Card *card)
 		}
 	}
 	return QString();
+}
+
+void Room::notifyWeaponRange(const QString &weapon_name, int range)
+{
+    JsonArray args;
+    args << weapon_name << range;
+    doBroadcastNotify(QSanProtocol::S_COMMAND_WEAPON_RANGE, args);
+	Weapon*w = Sanguosha->findChild<Weapon*>(weapon_name);
+	if(w) w->setRange(range);
+	QString translated = Sanguosha->translate(":"+weapon_name+"1");
+	translated.replace("%src", QString::number(range));
+	Sanguosha->addTranslationEntry(":"+weapon_name,translated);
+	doBroadcastNotify(S_COMMAND_UPDATE_SKILL, QVariant(weapon_name));
 }
 
 QString Room::generatePlayerName()

@@ -176,63 +176,36 @@ class Huangtian : public TriggerSkill
 public:
     Huangtian() : TriggerSkill("huangtian$")
     {
-        events << GameStart << EventAcquireSkill << EventLoseSkill << EventPhaseChanging;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if ((triggerEvent == GameStart && player->isLord())
-            || (triggerEvent == EventAcquireSkill && data.toString() == "huangtian")) {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this, true))
-                    lords << p;
-            }
-            if (lords.isEmpty()) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.length() > 1)
-                players = room->getAlivePlayers();
-            else
-                players = room->getOtherPlayers(lords.first());
-            foreach (ServerPlayer *p, players) {
-                if (!p->hasSkill("huangtian_attach", true))
-                    room->attachSkillToPlayer(p, "huangtian_attach");
-            }
-        } else if (triggerEvent == EventLoseSkill && data.toString() == "huangtian") {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this, true))
-                    lords << p;
-            }
-            if (lords.length() > 2) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.isEmpty())
-                players = room->getAlivePlayers();
-            else
-                players << lords.first();
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill("huangtian_attach", true))
-                    room->detachSkillFromPlayer(p, "huangtian_attach", true);
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct phase_change = data.value<PhaseChangeStruct>();
-            if (phase_change.from != Player::Play)
-                return false;
-            if (player->hasFlag("ForbidHuangtian"))
-                room->setPlayerFlag(player, "-ForbidHuangtian");
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-            foreach (ServerPlayer *p, players) {
-                if (p->hasFlag("HuangtianInvoked"))
-                    room->setPlayerFlag(p, "-HuangtianInvoked");
-            }
-        }
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("huangtian_attach",true)){
+					room->attachSkillToPlayer(p, "huangtian_attach");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "huangtian_attach");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("huangtian_attach",true))
+				room->detachSkillFromPlayer(player, "huangtian_attach", true);
+            room->setPlayerFlag(player, "-ForbidHuangtian");
+            foreach (ServerPlayer *p, room->getOtherPlayers(player))
+                room->setPlayerFlag(p, "-HuangtianInvoked");
+		}
         return false;
     }
 };

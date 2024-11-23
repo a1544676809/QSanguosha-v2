@@ -114,18 +114,34 @@ class Biejun : public TriggerSkill
 public:
     Biejun() : TriggerSkill("biejun")
     {
-        events << GameStart << EventAcquireSkill;
         waked_skills = "#biejun,#biejun-damage";
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (event == GameStart || (event == EventAcquireSkill && data.toString() == objectName())) {
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->hasSkill("biejun-give", true)) continue;
-                room->attachSkillToPlayer(p, "biejun-give");
-            }
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("biejun-give",true)){
+					room->attachSkillToPlayer(p, "biejun-give");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "biejun-give");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("biejun-give",true))
+				room->detachSkillFromPlayer(player, "biejun-give", true);
+		}
         return false;
     }
 };

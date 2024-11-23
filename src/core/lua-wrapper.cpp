@@ -180,17 +180,15 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     QRegExp rx("#(\\w+):(.*):(.*)");
     QRegExp e_rx("#(\\w*)\\[(\\w+):(.+)\\]:(.*):(.*)");
 
-    QStringList texts;
-    QString name, suit, number;
-    QString subcard_str, user_string;
+    QString name, suit, number, subcard_str, user_string;
 
     if (rx.exactMatch(str)) {
-        texts = rx.capturedTexts();
+        QStringList texts = rx.capturedTexts();
         name = texts.at(1);
         subcard_str = texts.at(2);
         user_string = texts.at(3);
     } else if (e_rx.exactMatch(str)) {
-        texts = e_rx.capturedTexts();
+        QStringList texts = e_rx.capturedTexts();
         name = texts.at(1);
         suit = texts.at(2);
         number = texts.at(3);
@@ -207,7 +205,7 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     if (subcard_str != ".")
         new_card->addSubcards(ListS2I(subcard_str.split("+")));
 
-    if (!suit.isEmpty()){
+    if (suit.length()>0){
 		static QMap<QString, Card::Suit> suit_map;
 		if (suit_map.isEmpty()) {
 			suit_map.insert("spade", Card::Spade);
@@ -220,14 +218,12 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
 		}
         new_card->setSuit(suit_map.value(suit, Card::NoSuit));
 	}
-    if (!number.isEmpty()) {
-        int num = 0;
-        if (number == "A") num = 1;
-        else if (number == "J") num = 11;
-        else if (number == "Q") num = 12;
-        else if (number == "K") num = 13;
-        else num = number.toInt();
-        new_card->setNumber(num);
+    if (number.length()>0) {
+        if (number == "A") new_card->setNumber(1);
+        else if (number == "J") new_card->setNumber(11);
+        else if (number == "Q") new_card->setNumber(12);
+        else if (number == "K") new_card->setNumber(13);
+        else new_card->setNumber(number.toInt());
     }
 
     new_card->setUserString(user_string);

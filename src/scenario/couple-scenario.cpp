@@ -21,30 +21,29 @@ public:
         switch (triggerEvent) {
         case GameReady: {
             if (player != NULL) return false;
-            foreach (ServerPlayer *player, room->getPlayers()) {
-                if (player->isLord()) {
-                    continue;
-                } else {
+            foreach (ServerPlayer *p, room->getPlayers()) {
+                if (p->isLord()) continue;
+                else {
                     QMap<QString, QString> OH_map = scenario->getOriginalMap(true);
                     QMap<QString, QString> OW_map = scenario->getOriginalMap(false);
                     QMap<QString, QStringList> H_map = scenario->getMap(true);
                     QMap<QString, QStringList> W_map = scenario->getMap(false);
-                    if (OH_map.contains(player->getGeneralName())) {
-                        QStringList h_list = W_map.value(OH_map.value(player->getGeneralName()));
+                    if (OH_map.contains(p->getGeneralName())) {
+                        QStringList h_list = W_map.value(OH_map.value(p->getGeneralName()));
                         if (h_list.length() > 1) {
-                            if (player->askForSkillInvoke("reselect")) {
-                                h_list.removeOne(player->getGeneralName());
-                                QString general_name = room->askForGeneral(player, h_list);
-                                room->changeHero(player, general_name, true, false);
+                            if (p->askForSkillInvoke("reselect")) {
+                                h_list.removeOne(p->getGeneralName());
+                                QString general_name = room->askForGeneral(p, h_list);
+                                room->changeHero(p, general_name, true, false);
                             }
                         }
-                    } else if (OW_map.contains(player->getGeneralName())) {
-                        QStringList w_list = H_map.value(OW_map.value(player->getGeneralName()));
+                    } else if (OW_map.contains(p->getGeneralName())) {
+                        QStringList w_list = H_map.value(OW_map.value(p->getGeneralName()));
                         if (w_list.length() > 1) {
-                            if (player->askForSkillInvoke("reselect")) {
-                                w_list.removeOne(player->getGeneralName());
-                                QString general_name = room->askForGeneral(player, w_list);
-                                room->changeHero(player, general_name, true, false);
+                            if (p->askForSkillInvoke("reselect")) {
+                                w_list.removeOne(p->getGeneralName());
+                                QString general_name = room->askForGeneral(p, w_list);
+                                room->changeHero(p, general_name, true, false);
                             }
                         }
                     }

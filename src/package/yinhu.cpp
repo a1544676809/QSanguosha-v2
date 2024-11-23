@@ -1651,22 +1651,34 @@ class YHBuque : public TriggerSkill
 public:
     YHBuque() : TriggerSkill("yhbuque")
     {
-        events << GameStart << EventAcquireSkill;
         view_as_skill = new YHBuqueVS;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (event == EventAcquireSkill && data.toString() != objectName()) return false;
-        const Skill *sk = Sanguosha->getSkill("yhbuque_put");
-        if (!sk) return false;
-        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(sk);
-        if (!trigger_skill) return false;
-        room->getThread()->addTriggerSkill(trigger_skill);
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->hasSkill("yhbuque_put", true)) continue;
-            room->attachSkillToPlayer(p, "yhbuque_put");
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("yhbuque_put",true)){
+					room->attachSkillToPlayer(p, "yhbuque_put");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "yhbuque_put");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("yhbuque_put",true))
+				room->detachSkillFromPlayer(player, "yhbuque_put", true);
+		}
         return false;
     }
 };
@@ -1965,18 +1977,33 @@ class YHXijian : public TriggerSkill
 public:
     YHXijian() : TriggerSkill("yhxijian")
     {
-        events << GameStart << EventAcquireSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (event == EventAcquireSkill && data.toString() != objectName()) return false;
-        const Skill *sk = Sanguosha->getSkill("yhxijian_give");
-        if (!sk) return false;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->hasSkill("yhxijian_give", true)) continue;
-            room->attachSkillToPlayer(p, "yhxijian_give");
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("yhxijian_give",true)){
+					room->attachSkillToPlayer(p, "yhxijian_give");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "yhxijian_give");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("yhxijian_give",true))
+				room->detachSkillFromPlayer(player, "yhxijian_give", true);
+		}
         return false;
     }
 };

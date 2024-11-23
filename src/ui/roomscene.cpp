@@ -312,7 +312,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     prompt_box_widget = new QGraphicsTextItem(prompt_box);
     prompt_box_widget->setParent(prompt_box);
     prompt_box_widget->setPos(16, 15);
-    prompt_box_widget->setDefaultTextColor(Qt::white);
+    prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
     QTextDocument *prompt_doc = ClientInstance->getPromptDoc();
     prompt_doc->setTextWidth(prompt_box->boundingRect().width());
@@ -2332,8 +2332,10 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
     }
     if (move.from_place == Player::DrawPile) {
         if(move.to_place == Player::PlaceHand){
-			for (int i = 0; i < move.card_ids.length(); i++)
+			for (int i = 0; i < move.card_ids.length(); i++){
 				Sanguosha->playSystemAudioEffect(QString("draw%1").arg(qrand()%2+1));
+				if(i>1) break;
+			}
 		}else{
 			Sanguosha->playSystemAudioEffect("judge");
 		}

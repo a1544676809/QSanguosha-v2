@@ -567,24 +567,8 @@ public:
         QStringList choices;
         choices << "draw" << "cancel";
 
-        const Card *card = damage.card;
-        if (card) {
-            QList<int> ids;
-            if (card->isVirtualCard())
-                ids = card->getSubcards();
-            else
-                ids << card->getEffectiveId();
-            if (ids.length() > 0) {
-                bool all_place_table = true;
-                foreach (int id, ids) {
-                    if (room->getCardPlace(id) != Player::PlaceTable) {
-                        all_place_table = false;
-                        break;
-                    }
-                }
-                if (all_place_table) choices.append("obtain");
-            }
-        }
+        if (damage.card&&damage.card->getEffectiveId()>-1&&!room->getCardOwner(damage.card->getEffectiveId()))
+            choices.prepend("obtain");
 
         QString choice = room->askForChoice(caocao, objectName(), choices.join("+"), data);
         if (choice != "cancel") {
@@ -595,9 +579,9 @@ public:
             room->sendLog(log);
 
             room->notifySkillInvoked(caocao, objectName());
-            room->broadcastSkillInvoke(objectName());
+            room->broadcastSkillInvoke(objectName(),qrand()%2+1,caocao);
             if (choice == "obtain")
-                caocao->obtainCard(card);
+                caocao->obtainCard(damage.card);
             else
                 caocao->drawCards(1, objectName());
         }

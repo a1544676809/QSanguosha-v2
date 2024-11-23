@@ -15,6 +15,10 @@ public:
         $self->setValue(QVariant::fromValue(value));
     }
 
+    void setValue(const char *value) {
+        $self->setValue(QVariant::fromValue(QString(value)));
+    }
+
     void setStringList(const char *value) {
 		$self->setValue(QVariant::fromValue(QString(value).split("|")));
     }

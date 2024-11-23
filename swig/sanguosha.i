@@ -1663,6 +1663,7 @@ public:
     void breakCard(const Card *card, ServerPlayer *player = NULL);
     void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
 	QString ZhizheCardViewAsEquip(const Card *card);
+    void notifyWeaponRange(const char *weapon_name, int range = 1);
 
     void broadcastInvoke(const char *method, const char *arg = ".", ServerPlayer *except = NULL);
     bool doNotify(ServerPlayer *player, int command, const char *arg);

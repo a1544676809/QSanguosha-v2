@@ -1020,21 +1020,34 @@ class Wengua : public TriggerSkill
 public:
     Wengua() : TriggerSkill("wengua")
     {
-        events << GameStart << EventAcquireSkill;
         view_as_skill = new WenguaVS;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (event == GameStart || (event ==EventAcquireSkill && data.toString() == "wengua")) {
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-            if (room->findPlayersBySkillName(objectName()).length() > 1)
-                players = room->getAllPlayers(true);
-            foreach (ServerPlayer *p ,players) {
-                if (p->hasSkill("wenguagive", true)) continue;
-                room->attachSkillToPlayer(p, "wenguagive");
-            }
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("yanliangvs",true)){
+					room->attachSkillToPlayer(p, "yanliangvs");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "wenguagive");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("wenguagive",true))
+				room->detachSkillFromPlayer(player, "wenguagive", true);
+		}
         return false;
     }
 };

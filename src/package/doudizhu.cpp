@@ -268,13 +268,13 @@ public:
 JingubangCard::JingubangCard()
 {
     target_fixed = true;
+	m_skillName = "ddz_jingubang";
 }
 
 void JingubangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-	QString choice = room->askForChoice(source,getSkillName(),"1+2+3+4");
-	Weapon*w = Sanguosha->findChild<Weapon*>(getSkillName());
-	if(w) w->setRange(choice.toInt());
+	QString choice = room->askForChoice(source,"ddz_jingubang","1+2+3+4");
+	room->notifyWeaponRange("ddz_jingubang",choice.toInt());
 }
 
 class JingubangVs : public ZeroCardViewAsSkill

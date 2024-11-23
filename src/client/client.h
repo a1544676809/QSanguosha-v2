@@ -1,7 +1,7 @@
 #ifndef _CLIENT_H
 #define _CLIENT_H
 
-#include "card.h"
+#include "standard.h"
 //#include "skill.h"
 #include "room-state.h"
 //#include "protocol.h"
@@ -142,6 +142,7 @@ public:
     void updateCard(const QVariant &arg);
     void updateBossLevel(const QVariant &arg);
     void setSkillDescriptionSwap(const QVariant &reveal);
+    void updateWeaponRange(const QVariant &arg);
 
     void fillAG(const QVariant &cards_str);
     void takeAG(const QVariant &take_str);

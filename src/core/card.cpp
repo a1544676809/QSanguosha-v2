@@ -536,13 +536,11 @@ const Card *Card::Parse(const QString &str)
         if (!card_suit.isEmpty())
             card->setSuit(suit_map.value(card_suit, NoSuit));
         if (!card_number.isEmpty()) {
-            int number = 0;
-            if (card_number == "A") number = 1;
-            else if (card_number == "J") number = 11;
-            else if (card_number == "Q") number = 12;
-            else if (card_number == "K") number = 13;
-            else number = card_number.toInt();
-            card->setNumber(number);
+            if (card_number == "A") card->setNumber(1);
+            else if (card_number == "J") card->setNumber(11);
+            else if (card_number == "Q") card->setNumber(12);
+            else if (card_number == "K") card->setNumber(13);
+            else card->setNumber(card_number.toInt());
         }
         if (!user_string.isEmpty()) {
             user_string.remove(0, 1);
@@ -671,9 +669,8 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	if (room->getMode() == "06_3v3" && (card_use.card->isKindOf("AOE") || card_use.card->isKindOf("GlobalEffect")))
         room->reverseFor3v3(card_use.card, card_use.from, card_use.to);
 
-    RoomThread *thread = room->getThread();
     QVariant data = QVariant::fromValue(card_use);
-	thread->trigger(PreCardUsed, room, card_use.from, data);
+	room->getThread()->trigger(PreCardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
 
     LogMessage log;
@@ -735,7 +732,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		}
 	}
 
-    thread->trigger(CardUsed, room, card_use.from, data);
+    room->getThread()->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
 
     QList<int> card_ids;
@@ -753,7 +750,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		CardsMoveStruct move(card_ids, card_use.from, NULL, Player::PlaceTable, Player::DiscardPile, reason);
         room->moveCardsAtomic(move, true);
 	}
-    thread->trigger(CardFinished, room, card_use.from, data);
+    room->getThread()->trigger(CardFinished, room, card_use.from, data);
 }
 
 void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -992,6 +989,7 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
     handling_method = will_throw ? Card::MethodDiscard : Card::MethodNone;
+	if(m_skillName.isEmpty()) m_skillName = objectName().remove("Card").toLower();
 }
 
 void SkillCard::setUserString(const QString &user_string)

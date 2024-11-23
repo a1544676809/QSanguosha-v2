@@ -603,18 +603,33 @@ class OLHuangtian : public TriggerSkill
 public:
     OLHuangtian() : TriggerSkill("olhuangtian$")
     {
-        events << GameStart << EventAcquireSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if ((triggerEvent == GameStart && player->hasLordSkill(this))
-            || (triggerEvent == EventAcquireSkill && data.toString() == "olhuangtian")) {
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (!p->hasSkill("olhuangtian_attach", true))
-                    room->attachSkillToPlayer(p, "olhuangtian_attach");
-            }
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("olhuangtian_attach",true)){
+					room->attachSkillToPlayer(p, "olhuangtian_attach");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "olhuangtian_attach");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("olhuangtian_attach",true))
+				room->detachSkillFromPlayer(player, "olhuangtian_attach", true);
+		}
         return false;
     }
 };
@@ -2181,53 +2196,34 @@ class OLZhiba : public TriggerSkill
 public:
     OLZhiba() : TriggerSkill("olzhiba$")
     {
-        events << GameStart << EventAcquireSkill << EventLoseSkill;
         view_as_skill = new OLZhibaVS;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if ((triggerEvent == GameStart && player->isLord())
-            || (triggerEvent == EventAcquireSkill && data.toString() == "olzhiba")) {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.isEmpty()) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.length() > 1)
-                players = room->getAlivePlayers();
-            else
-                players = room->getOtherPlayers(lords.first());
-            foreach (ServerPlayer *p, players) {
-                if (!p->hasSkill("olzhiba_pindian"))
-                    room->attachSkillToPlayer(p, "olzhiba_pindian");
-            }
-        } else if (triggerEvent == EventLoseSkill && data.toString() == "olzhiba") {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.length() > 2) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.isEmpty())
-                players = room->getAlivePlayers();
-            else
-                players << lords.first();
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill("olzhiba_pindian"))
-                    room->detachSkillFromPlayer(p, "olzhiba_pindian", true);
-            }
-        }
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("olzhiba_pindian",true)){
+					room->attachSkillToPlayer(p, "olzhiba_pindian");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "olzhiba_pindian");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("olzhiba_pindian",true))
+				room->detachSkillFromPlayer(player, "olzhiba_pindian", true);
+		}
         return false;
     }
 };

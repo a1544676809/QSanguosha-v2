@@ -11747,7 +11747,7 @@ bool JuguanDialog::isButtonEnabled(const QString &button_name) const
             return false;
     }
     const Card *card = map[button_name];
-    return !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
+    return !Self->isCardLimited(card, Card::MethodUse) && (cards.startsWith("$")||card->isAvailable(Self));
 }
 
 void JuguanDialog::popup()
@@ -11764,7 +11764,10 @@ void JuguanDialog::popup()
         return;
     }
 
-    QStringList names = cards.split(",");
+    QString _cards = cards;
+	_cards.remove("!");
+	_cards.remove("$");
+	QStringList names = _cards.split(",");
     if (names.contains("all_slashs")) {
         names.removeAll("all_slashs");
 		names << Sanguosha->getSlashNames();
@@ -21984,16 +21987,32 @@ class Yanliang : public TriggerSkill
 public:
     Yanliang() : TriggerSkill("yanliang$")
     {
-        events << GameStart << EventAcquireSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool triggerable(const ServerPlayer *target) const
     {
-		if(player->hasLordSkill(this)){
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if(!p->hasSkill("yanliangvs",true)){
-					room->attachSkillToPlayer(p,"yanliangvs");
+				if (p->getPhase()==Player::Play&&!p->hasSkill("yanliangvs",true)){
+					room->attachSkillToPlayer(p, "yanliangvs");
 				}
 			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "yanliangvs");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("yanliangvs",true))
+				room->detachSkillFromPlayer(player, "yanliangvs", true);
 		}
         return false;
     }

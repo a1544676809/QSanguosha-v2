@@ -557,8 +557,7 @@ public:
 
     bool hasTarget(const Player *player) const
     {
-        QList<const Player *> as = player->getAliveSiblings();
-        foreach (const Player *p, as) {
+        foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasLordSkill("zhiba") && !p->hasFlag("ZhibaInvoked"))
                 return true;
         }
@@ -576,62 +575,37 @@ class Zhiba : public TriggerSkill
 public:
     Zhiba() : TriggerSkill("zhiba$")
     {
-        events << GameStart << EventAcquireSkill << EventLoseSkill << EventPhaseChanging;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if ((triggerEvent == GameStart && player->isLord())
-            || (triggerEvent == EventAcquireSkill && data.toString() == "zhiba")) {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.isEmpty()) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.length() > 1)
-                players = room->getAlivePlayers();
-            else
-                players = room->getOtherPlayers(lords.first());
-            foreach (ServerPlayer *p, players) {
-                if (!p->hasSkill("zhiba_pindian"))
-                    room->attachSkillToPlayer(p, "zhiba_pindian");
-            }
-        } else if (triggerEvent == EventLoseSkill && data.toString() == "zhiba") {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.length() > 2) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.isEmpty())
-                players = room->getAlivePlayers();
-            else
-                players << lords.first();
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill("zhiba_pindian"))
-                    room->detachSkillFromPlayer(p, "zhiba_pindian", true);
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct phase_change = data.value<PhaseChangeStruct>();
-            if (phase_change.from != Player::Play)
-                return false;
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-            foreach (ServerPlayer *p, players) {
-                if (p->hasFlag("ZhibaInvoked"))
-                    room->setPlayerFlag(p, "-ZhibaInvoked");
-            }
-        }
-
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("zhiba_pindian",true)){
+					room->attachSkillToPlayer(p, "zhiba_pindian");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "zhiba_pindian");
+					break;
+				}
+			}
+        }else{
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasFlag("ZhibaInvoked"))
+					room->setPlayerFlag(p, "-ZhibaInvoked");
+			}
+			if (player->hasSkill("zhiba_pindian",true))
+				room->detachSkillFromPlayer(player, "zhiba_pindian", true);
+		}
         return false;
     }
 };

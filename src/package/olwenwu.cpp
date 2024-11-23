@@ -1605,29 +1605,33 @@ class JinRuilve : public TriggerSkill
 public:
     JinRuilve() : TriggerSkill("jinruilve$")
     {
-        events << GameStart << EventAcquireSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if ((event == GameStart && player->isLord()) || (event == EventAcquireSkill && data.toString() == objectName())) {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.isEmpty()) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.length() > 1)
-                players = room->getAlivePlayers();
-            else
-                players = room->getOtherPlayers(lords.first());
-            foreach (ServerPlayer *p, players) {
-                if (!p->hasSkill("jinruilve_give"))
-                    room->attachSkillToPlayer(p, "jinruilve_give");
-            }
-        }
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("jinruilve_give",true)){
+					room->attachSkillToPlayer(p, "jinruilve_give");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "jinruilve_give");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("jinruilve_give",true))
+				room->detachSkillFromPlayer(player, "jinruilve_give", true);
+		}
         return false;
     }
 };
@@ -2994,7 +2998,7 @@ class JinBolan : public TriggerSkill
 public:
     JinBolan() : TriggerSkill("jinbolan")
     {
-        events << EventPhaseStart << GameStart << EventAcquireSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
         frequency = Frequent;
     }
 
@@ -3033,30 +3037,39 @@ public:
 
         return skills;
     }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (event == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("jinbolan_skill",true)){
+					room->attachSkillToPlayer(p, "jinbolan_skill");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
         if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::Play) return false;
-            if (!player->askForSkillInvoke(this)) return false;
-            room->broadcastSkillInvoke(objectName());
-
-            QStringList skill_names = getSkills(player);
-            if (skill_names.isEmpty()) return false;
-
-            QString skill = room->askForChoice(player, objectName(), skill_names.join("+"));
-            player->tag["jinbolan_get_skill"] = skill;
-            room->handleAcquireDetachSkills(player, skill);
-
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "jinbolan_skill");
+					break;
+				}
+			}
+            if (player->hasSkill(this)&&player->askForSkillInvoke(this)){
+				room->broadcastSkillInvoke(objectName());
+				QStringList skill_names = getSkills(player);
+				if (skill_names.isEmpty()) return false;
+				QString skill = room->askForChoice(player, objectName(), skill_names.join("+"));
+				player->tag["jinbolan_get_skill"] = skill;
+				room->handleAcquireDetachSkills(player, skill);
+			}
         } else {
-            if (event == EventAcquireSkill && data.toString() != objectName()) return false;
-            QList<ServerPlayer *> players = room->getOtherPlayers(player, true);
-            if (room->findPlayersBySkillName(objectName()).length() > 1)
-                players = room->getAllPlayers(true);
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill("jinbolan_skill", true)) continue;
-                room->attachSkillToPlayer(p, "jinbolan_skill");
-            }
+			if (player->hasSkill("jinbolan_skill",true))
+				room->detachSkillFromPlayer(player, "jinbolan_skill", true);
         }
         return false;
     }
@@ -3084,9 +3097,9 @@ public:
             player->tag.remove("jinbolan_get_skill");
             player->tag.remove("jinbolan_skill_get_skill");
             if (!skill1.isEmpty())
-                room->handleAcquireDetachSkills(player, "-" + skill1);
+                room->detachSkillFromPlayer(player, skill1);
             if (!skill2.isEmpty())
-                room->handleAcquireDetachSkills(player, "-" + skill2);
+                room->detachSkillFromPlayer(player, skill2);
         } else {
             DeathStruct death = data.value<DeathStruct>();
             QString skill1 = death.who->tag["jinbolan_get_skill"].toString();
@@ -3094,10 +3107,9 @@ public:
             death.who->tag.remove("jinbolan_get_skill");
             death.who->tag.remove("jinbolan_skill_get_skill");
             if (!skill1.isEmpty())
-                room->handleAcquireDetachSkills(death.who, "-" + skill1);
+                room->detachSkillFromPlayer(death.who, skill1);
             if (!skill2.isEmpty())
-                room->handleAcquireDetachSkills(death.who, "-" + skill2);
-
+                room->detachSkillFromPlayer(death.who, skill2);
         }
         return false;
     }

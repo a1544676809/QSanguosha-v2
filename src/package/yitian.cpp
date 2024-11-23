@@ -1874,19 +1874,40 @@ public:
     }
 };
 
-class YtYishe : public GameStartSkill
+class YtYishe : public TriggerSkill
 {
 public:
-    YtYishe() : GameStartSkill("ytyishe")
+    YtYishe() : TriggerSkill("ytyishe")
     {
         view_as_skill = new YtYisheViewAsSkill;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
-    void onGameStart(ServerPlayer *player) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        Room *room = player->getRoom();
-        foreach (ServerPlayer *p, room->getOtherPlayers(player))
-            room->attachSkillToPlayer(p, "ytyishe_ask");
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("ytyishe_ask",true)){
+					room->attachSkillToPlayer(p, "ytyishe_ask");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill(this,true)){
+					room->attachSkillToPlayer(player, "ytyishe_ask");
+					break;
+				}
+			}
+        }else{
+			if (player->hasSkill("ytyishe_ask",true))
+				room->detachSkillFromPlayer(player, "ytyishe_ask", true);
+		}
+		return false;
     }
 };
 
