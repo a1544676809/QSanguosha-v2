@@ -124,11 +124,6 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
         CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
         exchangeMove.append(move1);
-		LogMessage log;
-		log.from = to;
-		log.type = "#Install";
-		log.card_str = QString::number(getEffectiveId());
-		room->sendLog(log);
 		room->moveCardsAtomic(exchangeMove, true);
         return;
 	}

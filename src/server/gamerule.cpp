@@ -240,10 +240,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 		room->drawCards(room->getAlivePlayers(), n_list, "InitialHandCards");
 
-		//if (Config.value("LuckCardTimes").toInt() > 0) room->askForLuckCard();
-
 		foreach (ServerPlayer *p, room->getAlivePlayers())
-			room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
+			p->setProperty("InitialHandCards", ListI2V(p->handCards()));
 
 		/*int i = 0;
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -369,7 +367,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						||(player==p&&(mark.endsWith("-SelfClear")||mark.endsWith("-SelfPlayClear"))))
                         room->setPlayerMark(p, mark, 0);
                 }
-				room->setPlayerProperty(p,"Suijiyingbian","");
+				if(p->property("Suijiyingbian").toString()!="")
+					room->setPlayerProperty(p,"Suijiyingbian","");
                 foreach (const Card *c, p->getHandcards() + p->getEquips()) {
                     foreach (const QString &tip, c->getTips(false)) {
                         if (tip.endsWith("-Clear"))
@@ -938,7 +937,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         LogMessage log;
 		log.type = "#DamageNoSource";
         if (damage.from) {
-			room->doAnimate(1,damage.from->objectName(),damage.to->objectName());
             log.from = damage.from;
             if(damage.from->isAlive())
 				log.type = "#Damage";
@@ -947,8 +945,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				damage.from = NULL;
 				data.setValue(damage);
 			}
-        }else
-			room->doAnimate(1,"tablePile",damage.to->objectName());
+        }
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
 		log.arg2 = "normal_nature";
@@ -1255,10 +1252,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					}
 				}
 			}
-			if(move.reason.m_skillName=="InitialHandCards"&&player->hasFlag("InitialCardsLast")){
-				player->setFlags("-InitialCardsLast");
-				room->askForLuckCard();
-			}
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
             QVariantList hands = player->property("InitialHandCards").toList();
 			if(hands.isEmpty()) break;
@@ -1266,7 +1259,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 if (hands.contains(QVariant(id)))
 					hands.removeOne(id);
 			}
-            room->setPlayerProperty(player, "InitialHandCards", hands);
+            player->setProperty("InitialHandCards", hands);
         }
         break;
     }
@@ -1337,7 +1330,7 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     try {
         player->drawCards(draw_num, "InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
+        player->setProperty("InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1399,7 +1392,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
+        player->setProperty("InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1478,7 +1471,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        room->setPlayerProperty(player, "InitialHandCards", ListI2V(player->handCards()));
+        player->setProperty("InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1898,12 +1891,12 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 			QList<int> n_list;
             room->setTag("FirstRound", true);
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->isLord()) n_list << 8;//p->drawCards(8, "InitialHandCards");
-				else n_list << p->getSeat()+1;//p->drawCards(p->getSeat()+1, "InitialHandCards");
+                if (p->isLord()) n_list << 8;
+				else n_list << p->getSeat()+1;
             }
 			room->drawCards(room->getAlivePlayers(),n_list, "InitialHandCards");
 			foreach(ServerPlayer *p, room->getAlivePlayers())
-				room->setPlayerProperty(p, "InitialHandCards", ListI2V(p->handCards()));
+				p->setProperty("InitialHandCards", ListI2V(p->handCards()));
 			
 			foreach(ServerPlayer *p, room->getAllPlayers()){
 				if (room->getTag("FirstRound").toBool()) {

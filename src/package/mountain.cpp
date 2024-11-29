@@ -1126,22 +1126,16 @@ public:
             huashens << name;
             const General *general = Sanguosha->getGeneral(name);
             if (general) {
-                foreach (const TriggerSkill *skill, general->getTriggerSkills()) {
-                    if (skill->isVisible())
-                        room->getThread()->addTriggerSkill(skill);
-                }
+                foreach (const TriggerSkill *skill, general->getTriggerSkills())
+                    room->getThread()->addTriggerSkill(skill);
             }
         }
         zuoci->tag["Huashens"] = huashens;
 
         QStringList hidden;
         for (int i = 0; i < n; i++) hidden << "unknown";
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p == zuoci)
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << p);
-            else
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), QList<ServerPlayer *>() << p);
-        }
+		room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), room->getOtherPlayers(zuoci));
+		room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << zuoci);
 
         LogMessage log;
         log.type = "#GetHuashen";
@@ -1171,8 +1165,7 @@ public:
                 all.subtract(p->tag["1v1Arrange"].toStringList().toSet());
         }
         QSet<QString> huashen_set, room_set;
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
-        foreach(QVariant huashen, huashens)
+        foreach(QVariant huashen, zuoci->tag["Huashens"].toList())
             huashen_set << huashen.toString();
         foreach (ServerPlayer *player, room->getAlivePlayers()) {
             QString name = player->getGeneralName();
@@ -1204,8 +1197,8 @@ public:
     {
         Room *room = zuoci->getRoom();
         playAudioEffect(zuoci, "huashen");
-        QStringList ac_dt_list;
 
+        QStringList ac_dt_list;
         QString huashen_skill = zuoci->tag["HuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);
@@ -1252,7 +1245,6 @@ public:
                     || skill->isLimitedSkill()
                     || skill->getFrequency() == Skill::Wake)
                     continue;
-
                 skill_names << skill->objectName();
             }
 

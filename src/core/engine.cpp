@@ -795,10 +795,15 @@ bool Engine::matchPattern(const QString &pattern, const Player *player, const Ca
 
 bool Engine::matchExpPattern(const QString &pattern, const Player *player, const Card *card) const
 {
-    /*const CardPattern *ptn = patterns.value(pattern, NULL);
-    if (ptn) return ptn->match(player, card);*/
+    ExpPattern *ptn = exp_patterns.value(pattern, NULL);
+    if (!ptn) {
+		ptn = new ExpPattern(pattern);
+		exp_patterns.insert(pattern, ptn);
+	}
+	return ptn->match(player, card);
+	/*
 	ExpPattern p(pattern);
-    return p.match(player, card);
+    return p.match(player, card);*/
 }
 
 Card::HandlingMethod Engine::getCardHandlingMethod(const QString &method_name) const
@@ -1711,8 +1716,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
 					QString pattern = skill->limitPattern(player,c);
 					if(pattern.isEmpty()) continue;
 					if(isHandcard) pattern.replace("hand", ".");
-					ExpPattern p(pattern);
-					if (p.match(player,c)) return skill;
+					if (matchExpPattern(pattern,player,c)) return skill;
 				}
             }
         }
@@ -1722,8 +1726,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
 				QString pattern = skill->limitPattern(player,card);
 				if(pattern.isEmpty()) continue;
 				if(isHandcard) pattern.replace("hand", ".");
-				ExpPattern p(pattern);
-				if (p.match(player,card)) return skill;
+				if (matchExpPattern(pattern,player,card)) return skill;
 			}
         }
     }
@@ -1755,9 +1758,8 @@ int Engine::correctMaxCards(const Player *target, bool fixed) const
         }
     } else {
         ex++;
-        foreach(const MaxCardsSkill *skill, getMaxCardsSkills()){
+        foreach(const MaxCardsSkill *skill, getMaxCardsSkills())
             ex += skill->getExtra(target);
-		}
     }
 	return ex;
 }
@@ -1773,8 +1775,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
     if (type == TargetModSkill::Residue) {
         foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
-			ExpPattern p(skill->getPattern());
-            if (p.match(from, card)) {
+            if (matchExpPattern(skill->getPattern(),from, card)) {
                 x += skill->getResidueNum(from, card, to);
                 if (x > 500) break;
             }
@@ -1782,8 +1783,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
     } else if (type == TargetModSkill::DistanceLimit) {
         foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
-            ExpPattern p(skill->getPattern());
-            if (p.match(from, card)) {
+            if (matchExpPattern(skill->getPattern(),from, card)) {
                 x += skill->getDistanceLimit(from, card, to);
                 if (x > 500) break;
             }
@@ -1791,8 +1791,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
     } else if (type == TargetModSkill::ExtraTarget) {
         foreach (const TargetModSkill *skill, getTargetModSkills()) {
 			if (subcardNames.contains(skill->objectName())) continue;
-            ExpPattern p(skill->getPattern());
-            if (p.match(from, card)){
+            if (matchExpPattern(skill->getPattern(),from, card)){
                 x += skill->getExtraTargetNum(from, card);
                 if (x > 500) break;
 			}

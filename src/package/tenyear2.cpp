@@ -6586,10 +6586,9 @@ public:
             foreach (QString flag, use.card->getFlags()) {
                 if (!flag.startsWith("cuijin_invoker_")) continue;
                 QStringList flags = flag.split("_");
-                if (flags.length() != 3) continue;
                 ServerPlayer *p = room->findChild<ServerPlayer *>(flags.last());
                 if (p && p->isAlive()){
-					room->sendCompulsoryTriggerLog(p, this);
+					room->sendCompulsoryTriggerLog(p, objectName());
 					p->drawCards(1, objectName());
 					if (use.from->isAlive())
 						room->damage(DamageStruct(objectName(), p, use.from));

@@ -758,12 +758,6 @@ void ChexuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     int id = room->askForAG(source, ids, false, "chexuan");
     room->clearAG(source);
 
-    LogMessage log;
-    log.type = "#Install";
-    log.from = source;
-    log.card_str = QString::number(id);
-    room->sendLog(log);
-
     CardMoveReason reason(CardMoveReason::S_REASON_PUT, "chexuan");
     CardsMoveStruct move(id, NULL, source, Player::PlaceTable, Player::PlaceEquip, reason);
     room->moveCardsAtomic(move, true);
@@ -834,12 +828,6 @@ public:
                     ids << id3;
                 if (ids.isEmpty()) continue;
                 int id = ids.at(qrand() % ids.length());
-
-                LogMessage log;
-                log.type = "#Install";
-                log.from = player;
-                log.card_str = QString::number(id);
-                room->sendLog(log);
 
                 CardMoveReason reason(CardMoveReason::S_REASON_PUT, "chexuan");
                 CardsMoveStruct move(id, NULL, player, Player::PlaceTable, Player::PlaceEquip, reason);
@@ -2370,15 +2358,15 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (!room->hasCurrent(true) || room->getCurrent() == player) return false;
-        if (room->getCurrent()->isKongcheng()) return false;
+        ServerPlayer *cp = room->getCurrent();
+		if (!cp || cp == player) return false;
+        if (cp->isKongcheng()) return false;
         JinYanxiCard *yanxi_card = new JinYanxiCard;
         yanxi_card->setSkillName("jinyanxi");
         yanxi_card->deleteLater();
-        if (player->isProhibited(room->getCurrent(), yanxi_card)) return false;
-        if (!player->askForSkillInvoke(this, room->getCurrent())) return false;
+        if (!player->askForSkillInvoke(this, cp)) return false;
         room->broadcastSkillInvoke(objectName());
-        room->useCard(CardUseStruct(yanxi_card, player, room->getCurrent()), true);
+        room->useCard(CardUseStruct(yanxi_card, player, cp), true);
         return false;
     }
 };

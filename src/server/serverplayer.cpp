@@ -403,14 +403,8 @@ QString ServerPlayer::reportHeader() const
 
 void ServerPlayer::removeCard(const Card *card, Place place)
 {
-    if(place==PlaceEquip){
+    if(place==PlaceEquip)
         qobject_cast<const EquipCard *>(card->getRealCard())->onUninstall(this);
-        LogMessage log;
-        log.type = "#Uninstall";
-        log.card_str = card->toString();
-        log.from = this;
-        room->sendLog(log);
-	}
 	Player::removeCard(card, place);
 	/*switch (place) {
     case PlaceHand: {

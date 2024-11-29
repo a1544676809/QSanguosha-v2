@@ -1374,22 +1374,20 @@ void Player::clearCardLimitation(bool single_turn)
 bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard) const
 {
     if (method == Card::MethodNone) return false;
-    if (card->getTypeId() == Card::TypeSkill && method == card->getHandlingMethod()) {
+    if (card->inherits("SkillCard") && method == card->getHandlingMethod()) {
         foreach (int card_id, card->getSubcards()) {
             const Card *c = Sanguosha->getCard(card_id);
             foreach (QString pattern, card_limitation[method]) {
                 QString _pattern = pattern.split("$").first();
                 if (isHandcard) _pattern.replace("hand", ".");
-                ExpPattern p(_pattern);
-                if (p.match(this, c)) return true;
+                if (Sanguosha->matchExpPattern(_pattern,this, c)) return true;
             }
         }
     } else {
         foreach (QString pattern, card_limitation[method]) {
             QString _pattern = pattern.split("$").first();
             if (isHandcard) _pattern.replace("hand", ".");
-            ExpPattern p(_pattern);
-            if (p.match(this, card)) return true;
+            if (Sanguosha->matchExpPattern(_pattern,this, card)) return true;
         }
     }
     return Sanguosha->isCardLimited(this, card, method, isHandcard)!=NULL;

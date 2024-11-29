@@ -322,10 +322,8 @@ const ViewAsSkill *ViewAsSkill::parseViewAsSkill(const Skill *skill)
     if (skill){
 		if (skill->inherits("ViewAsSkill"))
 			return qobject_cast<const ViewAsSkill *>(skill);
-		if (skill->inherits("TriggerSkill")) {
-			const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-			return trigger_skill->getViewAsSkill();
-		}
+		if (skill->inherits("TriggerSkill"))
+			return qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
 	}
     return NULL;
 }
@@ -734,6 +732,7 @@ void DetachEffectSkill::onSkillDetached(Room *, ServerPlayer *) const
 WeaponSkill::WeaponSkill(const QString &name)
     : TriggerSkill(name)
 {
+	attached_lord_skill = true;
     //global = true;
 }
 
@@ -745,6 +744,7 @@ bool WeaponSkill::triggerable(const ServerPlayer *target) const
 ArmorSkill::ArmorSkill(const QString &name)
     : TriggerSkill(name)
 {
+	attached_lord_skill = true;
     //global = true;
 }
 
@@ -756,6 +756,7 @@ bool ArmorSkill::triggerable(const ServerPlayer *target) const
 TreasureSkill::TreasureSkill(const QString &name)
     : TriggerSkill(name)
 {
+	attached_lord_skill = true;
     //global = true;
 }
 

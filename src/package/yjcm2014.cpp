@@ -1169,7 +1169,7 @@ Jianying::Jianying() : TriggerSkill("jianying")
     frequency = Frequent;
     events << CardUsed << CardResponded << EventPhaseChanging << EventLoseSkill;
     jianying = "Jianying";
-	  global = true;
+	global = true;
 }
 
 bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1182,8 +1182,7 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             card = data.value<CardUseStruct>().card;
         else if (triggerEvent == CardResponded) {
             CardResponseStruct resp = data.value<CardResponseStruct>();
-            if (resp.m_isUse)
-                card = resp.m_card;
+            if (resp.m_isUse) card = resp.m_card;
         }
         if (!card || card->getTypeId() == Card::TypeSkill) return false;
         if (!card->hasSuit() && card->getNumber() <= 0) return false;

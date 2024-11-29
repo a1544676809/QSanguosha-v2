@@ -56,7 +56,6 @@ public:
             c->addSubcards(cards);
             return c;
         }
-
         return NULL;
     }
 };

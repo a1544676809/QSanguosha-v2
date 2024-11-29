@@ -4549,8 +4549,7 @@ public:
             foreach (ServerPlayer *p, room->getOtherPlayers(from)) {
                 if (place == Player::PlaceEquip) {
                     const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-                    int n  = static_cast<int>(equip->location());
-                    if (p->getEquip(n) == NULL && !from->isProhibited(p, c) && p->hasEquipArea(n))
+                    if (p->getEquip(equip->location()) == NULL && !from->isProhibited(p, c) && p->hasEquipArea(equip->location()))
                         to_players << p;
                 } else if (place == Player::PlaceDelayedTrick) {
                     if (!from->isProhibited(p, c) && !p->containsTrick(c->objectName()) && p->hasJudgeArea())

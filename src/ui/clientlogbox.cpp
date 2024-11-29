@@ -36,34 +36,27 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		ClientInstance->save(filename);
 	}
 
-    /*if (type == "$InitialJudge") {
-        Sanguosha->playSystemAudioEffect("judge");
-    }else if (type == "#TurnOver") {
-        Sanguosha->playSystemAudioEffect("faceup");
-    }*/
-
     QString from;
-    if (!from_general.isEmpty()) {
-        from = ClientInstance->getPlayerName(from_general);
-        from = bold(from, Qt::green);
-    }
+    if (!from_general.isEmpty())
+        from = bold(ClientInstance->getPlayerName(from_general), Qt::green);
 
     QString to;
     if (tos.length()>0) {
         QStringList to_list;
-        foreach(QString to, tos)
-            to_list << ClientInstance->getPlayerName(to);
+        foreach(QString t, tos)
+            to_list << ClientInstance->getPlayerName(t);
         to = bold(to_list.join(", "), Qt::red);
     }
 
     QString log = Sanguosha->translate(type);
 
-    if (type.startsWith("$")) {
+    if(card_str.isEmpty()){}
+	else if (type.startsWith("$")) {
         QStringList log_name;
-        foreach (QString one_card, card_str.split("+")) {
-            const Card *card = NULL;
-            if (type == "$JudgeResult" || type == "$PasteCard") card = Sanguosha->getCard(one_card.toInt());
-            else card = Sanguosha->getEngineCard(one_card.toInt());
+        foreach (QString str, card_str.split("+")) {
+            const Card *card = Sanguosha->getEngineCard(str.toInt());
+            if (type == "$JudgeResult" || type == "$PasteCard")
+				card = Sanguosha->getCard(str.toInt());
             if (card) log_name << card->getLogName();
         }
         log.replace("%card", bold(log_name.join(", "), Qt::yellow));/*
@@ -97,7 +90,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         append(log);
 
         return;*/
-    }else if (type.startsWith("#UseCard") && !card_str.isEmpty() && !from_general.isEmpty()) {
+    }else if (type.startsWith("#UseCard") && !from_general.isEmpty()) {
         // do Indicator animation
         const Card *card = Card::Parse(card_str);
         if (card == NULL) return;
@@ -140,7 +133,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
             }
 
             //delete card;
-        } else if (skill_name != QString()) {
+        } else if (skill_name != "") {
 
             skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
 
@@ -156,28 +149,35 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         if (!to.isEmpty()) log.append(tr(", target is %to"));
     } else {
         const Card *card = Card::Parse(card_str);
-        if (card!=NULL) log.replace("%card", bold(card->getLogName(), Qt::yellow));
+        if (card) log.replace("%card", bold(card->getLogName(), Qt::yellow));
+		else{
+			QStringList log_name;
+			foreach (QString str, card_str.split("+")) {
+				const Card *card = Sanguosha->getCard(str.toInt());
+				if (card) log_name << card->getLogName();
+			}
+			log.replace("%card", bold(log_name.join(", "), Qt::yellow));
+		}
     }
     log.replace("%from", from);
     log.replace("%to", to);
 
-    if (!arg5.isEmpty())
+    if (log.contains("%arg5"))
         log.replace("%arg5", bold(Sanguosha->translate(arg5), Qt::yellow));
 
-    if (!arg4.isEmpty())
+    if (log.contains("%arg4"))
         log.replace("%arg4", bold(Sanguosha->translate(arg4), Qt::yellow));
 
-    if (!arg3.isEmpty())
+    if (log.contains("%arg3"))
         log.replace("%arg3", bold(Sanguosha->translate(arg3), Qt::yellow));
 
-    if (!arg2.isEmpty())
+    if (log.contains("%arg2"))
         log.replace("%arg2", bold(Sanguosha->translate(arg2), Qt::yellow));
 
-    if (!arg.isEmpty())
+    if (log.contains("%arg"))
         log.replace("%arg", bold(Sanguosha->translate(arg), Qt::yellow));
 
-    log = QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name());
-    QString final_log = append(log);
+    QString final_log = append(QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name()));
     if (type == "#Guhuo" || type == "#GuhuoQuery")
         RoomSceneInstance->setGuhuoLog(final_log);
 }

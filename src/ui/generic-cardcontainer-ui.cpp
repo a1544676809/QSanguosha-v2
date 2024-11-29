@@ -536,7 +536,6 @@ void PlayerCardContainer::updateHandcardNum()
     QString num = "0";
     if (m_player && m_player->getGeneral())
 		num = QString("%1").arg(m_player->getHandcardNum());
-    //Q_ASSERT(num >= 0);
     _m_layout->m_handCardFont.paintText(_m_handCardNumText, _m_layout->m_handCardArea, Qt::AlignCenter, num);
     _m_handCardNumText->setVisible(true);
 }
@@ -677,7 +676,7 @@ QList<CardItem *> PlayerCardContainer::removeDelayedTricks(const QList<int> &car
     QList<CardItem *> result;
     foreach (int card_id, cardIds) {
         CardItem *item = CardItem::FindItem(_m_judgeCards, card_id);
-        Q_ASSERT(item != NULL);
+        if(!item) continue;
         int index = _m_judgeCards.indexOf(item);
         QRect start = _m_layout->m_delayedTrickFirstRegion;
         QPoint step = _m_layout->m_delayedTrickStep;
@@ -933,7 +932,7 @@ void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
     _m_huashenSkillName = skillName;
     //Q_ASSERT(m_player->hasSkill("huashen",true));
 
-    bool second_zuoci = !m_player->getGeneralName().contains("zuoci") && m_player->getGeneral2Name().contains("zuoci");
+    bool second_zuoci = m_player->getGeneral2()&&m_player->getGeneral2()->hasSkill(skillName,true);
     int avatarSize = second_zuoci ? _m_layout->m_smallAvatarSize :
         (m_player->getGeneral2() ? _m_layout->m_primaryAvatarSize :
         _m_layout->m_avatarSize);

@@ -1022,8 +1022,37 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class BojueCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE BojueCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+};
 
+class FengshangCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE FengshangCard();
+    bool targetFixed() const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class ShuziCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShuziCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

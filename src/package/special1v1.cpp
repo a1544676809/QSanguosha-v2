@@ -364,13 +364,6 @@ public:
         player->tag.remove("cangji");
         if (equip_list.isEmpty())
             return false;
-
-        LogMessage log;
-        log.from = player;
-        log.type = "#Install";
-        log.card_str = ListI2S(equip_list).join("+");
-        room->sendLog(log);
-
         CardsMoveStruct move(equip_list, player, Player::PlaceEquip, CardMoveReason());
         room->moveCardsAtomic(move, true);
         return false;

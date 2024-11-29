@@ -2418,22 +2418,16 @@ public:
             huashens << name;
             const General *general = Sanguosha->getGeneral(name);
             if (general) {
-                foreach (const TriggerSkill *skill, general->getTriggerSkills()) {
-                    if (skill->isVisible())
-                        room->getThread()->addTriggerSkill(skill);
-                }
+                foreach (const TriggerSkill *skill, general->getTriggerSkills())
+                    room->getThread()->addTriggerSkill(skill);
             }
         }
         zuoci->tag["Huashens"] = huashens;
 
         QStringList hidden;
         for (int i = 0; i < n; i++) hidden << "unknown";
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p == zuoci)
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << p);
-            else
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), QList<ServerPlayer *>() << p);
-        }
+		room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), room->getOtherPlayers(zuoci));
+        room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << zuoci);
 
         LogMessage log;
         log.type = "#GetHuashen";
@@ -2496,8 +2490,8 @@ public:
     {
         Room *room = zuoci->getRoom();
         playAudioEffect(zuoci, "olhuashen");
-        QStringList ac_dt_list;
 
+        QStringList ac_dt_list;
         QString huashen_skill = zuoci->tag["OLHuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);

@@ -17,6 +17,7 @@ class LuaDefensiveHorse;
 class LuaTreasure;
 class CardPattern;
 class RoomState;
+class ExpPattern;
 
 struct lua_State;
 
@@ -163,6 +164,7 @@ private:
     QMap<QString, QString> modes, mode_roles;
     QMultiMap<QString, QString> related_skills;
     mutable QMap<QString, const CardPattern *> patterns;
+    mutable QMap<QString, ExpPattern *> exp_patterns;
     QHash<QString, QList<int> > audio_type;
 
     // special skills

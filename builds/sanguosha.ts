@@ -2725,7 +2725,7 @@
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="182"/>
         <source>Can not start server!</source>
-        <translation>不能启动服务器!</translation>
+        <translation>不能启动服务器!&lt;br/&gt;可能原因：有已运行的服务器，&lt;br/&gt;建议查看任务管理器结束其运行</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.cpp" line="210"/>

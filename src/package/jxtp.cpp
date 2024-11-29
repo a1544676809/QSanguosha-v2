@@ -239,15 +239,7 @@ void TenyearRendeCard::onEffect(CardEffectStruct &effect) const
         if (id < 0) return;
         QString name = Sanguosha->getEngineCard(id)->objectName();
         room->setPlayerMark(effect.from, "tenyearrende_id-PlayClear", id + 1);
-        Card *card = Sanguosha->cloneCard(name);
-        if (!card) return;
-        card->deleteLater();
-        card->setSkillName("_tenyearrende");
-        if (card->targetFixed()) {
-            if (!effect.from->askForSkillInvoke("tenyearrende", QString("tenyearrende:%1").arg(name), false)) return;
-            room->useCard(CardUseStruct(card, effect.from), true);
-        } else
-            room->askForUseCard(effect.from, "@@tenyearrende", "@tenyearrende:" + name);
+        room->askForUseCard(effect.from, "@@tenyearrende", "@tenyearrende:" + name);
     }
 }
 
@@ -290,8 +282,6 @@ public:
             if (id < 0) return NULL;
             QString name = Sanguosha->getEngineCard(id)->objectName();
             Card *card = Sanguosha->cloneCard(name);
-            if (!card) return NULL;
-			card->deleteLater();
             card->setSkillName("_tenyearrende");
             return card;
         }
@@ -2178,8 +2168,8 @@ void TenyearChunlaoWineCard::use(Room *room, ServerPlayer *source, QList<ServerP
         delete dummy;
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_" + tenyearchunlao);
-		analeptic->deleteLater();
         room->useCard(CardUseStruct(analeptic, who, who, false));
+		analeptic->deleteLater();
 
         const Card *card = Sanguosha->getCard(getSubcards().first());
         if (card->getClassName() == "FireSlash")

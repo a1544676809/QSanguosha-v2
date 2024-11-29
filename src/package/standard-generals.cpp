@@ -44,41 +44,24 @@ RendeCard::RendeCard()
 
 void RendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-
-    if (!source->tag.value("rende_using", false).toBool())
-        room->broadcastSkillInvoke("rende");
+    int old_value = source->getMark("rende-PlayClear");
+    if (old_value<1) source->peiyin("rende");
 
     ServerPlayer *target = targets.first();
-
-    int old_value = source->getMark("rende");
-    QList<int> rende_list;
-    if (old_value > 0)
-        rende_list = ListS2I(source->property("rende").toString().split("+"));
-    else
-        rende_list = source->handCards();
-    foreach(int id, this->subcards)
-        rende_list.removeOne(id);
-    room->setPlayerProperty(source, "rende", ListI2S(rende_list).join("+"));
 
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), target->objectName(), "rende", QString());
     room->obtainCard(target, this, reason, false);
 
     int new_value = old_value + subcards.length();
-    room->setPlayerMark(source, "rende", new_value);
+    room->setPlayerMark(source, "rende-PlayClear", new_value);
 
     if (old_value < 2 && new_value >= 2)
         room->recover(source, RecoverStruct("rende", source));
 
     if (room->getMode() == "04_1v3" && source->getMark("rende") >= 2) return;
-    if (source->isKongcheng() || source->isDead() || rende_list.isEmpty()) return;
-    room->addPlayerHistory(source, "RendeCard", -1);
+    if (source->isDead() || source->isKongcheng()) return;
 
-    source->tag["rende_using"] = true;
-
-    if (!room->askForUseCard(source, "@@rende", "@rende-give", -1, Card::MethodNone))
-        room->addPlayerHistory(source, "RendeCard");
-
-    source->tag["rende_using"] = false;
+    room->askForUseCard(source, "@@rende", "@rende-give", -1, Card::MethodNone,false);
 }
 
 YijueCard::YijueCard()
@@ -257,7 +240,7 @@ void LijianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     Duel *duel = new Duel(Card::NoSuit, 0);
     duel->setCancelable(duel_cancelable);
 	QString sn = getSkillName();
-	if(sn.isEmpty()) sn = "lijian";
+	if(sn.isEmpty()) sn = getClassName().remove("Card").toLower();
     duel->setSkillName("_"+sn);
     if (from->canUse(duel, to))
         room->useCard(CardUseStruct(duel, from, to));
@@ -356,32 +339,32 @@ GuoseCard::GuoseCard()
 bool GuoseCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (targets.length()>0) return false;
-    int id = getEffectiveId();
-
-    Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
-    indulgence->setSkillName("guose");
-    indulgence->addSubcard(id);
-    indulgence->deleteLater();
-
-    if (!Self->isLocked(indulgence) && to_select != Self && !to_select->containsTrick("indulgence") && !Self->isProhibited(to_select, indulgence))
-        return true;
-    if (Self->isJilei(Sanguosha->getCard(id)) || !to_select->containsTrick("indulgence"))
-        return false;
-    foreach (const Card *card, to_select->getJudgingArea()) {
-        if (card->isKindOf("Indulgence") && Self->canDiscard(to_select, card->getEffectiveId()))
-            return true;
-    }
+	
+	if(to_select->containsTrick("indulgence")){
+		if (Self->isJilei(Sanguosha->getCard(getEffectiveId())))
+			return false;
+		foreach (const Card *j, to_select->getJudgingArea()) {
+			if (j->isKindOf("Indulgence") && Self->canDiscard(to_select, j->getEffectiveId()))
+				return true;
+		}
+	}else{
+		if (Self==to_select) return false;
+		Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
+		indulgence->setSkillName("guose");
+		indulgence->addSubcard(this);
+		indulgence->deleteLater();
+		return !Self->isLocked(indulgence)&&!Self->isProhibited(to_select, indulgence);
+	}
     return false;
 }
 
 const Card *GuoseCard::validate(CardUseStruct &cardUse) const
 {
-    ServerPlayer *to = cardUse.to.first();
-    if (to->containsTrick("indulgence"))
+    if (cardUse.to.first()->containsTrick("indulgence"))
 		return this;
 	Indulgence *indulgence = new Indulgence(getSuit(), getNumber());
-	indulgence->addSubcard(getEffectiveId());
 	indulgence->setSkillName("guose");
+	indulgence->addSubcard(this);
     indulgence->deleteLater();
 	return indulgence;
 }
@@ -1183,24 +1166,19 @@ public:
     }
 };
 
-class RendeViewAsSkill : public ViewAsSkill
+class Rende : public ViewAsSkill
 {
 public:
-    RendeViewAsSkill() : ViewAsSkill("rende")
+    Rende() : ViewAsSkill("rende")
     {
     }
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        if (ServerInfo.GameMode == "04_1v3" && selected.length() + Self->getMark("rende") >= 2)
+        if (ServerInfo.GameMode == "04_1v3" && selected.length() + Self->getMark("rende-PlayClear") >= 2)
             return false;
         else {
-            if (to_select->isEquipped()) return false;
-            if (Sanguosha->currentRoomState()->getCurrentCardUsePattern() == "@@rende") {
-                QList<int> rende_list = ListS2I(Self->property("rende").toString().split("+"));
-                return rende_list.contains(to_select->getEffectiveId());
-            } else
-                return true;
+			return !to_select->isEquipped();
         }
     }
 
@@ -1224,31 +1202,6 @@ public:
         RendeCard *rende_card = new RendeCard;
         rende_card->addSubcards(cards);
         return rende_card;
-    }
-};
-
-class Rende : public TriggerSkill
-{
-public:
-    Rende() : TriggerSkill("rende")
-    {
-        events << EventPhaseChanging;
-        view_as_skill = new RendeViewAsSkill;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->getMark("rende") > 0;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to != Player::NotActive)
-            return false;
-        room->setPlayerMark(player, "rende", 0);
-        room->setPlayerProperty(player, "rende", QString());
-        return false;
     }
 };
 

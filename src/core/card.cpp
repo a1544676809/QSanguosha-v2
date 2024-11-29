@@ -532,7 +532,7 @@ const Card *Card::Parse(const QString &str)
         // @todo: This is extremely dirty and would cause endless troubles.
         if (card->getSkillName().isEmpty())
             card->setSkillName(card_name.remove("Card").toLower());
-		
+		card->setObjectName(card_name);
         if (!card_suit.isEmpty())
             card->setSuit(suit_map.value(card_suit, NoSuit));
         if (!card_number.isEmpty()) {
@@ -989,7 +989,6 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
     handling_method = will_throw ? Card::MethodDiscard : Card::MethodNone;
-	if(m_skillName.isEmpty()) m_skillName = objectName().remove("Card").toLower();
 }
 
 void SkillCard::setUserString(const QString &user_string)

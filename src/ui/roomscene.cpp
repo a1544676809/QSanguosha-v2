@@ -559,7 +559,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
         // stop huashen animation
         PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-        if (!player->hasSkill("huashen",true)) container->stopHuaShen();
+        if (skill_name.contains("huashen")) container->stopHuaShen();
         container->updateAvatarTooltip();
         break;
     }
@@ -2347,73 +2347,58 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 	QStringList tos;
 	tos << move.to_player_name;
 	QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
-    // private pile
-    if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
+    
+	if(move.to_place == Player::PlaceHand){
+		if(move.from_place == Player::DrawPile){//DrawNCards
+			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), length);
+			else
+				log_box->appendLog("$DrawCards", move.to_player_name, tos, join, length);
+		}else if (move.from_place == Player::DiscardPile)
+			log_box->appendLog("$RecycleCard", move.to_player_name, tos, join);
+		else if(move.from_place == Player::PlaceSpecial&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE){
+			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
+			else
+				log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, join, move.from_pile_name);
+		}else if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
+			&& move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
+			if (!move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) {
+				if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
+					log_box->appendLog("$GotCardBack", move.to_player_name, tos, join);
+				else
+					log_box->appendLog("$TakeAG", move.to_player_name, tos, join);
+			}
+		}
+	}else if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
+		// private pile
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#RemoveFromGame", QString(), tos, QString(), move.to_pile_name, length);
+            log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, QString(), move.to_pile_name, length);
         else
-            log_box->appendLog("$AddToPile", QString(), tos, join, move.to_pile_name);
-    }
-    if (move.from_place == Player::PlaceSpecial && move.to_place == Player::PlaceHand
-        && move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE) {
-        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
-        else
-            log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, join, move.from_pile_name);
-    }
-    //DrawNCards
-    if (move.from_place == Player::DrawPile && move.to_place == Player::PlaceHand) {
-        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), length);
-        else
-            log_box->appendLog("$DrawCards", move.to_player_name, tos, join, length);
-    }
-    if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
-        && move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW
-        && move.to_place == Player::PlaceHand) {
-        QList<int> ids = move.card_ids;
-        ids.removeAll(Card::S_UNKNOWN_CARD_ID);
-        if (ids.length()>0) {
-            if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-                log_box->appendLog("$GotCardBack", move.to_player_name, tos, join);
-            else
-                log_box->appendLog("$TakeAG", move.to_player_name, tos, join);
-        }
-    }
-    if (move.from_place == Player::DiscardPile && move.to_place == Player::PlaceHand)
-        log_box->appendLog("$RecycleCard", move.to_player_name, tos, join);
-
-    if (move.from && move.from_place != Player::PlaceHand && move.from_place != Player::PlaceJudge
-        && move.to_place != Player::PlaceDelayedTrick && move.to_place != Player::PlaceJudge
-        && move.to && move.from != move.to) {
-        QList<int> ids = move.card_ids;
-        ids.removeAll(Card::S_UNKNOWN_CARD_ID);
-        if (ids.length()>0)
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
-        int hide = move.card_ids.length() - ids.length();
-        if (hide > 0)
-            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), QString::number(hide));
-    }
-    if (move.from_place == Player::PlaceHand && move.to_place == Player::PlaceHand) {
-        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), length);
-        else
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
-    }
-    if (move.from && move.to_place == Player::PlaceDelayedTrick) {
+            log_box->appendLog("$AddToPile", move.to_player_name, tos, join, move.to_pile_name);
+    }else if (move.to_place == Player::PlaceDelayedTrick&&move.from) {
         // both src and dest are player
         QString type = "$PasteCard";
 		if (move.from != move.to && move.reason.m_reason == CardMoveReason::S_REASON_TRANSFER)
 			type = "$LightningMove";
 		if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 			type = "#LightningMove";
-        if (!type.isEmpty())
-			log_box->appendLog(type, move.from_player_name, tos, join, length);
+        log_box->appendLog(type, move.from_player_name, tos, join, length);
     }
-    if (move.from_place == Player::PlaceEquip && move.to_place == Player::PlaceEquip) {
-        foreach(int id, move.card_ids)
-            log_box->appendLog("#Install", move.to_player_name, tos, QString::number(id));
+
+    if (move.from_place == Player::PlaceEquip)
+        log_box->appendLog("#Uninstall", move.from_player_name, tos, join);
+    if (move.from && move.from_place != Player::PlaceJudge
+        && move.to_place != Player::PlaceDelayedTrick
+		&& move.to_place != Player::PlaceJudge
+        && move.to && move.from != move.to) {
+        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), length);
+		else
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
     }
+	if(move.to_place == Player::PlaceEquip)
+		log_box->appendLog("#Install", move.to_player_name, tos, join);
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, join);
 }
@@ -3683,10 +3668,12 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
 
         QTableWidgetItem *item = new QTableWidgetItem;
         item->setText(player->getLogName());
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 0, item);
 
         item = new QTableWidgetItem;
         item->setText(player->screenName());
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 1, item);/*
 
         item = new QTableWidgetItem;
@@ -3729,41 +3716,52 @@ void RoomScene::fillTable(QTableWidget *table, const QList<const ClientPlayer *>
         }
         if (!player->isAlive())
             item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 2, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(player->getMark("Global_TurnCount")));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 3, item);
 
         PlayerRecordStruct *rec = record_map.value(player->objectName());
 		if (!rec) return;
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_recover));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 4, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_damage));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 5, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_damaged));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 6, item);
 
         item = new QTableWidgetItem;
         item->setText(QString::number(rec->m_kill));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 7, item);
 
         item = new QTableWidgetItem;
         item->setText(rec->m_designation.join(", "));
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 8, item);
 
         item = new QTableWidgetItem;
-        QString handcards = QString::fromUtf8(QByteArray::fromBase64(player->property("last_handcards").toString().toLatin1()));
-        handcards.replace("<img src='image/system/log/spade.png' height=12/>", tr("Spade"));
-        handcards.replace("<img src='image/system/log/heart.png' height=12/>", tr("Heart"));
-        handcards.replace("<img src='image/system/log/club.png' height=12/>", tr("Club"));
-        handcards.replace("<img src='image/system/log/diamond.png' height=12/>", tr("Diamond"));
-        item->setText(handcards);
+		QStringList handcards;
+		foreach(const Card*h, player->getHandcards())
+			handcards << h->getLogName();
+        QString handcard = handcards.join(", ");//QString::fromUtf8(QByteArray::fromBase64(player->property("last_handcards").toString().toLatin1()));
+        handcard.replace("<img src='image/system/log/spade.png' height=12/>", tr("Spade"));
+        handcard.replace("<img src='image/system/log/heart.png' height=12/>", tr("Heart"));
+        handcard.replace("<img src='image/system/log/club.png' height=12/>", tr("Club"));
+        handcard.replace("<img src='image/system/log/diamond.png' height=12/>", tr("Diamond"));
+        item->setText(handcard);
+		item->setTextAlignment(Qt::AlignCenter);
         table->setItem(i, 9, item);
     }
 
@@ -4459,10 +4457,9 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
     bool owner = (hargs.first() != "unknown");
 
     QVariantList huashen_list;
-    if (owner)
-        huashen_list = Self->tag["Huashens"].toList();
-    QList<CardItem *> generals;
+    if (owner) huashen_list = Self->tag["Huashens"].toList();
 
+    QList<CardItem *> generals;
     foreach (QString arg, hargs) {
         if (owner) huashen_list << arg;
         CardItem *item = new CardItem(arg);
@@ -4479,8 +4476,7 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
     GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, player);
     container->addCardItems(generals, move);
 
-    if (owner)
-        Self->tag["Huashens"] = huashen_list;
+    if (owner) Self->tag["Huashens"] = huashen_list;
 }
 
 void RoomScene::showIndicator(const QString &from, const QString &to)
@@ -4498,10 +4494,7 @@ void RoomScene::showIndicator(const QString &from, const QString &to)
     QPointF finish = obj2->sceneBoundingRect().center();
 
     IndicatorItem *indicator = new IndicatorItem(start, finish, ClientInstance->getPlayer(from));
-
-    qreal x = qMin(start.x(), finish.x());
-    qreal y = qMin(start.y(), finish.y());
-    indicator->setPos(x, y);
+    indicator->setPos(qMin(start.x(), finish.x()), qMin(start.y(), finish.y()));
     indicator->setZValue(30);
 
     addItem(indicator);

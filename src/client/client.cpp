@@ -471,7 +471,8 @@ void Client::onPlayerChooseGeneral(const QString &item_name)
     setStatus(NotActive);
     if (!item_name.isEmpty()) {
         replyToServer(S_COMMAND_CHOOSE_GENERAL, item_name);
-        Sanguosha->playSystemAudioEffect("choose-item");
+		if(available_cards.isEmpty())
+			Sanguosha->playSystemAudioEffect("choose-item");
     }
 }
 
@@ -554,20 +555,17 @@ void Client::onPlayerResponseCard(const Card *card, const QList<const Player *> 
     }
     if ((status & ClientStatusBasicMask) == Responding)
         _m_roomState.setCurrentCardUsePattern(QString());
-    if (card == NULL) {
-        replyToServer(S_COMMAND_RESPONSE_CARD);
-    } else {
+    if (card) {
         JsonArray targetNames;
-        if (!card->targetFixed()) {
-            foreach (const Player *target, targets)
-                targetNames << target->objectName();
-        }
+		foreach (const Player *target, targets)
+			targetNames << target->objectName();
 
         replyToServer(S_COMMAND_RESPONSE_CARD, JsonArray() << card->toString() << QVariant::fromValue(targetNames));
 
         if (card->isVirtualCard() && !card->parent())
             delete card;
-    }
+    } else
+        replyToServer(S_COMMAND_RESPONSE_CARD);
 
     setStatus(NotActive);
 }
@@ -1407,7 +1405,7 @@ void Client::askForChoice(const QVariant &ask_str)
     JsonArray ask = ask_str.value<JsonArray>();
     if (!JsonUtils::isStringArray(ask, 0, 1) || !JsonUtils::isString(ask[2]) || !JsonUtils::isString(ask[3])) return;
     QString skill_name = ask[0].toString();
-    QStringList options = ask[1].toString().split("+");
+    QStringList options = QString::fromUtf8(QByteArray::fromBase64(ask[1].toString().toLatin1())).split("+");
     QStringList except_options = ask[2].toString().isEmpty() ? QStringList() : ask[2].toString().split("+");
     QString tip = ask[3].toString();
     emit options_got(skill_name, options, except_options, tip);

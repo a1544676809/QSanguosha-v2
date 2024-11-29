@@ -593,7 +593,7 @@ public:
 class AxeSkill : public WeaponSkill
 {
 public:
-    AxeSkill() : WeaponSkill("axe")
+    AxeSkill() : WeaponSkill("axe&")
     {
         events << CardOffset;
         view_as_skill = new AxeViewAsSkill;

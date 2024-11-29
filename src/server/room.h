@@ -180,8 +180,8 @@ public:
     //        Maximum total milliseconds that server will wait for all clients to respond before returning. Any client
     //        response after the timeOut will be rejected.
     // @return True if the a valid response is returned from client.
-    bool doBroadcastRequest(QList<ServerPlayer *> &players, QSanProtocol::CommandType command, time_t timeOut);
-    bool doBroadcastRequest(QList<ServerPlayer *> &players, QSanProtocol::CommandType command);
+    bool doBroadcastRequest(QList<ServerPlayer *> players, QSanProtocol::CommandType command, time_t timeOut);
+    bool doBroadcastRequest(QList<ServerPlayer *> players, QSanProtocol::CommandType command);
 
     // Broadcast a request to a list of players and get the first valid client response. Call is blocking until the first
     // client response is received or server times out, whichever is earlier. Any client response is verified by the validation
@@ -191,7 +191,7 @@ public:
     //        Validation function that verifies whether the reply is a valid one. The first parameter passed to the function
     //        is the response sender, the second parameter is the response content, the third parameter is funcArg passed in.
     // @return The player that first send a legal request to the server. NULL if no such request is received.
-    ServerPlayer *doBroadcastRaceRequest(QList<ServerPlayer *> &players, QSanProtocol::CommandType command,
+    ServerPlayer *doBroadcastRaceRequest(QList<ServerPlayer *> players, QSanProtocol::CommandType command,
         time_t timeOut, ResponseVerifyFunction validateFunc = NULL, void *funcArg = NULL);
 
     // Notify a player of a event by sending S_SERVER_NOTIFICATION packets. No reply should be expected from
@@ -229,7 +229,7 @@ public:
     // player->getClientReply(), use the default value directly. If the return value is true, the reply value should still be
     // examined as a malicious client can have tampered with the content of the package for cheating purposes.
     bool getResult(ServerPlayer *player, time_t timeOut);
-    ServerPlayer *getRaceResult(QList<ServerPlayer *> &players, QSanProtocol::CommandType command, time_t timeOut,
+    ServerPlayer *getRaceResult(QList<ServerPlayer *> players, QSanProtocol::CommandType command, time_t timeOut,
         ResponseVerifyFunction validateFunc = NULL, void *funcArg = NULL);
 
     // Verification functions
@@ -368,7 +368,7 @@ public:
 
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
-    void askForLuckCard();
+    void askForLuckCard(QList<CardsMoveStruct> &cards_moves);
     Card::Suit askForSuit(ServerPlayer *player, const QString &reason);
     QString askForKingdom(ServerPlayer *player, const QString &reason, QStringList kingdoms, bool send_log = true);
     QString askForKingdom(ServerPlayer *player, const QString &reason = QString(), const QString &kingdoms = QString(), bool send_log = true);

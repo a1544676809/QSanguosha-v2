@@ -34,7 +34,7 @@ public:
         else if (triggerEvent == CardResponded)
             card = data.value<CardResponseStruct>().m_card;
 
-        if (!card || !card->isBlack())
+        if (!card || card->getTypeId()<1 || !card->isBlack())
             return false;
 
         QList<ServerPlayer *> targets;
@@ -91,7 +91,7 @@ public:
         else if (triggerEvent == CardResponded)
             card = data.value<CardResponseStruct>().m_card;
 
-        if (!card || !card->isBlack())
+        if (!card || card->getTypeId()<1 || !card->isBlack())
             return false;
 
         player->setFlags("MoonspearUse");
