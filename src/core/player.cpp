@@ -233,16 +233,16 @@ int Player::getAttackRange(bool include_weapon) const
 		}
 		if (view_as_equips.length()>0){
 			bool origin = true;
-			static QList<const Weapon *> weapons;
-			if(weapons.isEmpty()) weapons = Sanguosha->findChildren<const Weapon *>();
+			static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
 			foreach (const Weapon *w, weapons) {
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
-					if(!hasWeapon(w->objectName(),false)) continue;
-					if (origin){
-						origin = false;
-						range = w->getRange();
-					}else
-						range = qMax(range, w->getRange());
+					if(hasWeapon(w->objectName(),false)){
+						if (origin){
+							origin = false;
+							range = w->getRange();
+						}else
+							range = qMax(range, w->getRange());
+					}
 				}
 			}
 		}
@@ -751,8 +751,7 @@ bool Player::viewAsEquip(const QString &equip_name) const
 			if (view_as_equips.contains(equip_name)) return true;
 		}
     }
-	static QList<const EquipCard *> Equips;
-	if(Equips.isEmpty()) Equips = Sanguosha->findChildren<const EquipCard *>();
+	static QList<const EquipCard *> Equips = Sanguosha->findChildren<const EquipCard *>();
 	foreach (const EquipCard *equip, Equips) {
 		if (equip->isKindOf(equip_name.toStdString().c_str())) {
 			if (view_as_equips.contains(equip->getClassName())) return true;
@@ -1181,8 +1180,7 @@ int Player::getSlashCount() const
         + history.value("IceSlash", 0);*/
     int count = 0;
     QStringList classnames;
-	static QList<const Slash *> slashs;
-	if(slashs.isEmpty()) slashs = Sanguosha->findChildren<const Slash *>();
+	static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
     foreach (const Slash *slash, slashs) {
         QString classname = slash->getClassName();
         if (classnames.contains(classname)) continue;

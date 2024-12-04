@@ -223,7 +223,15 @@ void Skill::initMediaSource()
 
     if (sources.isEmpty()) {
         QString effect_file = QString("audio/skill/%1.ogg").arg(objectName());
-        if (QFile::exists(effect_file)) sources << effect_file;
+        if (QFile::exists(effect_file)) sources << effect_file;/*
+		else if(objectName().contains("_")){
+			QString Name2 = objectName().split("_").last();
+			for (int i = 1;; i++) {
+				QString effect_file = QString("audio/skill/%1%2.ogg").arg(Name2).arg(i);
+				if (QFile::exists(effect_file)) sources << effect_file;
+				else break;
+			}
+		}*/
     }
 }
 

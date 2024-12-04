@@ -874,8 +874,7 @@ ServerPlayer *Room::getRaceResult(QList<ServerPlayer *> players, QSanProtocol::C
             continue;
         }
 
-        if (validateFunc == NULL || (_m_raceWinner->m_isClientResponseReady
-            && (this->*validateFunc)(_m_raceWinner, _m_raceWinner->getClientReply(), funcArg))) {
+        if (validateFunc == NULL || (_m_raceWinner->m_isClientResponseReady && (this->*validateFunc)(_m_raceWinner, _m_raceWinner->getClientReply(), funcArg))) {
             validResult = true;
             break;
         } else {
@@ -7488,7 +7487,6 @@ void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
     qint64 delay = player->endNetworkDelayTest();
     QString reportStr = tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
     speakCommand(player, QVariant(reportStr.toUtf8().toBase64()));
-    return ;
 }
 
 void Room::sortByActionOrder(QList<ServerPlayer *> &players)

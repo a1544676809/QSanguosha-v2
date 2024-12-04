@@ -41,7 +41,7 @@ Photo::Photo() : PlayerCardContainer()
 
     _m_duanchangMask = new QGraphicsRectItem(_m_groupMain);
     _m_duanchangMask->setRect(boundingRect());
-    _m_duanchangMask->setZValue(320);
+    _m_duanchangMask->setZValue(3);
     _m_duanchangMask->setOpacity(0.4);
     _m_duanchangMask->hide();
     QBrush duanchang_brush(G_PHOTO_LAYOUT.m_duanchangMaskColor);
@@ -134,9 +134,8 @@ void Photo::setEmotion(const QString &emotion, bool permanent)
             appear->setDuration(2000);
         }
         appear->start(QAbstractAnimation::DeleteWhenStopped);
-    } else {
+    } else
         PixmapAnimation::GetPixmapAnimation(this, emotion);
-    }
 }
 
 void Photo::tremble()
@@ -197,15 +196,16 @@ QList<CardItem *> Photo::removeCardItems(const QList<int> &card_ids, Player::Pla
     if (place == Player::PlaceHand || place == Player::PlaceSpecial) {
         result = _createCards(card_ids);
         updateHandcardNum();
-    } else if (place == Player::PlaceEquip) {
+    } else if (place == Player::PlaceEquip)
         result = removeEquips(card_ids);
-    } else if (place == Player::PlaceDelayedTrick) {
+    else if (place == Player::PlaceDelayedTrick)
         result = removeDelayedTricks(card_ids);
-    }
+	else
+		return result;
 
     // if it is just one card from equip or judge area, we'd like to keep them
     // to start from the equip/trick icon.
-    if (result.size() > 1 || (place != Player::PlaceEquip && place != Player::PlaceDelayedTrick))
+    if (place == Player::PlaceHand || place == Player::PlaceSpecial || result.size() > 1)
         _disperseCards(result, G_PHOTO_LAYOUT.m_cardMoveRegion, Qt::AlignCenter, false, false);
 
     update();

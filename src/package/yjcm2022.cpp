@@ -96,9 +96,9 @@ public:
         filter_pattern = ".|.|.|hand";
     }
 
-    bool isEnabledAtPlay(const Player *) const
+    bool isEnabledAtPlay(const Player *player) const
     {
-        return true;
+        return player->getHandcardNum()>0;
     }
 
     const Card *viewAs(const Card *c) const

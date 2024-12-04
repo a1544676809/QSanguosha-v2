@@ -3984,8 +3984,6 @@ public:
     }
 };
 
-
-
 TenyearXianzhenCard::TenyearXianzhenCard()
 {
     m_skillName = "tenyearxianzhen";
@@ -4001,7 +3999,7 @@ void TenyearXianzhenCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.from, m_skillName + "_Used-Clear");
 
-    if (effect.from->pindian(effect.to, m_skillName, NULL)) {
+    if (effect.from->pindian(effect.to, m_skillName)) {
         room->addPlayerMark(effect.to, "Armor_Nullified");
         room->addPlayerMark(effect.from, m_skillName + "_from-Clear");
         room->addPlayerMark(effect.to, m_skillName + "_to-Clear");
@@ -4097,7 +4095,7 @@ public:
             if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
                 QList<ServerPlayer *> targets;
                 foreach (ServerPlayer *target, room->getAlivePlayers()) {
-                    if (target->isDead() || target->getMark("tenyearxianzhen_to-Clear") <= 0) continue;
+                    if (target->getMark("tenyearxianzhen_to-Clear") <= 0) continue;
                     if (!use.card->isKindOf("AOE") && !use.card->isKindOf("GlobalEffect")) {
                         if (use.to.contains(target) || room->isProhibited(gaoshun, target, use.card)) continue;
                         if (use.card->targetFixed()) {
@@ -4109,11 +4107,9 @@ public:
                         }
                     }
                 }
-                if (targets.isEmpty()) return false;
-                while (!targets.isEmpty()) {
-                    if (gaoshun->isDead()) break;
+                while (!targets.isEmpty()&&gaoshun->isAlive()) {
                     ServerPlayer *target = room->askForPlayerChosen(gaoshun, targets, objectName(),
-                                  "@tenyearxianzhen-target:" + use.card->objectName(), true);
+									"@tenyearxianzhen-target:" + use.card->objectName(), true);
                     if (!target) break;
                     LogMessage log;
                     log.type = "#QiaoshuiAdd";
@@ -4125,9 +4121,9 @@ public:
                     room->doAnimate(1, gaoshun->objectName(), target->objectName());
                     use.to << target;
                     targets.removeOne(target);
+					room->sortByActionOrder(use.to);
+					data = QVariant::fromValue(use);
                 }
-                room->sortByActionOrder(use.to);
-                data = QVariant::fromValue(use);
             }
         }
         return false;

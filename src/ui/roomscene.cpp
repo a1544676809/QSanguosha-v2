@@ -52,7 +52,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
     RoomSceneInstance = this;
     _m_last_front_item = NULL;
     _m_last_front_ZValue = 0;
-    int player_count = Sanguosha->getPlayerCount(ServerInfo.GameMode);
 
     _m_roomSkin = &(QSanSkinFactory::getInstance().getCurrentSkinScheme().getRoomSkin());
     _m_roomLayout = &(G_ROOM_SKIN.getRoomLayout());
@@ -64,11 +63,11 @@ RoomScene::RoomScene(QMainWindow *main_window)
     guhuo_log = QString();
 
     // create photos
-    for (int i = 0; i < player_count - 1; i++) {
+    for (int i = 0; i < Sanguosha->getPlayerCount(ServerInfo.GameMode) - 1; i++) {
         Photo *photo = new Photo;
+        photo->setZValue(1);
         photos << photo;
         addItem(photo);
-        photo->setZValue(1);
     }
 
     // create table pile
@@ -79,7 +78,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     // create dashboard
     dashboard = new Dashboard(createDashboardButtons());
     dashboard->setObjectName("dashboard");
-    dashboard->setZValue(5);
+    dashboard->setZValue(2);
     addItem(dashboard);
 
     dashboard->setPlayer(Self);
@@ -175,7 +174,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     guanxing_box = new GuanxingBox;
     guanxing_box->hide();
     addItem(guanxing_box);
-    guanxing_box->setZValue(20);
+    guanxing_box->setZValue(11);
 
     connect(ClientInstance, SIGNAL(guanxing(QList<int>, bool)), guanxing_box, SLOT(doGuanxing(QList<int>, bool)));
     guanxing_box->moveBy(-120, 0);
@@ -183,7 +182,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     card_container = new CardContainer();
     card_container->hide();
     addItem(card_container);
-    card_container->setZValue(29);
+    card_container->setZValue(12);
 
     connect(card_container, SIGNAL(item_chosen(int)), ClientInstance, SLOT(onPlayerChooseAG(int)));
     connect(card_container, SIGNAL(item_gongxined(int)), ClientInstance, SLOT(onPlayerReplyGongxin(int)));
@@ -226,8 +225,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
     chat_box = new QTextEdit;
     chat_box->setObjectName("chat_box");
     chat_box_widget = addWidget(chat_box);
-    chat_box_widget->setZValue(1);
     chat_box_widget->setObjectName("chat_box_widget");
+    chat_box_widget->setZValue(1);
     chat_box->setReadOnly(true);
     chat_box->setTextColor(Config.TextEditColor);
     connect(ClientInstance, SIGNAL(line_spoken(QString)), chat_box, SLOT(append(QString)));
@@ -306,7 +305,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     prompt_box->setOpacity(0);
     prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
     prompt_box->shift();
-    prompt_box->setZValue(11);
+    prompt_box->setZValue(13);
     prompt_box->keepWhenDisappear();
 
     prompt_box_widget = new QGraphicsTextItem(prompt_box);
@@ -998,10 +997,8 @@ void RoomScene::_dispersePhotos(QList<Photo *> &photos, QRectF fillRegion,
     default: Q_ASSERT(false);
     }
 
-    for (int i = 0; i < numPhotos; i++) {
-        QPointF newPos = QPointF(startX + stepX * i, startY + stepY * i);
-        photos[i]->setPos(newPos);
-    }
+    for (int i = 0; i < numPhotos; i++)
+        photos[i]->setPos(QPointF(startX + stepX * i, startY + stepY * i));
 }
 
 void RoomScene::updateTable()
@@ -1177,15 +1174,12 @@ void RoomScene::updateTable()
 void RoomScene::addPlayer(ClientPlayer *player)
 {
     for (int i = 0; i < photos.length(); i++) {
-        Photo *photo = photos[i];
-        if (photo->getPlayer() == NULL) {
-            photo->setPlayer(player);
-            name2photo[player->objectName()] = photo;
-
+        if (photos[i]->getPlayer() == NULL) {
+            photos[i]->setPlayer(player);
+            name2photo[player->objectName()] = photos[i];
             if (!Self->hasFlag("marshalling"))
                 Sanguosha->playSystemAudioEffect("add-player", false);
-
-            return;
+            break;
         }
     }
 }
@@ -2378,9 +2372,10 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
             log_box->appendLog("$AddToPile", move.to_player_name, tos, join, move.to_pile_name);
     }else if (move.to_place == Player::PlaceDelayedTrick&&move.from) {
         // both src and dest are player
-        QString type = "$PasteCard";
-		if (move.from != move.to && move.reason.m_reason == CardMoveReason::S_REASON_TRANSFER)
-			type = "$LightningMove";
+        QString type = "$LightningMove";
+		//if (move.from != move.to && move.reason.m_reason == CardMoveReason::S_REASON_TRANSFER)
+		if (move.from_place != Player::PlaceDelayedTrick && move.reason.m_reason != CardMoveReason::S_REASON_TRANSFER)
+			type = "$PasteCard";
 		if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 			type = "#LightningMove";
         log_box->appendLog(type, move.from_player_name, tos, join, length);
@@ -4118,15 +4113,13 @@ void KOFOrderBox::revealGeneral(const QString &name)
 void KOFOrderBox::killPlayer(const QString &general_name)
 {
     for (int i = 0; i < revealed; i++) {
-        QSanSelectableItem *avatar = avatars[i];
-        if (avatar->isEnabled() && avatar->objectName() == general_name) {
+        if (avatars[i]->isEnabled() && avatars[i]->objectName() == general_name) {
             QPixmap pixmap("image/system/death/unknown.png");
-            QGraphicsPixmapItem *death = new QGraphicsPixmapItem(pixmap, avatar);
+            QGraphicsPixmapItem *death = new QGraphicsPixmapItem(pixmap, avatars[i]);
             death->setScale(0.5);
             death->moveBy(15, 0);
-            avatar->makeGray();
-            avatar->setEnabled(false);
-
+            avatars[i]->makeGray();
+            avatars[i]->setEnabled(false);
             return;
         }
     }
@@ -4495,7 +4488,7 @@ void RoomScene::showIndicator(const QString &from, const QString &to)
 
     IndicatorItem *indicator = new IndicatorItem(start, finish, ClientInstance->getPlayer(from));
     indicator->setPos(qMin(start.x(), finish.x()), qMin(start.y(), finish.y()));
-    indicator->setZValue(30);
+    indicator->setZValue(INT_MAX);
 
     addItem(indicator);
     indicator->doAnimation();

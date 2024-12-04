@@ -4702,14 +4702,6 @@ public:
         fire_attack->setSkillName(objectName());
         return fire_attack;
     }
-
-    int getEffectIndex(const ServerPlayer *player, const Card *) const
-    {
-        int index = qrand() % 2 + 1;
-        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
-            index += 2;
-        return index;
-    }
 };
 
 class OL2Huoji : public TriggerSkill
@@ -4720,7 +4712,13 @@ public:
         events << CardEffected;
 		view_as_skill = new OL2HuojiVs;
     }
-
+    int getEffectIndex(const ServerPlayer *player, const Card *) const
+    {
+        int index = qrand() % 2 + 1;
+        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
+            index += 2;
+        return index;
+    }
     int getPriority(TriggerEvent) const
     {
         return 0;
@@ -4729,7 +4727,6 @@ public:
     {
         return target && target->isAlive();
     }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         if (triggerEvent == CardEffected) {
@@ -4774,39 +4771,38 @@ public:
     OL2KanpoVs() : OneCardViewAsSkill("ol2kanpo")
     {
         filter_pattern = ".|black";
-        response_pattern = "nullification";
         response_or_use = true;
     }
 
     const Card *viewAs(const Card *originalCard) const
     {
         Card *ncard = new Nullification(originalCard->getSuit(), originalCard->getNumber());
-        ncard->addSubcard(originalCard);
         ncard->setSkillName(objectName());
+        ncard->addSubcard(originalCard);
         return ncard;
+    }
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    {
+		if (!pattern.contains("nullification")) return false;
+        if (player->isKongcheng()) {
+            foreach (const Card *c, player->getEquips()) {
+                if (c->isBlack()) return true;
+            }
+			return !player->getHandPile().isEmpty();
+        }
+        return true;
     }
 
     bool isEnabledAtNullification(const ServerPlayer *player) const
     {
-        bool black = false;
         if (player->isKongcheng()) {
-            foreach (const Card *c, player->getCards("e")) {
-                if (c->isBlack()) {
-                    black = true;
-                    break;
-                }
+            foreach (const Card *c, player->getEquips()) {
+                if (c->isBlack()) return true;
             }
-        } else
-            black = true;
-        return black || !player->getHandPile().isEmpty();
-    }
-
-    int getEffectIndex(const ServerPlayer *player, const Card *) const
-    {
-        int index = qrand() % 2 + 1;
-        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
-            index += 2;
-        return index;
+			return !player->getHandPile().isEmpty();
+        }
+        return true;
     }
 };
 
@@ -4818,11 +4814,17 @@ public:
         events << CardUsed << TrickCardCanceling;
 		view_as_skill = new OL2KanpoVs;
     }
+    int getEffectIndex(const ServerPlayer *player, const Card *) const
+    {
+        int index = qrand() % 2 + 1;
+        if (player->getGeneralName().contains("pangtong") || player->getGeneral2Name().contains("pangtong"))
+            index += 2;
+        return index;
+    }
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
     }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == CardUsed) {

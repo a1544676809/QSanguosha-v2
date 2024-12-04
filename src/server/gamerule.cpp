@@ -1032,17 +1032,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 log.card_str = effect.card->toString();
                 room->sendLog(log);
                 return true;
-            }
-			if (!effect.offset_card)
-				effect.offset_card = room->isCanceled(effect);
-			if (effect.offset_card) {
-				data.setValue(effect);
-				if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
-					effect.to->setFlags("Global_NonSkillNullify");
-					return true;
+            }else if(effect.card->getTypeId()>0){
+				if (!effect.offset_card)
+					effect.offset_card = room->isCanceled(effect);
+				if (effect.offset_card) {
+					data.setValue(effect);
+					if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
+						effect.to->setFlags("Global_NonSkillNullify");
+						return true;
+					}
 				}
+				room->getThread()->trigger(CardOnEffect, room, effect.to, data);
 			}
-			room->getThread()->trigger(CardOnEffect, room, effect.to, data);
             if (effect.to->isAlive()) effect.card->onEffect(effect);
         }
         break;
@@ -2109,9 +2110,8 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
     }case CardEffected: {
         if (player->getPhase() == Player::NotActive) {
             CardEffectStruct ces = data.value<CardEffectStruct>();
-            if (ces.card)
-                if (ces.card->isKindOf("TrickCard") || ces.card->isKindOf("Slash"))
-                    playerShowed(player);
+			if (ces.card&&(ces.card->isKindOf("TrickCard")||ces.card->isKindOf("Slash")))
+				playerShowed(player);
 
             const ProhibitSkill *prohibit = room->isProhibited(ces.from, ces.to, ces.card);
             if (prohibit) {
@@ -2120,28 +2120,25 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
                     log.type = "#SkillAvoid";
                     log.from = ces.to;
                     log.arg = prohibit->objectName();
-                    log.arg2 = ces.card != NULL ? ces.card->objectName() : QString();
+					if(ces.card)
+						log.arg2 = ces.card->objectName();
                     room->sendLog(log);
-
                     room->broadcastSkillInvoke(prohibit->objectName());
                     room->notifySkillInvoked(ces.to, prohibit->objectName());
                 } else {
                     const Skill *skill = Sanguosha->getMainSkill(prohibit->objectName());
                     if (skill && skill->isVisible() && ces.to->hasSkill(skill)) {
-                        QString skill_name = skill->objectName();
                         LogMessage log;
                         log.type = "#SkillAvoid";
                         log.from = ces.to;
-                        log.arg = skill_name;
-                        log.arg2 = ces.card != NULL ? ces.card->objectName() : QString();
+                        log.arg = skill->objectName();
+						if(ces.card)
+							log.arg2 = ces.card->objectName();
                         room->sendLog(log);
-
-                        room->broadcastSkillInvoke(skill_name);
-                        room->notifySkillInvoked(ces.to, skill_name);
+                        room->broadcastSkillInvoke(skill->objectName());
+                        room->notifySkillInvoked(ces.to, skill->objectName());
                     }
-
                 }
-
                 return true;
             }
         }

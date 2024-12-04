@@ -799,7 +799,6 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 			if (!skip) thread->trigger(EventPhaseProceeding, room, this);
 			thread->trigger(EventPhaseEnd, room, this);
 		}
-
         /*if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
             data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
             if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
@@ -836,12 +835,11 @@ void ServerPlayer::skip(Player::Phase phase, bool isCost)
     static QStringList phase_strings;
     if (phase_strings.isEmpty())
         phase_strings << "round_start" << "start" << "judge" << "draw" << "play" << "discard" << "finish" << "not_active";
-    int index = static_cast<int>(phase);
 
     LogMessage log;
     log.type = "#SkipPhase";
     log.from = this;
-    log.arg = phase_strings.at(index);
+    log.arg = phase_strings.at(phase);
     room->sendLog(log);
 }
 
@@ -857,7 +855,7 @@ bool ServerPlayer::isSkipped(Player::Phase phase)
 {
     for (int i = _m_phases_index; i < _m_phases_state.size(); i++) {
         if (_m_phases_state[i].phase == phase)
-            return (_m_phases_state[i].skipped != 0);
+            return _m_phases_state[i].skipped != 0;
     }
     return false;
 }

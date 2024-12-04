@@ -23,7 +23,7 @@ Card::Card(Suit suit, int number, bool target_fixed, bool damage_card, bool is_g
     :target_fixed(target_fixed), mute(false), will_throw(true), has_preact(false), can_recast(false),
     m_suit(suit), m_number(number), m_id(-1), is_gift(is_gift), damage_card(damage_card), single_target(single_target)
 {
-    handling_method = will_throw ? Card::MethodDiscard : Card::MethodUse;
+    handling_method = will_throw ? MethodDiscard : MethodUse;
     static unsigned int cardId = 0;
 	if(m_id==-1) m_id = --cardId;
 }
@@ -333,7 +333,9 @@ QString Card::getCommonEffectName() const
 
 QString Card::getName() const
 {
-    return Sanguosha->translate(objectName());
+    if(objectName().isEmpty())
+		return Sanguosha->translate(getClassName());
+	return Sanguosha->translate(objectName());
 }
 
 int Card::nameLength() const
@@ -407,13 +409,12 @@ void Card::addCharTag(QString tag)
 
 QString Card::getDescription() const
 {
+    QString desc = Sanguosha->translate(":" + objectName());
     QString yingbian = property("YingBianEffects").toString();
-    QString desc = yingbian.isEmpty() ? QString() : "<br/>" + Sanguosha->translate(":" + yingbian);
-    desc = Sanguosha->translate(":" + objectName()).append(QString("<font color=red><b>%1</b></font>").arg(desc));
-	foreach (QString tag, property("CharTag").toStringList()) {
-		tag = "<br/>" + Sanguosha->translate(":" + tag);
-		desc = desc + "<font color=red><b>" + tag + "</b></font>";
-	}
+	if(!yingbian.isEmpty())
+		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + yingbian)));
+	foreach (QString tag, property("CharTag").toStringList()) 
+		desc += "<br/><font color=red><b>" + Sanguosha->translate(":" + tag) + "</b></font>";
     if (desc.startsWith(":"))
         desc = QString();
     else if (desc.startsWith("[NoAutoRep]"))
@@ -428,10 +429,9 @@ QString Card::getDescription() const
             }
         }
         if (Config.value("AutoSuitReplacement", true).toBool()) {
-            for (int i = 0; i <= 3; i++) {
-                Card::Suit suit = (Card::Suit)i;
-                QString suit_name = Sanguosha->translate(Card::Suit2String(suit));
-                QString suit_char = Sanguosha->translate(Card::Suit2String(suit) + "_char");
+            for (int i = 0; i < 4; i++) {
+                QString suit_name = Sanguosha->translate(Suit2String((Card::Suit)i));
+                QString suit_char = Sanguosha->translate(Suit2String((Card::Suit)i) + "_char");
                 QString colored_suit_char = suit_char;
                 if (i > 1) colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
                 desc.replace(suit_char, colored_suit_char);
@@ -532,7 +532,7 @@ const Card *Card::Parse(const QString &str)
         // @todo: This is extremely dirty and would cause endless troubles.
         if (card->getSkillName().isEmpty())
             card->setSkillName(card_name.remove("Card").toLower());
-		card->setObjectName(card_name);
+		//card->setObjectName(card_name);
         if (!card_suit.isEmpty())
             card->setSuit(suit_map.value(card_suit, NoSuit));
         if (!card_number.isEmpty()) {
@@ -809,7 +809,8 @@ void Card::clearSubcards()
 
 bool Card::isAvailable(const Player *player) const
 {
-	return !player->isCardLimited(this,handling_method)||(can_recast&&!player->isCardLimited(this,Card::MethodRecast));
+	if(can_recast) return !player->isCardLimited(this,MethodRecast);
+	return !player->isCardLimited(this,handling_method);
 }
 
 const Card *Card::validate(CardUseStruct &) const
@@ -988,7 +989,7 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
-    handling_method = will_throw ? Card::MethodDiscard : Card::MethodNone;
+    handling_method = will_throw ? MethodDiscard : MethodNone;
 }
 
 void SkillCard::setUserString(const QString &user_string)
@@ -1032,14 +1033,14 @@ QString SkillCard::toString(bool hidden) const
 DummyCard::DummyCard() : SkillCard()
 {
     target_fixed = true;
-    handling_method = Card::MethodNone;
+    handling_method = MethodNone;
     setObjectName("dummy");
 }
 
 DummyCard::DummyCard(const QList<int> &subcards) : SkillCard()
 {
     target_fixed = true;
-    handling_method = Card::MethodNone;
+    handling_method = MethodNone;
     setObjectName("dummy");
     foreach(int id, subcards)
         this->subcards.append(id);

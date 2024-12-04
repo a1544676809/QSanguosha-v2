@@ -43,7 +43,7 @@ void GenericCardContainer::_destroyCard()
 
 bool GenericCardContainer::_horizontalPosLessThan(const CardItem *card1, const CardItem *card2)
 {
-    return (card1->x() < card2->x());
+    return card1->x() < card2->x();
 }
 
 void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillRegion,
@@ -52,8 +52,7 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
     int numCards = cards.length();
     if (numCards<1) return;
     if (!keepOrder) qSort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
-    double w = G_COMMON_LAYOUT.m_cardNormalWidth;
-    double step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
+    double w = G_COMMON_LAYOUT.m_cardNormalWidth, step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
         if (align == Qt::AlignHCenter)
@@ -64,11 +63,10 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
             w = fillRegion.right() + step * (i - numCards) + cards[i]->boundingRect().width() / 2.0;
         else
             continue;
-        QPointF newPos = QPointF(w, fillRegion.center().y());
-        if (useHomePos) cards[i]->setHomePos(newPos);
-        else cards[i]->setPos(newPos);
+        if (useHomePos) cards[i]->setHomePos(QPointF(w, fillRegion.center().y()));
+        else cards[i]->setPos(QPointF(w, fillRegion.center().y()));
+		cards[i]->setZValue(11+_m_highestZ*0.01);
 		_m_highestZ++;
-        cards[i]->setZValue(11+_m_highestZ*0.01);
     }
 }
 
@@ -752,42 +750,40 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		if (realCard->objectName().contains("_zhizhe_")) realCard = equip;
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
-		if (equip->isKindOf("Horse"))
+		QRect suitArea = _m_layout->m_equipSuitArea;
+		QRect pointArea = _m_layout->m_equipPointArea;
+		if (equip->isKindOf("Horse")){
 			imageArea = _m_layout->m_horseImageArea;
+			suitArea = _m_layout->m_horseSuitArea;
+			pointArea = _m_layout->m_horsePointArea;
+		}
 		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, equip->objectName()));
 		// equip suit
-		QRect suitArea = _m_layout->m_equipSuitArea;
-		if (equip->isKindOf("Horse"))
-			suitArea = _m_layout->m_horseSuitArea;
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit()));
 		// equip point
-		QRect pointArea = _m_layout->m_equipPointArea;
-		if (equip->isKindOf("Horse"))
-			pointArea = _m_layout->m_horsePointArea;
 		if (realCard->isRed()) {
 			_m_layout->m_equipPointFontRed.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignVCenter,
+				pointArea, Qt::AlignLeft | Qt::AlignCenter,
 				realCard->getNumberString());
 		} else {
 			_m_layout->m_equipPointFontBlack.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignVCenter,
+				pointArea, Qt::AlignLeft | Qt::AlignCenter,
 				realCard->getNumberString());
 		}
 	}else if(!arg.isEmpty()){
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
-		if (arg.contains("2")||arg.contains("3"))
+		QRect suitArea = _m_layout->m_equipSuitArea;
+		QRect pointArea = _m_layout->m_equipPointArea;
+		if (arg.contains("2")||arg.contains("3")){
 			imageArea = _m_layout->m_horseImageArea;
+			suitArea = _m_layout->m_horseSuitArea;
+			pointArea = _m_layout->m_horsePointArea;
+		}
 		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, arg));
 		// equip suit
-		QRect suitArea = _m_layout->m_equipSuitArea;
-		if (arg.contains("2")||arg.contains("3"))
-			suitArea = _m_layout->m_horseSuitArea;
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(Card::NoSuit));
 		// equip point
-		QRect pointArea = _m_layout->m_equipPointArea;
-		if (arg.contains("2")||arg.contains("3"))
-			pointArea = _m_layout->m_horsePointArea;
 		_m_layout->m_equipPointFontBlack.paintText(&painter,
 			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
 	}
@@ -1345,7 +1341,7 @@ void PlayerCardContainer::_updateDeathIcon()
     if (!m_player || !m_player->isDead()) return;
     QRect deathArea = _m_layout->m_deathIconRegion.getTranslatedRect(_getDeathIconParent()->boundingRect().toRect());
     _paintPixmap(_m_deathIcon, deathArea, QPixmap(m_player->getDeathPixmapPath()), _getDeathIconParent());
-    _m_deathIcon->setZValue(30);
+    _m_deathIcon->setZValue(11);
 }
 
 void PlayerCardContainer::killPlayer()

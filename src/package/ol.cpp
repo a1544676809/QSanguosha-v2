@@ -20865,8 +20865,9 @@ class Jiane : public TriggerSkill
 public:
     Jiane() : TriggerSkill("jiane")
     {
-        events << CardOnEffect << CardOffset << PostCardEffected << CardEffected << TrickCardCanceling;
         frequency = Compulsory;
+        events << CardOnEffect << CardOffset << PostCardEffected << CardEffected << TrickCardCanceling;
+		waked_skills = "#zhidao_pro";
     }
     bool triggerable(const ServerPlayer *target) const
     {

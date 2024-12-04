@@ -113,11 +113,11 @@ void Dashboard::_createMiddle()
     QBrush trusting_brush(G_DASHBOARD_LAYOUT.m_trustEffectColor);
     trusting_item->setBrush(trusting_brush);
     trusting_item->setOpacity(0.36);
-    trusting_item->setZValue(20);
+    trusting_item->setZValue(10);
 
     trusting_text->setFont(Config.BigFont);
     trusting_text->setBrush(Qt::white);
-    trusting_text->setZValue(21);
+    trusting_text->setZValue(11);
 
     trusting_item->hide();
     trusting_text->hide();
@@ -250,8 +250,7 @@ void Dashboard::_paintRightFrame()
     }
     else {
         QRect avatar = G_DASHBOARD_LAYOUT.m_avatarArea;
-        _m_skillDock->setPos(avatar.left(), avatar.bottom() +
-                             G_DASHBOARD_LAYOUT.m_skillButtonsSize[0].height());
+        _m_skillDock->setPos(avatar.left(), avatar.bottom() + G_DASHBOARD_LAYOUT.m_skillButtonsSize[0].height());
         _m_skillDock->setWidth(avatar.width());
     }
 }
@@ -298,7 +297,7 @@ bool Dashboard::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 {
     if (moveInfo.to_place == Player::PlaceSpecial) {
         foreach(CardItem *card, card_items)
-            card->setHomeOpacity(0.0);
+            card->setHomeOpacity(0);
         QPointF center = mapFromItem(_getAvatarParent(), _dlayout->m_avatarArea.center());
         QRectF rect = QRectF(0, 0, _dlayout->m_disperseWidth, 0);
         rect.moveCenter(center);
@@ -839,7 +838,6 @@ QList<CardItem *> Dashboard::removeHandCards(const QList<int> &card_ids)
 
 QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player::Place place)
 {
-    CardItem *card_item = NULL;
     QList<CardItem *> result;
     bool pileNeedAdjust = false;
     if (place == Player::PlaceHand)
@@ -850,7 +848,7 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
         result = removeDelayedTricks(card_ids);
     else if (place == Player::PlaceSpecial) {
         foreach (int card_id, card_ids) {
-            card_item = _createCard(card_id);
+            CardItem *card_item = _createCard(card_id);
             card_item->setOpacity(0.0);
             result.push_back(card_item);
 
@@ -861,14 +859,13 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
 
                     _m_pile_expanded[key].removeOne(card_id);
 
-                    CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
+                    card_item = CardItem::FindItem(m_handCards, card_id);
                     if (card_item == selected) selected = NULL;
                     Q_ASSERT(card_item);
                     if (card_item) {
                         m_handCards.removeOne(card_item);
                         card_item->disconnect(this);
                         delete card_item;
-                        card_item = NULL;
                     }
                     pileNeedAdjust = true;
                 }
