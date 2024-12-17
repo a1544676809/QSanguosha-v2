@@ -421,27 +421,24 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getMark("zhanshen_fight") > 0 || player->getMark("@fight") > 0) {
-            if (player->isWounded()) {
-                LogMessage log;
-                log.type = "#ZhanshenWake";
-                log.from = player;
-                log.arg = objectName();
-                room->sendLog(log);
-                return true;
-            }
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->notifySkillInvoked(player, objectName());
+        if (player->isWounded()&&(player->getMark("zhanshen_fight")>0||player->getMark("@fight")>0)) {
+			LogMessage log;
+			log.type = "#ZhanshenWake";
+			log.from = player;
+			log.arg = objectName();
+			room->sendLog(log);
+        }else if(!player->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(player, objectName());
         //room->doLightbox("$ZhanshenAnimate");
         room->doSuperLightbox(player, "zhanshen");
 

@@ -298,7 +298,6 @@ public:
                     room->judge(judge);
                     room->setPlayerMark(shuangxiong, "shuangxiong", judge.card->isRed() ? 1 : 2);
                     room->setPlayerMark(shuangxiong, "ViewAsSkill_shuangxiongEffect", 1);
-
                     return true;
                 }
             }
@@ -310,10 +309,9 @@ public:
             }
         } else if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::NotActive && shuangxiong->getMark("ViewAsSkill_shuangxiongEffect") > 0)
+            if (change.to == Player::NotActive)
                 room->setPlayerMark(shuangxiong, "ViewAsSkill_shuangxiongEffect", 0);
         }
-
         return false;
     }
 };

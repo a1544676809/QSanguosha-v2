@@ -76,8 +76,7 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
         use.to << use.from;
 
     QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-    thread->trigger(PreCardUsed, room, use.from, data);
+    room->getThread()->trigger(PreCardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
 
     LogMessage log;
@@ -94,10 +93,10 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
     reason.m_useStruct = use;
 	room->moveCardTo(use.card, NULL, Player::PlaceTable, reason, true);
 
-    if (thread->trigger(CardUsed, room, use.from, data) && room->CardInTable(use.card))
+    if (room->getThread()->trigger(CardUsed, room, use.from, data) && room->CardInTable(use.card))
 		room->moveCardTo(use.card, NULL, Player::DiscardPile, reason, true);
     use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, use.from, data);
+    room->getThread()->trigger(CardFinished, room, use.from, data);
 }
 
 void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -342,9 +341,8 @@ bool DelayedTrick::targetFilter(const QList<const Player *> &targets, const Play
 {
     use.card = Sanguosha->getWrappedCard(getEffectiveId());
 
-    RoomThread *thread = room->getThread();
     QVariant data = QVariant::fromValue(use);
-    thread->trigger(PreCardUsed, room, use.from, data);
+    room->getThread()->trigger(PreCardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
 
     LogMessage log;
@@ -361,9 +359,9 @@ bool DelayedTrick::targetFilter(const QList<const Player *> &targets, const Play
 	CardsMoveStruct move(getEffectiveId(), NULL, Player::PlaceTable, reason);
     room->moveCardsAtomic(move, true);
 
-    thread->trigger(CardUsed, room, use.from, data);
+    room->getThread()->trigger(CardUsed, room, use.from, data);
     use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, use.from, data);
+    room->getThread()->trigger(CardFinished, room, use.from, data);
 }*/
 
 void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -489,14 +487,13 @@ void DelayedTrick::onNullified(ServerPlayer *source) const
 			reason.m_extraData = QVariant::fromValue(getRealCard());
 			reason.m_useStruct = CardUseStruct(this,NULL,target);
             if (source != target){
-				RoomThread *thread = room->getThread();
 				QVariant data = QVariant::fromValue(reason.m_useStruct);
-				thread->trigger(TargetConfirming, room, target, data);
+				room->getThread()->trigger(TargetConfirming, room, target, data);
 				reason.m_useStruct = data.value<CardUseStruct>();
 				if (reason.m_useStruct.to.isEmpty())
 					continue;//onNullified(target);
 				foreach(ServerPlayer *p, room->getAllPlayers())
-					thread->trigger(TargetConfirmed, room, p, data);
+					room->getThread()->trigger(TargetConfirmed, room, p, data);
 			}
 			foreach (ServerPlayer *p, reason.m_useStruct.to) {
 				reason.m_targetId = p->objectName();

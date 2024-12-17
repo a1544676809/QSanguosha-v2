@@ -377,24 +377,24 @@ public:
         waked_skills = "huairou";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() == Player::Start && player->getMark("poshi") <= 0) {
-            return player->canWake("poshi") || !player->hasEquipArea() || player->getHp() == 1;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox(player, "poshi");
-        room->setPlayerMark(player, "poshi", 1);
-        if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
-            if (player->getHandcardNum() < player->getMaxHp())
-                player->drawCards(player->getMaxHp() - player->getHandcardNum(), objectName());
-            room->handleAcquireDetachSkills(player, "-jueyan|huairou");
-        }
+        if(!player->hasEquipArea() || player->getHp() == 1||player->canWake("poshi")){
+			room->sendCompulsoryTriggerLog(player, this);
+			room->doSuperLightbox(player, "poshi");
+			room->setPlayerMark(player, "poshi", 1);
+			if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
+				if (player->getHandcardNum() < player->getMaxHp())
+					player->drawCards(player->getMaxHp() - player->getHandcardNum(), objectName());
+				room->handleAcquireDetachSkills(player, "-jueyan|huairou");
+			}
+		}
         return false;
     }
 };
@@ -662,19 +662,17 @@ public:
         waked_skills = "qingce";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("hongju") > 0) return false;
-        if (player->canWake("hongju")) return true;
-        if (player->getPile("rong").length() >= 3) {
-            if (room->alivePlayerCount() < room->getAllPlayers(true).length())
-                return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
+        if (player->getPile("rong").length() >= 3&&player->aliveCount() < player->getSiblings(true).length()) {
+        }else if(!player->canWake("hongju"))
+			return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "hongju");
         room->setPlayerMark(player, "hongju", 1);
@@ -1131,18 +1129,17 @@ public:
         waked_skills = "olqingce";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("olhongju") > 0) return false;
-        if (player->canWake("olhongju")) return true;
-        if (player->getPile("rong").length() >= 3)
-            return true;
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->sendCompulsoryTriggerLog(player, this);
+        if(player->getPile("rong").length() < 3&&!player->canWake("olhongju"))
+			return false;
+		room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "olhongju");
         room->setPlayerMark(player, "olhongju", 1);
         if (!player->isKongcheng())
@@ -1375,20 +1372,18 @@ public:
         waked_skills = "qingce";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("mobilehongju") > 0) return false;
-        if (player->canWake("mobilehongju")) return true;
-        if (player->getPile("rong").length() >= 3) {
-            if (room->alivePlayerCount() < room->getAllPlayers(true).length())
-                return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->sendCompulsoryTriggerLog(player, this);
+        if (player->getPile("rong").length() >= 3&&player->aliveCount() < player->getSiblings(true).length()) {
+        }else if(!player->canWake("mobilehongju"))
+			return false;
+		room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "mobilehongju");
         room->setPlayerMark(player, "mobilehongju", 1);
         player->drawCards(player->getPile("rong").length(), objectName());

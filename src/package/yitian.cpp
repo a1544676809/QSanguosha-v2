@@ -385,26 +385,26 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("kegou") > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getKingdom() == "wu" && !player->isLord()) {
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->getKingdom() == "wu" && !p->isLord() && p != player)
-                    return false;
-            }
-            LogMessage log;
-            log.type = "#KegouWake";
-            log.from = player;
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *lukang, Room *room) const
     {
+        if(lukang->canWake(objectName())){}
+		else if (lukang->getKingdom() == "wu") {
+            foreach (ServerPlayer *p, room->getOtherPlayers(lukang)) {
+                if (p->getKingdom() == "wu" && !p->isLord())
+                    return false;
+            }
+            LogMessage log;
+            log.type = "#KegouWake";
+            log.from = lukang;
+            room->sendLog(log);
+        } else
+			return false;
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lukang, objectName());
         //room->doLightbox("$KegouAnimate", 4000);

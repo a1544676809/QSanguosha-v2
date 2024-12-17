@@ -1094,24 +1094,23 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("zili") > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getPile("power").length() >= 3) {
-            LogMessage log;
-            log.type = "#ZiliWake";
-            log.from = player;
-            log.arg = QString::number(player->getPile("power").length());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return target&&target->isAlive()&&target->getPhase()==Player::Start
+		&&target->getMark("zili")<1&&target->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *zhonghui, Room *room) const
     {
+        if (zhonghui->getPile("power").length() >= 3) {
+            LogMessage log;
+            log.type = "#ZiliWake";
+            log.from = zhonghui;
+            log.arg = QString::number(zhonghui->getPile("power").length());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!zhonghui->canWake(objectName()))
+			return false;
         room->notifySkillInvoked(zhonghui, objectName());
 
         room->broadcastSkillInvoke(objectName());
@@ -1128,7 +1127,6 @@ public:
             if (zhonghui->getMark("zili") == 1)
                 room->acquireSkill(zhonghui, "paiyi");
         }
-
         return false;
     }
 };
@@ -1928,6 +1926,306 @@ private:
     }
 };
 
+
+
+class NosZhenggong: public MasochismSkill {
+public:
+    NosZhenggong(): MasochismSkill("noszhenggong") {
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+	{
+        return TriggerSkill::triggerable(target) && target->getMark("nosbaijiang") == 0;
+    }
+
+    void onDamaged(ServerPlayer *zhonghui, const DamageStruct &damage) const{
+        if (damage.from && damage.from->hasEquip()) {
+            QVariant data = QVariant::fromValue(damage.from);
+            if (!zhonghui->askForSkillInvoke(objectName(), data))
+                return;
+
+            Room *room = zhonghui->getRoom();
+            room->broadcastSkillInvoke(objectName());
+            int equip = room->askForCardChosen(zhonghui, damage.from, "e", objectName());
+            const Card *card = Sanguosha->getCard(equip);
+			zhonghui->obtainCard(card);
+			if(!zhonghui->hasCard(card)||!zhonghui->isAlive()) return;
+
+            const EquipCard *equipcard = qobject_cast<const EquipCard *>(card->getRealCard());
+            int equip_index = equipcard->location();
+			if(!zhonghui->hasEquipArea(equip_index)) return;
+
+            QList<CardsMoveStruct> exchangeMove;
+            CardsMoveStruct move1(equip, zhonghui, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_ROB, zhonghui->objectName()));
+            exchangeMove.push_back(move1);
+            if (zhonghui->getEquip(equip_index)) {
+                CardsMoveStruct move2(zhonghui->getEquip(equip_index)->getId(), NULL, Player::DiscardPile,
+						CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, zhonghui->objectName()));
+                exchangeMove.push_back(move2);
+            }
+            room->moveCardsAtomic(exchangeMove, true);
+        }
+    }
+};
+
+class NosQuanji: public TriggerSkill {
+public:
+    NosQuanji(): TriggerSkill("nosquanji") {
+        events << EventPhaseStart;
+    }
+
+    bool triggerable(const ServerPlayer *target) const{
+        return target&&target->isAlive()&&target->getPhase()==Player::RoundStart;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+	{
+        bool skip = false;
+        foreach (ServerPlayer *zhonghui, room->getOtherPlayers(player)) {
+            if (!zhonghui->hasSkill(this) || !zhonghui->canPindian(player))
+                continue;
+
+            if (zhonghui->askForSkillInvoke(this, player)) {
+                zhonghui->peiyin(this);
+                if (zhonghui->pindian(player, objectName())) {
+                    if (skip) {
+                    } else {
+                        player->skip(Player::Start);
+                        player->skip(Player::Judge);
+                        skip = true;
+                    }
+                }
+            }
+        }
+        return skip;
+    }
+};
+
+class NosBaijiang: public PhaseChangeSkill {
+public:
+    NosBaijiang(): PhaseChangeSkill("nosbaijiang") {
+        frequency = Wake;
+		waked_skills = "nosyexin";
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+	{
+		return PhaseChangeSkill::triggerable(target) && target->getMark("nosbaijiang")<1
+		&& target->getPhase() == Player::Start;
+    }
+
+    bool onPhaseChange(ServerPlayer *zhonghui,Room *room) const
+	{
+		if(zhonghui->getEquips().length()>=3){
+			LogMessage log;
+			log.type = "#NosBaijiangWake";
+			log.from = zhonghui;
+			log.arg = QString::number(zhonghui->getEquips().length());
+			log.arg2 = objectName();
+			room->sendLog(log);
+		}else if(!zhonghui->canWake(objectName()))
+			return false;
+		room->sendCompulsoryTriggerLog(zhonghui, this);
+        room->doSuperLightbox(zhonghui, objectName());
+        //room->doLightbox("$NosBaijiangAnimate", 5000);
+
+        room->setPlayerMark(zhonghui, "nosbaijiang", 1);
+        if (room->changeMaxHpForAwakenSkill(zhonghui, 1,objectName())) {
+            room->recover(zhonghui, RecoverStruct(zhonghui));
+            if (zhonghui->getMark("nosbaijiang") == 1)
+                room->handleAcquireDetachSkills(zhonghui, "-noszhenggong|-nosquanji|nosyexin");
+        }
+        return false;
+    }
+};
+
+NosYexinCard::NosYexinCard()
+{
+    target_fixed = true;
+    will_throw = false;
+}
+
+void NosYexinCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+	Card*dc = new DummyCard;
+	Card*dc2 = new DummyCard;
+	foreach (int id, subcards) {
+		if(source->getPile("nospower").contains(id))
+			dc->addSubcard(id);
+		else if(source->handCards().contains(id))
+			dc2->addSubcard(id);
+	}
+	source->addToPile("nospower", dc2);
+	source->obtainCard(dc);
+}
+
+class NosYexinViewAsSkill: public ViewAsSkill {
+public:
+    NosYexinViewAsSkill(): ViewAsSkill("nosyexin")
+	{
+		expand_pile = "nospower";
+    }
+    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    {
+        return !to_select->isEquipped();
+    }
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty())
+            return NULL;
+		int n = 0;
+		foreach (const Card *c, cards) {
+			if(Self->getPileName(c->getId())=="nospower")
+				n++;
+			else
+				n--;
+		}
+        if (n!=0) return NULL;
+        NosYexinCard *card = new NosYexinCard;
+        card->addSubcards(cards);
+        return card;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const{
+        return !player->getPile("nospower").isEmpty() && !player->hasUsed("NosYexinCard");
+    }
+};
+
+class NosYexin: public TriggerSkill {
+public:
+    NosYexin(): TriggerSkill("nosyexin") {
+        events << Damage << Damaged;
+        view_as_skill = new NosYexinViewAsSkill;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhonghui, QVariant &) const
+	{
+        if (!zhonghui->askForSkillInvoke(objectName()))
+            return false;
+        room->broadcastSkillInvoke(objectName(), 1);
+        zhonghui->addToPile("nospower", room->drawCard());
+        return false;
+    }
+
+    int getEffectIndex(const ServerPlayer *, const Card *) const
+	{
+        return 2;
+    }
+};
+
+NosPaiyiCard::NosPaiyiCard()
+{
+    will_throw = false;
+	mute = true;
+}
+
+bool NosPaiyiCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const
+{
+	return !targets.isEmpty();
+}
+
+void NosPaiyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tos) const
+{
+    const Card *c = Sanguosha->getCard(getEffectiveId());
+	foreach (ServerPlayer *p, tos) {
+        int index = 1;
+        if (p != source) index++;
+        source->peiyin("nospaiyi", index);
+		QString choice = "hand_area";
+		if(c->isKindOf("EquipCard")||c->isKindOf("DelayedTrick")){
+			if (!source->isProhibited(p, c)){
+				if (c->isKindOf("EquipCard")){
+					if(!p->getEquip(qobject_cast<const EquipCard *>(c->getRealCard())->location()))
+						choice = "hand_area+equip_area";
+				}else
+					choice = "hand_area+judge_area";
+			}
+		}
+		choice = room->askForChoice(source,"nospaiyi",choice,QVariant::fromValue(p));
+		if(choice=="equip_area")
+			room->moveCardTo(c,p,Player::PlaceEquip);
+		else if(choice=="judge_area")
+			room->moveCardTo(c,p,Player::PlaceDelayedTrick);
+		else
+			p->obtainCard(c);
+		if(index>1)
+			room->drawCards(source, 1, "nospaiyi");
+	}
+}
+
+class NosPaiyiViewAsSkill: public ViewAsSkill {
+public:
+    NosPaiyiViewAsSkill(): ViewAsSkill("nospaiyi")
+	{
+		expand_pile = "nospower";
+		response_pattern == "@@nospaiyi";
+    }
+    bool viewFilter(const QList<const Card *> &cards, const Card *to_select) const
+    {
+        return cards.isEmpty()&&Self->getPileName(to_select->getId())=="nospower";
+    }
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty()) return NULL;
+        NosPaiyiCard *card = new NosPaiyiCard;
+        card->addSubcards(cards);
+        return card;
+    }
+    bool isEnabledAtPlay(const Player *) const{
+        return false;
+    }
+};
+
+class NosPaiyi: public PhaseChangeSkill {
+public:
+	NosPaiyi(): PhaseChangeSkill("nospaiyi") {
+		view_as_skill = new NosPaiyiViewAsSkill;
+    }
+
+    bool onPhaseChange(ServerPlayer *zhonghui,Room *room) const
+	{
+        if (zhonghui->getPhase() != Player::Finish||zhonghui->getPile("nospower").isEmpty())
+            return false;
+		room->askForUseCard(zhonghui, "@@nospaiyi","nospaiyi0");
+        return false;
+    }
+};
+
+class NosZili: public PhaseChangeSkill {
+public:
+    NosZili(): PhaseChangeSkill("noszili") {
+        frequency = Wake;
+		waked_skills = "nospaiyi";
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+	{
+        return PhaseChangeSkill::triggerable(target) && target->getMark("noszili")<1
+		&& target->getPhase() == Player::Start;
+    }
+
+    bool onPhaseChange(ServerPlayer *zhonghui,Room *room) const
+	{
+        if(zhonghui->getPile("nospower").length()>=4){
+			LogMessage log;
+			log.type = "#NosZiliWake";
+			log.from = zhonghui;
+			log.arg = QString::number(zhonghui->getPile("nospower").length());
+			log.arg2 = objectName();
+			room->sendLog(log);
+		}else if(!zhonghui->canWake(objectName()))
+			return false;
+		room->sendCompulsoryTriggerLog(zhonghui, this);
+        room->doSuperLightbox(zhonghui, objectName());
+        //room->doLightbox("$NosZiliAnimate", 5000);
+
+        room->setPlayerMark(zhonghui, "noszili", 1);
+        if (room->changeMaxHpForAwakenSkill(zhonghui,-1,objectName()) && zhonghui->getMark("noszili") == 1)
+            room->acquireSkill(zhonghui, "nospaiyi");
+        return false;
+    }
+};
+
 YJCMPackage::YJCMPackage()
     : Package("YJCM")
 {
@@ -2022,9 +2320,19 @@ YJCMPackage::YJCMPackage()
 
     addMetaObject<NosXuanhuoCard>();
     addMetaObject<NosJujianCard>();
+
     General *zhangchunhua = new General(this, "zhangchunhua", "wei", 3, false); // YJ 011
     zhangchunhua->addSkill(new Jueqing);
     zhangchunhua->addSkill(new Shangshi);
+
+    General *nos_zhonghui = new General(this, "nos_zhonghui", "wei", 3, true);
+    nos_zhonghui->addSkill(new NosZhenggong);
+    nos_zhonghui->addSkill(new NosQuanji);
+    nos_zhonghui->addSkill(new NosBaijiang);
+    nos_zhonghui->addSkill(new NosZili);
+
+    addMetaObject<NosYexinCard>();
+    addMetaObject<NosPaiyiCard>();
 
     General *zhonghui = new General(this, "zhonghui", "wei"); // YJ 012
     zhonghui->addSkill(new Quanji);
@@ -2041,8 +2349,7 @@ YJCMPackage::YJCMPackage()
     addMetaObject<PaiyiCard>();
     addMetaObject<OLSanyaoCard>();
 
-    skills << new Paiyi;
+    skills << new Paiyi << new NosPaiyi << new NosYexin;
 }
 
 ADD_PACKAGE(YJCM)
-

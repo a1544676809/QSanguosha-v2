@@ -344,18 +344,18 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return ArmorSkill::triggerable(target) && target->getArmor() && target->getArmor()->objectName() == objectName();
+        return ArmorSkill::triggerable(target) && target->getArmor()
+			&& target->getArmor()->objectName() == objectName();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.damage >= player->getHp()) {
-            if (!player->askForSkillInvoke(this)) return false;
+        if (damage.damage >= player->getHp()&&player->askForSkillInvoke(this)) {
             room->setEmotion(player, "armor/huxinjing");
             CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "huxinjing", QString());
             room->throwCard(player->getArmor(), reason, NULL);
-            return true;
+            return player->damageRevises(data,-damage.damage);
         }
         return false;
     }

@@ -204,7 +204,10 @@ namespace QSanProtocol {
         S_ANIMATE_NULLIFICATION,
         S_ANIMATE_HUASHEN,
         S_ANIMATE_FIRE,
-        S_ANIMATE_LIGHTNING
+        S_ANIMATE_LIGHTNING,
+		S_ANIMATE_ICE,
+		S_ANIMATE_GOD,
+		S_ANIMATE_POISON
     };
 
     enum Game3v3ChooseOrderCommand

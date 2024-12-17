@@ -483,10 +483,14 @@ public:
         waked_skills = "benghuai";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Play || player->getMark("baoling") > 0) return false;
-        if (player->canWake("baoling")) return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Play
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
         if (player->getMark("HengzhengUsed") >= 1) {
             LogMessage log;
             log.type = "#BaolingWake";
@@ -494,18 +498,12 @@ public:
             log.arg = objectName();
             log.arg2 = "hengzheng";
             room->sendLog(log);
-            return true;
-        }
-        return false;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
+        }else if(!player->canWake("baoling"))
+			return false;
+        room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
 
-        room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$BaolingAnimate");
-
         room->doSuperLightbox(player, "baoling");
 
         room->setPlayerMark(player, "baoling", 1);

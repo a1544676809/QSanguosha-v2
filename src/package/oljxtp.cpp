@@ -2051,30 +2051,29 @@ public:
         waked_skills = "oljijiang,olsishu";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (!player->hasLordSkill(this) || player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->isLowestHpPlayer()) {
-            LogMessage log;
-            log.type = "#RuoyuWake";
-            log.from = player;
-            log.arg = QString::number(player->getHp());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasLordSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *liushan, Room *room) const
     {
-        room->notifySkillInvoked(liushan, objectName());
-        if (liushan->isWeidi()) {
+        if (liushan->isLowestHpPlayer()) {
+            LogMessage log;
+            log.type = "#RuoyuWake";
+            log.from = liushan;
+            log.arg = QString::number(liushan->getHp());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!liushan->canWake(objectName()))
+			return false;
+
+        if (liushan->isWeidi())
             room->broadcastSkillInvoke("weidi");
-        } else {
+        else
             room->broadcastSkillInvoke(objectName());
-        }
+        room->notifySkillInvoked(liushan, objectName());
 		room->doSuperLightbox(liushan, "olruoyu");
         room->setPlayerMark(liushan, "olruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
@@ -2999,28 +2998,26 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getPile("field").length() >= 3) {
-            LogMessage log;
-            log.type = "#ZaoxianWake";
-            log.from = player;
-            log.arg = QString::number(player->getPile("field").length());
-            log.arg2 = objectName();
-            log.arg3 = "field";
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *dengai, Room *room) const
     {
-        room->notifySkillInvoked(dengai, objectName());
-
+        if (dengai->getPile("field").length() >= 3) {
+            LogMessage log;
+            log.type = "#ZaoxianWake";
+            log.from = dengai;
+            log.arg = QString::number(dengai->getPile("field").length());
+            log.arg2 = objectName();
+            log.arg3 = "field";
+            room->sendLog(log);
+        }else if(!dengai->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(dengai, objectName());
 
         room->doSuperLightbox(dengai, "olzaoxian");
 
@@ -3261,27 +3258,24 @@ public:
         waked_skills = "tenyearguanxing";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start && player->getPhase() != Player::Finish) return false;
-        if (player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->isKongcheng()) {
-            LogMessage log;
-            log.type = "#ZhijiWake";
-            log.from = player;
-            log.arg = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&(player->getPhase() == Player::Start||player->getPhase() == Player::Finish)
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
-        room->notifySkillInvoked(jiangwei, objectName());
-
+        if (jiangwei->isKongcheng()) {
+            LogMessage log;
+            log.type = "#ZhijiWake";
+            log.from = jiangwei;
+            log.arg = objectName();
+            room->sendLog(log);
+        }else if(!jiangwei->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(jiangwei, objectName());
 
         room->doSuperLightbox(jiangwei, "olzhiji");
 
@@ -4159,7 +4153,7 @@ public:
     {
         if (triggerEvent == Dying) {
 			DyingStruct dying = data.value<DyingStruct>();
-            if (room->askForCard(player,"EquipCard","olrenxin0:"+dying.who->objectName(),data,objectName())) {
+            if (dying.who!=player&&room->askForCard(player,"EquipCard","olrenxin0:"+dying.who->objectName(),data,objectName())) {
 				player->peiyin(this);
 				player->turnOver();
 				room->recover(dying.who,RecoverStruct(objectName(),player,1-dying.who->getHp()));
@@ -4892,26 +4886,26 @@ public:
 		waked_skills = "yingzi,yinghun";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-		if (player->getPhase() == Player::Finish) return player->getMark("olhunzi-Clear") > 0;
-		if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getHp() == 1) {
-            LogMessage log;
-            log.type = "#HunziWake";
-            log.from = player;
-            log.arg = "1";
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+		if (player&&player->getPhase() == Player::Finish)
+			return player->getMark("olhunzi-Clear") > 0;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *sunce, Room *room) const
     {
         if(sunce->getPhase() == Player::Start){
+			if (sunce->getHp() == 1) {
+				LogMessage log;
+				log.type = "#HunziWake";
+				log.from = sunce;
+				log.arg = "1";
+				log.arg2 = objectName();
+				room->sendLog(log);
+			}else if(!sunce->canWake(objectName()))
+				return false;
 			room->sendCompulsoryTriggerLog(sunce, this);
 			room->doSuperLightbox(sunce, objectName());
 			room->setPlayerMark(sunce, objectName(), 1);

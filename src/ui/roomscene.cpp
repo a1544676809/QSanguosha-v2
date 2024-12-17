@@ -174,7 +174,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     guanxing_box = new GuanxingBox;
     guanxing_box->hide();
     addItem(guanxing_box);
-    guanxing_box->setZValue(11);
+    guanxing_box->setZValue(21);
 
     connect(ClientInstance, SIGNAL(guanxing(QList<int>, bool)), guanxing_box, SLOT(doGuanxing(QList<int>, bool)));
     guanxing_box->moveBy(-120, 0);
@@ -391,13 +391,13 @@ RoomScene::RoomScene(QMainWindow *main_window)
     addItem(pausing_text);
 
     pausing_item->setOpacity(0.36);
-    pausing_item->setZValue(10);
+    pausing_item->setZValue(33);
 
     QFont font = Config.BigFont;
     font.setPixelSize(100);
     pausing_text->setFont(font);
     pausing_text->setBrush(Qt::white);
-    pausing_text->setZValue(11);
+    pausing_text->setZValue(34);
 
     pausing_item->hide();
     pausing_text->hide();
@@ -406,7 +406,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     pindian_box->setOpacity(0);
     pindian_box->setFlag(QGraphicsItem::ItemIsMovable);
     pindian_box->shift();
-    pindian_box->setZValue(9);
+    pindian_box->setZValue(15);
     pindian_box->keepWhenDisappear();
     addItem(pindian_box);
 
@@ -1142,8 +1142,7 @@ void RoomScene::updateTable()
         seatToRegion = regularSeatIndex[photos.length() - 1];
     }
     QList<Photo *> photosInRegion[C_NUM_REGIONS];
-    int n = photos.length();
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < photos.length(); i++) {
         int regionIndex = seatToRegion[i];
         if (regionIndex == 4 || regionIndex == 6)
             photosInRegion[regionIndex].append(photos[i]);
@@ -1403,41 +1402,28 @@ void RoomScene::enableTargets(const Card *card)
 
 void RoomScene::updateTargetsEnablity(const Card *card)
 {
-    QMapIterator<PlayerCardContainer *, const ClientPlayer *> itor(item2player);
+	QMapIterator<PlayerCardContainer *, const ClientPlayer *> itor(item2player);
     while (itor.hasNext()) {
         itor.next();
 
         PlayerCardContainer *item = itor.key();
-        const ClientPlayer *player = itor.value();
         int maxVotes = 0;
 
         if (card) {
-            card->targetFilter(selected_targets, player, Self, maxVotes);
+            card->targetFilter(selected_targets, itor.value(), Self, maxVotes);
             item->setMaxVotes(maxVotes);
         }
 
         if (item->isSelected()) continue;
 
-        //=====================================
-        /*bool isCollateral = false;
-        if (card) {
-            if (card->isKindOf("Collateral"))
-                isCollateral = true;
-        }
-        bool weimuFailure = isCollateral && selected_targets.length() == 1;*/
-        //=====================================
-
-        //bool enabled = (card == NULL) || ((weimuFailure || !Sanguosha->isProhibited(Self, player, card, selected_targets)) && maxVotes > 0);
-        bool enabled = card == NULL || maxVotes > 0;
-
         QGraphicsItem *animationTarget = item->getMouseClickReceiver();
-        if (enabled)
+        if (!card || maxVotes > 0)
             animations->effectOut(animationTarget);
         else if (!animationTarget->graphicsEffect() || !animationTarget->graphicsEffect()->inherits("SentbackEffect"))
             animations->sendBack(animationTarget);
 
         if (card)
-            item->setFlag(QGraphicsItem::ItemIsSelectable, enabled);
+            item->setFlag(QGraphicsItem::ItemIsSelectable, !card || maxVotes > 0);
     }
 }
 
@@ -2200,6 +2186,10 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
             card->hideFootnote();
         }
         GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
+		if(movement.from||movement.from_place==Player::PlaceTable){
+			foreach (Photo *photo, photos)
+				photo->setZValue(to_container==photo?2:1);
+		}
         bringToFront(to_container);
         to_container->addCardItems(cards, movement);
         keepGetCardLog(movement);
@@ -3185,6 +3175,7 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
 				doAnimation(S_ANIMATE_LIGHTNING, QStringList() << who);
 				damage_effect.append("_thunder");
 			}else if (nature == DamageStruct::Ice){
+				doAnimation(S_ANIMATE_ICE, QStringList() << who);
 				damage_effect.append("_ice");
 			}
 			Sanguosha->playSystemAudioEffect(damage_effect);
@@ -3196,11 +3187,10 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
     } else{
 		if(nature != DamageStruct::Normal)
 			Sanguosha->playSystemAudioEffect("recover");
-        log_box->appendLog("#Recover", player->objectName(), QStringList(), QString(), QString::number(delta));
+        log_box->appendLog("#Recover", who, QStringList(), QString(), QString::number(delta));
 	}
     QString hp = QString::number(player->getHp() + hj + delta);
-    QString maxhp = QString::number(player->getMaxHp());
-	log_box->appendLog("#GetHp", player->objectName(), QStringList(), QString(), hp, maxhp);
+	log_box->appendLog("#GetHp", who, QStringList(), QString(), hp, QString::number(player->getMaxHp()));
 }
 
 void RoomScene::changeMaxHp(const QString &who, int delta)
@@ -3790,7 +3780,8 @@ void RoomScene::killPlayer(const QString &who)
         dashboard->update();
         general = Self->getGeneral();
         item2player.remove(dashboard);
-        if (ServerInfo.GameMode == "02_1v1") self_box->killPlayer(general->objectName());
+        if (ServerInfo.GameMode == "02_1v1")
+			self_box->killPlayer(general->objectName());
     } else {
         Photo *photo = name2photo[who];
         photo->killPlayer();
@@ -3798,7 +3789,8 @@ void RoomScene::killPlayer(const QString &who)
         photo->update();
         item2player.remove(photo);
         general = photo->getPlayer()->getGeneral();
-        if (ServerInfo.GameMode == "02_1v1") enemy_box->killPlayer(general->objectName());
+        if (ServerInfo.GameMode == "02_1v1")
+			enemy_box->killPlayer(general->objectName());
     }
 
     if (Config.EnableEffects && Config.EnableLastWord && !Self->hasFlag("marshalling"))
@@ -3910,13 +3902,11 @@ void RoomScene::detachSkill(const QString &skill_name)
     // for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
     if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
-        Self->addMark("ViewAsSkill_" + skill_name + "Lost");
-    else {
-        QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
-        if (!btn) return;    //be care LordSkill and SPConvertSkill
-        m_skillButtons.removeAll(btn);
-		btn->deleteLater();
-    }
+        return;
+	QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
+	if (!btn) return;    //be care LordSkill and SPConvertSkill
+	m_skillButtons.removeAll(btn);
+	btn->deleteLater();
 }
 
 void RoomScene::updateSkill(const QString &skill_name)
@@ -4507,6 +4497,7 @@ void RoomScene::doAnimation(int name, const QStringList &args)
 
         map[S_ANIMATE_FIRE] = &RoomScene::doAppearingAnimation;
         map[S_ANIMATE_LIGHTNING] = &RoomScene::doAppearingAnimation;
+        map[S_ANIMATE_ICE] = &RoomScene::doAppearingAnimation;
 
         map[S_ANIMATE_LIGHTBOX] = &RoomScene::doLightboxAnimation;
         map[S_ANIMATE_HUASHEN] = &RoomScene::doHuashen;
@@ -4519,6 +4510,7 @@ void RoomScene::doAnimation(int name, const QStringList &args)
 
         anim_name[S_ANIMATE_FIRE] = "fire";
         anim_name[S_ANIMATE_LIGHTNING] = "lightning";
+        anim_name[S_ANIMATE_ICE] = "ice";
 
         anim_name[S_ANIMATE_LIGHTBOX] = "lightbox";
         anim_name[S_ANIMATE_HUASHEN] = "huashen";

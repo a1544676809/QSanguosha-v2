@@ -735,7 +735,7 @@ void GuhuoDialog::popup()
     if (objectName() == "zhanyi" && Self->getMark("ViewAsSkill_zhanyiEffect")<1) {
         emit onButtonClick();
         return;
-    }else if (objectName() == "secondzhanyi" && Self->getMark("ViewAsSkill_secondzhanyiEffect-PlayClear")<1) {
+    }else if (objectName() == "secondzhanyi" && Self->getMark("ViewAsSkill_secondzhanyiEffect")<1) {
         emit onButtonClick();
         return;
     }

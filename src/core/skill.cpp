@@ -292,9 +292,9 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
     CardUseStruct::CardUseReason reason,
     const QString &pattern) const
 {
-    if(invoker->hasSkill(this)||invoker->hasLordSkill(this)
-		||invoker->getMark("ViewAsSkill_" + objectName() + "Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
-		||invoker->hasFlag("RoomScene_" + objectName() + "TempUse")){// for RoomScene Temp Use
+    if(invoker->hasFlag("RoomScene_"+objectName()+"TempUse")// for RoomScene Temp Use
+	||invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
+	||invoker->hasSkill(this)||invoker->hasLordSkill(this)){
 		switch (reason) {
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
 		case CardUseStruct::CARD_USE_REASON_RESPONSE:
@@ -379,8 +379,9 @@ bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
             }
             pat.replace("hand", handlist.join(","));
         }
-        ExpPattern pattern(pat);
-        return pattern.match(Self, to_select);
+        //ExpPattern pattern(pat);
+        //return pattern.match(Self, to_select);
+		return Sanguosha->matchExpPattern(pat,Self,to_select);
     }
     return false;
 }
@@ -426,7 +427,7 @@ bool TriggerSkill::triggerable(const ServerPlayer *target, Room *, TriggerEvent)
 
 bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
 {
-    return getFrequency(player) != Skill::Wake || player->getMark(objectName())<1;
+    return player->getMark(objectName())<1;//||getFrequency(player) != Skill::Wake;
 }
 
 bool TriggerSkill::triggerable(const ServerPlayer *target) const
@@ -659,7 +660,7 @@ InvaliditySkill::InvaliditySkill(const QString &name)
 
 int SlashNoDistanceLimitSkill::getDistanceLimit(const Player *from, const Card *card, const Player *) const
 {
-    if (from->hasSkill(name) && card->getSkillName() == name)
+    if (card->getSkillName() == name && from->hasSkill(name))
         return 1000;
     return 0;
 }

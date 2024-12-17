@@ -950,23 +950,22 @@ public:
         waked_skills = "tenyearjianyan";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
+        return player && player->isAlive()
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
         if (player->isWounded()) {
             LogMessage log;
             log.type = "#QianxinWake";
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            return true;
-        }
-        return false;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
+        }else if(!player->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
 

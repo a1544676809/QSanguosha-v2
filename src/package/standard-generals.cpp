@@ -1955,23 +1955,22 @@ public:
         waked_skills = "jianyan";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
+        return player && player->isAlive()
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
         if (player->isWounded()) {
             LogMessage log;
             log.type = "#QianxinWake";
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            return true;
-        }
-        return false;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
+        }else if(!player->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
         //room->doLightbox("$QianxinAnimate");
@@ -2211,24 +2210,25 @@ public:
         waked_skills = "gongxin";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("qinxue") > 0) return false;
-        if (player->canWake(objectName())) return true;
-        int n = player->getHandcardNum() - player->getHp();
-        int wake_lim = (Sanguosha->getPlayerCount(room->getMode()) >= 7) ? 2 : 3;
-        if (n < wake_lim) return false;
-        LogMessage log;
-        log.type = "#QinxueWake";
-        log.from = player;
-        log.arg = QString::number(n);
-        log.arg2 = "qinxue";
-        room->sendLog(log);
-        return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *lvmeng, Room *room) const
     {
+        int n = lvmeng->getHandcardNum() - lvmeng->getHp();
+        int wake_lim = (Sanguosha->getPlayerCount(room->getMode()) >= 7) ? 2 : 3;
+        if (n >= wake_lim){
+			LogMessage log;
+			log.type = "#QinxueWake";
+			log.from = lvmeng;
+			log.arg = QString::number(n);
+			log.arg2 = "qinxue";
+			room->sendLog(log);
+		}else if(!lvmeng->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(lvmeng, objectName());
         //room->doLightbox("$QinxueAnimate");
@@ -4141,28 +4141,27 @@ public:
         waked_skills = "wangzun";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Finish || player->getMark(objectName()) > 0) return false;
-        if (player->canWake("oljixi")) return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Finish
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
         if (player->getMark("oljixi_turn") == 3) {
             LogMessage msg;
             msg.type = "#oljixi-wake";
             msg.from = player;
             msg.arg = objectName();
             room->sendLog(msg);
-            return true;
-        }
-        return false;
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
+        }else if(!player->canWake("oljixi"))
+			return false;
         room->setPlayerMark(player, objectName(), 1);
 
-        room->doSuperLightbox(player, "oljixi");
         room->broadcastSkillInvoke("oljixi");
         room->notifySkillInvoked(player, "oljixi");
+        room->doSuperLightbox(player, "oljixi");
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct("oljixi", player));
             QStringList choices;

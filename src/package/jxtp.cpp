@@ -4278,13 +4278,13 @@ class TenyearZishou : public TriggerSkill
 public:
     TenyearZishou() : TriggerSkill("tenyearzishou")
     {
-        events << DrawNCards << DamageCaused << EventPhaseStart;
+        events << DrawNCards << DamageCaused << EventPhaseStart << TargetSpecified;
         view_as_skill = new TenyearZishouVS;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -4317,9 +4317,17 @@ public:
                 room->broadcastSkillInvoke(objectName());
                 return true;
             }
+        } else if (event == TargetSpecified) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->getTypeId() != Card::TypeSkill) {
+                foreach (ServerPlayer *p, use.to) {
+                    if (p != player)
+                        player->addMark("qieting-Clear");
+                }
+            }
         } else {
             if (!player->hasFlag(objectName()) || player->getPhase() != Player::Finish) return false;
-            if (player->getMark("qieting") > 0 || !player->canDiscard(player, "h")) return false;
+            if (player->getMark("qieting-Clear") > 0 || !player->canDiscard(player, "h")) return false;
             room->askForUseCard(player, "@@tenyearzishou", "@tenyearzishou", -1, Card::MethodDiscard);
         }
         return false;
@@ -5522,7 +5530,7 @@ class TenyearQieting : public TriggerSkill
 public:
     TenyearQieting() : TriggerSkill("tenyearqieting")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << TargetSpecified;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -5530,11 +5538,20 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        if (event == TargetSpecified) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->getTypeId() != Card::TypeSkill) {
+                foreach (ServerPlayer *p, use.to) {
+                    if (p != player)
+                        player->addMark("qieting-Clear");
+                }
+            }
+			return false;
+		}
         if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        int damage = player->getMark("damage_point_round"), qieting = player->getMark("qieting");
-
+        int damage = player->getMark("damage_point_round"), qieting = player->getMark("qieting-Clear");
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
             if (damage <= 0) {
@@ -5546,19 +5563,15 @@ public:
                 if (player->getEquips().length() > disable_ids.length() && p->askForSkillInvoke(this, "move:" + player->objectName())) {
                     room->broadcastSkillInvoke(this);
                     int id = room->askForCardChosen(p, player, "e", objectName(), false, Card::MethodNone, disable_ids);
-                    if (id >= 0) {
-                        const Card *card = Sanguosha->getCard(id);
-                        room->moveCardTo(card, p, Player::PlaceEquip);
-                    }
+                    if (id >= 0)
+                        room->moveCardTo(Sanguosha->getCard(id), p, Player::PlaceEquip);
                 }
             }
-
             if (qieting <= 0 && p->isAlive() && p->hasSkill(this)) {
-                room->sendCompulsoryTriggerLog(p, this);
+                room->sendCompulsoryTriggerLog(p, objectName());
                 p->drawCards(1, objectName());
             }
         }
-
         return false;
     }
 };
@@ -6018,8 +6031,6 @@ JXTPPackage::JXTPPackage()
     tenyear_liubiao->addSkill(new TenyearZongshi);
     tenyear_liubiao->addSkill(new TenyearZongshiProtect);
     related_skills.insertMulti("tenyearzongshi", "#tenyearzongshi-protect");
-    related_skills.insertMulti("tenyearzishou", "#qieting-record");
-    tenyear_liubiao->addSkill("#qieting-record");
 
     General *tenyear_lingtong = new General(this, "tenyear_lingtong", "wu", 4);
     tenyear_lingtong->addSkill(new TenyearXuanfeng);
@@ -6073,8 +6084,6 @@ JXTPPackage::JXTPPackage()
     General *tenyear_caifuren = new General(this, "tenyear_caifuren", "qun", 3, false);
     tenyear_caifuren->addSkill(new TenyearQieting);
     tenyear_caifuren->addSkill(new TenyearXianzhou);
-    related_skills.insertMulti("tenyearqieting", "#qieting-record");
-    tenyear_caifuren->addSkill("#qieting-record");
 
     General *tenyear_guyong = new General(this, "tenyear_guyong", "wu", 3);
     tenyear_guyong->addSkill(new TenyearShenxing);

@@ -145,8 +145,7 @@ NosYijiViewAsSkill::NosYijiViewAsSkill()
 
 void NosYijiViewAsSkill::setCards(const QString &card_str)
 {
-    QStringList cards = card_str.split("+");
-    ids = ListS2I(cards);
+    ids = ListS2I(card_str.split("+"));
 }
 
 void NosYijiViewAsSkill::setMaxNum(int max_num)
@@ -198,7 +197,8 @@ public:
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const
     {
-        return (min >= 0 && targets.length() >= min && !targets.isEmpty()) || (min < 0 && targets.length() == max && !targets.isEmpty());
+        return (min >= 0 && targets.length() >= min && !targets.isEmpty())
+		|| (min < 0 && targets.length() == max && !targets.isEmpty());
     }
 
 private:

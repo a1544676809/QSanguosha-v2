@@ -144,12 +144,10 @@ void ServerPlayer::throwAllHandCardsAndEquips(const QString &reason)
 void ServerPlayer::throwAllMarks(bool visible_only)
 {
     // throw all marks
-    foreach (QString mark_name, marks.keys()) {
-        if (mark_name == "@bossExp" || (visible_only && !mark_name.startsWith("@") && !mark_name.startsWith("&")) || mark_name.endsWith("-Keep"))
+    foreach (QString m, marks.keys()) {
+        if (marks[m]==0 || m == "@bossExp" || (visible_only && !m.startsWith("@") && !m.startsWith("&")) || m.endsWith("-Keep"))
             continue;
-
-        if (marks.value(mark_name, 0) != 0)
-            room->setPlayerMark(this, mark_name, 0);
+		room->setPlayerMark(this, m, 0);
     }
 }
 
@@ -1016,9 +1014,9 @@ void ServerPlayer::setAI(AI *ai)
 
 AI *ServerPlayer::getAI() const
 {
-    if (getState() == "online")
+    if (getState()=="online"||onsole_owner->getState()=="online")
         return NULL;
-    else if (getState() == "trust" && !Config.EnableCheat)
+    else if (!Config.EnableCheat&&getState() == "trust")
         return trust_ai;
     return ai;
 }
@@ -1061,12 +1059,10 @@ ServerPlayer *ServerPlayer::getNextAlive(int n) const
 
 int ServerPlayer::getGeneralMaxHp() const
 {
-    int max_hp = 0;
+    int max_hp = getGeneral()->getMaxHp();
 
-    if (getGeneral2() == NULL)
-        max_hp = getGeneral()->getMaxHp();
-    else {
-        int first = getGeneral()->getMaxHp();
+    if (getGeneral2()){
+        int first = max_hp;
         int second = getGeneral2()->getMaxHp();
 
         int plan = Config.MaxHpScheme;
@@ -1079,7 +1075,6 @@ int ServerPlayer::getGeneralMaxHp() const
         default:
             max_hp = first + second - Config.Scheme0Subtraction; break;
         }
-
         max_hp = qMax(max_hp, 1);
     }
 
@@ -1091,12 +1086,10 @@ int ServerPlayer::getGeneralMaxHp() const
 
 int ServerPlayer::getGeneralStartHp() const
 {
-    int start_hp = 0;
+    int start_hp = getGeneral()->getStartHp();
 
-    if (getGeneral2() == NULL)
-        start_hp = getGeneral()->getStartHp();
-    else {
-        int first = getGeneral()->getStartHp();
+    if (getGeneral2()){
+        int first = start_hp;
         int second = getGeneral2()->getStartHp();
 
         int plan = Config.MaxHpScheme;
@@ -1493,8 +1486,7 @@ void ServerPlayer::copyFrom(ServerPlayer *sp)
 
 bool ServerPlayer::CompareByActionOrder(ServerPlayer *a, ServerPlayer *b)
 {
-    Room *room = a->getRoom();
-    return room->getFront(a, b) == a;
+    return a->getRoom()->getFront(a, b) == a;
 }
 
 void ServerPlayer::throwEquipArea(int i)
@@ -1896,15 +1888,11 @@ bool ServerPlayer::canWake(const QString &waked_skill_name)
     log.arg = names.first();
     log.arg2 = waked_skill_name;
     room->sendLog(log);
-    room->notifySkillInvoked(this, waked_skill_name);
-    room->broadcastSkillInvoke(waked_skill_name);
+    //room->notifySkillInvoked(this, waked_skill_name);
+    //room->broadcastSkillInvoke(waked_skill_name);
 
-    foreach (QString skill_name, names) {
-        QString mark = "&" + skill_name + "+:+" + waked_skill_name;
-        if (getMark(mark) <= 0) continue;
-        room->setPlayerMark(this, mark, 0);
-    }
-
+    foreach (QString skill_name, names)
+        room->setPlayerMark(this, "&" + skill_name + "+:+" + waked_skill_name, 0);
     return true;
 }
 

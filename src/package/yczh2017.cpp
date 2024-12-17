@@ -1031,8 +1031,8 @@ public:
     {
         if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("yanliangvs",true)){
-					room->attachSkillToPlayer(p, "yanliangvs");
+				if (p->getPhase()==Player::Play&&!p->hasSkill("wenguagive",true)){
+					room->attachSkillToPlayer(p, "wenguagive");
 				}
 			}
 		}else if(player->getPhase()!=Player::Play)

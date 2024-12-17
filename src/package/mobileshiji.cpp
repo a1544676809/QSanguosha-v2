@@ -975,24 +975,25 @@ public:
         waked_skills = "mobilezhimiewu";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Finish || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getMark("&mobilezhiwuku") < 3) return false;
-        LogMessage log;
-        log.type = "#MobileZhiSanchenWake";
-        log.from = player;
-        log.arg = QString::number(player->getMark("&mobilezhiwuku"));
-        log.arg2 = objectName();
-        room->sendLog(log);
-        return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Finish
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->notifySkillInvoked(player, objectName());
+        if (player->getMark("&mobilezhiwuku")>2){
+			LogMessage log;
+			log.type = "#MobileZhiSanchenWake";
+			log.from = player;
+			log.arg = QString::number(player->getMark("&mobilezhiwuku"));
+			log.arg2 = objectName();
+			room->sendLog(log);
+		}else if(!player->canWake(objectName()))
+			return false;
         player->peiyin(this);
+        room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox(player, objectName());
         room->setPlayerMark(player, "mobilezhisanchen", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {

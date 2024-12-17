@@ -285,9 +285,10 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        return player->getPhase() == Player::NotActive;
+        return player && player->isAlive()
+		&&player->getPhase() == Player::NotActive;
     }
 
     bool huanglongJudge(ServerPlayer *player, int type) const
@@ -741,23 +742,22 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::RoundStart || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
+        return player && player->isAlive()&&player->getPhase() == Player::RoundStart
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
         QStringList kingdoms;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             QString kingdom = p->getKingdom();
             if (kingdoms.contains(kingdom)) continue;
             kingdoms << kingdom;
         }
-        if (kingdoms.length() > 2) return false;
+        if (kingdoms.length() > 2&&!player->canWake(objectName())) return false;
         room->sendCompulsoryTriggerLog(player, this);
-        return true;
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
         room->doSuperLightbox(player, "yhshijin");
         room->setPlayerMark(player, "yhshijin", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName()))

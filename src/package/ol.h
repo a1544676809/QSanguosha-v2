@@ -1054,9 +1054,44 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class JiguCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE JiguCard();
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
 
+class JiewanCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE JiewanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
+class XianyingCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE XianyingCard();
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class OLLiyongCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLLiyongCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

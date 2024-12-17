@@ -900,20 +900,21 @@ public:
         waked_skills = "yuyun";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("mengqing") > 0) return false;
-        if (player->canWake("mengqing")) return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
         int wounded = 0;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->isWounded())
                 wounded++;
         }
-        return wounded > player->getHp();
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
+		if(wounded <= player->getHp()&&!player->canWake("mengqing"))
+			return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "mengqing");
         room->setPlayerMark(player, "mengqing", 1);
@@ -1946,17 +1947,15 @@ public:
         QStringList areas;
         foreach (QString mark, player->getMarkNames()) {
             if (!mark.startsWith("&") || !mark.endsWith("+#tuoyu") || player->getMark(mark) <= 0) continue;
-            QString new_mark = mark.mid(1);  //把&去掉，不然会not contains
-            QStringList marks = new_mark.split("+");
-            if (marks.contains("sdatyfengtian"))
+            if (mark.contains("sdatyfengtian"))
                 areas << "sdatyfengtian";
-            if (marks.contains("sdatyqingqu"))
+            if (mark.contains("sdatyqingqu"))
                 areas << "sdatyqingqu";
-            if (marks.contains("sdatyjunshan"))
+            if (mark.contains("sdatyjunshan"))
                 areas << "sdatyjunshan";
-            return areas;
+            break;
         }
-        return QStringList();
+        return areas;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2233,19 +2232,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
-    }
-
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
-    {
-        return player->getPhase() == Player::NotActive;
+        return target&&target->isAlive()
+		&&target->getPhase() == Player::NotActive;
     }
 
     bool onPhaseChange(ServerPlayer *, Room *room) const
     {
-        QList<ServerPlayer *> players = room->getAllPlayers();
-        foreach (ServerPlayer *p, players) {
-            if (p->isDead() || p->getMark(objectName()) > 0) continue;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            if (p->isDead() || p->getMark(objectName()) > 0||!p->hasSkill(objectName())) continue;
             if (p->canWake(objectName()) || Tuoyu::getTuoyuAreas(p).length() >= 3) {
                 room->sendCompulsoryTriggerLog(p, this);
                 room->doSuperLightbox(p, objectName());
@@ -2516,23 +2510,17 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *, QVariant &data, Room *) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to != Player::NotActive)
-            return false;
-        return true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
-    {
-        foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+        if (change.to != Player::NotActive) return false;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || p->getMark(objectName()) > 0 || !p->hasSkill(this)) continue;
             if (p->canWake("choujue") || qAbs(p->getHandcardNum() - p->getHp()) >= 3) {
-                room->sendCompulsoryTriggerLog(p, objectName(), true, true);
+                room->sendCompulsoryTriggerLog(p, this);
                 room->doSuperLightbox(p, "choujue");
                 room->setPlayerMark(p, "choujue", 1);
                 if (room->changeMaxHpForAwakenSkill(p, -1, objectName())) {
@@ -2547,7 +2535,7 @@ public:
                     }
                     QString translate;
                     if (p->getMark("beishui") > 0)
-                         translate = Sanguosha->translate(":lvli4");
+						translate = Sanguosha->translate(":lvli4");
                     else
                         translate = Sanguosha->translate(":lvli2");
                     Sanguosha->addTranslationEntry(":lvli", translate.toStdString().c_str());
@@ -2568,17 +2556,16 @@ public:
         waked_skills = "qingjiao";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start) return false;
-        if (player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getHandcardNum() >= 2 && player->getHp() >= 2) return false;
-        return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
+        if (player->getHandcardNum()>=2&&player->getHp()>=2&&!player->canWake(objectName()))
+			return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "beishui");
         room->setPlayerMark(player, "beishui", 1);
@@ -2593,7 +2580,7 @@ public:
             }
             QString translate;
             if (player->getMark("choujue") > 0)
-                 translate = Sanguosha->translate(":lvli4");
+				translate = Sanguosha->translate(":lvli4");
             else
                 translate = Sanguosha->translate(":lvli3");
             Sanguosha->addTranslationEntry(":lvli", translate.toStdString().c_str());
@@ -4514,15 +4501,16 @@ public:
         waked_skills = "tenyearjingong";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        return player->getMark("tenyearlianji_choice_1") >0 && player->getMark("tenyearlianji_choice_2") > 0;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
+		if(player->getMark("tenyearlianji_choice_1") >0 && player->getMark("tenyearlianji_choice_2") > 0){}
+		else if(!player->canWake(objectName())) return false;
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         room->doSuperLightbox(player, "tenyearmoucheng");
         room->setPlayerMark(player, "tenyearmoucheng", 1);
@@ -6544,25 +6532,26 @@ public:
         waked_skills = "xili";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        int mark = player->getMark("&zhanyuan_num") + player->getMark("zhanyuan_num");
-        if (mark <= 7) return false;
-        LogMessage log;
-        log.type = "#ZhanyuanWake";
-        log.from = player;
-        log.arg = objectName();
-        log.arg2 = QString::number(mark);
-        room->sendLog(log);
-        return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        room->notifySkillInvoked(player, objectName());
+        int mark = player->getMark("&zhanyuan_num") + player->getMark("zhanyuan_num");
+        if (mark > 7){
+			LogMessage log;
+			log.type = "#ZhanyuanWake";
+			log.from = player;
+			log.arg = objectName();
+			log.arg2 = QString::number(mark);
+			room->sendLog(log);
+		}else if(!player->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
@@ -6571,7 +6560,6 @@ public:
                 if (p->isMale())
                     males << p;
             }
-            if (males.isEmpty()) return false;
             ServerPlayer *male = room->askForPlayerChosen(player, males, objectName(), "@zhanyuan-invoke", true);
             if (!male) return false;
             room->doAnimate(1, player->objectName(), male->objectName());
@@ -13642,6 +13630,7 @@ public:
         if (ids.isEmpty()) return false;
 
 		if(room->askForCard(player, ids.join(","), "@difa", data, objectName())){
+			player->peiyin(this);
 			room->addPlayerMark(player, "difa-Clear");
 			QList<int> tricks;
 			foreach (int id, room->getDrawPile() + room->getDiscardPile()) {

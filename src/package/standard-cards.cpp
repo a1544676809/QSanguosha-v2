@@ -42,8 +42,9 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool)
 
 bool Slash::isAvailable(const Player *player) const
 {
+	int used = player->getSlashCount();
     foreach (const Player *p, player->getAliveSiblings()) {
-		if(player->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, player, this, p)) continue;
+		if(used>Sanguosha->correctCardTarget(TargetModSkill::Residue, player, this, p)) continue;
 		if(targetFilter(QList<const Player *>(), p, player))
 			return BasicCard::isAvailable(player);
 	}
@@ -65,7 +66,6 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             room->setPlayerFlag(target, "-SlashAssignee");
     }
     if (use.m_isOwnerUse) {
-        RoomThread *thread = room->getThread();
         QVariant data = QVariant::fromValue(use);
 
         QString skill_name = getSkillName();
@@ -73,7 +73,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             room->setCardFlag(this, skill_name + "_used_slash");
 
         QStringList flags = getFlags();
-        thread->trigger(PreChangeSlash, room, use.from, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
+        room->getThread()->trigger(PreChangeSlash, room, use.from, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
         use = data.value<CardUseStruct>();
 		if(this!=use.card){
 			foreach (QString flag, flags)
@@ -81,20 +81,20 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			flags = use.card->getFlags();
 		}
 
-        thread->trigger(ChangeSlash, room, use.from, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
+        room->getThread()->trigger(ChangeSlash, room, use.from, data);  //请勿在此时机将【杀】变为其他不属于【杀】的牌
         use = data.value<CardUseStruct>();
 		foreach (QString flag, flags)
 			room->setCardFlag(use.card, flag);
     }
     if (!use.from->hasFlag("slashDisableExtraTarget")&&this!=use.card) {
 		int extra = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
-        if (extra>0) {
+        if (extra>0) {/*
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
-                targets_const << p;
+                targets_const << p;*/
 			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                if (!use.to.contains(p) && use.from->canSlash(p, use.card))
+                if (!use.to.contains(p) && use.from->canSlash(p, use.card, !use.from->hasFlag("slashNoDistanceLimit")))
                     targets << p;
             targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, extra, "@slash_extra_targets", false, false);
             if (targets.length()>0){

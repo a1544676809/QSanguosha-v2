@@ -215,18 +215,9 @@ public:
                         prompt = "@jieyuan-increase2:" + damage.to->objectName();
                         flag = "he";
                     }
-                    if (!player->canDiscard(player, flag)) return false;
-                    if (room->askForCard(player, pattern, prompt, data, objectName())) {
-                        room->broadcastSkillInvoke(objectName(), 1);
-
-                        LogMessage log;
-                        log.type = "#JieyuanIncrease";
-                        log.from = player;
-                        log.arg = QString::number(damage.damage);
-                        log.arg2 = QString::number(++damage.damage);
-                        room->sendLog(log);
-
-                        data = QVariant::fromValue(damage);
+                    if (player->canDiscard(player, flag)&&room->askForCard(player, pattern, prompt, data, objectName())) {
+                        player->peiyin(this, 1);
+                        player->damageRevises(data,1);
                     }
                 }
             }
@@ -241,25 +232,13 @@ public:
                         prompt = "@jieyuan-decrease2:" + damage.from->objectName();
                         flag = "he";
                     }
-                    if (!player->canDiscard(player, flag)) return false;
-                    if (room->askForCard(player, pattern, prompt, data, objectName())) {
-                        room->broadcastSkillInvoke(objectName(), 2);
-
-                        LogMessage log;
-                        log.type = "#JieyuanDecrease";
-                        log.from = player;
-                        log.arg = QString::number(damage.damage);
-                        log.arg2 = QString::number(--damage.damage);
-                        room->sendLog(log);
-
-                        data = QVariant::fromValue(damage);
-                        if (damage.damage < 1)
-                            return true;
+                    if (player->canDiscard(player, flag)&&room->askForCard(player, pattern, prompt, data, objectName())) {
+                        player->peiyin(this, 2);
+                        return player->damageRevises(data,-1);
                     }
                 }
             }
         }
-
         return false;
     }
 };

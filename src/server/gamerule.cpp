@@ -303,7 +303,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
         if (room->getTag("Global_ExtraTurn"+player->objectName()).toBool())
             room->removePlayerMark(player, "@extra_turn");
-		else if (player->getNextAlive() == room->getAlivePlayers().first()) {
+		else if (player == room->getAlivePlayers().last()) {
 			QVariant rsdata = room->getTag("TurnLengthCount");
 			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
 				foreach(ServerPlayer *p, room->getAllPlayers())
@@ -434,9 +434,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 			int n = card_use.from->getMark("drank");
 			if (n > 0) {
+				card_use.card->setTag("drank", n);
 				room->setCardFlag(card_use.card, "drank");
 				room->setPlayerMark(card_use.from, "drank", 0);
-				card_use.card->setTag("drank", n);
 			}
         }
         break;

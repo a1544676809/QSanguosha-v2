@@ -460,24 +460,14 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("mobileshuangxiong-Clear") != 0;
+        return player->getMark("ViewAsSkill_mobileshuangxiongEffect") > 0;
     }
 
     bool viewFilter(const Card *card) const
     {
         if (card->isEquipped())
             return false;
-        int red = Self->getMark("mobileshuangxiong_red-Clear");
-        int black = Self->getMark("mobileshuangxiong_black-Clear");
-        int nosuit = Self->getMark("mobileshuangxiong_nosuit-Clear");
-        if (red > 0 && black > 0 && nosuit > 0) return false;
-        if (red > 0 && black > 0) return card->getSuit() == Card::NoSuit;
-        if (red > 0 && nosuit > 0) return card->isBlack();
-        if (black > 0 && nosuit > 0) return card->isRed();
-        if (red > 0) return !card->isRed();
-        if (black > 0) return !card->isBlack();
-        if (nosuit > 0) return card->getSuit() != Card::NoSuit;
-        return true;
+        return Self->getMark("mobileshuangxiong_"+card->getColorString()+"-Clear")<1;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -497,14 +487,18 @@ public:
         events << EventPhaseStart << Damaged << EventPhaseChanging;
         view_as_skill = new MobileShuangxiongVS;
     }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::Draw) return false;
+            if (player->getPhase() != Player::Draw||!player->hasSkill(this)) return false;
             if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
-            room->addPlayerMark(player, "mobileshuangxiong-Clear");
+            room->addPlayerMark(player, "ViewAsSkill_mobileshuangxiongEffect");
             QList<int> ids = room->getNCards(2, false);
             room->returnToTopDrawPile(ids);
             LogMessage log;
@@ -517,32 +511,26 @@ public:
             room->clearAG();
             room->obtainCard(player, id, true);
             const Card *card = Sanguosha->getCard(id);
-            if (card->isRed()) {
-                room->addPlayerMark(player, "mobileshuangxiong_red-Clear");
-            } else if (card->isBlack()) {
-                room->addPlayerMark(player, "mobileshuangxiong_black-Clear");
-            } else
-                room->addPlayerMark(player, "mobileshuangxiong_nosuit-Clear");
+            room->addPlayerMark(player, "mobileshuangxiong_"+card->getColorString()+"-Clear");
             return true;
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
-            room->setPlayerProperty(player, "mobileshuangxiong", QString());
+            room->setPlayerMark(player, "ViewAsSkill_mobileshuangxiongEffect",0);
         } else if (event == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.from || !damage.card->isKindOf("Duel") || !damage.card->getSkillNames().contains("mobileshuangxiong")) return false;
-            QVariantList slash_list = damage.from->tag["DuelSlash" + damage.card->toString()].toList();
-            QList<int> get;
-            foreach (int id, ListV2I(slash_list)) {
+            if (!damage.card || !damage.from || player->getMark("ViewAsSkill_mobileshuangxiongEffect")<1
+			|| !damage.card->isKindOf("Duel") || !damage.card->getSkillNames().contains("mobileshuangxiong")) return false;
+            DummyCard *dummy = new DummyCard();
+            foreach (int id, ListV2I(damage.from->tag["DuelSlash" + damage.card->toString()].toList())) {
                 if (room->getCardPlace(id) == Player::DiscardPile)
-                    get << id;
+                    dummy->addSubcard(id);
             }
-            if (get.isEmpty()) return false;
+			dummy->deleteLater();
+            if (dummy->subcardsLength()<1) return false;
             if (!player->askForSkillInvoke(this, QString("mobileshuangxiong_invoke:%1").arg(damage.from->objectName()))) return false;
             room->broadcastSkillInvoke(objectName());
-            DummyCard *dummy = new DummyCard(get);
             room->obtainCard(player, dummy);
-            delete dummy;
         }
         return false;
     }
@@ -1067,26 +1055,24 @@ public:
         waked_skills = "tenyearguanxing";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark("mobilezhiji") > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->isKongcheng()) {
-            LogMessage log;
-            log.type = "#ZhijiWake";
-            log.from = player;
-            log.arg = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
-        room->notifySkillInvoked(jiangwei, objectName());
-
+        if (jiangwei->isKongcheng()) {
+            LogMessage log;
+            log.type = "#ZhijiWake";
+            log.from = jiangwei;
+            log.arg = objectName();
+            room->sendLog(log);
+        }else if(!jiangwei->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(jiangwei, objectName());
 
         room->doSuperLightbox(jiangwei, "mobilezhiji");
 
@@ -1111,27 +1097,25 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getHp() <= 2) {
-            LogMessage log;
-            log.type = "#HunziWake";
-            log.from = player;
-            log.arg = QString::number(player->getHp());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *sunce, Room *room) const
     {
-        room->notifySkillInvoked(sunce, objectName());
-
+        if (sunce->getHp() <= 2) {
+            LogMessage log;
+            log.type = "#HunziWake";
+            log.from = sunce;
+            log.arg = QString::number(sunce->getHp());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!sunce->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(sunce, objectName());
 
         room->doSuperLightbox(sunce, "mobilehunzi");
 
@@ -2042,24 +2026,25 @@ public:
         frequency = Wake;
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        int mark = player->getMark("&mobilechengzhang") + player->getMark("mobilechengzhang_num");
-        if (mark < 7) return false;
-        room->setPlayerMark(player, "&mobilechengzhang", 0);
-        LogMessage log;
-        log.type = "#MobilechengzhangWake";
-        log.from = player;
-        log.arg = QString::number(mark);
-        log.arg2 = objectName();
-        room->sendLog(log);
-        return true;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
+        int mark = player->getMark("&mobilechengzhang") + player->getMark("mobilechengzhang_num");
+        if (mark >= 7){
+			LogMessage log;
+			log.type = "#MobilechengzhangWake";
+			log.from = player;
+			log.arg = QString::number(mark);
+			log.arg2 = objectName();
+			room->sendLog(log);
+		}else if(!player->canWake(objectName()))
+			return false;
+        room->setPlayerMark(player, "&mobilechengzhang", 0);
         room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
         room->doSuperLightbox(player, "mobilechengzhang");

@@ -1350,7 +1350,6 @@ public:
 				peach->deleteLater();
                 return true;
             }
-            return false;
         }
         return false;
     }

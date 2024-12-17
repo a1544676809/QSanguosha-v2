@@ -1129,23 +1129,24 @@ public:
         waked_skills = "zhangu";
     }
 
-    bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *) const
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player&&player->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event==EventPhaseSkipped){
             if (player->getPhase() != Player::Play) return false;
             player->addMark("zongfanSkipPlay-Clear");
 			return false;
 		}
-		if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        if (player->getMark("zongfan") > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getMark("zongfanSkipPlay-Clear") > 0) return false;
-        if (player->getMark("mouni-Clear") <= 0) return false;
-        return true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
+		if (data.value<PhaseChangeStruct>().to != Player::NotActive
+			||player->getMark("zongfan")>0||!player->hasSkill(this))
+			return false;
+		if(player->getMark("mouni-Clear")<1&&player->getMark("zongfanSkipPlay-Clear")>0
+			&&!player->canWake(objectName()))
+			return false;
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         room->doSuperLightbox(player, "zongfan");
         room->setPlayerMark(player, "zongfan", 1);
@@ -2461,8 +2462,7 @@ public:
         }
 
         if (triggerskill->getFrequency(source) == Skill::Wake) {
-            bool ok = triggerskill->canWake(event, source, data, room);
-            if (!ok) {
+            if (!triggerskill->triggerable(source)) {
                 room->setPlayerProperty(source, "pingjian_triggerskill", QString());
                 return;
             }
@@ -7735,27 +7735,23 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *, QVariant &data, Room *) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        return true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
-    {
         foreach (ServerPlayer *player, room->getAllPlayers()) {
             if (player->isDead() || !player->hasSkill(this) || player->getMark(objectName()) > 0) continue;
-            if (!player->canWake(objectName()) && player->getMark("&yizan") < 3) continue;
-
-            LogMessage log;
-            log.type = "#LongyuanWake";
-            log.from = player;
-            log.arg = QString::number(player->getMark("&yizan"));
-            log.arg2 = objectName();
-            room->sendLog(log);
+            if(player->getMark("&yizan")>2){
+				LogMessage log;
+				log.type = "#LongyuanWake";
+				log.from = player;
+				log.arg = QString::number(player->getMark("&yizan"));
+				log.arg2 = objectName();
+				room->sendLog(log);
+			}else if(!player->canWake(objectName()))
+				continue;
             player->peiyin(this);
             room->notifySkillInvoked(player, objectName());
 
@@ -8170,17 +8166,13 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *, QVariant &data, Room *) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
-        return data.value<PhaseChangeStruct>().to == Player::NotActive;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
-    {
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if(data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+		foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (p->isDead() || !p->hasSkill(this) || p->getMark(objectName()) > 0) continue;
             if (p->canWake(objectName()) || p->getHandcardNum() == 1 || p->getHp() == 1) {
                 room->sendCompulsoryTriggerLog(p, this);

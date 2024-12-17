@@ -1031,31 +1031,30 @@ public:
         waked_skills = "xintan";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getPile("burn").length() >= 3) {
-            LogMessage log;
-            log.from = player;
-            log.type = "#ZhiriWake";
-            log.arg = QString::number(player->getPile("burn").length());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *hanba, Room *room) const
     {
+        if (hanba->getPile("burn").length() >= 3) {
+            LogMessage log;
+            log.from = hanba;
+            log.type = "#ZhiriWake";
+            log.arg = QString::number(hanba->getPile("burn").length());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!hanba->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(hanba,objectName());
         room->doSuperLightbox(hanba, "zhiri");
 
         room->setPlayerMark(hanba, objectName(), 1);
         if (room->changeMaxHpForAwakenSkill(hanba, -1, objectName()) && hanba->getMark("zhiri") > 0)
             room->acquireSkill(hanba, "xintan");
-
         return false;
     }
 

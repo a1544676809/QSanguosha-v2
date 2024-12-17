@@ -915,10 +915,14 @@ public:
         waked_skills = "shien";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getMark("jiehuo") > 0) return false;
-        if (player->canWake(objectName())) return true;
+        return player && player->isAlive()
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &) const
+    {
         if (player->getMark("@shouye") >= 7) {
             LogMessage log;
             log.type = "#JiehuoWake";
@@ -926,13 +930,8 @@ public:
             log.arg = objectName();
             log.arg2 = "shouye";
             room->sendLog(log);
-            return true;
-        }
-        return false;
-    }
-
-    bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &) const
-    {
+        }else if(!player->canWake(objectName()))
+			return false;
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
         //room->doLightbox("$JiehuoAnimate", 3000);

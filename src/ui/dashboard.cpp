@@ -113,11 +113,11 @@ void Dashboard::_createMiddle()
     QBrush trusting_brush(G_DASHBOARD_LAYOUT.m_trustEffectColor);
     trusting_item->setBrush(trusting_brush);
     trusting_item->setOpacity(0.36);
-    trusting_item->setZValue(10);
+    trusting_item->setZValue(19);
 
     trusting_text->setFont(Config.BigFont);
     trusting_text->setBrush(Qt::white);
-    trusting_text->setZValue(11);
+    trusting_text->setZValue(20);
 
     trusting_item->hide();
     trusting_text->hide();
@@ -143,9 +143,8 @@ int Dashboard::width()
 
 void Dashboard::repaintAll()
 {
-    button_widget->setPixmap(G_ROOM_SKIN.getPixmap
-                             (QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-                             .scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+    button_widget->setPixmap(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
+							.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
     RoomSceneInstance->redrawDashboardButtons();
 
     _paintLeftFrame();

@@ -556,8 +556,13 @@ void PlayerCardContainer::_updateEquips()
 		if(m_player){
 			if(m_player->hasEquipArea(i)){
 				if(_m_equipCards[i]){
-					_m_equipLabel[i]->setPixmap(_getEquipPixmap(_m_equipCards[i]->getCard()));
+					const Card *card = _m_equipCards[i]->getCard();
+					_m_equipLabel[i]->setPixmap(_getEquipPixmap(card));
 					_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+					QString description = card->getDescription();
+					if (Sanguosha->getEngineCard(card->getEffectiveId())->objectName().contains("_zhizhe_"))
+						description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card"));
+					_m_equipRegions[i]->setToolTip(description);
 				}else
 					_m_equipRegions[i]->setOpacity(0);
 			}else{
@@ -843,6 +848,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         const Skill *skill = Sanguosha->getSkill(card->objectName());
         if (skill) emit add_equip_skill(skill, true);
     }
+    _updateEquips();
 }
 
 QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
@@ -916,6 +922,7 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 			}
 		}
 	}
+    _updateEquips();
     return result;
 }
 
@@ -1104,7 +1111,7 @@ void PlayerCardContainer::hideAvatars()
 
 void PlayerCardContainer::_layUnder(QGraphicsItem *item)
 {
-    _lastZ--;
+    //_lastZ--;
     //Q_ASSERT((unsigned long)item != 0xcdcdcdcd);
     if (item) item->setZValue(_lastZ--);
     else _allZAdjusted = false;
@@ -1369,6 +1376,7 @@ void PlayerCardContainer::revivePlayer()
 {
     _m_votesGot = 0;
     _m_groupMain->setGraphicsEffect(NULL);
+	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
     refresh();

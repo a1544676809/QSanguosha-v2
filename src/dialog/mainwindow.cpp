@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 小雪 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 冬至 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
@@ -466,18 +466,14 @@ void MainWindow::on_actionAbout_triggered()
         "My QQ: 365840793 <br/>"
         "My Weibo: http://weibo.com/moligaloo <br/>").arg(email));
 
-    QString config;
+    QString config = "debug";
 
 #ifdef QT_NO_DEBUG
     config = "release";
-#else
-    config = "debug";
 #endif
 
     content.append(tr("Current version: %1 %2 (%3)<br/>")
-        .arg(Sanguosha->getVersion())
-        .arg(config)
-        .arg(Sanguosha->getVersionName()));
+        .arg(Sanguosha->getVersion()).arg(config).arg(Sanguosha->getVersionName()));
 
     const char *date = __DATE__;
     const char *time = __TIME__;

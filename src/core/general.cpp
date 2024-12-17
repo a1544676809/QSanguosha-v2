@@ -145,8 +145,11 @@ QList<const Skill *> General::getSkillList() const
         const Skill *skill = Sanguosha->getSkill(skill_name);
 		if(skill&&!skills.contains(skill)){
 			skills << skill;
-			if(skill->isVisible())
-				skills << Sanguosha->getRelatedSkills(skill_name);
+			if(skill->isVisible()){
+				foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name)) {
+					if (!skills.contains(rs)) skills << rs;
+				}
+			}
 		}
     }
     return skills;

@@ -809,8 +809,7 @@ void Card::clearSubcards()
 
 bool Card::isAvailable(const Player *player) const
 {
-	if(can_recast) return !player->isCardLimited(this,MethodRecast);
-	return !player->isCardLimited(this,handling_method);
+	return (can_recast&&!player->isCardLimited(this,MethodRecast))||!player->isCardLimited(this,handling_method);
 }
 
 const Card *Card::validate(CardUseStruct &) const

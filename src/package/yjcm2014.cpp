@@ -1038,10 +1038,9 @@ public:
 						room->broadcastSkillInvoke(objectName(), 2);
 						caifuren->drawCards(1, objectName());
 					} else {
-						room->broadcastSkillInvoke(objectName(), 1);
 						int index = choice.toInt();
-						const Card *card = player->getEquip(index);
-						room->moveCardTo(card, caifuren, Player::PlaceEquip);
+						room->broadcastSkillInvoke(objectName(), 1);
+						room->moveCardTo(player->getEquip(index), caifuren, Player::PlaceEquip);
 					}
 				}
 			}
@@ -1049,9 +1048,8 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getTypeId() != Card::TypeSkill) {
                 foreach (ServerPlayer *p, use.to) {
-                    if (p != player) {
+                    if (p != player)
                         player->addMark("qieting-Clear");
-                    }
                 }
             }
 		}
@@ -1174,8 +1172,6 @@ Jianying::Jianying() : TriggerSkill("jianying")
 
 bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 {
-    QString lastsuit = jianying + "Suit", lastnumber = jianying + "Number";
-
     if (triggerEvent == CardUsed || triggerEvent == CardResponded) {
         const Card *card = NULL;
         if (triggerEvent == CardUsed)
@@ -1185,15 +1181,17 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (resp.m_isUse) card = resp.m_card;
         }
         if (!card || card->getTypeId() == Card::TypeSkill) return false;
-        if (!card->hasSuit() && card->getNumber() <= 0) return false;
 
-        if (card->hasSuit() && player->getPhase() != Player::NotActive)
-            room->setPlayerProperty(player, "MobileJianyingLastSuitString", card->getSuitString());
+        if (card->hasSuit()){
+			if(player->getPhase() != Player::NotActive)
+				room->setPlayerProperty(player, "MobileJianyingLastSuitString", card->getSuitString());
+		}else if(card->getNumber() <= 0)
+			return false;
 
         if (jianying == "TenyearJianying" || player->getPhase() == Player::Play) {
-            int suit = player->getMark(lastsuit), number = player->getMark(lastnumber);
-            player->setMark(lastsuit, int(card->getSuit()) + 1);
-            player->setMark(lastnumber, card->getNumber());
+            int suit = player->getMark(jianying + "Suit"), number = player->getMark(jianying + "Number");
+            player->setMark(jianying + "Suit", int(card->getSuit()) + 1);
+            player->setMark(jianying + "Number", card->getNumber());
 
             if (player->isAlive() && player->hasSkill(objectName(), true)) {
                 foreach (QString mark, player->getMarkNames()) {
@@ -1203,22 +1201,20 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 QString jianyingmark = QString("&%1+%2+%3+#record").arg(objectName()).arg(card->getSuitString() + "_char")
                         .arg(card->getNumberString());
                 room->setPlayerMark(player, jianyingmark, 1);
-            }
-
-            if (player->isAlive() && player->hasSkill(objectName())
-                && ((suit > 0 && int(card->getSuit()) + 1 == suit)
-                || (number > 0 && card->getNumber() == number))
-                && room->askForSkillInvoke(player, objectName(), data)) {
-                room->broadcastSkillInvoke(objectName());
-                room->drawCards(player, 1, objectName());
+				
+				if ((int(card->getSuit()) + 1 == suit || (number > 0 && card->getNumber() == number))
+					&& player->hasSkill(objectName()) && player->askForSkillInvoke(this, data)) {
+					room->broadcastSkillInvoke(objectName());
+					room->drawCards(player, 1, objectName());
+				}
             }
         }
     } else if (triggerEvent == EventPhaseChanging) {
         if (jianying == "TenyearJianying") return false;
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
         if (change.from == Player::Play) {
-            player->setMark(lastsuit, 0);
-            player->setMark(lastnumber, 0);
+            player->setMark(jianying + "Suit", 0);
+            player->setMark(jianying + "Number", 0);
             room->setPlayerProperty(player, "MobileJianyingLastSuitString", QString());
 
             foreach (QString mark, player->getMarkNames()) {

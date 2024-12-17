@@ -383,7 +383,7 @@ public:
     void loseMark(const char *mark, int n = 1);
     void loseAllMarks(const char *mark_name);
 	
-	void gainHujia(int n = 1, int max_num = 0);
+	void gainHujia(int n = 1, int max_num = 5);
     void loseHujia(int n = 1);
     void loseAllHujias();
 

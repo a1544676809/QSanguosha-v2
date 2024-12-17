@@ -454,21 +454,18 @@ public:
         waked_skills = "#mtfuyi,#mtfuyi-turn";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &data, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-
-        DeathStruct death = data.value<DeathStruct>();
-
-        if (death.who == player) return false;
-        if (death.damage && death.damage->from && death.damage->from == player) return false;
-        room->sendCompulsoryTriggerLog(player, this);
-        return true;
+        return player->getMark(objectName())<1&&player->isAlive();
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
+        DeathStruct death = data.value<DeathStruct>();
+        if (death.damage && death.damage->from && death.damage->from == player
+			&&!player->canWake(objectName()))
+			return false;
+        room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "mtfuyi");
         room->setPlayerMark(player, "mtfuyi", 1);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {

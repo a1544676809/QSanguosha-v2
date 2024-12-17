@@ -2774,25 +2774,24 @@ public:
         waked_skills = "dev_jiaohua";
     }
 
-    bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getMark(objectName()) > 0) return false;
+        return player && player->isAlive()
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
         if (triggerEvent == TargetConfirming) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || !use.to.contains(player))
+            if (!use.card->isKindOf("Slash"))
                 return false;
         } else if (triggerEvent == EventPhaseStart) {
             if (player->getPhase() != Player::Start)
                 return false;
         }
-        if (player->canWake(objectName())) return true;
-        if (player->isWounded() && !player->getEquips().isEmpty())
-            return true;
-        return false;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
+        if ((player->isWounded() && player->hasEquip())||player->canWake(objectName())){}
+		else return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->setPlayerMark(player, objectName(), 1);
         room->doSuperLightbox("dev_jiaoshen", "dev_aojiao");

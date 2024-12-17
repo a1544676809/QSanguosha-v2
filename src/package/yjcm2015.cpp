@@ -716,6 +716,11 @@ bool ZhenshanCard::targetFilter(const QList<const Player *> &targets, const Play
 
 bool ZhenshanCard::targetFixed() const
 {
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->deleteLater();
+        return card->targetFixed();
+	}
     return false;
 }
 
@@ -733,8 +738,6 @@ const Card *ZhenshanCard::validate(CardUseStruct &card_use) const
 {
     ServerPlayer *quancong = card_use.from;
     Room *room = quancong->getRoom();
-
-    room->setPlayerFlag(quancong, "ZhenshanUsed");
 
     QString user_str = user_string;
     if ((user_string.contains("slash") || user_string.contains("Slash")) && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
@@ -755,8 +758,6 @@ const Card *ZhenshanCard::validate(CardUseStruct &card_use) const
 const Card *ZhenshanCard::validateInResponse(ServerPlayer *quancong) const
 {
     Room *room = quancong->getRoom();
-
-    room->setPlayerFlag(quancong, "ZhenshanUsed");
 
     QString user_str = user_string.split("+").first();
     if (user_string == "peach+analeptic") {
@@ -798,8 +799,8 @@ void ZhenshanCard::askForExchangeHand(ServerPlayer *quancong)
         CardsMoveStruct move(target->handCards(), quancong, Player::PlaceHand, reason);
         moves << move;
     }
-    if (!moves.isEmpty())
-        room->moveCardsAtomic(moves, false);
+    room->moveCardsAtomic(moves, false);
+	room->addPlayerMark(quancong,"ZhenshanUsed-Clear");
 }
 
 class ZhenshanVS : public ZeroCardViewAsSkill
@@ -814,8 +815,7 @@ public:
         QString pattern;
         if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             const Card *c = Self->tag["zhenshan"].value<const Card *>();
-            if (c == NULL)
-                return NULL;
+            if (c == NULL) return NULL;
             pattern = c->objectName();
         } else {
             pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
@@ -854,8 +854,7 @@ public:
 
     static bool canExchange(const Player *player)
     {
-        if (player->getMark("ZhenshanUsed-Clear")>0)
-            return false;
+        if (player->getMark("ZhenshanUsed-Clear")>0) return false;
         bool current = player->getPhase() != Player::NotActive, less_hand = false;
         foreach(const Player *p, player->getAliveSiblings()) {
             if (p->getPhase() != Player::NotActive)
@@ -893,7 +892,7 @@ public:
 					card->setSkillName(objectName());
 					card->deleteLater();
 					if(card->isKindOf("BasicCard")){
-						if(card->targetFixed()||ask.last()=="response"){
+						if(card->targetFixed()||ask.contains("response")){
 							if(player->askForSkillInvoke(objectName(), data)){
 								ZhenshanCard::askForExchangeHand(player);
 								room->addPlayerMark(player,"ZhenshanUsed-Clear");

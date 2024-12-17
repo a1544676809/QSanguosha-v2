@@ -1476,14 +1476,11 @@ void Client::setMark(const QVariant &mark_var)
 
     // for all the skills has a ViewAsSkill Effect { RoomScene::detachSkill(const QString &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-    if (mark.startsWith("ViewAsSkill_") && mark.endsWith("Effect") && player == Self && value == 0) {
+    if (player == Self && value < 1 && mark.startsWith("ViewAsSkill_") && mark.endsWith("Effect")) {
         QString skill_name = mark.mid(12);
         skill_name.chop(6);
 
-        QString lost_mark = "ViewAsSkill_" + skill_name + "Lost";
-
-        if (!Self->hasSkill(skill_name, true) && Self->getMark(lost_mark) > 0) {
-            Self->setMark(lost_mark, 0);
+        if (!Self->hasSkill(skill_name, true)) {
             emit skill_detached(skill_name);
         }
     }
@@ -1830,7 +1827,7 @@ void Client::askForPlayerChosen(const QVariant &players)
     if (choices.size() == 0) return;
     skill_name = args[1].toString();
     players_to_choose.clear();
-    for (int i = 0; i < choices.size(); i++)
+    for (int i = 0; i < choices.length(); i++)
         players_to_choose.push_back(choices[i].toString());
     m_isDiscardActionRefusable = (args[4].toInt() <= 0);
 
@@ -1850,8 +1847,7 @@ void Client::askForPlayerChosen(const QVariant &players)
         if (!description.isEmpty() && description != skill_name)
             text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(description));
     } else {
-        QStringList texts = prompt.split(":");
-        text = setPromptList(texts);
+        text = setPromptList(prompt.split(":"));
         if (prompt.startsWith("@") && !description.isEmpty() && description != skill_name)
             text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(description));
     }

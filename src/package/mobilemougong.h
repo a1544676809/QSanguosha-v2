@@ -114,7 +114,35 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class MobileMouXingshangCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE MobileMouXingshangCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class MobileMouFangzhuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouFangzhuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class MobileMouSongweiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouSongweiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 
