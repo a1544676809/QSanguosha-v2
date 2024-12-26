@@ -4204,7 +4204,7 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="207"/>
         <source>This option enables the cheat menu</source>
-        <translation>本选项启用作弊菜单</translation>
+        <translation>本选项启用作弊菜单，且只有启用作弊时托管才会由AI代为操作</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="218"/>

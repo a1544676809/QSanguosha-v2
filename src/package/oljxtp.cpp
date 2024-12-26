@@ -1512,7 +1512,11 @@ public:
 				room->setCardMark(use.card,"olkanpobf",1);
 			}
         }else{
-            CardEffectStruct effect = data.value<CardEffectStruct>();
+            CardEffectStruct effect = data.value<CardEffectStruct>();/*
+			if(effect.from&&effect.from->hasSkill(this)){
+				effect.offset_num = 2;
+				data.setValue(effect);
+			}*/
 			return effect.card->getMark("olkanpobf")>0;
 		}
         return false;
@@ -1681,7 +1685,10 @@ public:
             int to_throw = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);
             const Card *card = Sanguosha->getCard(to_throw);
             room->throwCard(card, p, player);
-            if (!card->isKindOf("BasicCard")) {
+            if (card->isKindOf("BasicCard")) {
+                if (!room->CardInTable(use.card)||p->isDead()) continue;
+                p->obtainCard(use.card, true);
+            } else {
                 LogMessage log;
                 log.type = "#NoJink";
                 log.from = p;
@@ -1689,9 +1696,6 @@ public:
                 use.no_respond_list << p->objectName();
                 data = QVariant::fromValue(use);
                 room->addSlashCishu(player, 1);
-            } else {
-                if (!room->CardInTable(use.card)) continue;
-                p->obtainCard(use.card, true);
             }
         }
         return false;
@@ -4922,6 +4926,126 @@ public:
     }
 };
 
+class OLEnyuan : public TriggerSkill
+{
+public:
+    OLEnyuan() : TriggerSkill("olenyuan")
+    {
+        events << CardsMoveOneTime << Damaged;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.to == player && move.from && move.from->isAlive() && move.from != move.to && move.card_ids.size() >= 2
+				&& move.reason.m_reason != CardMoveReason::S_REASON_PREVIEWGIVE
+				&& (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip)) {
+                if (room->askForSkillInvoke(player, objectName(), data)) {
+                    player->peiyin(this,1);
+                    room->drawCards((ServerPlayer *)move.from, 1, objectName());
+                }
+            }
+        } else if (triggerEvent == Damaged) {
+            DamageStruct damage = data.value<DamageStruct>();
+            ServerPlayer *source = damage.from;
+            if (!source || source == player) return false;
+            for (int i = 0; i < damage.damage; i++) {
+                if (source->isAlive() && player->isAlive() && player->askForSkillInvoke(this, data)) {
+                    player->peiyin(this,2);
+                    if (!source->isKongcheng()){
+						const Card *card = room->askForCard(source, ".|red|.|hand","olenyuan0:" + player->objectName(), data);
+						if (card){
+							room->giveCard(source, player, card, objectName());
+							continue;
+						}
+					}
+                    room->loseHp(HpLostStruct(source, 1, objectName(), player));
+                }
+            }
+        }
+        return false;
+    }
+};
+
+OLXuanhuoCard::OLXuanhuoCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
+
+void OLXuanhuoCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.from->getRoom();
+    CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "olxuanhuo", QString());
+    room->obtainCard(effect.to, this, r, false);
+
+    if (effect.from->isDead()) return;
+	QList<ServerPlayer *> targets;
+	Card*dc = Sanguosha->cloneCard("slash");
+	dc->setSkillName("olxuanhuo");
+	foreach (ServerPlayer *p, room->getOtherPlayers(effect.to)) {
+		if(effect.to->canSlash(p,dc,false))
+			targets << p;
+	}
+	dc->deleteLater();
+	ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "olxuanhuo", "olxuanhuo1:" + effect.to->objectName());
+	if(target){
+		room->doAnimate(1, effect.from->objectName(), target->objectName());
+		if(room->askForChoice(effect.to, "olxuanhuo", "use+give", QVariant::fromValue(effect.from)) == "give"){
+			room->doGongxin(effect.from,effect.to,effect.to->handCards(),"olxuanhuo");
+			for (int i = 0; i < 2; i++) {
+				int id = room->askForCardChosen(effect.from,effect.to,"he","olxuanhuo",true,Card::MethodNone,dc->getSubcards());
+				if(id>-1) dc->addSubcard(id);
+				else break;
+			}
+			effect.from->obtainCard(dc);
+		}else{
+			room->useCard(CardUseStruct(dc,effect.to,target));
+		}
+	}
+}
+
+class OLXuanhuoVS : public ViewAsSkill
+{
+public:
+    OLXuanhuoVS() : ViewAsSkill("olxuanhuo")
+    {
+        response_pattern = "@@olxuanhuo";
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const {
+        return selected.length() < 2 && !to_select->isEquipped();
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.length() != 2)
+            return NULL;
+
+        OLXuanhuoCard *c = new OLXuanhuoCard;
+        c->addSubcards(cards);
+        return c;
+    }
+};
+
+class OLXuanhuo : public TriggerSkill
+{
+public:
+    OLXuanhuo() : TriggerSkill("olxuanhuo")
+    {
+        events << EventPhaseEnd;
+        view_as_skill = new OLXuanhuoVS;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (player->getPhase() != Player::Draw) return false;
+        if (player->getHandcardNum() < 2) return false;
+        room->askForUseCard(player, "@@olxuanhuo", "olxuanhuo0");
+        return false;
+    }
+};
 
 
 
@@ -5133,6 +5257,10 @@ OLJXTPPackage::OLJXTPPackage()
     General *ol_dianwei = new General(this, "ol_dianwei", "wei", 4);
     ol_dianwei->addSkill(new OLQiangxi);
     ol_dianwei->addSkill(new OLNinge);
+
+    General *oljie_fazheng = new General(this, "oljie_fazheng", "shu", 3);
+    oljie_fazheng->addSkill(new OLXuanhuo);
+    oljie_fazheng->addSkill(new OLEnyuan);
 
     General *oljie_erzhang = new General(this, "oljie_erzhang", "wu", 3);
     oljie_erzhang->addSkill(new OLZhijian);

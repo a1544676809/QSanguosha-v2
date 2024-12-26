@@ -9944,13 +9944,24 @@ void MobileLianjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
     ServerPlayer *first = targets.first(), *second = targets.last();
     QList<const Card *> weapons;
     foreach (int id, room->getDrawPile()) {
-        const Card *card = Sanguosha->getCard(id);
-        if (card->isKindOf("Weapon")&&first->canUse(card,first))
-			weapons << card;
+        const Card *c = Sanguosha->getCard(id);
+        if (c->isKindOf("Weapon")&&first->canUse(c,first))
+			weapons << c;
     }
     if (weapons.isEmpty()) return;
 
     const Card *weapon = weapons.at(qrand() % weapons.length());
+	if(weapon->isKindOf("QinggangSword")){
+        for (int i = 0; i < Sanguosha->getCardCount(); i++) {
+			const Card *c = Sanguosha->getEngineCard(i);
+			if(c->objectName().endsWith("qibaodao")&&!room->getCardOwner(i)&&first->canUse(c,first)){
+				room->setCardMapping(weapon->getId(), NULL, Player::PlaceTable);
+				room->getDrawPile().removeOne(weapon->getId());
+				weapon = c;
+				break;
+			}
+		}
+	}
     room->useCard(CardUseStruct(weapon, first));
 
     if (first->isDead() || second->isDead()) return;
@@ -13626,6 +13637,78 @@ public:
     }
 };
 
+class Biluan : public PhaseChangeSkill
+{
+public:
+    Biluan() : PhaseChangeSkill("biluan")
+    {
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        if(player->getPhase()==Player::Draw){
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+				if(p->distanceTo(player)==1){
+					if (player->askForSkillInvoke(this)){
+						room->broadcastSkillInvoke(objectName());
+						room->addPlayerMark(player, "biluanUse");
+						return true;
+					}
+					break;
+				}
+            }
+		}
+        return false;
+    }
+};
+
+class BiluanDist : public DistanceSkill
+{
+public:
+    BiluanDist() : DistanceSkill("#biluan-dist")
+    {
+    }
+
+    int getCorrect(const Player *, const Player *to) const
+    {
+        int n = -to->getMark("lixiaUse");
+		if (to->getMark("biluanUse")>0){
+            QSet<QString> kingdoms;
+            foreach(const Player *p, to->getAliveSiblings(true))
+                kingdoms.insert(p->getKingdom());
+            n += kingdoms.count()*to->getMark("biluanUse");
+        }
+        return n;
+    }
+};
+
+class Lixia : public PhaseChangeSkill
+{
+public:
+    Lixia() : PhaseChangeSkill("lixia")
+    {
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    {
+        if(target->getPhase()==Player::Finish){
+            foreach(ServerPlayer *p, room->getOtherPlayers(target)){
+                if (p->hasSkill(this) && !target->inMyAttackRange(p)){
+                    room->sendCompulsoryTriggerLog(p,this);
+                    p->drawCards(1, objectName());
+                    room->addPlayerMark(p, "lixiaUse");
+                }
+            }
+		}
+        return false;
+    }
+};
 
 
 
@@ -13769,6 +13852,12 @@ mobileSpPackage::mobileSpPackage()
     General *liuyao = new General(this, "liuyao", "qun", 4);
     liuyao->addSkill(new Kannan);
     addMetaObject<KannanCard>();
+
+    General *shixie = new General(this, "shixie*xh_sibi", "qun", 3);
+    shixie->addSkill(new Biluan);
+    shixie->addSkill(new BiluanDist);
+    shixie->addSkill(new Lixia);
+    related_skills.insertMulti("biluan", "#biluan-dist");
 
     General *taoqian = new General(this, "taoqian", "qun", 3);
     taoqian->addSkill(new Zhaohuo);

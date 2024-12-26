@@ -978,6 +978,18 @@ bool Nullification::targetFilter(const QList<const Player *> &, const Player *, 
     return false;
 }
 
+void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tos) const
+{
+    /*CardUseStruct card_use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
+	if(card_use.nullified_list.contains("_ALL_TARGETS")) return;
+    CardEffectStruct TrickEffect = room->getTag("TrickEffectData").value<CardEffectStruct>();
+    if (isCancelable(TrickEffect)&&room->_askForNullification(this, source, to, !positive, aiHelper))
+        return;
+	card_use.no_offset_list << "_NOT_OFFSET";
+	room->setTag("UseHistory"+toString(),QVariant::fromValue(card_use));*/
+    SingleTargetTrick::use(room,source,tos);
+}
+
 ExNihilo::ExNihilo(Suit suit, int number)
     : SingleTargetTrick(suit, number)
 {

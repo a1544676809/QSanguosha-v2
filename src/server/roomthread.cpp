@@ -734,7 +734,8 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 					continue;
 				room->tryPause();
 				broken = skills[i]->trigger(triggerEvent, room, target, data);
-				if(triggerEvent!=SkillTriggered&&skills[i]->isVisible()){
+				if(triggerEvent!=SkillTriggered&&room->tag["notifyInvoked:"+skills[i]->objectName()].toBool()){
+					room->tag.remove("notifyInvoked:"+skills[i]->objectName());
 					QVariant skillName = skills[i]->objectName();
 					trigger(SkillTriggered,room,target,skillName);
 				}

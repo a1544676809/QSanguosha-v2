@@ -8,7 +8,7 @@ ServerInfoStruct ServerInfo;
 time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QSanProtocol::ProcessInstanceType instance)
 {
     time_t timeOut;
-    if (OperationTimeout == 0)
+    if (OperationTimeout<1)
         return 0;
     else if (command == QSanProtocol::S_COMMAND_CHOOSE_GENERAL
         || command == QSanProtocol::S_COMMAND_ASK_GENERAL)
@@ -169,7 +169,7 @@ void ServerInfoWidget::fill(const ServerInfoStruct &info, const QString &address
     free_choose_label->setText(info.FreeChoose ? tr("Enabled") : tr("Disabled"));
     enable_ai_label->setText(info.EnableAI ? tr("Enabled") : tr("Disabled"));
 
-    if (info.OperationTimeout == 0)
+    if (info.OperationTimeout<1)
         time_limit_label->setText(tr("No limit"));
     else
         time_limit_label->setText(tr("%1 seconds").arg(info.OperationTimeout));

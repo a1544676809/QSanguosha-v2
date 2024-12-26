@@ -185,7 +185,7 @@ void TrustAI::activate(CardUseStruct &card_use)
             if (useCard(card)) {
                 card_use.card = card;
                 card_use.from = self;
-                return;
+                break;
             }
         }
     }
@@ -197,7 +197,8 @@ bool TrustAI::useCard(const Card *card)
         const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
         switch (equip->location()) {
         case EquipCard::WeaponLocation: {
-            const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
+            if(!self->getWeapon()) return true;
+			const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
             const Weapon *ole_weapon = qobject_cast<const Weapon *>(self->getWeapon());
             return new_weapon->getRange() > ole_weapon->getRange();
         }
@@ -354,8 +355,17 @@ QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &
 const Card *TrustAI::askForSinglePeach(ServerPlayer *dying)
 {
     if (isFriend(dying)) {
+        foreach (int id, self->getHandPile()) {
+            const Card *card = Sanguosha->getCard(id);
+			if(self->isLocked(card)||self->isProhibited(dying,card)) continue;
+			if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach")<1)
+                return card;
+            if (card->isKindOf("Analeptic") && dying == self)
+                return card;
+        }
         foreach (const Card *card, self->getHandcards()) {
-            if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach") == 0)
+            if(self->isLocked(card)||self->isProhibited(dying,card)) continue;
+			if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach")<1)
                 return card;
             if (card->isKindOf("Analeptic") && dying == self)
                 return card;

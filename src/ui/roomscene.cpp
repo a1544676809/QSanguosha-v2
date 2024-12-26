@@ -43,6 +43,8 @@ void RoomScene::resetPiles()
 
 #include "qsanbutton.h"
 
+static bool recorder_eventsave = false;
+
 RoomScene::RoomScene(QMainWindow *main_window)
     : main_window(main_window), m_tableBgPixmap(1, 1), m_tableBgPixmapOrig(1, 1), game_started(false)
 {
@@ -62,6 +64,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
     m_ShefuAskState = ShefuAskNecessary;
     guhuo_log = QString();
 
+	recorder_eventsave = Config.value("recorder/eventsave",false).toBool();
+
     // create photos
     for (int i = 0; i < Sanguosha->getPlayerCount(ServerInfo.GameMode) - 1; i++) {
         Photo *photo = new Photo;
@@ -72,6 +76,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     // create table pile
     m_tablePile = new TablePile;
+	//m_tablePile->setZValue(0);
     addItem(m_tablePile);
     connect(ClientInstance, SIGNAL(card_used()), m_tablePile, SLOT(clear()));
 
@@ -436,11 +441,11 @@ void RoomScene::handleGameEvent(const QVariant &args)
     JsonArray arg = args.value<JsonArray>();
     if (arg.isEmpty())
         return;
-    if (Config.value("recorder/eventsave",false).toBool()){
+    if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		QString filename = path+"/debug.txt";
-		ClientInstance->save(filename);
+		path += "/debug.txt";
+		ClientInstance->save(path);
 	}
 
     GameEventType eventType = (GameEventType)arg[0].toInt();
@@ -479,10 +484,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
         if (player) {// && !card
 			const General *general = player->getGeneral();
             if (general&&general->hasSkill(skillName,true)) {
-				QString general_name = general->objectName();
-                int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+                int skin_index = Config.value(QString("HeroSkin/%1").arg(general->objectName()), 0).toInt();
                 if (skin_index > 0) {
-                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
+                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general->objectName()).arg(skin_index);
                     if (QFile::exists(heroskin)) {
                         QStringList oggs, files;
                         QDir dir(heroskin);
@@ -502,14 +506,13 @@ void RoomScene::handleGameEvent(const QVariant &args)
 						}
                     }
                 }
-				type = Sanguosha->revisesAudioType(general_name,skillName,type);
+				type = Sanguosha->revisesAudioType(general->objectName(),skillName,type);
             }
 			general = player->getGeneral2();
             if (general&&general->hasSkill(skillName,true)) {
-                QString general_name = general->objectName();
-				int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+				int skin_index = Config.value(QString("HeroSkin/%1").arg(general->objectName()), 0).toInt();
 				if (skin_index > 0) {
-                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
+                    QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general->objectName()).arg(skin_index);
 					if (QFile::exists(heroskin)) {
 						QStringList oggs, files;
 						QDir dir(heroskin);
@@ -529,7 +532,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 						}
 					}
                 }
-				type = Sanguosha->revisesAudioType(general_name,skillName,type);
+				type = Sanguosha->revisesAudioType(general->objectName(),skillName,type);
             }
         }
         QString category;
@@ -2070,17 +2073,12 @@ void RoomScene::toggleDiscards()
 
 GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, Player *player)
 {
-    if (place == Player::DiscardPile || place == Player::PlaceJudge
-        || place == Player::DrawPile || place == Player::PlaceTable)
-        return m_tablePile;
-    // @todo: AG must be a pile with name rather than simply using the name special...
-    else if (player == Self)
-        return dashboard;
-    else if (player)
-        return name2photo.value(player->objectName(), NULL);
-    else if (place == Player::PlaceSpecial)
-        return card_container;
-    else Q_ASSERT(false);
+    if (place==Player::DiscardPile||place==Player::PlaceJudge||place == Player::DrawPile||place==Player::PlaceTable)
+		return m_tablePile;// @todo: AG must be a pile with name rather than simply using the name special...
+    if (player == Self) return dashboard;
+    if (player) return name2photo.value(player->objectName(), NULL);
+    if (place == Player::PlaceSpecial) return card_container;
+    Q_ASSERT(false);
     return NULL;
 }
 
@@ -2393,7 +2391,7 @@ void RoomScene::addSkillButton(const Skill *skill)
     if (!skill||skill->inherits("SPConvertSkill")) return;
     // check duplication
     foreach(QSanSkillButton *button, m_skillButtons)
-		if(button->objectName()==skill->objectName()) return;
+		if(button->getSkill()==skill) return;
 	
     QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
     if (!btn||m_skillButtons.contains(btn)) return;
@@ -2440,13 +2438,7 @@ void RoomScene::updateSkillButtons(bool isPrepare)
     } else
         skill_list = Self->getVisibleSkillList();
     foreach (const Skill *skill, skill_list) {
-        if (skill->isLordSkill()
-            && (Self->getRole() != "lord"
-            || ServerInfo.GameMode == "06_3v3"
-            || ServerInfo.GameMode == "06_XMode"
-            || ServerInfo.GameMode == "02_1v1"
-            || ServerInfo.GameMode == "03_1v2"
-            || Config.value("WithoutLordskill", false).toBool()))
+        if (skill->isLordSkill()&&!Self->hasLordSkill(skill,true))
             continue;
 
         addSkillButton(skill);
@@ -2654,11 +2646,11 @@ void RoomScene::unselectAllTargets(const QGraphicsItem *except)
 
 void RoomScene::doTimeout()
 {
-    if (Config.value("recorder/eventsave",false).toBool()){
+    if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		QString filename = path+"/debug.txt";
-		ClientInstance->save(filename);
+		path += "/debug.txt";
+		ClientInstance->save(path);
 	}
     switch (ClientInstance->getStatus() & Client::ClientStatusBasicMask) {
     case Client::Playing: {
@@ -2725,35 +2717,33 @@ void RoomScene::showPromptBox()
 void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 {
     foreach (QSanSkillButton *button, m_skillButtons) {
-        if(!button) continue;
         const ViewAsSkill *vsSkill = button->getViewAsSkill();
         if (vsSkill) {
             QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
             CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
             if ((newStatus & Client::ClientStatusBasicMask) == Client::Responding) {
-				QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
                 if (newStatus == Client::RespondingUse)
                     reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
-                else if (newStatus == Client::Responding || rx.exactMatch(pattern))
-                    reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
+                else{
+					QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
+					if (rx.exactMatch(pattern) || newStatus == Client::Responding)
+						reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
+				}
             } else if (newStatus == Client::Playing)
                 reason = CardUseStruct::CARD_USE_REASON_PLAY;
             button->setEnabled(vsSkill->isAvailable(Self, reason, pattern) && !pattern.endsWith("!"));
         } else {
             const Skill *skill = button->getSkill();
-            if (skill->getFrequency(Self) == Skill::Wake)
-                button->setEnabled(Self->getMark(skill->objectName()) > 0);
-            else
-                button->setEnabled(false);
+            button->setEnabled(skill->getFrequency(Self)==Skill::Wake&&Self->getMark(skill->objectName())>0);
         }
     }
 
     _m_superDragStarted = false;
-    if (Config.value("recorder/eventsave",false).toBool()){
+    if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		QString filename = path+"/debug.txt";
-		ClientInstance->save(filename);
+		path += "/debug.txt";
+		ClientInstance->save(path);
 	}
 
     switch (newStatus & Client::ClientStatusBasicMask) {
@@ -2798,20 +2788,17 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
             if (skill) {
                 CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
                 if (newStatus == Client::RespondingUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
-                QString tempUseFlag = "RoomScene_" + skill_name + "TempUse";
-                Self->setFlags(tempUseFlag);
+                Self->addMark("ViewAsSkill_" + skill_name + "Effect");
                 bool available = skill->isAvailable(Self, reason, pattern);
-                Self->setFlags("-" + tempUseFlag);
+                Self->removeMark("ViewAsSkill_" + skill_name + "Effect");
                 if (!available) {
                     ClientInstance->onPlayerResponseCard(NULL);
                     return;
                 }
                 if (Self->hasSkill(skill_name)) {
                     foreach (QSanSkillButton *button, m_skillButtons) {
-						if(!button) continue;
-                        const ViewAsSkill *vsSkill = button->getViewAsSkill();
-                        if (vsSkill != NULL && vsSkill->objectName() == skill_name
-                            && vsSkill->isAvailable(Self, reason, pattern))
+                        //const ViewAsSkill *vsSkill = button->getViewAsSkill();
+                        if (button->getViewAsSkill() == skill && skill->isAvailable(Self, reason, pattern))
                             button->click();
                         break;
                     }
@@ -2896,7 +2883,6 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         }
         dashboard->highlightEquip(skill_name, true);
         foreach (QSanSkillButton *button, m_skillButtons) {
-			if(!button) continue;
             if (button->getSkill()->objectName() == skill_name) {
                 if (button->getStyle() == QSanSkillButton::S_STYLE_TOGGLE
                     && button->isEnabled() && button->isDown()) {
@@ -2978,7 +2964,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
     if (newStatus != oldStatus && newStatus != Client::Playing && newStatus != Client::NotActive)
         QApplication::alert(QApplication::focusWidget());
 
-    if (ServerInfo.OperationTimeout<=0)
+    if (ServerInfo.OperationTimeout<1)
         return;
 
     // do timeout
@@ -3332,10 +3318,8 @@ void RoomScene::addRestartButton(QDialog *dialog)
 
 void RoomScene::saveReplayRecord()
 {
-    QString location = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    QString filename = QFileDialog::getSaveFileName(main_window,
-        tr("Save replay record"),
-        location,
+    QString filename = QFileDialog::getSaveFileName(main_window,tr("Save replay record"),
+        QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
         tr("Pure text replay file (*.txt);; Image replay file (*.png)"));
 
     if (!filename.isEmpty()) ClientInstance->save(filename);
@@ -3865,8 +3849,7 @@ void RoomScene::chooseSkillButton()
 {
     QList<QSanSkillButton *> enabled_buttons;
     foreach (QSanSkillButton *btn, m_skillButtons) {
-        if (btn&&btn->isEnabled())
-            enabled_buttons << btn;
+        if (btn->isEnabled()) enabled_buttons << btn;
     }
 
     if (enabled_buttons.isEmpty()) return;
@@ -3904,7 +3887,7 @@ void RoomScene::detachSkill(const QString &skill_name)
     if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
         return;
 	QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
-	if (!btn) return;    //be care LordSkill and SPConvertSkill
+	if (!btn) return;//be care LordSkill and SPConvertSkill
 	m_skillButtons.removeAll(btn);
 	btn->deleteLater();
 }
@@ -3912,9 +3895,8 @@ void RoomScene::detachSkill(const QString &skill_name)
 void RoomScene::updateSkill(const QString &skill_name)
 {
     foreach(QSanSkillButton *button, m_skillButtons){
-		if(button->objectName()==skill_name){
-			button->setToolTip(Sanguosha->getSkill(skill_name)->getDescription(Self));
-		}
+		if(button->getSkill()->objectName()==skill_name)
+			button->setToolTip(button->getSkill()->getDescription(Self));
 	}/*
     bool effectMark = false;
     QString effectMarkName = "ViewAsSkill_" + skill_name + "Effect"; // Be care!! Before using RoomScene::detachSkill to remove the skill button, we should guarentee this mark doesn't exist
@@ -4213,15 +4195,13 @@ void RoomScene::moveFocus(const QStringList &players, Countdown countdown)
     _cancelAllFocus();
     foreach (QString player, players) {
         Photo *photo = name2photo[player];
-        if (!photo) {
+        if (photo) {
+			if (ServerInfo.OperationTimeout>0)
+				photo->showProgressBar(countdown);
+			else if (photo->getPlayer()->getPhase() == Player::NotActive)
+				photo->setFrame(Photo::S_FRAME_RESPONDING);
+        }else
             Q_ASSERT(player == Self->objectName());
-            continue;
-        }
-
-        if (ServerInfo.OperationTimeout > 0)
-            photo->showProgressBar(countdown);
-        else if (photo->getPlayer()->getPhase() == Player::NotActive)
-            photo->setFrame(Photo::S_FRAME_RESPONDING);
     }
 }
 

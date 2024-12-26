@@ -433,6 +433,7 @@ public:
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const QString &key, int times = 1);
     bool changeBGM(const QString &bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
+    void playAudioEffect(const QString &filename, bool superpose = true);
 
     void toggleReadyCommand(ServerPlayer *player, const QVariant &);
     void speakCommand(ServerPlayer *player, const QVariant &arg);

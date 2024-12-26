@@ -169,7 +169,8 @@ namespace QSanProtocol {
         S_COMMAND_CHANGE_TABLE_BG,
         S_COMMAND_SKILL_DESCRIPTION_SWAP,
         S_COMMAND_OPERATION_TIMEOUT,
-        S_COMMAND_WEAPON_RANGE
+        S_COMMAND_WEAPON_RANGE,
+        S_COMMAND_PLAY_AUDIO
     };
 
     enum GameEventType

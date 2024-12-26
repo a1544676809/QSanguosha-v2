@@ -63,6 +63,7 @@ Client::Client(QObject *parent, const QString &filename)
     m_callbacks[S_COMMAND_EXCHANGE_KNOWN_CARDS] = &Client::exchangeKnownCards;
     m_callbacks[S_COMMAND_SET_KNOWN_CARDS] = &Client::setKnownCards;
     m_callbacks[S_COMMAND_VIEW_GENERALS] = &Client::viewGenerals;
+    m_callbacks[S_COMMAND_PLAY_AUDIO] = &Client::playAudio;
 
     m_callbacks[S_COMMAND_UPDATE_BOSS_LEVEL] = &Client::updateBossLevel;
     m_callbacks[S_COMMAND_UPDATE_STATE_ITEM] = &Client::updateStateItem;
@@ -1075,6 +1076,14 @@ void Client::addHistory(const QVariant &history)
 	}
 }
 
+void Client::playAudio(const QVariant &history)
+{
+    JsonArray args = history.value<JsonArray>();
+    if (args.size() != 2) return;
+
+    Sanguosha->playAudioEffect(args[0].toString(),args[1].toBool());
+}
+
 int Client::alivePlayerCount() const
 {
     return alive_count;
@@ -1943,8 +1952,6 @@ void Client::speak(const QVariant &speak)
 
 void Client::moveFocus(const QVariant &focus)
 {
-    Countdown countdown;
-
     JsonArray args = focus.value<JsonArray>();
     //Q_ASSERT(!args.isEmpty());
 
@@ -1958,9 +1965,10 @@ void Client::moveFocus(const QVariant &focus)
     } else
         JsonUtils::tryParse(json_players, players);
 
+    Countdown countdown;
     if (args.size() == 1) {//default countdown
-        countdown.type = Countdown::S_COUNTDOWN_USE_SPECIFIED;
         countdown.current = 0;
+        countdown.type = Countdown::S_COUNTDOWN_USE_SPECIFIED;
         countdown.max = ServerInfo.getCommandTimeout(S_COMMAND_UNKNOWN, S_CLIENT_INSTANCE);
     } else // focus[1] is the moveFocus reason, which is unused for now.
         countdown.tryParse(args[2]);

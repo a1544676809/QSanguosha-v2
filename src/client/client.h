@@ -143,6 +143,7 @@ public:
     void updateBossLevel(const QVariant &arg);
     void setSkillDescriptionSwap(const QVariant &reveal);
     void updateWeaponRange(const QVariant &arg);
+    void playAudio(const QVariant &history);
 
     void fillAG(const QVariant &cards_str);
     void takeAG(const QVariant &take_str);

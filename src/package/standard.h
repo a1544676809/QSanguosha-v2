@@ -263,7 +263,7 @@ public:
 
     bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &, const Player *, const Player *) const;
-//    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
 class Weapon : public EquipCard

@@ -148,6 +148,11 @@ public:
 
     QString removeNumberInQString(const QString &str) const;
 
+    inline QMultiMap<QString, QString> spConvertPairs() const
+    {
+        return sp_convert_pairs;
+    }
+
 private:
     void _loadMiniScenarios();
     void _loadModScenarios();

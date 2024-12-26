@@ -492,9 +492,6 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 {
     // if it's a equip skill, add it to equip bar
     _mutexEquipAnim.lock();
-
-    const Skill *skill = Sanguosha->getSkill(skillName);
-
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         //if (!_m_equipCards[i]) continue;
         //const EquipCard *equip = qobject_cast<const EquipCard *>(_m_equipCards[i]->getCard()->getRealCard());
@@ -508,20 +505,19 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
             // a new one. The server must have sent the requests out of order. So crash.
             Q_ASSERT(_m_equipSkillBtns[i] == NULL);
             _m_equipSkillBtns[i] = new QSanInvokeSkillButton(this);
-            _m_equipSkillBtns[i]->setSkill(skill);
+            _m_equipSkillBtns[i]->setSkill(Sanguosha->getSkill(skillName));
             _m_equipSkillBtns[i]->setVisible(false);
             connect(_m_equipSkillBtns[i], SIGNAL(clicked()), this, SLOT(_onEquipSelectChanged()));
             connect(_m_equipSkillBtns[i], SIGNAL(enable_changed()), this, SLOT(_onEquipSelectChanged()));
-            QSanSkillButton *btn = _m_equipSkillBtns[i];
-			btn->setObjectName(skillName);
             _mutexEquipAnim.unlock();
-            return btn;
+            return _m_equipSkillBtns[i];
         }
     }
-    _mutexEquipAnim.unlock();
+    _mutexEquipAnim.unlock();/*
 #ifndef QT_NO_DEBUG
+    const Skill *skill = Sanguosha->getSkill(skillName);
     Q_ASSERT(skill && !skill->inherits("WeaponSkill") && !skill->inherits("ArmorSkill") && !skill->inherits("TreasureSkill"));
-#endif
+#endif*/
     if (skillName == "shefu")
         m_btnShefu->show();
     return _m_skillDock->addSkillButtonByName(skillName);
@@ -529,37 +525,31 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 
 QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
 {
-    QSanSkillButton *btn = NULL;
     _mutexEquipAnim.lock();
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (!_m_equipSkillBtns[i]) continue;
         const Skill *skill = _m_equipSkillBtns[i]->getSkill();
-        //Q_ASSERT(skill != NULL);
         if (skill && skill->objectName() == skillName) {
-            btn = _m_equipSkillBtns[i];
+            QSanSkillButton *btn = _m_equipSkillBtns[i];
             _m_equipSkillBtns[i] = NULL;
-            continue;
+			_mutexEquipAnim.unlock();
+            return btn;
         }
     }
     _mutexEquipAnim.unlock();
-    if (btn == NULL) {
-        if (skillName == "shefu")
-            m_btnShefu->hide();
-        btn = _m_skillDock->removeSkillButtonByName(skillName);
-    }
-    return btn;
+	if (skillName == "shefu")
+		m_btnShefu->hide();
+	return _m_skillDock->removeSkillButtonByName(skillName);
 }
 
 void Dashboard::highlightEquip(QString skillName, bool highlight)
 {
-    int i = 0;
-    for (i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipCards[i]) continue;
-        if (_m_equipCards[i]->getCard()->objectName() == skillName)
-            break;
+    for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+        if (_m_equipCards[i]&&_m_equipCards[i]->getCard()->objectName() == skillName){
+            _setEquipBorderAnimation(i, highlight);
+			break;
+		}
     }
-    if (i != 5)
-        _setEquipBorderAnimation(i, highlight);
 }
 
 void Dashboard::_createExtraButtons()
@@ -598,14 +588,14 @@ void Dashboard::skillButtonActivated()
     foreach (QSanSkillButton *btn, _m_skillDock->getAllSkillButtons()) {
         if (button == btn) continue;
 
-        if (btn->getViewAsSkill() != NULL && btn->isDown())
+        if (btn->getViewAsSkill() && btn->isDown())
             btn->setState(QSanButton::S_STATE_UP);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (button == _m_equipSkillBtns[i]) continue;
 
-        if (_m_equipSkillBtns[i] != NULL)
+        if (_m_equipSkillBtns[i])
             _m_equipSkillBtns[i]->setEnabled(false);
     }
 }
@@ -613,12 +603,12 @@ void Dashboard::skillButtonActivated()
 void Dashboard::skillButtonDeactivated()
 {
     foreach (QSanSkillButton *btn, _m_skillDock->getAllSkillButtons()) {
-        if (btn->getViewAsSkill() != NULL && btn->isDown())
+        if (btn->getViewAsSkill() && btn->isDown())
             btn->setState(QSanButton::S_STATE_UP);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipSkillBtns[i] != NULL) {
+        if (_m_equipSkillBtns[i]) {
             _m_equipSkillBtns[i]->setEnabled(true);
             if (_m_equipSkillBtns[i]->isDown())
                 _m_equipSkillBtns[i]->click();

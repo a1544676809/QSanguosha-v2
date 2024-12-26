@@ -1131,19 +1131,19 @@ class MobileBeige : public TriggerSkill
 public:
     MobileBeige() : TriggerSkill("mobilebeige")
     {
-        events << Damaged << FinishJudge;
+        events << Damaged;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead())
+            if (!damage.card || !damage.card->isKindOf("Slash"))
                 return false;
 
             foreach (ServerPlayer *caiwenji, room->getAllPlayers()) {
@@ -1155,11 +1155,9 @@ public:
                     judge.play_animation = false;
                     judge.who = player;
                     judge.reason = objectName();
-
                     room->judge(judge);
 
-                    Card::Suit suit = (Card::Suit)(judge.pattern.toInt());
-                    switch (suit) {
+                    switch (judge.card->getSuit()) {
                     case Card::Heart: {
                         int n = qMin(player->getMaxHp() - player->getHp(), damage.damage);
                         if (n > 0)
@@ -1178,7 +1176,6 @@ public:
                     case Card::Spade: {
                         if (damage.from && damage.from->isAlive())
                             damage.from->turnOver();
-
                         break;
                     }
                     default:
@@ -1186,10 +1183,6 @@ public:
                     }
                 }
             }
-        } else {
-            JudgeStruct *judge = data.value<JudgeStruct *>();
-            if (judge->reason != objectName()) return false;
-            judge->pattern = QString::number(int(judge->card->getSuit()));
         }
         return false;
     }

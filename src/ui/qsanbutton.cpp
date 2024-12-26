@@ -230,12 +230,13 @@ void QSanSkillButton::onMouseClick()
 
 void QSanSkillButton::setSkill(const Skill *skill)
 {
-    Q_ASSERT(skill != NULL);
+	Q_ASSERT(skill != NULL);
+    if(!skill) return;
     _m_skill = skill;
     // This is a nasty trick because the server side decides to choose a nasty design
     // such that sometimes the actual viewas skill is nested inside a trigger skill.
     // Since the trigger skill is not relevant, we flatten it before we create the button.
-    _m_viewAsSkill = ViewAsSkill::parseViewAsSkill(_m_skill);
+    _m_viewAsSkill = ViewAsSkill::parseViewAsSkill(skill);
 
     Skill::Frequency freq = skill->getFrequency(Self);
     if (freq == Skill::Frequent
@@ -398,10 +399,8 @@ QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillN
 {
     Q_ASSERT(getSkillButtonByName(skillName) == NULL);
     QSanInvokeSkillButton *button = new QSanInvokeSkillButton(this);
-	button->setObjectName(skillName);
 
-    const Skill *skill = Sanguosha->getSkill(skillName);
-    button->setSkill(skill);
+    button->setSkill(Sanguosha->getSkill(skillName));
     connect(button, SIGNAL(skill_activated(const Skill *)), this, SIGNAL(skill_activated(const Skill *)));
     connect(button, SIGNAL(skill_deactivated(const Skill *)), this, SIGNAL(skill_deactivated(const Skill *)));
     _m_buttons.append(button);

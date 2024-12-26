@@ -128,10 +128,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			int difficulty = Config.value("BossModeDifficulty", 0).toInt();
 			if ((difficulty & (1 << GameRule::BMDIncMaxHp)) > 0) {
 				foreach (ServerPlayer *p, room->getPlayers()) {
-					if (p->isLord()) continue;
-					int m = p->getMaxHp() + 2;
-					p->setProperty("maxhp", m);
-					p->setProperty("hp", m);
+					if (p==lord) continue;
+					p->setProperty("maxhp", p->getMaxHp()+2);
+					p->setProperty("hp", p->getHp()+2);
 					room->broadcastProperty(p, "maxhp");
 					room->broadcastProperty(p, "hp");
 				}
@@ -150,7 +149,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 			foreach (const Skill *skill, p->getVisibleSkillList()) {
 				if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()
-					&& (!skill->isLordSkill() || p->hasLordSkill(skill->objectName())))
+					&& (!skill->isLordSkill() || p->hasLordSkill(skill->objectName(),true)))
 					room->setPlayerMark(p, skill->getLimitMark(), 1);
 			}
 		}
@@ -230,18 +229,38 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		room->setTag("FirstRound", true);
 		bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
-			QVariant data = kof_mode ? p->getMaxHp() : 4;
+			QVariant draw_data = kof_mode ? p->getMaxHp() : 4;
 			if (room->getMode() == "06_ol")
-				data = p->isLord() ? 8 : 4;
+				draw_data = p->isLord() ? 8 : 4;
 			else if (room->getMode() == "05_ol")
-				data = p->getRole() == "rebel" ? 5 : 4;
-			//room->getThread()->trigger(DrawInitialCards, room, p, data);
-			n_list << data.toInt();
+				draw_data = p->getRole() == "rebel" ? 5 : 4;
+			//room->getThread()->trigger(DrawInitialCards, room, p, draw_data);
+			n_list << draw_data.toInt();
 		}
 		room->drawCards(room->getAlivePlayers(), n_list, "InitialHandCards");
 
-		foreach (ServerPlayer *p, room->getAlivePlayers())
+		QMultiMap<QString, QString> pairs = Sanguosha->spConvertPairs();
+		kof_mode = Config.EnableHegemony||!Config.value("EnableSPConvert", true).toBool()||!isNormalGameMode(Config.GameMode);
+		foreach (ServerPlayer *p, room->getAlivePlayers()){
 			p->setProperty("InitialHandCards", ListI2V(p->handCards()));
+			if(!kof_mode&&pairs.contains(p->getGeneralName())){
+				QStringList choicelist, to_list(pairs.values(p->getGeneralName()));
+				foreach (QString to_gen, to_list) {
+					if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
+					const General *gen = Sanguosha->getGeneral(to_gen);
+					if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
+						choicelist << to_gen;
+				}
+				if(choicelist.isEmpty()) continue;
+				QString choice = choicelist.join("\\,\\");
+				if (choicelist.length() >= 2)
+					choice.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());
+				if (p->askForSkillInvoke("sp_convert", "sp:"+choicelist.last(), false)) {
+					QString to_cv = room->askForGeneral(p, choicelist);
+					room->changeHero(p, to_cv, true, false, false);
+				}
+			}
+		}
 
 		/*int i = 0;
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -608,15 +627,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 }
             }
 			data.setValue(card_use);
-            RoomThread *thread = room->getThread();
             if (card_use.to.length()>0) {
-                thread->trigger(TargetSpecifying, room, card_use.from, data);
+                room->getThread()->trigger(TargetSpecifying, room, card_use.from, data);
 				QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
                 card_use = data.value<CardUseStruct>();
 				for (int i=0;i<aps.length();i++){
                     ServerPlayer *to = aps.at(i);
 					if (card_use.to.contains(to)&&!triggers.contains(to)) {
-						thread->trigger(TargetConfirming, room, to, data);
+						room->getThread()->trigger(TargetConfirming, room, to, data);
 						card_use = data.value<CardUseStruct>();
 						triggers << to;
 						i = 0;
@@ -629,9 +647,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					for (int i=jink_list.length();i<card_use.to.length();i++) jink_list << 1;
 					card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
 				}
-				thread->trigger(TargetSpecified, room, card_use.from, data);
+				room->getThread()->trigger(TargetSpecified, room, card_use.from, data);
 				foreach(ServerPlayer *p, room->getAllPlayers())
-					thread->trigger(TargetConfirmed, room, p, data);
+					room->getThread()->trigger(TargetConfirmed, room, p, data);
 				//card_use = data.value<CardUseStruct>();
 			}
 			room->setTag("UseHistory"+card_use.card->toString(),data);
@@ -845,12 +863,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case AskForPeaches: {
-        //RoomThread *thread = room->getThread();
         DyingStruct dying = data.value<DyingStruct>();
         while (dying.who->getHp()<1&&dying.who->isAlive()) {
-            //thread->trigger(PreventPeach, room, player, data);
+            //room->getThread()->trigger(PreventPeach, room, player, data);
 			const Card *peach = room->askForSinglePeach(player, dying.who);
-            //thread->trigger(AfterPreventPeach, room, player, data);
+            //room->getThread()->trigger(AfterPreventPeach, room, player, data);
             if (peach) room->useCard(CardUseStruct(peach, player, dying.who));
 			else break;
         }
@@ -1202,9 +1219,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
 		Card*card = Sanguosha->cloneCard(judge->card);
 		card->setId(-1);//克隆判定牌以达到保留判定牌信息
-		card->deleteLater();
 		judge->card = card;
 		data.setValue(judge);
+		card->deleteLater();
         break;
     }
     case FinishJudge: {
@@ -1243,6 +1260,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			QString name = player->property("Suijiyingbian").toString();
 			if (!name.isEmpty()){
 				foreach (int id, move.card_ids) {
+					if(!player->handCards().contains(id)) continue;
 					const Card *c = Sanguosha->getCard(id);
 					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
 						Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());

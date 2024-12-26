@@ -60,7 +60,7 @@ using namespace QSanProtocol;
 QSanCommandProgressBar::QSanCommandProgressBar()
 {
     m_step = Config.S_PROGRESS_BAR_UPDATE_INTERVAL;
-    m_hasTimer = (ServerInfo.OperationTimeout != 0);
+    m_hasTimer = ServerInfo.OperationTimeout > 0;
     m_instanceType = S_CLIENT_INSTANCE;
 }
 

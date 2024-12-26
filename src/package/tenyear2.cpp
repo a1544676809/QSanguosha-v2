@@ -9125,40 +9125,56 @@ class Tongli : public TriggerSkill
 public:
     Tongli() : TriggerSkill("tongli")
     {
-        events << TargetSpecified;
+        events << TargetSpecified << CardFinished;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool triggerable(const ServerPlayer *target) const
     {
-        if (player->getPhase() != Player::Play) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard")) return false;
+        return target && target->isAlive();
+    }
 
-        int num = player->getMark("jingce");
-        QList<Card::Suit> suits;
-        foreach (const Card *c, player->getHandcards()) {
-            Card::Suit suit = c->getSuit();
-            if (suits.contains(suit)) continue;
-            suits << suit;
-        }
-        if (num != suits.length()) return false;
-
-        QString prompt = QString("tongli:%1::%2").arg(use.card->objectName()).arg(num);
-        if (!player->askForSkillInvoke(this, prompt)) return false;
-        player->peiyin(this);
-
-        LogMessage log;
-        log.type = "#TongliTimes";
-        log.arg = use.card->objectName();
-        log.arg2 = QString::number(num);
-        room->sendLog(log);
-
-        if (use.card->isKindOf("EquipCard") || use.card->isKindOf("DelayedTrick")) return false;
-        QVariantList jink_list = use.from->tag["Jink_"+use.card->toString()].toList();
-        for (int i = 0; i < num; i++){
-			use.card->use(room, player, use.to);
-			if (use.card->isKindOf("Slash"))
-				use.from->tag["Jink_"+use.card->toString()] = QVariant::fromValue(jink_list);
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==TargetSpecified){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (use.card->getTypeId()>0&&!use.card->hasFlag("tongliUse")
+				&&player->getPhase()==Player::Play&&player->hasSkill(this)){
+				QList<Card::Suit> suits;
+				foreach (const Card *c, player->getHandcards()) {
+					Card::Suit suit = c->getSuit();
+					if (suits.contains(suit)) continue;
+					suits << suit;
+				}
+				int num = player->getMark("jingce");
+				if (num != suits.length()) return false;
+				QString prompt = QString("tongli:%1::%2").arg(use.card->objectName()).arg(num);
+				if (!player->askForSkillInvoke(this, prompt)) return false;
+				player->peiyin(this);
+				LogMessage log;
+				log.type = "#TongliTimes";
+				log.card_str = use.card->toString();
+				log.arg = QString::number(num);
+				log.to = use.to;
+				room->sendLog(log);
+				if (use.card->isKindOf("EquipCard") || use.card->isKindOf("DelayedTrick")) return false;
+				player->setMark("tongliUse",num);
+				player->tag["tongliUse"] = data;
+			}
+		}else{
+			int num = player->getMark("tongliUse");
+			CardUseStruct use = data.value<CardUseStruct>();
+			CardUseStruct use2 = player->tag["tongliUse"].value<CardUseStruct>();
+			if(num>0&&use.card==use2.card){
+				player->setMark("tongliUse",0);
+				room->setCardFlag(use2.card,"tongliUse");
+				use2.m_addHistory = false;
+				for (int i = 0; i < num; i++){
+					use2.card->onUse(room,use2);
+					foreach (ServerPlayer *p, use2.to) {
+						if(p->isDead()) return false;
+					}
+				}
+			}
 		}
         return false;
     }

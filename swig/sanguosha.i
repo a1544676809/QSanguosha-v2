@@ -1632,6 +1632,7 @@ public:
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const char *key, int times = 1);
     bool changeBGM(const char *bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
+    void playAudioEffect(const char *filename, bool superpose = true);
 
 	void addMaxCards(ServerPlayer *player, int num, bool one_turn = true);
     void addAttackRange(ServerPlayer *player, int num, bool one_turn = true);

@@ -546,13 +546,13 @@ void Engine::addPackage(Package *package)
             if (skill_name.startsWith("#")) continue;
 			foreach(QString name, related_skills.values(skill_name))
                 general->addSkill(name);
-        }
+        }/*
         if (sp_convert_pairs.contains(general->objectName())) {
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
             const Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
             general->addSkill(skill->objectName());
 			sks << skill;
-        }
+        }*/
         generals.insert(general->objectName(), general);/*
         if (isGeneralHidden(general->objectName())) continue;
         if ((general->isLord() && !removed_default_lords.contains(general->objectName()))
@@ -706,37 +706,15 @@ void Engine::setPackage(Package *package)
         if (isGeneralHidden(general->objectName())) continue;
         if ((general->isLord() && !removed_default_lords.contains(general->objectName()))
             || extra_default_lords.contains(general->objectName()))
-            lord_list << general->objectName();*/
+            lord_list << general->objectName();
         if (sp_convert_pairs.contains(general->objectName())) {
             QStringList to_list(sp_convert_pairs.values(general->objectName()));
             Skill *skill = new SPConvertSkill(general->objectName(), to_list.join("+"));
 			if (skills.contains(skill->objectName())) continue;
             general->addSkill(skill->objectName());
 			skill->setParent(this);
-			skills.insert(skill->objectName(), skill);/*
-			if (skill->inherits("ProhibitSkill"))
-				prohibit_skills << qobject_cast<const ProhibitSkill *>(skill);
-			else if (skill->inherits("ProhibitPindianSkill"))
-				prohibitpindian_skills << qobject_cast<const ProhibitPindianSkill *>(skill);
-			else if (skill->inherits("DistanceSkill"))
-				distance_skills << qobject_cast<const DistanceSkill *>(skill);
-			else if (skill->inherits("MaxCardsSkill"))
-				maxcards_skills << qobject_cast<const MaxCardsSkill *>(skill);
-			else if (skill->inherits("TargetModSkill"))
-				targetmod_skills << qobject_cast<const TargetModSkill *>(skill);
-			else if (skill->inherits("InvaliditySkill"))
-				invalidity_skills << qobject_cast<const InvaliditySkill *>(skill);
-			else if (skill->inherits("AttackRangeSkill"))
-				attack_range_skills << qobject_cast<const AttackRangeSkill *>(skill);
-			else if (skill->inherits("ViewAsEquipSkill"))
-				view_as_equip_skills << qobject_cast<const ViewAsEquipSkill *>(skill);
-			else if (skill->inherits("CardLimitSkill"))
-				card_limit_skills << qobject_cast<const CardLimitSkill *>(skill);
-			else if (skill->inherits("TriggerSkill")) {
-				const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-				if (trigger_skill && trigger_skill->isGlobal()) global_trigger_skills << trigger_skill;
-			}*/
-        }
+			skills.insert(skill->objectName(), skill);
+        }*/
     }
     foreach(const QMetaObject *meta, package->getMetaObjects())
 		metaobjects.insert(meta->className(), meta);
@@ -1165,7 +1143,6 @@ QStringList Engine::getChattingEasyTexts() const
 
 QString Engine::getSetupString() const
 {
-    int timeout = Config.OperationNoLimit ? 0 : Config.OperationTimeout;
     QString flags;
     if (Config.RandomSeat)
         flags.append("R");
@@ -1206,7 +1183,7 @@ QString Engine::getSetupString() const
     QStringList setup_items;
     setup_items << server_name
         << mode
-        << QString::number(timeout)
+        << QString::number(Config.OperationNoLimit ? 0 : Config.OperationTimeout)
         << QString::number(Config.NullificationCountDown)
         << getBanPackages().join("+")
         << flags;

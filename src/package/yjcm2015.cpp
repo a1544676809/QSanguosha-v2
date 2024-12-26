@@ -441,8 +441,7 @@ public:
             return false;
         if (player->askForSkillInvoke(this)) {
             int index = qrand() % 2 + 1;
-            if (player->isJieGeneral())
-                index += 2;
+            if (player->isJieGeneral()) index += 2;
             room->broadcastSkillInvoke(objectName(), index);
             current->drawCards(1, objectName());
             QList<ServerPlayer *> mosts;
@@ -456,15 +455,13 @@ public:
                 } else if (most == h)
                     mosts << p;
             }
-            if (most < 0 || mosts.contains(current))
+            if (mosts.length()==1 && mosts.contains(current))
                 return false;
-            QList<ServerPlayer *> mosts_copy = mosts;
-            foreach (ServerPlayer *p, mosts_copy) {
+            foreach (ServerPlayer *p, mosts) {
                 if (!player->canDiscard(p, "he"))
                     mosts.removeOne(p);
             }
-            if (mosts.isEmpty())
-                return false;
+            if (mosts.isEmpty()) return false;
             ServerPlayer *vic = room->askForPlayerChosen(player, mosts, objectName(), "@shifei-dis");
             // it is impossible that vic == NULL
             if (vic == player)

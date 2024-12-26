@@ -292,8 +292,7 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
     CardUseStruct::CardUseReason reason,
     const QString &pattern) const
 {
-    if(invoker->hasFlag("RoomScene_"+objectName()+"TempUse")// for RoomScene Temp Use
-	||invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
+    if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
 	||invoker->hasSkill(this)||invoker->hasLordSkill(this)){
 		switch (reason) {
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
@@ -536,41 +535,38 @@ SPConvertSkill::SPConvertSkill(const QString &from, const QString &to)
 bool SPConvertSkill::triggerable(const ServerPlayer *target) const
 {
     if (target == NULL) return false;
-    if (!Config.value("EnableSPConvert", true).toBool()) return false;
     if (Config.EnableHegemony) return false;
+    if (!Config.value("EnableSPConvert", true).toBool()) return false;
     if (!isNormalGameMode(Config.GameMode)) return false;
-    bool available = false;
     foreach (QString to_gen, to_list) {
-        const General *gen = Sanguosha->getGeneral(to_gen);
-        if (gen && !Config.value("Banlist/Roles", "").toStringList().contains(to_gen)
-            && !Sanguosha->getBanPackages().contains(gen->getPackage())) {
-            available = true;
-            break;
+        if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
+		const General *gen = Sanguosha->getGeneral(to_gen);
+        if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage())) {
+            return GameStartSkill::triggerable(target)
+			&& (target->getGeneralName() == from || target->getGeneral2Name() == from);
         }
     }
-    return available && GameStartSkill::triggerable(target)
-        && (target->getGeneralName() == from || target->getGeneral2Name() == from);
+    return false;
 }
 
 void SPConvertSkill::onGameStart(ServerPlayer *player) const
 {
-    Room *room = player->getRoom();
     QStringList choicelist;
     foreach (QString to_gen, to_list) {
+        if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
         const General *gen = Sanguosha->getGeneral(to_gen);
-        if (gen && !Config.value("Banlist/Roles", "").toStringList().contains(to_gen)
-            && !Sanguosha->getBanPackages().contains(gen->getPackage()))
+        if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
             choicelist << to_gen;
     }
     QString data = choicelist.join("\\,\\");
     if (choicelist.length() >= 2)
         data.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());
-    if (player->askForSkillInvoke(this, data)) {
+    if (player->askForSkillInvoke(this, data, false)) {
+		Room *room = player->getRoom();
         QString to_cv;
-        if (player->getAI())
-            to_cv = room->askForChoice(player, objectName(), choicelist.join("+"));
-        else
-            to_cv = choicelist.length() == 1 ? choicelist.first() : room->askForGeneral(player, choicelist.join("+"));
+        if (player->getAI()) to_cv = room->askForChoice(player, objectName(), choicelist.join("+"));
+        else to_cv = room->askForGeneral(player, choicelist);
+
         bool isSecondaryHero = (player->getGeneralName() != from && player->getGeneral2Name() == from);
 
         room->changeHero(player, to_cv, true, false, isSecondaryHero);

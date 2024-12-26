@@ -231,6 +231,14 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class OLXuanhuoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLXuanhuoCard();
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 #endif
