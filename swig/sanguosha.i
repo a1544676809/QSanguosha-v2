@@ -816,7 +816,6 @@ enum TriggerEvent {
     NonTrigger,
 
     GameReady,
-	GeneralChoice,
     GameStart,
     TurnStart,
     EventPhaseStart,
@@ -1275,8 +1274,8 @@ public:
 	bool hasCard(const char *name) const;
     QList<const General *> getAllGenerals() const;
 
-    void playSystemAudioEffect(const char *name, bool superpose = true) const;
-    void playAudioEffect(const char *filename, bool superpose = true) const;
+    bool playSystemAudioEffect(const char *name, bool superpose = true) const;
+    bool playAudioEffect(const char *filename, bool superpose = true) const;
     void setAudioType(const char *general_name, const char *filename, const char *types);
     int revisesAudioType(const char *general_name, const char *filename, int type) const;
     void playSkillAudioEffect(const char *skill_name, int index, bool superpose = true) const;

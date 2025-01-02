@@ -154,23 +154,19 @@ void MizhaoCard::onEffect(CardEffectStruct &effect) const
         target->setFlags("MizhaoPindianTarget");
         int i = effect.to->pindianInt(target, "mizhao");
         target->setFlags("-MizhaoPindianTarget");
-        //if (i == 0 || i == -2) return;
-        if (i == -2) return;
-        ServerPlayer *winner;
-        ServerPlayer *loser;
+        if (i == 0 || i == -2) return;
+        ServerPlayer *winner = target;
+        ServerPlayer *loser = effect.to;
         if (i == 1) {
             winner = effect.to;
             loser = target;
-        } else {
-            winner = target;
-            loser = effect.to;
         }
-        if (winner && loser && winner->isAlive() && loser->isAlive()) {
+        if (winner->isAlive()) {
             Slash *slash = new Slash(Card::NoSuit, 0);
             slash->setSkillName("_mizhao");
-			slash->deleteLater();
             if (winner->canSlash(loser, slash, false))
                 room->useCard(CardUseStruct(slash, winner, loser));
+			slash->deleteLater();
         }
     }
 }

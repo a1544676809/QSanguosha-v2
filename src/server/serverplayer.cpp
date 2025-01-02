@@ -153,17 +153,15 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 
 void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
-    if (!piles.contains(pile_name))
-        return;
-    QList<int> &pile = piles[pile_name];
-
-    if (pile.isEmpty()) return;
-
-    DummyCard *dummy = new DummyCard(pile);
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
-    room->throwCard(dummy, reason, NULL);
-    delete dummy;
-    piles.remove(pile_name);
+    if (piles.contains(pile_name)){
+		if(piles[pile_name].length()>0){
+			DummyCard *dummy = new DummyCard(piles[pile_name]);
+			CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
+			room->throwCard(dummy, reason, NULL);
+			delete dummy;
+		}
+		piles.remove(pile_name);
+	}
 }
 
 void ServerPlayer::clearPrivatePiles()
@@ -680,9 +678,9 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
     if (!moves.isEmpty())
         room->moveCardsAtomic(moves, true);
 
-    QVariant decisionData = QString("pindian:%1:%2:%3:%4:%5").arg(reason).arg(objectName()).arg(pindian_struct->from_card->getEffectiveId())
+    data = QString("pindian:%1:%2:%3:%4:%5").arg(reason).arg(objectName()).arg(pindian_struct->from_card->getEffectiveId())
 		.arg(target->objectName()).arg(pindian_struct->to_card->getEffectiveId());
-    thread->trigger(ChoiceMade, room, this, decisionData);
+    thread->trigger(ChoiceMade, room, this, data);
 
     return pindian_struct;
 }
@@ -919,8 +917,7 @@ void ServerPlayer::gainHujia(int n, int max_num)
     }
 
     QVariant data = num;
-    RoomThread *thread = room->getThread();
-    if (thread->trigger(GainHujia, room, this, data)) return;
+    if (room->getThread()->trigger(GainHujia, room, this, data)) return;
 
     num = data.toInt();
     if (num <= 0) return;
@@ -935,7 +932,7 @@ void ServerPlayer::gainHujia(int n, int max_num)
     room->sendLog(log);
     room->setPlayerMark(this, "@HuJia", value);
 
-    thread->trigger(GainedHujia, room, this, data);
+    room->getThread()->trigger(GainedHujia, room, this, data);
 }
 
 void ServerPlayer::loseHujia(int n)
@@ -943,8 +940,7 @@ void ServerPlayer::loseHujia(int n)
     if (n<1||getHujia()<1) return;
 
     QVariant data = n;
-    RoomThread *thread = room->getThread();
-    if (thread->trigger(LoseHujia, room, this, data)) return;
+    if (room->getThread()->trigger(LoseHujia, room, this, data)) return;
 
     int num = data.toInt();
     if (num <= 0) return;
@@ -963,7 +959,7 @@ void ServerPlayer::loseHujia(int n)
     room->sendLog(log);
     room->setPlayerMark(this, "@HuJia", value);
 
-    thread->trigger(LostHujia, room, this, data);
+    room->getThread()->trigger(LostHujia, room, this, data);
 }
 
 void ServerPlayer::loseAllHujias()
@@ -1234,8 +1230,7 @@ void ServerPlayer::marshal(ServerPlayer *player) const
         move.to_player_name = objectName();
         move.to_place = PlaceSpecial;
         foreach (QString pile, piles.keys()) {
-            move.card_ids.clear();
-            move.card_ids.append(piles[pile]);
+            move.card_ids = piles[pile];
             move.to_pile_name = pile;
             QList<CardsMoveStruct> moves2;
             moves2 << move;

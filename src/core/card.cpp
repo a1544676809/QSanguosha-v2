@@ -939,7 +939,7 @@ QStringList Card::getTips(bool split) const
             if (split) tips << last_flag.split("-").first();
             else tips << last_flag;
         } else if (last_flag.endsWith("_lun")) {
-            if (split) tips << last_flag.split("_").first();
+            if (split) tips << last_flag.split("_lun").first();
             else tips << last_flag;
         } else tips << last_flag;
     }

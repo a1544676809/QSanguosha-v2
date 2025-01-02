@@ -602,8 +602,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
     case S_GAME_EVENT_PREPARE_SKILL:
     case S_GAME_EVENT_UPDATE_SKILL: {
 	    if(arg.size()>3){
-			QString skill_name = arg[2].toString();
-	    	Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
+			QString skill_name = ":"+arg[2].toString();
+			if(JsonUtils::isNumber(arg[3])){
+				Sanguosha->addTranslationEntry(skill_name,Sanguosha->translate(skill_name+arg[3].toString()));
+			}else{
+				Sanguosha->addTranslationEntry(skill_name,QString::fromUtf8(QByteArray::fromBase64(arg[3].toString().toLatin1())));
+			}
 		}
         foreach(Photo *photo, photos)
             photo->updateAvatarTooltip();
@@ -3229,17 +3233,14 @@ void RoomScene::onGameOver()
         win_effect = "audio/system/win.ogg";
         foreach (const Player *player, ClientInstance->getPlayers()) {
             if (!(player->isAlive()&&player->property("win").toBool())) continue;
-			if (QFile::exists("audio/win/"+player->getGeneralName()+".ogg")) {
+			if (Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg")) {
 #ifdef AUDIO_SUPPORT
                 Audio::stop();
-				Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg");
 				showBubbleChatBox(player->objectName(),Sanguosha->translate("$"+player->getGeneralName()));
                 break;
-            }
-			if (player->getGeneral2()&&QFile::exists("audio/win/"+player->getGeneral2Name()+".ogg")) {
+            }else if (player->getGeneral2()&&Sanguosha->playAudioEffect("audio/win/"+player->getGeneral2Name()+".ogg")) {
                 Audio::stop();
 #endif
-				Sanguosha->playAudioEffect("audio/win/"+player->getGeneral2Name()+".ogg");
 				showBubbleChatBox(player->objectName(),Sanguosha->translate("$"+player->getGeneral2Name()));
                 break;
             }
@@ -3751,15 +3752,9 @@ void RoomScene::updateAreas(const QString &who)
 void RoomScene::killPlayer(const QString &who)
 {
     m_roomMutex.lock();
-
-    ClientPlayer *player = ClientInstance->getPlayer(who);
-    if (player) {
-        PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-        container->stopHuaShen();
-    }
-
     const General *general = NULL;
     if (who == Self->objectName()) {
+        dashboard->stopHuaShen();
         dashboard->killPlayer();
         dashboard->update();
         general = Self->getGeneral();
@@ -3768,6 +3763,7 @@ void RoomScene::killPlayer(const QString &who)
 			self_box->killPlayer(general->objectName());
     } else {
         Photo *photo = name2photo[who];
+        photo->stopHuaShen();
         photo->killPlayer();
         photo->setFrame(Photo::S_FRAME_NO_FRAME);
         photo->update();
@@ -3776,7 +3772,6 @@ void RoomScene::killPlayer(const QString &who)
         if (ServerInfo.GameMode == "02_1v1")
 			enemy_box->killPlayer(general->objectName());
     }
-
     if (Config.EnableEffects && Config.EnableLastWord && !Self->hasFlag("marshalling"))
         general->lastWord();
     m_roomMutex.unlock();

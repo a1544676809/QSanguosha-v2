@@ -1838,12 +1838,10 @@ const Card *Longhun::viewAs(const QList<const Card *> &cards) const
     return new_card;
 }
 
-int Longhun::getEffectIndex(const ServerPlayer *player, const Card *card) const
+int Longhun::getEffectIndex(const ServerPlayer *, const Card *card) const
 {
-    if (!QFile::exists("audio/skill/"+objectName()+"1.ogg"))
-		return -2;
-	
-	return static_cast<int>(player->getRoom()->getCard(card->getSubcards().first())->getSuit()) + 1;
+    if (!QFile::exists("audio/skill/"+objectName()+"1.ogg")) return -2;
+	return Sanguosha->getCard(card->getSubcards().first())->getSuit() + 1;
 }
 
 bool Longhun::isEnabledAtNullification(const ServerPlayer *player) const

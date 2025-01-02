@@ -286,36 +286,24 @@ QString General::getBriefName() const
 
 void General::lastWord() const
 {
-    QString filename;
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(objectName()), 0).toInt();
-    if (skin_index > 0) {
-        filename = QString("image/heroskin/audio/%1/death/%2.ogg").arg(objectName() + "_" + QString::number(skin_index)).arg(objectName());
-        if (QFile::exists(filename)) {
-            Sanguosha->playAudioEffect(filename);
+    int skin = Config.value("HeroSkin/"+objectName(), 0).toInt();
+    if (skin > 0) {
+        if (Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(objectName()).arg(skin)))
             return;
-        }
     }
 
-    filename = QString("audio/death/%1.ogg").arg(objectName());
-    if (QFile::exists(filename)) {
-        Sanguosha->playAudioEffect(filename);
+    if (Sanguosha->playAudioEffect(QString("audio/death/%1.ogg").arg(objectName())))
         return;
-    }
 
-    QStringList origin_generals = objectName().split("_");
-    if (origin_generals.length() > 1) {
-        QString origin_general = origin_generals.last();
-        if (Sanguosha->getGeneral(origin_general)) {
-            skin_index = Config.value(QString("HeroSkin/%1").arg(origin_general), 0).toInt();
-            if (skin_index > 0) {
-                filename = QString("image/heroskin/audio/%1/death/%2.ogg").arg(origin_general + "_" + QString::number(skin_index)).arg(origin_general);
-                if (QFile::exists(filename)) {
-                    Sanguosha->playAudioEffect(filename);
+    QStringList origins = objectName().split("_");
+    if (origins.length() > 1) {
+        if (Sanguosha->getGeneral(origins.last())) {
+            skin = Config.value("HeroSkin/"+origins.last(), 0).toInt();
+            if (skin > 0) {
+                if (Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(origins.last()).arg(skin)))
                     return;
-                }
             }
-            filename = QString("audio/death/%1.ogg").arg(origin_general);
-            Sanguosha->playAudioEffect(filename);
+            Sanguosha->playAudioEffect(QString("audio/death/%1.ogg").arg(origins.last()));
         }
     }
 }

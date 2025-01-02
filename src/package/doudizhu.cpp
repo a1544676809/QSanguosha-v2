@@ -1585,10 +1585,10 @@ public:
     }
 };
 
-class Huihuan : public TriggerSkill
+class Huiwan : public TriggerSkill
 {
 public:
-    Huihuan() : TriggerSkill("huihuan")
+    Huiwan() : TriggerSkill("huiwan")
     {
         events << DrawNCards;
     }
@@ -1600,17 +1600,17 @@ public:
 			qShuffle(ids2);
 			foreach (int id, ids2) {
 				const Card*c = Sanguosha->getCard(id);
-				if((c->isNDTrick()||c->getTypeId()==1)&&player->getMark(c->objectName()+"huihuanUse-Clear")<1)
+				if((c->isNDTrick()||c->getTypeId()==1)&&player->getMark(c->objectName()+"huiwanUse-Clear")<1)
 					ids << id;
 			}
-			if(ids.length()>0&&player->askForSkillInvoke(this,"huihuan0:"+QString::number(draw.num))){
+			if(ids.length()>0&&player->askForSkillInvoke(this,"huiwan0:"+QString::number(draw.num))){
 				player->peiyin(this);
 				room->fillAG(ids,player);
 				Card*dc = new DummyCard();
 				for (int i = 0; i < draw.num; i++) {
 					int id = room->askForAG(player,ids,i>0,objectName());
 					if(id<0||ids.length()<2) break;
-					player->addMark(Sanguosha->getCard(id)->objectName()+"huihuanUse-Clear");
+					player->addMark(Sanguosha->getCard(id)->objectName()+"huiwanUse-Clear");
 					room->takeAG(player,id,false,QList<ServerPlayer*>()<<player);
 					dc->addSubcard(id);
 					ids.removeOne(id);
@@ -1758,7 +1758,7 @@ DoudizhuPackage::DoudizhuPackage()
     ddz_wuming->addSkill(new Chushan);
 
     General *ddz_sunquan = new General(this, "ddz_sunquan", "wu", 3);
-    ddz_sunquan->addSkill(new Huihuan);
+    ddz_sunquan->addSkill(new Huiwan);
     ddz_sunquan->addSkill(new Huanli);
     ddz_sunquan->addSkill(new HuanliInvalidity);
 

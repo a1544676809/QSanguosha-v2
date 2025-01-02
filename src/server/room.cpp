@@ -1105,7 +1105,7 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
 				thread->delay(Config.AIDelay-timer.elapsed());
         } else {
 			answer = "cancel";
-			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices.toUtf8().toBase64() << except_choices << tip, true)){
+			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true)){
 				QVariant clientReply = player->getClientReply();
 				if (clientReply.canConvert(QVariant::String))
 					answer = clientReply.toString();
@@ -1594,7 +1594,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 			return CardUseStruct();
 	}
 	int n = 0;
-	QVariant asked_data = QVariant::fromValue(asked);
+	QVariant asked_data = asked;
     thread->trigger(CardAsked, this, player, asked_data);
 	while (n < 9 && player->isAlive()) {
 		CardUseStruct card_use;
@@ -3637,7 +3637,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
                     QString _sentence = "$" + _new_sentence.first() + _new_sentence.last();
                     if (Sanguosha->translate(_sentence) != _sentence) {
                         JsonArray body;
-                        body << player->objectName() << QVariant::fromValue(Sanguosha->translate(_sentence).toUtf8().toBase64());
+                        body << player->objectName() << Sanguosha->translate(_sentence).toUtf8().toBase64();
                         doBroadcastNotify(S_COMMAND_SPEAK, body);
                     }
                     broadcastSkillInvoke(_new_sentence.first(), _new_sentence.last().toInt());
@@ -5094,14 +5094,16 @@ void Room::updateCardsOnLose(const CardsMoveStruct &move)
 void Room::updateCardsOnGet(const CardsMoveStruct &move)
 {
     if(move.from_place==Player::PlaceTable){
-		QVariantList ren = getTag("ren_pile").toList();
-		foreach(int id, move.card_ids) {
-			if(ren.contains(QVariant(id)))
-				ren.removeAll(QVariant(id));
+		QVariantList ren = tag["ren_pile"].toList();
+		if(ren.length()>0){
+			foreach(int id, move.card_ids) {
+				if(ren.contains(QVariant(id)))
+					ren.removeAll(QVariant(id));
+			}
+			setTag("ren_pile",ren);
 		}
-		setTag("ren_pile",ren);
 	}else if(move.to_pile_name=="ren_pile"){
-		QVariantList ren = getTag("ren_pile").toList();
+		QVariantList ren = tag["ren_pile"].toList();
 		foreach(int id, move.card_ids) {
 			if(!ren.contains(QVariant(id)))
 				ren.append(QVariant(id));
@@ -7196,6 +7198,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 	args1 << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL << player->objectName() << skill_name;
 	//args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
 	if (num>0) args1 << num;
+	else args1 << new_translation.toUtf8().toBase64();
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
 	//doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
     //更新技能图标上的技能描述

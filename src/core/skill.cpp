@@ -293,7 +293,7 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
     const QString &pattern) const
 {
     if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
-	||invoker->hasSkill(this)||invoker->hasLordSkill(this)){
+	||invoker->hasSkill(objectName())||invoker->hasLordSkill(objectName())){
 		switch (reason) {
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
 		case CardUseStruct::CARD_USE_REASON_RESPONSE:
@@ -436,7 +436,7 @@ bool TriggerSkill::triggerable(const ServerPlayer *target) const
 
 bool TriggerSkill::hasEvent(TriggerEvent triggerEvent) const
 {
-    if (!triggerEvent) return false;
+    //if (!triggerEvent) return false;
     return events.contains(triggerEvent);
 }
 

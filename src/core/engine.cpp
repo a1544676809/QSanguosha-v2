@@ -1058,7 +1058,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20241221";
+    return "20250105";
 }
 #endif
 
@@ -1456,8 +1456,15 @@ bool Engine::hasCard(const QString &name) const
 
 bool Engine::sameNameWith(const QString &name1, const QString &name2) const
 {
-    return name1.contains(name2)||name2.contains(name1)
-	||name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last());
+    if(name1.contains(name2)||name2.contains(name1))
+		return true;
+    if(name1.contains("-")&&name2.contains(name1.split("_").last()))
+		return true;
+    if(name2.contains("-")&&name1.contains(name2.split("_").last()))
+		return true;
+	return false;
+	//return name1.contains(name2)||name2.contains(name1)
+	//||name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last());
 }
 
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
@@ -1564,17 +1571,18 @@ QString Engine::getRandomGeneralName() const
     return generals.keys().at(qrand()%generals.size());
 }
 
-void Engine::playSystemAudioEffect(const QString &name, bool superpose) const
+bool Engine::playSystemAudioEffect(const QString &name, bool superpose) const
 {
-    playAudioEffect(QString("audio/system/%1.ogg").arg(name), superpose);
+    return playAudioEffect(QString("audio/system/%1.ogg").arg(name), superpose);
 }
 
-void Engine::playAudioEffect(const QString &filename, bool superpose) const
+bool Engine::playAudioEffect(const QString &filename, bool superpose) const
 {
-    if(filename.isEmpty()||!Config.EnableEffects||!QFile::exists(filename)) return;
+    if(filename.isEmpty()||!Config.EnableEffects||!QFile::exists(filename)) return false;
 #ifdef AUDIO_SUPPORT
 	Audio::play(filename, superpose);
 #endif
+	return true;
 }
 
 void Engine::setAudioType(const QString &general_name, const QString &filename, const QString &types)

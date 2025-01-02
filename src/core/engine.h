@@ -119,8 +119,8 @@ public:
     }
     bool sameNameWith(const QString &name1, const QString &name2) const;
 
-    void playSystemAudioEffect(const QString &name, bool superpose = true) const;
-    void playAudioEffect(const QString &filename, bool superpose = true) const;
+    bool playSystemAudioEffect(const QString &name, bool superpose = true) const;
+    bool playAudioEffect(const QString &filename, bool superpose = true) const;
     void setAudioType(const QString &general_name, const QString &filename, const QString &types);
     int revisesAudioType(const QString &general_name, const QString &filename, int type) const;
     void playSkillAudioEffect(const QString &skill_name, int index, bool superpose = true) const;

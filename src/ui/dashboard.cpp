@@ -270,11 +270,10 @@ void Dashboard::killPlayer()
     _m_saveMeIcon->hide();
     if (_m_votesItem) _m_votesItem->hide();
     if (_m_distanceItem) _m_distanceItem->hide();
-
     QGraphicsColorizeEffect *effect = new QGraphicsColorizeEffect();
     effect->setColor(_m_layout->m_deathEffectColor);
     effect->setStrength(1.0);
-    this->setGraphicsEffect(effect);
+    setGraphicsEffect(effect);
     refresh(true);
 	_m_deathIcon->show();
     if (ServerInfo.GameMode == "04_1v3" && !Self->isLord()) {
@@ -286,7 +285,8 @@ void Dashboard::killPlayer()
 void Dashboard::revivePlayer()
 {
     _m_votesGot = 0;
-    this->setGraphicsEffect(NULL);
+    setGraphicsEffect(NULL);
+	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
     refresh();

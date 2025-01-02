@@ -4982,26 +4982,23 @@ void OLXuanhuoCard::onEffect(CardEffectStruct &effect) const
 
     if (effect.from->isDead()) return;
 	QList<ServerPlayer *> targets;
-	Card*dc = Sanguosha->cloneCard("slash");
-	dc->setSkillName("olxuanhuo");
 	foreach (ServerPlayer *p, room->getOtherPlayers(effect.to)) {
-		if(effect.to->canSlash(p,dc,false))
+		if(effect.to->canSlash(p,false))
 			targets << p;
 	}
-	dc->deleteLater();
 	ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "olxuanhuo", "olxuanhuo1:" + effect.to->objectName());
 	if(target){
 		room->doAnimate(1, effect.from->objectName(), target->objectName());
-		if(room->askForChoice(effect.to, "olxuanhuo", "use+give", QVariant::fromValue(effect.from)) == "give"){
+		if(!room->askForUseSlashTo(effect.to, target, "olxuanhuo2:"+target->objectName()+":"+effect.from->objectName(),false)){
 			room->doGongxin(effect.from,effect.to,effect.to->handCards(),"olxuanhuo");
+			Card*dc = new DummyCard;
 			for (int i = 0; i < 2; i++) {
 				int id = room->askForCardChosen(effect.from,effect.to,"he","olxuanhuo",true,Card::MethodNone,dc->getSubcards());
 				if(id>-1) dc->addSubcard(id);
 				else break;
 			}
 			effect.from->obtainCard(dc);
-		}else{
-			room->useCard(CardUseStruct(dc,effect.to,target));
+			dc->deleteLater();
 		}
 	}
 }
@@ -5047,6 +5044,108 @@ public:
     }
 };
 
+class OLDangxian : public TriggerSkill
+{
+public:
+    OLDangxian() : TriggerSkill("oldangxian")
+    {
+        events << EventPhaseStart << EventPhaseEnd << DamageDone;
+        frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseEnd) {
+			if(player->getPhase() == Player::Play&&player->getMark("oldangxiandraw")>0
+				&&player->getMark("oldangxianDamage-PlayClear")<1){
+				room->sendCompulsoryTriggerLog(player, objectName());
+				room->damage(DamageStruct(objectName(), player,player));
+			}
+        }else if (event == DamageDone) {
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.from&&damage.from->getMark("oldangxiandraw")>0)
+				damage.from->addMark("oldangxianDamage-PlayClear");
+        }else if (player->getPhase() == Player::RoundStart&&player->hasSkill(this)) {
+            room->sendCompulsoryTriggerLog(player, this);
+
+            player->setPhase(Player::Play);
+            room->broadcastProperty(player, "phase");
+            player->setFlags("oldangxian");
+            if (!room->getThread()->trigger(EventPhaseStart, room, player))
+                room->getThread()->trigger(EventPhaseProceeding, room, player);
+            room->getThread()->trigger(EventPhaseEnd, room, player);
+            player->removeMark("oldangxiandraw");
+            player->setFlags("-oldangxian");
+
+            player->setPhase(Player::RoundStart);
+            room->broadcastProperty(player, "phase");
+        } else if (player->getPhase() == Player::Play&&player->hasFlag("oldangxian")
+			&&player->askForSkillInvoke(this,"draw",false)) {
+            player->addMark("oldangxiandraw");
+            QList<int> ids = room->getDiscardPile();
+			ids << room->getDrawPile();
+			qShuffle(ids);
+            foreach (int id, ids) {
+                if (Sanguosha->getCard(id)->isKindOf("Slash")){
+					room->obtainCard(player, id,true);
+					break;
+				}
+            }
+        }
+        return false;
+    }
+};
+
+class OLFuli : public TriggerSkill
+{
+public:
+    OLFuli() : TriggerSkill("olfuli")
+    {
+        events << AskForPeaches << Damage;
+        frequency = Limited;
+        limit_mark = "@olfuli";
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    int getKingdoms(Room *room) const
+    {
+        QSet<QString> kingdom_set;
+        foreach(ServerPlayer *p, room->getAlivePlayers())
+            kingdom_set << p->getKingdom();
+        return kingdom_set.size();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *liaohua, QVariant &data) const
+    {
+        if(event==Damage){
+            DamageStruct damage = data.value<DamageStruct>();
+			liaohua->addMark("olfuliDamage",damage.damage);
+			return false;
+		}
+		DyingStruct dying_data = data.value<DyingStruct>();
+        if (dying_data.who != liaohua || liaohua->getMark("@olfuli")<1||!liaohua->hasSkill(this)) return false;
+        if (liaohua->askForSkillInvoke(this, data)) {
+            room->broadcastSkillInvoke(objectName());
+
+            room->doSuperLightbox(liaohua, "olfuli");
+
+            room->removePlayerMark(liaohua, "@olfuli");
+            int x = getKingdoms(room);
+            int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
+            if (n > 0) room->recover(liaohua, RecoverStruct(liaohua, NULL, n, objectName()));
+            if (liaohua->getHandcardNum() < x) liaohua->drawCards(x - liaohua->getHandcardNum(), objectName());
+            if (x > liaohua->getMark("olfuliDamage")) liaohua->turnOver();
+        }
+        return false;
+    }
+};
 
 
 
@@ -5300,6 +5399,22 @@ OLJXTPPackage::OLJXTPPackage()
     General *oljie_caozhi = new General(this, "oljie_caozhi", "wei", 3);
     oljie_caozhi->addSkill("luoying");
     oljie_caozhi->addSkill(new OLJiushi);
+
+    General *oljie_liaohua = new General(this, "oljie_liaohua", "shu", 4);
+    oljie_liaohua->addSkill(new OLDangxian);
+    oljie_liaohua->addSkill(new OLFuli);
+
+
+
+
+
+
+
+
+
+
+
+
 
     addMetaObject<OLJijiangCard>();
     addMetaObject<OLHuangtianCard>();

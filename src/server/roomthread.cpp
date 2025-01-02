@@ -352,7 +352,7 @@ void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
     foreach (const TriggerSkill *skill, player->getTriggerSkills()) {
         addTriggerSkill(skill);
 
-        if (invoke_game_start && skill->getTriggerEvents().contains(GameReady))
+        if (invoke_game_start && skill->hasEvent(GameReady))
             invoke_verify = true;
     }
 
@@ -793,10 +793,11 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 		if (skill_table[event].contains(mutable_skill)) break;
         skill_table[event] << mutable_skill;
         foreach (TriggerSkill *askill, skill_table[event]) {
-            double len = players.length(), priority = askill->getPriority(event);
+            double priority = askill->getPriority(event);
+			int len = players.length();
             foreach (ServerPlayer *p, players) {
                 if (p->hasSkill(askill->objectName(),true)) {
-                    priority += len / 100;
+					priority += (double)len/100;
                     break;
                 }
                 len--;
@@ -807,8 +808,8 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
     }
     skillSet << skill;
     if (skill->isVisible()) {
-        foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill->objectName())) {
-            const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
+        foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill->objectName())) {
+            const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(rs);
             if (trigger_skill) addTriggerSkill(trigger_skill);
         }
     }

@@ -1414,7 +1414,7 @@ void Client::askForChoice(const QVariant &ask_str)
     JsonArray ask = ask_str.value<JsonArray>();
     if (!JsonUtils::isStringArray(ask, 0, 1) || !JsonUtils::isString(ask[2]) || !JsonUtils::isString(ask[3])) return;
     QString skill_name = ask[0].toString();
-    QStringList options = QString::fromUtf8(QByteArray::fromBase64(ask[1].toString().toLatin1())).split("+");
+    QStringList options = ask[1].toString().split("+");
     QStringList except_options = ask[2].toString().isEmpty() ? QStringList() : ask[2].toString().split("+");
     QString tip = ask[3].toString();
     emit options_got(skill_name, options, except_options, tip);

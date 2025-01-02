@@ -929,8 +929,8 @@ int Player::getMaxCards() const
 {
     int origin = Sanguosha->correctMaxCards(this, true);
     if (origin < 0) origin = qMax(hp, 0);
-    if (Config.MaxHpScheme==3&&general2) {
-        if ((general->getMaxHp()+general2->getMaxHp())%2!=0&&getMark("AwakenLostMaxHp")<1)
+    if (general2&&Config.MaxHpScheme==3) {
+        if (getMark("AwakenLostMaxHp")<1&&(general->getMaxHp()+general2->getMaxHp())%2!=0)
             origin += 1;
     }
     return qMax(origin+Sanguosha->correctMaxCards(this),0);
@@ -1128,10 +1128,10 @@ QList<int> Player::getPile(const QString &pile_name) const
 
 QStringList Player::getPileNames() const
 {
-    QStringList names;
+    /*QStringList names;
     foreach(QString pile_name, piles.keys())
-        names.append(pile_name);
-    return names;
+        names.append(pile_name);*/
+    return piles.keys();
 }
 
 QString Player::getPileName(int card_id) const
@@ -1325,7 +1325,7 @@ bool Player::canSlashWithoutCrossbow(const Card *slash) const
 	}
     int slash_count = getSlashCount();
     foreach (const Player *p, getAliveSiblings()) {
-        if (slash_count < 1+Sanguosha->correctCardTarget(TargetModSkill::Residue, this, slash, p))
+        if (slash_count <= Sanguosha->correctCardTarget(TargetModSkill::Residue, this, slash, p))
             return true;
     }
     return false;
@@ -1814,10 +1814,10 @@ void Player::removeCard(const Card *card, Place place)
         break;
     }case PlaceSpecial: {
         int card_id = card->getEffectiveId();
-        QString pile_name = getPileName(card_id);
-        //@todo: sanity check required
-        if (!pile_name.isEmpty())
-            piles[pile_name].removeOne(card_id);
+		foreach (QString pile_name, piles.keys()) {
+			if (piles[pile_name].contains(card_id))
+				piles[pile_name].removeAll(card_id);
+		}
         break;
     }default:
         break;

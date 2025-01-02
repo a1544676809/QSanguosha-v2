@@ -2511,14 +2511,198 @@ public:
     QisheMax() : MaxCardsSkill("#qishe")
     {
     }
-
     int getExtra(const Player *target) const
     {
         if (target->hasSkill("qishe"))
             return target->getEquips().length();
         return 0;
     }
+    int getFixed(const Player *target) const
+    {
+        if (target->hasFlag("fengji"))
+            return target->getMaxHp();
+        if (target->hasFlag("zhenbian"))
+            return target->getMaxHp();
+        return -1;
+    }
 };
+
+class Xiongjin : public TriggerSkill
+{
+public:
+    Xiongjin() : TriggerSkill("xiongjin")
+    {
+        events << EventPhaseStart;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    {
+		if(event==EventPhaseStart){
+			if(player->getPhase()==Player::Play){
+				foreach (ServerPlayer *p, room->getAllPlayers()){
+					if(p->getMark("xiongjinUse_lun")<1&&p->hasSkill(this)){
+						int n = qMax(1,p->getLostHp());
+						n = qMin(3,n);
+						if(p==player){
+							if(p->askForSkillInvoke(this)){
+								p->peiyin(this);
+								p->drawCards(n,objectName());
+								p->addMark("xiongjinUse1-Clear");
+							}
+						}else{
+							if(p->askForSkillInvoke(this,player)){
+								p->peiyin(this);
+								player->drawCards(n,objectName());
+								player->addMark("xiongjinUse2-Clear");
+							}
+						}
+					}
+				}
+			}else if(player->getPhase()==Player::Discard){
+				if(player->getMark("xiongjinUse1-Clear")>0){
+					room->sendCompulsoryTriggerLog(player,objectName());
+					QList<int>ids;
+					foreach (const Card*c, player->getHandcards()){
+						if(!c->isKindOf("BasicCard")&&player->canDiscard(player,c->getId()))
+							ids << c->getId();
+					}
+					room->throwCard(ids,objectName(),player);
+				}
+				if(player->getMark("xiongjinUse2-Clear")>0){
+					room->sendCompulsoryTriggerLog(player,objectName());
+					QList<int>ids;
+					foreach (const Card*c, player->getHandcards()){
+						if(c->isKindOf("BasicCard")&&player->canDiscard(player,c->getId()))
+							ids << c->getId();
+					}
+					room->throwCard(ids,objectName(),player);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Zhenbian : public TriggerSkill
+{
+public:
+    Zhenbian() : TriggerSkill("zhenbian")
+    {
+        events << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+		if (move.to_place!=Player::DiscardPile||move.reason.m_reason==CardMoveReason::S_REASON_USE) return false;
+		foreach (int id, move.card_ids){
+			const Card*c = Sanguosha->getCard(id);
+			if(player->getMark("zhenbianSuit"+c->getSuitString())<1){
+				player->addMark("zhenbianSuit"+c->getSuitString());
+				QStringList mst;
+				foreach (QString m, player->getMarkNames()){
+					if(m.contains("&zhenbian+:+")&&player->getMark(m)>0){
+						room->setPlayerMark(player,m,0);
+						m.remove("&zhenbian+:+");
+						mst = m.split("+");
+					}
+				}
+				mst << c->getSuitString();
+				if(mst.length()>3){
+					foreach (QString s, mst)
+						player->setMark("zhenbianSuit"+s,0);
+					if(player->getMaxHp()<9){
+						room->sendCompulsoryTriggerLog(player,this);
+						room->gainMaxHp(player,1,objectName());
+					}
+				}else
+					room->setPlayerMark(player,"&zhenbian+:+"+mst.join("+"),1);
+			}
+		}
+		return false;
+    }
+};
+
+class Baoxivs : public OneCardViewAsSkill
+{
+public:
+    Baoxivs() : OneCardViewAsSkill("baoxi")
+    {
+        filter_pattern = ".|.|.|hand";
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.contains("@@baoxi");
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        if (Sanguosha->currentRoomState()->getCurrentCardUsePattern() == "@@baoxi1"){
+			Card *c = Sanguosha->cloneCard("duel");
+			c->setSkillName(objectName());
+			c->addSubcard(originalCard);
+			return c;
+		}
+        Card *c = Sanguosha->cloneCard("slash");
+		c->setSkillName(objectName());
+        c->addSubcard(originalCard);
+        return c;
+    }
+};
+
+class Baoxi : public TriggerSkill
+{
+public:
+    Baoxi() : TriggerSkill("baoxi")
+    {
+        events << CardsMoveOneTime << PreCardUsed;
+		view_as_skill = new Baoxivs;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==PreCardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&use.card->getSkillNames().contains(objectName())){
+				if(use.card->isKindOf("Slash"))
+					player->addMark("baoxinobasic_lun");
+				else
+					player->addMark("baoxiisbasic_lun");
+				room->loseMaxHp(player,1,objectName());
+			}
+			return false;
+		}
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+		if (move.to_place!=Player::DiscardPile||player->isKongcheng()) return false;
+		int isbasic = 0,nobasic = 0;
+		foreach (int id, move.card_ids){
+			if(Sanguosha->getCard(id)->isKindOf("BasicCard")){
+				isbasic++;
+			}else
+				nobasic++;
+		}
+		if(isbasic>1&&player->getMark("baoxiisbasic_lun")<1){
+			room->askForUseCard(player,"@@baoxi1","baoxi1");
+		}
+		if(nobasic>1&&player->getMark("baoxinobasic_lun")<1){
+			room->askForUseCard(player,"@@baoxi2","baoxi2",-1,Card::MethodUse,false);
+		}
+		return false;
+    }
+};
+
+
+
+
+
 
 
 mobileStarPackage::mobileStarPackage()
@@ -2569,6 +2753,10 @@ mobileStarPackage::mobileStarPackage()
     xinghuangzhong->addSkill(new Qishe);
     xinghuangzhong->addSkill(new QisheMax);
 
+    General *xing_dongzuo = new General(this, "xing_dongzuo", "qun", 4,true,false,false,3);
+    xing_dongzuo->addSkill(new Xiongjin);
+    xing_dongzuo->addSkill(new Zhenbian);
+    xing_dongzuo->addSkill(new Baoxi);
 
 
 
@@ -7380,21 +7568,6 @@ public:
                 room->setPlayerMark(player, "&fengji", 0);
         }
         return false;
-    }
-};
-
-class FengjiMaxCards : public MaxCardsSkill
-{
-public:
-    FengjiMaxCards() : MaxCardsSkill("#fengji")
-    {
-    }
-
-    int getFixed(const Player *target) const
-    {
-        if (target->hasFlag("fengji"))
-            return target->getMaxHp();
-        return -1;
     }
 };
 
@@ -13970,8 +14143,6 @@ mobileSpPackage::mobileSpPackage()
     General *chendeng = new General(this, "chendeng", "qun", 3);
     chendeng->addSkill(new Zhouxuan);
     chendeng->addSkill(new Fengji);
-    chendeng->addSkill(new FengjiMaxCards);
-    related_skills.insertMulti("fengji", "#fengji");
     addMetaObject<ZhouxuanCard>();
 
 

@@ -413,6 +413,11 @@ struct PindianStruct {
     int to_number;
     QString reason;
     bool success;
+
+    QList<int> numbers;
+    QList<const Card*> cards;
+    QList<ServerPlayer *> players;
+    ServerPlayer *success_player;
 };
 
 struct JudgeStruct {
@@ -544,7 +549,6 @@ enum TriggerEvent {
     NonTrigger,
 
     GameReady,
-	GeneralChoice,
     GameStart,
     TurnStart,
     TurnStarted,

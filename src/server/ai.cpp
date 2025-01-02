@@ -343,8 +343,7 @@ QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &
 {
     Q_UNUSED(reason)
     Q_UNUSED(max_num)
-    QList<ServerPlayer *> result;
-    QList<ServerPlayer *> copy = targets;
+    QList<ServerPlayer *> result, copy = targets;
     while (result.length() < min_num) {
         if (copy.isEmpty()) break;
         result << copy.takeAt(qrand() % copy.length());
@@ -442,8 +441,7 @@ QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_
     QList<int> result;
     if (getTable(lua, result))
         return result;
-    else
-        return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
+    return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
 }
 
 bool LuaAI::getTable(lua_State *lua, QList<int> &table)

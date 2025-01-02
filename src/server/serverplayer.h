@@ -61,6 +61,7 @@ public:
     bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
     int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
     PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
+    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *card1 = NULL);
     void turnOver();
     void play(QList<Player::Phase> set_phases = QList<Player::Phase>());
     bool changePhase(Player::Phase from, Player::Phase to);
