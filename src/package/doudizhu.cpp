@@ -1596,18 +1596,24 @@ public:
     {
 		if(event==DrawNCards){
             DrawStruct draw = data.value<DrawStruct>();
+			if (draw.reason=="InitialHandCards") return false;
 			QList<int>ids,ids2 = room->getDrawPile();
 			qShuffle(ids2);
+			QStringList names;
 			foreach (int id, ids2) {
 				const Card*c = Sanguosha->getCard(id);
-				if((c->isNDTrick()||c->getTypeId()==1)&&player->getMark(c->objectName()+"huiwanUse-Clear")<1)
+				if((c->isNDTrick()||c->getTypeId()==1)&&!names.contains(c->objectName())
+					&&player->getMark(c->objectName()+"huiwanUse-Clear")<1){
+					names << c->objectName();
 					ids << id;
+				}
 			}
 			if(ids.length()>0&&player->askForSkillInvoke(this,"huiwan0:"+QString::number(draw.num))){
 				player->peiyin(this);
 				room->fillAG(ids,player);
 				Card*dc = new DummyCard();
-				for (int i = 0; i < draw.num; i++) {
+				int n = draw.num;
+				for (int i = 0; i < n; i++) {
 					int id = room->askForAG(player,ids,i>0,objectName());
 					if(id<0||ids.length()<2) break;
 					player->addMark(Sanguosha->getCard(id)->objectName()+"huiwanUse-Clear");
@@ -1619,6 +1625,7 @@ public:
 				room->clearAG(player);
 				player->obtainCard(dc);
 				data.setValue(draw);
+				dc->deleteLater();
 			}
 		}
         return false;

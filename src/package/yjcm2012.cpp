@@ -17,39 +17,30 @@ public:
     {
         events << TargetConfirmed;
     }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == TargetConfirmed && TriggerSkill::triggerable(player)) {
+        if (triggerEvent == TargetConfirmed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.to.contains(player) && use.from != player) {
-                if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
-                    if (player->askForSkillInvoke(this, data)) {
+			if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
+				if (use.to.contains(player)&&use.from!=player&&player->askForSkillInvoke(this, data)) {
+					int index = qrand() % 2 + 1;
+					if (player->isJieGeneral())
+						index += 4;
+					else if (player->getGeneralName() == "second_wangyi" || player->getGeneral2Name() == "second_wangyi")
+						index += 2;
 
-                        int index = qrand() % 2 + 1;
-                        if (player->isJieGeneral())
-                            index += 4;
-                        else if (player->getGeneralName() == "second_wangyi" || player->getGeneral2Name() == "second_wangyi")
-                            index += 2;
-
-                        room->broadcastSkillInvoke(objectName(), index);
-                        player->setFlags("ZhenlieTarget");
-                        room->loseHp(HpLostStruct(player, 1, "zhenlie", player));
-                        if (player->isAlive() && player->hasFlag("ZhenlieTarget")) {
-                            use.nullified_list << player->objectName();
-                            data = QVariant::fromValue(use);
-                            if (player->canDiscard(use.from, "he")) {
-                                int id = room->askForCardChosen(player, use.from, "he", objectName(), false, Card::MethodDiscard);
-                                room->throwCard(id, use.from, player);
-                            }
-                        }
-						player->setFlags("-ZhenlieTarget");
-                    }
+					room->broadcastSkillInvoke(objectName(), index);
+					player->setFlags("ZhenlieTarget");
+					room->loseHp(HpLostStruct(player, 1, "zhenlie", player));
+					if (player->isAlive() && player->hasFlag("ZhenlieTarget")) {
+						use.nullified_list << player->objectName();
+						data = QVariant::fromValue(use);
+						if (player->canDiscard(use.from, "he")) {
+							int id = room->askForCardChosen(player, use.from, "he", objectName(), false, Card::MethodDiscard);
+							room->throwCard(id, use.from, player);
+						}
+					}
+					player->setFlags("-ZhenlieTarget");
                 }
             }
         }

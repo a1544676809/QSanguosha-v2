@@ -488,21 +488,18 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 room->notifySkillInvoked(card_use.from, cardName);
 			
 			if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
-				QList<int> ids = ((Player*)player)->getHandPile();
-				cardName = card_use.card->objectName();
-				ids << player->handCards();
-				foreach (int id, ids) {
+				foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
 					if(card_use.card->getSubcards().contains(id)) continue;
 					const Card *c = Sanguosha->getCard(id);
 					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
+						Card *clone = Sanguosha->cloneCard(card_use.card->objectName(),c->getSuit(),c->getNumber());
 						clone->setSkillName("suijiyingbian");
 						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
 						w_card->takeOver(clone);
 						room->notifyUpdateCard(player,id,w_card);
 					}
 				}
-				room->setPlayerProperty(player,"Suijiyingbian",cardName);
+				room->setPlayerProperty(player,"Suijiyingbian",card_use.card->objectName());
 			}
         }
         break;
@@ -632,11 +629,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
                 card_use = data.value<CardUseStruct>();
 				for (int i=0;i<aps.length();i++){
-                    ServerPlayer *to = aps.at(i);
-					if (card_use.to.contains(to)&&!triggers.contains(to)) {
-						room->getThread()->trigger(TargetConfirming, room, to, data);
+					if (card_use.to.contains(aps[i])&&!triggers.contains(aps[i])) {
+						room->getThread()->trigger(TargetConfirming, room, aps[i], data);
 						card_use = data.value<CardUseStruct>();
-						triggers << to;
+						triggers << aps[i];
 						i = 0;
                     }
 				}
@@ -737,7 +733,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         room->clearCardFlag(use.card);
 
         if (use.card->isKindOf("TrickCard") && use.to.length()>1) {
-            foreach(ServerPlayer *p, room->getAlivePlayers())
+            foreach(ServerPlayer *p, room->getPlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
         }
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -751,9 +747,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
 		if (player->hasFlag("CurrentPlayer")&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
-			QList<int> ids = ((Player*)player)->getHandPile();
-			ids << player->handCards();
-			foreach (int id, ids) {
+			foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
 				if(resp.m_card->getSubcards().contains(id)) continue;
 				const Card *c = Sanguosha->getCard(id);
 				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){

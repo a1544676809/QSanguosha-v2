@@ -5360,6 +5360,7 @@ OLJXTPPackage::OLJXTPPackage()
     General *oljie_fazheng = new General(this, "oljie_fazheng", "shu", 3);
     oljie_fazheng->addSkill(new OLXuanhuo);
     oljie_fazheng->addSkill(new OLEnyuan);
+    addMetaObject<OLXuanhuoCard>();
 
     General *oljie_erzhang = new General(this, "oljie_erzhang", "wu", 3);
     oljie_erzhang->addSkill(new OLZhijian);

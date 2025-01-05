@@ -408,10 +408,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *current = room->getCurrent();
-        if (current == NULL || current->getPhase() == Player::NotActive || current->isDead())
-            return false;
-        if (current->hasFlag("chenqing_used")) return false;
+        if (player->getMark("chenqing_used-Clear")>0) return false;
 
         DyingStruct dying = data.value<DyingStruct>();
 
@@ -419,33 +416,22 @@ public:
         players.removeAll(dying.who);
         ServerPlayer *target = room->askForPlayerChosen(player, players, objectName(), "@ChenqingAsk", true, true);
         if (target){
-            room->broadcastSkillInvoke(objectName());
-            if (target->isDead()) return false;
+            player->addMark("chenqing_used-Clear");
+			room->broadcastSkillInvoke(objectName());
             target->drawCards(4, objectName());
-            const Card *card = NULL;
-            if (target->getCardCount() < 4){ // for limit broken xiahoudun && trashbin!!!!!!!!!!!!!
-                DummyCard *dm = new DummyCard;
-                dm->addSubcards(target->getCards("he"));
-				dm->deleteLater();
-                card = dm;
-            } else
-                card = room->askForExchange(target, "Chenqing", 4, 4, true, "ChenqingDiscard");
             QSet<Card::Suit> suit;
-            foreach(int id, card->getSubcards()){
-                const Card *c = Sanguosha->getCard(id);
-                if (c == NULL) continue;
-                suit.insert(c->getSuit());
-            }
-            room->throwCard(card, target);
-
-            if (suit.count() == 4 && room->getCurrentDyingPlayer() == dying.who){
+            const Card *card = room->askForDiscard(target, "Chenqing", 4, 4, false, true,"ChenqingDiscard");
+            if(card){
+				foreach(int id, card->getSubcards())
+					suit.insert(Sanguosha->getCard(id)->getSuit());
+			}
+            if (suit.count() == 4){
                 Peach *peach = new Peach(Card::NoSuit, 0);
                 peach->setSkillName("_chenqing");
+                peach->deleteLater();
                 if (target->isCardLimited(peach, Card::MethodUse) || target->isProhibited(dying.who, peach)) return false;
                 room->useCard(CardUseStruct(peach, target, dying.who, false), true);
             }
-
-            room->setPlayerFlag(current, "chenqing_used");
         }
         return false;
     }
@@ -737,75 +723,37 @@ public:
 class OlChenqing : public TriggerSkill
 {
 public:
-    OlChenqing() : TriggerSkill("olchenqing"){
-        events << Dying;
+    OlChenqing() : TriggerSkill("olchenqing")
+	{
+        events << AskForPeaches;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        DyingStruct dying = data.value<DyingStruct>();
-        if (dying.who != player)
-            return false;
+        if(player->getMark("@advise_lun")>0) return false;
+		DyingStruct dying = data.value<DyingStruct>();
+        QList<ServerPlayer *> targets = room->getOtherPlayers(player);
+        targets.removeOne(dying.who);
 
-        QList<ServerPlayer *> alives = room->getAlivePlayers();
-        foreach(ServerPlayer *source, alives){
-            if (source->hasSkill(this) && source->getMark("@advise_lun") == 0){
-                if (doChenqing(room, source, player)){
-                    if (player->getHp() > 0)
-                        return false;
-                }
-            }
-        }
-        return false;
-    }
-
-    bool triggerable(const Player *target) const
-    {
-        if (target)
-            return target->isAlive();
-
-        return false;
-    }
-
-private:
-    bool doChenqing(Room *room, ServerPlayer *source, ServerPlayer *victim) const
-    {
-        QList<ServerPlayer *> targets = room->getOtherPlayers(source);
-        targets.removeOne(victim);
-        if (targets.isEmpty())
-            return false;
-
-        ServerPlayer *target = room->askForPlayerChosen(source, targets, "olchenqing", QString("@olchenqing:%1").arg(victim->objectName()), true, true);
+        ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@olchenqing:"+dying.who->objectName(), true, true);
         if (target){
-            room->addPlayerMark(source, "@advise_lun");
+            room->addPlayerMark(player, "@advise_lun");
             room->broadcastSkillInvoke("olchenqing");
 
             room->drawCards(target, 4, "olchenqing");
 
-            const Card *to_discard = NULL;
-            if (target->getCardCount() > 4){
-                to_discard = room->askForExchange(target, "olchenqing", 4, 4, true, QString("@olchenqing-exchange:%1:%2").arg(source->objectName()).arg(victim->objectName()), false);
-            }else {
-                DummyCard *dummy = new DummyCard;
-                dummy->addSubcards(target->getCards("he"));
-                dummy->deleteLater();
-                to_discard = dummy;
-            }
             QSet<Card::Suit> suit;
-            foreach(int id, to_discard->getSubcards()){
-                const Card *c = Sanguosha->getCard(id);
-                if (c == NULL) continue;
-                suit.insert(c->getSuit());
-            }
-            room->throwCard(to_discard, target);
-
-            if (suit.count() == 4 && room->getCurrentDyingPlayer() == victim){
-                Card *peach = Sanguosha->cloneCard("peach");
-                peach->setSkillName("_olchenqing");
-                room->useCard(CardUseStruct(peach, target, victim, false), true);
-            }
-
-            return true;
+            const Card *to_discard = room->askForDiscard(target, objectName(), 4, 4, false, true, "@olchenqing-exchange:"+player->objectName()+":"+dying.who->objectName());
+            if(to_discard){
+				foreach(int id, to_discard->getSubcards()){
+					suit.insert(Sanguosha->getCard(id)->getSuit());
+				}
+			}
+			Card *peach = Sanguosha->cloneCard("peach");
+			peach->setSkillName("_olchenqing");
+            if (suit.count() == 4&&target->canUse(peach,dying.who))
+                room->useCard(CardUseStruct(peach, target, dying.who, false), true);
+			peach->deleteLater();
         }
         return false;
     }
@@ -18888,7 +18836,12 @@ void HunjiangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	}
 	n = 0;
 	foreach(QString ch, choices){
-		if(choices.size()==1){
+		bool has = true;
+		foreach(QString th, choices){
+			if(th!=choices.first())
+				has = false;
+		}
+		if(has){
 			room->setPlayerMark(targets[n],"&hunjiang-PlayClear",1);
 			source->drawCards(1,getSkillName());
 		}else{
@@ -24442,7 +24395,7 @@ public:
 			if(use.card->getTypeId()>0&&use.card->getTypeId()!=3&&player->hasFlag("CurrentPlayer")){
 				player->addMark("neixunUse-Clear");
 				if(player->getMark("neixunUse-Clear")==1){
-					foreach (ServerPlayer *p, room->getAllPlayers()) {
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 						if(p->hasSkill(this)){
 							foreach (QString m, p->getMarkNames()) {
 								if(m.contains("&jiaoyu+")&&p->getMark(m)>0){
@@ -24452,9 +24405,9 @@ public:
 											const Card*dc = room->askForDiscard(p,objectName(),1,1,false,true,"neixun0:"+player->objectName());
 											if(dc){
 												room->giveCard(p,player,dc,objectName());
-												p->drawCards(1,objectName());
-												if(p->handCards().contains(dc->getEffectiveId()))
-													room->setCardTip(dc->getEffectiveId(),"neixun-SelfClear");
+												int id = p->drawCardsList(1,objectName()).first();
+												if(p->handCards().contains(id))
+													room->setCardTip(id,"neixun-SelfClear");
 											}
 										}
 									}else{
@@ -24581,12 +24534,12 @@ public:
 			}
 			room->fillAG(ids,player,ids2);
 			int tid = room->askForAG(player,ids3,ids3.length()<2,objectName(),"siqi0");
+			room->clearAG(player);
 			if(tid<0){
 				if(ids3.isEmpty())
 					return false;
 				tid = ids3.first();
 			}
-			room->clearAG(player);
 			ids3.clear();
 			foreach(int id, ids){
 				ids3 << id;
@@ -24760,7 +24713,7 @@ class Fengwei : public TriggerSkill
 public:
     Fengwei() : TriggerSkill("fengwei")
     {
-        events << RoundStart << DamageCaused;
+        events << RoundStart << DamageInflicted;
 		frequency = Compulsory;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -24779,7 +24732,7 @@ public:
 				}
 				room->setPlayerMark(player,"&fengweiDamage_lun",choice.toInt());
 			}
- 		}else if(event==DamageCaused){
+ 		}else if(event==DamageInflicted){
 			if(player->getMark("&fengweiDamage_lun")>0){
 				room->sendCompulsoryTriggerLog(player,objectName());
 				room->removePlayerMark(player,"&fengweiDamage_lun");
@@ -25620,10 +25573,13 @@ OLCcxhPackage::OLCcxhPackage()
     General *ol_xuelingyun = new General(this, "ol_xuelingyun", "wei", 3, false);
     ol_xuelingyun->addSkill(new Siqi);
     ol_xuelingyun->addSkill(new Qiaozhi);
+    addMetaObject<SiqiCard>();
+    addMetaObject<QiaozhiCard>();
 
     General *ol_liuzhang = new General(this, "ol_liuzhang", "qun", 3);
     ol_liuzhang->addSkill(new Fengwei);
     ol_liuzhang->addSkill(new Zonghu);
+    addMetaObject<ZonghuCard>();
 
 
 
@@ -25676,10 +25632,25 @@ OLMouPackage::OLMouPackage()
     addMetaObject<JiguCard>();
     addMetaObject<JiewanCard>();
 
+    General *olmou_jvshou = new General(this, "olmou_jvshou", "qun", 3);
+    olmou_jvshou->addSkill(new Guliang);
+    olmou_jvshou->addSkill(new Xutu);
+
+    General *olmou_zhangfei = new General(this, "olmou_zhangfei", "shu", 4);
+    olmou_zhangfei->addSkill(new Jingxian);
+    olmou_zhangfei->addSkill(new Xiayong);
+    addMetaObject<JingxianCard>();
+    addMetaObject<XiayongCard>();
+
+    General *olmou_zhaoyun = new General(this, "olmou_zhaoyun", "shu", 4);
+    olmou_zhaoyun->addSkill(new Nilan);
+    olmou_zhaoyun->addSkill(new Jueya);
+
     General *olmou_huangyueying = new General(this, "olmou_huangyueying", "shu", 3, false);
     olmou_huangyueying->addSkill(new Bingcai);
     olmou_huangyueying->addSkill(new Lixian);
     olmou_huangyueying->addSkill(new LixianLimit);
+
 
     General *olmou_zhangxiu = new General(this, "olmou_zhangxiu", "qun", 4);
     olmou_zhangxiu->addSkill(new Choulie);

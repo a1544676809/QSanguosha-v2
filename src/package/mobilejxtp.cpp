@@ -360,14 +360,13 @@ void MobileNiepanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
 
     room->removePlayerMark(source, "@mobileniepanMark");
 
-    source->throwAllHandCardsAndEquips();
-    QList<const Card *> tricks = source->getJudgingArea();
-    foreach (const Card *trick, tricks) {
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName());
+    source->throwAllHandCardsAndEquips("mobileniepan");
+    foreach (const Card *trick, source->getJudgingArea()) {
+        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName(),"mobileniepan","");
         room->throwCard(trick, reason, NULL);
     }
 
-    source->drawCards(3, objectName());
+    source->drawCards(3, "mobileniepan");
 
     int n = qMin(3 - source->getHp(), source->getMaxHp() - source->getHp());
     if (n > 0)
@@ -426,10 +425,9 @@ public:
 
             room->removePlayerMark(pangtong, "@mobileniepanMark");
 
-            pangtong->throwAllHandCardsAndEquips();
-            QList<const Card *> tricks = pangtong->getJudgingArea();
-            foreach (const Card *trick, tricks) {
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, pangtong->objectName());
+            pangtong->throwAllHandCardsAndEquips(objectName());
+            foreach (const Card *trick, pangtong->getJudgingArea()) {
+                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, pangtong->objectName(),objectName(),"");
                 room->throwCard(trick, reason, NULL);
             }
 
@@ -444,7 +442,6 @@ public:
 
             if (!pangtong->faceUp())
                 pangtong->turnOver();
-
         }
         return false;
     }

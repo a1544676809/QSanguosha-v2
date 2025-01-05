@@ -723,7 +723,7 @@ class Duanwan : public TriggerSkill
 public:
     Duanwan() : TriggerSkill("duanwan")
     {
-        events << Dying;
+        events << AskForPeaches;
         frequency = Limited;
         limit_mark = "@duanwan";
     }

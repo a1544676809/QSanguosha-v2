@@ -2600,8 +2600,8 @@ public:
 		if (move.to_place!=Player::DiscardPile||move.reason.m_reason==CardMoveReason::S_REASON_USE) return false;
 		foreach (int id, move.card_ids){
 			const Card*c = Sanguosha->getCard(id);
-			if(player->getMark("zhenbianSuit"+c->getSuitString())<1){
-				player->addMark("zhenbianSuit"+c->getSuitString());
+			if(player->getMark(c->getSuitString()+"_charzhenbianSuit")<1){
+				player->addMark(c->getSuitString()+"_charzhenbianSuit");
 				QStringList mst;
 				foreach (QString m, player->getMarkNames()){
 					if(m.contains("&zhenbian+:+")&&player->getMark(m)>0){
@@ -2610,10 +2610,10 @@ public:
 						mst = m.split("+");
 					}
 				}
-				mst << c->getSuitString();
+				mst << c->getSuitString()+"_char";
 				if(mst.length()>3){
 					foreach (QString s, mst)
-						player->setMark("zhenbianSuit"+s,0);
+						player->setMark(s+"zhenbianSuit",0);
 					if(player->getMaxHp()<9){
 						room->sendCompulsoryTriggerLog(player,this);
 						room->gainMaxHp(player,1,objectName());
@@ -9069,8 +9069,6 @@ public:
         if (player->getMark("@secondquanfengMark") <= 0) return false;
         if (event == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who == player) return false;
-            if (!player->hasSkill("secondhongyi")) return false;
             if (!player->askForSkillInvoke(this, death.who)) return false;
             room->broadcastSkillInvoke(objectName());
             room->doSuperLightbox(player, "secondquanfeng");
@@ -9099,7 +9097,7 @@ public:
         } else {
             DyingStruct dying = data.value<DyingStruct>();
             if (dying.who != player) return false;
-            if (!player->hasSkill(this) || !player->askForSkillInvoke(this)) return false;
+            if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             room->doSuperLightbox(player, "secondquanfeng");
             room->removePlayerMark(player, "@secondquanfengMark");

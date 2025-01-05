@@ -502,8 +502,7 @@ public:
         int num = Sanguosha->getCard(id)->getNumber();
         foreach (int card_id, zhoutai->getPile("buqu")) {
             if (card_id!=id&&Sanguosha->getCard(card_id)->getNumber()==num) {
-				CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
-				room->throwCard(Sanguosha->getCard(id), reason, NULL);
+				room->throwCard(id, objectName(), NULL);
                 return false;
             }
         }
