@@ -500,15 +500,12 @@ void MainWindow::on_actionAbout_triggered()
 void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 {
     if (scene) {
-        QPixmap pixmap(Config.BackgroundImage);
-        QBrush brush(pixmap);
-        qreal sx = (qreal)width() / qreal(pixmap.width());
-        qreal sy = (qreal)height() / qreal(pixmap.height());
-
         QTransform transform;
         if (centerAsOrigin)
-            transform.translate(-(qreal)width() / 2, -(qreal)height() / 2);
-        transform.scale(sx, sy);
+            transform.translate(-(qreal)width()/2, -(qreal)height()/2);
+        QPixmap pixmap(Config.BackgroundImage);
+        transform.scale((qreal)width()/qreal(pixmap.width()), (qreal)height()/qreal(pixmap.height()));
+        QBrush brush(pixmap);
         brush.setTransform(transform);
         scene->setBackgroundBrush(brush);
     }

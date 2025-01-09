@@ -319,8 +319,7 @@ public:
                 room->doSuperLightbox(p, "yhhuanglong");
                 room->setPlayerMark(p, "yhhuanglong", 1);
                 if (room->changeMaxHpForAwakenSkill(p, 0, objectName())) {
-                    QList<ServerPlayer *> fus = YHYingfu::getFuPlayers(p);
-                    foreach (ServerPlayer *fu, fus) {
+                    foreach (ServerPlayer *fu, YHYingfu::getFuPlayers(p)) {
                         if (fu->isDead()) continue;
                         LogMessage log;
                         log.type = "#LoseMark";
@@ -756,7 +755,7 @@ public:
             if (kingdoms.contains(kingdom)) continue;
             kingdoms << kingdom;
         }
-        if (kingdoms.length() > 2&&!player->canWake(objectName())) return false;
+        if (kingdoms.length() > 2&& !player->canWake(objectName())) return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->doSuperLightbox(player, "yhshijin");
         room->setPlayerMark(player, "yhshijin", 1);
@@ -1451,10 +1450,12 @@ YHBuqueCard::YHBuqueCard()
 bool YHBuqueCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
+        return card && card->targetFilter(targets, to_select, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
@@ -1465,9 +1466,11 @@ bool YHBuqueCard::targetFilter(const QList<const Player *> &targets, const Playe
 bool YHBuqueCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetsFeasible(targets, Self);
     }
 
@@ -3203,9 +3206,11 @@ YHYurenCard::YHYurenCard()
 bool YHYurenCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
     }
 
@@ -3216,9 +3221,11 @@ bool YHYurenCard::targetFilter(const QList<const Player *> &targets, const Playe
 bool YHYurenCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetFixed();
     }
 
@@ -3229,9 +3236,11 @@ bool YHYurenCard::targetFixed() const
 bool YHYurenCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetsFeasible(targets, Self);
     }
 

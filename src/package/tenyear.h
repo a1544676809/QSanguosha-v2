@@ -991,7 +991,7 @@ class DunshiCard : public SkillCard
 public:
     Q_INVOKABLE DunshiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    //bool targetFixed() const;
+    bool targetFixed() const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     const Card *validate(CardUseStruct &use) const;
     const Card *validateInResponse(ServerPlayer *player) const;

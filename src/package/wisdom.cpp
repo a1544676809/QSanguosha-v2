@@ -875,9 +875,9 @@ bool ShouyeCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void ShouyeCard::onEffect(CardEffectStruct &effect) const
 {
-    effect.to->drawCards(1);
+    effect.to->drawCards(1,"shouye");
     if (effect.from->getMark("jiehuo") == 0)
-        effect.from->gainMark("@shouye");
+		effect.to->getRoom()->addPlayerMark(effect.to, "@shouye");
 }
 
 class Shouye : public OneCardViewAsSkill
@@ -892,8 +892,7 @@ public:
     {
         if (player->getMark("jiehuo") > 0)
             return !player->hasUsed("ShouyeCard");
-        else
-            return true;
+        return true;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -939,10 +938,10 @@ public:
 
         room->setPlayerMark(player, "jiehuo", 1);
 
-        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("jiehuo") > 0) {
-            player->loseAllMarks("@shouye");
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             room->acquireSkill(player, "shien");
         }
+        room->setPlayerMark(player, "@shouye", 0);
         return false;
     }
 };

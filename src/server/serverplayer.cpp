@@ -69,8 +69,8 @@ void ServerPlayer::broadcastSkillInvoke(const QString &card_name) const
 void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 {
     if (card->isMute()) return;
-    QString skill_name = card->getSkillName();
-	if(skill_name.isEmpty()){
+    QString skill_name = card->getSkillName(false);
+	if(skill_name.isEmpty()||skill_name.startsWith("_")){
 		skill_name = card->getCommonEffectName();
         if (skill_name.isEmpty()) broadcastSkillInvoke(card->objectName());
 		else room->broadcastSkillInvoke(skill_name, "common");

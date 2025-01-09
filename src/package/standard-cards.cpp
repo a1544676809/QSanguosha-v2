@@ -24,20 +24,24 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
 
 bool Slash::IsAvailable(const Player *player, const Card *slash, bool)
 {
+	if (!slash){
+		Card *c = new Slash(Card::NoSuit, 0);
+		c->deleteLater();
+		slash = c;
+	}
     if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
-		if (!slash){
-			Card *c = new Slash(Card::NoSuit, 0);
-			c->deleteLater();
-			slash = c;
-		}
         int used = player->getSlashCount();
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (used <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p))
+            if (used <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p)&&player->canSlash(p,slash))
                 return true;
         }
-        return false;
-    }
-	return true;
+    }else{
+		foreach (const Player *p, player->getAliveSiblings()) {
+			if (player->canSlash(p,slash))
+				return true;
+		}
+	}
+	return false;
 }
 
 bool Slash::isAvailable(const Player *player) const

@@ -549,8 +549,7 @@ const Card *Card::Parse(const QString &str)
         card->deleteLater();
         return card;
     } else if (str.startsWith("$")) {
-        copy.remove("$");
-        DummyCard *dummy = new DummyCard(ListS2I(copy.split("+")));
+        DummyCard *dummy = new DummyCard(ListS2I(copy.mid(1).split("+")));
         dummy->deleteLater();
         return dummy;
     } else if (str.startsWith("#")) {
@@ -904,16 +903,10 @@ QStringList Card::getSkillNames(bool removePrefix) const
 
 void Card::setFlags(const QString &flag) const
 {
-    if(flag.isEmpty()) return;
     if(flag == ".") flags.clear();
     else{
-		//static char symbol_c = '-';
 		if(flag.startsWith("-")){
-			QString copy = flag;
-			//copy.remove(symbol_c);  为了getTips里的“-Clear”的“-”不被移除而这样改动
-			while (copy.startsWith("-"))
-				copy = copy.mid(1);
-			flags.removeAll(copy);
+			flags.removeAll(flag.mid(1));
 		} else if(!flags.contains(flag))
 			flags << flag;
 	}

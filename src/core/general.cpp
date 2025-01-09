@@ -12,9 +12,8 @@ General::General(Package *package, const QString &name, const QString &kingdom,
     hidden(hidden), never_shown(never_shown), start_hp(start_hp), start_hujia(start_hujia)
 {
 	QString copy = name;
-    static QChar lord_symbol('$');
-	lord = copy.contains(lord_symbol);
-    if (lord) copy.remove(lord_symbol);
+	lord = copy.contains("$");
+    if (lord) copy.remove("$");
 	if (copy.contains("*")){
 		QStringList copys = copy.split("*");
 		sub_package = copys[1];

@@ -1124,8 +1124,7 @@ public:
                 room->recover(zhonghui, RecoverStruct("zili", zhonghui));
             else
                 room->drawCards(zhonghui, 2, objectName());
-            if (zhonghui->getMark("zili") == 1)
-                room->acquireSkill(zhonghui, "paiyi");
+            room->acquireSkill(zhonghui, "paiyi");
         }
         return false;
     }
@@ -2032,8 +2031,7 @@ public:
         room->setPlayerMark(zhonghui, "nosbaijiang", 1);
         if (room->changeMaxHpForAwakenSkill(zhonghui, 1,objectName())) {
             room->recover(zhonghui, RecoverStruct(zhonghui));
-            if (zhonghui->getMark("nosbaijiang") == 1)
-                room->handleAcquireDetachSkills(zhonghui, "-noszhenggong|-nosquanji|nosyexin");
+            room->handleAcquireDetachSkills(zhonghui, "-noszhenggong|-nosquanji|nosyexin");
         }
         return false;
     }
@@ -2220,7 +2218,7 @@ public:
         //room->doLightbox("$NosZiliAnimate", 5000);
 
         room->setPlayerMark(zhonghui, "noszili", 1);
-        if (room->changeMaxHpForAwakenSkill(zhonghui,-1,objectName()) && zhonghui->getMark("noszili") == 1)
+        if (room->changeMaxHpForAwakenSkill(zhonghui,-1,objectName()))
             room->acquireSkill(zhonghui, "nospaiyi");
         return false;
     }

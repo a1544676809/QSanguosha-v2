@@ -3931,18 +3931,6 @@ bool MobileJianyingCard::targetFixed() const
     Card *card = Sanguosha->cloneCard(user_string);
     card->addSubcard(subcards.first());
     card->setCanRecast(false);
-    QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
-    if (!suitstring.isEmpty()){
-        //card->setFlags("CardInformationHelper|" + suitstring + "|" + QString::number(card->getNumber()));
-		if(suitstring=="spade")
-			card->setSuit(Card::Spade);
-		else if(suitstring=="club")
-			card->setSuit(Card::Club);
-		else if(suitstring=="heart")
-			card->setSuit(Card::Heart);
-		else
-			card->setSuit(Card::Diamond);
-	}
     card->deleteLater();
     return card->targetFixed();
 }

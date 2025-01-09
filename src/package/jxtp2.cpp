@@ -604,10 +604,10 @@ public:
 
         if (level < 2 && player->hasUsed("JiaozhaoCard")) {
             Card *use_card = NULL;
-            QString bname = Self->property("tenyearjiaozhao_basic_name").toString();
-            QString tname = Self->property("tenyearjiaozhao_trick_name").toString();
-            int basic = Self->getMark("tenyearjiaozhao_basic-Clear") - 1;
-            int trick = Self->getMark("tenyearjiaozhao_trick-Clear") - 1;
+            QString bname = player->property("tenyearjiaozhao_basic_name").toString();
+            QString tname = player->property("tenyearjiaozhao_trick_name").toString();
+            int basic = player->getMark("tenyearjiaozhao_basic-Clear") - 1;
+            int trick = player->getMark("tenyearjiaozhao_trick-Clear") - 1;
 
             if (!bname.isEmpty() && basic > -1) {
                 use_card = Sanguosha->cloneCard(bname);
@@ -972,7 +972,7 @@ public:
         room->doSuperLightbox(player, "tenyearqianxin");
 
         room->setPlayerMark(player, "tenyearqianxin", 1);
-        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("tenyearqianxin") == 1)
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->acquireSkill(player, "tenyearjianyan");
         return false;
     }
@@ -1219,8 +1219,8 @@ public:
     bool isEnabledAtPlay(const Player *player) const
     {
         bool can_use = false;
-        foreach (const Card *c, Self->getHandcards()) {
-            if (Self->getMark("tenyearzhanjueIgnore_" + QString::number(c->getEffectiveId()) + "-Clear") <= 0) {
+        foreach (const Card *c, player->getHandcards()) {
+            if (player->getMark("tenyearzhanjueIgnore_" + c->toString() + "-Clear") <= 0) {
                 can_use = true;
                 break;
             }
@@ -1338,21 +1338,20 @@ TenyearXiansiCard::TenyearXiansiCard()
 bool TenyearXiansiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
-    slash->deleteLater();
     slash->setSkillName("_tenyearxiansi");
+    slash->deleteLater();
     return slash->targetFilter(targets, to_select, Self);
 }
 
 void TenyearXiansiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    int card_id = subcards.first();
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), QString(), "tenyearxiansi", QString());
-    room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
+    room->throwCard(this, reason, NULL);
     if (source->isDead()) return;
     Slash *slash = new Slash(Card::NoSuit, 0);
-    slash->deleteLater();
     slash->setSkillName("_tenyearxiansi");
     room->useCard(CardUseStruct(slash, source, targets), true);
+    slash->deleteLater();
 }
 
 class TenyearXiansiViewAsSkill : public OneCardViewAsSkill
@@ -1460,57 +1459,37 @@ TenyearXiansiSlashCard::TenyearXiansiSlashCard()
 
 bool TenyearXiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    const Player *liufeng = NULL;
-    foreach (const Player *p, targets) {
-        if (p->hasSkill("tenyearxiansi")) {
-            liufeng = p;
-            break;
-        }
-    }
-
-    if (liufeng == NULL)
-        return false;
-
     Slash *slash = new Slash(Card::NoSuit, 0);
-    slash->addSpecificAssignee(liufeng);
-    bool feasible = slash->targetsFeasible(targets, Self);
-    delete slash;
-    return feasible;
+    slash->setSkillName("_tenyearxiansi");
+	slash->deleteLater();
+    return slash->targetsFeasible(targets, Self);
 }
 
 bool TenyearXiansiSlashCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     Slash *slash = new Slash(Card::NoSuit, 0);
+    slash->setSkillName("_tenyearxiansi");
+	slash->deleteLater();
     if (targets.isEmpty()) {
-        bool filter = to_select->hasSkill("tenyearxiansi") && to_select->getPile("counter").length() >= 2
-            && slash->targetFilter(QList<const Player *>(), to_select, Self);
-        delete slash;
-        return filter;
-    } else {
-        slash->addSpecificAssignee(targets.first());
-        bool filter = slash->targetFilter(targets, to_select, Self);
-        delete slash;
-        return filter;
+        return to_select->getPile("counter").length() >= 2 && to_select->hasSkill("tenyearxiansi")
+		&& slash->targetFilter(targets, to_select, Self);
     }
-    return false;
+    return slash->targetFilter(targets, to_select, Self);
 }
 
 const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
 {
     Room *room = cardUse.from->getRoom();
 
-    ServerPlayer *source = cardUse.from;
-
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "tenyearxiansi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), "tenyearxiansi", QString());
     room->throwCard(this, reason, NULL);
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("_tenyearxiansi");
-		slash->deleteLater();
+	slash->deleteLater();
 
-    QList<ServerPlayer *> targets = cardUse.to;
-    foreach (ServerPlayer *target, targets) {
-        if (!source->canSlash(target, slash, false)) // for zhuhai, I don't know whether it could cause other problems or not
+    foreach (ServerPlayer *target, cardUse.to) {
+        if (!cardUse.from->canSlash(target, slash, false)) // for zhuhai, I don't know whether it could cause other problems or not
             cardUse.to.removeOne(target);
     }
     if (cardUse.to.length() > 0)
@@ -1560,7 +1539,6 @@ public:
             xs->addSubcards(cards);
             return xs;
         }
-
         return NULL;
     }
 
@@ -1568,15 +1546,14 @@ private:
     static bool canSlashLiufeng(const Player *player)
     {
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+		slash->setSkillName("_tenyearxiansi");
+		slash->deleteLater();
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->hasSkill("tenyearxiansi") && p->getPile("counter").length() > 1) {
-                if (slash->targetFilter(QList<const Player *>(), p, player)) {
-                    delete slash;
+            if (p->getPile("counter").length()>1&&p->hasSkill("tenyearxiansi")) {
+                if (slash->targetFilter(QList<const Player *>(), p, player))
                     return true;
-                }
             }
         }
-        delete slash;
         return false;
     }
 };

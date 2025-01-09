@@ -713,6 +713,8 @@ bool ZhenshanCard::targetFilter(const QList<const Player *> &targets, const Play
 
 bool ZhenshanCard::targetFixed() const
 {
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+		return true;
 	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
 	if(card){
 		card->deleteLater();
@@ -1331,28 +1333,32 @@ HuomoCard::HuomoCard()
 bool HuomoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
+        return card && card->targetFilter(targets, to_select, Self);
     }
 
     const Card *_card = Self->tag.value("huomo").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card->objectName(), Card::NoSuit, 0);
+    Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool HuomoCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetFixed();
     }
 
@@ -1360,18 +1366,20 @@ bool HuomoCard::targetFixed() const
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card->objectName(), Card::NoSuit, 0);
+    Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFixed();
+    return card->targetFixed();
 }
 
 bool HuomoCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+			card->deleteLater();
+		}
         return card && card->targetsFeasible(targets, Self);
     }
 
@@ -1379,10 +1387,10 @@ bool HuomoCard::targetsFeasible(const QList<const Player *> &targets, const Play
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card->objectName(), Card::NoSuit, 0);
+    Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetsFeasible(targets, Self);
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *HuomoCard::validate(CardUseStruct &card_use) const
@@ -1532,13 +1540,8 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        QList<const Player *> sib = player->getAliveSiblings();
-        if (player->isAlive())
-            sib << player;
-
         bool noround = true;
-
-        foreach (const Player *p, sib) {
+        foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->getPhase() != Player::NotActive) {
                 noround = false;
                 break;
@@ -1551,13 +1554,8 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        QList<const Player *> sib = player->getAliveSiblings();
-        if (player->isAlive())
-            sib << player;
-
         bool noround = true;
-
-        foreach (const Player *p, sib) {
+        foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->getPhase() != Player::NotActive) {
                 noround = false;
                 break;

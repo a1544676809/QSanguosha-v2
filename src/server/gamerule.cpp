@@ -469,10 +469,24 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
 			QString cardName = card_use.card->objectName();
 			
-            if (card_use.card->hasFlag("YUANBEN")) {
-                card_use.from->broadcastSkillInvoke(cardName);
-            } else if(!card_use.card->hasFlag("JINGYIN"))
-                card_use.from->broadcastSkillInvoke(card_use.card);
+			if(card_use.card->hasFlag("JINGYIN")){}
+			else if (card_use.card->hasFlag("YUANBEN")) card_use.from->broadcastSkillInvoke(cardName);
+            else card_use.from->broadcastSkillInvoke(card_use.card);
+			
+			if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
+				foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
+					if(card_use.card->getSubcards().contains(id)) continue;
+					const Card *c = Sanguosha->getCard(id);
+					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
+						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
+						clone->setSkillName("suijiyingbian");
+						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
+						w_card->takeOver(clone);
+						room->notifyUpdateCard(player,id,w_card);
+					}
+				}
+				room->setPlayerProperty(player,"Suijiyingbian",cardName);
+			}
 			
 			if(cardName=="slash"){
 				if(card_use.card->isRed()) cardName = "slash_red";
@@ -484,23 +498,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->setEmotion(player, "slash");
 			
 			cardName = card_use.card->getSkillName(false);
-            if (!cardName.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
+            if (card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
                 room->notifySkillInvoked(card_use.from, cardName);
-			
-			if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
-				foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
-					if(card_use.card->getSubcards().contains(id)) continue;
-					const Card *c = Sanguosha->getCard(id);
-					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-						Card *clone = Sanguosha->cloneCard(card_use.card->objectName(),c->getSuit(),c->getNumber());
-						clone->setSkillName("suijiyingbian");
-						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
-						w_card->takeOver(clone);
-						room->notifyUpdateCard(player,id,w_card);
-					}
-				}
-				room->setPlayerProperty(player,"Suijiyingbian",card_use.card->objectName());
-			}
         }
         break;
     }
@@ -746,20 +745,38 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case PreCardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
+		QString cardName = resp.m_card->objectName();
 		if (player->hasFlag("CurrentPlayer")&&(resp.m_card->isKindOf("BasicCard")||resp.m_card->isNDTrick())){
 			foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
 				if(resp.m_card->getSubcards().contains(id)) continue;
 				const Card *c = Sanguosha->getCard(id);
 				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-					Card *clone = Sanguosha->cloneCard(resp.m_card->objectName(),c->getSuit(),c->getNumber());
+					Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
 					clone->setSkillName("suijiyingbian");
 					WrappedCard *w_card = Sanguosha->getWrappedCard(id);
 					w_card->takeOver(clone);
 					room->notifyUpdateCard(player,id,w_card);
 				}
 			}
-			room->setPlayerProperty(player,"Suijiyingbian",resp.m_card->objectName());
+			room->setPlayerProperty(player,"Suijiyingbian",cardName);
 		}
+		if(resp.m_isRetrial) break;
+		if(resp.m_card->hasFlag("JINGYIN")){}
+		else if (resp.m_card->hasFlag("YUANBEN")) player->broadcastSkillInvoke(cardName);
+		else player->broadcastSkillInvoke(resp.m_card);
+		
+		if(cardName=="slash"){
+			if(resp.m_card->isRed()) cardName = "slash_red";
+			else if(resp.m_card->isBlack()) cardName = "slash_black";
+		}
+		if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
+			room->setEmotion(player, cardName);
+		else if(cardName.contains("slash"))
+			room->setEmotion(player, "slash");
+		
+		cardName = resp.m_card->getSkillName(false);
+		if (player->hasSkill(cardName,true))
+			room->notifySkillInvoked(player, cardName);
         break;
     }
     case CardResponded: {

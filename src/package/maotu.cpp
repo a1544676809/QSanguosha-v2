@@ -291,17 +291,17 @@ bool MTJieliCard::targetFilter(const QList<const Player *> &targets, const Playe
 {
     Duel *duel = new Duel(Card::SuitToBeDecided, -1);
     duel->setSkillName("mtjieli");
-    duel->deleteLater();
     duel->addSubcards(subcards);
-    return duel->subcardsLength() > 0 && duel->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, duel, targets);
+    duel->deleteLater();
+    return duel->subcardsLength() > 0 && duel->targetFilter(targets, to_select, Self);
 }
 
 const Card *MTJieliCard::validate(CardUseStruct &) const
 {
     Duel *duel = new Duel(Card::SuitToBeDecided, -1);
     duel->setSkillName("mtjieli");
-    duel->deleteLater();
     duel->addSubcards(subcards);
+    duel->deleteLater();
     return duel;
 }
 
@@ -456,7 +456,7 @@ public:
 
     bool triggerable(const ServerPlayer *player) const
     {
-        return player->getMark(objectName())<1&&player->isAlive();
+        return player&&player->getMark(objectName())<1&&player->isAlive()&&player->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2252,83 +2252,63 @@ MTZhiheCard::MTZhiheCard()
 
 bool MTZhiheCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mtzhihe");
-        }
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return false;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->addSubcards(subcards);
+		card->setSkillName("mtzhihe");
+		card->deleteLater();
+		return card->targetFilter(targets, to_select, Self);
+	}
 
     const Card *_card = Self->tag.value("mtzhihe").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
-    card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("mtzhihe");
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    card->deleteLater();
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool MTZhiheCard::targetFixed() const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mtzhihe");
-        }
-        return card && card->targetFixed();
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+	if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->deleteLater();
+		return card->targetFixed();
+	}
 
     const Card *_card = Self->tag.value("mtzhihe").value<const Card *>();
     if (_card == NULL)
-        return false;
+        return true;
 
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
-    card->deleteLater();
-    card->addSubcards(subcards);
-    card->setSkillName("mtzhihe");
-    return card && card->targetFixed();
+    return _card->targetFixed();
 }
 
 bool MTZhiheCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mtzhihe");
-        }
-        return card && card->targetsFeasible(targets, Self);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->addSubcards(subcards);
+		card->setSkillName("mtzhihe");
+		card->deleteLater();
+		return card->targetsFeasible(targets, Self);
+	}
 
     const Card *_card = Self->tag.value("mtzhihe").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
-    card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("mtzhihe");
-    return card && card->targetsFeasible(targets, Self);
+    card->deleteLater();
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *MTZhiheCard::validate(CardUseStruct &card_use) const

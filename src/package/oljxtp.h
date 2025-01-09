@@ -240,5 +240,13 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class OLZongxuanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLZongxuanCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 #endif

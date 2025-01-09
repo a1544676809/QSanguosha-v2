@@ -442,16 +442,14 @@ public:
         //room->doLightbox("$ZhanshenAnimate");
         room->doSuperLightbox(player, "zhanshen");
 
-        if (player->getMark("@fight") > 0)
-            room->setPlayerMark(player, "@fight", 0);
+        room->setPlayerMark(player, "@fight", 0);
         player->setMark("zhanshen_fight", 0);
 
         room->setPlayerMark(player, "zhanshen", 1);
         if (room->changeMaxHpForAwakenSkill(player, -1, objectName())) {
             if (player->getWeapon() && player->canDiscard(player, player->getWeapon()->getEffectiveId()))
                 room->throwCard(player->getWeapon(), player);
-            if (player->getMark("zhanshen") == 1)
-                room->handleAcquireDetachSkills(player, "mashu|shenji");
+            room->handleAcquireDetachSkills(player, "mashu|shenji");
         }
         return false;
     }

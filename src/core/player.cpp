@@ -192,9 +192,7 @@ void Player::setFlags(const QString &flag)
         clearFlags();
     else{
 		if (flag.startsWith("-")) {
-			QString copy = flag;
-			copy.remove("-");
-			flags.remove(copy);
+			flags.remove(flag.mid(1));
 		} else
 			flags.insert(flag);
 	}
@@ -1071,7 +1069,8 @@ void Player::removeMark(const QString &mark, int remove_num)
 
 void Player::setMark(const QString &mark, int value)
 {
-    marks[mark] = value;
+    if(value==0) marks.remove(mark);
+	else marks[mark] = value;
 }
 
 int Player::getMark(const QString &mark) const
@@ -1815,8 +1814,11 @@ void Player::removeCard(const Card *card, Place place)
     }case PlaceSpecial: {
         int card_id = card->getEffectiveId();
 		foreach (QString pile_name, piles.keys()) {
-			if (piles[pile_name].contains(card_id))
+			if (piles[pile_name].contains(card_id)){
 				piles[pile_name].removeAll(card_id);
+				if(piles[pile_name].isEmpty())
+					piles.remove(pile_name);
+			}
 		}
         break;
     }default:

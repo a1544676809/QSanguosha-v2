@@ -1505,22 +1505,6 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				if (method == Card::MethodResponse)
 					log.type += "_Resp";
 				sendLog(log);
-				QString cardName = card->objectName();
-				if (card->hasFlag("YUANBEN")) {
-					player->broadcastSkillInvoke(cardName);
-				} else if(!card->hasFlag("JINGYIN"))
-					player->broadcastSkillInvoke(card);
-				if(cardName=="slash"){
-					if(card->isRed()) cardName = "slash_red";
-					else if(card->isBlack()) cardName = "slash_black";
-				}
-				if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
-					setEmotion(player, cardName);
-				else if(cardName.contains("slash"))
-					setEmotion(player, "slash");
-				cardName = card->getSkillName(false);
-				if (!cardName.isEmpty()&&player->hasSkill(cardName,true))
-					notifySkillInvoked(player, cardName);
 
 				if (method == Card::MethodUse) {
 					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), QString());
@@ -1953,10 +1937,10 @@ void Room::setPlayerMark(ServerPlayer *player, const QString &mark, int value, Q
     int gain = value - player->getMark(mark);
     if (gain == 0) return;
 
-    if ((mark.endsWith("-PlayClear") || mark.endsWith("-Clear")) && !hasCurrent() && value != 0) return;
+    if (mark.endsWith("Clear") && value != 0 && !hasCurrent()) return;
 
-    bool trigger = game_state>0&&!(mark.endsWith("-Clear")||mark.endsWith("-PlayClear")||mark.endsWith("_lun")||mark.endsWith("-Keep")
-			||mark.startsWith("ExtraBf")||mark=="@HuJia"||mark.startsWith("damage_point_")||(mark.startsWith("&")&&mark.endsWith("_num")));
+    bool trigger = game_state>0&&!(mark.endsWith("Clear")||mark.endsWith("_lun")||mark.endsWith("-Keep")||mark=="@HuJia"
+			||mark.startsWith("ExtraBf")||mark.startsWith("damage_point_")||(mark.startsWith("&")&&mark.endsWith("_num")));
 
     MarkStruct mark_struct;
     mark_struct.who = player;
@@ -2031,6 +2015,7 @@ void Room::addCardMark(int card_id, const QString &mark, int add_num, ServerPlay
 
 void Room::addCardMark(const Card *card, const QString &mark, int add_num, ServerPlayer *who)
 {
+    if (!card) return;
     int value = card->getMark(mark);
     value += add_num;
     setCardMark(card, mark, value, who);
@@ -2043,6 +2028,7 @@ void Room::removeCardMark(int card_id, const QString &mark, int remove_num)
 
 void Room::removeCardMark(const Card *card, const QString &mark, int remove_num)
 {
+    if (!card) return;
     int value = card->getMark(mark);
     if (value == 0) return;
     value -= remove_num;
@@ -2051,7 +2037,7 @@ void Room::removeCardMark(const Card *card, const QString &mark, int remove_num)
 
 void Room::setCardMark(const Card *card, const QString &mark, int value, ServerPlayer *who)
 {
-    if (mark.isEmpty()) return;
+    if (!card) return;
 
     card->setMark(mark, value);
 
@@ -2061,7 +2047,7 @@ void Room::setCardMark(const Card *card, const QString &mark, int value, ServerP
 
 void Room::setCardMark(int card_id, const QString &mark, int value, ServerPlayer *who)
 {
-    if (mark.isEmpty()) return;
+    if (card_id<0) return;
 
     Sanguosha->getCard(card_id)->setMark(mark, value);
 
@@ -2075,7 +2061,7 @@ void Room::setCardMark(int card_id, const QString &mark, int value, ServerPlayer
 
 void Room::setCardFlag(const Card *card, const QString &flag, ServerPlayer *who)
 {
-    if (!card||flag.isEmpty()) return;
+    if (!card) return;
 
     card->setFlags(flag);
 
@@ -2085,7 +2071,7 @@ void Room::setCardFlag(const Card *card, const QString &flag, ServerPlayer *who)
 
 void Room::setCardFlag(int card_id, const QString &flag, ServerPlayer *who)
 {
-    if (flag.isEmpty()) return;
+    if (card_id<0) return;
 
     Sanguosha->getCard(card_id)->setFlags(flag);
 
@@ -3307,8 +3293,7 @@ void Room::run()
             if (gen_name.startsWith("-")) { // means banned generals
                 names.removeOne(gen_name.mid(1));
             } else if (gen_name.startsWith("package:")) {
-                QString pack_name = gen_name.mid(8);
-                const Package *pack = Sanguosha->findChild<const Package *>(pack_name);
+                const Package *pack = Sanguosha->findChild<const Package *>(gen_name.mid(8));
                 if (pack) {
                     foreach(const General *general, pack->findChildren<const General *>()) {
                         if (general->isTotallyHidden()||names.contains(general->objectName())) continue;
@@ -3763,8 +3748,7 @@ void Room::speakCommand(ServerPlayer *player, const QVariant &arg)
             }
         } else if (sentence.startsWith(".SetGameMode=")) {
             _NO_BROADCAST_SPEAKING
-			QString name = sentence.mid(13);
-            setTag("NextGameMode", name);
+            setTag("NextGameMode", sentence.mid(13));
         } else if (sentence.startsWith(".SecondGeneral=")) {
             _NO_BROADCAST_SPEAKING
 			QString prop = sentence.mid(15);
@@ -3803,10 +3787,7 @@ void Room::processResponse(ServerPlayer *player, const Packet *packet)
     else
         success = true;
 
-    if (!success) {
-        player->releaseLock(ServerPlayer::SEMA_MUTEX);
-        return;
-    } else {
+    if (success) {
         _m_semRoomMutex.acquire();
         if (_m_raceStarted) {
             player->setClientReply(packet->getMessageBody());
@@ -3828,9 +3809,8 @@ void Room::processResponse(ServerPlayer *player, const Packet *packet)
             player->m_isClientResponseReady = true;
             player->releaseLock(ServerPlayer::SEMA_COMMAND_INTERACTIVE);
         }
-
-        player->releaseLock(ServerPlayer::SEMA_MUTEX);
     }
+	player->releaseLock(ServerPlayer::SEMA_MUTEX);
 }
 
 CardUseStruct Room::getUseStruct(const Card *card)
@@ -4031,7 +4011,7 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude, const 
     int n = player->getMark("@waked");
     addPlayerMark(player, "@waked");
     if (magnitude < 0) {
-        if (Config.Enable2ndGeneral && player->getGeneral() && player->getGeneral2()
+        if (Config.Enable2ndGeneral && player->getGeneral2()
             && Config.MaxHpScheme > 0 && Config.PreventAwakenBelow3 && player->getMaxHp() <= 3) {
             setPlayerMark(player, "AwakenLostMaxHp", 1);
         } else

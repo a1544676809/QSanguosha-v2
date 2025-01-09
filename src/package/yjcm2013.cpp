@@ -643,16 +643,10 @@ XiansiSlashCard::XiansiSlashCard()
 
 bool XiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    foreach (const Player *p, targets) {
-        if (p->hasSkill("xiansi")) {
-			Slash *slash = new Slash(Card::NoSuit, 0);
-			slash->setSkillName("_xiansi");
-			slash->addSpecificAssignee(p);
-			slash->deleteLater();
-			return slash->targetsFeasible(targets, Self);
-        }
-    }
-    return false;
+	Slash *slash = new Slash(Card::NoSuit, 0);
+	slash->setSkillName("_xiansi");
+	slash->deleteLater();
+	return slash->targetsFeasible(targets, Self);
 }
 
 bool XiansiSlashCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -661,13 +655,10 @@ bool XiansiSlashCard::targetFilter(const QList<const Player *> &targets, const P
     slash->setSkillName("_xiansi");
 	slash->deleteLater();
     if (targets.isEmpty()) {
-        return to_select->hasSkill("xiansi") && to_select->getPile("counter").length() >= 2
+        return to_select->getPile("counter").length() >= 2 && to_select->hasSkill("xiansi")
             && slash->targetFilter(targets, to_select, Self);
-    } else {
-        slash->addSpecificAssignee(targets.first());
-        return slash->targetFilter(targets, to_select, Self);
     }
-    return false;
+    return slash->targetFilter(targets, to_select, Self);
 }
 
 const Card *XiansiSlashCard::validate(CardUseStruct &cardUse) const

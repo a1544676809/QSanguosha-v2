@@ -273,7 +273,13 @@ public:
         if (from->hasSkill("olpaoxiao"))
             return 1000;
         return 0;
-    }
+    }/*
+    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
+    {
+        if (from->getMark(""))
+            return 1000;
+        return 0;
+    }*/
 };
 
 class OLTishen : public PhaseChangeSkill
@@ -721,65 +727,61 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
 
 bool OLGuhuoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return false;
-    }
+    Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->setCanRecast(false);
+		card->deleteLater();
+		return card->targetFilter(targets, to_select, Self);
+	}
 
     const Card *_card = Self->tag.value("olguhuo").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self);
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool OLGuhuoCard::targetFixed() const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFixed();
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->setCanRecast(false);
+		card->deleteLater();
+		return card->targetFixed();
+	}
 
     const Card *_card = Self->tag.value("olguhuo").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFixed();
+    return card->targetFixed();
 }
 
 bool OLGuhuoCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetsFeasible(targets, Self);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->setCanRecast(false);
+		card->deleteLater();
+		return card->targetsFeasible(targets, Self);
+	}
 
     const Card *_card = Self->tag.value("olguhuo").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetsFeasible(targets, Self);
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *OLGuhuoCard::validate(CardUseStruct &card_use) const
@@ -988,9 +990,7 @@ public:
     bool isEnabledAtPlay(const Player *player) const
     {
         bool current = false;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
+        foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->getPhase() != Player::NotActive) {
                 current = true;
                 break;
@@ -2084,12 +2084,8 @@ public:
             int recover = qMin(3, liushan->getMaxHp()) - liushan->getHp();
             room->recover(liushan, RecoverStruct(liushan, NULL, recover, "olruoyu"));
             QStringList skills;
-            if (liushan->getMark("olruoyu") == 1 && liushan->isLord() && !liushan->hasSkill("oljijiang", true))
-                skills << "oljijiang";
-            if (!liushan->hasSkill("olsishu", true))
-                skills << "olsishu";
-            if (skills.isEmpty()) return false;
-            room->handleAcquireDetachSkills(liushan, skills.join("|"));
+			skills << "oljijiang" << "olsishu";
+            room->handleAcquireDetachSkills(liushan, skills);
         }
         return false;
     }
@@ -2180,8 +2176,7 @@ public:
 
     bool hasTarget(const Player *player) const
     {
-        QList<const Player *> as = player->getAliveSiblings();
-        foreach (const Player *p, as) {
+        foreach (const Player *p, player->getAliveSiblings()) {
             if (p->getKingdom() == "wu")
                 return true;
         }
@@ -2297,8 +2292,7 @@ public:
 
     bool hasTarget(const Player *player) const
     {
-        QList<const Player *> as = player->getAliveSiblings();
-        foreach (const Player *p, as) {
+        foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasLordSkill("olzhiba") && p->getMark("olzhiba-PlayClear") <= 0 && player->canPindian(p))
                 return true;
         }
@@ -3026,7 +3020,7 @@ public:
         room->doSuperLightbox(dengai, "olzaoxian");
 
         room->setPlayerMark(dengai, "olzaoxian", 1);
-        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("olzaoxian") == 1)
+        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()))
             room->acquireSkill(dengai, "jixi");
 
         int n = dengai->tag["OLzaoxianExtraTurn"].toInt();
@@ -4913,7 +4907,7 @@ public:
 			room->sendCompulsoryTriggerLog(sunce, this);
 			room->doSuperLightbox(sunce, objectName());
 			room->setPlayerMark(sunce, objectName(), 1);
-			if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark(objectName())>=1)
+			if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()))
 				room->handleAcquireDetachSkills(sunce, "yingzi|yinghun");
 			sunce->addMark("olhunzi-Clear");
 		}else if(sunce->getPhase() == Player::Finish){
@@ -5147,8 +5141,163 @@ public:
     }
 };
 
+class OLJiangchi : public TriggerSkill
+{
+public:
+    OLJiangchi() : TriggerSkill("oljiangchi")
+    {
+        events << EventPhaseEnd;
+    }
 
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseEnd) {
+			if(player->getPhase()==Player::Draw&&player->getCardCount()>0&&player->askForSkillInvoke(this,data)){
+				player->peiyin(this);
+				const Card*c = room->askForCard(player,"..","oljiangchi0",data,Card::MethodRecast);
+				if(c){
+					LogMessage log;
+					log.type = "$RecastCard";
+					log.from = player;
+					log.card_str = c->toString();
+					room->sendLog(log);
+					player->broadcastSkillInvoke("@recast");
+					room->moveCardTo(c, player, NULL, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, player->objectName(), "oljiangchi", ""));
+					player->drawCards(1, "recast");
+					room->addSlashJuli(player,999);
+					room->addSlashCishu(player,1);
+				}else{
+					player->drawCards(1,objectName());
+					room->setPlayerCardLimitation(player,"ignore","Slash",true);
+					room->addSlashCishu(player,-1);
+				}
+			}
+        }
+        return false;
+    }
+};
 
+OLZongxuanCard::OLZongxuanCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+    target_fixed = true;
+}
+
+void OLZongxuanCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> &) const
+{
+	CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olzongxuan", QString());
+	room->moveCardTo(this, NULL, Player::DrawPile, reason, true, true);
+}
+
+class OLZongxuanVS : public ViewAsSkill
+{
+public:
+    OLZongxuanVS() : ViewAsSkill("olzongxuan")
+    {
+        expand_pile = "#olzongxuan";
+    }
+
+    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    {
+        return Self->getPile("#olzongxuan").contains(to_select->getEffectiveId());
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.startsWith("@@olzongxuan");
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty()) return NULL;
+        OLZongxuanCard *card = new OLZongxuanCard;
+        card->addSubcards(cards);
+        return card;
+    }
+};
+
+class OLZongxuan : public TriggerSkill
+{
+public:
+    OLZongxuan() : TriggerSkill("olzongxuan")
+    {
+        events << CardsMoveOneTime;
+        view_as_skill = new OLZongxuanVS;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+        if (move.to_place == Player::DiscardPile&&((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
+			if(move.from == player->getNextAlive(player->aliveCount()-1)){
+				if(move.from->getMark("olzongxuanUse-Clear")>0)
+					return false;
+				move.from->addMark("olzongxuanUse-Clear");
+			}else if(move.from != player)
+                return false;
+            int i = 0;
+            QList<int> ids;
+            foreach (int id, move.card_ids) {
+                if (room->getCardPlace(id) == Player::DiscardPile
+                    && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
+                    ids << id;
+                }
+                i++;
+            }
+            if (ids.isEmpty())
+                return false;
+
+            room->notifyMoveToPile(player, ids, objectName(), Player::DiscardPile, true);
+			room->askForUseCard(player, "@@olzongxuan", "olzongxuan0");
+        }
+        return false;
+    }
+};
+
+class OLZhiyan : public PhaseChangeSkill
+{
+public:
+    OLZhiyan() : PhaseChangeSkill("olzhiyan")
+    {
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    {
+        if (target->getPhase() != Player::Finish)
+            return false;
+		foreach (ServerPlayer *p, room->getAllPlayers()) {
+			if(!p->isAlive()||!p->hasSkill(this)) continue;
+			if(target!=p&&target!=p->getNextAlive(p->aliveCount()-1)) continue;
+			ServerPlayer *to = room->askForPlayerChosen(p, room->getAlivePlayers(), objectName(), "olzhiyan0", true, true);
+			if (to) {
+				room->broadcastSkillInvoke(objectName());
+				int id = to->drawCardsList(1, objectName()).first();
+				if (!to->isAlive()) return false;
+				room->showCard(to, id);
+				const Card *card = Sanguosha->getCard(id);
+	
+				if (card->isKindOf("EquipCard")) {
+					if (to->isAlive() && card->isAvailable(to) && !to->getEquipsId().contains(id)){
+						room->useCard(CardUseStruct(card, to));
+						room->recover(to, RecoverStruct("olzhiyan", p));
+					}
+				} else if (to->getHp()!=p->getHp())
+					room->loseHp(to,1,true,p,objectName());
+			}
+		}
+        return false;
+    }
+};
 
 OLJXTPPackage::OLJXTPPackage()
     : Package("OLJXTP")
@@ -5405,7 +5554,13 @@ OLJXTPPackage::OLJXTPPackage()
     oljie_liaohua->addSkill(new OLDangxian);
     oljie_liaohua->addSkill(new OLFuli);
 
+    General *oljie_caozhang = new General(this, "oljie_caozhang", "wei", 4);
+    oljie_caozhang->addSkill(new OLJiangchi);
 
+    General *oljie_yufan = new General(this, "oljie_yufan", "wu", 3);
+    oljie_yufan->addSkill(new OLZongxuan);
+    oljie_yufan->addSkill(new OLZhiyan);
+    addMetaObject<OLZongxuanCard>();
 
 
 

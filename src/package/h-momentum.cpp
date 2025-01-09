@@ -447,20 +447,15 @@ public:
                 room->broadcastSkillInvoke(objectName());
 
                 dongzhuo->setFlags("HengzhengUsing");
-                if (dongzhuo->getMark("HengzhengUsed") == 0)
-                    dongzhuo->setMark("HengzhengUsed", 1);
-                QList<ServerPlayer *> players = room->getOtherPlayers(dongzhuo);
-                /*if (players.length() >= 4)
-                    room->doLightbox("$HengzhengAnimate");*/
+                dongzhuo->setMark("HengzhengUsed", 1);
 
                 room->doSuperLightbox(dongzhuo, "hengzheng");
 
-                foreach (ServerPlayer *player, players) {
+                foreach (ServerPlayer *player, room->getOtherPlayers(dongzhuo)) {
                     if (player->isAlive() && !player->isAllNude()) {
                         CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, dongzhuo->objectName());
                         int card_id = room->askForCardChosen(dongzhuo, player, "hej", objectName());
-                        room->obtainCard(dongzhuo, Sanguosha->getCard(card_id),
-                            reason, room->getCardPlace(card_id) != Player::PlaceHand);
+                        room->obtainCard(dongzhuo, card_id,false);
                     }
                 }
 
@@ -468,7 +463,6 @@ public:
                 return true;
             }
         }
-
         return false;
     }
 };

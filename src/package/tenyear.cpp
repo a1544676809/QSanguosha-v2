@@ -5276,10 +5276,8 @@ TenyearAocaiCard::TenyearAocaiCard()
 
 bool TenyearAocaiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    const Card *card = NULL;
-    if (!user_string.isEmpty()){
-        card = Sanguosha->cloneCard(user_string.split("+").first());
-	}
+    Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+    if (card) card->deleteLater();
     return card && card->targetFilter(targets, to_select, Self);
 }
 
@@ -5288,20 +5286,16 @@ bool TenyearAocaiCard::targetFixed() const
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return true;
 
-    const Card *card = NULL;
-    if (!user_string.isEmpty()){
-        card = Sanguosha->cloneCard(user_string.split("+").first());
-	}
+    Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+    if (card) card->deleteLater();
     return card && card->targetFixed();
 }
 
 bool TenyearAocaiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    const Card *card = NULL;
-    if (user_string.isEmpty())
-		return true;
-	else
-        card = Sanguosha->cloneCard(user_string.split("+").first());
+    Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+    if (card) card->deleteLater();
+	else return true;
     return card && card->targetsFeasible(targets, Self);
 }
 
@@ -6554,6 +6548,7 @@ public:
         room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox(player, objectName());
         room->addPlayerMark(player, objectName());
+        room->setPlayerMark(player, "&zhanyuan_num",0);
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             QList<ServerPlayer *> males;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -8828,9 +8823,8 @@ MiaoxianCard::MiaoxianCard()
 bool MiaoxianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card) card->deleteLater();
         return card && card->targetFilter(targets, to_select, Self);
     }
 
@@ -8840,15 +8834,14 @@ bool MiaoxianCard::targetFilter(const QList<const Player *> &targets, const Play
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self);
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool MiaoxianCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card) card->deleteLater();
         return card && card->targetFixed();
     }
 
@@ -8858,15 +8851,14 @@ bool MiaoxianCard::targetFixed() const
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFixed();
+    return card->targetFixed();
 }
 
 bool MiaoxianCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card) card->deleteLater();
         return card && card->targetsFeasible(targets, Self);
     }
 
@@ -8876,7 +8868,7 @@ bool MiaoxianCard::targetsFeasible(const QList<const Player *> &targets, const P
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetsFeasible(targets, Self);
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *MiaoxianCard::validate(CardUseStruct &card_use) const
@@ -8910,9 +8902,7 @@ public:
     {
         if (player->getMark("miaoxian-Clear") > 0) return false;
         int black = 0;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
+        foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->hasFlag("CurrentPlayer")) {
                 black = 1;
                 break;
@@ -10531,12 +10521,11 @@ bool FengyingCard::targetFilter(const QList<const Player *> &targets, const Play
 bool FengyingCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
         if (card) {
             card->addSubcards(subcards);
             card->setSkillName("fengying");
+			card->deleteLater();
         }
         return card && card->targetFixed();
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
@@ -10558,12 +10547,11 @@ bool FengyingCard::targetFixed() const
 bool FengyingCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
         if (card) {
             card->addSubcards(subcards);
             card->setSkillName("fengying");
+			card->deleteLater();
         }
         return card && card->targetsFeasible(targets, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
@@ -10682,9 +10670,7 @@ public:
     {
         if (player->getMark("fengyingUsed-Clear") > 0) return false;
         bool current = false;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
+        foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->getPhase() != Player::NotActive) {
                 current = true;
                 break;

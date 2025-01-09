@@ -204,7 +204,6 @@ void LianyingCard::onEffect(CardEffectStruct &effect) const
 
 LijianCard::LijianCard(bool cancelable) : duel_cancelable(cancelable)
 {
-    mute = true;
 }
 
 bool LijianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
@@ -1978,7 +1977,7 @@ public:
         room->doSuperLightbox(player, "qianxin");
 
         room->setPlayerMark(player, "qianxin", 1);
-        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()) && player->getMark("qianxin") == 1)
+        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
             room->acquireSkill(player, "jianyan");
 
         return false;
@@ -2235,7 +2234,7 @@ public:
         room->doSuperLightbox(lvmeng, "qinxue");
 
         room->setPlayerMark(lvmeng, "qinxue", 1);
-        if (room->changeMaxHpForAwakenSkill(lvmeng, -1, objectName()) && lvmeng->getMark("qinxue") == 1)
+        if (room->changeMaxHpForAwakenSkill(lvmeng, -1, objectName()))
             room->acquireSkill(lvmeng, "gongxin");
 
         return false;
@@ -2892,7 +2891,7 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         LijianCard *lijian_card = new LijianCard;
-        lijian_card->addSubcard(originalCard->getId());
+        lijian_card->addSubcard(originalCard);
         return lijian_card;
     }
 
@@ -4144,7 +4143,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Finish
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1&&player->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -4164,14 +4163,12 @@ public:
         room->doSuperLightbox(player, "oljixi");
         if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
             room->recover(player, RecoverStruct("oljixi", player));
-            QStringList choices;
+            QStringList choices,lordskills;
             if (Sanguosha->getSkill("wangzun"))
                 choices << "wangzun";
-            QStringList lordskills;
             ServerPlayer *lord = room->getLord();
             if (lord) {
-                QList<const Skill *> skills = lord->getVisibleSkillList();
-                foreach(const Skill *skill, skills) {
+                foreach(const Skill *skill, lord->getVisibleSkillList()) {
                     if (skill->isLordSkill() && lord->hasLordSkill(skill, true)) {
                         lordskills.append(skill->objectName());
                     }

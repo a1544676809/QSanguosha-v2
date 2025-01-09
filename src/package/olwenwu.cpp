@@ -3479,43 +3479,36 @@ JinBingxinCard::JinBingxinCard()
 
 bool JinBingxinCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty()){
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-			card->deleteLater();
-        }
-        return card && card->targetFilter(targets, to_select, Self);
-    }
-    const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->deleteLater();
+		return card->targetFilter(targets, to_select, Self);
+	}
+    card = Self->tag.value("jinbingxin").value<Card *>();
     return card && card->targetFilter(targets, to_select, Self);
 }
 
 bool JinBingxinCard::targetFixed() const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty()){
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-			card->deleteLater();
-		}
-        return card && card->targetFixed();
-    }
-    const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+		return true;
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->deleteLater();
+		return card->targetFixed();
+	}
+    card = Self->tag.value("jinbingxin").value<Card *>();
     return card && card->targetFixed();
 }
 
 bool JinBingxinCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty()){
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-			card->deleteLater();
-		}
-        return card && card->targetsFeasible(targets, Self);
-    }
-    const Card *card = Self->tag.value("jinbingxin").value<const Card *>();
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if(card){
+		card->deleteLater();
+		return card->targetsFeasible(targets, Self);
+	}
+    card = Self->tag.value("jinbingxin").value<Card *>();
     return card && card->targetsFeasible(targets, Self);
 }
 
@@ -3782,46 +3775,37 @@ JinXianwanCard::JinXianwanCard()
 bool JinXianwanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *c = NULL;
-        if (!user_string.isEmpty()) {
-            c = Sanguosha->cloneCard(user_string.split("+").first());
-            if (c) {
-                c->setSkillName("jinxianwan");
-                c->deleteLater();
-
-                if (c->targetFixed())
-                    return c->isAvailable(Self);
-            }
-            return c && c->targetFilter(targets, to_select, Self);
-        }
-        return false;
+        Card *c = Sanguosha->cloneCard(user_string.split("+").first());
+		if (c) {
+			c->setSkillName("jinxianwan");
+			c->deleteLater();
+			if (c->targetFixed())
+				return c->isAvailable(Self);
+		}
+		return c && c->targetFilter(targets, to_select, Self);
     }
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->deleteLater();
     slash->setSkillName("jinxianwan");
-    return slash && slash->targetFilter(targets, to_select, Self);
+    return slash->targetFilter(targets, to_select, Self);
 }
 
 bool JinXianwanCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *c = NULL;
-        if (!user_string.isEmpty()) {
-            c = Sanguosha->cloneCard(user_string.split("+").first());
-            if (c) {
-                c->setSkillName("jinxianwan");
-                c->deleteLater();
-            }
-            return c && c->targetsFeasible(targets, Self);
-        }
-        return false;
+        Card *c = Sanguosha->cloneCard(user_string.split("+").first());
+		if (c) {
+			c->setSkillName("jinxianwan");
+			c->deleteLater();
+		}
+		return c && c->targetsFeasible(targets, Self);
     }
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->deleteLater();
     slash->setSkillName("jinxianwan");
-    return slash && slash->targetsFeasible(targets, Self);
+    return slash->targetsFeasible(targets, Self);
 }
 
 const Card *JinXianwanCard::validate(CardUseStruct &cardUse) const

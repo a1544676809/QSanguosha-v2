@@ -733,7 +733,6 @@ class GameRuleSlashBuff : public TargetModSkill
 public:
     GameRuleSlashBuff() : TargetModSkill("gameruleslashbuff")
     {
-        pattern = "Slash";
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *) const

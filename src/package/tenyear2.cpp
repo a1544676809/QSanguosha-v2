@@ -3474,40 +3474,31 @@ TenyearGueCard::TenyearGueCard()
 bool TenyearGueCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *c = NULL;
-        if (!user_string.isEmpty()) {
-            c = Sanguosha->cloneCard(user_string.split("+").first());
-            if (c) {
-                c->setSkillName("tenyeargue");
-                c->deleteLater();
-
-                if (c->targetFixed())
-                    return c->isAvailable(Self);
-            }
-            return c && c->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, c, targets);
-        }
-        return false;
+        Card *c = Sanguosha->cloneCard(user_string.split("+").first());
+		if (c) {
+			c->setSkillName("tenyeargue");
+			c->deleteLater();
+			if (c->targetFixed())
+				return c->isAvailable(Self);
+		}
+		return c && c->targetFilter(targets, to_select, Self);
     }
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->deleteLater();
     slash->setSkillName("tenyeargue");
-    return slash && slash->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, slash, targets);
+    return slash && slash->targetFilter(targets, to_select, Self);
 }
 
 bool TenyearGueCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *c = NULL;
-        if (!user_string.isEmpty()) {
-            c = Sanguosha->cloneCard(user_string.split("+").first());
-            if (c) {
-                c->setSkillName("tenyeargue");
-                c->deleteLater();
-            }
-            return c && c->targetsFeasible(targets, Self);
-        }
-        return false;
+        Card *c = Sanguosha->cloneCard(user_string.split("+").first());
+		if (c) {
+			c->setSkillName("tenyeargue");
+			c->deleteLater();
+		}
+		return c && c->targetsFeasible(targets, Self);
     }
 
     Slash *slash = new Slash(Card::NoSuit, 0);
@@ -6109,44 +6100,35 @@ DunshiCard::DunshiCard()
 
 bool DunshiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card && card->targetFixed())  //因源码bug，不得已而为之
-            return targets.isEmpty() && to_select == Self && !Self->isProhibited(to_select, card, targets);
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return false;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card){
+		card->deleteLater();
+		return card->targetFilter(targets, to_select, Self);
+	}
 
-    const Card *card = Self->tag.value("dunshi").value<const Card *>();
-    if (card && card->targetFixed())  //因源码bug，不得已而为之
-        return targets.isEmpty() && to_select == Self && !Self->isProhibited(to_select, card, targets);
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    const Card *dc = Self->tag.value("dunshi").value<const Card *>();
+    return dc && dc->targetFilter(targets, to_select, Self);
 }
 
-/*bool DunshiCard::targetFixed() const
+bool DunshiCard::targetFixed() const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFixed();
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card){
+		card->deleteLater();
+		return card->targetFixed();
+	}
 
-    const Card *card = Self->tag.value("dunshi").value<const Card *>();
-    return card && card->targetFixed();
-}*/
+    const Card *dc = Self->tag.value("dunshi").value<const Card *>();
+    return !dc || dc->targetFixed();
+}
 
 bool DunshiCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card) card->deleteLater();
         return card && card->targetsFeasible(targets, Self);
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return true;
@@ -7755,8 +7737,6 @@ public:
             player->peiyin(this);
             room->notifySkillInvoked(player, objectName());
 
-            room->setPlayerMark(player, "&yizan", 0);
-
             room->doSuperLightbox(player, "tenyearlongyuan");
             room->setPlayerMark(player, "tenyearlongyuan", 1);
 
@@ -7766,6 +7746,7 @@ public:
                 room->setPlayerProperty(player, "yizan_level", 1);
                 room->changeTranslation(player, "yizan", 2);
             }
+            room->setPlayerMark(player, "&yizan", 0);
         }
         return false;
     }
@@ -9252,10 +9233,12 @@ FupingCard::FupingCard()
 bool FupingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+            card->deleteLater();
+			return card->targetFilter(targets, to_select, Self);
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return false;
     }
@@ -9267,16 +9250,18 @@ bool FupingCard::targetFilter(const QList<const Player *> &targets, const Player
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
     card->deleteLater();
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool FupingCard::targetFixed() const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetFixed();
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+            card->deleteLater();
+			return card->targetFixed();
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return true;
     }
@@ -9294,10 +9279,12 @@ bool FupingCard::targetFixed() const
 bool FupingCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        const Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        return card && card->targetsFeasible(targets, Self);
+        Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+        if (card){
+			card->setCanRecast(false);
+            card->deleteLater();
+			return card->targetsFeasible(targets, Self);
+		}
     } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
         return true;
     }

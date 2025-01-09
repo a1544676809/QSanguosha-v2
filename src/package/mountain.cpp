@@ -365,7 +365,7 @@ public:
         room->doSuperLightbox(dengai, "zaoxian");
 
         room->setPlayerMark(dengai, "zaoxian", 1);
-        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("zaoxian") == 1)
+        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()))
             room->acquireSkill(dengai, "jixi");
 
         return false;
@@ -461,20 +461,18 @@ public:
             room->sendLog(log);
         }else if(!sunce->canWake(objectName()))
 			return false;
-        room->notifySkillInvoked(sunce, objectName());
 
-        int index = 1;
-        if (sunce->hasSkill("xiongyisy"))
-            index = qrand() % 2 + 4;
-        else if (sunce->isJieGeneral())
-            index = qrand() % 2 + 2;
-        room->broadcastSkillInvoke(objectName(), index);
+        int index = qrand()%2+1;
+        if (sunce->hasSkill("xiongyisy",true))
+            index += 2;
+        room->broadcastSkillInvoke(objectName(), index, sunce);
+        room->notifySkillInvoked(sunce, objectName());
         //room->doLightbox("$HunziAnimate", 5000);
 
         room->doSuperLightbox(sunce, "hunzi");
 
         room->setPlayerMark(sunce, "hunzi", 1);
-        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark("hunzi") == 1)
+        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()))
             room->handleAcquireDetachSkills(sunce, "nosyingzi|yinghun");
         return false;
     }
@@ -548,9 +546,9 @@ public:
         return shouldBeVisible(player) && player->canPindian() && hasTarget(player);
     }
 
-    bool shouldBeVisible(const Player *Self) const
+    bool shouldBeVisible(const Player *player) const
     {
-        return Self && Self->getKingdom() == "wu";
+        return player && player->getKingdom() == "wu";
     }
 
     bool hasTarget(const Player *player) const
@@ -695,8 +693,7 @@ public:
                 room->recover(jiangwei, RecoverStruct("zhiji", jiangwei));
             else
                 room->drawCards(jiangwei, 2, objectName());
-            if (jiangwei->getMark("zhiji") == 1)
-                room->acquireSkill(jiangwei, "guanxing");
+            room->acquireSkill(jiangwei, "guanxing");
         }
 
         return false;
@@ -1075,8 +1072,7 @@ public:
         room->setPlayerMark(liushan, "ruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             room->recover(liushan, RecoverStruct("ruoyu", liushan));
-            if (liushan->getMark("ruoyu") == 1 && liushan->isLord())
-                room->acquireSkill(liushan, "jijiang");
+            room->acquireSkill(liushan, "jijiang");
         }
         return false;
     }
@@ -1430,7 +1426,7 @@ public:
         room->doSuperLightbox(shensimayi, "baiyin");
 
         room->setPlayerMark(shensimayi, "baiyin", 1);
-        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()) && shensimayi->getMark("baiyin") == 1)
+        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()))
             room->acquireSkill(shensimayi, "jilve");
 
         return false;

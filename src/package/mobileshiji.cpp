@@ -1013,83 +1013,67 @@ MobileZhiMiewuCard::MobileZhiMiewuCard()
 
 bool MobileZhiMiewuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mobilezhimiewu");
-        }
-        return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return false;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->addSubcards(subcards);
+		card->setSkillName("mobilezhimiewu");
+		card->setCanRecast(false);
+		card->deleteLater();
+		return card->targetFilter(targets, to_select, Self);
+	}
 
     const Card *_card = Self->tag.value("mobilezhimiewu").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
-    card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("mobilezhimiewu");
-    return card && card->targetFilter(targets, to_select, Self) && !Self->isProhibited(to_select, card, targets);
+    card->deleteLater();
+    return card->targetFilter(targets, to_select, Self);
 }
 
 bool MobileZhiMiewuCard::targetFixed() const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mobilezhimiewu");
-        }
-        return card && card->targetFixed();
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
+    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
         return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->deleteLater();
+		return card->targetFixed();
+	}
 
     const Card *_card = Self->tag.value("mobilezhimiewu").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
-    card->setCanRecast(false);
+    card = Sanguosha->cloneCard(_card);
     card->deleteLater();
-    card->addSubcards(subcards);
-    card->setSkillName("mobilezhimiewu");
-    return card && card->targetFixed();
+    return card->targetFixed();
 }
 
 bool MobileZhiMiewuCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
-        Card *card = NULL;
-        if (!user_string.isEmpty())
-            card = Sanguosha->cloneCard(user_string.split("+").first());
-        if (card) {
-            card->addSubcards(subcards);
-            card->setSkillName("mobilezhimiewu");
-        }
-        return card && card->targetsFeasible(targets, Self);
-    } else if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-        return true;
-    }
+	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
+	if (card) {
+		card->addSubcards(subcards);
+		card->setSkillName("mobilezhimiewu");
+		card->setCanRecast(false);
+		card->deleteLater();
+		return card->targetsFeasible(targets, Self);
+	}
 
     const Card *_card = Self->tag.value("mobilezhimiewu").value<const Card *>();
     if (_card == NULL)
         return false;
 
-    Card *card = Sanguosha->cloneCard(_card);
+    card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
-    card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("mobilezhimiewu");
-    return card && card->targetsFeasible(targets, Self);
+    card->deleteLater();
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *MobileZhiMiewuCard::validate(CardUseStruct &card_use) const

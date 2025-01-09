@@ -18,11 +18,11 @@ Skill::Skill(const QString &name, Frequency frequency)
     limited_skill = frequency == Limited;
     QString copy = name;
     if (name.endsWith("$")) {
-        copy.remove("$");
+        copy.chop(1);
         lord_skill = true;
     } else if (name.endsWith("&")) {
-        copy.remove("&");
         attached_lord_skill = true;
+        copy.chop(1);
     }
     setObjectName(copy);
 	if(!name.startsWith("#"))
