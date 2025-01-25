@@ -70,6 +70,7 @@ public:
     void enableCards();
     void enableAllCards();
 
+    void sortHandCards(QList<int>hands);
     void adjustCards(bool playAnimation = true);
 
     virtual QGraphicsItem *getMouseClickReceiver();

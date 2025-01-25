@@ -371,7 +371,7 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
 	reason.m_extraData = QVariant::fromValue(getRealCard());
 	foreach (ServerPlayer *to, targets) {
-		if (to->isDead()||!to->hasJudgeArea()) continue;
+		if (to->isDead()||!to->hasJudgeArea()||to->containsTrick(objectName())) continue;
 		if (use.nullified_list.contains("_ALL_TARGETS")||use.nullified_list.contains(to->objectName())){
 			LogMessage log;
 			log.type = "#CardNullified";
@@ -800,6 +800,9 @@ public:
                     int n = player->getChangeSkillState(sk->objectName());
                     room->setPlayerMark(player, QString("&%1+%2_num").arg(sk->objectName()).arg(n), 1);
                 }
+				QString cn = sk->property("ChargeNum").toString();
+				if(cn.contains("/"))
+					player->gainMark("&charge_num",cn.split("/").first().toInt());
             }
         } else if (event == EventAcquireSkill) {
             const Skill *sk = Sanguosha->getSkill(data.toString());
@@ -815,7 +818,6 @@ public:
             }
         }else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			
 			if (move.to_place == Player::PlaceEquip) {
 				DummyCard *dummy = new DummyCard;
 				foreach (int id, move.card_ids) {

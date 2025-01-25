@@ -1026,13 +1026,6 @@ public:
 
         int n = t->getHandcardNum();
 
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p != player && p != t) {
-                JsonArray arr;
-                arr << player->objectName() << t->objectName();
-                room->doNotify(p, QSanProtocol::S_COMMAND_EXCHANGE_KNOWN_CARDS, arr);
-            }
-        }
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(player->handCards(), t, Player::PlaceHand,
             CardMoveReason(CardMoveReason::S_REASON_SWAP, player->objectName(), t->objectName(), "yhceri", QString()));

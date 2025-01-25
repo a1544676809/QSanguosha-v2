@@ -1,6 +1,6 @@
 #include "util.h"
 #include "lua.hpp"
-
+#include "card.h"
 
 extern "C" {
     int luaopen_sgs(lua_State *);
@@ -120,5 +120,20 @@ bool isNormalGameMode(const QString &mode)
 {
     QRegExp moderx("(0[2-9]|10)p[dz]*");
     return moderx.exactMatch(mode);
+}
+
+DummyCard* dummyCard(const QList<int> &ids)
+{
+    DummyCard*dc = new DummyCard(ids);
+	dc->deleteLater();
+    return dc;
+}
+
+DummyCard* dummyCard(const QList<const Card*> &cards)
+{
+    DummyCard*dc = new DummyCard;
+	dc->addSubcards(cards);
+	dc->deleteLater();
+    return dc;
 }
 

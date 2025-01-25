@@ -1358,9 +1358,18 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasLordSkill(xueyi))
-            return xueyi == "olxueyi" ? 2 * target->getMark("&olyi") : target->getMark("&olyi");
-        return 0;
+        int n = 0;
+		if (target->hasLordSkill(xueyi))
+            n += xueyi == "olxueyi" ? 2 * target->getMark("&olyi") : target->getMark("&olyi");
+		if(target->hasSkill("olzongshi")){
+            QStringList kingdoms;
+			foreach (const Player *p, target->getAliveSiblings(true)) {
+                if (kingdoms.contains(p->getKingdom())) continue;
+				kingdoms << p->getKingdom();
+				n++;
+            }
+		}
+        return n;
     }
 private:
     QString xueyi;
@@ -4853,9 +4862,9 @@ public:
 					sunce->addMark("oljiang-Clear");
 					if(sunce->getMark("oljiang-Clear")==1&&room->getCardPlace(id)==Player::DiscardPile){
 						if(sunce->askForSkillInvoke(this, data)){
+							room->broadcastSkillInvoke(objectName());
 							room->loseHp(sunce,1,true,sunce,objectName());
-							if(sunce->isAlive())
-								sunce->obtainCard(c);
+							if(sunce->isAlive()) sunce->obtainCard(c);
 						}
 					}
 				}
@@ -5299,6 +5308,84 @@ public:
     }
 };
 
+class OLJieZishou : public TriggerSkill
+{
+public:
+    OLJieZishou() : TriggerSkill("oljiezishou")
+    {
+        events << DrawNCards << DamageDone << EventPhaseStart;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == DrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase"||!player->hasSkill(this)||!player->askForSkillInvoke(this,data)) return false;
+			player->addMark("oljiezishouUse-Clear");
+			player->peiyin(this);
+			QStringList kingdoms;
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if(kingdoms.contains(p->getKingdom())) continue;
+				kingdoms << p->getKingdom();
+			}
+			draw.num += kingdoms.length();
+			data.setValue(draw);
+        }else if (event == DamageDone) {
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.from&&damage.from!=player)
+				damage.from->addMark("oljiezishouDamage-Clear");
+        }else if(player->getPhase()==Player::Finish&&player->getMark("oljiezishouUse-Clear")>0
+			&&player->getMark("oljiezishouDamage-Clear")>0){
+			QStringList kingdoms;
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if(kingdoms.contains(p->getKingdom())) continue;
+				kingdoms << p->getKingdom();
+			}
+			room->askForDiscard(player,objectName(),kingdoms.length(),kingdoms.length(),false,true);
+		}
+        return false;
+    }
+};
+
+class OLZongshi : public TriggerSkill
+{
+public:
+    OLZongshi() : TriggerSkill("olzongshi")
+    {
+        events << DamageCaused;
+		frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == DamageCaused) {
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.to->hasSkill(this)&&damage.to->getMark("olzongshi"+player->getKingdom())<1){
+				room->sendCompulsoryTriggerLog(damage.to,this);
+				damage.to->addMark("olzongshi"+player->getKingdom());
+				damage.to->damageRevises(data,-damage.damage);
+				player->drawCards(1,objectName());
+				return true;
+			}
+        }
+        return false;
+    }
+};
+
+
+
+
+
+
+
 OLJXTPPackage::OLJXTPPackage()
     : Package("OLJXTP")
 {
@@ -5562,6 +5649,9 @@ OLJXTPPackage::OLJXTPPackage()
     oljie_yufan->addSkill(new OLZhiyan);
     addMetaObject<OLZongxuanCard>();
 
+    General *oljie_liubiao = new General(this, "oljie_liubiao", "qun", 3);
+    oljie_liubiao->addSkill(new OLJieZishou);
+    oljie_liubiao->addSkill(new OLZongshi);
 
 
 

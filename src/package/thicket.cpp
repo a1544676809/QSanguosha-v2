@@ -371,10 +371,12 @@ public:
         if (!sunjian->isJieGeneral())
             room->broadcastSkillInvoke(objectName(), index);
         else {
-            if (sunjian->isJieGeneral("sunce"))
-                room->broadcastSkillInvoke(objectName(), qrand() % 2 + 7);
+            if(sunjian->hasSkill("mobilehunzi",true))
+                room->broadcastSkillInvoke(objectName(), index + 11);
+			else if (sunjian->isJieGeneral("sunce"))
+                room->broadcastSkillInvoke(objectName(), index + 6);
             else
-                room->broadcastSkillInvoke(objectName(), qrand() % 2 + 5);
+                room->broadcastSkillInvoke(objectName(), index + 4);
         }
     }
 
@@ -384,11 +386,11 @@ public:
         if (to) {
             int x = sunjian->getLostHp();
 
-            int index = 1;
+            int index = qrand()%2+1;
             if (!sunjian->hasInnateSkill("yinghun")) {
-                if (sunjian->hasSkill("xiongyisy"))
-                    index  = 9;
-                else if (sunjian->hasSkill("hunzi"))
+                if (sunjian->hasSkill("xiongyisy",true))
+                    index = 9;
+                else if (sunjian->hasSkill("hunzi",true))
                     index += 2;
             }
 
@@ -569,13 +571,6 @@ void DimengCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets)
     int n2 = b->getHandcardNum();
 
     try {/*
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p != a && p != b) {
-                JsonArray arr;
-                arr << a->objectName() << b->objectName();
-                room->doNotify(p, QSanProtocol::S_COMMAND_EXCHANGE_KNOWN_CARDS, arr);
-            }
-        }
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(a->handCards(), b, Player::PlaceHand,
             CardMoveReason(CardMoveReason::S_REASON_SWAP, a->objectName(), b->objectName(), "dimeng", QString()));
@@ -685,7 +680,7 @@ public:
     {
         if (target->hasFlag("Global_Dying")) return QString();
 		foreach (const Player *p, target->getAliveSiblings()) {
-			if (p->hasFlag("CurrentPlayer") && p->hasSkill("wansha"))
+			if (p->hasFlag("CurrentPlayer") && p->hasSkills("wansha|mobilemouwansha"))
 				return "Peach";
 		}
 		return QString();
@@ -714,18 +709,15 @@ public:
 
 LuanwuCard::LuanwuCard()
 {
-    mute = true;
     target_fixed = true;
 }
 
 void LuanwuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->removePlayerMark(source, "@chaos");
-    room->broadcastSkillInvoke("luanwu");
     QList<ServerPlayer *> players = room->getOtherPlayers(source);
-    foreach (ServerPlayer *player, players){
+    foreach (ServerPlayer *player, players)
 		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, source->objectName(), player->objectName());
-	}
     room->doSuperLightbox(source, "luanwu");
     foreach (ServerPlayer *player, players) {
         if (player->isAlive())

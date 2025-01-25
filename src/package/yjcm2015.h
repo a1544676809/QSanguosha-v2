@@ -74,7 +74,7 @@ class YjYanyuCard : public SkillCard
 
 public:
     Q_INVOKABLE YjYanyuCard();
-    void onUse(Room *room, CardUseStruct &card_use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
 class WurongCard : public SkillCard

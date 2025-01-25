@@ -315,10 +315,7 @@ Engine::Engine(bool isManualMode)
     modes["09p"] = tr("9 players");
     modes["10pd"] = tr("10 players");
     modes["10p"] = tr("10 players (1 renegade)");
-    modes["10pz"] = tr("10 players (0 renegade)");/*
-
-    foreach (const Skill *skill, skills.values())
-        const_cast<Skill *>(skill)->initMediaSource();*/
+    modes["10pz"] = tr("10 players (0 renegade)");
 
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
@@ -573,7 +570,7 @@ QStringList Engine::getBanPackages() const
 {
     if (qApp->arguments().contains("-server"))
         return Config.BanPackages;
-    return ban_package.toList();
+    return Config.BanPackages+ban_package.toList();
 }
 
 QList<const Package *> Engine::getPackages() const
@@ -834,7 +831,7 @@ const General *Engine::getGeneral(const QString &name) const
 int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
 {
     int total = 0;
-	QStringList ban_package = getBanPackages();
+	QStringList banPackages = getBanPackages();
     QHashIterator<QString, const General *> itor(generals);
     while (itor.hasNext()) {
         itor.next();
@@ -846,7 +843,7 @@ int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
 			continue;
 		}
 
-        if (ban_package.contains(general->getPackage()))
+        if (banPackages.contains(general->getPackage()))
             continue;
         else if (ServerInfo.GameMode == "03_1v2" && Config.value("Banlist/Doudizhu").toStringList().contains(general->objectName()))
             continue;
@@ -867,7 +864,7 @@ int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
     }
 
     // special case for neo standard package
-    if (ban_package.contains("standard") && !ban_package.contains("nostal_standard")) {
+    if (banPackages.contains("standard") && !banPackages.contains("nostal_standard")) {
         if (kingdom.isEmpty() || kingdom == "wei")
             ++total; // zhenji
         if (kingdom.isEmpty() || kingdom == "shu")
@@ -1013,9 +1010,8 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
     Card *card = NULL;
 	QString new_name = name;
 	if (name=="normal_slash") new_name = "slash";
-	if(metaobjects.contains(new_name)){
-		const QMetaObject *meta = metaobjects.value(new_name, NULL);
-		QObject *card_obj = meta->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
+	if (metaobjects.contains(new_name)){
+		QObject *card_obj = metaobjects.value(new_name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
 		card_obj->setObjectName(className2objectName.value(new_name, new_name));
 		card = qobject_cast<Card *>(card_obj);
 	}else if (luaBasicCards.contains(new_name)) {
@@ -1386,23 +1382,21 @@ QStringList Engine::getRandomLords() const
     int extra = Config.value("NonLordMaxChoice", 2).toInt();
     if (lord_num < 1 && extra < 1) extra = 1;
     for (int i = 0; i < extra; i++)
-        lords << nonlord_list.at(i);
+        lords << nonlord_list[i];
 
     return lords;
 }
 
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
-	QStringList ban, general_names, ban_packages = getBanPackages();
+	QStringList ban, general_names, banPackages = getBanPackages();
 	if (ServerInfo.GameMode == "03_1v2")
 		ban << Config.value("Banlist/Doudizhu").toStringList();
-	if (ServerInfo.GameMode == "04_2v2")
+	else if (ServerInfo.GameMode == "04_2v2")
 		ban << Config.value("Banlist/Happy2v2").toStringList();
-	if (ServerInfo.GameMode == "02_1v1")
+	else if (ServerInfo.GameMode == "02_1v1")
 		ban << Config.value("Banlist/1v1").toStringList();
-	if ((ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2" && isNormalGameMode(ServerInfo.GameMode))
-		|| ServerInfo.GameMode.contains("_mini_")
-		|| ServerInfo.GameMode == "custom_scenario")
+	else if (isNormalGameMode(ServerInfo.GameMode)||ServerInfo.GameMode.contains("_mini_")||ServerInfo.GameMode=="custom_scenario")
 		ban << Config.value("Banlist/Roles").toStringList();
 	if (ServerInfo.EnableBasara)
 		ban << Config.value("Banlist/Basara").toStringList();
@@ -1411,14 +1405,14 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
     QHashIterator<QString, const General *> itor(available?available_generals:generals);
     while (itor.hasNext()) {
         itor.next();
-        if (ban.contains(itor.key())||isGeneralHidden(itor.key())) continue;
+        if(ban.contains(itor.key())||isGeneralHidden(itor.key())||banPackages.contains(itor.value()->getPackage())) continue;
 		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().contains("god")) continue;
-        if ((kingdom.isEmpty()||itor.value()->getKingdoms().split("+").contains(kingdom))&&!ban_packages.contains(itor.value()->getPackage()))
+        if(kingdom.isEmpty()||itor.value()->getKingdoms().contains(kingdom))
             general_names << itor.key();
     }
 
     // special case for neo standard package
-    if (ban_packages.contains("standard") && !ban_packages.contains("nostal_standard")) {
+    if (banPackages.contains("standard") && !banPackages.contains("nostal_standard")) {
         if (kingdom.isEmpty() || kingdom == "wei")
             general_names << "zhenji";
         if (kingdom.isEmpty() || kingdom == "shu")
@@ -1458,9 +1452,9 @@ bool Engine::sameNameWith(const QString &name1, const QString &name2) const
 {
     if(name1.contains(name2)||name2.contains(name1))
 		return true;
-    if(name1.contains("-")&&name2.contains(name1.split("_").last()))
+    if(name1.contains("_")&&name2.contains(name1.split("_").last()))
 		return true;
-    if(name2.contains("-")&&name1.contains(name2.split("_").last()))
+    if(name2.contains("_")&&name1.contains(name2.split("_").last()))
 		return true;
 	return false;
 	//return name1.contains(name2)||name2.contains(name1)
@@ -1473,24 +1467,12 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     Q_ASSERT(all_generals.count() > count);
 
     QSet<QString> general_set = all_generals.toSet();
-    if (Config.EnableBasara)
-        general_set = general_set.subtract(Config.value("Banlist/Basara", "").toStringList().toSet());
-    if (Config.EnableHegemony)
-        general_set = general_set.subtract(Config.value("Banlist/Hegemony", "").toStringList().toSet());
     if (ServerInfo.GameMode == "04_boss")
-        general_set = general_set.subtract(Config.value("Banlist/BossMode", "").toStringList().toSet());
-    if (ServerInfo.GameMode == "03_1v2")
-        general_set = general_set.subtract(Config.value("Banlist/Doudizhu", "").toStringList().toSet());
-    if (ServerInfo.GameMode == "04_2v2")
-        general_set = general_set.subtract(Config.value("Banlist/Happy2v2", "").toStringList().toSet());
-    if (ServerInfo.GameMode == "05_ol")
-        general_set = general_set.subtract(Config.value("Banlist/05_ol", "").toStringList().toSet());
-    if (ServerInfo.GameMode == "06_ol")
-        general_set = general_set.subtract(Config.value("Banlist/06_ol", "").toStringList().toSet());
-
-    if ((isNormalGameMode(ServerInfo.GameMode) && ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2")
-        || ServerInfo.GameMode.contains("_mini_") || ServerInfo.GameMode == "custom_scenario")
-        general_set.subtract(Config.value("Banlist/Roles", "").toStringList().toSet());
+        general_set = general_set.subtract(Config.value("Banlist/BossMode").toStringList().toSet());
+    else if (ServerInfo.GameMode == "05_ol")
+        general_set = general_set.subtract(Config.value("Banlist/05_ol").toStringList().toSet());
+    else if (ServerInfo.GameMode == "06_ol")
+        general_set = general_set.subtract(Config.value("Banlist/06_ol").toStringList().toSet());
 
     godLottery(general_set);
 
@@ -1500,17 +1482,13 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 	foreach (QString general_name, all_generals) {
 		bool ban = false;
 		foreach (QString bn, ban_set){
-			if(sameNameWith(bn,general_name)){
-				ban = true;
-				break;
-			}
+			ban = sameNameWith(bn,general_name);
+			if(ban) break;
 		}
 		if(ban) continue;
 		foreach (QString bn, general_list){
-			if(sameNameWith(bn,general_name)){
-				ban = true;
-				break;
-			}
+			ban = sameNameWith(bn,general_name);
+			if(ban) break;
 		}
 		if(ban) continue;
 		general_list << general_name;
@@ -1522,21 +1500,20 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 
 QList<int> Engine::getRandomCards(bool derivative) const
 {
-    bool exclude_disaters = false, using_2012_3v3 = false, using_2013_3v3 = false, challengedeveloper = false;
+    bool exclude_disaters = Config.GameMode == "04_1v3", using_2012_3v3 = false,
+		using_2013_3v3 = false, challengedeveloper = Config.GameMode == "challengedeveloper";
     if (Config.GameMode == "06_3v3") {
-        using_2012_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2012");
-        using_2013_3v3 = (Config.value("3v3/OfficialRule", "2013").toString() == "2013");
-        exclude_disaters = !Config.value("3v3/UsingExtension", false).toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
-    }else if (Config.GameMode == "04_1v3")
-        exclude_disaters = true;
-	else if (Config.GameMode == "challengedeveloper")
-        challengedeveloper = true;
+        using_2012_3v3 = Config.value("3v3/OfficialRule").toString() == "2012";
+        using_2013_3v3 = Config.value("3v3/OfficialRule", "2013").toString() == "2013";
+        exclude_disaters = !Config.value("3v3/UsingExtension").toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
+    }
     QList<int> list;
+	QStringList banPackages = getBanPackages();
     foreach (Card *card, cards) {
-        if (card->objectName().startsWith("__")) continue;
-        if (!derivative && card->objectName().startsWith("_")) continue;
-        if (challengedeveloper && card->objectName() == "god_salvation") continue;
-        if (exclude_disaters && card->isKindOf("Disaster")) continue;
+		if(card->objectName().startsWith("_")){
+			if(!derivative||card->objectName().startsWith("__")) continue;
+		}else if (challengedeveloper && card->objectName() == "god_salvation") continue;
+		else if (exclude_disaters && card->isKindOf("Disaster")) continue;
         bool removed = false;
         foreach (QString banned_pattern, Config.value("Banlist/Cards").toStringList()) {
             removed = matchExpPattern(banned_pattern, NULL, card);
@@ -1548,12 +1525,12 @@ QList<int> Engine::getRandomCards(bool derivative) const
             list << card->getId();
         else if (using_2013_3v3 && card->getPackage() == "New3v3_2013Card")
             list << card->getId();
-		else if (Config.GameMode == "02_1v1" && !Config.value("1v1/UsingCardExtension", false).toBool()) {
+		else if (Config.GameMode == "02_1v1" && !Config.value("1v1/UsingCardExtension").toBool()) {
             if (card->getPackage() == "New1v1Card")
                 list << card->getId();
-        }else if (Config.GameMode == "06_3v3" && !Config.value("3v3/UsingExtension", false).toBool()
+        }else if (Config.GameMode == "06_3v3" && !Config.value("3v3/UsingExtension").toBool()
             && card->getPackage() != "standard_cards" && card->getPackage() != "standard_ex_cards"){}
-		else if (!getBanPackages().contains(card->getPackage()))
+		else if (!banPackages.contains(card->getPackage()))
             list << card->getId();
     }
     if (using_2012_3v3 || using_2013_3v3)
@@ -1831,26 +1808,21 @@ void Engine::handleNetworkMessage(QString s)
 void Engine::godLottery(QStringList &list) const
 {
 	qDebug("godLottery");
-    if(!getBanPackages().contains("god"))
+    if(Config.AddGodGeneral)
         return;
 
-	foreach(const Package *package, getPackages()) {
-        if(package->objectName()=="god") {
-            QList<General*> generals = package->findChildren<General*>();
-            qsrand(QDateTime::currentMSecsSinceEpoch());
-            Config.beginGroup("godlottery");
-            foreach (General *general, generals) {
-                int p = Config.value(general->objectName(),0).toInt();
-                if(qrand()%10000 < p) {
-                    list.append(general->objectName());
-                    qDebug((general->objectName()+"被抽中").toUtf8().data());
-                }else
-                    qDebug((general->objectName()+"没中").toUtf8().data());
-            }
-            Config.endGroup();
-            break;
-        }
-    }
+	qsrand(QDateTime::currentMSecsSinceEpoch());
+	Config.beginGroup("godlottery");
+	foreach (const General *general, generals) {
+		if(general->getKingdom()=="god"&&general->objectName().contains("shen")){
+			if(qrand()%10000<=Config.value(general->objectName()).toInt()) {
+				list.append(general->objectName());
+				qDebug((general->objectName()+"被抽中").toUtf8().data());
+			}else
+				qDebug((general->objectName()+"没中").toUtf8().data());
+		}
+	}
+	Config.endGroup();
 }
 
 void Engine::godLottery(QSet<QString> &generalSet) const

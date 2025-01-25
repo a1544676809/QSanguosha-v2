@@ -303,6 +303,8 @@ public:
     void clearCardLimitation(bool single_turn = false);
     bool isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
     QString getLogName() const;
+    void sortHandCards(const char *hands);
+    void sortHandCards(QList<int>hands);
 
     // just for convenience
     void addQinggangTag(const Card *card);

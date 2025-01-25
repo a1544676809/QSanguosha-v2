@@ -1079,27 +1079,22 @@ YjYanyuCard::YjYanyuCard()
     target_fixed = true;
 }
 
-void YjYanyuCard::onUse(Room *room, CardUseStruct &card_use) const
+void YjYanyuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    room->broadcastSkillInvoke("yjyanyu");
-    ServerPlayer *xiahou = card_use.from;
-
-    CardMoveReason reason(CardMoveReason::S_REASON_RECAST, xiahou->objectName());
+    source->broadcastSkillInvoke("@recast");
+    CardMoveReason reason(CardMoveReason::S_REASON_RECAST, source->objectName());
     reason.m_skillName = getSkillName();
-    room->moveCardTo(this, xiahou, NULL, Player::DiscardPile, reason);
-    //xiahou->broadcastSkillInvoke("@recast");
-
-    int id = card_use.card->getSubcards().first();
+    room->moveCardTo(this, source, NULL, Player::DiscardPile, reason);
 
     LogMessage log;
     log.type = "#UseCard_Recast";
-    log.from = xiahou;
-    log.card_str = QString::number(id);
+    log.from = source;
+    log.card_str = QString::number(subcards.first());
     room->sendLog(log);
 
-    xiahou->drawCards(1, "recast");
+    source->drawCards(1, "recast");
 
-    xiahou->addMark("yjyanyu");
+    source->addMark("yjyanyu");
 }
 
 class YjYanyuVS : public OneCardViewAsSkill
@@ -1156,12 +1151,9 @@ public:
                 malelist << p;
         }
 
-        if (malelist.isEmpty())
-            return false;
-
         ServerPlayer *male = room->askForPlayerChosen(player, malelist, objectName(), "@yjyanyu-give", true, true);
 
-        if (male != NULL) {
+        if (male) {
             room->broadcastSkillInvoke(objectName());
             male->drawCards(2, objectName());
         }
@@ -1232,41 +1224,27 @@ class Shizhi : public TriggerSkill
 public:
     Shizhi() : TriggerSkill("#shizhi")
     {
-        events << HpChanged << MaxHpChanged << EventAcquireSkill << EventLoseSkill << GameStart << Revived;
+        events << HpChanged << MaxHpChanged << Revived;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent , Room *room, ServerPlayer *player, QVariant &) const
     {
-        return target != NULL && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == EventAcquireSkill || triggerEvent == EventLoseSkill) {
-            if (data.toString() != "shizhi")
-                return false;
-        }
-
-        if (triggerEvent == HpChanged || triggerEvent == MaxHpChanged || triggerEvent == GameStart) {
-            if (!player->hasSkill(this))
-                return false;
-        }
-
-        bool skillStateBefore = false;
-        if (triggerEvent != EventAcquireSkill && triggerEvent != GameStart && triggerEvent != Revived)
-            skillStateBefore = player->getMark("shizhi") > 0;
-
-        bool skillStateAfter = false;
-        if (triggerEvent == EventLoseSkill)
-            skillStateAfter = true;
-        else
-            skillStateAfter = player->getHp() == 1;
-
-        if (skillStateAfter != skillStateBefore) 
-            room->filterCards(player, player->getCards("he"), true);
-
-        player->setMark("shizhi", skillStateAfter ? 1 : 0);
-
+		if(player->getHp() == 1){
+			if(player->getMark("shizhi")<1){
+				player->setMark("shizhi",1);
+				room->filterCards(player, player->getHandcards(), false);
+			}
+		}else{
+			if(player->getMark("shizhi")>0){
+				player->setMark("shizhi",0);
+				QList<const Card*>hs = player->getHandcards();
+				foreach (const Card*h, hs) {
+					if(h->getSkillName()!="shizhi")
+						hs.removeOne(h);
+				}
+				room->filterCards(player, hs, true);
+			}
+		}
         return false;
     }
 };
@@ -1276,7 +1254,6 @@ class ShizhiFilter : public FilterSkill
 public:
     ShizhiFilter() : FilterSkill("shizhi")
     {
-
     }
 
     bool viewFilter(const Card *to_select) const
@@ -1298,7 +1275,6 @@ public:
 
 HuomoDialog::HuomoDialog() : GuhuoDialog("huomo", true, false)
 {
-
 }
 
 HuomoDialog *HuomoDialog::getInstance()

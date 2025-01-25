@@ -128,7 +128,7 @@ public slots:
     void updateDrankState();
     virtual void updateDuanchang();
     void updatePile(const QString &pile_name);
-    void updateMark(const QString &mark_name, bool get);
+    void updateMark(const QString &mark_name, int mark_num);
     void updateRole(const QString &role);
     void updateMarks();
     void updateVotes(bool need_select = true, bool display_1 = false);

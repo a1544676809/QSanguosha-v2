@@ -742,6 +742,20 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
     _mutexEquipAnim.unlock();
 }
 
+void Dashboard::sortHandCards(QList<int>hands)
+{
+    if(hands.length()!=m_handCards.length()) return;
+	QList<CardItem *>m_hands;
+	foreach(int id, hands){
+		foreach(CardItem *h, m_handCards){
+			if(h->getCard()->getId()==id)
+				m_hands << h;
+		}
+	}
+	m_handCards = m_hands;
+	_adjustCards();
+}
+
 void Dashboard::adjustCards(bool playAnimation)
 {
     _adjustCards();

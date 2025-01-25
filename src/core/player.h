@@ -298,6 +298,8 @@ public:
     void clearCardLimitation(bool single_turn = false);
     bool isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
     QString getLogName() const;
+    void sortHandCards(const QString &hands);
+    void sortHandCards(QList<int>hands);
 
     // just for convenience
     void addQinggangTag(const Card *card);
@@ -344,8 +346,8 @@ private:
     bool hasjudgearea;
     bool role_shown;
     QMap<QString, QStringList> pile_open;
-
     QList<const Card *> handcards, judging_area;
+
     QMultiHash<const Player *, int> fixed_distance;
     QList<const Player *> attack_range_pair;
 

@@ -1,6 +1,6 @@
 #include "aux-skills.h"
 #include "clientplayer.h"
-#include "standard-generals.h"
+//#include "standard-generals.h"
 #include "engine.h"
 //#include "util.h"
 
@@ -114,7 +114,7 @@ bool ShowOrPindianSkill::matchPattern(const Player *player, const Card *card) co
 
 // -------------------------------------------
 
-class NosYijiCard : public NosRendeCard
+class NosYijiCard : public DummyCard
 {
 public:
     NosYijiCard()
@@ -124,7 +124,7 @@ public:
 
     void setPlayerNames(const QStringList &names)
     {
-        set = names.toSet();
+        set = names;
     }
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
@@ -133,7 +133,7 @@ public:
     }
 
 private:
-    QSet<QString> set;
+    QStringList set;
 };
 
 NosYijiViewAsSkill::NosYijiViewAsSkill()
@@ -143,19 +143,11 @@ NosYijiViewAsSkill::NosYijiViewAsSkill()
     card->setParent(this);
 }
 
-void NosYijiViewAsSkill::setCards(const QString &card_str)
-{
-    ids = ListS2I(card_str.split("+"));
-}
-
-void NosYijiViewAsSkill::setMaxNum(int max_num)
-{
-    this->max_num = max_num;
-}
-
-void NosYijiViewAsSkill::setPlayerNames(const QStringList &names)
+void NosYijiViewAsSkill::setPlayerNames(const QStringList &names, int max_num, const QString &card_str)
 {
     card->setPlayerNames(names);
+    this->max_num = max_num;
+    ids = ListS2I(card_str.split("+"));
 }
 
 bool NosYijiViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card *card) const
@@ -165,7 +157,7 @@ bool NosYijiViewAsSkill::viewFilter(const QList<const Card *> &selected, const C
 
 const Card *NosYijiViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.isEmpty() || cards.length() > max_num)
+    if (cards.isEmpty())
         return NULL;
 
     card->clearSubcards();
@@ -185,7 +177,7 @@ public:
 
     void setPlayerNames(const QStringList &names, int max, int min)
     {
-        set = names.toSet();
+        set = names;
         this->max = max;
         this->min = min;
     }
@@ -197,12 +189,11 @@ public:
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const
     {
-        return (min >= 0 && targets.length() >= min && !targets.isEmpty())
-		|| (min < 0 && targets.length() == max && !targets.isEmpty());
+		return !targets.isEmpty()&&((min<0&&targets.length()==max)||(min>=0&&targets.length()>=min));
     }
 
 private:
-    QSet<QString> set;
+    QStringList set;
     int max;
     int min;
 };

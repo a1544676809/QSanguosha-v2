@@ -413,22 +413,14 @@ void Client::getCards(const QVariant &arg)
     for (int i = 1; i < args.length(); i++) {
 		CardsMoveStruct move;
         if (move.tryParse(args[i])){
-			ClientPlayer *from = getPlayer(move.from_player_name);
 			ClientPlayer *to = getPlayer(move.to_player_name);
-			move.from = from;
+			move.from = getPlayer(move.from_player_name);
 			move.to = to;
 			if (move.to_place == Player::PlaceSpecial)
 				to->changePile(move.to_pile_name, true, move.card_ids);
 			else {
-				if(move.to_place == Player::PlaceHand){
-					if(move.from_place == Player::PlaceHand && move.card_ids.length() >= from->getHandcardNum()){
-						QList<int> ids;
-						foreach (const Card *h, from->getKnownCards())
-							ids << h->getId();
-						to->setCards(ids);
-					}
+				if(move.to_place == Player::PlaceHand)
 					to->addHandIds(args[i].value<JsonArray>());
-				}
 				foreach(int card_id, move.card_ids)
 					_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 			}
@@ -454,11 +446,24 @@ void Client::loseCards(const QVariant &arg)
 			if (move.from_place == Player::PlaceSpecial)
 				from->changePile(move.from_pile_name, false, move.card_ids);
 			else {
+				bool SWAP = move.reason.m_reason==CardMoveReason::S_REASON_SWAP&&move.from_place==Player::PlaceHand;
+				if(SWAP){
+					from->setFlags("S_REASON_SWAP");
+					if(i==1){
+						QList<int>idsf,idst;
+						foreach (const Card*kc, from->getKnownCards())
+							idsf << kc->getId();
+						foreach (const Card*kc, to->getKnownCards())
+							idst << kc->getId();
+						from->setKnownCards(idst);
+						to->setKnownCards(idsf);
+					}
+				}
 				foreach (int card_id, move.card_ids)
 					_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
-				if(move.from_place == Player::PlaceHand){
+				if(move.from_place == Player::PlaceHand)
 					from->removeHandIds(args[i].value<JsonArray>());
-				}
+				if(SWAP) from->setFlags("-S_REASON_SWAP");
 			}
 			moves.append(move);
 		}
@@ -635,11 +640,12 @@ void Client::activate(const QVariant &playerId)
     setStatus(playerId.toString() == Self->objectName() ? Playing : NotActive);
 }
 
-void Client::startGame(const QVariant &)
+void Client::startGame(const QVariant &pile)
 {
     Sanguosha->registerRoom(this);
     _m_roomState.reset();
 
+    setAvailableCards(pile);
     alive_count = findChildren<ClientPlayer *>().count();
 
     emit game_started();
@@ -741,33 +747,32 @@ void Client::exchangeKnownCards(const QVariant &players)
     if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])) return;
     ClientPlayer *a = getPlayer(args[0].toString()), *b = getPlayer(args[1].toString());
     QList<int> a_known, b_known;
-    foreach (const Card *card, a->getHandcards())
+    foreach (const Card *card, a->getKnownCards())
         a_known << card->getId();
-    foreach (const Card *card, b->getHandcards())
+    foreach (const Card *card, b->getKnownCards())
         b_known << card->getId();
-    a->setCards(b_known);
-    b->setCards(a_known);
+    a->setKnownCards(b_known);
+    b->setKnownCards(a_known);
 }
 
 void Client::setKnownCards(const QVariant &set_str)
 {
     JsonArray set = set_str.value<JsonArray>();
     if (set.size() != 2) return;
-    QString name = set[0].toString();
-    ClientPlayer *player = getPlayer(name);
+    ClientPlayer *player = getPlayer(set[0].toString());
     if (player == NULL) return;
     QList<int> ids;
     JsonUtils::tryParse(set[1], ids);
-    player->setCards(ids);
+    player->setKnownCards(ids);
 }
 
 void Client::viewGenerals(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
     if (args.size() != 2 || !JsonUtils::isString(args[0])) return;
-    QString reason = args[0].toString();
     QStringList names;
     if (!JsonUtils::tryParse(args[1], names)) return;
+    QString reason = args[0].toString();
     emit generals_viewed(reason, names);
 }
 
@@ -862,10 +867,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
     else
         setPromptList(texts);
 
-    if (card_pattern.endsWith("!"))
-        m_isDiscardActionRefusable = false;
-    else
-        m_isDiscardActionRefusable = true;
+    m_isDiscardActionRefusable = !card_pattern.endsWith("!");
 
     QString temp_pattern = _processCardPattern(card_pattern);
     QRegExp rx("^@@?(\\w+)(-card)?$");
@@ -883,8 +885,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
     Status status = Responding;
     m_respondingUseFixedTarget = NULL;
     if (usage.size() >= 3 && JsonUtils::isNumber(usage[2])) {
-        Card::HandlingMethod method = (Card::HandlingMethod)(usage[2].toInt());
-        switch (method) {
+        switch ((Card::HandlingMethod)usage[2].toInt()) {
         case Card::MethodPlay: status = Playing; break;
         case Card::MethodDiscard: status = RespondingForDiscard; break;
         case Card::MethodUse: status = RespondingUse; break;
@@ -1161,11 +1162,11 @@ void Client::updateWeaponRange(const QVariant &arg)
 
 void Client::synchronizeDiscardPile(const QVariant &discard_pile)
 {
-    if (!discard_pile.canConvert<JsonArray>())
+    /*if (!discard_pile.canConvert<JsonArray>())
         return;
 
     if (JsonUtils::isNumberArray(discard_pile, 0, discard_pile.value<JsonArray>().length() - 1))
-        return;
+        return;*/
 
     if (JsonUtils::tryParse(discard_pile, discarded_list))
         updatePileNum();
@@ -1322,46 +1323,28 @@ void Client::gameOver(const QVariant &arg)
 void Client::killPlayer(const QVariant &player_name)
 {
     if (!JsonUtils::isString(player_name)) return;
-    QString name = player_name.toString();
 
     alive_count--;
-    ClientPlayer *player = getPlayer(name);
+    ClientPlayer *player = getPlayer(player_name.toString());
     if (player == Self) {
         foreach (const Skill *skill, Self->getVisibleSkills())
             emit skill_detached(skill->objectName());
     }
     player->detachAllSkills();
 
-    if (!Self->hasFlag("marshalling")) {
-        QString general_name = player->getGeneralName();
-        QString last_word = Sanguosha->translate(QString("~%1").arg(general_name));
-        if (last_word.startsWith("~")) {
-            QStringList origin_generals = general_name.split("_");
-            if (origin_generals.length() > 1)
-                last_word = Sanguosha->translate("~"+origin_generals.at(1));
-        }
-
-        if (last_word.startsWith("~") && general_name.endsWith("f")) {
-            QString origin_general = general_name;
-            origin_general.chop(1);
-            if (Sanguosha->getGeneral(origin_general))
-                last_word = Sanguosha->translate("~"+origin_general);
-        }
+    if (!Self->hasFlag("marshalling"))
         updatePileNum();
-    }
 
-    emit player_killed(name);
+    emit player_killed(player_name.toString());
 }
 
 void Client::revivePlayer(const QVariant &player_arg)
 {
     if (!JsonUtils::isString(player_arg)) return;
 
-    QString player_name = player_arg.toString();
-
     alive_count++;
     updatePileNum();
-    emit player_revived(player_name);
+    emit player_revived(player_arg.toString());
 }
 
 
@@ -1453,7 +1436,7 @@ void Client::askForOrder(const QVariant &arg)
 void Client::askForRole3v3(const QVariant &arg)
 {
     JsonArray ask = arg.value<JsonArray>();
-    if (ask.length() != 2 || !JsonUtils::isString(ask[0]) || !JsonUtils::isStringArray(ask[1], 0, ask[1].value<JsonArray>().length() - 1))
+    if (ask.length() != 2)// || !JsonUtils::isString(ask[0]) || !JsonUtils::isStringArray(ask[1], 0, ask[1].value<JsonArray>().length() - 1))
         return;
 
     QStringList roles;
@@ -1683,8 +1666,8 @@ void Client::showCard(const QVariant &show_str)
     QString player_name = show[0].toString();
     QList<int> card_ids = ListS2I(show[1].toString().split("+"));
 
-    ClientPlayer *player = getPlayer(player_name);
-    if (player != Self) {
+    if (player_name != Self->objectName()) {
+		ClientPlayer *player = getPlayer(player_name);
         foreach (int card_id, card_ids)
             player->addKnownHandCard(Sanguosha->getCard(card_id));
     }
@@ -1722,10 +1705,9 @@ void Client::askForGuanxing(const QVariant &arg)
     if (args.isEmpty())
         return;
 
-    JsonArray deck = args[0].value<JsonArray>();
-    bool single_side = args[1].toBool();
     QList<int> card_ids;
-    JsonUtils::tryParse(deck, card_ids);
+    JsonUtils::tryParse(args[0], card_ids);
+    bool single_side = args[1].toBool();
 
     emit guanxing(card_ids, single_side);
     setStatus(AskForGuanxing);
@@ -1737,11 +1719,11 @@ void Client::showAllCards(const QVariant &arg)
     if (args.size() != 3 || !JsonUtils::isString(args[0]) || !JsonUtils::isBool(args[1]))
         return;
 
-    ClientPlayer *who = getPlayer(args[0].toString());
     QList<int> card_ids;
     if (!JsonUtils::tryParse(args[2], card_ids)) return;
+    ClientPlayer *who = getPlayer(args[0].toString());
 
-    if (who) who->setCards(card_ids);
+    if (who) who->setKnownCards(card_ids);
 
     emit gongxin(card_ids, false, QList<int>());
 }
@@ -1752,14 +1734,14 @@ void Client::askForGongxin(const QVariant &args)
     if (arg.size() != 4 || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1]))
         return;
 
-    ClientPlayer *who = getPlayer(arg[0].toString());
-    bool enable_heart = arg[1].toBool();
     QList<int> card_ids;
     if (!JsonUtils::tryParse(arg[2], card_ids)) return;
     QList<int> enabled_ids;
     if (!JsonUtils::tryParse(arg[3], enabled_ids)) return;
+    ClientPlayer *who = getPlayer(arg[0].toString());
+    bool enable_heart = arg[1].toBool();
 
-    who->setCards(card_ids);
+    who->setKnownCards(card_ids);
 
     emit gongxin(card_ids, enable_heart, enabled_ids);
     setStatus(AskForGongxin);
@@ -2093,10 +2075,10 @@ void Client::startArrange(const QVariant &to_arrange)
     if (to_arrange.isNull()) {
         emit arrange_started(QString());
     } else {
-        if (!to_arrange.canConvert<JsonArray>()) return;
         QStringList arrangelist;
-        JsonUtils::tryParse(to_arrange, arrangelist);
-        emit arrange_started(arrangelist.join("+"));
+		if(JsonUtils::tryParse(to_arrange, arrangelist))
+			emit arrange_started(arrangelist.join("+"));
+		else return;
     }
     setStatus(AskForArrangement);
 }

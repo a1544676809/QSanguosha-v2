@@ -267,8 +267,7 @@ QString TrustAI::askForChoice(const QString &, const QString &choice, const QVar
 
 QList<int> TrustAI::askForDiscard(const QString &, int, int min_num, bool optional, bool include_equip, const QString &pattern)
 {
-    QList<int> to_discard;
-    if (optional) return to_discard;
+    if (optional) return QList<int>();
     return self->forceToDiscard(min_num, include_equip, self->hasFlag("Global_AIDiscardExchanging"), pattern);
 }
 

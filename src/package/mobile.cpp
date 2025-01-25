@@ -6845,9 +6845,9 @@ public:
             if (c->isAvailable(player))
                 choices << "use";
             choices << "draw";
-			player->addHistory(c->getClassName(),n);
 
             QString choice = room->askForChoice(player, objectName(), choices.join("+"), QVariant::fromValue(card));
+			player->addHistory(c->getClassName(),n);
             if (choice == "use")
                 room->setCardFlag(card, "zhiyi_card");
             else
@@ -11672,15 +11672,13 @@ public:
 			}
 		}else if(event==CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isKindOf("Slash")&&use.from->hasFlag("CurrentPlayer")){
-				foreach (ServerPlayer *p, use.to){
+			if(use.card->isKindOf("Slash")&&player->hasFlag("CurrentPlayer")&&player->getPhase()==Player::Play){
+				foreach (ServerPlayer *p, use.to)
 					room->setPlayerMark(player,"&luanqun+#"+p->objectName(),0);
-				}
 			}
 		}else if(player->getPhase()==Player::Play&&player->hasFlag("CurrentPlayer")){
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)){
+			foreach (ServerPlayer *p, room->getPlayers())
 				room->setPlayerMark(player,"&luanqun+#"+p->objectName(),0);
-			}
 		}
         return false;
     }
@@ -11695,9 +11693,9 @@ public:
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        if(card->isKindOf("Slash")){
-			foreach (const Player *p, from->getAliveSiblings()){
-				if(p!=to&&from->getMark("&luanqun+#"+p->objectName())>0)
+        if(card->isKindOf("Slash")&&from->getPhase()==Player::Play){
+			foreach (const Player *p, to->getAliveSiblings()){
+				if(from->getMark("&luanqun+#"+p->objectName())>0)
 					return true;
 			}
 		}

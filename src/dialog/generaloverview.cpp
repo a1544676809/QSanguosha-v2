@@ -283,6 +283,10 @@ GeneralOverview::GeneralOverview(QWidget *parent)
 	ui->changeGeneralButton->hide();
 	ui->changeGeneral2Button->hide();
     connect(ui->changeHeroSkinButton, SIGNAL(clicked()), this, SLOT(askChangeSkin()));
+	ui->banGeneral->hide();
+	//ui->untieGeneral->hide();
+    connect(ui->banGeneral, SIGNAL(clicked()), this, SLOT(banGeneral()));
+    connect(ui->untieGeneral, SIGNAL(clicked()), this, SLOT(untieGeneral()));
 
     general_search = new GeneralSearch(this);
     connect(ui->searchButton, SIGNAL(clicked()), general_search, SLOT(show()));
@@ -338,14 +342,10 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
         else max_hp = QString::number(maxhp);
         package = Sanguosha->translate(general->getPackage());
 
-        QString nickname = Sanguosha->translate("#" + general_name);
-        if (nickname.startsWith("#") && general_name.contains("_"))
-            nickname = Sanguosha->translate("#" + general_name.split("_").last());
-        QTableWidgetItem *g_item;
-        if (nickname.startsWith("#"))
-			g_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
-        else
-			g_item = new QTableWidgetItem(nickname);
+        QString nickname = Sanguosha->translate("#"+general_name);
+        if (nickname.contains("_")) nickname = Sanguosha->translate("#"+nickname.split("_").last());
+        if (nickname.contains("#")) nickname = "";
+        QTableWidgetItem *g_item = new QTableWidgetItem(nickname);
         g_item->setData(Qt::UserRole, general_name);
         g_item->setTextAlignment(Qt::AlignCenter);
 
@@ -428,7 +428,7 @@ GeneralOverview::~GeneralOverview()
 bool GeneralOverview::hasSkin(const QString &general_name)
 {
     int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
-    if (skin_index == 0) {
+    if (skin_index<1) {
         Config.beginGroup("HeroSkin");
         Config.setValue(general_name, 1);
         Config.endGroup();
@@ -462,8 +462,7 @@ void GeneralOverview::addLines(const Skill *skill)
 
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
-    const General *general = Sanguosha->getGeneral(general_name);
-    if (general) {
+    if (Sanguosha->getGeneral(general_name)) {
         skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
         if (skin_index > 0) {
             QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
@@ -526,15 +525,14 @@ void GeneralOverview::addLines(const Skill *skill)
         } else {
             QRegExp rx(".+/(\\w+\\d?).ogg");
             for (int i = 0; i < sources.length(); i++) {
-                QString source = sources[i];
-                if (!rx.exactMatch(source))
+                if (!rx.exactMatch(sources[i]))
                     continue;
 
                 QString button_text = skill_name;
                 if (sources.length()>1) button_text.append(QString(" (%1)").arg(i + 1));
 
                 QCommandLinkButton *button = new QCommandLinkButton(button_text);
-                button->setObjectName(source);
+                button->setObjectName(sources[i]);
                 button_layout->addWidget(button);
 
                 QString filename = rx.capturedTexts().at(1);
@@ -574,16 +572,15 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
     const General *general = Sanguosha->getGeneral(general_name);
-    ui->generalPhoto->setPixmap(G_ROOM_SKIN.getCardMainPixmap(general->objectName()));
+    ui->generalPhoto->setPixmap(G_ROOM_SKIN.getCardMainPixmap(general_name));
     ui->changeHeroSkinButton->setVisible(hasSkin(general_name));
+    ui->banGeneral->setVisible(!Config.value("Banlist/Roles").toStringList().contains(general_name));
+    ui->untieGeneral->setVisible(Config.value("Banlist/Roles").toStringList().contains(general_name));
 
     QList<const Skill *> skills = general->getVisibleSkillList();
 
     foreach (const Skill *skill, skills) {
-        QString waked_skill = skill->getWakedSkills();
-        if (waked_skill.isEmpty()) continue;
-        QStringList waked_skills = waked_skill.split(",");
-        foreach (QString sk, waked_skills) {
+        foreach (QString sk, skill->getWakedSkills().split(",")) {
             const Skill *ski = Sanguosha->getSkill(sk);
             if (ski && ski->isVisible() && !skills.contains(ski)) skills << ski;
         }
@@ -670,29 +667,29 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
         connect(stage_change_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
     }
 
-    QString designer_text = Sanguosha->translate("designer:" + general->objectName());
-    if (!designer_text.startsWith("designer:"))
-        ui->designerLineEdit->setText(designer_text);
-    else
+    QString designer_text = Sanguosha->translate("designer:" + general_name);
+    if (designer_text.contains("designer:"))
         ui->designerLineEdit->setText(tr("Official"));
-
-    QString cv_text = Sanguosha->translate("cv:" + general->objectName());
-    if (cv_text.startsWith("cv:"))
-        cv_text = Sanguosha->translate("cv:" + general->objectName().split("_").last());
-    if (!cv_text.startsWith("cv:"))
-        ui->cvLineEdit->setText(cv_text);
     else
-        ui->cvLineEdit->setText(tr("Official"));
+        ui->designerLineEdit->setText(designer_text);
 
-    ui->illustratorLineEdit->setText(getIllustratorInfo(general->objectName()));
+    QString cv_text = Sanguosha->translate("cv:" + general_name);
+    if (cv_text.contains("cv:"))
+        cv_text = Sanguosha->translate("cv:" + general_name.split("_").last());
+    if (cv_text.contains("cv:"))
+        ui->cvLineEdit->setText(tr("Official"));
+    else
+        ui->cvLineEdit->setText(cv_text);
+
+    ui->illustratorLineEdit->setText(getIllustratorInfo(general_name));
 
     button_layout->addStretch();
     ui->skillTextEdit->append(general->getSkillDescription(true));
     if (ServerInfo.DuringGame && ServerInfo.EnableCheat) {
         ui->changeGeneralButton->show();
         ui->changeGeneral2Button->show();
-		ui->changeGeneralButton->setEnabled(Self && Self->getGeneralName() != general->objectName());
-		ui->changeGeneral2Button->setEnabled(Self && Self->getGeneral2Name() != general->objectName());
+		ui->changeGeneralButton->setEnabled(Self && Self->getGeneralName() != general_name);
+		ui->changeGeneral2Button->setEnabled(Self && Self->getGeneral2Name() != general_name);
     }else{
 		ui->changeGeneralButton->hide();
 		ui->changeGeneral2Button->hide();
@@ -702,11 +699,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
 void GeneralOverview::playAudioEffect()
 {
     QObject *button = sender();
-    if (button) {
-        QString source = button->objectName();
-        if (!source.isEmpty())
-            Sanguosha->playAudioEffect(source, false);
-    }
+    if (button) Sanguosha->playAudioEffect(button->objectName(), false);
 }
 
 void GeneralOverview::askTransfiguration()
@@ -751,6 +744,28 @@ void GeneralOverview::askChangeSkin()
     ui->illustratorLineEdit->setText(getIllustratorInfo(general_name));
 
     on_tableWidget_itemSelectionChanged();
+}
+
+void GeneralOverview::banGeneral()
+{
+	ui->banGeneral->hide();
+	ui->untieGeneral->show();
+    int row = ui->tableWidget->currentRow();
+    QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
+	QStringList Roles = Config.value("Banlist/Roles").toStringList();
+	Roles << general_name;
+    Config.setValue("Banlist/Roles", Roles);
+}
+
+void GeneralOverview::untieGeneral()
+{
+	ui->untieGeneral->hide();
+	ui->banGeneral->show();
+    int row = ui->tableWidget->currentRow();
+    QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
+	QStringList Roles = Config.value("Banlist/Roles").toStringList();
+	Roles.removeAll(general_name);
+    Config.setValue("Banlist/Roles", Roles);
 }
 
 void GeneralOverview::startSearch(bool include_hidden, const QString &nickname, const QString &name, const QStringList &genders,

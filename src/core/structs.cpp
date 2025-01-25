@@ -1,5 +1,5 @@
 #include "structs.h"
-//#include "protocol.h"
+#include "engine.h"
 #include "json.h"
 
 bool CardsMoveStruct::tryParse(const QVariant &arg)
@@ -26,10 +26,10 @@ bool CardsMoveStruct::tryParse(const QVariant &arg)
     reason.tryParse(args[7]);
 	open = args[8].toBool();
 	if (!open){
-		int n = card_ids.size();
-		card_ids.clear();
-        for (int i = 0; i < n; i++)
-            card_ids.append(Card::S_UNKNOWN_CARD_ID);
+        for (int i = 0; i < card_ids.size(); i++){
+            if(from_place==Player::DrawPile&&Sanguosha->getCard(card_ids[i])->hasFlag("visible")) continue;
+			card_ids[i] = Card::S_UNKNOWN_CARD_ID;
+		}
 	}
     return true;
 }

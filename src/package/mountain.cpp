@@ -418,19 +418,16 @@ public:
         if (triggerEvent == TargetSpecified || (triggerEvent == TargetConfirmed && use.to.contains(sunce))) {
             if (use.card->isKindOf("Duel") || (use.card->isKindOf("Slash") && use.card->isRed())) {
                 if (sunce->askForSkillInvoke(this, data)) {
-                    int index = 1;
-                    if (!sunce->hasInnateSkill(this) && sunce->hasSkill("mouduan"))
+                    int index = qrand()%2+1;
+                    if (sunce->hasSkill("mouduan",true))
                         index += 2;
                     if (sunce->isJieGeneral())
-                        index = qrand() % 2 + 5;
-                    else
-                        index += use.from == sunce ? 0 : 1;
-                    room->broadcastSkillInvoke(objectName(), index);
+                        index += 4;
+                    room->broadcastSkillInvoke(objectName(), index,sunce);
                     sunce->drawCards(1, objectName());
                 }
             }
         }
-
         return false;
     }
 };
@@ -508,26 +505,27 @@ void ZhibaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 
     if (!sunce->isLord() && sunce->hasSkill("weidi"))
         room->broadcastSkillInvoke("weidi");
-    else
+    else if(sunce->hasSkill("mobilehunzi",true))
+        room->broadcastSkillInvoke("zhiba", qrand()%2+5);
+	else
         room->broadcastSkillInvoke("zhiba", 1);
 
-    PindianStruct *pindian = source->PinDian(sunce, "zhiba_pindian", NULL);
+    PindianStruct *pindian = source->PinDian(sunce, "zhiba_pindian");
     if (!pindian) return;
     if (pindian->from_number > pindian->to_number)
         room->broadcastSkillInvoke("zhiba", 3);
     else {
         room->broadcastSkillInvoke("zhiba", 2);
-        if (pindian->to && !pindian->to->isDead() && pindian->to->hasLordSkill("zhiba")) {
+        if (pindian->to->isAlive()) {
             DummyCard *dummy = new DummyCard();
             int from_card_id = pindian->from_card->getEffectiveId();
             int to_card_id = pindian->to_card->getEffectiveId();
             if (room->getCardPlace(from_card_id) == Player::DiscardPile)
                 dummy->addSubcard(from_card_id);
-            if (room->getCardPlace(to_card_id) == Player::DiscardPile &&
-                    from_card_id != to_card_id)
+            if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
                 dummy->addSubcard(to_card_id);
             if (!dummy->getSubcards().isEmpty() && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") == "obtainPindianCards")
-                 pindian->to->obtainCard(dummy);
+				pindian->to->obtainCard(dummy);
             delete dummy;
         }
     }
@@ -1288,9 +1286,8 @@ HuashenDialog::HuashenDialog()
 
 void HuashenDialog::popup()
 {
-    QVariantList huashen_list = Self->tag["Huashens"].toList();
     QList<const General *> huashens;
-    foreach(QVariant huashen, huashen_list)
+    foreach(QVariant huashen, Self->tag["Huashens"].toList())
         huashens << Sanguosha->getGeneral(huashen.toString());
 
     fillGenerals(huashens);

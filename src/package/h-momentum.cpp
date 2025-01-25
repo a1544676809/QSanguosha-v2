@@ -121,7 +121,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("guixiu") >= 1;
+        return player->getMark("@guixiu") >= 1;
     }
 };
 
@@ -131,17 +131,17 @@ public:
     Guixiu() : TriggerSkill("guixiu")
     {
         frequency = Limited;
-        limit_mark = "guixiu";
+        limit_mark = "@guixiu";
         events << EventPhaseStart;
         view_as_skill = new GuixiuViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getMark("guixiu") >= 1 && player->getPhase() == Player::Start
+        if (player->getMark("@guixiu") >= 1 && player->getPhase() == Player::Start
             && room->askForSkillInvoke(player, objectName())) {
             room->broadcastSkillInvoke(objectName(), 1);
-            room->removePlayerMark(player, "guixiu");
+            room->removePlayerMark(player, "@guixiu");
             player->drawCards(2, objectName());
         }
         return false;
@@ -183,6 +183,7 @@ void CunsiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     //room->doLightbox("$CunsiAnimate", 3000);
+	room->removePlayerMark(effect.from, "@cunsi");
 
     room->doSuperLightbox(effect.from, "cunsi");
 
@@ -199,11 +200,17 @@ public:
     Cunsi() : ZeroCardViewAsSkill("cunsi")
     {
         frequency = Limited;
+        limit_mark = "@cunsi";
+		waked_skills = "yongjue";
     }
 
     const Card *viewAs() const
     {
         return new CunsiCard;
+    }
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("@cunsi") >= 1;
     }
 };
 
@@ -609,7 +616,6 @@ HMomentumPackage::HMomentumPackage()
     mifuren->addSkill(new GuixiuDetach);
     mifuren->addSkill(new Cunsi);
     related_skills.insertMulti("guixiu", "#guixiu-clear");
-    mifuren->addRelateSkill("yongjue");
 
     General *heg_sunce = new General(this, "heg_sunce$", "wu", 4); // WU 010 G
     heg_sunce->addSkill("jiang");

@@ -2,8 +2,8 @@
 //#include "settings.h"
 //#include "skill.h"
 //#include "standard.h"
-//#include "client.h"
-//#include "clientplayer.h"
+#include "wrapped-card.h"
+#include "clientplayer.h"
 #include "engine.h"
 #include "maneuvering.h"
 #include "room.h"
@@ -292,6 +292,302 @@ public:
                 reduce++;
         }
         return n - reduce;
+    }
+};
+
+JGJiaoxieCard::JGJiaoxieCard()
+{
+}
+
+bool JGJiaoxieCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.length()<2 && to_select->getGeneralName().contains("jg_machine_")
+	&& to_select->getKingdom() != Self->getKingdom();
+}
+
+void JGJiaoxieCard::onEffect(CardEffectStruct &effect) const
+{
+    if (!effect.to->isAlive()||!effect.from->isAlive()) return;
+    const Card*dc = effect.from->getRoom()->askForExchange(effect.to,"jgjiaoxie",1,1,true,"jgjiaoxie0:"+effect.from->objectName());
+	if(dc) effect.from->getRoom()->giveCard(effect.to,effect.from,dc,"jgjiaoxie");
+}
+
+class JGJiaoxie : public ZeroCardViewAsSkill
+{
+public:
+    JGJiaoxie() : ZeroCardViewAsSkill("jgjiaoxie")
+    {
+    }
+
+    const Card *viewAs() const
+    {
+        return new JGJiaoxieCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->usedTimes("JGJiaoxieCard")<1;
+    }
+};
+
+class JGShuailing : public PhaseChangeSkill
+{
+public:
+    JGShuailing() : PhaseChangeSkill("jgshuailing")
+    {
+		frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool onPhaseChange(ServerPlayer *target, Room *room) const
+    {
+        if (target->getPhase() != Player::Draw) return false;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            if (isJianGeFriend(p, target)&&p->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(p,this);
+				JudgeStruct judge;
+				judge.pattern = ".|black";
+				judge.good = true;
+				judge.who = target;
+				judge.reason = objectName();
+				room->judge(judge);
+				if(judge.isGood()&&!room->getCardOwner(judge.card->getEffectiveId())&&target->isAlive())
+					target->obtainCard(judge.card);
+			}
+        }
+        return false;
+    }
+};
+
+class JGBashi : public TriggerSkill
+{
+public:
+    JGBashi() : TriggerSkill("jgbashi")
+    {
+        events << TargetConfirming;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->isKindOf("Slash")||use.card->isNDTrick()) {
+            if (player!=use.from&&player->faceUp()&&player->askForSkillInvoke(this,data)) {
+                room->broadcastSkillInvoke(objectName());
+                player->turnOver();
+				use.nullified_list << player->objectName();
+				data.setValue(use);
+            }
+        }
+        return false;
+    }
+};
+
+class JGDanjing : public TriggerSkill
+{
+public:
+    JGDanjing() : TriggerSkill("jgdanjing")
+    {
+        events << AskForPeaches;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DyingStruct dy = data.value<DyingStruct>();
+        if (dy.who!=player&&player->getHp()>1&&isJianGeFriend(dy.who, player)) {
+			Card*dc = Sanguosha->cloneCard("peach");
+			dc->setSkillName("_jgdanjing");
+			if(player->canUse(dc,dy.who)&&player->askForSkillInvoke(this,data,dy.who)){
+				room->broadcastSkillInvoke(objectName());
+				room->loseHp(player,1,true,player,objectName());
+				room->useCard(CardUseStruct(dc,player,dy.who));
+			}
+			dc->deleteLater();
+        }
+        return false;
+    }
+};
+
+class JGTongjun : public AttackRangeSkill
+{
+public:
+    JGTongjun() : AttackRangeSkill("jgtongjun")
+    {
+        frequency = Compulsory;
+    }
+
+    int getExtra(const Player *target, bool) const
+    {
+        if(target->getGeneralName().contains("jg_machine_")){
+			foreach (const Player *p, target->getAliveSiblings(true)) {
+				if(p->getKingdom()==target->getKingdom()&&p->hasSkill(objectName()))
+					return 1;
+			}
+		}
+        return 0;
+    }
+};
+
+JGYingjiCard::JGYingjiCard()
+{
+}
+
+bool JGYingjiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    Card*dc = Sanguosha->cloneCard("slash");
+	dc->setSkillName("jgyingji");
+	dc->deleteLater();
+	return dc->targetFilter(targets,to_select,Self);
+}
+
+void JGYingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+	room->showAllCards(source);
+	QStringList ts;
+	foreach (const Card*h, source->getHandcards()) {
+		if(ts.contains(h->getType())) continue;
+		ts.append(h->getType());
+	}
+    Card*dc = Sanguosha->cloneCard("slash");
+	dc->setSkillName("_jgyingji");
+	dc->setMark("jgyingjiDamage",ts.length());
+	room->useCard(CardUseStruct(dc,source,targets));
+	dc->setMark("jgyingjiDamage",0);
+	dc->deleteLater();
+}
+
+class JGYingjivs : public ZeroCardViewAsSkill
+{
+public:
+    JGYingjivs() : ZeroCardViewAsSkill("jgyingji")
+    {
+    }
+
+    const Card *viewAs() const
+    {
+        return new JGYingjiCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+		Card*dc = Sanguosha->cloneCard("slash");
+		dc->setSkillName("jgyingji");
+		dc->deleteLater();
+        return player->usedTimes("JGYingjiCard")<1&&dc->isAvailable(player)&&player->getHandcardNum()>0;
+    }
+};
+
+class JGYingji : public TriggerSkill
+{
+public:
+    JGYingji() : TriggerSkill("jgyingji")
+    {
+        events << DamageCaused;
+		view_as_skill = new JGYingjivs;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.card && damage.card->isKindOf("Slash")) {
+            int n = damage.card->getMark("jgyingjiDamage");
+			if(n>0){
+				damage.damage = n;
+				data.setValue(damage);
+			}
+        }
+        return false;
+    }
+};
+
+class JGZhene : public TriggerSkill
+{
+public:
+    JGZhene() : TriggerSkill("jgzhene")
+    {
+        events << TargetSpecified;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (use.card->getTypeId()>0) {
+			foreach (ServerPlayer*t, use.to) {
+				if(t->getHandcardNum()<=player->getHandcardNum())
+					use.no_respond_list << t->objectName();
+            }
+			if(use.no_respond_list.length()>0)
+				room->sendCompulsoryTriggerLog(player,this);
+			data.setValue(use);
+        }
+        return false;
+    }
+};
+
+class JGWeizhu : public TriggerSkill
+{
+public:
+    JGWeizhu() : TriggerSkill("jgweizhu")
+    {
+        events << DamageInflicted;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+			if (isJianGeFriend(p, player)&&p->hasSkill(this)&&p->canDiscard(p,"h")){
+				if(room->askForCard(p,".","jgweizhu0:"+player->objectName(),data,objectName())){
+					p->peiyin(this);
+					return p->damageRevises(data,-damage.damage);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class JGZhenxi : public TriggerSkill
+{
+public:
+    JGZhenxi() : TriggerSkill("jgzhenxi")
+    {
+        events << Damaged << DrawNCards;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == Damaged) {
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(p,this);
+					room->addPlayerMark(player,"&jgzhenxi");
+				}
+			}
+        }else{
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase"||player->getMark("&jgzhenxi")<1) return false;
+			draw.num += player->getMark("&jgzhenxi");
+			data.setValue(draw);
+			room->setPlayerMark(player,"&jgzhenxi",0);
+		}
+        return false;
     }
 };
 
@@ -796,6 +1092,349 @@ public:
     }
 };
 
+class JGXiaorui : public TriggerSkill
+{
+public:
+    JGXiaorui() : TriggerSkill("jgxiaorui")
+    {
+        events << Damage;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+		if(damage.card&&damage.card->isKindOf("Slash")&&player->hasFlag("CurrentPlayer")){
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(p,this);
+					room->addPlayerMark(player,"&jgxiaorui-Clear");
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class JGHuchen : public TriggerSkill
+{
+public:
+    JGHuchen() : TriggerSkill("jghuchen")
+    {
+        events << Death << DrawNCards;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == Death) {
+            DeathStruct de = data.value<DeathStruct>();
+			if (de.damage&&de.damage->from==player){
+				room->addPlayerMark(player,"&jghuchen");
+			}
+        }else{
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase"||player->getMark("&jghuchen")<1) return false;
+			room->sendCompulsoryTriggerLog(player,this);
+			draw.num += player->getMark("&jghuchen");
+			data.setValue(draw);
+		}
+        return false;
+    }
+};
+
+class JGTianjiang : public TriggerSkill
+{
+public:
+    JGTianjiang() : TriggerSkill("jgtianjiang")
+    {
+        events << Damage;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+		if(damage.card&&damage.card->isKindOf("Slash")&&player->getMark("jgtianjiangDamage-Clear")<1){
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(p,this);
+					player->addMark("jgtianjiangDamage-Clear");
+					player->drawCards(1,objectName());
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class JGFengjian : public TriggerSkill
+{
+public:
+    JGFengjian() : TriggerSkill("jgfengjian")
+    {
+        events << Damage << EventPhaseChanging;
+		waked_skills = "#JGFengjianProhibit";
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+		if(event==Damage){
+			if(damage.to->isAlive()&&player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->setPlayerMark(damage.to,"&jgfengjian+#"+player->objectName(),1);
+				damage.to->addMark("jgfengjian-Clear");
+			} 
+		}else {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to==Player::NotActive&&player->getMark("jgfengjian-Clear")<1){
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					room->setPlayerMark(player,"&jgfengjian+#"+p->objectName(),0);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class JGFengjianProhibit : public ProhibitSkill
+{
+public:
+    JGFengjianProhibit() : ProhibitSkill("#JGFengjianProhibit")
+    {
+    }
+
+    bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
+    {
+        return card->getTypeId()>0 && from->getMark("&jgfengjian+#"+to->objectName())>0;
+    }
+};
+
+JGKedingCard::JGKedingCard()
+{
+}
+
+bool JGKedingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+	QStringList user = Self->property("jgkedingUser").toString().split("+");
+    if (user.contains(to_select->objectName())||targets.length()>=subcardsLength()) return false;
+    const Card*dc = Card::Parse(user.first());
+    return dc->targetFilter(QList<const Player *>(),to_select,Self);
+}
+
+bool JGKedingCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+{
+    return targets.length() == subcardsLength();
+}
+
+void JGKedingCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+	QStringList user;
+	foreach (ServerPlayer *p, targets) {
+		user << p->objectName();
+	}
+	room->setPlayerProperty(source,"jgkedingUser",user.join("+"));
+}
+
+class JGKedingVs : public ViewAsSkill
+{
+public:
+    JGKedingVs() : ViewAsSkill("jgkeding")
+    {
+		response_pattern = "@@jgkeding";
+    }
+
+    bool viewFilter(const QList<const Card *> &, const Card *card) const
+    {
+        return !card->isEquipped()&&!Self->isJilei(card);
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+		return false;
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+		if(cards.length()<1) return NULL;
+		JGKedingCard *card = new JGKedingCard;
+		card->addSubcards(cards);
+		return card;
+    }
+};
+
+class JGKeding : public TriggerSkill
+{
+public:
+    JGKeding() : TriggerSkill("jgkeding")
+    {
+        events << TargetSpecifying;
+		view_as_skill = new JGKedingVs;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+		if(use.card->isKindOf("Slash")||use.card->isNDTrick()){
+			if(use.to.length()==1&&player->canDiscard(player,"h")){
+				QStringList user;
+				user << use.card->toString();
+				user << use.to.first()->objectName();
+				room->setPlayerProperty(player,"jgkedingUser",user.join("+"));
+				if(room->askForUseCard(player,"@@jgkeding","jgkeding0:"+use.card->objectName())){
+					user = player->property("jgkedingUser").toString().split("+");
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						if(user.contains(p->objectName())) use.to << p;
+					}
+					room->sortByActionOrder(use.to);
+					data.setValue(use);
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class JGKedingMod : public TargetModSkill
+{
+public:
+    JGKedingMod() : TargetModSkill("#JGKedingMod")
+    {
+		pattern = ".";
+    }
+
+    int getExtraTargetNum(const Player *from, const Card *) const
+    {
+        return from->getMark("jgkedingNum");
+    }
+};
+
+class JGLongwei : public TriggerSkill
+{
+public:
+    JGLongwei() : TriggerSkill("jglongwei")
+    {
+        events << Dying;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DyingStruct dy = data.value<DyingStruct>();
+        if (dy.who->getHp()<1&&isJianGeFriend(dy.who, player)&&player->askForSkillInvoke(this,data,dy.who)) {
+			room->broadcastSkillInvoke(objectName());
+			room->loseMaxHp(player,1,objectName());
+			room->recover(dy.who,RecoverStruct(objectName(),player,1-dy.who->getHp()));
+        }
+        return false;
+    }
+};
+
+class JGMengwu : public TriggerSkill
+{
+public:
+    JGMengwu() : TriggerSkill("jgmengwu")
+    {
+        events << CardOffset;
+		frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardEffectStruct effect = data.value<CardEffectStruct>();
+		if(effect.card->isKindOf("Slash")){
+			room->sendCompulsoryTriggerLog(player,this);
+			player->drawCards(1,objectName());
+		}
+        return false;
+    }
+};
+
+class JGHupo : public FilterSkill
+{
+public:
+    JGHupo() : FilterSkill("jghupo")
+    {
+    }
+
+    bool viewFilter(const Card *to_select) const
+    {
+        return to_select->getTypeId()==2;
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        Slash *slash = new Slash(originalCard->getSuit(), originalCard->getNumber());
+        slash->setSkillName(objectName());
+        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
+        card->takeOver(slash);
+        return card;
+    }
+};
+
+class JGShuhun : public TriggerSkill
+{
+public:
+    JGShuhun() : TriggerSkill("jgshuhun")
+    {
+        events << Damage;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+		QList<ServerPlayer *>tps = room->getAlivePlayers();
+		qShuffle(tps);
+		foreach (ServerPlayer *p, tps) {
+			if (isJianGeFriend(p, player)){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->doAnimate(1,player->objectName(),p->objectName());
+				room->recover(p,RecoverStruct(objectName(),player));
+				break;
+			}
+		}
+        return false;
+    }
+};
+
+class JGQinzhen : public TargetModSkill
+{
+public:
+    JGQinzhen() : TargetModSkill("jgqinzhen")
+    {
+    }
+    int getDistanceLimit(const Player *from, const Card *, const Player *) const
+    {
+        if (from->hasSkill("jgmengwu"))
+            return 999;
+        return 0;
+    }
+
+    int getResidueNum(const Player *from, const Card *, const Player *) const
+    {
+        if (from->hasSkill("jgmengwu"))
+            return 999;
+		int n = from->getMark("&jgxiaorui-Clear");
+		foreach (const Player *p, from->getAliveSiblings(true)) {
+			if(p->hasSkill("jgqinzhen")) n++;
+		}
+        return n;
+    }
+};
+
+
 // Defensive Machines
 
 class JGMojian : public PhaseChangeSkill
@@ -932,6 +1571,8 @@ JianGeDefensePackage::JianGeDefensePackage()
     Soul *jg_soul_caozhen = new Soul(this, "jg_soul_caozhen", "wei", 5, true, true);
     jg_soul_caozhen->addSkill(new JGChiying);
     jg_soul_caozhen->addSkill(new JGJingfan);
+    jg_soul_caozhen->addRelateSkill("jgzhenxi");
+	skills << new JGZhenxi;
 
     Soul *jg_soul_simayi = new Soul(this, "jg_soul_simayi", "wei", 5, true, true);
     jg_soul_simayi->addSkill(new JGKonghun);
@@ -946,6 +1587,24 @@ JianGeDefensePackage::JianGeDefensePackage()
     Soul *jg_soul_zhanghe = new Soul(this, "jg_soul_zhanghe", "wei", 4, true, true);
     jg_soul_zhanghe->addSkill(new JGHuodi);
     jg_soul_zhanghe->addSkill(new JGJueji);
+
+    Soul *jg_soul_zhangliao = new Soul(this, "jg_soul_zhangliao", "wei", 5, true, true);
+    jg_soul_zhangliao->addSkill(new JGJiaoxie);
+    jg_soul_zhangliao->addRelateSkill("jgshuailing");
+    addMetaObject<JGJiaoxieCard>();
+	skills << new JGShuailing;
+
+    Soul *jg_soul_xiahoudun = new Soul(this, "jg_soul_xiahoudun", "wei", 5, true, true);
+    jg_soul_xiahoudun->addSkill(new JGBashi);
+    jg_soul_xiahoudun->addSkill(new JGDanjing);
+    jg_soul_xiahoudun->addRelateSkill("jgtongjun");
+	skills << new JGTongjun;
+
+    Soul *jg_soul_dianwei = new Soul(this, "jg_soul_dianwei", "wei", 5, true, true);
+    jg_soul_dianwei->addSkill(new JGYingji);
+    jg_soul_dianwei->addSkill(new JGZhene);
+    jg_soul_dianwei->addSkill(new JGWeizhu);
+    addMetaObject<JGYingjiCard>();
 
     Machine *jg_machine_tuntianchiwen = new Machine(this, "jg_machine_tuntianchiwen", "wei", 5, true, true);
     jg_machine_tuntianchiwen->addSkill(new JGJiguan);
@@ -967,6 +1626,8 @@ JianGeDefensePackage::JianGeDefensePackage()
     Soul *jg_soul_liubei = new Soul(this, "jg_soul_liubei", "shu", 5, true, true);
     jg_soul_liubei->addSkill(new JGJizhen);
     jg_soul_liubei->addSkill(new JGLingfeng);
+    jg_soul_liubei->addRelateSkill("jgqinzhen");
+	skills << new JGQinzhen;
 
     Soul *jg_soul_zhugeliang = new Soul(this, "jg_soul_zhugeliang", "shu", 4, true, true);
     jg_soul_zhugeliang->addSkill(new JGBiantian);
@@ -982,6 +1643,24 @@ JianGeDefensePackage::JianGeDefensePackage()
     jg_soul_pangtong->addSkill(new JGYuhuo);
     jg_soul_pangtong->addSkill(new JGQiwu);
     jg_soul_pangtong->addSkill(new JGTianyu);
+
+    Soul *jg_soul_guanyu = new Soul(this, "jg_soul_guanyu", "shu", 5, true, true);
+    jg_soul_guanyu->addSkill(new JGXiaorui);
+    jg_soul_guanyu->addSkill(new JGHuchen);
+    jg_soul_guanyu->addRelateSkill("jgtianjiang");
+	skills << new JGTianjiang;
+
+    Soul *jg_soul_zhaoyun = new Soul(this, "jg_soul_zhaoyun", "shu", 5, true, true);
+    jg_soul_zhaoyun->addSkill(new JGFengjian);
+    jg_soul_zhaoyun->addSkill(new JGFengjianProhibit);
+    jg_soul_zhaoyun->addSkill(new JGKeding);
+    jg_soul_zhaoyun->addRelateSkill("jglongwei");
+	skills << new JGLongwei;
+
+    Soul *jg_soul_zhangfei = new Soul(this, "jg_soul_zhangfei", "shu", 4, true, true);
+    jg_soul_zhangfei->addSkill(new JGMengwu);
+    jg_soul_zhangfei->addSkill(new JGHupo);
+    jg_soul_zhangfei->addSkill(new JGShuhun);
 
     Machine *jg_machine_yunpingqinglong = new Machine(this, "jg_machine_yunpingqinglong", "shu", 4, true, true);
     jg_machine_yunpingqinglong->addSkill("jgjiguan");

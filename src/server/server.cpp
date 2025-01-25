@@ -556,7 +556,8 @@ BanlistDialog::BanlistDialog(QWidget *parent, bool view)
     setMinimumWidth(455);
 
     if (ban_list.isEmpty())
-        ban_list << "Roles" << "1v1" << "Doudizhu" << "Happy2v2" << "BossMode" << "Basara" << "Hegemony" << "Pairs" << "Cards" << "05_ol" << "06_ol";
+        ban_list << "Roles" << "1v1" << "Doudizhu" << "Happy2v2" << "BossMode"
+		<< "Basara" << "Hegemony" << "Pairs" << "Cards" << "05_ol" << "06_ol";
     QVBoxLayout *layout = new QVBoxLayout;
 
     QTabWidget *tab = new QTabWidget;
@@ -577,8 +578,7 @@ BanlistDialog::BanlistDialog(QWidget *parent, bool view)
             foreach(BanPair pair, BanPair::getBanPairSet().toList())
                 addPair(pair.first, pair.second);
         } else {
-            QStringList banlist = Config.value(QString("Banlist/%1").arg(item)).toStringList();
-            foreach(QString name, banlist)
+            foreach(QString name,  Config.value("Banlist/"+item).toStringList())
                 addGeneral(name);
         }
 
@@ -726,7 +726,7 @@ void BanlistDialog::save()
         banset << list->item(i)->data(Qt::UserRole).toString();
 
     QStringList banlist = banset.toList();
-    Config.setValue(QString("Banlist/%1").arg(ban_list.at(item)), QVariant::fromValue(banlist));
+    Config.setValue(QString("Banlist/%1").arg(ban_list.at(item)), banlist);
 }
 
 void BanlistDialog::saveAll()

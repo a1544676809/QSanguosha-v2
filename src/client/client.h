@@ -102,7 +102,7 @@ public:
     void startInXs(const QVariant &);
     void arrangeSeats(const QVariant &seats);
     void activate(const QVariant &playerId);
-    void startGame(const QVariant &);
+    void startGame(const QVariant &pile);
     void hpChange(const QVariant &change_str);
     void maxhpChange(const QVariant &change_str);
     void resetPiles(const QVariant &arg);

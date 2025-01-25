@@ -498,7 +498,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->setEmotion(player, "slash");
 			
 			cardName = card_use.card->getSkillName(false);
-            if (card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
+            if (!cardName.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
                 room->notifySkillInvoked(card_use.from, cardName);
         }
         break;
@@ -775,7 +775,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->setEmotion(player, "slash");
 		
 		cardName = resp.m_card->getSkillName(false);
-		if (player->hasSkill(cardName,true))
+		if (!cardName.isEmpty()&&player->hasSkill(cardName,true))
 			room->notifySkillInvoked(player, cardName);
         break;
     }

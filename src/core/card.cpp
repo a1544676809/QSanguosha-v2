@@ -467,12 +467,12 @@ QString Card::subcardString() const
 void Card::addSubcards(const QList<const Card *> &cards)
 {
     foreach(const Card *card, cards)
-        subcards.append(card->getEffectiveId());
+        subcards << card->getEffectiveId();
 }
 
 void Card::addSubcards(const QList<int> &subcards_list)
 {
-    subcards.append(subcards_list);
+    subcards << subcards_list;
 }
 
 int Card::subcardsLength() const

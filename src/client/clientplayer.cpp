@@ -25,14 +25,14 @@ void ClientPlayer::addKnownHandCard(const Card *card)
 void ClientPlayer::addCard(const Card *card, Place place)
 {
     if(!card) return;
+	Player::addCard(card, place);
     if(place==PlaceHand){
 		known_cards << card;
-		if(!hand_ids.contains(card->getId())){
+		if(!hand_ids.contains(card->getId()))
 			hand_ids << card->getId();
-			if (hand_ids.size()>1) qShuffle(hand_ids);
-		}
+		if(hand_ids.size()>1)
+			qShuffle(hand_ids);
 	}
-	Player::addCard(card, place);
 	/*switch (place) {
     case PlaceHand: {
         handcard_num++;
@@ -61,13 +61,12 @@ void ClientPlayer::addCard(const Card *card, Place place)
 void ClientPlayer::removeCard(const Card *card, Place place)
 {
     if(!card) return;
-	if(place==PlaceHand){
-		known_cards.removeAll(card);
-		hand_ids.removeAll(card->getId());
-		if(hand_ids.isEmpty())
-			known_cards.clear();
-	}
 	Player::removeCard(card,place);
+	if(place==PlaceHand){
+		hand_ids.removeAll(card->getId());
+		if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP")) known_cards.clear();
+		else known_cards.removeAll(card);
+	}
 	/*switch (place) {
     case PlaceHand: {
         handcard_num--;
@@ -141,13 +140,11 @@ QList<const Card *> ClientPlayer::getKnownCards() const
 
 void ClientPlayer::addHandIds(JsonArray args)
 {
-	/*JsonUtils::tryParse(args.first(), hand_ids);
-	if (hand_ids.size()>1) qShuffle(hand_ids);*/
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
 	foreach(int id, ids){
-		hand_ids << id;
 		Player::addCard(Sanguosha->getCard(id),PlaceHand);
+		hand_ids << id;
 	}
 	if (hand_ids.size()>1) qShuffle(hand_ids);
 }
@@ -157,14 +154,14 @@ void ClientPlayer::removeHandIds(JsonArray args)
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
 	foreach(int id, ids){
-		hand_ids.removeAll(id);
 		Player::removeCard(Sanguosha->getCard(id),PlaceHand);
+		hand_ids.removeAll(id);
 	}
-	if(hand_ids.isEmpty())
+	if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP"))
 		known_cards.clear();
 }
 
-void ClientPlayer::setCards(const QList<int> &card_ids)
+void ClientPlayer::setKnownCards(const QList<int> &card_ids)
 {
     known_cards.clear();
     foreach(int cardId, card_ids){
@@ -183,14 +180,11 @@ void ClientPlayer::changePile(const QString &name, bool add, QList<int> card_ids
     if (add)
         piles[name].append(card_ids);
     else {
-        foreach (int card_id, card_ids) {
-            if (piles[name].isEmpty()) break;
-            if (piles[name].contains(Card::S_UNKNOWN_CARD_ID) && !piles[name].contains(card_id))
+        foreach (int id, card_ids) {
+            if (piles[name].contains(id))
+                piles[name].removeOne(id);
+			else if(piles[name].contains(Card::S_UNKNOWN_CARD_ID))
                 piles[name].removeOne(Card::S_UNKNOWN_CARD_ID);
-            else if (piles[name].contains(card_id))
-                piles[name].removeOne(card_id);
-            else
-                piles[name].takeLast();
         }
     }
     if (!name.startsWith("#"))
@@ -274,6 +268,6 @@ void ClientPlayer::setMark(const QString &mark, int value)
         if (mark == "@duanchang")
             emit duanchang_invoked();
     } else if (mark.startsWith("&"))
-        emit Mark_changed(mark, value > 0);
+        emit Mark_changed(mark, value);
 }
 

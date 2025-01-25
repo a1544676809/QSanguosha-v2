@@ -1198,8 +1198,8 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                     if (!mark.startsWith("&" + objectName() + "+") && !mark.contains("+#record")) continue;
                     room->setPlayerMark(player, mark, 0);
                 }
-                QString jianyingmark = QString("&%1+%2+%3+#record").arg(objectName()).arg(card->getSuitString() + "_char")
-                        .arg(card->getNumberString());
+                QString jianyingmark = QString("&%1+%2+%3+#record").arg(objectName())
+					.arg(card->getSuitString() + "_char").arg(card->getNumberString());
                 room->setPlayerMark(player, jianyingmark, 1);
 				
 				if ((int(card->getSuit()) + 1 == suit || (number > 0 && card->getNumber() == number))
@@ -1650,11 +1650,11 @@ public:
         if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             int max = player->getMark("pingkou_phase_skipped-Clear");
-            if (player->isDead() || !player->hasSkill(this) || max <= 0) return false;
+            if (max <= 0||!player->hasSkill(this)) return false;
             max = qMin(max, room->alivePlayerCount() - 1);
             room->askForUseCard(player, "@@pingkou", "@pingkou:" + QString::number(max));
         } else
-            room->addPlayerMark(player, "pingkou_phase_skipped-Clear", 1);
+            room->addPlayerMark(player, "pingkou_phase_skipped-Clear");
         return false;
     }
 };

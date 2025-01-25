@@ -682,12 +682,12 @@ void RoomScene::handleGameEvent(const QVariant &args)
         break;
     }
     case S_GAME_EVENT_SKILL_INVOKED: {
-        QString skill_name = arg[2].toString();
+        QString skill_name = arg[2].toString();/*
         const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;
+        if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;*/
 
         ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-        if (player && (player->hasSkill(skill_name, true)||player->hasEquipSkill(skill_name))) {
+        if (player && player!=Self && (player->hasSkill(skill_name, true)||player->hasEquipSkill(skill_name))) {
             PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
             Photo *photo = qobject_cast<Photo *>(container);
             if (photo) photo->showSkillName(skill_name);
@@ -735,6 +735,13 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		Audio::playBGM(arg[1].toString());
 		Audio::setBGMVolume(Config.BGMVolume);
 #endif
+    }
+    case S_GAME_EVENT_SORT_HAND: {
+        ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
+        if(player==Self)
+			dashboard->sortHandCards(ListS2I(arg[2].toString().split("+")));
+		player->sortHandCards(ListS2I(arg[2].toString().split("+")));
+        break;
     }
     default:
         break;
@@ -2332,28 +2339,28 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 {
 	QStringList tos;
 	tos << move.to_player_name;
-	QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
+	QString length = QString::number(move.card_ids.length()), card_str = ListI2S(move.card_ids).join("+");
     
 	if(move.to_place == Player::PlaceHand){
 		if(move.from_place == Player::DrawPile){//DrawNCards
-			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+			/*if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 				log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), length);
-			else
-				log_box->appendLog("$DrawCards", move.to_player_name, tos, join, length);
+			else*/
+				log_box->appendLog("$DrawCards", move.to_player_name, tos, card_str, length);
 		}else if (move.from_place == Player::DiscardPile)
-			log_box->appendLog("$RecycleCard", move.to_player_name, tos, join);
+			log_box->appendLog("$RecycleCard", move.to_player_name, tos, card_str);
 		else if(move.from_place == Player::PlaceSpecial&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE){
 			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 				log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
 			else
-				log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, join, move.from_pile_name);
+				log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, card_str, move.from_pile_name);
 		}else if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
 			&& move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
 			if (!move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) {
 				if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-					log_box->appendLog("$GotCardBack", move.to_player_name, tos, join);
+					log_box->appendLog("$GotCardBack", move.to_player_name, tos, card_str);
 				else
-					log_box->appendLog("$TakeAG", move.to_player_name, tos, join);
+					log_box->appendLog("$TakeAG", move.to_player_name, tos, card_str);
 			}
 		}
 	}else if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
@@ -2361,7 +2368,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, QString(), move.to_pile_name, length);
         else
-            log_box->appendLog("$AddToPile", move.to_player_name, tos, join, move.to_pile_name);
+            log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
     }else if (move.to_place == Player::PlaceDelayedTrick&&move.from) {
         // both src and dest are player
         QString type = "$LightningMove";
@@ -2370,11 +2377,11 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 			type = "$PasteCard";
 		if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
 			type = "#LightningMove";
-        log_box->appendLog(type, move.from_player_name, tos, join, length);
+        log_box->appendLog(type, move.from_player_name, tos, card_str, length);
     }
 
     if (move.from_place == Player::PlaceEquip)
-        log_box->appendLog("#Uninstall", move.from_player_name, tos, join);
+        log_box->appendLog("#Uninstall", move.from_player_name, tos, card_str);
     if (move.from && move.from_place != Player::PlaceJudge
         && move.to_place != Player::PlaceDelayedTrick
 		&& move.to_place != Player::PlaceJudge
@@ -2382,12 +2389,12 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
             log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), length);
 		else
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, join);
+            log_box->appendLog("$MoveCard", move.from_player_name, tos, card_str);
     }
 	if(move.to_place == Player::PlaceEquip)
-		log_box->appendLog("#Install", move.to_player_name, tos, join);
+		log_box->appendLog("#Install", move.to_player_name, tos, card_str);
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
-        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, join);
+        log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, card_str);
 }
 
 void RoomScene::addSkillButton(const Skill *skill)
@@ -2933,9 +2940,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         discard_button->setEnabled(false);
 
         QStringList yiji_info = Sanguosha->currentRoomState()->getCurrentCardUsePattern().split("=");
-        yiji_skill->setCards(yiji_info.at(1));
-        yiji_skill->setMaxNum(yiji_info.first().toInt());
-        yiji_skill->setPlayerNames(yiji_info.last().split("+"));
+        yiji_skill->setPlayerNames(yiji_info.last().split("+"),yiji_info.first().toInt(),yiji_info.at(1));
         dashboard->startPending(yiji_skill);
 
         showPromptBox();

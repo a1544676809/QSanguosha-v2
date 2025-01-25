@@ -2095,26 +2095,23 @@ public:
     int getDrawNum(ServerPlayer *zhouyu, int n) const
     {
         Room *room = zhouyu->getRoom();
-
         int index = qrand() % 2 + 1;
         if (zhouyu->isJieGeneral("sunce"))
-            index = qrand() % 2 + 7;
+            index += 6;
         else {
             if (!zhouyu->hasInnateSkill(this)) {
-                if (zhouyu->hasSkill("xiongyisy"))
+                if (zhouyu->hasSkill("xiongyisy",true))
                     index = 9;
-                else if (zhouyu->hasSkill("hunzi"))
-                    index = 5;
-                else if (zhouyu->hasSkill("mouduan"))
+                else if (zhouyu->hasSkill("qizhou",true))
+                    index = 10;
+                else if (zhouyu->hasSkill("hunzi",true))
+                    index += 4;
+                else if (zhouyu->hasSkill("mouduan",true))
                     index += 2;
-                else if (zhouyu->hasSkill("qizhou"))
-                    index = 6;
-
             }
         }
         room->broadcastSkillInvoke(objectName(), index);
         room->sendCompulsoryTriggerLog(zhouyu, objectName());
-
         return n + 1;
     }
 };

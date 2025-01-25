@@ -1439,7 +1439,6 @@ public:
 
 TenyearShensuCard::TenyearShensuCard()
 {
-    mute = true;
 }
 
 bool TenyearShensuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1458,10 +1457,9 @@ void TenyearShensuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
         if (!source->canSlash(target, slash, false))
             targets.removeOne(target);
     }
-
-    if (targets.length() > 0) {
+    if (targets.length() > 0)
         room->useCard(CardUseStruct(slash, source, targets));
-    }
+    slash->deleteLater();
 }
 
 class TenyearShensuViewAsSkill : public ViewAsSkill
@@ -1525,7 +1523,7 @@ public:
                 xiahouyuan->skip(Player::Judge, true);
                 xiahouyuan->skip(Player::Draw, true);
             }
-        } else if (Slash::IsAvailable(xiahouyuan) && change.to == Player::Play && !xiahouyuan->isSkipped(Player::Play)) {
+        } else if (change.to == Player::Play && Slash::IsAvailable(xiahouyuan) && !xiahouyuan->isSkipped(Player::Play)) {
             if (xiahouyuan->canDiscard(xiahouyuan, "he") && room->askForUseCard(xiahouyuan, "@@tenyearshensu2", "@shensu2", 2, Card::MethodDiscard))
                 xiahouyuan->skip(Player::Play, true);
         } else if (change.to == Player::Discard && !xiahouyuan->isSkipped(Player::Discard)) {
@@ -2697,51 +2695,36 @@ class SecondTenyearShizhiTrigger : public TriggerSkill
 public:
     SecondTenyearShizhiTrigger() : TriggerSkill("#secondtenyearshizhi")
     {
-        events << HpChanged << MaxHpChanged << EventAcquireSkill << EventLoseSkill << GameStart << Revived << Damage;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
+        events << HpChanged << MaxHpChanged << Revived << Damage;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == Damage) {
-            if (!player->hasSkill("secondtenyearshizhi") || !player->isWounded()) return false;
             DamageStruct damage = data.value<DamageStruct>();
-            if (!damage.card || !damage.card->isKindOf("Slash") || !damage.by_user || !damage.card->getSkillNames().contains("secondtenyearshizhi"))
-                return false;
-            room->sendCompulsoryTriggerLog(player, "secondtenyearshizhi", true, true);
-            room->recover(player, RecoverStruct("secondtenyearshizhi", player));
-            return false;
-        }
-
-        if (triggerEvent == EventAcquireSkill || triggerEvent == EventLoseSkill) {
-            if (data.toString() != "secondtenyearshizhi")
-                return false;
-        }
-
-        if (triggerEvent == HpChanged || triggerEvent == MaxHpChanged || triggerEvent == GameStart) {
-            if (!player->hasSkill(this))
-                return false;
-        }
-
-        bool skillStateBefore = false;
-        if (triggerEvent != EventAcquireSkill && triggerEvent != GameStart && triggerEvent != Revived)
-            skillStateBefore = player->getMark("secondtenyearshizhi") > 0;
-
-        bool skillStateAfter = false;
-        if (triggerEvent == EventLoseSkill)
-            skillStateAfter = true;
-        else
-            skillStateAfter = player->getHp() == 1;
-
-        if (skillStateAfter != skillStateBefore)
-            room->filterCards(player, player->getCards("he"), true);
-
-        player->setMark("secondtenyearshizhi", skillStateAfter ? 1 : 0);
-
+            if (damage.card&&damage.card->isKindOf("Slash")&&damage.by_user
+			&&damage.card->getSkillNames().contains("secondtenyearshizhi")&&player->isWounded()&&player->hasSkill("secondtenyearshizhi")){
+				room->sendCompulsoryTriggerLog(player, "secondtenyearshizhi", true, true);
+				room->recover(player, RecoverStruct("secondtenyearshizhi", player));
+			}
+        }else{
+			if(player->getHp()==1){
+				if(player->getMark("secondtenyearshizhi")<1){
+					player->setMark("secondtenyearshizhi",1);
+					room->filterCards(player, player->getHandcards(), false);
+				}
+			}else{
+				if(player->getMark("secondtenyearshizhi")>0){
+					player->setMark("secondtenyearshizhi",0);
+					QList<const Card*>hs = player->getHandcards();
+                    foreach (const Card *c, hs) {
+						if(c->getSkillName()!="secondtenyearshizhi")
+							hs.removeOne(c);
+					}
+					room->filterCards(player, hs, true);
+				}
+			}
+		}
         return false;
     }
 };
@@ -2867,14 +2850,10 @@ public:
 
         if (use.to.length() == 1 && (use.card->isKindOf("Slash") || use.card->isNDTrick())) {
             QList<ServerPlayer *> targets = room->getOtherPlayers(use.to.first());
-            if (targets.contains(player))
-                targets.removeOne(player);
-            if (targets.isEmpty()) return false;
+            if (targets.contains(player)) targets.removeOne(player);
             use.from->tag["tenyearzenhui"] = data;
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@tenyearzenhui-invoke:" + use.to.first()->objectName(), true, true);
-            use.from->tag.remove("tenyearzenhui");
             if (target) {
-
                 // Collateral
                 ServerPlayer *collateral_victim = NULL;
                 if (use.card->isKindOf("Collateral")) {

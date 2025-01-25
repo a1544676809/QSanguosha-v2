@@ -15,12 +15,12 @@ class ClientPlayer : public Player
 
 public:
     explicit ClientPlayer(Client *client);
-    QList<const Card *> getKnownCards() const;
     //QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
     void addHandIds(JsonArray args);
     void removeHandIds(JsonArray args);
-    void setCards(const QList<int> &card_ids);
+    void setKnownCards(const QList<int> &card_ids);
+    QList<const Card *> getKnownCards() const;
     QTextDocument *getMarkDoc() const;
     void changePile(const QString &name, bool add, QList<int> card_ids);
     QString getDeathPixmapPath() const;
@@ -47,7 +47,7 @@ signals:
     void drank_changed();
     void action_taken();
     void duanchang_invoked();
-    void Mark_changed(const QString &name, bool get);
+    void Mark_changed(const QString &name, int mark_num);
 };
 
 extern ClientPlayer *Self;

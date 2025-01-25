@@ -1,9 +1,7 @@
 #ifndef MOBILEMOUZHI_H
 #define MOBILEMOUZHI_H
 
-#include "package.h"
-#include "card.h"
-//#include "skill.h"
+#include "thicket.h"
 
 class MobileMouZhiPackage : public Package
 {
@@ -144,9 +142,66 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+class MobileMouJiefanCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE MobileMouJiefanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
+class MobileMouXianzhenCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE MobileMouXianzhenCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class MobileMouJingceCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouJingceCard();
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
+};
+
+class MobileMouTiaoxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouTiaoxinCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MobileMouLuanwuCard : public LuanwuCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouLuanwuCard();
+    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MobileMouQuhuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouQuhuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
+    void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

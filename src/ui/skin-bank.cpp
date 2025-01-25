@@ -423,8 +423,7 @@ bool IQSanComponentSkin::AnchoredRect::tryParse(const QVariant &var)
     JsonArray value = var.value<JsonArray>();
     if (JsonUtils::isNumberArray(value, 0, 3)) {
         QRect rect;
-        bool success = JsonUtils::tryParse(value, rect);
-        if (!success) return false;
+        if (!JsonUtils::tryParse(value, rect)) return false;
         m_useFixedSize = true;
         m_fixedSize = rect.size();
         m_offset = rect.topLeft();

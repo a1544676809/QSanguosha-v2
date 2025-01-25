@@ -619,19 +619,10 @@ void TenyearQingchengCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     ServerPlayer *a = effect.from;
     ServerPlayer *b = effect.to;
-    b->setFlags("TenyearQingchengTarget");
 
     int n1 = a->getHandcardNum();
     int n2 = b->getHandcardNum();
 
-    try {
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p != a && p != b) {
-                JsonArray arr;
-                arr << a->objectName() << b->objectName();
-                room->doNotify(p, QSanProtocol::S_COMMAND_EXCHANGE_KNOWN_CARDS, arr);
-            }
-        }
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(a->handCards(), b, Player::PlaceHand,
             CardMoveReason(CardMoveReason::S_REASON_SWAP, a->objectName(), b->objectName(), "tenyearqingcheng", QString()));
@@ -650,13 +641,6 @@ void TenyearQingchengCard::onEffect(CardEffectStruct &effect) const
         room->sendLog(log);
         room->getThread()->delay();
 
-        b->setFlags("-TenyearQingchengTarget");
-    }
-    catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-            b->setFlags("-TenyearQingchengTarget");
-        throw triggerEvent;
-    }
 }
 
 class TenyearQingcheng : public ZeroCardViewAsSkill

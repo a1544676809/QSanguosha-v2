@@ -114,13 +114,6 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
 {
     if (newHp >= m_hp) return;
 
-    int width = m_imageArea.width();
-    int height = m_imageArea.height();
-    int xStep = 0, yStep = height;
-    if (this->m_orientation == Qt::Horizontal) {
-        xStep = width;
-        yStep = 0;
-    }
     if (newHp < 0)
         newHp = 0;
 
@@ -129,13 +122,20 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
         newHp -= m_hp;
         mHp = 0;
     }
+    int width = m_imageArea.width();
+    int height = m_imageArea.height();
+    int xStep = 0, yStep = height;
+    if (this->m_orientation == Qt::Horizontal) {
+        xStep = width;
+        yStep = 0;
+    }
+	int pos = m_maxHp > 5 ? 1 : (m_maxHp - 1 - newHp);
     for (int i = qMax(newHp, mHp - 10); i < mHp; i++) {
         Sprite *aniMaga = new Sprite;
-        aniMaga->setPixmap(_icons[qBound(0, i, 5)]);
+        aniMaga->setPixmap(_icons[qBound(1, i, 5)]);
         aniMaga->setParentItem(this);
         aniMaga->setOffset(QPoint(-(width - m_imageArea.left()) / 2, -(height - m_imageArea.top()) / 2));
 
-        int pos = m_maxHp > 5 ? 1 : (m_maxHp - 1 - newHp);
         aniMaga->setPos(QPoint(xStep * pos - aniMaga->offset().x(), yStep * pos - aniMaga->offset().y()));
 
         QPropertyAnimation *fade = new QPropertyAnimation(aniMaga, "opacity");
@@ -147,7 +147,7 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
         QParallelAnimationGroup *group = new QParallelAnimationGroup;
         group->addAnimation(fade);
         fade = new QPropertyAnimation(aniMaga, "scale");
-        fade->setEndValue(4);
+        fade->setEndValue(5);
         fade->setDuration(500);
         group->addAnimation(fade);
 

@@ -286,7 +286,7 @@ void CardUseStruct::parse(const QString &str, Room *room)
 	if(words.length()>0){
 		card = Card::Parse(words.first());
 		if (words.length()>1&&words.last().contains("sgs")){
-			foreach(QString target_name, words.at(1).split("+"))
+			foreach(QString target_name, words.last().split("+"))
 				to << room->findChild<ServerPlayer *>(target_name);
 		}
 	}

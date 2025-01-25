@@ -212,7 +212,7 @@ void PlayerCardContainer::updateAvatar()
         QString name = m_player->property("avatarIcon").toString();
         if (name.isEmpty()) name = general->objectName();
         QPixmap avatarIcon = _getAvatarIcon(name);
-		if(!m_player->property("avatarIcon2").toString().isEmpty())
+		if(!m_player->property("avatarIcon2").isNull())
 			avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
@@ -409,13 +409,13 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
     }
 }
 
-void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
+void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 {
-    ClientPlayer *player = (ClientPlayer *)sender();
+    /*ClientPlayer *player = (ClientPlayer *)sender();
     if (!player) player = m_player;
-    if (!player) return;
+    if (!player) return;*/
 
-    if (get) {
+    if (mark_num>0) {
         if (_m_privatePiles.contains(mark_name))
 			_m_privatePiles[mark_name]->deleteLater();
         QPushButton *button = new QPushButton;
@@ -474,7 +474,6 @@ void PlayerCardContainer::updateMark(const QString &mark_name, bool get)
             }
         }
 
-        int mark_num = player->getMark(mark_name);
         if (mark_num > 1)
             text.append(QString("[%1]").arg(mark_num));
         button->setText(text);
@@ -661,7 +660,7 @@ void PlayerCardContainer::setPlayer(ClientPlayer *player)
         connect(player, SIGNAL(action_taken()), this, SLOT(refresh()));
         connect(player, SIGNAL(duanchang_invoked()), this, SLOT(updateDuanchang()));
         connect(player, SIGNAL(pile_changed(QString)), this, SLOT(updatePile(QString)));
-        connect(player, SIGNAL(Mark_changed(QString, bool)), this, SLOT(updateMark(QString, bool)));
+        connect(player, SIGNAL(Mark_changed(QString, int)), this, SLOT(updateMark(QString, int)));
         connect(player, SIGNAL(role_changed(QString)), _m_roleComboBox, SLOT(fix(QString)));
         connect(player, SIGNAL(hp_changed()), this, SLOT(updateHp()));
 
@@ -1411,14 +1410,14 @@ void PlayerCardContainer::showDistance()
     _paintPixmap(_m_distanceItem, _m_layout->m_votesIconRegion,
         _getPixmap(QSanRoomSkin::S_SKIN_KEY_VOTES_NUMBER, QString::number(Self->distanceTo(m_player))),
         _getAvatarParent());
-    _m_distanceItem->setZValue(1.1);
-    if (!Self->inMyAttackRange(m_player)) {
+    _m_distanceItem->setZValue(2.1);
+    if (Self->inMyAttackRange(m_player)) {
+        _m_distanceItem->setGraphicsEffect(NULL);
+    } else {
         QGraphicsColorizeEffect *effect = new QGraphicsColorizeEffect();
         effect->setColor(_m_layout->m_deathEffectColor);
         effect->setStrength(1.0);
         _m_distanceItem->setGraphicsEffect(effect);
-    } else {
-        _m_distanceItem->setGraphicsEffect(NULL);
     }
     if (_m_distanceItem->isVisible() && !isNull)
         _m_distanceItem->hide();

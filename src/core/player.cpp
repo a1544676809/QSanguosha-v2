@@ -442,7 +442,7 @@ bool Player::isLord() const
 bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 {
     if(skills.contains(skill_name)||acquired_skills.contains(skill_name)
-		||property("pingjian_triggerskill").toString()==skill_name){
+		||(!skill_name.isEmpty()&&property("pingjian_triggerskill").toString()==skill_name)){
 		if(include_lose||hasEquipSkill(skill_name))
 			return true;
 		else{
@@ -802,7 +802,7 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-if (!alive||(need_area&&marks["IgnoreArea1"]<1&&!hasEquipArea(1))||marks["Armor_Nullified"]>0)
+	if (!alive||(need_area&&marks["IgnoreArea1"]<1&&!hasEquipArea(1))||marks["Armor_Nullified"]>0)
         return false;
     if (armor_name.isEmpty()) {
 		foreach (const Card *a, getEquips(1)) {
@@ -1157,10 +1157,10 @@ void Player::setPileOpen(const QString &pile_name, const QString &player)
 QList<int> Player::getHandPile() const
 {
     QList<int> result;
-    foreach (const QString &pile, getPileNames()) {
-        if (pile.startsWith("&") || pile == "wooden_ox") {
+    foreach (QString pile, getPileNames()) {
+        if (pile=="wooden_ox"||pile.startsWith("&")) {
             foreach (int id, getPile(pile))
-                result.append(id);
+                result << id;
         }
     }
     return result;
@@ -1401,11 +1401,13 @@ void Player::addQinggangTag(const Card *card)
 void Player::removeQinggangTag(const Card *card)
 {
     QStringList qinggang = tag["Qinggang"].toStringList();
-    if (qinggang.contains(card->toString())) {
-        qinggang.removeOne(card->toString());
-        tag["Qinggang"] = qinggang;
-		removeEquipsNullified("Armor");
-    }
+	foreach (QString qg, qinggang) {
+		if(qg==card->toString()){
+			qinggang.removeOne(qg);
+			removeEquipsNullified("Armor");
+			tag["Qinggang"] = qinggang;
+		}
+	}
 }
 
 void Player::copyFrom(Player *p)
@@ -1800,9 +1802,9 @@ void Player::removeCard(const Card *card, Place place)
 {
     switch (place) {
     case PlaceHand: {
-		foreach (const Card *c, handcards) {
-			if(c->getEffectiveId()==card->getEffectiveId())
-				handcards.removeOne(c);
+		foreach (const Card *h, handcards) {
+			if(h->getEffectiveId()==card->getEffectiveId())
+				handcards.removeOne(h);
 		}
         break;
     }case PlaceEquip: {
@@ -1835,8 +1837,11 @@ void Player::addCard(const Card *card, Place place)
 {
     switch (place) {
     case PlaceHand: {
-        if(!handcards.contains(card))
-			handcards << card;
+		foreach (const Card *h, handcards) {
+			if(h->getEffectiveId()==card->getEffectiveId())
+				return;
+		}
+        handcards << card;
         break;
     }case PlaceEquip: {
         setEquip(card);
@@ -1896,6 +1901,18 @@ void Player::drawCard(const Card *card)
     handcards << card;
 }
 
+void Player::sortHandCards(const QString &hands)
+{
+    sortHandCards(ListS2I(hands.split("+")));
+}
+
+void Player::sortHandCards(QList<int>hands)
+{
+    if(hands.isEmpty()) return;
+	handcards.clear();
+	foreach (int id, hands)
+		handcards << Sanguosha->getCard(id);
+}
 
 
 

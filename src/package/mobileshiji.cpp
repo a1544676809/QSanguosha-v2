@@ -1639,7 +1639,7 @@ class MobileXinHeji : public TriggerSkill
 public:
     MobileXinHeji() : TriggerSkill("mobilexinheji")
     {
-        events << CardFinished;
+        events << CardFinished << CardUsed;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1647,53 +1647,26 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
+		CardUseStruct use = data.value<CardUseStruct>();
+        if(event==CardUsed){
+			if (use.card->isKindOf("Duel")||(use.card->isKindOf("Slash") && use.card->isRed())){
+				room->setCardFlag(use.card,"mobilexinhejiBf");
+			}
+			return false;
+		}
         if (use.to.length() != 1) return false;
-        if (!use.card->isKindOf("Duel") && !(use.card->isKindOf("Slash") && use.card->isRed())) return false;
-        if (use.to.first()->isDead()) return false;
-
-        Slash *slash = new Slash(Card::NoSuit, 0);
-        slash->deleteLater();
-        Duel *duel = new Duel(Card::NoSuit, 0);
-        duel->deleteLater();
-
         ServerPlayer *to = use.to.first();
+        if (to->isDead()||!use.card->hasFlag("mobilexinhejiBf")) return false;
 
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
+        foreach (ServerPlayer *p, room->getOtherPlayers(to)) {
             if (to->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || p == to) continue;
-            if (p->isLocked(slash, true) && p->isLocked(duel, true)) continue;
-            if (p->isProhibited(to, duel) && p->isProhibited(to, slash)) continue;
+            if (p->isDead() || !p->hasSkill(this)) continue;
 
-            QStringList hand_pile_names;
-            foreach (QString pile, p->getPileNames()) {
-                if (pile.startsWith("&") || pile == "wooden_ox")
-                    hand_pile_names << pile;
-            }
-
-            const Card *card = room->askForCard(p, "Slash,Duel|.|.|hand," + hand_pile_names.join(","), "@mobilexinheji-use:" + to->objectName(), data,
+            const Card *card = room->askForCard(p, "Slash,Duel|.|.|hand", "@mobilexinheji-use:" + to->objectName(), data,
                                Card::MethodUse, to, true);
             if (!card) continue;
-
-            QList<int> subcards;
-            if (card->isVirtualCard())
-                subcards = card->getSubcards();
-            else
-                subcards << card->getEffectiveId();
-            if (subcards.isEmpty()) continue;
-
-            QList<int> hand_pile = p->getHandPile(), hand_ids = p->handCards();
-            bool is_hand_card = true;
-            foreach (int id, subcards) {
-                if (!hand_pile.contains(id) && !hand_ids.contains(id)) {
-                    is_hand_card = false;
-                    break;
-                }
-            }
-            if (!is_hand_card) continue;
-
             LogMessage log;
             log.type = "#InvokeSkill";
             log.arg = "mobilexinheji";
@@ -1705,13 +1678,14 @@ public:
             room->useCard(CardUseStruct(card, p, to), false);
 
             if (!card->isVirtualCard() && p->isAlive()) {
-                QList<int> reds, ids = room->getDrawPile() + room->getDiscardPile();
+                QList<int> ids = room->getDrawPile() + room->getDiscardPile();
+				qShuffle(ids);
                 foreach (int id, ids) {
-                    if (Sanguosha->getCard(id)->isRed())
-                        reds << id;
+                    if (Sanguosha->getCard(id)->isRed()){
+                        room->obtainCard(p,id);
+						break;
+					}
                 }
-                if (!reds.isEmpty())
-                    room->obtainCard(p, reds.at(qrand() % reds.length()));
             }
         }
         return false;

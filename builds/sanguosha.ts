@@ -2116,9 +2116,19 @@
         <translation>替换为副将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/generaloverview.ui" line="123"/>
+        <location filename="../src/dialog/generaloverview.ui" line="194"/>
         <source>changeHeroSkin</source>
         <translation>更换武将皮肤</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/generaloverview.ui" line="201"/>
+        <source>banGeneral</source>
+        <translation>禁将</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/generaloverview.ui" line="208"/>
+        <source>untieGeneral</source>
+        <translation>解禁</translation>
     </message>
     <message>
         <location filename="../src/dialog/generaloverview.ui" line="130"/>
