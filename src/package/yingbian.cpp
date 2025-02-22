@@ -521,7 +521,7 @@ void Tongque::onUninstall(ServerPlayer *player) const
 Suijiyingbian::Suijiyingbian(Suit suit, int number)
     : TrickCard(suit, number)
 {
-    target_fixed = true;
+    //target_fixed = true;
     setObjectName("suijiyingbian");
 }
 
@@ -530,9 +530,77 @@ QString Suijiyingbian::getSubtype() const
     return "suijiyingbian";
 }
 
-bool Suijiyingbian::isAvailable(const Player *) const
+bool Suijiyingbian::isAvailable(const Player *player) const
 {
-   return false;
+	if(player->hasFlag("CurrentPlayer")){
+		Card*dc = Sanguosha->cloneCard(player->property("Suijiyingbian").toString());
+		if(dc){
+			dc->setSkillName("suijiyingbian");
+			dc->addSubcard(this);
+			dc->deleteLater();
+			return dc->isAvailable(player);
+		}
+	}
+	return false;
+}
+
+bool Suijiyingbian::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
+	dc->setSkillName("suijiyingbian");
+	dc->addSubcard(this);
+    dc->deleteLater();
+    return dc->targetFilter(targets,to_select,Self);
+}
+
+bool Suijiyingbian::targetFixed() const
+{
+    if(!Self||!Self->hasFlag("CurrentPlayer")) return true;
+	Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
+	dc->setSkillName("suijiyingbian");
+	dc->addSubcard(this);
+    dc->deleteLater();
+    return dc->targetFixed();
+}
+
+bool Suijiyingbian::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
+{
+    Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
+	dc->setSkillName("suijiyingbian");
+	dc->addSubcard(this);
+    dc->deleteLater();
+    return dc->targetsFeasible(targets, Self);
+}
+
+const Card *Suijiyingbian::validate(CardUseStruct &use) const
+{
+    Card *dc = Sanguosha->cloneCard(use.from->property("Suijiyingbian").toString(),getSuit(),getNumber());
+	dc->setSkillName("suijiyingbian");
+	use.changeCard(dc);
+	if(isVirtualCard()){
+		dc->addSubcards(subcards);
+		dc->deleteLater();
+		return dc;
+	}
+	WrappedCard *w_card = Sanguosha->getWrappedCard(getEffectiveId());
+	w_card->takeOver(dc);
+	use.from->getRoom()->notifyUpdateCard(use.from,getEffectiveId(),w_card);
+	return w_card;
+}
+
+const Card *Suijiyingbian::validateInResponse(ServerPlayer *player) const
+{
+    Card *dc = Sanguosha->cloneCard(player->property("Suijiyingbian").toString(),getSuit(),getNumber());
+	dc->setSkillName("suijiyingbian");
+	if(isVirtualCard()){
+		dc->addSubcards(subcards);
+		dc->deleteLater();
+		return dc;
+	}
+	WrappedCard *w_card = Sanguosha->getWrappedCard(getEffectiveId());
+	w_card->takeOver(dc);
+	player->getRoom()->notifyUpdateCard(player,getEffectiveId(),w_card);
+	return w_card;
 }
 
 YingbianPackage::YingbianPackage()

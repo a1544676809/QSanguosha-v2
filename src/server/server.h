@@ -114,6 +114,7 @@ private:
     QComboBox *prevent_ComboBox;
     QComboBox *scenario_ComboBox;
     QComboBox *mini_scene_ComboBox;
+    //QComboBox *jiange_ComboBox;
     QPushButton *mini_scene_button;
     QPushButton *boss_mode_button;
     QLineEdit *address_edit;

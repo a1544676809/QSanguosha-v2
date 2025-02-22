@@ -90,9 +90,15 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		foreach (QString flag, flags)
 			room->setCardFlag(use.card, flag);
     }
+	int n = use.from->getMark("drank");
+	if (n > 0) {
+		use.card->setTag("drank", n);
+		room->setCardFlag(use.card, "drank");
+		room->setPlayerMark(use.from, "drank", 0);
+	}
     if (!use.from->hasFlag("slashDisableExtraTarget")&&this!=use.card) {
-		int extra = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
-        if (extra>0) {/*
+		n = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
+        if (n>0) {/*
             QList<const Player *> targets_const;
             foreach(ServerPlayer *p, use.to)
                 targets_const << p;*/
@@ -100,7 +106,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.from->canSlash(p, use.card, !use.from->hasFlag("slashNoDistanceLimit")))
                     targets << p;
-            targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, extra, "@slash_extra_targets", false, false);
+            targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, n, "@slash_extra_targets", false, false);
             if (targets.length()>0){
                 use.to << targets;
                 room->sortByActionOrder(use.to);
@@ -119,17 +125,17 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             name = "tenyearpaoxiao";
         if (use.from->hasSkill("olpaoxiao"))
             name = "olpaoxiao";
-        else if (use.from->hasSkill("huxiao") && use.from->getMark("huxiao") > 0)
+        else if (use.from->getMark("huxiao") > 0)
             name = "huxiao";
         if (!name.isEmpty()) {
-            int index = qrand() % 2 + 1;
+            n = qrand() % 2 + 1;
             if (name == "paoxiao") {
                 if (!use.from->hasInnateSkill("paoxiao") && use.from->hasSkill("baobian"))
-                    index += 4;
+                    n += 4;
                 else if (Player::isNostalGeneral(use.from, "zhangfei"))
-                    index += 2;
+                    n += 2;
             }
-            room->broadcastSkillInvoke(name, index);
+            room->broadcastSkillInvoke(name, n);
             room->notifySkillInvoked(use.from, name);
         }else if (use.from->hasWeapon("Crossbow")) {
 			room->setEmotion(use.from, "weapon/crossbow");
@@ -141,15 +147,15 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			room->broadcastSkillInvoke("shenji");
 			room->notifySkillInvoked(use.from, "shenji");
 		} else if (use.card->isKindOf("FireSlash") && use.card->getSkillNames().contains("lihuo") && use.from->hasSkill("lihuo",true)) {
-			int n = 1;
+			n = 1;
 			if (use.from->isJieGeneral()) n = 3;
 			room->broadcastSkillInvoke("lihuo", n);
 			room->notifySkillInvoked(use.from, "lihuo");
 		} else if (use.from->hasSkill("duanbing")) {
-			int index = 1;
+			n = 1;
 			if (use.from->getGeneralName().contains("heqi") || (!use.from->getGeneralName().contains("dingfeng") && use.from->getGeneral2Name().contains("heqi")))
-				index++;
-			room->broadcastSkillInvoke("duanbing", index);
+				n++;
+			room->broadcastSkillInvoke("duanbing", n);
 			room->notifySkillInvoked(use.from, "duanbing");
 		} else if (use.from->hasSkill("olnewshichou")) {
 			room->broadcastSkillInvoke("olnewshichou");
@@ -164,18 +170,16 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 	}
     foreach (ServerPlayer *p, use.to) {
         if (p->getHandcardNum() > p->getHp() && p->hasSkill("tongji")) {
-			int rangefix = 0;
+			n = 0;
 			if (use.card->isVirtualCard()) {
 				const Card *c = use.from->getWeapon();
-				if (c && use.card->getSubcards().contains(c->getId())) {
-					rangefix += qobject_cast<const Weapon *>(c->getRealCard())->getRange() - use.from->getAttackRange(false);
-				}
+				if (c && use.card->getSubcards().contains(c->getId()))
+					n += qobject_cast<const Weapon *>(c->getRealCard())->getRange() - use.from->getAttackRange(false);
 				c = use.from->getOffensiveHorse();
-				if (c && use.card->getSubcards().contains(c->getId())) {
-					rangefix -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect();
-				}
+				if (c && use.card->getSubcards().contains(c->getId()))
+					n -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect();
 			}
-			if (use.from->inMyAttackRange(p, rangefix)){
+			if (use.from->inMyAttackRange(p, n)){
 				room->broadcastSkillInvoke("tongji");
 				room->notifySkillInvoked(p, "tongji");
 			}

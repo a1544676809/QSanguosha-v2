@@ -2792,7 +2792,7 @@ public:
     {
     }
 
-    int getFixed(const Player *from, const Player *to) const
+    int getCorrect(const Player *from, const Player *to) const
     {
         int n = 0;
 		if (from->getMark("mouyicong1_lun")>0)

@@ -716,7 +716,7 @@
     <message>
         <location filename="../src/client/client.cpp" line="1153"/>
         <source>Draw pile: &lt;b&gt;%1&lt;/b&gt;, discard pile: &lt;b&gt;%2&lt;/b&gt;, swap times: &lt;b&gt;%3&lt;/b&gt;, round times: &lt;b&gt;%4&lt;/b&gt;</source>
-        <translation>牌堆:&lt;b&gt;%1&lt;/b&gt;,弃牌堆:&lt;b&gt;%2&lt;/b&gt;,洗牌&lt;b&gt;%3&lt;/b&gt;次,第&lt;b&gt;%4&lt;/b&gt;轮</translation>
+        <translation>摸牌堆:&lt;b&gt;%1&lt;/b&gt;，弃牌堆:&lt;b&gt;%2&lt;/b&gt;，洗牌&lt;b&gt;%3&lt;/b&gt;次，第&lt;b&gt;%4&lt;/b&gt;轮</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="553"/>
@@ -751,7 +751,7 @@
     <message>
         <location filename="../src/client/client.cpp" line="1156"/>
         <source>Level: &lt;b&gt;%1&lt;/b&gt;,</source>
-        <translation>关卡:&lt;b&gt;%1&lt;/b&gt;,</translation>
+        <translation>关卡:&lt;b&gt;%1&lt;/b&gt;，</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1180"/>

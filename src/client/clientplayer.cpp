@@ -185,6 +185,8 @@ void ClientPlayer::changePile(const QString &name, bool add, QList<int> card_ids
                 piles[name].removeOne(id);
 			else if(piles[name].contains(Card::S_UNKNOWN_CARD_ID))
                 piles[name].removeOne(Card::S_UNKNOWN_CARD_ID);
+			else
+				piles[name].removeAt(0);
         }
     }
     if (!name.startsWith("#"))

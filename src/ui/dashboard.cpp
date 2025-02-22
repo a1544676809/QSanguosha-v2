@@ -1207,9 +1207,8 @@ void Dashboard::expandPileCards(const QString &pile_name)
         new_name = new_name.mid(1);
         foreach(const Player *p, Self->getAliveSiblings())
             pile += p->getPile(new_name);
-    } else {
+    } else
         pile = Self->getPile(new_name);
-    }
     if (pile.isEmpty()) return;
     QList<CardItem *> card_items = _createCards(pile);
     foreach (CardItem *card_item, card_items) {

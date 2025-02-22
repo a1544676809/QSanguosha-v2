@@ -1959,8 +1959,7 @@ public:
     int getBaoshu(Room *room, const QString &baoshu) const
     {
         foreach(ServerPlayer *p, room->getAlivePlayers()){
-            QList<int> ids = p->getEquipsId() + p->getJudgingAreaID();
-            foreach(int id, ids){
+            foreach(int id, p->getEquipsId() + p->getJudgingAreaID()){
                 const Card *card = Sanguosha->getEngineCard(id);
                 if (card->objectName() == baoshu)
                     return id;
@@ -1987,19 +1986,45 @@ public:
 
             int id = getBaoshu(room, baoshu);
             if (id >= 0){
-                const Card *card = Sanguosha->getCard(id);
                 CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, p->objectName(), "zhuangshu", QString());
-                room->moveCardTo(card, player, Player::PlaceEquip, reason, true);
+				QList<CardsMoveStruct> moves;
+				card = Sanguosha->getCard(id);
+				const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+				if(!player->hasEquipArea(equip->location())) continue;
+				card = player->getEquip(equip->location());
+				if(card){
+					reason.m_reason = CardMoveReason::S_REASON_PUT;
+					CardsMoveStruct move(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
+					moves << move;
+				}
+				CardsMoveStruct move(id, player, Player::PlaceEquip, reason);
+				moves << move;
+				room->moveCardsAtomic(move, true);
             } else {
                 id = player->getDerivativeCard(baoshu, Player::PlaceEquip);
-                if (id > 0 && room->getCardOwner(id) == player && room->getCardPlace(id) == Player::PlaceEquip){
+                if (player->getEquipsId().contains(id)){
                     LogMessage log;
                     log.type = "#ZhuangshuEquip";
                     log.from = p;
                     log.to << player;
                     log.arg = baoshu;
                     room->sendLog(log);
-                }
+                }else if (id >= 0){
+					CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, p->objectName(), "zhuangshu", QString());
+					QList<CardsMoveStruct> moves;
+					card = Sanguosha->getCard(id);
+					const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+					if(!player->hasEquipArea(equip->location())) continue;
+					card = player->getEquip(equip->location());
+					if(card){
+						reason.m_reason = CardMoveReason::S_REASON_PUT;
+						CardsMoveStruct move(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
+						moves << move;
+					}
+					CardsMoveStruct move(id, player, Player::PlaceEquip, reason);
+					moves << move;
+					room->moveCardsAtomic(move, true);
+				} 
             }
         }
         return false;
@@ -13252,19 +13277,12 @@ public:
     }
 
     bool viewFilter(const Card *to_select) const{
-        QString name = Self->property("bushi_from").toString();
-        if (name == QString()) return false;
-        const Player *from = NULL;
-        QList<const Player *> ali = Self->getAliveSiblings();
-        ali << Self;
-        foreach(const Player *p, ali){
-            if (p->objectName() == name){
-                from = p;
-                break;
+        foreach(const Player *p, Self->getAliveSiblings(true)){
+            if (p->objectName() == Self->property("bushi_from").toString()){
+				return p->getPile("rice").contains(to_select->getEffectiveId());
             }
         }
-        if (from == NULL) return false;
-        return from->getPile("rice").contains(to_select->getEffectiveId());
+        return false;
     }
 
     const Card *viewAs(const Card *card) const
@@ -13297,9 +13315,9 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         ServerPlayer *p = damage.to;
         if (event == Damage && player == p) return false;
-        if (event == Damaged && damage.from && damage.from == p) return false;
+        if (event == Damaged && damage.from == p) return false;
 
-        if (!damage.from || damage.from->isDead() || damage.to->isDead())
+        if (!damage.from || p->isDead())
             return false;
 
         for (int i = 0; i < damage.damage; ++i){
@@ -13599,37 +13617,28 @@ public:
             }
             room->setCardFlag(use.card, "-spcanshi_distance");
             if (ava.isEmpty()) return false;
-            QString names = ava.join("+");
-            room->setPlayerProperty(player, "spcanshi_ava", names);
             player->tag["SPCanshiForAI"] = data;
-            if (!room->askForUseCard(player, "@@spcanshi", "@spcanshi:" + use.card->objectName())){
-                room->setPlayerProperty(player, "spcanshi_ava", QString());
-                player->tag.remove("SPCanshiForAI");
-            } else {
-                room->setPlayerProperty(player, "spcanshi_ava", QString());
-                player->tag.remove("SPCanshiForAI");
-                QList<ServerPlayer *> tos;
+            room->setPlayerProperty(player, "spcanshi_ava", ava.join("+"));
+            if (room->askForUseCard(player, "@@spcanshi", "@spcanshi:" + use.card->objectName())){
+                LogMessage log;
                 foreach(ServerPlayer *p, room->getAlivePlayers()){
                     if (p->hasFlag("spcanshi_extra")){
                         room->setPlayerFlag(p, "-spcanshi_extra");
                         use.to.append(p);
-                        tos << p;
+                        log.to << p;
                     }
                 }
-                if (tos.isEmpty()) return false;
-                room->sortByActionOrder(tos);
+                if (log.to.isEmpty()) return false;
                 room->sortByActionOrder(use.to);
                 data = QVariant::fromValue(use);
-                LogMessage log;
                 log.type = "#QiaoshuiAdd";
                 log.from = player;
-                log.to = tos;
                 log.card_str = use.card->toString();
                 log.arg = objectName();
                 room->sendLog(log);
                 room->broadcastSkillInvoke(objectName());
                 room->notifySkillInvoked(player, objectName());
-                foreach(ServerPlayer *p, tos){
+                foreach(ServerPlayer *p, log.to){
                     if (p->getMark("&kui") > 0)
                         p->loseAllMarks("&kui");
                 }
@@ -13884,37 +13893,28 @@ public:
             player->clearOnePrivatePile("sflu");
         } else {
             if (player->getPhase() != Player::Discard) return false;
-            int basic = player->tag["shoufu_basic"].toInt();
-            int trick = player->tag["shoufu_trick"].toInt();
-            int equip = player->tag["shoufu_equip"].toInt();
-            DummyCard *dummy = new DummyCard;
 
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD){
-                foreach(int id, move.card_ids){
+				DummyCard *dummy = new DummyCard;
+				foreach(int id, player->getPile("sflu")){
                     const Card *card = Sanguosha->getCard(id);
-                    if (card->isKindOf("BasicCard"))
-                        basic++;
-                    if (card->isKindOf("TrickCard"))
-                        trick++;
-                    if (card->isKindOf("EquipCard"))
-                        equip++;
-                }
-                player->tag["shoufu_basic"] = basic >= 2 ? 0 : basic;
-                player->tag["shoufu_trick"] = trick >= 2 ? 0 : trick;
-                player->tag["shoufu_equip"] = equip >= 2 ? 0 : equip;
+					foreach(int mid, move.card_ids){
+						const Card *mc = Sanguosha->getCard(mid);
+						if(mc->getType()==card->getType())
+							player->addMark("shoufu_"+mc->getType());
+					}
+					if(player->getMark("shoufu_"+card->getType())>1){
+						player->setMark("shoufu_"+card->getType(),0);
+						dummy->addSubcard(id);
+					}
+				}
+				if (dummy->subcardsLength() > 0){
+					CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "shoufu", QString());
+					room->throwCard(dummy, reason, NULL);
+				}
+				delete dummy;
             }
-            foreach(int id, player->getPile("sflu")){
-                const Card *card = Sanguosha->getCard(id);
-                if ((card->isKindOf("BasicCard") && basic >= 2) || (card->isKindOf("TrickCard") && trick >= 2) ||
-                        (card->isKindOf("EquipCard") && equip >= 2))
-                    dummy->addSubcard(card);
-            }
-            if (dummy->subcardsLength() > 0){
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "shoufu", QString());
-                room->throwCard(dummy, reason, NULL);
-            }
-            delete dummy;
         }
         return false;
     }
@@ -13943,7 +13943,7 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->getPile("sflu").length()>0 && hasShoufuPlayer(target)){
+        if (target->getPile("sflu").length()>0){
             QStringList patterns;
             foreach(int id, target->getPile("sflu")){
                 const Card *card = Sanguosha->getCard(id);
@@ -19334,7 +19334,7 @@ void HongtuCard::onUse(Room *room, CardUseStruct &use) const
 		for (int i = 0; i < 9; i++){
 			int id = ids.at(qrand()%ids.length());
 			if(use.from->canDiscard(use.from,id)){
-				room->throwCard(id,getSkillName(),use.from);
+				room->throwCard(id,"hongtu",use.from);
 				break;
 			}
 		}
@@ -19349,15 +19349,15 @@ void HongtuCard::onUse(Room *room, CardUseStruct &use) const
 				min = false;
 		}
 		if(max){
-			room->acquireOneTurnSkills(use.to.first(),getSkillName(),"feijun");
+			room->acquireOneTurnSkills(use.to.first(),"hongtu","feijun");
 		}else if(min){
 			room->addPlayerMark(use.to.first(),"hongtuMaxCards-SelfClear",2);
 		}else{
-			room->acquireOneTurnSkills(use.to.first(),getSkillName(),"qianxi");
+			room->acquireOneTurnSkills(use.to.first(),"hongtu","qianxi");
 		}
 	}else{
-		room->damage(DamageStruct(getSkillName(),use.from,use.to.first(),1,DamageStruct::Fire));
-		room->damage(DamageStruct(getSkillName(),use.from,use.from,1,DamageStruct::Fire));
+		room->damage(DamageStruct("hongtu",use.from,use.to.first(),1,DamageStruct::Fire));
+		room->damage(DamageStruct("hongtu",use.from,use.from,1,DamageStruct::Fire));
 	}
 }
 
@@ -23010,8 +23010,8 @@ public:
 					if(id<0) break;
 					dc->addSubcard(id);
 					foreach(const Card*c, damage.to->getCards("hej")){
-						if(!ids.contains(id)&&room->getCardPlace(id)==room->getCardPlace(c->getEffectiveId()))
-							ids << id;
+						if(!ids.contains(c->getEffectiveId())&&room->getCardPlace(id)==room->getCardPlace(c->getEffectiveId()))
+							ids << c->getEffectiveId();
 					}
 					if(ids.length()>=damage.to->getCardCount(true,true))
 						break;
@@ -23902,6 +23902,7 @@ public:
 							ServerPlayer *p = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"nilan0",true);
 							if(p){
 								room->damage(DamageStruct(objectName(),player,p));
+								break;
 							}
 						}
 					}
@@ -26193,4 +26194,3 @@ GodPackage::GodPackage()
 }
 
 ADD_PACKAGE(God)
-

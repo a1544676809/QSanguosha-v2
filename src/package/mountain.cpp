@@ -2083,6 +2083,240 @@ public:
     }
 };
 
+class MobileRenjie : public TriggerSkill
+{
+public:
+    MobileRenjie() : TriggerSkill("mobilerenjie")
+    {
+        events << ChoiceMade << CardAsked << TrickCardCanceling << CardOnEffect;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == ChoiceMade) {
+            QStringList promptlist = data.toString().split(":");
+            if(promptlist.first()=="cardResponded"&&promptlist.last()==""){
+				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(this)) return false;
+				player->tag.remove("mobilerenjieAsked");
+				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
+					player->peiyin("renjie");
+					room->sendCompulsoryTriggerLog(player, objectName());
+					player->gainMark("&bear");
+					player->addMark("bear_lun");
+				}
+			}else if(promptlist.first()=="cardUsed"){
+				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(this)) return false;
+				player->tag.remove("mobilerenjieAsked");
+				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
+					player->peiyin("renjie");
+					room->sendCompulsoryTriggerLog(player, objectName());
+					player->gainMark("&bear");
+					player->addMark("bear_lun");
+				}
+			}else if(promptlist.first()=="Nullification"){
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					CardEffectStruct effect = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
+					p->tag.remove("mobilerenjieEffect");
+					if(p!=player&&effect.card&&effect.card->getClassName()==promptlist[1]&&effect.from!=p&&p->getMark("bear_lun")<4){
+						p->peiyin("renjie");
+						room->sendCompulsoryTriggerLog(p, objectName());
+						p->gainMark("&bear");
+						p->addMark("bear_lun");
+					}
+				}
+			}
+        } else if (event == CardAsked) {
+            QStringList asked = data.toStringList();
+            if(asked.length()<4) return false;
+			player->tag["mobilerenjieAsked"] = data;
+        } else if (event == CardOnEffect) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->getTypeId()==2){
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					CardEffectStruct asked = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
+					p->tag.remove("mobilerenjieEffect");
+					if(effect.from!=p&&effect.card==asked.card&&p->getMark("bear_lun")<4){
+						p->peiyin("renjie");
+						room->sendCompulsoryTriggerLog(p, objectName());
+						p->gainMark("&bear");
+						p->addMark("bear_lun");
+					}
+				}
+			}
+        } else {
+			player->tag["mobilerenjieEffect"] = data;
+        }
+        return false;
+    }
+};
+
+class MobileLianpo : public TriggerSkill
+{
+public:
+    MobileLianpo() : TriggerSkill("mobilelianpo")
+    {
+        events << Death << EventPhaseStart;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target!=NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.damage&&death.damage->from==player&&player->isAlive()&&player->hasSkill(this)){
+				QStringList choices;
+				if(player->getMark("mobilelianpo1")<1)
+					choices << "mobilelianpo1";
+				if(player->hasSkill("mobilejilve",true)){
+					if(!player->hasSkill("guicai",true))
+						choices << "mobilelianpo2=guicai";
+					if(!player->hasSkill("fangzhu",true))
+						choices << "mobilelianpo2=fangzhu";
+					if(!player->hasSkill("jizhi",true))
+						choices << "mobilelianpo2=jizhi";
+					if(!player->hasSkill("zhiheng",true))
+						choices << "mobilelianpo2=zhiheng";
+					if(!player->hasSkill("wansha",true))
+						choices << "mobilelianpo2=wansha";
+				}
+				if(choices.length()>0&&player->askForSkillInvoke(this,data)){
+					player->peiyin("lianpo");
+					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
+					if(choice=="mobilelianpo1"){
+						player->addMark("mobilelianpo1");
+					}else{
+						choices = choice.split("=");
+						room->acquireSkill(player,choices.last());
+					}
+				}
+			}
+        } else if(player->getPhase()==Player::NotActive){
+            foreach(ServerPlayer *p, room->getAllPlayers()){
+				if(p->getMark("mobilelianpo1")>0){
+					p->setMark("mobilelianpo1", 0);
+					p->gainAnExtraTurn();
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class MobileBaiyin : public PhaseChangeSkill
+{
+public:
+    MobileBaiyin() : PhaseChangeSkill("mobilebaiyin")
+    {
+        frequency = Wake;
+        waked_skills = "mobilejilve";
+    }
+
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(this);
+    }
+
+    bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
+    {
+        if (shensimayi->getMark("&bear") >= 4) {
+            LogMessage log;
+            log.type = "#BaiyinWake";
+            log.from = shensimayi;
+            log.arg = QString::number(shensimayi->getMark("&bear"));
+            room->sendLog(log);
+        }else if(!shensimayi->canWake(objectName()))
+			return false;
+        room->broadcastSkillInvoke("baiyin");
+        room->notifySkillInvoked(shensimayi, objectName());
+        //room->doLightbox("$BaiyinAnimate");
+        room->doSuperLightbox(shensimayi, objectName());
+
+        room->setPlayerMark(shensimayi, objectName(), 1);
+        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()))
+            room->acquireSkill(shensimayi, "mobilejilve");
+
+        return false;
+    }
+};
+
+class MobileJilve : public TriggerSkill
+{
+public:
+    MobileJilve() : TriggerSkill("mobilejilve")
+    {
+        events << EventAcquireSkill << EventPhaseStart;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventAcquireSkill) {
+            if (data.toString()==objectName()){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->acquireSkill(player,"guicai");
+				if(player->getKingdom()=="wei")
+					room->acquireSkill(player,"fangzhu");
+				if(player->getKingdom()=="shu")
+					room->acquireSkill(player,"jizhi");
+				if(player->getKingdom()=="wu")
+					room->acquireSkill(player,"zhiheng");
+				if(player->getKingdom()=="qun")
+					room->acquireSkill(player,"wansha");
+			}
+        } else if(player->getPhase()==Player::Play&&player->getMark("&bear")>0){
+				QStringList choices;
+				for (int i = 1; i <= qMin(3,player->getMark("&bear")); i++){
+					choices << "mobilejilve1="+QString::number(i);
+				}
+				int n = player->getMark("mobilejilveUse")+1;
+				if(n<=player->getMark("&bear")){
+					if(!player->hasSkill("guicai",true))
+						choices << "mobilejilve2=guicai="+QString::number(n);
+					if(!player->hasSkill("fangzhu",true))
+						choices << "mobilejilve2=fangzhu="+QString::number(n);
+					if(!player->hasSkill("jizhi",true))
+						choices << "mobilejilve2=jizhi="+QString::number(n);
+					if(!player->hasSkill("zhiheng",true))
+						choices << "mobilejilve2=zhiheng="+QString::number(n);
+					if(!player->hasSkill("wansha",true))
+						choices << "mobilejilve2=wansha="+QString::number(n);
+				}
+				if(choices.length()>0&&player->askForSkillInvoke(this,data)){
+					//player->peiyin("jilve");
+					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
+					if(choice.contains("mobilejilve1")){
+						choices = choice.split("=");
+						n = choices.last().toInt();
+						player->loseMark("&bear",n);
+						player->drawCards(n,objectName());
+					}else{
+						choices = choice.split("=");
+						player->loseMark("&bear",n);
+						room->acquireSkill(player,choices[1]);
+						player->addMark("mobilejilveUse");
+					}
+				}
+        }
+        return false;
+    }
+};
+
+
+
+
+
+
 MountainPackage::MountainPackage()
     : Package("mountain")
 {
@@ -2156,7 +2390,13 @@ MountainPackage::MountainPackage()
     addMetaObject<GuzhengCard>();
 
     skills << new ZhibaPindian << new Jixi << new Jilve << new JilveClear;
+
+    General *mobile_shensimayi = new General(this, "mobile_shensimayi", "god", 4); // LE 008
+    mobile_shensimayi->addSkill(new MobileRenjie);
+    mobile_shensimayi->addSkill(new MobileLianpo);
+    mobile_shensimayi->addSkill(new MobileBaiyin);
+    skills << new MobileJilve;
+
 }
 
 ADD_PACKAGE(Mountain)
-

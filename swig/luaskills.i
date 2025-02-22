@@ -1037,7 +1037,6 @@ bool LuaInvaliditySkill::isSkillValid(const Player *player, const Skill *skill) 
 
     bool result = lua_toboolean(L, -1);
     lua_pop(L, 1);
-
     return result;
 }
 

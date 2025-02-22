@@ -584,26 +584,13 @@ bool GreatYeyanCard::targetFilter(const QList<const Player *> &, const Player *,
 
 bool GreatYeyanCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
 {
-    if (subcards.length() != 4) return false;
-    QList<Card::Suit> allsuits;
-    foreach (int cardId, subcards) {
-        const Card *card = Sanguosha->getCard(cardId);
-        if (allsuits.contains(card->getSuit())) return false;
-        allsuits.append(card->getSuit());
-    }
-
-    //We can only assign 2 damage to one player
-    //If we select only one target only once, we assign 3 damage to the target
-    if (targets.toSet().size() == 1)
-        return true;
-    else if (targets.toSet().size() == 2)
-        return targets.size() == 3;
-    return false;
+    return targets.length()==3;
 }
 
 bool GreatYeyanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select,
     const Player *, int &maxVotes) const
 {
+	if(targets.toSet().size()==2&&!targets.contains(to_select)) return false;
     int i = 0;
     foreach(const Player *player, targets)
         if (player == to_select) i++;
@@ -640,11 +627,6 @@ SmallYeyanCard::SmallYeyanCard()
 {
     mute = true;
     m_skillName = "yeyan";
-}
-
-bool SmallYeyanCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
-{
-    return !targets.isEmpty();
 }
 
 bool SmallYeyanCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const

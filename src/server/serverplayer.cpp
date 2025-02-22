@@ -1833,7 +1833,7 @@ int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place plac
 	if (card_name.isEmpty()) return -1;
 	foreach (int id, Sanguosha->getRandomCards(true)) {
        const Card *card = Sanguosha->getCard(id);
-       if (card->objectName() != card_name || room->getCardPlace(id) != Player::PlaceTable) continue;
+       if (card->objectName() != card_name || room->getCardOwner(id)) continue;
        if (place == Player::PlaceTable) return id;
        if (card->isKindOf("EquipCard")) {
 			CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());

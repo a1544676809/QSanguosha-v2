@@ -832,44 +832,40 @@ int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
 {
     int total = 0;
 	QStringList banPackages = getBanPackages();
+	if (ServerInfo.GameMode == "03_1v2")
+		banPackages << Config.value("Banlist/Doudizhu").toStringList();
+	else if (ServerInfo.GameMode == "04_2v2")
+		banPackages << Config.value("Banlist/Happy2v2").toStringList();
+	else if (ServerInfo.GameMode.contains("_mini_")||ServerInfo.GameMode=="custom_scenario"||isNormalGameMode(ServerInfo.GameMode))
+		banPackages << Config.value("Banlist/Roles").toStringList();
+	else if (ServerInfo.EnableBasara)
+		banPackages << Config.value("Banlist/Basara").toStringList();
+	else if (ServerInfo.EnableHegemony)
+		banPackages << Config.value("Banlist/Hegemony").toStringList();
+	if(include_banned)
+		banPackages.clear();
     QHashIterator<QString, const General *> itor(generals);
     while (itor.hasNext()) {
         itor.next();
-        const General *general = itor.value();
-        if ((!kingdom.isEmpty() && general->getKingdom() != kingdom) || isGeneralHidden(general->objectName()))
+        if ((!kingdom.isEmpty() && itor.value()->getKingdom() != kingdom) || isGeneralHidden(itor.key()))
             continue;
-		if(include_banned){
-			total++;
-			continue;
-		}
 
-        if (banPackages.contains(general->getPackage()))
+        if (banPackages.contains(itor.value()->getPackage())||banPackages.contains(itor.key()))
             continue;
-        else if (ServerInfo.GameMode == "03_1v2" && Config.value("Banlist/Doudizhu").toStringList().contains(general->objectName()))
-            continue;
-        else if (ServerInfo.GameMode == "04_2v2" && Config.value("Banlist/Happy2v2").toStringList().contains(general->objectName()))
-            continue;
-        else if (((isNormalGameMode(ServerInfo.GameMode) && ServerInfo.GameMode != "03_1v2" && ServerInfo.GameMode != "04_2v2")
-            || ServerInfo.GameMode.contains("_mini_")
-            || ServerInfo.GameMode == "custom_scenario")
-            && Config.value("Banlist/Roles").toStringList().contains(general->objectName()))
-            continue;
-        else if (ServerInfo.Enable2ndGeneral && BanPair::isBanned(general->objectName()))
-            continue;
-        else if (ServerInfo.EnableBasara && Config.value("Banlist/Basara").toStringList().contains(general->objectName()))
-            continue;
-        else if (ServerInfo.EnableHegemony && Config.value("Banlist/Hegemony").toStringList().contains(general->objectName()))
+        else if (ServerInfo.Enable2ndGeneral && BanPair::isBanned(itor.key()))
             continue;
         total++;
     }
 
     // special case for neo standard package
     if (banPackages.contains("standard") && !banPackages.contains("nostal_standard")) {
-        if (kingdom.isEmpty() || kingdom == "wei")
+        if(kingdom.isEmpty())
+			total += 4;
+		else if (kingdom == "wei")
             ++total; // zhenji
-        if (kingdom.isEmpty() || kingdom == "shu")
+        if (kingdom == "shu")
             ++total; // zhugeliang
-        if (kingdom.isEmpty() || kingdom == "wu")
+        if (kingdom == "wu")
             total += 2; // suanquan && sunshangxiang
     }
 
@@ -1326,7 +1322,7 @@ QStringList Engine::getLords(bool contain_banned) const
         if (!contain_banned) {
             if (ServerInfo.GameMode.endsWith("p")||ServerInfo.GameMode.endsWith("pd")||ServerInfo.GameMode.endsWith("pz")
 				||ServerInfo.GameMode.contains("_mini_")||ServerInfo.GameMode=="custom_scenario")
-                if (Config.value("Banlist/Roles", "").toStringList().contains(lord))
+                if (Config.value("Banlist/Roles").toStringList().contains(lord))
                     continue;
             if (Config.Enable2ndGeneral && BanPair::isBanned(lord))
                 continue;
@@ -1338,81 +1334,78 @@ QStringList Engine::getLords(bool contain_banned) const
 
 QStringList Engine::getRandomLords() const
 {
-    QStringList banlist_ban, lords, nonlord_list;
-    if (Config.EnableBasara)
-        banlist_ban = Config.value("Banlist/Basara").toStringList();
-    if (Config.GameMode == "zombie_mode")
-        banlist_ban.append(Config.value("Banlist/Zombie").toStringList());
-    else if (Config.GameMode == "03_1v2")
-        banlist_ban.append(Config.value("Banlist/Doudizhu").toStringList());
-    else if (Config.GameMode == "04_2v2")
-        banlist_ban.append(Config.value("Banlist/Happy2v2").toStringList());
-    else if (isNormalGameMode(Config.GameMode))
-        banlist_ban.append(Config.value("Banlist/Roles").toStringList());
+	QStringList lords,gns = getLimitedGeneralNames();
+    godLottery(gns);
+    qShuffle(gns);
 
-	banlist_ban.append(getBanPackages());
-
-    foreach (QString alord, getLords()) {
-        if(banlist_ban.contains(alord)||banlist_ban.contains(generals[alord]->getPackage())) continue;
-		if(!Config.AddGodGeneral&&generals[alord]->getKingdoms().split("+").contains("god")) continue;
-        lords << alord;
+    int n = Config.value("LordMaxChoice", -1).toInt();
+	if(n<0) lords = getLords(true);
+    else if (n>0) {
+		QStringList lgns = getLords(true);
+		foreach (QString alord, gns) {
+			if(lgns.contains(alord)){
+				bool ban = false;
+				foreach (QString bn, lords){
+					ban = sameNameWith(bn,alord);
+					if(ban) break;
+				}
+				if(ban) continue;
+				lords << alord;
+				gns.removeOne(alord);
+				if(lords.length()>=n)
+					break;
+			}
+		}
     }
 
-    int lord_num = Config.value("LordMaxChoice", -1).toInt();
-    if (lord_num != -1 && lord_num < lords.length()) {
-        lord_num = lords.length() - lord_num;
-        for (int i = 0; i < lord_num; i++)
-            lords.removeAt(qrand() % lords.length());
-    }
-
-    foreach (QString nolord, generals.keys()) {
-        if(banlist_ban.contains(nolord)||banlist_ban.contains(generals[nolord]->getPackage())
-			||generals[nolord]->isLord()||isGeneralHidden(nolord))
-            continue;
-        if(Config.Enable2ndGeneral && BanPair::isBanned(nolord)) continue;
-		if(!Config.AddGodGeneral&&generals[nolord]->getKingdoms().split("+").contains("god")) continue;
-
-        nonlord_list << nolord;
-    }
-
-    godLottery(nonlord_list);
-
-    qShuffle(nonlord_list);
-
-    int extra = Config.value("NonLordMaxChoice", 2).toInt();
-    if (lord_num < 1 && extra < 1) extra = 1;
-    for (int i = 0; i < extra; i++)
-        lords << nonlord_list[i];
+    n = Config.value("NonLordMaxChoice", 2).toInt()+lords.length();
+    foreach (QString nolord, gns) {
+		if(lords.length()>=n) break;
+		bool ban = false;
+		foreach (QString bn, lords){
+			ban = sameNameWith(bn,nolord);
+			if(ban) break;
+		}
+		if(ban) continue;
+        lords << nolord;
+	}
 
     return lords;
 }
 
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
-	QStringList ban, general_names, banPackages = getBanPackages();
+	QStringList general_names, ban = getBanPackages();
 	if (ServerInfo.GameMode == "03_1v2")
 		ban << Config.value("Banlist/Doudizhu").toStringList();
 	else if (ServerInfo.GameMode == "04_2v2")
 		ban << Config.value("Banlist/Happy2v2").toStringList();
 	else if (ServerInfo.GameMode == "02_1v1")
 		ban << Config.value("Banlist/1v1").toStringList();
+    else if (ServerInfo.GameMode == "04_boss")
+		ban << Config.value("Banlist/BossMode").toStringList();
+    else if (ServerInfo.GameMode == "05_ol")
+		ban << Config.value("Banlist/05_ol").toStringList();
+    else if (ServerInfo.GameMode == "06_ol")
+		ban << Config.value("Banlist/06_ol").toStringList();
 	else if (isNormalGameMode(ServerInfo.GameMode)||ServerInfo.GameMode.contains("_mini_")||ServerInfo.GameMode=="custom_scenario")
 		ban << Config.value("Banlist/Roles").toStringList();
 	if (ServerInfo.EnableBasara)
 		ban << Config.value("Banlist/Basara").toStringList();
 	if (ServerInfo.EnableHegemony)
 		ban << Config.value("Banlist/Hegemony").toStringList();
+	
     QHashIterator<QString, const General *> itor(available?available_generals:generals);
     while (itor.hasNext()) {
         itor.next();
-        if(ban.contains(itor.key())||isGeneralHidden(itor.key())||banPackages.contains(itor.value()->getPackage())) continue;
+        if(ban.contains(itor.key())||ban.contains(itor.value()->getPackage())||isGeneralHidden(itor.key())) continue;
 		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().contains("god")) continue;
         if(kingdom.isEmpty()||itor.value()->getKingdoms().contains(kingdom))
             general_names << itor.key();
     }
 
     // special case for neo standard package
-    if (banPackages.contains("standard") && !banPackages.contains("nostal_standard")) {
+    if (ban.contains("standard") && !ban.contains("nostal_standard")) {
         if (kingdom.isEmpty() || kingdom == "wei")
             general_names << "zhenji";
         if (kingdom.isEmpty() || kingdom == "shu")
@@ -1466,17 +1459,7 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     QStringList general_list, all_generals = getLimitedGeneralNames(kingdom);
     Q_ASSERT(all_generals.count() > count);
 
-    QSet<QString> general_set = all_generals.toSet();
-    if (ServerInfo.GameMode == "04_boss")
-        general_set = general_set.subtract(Config.value("Banlist/BossMode").toStringList().toSet());
-    else if (ServerInfo.GameMode == "05_ol")
-        general_set = general_set.subtract(Config.value("Banlist/05_ol").toStringList().toSet());
-    else if (ServerInfo.GameMode == "06_ol")
-        general_set = general_set.subtract(Config.value("Banlist/06_ol").toStringList().toSet());
-
-    godLottery(general_set);
-
-    all_generals = general_set.subtract(ban_set).toList();
+    godLottery(all_generals);
     qShuffle(all_generals);
 
 	foreach (QString general_name, all_generals) {

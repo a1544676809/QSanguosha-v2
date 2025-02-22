@@ -794,10 +794,9 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 	Card *wc = Sanguosha->cloneCard(weapon_name);
 	if (wc){
 		wc->deleteLater();
-		if (!wc->isKindOf("Weapon")||isEquipsNullified(wc))
-			return false;
+		return wc->isKindOf("Weapon")&&viewAsEquip(weapon_name)&&!isEquipsNullified(wc);
 	}
-	return viewAsEquip(weapon_name);
+	return false;
 }
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
@@ -830,10 +829,8 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 		Card *ac = Sanguosha->cloneCard(armor_name);
 		if (ac){
 			ac->deleteLater();
-			if (!ac->isKindOf("Armor")||isEquipsNullified(ac))
-				return false;
+			return ac->isKindOf("Armor")&&viewAsEquip(armor_name)&&!isEquipsNullified(ac);
 		}
-		return viewAsEquip(armor_name);
     }
 	return false;
 }
@@ -848,10 +845,9 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 	Card *hc = Sanguosha->cloneCard(horse_name);
 	if (hc){
 		hc->deleteLater();
-		if (!hc->isKindOf("DefensiveHorse")||isEquipsNullified(hc))
-			return false;
+		return hc->isKindOf("DefensiveHorse")&&viewAsEquip(horse_name)&&!isEquipsNullified(hc);
 	}
-	return viewAsEquip(horse_name);
+	return false;
 }
 
 bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
@@ -864,10 +860,9 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 	Card *hc = Sanguosha->cloneCard(horse_name);
 	if (hc){
 		hc->deleteLater();
-		if (!hc->isKindOf("OffensiveHorse")||isEquipsNullified(hc))
-			return false;
+		return hc->isKindOf("OffensiveHorse")&&viewAsEquip(horse_name)&&!isEquipsNullified(hc);
 	}
-	return viewAsEquip(horse_name);
+	return false;
 }
 
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
@@ -880,10 +875,9 @@ bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 	Card *tc = Sanguosha->cloneCard(treasure_name);
 	if (tc){
 		tc->deleteLater();
-		if (!tc->isKindOf("Treasure")||isEquipsNullified(tc))
-			return false;
+		return tc->isKindOf("Treasure")&&viewAsEquip(treasure_name)&&!isEquipsNullified(tc);
 	}
-	return viewAsEquip(treasure_name);
+	return false;
 }
 
 QList<const Card *> Player::getJudgingArea() const

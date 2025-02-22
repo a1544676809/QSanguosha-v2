@@ -194,7 +194,7 @@ void MainWindow::on_actionStart_Server_triggered()
         if (start_scene) {
             start_scene->switchToServer(server);
             if (Config.value("EnableMinimizeDialog", false).toBool())
-                this->on_actionMinimize_to_system_tray_triggered();
+                on_actionMinimize_to_system_tray_triggered();
         }
     } else {
         Config.HostAddress = "127.0.0.1";

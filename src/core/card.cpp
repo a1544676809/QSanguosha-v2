@@ -526,15 +526,11 @@ const Card *Card::Parse(const QString &str)
 		
         SkillCard *card = Sanguosha->cloneSkillCard(card_name);
         if (!card) return NULL;
-        if (subcard_str != ".")
-			card->addSubcards(ListS2I(subcard_str.split("+")));
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
-        if (card->getSkillName().isEmpty())
-            card->setSkillName(card_name.remove("Card").toLower());
-		//card->setObjectName(card_name);
-        if (!card_suit.isEmpty())
-            card->setSuit(suit_map.value(card_suit, NoSuit));
+        if (card->getSkillName().isEmpty()) card->setSkillName(card_name.remove("Card").toLower());
+        if (!card_suit.isEmpty()) card->setSuit(suit_map.value(card_suit, NoSuit));
+        if (subcard_str!=".") card->addSubcards(ListS2I(subcard_str.split("+")));
         if (!card_number.isEmpty()) {
             if (card_number == "A") card->setNumber(1);
             else if (card_number == "J") card->setNumber(11);

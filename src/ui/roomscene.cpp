@@ -4011,11 +4011,10 @@ void RoomScene::showPlayerCards()
     QAction *action = qobject_cast<QAction *>(sender());
     if (action) {
         QStringList names = action->data().toString().split(".");
-        QString player_name = names.first();
-        const ClientPlayer *player = ClientInstance->getPlayer(player_name);
+        const ClientPlayer *player = ClientInstance->getPlayer(names.first());
         if (names.length() > 1) {
-            QString pile_name = names.last();
             QList<const Card *> cards;
+            QString pile_name = names.last();
             foreach (int id, player->getPile(pile_name)) {
                 const Card *card = Sanguosha->getEngineCard(id);
                 if (card) cards << card;
@@ -4028,25 +4027,16 @@ void RoomScene::showPlayerCards()
             overview->loadFromList(cards);
             overview->show();
         } else {
-            QList<const Card *> cards;
             QList<const Card *> known = player->getKnownCards();
 
-            if (Self->canSeeHandcard(player)) {
-                known.clear();
+            if (Self->canSeeHandcard(player))
+                known = player->getHandcards();
                 //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
-				foreach (int id, player->handCards())
-                    known << Sanguosha->getEngineCard(id);
-            }
-            foreach (const Card *card, known) {
-                const Card *engine_card = Sanguosha->getEngineCard(card->getId());
-                if (engine_card) cards << engine_card;
-            }
-
             CardOverview *overview = new CardOverview;
             overview->setWindowTitle(QString("%1 %2")
                 .arg(player->getLogName())
                 .arg(tr("Known cards")));
-            overview->loadFromList(cards);
+            overview->loadFromList(known);
             overview->show();
         }
     }

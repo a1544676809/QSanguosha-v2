@@ -450,13 +450,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				gs->deleteLater();
 				card_use.changeCard(gs);
                 data.setValue(card_use);
-			}
+			}/*
 			int n = card_use.from->getMark("drank");
 			if (n > 0) {
 				card_use.card->setTag("drank", n);
 				room->setCardFlag(card_use.card, "drank");
 				room->setPlayerMark(card_use.from, "drank", 0);
-			}
+			}*/
         }
         break;
     }

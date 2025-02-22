@@ -46,5 +46,15 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class JGHanjunCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JGHanjunCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
 
 #endif

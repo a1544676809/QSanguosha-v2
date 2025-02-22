@@ -591,6 +591,102 @@ public:
     }
 };
 
+JGHanjunCard::JGHanjunCard()
+{
+	target_fixed = true;
+}
+
+void JGHanjunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+	room->addPlayerMark(source,"jghanjunUse-Clear");
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
+		if(isJianGeFriend(p,source)) continue;
+		room->doAnimate(1,source->objectName(),p->objectName());
+	}
+	QList<int>ids;
+	foreach (ServerPlayer *p, room->getAllPlayers()) {
+		if(isJianGeFriend(p,source)) continue;
+		QList<const Card*>cs = p->getCards("he");
+		qShuffle(cs);
+		foreach (const Card*c, cs) {
+			if(source->canDiscard(p,c->getId())){
+				room->throwCard(c,"jghanjun",p,source);
+				if(!room->getCardOwner(c->getId())) ids << c->getId();
+				break;
+			}
+		}
+	}
+	if(ids.isEmpty()||!source->isAlive()) return;
+	room->fillAG(ids,source);
+	int id = room->askForAG(source,ids,true,"jghanjun");
+	room->clearAG(source);
+	if(id<0) return;
+	foreach (int cid, ids) {
+		if(Sanguosha->getCard(id)->getTypeId()==3){
+			if(Sanguosha->getCard(cid)->getTypeId()!=3)
+				ids.removeOne(cid);
+		}else if(Sanguosha->getCard(cid)->getTypeId()==3)
+			ids.removeOne(cid);
+	}
+	Card*dc = dummyCard(ids);
+	source->obtainCard(dc);
+}
+
+class JGHanjun : public ZeroCardViewAsSkill
+{
+public:
+    JGHanjun() : ZeroCardViewAsSkill("jghanjun")
+    {
+    }
+
+    const Card *viewAs() const
+    {
+        return new JGHanjunCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("jghanjunUse-Clear")<1;
+    }
+};
+
+class JGPigua : public PhaseChangeSkill
+{
+public:
+    JGPigua() : PhaseChangeSkill("jgpigua")
+    {
+		frequency = Compulsory;
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        if (player->getPhase()!=Player::Start||player->hasEquip()) return false;
+        QList<int> ids = room->getDiscardPile();
+		qShuffle(ids);
+		foreach (int id, ids) {
+            if (Sanguosha->getCard(id)->getTypeId()==3){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->loseHp(player,1,true,player,objectName());
+				room->obtainCard(player,id);
+				return false;
+			}
+        }
+		ids = room->getDrawPile();
+		qShuffle(ids);
+		foreach (int id, ids) {
+            if (Sanguosha->getCard(id)->getTypeId()==3){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->loseHp(player,1,true,player,objectName());
+				room->obtainCard(player,id);
+				return false;
+			}
+        }
+        return false;
+    }
+};
+
+
+
 // Offensive Machines
 
 class JGJiguan : public ProhibitSkill
@@ -1419,6 +1515,8 @@ public:
     {
         if (from->hasSkill("jgmengwu"))
             return 999;
+        if (from->hasSkill("jgjinggong"))
+            return 999;
         return 0;
     }
 
@@ -1431,6 +1529,71 @@ public:
 			if(p->hasSkill("jgqinzhen")) n++;
 		}
         return n;
+    }
+};
+
+class JGQixian : public TriggerSkill
+{
+public:
+    JGQixian() : TriggerSkill("jgqixian")
+    {
+        events << ConfirmDamage << CardsMoveOneTime;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==ConfirmDamage){
+			DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->isKindOf("Slash")){
+				int n = player->getMark("&jgqixian-Clear");
+				if(n>0&&player->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(player,objectName());
+					room->setPlayerMark(player,"&jgqixian-Clear",0);
+					player->damageRevises(data,n);
+				}
+			}
+		}else{
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::PlaceHand&&move.to==player&&player->getPhase()==Player::Play&&player->hasSkill(this,true))
+				room->addPlayerMark(player,"&jgqixian-Clear",move.card_ids.length());
+		}
+        return false;
+    }
+};
+
+class JGJinggong : public TriggerSkill
+{
+public:
+    JGJinggong() : TriggerSkill("jgjinggong")
+    {
+        events << EventPhaseChanging << PreCardUsed;
+		frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if(change.to==Player::NotActive&&player->getMark("jgjinggongSlash-Clear")<1&&player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->loseHp(player,1,true,player,objectName());
+			}
+		}else{
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash"))
+				player->addMark("jgjinggongSlash-Clear");
+		}
+        return false;
     }
 };
 
@@ -1606,6 +1769,11 @@ JianGeDefensePackage::JianGeDefensePackage()
     jg_soul_dianwei->addSkill(new JGWeizhu);
     addMetaObject<JGYingjiCard>();
 
+    Soul *jg_soul_yujin = new Soul(this, "jg_soul_yujin", "wei", 5, true, true);
+    jg_soul_yujin->addSkill(new JGHanjun);
+    jg_soul_yujin->addSkill(new JGPigua);
+    addMetaObject<JGHanjunCard>();
+
     Machine *jg_machine_tuntianchiwen = new Machine(this, "jg_machine_tuntianchiwen", "wei", 5, true, true);
     jg_machine_tuntianchiwen->addSkill(new JGJiguan);
     jg_machine_tuntianchiwen->addSkill(new JGTanshi);
@@ -1661,6 +1829,10 @@ JianGeDefensePackage::JianGeDefensePackage()
     jg_soul_zhangfei->addSkill(new JGMengwu);
     jg_soul_zhangfei->addSkill(new JGHupo);
     jg_soul_zhangfei->addSkill(new JGShuhun);
+
+    Soul *jg_soul_huangzhong = new Soul(this, "jg_soul_huangzhong", "shu", 4, true, true);
+    jg_soul_huangzhong->addSkill(new JGQixian);
+    jg_soul_huangzhong->addSkill(new JGJinggong);
 
     Machine *jg_machine_yunpingqinglong = new Machine(this, "jg_machine_yunpingqinglong", "shu", 4, true, true);
     jg_machine_yunpingqinglong->addSkill("jgjiguan");

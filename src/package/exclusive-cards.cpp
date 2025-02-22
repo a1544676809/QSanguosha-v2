@@ -1008,9 +1008,7 @@ public:
 					n--;
 					room->setTag(tt,n);
 					room->sendCompulsoryTriggerLog(player,this);
-					if(n<1){
-						room->breakCard(ids,player);
-					}
+					if(n<1) room->breakCard(ids,player);
 				}
 			}
 		}else{
@@ -1044,6 +1042,9 @@ void DagongcheJinji::onInstall(ServerPlayer *player) const
 	Room *room = player->getRoom();
 	room->setTag("durable"+toString(),2);
 	Weapon::onInstall(player);
+	QList<int>ids = player->getEquipsId();
+	ids.removeAll(getEffectiveId());
+	room->throwCard(ids,objectName(),NULL);
 }
 
 void DagongcheJinji::onUninstall(ServerPlayer *player) const

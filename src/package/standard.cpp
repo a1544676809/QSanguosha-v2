@@ -120,6 +120,11 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), QString(), "change equip"));
 			exchangeMove.append(move2);
 		}
+		/*if (isVirtualCard(true)){
+			WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
+			wrapped->takeOver(Sanguosha->cloneCard(this));
+            room->broadcastUpdateCard(room->getPlayers(), getEffectiveId(), wrapped);
+		}*/
         CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
         exchangeMove.append(move1);

@@ -2252,19 +2252,21 @@ void PingjianCard::onUse(Room *room, CardUseStruct &card_use) const
         QList<const Card *> cards;
         foreach (int id, subcards)
             cards << Sanguosha->getCard(id);
+		ClientPlayer *sp = Self;
+		Self = (ClientPlayer *)card_use.from;
         const Card *card = vs_skill->viewAs(cards);
+		Self = sp;
         if (card) {
             const Skill *skill = Sanguosha->getSkill(skill_name);
             if (skill) {
-                RoomThread *thread = room->getThread();
                 if (skill->inherits("TriggerSkill")) {
                     const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-                    thread->addTriggerSkill(trigger_skill);
+                    room->getThread()->addTriggerSkill(trigger_skill);
                 }
                 foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
                     if (!related_skill->isVisible() && related_skill->inherits("TriggerSkill")) {
                         const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(related_skill);
-                        thread->addTriggerSkill(trigger_skill);
+                        room->getThread()->addTriggerSkill(trigger_skill);
                     }
                 }
             }
@@ -2276,10 +2278,6 @@ void PingjianCard::onUse(Room *room, CardUseStruct &card_use) const
             room->sendLog(log);
             room->notifySkillInvoked(card_use.from, "pingjian");
             room->broadcastSkillInvoke("pingjian");
-            room->addPlayerHistory(card_use.from, "PingjianCard");
-
-            if (!card->isMute())
-                room->broadcastSkillInvoke(skill_name);
 
             room->addPlayerHistory(card_use.from, card->getClassName());
 
@@ -2288,6 +2286,8 @@ void PingjianCard::onUse(Room *room, CardUseStruct &card_use) const
             new_card_use.from = card_use.from;
             new_card_use.to = card_use.to;
 
+            if (!card->isMute())
+                room->broadcastSkillInvoke(skill_name);
             card->onUse(room, new_card_use);
         }
     }
@@ -6186,14 +6186,14 @@ public:
     bool isEnabledAtPlay(const Player *player) const
     {
         if (player->getMark("dunshi_used-Clear") > 0) return false;
-        return player->getMark("dunshi_used_slash") <= 0 || player->getMark("dunshi_used_peach") <= 0 ||
-                player->getMark("dunshi_used_analeptic") <= 0;
+        return player->getMark("dunshi_used_slash") <= 0 || player->getMark("dunshi_used_peach") <= 0
+			|| player->getMark("dunshi_used_analeptic") <= 0;
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         if (pattern.contains("slash") || pattern.contains("Slash") || pattern.contains("Jink") || pattern.contains("jink") ||
-                pattern.contains("peach") || pattern.contains("analeptic")) {
+			pattern.contains("peach") || pattern.contains("analeptic")) {
             if (player->getMark("dunshi_used-Clear") > 0) return false;
             if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
             if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;

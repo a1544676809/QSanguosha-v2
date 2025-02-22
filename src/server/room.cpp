@@ -1076,9 +1076,9 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
         doBroadcastNotify(S_COMMAND_INVOKE_SKILL, msg);
         notifySkillInvoked(player, skill_name);
     }
-    QString decision = QString("skillInvoke:" + skill_name);
+    QString decision = "skillInvoke:"+skill_name;
     ServerPlayer *p = data.value<ServerPlayer *>();
-    if (p != NULL) decision = decision + ":" + p->objectName();
+    if (p != NULL) decision.append(":"+p->objectName());
 	skill_data = decision + ":" + (invoked ? "yes" : "no");
     thread->trigger(ChoiceMade, this, player, skill_data);
     return invoked;
@@ -1406,7 +1406,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			if (use.no_respond_list.contains("_ALL_TARGETS")||use.no_respond_list.contains(player->objectName()))
 				return NULL;
 		}
-		QVariant askedData = QVariant::fromValue(asked);
+		QVariant askedData = asked;
         thread->trigger(CardAsked, this, player, askedData);
 		_pattern = askedData.toStringList().first();
 	}
@@ -1447,8 +1447,8 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				}
 			}
 		}
-		QVariant askedData = QString("cardResponded:%1:%2:_nil_").arg(_pattern).arg(prompt);
-		if (!card) {
+		QVariant askedData = QString("cardResponded:%1:%2:").arg(_pattern).arg(prompt);
+		if (card==NULL) {
 			thread->trigger(ChoiceMade, this, player, askedData);
 			break;
 		}
@@ -1468,7 +1468,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 					broadcastResetCard(m_players, ids.first());
 			}
 			
-			askedData = QString("cardResponded:%1:%2:_%3_").arg(_pattern).arg(prompt).arg(card->toString());
+			askedData = QString("cardResponded:%1:%2:%3").arg(_pattern).arg(prompt).arg(card->toString());
 			thread->trigger(ChoiceMade, this, player, askedData);
 			
 			if (method == Card::MethodDiscard) {
@@ -1505,7 +1505,6 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 				if (method == Card::MethodResponse)
 					log.type += "_Resp";
 				sendLog(log);
-
 				if (method == Card::MethodUse) {
 					CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), QString());
 					reason.m_extraData = QVariant::fromValue(card);
@@ -1620,7 +1619,7 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer *player, const QString &pat
 			if (!flag.isEmpty()) setCardFlag(card_use.card, flag);
 			if (useCard(card_use, addHistory)) return card_use;
 		} else {
-			asked_data = "cardUsed:" + pattern + ":" + prompt + ":nil";
+			asked_data = "cardUsed:"+pattern+":"+prompt+":";
 			thread->trigger(ChoiceMade, this, player, asked_data);
 			break;
 		}
@@ -1707,7 +1706,7 @@ int Room::askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusa
         if (!card_ids.contains(card_id))
             card_id = refusable ? -1 : card_ids.first();
     }
-    QVariant decisionData = "AGChosen:" + reason + ":" + QString::number(card_id);
+    QVariant decisionData = QString("AGChosen:%1:%2").arg(reason).arg(card_id);
     thread->trigger(ChoiceMade, this, player, decisionData);
     return card_id;
 }
@@ -1733,9 +1732,9 @@ const Card *Room::askForCardShow(ServerPlayer *player, ServerPlayer *requestor, 
 			if(ai) card = ai->askForCardShow(requestor, reason);
 		}
 	}
-	if (!card&&player->getHandcardNum()>0) card = player->getRandomHandCard();
-    QVariant decisionData = "cardShow:" + reason + ":_nil_";
-	if(card) decisionData = "cardShow:" + reason + ":_" + card->toString() + "_";
+	if (!card) card = player->getRandomHandCard();
+    QVariant decisionData = "cardShow:" + reason + ":";
+	if(card) decisionData = "cardShow:" + reason + ":" + card->toString();
     thread->trigger(ChoiceMade, this, player, decisionData);
     return card;
 }
@@ -2258,8 +2257,22 @@ ServerPlayer *Room::findPlayerByObjectName(const QString &objectName, bool inclu
 void Room::installEquip(ServerPlayer *player, const QString &equip_name)
 {
     int card_id = getCardFromPile(equip_name);
-    if (card_id>-1)
-		moveCardTo(Sanguosha->getCard(card_id), player, Player::PlaceEquip, true);
+    if (card_id>-1){
+		CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
+		QList<CardsMoveStruct> moves;
+		const Card *card = Sanguosha->getCard(card_id);
+		const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+		if(!player->hasEquipArea(equip->location())) return;
+		card = player->getEquip(equip->location());
+		if(card){
+			reason.m_reason = CardMoveReason::S_REASON_PUT;
+			CardsMoveStruct move(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
+			moves << move;
+		}
+		CardsMoveStruct move(card_id, player, Player::PlaceEquip, reason);
+		moves << move;
+		moveCardsAtomic(move, true);
+	}
 }
 
 void Room::resetAI(ServerPlayer *player)
@@ -2494,77 +2507,64 @@ void Room::prepareForStart()
 		updateStateItem();
     } else if (mode == "06_3v3" || mode == "06_XMode" || mode == "02_1v1") {
         return;
-    } else if (mode == "04_2v2") {
-        if (Config.RandomSeat)
+	} else {
+        if (Config.RandomSeat||mode=="08_defense")
             qShuffle(m_players);
-        assignRoles();
-    } else if (!Config.EnableHegemony && Config.EnableCheat && Config.value("FreeAssign", false).toBool()) {
-        ServerPlayer *owner = getOwner();
-        notifyMoveFocus(owner, S_COMMAND_CHOOSE_ROLE);
-        if (owner && owner->isOnline()) {
-            bool success = doRequest(owner, S_COMMAND_CHOOSE_ROLE, QVariant(), true);
-            QVariant clientReply = owner->getClientReply();
-            if (!success || !clientReply.canConvert<JsonArray>() || clientReply.value<JsonArray>().size() != 2) {
-                if (Config.RandomSeat)
-                    qShuffle(m_players);
-                assignRoles();
-            } else if (Config.FreeAssignSelf) {
-                JsonArray replyArray = clientReply.value<JsonArray>();
-                QString name = replyArray.value(0).value<JsonArray>().value(0).toString();
-                QString role = replyArray.value(1).value<JsonArray>().value(0).toString();
-                ServerPlayer *player_self = findChild<ServerPlayer *>(name);
-                setPlayerProperty(player_self, "role", role);
-
-                QList<ServerPlayer *> all_players = m_players;
-                all_players.removeOne(player_self);
-                QStringList roles = Sanguosha->getRoleList(mode);
-                roles.removeOne(role);
-                qShuffle(roles);
-
-                for (int i = 0; i < all_players.count(); i++) {
-                    ServerPlayer *player = all_players[i];
-                    QString role = roles.at(i);
-
-                    player->setRole(role);
-                    if ((role == "lord" && !ServerInfo.EnableHegemony)||mode.contains("_"))
-                        broadcastProperty(player, "role", role);
-					else {/*
-                        if (mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2")
-                            broadcastProperty(player, "role", role);
-                        else*/
-                            notifyProperty(player, player, "role");
-                    }
-                }
-            } else {
-                JsonArray replyArray = clientReply.value<JsonArray>();
-                for (int i = 0; i < replyArray.value(0).value<JsonArray>().size(); i++) {
-                    QString name = replyArray.value(0).value<JsonArray>().value(i).toString();
-                    QString role = replyArray.value(1).value<JsonArray>().value(i).toString();
-
-                    ServerPlayer *player = findChild<ServerPlayer *>(name);
-                    setPlayerProperty(player, "role", role);
-
-                    m_players.swap(i, m_players.indexOf(player));
-                }
-            }
-        } else if (mode == "04_1v3" || mode == "04_boss") {
-            if (Config.RandomSeat)
-                qShuffle(m_players);
-            ServerPlayer *lord = m_players.at(qrand() % 4);
-            for (int i = 0; i < 4; i++) {
-                ServerPlayer *player = m_players.at(i);
-                if (player == lord) player->setRole("lord");
-                else player->setRole("rebel");
-                broadcastProperty(player, "role");
-            }
-        } else {
-            if (Config.RandomSeat)
-                qShuffle(m_players);
-            assignRoles();
-        }
-    } else {
-        if (Config.RandomSeat)
-            qShuffle(m_players);
+		if (mode!="04_2v2"&&!Config.EnableHegemony&&Config.EnableCheat&&Config.value("FreeAssign",false).toBool()) {
+			ServerPlayer *owner = getOwner();
+			if (owner && owner->isOnline()) {
+				notifyMoveFocus(owner, S_COMMAND_CHOOSE_ROLE);
+				if(doRequest(owner, S_COMMAND_CHOOSE_ROLE, QVariant(), true)){
+					QVariant clientReply = owner->getClientReply();
+					if(clientReply.canConvert<JsonArray>()){
+						if(Config.FreeAssignSelf){
+							JsonArray replyArray = clientReply.value<JsonArray>();
+							QString name = replyArray.value(0).value<JsonArray>().value(0).toString();
+							QString role = replyArray.value(1).value<JsonArray>().value(0).toString();
+							owner = findChild<ServerPlayer *>(name);
+							setPlayerProperty(owner, "role", role);
+							QList<ServerPlayer *> all_players = m_players;
+							all_players.removeOne(owner);
+							QStringList roles = Sanguosha->getRoleList(mode);
+							roles.removeOne(role);
+							qShuffle(roles);
+							for (int i = 0; i < all_players.count(); i++) {
+								all_players[i]->setRole(roles[i]);
+								if (mode.contains("_")||(roles[i] == "lord" && !ServerInfo.EnableHegemony))
+									broadcastProperty(all_players[i], "role", roles[i]);
+								else
+									notifyProperty(all_players[i], all_players[i], "role");
+							}
+						}else{
+							JsonArray replyArray = clientReply.value<JsonArray>();
+							for (int i = 0; i < replyArray.value(0).value<JsonArray>().size(); i++) {
+								QString name = replyArray.value(0).value<JsonArray>().value(i).toString();
+								QString role = replyArray.value(1).value<JsonArray>().value(i).toString();
+								owner = findChild<ServerPlayer *>(name);
+								setPlayerProperty(owner, "role", role);
+								m_players.swap(i, m_players.indexOf(owner));
+								if (mode.contains("_")||(role == "lord" && !ServerInfo.EnableHegemony))
+									broadcastProperty(owner, "role", role);
+								else
+									notifyProperty(owner, owner, "role");
+							}
+						}
+						adjustSeats();
+						return;
+					}
+				}
+			}
+		}
+		if (mode == "04_1v3" || mode == "04_boss") {
+			ServerPlayer *lord = m_players[qrand()%4];
+			for (int i = 0; i < 4; i++) {
+				if (m_players[i] == lord) m_players[i]->setRole("lord");
+				else m_players[i]->setRole("rebel");
+				broadcastProperty(m_players[i], "role");
+			}
+			adjustSeats();
+			return;
+		}
         assignRoles();
     }
     adjustSeats();
@@ -2599,7 +2599,7 @@ void Room::reportDisconnection()
 
             if (player->getState() != "robot") {
                 QString leaveStr = tr("<font color=#000000>Player <b>%1</b> left the game</font>").arg(player->screenName());
-                speakCommand(player, QString(leaveStr.toUtf8().toBase64()));
+                speakCommand(player, leaveStr.toUtf8().toBase64());
             }
 
             doBroadcastNotify(S_COMMAND_REMOVE_PLAYER, player->objectName());
@@ -2864,7 +2864,7 @@ void Room::signup(ServerPlayer *player, const QString &screen_name, const QStrin
         toggleReadyCommand(player, QVariant());
     else{
         QString greetingStr = tr("<font color=#EEB422>Player <b>%1</b> joined the game</font>").arg(screen_name);
-        speakCommand(player, QString(greetingStr.toUtf8().toBase64()));
+        speakCommand(player, greetingStr.toUtf8().toBase64());
         player->startNetworkDelayTest();
 
         // introduce all existing player to the new joined
@@ -2967,7 +2967,6 @@ void Room::assignGeneralsForPlayersOfJianGeDefenseMode(const QList<ServerPlayer 
         }
     }
 
-    const int max_choice = Config.value("MaxChoice", 5).toInt();
     QMap<QString, QStringList> general_choices;
     foreach (QString key, Config.JianGeDefenseKingdoms.keys()) {
         QString kingdom = Config.JianGeDefenseKingdoms[key];
@@ -2975,24 +2974,24 @@ void Room::assignGeneralsForPlayersOfJianGeDefenseMode(const QList<ServerPlayer 
         general_choices[kingdom] = Sanguosha->getRandomGenerals(total - existed[kingdom].size(), existed[kingdom], kingdom);
     }
 
+    const int max_choice = Config.value("MaxChoice", 5).toInt();
     foreach (ServerPlayer *player, to_assign) {
         QStringList choices;
         int choice_count = 0;
         QString kingdom = Config.JianGeDefenseKingdoms[player->getRole()];
         QString jiange_defense_type = player->property("jiange_defense_type").toString();
-        if (jiange_defense_type == "general") {
-            int total = Sanguosha->getGeneralCount(false, kingdom);
-            int max_available = (total - existed[kingdom].size()) / 2;
-            choice_count = qMin(max_choice, max_available);
-            choices = general_choices[kingdom];
-        } else if (jiange_defense_type == "machine") {
+		if (jiange_defense_type == "machine") {
             choices = Config.JianGeDefenseMachine[kingdom];
             choice_count = choices.length();
         } else if (jiange_defense_type == "soul") {
             choices = Config.JianGeDefenseSoul[kingdom];
             choice_count = choices.length();
-        } else
-            Q_ASSERT(false);
+        } else{
+            int total = Sanguosha->getGeneralCount(false, kingdom);
+            int max_available = (total - existed[kingdom].size()) / 2;
+            choice_count = qMin(max_choice, max_available);
+            choices = general_choices[kingdom];
+		}
 
         player->clearSelected();
 
@@ -3177,9 +3176,8 @@ void Room::chooseGeneralsOfJianGeDefenseMode()
 
     doBroadcastRequest(to_assign, S_COMMAND_CHOOSE_GENERAL);
     foreach (ServerPlayer *player, to_assign) {
-        if (player->getGeneral() != NULL) continue;
-        QString generalName = player->getClientReply().toString();
-        if (!player->m_isClientResponseReady || !_setPlayerGeneral(player, generalName, true)) {
+        if (player->getGeneral()) continue;
+        if (!player->m_isClientResponseReady || !_setPlayerGeneral(player, player->getClientReply().toString(), true)) {
             QString result = _chooseDefaultGeneral(player);
             if (player->property("jiange_defense_type").toString() != "general") { // randomly chosen
                 QStringList selected = player->getSelected();
@@ -3201,9 +3199,8 @@ void Room::chooseGeneralsOfJianGeDefenseMode()
 
         doBroadcastRequest(to_assign, S_COMMAND_CHOOSE_GENERAL);
         foreach (ServerPlayer *player, to_assign) {
-            if (player->getGeneral2() != NULL) continue;
-            QString generalName = player->getClientReply().toString();
-            if (!player->m_isClientResponseReady || !_setPlayerGeneral(player, generalName, false)) {
+            if (player->getGeneral2()) continue;
+            if (!player->m_isClientResponseReady || !_setPlayerGeneral(player, player->getClientReply().toString(), false)) {
                 _setPlayerGeneral(player, _chooseDefaultGeneral(player), false);
             }
         }
@@ -3385,7 +3382,7 @@ void Room::run()
         type_list << "machine" << "general" << "soul" << "general"
             << "general" << "soul" << "general" << "machine";
         for (int i = 0; i < 8; i++)
-            setPlayerProperty(m_players.at(i), "jiange_defense_type", type_list.at(i));
+            setPlayerProperty(m_players[i], "jiange_defense_type", type_list[i]);
         chooseGeneralsOfJianGeDefenseMode();
     } else
         chooseGenerals();
@@ -3430,18 +3427,16 @@ void Room::assignRoles()
     QStringList roles = Sanguosha->getRoleList(mode);
     if (mode == "04_2v2") {
         roles.clear();
-        int i = qrand() % 2;
-        if (i == 0) roles << "loyalist" << "rebel" << "rebel" << "loyalist";
+        if (qrand()%2<1) roles << "loyalist" << "rebel" << "rebel" << "loyalist";
         else roles << "rebel" << "loyalist" << "loyalist" << "rebel";
     } else if (mode != "08_defense" && mode != "05_ol" && mode != "06_ol")
         qShuffle(roles);
 
     for (int i = 0; i < m_players.count(); i++) {
-        QString role = roles[i];
-        m_players[i]->setRole(role);
-        if ((role == "lord" && !ServerInfo.EnableHegemony) || mode.contains("_"))
+        m_players[i]->setRole(roles[i]);
+        if (mode.contains("_") || (roles[i] == "lord" && !ServerInfo.EnableHegemony))
 			//|| mode == "06_ol"|| mode == "05_ol" || mode == "04_1v3" || mode == "04_boss" || mode == "08_defense" || mode == "03_1v2" || mode == "04_2v2")
-            broadcastProperty(m_players[i], "role", role);
+            broadcastProperty(m_players[i], "role", roles[i]);
 		else
             notifyProperty(m_players[i], m_players[i], "role");
     }
@@ -4297,18 +4292,18 @@ void Room::marshal(ServerPlayer *player)
 
 void Room::startGame()
 {
-    m_alivePlayers = m_players;
+    m_alivePlayers = m_players;/*
     if (mode == "08_defense") {
         QList<int> next_list;
         next_list << 0 << 7 << 1 << 6 << 2 << 5 << 3 << 4;
         for (int i = 0; i < player_count - 1; i++)
             m_players[next_list[i]]->setNext(m_players[next_list[i+1]]);
         m_players[4]->setNext(m_players.first());
-    } else {
+    } else {*/
         for (int i = 0; i < player_count - 1; i++)
             m_players[i]->setNext(m_players[i+1]);
         m_players.last()->setNext(m_players.first());
-    }
+    //}
 
     foreach (ServerPlayer *player, m_players) {
         //Q_ASSERT(player->getGeneral());
@@ -4749,10 +4744,10 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
             setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnLose(move);
+        updateCardsOnGet(move);
     }
     notifyMoveCards(false, cards_moves, forceMoveVisible);
     foreach(CardsMoveStruct move, cards_moves){
-        updateCardsOnGet(move);
 		foreach(int id, move.card_ids){
             clearCardTip(id);
             if (forceMoveVisible) setCardFlag(id, "visible");
@@ -4843,10 +4838,10 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
             setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnLose(move);
+        updateCardsOnGet(move);
     }
     notifyMoveCards(false, moves, forceMoveVisible);
     foreach(CardsMoveStruct move, moves){
-        updateCardsOnGet(move);
 		foreach(int id, move.card_ids){
             clearCardTip(id);
             if (forceMoveVisible) setCardFlag(id, "visible");
@@ -4932,6 +4927,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
             setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnLose(move);
+        updateCardsOnGet(move);
     }
     notifyMoveCards(false, moves, forceMoveVisible);
     QList<int> ncards;
@@ -4939,7 +4935,6 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
        ncards << m_drawPile->takeFirst();
     // Now, process add cards
     foreach(CardsMoveStruct move, moves){
-        updateCardsOnGet(move);
 		foreach(int id, move.card_ids){
             m_drawPile->prepend(id);
             clearCardTip(id);
@@ -4991,11 +4986,11 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
             setCardMapping(id, (ServerPlayer *)move.to, move.to_place);
         }
         updateCardsOnLose(move);
+        updateCardsOnGet(move);
     }
     notifyMoveCards(false, moves, forceMoveVisible);
     // Now, process add cards
     foreach(CardsMoveStruct move, moves){
-        updateCardsOnGet(move);
 		foreach(int id, move.card_ids){
             clearCardTip(id);
             if (forceMoveVisible) setCardFlag(id, "visible");
@@ -5376,7 +5371,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
         for (int i = 0; i < cards.length(); i++) {
 			int cardId = cards[i]->getEffectiveId();
             //WrappedCard *card = Sanguosha->getWrappedCard(cardId);
-            //if (card) {
+            //if (card && card->isModified()) {
                 resetCard(cardId);
                 Player::Place place = getCardPlace(cardId);
                 if (place != Player::PlaceHand) {
@@ -5652,8 +5647,8 @@ void Room::askForLuckCard(QList<CardsMoveStruct> &cards_moves)
 			foreach(int id, move.card_ids)
                 setCardMapping(id, player, Player::PlaceHand);
 
-            notifyMoveCards(false, moves, false, tmp_list);
             updateCardsOnGet(move);
+            notifyMoveCards(false, moves, false, tmp_list);
 			foreach(int id, move.card_ids)
                 player->addCard(Sanguosha->getCard(id), Player::PlaceHand);
         }
@@ -7394,7 +7389,7 @@ void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 {
     qint64 delay = player->endNetworkDelayTest();
     QString reportStr = tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
-    speakCommand(player, QVariant(reportStr.toUtf8().toBase64()));
+    speakCommand(player, reportStr.toUtf8().toBase64());
 }
 
 void Room::sortByActionOrder(QList<ServerPlayer *> &players)

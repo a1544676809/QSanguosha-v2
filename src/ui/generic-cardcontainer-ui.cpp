@@ -763,16 +763,16 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		}
 		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, equip->objectName()));
 		// equip suit
-		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit()));
+		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit()));
 		// equip point
 		if (realCard->isRed()) {
 			_m_layout->m_equipPointFontRed.paintText(&painter,
 				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				realCard->getNumberString());
+				equip->getNumberString());
 		} else {
 			_m_layout->m_equipPointFontBlack.paintText(&painter,
 				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				realCard->getNumberString());
+				equip->getNumberString());
 		}
 	}else if(!arg.isEmpty()){
 		// icon / background
@@ -889,8 +889,8 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 	for (int index = 0; index < S_EQUIP_AREA_LENGTH; index++) {
 		CardItem *equip = _m_equipCards[index];
 		if(equip){
-			const Card *c = equip->getCard();
-			if(c&&cardIds.contains(c->getEffectiveId())){
+			const Card *card = equip->getCard();
+			if(card&&cardIds.contains(card->getEffectiveId())){
 				equip->setHomeOpacity(0.0);
 				equip->setPos(_m_layout->m_equipAreas[index].center());
 				result.append(equip);
@@ -916,8 +916,8 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
 				_m_equipAnim[index]->start();
 				_mutexEquipAnim.unlock();
-				const Skill *skill = Sanguosha->getSkill(equip->objectName());
-				if (skill != NULL) emit remove_equip_skill(skill->objectName());
+				if (Sanguosha->getSkill(card->objectName()))
+					emit remove_equip_skill(card->objectName());
 			}
 		}
 	}

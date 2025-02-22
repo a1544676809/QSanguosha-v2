@@ -124,7 +124,12 @@ class Suijiyingbian : public TrickCard
 public:
     Q_INVOKABLE Suijiyingbian(Card::Suit suit, int number);
     QString getSubtype() const;
-    bool isAvailable(const Player *) const;
+    bool isAvailable(const Player *player) const;
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+	const Card *validate(CardUseStruct &card_use) const;
+	const Card *validateInResponse(ServerPlayer *yuji) const;
 };
 
 #endif

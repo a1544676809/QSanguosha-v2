@@ -113,7 +113,6 @@ QWidget *ServerDialog::createPackageTab()
     layout2->addWidget(select_reverse_cards_button, 0, 3);
     connect(select_reverse_cards_button, &QPushButton::clicked, this, &ServerDialog::selectReverseCards);
 
-    QSet<QString> ban_packages = Config.BanPackages.toSet();
     foreach (QString extension, Sanguosha->getExtensions()) {
         const Package *package = Sanguosha->findChild<const Package *>(extension);
         if (package == NULL) continue;
@@ -122,7 +121,7 @@ QWidget *ServerDialog::createPackageTab()
         QCheckBox *checkbox = new QCheckBox;
         checkbox->setObjectName(extension);
         checkbox->setText(Sanguosha->translate(extension));
-        checkbox->setChecked(!ban_packages.contains(extension) && !package->isForbid());
+        checkbox->setChecked(!Config.BanPackages.contains(extension) && !package->isForbid());
         checkbox->setEnabled(!package->isForbid());
 
         switch (package->getType()) {
@@ -902,9 +901,18 @@ QGroupBox *ServerDialog::createGameModeBox()
             item_list << button << box;
         } else if (itor.key() == "04_boss") {
             boss_mode_button = new QPushButton("自定义驱鬼逐邪");//tr("Custom Boss Mode")
-            boss_mode_button->setChecked(false);
+            boss_mode_button->setChecked(itor.key() == Config.GameMode);
             connect(boss_mode_button, SIGNAL(clicked()), this, SLOT(doBossModeCustomAssign()));
-            item_list << HLay(button, boss_mode_button);
+            item_list << HLay(button, boss_mode_button);/*
+        } else if (itor.key() == "08_defense") {
+			jiange_ComboBox = new QComboBox;
+			for (int i = 0; i < 4; i++) {
+				QString js = QString("jiange_seat%1").arg(i);
+				jiange_ComboBox->addItem(Sanguosha->translate(js), js);
+				if(Config.value("jiange_seat", 0).toInt()==i)
+					jiange_ComboBox->setCurrentIndex(i);
+			}
+            item_list << HLay(button, jiange_ComboBox);*/
         } else {
             item_list << button;/*
 			if (itor.key().at(1)==n){
@@ -922,11 +930,7 @@ QGroupBox *ServerDialog::createGameModeBox()
 				button0 = button;
 			}*/
         }
-        if (itor.key() == Config.GameMode) {
-            button->setChecked(true);
-            if (Config.GameMode == "04_boss")
-                boss_mode_button->setChecked(true);
-        }
+        button->setChecked(itor.key() == Config.GameMode);
     }
 
     // add scenario modes
@@ -961,7 +965,7 @@ QGroupBox *ServerDialog::createGameModeBox()
     int index = -1, stage = qMin(Sanguosha->getMiniSceneCounts(), Config.value("MiniSceneStage", 1).toInt());
 
     for (int i = 1; i <= stage; i++) {
-        QString name = QString(MiniScene::S_KEY_MINISCENE).arg(QString::number(i));
+        QString name = QString(MiniScene::S_KEY_MINISCENE).arg(i);
         QString scenario_name = Sanguosha->translate(name);
         const Scenario *scenario = Sanguosha->getScenario(name);
         int count = scenario->getPlayerCount();

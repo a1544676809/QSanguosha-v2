@@ -762,11 +762,10 @@ public:
     {
         if (player->getPhase() != Player::Judge || player->getJudgingArea().length() == 0)
             return false;
-        QList<ServerPlayer *> tians = room->findPlayersBySkillName(objectName());
-        foreach (ServerPlayer *tianfeng, tians) {
+        foreach (ServerPlayer *tianfeng, room->findPlayersBySkillName(objectName())) {
             if (tianfeng->getCardCount(true) >= 2
                 //&& room->askForSkillInvoke(tianfeng, objectName(), QVariant::fromValue(player))
-                && room->askForDiscard(tianfeng, objectName(), 2, 2, true, true, "@shipo")) {
+                && room->askForDiscard(tianfeng, objectName(), 2, 2, true, true, "@shipo:"+player->objectName())) {
                 room->broadcastSkillInvoke(objectName());
                 room->notifySkillInvoked(tianfeng, objectName());
                 DummyCard *dummy = new DummyCard;

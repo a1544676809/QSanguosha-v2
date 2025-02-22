@@ -929,7 +929,7 @@ void ShujianCard::onEffect(CardEffectStruct &effect) const
 	x -= n;
 	Card*dc = Sanguosha->cloneCard("dismantlement");
 	dc->setSkillName("_shujian");
-	QString p = "shujian1"+QString::number(x)+"+shujian2="+QString::number(x);
+	QString p = "shujian1="+QString::number(x)+"+shujian2="+QString::number(x);
 	if(to->canUse(dc)&&room->askForChoice(to,getSkillName(),p,QVariant::fromValue(from)).contains("shujian2")){
 		for (int i = 0; i < x; i++) {
 			room->askForUseCard(to,"@@shujian","shujian0:");

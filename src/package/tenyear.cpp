@@ -6989,7 +6989,7 @@ void AnzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
         }
         if (ids.isEmpty()) return;
 
-        QList<ServerPlayer *> targets = room->getAllPlayers();
+        QList<ServerPlayer *> targets = room->getAlivePlayers();
 		ServerPlayer *p = room->getCurrent();
         if (p) targets.removeOne(p);
 
@@ -10161,49 +10161,31 @@ public:
     Guili() : PhaseChangeSkill("guili")
     {
     }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        if (player->getPhase() != Player::RoundStart || player->getMark("guiliRound-Keep") != 1) return false;
-        ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@guili-target", false, true);
-        player->peiyin(this);
-        room->addPlayerMark(t, "&guili_target+#" + player->objectName());
-        return false;
-    }
-};
-
-class GuiliEffect : public TriggerSkill
-{
-public:
-    GuiliEffect() : TriggerSkill("#guili")
-    {
-        events << EventPhaseStart << TurnStart;
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        if (event == TurnStart) {
-            if (!player->faceUp()) return false;
-            if (player->getMark("guiliRound-Keep") >= 2) return false;
-            room->addPlayerMark(player, "guiliRound-Keep");
-        } else if (event == EventPhaseStart) {
-            if (player->getMark("damage_point_round") > 0 || player->getPhase() != Player::NotActive
-			|| player->getMark("guili_first_turn_lun") > 0) return false;
+		if(player->getPhase() == Player::RoundStart){
+			player->addMark("guiliRound-Keep");
+			if(player->getMark("guiliRound-Keep")==1&&player->hasSkill(this)){
+				ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@guili-target", false, true);
+				player->peiyin(this);
+				room->addPlayerMark(t, "&guili_target+#" + player->objectName());
+			}
+		}else if(player->getPhase()==Player::NotActive&&player->getMark("guili_first_turn_lun")<1){
 			room->addPlayerMark(player, "guili_first_turn_lun");
-	
-			QList<ServerPlayer *> players;
+			if (player->getMark("damage_point_round") > 0) return false;
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				int mark = player->getMark("&guili_target+#" + p->objectName());
-				for (int i = 0; i < mark; i++)
-					players << p;
+				for (int i = 0; i < player->getMark("&guili_target+#" + p->objectName()); i++){
+					if (p->isDead()||!p->hasSkill(this,true)) continue;
+					room->sendCompulsoryTriggerLog(p, objectName());
+					p->gainAnExtraTurn();
+				}
 			}
-	
-			foreach (ServerPlayer *p, players) {
-				if (p->isDead()) continue;
-				room->sendCompulsoryTriggerLog(p, "guili", true, true);
-				p->gainAnExtraTurn();
-			}
-        }
+		}
         return false;
     }
 };
@@ -10533,7 +10515,7 @@ bool FengyingCard::targetFixed() const
     card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("fengying");
-    return card && card->targetFixed();
+    return card->targetFixed();
 }
 
 bool FengyingCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
@@ -10556,10 +10538,10 @@ bool FengyingCard::targetsFeasible(const QList<const Player *> &targets, const P
 
     Card *card = Sanguosha->cloneCard(_card);
     card->setCanRecast(false);
-    card->deleteLater();
     card->addSubcards(subcards);
     card->setSkillName("fengying");
-    return card && card->targetsFeasible(targets, Self);
+    card->deleteLater();
+    return card->targetsFeasible(targets, Self);
 }
 
 const Card *FengyingCard::validate(CardUseStruct &card_use) const
@@ -10593,7 +10575,7 @@ const Card *FengyingCard::validate(CardUseStruct &card_use) const
     if (to_yizan == "normal_slash")
         to_yizan = "slash";
 
-    Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
+    Card *use_card = Sanguosha->cloneCard(to_yizan);
     use_card->setSkillName("fengying");
     use_card->addSubcards(getSubcards());
 	use_card->deleteLater();
@@ -10643,7 +10625,7 @@ const Card *FengyingCard::validateInResponse(ServerPlayer *player) const
     if (to_yizan == "normal_slash")
         to_yizan = "slash";
 
-    Card *use_card = Sanguosha->cloneCard(to_yizan, Card::SuitToBeDecided, -1);
+    Card *use_card = Sanguosha->cloneCard(to_yizan);
     use_card->setSkillName("fengying");
     use_card->addSubcards(getSubcards());
 	use_card->deleteLater();
@@ -10660,27 +10642,23 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        if (player->getMark("fengyingUsed-Clear") > 0) return false;
-        bool current = false;
-        foreach (const Player *p, player->getAliveSiblings(true)) {
-            if (p->getPhase() != Player::NotActive) {
-                current = true;
-                break;
-            }
-        }
-        return current;
+        if (player->getMark("fengyingUsed-Clear") > 0||player->getMark("&dgrlzjiao")<1) return false;
+        QString record = player->property("SkillDescriptionRecord_fengying").toString();
+        return !record.isEmpty();
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
             return false;
-        if (player->getMark("fengyingUsed-Clear") > 0) return false;
+        if (player->getMark("fengyingUsed-Clear") > 0||player->getMark("&dgrlzjiao")<1) return false;
 
+        if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
+        if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
+        QString record = player->property("SkillDescriptionRecord_fengying").toString();
+        if (record.isEmpty()) return false;
         bool current = false;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
+		foreach (const Player *p, player->getAliveSiblings(true)) {
             if (p->getPhase() != Player::NotActive) {
                 current = true;
                 break;
@@ -10688,23 +10666,11 @@ public:
         }
         if (!current) return false;
 
-        QString record = player->property("SkillDescriptionRecord_fengying").toString();
-        if (record.isEmpty()) return false;
         QStringList records = record.split("+");
 
-        if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
-        if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
-
-        QStringList patterns = pattern.split("+");
-
-        foreach (QString pat, patterns) {
-            QStringList names = pat.split(",");
-            foreach (QString name, names) {
-                name = name.toLower();
-                Card *card = Sanguosha->cloneCard(name);
-                if (!card) continue;
-                delete card;
-                if (records.contains(name))
+        foreach (QString pat, pattern.split("+")) {
+            foreach (QString name, pat.split(",")) {
+                if (records.contains(name.toLower()))
                     return true;
             }
         }
@@ -10731,22 +10697,11 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         if (to_select->isEquipped()) return false;
-
-        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-            if (Self->isCardLimited(to_select, Card::MethodResponse))
-                return false;
-        } else {
-            if (Self->isLocked(to_select))
-                return false;
-        }
-
         return to_select->getNumber() <= Self->getMark("&dgrlzjiao");
     }
 
     const Card *viewAs(const Card *originalCard) const
     {
-        if (originalCard->getNumber() > Self->getMark("&dgrlzjiao")) return NULL;
-
         if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE
             || Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
             FengyingCard *card = new FengyingCard;
@@ -10776,7 +10731,7 @@ public:
 
     QDialog *getDialog() const
     {
-        return GuhuoDialog::getInstance("fengying", true, true, true, false, true, true);
+        return GuhuoDialog::getInstance(objectName(),true,true,true,false,false,true);
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -12374,8 +12329,6 @@ TenyearXdPackage::TenyearXdPackage()
     General *caohua = new General(this, "caohua", "wei", 3, false);
     caohua->addSkill(new Caiyi);
     caohua->addSkill(new Guili);
-    caohua->addSkill(new GuiliEffect);
-    related_skills.insertMulti("guili", "#guili");
 
 
     General *tenyear_wanglang = new General(this, "tenyear_wanglang", "wei", 3);
