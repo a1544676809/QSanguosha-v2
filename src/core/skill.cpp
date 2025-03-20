@@ -171,25 +171,26 @@ QString Skill::getDescription(const Player *target) const
         if (!s4.isEmpty())
             des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
     }*/
-    if (getLimitMark() != QString()) {
-        QString limitmark = "<img src=\"image/mark/" + getLimitMark() + ".png\">";
-        if (!des_src.startsWith(limitmark)) des_src = limitmark + des_src;
+    name = getLimitMark();
+	if (name != "") {
+        name = "<img src=\"image/mark/" + name + ".png\">";
+        if (!des_src.startsWith(name)) des_src = name + des_src;
     }
     if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
         QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
         foreach (QString skill_type, colorMap.keys()) {
-            QString type_name = Sanguosha->translate(skill_type);
-            des_src.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(type_name));
+            name = Sanguosha->translate(skill_type);
+            des_src.replace(name, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(name));
         }
     }
     if (Config.value("AutoSuitReplacement", true).toBool()) {
-        for (int i = 0; i <= 3; i++) {
-            Card::Suit suit = (Card::Suit)i;
-            QString suit_char = Sanguosha->translate(Card::Suit2String(suit) + "_char");
-            QString red_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
+        for (int i = 0; i < 4; i++) {
+            QString suit = Card::Suit2String((Card::Suit)i);
+            QString suit_char = Sanguosha->translate(suit + "_char");
+            QString red_char = QString("<font color=red>%1</font>").arg(suit_char);
             if (i < 2) red_char = suit_char;
             des_src.replace(suit_char, red_char);
-            des_src.replace(Sanguosha->translate(Card::Suit2String(suit)), red_char);
+            des_src.replace(Sanguosha->translate(suit), red_char);
         }
     }
     return des_src;
@@ -364,25 +365,23 @@ bool OneCardViewAsSkill::viewFilter(const QList<const Card *> &selected, const C
 
 bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 {
-    if (!inherits("FilterSkill") && !filter_pattern.isEmpty()) {
-        QString pat = filter_pattern;
-        if (pat.endsWith("!")) {
-            if (Self->isJilei(to_select)) return false;
-            pat.chop(1);
-        } else if (response_or_use && pat.contains("hand")) {
-            QStringList handlist;
-            handlist.append("hand");
-            foreach (const QString &pile, Self->getPileNames()) {
-                if (pile.startsWith("&") || pile == "wooden_ox")
-                    handlist.append(pile);
-            }
-            pat.replace("hand", handlist.join(","));
-        }
-        //ExpPattern pattern(pat);
-        //return pattern.match(Self, to_select);
-		return Sanguosha->matchExpPattern(pat,Self,to_select);
-    }
-    return false;
+    if(inherits("FilterSkill")||filter_pattern.isEmpty()) return false;
+	QString pat = filter_pattern;
+	if (pat.endsWith("!")) {
+		if (Self->isJilei(to_select)) return false;
+		pat.chop(1);
+	} else if (response_or_use && pat.contains("hand")) {
+		QStringList handlist;
+		handlist.append("hand");
+		foreach (const QString &pile, Self->getPileNames()) {
+			if (pile.startsWith("&") || pile == "wooden_ox")
+				handlist.append(pile);
+		}
+		pat.replace("hand", handlist.join(","));
+	}
+	//ExpPattern pattern(pat);
+	//return pattern.match(Self, to_select);
+	return Sanguosha->matchExpPattern(pat,Self,to_select);
 }
 
 const Card *OneCardViewAsSkill::viewAs(const QList<const Card *> &cards) const

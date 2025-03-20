@@ -154,25 +154,25 @@ void LuaAI::activate(CardUseStruct &card_use)
 
 AI *Room::cloneAI(ServerPlayer *player)
 {
-    if (lua == NULL)
+    if (m_lua == NULL)
         return new TrustAI(player);
 
     if (!Config.EnableAI)
         return new TrustAI(player);
 
-    lua_getglobal(lua, "CloneAI");
+    lua_getglobal(m_lua, "CloneAI");
 
-    SWIG_NewPointerObj(lua, player, SWIGTYPE_p_ServerPlayer, 0);
+    SWIG_NewPointerObj(m_lua, player, SWIGTYPE_p_ServerPlayer, 0);
 
-    int error = lua_pcall(lua, 1, 1, 0);
+    int error = lua_pcall(m_lua, 1, 1, 0);
     if (error) {
-        const char *error_msg = lua_tostring(lua, -1);
-        lua_pop(lua, 1);
+        const char *error_msg = lua_tostring(m_lua, -1);
+        lua_pop(m_lua, 1);
         output(error_msg);
     } else {
         void *ai_ptr;
-        int result = SWIG_ConvertPtr(lua, -1, &ai_ptr, SWIGTYPE_p_AI, 0);
-        lua_pop(lua, 1);
+        int result = SWIG_ConvertPtr(m_lua, -1, &ai_ptr, SWIGTYPE_p_AI, 0);
+        lua_pop(m_lua, 1);
         if (SWIG_IsOK(result)) {
             AI *ai = static_cast<AI *>(ai_ptr);
             return ai;

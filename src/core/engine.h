@@ -112,6 +112,7 @@ public:
     QString getRandomGeneralName() const;
     QStringList getLimitedGeneralNames(const QString &kingdom = QString() , bool available = true) const;
     QStringList getSlashNames() const;
+    QStringList getCardNames(const QString &pattern = ".") const;
     bool hasCard(const QString &name) const;
     inline QList<const General *> getAllGenerals() const
     {
@@ -191,9 +192,9 @@ private:
 
     lua_State *lua;
 
-    QHash<QString, Card *> luaBasicCards, luaTrickCards;
-    QHash<QString, Card *> luaWeapons, luaArmors ,luaTreasures;
-    QHash<QString, Card *> LuaOffensiveHorses, LuaDefensiveHorses;
+    QHash<QString,const Card *> luaBasicCards, luaTrickCards;
+    QHash<QString,const Card *> luaWeapons, luaArmors ,luaTreasures;
+    QHash<QString,const Card *> LuaOffensiveHorses, LuaDefensiveHorses;
 
     QMultiMap<QString, QString> sp_convert_pairs;
     QStringList extra_hidden_generals, removed_hidden_generals;

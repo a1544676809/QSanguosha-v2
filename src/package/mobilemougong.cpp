@@ -2319,6 +2319,7 @@ public:
 MobileMouJingceCard::MobileMouJingceCard()
 {
 	will_throw = false;
+    handling_method = Card::MethodNone;
 }
 
 bool MobileMouJingceCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const

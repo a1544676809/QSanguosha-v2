@@ -986,6 +986,7 @@ ChunlaoWineCard::ChunlaoWineCard()
     mute = true;
     target_fixed = true;
     will_throw = false;
+    handling_method = Card::MethodNone;
 }
 
 void ChunlaoWineCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) const
@@ -994,13 +995,10 @@ void ChunlaoWineCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) c
     if (!who) return;
 
     if (subcards.length() != 0) {
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "chunlao", QString());
-        DummyCard *dummy = new DummyCard(subcards);
-        room->throwCard(dummy, reason, NULL);
-        delete dummy;
+        room->throwCard(subcards, "chunlao", NULL);
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_chunlao");
-				analeptic->deleteLater();
+		analeptic->deleteLater();
         room->useCard(CardUseStruct(analeptic, who, who, false));
     }
 }

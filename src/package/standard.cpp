@@ -23,7 +23,6 @@ Card::CardType BasicCard::getTypeId() const
 TrickCard::TrickCard(Suit suit, int number)
     : Card(suit, number), cancelable(true)
 {
-    handling_method = Card::MethodUse;
 }
 
 void TrickCard::setCancelable(bool cancelable)

@@ -734,10 +734,14 @@ void Engine::setZhinangCard(const QString &flag)
 
 QString Engine::translate(const QString &to_translate, bool initial) const
 {
-    QString res;
-    foreach(QString str, to_translate.split("\\"))
-		res.append((initial?engine_translations:translations).value(str, str));
-    return res;
+    if(to_translate.isEmpty()) return to_translate;
+	if(to_translate.contains("\\")){
+		QString res;
+		foreach(QString str, to_translate.split("\\"))
+			res.append((initial?engine_translations:translations).value(str, str));
+		return res;
+	}
+	return (initial?engine_translations:translations).value(to_translate, to_translate);
 }
 
 int Engine::getRoleIndex() const
@@ -771,7 +775,7 @@ bool Engine::matchPattern(const QString &pattern, const Player *player, const Ca
 bool Engine::matchExpPattern(const QString &pattern, const Player *player, const Card *card) const
 {
     ExpPattern *ptn = exp_patterns.value(pattern, NULL);
-    if (!ptn) {
+    if (ptn==NULL) {
 		ptn = new ExpPattern(pattern);
 		exp_patterns.insert(pattern, ptn);
 	}
@@ -1050,7 +1054,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20250105";
+    return "20250320";
 }
 #endif
 
@@ -1419,16 +1423,22 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
 
 QStringList Engine::getSlashNames() const
 {
-    QStringList slashs;
+    return getCardNames("Slash");
+}
+
+QStringList Engine::getCardNames(const QString &pattern) const
+{
+    QStringList Names;
 	QList<int> ids = getRandomCards();
     for (int i = 0; i < getCardCount(); i++){
 		if(ids.contains(i)){
 			const Card *card = getEngineCard(i);
-			if (!card->isKindOf("Slash")||slashs.contains(card->objectName())) continue;
-			slashs << card->objectName();
+			if(Names.contains(card->objectName())) continue;
+			if(matchExpPattern(pattern,NULL,card))
+				Names << card->objectName();
 		}
 	}
-    return slashs;
+    return Names;
 }
 
 bool Engine::hasCard(const QString &name) const
@@ -1661,7 +1671,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
 					QString pattern = skill->limitPattern(player,c);
 					if(pattern.isEmpty()) continue;
 					if(isHandcard) pattern.replace("hand", ".");
-					if (matchExpPattern(pattern,player,c)) return skill;
+					if(matchExpPattern(pattern,player,c)) return skill;
 				}
             }
         }
@@ -1671,7 +1681,7 @@ const CardLimitSkill *Engine::isCardLimited(const Player *player, const Card *ca
 				QString pattern = skill->limitPattern(player,card);
 				if(pattern.isEmpty()) continue;
 				if(isHandcard) pattern.replace("hand", ".");
-				if (matchExpPattern(pattern,player,card)) return skill;
+				if(matchExpPattern(pattern,player,card)) return skill;
 			}
         }
     }

@@ -867,7 +867,7 @@
     <message>
         <location filename="../src/client/client.cpp" line="1855"/>
         <source>&lt;font color=&apos;%1&apos;&gt;[%2] said: %3 &lt;/font&gt;</source>
-        <translation>&lt;font color=&apos;%1&apos;&gt;[%2] 说: %3 &lt;/font&gt;</translation>
+        <translation>&lt;font color=&apos;%1&apos;&gt;%2：%3&lt;/font&gt;</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="275"/>
@@ -4224,7 +4224,7 @@ P = 你自己, R = 你所在的房间</translation>
     <message>
         <location filename="../src/server/server.cpp" line="229"/>
         <source>-1 means no limitations</source>
-        <translation>-1表示无次数限制（虎牢关模式不生效）</translation>
+        <translation>洗牌次数达到时游戏将以平局结束，-1表示无次数限制（虎牢关模式不生效）</translation>
     </message>
     <message>
         <location filename="../src/server/server.cpp" line="234"/>

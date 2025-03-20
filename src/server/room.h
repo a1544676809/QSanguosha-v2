@@ -625,7 +625,7 @@ private:
     //bool game_started;
     //bool game_finished;
     bool game_paused;
-    lua_State *lua;
+    lua_State *m_lua;
     QList<AI *> ais;
 	bool AIHumanized;
 

@@ -672,8 +672,6 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 
     lua_State*L = room->getLuaState();
 
-    int e = static_cast<int>(event);
-
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
 
@@ -681,7 +679,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaScenarioRule, 0);
 
     // the first argument: event
-    lua_pushinteger(L, e);
+    lua_pushinteger(L, (int)event);
 
     // the second argument: player
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
@@ -708,7 +706,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 
 static void Error(lua_State *L)
 {
-    const char *error_string = lua_tostring(L, -1);
+    const QString &error_string = lua_tostring(L, -1);
     lua_pop(L, 1);
     QMessageBox::warning(NULL, "Lua script error!", error_string);
 }
@@ -1107,9 +1105,9 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
         return QString();
     }
 
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
-    return QString(result);
+    return result;
 }
 
 QString LuaCardLimitSkill::limitList(const Player *target) const
@@ -1130,9 +1128,9 @@ QString LuaCardLimitSkill::limitList(const Player *target) const
         return QString();
     }
 
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
-    return QString(result);
+    return result;
 }
 
 QString LuaCardLimitSkill::limitPattern(const Player *target) const
@@ -1153,9 +1151,9 @@ QString LuaCardLimitSkill::limitPattern(const Player *target) const
         return QString();
     }
 
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
-    return QString(result);
+    return result;
 }
 
 QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) const
@@ -1177,9 +1175,9 @@ QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) con
         return QString();
     }
 
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
-    return QString(result);
+    return result;
 }
 
 QString LuaCardLimitSkill::limitPattern(const Player *target, const Card *card) const
@@ -1201,18 +1199,12 @@ QString LuaCardLimitSkill::limitPattern(const Player *target, const Card *card) 
         return QString();
     }
 
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
-    return QString(result);
+    return result;
 }
 
 // ----------------------
-
-void LuaViewAsSkill::pushSelf(lua_State *L) const
-{
-    LuaViewAsSkill *self = const_cast<LuaViewAsSkill *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaViewAsSkill, 0);
-}
 
 bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card *to_select) const
 {
@@ -1223,7 +1215,7 @@ bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card 
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     lua_createtable(L, selected.length(), 0);
     for (int i = 0; i < selected.length(); i++) {
@@ -1252,7 +1244,7 @@ const Card *LuaViewAsSkill::viewAs(const QList<const Card *> &cards) const
 
     lua_rawgeti(L, LUA_REGISTRYINDEX, view_as);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     lua_createtable(L, cards.length(), 0);
     for (int i = 0; i < cards.length(); i++) {
@@ -1284,7 +1276,7 @@ bool LuaViewAsSkill::shouldBeVisible(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, should_be_visible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -1308,7 +1300,7 @@ bool LuaViewAsSkill::isEnabledAtPlay(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_play);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -1332,7 +1324,7 @@ bool LuaViewAsSkill::isEnabledAtResponse(const Player *player, const QString &pa
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_response);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -1358,7 +1350,7 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, enabled_at_nullification);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -1374,12 +1366,6 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
 
 // ---------------------
 
-void LuaSkillCard::pushSelf(lua_State *L) const
-{
-    LuaSkillCard *self = const_cast<LuaSkillCard *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaSkillCard, 0);
-}
-
 bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self,
     int &maxVotes) const
 {
@@ -1391,7 +1377,7 @@ bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); ++i) {
@@ -1427,7 +1413,7 @@ bool LuaSkillCard::targetsFeasible(const QList<const Player *> &targets, const P
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -1457,7 +1443,7 @@ void LuaSkillCard::onUse(Room *room, CardUseStruct &card_use) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
@@ -1480,7 +1466,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, source, SWIGTYPE_p_ServerPlayer, 0);
@@ -1509,7 +1495,7 @@ void LuaSkillCard::onEffect(CardEffectStruct &effect) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
@@ -1532,7 +1518,7 @@ const Card *LuaSkillCard::validate(CardUseStruct &cardUse) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_validate);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     SWIG_NewPointerObj(L, &cardUse, SWIGTYPE_p_CardUseStruct, 0);
 
@@ -1560,7 +1546,7 @@ const Card *LuaSkillCard::validateInResponse(ServerPlayer *user) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_validate_in_response);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 
     SWIG_NewPointerObj(L, user, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -1580,12 +1566,6 @@ const Card *LuaSkillCard::validateInResponse(ServerPlayer *user) const
 
 // ---------------------
 
-void LuaBasicCard::pushSelf(lua_State *L) const
-{
-    LuaBasicCard *self = const_cast<LuaBasicCard *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaBasicCard, 0);
-}
-
 bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -1596,7 +1576,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -1628,7 +1608,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); ++i) {
@@ -1664,7 +1644,7 @@ bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const P
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -1694,7 +1674,7 @@ void LuaBasicCard::onUse(Room *room, CardUseStruct &card_use) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
@@ -1717,7 +1697,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, source, SWIGTYPE_p_ServerPlayer, 0);
@@ -1746,7 +1726,7 @@ void LuaBasicCard::onEffect(CardEffectStruct &effect) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
@@ -1769,7 +1749,7 @@ bool LuaBasicCard::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -1785,12 +1765,6 @@ bool LuaBasicCard::isAvailable(const Player *player) const
 
 // ---------------------
 
-void LuaTrickCard::pushSelf(lua_State *L) const
-{
-    LuaTrickCard *self = const_cast<LuaTrickCard *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaTrickCard, 0);
-}
-
 bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -1801,7 +1775,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -1833,7 +1807,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); ++i) {
@@ -1869,7 +1843,7 @@ bool LuaTrickCard::targetsFeasible(const QList<const Player *> &targets, const P
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -1899,7 +1873,7 @@ void LuaTrickCard::onNullified(ServerPlayer *target) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_nullified);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -1921,7 +1895,7 @@ bool LuaTrickCard::isCancelable(const CardEffectStruct &effect) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, is_cancelable);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
@@ -1945,7 +1919,7 @@ void LuaTrickCard::onUse(Room *room, CardUseStruct &card_use) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
@@ -1968,7 +1942,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
     SWIG_NewPointerObj(L, source, SWIGTYPE_p_ServerPlayer, 0);
@@ -1997,7 +1971,7 @@ void LuaTrickCard::onEffect(CardEffectStruct &effect) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_effect);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
@@ -2020,7 +1994,7 @@ bool LuaTrickCard::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2034,12 +2008,6 @@ bool LuaTrickCard::isAvailable(const Player *player) const
 	return result;
 }
 
-void LuaWeapon::pushSelf(lua_State *L) const
-{
-    LuaWeapon *self = const_cast<LuaWeapon *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaWeapon, 0);
-}
-
 bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2050,7 +2018,7 @@ bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player 
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2081,7 +2049,7 @@ bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Play
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2111,7 +2079,7 @@ bool LuaWeapon::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2135,7 +2103,7 @@ void LuaWeapon::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2158,7 +2126,7 @@ void LuaWeapon::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2171,12 +2139,6 @@ void LuaWeapon::onUninstall(ServerPlayer *player) const
     }
 }
 
-void LuaArmor::pushSelf(lua_State *L) const
-{
-    LuaArmor *self = const_cast<LuaArmor *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaArmor, 0);
-}
-
 bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2187,7 +2149,7 @@ bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2218,7 +2180,7 @@ bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Playe
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2248,7 +2210,7 @@ bool LuaArmor::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2272,7 +2234,7 @@ void LuaArmor::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2295,7 +2257,7 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2308,12 +2270,6 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
     }
 }
 
-void LuaHorse::pushSelf(lua_State *L) const
-{
-    LuaHorse *self = const_cast<LuaHorse *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaHorse, 0);
-}
-
 bool LuaHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2324,7 +2280,7 @@ bool LuaHorse::targetFilter(const QList<const Player *> &targets, const Player *
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2355,7 +2311,7 @@ bool LuaHorse::targetsFeasible(const QList<const Player *> &targets, const Playe
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2385,7 +2341,7 @@ bool LuaHorse::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2409,7 +2365,7 @@ void LuaHorse::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2432,7 +2388,7 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2445,12 +2401,6 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
     }
 }
 
-void LuaOffensiveHorse::pushSelf(lua_State *L) const
-{
-    LuaOffensiveHorse *self = const_cast<LuaOffensiveHorse *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaOffensiveHorse, 0);
-}
-
 bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2461,7 +2411,7 @@ bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2492,7 +2442,7 @@ bool LuaOffensiveHorse::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2516,7 +2466,7 @@ bool LuaOffensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2546,7 +2496,7 @@ void LuaOffensiveHorse::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2569,7 +2519,7 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2582,12 +2532,6 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
     }
 }
 
-void LuaDefensiveHorse::pushSelf(lua_State *L) const
-{
-    LuaDefensiveHorse *self = const_cast<LuaDefensiveHorse *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaDefensiveHorse, 0);
-}
-
 bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2598,7 +2542,7 @@ bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2629,7 +2573,7 @@ bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2659,7 +2603,7 @@ bool LuaDefensiveHorse::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2683,7 +2627,7 @@ void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2706,7 +2650,7 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2719,12 +2663,6 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
     }
 }
 
-void LuaTreasure::pushSelf(lua_State *L) const
-{
-    LuaTreasure *self = const_cast<LuaTreasure *>(this);
-    SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaTreasure, 0);
-}
-
 bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
     if (filter == 0)
@@ -2735,7 +2673,7 @@ bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Playe
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, filter);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2766,7 +2704,7 @@ bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Pl
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, feasible);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 
     lua_createtable(L, targets.length(), 0);
     for (int i = 0; i < targets.length(); i++) {
@@ -2796,7 +2734,7 @@ bool LuaTreasure::isAvailable(const Player *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, available);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
@@ -2820,7 +2758,7 @@ void LuaTreasure::onInstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_install);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
@@ -2843,7 +2781,7 @@ void LuaTreasure::onUninstall(ServerPlayer *player) const
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_uninstall);
 
-    pushSelf(L);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 

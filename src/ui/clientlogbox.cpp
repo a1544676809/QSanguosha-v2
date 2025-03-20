@@ -32,8 +32,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists())
 			QDir().mkpath(path);
-		QString filename = path+"/debug.txt";
-		ClientInstance->save(filename);
+		ClientInstance->save(path+"/debug.txt");
 	}
 
     QString from;
@@ -43,8 +42,12 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     QString to;
     if (tos.length()>0) {
         QStringList to_list;
-        foreach(QString t, tos)
-            to_list << ClientInstance->getPlayerName(t);
+        foreach(QString t, tos){
+            if(t==from_general)
+				to_list << "自己";
+			else
+				to_list << ClientInstance->getPlayerName(t);
+		}
         to = bold(to_list.join(", "), Qt::red);
     }
 
@@ -107,29 +110,25 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 
         if (card->isVirtualCard()) {
 
-            skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
-            bool eff = (card->getSkillName(false) != card->getSkillName(true));
+            bool eff = (card->getSkillName(false) != skill_name);
             QString meth = eff ? tr("carry out") : tr("use skill");
             QString suffix = eff ? tr("effect") : "";
+            skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
 
             QStringList subcard_list;
-            foreach (int card_id, card->getSubcards()) {
-                const Card *subcard = Sanguosha->getEngineCard(card_id);
-                subcard_list << bold(subcard->getLogName(), Qt::yellow);
-            }
+            foreach (int id, card->getSubcards())
+                subcard_list << bold(Sanguosha->getEngineCard(id)->getLogName(), Qt::yellow);
 
-            QString subcard_str = subcard_list.join(", ");
-            if (card->getTypeId() == Card::TypeSkill && !card->isKindOf("YanxiaoCard")) {
-                const SkillCard *skill_card = qobject_cast<const SkillCard *>(card);
-                if (subcard_list.isEmpty() || !skill_card->willThrow())
+            if (card->inherits("SkillCard") && !card->isKindOf("YanxiaoCard")) {
+                if (subcard_list.isEmpty() || !card->willThrow())
                     log = tr("%from %2 [%1] %3").arg(skill_name).arg(meth).arg(suffix);
                 else
-                    log = tr("%from %3 [%1] %4, and the cost is %2").arg(skill_name).arg(subcard_str).arg(meth).arg(suffix);
+                    log = tr("%from %3 [%1] %4, and the cost is %2").arg(skill_name).arg(subcard_list.join(", ")).arg(meth).arg(suffix);
             } else {
                 if (subcard_list.isEmpty())// || card->getSkillName().contains("guhuo"))
                     log = tr("%from %4 [%1] %5, %3 [%2]").arg(skill_name).arg(card_name).arg(reason).arg(meth).arg(suffix);
                 else
-                    log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(meth).arg(suffix);
+                    log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_list.join(", ")).arg(card_name).arg(reason).arg(meth).arg(suffix);
             }
 
             //delete card;
@@ -153,7 +152,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		else{
 			QStringList log_name;
 			foreach (QString str, card_str.split("+")) {
-				const Card *card = Sanguosha->getCard(str.toInt());
+				card = Sanguosha->getCard(str.toInt());
 				if (card) log_name << card->getLogName();
 			}
 			log.replace("%card", bold(log_name.join(", "), Qt::yellow));

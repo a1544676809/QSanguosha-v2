@@ -2041,6 +2041,7 @@ NosYexinCard::NosYexinCard()
 {
     target_fixed = true;
     will_throw = false;
+    handling_method = Card::MethodNone;
 }
 
 void NosYexinCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
@@ -2115,6 +2116,7 @@ NosPaiyiCard::NosPaiyiCard()
 {
     will_throw = false;
 	mute = true;
+    handling_method = Card::MethodNone;
 }
 
 bool NosPaiyiCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const

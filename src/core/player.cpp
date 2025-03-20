@@ -760,10 +760,9 @@ bool Player::viewAsEquip(const QString &equip_name) const
 
 bool Player::isLocked(const Card *card, bool isHandcard) const
 {
-	Card::HandlingMethod method = Card::MethodUse;
 	if(Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
-		method = Card::MethodResponse;
-	return isCardLimited(card, method, isHandcard);
+		return isCardLimited(card, Card::MethodResponse, isHandcard);
+	return isCardLimited(card, Card::MethodUse, isHandcard);
 }
 
 void Player::addEquipsNullified(const QString &pattern, bool single_turn)
@@ -1260,13 +1259,13 @@ QStringList Player::getAcquiredSkills() const
 
 QString Player::getSkillDescription() const
 {
-    QString description = QString();
-    QList<const Skill *> basara_list;
+    QString description;
     QStringList waked_skillList;
 	const General *general = getGeneral();
 	if (general) waked_skillList << general->getRelatedSkillNames();
 	general = getGeneral2();
 	if (general) waked_skillList << general->getRelatedSkillNames();
+    QList<const Skill *> basara_list;
     if (getGeneralName() == "anjiang" || getGeneral2Name() == "anjiang") {
         foreach (QString basara_gen, property("basara_generals").toString().split("+")) {
 			general = Sanguosha->getGeneral(basara_gen);
@@ -1277,22 +1276,17 @@ QString Player::getSkillDescription() const
         if (skill->isAttachedLordSkill() || basara_list.contains(skill))
             continue;
         QString desc = skill->getDescription(this);
-		if (!hasSkill(skill)) desc = "<font color=\"#bab8ba\">"+desc+"</font>";
+		if (!hasSkill(skill->objectName())) desc = "<font color=\"#bab8ba\">"+desc+"</font>";
         description.append(QString("<b>%1</b>: %2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc));
 		waked_skillList << skill->getWakedSkills().split(",");
     }
 	foreach (QString sk_name, waked_skillList) {
+		if (sk_name.isEmpty()||sk_name.startsWith("#")||hasSkill(sk_name, true)) continue;
 		QString new_desc = Sanguosha->translate(":"+sk_name);
 		const Skill *sk = Sanguosha->getSkill(sk_name);
-		if (sk) {
-			if (!sk->isVisible() || hasSkill(sk, true)) continue;
-			new_desc = sk->getDescription(this);
-		}
-		if (new_desc==":"+sk_name) continue;
-		new_desc = QString("<font color=\"#01A5AF\"><b>%1</b></font>: <font color=\"#01A5AF\">%2</font><br/><br/>")
-			.arg(Sanguosha->translate(sk_name)).arg(new_desc);
-		if (description.contains(new_desc)) continue;
-		description.append(new_desc);
+		if (sk) new_desc = sk->getDescription(this);
+		if (new_desc==":"+sk_name||description.contains(new_desc)) continue;
+		description.append(QString("<font color=\"#01A5AF\"><b>%1</b>: %2</font><br/><br/>").arg(Sanguosha->translate(sk_name)).arg(new_desc));
 	}
     if (description.isEmpty()) description = tr("No skills");
 	else description.replace("\n", "<br/>");
@@ -1327,25 +1321,19 @@ bool Player::canSlashWithoutCrossbow(const Card *slash) const
 void Player::setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn)
 {
     QString _pattern = pattern;
-    if (!pattern.endsWith("$1") && !pattern.endsWith("$0")) {
-        QString symb = single_turn ? "$1" : "$0";
-        _pattern = _pattern + symb;
-    }
-    foreach (QString limit, limit_list.split(",")) {
-        Card::HandlingMethod method = Sanguosha->getCardHandlingMethod(limit);
-        card_limitation[method] << _pattern;
-    }
+    if (!pattern.contains("$"))
+        _pattern.append(single_turn ? "$1" : "$0");
+    foreach (QString limit, limit_list.split(","))
+        card_limitation[Sanguosha->getCardHandlingMethod(limit)] << _pattern;
 }
 
 void Player::removeCardLimitation(const QString &limit_list, const QString &pattern)
 {
     QString _pattern = pattern;
-    if (!_pattern.endsWith("$1") && !_pattern.endsWith("$0"))
-        _pattern = _pattern + "$0";
-    foreach (QString limit, limit_list.split(",")) {
-        Card::HandlingMethod method = Sanguosha->getCardHandlingMethod(limit);
-        card_limitation[method].removeOne(_pattern);
-    }
+    if (!pattern.contains("$"))
+        _pattern.append("$0");
+    foreach (QString limit, limit_list.split(","))
+        card_limitation[Sanguosha->getCardHandlingMethod(limit)].removeOne(_pattern);
 }
 
 void Player::clearCardLimitation(bool single_turn)
@@ -1354,8 +1342,7 @@ void Player::clearCardLimitation(bool single_turn)
     limit_type << Card::MethodUse << Card::MethodResponse << Card::MethodDiscard
         << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;
     foreach(Card::HandlingMethod method, limit_type){
-        QStringList limit_patterns = card_limitation[method];
-        foreach (QString pattern, limit_patterns) {
+        foreach (QString pattern, card_limitation[method]) {
             if (!single_turn || pattern.endsWith("$1"))
                 card_limitation[method].removeAll(pattern);
         }
@@ -1369,16 +1356,16 @@ bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool i
         foreach (int card_id, card->getSubcards()) {
             const Card *c = Sanguosha->getCard(card_id);
             foreach (QString pattern, card_limitation[method]) {
-                QString _pattern = pattern.split("$").first();
-                if (isHandcard) _pattern.replace("hand", ".");
-                if (Sanguosha->matchExpPattern(_pattern,this, c)) return true;
+				pattern.chop(2);
+                if (isHandcard) pattern.replace("hand", ".");
+                if (Sanguosha->matchExpPattern(pattern,this, c)) return true;
             }
         }
     } else {
         foreach (QString pattern, card_limitation[method]) {
-            QString _pattern = pattern.split("$").first();
-            if (isHandcard) _pattern.replace("hand", ".");
-            if (Sanguosha->matchExpPattern(_pattern,this, card)) return true;
+			pattern.chop(2);
+            if (isHandcard) pattern.replace("hand", ".");
+            if (Sanguosha->matchExpPattern(pattern,this, card)) return true;
         }
     }
     return Sanguosha->isCardLimited(this, card, method, isHandcard)!=NULL;

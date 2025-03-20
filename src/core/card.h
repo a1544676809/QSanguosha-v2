@@ -260,8 +260,7 @@ class DummyCard : public SkillCard
     Q_OBJECT
 
 public:
-    DummyCard();
-    DummyCard(const QList<int> &subcards);
+    DummyCard(const QList<int> &subcards = QList<int>());
 
     QString getSubtype() const;
     QString getType() const;

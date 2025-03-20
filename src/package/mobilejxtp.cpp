@@ -2729,7 +2729,6 @@ public:
             if (gaoshun->getPhase() != Player::Play) return false;
             if (gaoshun->getMark("mobilexianzhen_lose-PlayClear") > 0)
                 room->removePlayerCardLimitation(gaoshun, "use", "Slash$1");
-
             if (gaoshun->getMark("mobilexianzhen_from-PlayClear") > 0) {
                 foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                     if (p->getMark("mobilexianzhen_to-PlayClear") <= 0) continue;
@@ -2740,10 +2739,7 @@ public:
             DeathStruct death = data.value<DeathStruct>();
             if (death.who->getMark("mobilexianzhen_lose-PlayClear") > 0)
                 room->removePlayerCardLimitation(death.who, "use", "Slash$1");
-            if (death.who->getMark("mobilexianzhen_to-PlayClear") > 0)
-                room->removePlayerMark(death.who, "Armor_Nullified");
             if (death.who->getMark("mobilexianzhen_from-PlayClear") > 0) {
-                death.who->gainMark("@sw");
                 foreach (ServerPlayer *p, room->getAllPlayers(true)) {
                     if (p->getMark("mobilexianzhen_to-PlayClear") <= 0) continue;
                     room->removePlayerMark(p, "Armor_Nullified");
@@ -4400,7 +4396,8 @@ public:
 				player->peiyin(this);
 				player->addMark("mobileqingxiUse-Clear");
 				int n = qMax(1,4-player->distanceTo(damage.to));
-				if(room->askForDiscard(damage.to,objectName(),n,n,true,false,"mobileqingxi0:"+QString::number(n))) return false;
+				if(damage.to->canDiscard(damage.to,"h")&&room->askForDiscard(damage.to,objectName(),n,n,true,false,"mobileqingxi0:"+QString::number(n)))
+					return false;
 				player->damageRevises(data,1);
 			}
 		}
@@ -4497,6 +4494,7 @@ public:
 						if(player->distanceTo(t)!=1)
 							tps.removeOne(t);
 					}
+					player->tag["mobilebenxiUse"] = data;
 					tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"mobilebenxi1:"+use.card->objectName(),false,false);
 					if(tps.length()>0){
 						use.to << tps;
@@ -4512,7 +4510,7 @@ public:
 				player->drawCards(5,objectName());
 			}
 		}else if(triggerEvent==EventPhaseStart){
-			if(player->getPhase()==Player::Play&&player->hasSkill(this)){
+			if(player->getPhase()==Player::Play&&player->hasSkill(this)&&player->canDiscard(player,"he")){
 				const Card*dc = room->askForDiscard(player,objectName(),999,1,true,true,"mobilebenxi0",".",objectName());
 				if(dc){
 					player->peiyin(this);
@@ -4649,6 +4647,122 @@ public:
     }
 };
 
+MobileShensuCard::MobileShensuCard()
+{
+}
+
+bool MobileShensuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if(targets.length()>Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)) return false;
+	return to_select->getMark("mobileshensuBan-Clear")<1&&Self->canSlash(to_select,false,0,targets);
+}
+
+const Card *MobileShensuCard::validate(CardUseStruct &use) const
+{
+    Room *room = use.from->getRoom();
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
+		room->setPlayerMark(p,"mobileshensuBan-Clear",use.to.contains(p)?1:0);
+	}
+	if(use.from->tag["mobileshensu_choice"].toString()!="mobileshensu1")
+		use.no_respond_list << "_ALL_TARGETS";
+	Card *card = Sanguosha->cloneCard("slash");
+	card->setSkillName("mobileshensu");
+	card->deleteLater();
+	return card;
+}
+
+class MobileShensuVs : public ZeroCardViewAsSkill
+{
+public:
+    MobileShensuVs() : ZeroCardViewAsSkill("mobileshensu")
+    {
+		response_pattern = "@@mobileshensu";
+    }
+
+    bool isEnabledAtPlay(const Player *) const
+    {
+        return false;
+    }
+
+    const Card *viewAs() const
+    {
+        return new MobileShensuCard;
+    }
+};
+
+class MobileShensu : public TriggerSkill
+{
+public:
+    MobileShensu() : TriggerSkill("mobileshensu")
+    {
+        events << EventPhaseStart;
+        view_as_skill = new MobileShensuVs;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (player->getPhase()==Player::RoundStart&&player->askForSkillInvoke(this)) {
+			player->peiyin(this);
+			QStringList choices;
+			choices << "mobileshensu1" << "mobileshensu2" << "mobileshensu3";
+			while(choices.length()>0){
+				QString choice = room->askForChoice(player,objectName(),choices.join("+"));
+				if(choice=="cancel") break;
+				choices.removeOne(choice);
+				if(choice=="mobileshensu1"){
+					player->skip(Player::Judge);
+					player->skip(Player::Draw);
+				}else if(choice=="mobileshensu2"){
+					player->skip(Player::Draw);
+					player->skip(Player::Play);
+				}else{
+					player->skip(Player::Play);
+					player->skip(Player::Discard);
+				}
+				player->tag["mobileshensu_choice"] = choice;
+				room->askForUseCard(player,"@@mobileshensu","mobileshensu0");
+				if(!choices.contains("cancel"))
+					choices << "cancel";
+			}
+			if(!choices.contains("mobileshensu2")&&choices.length()<4)
+				player->turnOver();
+        }
+        return false;
+    }
+};
+
+class MobileZhengzi : public TriggerSkill
+{
+public:
+    MobileZhengzi() : TriggerSkill("mobilezhengzi")
+    {
+        events << DamageDone << EventPhaseChanging;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == DamageDone) {
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.from){
+				damage.from->addMark("mobilezhengziDamage-Clear",damage.damage);
+			}
+        }else{
+			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if(change.to!=Player::NotActive||player->getMark("mobilezhengziDamage-Clear")<player->getHp()||!player->hasSkill(this)) return false;
+			if(player->askForSkillInvoke(this,data)){
+				player->peiyin(this);
+				player->drawCards(2,objectName());
+				if(!player->faceUp()) player->turnOver();
+				if(player->isChained()) room->setPlayerChained(player);
+			}
+		}
+        return false;
+    }
+};
 
 
 
@@ -4928,6 +5042,21 @@ MobileJXTPPackage::MobileJXTPPackage()
     mobile_zhangyi->addSkill(new MobileFurong);
     mobile_zhangyi->addSkill("shizhi");
     addMetaObject<MobileFurongCard>();
+
+    General *mobile_xiahouyuan = new General(this, "mobile_xiahouyuan", "wei", 4);
+    mobile_xiahouyuan->addSkill(new MobileShensu);
+    mobile_xiahouyuan->addSkill(new MobileZhengzi);
+    addMetaObject<MobileShensuCard>();
+
+
+
+
+
+
+
+
+
+
 
     addMetaObject<MobileQingjianCard>();
     addMetaObject<MobileQiangxiCard>();

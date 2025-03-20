@@ -1849,14 +1849,13 @@ void Client::askForPlayerChosen(const QVariant &players)
 
 void Client::onPlayerReplyYiji(const Card *card, const Player *to)
 {
-    if (!card)
-        replyToServer(S_COMMAND_SKILL_YIJI);
-    else {
+    if (card){
         JsonArray req;
         req << JsonUtils::toJsonArray(card->getSubcards());
         req << to->objectName();
         replyToServer(S_COMMAND_SKILL_YIJI, req);
-    }
+	}else
+        replyToServer(S_COMMAND_SKILL_YIJI);
 
     setStatus(NotActive);
 }
@@ -1901,35 +1900,22 @@ void Client::speak(const QVariant &speak)
     }
 
     JsonArray args = speak.value<JsonArray>();
-    QString who = args[0].toString();
     QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toLatin1()));
 
     static const QString prefix("<img width=14  height=14 src='image/system/chatface/");
     static const QString suffix(".png'></img>");
     text = text.replace("<#", prefix).replace("#>", suffix);
 
-    if (who == ".") {
-        QString line = tr("<font color='red'>System: %1</font>").arg(text);
-        emit line_spoken(QString("<p style=\"margin:3px 2px;\">%1</p>").arg(line));
-        return;
-    }
+    const ClientPlayer *from = getPlayer(args[0].toString());
 
-    emit player_speak(who, QString("<p style=\"margin:3px 2px;\">%1</p>").arg(text));
-    const ClientPlayer *from = getPlayer(who);
-
-    QString title;
     if (from) {
-        title = from->getGeneralName();
-        title = Sanguosha->translate(title);
-        title.append(QString("(%1)").arg(from->screenName()));
-    }
+		emit player_speak(args[0].toString(), QString("<p style=\"margin:3px 2px;\">%1</p>").arg(text));
+        QString title = QString("<b>(%1)%2</b>").arg(from->screenName()).arg(Sanguosha->translate(from->getGeneralName()));
+		text = tr("<font color='%1'>[%2] said: %3 </font>").arg(Config.TextEditColor.name()).arg(title).arg(text);
+    }else
+        text = tr("<font color='red'>System: %1</font>").arg(text);
 
-    title = QString("<b>%1</b>").arg(title);
-
-    QString line = tr("<font color='%1'>[%2] said: %3 </font>")
-        .arg(Config.TextEditColor.name()).arg(title).arg(text);
-
-    emit line_spoken(QString("<p style=\"margin:3px 2px;\">%1</p>").arg(line));
+	emit line_spoken(QString("<p style=\"margin:3px 2px;\">%1</p>").arg(text));
 }
 
 void Client::moveFocus(const QVariant &focus)

@@ -144,6 +144,17 @@ private:
     qreal speed;
 };
 
+class PromptInfoItem : public QGraphicsTextItem
+{
+public:
+    explicit PromptInfoItem(QGraphicsItem *parent = 0);
+
+    //virtual QRectF boundingRect() const;
+    //virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *);
+    virtual void setHtml(const QString &painter);
+
+};
+
 class RoomScene : public QGraphicsScene
 {
     Q_OBJECT
@@ -488,17 +499,6 @@ signals:
     void game_over_dialog_rejected();
 };
 
-/*class PromptInfoItem : public QGraphicsTextItem
-{
-public:
-    explicit PromptInfoItem(QGraphicsItem *parent = 0);
-
-    virtual QRectF boundingRect() const;
-    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *);
-
-};*/
-
 extern RoomScene *RoomSceneInstance;
 
 #endif
-

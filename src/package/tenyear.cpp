@@ -1797,8 +1797,7 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Player::Place place = Sanguosha->currentRoom()->getCardPlace(to_select->getId());
-        return place == Player::PlaceHand && to_select->isKindOf("TrickCard")
+        return to_select->isKindOf("TrickCard")
 		&& !to_select->isKindOf("SingleTargetTrick") && !to_select->isKindOf("DelayedTrick");
     }
 
@@ -1865,24 +1864,22 @@ public:
             room->changeTranslation(player, "shencai");
         } else {
 			if (use.card->getSuit()<6) return false;
-			use.m_addHistory = false;
-			data = QVariant::fromValue(use);
 			player->setFlags("xunshi"+use.card->toString());
             LogMessage log;
-            QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
-            log.to = room->askForPlayersChosen(player, targets, objectName(), 0, 999, "@xunshi-add:" + use.card->objectName());
+            log.to = room->getCardTargets(player, use.card, use.to);
+            log.to = room->askForPlayersChosen(player, log.to, objectName(), 0, 9, "@xunshi-add:" + use.card->objectName());
             if (log.to.isEmpty()) return false;
             foreach(ServerPlayer *p, log.to)
                 room->doAnimate(1, player->objectName(), p->objectName());
-            use.to << log.to;
-            room->sortByActionOrder(use.to);
-            data = QVariant::fromValue(use);
 
             log.type = "#QiaoshuiAdd";
             log.from = player;
             log.card_str = use.card->toString();
             log.arg = "xunshi";
             room->sendLog(log);
+            use.to << log.to;
+            room->sortByActionOrder(use.to);
+            data = QVariant::fromValue(use);
         }
         return false;
     }
@@ -9159,9 +9156,9 @@ public:
 
 YuqiCard::YuqiCard()
 {
-    mute = true;
     target_fixed = true;
     will_throw = false;
+    handling_method = Card::MethodNone;
 }
 
 void YuqiCard::onUse(Room *, CardUseStruct &) const

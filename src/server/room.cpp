@@ -30,7 +30,7 @@ using namespace QSanProtocol;
 Room::Room(QObject *parent, const QString &mode)
     : QThread(parent), mode(mode), current(NULL), pile1(Sanguosha->getRandomCards(true)),
     m_drawPile(&pile1), m_discardPile(&pile2),
-	game_state(0), game_paused(false), lua(Sanguosha->getLuaState()),//CreateLuaState();
+	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),//CreateLuaState();
 	thread(NULL),//game_started(false), game_finished(false),
     thread_3v3(NULL), thread_xmode(NULL), thread_1v1(NULL), _m_semRaceRequest(0), _m_semRoomMutex(1),
     _m_raceStarted(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
@@ -43,15 +43,15 @@ Room::Room(QObject *parent, const QString &mode)
 
     initCallbacks();
 
-    if (_m_Id<1&&!DoLuaScript(lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(lua, "lua/sanguosha.lua") || !DoLuaScript(lua, "lua/ai/smart-ai.lua"))
-        lua = NULL;
+    if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(m_lua, "lua/sanguosha.lua") || !DoLuaScript(m_lua, "lua/ai/smart-ai.lua"))
+        m_lua = NULL;
 
     connect(this,SIGNAL(signalSetProperty(ServerPlayer*,const char*,QVariant)),this, SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
 }
 
 Room::~Room()
 {
-    //lua_close(lua);
+    //lua_close(m_lua);
 	if (thread != NULL)
 		delete thread;
 }
@@ -2365,7 +2365,7 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 
 lua_State *Room::getLuaState() const
 {
-    return lua;
+    return m_lua;
 }
 
 void Room::setFixedDistance(Player *from, const Player *to, int distance)
@@ -2598,7 +2598,7 @@ void Room::reportDisconnection()
             m_players.removeOne(player);
 
             if (player->getState() != "robot") {
-                QString leaveStr = tr("<font color=#000000>Player <b>%1</b> left the game</font>").arg(player->screenName());
+                QString leaveStr = "<font color=#000000>已离开游戏</font>";//tr("<font color=#000000>Player <b>%1</b> left the game</font>").arg(player->screenName());
                 speakCommand(player, leaveStr.toUtf8().toBase64());
             }
 
@@ -2863,7 +2863,7 @@ void Room::signup(ServerPlayer *player, const QString &screen_name, const QStrin
     if (is_robot)
         toggleReadyCommand(player, QVariant());
     else{
-        QString greetingStr = tr("<font color=#EEB422>Player <b>%1</b> joined the game</font>").arg(screen_name);
+        QString greetingStr = "<font color=#EEB422>成功加入游戏</font>";//tr("<font color=#EEB422>Player <b>%1</b> joined the game</font>").arg(screen_name);
         speakCommand(player, greetingStr.toUtf8().toBase64());
         player->startNetworkDelayTest();
 
@@ -3280,7 +3280,7 @@ void Room::run()
         setPlayerProperty(lord, "general", "shenlvbu1");
 
         QStringList names;
-        foreach (QString gen_name, GetConfigFromLuaState(lua, "hulao_generals").toStringList()) {
+        foreach (QString gen_name, GetConfigFromLuaState(m_lua, "hulao_generals").toStringList()) {
             if (gen_name.startsWith("-")) { // means banned generals
                 names.removeOne(gen_name.mid(1));
             } else if (gen_name.startsWith("package:")) {
@@ -4063,7 +4063,7 @@ void Room::changeKingdom(ServerPlayer *player, const QString &kingdom)
 	log.arg2 = data.toString();
     static QMap<QString, QString> colorQString;
     if (colorQString.isEmpty()) {
-        QVariantMap map = GetValueFromLuaState(lua, "config", "kingdom_colors").toMap();
+        QVariantMap map = GetValueFromLuaState(m_lua, "config", "kingdom_colors").toMap();
         QMapIterator<QString, QVariant> itor(map);
         while (itor.hasNext()) {
             itor.next();
@@ -6981,17 +6981,15 @@ QList<int> Room::getAvailableCardList(ServerPlayer *player, const QString &flags
         const Card *c = Sanguosha->getEngineCard(id);
 		if (names.contains(c->objectName())||(except_delayedtrick&&c->isKindOf("DelayedTrick"))
 			||c->objectName().startsWith("_")||ban.contains(c->getPackage())) continue;
-        if ((flags.contains("basic")&&c->isKindOf("BasicCard"))
-			||(flags.contains("trick")&&c->isKindOf("TrickCard"))
-			||(flags.contains("equip")&&c->isKindOf("EquipCard"))){
+        if (flags.contains(c->getType())){
 			Card *cc = Sanguosha->cloneCard(c->objectName());
-			if (card != NULL) cc->addSubcard(card);
+			if (card) cc->addSubcard(card);
 			cc->setSkillName(skill_name);
-			cc->deleteLater();
 			if (cc->isAvailable(player)){
 				names << c->objectName();
 				list << id;
 			}
+			delete cc;
 		}
     }
     return list;
@@ -7388,7 +7386,7 @@ QString Room::askForRole(ServerPlayer *player, const QStringList &roles, const Q
 void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 {
     qint64 delay = player->endNetworkDelayTest();
-    QString reportStr = tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
+    QString reportStr = QString("<font color=#EEB422>我网络延迟为%1毫秒</font>").arg(delay);//tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
     speakCommand(player, reportStr.toUtf8().toBase64());
 }
 
@@ -7409,12 +7407,12 @@ void Room::sortByActionOrder(QList<ServerPlayer *> &players)
 
 int Room::getBossModeExpMult(int level) const
 {
-    lua_getglobal(lua, "bossModeExpMult");
-    lua_pushinteger(lua, level);
-    int res = 0, ret = lua_pcall(lua, 1, 1, 0);
+    lua_getglobal(m_lua, "bossModeExpMult");
+    lua_pushinteger(m_lua, level);
+    int res = 0, ret = lua_pcall(m_lua, 1, 1, 0);
     if (ret == 0) {
-        res = lua_tointeger(lua, -1);
-        lua_pop(lua, 1);
+        res = lua_tointeger(m_lua, -1);
+        lua_pop(m_lua, 1);
     }
     return res;
 }

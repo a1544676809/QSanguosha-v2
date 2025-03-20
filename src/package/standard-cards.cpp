@@ -29,31 +29,16 @@ bool Slash::IsAvailable(const Player *player, const Card *slash, bool)
 		c->deleteLater();
 		slash = c;
 	}
-    if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
-        int used = player->getSlashCount();
-        foreach (const Player *p, player->getAliveSiblings()) {
-            if (used <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, slash, p)&&player->canSlash(p,slash))
-                return true;
-        }
-    }else{
-		foreach (const Player *p, player->getAliveSiblings()) {
-			if (player->canSlash(p,slash))
-				return true;
-		}
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(slash->targetFilter(QList<const Player *>(),p,player))
+			return true;
 	}
 	return false;
 }
 
 bool Slash::isAvailable(const Player *player) const
 {
-	int used = player->getSlashCount();
-    foreach (const Player *p, player->getAliveSiblings()) {
-		if(used>Sanguosha->correctCardTarget(TargetModSkill::Residue, player, this, p)) continue;
-		if(targetFilter(QList<const Player *>(), p, player))
-			return BasicCard::isAvailable(player);
-	}
-	return false;
-	//return BasicCard::isAvailable(player)&&Slash::IsAvailable(player,this);
+	return Slash::IsAvailable(player,this);
 }
 
 QString Slash::getSubtype() const
@@ -253,11 +238,6 @@ bool Slash::IsSpecificAssignee(const Player *player, const Player *from, const C
             return true;
     }
     return false;
-}
-
-bool Slash::targetsFeasible(const QList<const Player *> &targets, const Player *) const
-{
-    return targets.length()>0;
 }
 
 bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const

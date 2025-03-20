@@ -136,7 +136,6 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const;
 
     bool shouldBeVisible(const Player *player) const;
-    void pushSelf(lua_State *L) const;
 
     inline void setGuhuoDialog(const char *type)
     {
@@ -312,7 +311,6 @@ public:
 
     // member functions that do not expose to Lua interpreter
     static LuaSkillCard *Parse(const QString &str);
-    void pushSelf(lua_State *L) const;
 
     QString toString(bool hidden = false) const;
 
@@ -352,7 +350,6 @@ public:
     }
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
@@ -412,7 +409,6 @@ public:
     }
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     void onUse(Room *room, CardUseStruct &card_use) const;
     void onEffect(CardEffectStruct &effect) const;
@@ -485,7 +481,6 @@ public:
     LuaWeapon *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
@@ -533,7 +528,6 @@ public:
     LuaArmor *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
@@ -577,7 +571,6 @@ public:
     LuaHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
@@ -625,7 +618,6 @@ public:
     LuaOffensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
@@ -673,7 +665,6 @@ public:
     LuaDefensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
@@ -721,7 +712,6 @@ public:
     LuaTreasure *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
-    void pushSelf(lua_State *L) const;
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;

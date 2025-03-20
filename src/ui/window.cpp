@@ -160,5 +160,5 @@ void Window::setTitle(const QString &title)
     style.append(QString("font-family: %1").arg(Config.SmallFont.family()));
 
     titleItem->setHtml(QString("<h style=\"%1\">%2</h>").arg(style).arg(title));
-    titleItem->setPos(size.width() / 2 - titleItem->boundingRect().width() / 2, 10);
+    titleItem->setPos(size.width() / 2 - titleItem->boundingRect().width() / 2, 0);
 }

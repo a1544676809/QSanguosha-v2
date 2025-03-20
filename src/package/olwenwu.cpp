@@ -312,6 +312,7 @@ JinQinglengCard::JinQinglengCard()
 {
     will_throw = false;
     target_fixed = true;
+    handling_method = Card::MethodUse;
 }
 
 void JinQinglengCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -344,7 +345,6 @@ public:
     {
         QString name = Self->property("jinqingleng_now_target").toString();
         if (name.isEmpty()) return false;
-        //Player *player = Self->findChild<Player *>(name);
         const Player *player = NULL;
         foreach (const Player *p, Self->getAliveSiblings()) {
             if (p->objectName() == name) {
@@ -392,10 +392,10 @@ public:
             int num = 0;
             foreach (ServerPlayer *p, use.to) {
                 if (target_names.contains(p->objectName())) continue;
-                num++;
                 target_names << p->objectName();
+                num++;
             }
-            room->setPlayerProperty(player, "jinqingleng_targets", target_names);
+            player->setProperty("jinqingleng_targets", target_names);
             if (num > 0) {
                 room->sendCompulsoryTriggerLog(player, objectName(), true, true);
                 player->drawCards(num, objectName());
@@ -412,7 +412,6 @@ public:
                 if (num < draw_num) return false;
                 room->setPlayerProperty(p, "jinqingleng_now_target", player->objectName());
                 room->askForUseCard(p, "@@jinqingleng", "@jinqingleng:" + player->objectName());
-                room->setPlayerProperty(p, "jinqingleng_now_target", QString());
             }
         }
         return false;
@@ -869,7 +868,7 @@ CaozhaoDialog::CaozhaoDialog(const QString &object)
 
 bool CaozhaoDialog::isButtonEnabled(const QString &button_name) const
 {
-    QStringList names = Self->property("CaozhaoNames").toStringList();
+    QStringList names = Self->property("CaozhaoNames").toString().split("+");
     return !names.contains(button_name) && button_name != "normal_slash";
 }
 
@@ -891,39 +890,39 @@ void CaozhaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     log.arg = name;
     room->sendLog(log);
 
-    QStringList names = source->property("CaozhaoNames").toStringList();
+    QStringList names = source->property("CaozhaoNames").toString().split("+");
     names << name;
-    room->setPlayerProperty(source, "CaozhaoNames", names);
+    room->setPlayerProperty(source, "CaozhaoNames", names.join("+"));
 
     QList<ServerPlayer *> targets;
-    int hp = source->getHp();
-    foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
-        if (p->getHp() <= hp)
+    foreach (ServerPlayer *p, room->getAlivePlayers()) {
+        if (p->getHp() <= source->getHp())
             targets << p;
     }
     if (targets.isEmpty()) return;
     ServerPlayer *target = room->askForPlayerChosen(source, targets, "caozhao", "@caozhao-target");
     room->doAnimate(1, source->objectName(), target->objectName());
 
-    const Card *e_card = Sanguosha->getEngineCard(first), *card = Sanguosha->getCard(first);
+    const Card *card = Sanguosha->getEngineCard(first);
     QStringList choices;
-    choices << "view=" + e_card->objectName() + "=" + user_string << "losehp";
+    choices << "view=" + card->objectName() + "=" + user_string << "losehp";
     QString choice = room->askForChoice(target, "caozhao", choices.join("+"), QVariant::fromValue(source));
 
     if (choice == "losehp")
         room->loseHp(HpLostStruct(target, 1, "caozhao", source));
     else {
         if (source->isDead()) return;
-        ServerPlayer *geter = room->askForPlayerChosen(source, room->getOtherPlayers(source), "caozhao_give", "@caozhao-give", true);
-        if (!geter)
-            geter = source;
-        else
-            room->giveCard(source, geter, subcards, "caozhao", true);
+        target = room->askForPlayerChosen(source, room->getOtherPlayers(source), "caozhao_give", "@caozhao-give", true);
+        if(target)
+			room->giveCard(source, target, subcards, "caozhao", true);
+		else
+			target = source;
+		card = Sanguosha->getCard(first);
         Card *view = Sanguosha->cloneCard(name, card->getSuit(), card->getNumber());
         view->setSkillName("caozhao");
         WrappedCard *wr = Sanguosha->getWrappedCard(first);
         wr->takeOver(view);
-        room->notifyUpdateCard(geter, first, wr);
+        room->notifyUpdateCard(target, first, wr);
     }
 }
 
@@ -1530,6 +1529,7 @@ JinRuilveGiveCard::JinRuilveGiveCard()
     m_skillName = "jinruilve_give";
     will_throw = false;
     mute = true;
+    handling_method = Card::MethodNone;
 }
 
 bool JinRuilveGiveCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1921,6 +1921,7 @@ public:
 TousuiCard::TousuiCard()
 {
     will_throw = false;
+    handling_method = Card::MethodUse;
 }
 
 bool TousuiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const

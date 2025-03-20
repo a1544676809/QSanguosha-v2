@@ -42,8 +42,8 @@ static int Print(lua_State *lua)
 
 static int AddTranslationEntry(lua_State *lua)
 {
-    const QString &key = luaL_checkstring(lua, 1);
-    const QString &value = luaL_checkstring(lua, 2);
+    const char *key = luaL_checkstring(lua, 1);
+    const char *value = luaL_checkstring(lua, 2);
 
     Sanguosha->addTranslationEntry(key, value);
 

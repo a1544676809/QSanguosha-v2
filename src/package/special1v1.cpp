@@ -225,6 +225,7 @@ public:
 CangjiCard::CangjiCard()
 {
     will_throw = false;
+    handling_method = Card::MethodNone;
 }
 
 bool CangjiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const

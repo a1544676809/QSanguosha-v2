@@ -2257,6 +2257,7 @@ public:
     MobileJilve() : TriggerSkill("mobilejilve")
     {
         events << EventAcquireSkill << EventPhaseStart;
+		waked_skills = "guicai,fangzhu,jizhi,zhiheng,wansha";
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

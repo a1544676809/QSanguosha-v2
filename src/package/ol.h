@@ -1174,5 +1174,15 @@ public:
     const Card *validate(CardUseStruct &cardUse) const;
 };
 
+class LunzhanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LunzhanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
 
 #endif

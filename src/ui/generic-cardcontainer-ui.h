@@ -111,7 +111,7 @@ public:
 
     inline void hookMouseEvents();
 
-    QPixmap paintByMask(QPixmap& source);
+    QPixmap paintByMask(QPixmap source);
 
     bool canBeSelected();
     GraphicsPixmapHoverItem *getAvartarItem() const { return _m_avatarIcon; }

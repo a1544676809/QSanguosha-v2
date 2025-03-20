@@ -1428,8 +1428,6 @@ public:
 
 JijingCard::JijingCard()
 {
-    mute = true;
-    will_throw = false;
     target_fixed = true;
 }
 
@@ -10148,8 +10146,7 @@ JinhuiUseCard::JinhuiUseCard()
 {
     will_throw = false;
     target_fixed = true;
-    m_skillName = "jinhui";
-    mute = true;
+    handling_method = Card::MethodUse;
 }
 
 void JinhuiUseCard::onUse(Room *, CardUseStruct &) const
@@ -11637,8 +11634,8 @@ QianzhengCard::QianzhengCard()
 {
     will_throw = false;
     target_fixed = true;
-    m_skillName = "jinhui";
     mute = true;
+    handling_method = Card::MethodNone;
 }
 
 void QianzhengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const

@@ -8,10 +8,12 @@ ExpPattern::ExpPattern(const QString &exp)
 
 bool ExpPattern::match(const Player *player, const Card *card) const
 {
-	foreach(QString one_exp, exp.split('#'))
-        if (matchOne(player, card, one_exp)) return true;
-
-    return false;
+	if(exp.contains('#')){
+		foreach(QString one_exp, exp.split('#'))
+			if (matchOne(player, card, one_exp)) return true;
+		return false;
+	}
+	return matchOne(player, card, exp);
 }
 
 // '|' means 'and', '#' means 'or'.
@@ -27,7 +29,7 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 {
     bool checkpoint = false;
     QStringList factors = one_exp.split('|');
-    foreach (QString or_name, factors.at(0).split(',')) {
+    foreach (QString or_name, factors[0].split(',')) {
         checkpoint = false;
         foreach (QString name, or_name.split('+')) {
             if (name == ".")
@@ -49,7 +51,7 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 	}else return false;
 
     checkpoint = false;
-    foreach (QString suit, factors.at(1).split(',')) {
+    foreach (QString suit, factors[1].split(',')) {
         if (suit == ".")
             checkpoint = true;
         else{
@@ -66,7 +68,7 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 	}else return false;
 
     checkpoint = false;
-    foreach (QString number, factors.at(2).split(',')) {
+    foreach (QString number, factors[2].split(',')) {
         if (number == ".")
             checkpoint = true;
         else{
@@ -76,10 +78,9 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 			if(number.contains('~')){
 				int from = 1, to = 13;
 				QStringList params = number.split('~');
-				if (params.at(0).size()) from = params.at(0).toInt();
-				if (params.at(1).size()) to = params.at(1).toInt();
-				int cdn = card->getNumber();
-				if(cdn >= from && cdn <= to)
+				if (params[0].size()>0) from = params[0].toInt();
+				if (params[1].size()>0) to = params[1].toInt();
+				if(card->getNumber() >= from && card->getNumber() <= to)
 					checkpoint = !positive;
 			}else{
 				bool can;
@@ -97,12 +98,12 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 		if (factors.length() < 4) return true;
 	}else return false;
 
-	checkpoint = factors.at(3) == "." || !player;
+	checkpoint = factors[3] == "." || !player;
     if (!checkpoint){
         QList<int> ids;
         if (card->isVirtualCard()) ids = card->getSubcards();
         else ids << card->getEffectiveId();
-		QStringList places = factors.at(3).split(',');
+		QStringList places = factors[3].split(',');
 		foreach (int id, ids) {
 			checkpoint = false;
 			foreach (QString place, places) {

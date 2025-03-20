@@ -9,8 +9,6 @@
 #include "clientstruct.h"
 #include "timed-progressbar.h"
 
-
-
 using namespace QSanProtocol;
 
 OptionButton::OptionButton(QString icon_path, const QString &caption, QWidget *parent)

@@ -454,7 +454,6 @@ void JGYingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	dc->setSkillName("_jgyingji");
 	dc->setMark("jgyingjiDamage",ts.length());
 	room->useCard(CardUseStruct(dc,source,targets));
-	dc->setMark("jgyingjiDamage",0);
 	dc->deleteLater();
 }
 

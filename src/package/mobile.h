@@ -2,7 +2,7 @@
 #define mobile_PACKAGE_H
 
 #include "package.h"
-#include "card.h"
+#include "standard-cards.h"
 
 class mobilePackage : public Package
 {
@@ -736,10 +736,53 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class QinyingCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE QinyingCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
+class BiweiCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE BiweiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
+class Xuanjian : public Weapon
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE Xuanjian(Card::Suit suit, int number);
+};
+
+class MobileJiyuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileJiyuCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MZengouCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MZengouCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

@@ -1273,6 +1273,7 @@ public:
     QString getRandomGeneralName() const;
     QStringList getLimitedGeneralNames(const char *kingdom = "") const;
 	QStringList getSlashNames() const;
+    QStringList getCardNames(const char *pattern = ".") const;
 	bool hasCard(const char *name) const;
     QList<const General *> getAllGenerals() const;
 
@@ -1709,16 +1710,16 @@ public:
 
 void Room::doScript(const QString &script)
 {
-    SWIG_NewPointerObj(lua, this, SWIGTYPE_p_Room, 0);
-    lua_setglobal(lua, "R");
+    SWIG_NewPointerObj(m_lua, this, SWIGTYPE_p_Room, 0);
+    lua_setglobal(m_lua, "R");
 
-    SWIG_NewPointerObj(lua, current, SWIGTYPE_p_ServerPlayer, 0);
-    lua_setglobal(lua, "P");
+    SWIG_NewPointerObj(m_lua, current, SWIGTYPE_p_ServerPlayer, 0);
+    lua_setglobal(m_lua, "P");
 
-    int err = luaL_dostring(lua, script.toLatin1());
+    int err = luaL_dostring(m_lua, script.toLatin1());
     if (err) {
-        QString err_str = lua_tostring(lua, -1);
-        lua_pop(lua, 1);
+        QString err_str = lua_tostring(m_lua, -1);
+        lua_pop(m_lua, 1);
         output(err_str);
     }
 }

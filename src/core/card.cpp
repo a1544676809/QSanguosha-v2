@@ -23,7 +23,7 @@ Card::Card(Suit suit, int number, bool target_fixed, bool damage_card, bool is_g
     :target_fixed(target_fixed), mute(false), will_throw(true), has_preact(false), can_recast(false),
     m_suit(suit), m_number(number), m_id(-1), is_gift(is_gift), damage_card(damage_card), single_target(single_target)
 {
-    handling_method = will_throw ? MethodDiscard : MethodUse;
+    handling_method = MethodUse;
     static unsigned int cardId = 0;
 	if(m_id==-1) m_id = --cardId;
 }
@@ -413,29 +413,26 @@ QString Card::getDescription() const
     QString yingbian = property("YingBianEffects").toString();
 	if(!yingbian.isEmpty())
 		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + yingbian)));
-	foreach (QString tag, property("CharTag").toStringList()) 
+	foreach (QString tag, property("CharTag").toStringList())
 		desc += "<br/><font color=red><b>" + Sanguosha->translate(":" + tag) + "</b></font>";
-    if (desc.startsWith(":"))
-        desc = QString();
-    else if (desc.startsWith("[NoAutoRep]"))
+    if (desc.startsWith("[NoAutoRep]"))
         desc = desc.mid(11);
     else {
         if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
-            QMap<QString, QColor> skilltype_color_map = Sanguosha->getSkillTypeColorMap();
-            foreach (QString skill_type, skilltype_color_map.keys()) {
+            QMap<QString, QColor> color_map = Sanguosha->getSkillTypeColorMap();
+            foreach (QString skill_type, color_map.keys()) {
                 QString type_name = Sanguosha->translate(skill_type);
-                QString color_name = skilltype_color_map[skill_type].name();
-                desc.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(color_name).arg(type_name));
+                desc.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(type_name));
             }
         }
         if (Config.value("AutoSuitReplacement", true).toBool()) {
             for (int i = 0; i < 4; i++) {
-                QString suit_name = Sanguosha->translate(Suit2String((Card::Suit)i));
-                QString suit_char = Sanguosha->translate(Suit2String((Card::Suit)i) + "_char");
-                QString colored_suit_char = suit_char;
-                if (i > 1) colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
-                desc.replace(suit_char, colored_suit_char);
-                desc.replace(suit_name, colored_suit_char);
+                QString suit = Suit2String((Suit)i);
+                QString suit_char = Sanguosha->translate(suit + "_char");
+                QString red_char = suit_char;
+                if (i > 1) red_char = QString("<font color=red>%1</font>").arg(suit_char);
+                desc.replace(Sanguosha->translate(suit), red_char);
+                desc.replace(suit_char, red_char);
             }
         }
     }
@@ -588,44 +585,19 @@ const Card *Card::Parse(const QString &str)
 
 Card *Card::Clone(const Card *card)
 {
-    QObject *card_obj = NULL;
-    if (card->inherits("LuaBasicCard")) {
-        const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaTrickCard")) {
-        const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaWeapon")) {
-        const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaArmor")) {
-        const LuaArmor *lcard = qobject_cast<const LuaArmor *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaOffensiveHorse")) {
-        const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaDefensiveHorse")) {
-        const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else if (card->inherits("LuaTreasure")) {
-        const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(card);
-        Q_ASSERT(lcard != NULL);
-        card_obj = lcard->clone();
-    } else {
-        const QMetaObject *meta = card->metaObject();
-        card_obj = meta->newInstance(Q_ARG(Card::Suit, card->getSuit()), Q_ARG(int, card->getNumber()));
-    }
+    Card *card_obj = NULL;
+    if (card->inherits("LuaBasicCard")) card_obj = qobject_cast<const LuaBasicCard *>(card)->clone();
+    else if (card->inherits("LuaTrickCard")) card_obj = qobject_cast<const LuaTrickCard *>(card)->clone();
+    else if (card->inherits("LuaWeapon")) card_obj = qobject_cast<const LuaWeapon *>(card)->clone();
+    else if (card->inherits("LuaArmor")) card_obj = qobject_cast<const LuaArmor *>(card)->clone();
+    else if (card->inherits("LuaOffensiveHorse")) card_obj = qobject_cast<const LuaOffensiveHorse *>(card)->clone();
+    else if (card->inherits("LuaDefensiveHorse")) card_obj = qobject_cast<const LuaDefensiveHorse *>(card)->clone();
+    else if (card->inherits("LuaTreasure")) card_obj = qobject_cast<const LuaTreasure *>(card)->clone();
+    else card_obj = qobject_cast<Card *>(card->metaObject()->newInstance(Q_ARG(Card::Suit, card->getSuit()), Q_ARG(int, card->getNumber())));
     if (card_obj) {
-        Card *new_card = qobject_cast<Card *>(card_obj);
-        new_card->setObjectName(card->objectName());
-        new_card->setId(card->getId());
-        return new_card;
+        card_obj->setObjectName(card->objectName());
+        card_obj->setId(card->getId());
+        return card_obj;
     }
     return NULL;
 }
@@ -850,7 +822,9 @@ bool Card::hasPreAction() const
 
 Card::HandlingMethod Card::getHandlingMethod() const
 {
-    return handling_method;
+    /*if(inherits("SkillCard"))
+		return will_throw?MethodDiscard:MethodNone;*/
+	return handling_method;
 }
 
 void Card::addMark(const QString &mark, int add_num) const
@@ -977,7 +951,7 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
-    handling_method = will_throw ? MethodDiscard : MethodNone;
+    handling_method = MethodDiscard;
 }
 
 void SkillCard::setUserString(const QString &user_string)
@@ -1009,7 +983,7 @@ QString SkillCard::toString(bool hidden) const
 {
     QString str;
     if (hidden) str = QString("@%1[no_suit:0]=.").arg(metaObject()->className());
-    else str = QString("@%1[%2:%3]=%4").arg(metaObject()->className()) .arg(getSuitString()).arg(getNumberString()).arg(subcardString());
+    else str = QString("@%1[%2:%3]=%4").arg(metaObject()->className()).arg(getSuitString()).arg(getNumberString()).arg(subcardString());
 
     if (hidden||user_string.isEmpty()) return str;
 
@@ -1018,20 +992,12 @@ QString SkillCard::toString(bool hidden) const
 
 // ---------- Dummy card      -------------------
 
-DummyCard::DummyCard() : SkillCard()
-{
-    target_fixed = true;
-    handling_method = MethodNone;
-    setObjectName("dummy");
-}
-
 DummyCard::DummyCard(const QList<int> &subcards) : SkillCard()
 {
     target_fixed = true;
     handling_method = MethodNone;
     setObjectName("dummy");
-    foreach(int id, subcards)
-        this->subcards.append(id);
+	this->subcards = subcards;
 }
 
 QString DummyCard::getType() const

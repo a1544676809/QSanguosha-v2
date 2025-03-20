@@ -35,7 +35,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bgmVolumeSlider->setValue(200 * Config.BGMVolume);
     ui->effectVolumeSlider->setValue(200 * Config.EffectVolume);
     ui->frontVolumeSlider->setValue(200 * Config.FrontBGMVolume);
-	//ui->frontVolumeSlider->setToolTip("默认BGM为：仲夏夜之梦");
+	//ui->frontVolumeSlider->setToolTip("音频文件地址为：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频");
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);

@@ -182,9 +182,7 @@ void PlayerCardContainer::showProgressBar(Countdown countdown)
 
 QPixmap PlayerCardContainer::getSmallAvatarIcon(const QString &generalName)
 {
-    QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(generalName,
-        QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
-    return paintByMask(smallAvatarIcon);
+    return paintByMask(G_ROOM_SKIN.getGeneralPixmap(generalName, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize)));
 }
 
 QPixmap PlayerCardContainer::_getAvatarIcon(const QString &heroName)
@@ -211,20 +209,19 @@ void PlayerCardContainer::updateAvatar()
         _m_avatarArea->setToolTip(m_player->getSkillDescription());
         QString name = m_player->property("avatarIcon").toString();
         if (name.isEmpty()) name = general->objectName();
-        QPixmap avatarIcon = _getAvatarIcon(name);
-		if(!m_player->property("avatarIcon2").isNull())
-			avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
+        QPixmap avatarIcon;
+		if(m_player->property("avatarIcon2").isNull()) avatarIcon = _getAvatarIcon(name);
+		else avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
         if (m_player->getGeneral()) {
-            QString kingdom = m_player->getKingdom();
             _paintPixmap(_m_kingdomIcon, _m_layout->m_kingdomIconArea,
-                G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom), _getAvatarParent());
-            QString keyKingdomColorMask = inherits("Photo") ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
+                G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, m_player->getKingdom()), _getAvatarParent());
+            name = inherits("Photo") ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
             _paintPixmap(_m_kingdomColorMaskIcon, _m_layout->m_kingdomMaskArea,
-                G_ROOM_SKIN.getPixmap(keyKingdomColorMask, kingdom), _getAvatarParent());
+                G_ROOM_SKIN.getPixmap(name, m_player->getKingdom()), _getAvatarParent());
             _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
-                _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, kingdom), _getAvatarParent());
+                _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, m_player->getKingdom()), _getAvatarParent());
             _m_layout->m_avatarNameFont.paintText(_m_avatarNameItem,
                 _m_layout->m_avatarNameArea,
                 Qt::AlignLeft | Qt::AlignJustify, general->getBriefName());
@@ -247,7 +244,7 @@ void PlayerCardContainer::updateAvatar()
     _adjustComponentZValues();
 }
 
-QPixmap PlayerCardContainer::paintByMask(QPixmap &source)
+QPixmap PlayerCardContainer::paintByMask(QPixmap source)
 {
     QPixmap tmp = G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_MASK, QString::number(_m_layout->m_circleImageSize), true);
     if (tmp.height() <= 1 && tmp.width() <= 1) return source;
@@ -269,8 +266,8 @@ void PlayerCardContainer::updateSmallAvatar()
 
     QString name;
     if (m_player){
-		name = m_player->property("avatarIcon2").toString();
-		if (name.isEmpty()&&m_player->getGeneral2()) name = m_player->getGeneral2()->objectName();
+		if (m_player->getGeneral2()) name = m_player->getGeneral2()->objectName();
+		else name = m_player->property("avatarIcon2").toString();
 	}
 	QGraphicsPixmapItem *smallAvatarIconTmp = _m_smallAvatarIcon;
     if (name.isEmpty()) {
@@ -278,13 +275,11 @@ void PlayerCardContainer::updateSmallAvatar()
         _clearPixmap(_m_circleItem);
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
             _m_layout->m_smallAvatarNameArea,
-            Qt::AlignLeft | Qt::AlignJustify, QString());
-        _m_smallAvatarArea->setToolTip(QString());
+            Qt::AlignLeft | Qt::AlignJustify, name);
+        _m_smallAvatarArea->setToolTip(name);
     } else {
-		QPixmap smallAvatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize));
-        smallAvatarIcon = paintByMask(smallAvatarIcon);
         _paintPixmap(smallAvatarIconTmp, _m_layout->m_smallAvatarArea,
-            smallAvatarIcon, _getAvatarParent());
+            paintByMask(G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize))), _getAvatarParent());
         _paintPixmap(_m_circleItem, _m_layout->m_circleArea,
             QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize),
             _getAvatarParent());
@@ -1047,7 +1042,7 @@ void PlayerCardContainer::updateAvatarTooltip()
     if (m_player) {
         QString description = m_player->getSkillDescription();
         _m_avatarArea->setToolTip(description);
-        if (m_player->getGeneral2())
+        if (m_player->getGeneral2()||!m_player->property("avatarIcon2").isNull())
             _m_smallAvatarArea->setToolTip(description);
     }
 }

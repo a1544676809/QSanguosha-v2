@@ -231,7 +231,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     chat_box->setObjectName("chat_box");
     chat_box_widget = addWidget(chat_box);
     chat_box_widget->setObjectName("chat_box_widget");
-    chat_box_widget->setZValue(1);
+    chat_box_widget->setZValue(7);
     chat_box->setReadOnly(true);
     chat_box->setTextColor(Config.TextEditColor);
     connect(ClientInstance, SIGNAL(line_spoken(QString)), chat_box, SLOT(append(QString)));
@@ -251,12 +251,12 @@ RoomScene::RoomScene(QMainWindow *main_window)
     chat_edit->setMaxLength(500);
     chat_edit_widget = addWidget(chat_edit);
     chat_edit_widget->setObjectName("chat_edit_widget");
-    chat_edit_widget->setZValue(1);
+    chat_edit_widget->setZValue(5);
     connect(chat_edit, SIGNAL(returnPressed()), this, SLOT(speak()));
     chat_edit->setPlaceholderText(tr("Please enter text to chat ... "));
 
     chat_widget = new ChatWidget();
-    chat_widget->setZValue(2);
+    chat_widget->setZValue(6);
     addItem(chat_widget);
     connect(chat_widget, SIGNAL(return_button_click()), this, SLOT(speak()));
     connect(chat_widget, SIGNAL(chat_widget_msg(QString)), this, SLOT(appendChatEdit(QString)));
@@ -271,7 +271,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     log_box_widget = addWidget(log_box);
     log_box_widget->setObjectName("log_box_widget");
-    log_box_widget->setZValue(1);
+    log_box_widget->setZValue(8);
     log_box_widget->setParent(this);
     connect(ClientInstance, SIGNAL(log_received(QStringList)), log_box, SLOT(appendLog(QStringList)));
 
@@ -306,7 +306,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     addItem(prompt_box_widget);
     prompt_box_widget->setDocument(ClientInstance->getPromptDoc());*/
 
-    prompt_box = new Window(QString(), QSize(650, 200));
+    prompt_box = new Window("提示", QSize(650, 200));
     prompt_box->setOpacity(0);
     prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
     prompt_box->shift();
@@ -315,11 +315,11 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     prompt_box_widget = new QGraphicsTextItem(prompt_box);
     prompt_box_widget->setParent(prompt_box);
-    prompt_box_widget->setPos(16, 15);
+    prompt_box_widget->setPos(15, 30);
     prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
     QTextDocument *prompt_doc = ClientInstance->getPromptDoc();
-    prompt_doc->setTextWidth(prompt_box->boundingRect().width());
+    prompt_doc->setTextWidth(630);//(prompt_box->boundingRect().width());
     prompt_box_widget->setDocument(prompt_doc);
 
     QFont qf = Config.SmallFont;
@@ -1165,9 +1165,8 @@ void RoomScene::updateTable()
     }
     for (int i = 0; i < C_NUM_REGIONS; i++) {
         if (photosInRegion[i].isEmpty()) continue;
-        Qt::Alignment align;
+        Qt::Alignment align = aligns[i];
         if (pkMode) align = kofAligns[i];
-        else align = aligns[i];
         Qt::Orientation orient = orients[i];
 
         int hDist = G_ROOM_LAYOUT.m_photoHDistance;
@@ -5137,12 +5136,19 @@ void RoomScene::recorderAutoSave()
     ClientInstance->save(filename);
 }
 
-//PromptInfoItem::PromptInfoItem(QGraphicsItem *parent/* = 0*/)
-/*    : QGraphicsTextItem(parent)
+PromptInfoItem::PromptInfoItem(QGraphicsItem *parent)
+    : QGraphicsTextItem(parent)
 {
 }
 
-QRectF PromptInfoItem::boundingRect() const
+void PromptInfoItem::setHtml(const QString &painter)
+{
+    QGraphicsTextItem::setHtml(painter);
+    setPos(325-boundingRect().width()/2, 30);
+	setDocument(ClientInstance->getPromptDoc());
+}
+
+/*QRectF PromptInfoItem::boundingRect() const
 {
     return QRectF(0, 0, G_COMMON_LAYOUT.m_promptInfoSize.width(),
         G_COMMON_LAYOUT.m_promptInfoSize.height());
@@ -5151,14 +5157,12 @@ QRectF PromptInfoItem::boundingRect() const
 void PromptInfoItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     //过滤掉多余的前后空白字符
-    QString info = toPlainText();
-    if (!info.isEmpty()) {
-        QStringList plaintTexts = info.split("\n");
+    QString text = toPlainText();
+    if (!text.isEmpty()) {
         QStringList texts;
-        foreach (const QString &plainText, plaintTexts) {
+        foreach (const QString &plainText, text.split("\n"))
             texts.append(plainText.trimmed());
-        }
-        QString text = texts.join("\n");
+        text = texts.join("\n");
 
         //经测试发现，ttf字体显示不出“红桃”、“黑桃”等这些图形符号，故将它们替换为相应的文字说明
         text.replace(Sanguosha->translate("spade_char"), Sanguosha->translate("spade"));
@@ -5172,3 +5176,4 @@ void PromptInfoItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
         }
     }
 }*/
+

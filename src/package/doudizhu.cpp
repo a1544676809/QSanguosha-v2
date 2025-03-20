@@ -1707,6 +1707,246 @@ public:
     }
 };
 
+class Yinfeng : public TriggerSkill
+{
+public:
+    Yinfeng() : TriggerSkill("yinfeng")
+    {
+        events << GameStart << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardsMoveOneTime){
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::DiscardPile&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
+				foreach (int id, move.card_ids) {
+					const Card*c = Sanguosha->getCard(id);
+					if(c->isKindOf("GodSword")&&!room->getCardOwner(id)){
+						room->sendCompulsoryTriggerLog(player,this);
+						room->loseHp(player,1,true,player,objectName());
+						if(!player->isAlive()) break;
+						player->obtainCard(c);
+					}
+				}
+			}else if(move.from_places.contains(Player::PlaceHand)&&move.from==player&&move.to!=player
+			&&(move.to_place==Player::PlaceHand||move.to_place==Player::PlaceEquip)){
+				foreach (const Card*c, player->getHandcards()){
+					if(c->isKindOf("GodSword")){
+						room->sendCompulsoryTriggerLog(player,this);
+						room->damage(DamageStruct(objectName(),player,(ServerPlayer *)move.to));
+						break;
+					}
+				}
+				foreach (int id, move.card_ids) {
+					const Card*c = Sanguosha->getCard(id);
+					if(c->isKindOf("GodSword")){
+						room->sendCompulsoryTriggerLog(player,this);
+						room->damage(DamageStruct(objectName(),(ServerPlayer *)move.to,player));
+						break;
+					}
+				}
+			}
+		}else{
+			for (int i = 0; i < Sanguosha->getCardCount(); i++) {
+				const Card*c = Sanguosha->getEngineCard(i);
+				if(c->isKindOf("GodSword")&&!room->getCardOwner(i)){
+					room->sendCompulsoryTriggerLog(player,this);
+					player->obtainCard(c);
+					break;
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class DdzFulu : public TriggerSkill
+{
+public:
+    DdzFulu() : TriggerSkill("ddzfulu")
+    {
+        events << CardFinished << PreCardUsed;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")){
+				if(player->hasSkill(this)&&player->getHandcardNum()>0){
+					QList<int>ids = player->handCards();
+					ServerPlayer *tp = room->askForYiji(player,ids,objectName(),false,false,true,1,use.to,CardMoveReason(),"ddzfulu0",true);
+					if(tp&&tp->isAlive()&&player->isAlive()){
+						Card*dc = new DummyCard;
+						for (int i = 0; i < 2; i++) {
+							if(dc->subcardsLength()>=tp->getHandcardNum()) break;
+							int id = room->askForCardChosen(player,tp,"h",objectName(),false,Card::MethodNone,dc->getSubcards(),i>0);
+							if(id<0) break;
+							dc->addSubcard(id);
+						}
+						player->obtainCard(dc,false);
+						dc->deleteLater();
+					}
+				}
+				foreach (ServerPlayer *p, use.to) {
+					if(p->isAlive()&&use.card->hasFlag("ddzfuluTo"+p->objectName())&&p->hasSkill(this)&&player->getHandcardNum()>0){
+						const Card*sc = room->askForExchange(player,objectName(),1,1,false,"ddzfulu1:"+p->objectName(),true);
+						if(sc){
+							p->obtainCard(sc,false);
+							if(!player->isAlive()) return false;
+							Card*dc = new DummyCard;
+							for (int i = 0; i < 2; i++) {
+								if(dc->subcardsLength()>=p->getHandcardNum()) break;
+								int id = room->askForCardChosen(player,p,"h",objectName(),false,Card::MethodNone,dc->getSubcards(),i>0);
+								if(id<0) break;
+								dc->addSubcard(id);
+							}
+							player->obtainCard(dc,false);
+							dc->deleteLater();
+						}
+					}
+				}
+			}
+		}else{
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")){
+				foreach (ServerPlayer *p, use.to) {
+					if(player->getHp()<p->getHp()&&p->hasSkill(this,true)){
+						use.card->setFlags("ddzfuluTo"+p->objectName());
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Juejue : public TriggerSkill
+{
+public:
+    Juejue() : TriggerSkill("juejue")
+    {
+        events << CardUsed << ConfirmDamage << PreHpRecover << CardFinished;
+        frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")||use.card->isKindOf("Jink")||use.card->isKindOf("Peach")||use.card->isKindOf("Analeptic")){
+				QString cn = use.card->isKindOf("Slash")?"Slash":use.card->getClassName();
+				player->addMark("juejue"+cn);
+				if(player->getMark("juejue"+cn)==1&&player->hasSkill(this)){
+					room->sendCompulsoryTriggerLog(player,this);
+					room->setCardFlag(use.card,"juejueBf");
+					use.m_addHistory = false;
+					data.setValue(use);
+				}
+			}
+		}else if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("juejueBf")&&!room->getCardOwner(use.card->getEffectiveId())){
+				player->obtainCard(use.card);
+			}
+		}else if(event==ConfirmDamage){
+			DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->hasFlag("juejueBf")){
+				player->damageRevises(data,1);
+			}
+		}else{
+            RecoverStruct recover = data.value<RecoverStruct>();
+			if(recover.card&&recover.card->hasFlag("juejueBf")){
+				recover.recover++;
+				data.setValue(recover);
+			}
+		}
+        return false;
+    }
+};
+
+class Pimi : public TriggerSkill
+{
+public:
+    Pimi() : TriggerSkill("pimi")
+    {
+        events << TargetSpecified << TargetConfirmed << ConfirmDamage << PreHpRecover;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==TargetSpecified){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()!=player){
+				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
+				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(this,data)){
+					player->peiyin(this);
+					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
+					if(id>0){
+						room->throwCard(id,objectName(),use.from,player);
+						room->setCardFlag(use.card,"pimiBf");
+						bool max = true,min = true;
+						foreach (ServerPlayer *p, room->getAlivePlayers()) {
+							if(p->getHandcardNum()>use.from->getHandcardNum()) max = false;
+							if(p->getHandcardNum()<use.from->getHandcardNum()) min = false;
+						}
+						if(max||min){
+							player->drawCards(1,objectName());
+							player->addMark("pimiBan-Clear");
+						}
+					}
+				}
+			}
+		}else if(event==TargetConfirmed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()==player&&use.from!=player){
+				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
+				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(this,data)){
+					player->peiyin(this);
+					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
+					if(id>0){
+						room->throwCard(id,objectName(),use.from,player);
+						room->setCardFlag(use.card,"pimiBf");
+						bool max = true,min = true;
+						foreach (ServerPlayer *p, room->getAlivePlayers()) {
+							if(p->getHandcardNum()>use.from->getHandcardNum()) max = false;
+							if(p->getHandcardNum()<use.from->getHandcardNum()) min = false;
+						}
+						if(max||min){
+							player->drawCards(1,objectName());
+							player->addMark("pimiBan-Clear");
+						}
+					}
+				}
+			}
+		}else if(event==ConfirmDamage){
+			DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->hasFlag("pimiBf")){
+				player->damageRevises(data,1);
+			}
+		}else{
+            RecoverStruct recover = data.value<RecoverStruct>();
+			if(recover.card&&recover.card->hasFlag("pimiBf")){
+				recover.recover++;
+				data.setValue(recover);
+			}
+		}
+        return false;
+    }
+};
+
+
+
 
 
 
@@ -1793,6 +2033,24 @@ DoudizhuPackage::DoudizhuPackage()
     ddz_lvbu->addSkill(new DdzZhiji);
     ddz_lvbu->addSkill(new Jiejiu);
     ddz_lvbu->addSkill(new JiejiuLimit);
+
+    General *ddz_hanwuhu = new General(this, "ddz_hanwuhu", "wei", 5);
+    ddz_hanwuhu->addSkill(new Juejue);
+    ddz_hanwuhu->addSkill(new Pimi);
+
+    General *ddz_xiahouen = new General(this, "ddz_xiahouen", "wei", 4);
+    ddz_xiahouen->addSkill(new Yinfeng);
+    ddz_xiahouen->addSkill(new DdzFulu);
+
+
+
+
+
+
+
+
+
+
 
 
 }
