@@ -268,7 +268,7 @@ public:
                 int x = menghuo->getLostHp();
                 QList<int> ids = room->getNCards(x, false);
                 CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-                    CardMoveReason(CardMoveReason::S_REASON_TURNOVER, menghuo->objectName(), "zaiqi", QString()));
+                    CardMoveReason(CardMoveReason::S_REASON_TURNOVER, menghuo->objectName(), "zaiqi", ""));
                 room->moveCardsAtomic(move, true);
 
                 room->getThread()->delay();
@@ -287,7 +287,7 @@ public:
                     room->recover(menghuo, RecoverStruct(menghuo, NULL, num, "zaiqi"));
 
                     DummyCard *dummy = new DummyCard(card_to_throw);
-                    CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, menghuo->objectName(), "zaiqi", QString());
+                    CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, menghuo->objectName(), "zaiqi", "");
                     room->throwCard(dummy, reason, NULL);
                     delete dummy;
                     //has_heart = true;
@@ -439,7 +439,7 @@ bool HaoshiCard::targetFilter(const QList<const Player *> &targets, const Player
 void HaoshiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(),
-        targets.first()->objectName(), "haoshi", QString());
+        targets.first()->objectName(), "haoshi", "");
     room->moveCardTo(this, targets.first(), Player::PlaceHand, reason);
 }
 
@@ -573,9 +573,9 @@ void DimengCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets)
     try {/*
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(a->handCards(), b, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_SWAP, a->objectName(), b->objectName(), "dimeng", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_SWAP, a->objectName(), b->objectName(), "dimeng", ""));
         CardsMoveStruct move2(b->handCards(), a, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_SWAP, b->objectName(), a->objectName(), "dimeng", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_SWAP, b->objectName(), a->objectName(), "dimeng", ""));
         exchangeMove.push_back(move1);
         exchangeMove.push_back(move2);
         room->moveCardsAtomic(exchangeMove, false);*/
@@ -678,12 +678,12 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (target->hasFlag("Global_Dying")) return QString();
+        if (target->hasFlag("Global_Dying")) return "";
 		foreach (const Player *p, target->getAliveSiblings()) {
 			if (p->hasFlag("CurrentPlayer") && p->hasSkills("wansha|mobilemouwansha"))
 				return "Peach";
 		}
-		return QString();
+		return "";
     }
 };
 

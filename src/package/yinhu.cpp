@@ -118,7 +118,7 @@ public:
             }
             return patterns.join(",");
         }
-		return QString();
+		return "";
     }
 };
 
@@ -517,7 +517,7 @@ public:
             QList<int> ids = ListS2I(hash[p]);
             if (ids.isEmpty()) continue;
             CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), QString()));
+                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), ""));
             moves.append(move);
         }
         if (moves.isEmpty()) return false;
@@ -657,7 +657,7 @@ public:
 
         DummyCard *dummy2 = new DummyCard(shi);
         dummy2->deleteLater();
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yhzhushi", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yhzhushi", "");
         room->moveCardTo(dummy2, NULL, Player::DrawPile, reason, true);
         return false;
     }
@@ -792,7 +792,7 @@ void YHBianzhanCard::onEffect(CardEffectStruct &effect) const
     log.card_str = pindian->from_card->toString();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, from->objectName(), "yhbianzhan", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, from->objectName(), "yhbianzhan", "");
     room->moveCardTo(pindian->from_card, NULL, Player::DrawPile, reason, true);
 }
 
@@ -832,7 +832,7 @@ public:
         QList<int> ids = room->showDrawPile(player, 1, objectName());
         if (player->isDead()) {
             DummyCard *dummy = new DummyCard(ids);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "yhjifeng", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "yhjifeng", "");
             room->throwCard(dummy, reason, NULL);
             delete dummy;
             return false;
@@ -908,7 +908,7 @@ YHHuntianCard::YHHuntianCard()
 
 void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", "");
     room->moveCardTo(this, NULL, Player::DrawPile, reason, false, true);
 
     if (source->isAlive() && source->askForSkillInvoke("yhhuntian", "yhhuntian", false)) {
@@ -916,7 +916,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 
         if (source->isDead()) {
             DummyCard *dummy = new DummyCard(card_ids);
-            CardMoveReason reason2(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName(), "yhhuntian", QString());
+            CardMoveReason reason2(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName(), "yhhuntian", "");
             room->throwCard(dummy, reason2, NULL);
             delete dummy;
             return;
@@ -961,7 +961,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
             room->clearAG(source);
             dummy->addSubcards(to_throw);
             if (choice == "enter") {
-                CardMoveReason reason2(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName(), "yhhuntian", QString());
+                CardMoveReason reason2(CardMoveReason::S_REASON_NATURAL_ENTER, source->objectName(), "yhhuntian", "");
                 room->throwCard(dummy, reason2, NULL);
             } else {
                 LogMessage log;
@@ -969,7 +969,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
                 log.from = source;
                 log.card_str = ListI2S(dummy->getSubcards()).join("+");
                 room->sendLog(log);
-                CardMoveReason reason2(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", QString());
+                CardMoveReason reason2(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", "");
                 room->moveCardTo(dummy, NULL, Player::DrawPile, reason2, true, true);
             }
         }
@@ -1028,9 +1028,9 @@ public:
 
         QList<CardsMoveStruct> exchangeMove;
         CardsMoveStruct move1(player->handCards(), t, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_SWAP, player->objectName(), t->objectName(), "yhceri", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_SWAP, player->objectName(), t->objectName(), "yhceri", ""));
         CardsMoveStruct move2(t->handCards(), player, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_SWAP, t->objectName(), player->objectName(), "yhceri", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_SWAP, t->objectName(), player->objectName(), "yhceri", ""));
         exchangeMove.push_back(move1);
         exchangeMove.push_back(move2);
         room->moveCardsAtomic(exchangeMove, false);
@@ -1127,7 +1127,7 @@ public:
             int id = hash[p] - 1;
             if (id < 0) continue;
             CardsMoveStruct move(QList<int>() << id, player, p, Player::PlaceHand, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), QString()));
+                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), ""));
             moves.append(move);
         }
         if (moves.isEmpty()) return false;
@@ -1288,7 +1288,7 @@ void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (geter) {
         room->doAnimate(1, source->objectName(), geter->objectName());
         DummyCard *dummy = new DummyCard(ids);
-        CardMoveReason reason(CardMoveReason::S_REASON_PREVIEWGIVE, source->objectName(), geter->objectName(), "yhjuxian", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PREVIEWGIVE, source->objectName(), geter->objectName(), "yhjuxian", "");
         room->obtainCard(geter, dummy, reason, false);
         dummy->deleteLater();
     }
@@ -2081,7 +2081,7 @@ public:
 
             if (tos.isEmpty() || !room->hasCurrent()) {
                 room->sendCompulsoryTriggerLog(player, "yhxijian", true, true);
-                room->acquireNextTurnSkills(player, QString(), "xiangle");
+                room->acquireNextTurnSkills(player, "", "xiangle");
             } else {
                 ServerPlayer *to = room->askForPlayerChosen(player, tos, "yhxijian", "@yhxijian-target", true, true);
                 if (to) {
@@ -2097,7 +2097,7 @@ public:
                     room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
                 } else {
                     room->sendCompulsoryTriggerLog(player, "yhxijian", true, true);
-                    room->acquireNextTurnSkills(player, QString(), "xiangle");
+                    room->acquireNextTurnSkills(player, "", "xiangle");
                 }
             }
         }
@@ -2306,7 +2306,7 @@ public:
     {
         int phase = (int)Player::RoundStart;
         if (target->getMark("&yhhankai-Self" + QString::number(phase) + "Clear") > 0) return "Analeptic";
-        return QString();
+        return "";
     }
 };
 
@@ -3185,7 +3185,7 @@ public:
     {
         if (target->getPile("yhlmren").length()>0&&target->hasSkill("yhhuairen"))
             return "Slash|black";
-        return QString();
+        return "";
     }
 };
 
@@ -3994,7 +3994,7 @@ public:
             }
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->setPlayerProperty(player, "YHBozhiRecordTrick", QString());
+            room->setPlayerProperty(player, "YHBozhiRecordTrick", "");
         }
         return false;
     }
@@ -4049,7 +4049,7 @@ public:
             QList<int> ids = ListS2I(hash[p]);
             if (ids.isEmpty()) continue;
             CardsMoveStruct move(ids, player, p, Player::PlaceHand, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), QString()));
+                CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName(), p->objectName(), objectName(), ""));
             moves.append(move);
         }
         if (moves.isEmpty()) return false;
@@ -4186,11 +4186,11 @@ public:
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-                room->setPlayerProperty(player, "YHShanhaiGetIds", QString());
+                room->setPlayerProperty(player, "YHShanhaiGetIds", "");
             throw triggerEvent;
         }
 
-        room->setPlayerProperty(player, "YHShanhaiGetIds", QString());
+        room->setPlayerProperty(player, "YHShanhaiGetIds", "");
         return false;
     }
 };
@@ -4318,10 +4318,10 @@ public:
             }
             catch (TriggerEvent triggerEvent) {
                 if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-                    room->setPlayerProperty(player, "pingjian_triggerskill", QString());
+                    room->setPlayerProperty(player, "pingjian_triggerskill", "");
                 throw triggerEvent;
             }
-            room->setPlayerProperty(player, "pingjian_triggerskill", QString());
+            room->setPlayerProperty(player, "pingjian_triggerskill", "");
         }
     }
 };
@@ -4349,7 +4349,7 @@ public:
         log.arg = player->getGeneral2Name();
         log.from = player;
         room->sendLog(log);
-        room->changeHero(player, QString(), false, false, true, false);
+        room->changeHero(player, "", false, false, true, false);
         return false;
     }
 };
@@ -4391,7 +4391,7 @@ public:
             log.arg = player->getGeneral2Name();
             log.from = player;
             room->sendLog(log);
-            room->changeHero(player, QString(), false, false, true, false);
+            room->changeHero(player, "", false, false, true, false);
             num = qMax(0, 4 - player->getHandcardNum());
             player->drawCards(num, objectName());
         } else {
@@ -4402,7 +4402,7 @@ public:
             room->sendLog(log);
             if (player->getGeneral2()) {
                 QString name = player->getGeneral2Name();
-                room->changeHero(player, QString(), false, false, true, false);
+                room->changeHero(player, "", false, false, true, false);
                 room->changeHero(player, name, false, false, false, false);
             } else {
                 room->setPlayerMark(player, "yhyanglian_add_general2-Keep", 0);
@@ -4564,7 +4564,7 @@ public:
                 judge++;
 
             ServerPlayer *to = room->askForPlayerChosen(player, to_players, "yhshoulu_to", "@movefield-to:" + c->objectName());
-            room->moveCardTo(c, from, to, place, CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), QString()));
+            room->moveCardTo(c, from, to, place, CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), ""));
         }
 
         if (judge != 2) return false;
@@ -4772,7 +4772,7 @@ public:
             colors.removeOne(color);
             return ".|" + colors.join(",");
         }
-		return QString();
+		return "";
     }
 };
 
@@ -4789,7 +4789,7 @@ public:
         room->clearAG();
         if (ids.isEmpty()) return;
         DummyCard *dummy = new DummyCard(ids);
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString(), "yhyange", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "yhyange", "");
         room->throwCard(dummy, reason, NULL);
         delete dummy;
     }
@@ -4812,7 +4812,7 @@ public:
             Card::Suit suit2 = Sanguosha->getCard(id)->getSuit();
 
             CardsMoveStruct move(id, NULL, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "yhyange", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "yhyange", ""));
             room->moveCardsAtomic(move, true);
             //room->getThread()->delay();
 

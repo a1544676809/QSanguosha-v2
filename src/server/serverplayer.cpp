@@ -85,8 +85,10 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 				else room->broadcastSkillInvoke(skill_name, "common");
 			} else
 				room->broadcastSkillInvoke(skill_name, index, (ServerPlayer *)this);
-		}else
+		}else if(QFile::exists("audio/card/male/"+skill_name+".ogg"))
 			broadcastSkillInvoke(skill_name);
+		else
+			broadcastSkillInvoke(card->objectName());
 	}
 }
 
@@ -154,12 +156,10 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
     if (piles.contains(pile_name)){
-		if(piles[pile_name].length()>0){
-			DummyCard *dummy = new DummyCard(piles[pile_name]);
-			CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
-			room->throwCard(dummy, reason, NULL);
-			delete dummy;
-		}
+		DummyCard *dummy = new DummyCard(piles[pile_name]);
+		CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
+		room->throwCard(dummy, reason, NULL);
+		delete dummy;
 		piles.remove(pile_name);
 	}
 }
@@ -364,7 +364,7 @@ QString ServerPlayer::findReasonable(const QStringList &generals, bool no_unreas
     }
 
     if (no_unreasonable)
-        return QString();
+        return "";
 
     return generals.first();
 }
@@ -1125,7 +1125,7 @@ QString ServerPlayer::getIp() const
 {
     if (socket)
         return socket->peerAddress();
-    return QString();
+    return "";
 }
 
 void ServerPlayer::introduceTo(ServerPlayer *player)
@@ -1698,7 +1698,7 @@ void ServerPlayer::ViewAsEquip(const QString &equip_name, bool can_duplication)
 void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool all_duplication)
 {
     if (equip_name.length()<2)
-        room->setPlayerProperty(this, "View_As_Equips_List", QString());
+        room->setPlayerProperty(this, "View_As_Equips_List", "");
     else{
 		QStringList equips = property("View_As_Equips_List").toString().split("+");
 		if (!equips.contains(equip_name)) return;
@@ -1753,8 +1753,8 @@ void ServerPlayer::breakYinniState()
     QString generalname = property("yinni_general").toString();
     QString general2name = property("yinni_general2").toString();
     if (generalname.isEmpty() && general2name.isEmpty()) return;
-    room->setPlayerProperty(this, "yinni_general", QString());
-    room->setPlayerProperty(this, "yinni_general2", QString());
+    room->setPlayerProperty(this, "yinni_general", "");
+    room->setPlayerProperty(this, "yinni_general2", "");
 
     if (getGeneralName() != "yinni_hide" && getGeneral2Name() != "yinni_hide") return;
 
@@ -1907,12 +1907,12 @@ const Card *ServerPlayer::askForUseCard(const QString &pattern, const QString &p
 
 const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who, const Card *m_toCard)
 {
-    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), false, m_toCard);
+    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, "", false, m_toCard);
 }
 
 const Card *ServerPlayer::askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who, bool isProvision, const Card *m_toCard)
 {
-    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, QString(), isProvision, m_toCard);
+    return room->askForCard(this, pattern, prompt, data, Card::MethodResponse, who, false, "", isProvision, m_toCard);
 }
 
 QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QString &prompt, QList<ServerPlayer *> players, int max_num, int min_num, bool visible)
@@ -2051,10 +2051,7 @@ void ServerPlayer::setSkillDescriptionSwap(const QString &skill_name, const QStr
 void ServerPlayer::setAvatarIcon(const QString &avatar_name, bool small)
 {
 	if(small) room->setPlayerProperty(this,"avatarIcon2",avatar_name);
-	else room->setPlayerProperty(this,"avatarIcon",avatar_name);/*
-    const General *general = getGeneral();
-	if(small) general = getGeneral2();
-	const_cast<General *>(general)->setObjectName(avatar_name);*/
+	else room->setPlayerProperty(this,"avatarIcon",avatar_name);
     JsonArray args;
     args << (int)QSanProtocol::S_GAME_EVENT_AVATAR_ICON << objectName() << small << avatar_name;
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);

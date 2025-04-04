@@ -227,7 +227,7 @@ public:
     virtual QList<int> getHandPile() const;
 
     void addHistory(const QString &name, int times = 1);
-    void clearHistory(const QString &name = QString());
+    void clearHistory(const QString &name = "");
     bool hasUsed(const QString &card_class, bool actual = false) const;
     int usedTimes(const QString &card_class, bool actual = false) const;
     int getSlashCount() const;
@@ -275,7 +275,7 @@ public:
     QList<int> getdiscardPile() const;
     QString getDeathReason() const;
     bool isJieGeneral() const;
-    bool isJieGeneral(const QString &name, const QString &except_name = QString()) const;
+    bool isJieGeneral(const QString &name, const QString &except_name = "") const;
     bool hasHideSkill(int general = 1) const;
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
@@ -317,8 +317,7 @@ public:
 protected:
     QMap<QString, int> marks;
     QMap<QString, QList<int> > piles;
-    QStringList acquired_skills;
-    QStringList skills;
+    QStringList skills, acquired_skills;
     QHash<QString, int> history;
     QSet<QString> flags;
 
@@ -365,4 +364,3 @@ signals:
 };
 
 #endif
-

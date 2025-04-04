@@ -59,7 +59,7 @@ public:
         if (target == NULL)
             return false;
         room->broadcastSkillInvoke(objectName());
-        CardMoveReason r(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), objectName(), QString());
+        CardMoveReason r(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), objectName(), "");
         DummyCard d(player->handCards());
         room->obtainCard(target, &d, r, false);
 
@@ -246,7 +246,7 @@ private:
         Room *room = caoxiu->getRoom();
         if (movein) {
             CardsMoveStruct move(id, NULL, caoxiu, Player::PlaceTable, Player::PlaceSpecial,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", ""));
             move.to_pile_name = "&taoxi";
             QList<CardsMoveStruct> moves;
             moves.append(move);
@@ -256,7 +256,7 @@ private:
             room->notifyMoveCards(false, moves, false, _caoxiu);
         } else {
             CardsMoveStruct move(id, caoxiu, NULL, Player::PlaceSpecial, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", ""));
             move.from_pile_name = "&taoxi";
             QList<CardsMoveStruct> moves;
             moves.append(move);
@@ -789,12 +789,12 @@ void ZhenshanCard::askForExchangeHand(ServerPlayer *quancong)
     ServerPlayer *target = room->askForPlayerChosen(quancong, targets, "zhenshan", "@zhenshan");
     QList<CardsMoveStruct> moves;
     if (!quancong->isKongcheng()) {
-        CardMoveReason reason(CardMoveReason::S_REASON_SWAP, quancong->objectName(), target->objectName(), "zhenshan", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_SWAP, quancong->objectName(), target->objectName(), "zhenshan", "");
         CardsMoveStruct move(quancong->handCards(), target, Player::PlaceHand, reason);
         moves << move;
     }
     if (!target->isKongcheng()) {
-        CardMoveReason reason(CardMoveReason::S_REASON_SWAP, target->objectName(), quancong->objectName(), "zhenshan", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_SWAP, target->objectName(), quancong->objectName(), "zhenshan", "");
         CardsMoveStruct move(target->handCards(), quancong, Player::PlaceHand, reason);
         moves << move;
     }
@@ -1258,9 +1258,11 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        ServerPlayer *player = room->getCardOwner(to_select->getId());
-        return player != NULL && player->getHp() == 1 && to_select->isKindOf("Jink");
+        if(to_select->isKindOf("Jink")){
+			const Player *player = Sanguosha->getCardOwner(to_select->getId());
+			return player && player->getHp() == 1;
+		}
+		return false;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -1383,7 +1385,7 @@ const Card *HuomoCard::validate(CardUseStruct &card_use) const
         to_guhuo = room->askForChoice(zhongyao, "huomo_slash", guhuo_list.join("+"));
     }
 
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, zhongyao->objectName(), "huomo", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, zhongyao->objectName(), "huomo", "");
     room->moveCardTo(this, NULL, Player::DrawPile, reason, true);
 
     QString user_str;
@@ -1434,7 +1436,7 @@ const Card *HuomoCard::validateInResponse(ServerPlayer *zhongyao) const
     } else
         to_guhuo = user_string;
 
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, zhongyao->objectName(), "huomo", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, zhongyao->objectName(), "huomo", "");
     room->moveCardTo(this, NULL, Player::DrawPile, reason, true);
 
     QString user_str;
@@ -1763,7 +1765,7 @@ public:
 
         int n = qobject_cast<const Weapon *>(player->getWeapon()->getRealCard())->getRange();
 
-        QString choice = QString();
+        QString choice = "";
         if (n > 0) {
             if (room->askForDiscard(damage.to, objectName(), n, n, true, false, "@qingxi-throw:" + QString::number(n)))
                 choice = "discard";
@@ -1774,7 +1776,7 @@ public:
             choices << "discard" << "damage";
             choice = room->askForChoice(damage.to, objectName(), choices.join("+"), data);
         }
-        if (choice == QString()) return false;
+        if (choice == "") return false;
         if (choice == "damage") {
             ++damage.damage;
             data = QVariant::fromValue(damage);

@@ -319,7 +319,7 @@ public:
                     }
                     if (card) {
                         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(),
-                            player->objectName(), objectName(), QString());
+                            player->objectName(), objectName(), "");
                         reason.m_playerId = player->objectName();
                         room->moveCardTo(card, source, player, Player::PlaceHand, reason);
                     } else {
@@ -701,7 +701,7 @@ void MingceCard::onEffect(CardEffectStruct &effect) const
     }
 
     try {
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "mingce", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "mingce", "");
         room->obtainCard(effect.to, this, reason);
     }
     catch (TriggerEvent triggerEvent) {
@@ -870,9 +870,9 @@ void GanluCard::swapEquip(ServerPlayer *first, ServerPlayer *second) const
 
     QList<CardsMoveStruct> exchangeMove;
     CardsMoveStruct move1(equips1, second, Player::PlaceEquip,
-        CardMoveReason(CardMoveReason::S_REASON_SWAP, first->objectName(), second->objectName(), "ganlu", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_SWAP, first->objectName(), second->objectName(), "ganlu", ""));
     CardsMoveStruct move2(equips2, first, Player::PlaceEquip,
-        CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), "ganlu", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), "ganlu", ""));
     exchangeMove.push_back(move2);
     exchangeMove.push_back(move1);
     room->moveCardsAtomic(exchangeMove, false);
@@ -1154,7 +1154,7 @@ void PaiyiCard::onEffect(CardEffectStruct &effect) const
 
     int card_id = subcards.first();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, zhonghui->objectName(), target->objectName(), "paiyi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, zhonghui->objectName(), target->objectName(), "paiyi", "");
     room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
     room->drawCards(target, 2, "paiyi");
     if (target->getHandcardNum() > zhonghui->getHandcardNum())
@@ -1406,7 +1406,7 @@ void NosXuanhuoCard::onEffect(CardEffectStruct &effect) const
     QList<ServerPlayer *> targets = room->getOtherPlayers(effect.to);
     ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "nosxuanhuo", "@nosxuanhuo-give:" + effect.to->objectName());
     if (target != effect.from) {
-        CardMoveReason reason2(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), target->objectName(), "nosxuanhuo", QString());
+        CardMoveReason reason2(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), target->objectName(), "nosxuanhuo", "");
         room->obtainCard(target, Sanguosha->getCard(card_id), reason2, false);
     }
 }

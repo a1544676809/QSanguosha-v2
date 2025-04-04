@@ -43,7 +43,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             room->notifySkillInvoked(p, objectName());
 
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, p->objectName(), "jianzheng", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, p->objectName(), "jianzheng", "");
             room->moveCardTo(card, NULL, Player::DrawPile, reason, false);
             use.to = QList<ServerPlayer *>();
             if (!use.card->isBlack())
@@ -290,7 +290,6 @@ public:
                     room->setPlayerFlag(p, "-fumian_canchoose");
                     if (p->hasFlag("fumian_extratarget")) {
                         room->setPlayerFlag(p,"-fumian_extratarget");
-						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
                         log.to << p;
                     }
                 }
@@ -907,7 +906,7 @@ void WenguagiveCard::onEffect(CardEffectStruct &effect) const
     room->broadcastSkillInvoke("wengua");
     room->addPlayerMark(effect.to, "wengua-PlayClear");
     if (effect.from != effect.to) {
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "wengua", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "wengua", "");
         room->obtainCard(effect.to, this, reason, false);
     }
     QList<ServerPlayer *> sp;
@@ -931,7 +930,7 @@ void WenguagiveCard::onEffect(CardEffectStruct &effect) const
     log.arg = "wengua:" + choice;
     room->sendLog(log);*/
     if (choice == "top") {
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.to->objectName(), "wengua", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.to->objectName(), "wengua", "");
         room->moveCardTo(this, NULL, Player::DrawPile, reason);
         room->drawCards(sp, 1, "wengua", false);
     } else {
@@ -983,7 +982,7 @@ void WenguaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     list << source->objectName() << QString::number(id);
     QString choice = room->askForChoice(source, "wengua", "top+bottom", list);
     if (choice == "top") {
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "wengua", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "wengua", "");
         room->moveCardTo(Sanguosha->getCard(id), NULL, Player::DrawPile, reason);
         room->drawCards(source, 1, "wengua", false);
     } else {
@@ -1547,7 +1546,7 @@ void TongboCard::onUse(Room *room, CardUseStruct &card_use) const
     QList<int> ids = card_use.from->getPile("book");
 
     CardsMoveStruct move(ids, card_use.from, card_use.from, Player::PlaceTable, Player::PlaceHand,
-        CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", ""));
     QList<CardsMoveStruct> moves;
     moves.append(move);
     room->notifyMoveCards(true, moves, false, _player);
@@ -1556,7 +1555,7 @@ void TongboCard::onUse(Room *room, CardUseStruct &card_use) const
     QList<int> origin_ids = ids;
     while (room->askForYiji(card_use.from, ids, "tongbo", false, true, false, -1, room->getOtherPlayers(card_use.from))) {
         CardsMoveStruct move(QList<int>(), card_use.from, card_use.from, Player::PlaceHand, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", ""));
         foreach (int id, origin_ids) {
             if (room->getCardPlace(id) != Player::PlaceSpecial || room->getCardOwner(id) != card_use.from) {
                 move.card_ids << id;

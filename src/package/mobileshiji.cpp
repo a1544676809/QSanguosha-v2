@@ -508,7 +508,7 @@ SecondMobileZhiDuojiRemove::SecondMobileZhiDuojiRemove()
 
 void SecondMobileZhiDuojiRemove::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "secondmobilezhiduoji", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "secondmobilezhiduoji", "");
     room->throwCard(this, reason, NULL);
     card_use.from->drawCards(1, "secondmobilezhiduoji");
 }
@@ -590,7 +590,7 @@ public:
             QList<int> piles = player->getPile("smzdjji");
             if (player->isDead() || piles.isEmpty()) return false;
 
-            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "secondmobilezhiduoji", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "secondmobilezhiduoji", "");
             if (piles.length() == 1) {
                 room->throwCard(Sanguosha->getCard(piles.first()), reason, NULL);
                 player->drawCards(1, objectName());
@@ -617,7 +617,7 @@ public:
             }
 
             QList<int> piles = player->getPile("smzdjji");
-            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "secondmobilezhiduoji", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "secondmobilezhiduoji", "");
             DummyCard remove(piles);
             room->throwCard(&remove, reason, NULL);
 
@@ -2062,9 +2062,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return to_select->isKindOf("EquipCard") && place == Player::PlaceHand;
+        return to_select->isKindOf("EquipCard")
+		&& Sanguosha->getCardPlace(to_select->getEffectiveId()) == Player::PlaceHand;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -2213,7 +2212,7 @@ public:
 
         room->moveCardTo(equip, NULL, player, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_PUT,
-            player->objectName(), "mobilexinchuhai", QString()));
+            player->objectName(), "mobilexinchuhai", ""));
 
         return false;
     }
@@ -2279,7 +2278,7 @@ void MobileXinLirangCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
         handcards.removeOne(id);
     if (!ids.isEmpty()) {
         CardsMoveStruct move(ids, source, NULL, Player::PlaceHand, Player::DiscardPile,
-            CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, source->objectName(), "mobilexinlirang", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, source->objectName(), "mobilexinlirang", ""));
         QList<CardsMoveStruct> moves;
         moves.append(move);
         room->notifyMoveCards(true, moves, false, _source);
@@ -2535,7 +2534,7 @@ public:
             room->broadcastSkillInvoke(this);
             QString choice = room->askForChoice(player, objectName(), bei);
             beis.removeOne(choice);
-            room->setPlayerProperty(player, "second_mobilexin_wangling_bei", beis.isEmpty() ? QString() : beis.join("+"));
+            room->setPlayerProperty(player, "second_mobilexin_wangling_bei", beis.isEmpty() ? "" : beis.join("+"));
 
             LogMessage log;
             log.type = "#SecondMobileXinXingqiRemove";
@@ -2594,7 +2593,7 @@ public:
         if (player->getMark("secondmobilexinzifu-PlayClear") > 0) return false;
         room->sendCompulsoryTriggerLog(player, this);
         room->addMaxCards(player, -1);
-        room->setPlayerProperty(player, "second_mobilexin_wangling_bei", QString());
+        room->setPlayerProperty(player, "second_mobilexin_wangling_bei", "");
         return false;
     }
 };
@@ -2730,7 +2729,7 @@ void SecondMobileXinMouliCard::onEffect(CardEffectStruct &effect) const
 
     QString choice = room->askForChoice(to, "secondmobilexinmouli", bei);
     beis.removeOne(choice);
-    room->setPlayerProperty(from, "second_mobilexin_wangling_bei", beis.isEmpty() ? QString() : beis.join("+"));
+    room->setPlayerProperty(from, "second_mobilexin_wangling_bei", beis.isEmpty() ? "" : beis.join("+"));
 
     LogMessage log;
     log.type = "#SecondMobileXinXingqiRemove";
@@ -2884,7 +2883,7 @@ MobileRenBuqiCard::MobileRenBuqiCard()
 
 void MobileRenBuqiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, card_use.from->objectName(), "mobilerenbuqi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, card_use.from->objectName(), "mobilerenbuqi", "");
     room->throwCard(this, reason, NULL);
 }
 
@@ -2937,7 +2936,7 @@ public:
 
             if (rens.length() == 2) {
                 dummy->addSubcards(rens);
-                CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", "");
                 room->throwCard(dummy, reason, NULL);
                 room->recover(dying.who, RecoverStruct("mobilerenbuqi", player));
             } else {
@@ -2946,7 +2945,7 @@ public:
                 else {
                     dummy->addSubcard(rens.first());
                     dummy->addSubcard(rens.last());
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", QString());
+                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), "mobilerenbuqi", "");
                     room->throwCard(dummy, reason, NULL);
                     room->recover(dying.who, RecoverStruct("mobilerenbuqi", player));
                 }
@@ -3293,7 +3292,7 @@ void MobileRenMuzhenCard::onEffect(CardEffectStruct &effect) const
         room->sendLog(log);
 
         room->moveCardTo(this, effect.from, effect.to, Player::PlaceEquip,
-            CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "mobilerenmuzhen", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "mobilerenmuzhen", ""));
 
         if (effect.from->isDead() || effect.to->isDead() || effect.to->isKongcheng()) return;
         int id = room->askForCardChosen(effect.from, effect.to, "h", "mobilerenmuzhen");
@@ -3361,7 +3360,7 @@ public:
 					return kingdom;
 			}
         }
-        return QString();
+        return "";
     }
 
     static int getYaohuTargetsNum(const Player *player)
@@ -3804,7 +3803,7 @@ public:
         if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::NotActive||change.from == Player::NotActive){
-				room->setPlayerProperty(player, "zaoli_list", QString());
+				room->setPlayerProperty(player, "zaoli_list", "");
 			}
         } else if(event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -3877,7 +3876,7 @@ public:
             }
             return patterns.join(",");
         }
-		return QString();
+		return "";
     }
 };
 
@@ -4143,7 +4142,7 @@ void MobileYanYajunPutCard::onUse(Room *room, CardUseStruct &card_use) const
     log.from = card_use.from;
     log.card_str = ListI2S(subcards).join("+");
     room->sendLog(log);
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "mobileyanyajun", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "mobileyanyajun", "");
     room->moveCardTo(this, NULL, Player::DrawPile, reason, true);
 }
 

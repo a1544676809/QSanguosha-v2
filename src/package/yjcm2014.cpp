@@ -175,7 +175,7 @@ SidiCard::SidiCard()
 
 void SidiCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "sidi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "sidi", "");
     room->throwCard(this, reason, NULL);
 }
 
@@ -227,7 +227,7 @@ public:
                         room->broadcastSkillInvoke(objectName(), 1);
                         QList<int> ids = room->getNCards(1, false); // For UI
                         CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-                            CardMoveReason(CardMoveReason::S_REASON_TURNOVER, p->objectName(), "sidi", QString()));
+                            CardMoveReason(CardMoveReason::S_REASON_TURNOVER, p->objectName(), "sidi", ""));
                         room->moveCardsAtomic(move, true);
                         p->addToPile("sidi", ids);
                     }
@@ -1215,7 +1215,7 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (change.from == Player::Play) {
             player->setMark(jianying + "Suit", 0);
             player->setMark(jianying + "Number", 0);
-            room->setPlayerProperty(player, "MobileJianyingLastSuitString", QString());
+            room->setPlayerProperty(player, "MobileJianyingLastSuitString", "");
 
             foreach (QString mark, player->getMarkNames()) {
                 if (mark.startsWith("&tenyearjianying")) continue;  //在jianying和mobilejianying里会移除这些标记，因为都是global，三个技能都触发
@@ -1783,7 +1783,6 @@ public:
                     log.card_str = use.card->toString();
                     log.arg = "olbenxi";
                     room->sendLog(log);
-                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
 
                     if (use.card->isKindOf("Collateral")) {
                         ServerPlayer *victim = target->tag["collateralVictim"].value<ServerPlayer *>();

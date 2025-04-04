@@ -249,6 +249,14 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class OlQingjianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OlQingjianCard();
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
 
 
 #endif

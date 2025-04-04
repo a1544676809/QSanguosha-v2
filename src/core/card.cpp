@@ -19,13 +19,13 @@ const Card::Suit Card::AllSuits[4] = {
     Card::Diamond
 };
 
+static unsigned int cardId = 0;
+
 Card::Card(Suit suit, int number, bool target_fixed, bool damage_card, bool is_gift, bool single_target)
     :target_fixed(target_fixed), mute(false), will_throw(true), has_preact(false), can_recast(false),
-    m_suit(suit), m_number(number), m_id(-1), is_gift(is_gift), damage_card(damage_card), single_target(single_target)
+    m_suit(suit), m_number(number), m_id(--cardId), is_gift(is_gift), damage_card(damage_card),
+	single_target(single_target),handling_method(MethodUse)
 {
-    handling_method = MethodUse;
-    static unsigned int cardId = 0;
-	if(m_id==-1) m_id = --cardId;
 }
 
 QString Card::getSuitString() const
@@ -198,12 +198,11 @@ bool Card::match(const QString &pattern) const
 
 bool Card::CompareByNumber(const Card *a, const Card *b)
 {
+    if (a->m_number != b->m_number)
+        return a->m_number < b->m_number;
     static Suit new_suits[] = { Spade, Heart, Club, Diamond, NoSuitBlack, NoSuitRed, NoSuit };
     Suit suit1 = new_suits[a->getSuit()];
     Suit suit2 = new_suits[b->getSuit()];
-
-    if (a->m_number != b->m_number)
-        return a->m_number < b->m_number;
     return suit1 < suit2;
 }
 
@@ -244,7 +243,7 @@ bool Card::CompareByType(const Card *a, const Card *b)
         case TypeTrick: {
             if (a->objectName() == b->objectName())
                 return CompareBySuit(a, b);
-           return a->objectName() < b->objectName();
+			return a->objectName() < b->objectName();
             break;
         }
         case TypeEquip: {
@@ -281,7 +280,7 @@ QString Card::getPackage() const
 {
     if (parent())
         return parent()->objectName();
-    return QString();
+    return "";
 }
 
 QString Card::getFullName(bool include_suit) const
@@ -328,7 +327,7 @@ QString Card::getLogName() const
 
 QString Card::getCommonEffectName() const
 {
-    return QString();
+    return "";
 }
 
 QString Card::getName() const
@@ -658,13 +657,14 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
     if (card_use.card->isKindOf("Collateral")) { // put it here for I don't wanna repeat these codes in Card::onUse
         foreach (ServerPlayer *p, card_use.to) {
 			ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-			if (!victim) continue;
-            LogMessage log;
-            log.type = "#CollateralSlash";
-            log.from = card_use.from;
-            log.to << victim;
-            room->sendLog(log);
-            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
+			if (victim){
+				LogMessage log;
+				log.type = "#CollateralSlash";
+				log.from = card_use.from;
+				log.to << victim;
+				room->sendLog(log);
+				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
+			}
 		}
     }else if (card_use.card->isKindOf("Nullification")) {
 		CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
@@ -676,6 +676,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		room->sendLog(log);
 		QString tn = card_use.from->objectName();
 		if (effect.to) tn = effect.to->objectName();
+		if (effect.from&&effect.card->isKindOf("Nullification")) tn = effect.from->objectName();
 		room->doAnimate(QSanProtocol::S_ANIMATE_NULLIFICATION, card_use.from->objectName(), tn);
 	}
 
@@ -685,14 +686,14 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
 	if (used_cards.length()>0){
 		if (card_use.card->getTypeId()!=TypeSkill) {
-			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
 			if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
 			reason.m_useStruct = card_use;
 			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
 			room->moveCardsAtomic(move, true);
 		} else if (card_use.card->willThrow()){
-			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), "");
 			reason.m_extraData = QVariant::fromValue(this);
 			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
 			room->moveCardsAtomic(move, true);
@@ -710,7 +711,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			card_ids << id;
     }
     if (card_ids.length()>0){
-		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), QString());
+		CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
 		if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;
@@ -822,38 +823,54 @@ bool Card::hasPreAction() const
 
 Card::HandlingMethod Card::getHandlingMethod() const
 {
-    /*if(inherits("SkillCard"))
-		return will_throw?MethodDiscard:MethodNone;*/
 	return handling_method;
 }
 
 void Card::addMark(const QString &mark, int add_num) const
 {
-    int value = marks.value(mark, 0);
-    value += add_num;
-    setMark(mark, value);
+    setMark(mark, getMark(mark)+add_num);
 }
 
 void Card::removeMark(const QString &mark, int remove_num) const
 {
-    int value = marks.value(mark, 0);
-    value -= remove_num;
-    setMark(mark, qMax(0, value));
+    setMark(mark, qMax(getMark(mark)-remove_num, 0));
 }
 
 void Card::setMark(const QString &mark, int value) const
 {
-    marks[mark] = value;
+    QString m = "cardMark:"+mark+":";
+	foreach (const QString &flag, flags) {
+        if (flag.contains(m)){
+			flags.removeAll(flag);
+			if(value==0) return;
+			QStringList ms = flag.split(":");
+			ms.takeLast();
+			ms << QString::number(value);
+			flags << ms.join(":");
+			return;
+		}
+    }
+	flags << m+QString::number(value);
 }
 
 int Card::getMark(const QString &mark) const
 {
-    return marks.value(mark, 0);
+    QString m = "cardMark:"+mark+":";
+	foreach (const QString &flag, flags) {
+        if (flag.contains(m))
+			return flag.split(":").last().toInt();
+    }
+    return 0;
 }
 
 QStringList Card::getMarkNames() const
 {
-    return marks.keys();
+    QStringList ms;
+	foreach (const QString &flag, flags) {
+        if (flag.contains("cardMark:"))
+			ms << flag.split(":")[1];
+    }
+    return ms;
 }
 
 void Card::addChange(const Card *card)
@@ -864,9 +881,8 @@ void Card::addChange(const Card *card)
 QStringList Card::getSkillNames(bool removePrefix) const
 {
     QStringList names;
-	foreach (const Card *c, change_cards) {
+	foreach (const Card *c, change_cards)
 		names << c->getSkillName(removePrefix);
-	}
 	names << getSkillName(removePrefix);
     return names;
 }
@@ -896,15 +912,16 @@ QStringList Card::getTips(bool split) const
 {
     QStringList tips;
     foreach (const QString &flag, flags) {
-        if (!flag.startsWith("cardTip:")) continue;
-        QString last_flag = flag.split(":").last();
-        if (last_flag.endsWith("Clear")) {
-            if (split) tips << last_flag.split("-").first();
-            else tips << last_flag;
-        } else if (last_flag.endsWith("_lun")) {
-            if (split) tips << last_flag.split("_lun").first();
-            else tips << last_flag;
-        } else tips << last_flag;
+        if (flag.contains("cardTip:")){
+			QString last_flag = flag.split(":").last();
+			if (last_flag.endsWith("Clear")) {
+				if (split) tips << last_flag.split("-").first();
+				else tips << last_flag;
+			} else if (last_flag.endsWith("_lun")) {
+				if (split) tips << last_flag.split("_lun").first();
+				else tips << last_flag;
+			} else tips << last_flag;
+		}
     }
     return tips;
 }

@@ -131,7 +131,7 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
         QString rKey = key.arg(getResourceKeyName()).arg(sArg);
 
         if (G_ROOM_SKIN.isImageKeyDefined(rKey))
-            return G_ROOM_SKIN.getPixmap(rKey, QString(), cache); // first try "%1key%2 = ...", %1 = "photo", %2 = sArg
+            return G_ROOM_SKIN.getPixmap(rKey, "", cache); // first try "%1key%2 = ...", %1 = "photo", %2 = sArg
 
         rKey = key.arg(getResourceKeyName());
         return G_ROOM_SKIN.getPixmap(rKey, sArg, cache); // then try "%1key = ..."
@@ -142,8 +142,8 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
 QPixmap PlayerCardContainer::_getPixmap(const QString &key, bool cache)
 {
     if (key.contains("%1") && G_ROOM_SKIN.isImageKeyDefined(key.arg(getResourceKeyName())))
-        return G_ROOM_SKIN.getPixmap(key.arg(getResourceKeyName()), QString(), cache);
-    return G_ROOM_SKIN.getPixmap(key, QString(), cache);
+        return G_ROOM_SKIN.getPixmap(key.arg(getResourceKeyName()), "", cache);
+    return G_ROOM_SKIN.getPixmap(key, "", cache);
 }
 
 void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect,
@@ -238,7 +238,7 @@ void PlayerCardContainer::updateAvatar()
         _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
             _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, QString(QSanRoomSkin::S_SKIN_KEY_DEFAULT_SECOND)),
             _getAvatarParent());
-        _m_avatarArea->setToolTip(QString());
+        _m_avatarArea->setToolTip("");
     }
     _m_avatarIcon->show();
     _adjustComponentZValues();

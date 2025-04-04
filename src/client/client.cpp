@@ -369,39 +369,28 @@ void Client::updateProperty(const QVariant &arg)
 
 void Client::removePlayer(const QVariant &player_name)
 {
-    QString name = player_name.toString();
-    ClientPlayer *player = findChild<ClientPlayer *>(name);
+    ClientPlayer *player = findChild<ClientPlayer *>(player_name.toString());
     if (player) {
         player->setParent(NULL);
         alive_count--;
         player_count--;
-        emit player_removed(name);
+        emit player_removed(player_name.toString());
     }
 }
 
 bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
 {
-    if (move.from)
-        move.from->removeCard(Sanguosha->getCard(card_id), move.from_place);
-    else {
-        if (move.from_place == Player::DiscardPile)
-            discarded_list.removeOne(card_id);
-        else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling"))
-            pile_num--;
-    }
+	if (move.from_place == Player::DiscardPile) discarded_list.removeOne(card_id);
+	else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling")) pile_num--;
+    if (move.from) move.from->removeCard(Sanguosha->getCard(card_id), move.from_place);
     return true;
 }
 
 bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
-	if (move.to)
-		move.to->addCard(Sanguosha->getCard(card_id), move.to_place);
-	else {
-        if (move.to_place == Player::DrawPile)
-            pile_num++;
-        else if (move.to_place == Player::DiscardPile)
-            discarded_list.prepend(card_id);
-    }
+	if (move.to_place == Player::DrawPile) pile_num++;
+	else if (move.to_place == Player::DiscardPile) discarded_list.prepend(card_id);
+	else if (move.to) move.to->addCard(Sanguosha->getCard(card_id), move.to_place);
     return true;
 }
 
@@ -425,6 +414,12 @@ void Client::getCards(const QVariant &arg)
 					_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 			}
 			moves.append(move);
+			QList<int> card_ids;
+			JsonUtils::tryParse(args[i].value<JsonArray>().first(), card_ids);
+			foreach(int card_id, card_ids){
+				owner_map.insert(card_id, to);
+				place_map.insert(card_id, move.to_place);
+			}
 		}
     }
     updatePileNum();
@@ -470,6 +465,17 @@ void Client::loseCards(const QVariant &arg)
     }
     updatePileNum();
     emit move_cards_lost(args[0].toInt(), moves);
+}
+
+const Player *Client::getCardOwner(int card_id) const
+{
+    return owner_map.value(card_id);
+}
+
+Player::Place Client::getCardPlace(int card_id) const
+{
+    if(card_id<0) return Player::PlaceUnknown;
+	return place_map.value(card_id,Player::PlaceTable);
 }
 
 void Client::onPlayerChooseGeneral(const QString &item_name)
@@ -560,7 +566,7 @@ void Client::onPlayerResponseCard(const Card *card, const QList<const Player *> 
         Self->removeCardLimitation("use", "Peach$0");
     }
     if ((status & ClientStatusBasicMask) == Responding)
-        _m_roomState.setCurrentCardUsePattern(QString());
+        _m_roomState.setCurrentCardUsePattern("");
     if (card) {
         JsonArray targetNames;
 		foreach (const Player *target, targets)
@@ -582,7 +588,7 @@ void Client::startInXs(const QVariant &left_seconds)
     if (seconds > 0)
         lines_doc->setHtml(tr("<p align = \"center\">Game will start in <b>%1</b> seconds...</p>").arg(seconds));
     else
-        lines_doc->setHtml(QString());
+        lines_doc->setHtml("");
 
     emit start_in_xs();
     if (seconds == 0 && Sanguosha->getScenario(ServerInfo.GameMode) == NULL) {
@@ -636,7 +642,7 @@ void Client::notifyRoleChange(const QString &new_role)
 
 void Client::activate(const QVariant &playerId)
 {
-    _m_roomState.setCurrentCardUsePattern(QString());
+    _m_roomState.setCurrentCardUsePattern("");
     setStatus(playerId.toString() == Self->objectName() ? Playing : NotActive);
 }
 
@@ -654,17 +660,9 @@ void Client::startGame(const QVariant &pile)
 void Client::hpChange(const QVariant &change_str)
 {
     JsonArray change = change_str.value<JsonArray>();
-    if (change.size() != 3) return;
-    if (!JsonUtils::isString(change[0]) || !JsonUtils::isNumber(change[1]) || !JsonUtils::isNumber(change[2])) return;
+    if (change.size() != 4) return;
 
-    QString who = change[0].toString();
-    int delta = change[1].toInt();
-
-    int nature_index = change[2].toInt();
-    DamageStruct::Nature nature = DamageStruct::Normal;
-    if (nature_index > 0) nature = (DamageStruct::Nature)nature_index;
-
-    emit hp_changed(who, delta, nature, nature_index == -1);
+    emit hp_changed(change[0].toString(), change[1].toInt(), change[2].toInt(), change[3].toInt());
 }
 
 void Client::maxhpChange(const QVariant &change_str)
@@ -916,7 +914,7 @@ void Client::askForSkillInvoke(const QVariant &arg)
         text = tr("Do you want to invoke skill [%1] to %2 ?").arg(Sanguosha->translate(skill_name)).arg(name);
         prompt_doc->setHtml(text);
     } else if (skill_name.startsWith("cv_")) {
-        setPromptList(QStringList() << "@sp_convert" << QString() << QString() << data);
+        setPromptList(QStringList() << "@sp_convert" << "" << "" << data);
     } else {
         QStringList texts = data.split(":");
         text = QString("%1:%2").arg(skill_name).arg(texts.first());
@@ -952,7 +950,7 @@ void Client::askForSurrender(const QVariant &initiator)
 void Client::askForLuckCard(const QVariant &)
 {
     skill_to_invoke = "luck_card";
-    skill_to_invoke_data = QString();
+    skill_to_invoke_data = "";
     prompt_doc->setHtml(tr("Do you want to use the luck card?"));
     setStatus(AskForSkillInvoke);
 }
@@ -1115,7 +1113,7 @@ QString Client::getReplayPath() const
 {
     if (replayer)
         return replayer->getPath();
-    return QString();
+    return "";
 }
 
 QTextDocument *Client::getLinesDoc() const
@@ -1236,7 +1234,7 @@ void Client::askForDiscard(const QVariant &reqvar)
         QStringList texts = prompt.split(":");
         if (texts.length() < 4) {
             while (texts.length() < 3)
-                texts.append(QString());
+                texts.append("");
             texts.append(QString::number(discard_num));
         }
         setPromptList(texts);
@@ -1270,7 +1268,7 @@ void Client::askForExchange(const QVariant &exchange)
         QStringList texts = prompt.split(":");
         if (texts.length() < 4) {
             while (texts.length() < 3)
-                texts.append(QString());
+                texts.append("");
             texts.append(QString::number(discard_num));
         }
         setPromptList(texts);
@@ -1621,9 +1619,9 @@ void Client::askForAG(const QVariant &arg)
             source = reason;
     }
 
-    QString translate = source.isEmpty() ? QString(): Sanguosha->translate(source);
+    QString translate = source.isEmpty() ? "": Sanguosha->translate(source);
     if (source.isEmpty() || translate == source)
-        translate = QString();
+        translate = "";
 
     if (prompt.isEmpty()) {
         prompt = refusable ? tr("you can choose a card") : tr("please choose a card");
@@ -1784,14 +1782,14 @@ void Client::askForYiji(const QVariant &ask_str)
         QStringList texts = prompt.split(":");
         if (texts.length() < 4) {
             while (texts.length() < 3)
-                texts.append(QString());
+                texts.append("");
             texts.append(QString::number(count));
         }
         setPromptList(texts);
     } else {
         prompt_doc->setHtml(tr("Please distribute %1 cards %2 as you wish")
             .arg(count)
-            .arg(m_isDiscardActionRefusable ? QString() : tr("to another player")));
+            .arg(m_isDiscardActionRefusable ? "" : tr("to another player")));
     }
 
     //@todo: use cards directly rather than the QString
@@ -1876,7 +1874,7 @@ void Client::log(const QVariant &log_str)
     QStringList log;
 
     if (!JsonUtils::tryParse(log_str, log) || log.size() != 9)
-        emit log_received(QStringList() << QString());
+        emit log_received(QStringList() << "");
     else {
         if (log.first().contains("#BasaraReveal"))
             Sanguosha->playSystemAudioEffect("choose-item");
@@ -2059,7 +2057,7 @@ void Client::takeGeneral(const QVariant &take)
 void Client::startArrange(const QVariant &to_arrange)
 {
     if (to_arrange.isNull()) {
-        emit arrange_started(QString());
+        emit arrange_started("");
     } else {
         QStringList arrangelist;
 		if(JsonUtils::tryParse(to_arrange, arrangelist))
@@ -2158,7 +2156,4 @@ void Client::setSkillDescriptionSwap(const QVariant &reveal)
 		sk->setDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
 	}
 }
-
-
-
 

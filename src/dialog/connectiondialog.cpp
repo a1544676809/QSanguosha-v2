@@ -21,7 +21,9 @@ void ConnectionDialog::showAvatarList()
     if (ui->avatarList->isVisible()) return;
     ui->avatarList->clear();
     foreach (const General *general, Sanguosha->findChildren<const General *>()) {
-        QIcon icon(G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE));
+        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE);
+		if(pixmap.width()<2 || pixmap.height()<2) continue;
+		QIcon icon(pixmap);
         QString text = Sanguosha->translate(general->objectName());
         QListWidgetItem *item = new QListWidgetItem(icon, text, ui->avatarList);
         item->setData(Qt::UserRole, general->objectName());

@@ -217,7 +217,7 @@ public:
     {
         if (target->hasEquipArea(1) && !target->getArmor())
             return "vine";
-        return QString();
+        return "";
     }
 };
 

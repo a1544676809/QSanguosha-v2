@@ -120,7 +120,7 @@ void Audio::setBGMVolume(float volume)
 
 void Audio::stopBGM()
 {
-	bgmPlaying = QString();
+	bgmPlaying = "";
     if (BGMChannel) FMOD_Channel_Stop(BGMChannel);
 }
 

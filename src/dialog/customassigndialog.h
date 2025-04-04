@@ -142,7 +142,7 @@ private slots:
     void on_list_itemSelectionChanged(QListWidgetItem *current);
 
     void load();
-    bool save(QString path = QString());
+    bool save(QString path = "");
 
 public slots:
     void getChosenGeneral(QString general_name);
@@ -182,7 +182,7 @@ class CardAssignDialog : public QDialog
     Q_OBJECT
 
 public:
-    CardAssignDialog(QWidget *parent = 0, QString card_type = QString(), QString class_name = QString(), QList<int> excluded = QList<int>());
+    CardAssignDialog(QWidget *parent = 0, QString card_type = "", QString class_name = "", QList<int> excluded = QList<int>());
 
 private:
     void addCard(const Card *card);

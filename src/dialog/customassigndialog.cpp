@@ -1244,59 +1244,59 @@ void CustomAssignDialog::load()
             player.insert(keys.at(0), keys.at(1));
         }
 
-        if (player["role"] != QString()) role_mapping[name] = player["role"];
+        if (player["role"] != "") role_mapping[name] = player["role"];
 
         if (player["general"] == "select")
             free_choose_general[name] = true;
-        else if (player["general"] != QString())
+        else if (player["general"] != "")
             general_mapping[name] = player["general"];
 
         if (player["general2"] == "select")
             free_choose_general2[name] = true;
-        else if (player["general2"] != QString())
+        else if (player["general2"] != "")
             general2_mapping[name] = player["general2"];
 
-        if (player["maxhp"] != QString()) {
+        if (player["maxhp"] != "") {
             player_maxhp[name] = player["maxhp"].toInt();
             if (player_hp[name] > player_maxhp[name])
                 player_hp[name] = player_maxhp[name];
         }
-        if (player["hp"] != QString())
+        if (player["hp"] != "")
             player_hp[name] = player["hp"].toInt();
-        if (player["draw"] != QString())
+        if (player["draw"] != "")
             player_start_draw[name] = player["draw"].toInt();
         else
             player_start_draw[name] = 4;
 
-        if (player["starter"] != QString()) starter = name;
-        if (player["chained"] != QString()) player_chained[name] = true;
-        if (player["turned"] != QString()) player_turned[name] = true;
-        if (player["nationality"] != QString()) {
+        if (player["starter"] != "") starter = name;
+        if (player["chained"] != "") player_chained[name] = true;
+        if (player["turned"] != "") player_turned[name] = true;
+        if (player["nationality"] != "") {
             assign_nationality[name] = player["nationality"];
             set_nationality[name] = true;
         } else {
             set_nationality[name] = false;
         }
-        if (player["acquireSkills"] != QString()) {
+        if (player["acquireSkills"] != "") {
             QStringList skills;
             foreach(QString skill_name, player["acquireSkills"].split(","))
                 skills << skill_name;
 
             player_exskills[name].append(skills);
         }
-        if (player["endedByPile"] != QString()) {
+        if (player["endedByPile"] != "") {
             ended_by_pile_box->setCurrentIndex(role_index.value(player["endedByPile"], 0));
             is_ended_by_pile = true;
         }
-        if (player["singleTurn"] != QString()) {
+        if (player["singleTurn"] != "") {
             single_turn_box->setCurrentIndex(role_index.value(player["singleTurn"], 0));
             is_single_turn = true;
         }
-        if (player["beforeNext"] != QString()) {
+        if (player["beforeNext"] != "") {
             before_next_box->setCurrentIndex(role_index.value(player["beforeNext"], 0));
             is_before_next = true;
         }
-        if (player["marks"] != QString()) {
+        if (player["marks"] != "") {
             foreach (QString mark, player["marks"].split(",")) {
                 QString mark_name = mark.split("*").at(0);
                 int mark_number = mark.split("*").at(1).toInt();
@@ -1304,7 +1304,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["hand"] != QString()) {
+        if (player["hand"] != "") {
             foreach (QString id, player["hand"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);
@@ -1320,7 +1320,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["equip"] != QString()) {
+        if (player["equip"] != "") {
             foreach (QString id, player["equip"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);
@@ -1336,7 +1336,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["judge"] != QString()) {
+        if (player["judge"] != "") {
             foreach (QString id, player["judge"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);

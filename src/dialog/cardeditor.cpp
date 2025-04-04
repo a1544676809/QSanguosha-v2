@@ -906,7 +906,7 @@ void CardEditor::saveAvatar(const QRectF &rect)
 {
     QString filename = QFileDialog::getSaveFileName(this,
         tr("Select a avatar file"),
-        QString(),
+        "",
         tr("Image file (*.png *.jpg *.bmp)"));
 
     if (!filename.isEmpty()) {

@@ -13,7 +13,7 @@ class RecAnalysis : public QObject
     Q_OBJECT
 
 public:
-    explicit RecAnalysis(QString dir = QString());
+    explicit RecAnalysis(QString dir = "");
     ~RecAnalysis();
 
     static const unsigned int M_ALL_PLAYER = 0xFFFF;
@@ -34,7 +34,7 @@ public:
         ZeroDamaged = 0x800
     };
 
-    void initialize(QString dir = QString());
+    void initialize(QString dir = "");
     PlayerRecordStruct *getPlayerRecord(const Player *player) const;
     QMap<QString, PlayerRecordStruct *> getRecordMap() const;
     QStringList getRecordPackages() const;
@@ -48,14 +48,14 @@ public:
         unsigned long designation_union,
         unsigned int data_requirement = M_ALL_PLAYER,
         bool custom_condition = true,
-        const QString &addition_option_role = QString(),
+        const QString &addition_option_role = "",
         bool need_alive = false,
         bool need_dead = false,
         bool need_win = false, bool need_lose = false);
     void initialDesignation();
 
 private:
-    PlayerRecordStruct *getPlayer(QString object_name, const QString &addition_name = QString());
+    PlayerRecordStruct *getPlayer(QString object_name, const QString &addition_name = "");
     unsigned int findPlayerOfDamage(int n) const;
     unsigned int findPlayerOfDamaged(int n) const;
     unsigned int findPlayerOfKills(int n) const;

@@ -90,7 +90,7 @@ void CardItem::changeGeneral(const QString &general_name)
         setToolTip(general->getSkillDescription(true));
     } else {
         _m_isUnknownGeneral = true;
-        setToolTip(QString());
+        setToolTip("");
     }
 }
 
@@ -178,7 +178,7 @@ void CardItem::showAvatar(const General *general)
 
 void CardItem::hideAvatar()
 {
-    _m_avatarName = QString();
+    _m_avatarName = "";
 }
 
 void CardItem::setAutoBack(bool auto_back)
@@ -279,7 +279,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
 	bool zhizhe = card_now && card->objectName().startsWith("_zhizhe_");
     if (_m_isUnknownGeneral)
-        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
+        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", "", true));
     else{
         if (zhizhe)
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));

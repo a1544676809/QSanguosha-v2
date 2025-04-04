@@ -150,7 +150,7 @@ void DistanceViewDialog::showDistance()
         else if (correct < 0)
             edit->setText(QString::number(correct));
         else
-            edit->setText(QString());
+            edit->setText("");
     }
 
     ui->in_attack->setText(from->inMyAttackRange(to) ? tr("Yes") : tr("No"));

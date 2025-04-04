@@ -29,13 +29,13 @@ int General::getMaxHp() const
 
 QString General::getKingdom() const
 {
-    QStringList kins = kingdom.split("+");
-    QString kin = kins.first();
-    if (kin == "god" && kins.length() > 1) {
+	if(kingdom.contains("+")){
+		QStringList kins = kingdom.split("+");
         foreach (QString king, kins)
             if (king != "god") return king;
-    }
-    return kin;
+		return kins.first();
+	}
+    return kingdom;
 }
 
 QString General::getKingdoms() const
@@ -142,7 +142,7 @@ QList<const Skill *> General::getSkillList() const
         if (skill_name == "mashu" && ServerInfo.DuringGame && ServerInfo.GameMode == "02_1v1"
 			&& ServerInfo.GameRuleMode != "Classical") skill_name = "xiaoxi";
         const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill&&!skills.contains(skill)){
+		if(skill){
 			skills << skill;
 			if(skill->isVisible()){
 				foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name)) {
@@ -192,39 +192,29 @@ QString General::getPackage() const
 {
     QObject *p = parent();
     if (p) return p->objectName();
-    return QString(); // avoid null pointer exception;
+    return ""; // avoid null pointer exception;
 }
 
 QString General::getSkillDescription(bool include_name) const
 {
-    QList<const Skill *> relateds, skills = getVisibleSkillList();
-
-    foreach (const Skill *skill, skills) {
+    QString description;
+	QStringList relateds = getRelatedSkillNames();
+    foreach (const Skill *skill, getVisibleSkillList()) {
+		description.append("<b>"+Sanguosha->translate(skill->objectName())+"</b>："+skill->getDescription()+"<br/><br/>");
         QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
 		foreach (QString sk, ws.split(",")) {
-            const Skill *ski = Sanguosha->getSkill(sk);
-            if (ski && ski->isVisible() && !skills.contains(ski)) {
-                relateds << ski;
-                skills << ski;
-            }
+            if (!relateds.contains(sk)) relateds << sk;
         }
     }
 
-    foreach (const QString &skill_name, getRelatedSkillNames()) {
-        const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && skill->isVisible() && !skills.contains(skill)) {
-            relateds << skill;
-            skills << skill;
-        }
-    }
-
-    QString description;
-    foreach (const Skill *skill, skills) {
-        QString desc = skill->getDescription();
-		desc = "<b>"+Sanguosha->translate(skill->objectName())+"</b>："+desc+"<br/><br/>";
-        if (relateds.contains(skill)) desc = "<font color=\"#01A5AF\">"+desc+"</font>";
-		description.append(desc);
+    foreach (const QString &skill_name, relateds) {
+		if(hasSkill(skill_name)) continue;
+		const Skill *skill = Sanguosha->getSkill(skill_name);
+        if (skill && skill->isVisible()){
+			QString desc = QString("<b>%1</b>：%2").arg(Sanguosha->translate(skill_name)).arg(skill->getDescription());
+			description.append("<font color=\"#01A5AF\">"+desc+"</font><br/><br/>");
+		}
     }
 
     if (include_name) {

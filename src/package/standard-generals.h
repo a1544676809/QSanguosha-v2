@@ -296,14 +296,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class OlQingjianCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE OlQingjianCard();
-    void onUse(Room *room, CardUseStruct &card_use) const;
-};
 
 
 

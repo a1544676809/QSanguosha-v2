@@ -138,9 +138,9 @@ SOURCES += \
 	src/package/yczh2016.cpp \
 	src/package/yczh2017.cpp \
 	src/package/yjcm2022.cpp \
+	src/package/yjcm2023.cpp \
 	src/package/doudizhu.cpp \
 	src/package/jxtp.cpp \
-	src/package/jxtp2.cpp \
 	src/package/oljxtp.cpp \
 	src/package/mobilejxtp.cpp \
     swig/sanguosha_wrap.cxx \
@@ -264,9 +264,9 @@ HEADERS += \
 	src/package/yczh2016.h \
 	src/package/yczh2017.h \
 	src/package/yjcm2022.h \
+	src/package/yjcm2023.h \
 	src/package/doudizhu.h \
 	src/package/jxtp.h \
-	src/package/jxtp2.h \
 	src/package/oljxtp.h \
 	src/package/mobilejxtp.h \
     src/core/room-state.h \

@@ -205,7 +205,7 @@ QString QSanRoomSkin::getButtonPixmapPath(const QString &groupName,
     QString qkey = QString(QSanRoomSkin::S_SKIN_KEY_BUTTON).arg(groupName);
     QByteArray arr = qkey.toLatin1();
     key = arr.constData();
-    if (!isImageKeyDefined(key)) return QString();
+    if (!isImageKeyDefined(key)) return "";
     QString path = _m_imageConfig[key].toString();
     QString stateKey;
     if (state == QSanButton::S_STATE_DISABLED)
@@ -217,7 +217,7 @@ QString QSanRoomSkin::getButtonPixmapPath(const QString &groupName,
     else if (state == QSanButton::S_STATE_UP)
         stateKey = "normal";
     else
-        return QString();
+        return "";
     return path.arg(buttonName).arg(stateKey);
 }
 
@@ -277,7 +277,7 @@ QPixmap QSanRoomSkin::getProgressBarPixmap(int percentile) const
 
 QPixmap QSanRoomSkin::getCardMainPixmap(const QString &cardName, bool cache) const
 {
-    if (cardName == "unknown") return getPixmap("handCardBack", QString(), true);
+    if (cardName == "unknown") return getPixmap("handCardBack", "", true);
     QString name = cardName;
     if (ServerInfo.GameMode == "06_3v3" && name.startsWith("vs_"))
         name = name.mid(3);
@@ -319,11 +319,8 @@ QPixmap QSanRoomSkin::getGeneralPixmap(const QString &generalName, GeneralIconSi
     else {
         QString key = QString(S_SKIN_KEY_PLAYER_GENERAL_ICON).arg(size).arg(name);
         if (isImageKeyDefined(key))
-            return getPixmap(key);
-        else {
-            key = QString(S_SKIN_KEY_PLAYER_GENERAL_ICON).arg(size);
-            return getPixmap(key, name);
-        }
+			return getPixmap(key);
+		return getPixmap(QString(S_SKIN_KEY_PLAYER_GENERAL_ICON).arg(size), name);
     }
 }
 
@@ -339,7 +336,7 @@ QString QSanRoomSkin::getPlayerAudioEffectPath(const QString &eventName, const Q
             if (index>fileNames.length()) fileName = fileNames.last();
 			else fileName = fileNames[index-1];
         }else
-			fileName = QString();
+			fileName = "";
     }
 
 	if(fileName.isEmpty()){
@@ -527,7 +524,7 @@ QStringList IQSanComponentSkin::getAnimationFileNames() const
 QString IQSanComponentSkin::getRandomAudioFileName(const QString &key) const
 {
     QStringList audios = getAudioFileNames(key);
-    if (audios.isEmpty()) return QString();
+    if (audios.isEmpty()) return "";
     return audios[qrand()%audios.length()];
 }
 
@@ -1014,7 +1011,7 @@ bool QSanSkinFactory::switchSkin(QString skinName)
 QSanSkinFactory::QSanSkinFactory(const char *fileName)
 {
     bool use_full = Config.value("UseFullSkin", true).toBool();
-    QString suf = use_full ? "full" : QString();
+    QString suf = use_full ? "full" : "";
     S_DEFAULT_SKIN_NAME = suf + "default";
     S_COMPACT_SKIN_NAME = suf + "compact";
 

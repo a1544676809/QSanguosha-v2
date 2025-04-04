@@ -251,7 +251,6 @@ public:
                             room->setPlayerFlag(p,"-_shuibojian_extratarget");
                             use.to.append(p);
                             log.to << p;
-							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), p->objectName());
                         }
                     }
                     if (log.to.isEmpty()) return false;
@@ -1277,6 +1276,4 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 
     related_skills.insertMulti("_liecuidao", "#_liecuidao-target");
 }
-
 ADD_PACKAGE(ExclusiveCards)
-

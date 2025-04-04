@@ -93,7 +93,6 @@ QWidget *ServerDialog::createPackageTab()
     box1->setLayout(layout1);
     box2->setLayout(layout2);
 
-    int i = 0, j = 0, row = 0, column = 0;
     select_all_generals_button = new QPushButton(tr("Select All"));
     layout1->addWidget(select_all_generals_button, 0, 1);
     connect(select_all_generals_button, &QPushButton::clicked, this, &ServerDialog::selectAllGenerals);
@@ -113,15 +112,13 @@ QWidget *ServerDialog::createPackageTab()
     layout2->addWidget(select_reverse_cards_button, 0, 3);
     connect(select_reverse_cards_button, &QPushButton::clicked, this, &ServerDialog::selectReverseCards);
 
-    foreach (QString extension, Sanguosha->getExtensions()) {
-        const Package *package = Sanguosha->findChild<const Package *>(extension);
-        if (package == NULL) continue;
-
-        //bool forbid_package = Config.value("ForbidPackages").toStringList().contains(extension);
+    int i = 0, j = 0, row = 0, column = 0;
+    foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
+        if (package->inherits("Scenario")) continue;
         QCheckBox *checkbox = new QCheckBox;
-        checkbox->setObjectName(extension);
-        checkbox->setText(Sanguosha->translate(extension));
-        checkbox->setChecked(!Config.BanPackages.contains(extension) && !package->isForbid());
+        checkbox->setObjectName(package->objectName());
+        checkbox->setText(Sanguosha->translate(package->objectName()));
+        checkbox->setChecked(!Config.BanPackages.contains(package->objectName()) && !package->isForbid());
         checkbox->setEnabled(!package->isForbid());
 
         switch (package->getType()) {
@@ -135,23 +132,22 @@ QWidget *ServerDialog::createPackageTab()
 
 			QString cardNames;
 			foreach (const General *general, package->findChildren<const General *>()) {
+				if (general->isTotallyHidden()) continue;
 				QString trn = Sanguosha->translate(general->objectName());
-				if (cardNames.contains(trn)||general->isTotallyHidden()) continue;
-				if (!cardNames.contains("<b>武将</b>："))
-					cardNames += "<b>武将</b>：";
-				else
-					cardNames += "，";
-				cardNames += trn;
+				if (cardNames.contains(trn)) continue;
+				if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
+				else cardNames.append("，");
+				cardNames.append(trn);
 			}
 			if (cardNames.length()>0) cardNames += "<br/><br/>";
 			foreach (const Card *card, package->findChildren<const Card *>()) {
 				QString trn = Sanguosha->translate(card->objectName());
-				if (cardNames.contains(trn)||trn==card->objectName()) continue;
+				if (cardNames.contains(trn)) continue;
 				if (!cardNames.contains("<b>卡牌</b>："))
-					cardNames += "<b>卡牌</b>：";
+					cardNames.append("<b>卡牌</b>：");
 				else
-					cardNames += "，";
-				cardNames += trn;
+					cardNames.append("，");
+				cardNames.append(trn);
 			}
 			checkbox->setToolTip(cardNames);
             break;
@@ -167,12 +163,10 @@ QWidget *ServerDialog::createPackageTab()
 			QString cardNames;
 			foreach (const Card *card, package->findChildren<const Card *>()) {
 				QString trn = Sanguosha->translate(card->objectName());
-				if (cardNames.contains(trn)||trn==card->objectName()) continue;
-				if (!cardNames.contains("<b>卡牌</b>："))
-					cardNames += "<b>卡牌</b>：";
-				else
-					cardNames += "，";
-				cardNames += trn;
+				if (cardNames.contains(trn)) continue;
+				if (cardNames.isEmpty()) cardNames.append("<b>卡牌</b>：");
+				else cardNames.append("，");
+				cardNames.append(trn);
 			}
 			checkbox->setToolTip(cardNames);
             break;
@@ -693,7 +687,7 @@ void BanlistDialog::doAddButton()
         if (!pattern.isEmpty())
             addGeneral(pattern);
     } else {
-        FreeChooseDialog *chooser = new FreeChooseDialog(QString(), this,
+        FreeChooseDialog *chooser = new FreeChooseDialog("", this,
             (list->objectName() == "Pairs") ? FreeChooseDialog::Pair : FreeChooseDialog::Multi);
         connect(chooser, SIGNAL(general_chosen(QString)), this, SLOT(addGeneral(QString)));
         connect(chooser, SIGNAL(pair_chosen(QString, QString)), this, SLOT(addPair(QString, QString)));
@@ -703,7 +697,7 @@ void BanlistDialog::doAddButton()
 
 void BanlistDialog::doAdd2ndButton()
 {
-    FreeChooseDialog *chooser = new FreeChooseDialog(QString(), this, FreeChooseDialog::Multi);
+    FreeChooseDialog *chooser = new FreeChooseDialog("", this, FreeChooseDialog::Multi);
     connect(chooser, SIGNAL(general_chosen(QString)), this, SLOT(add2ndGeneral(QString)));
     chooser->exec();
 }

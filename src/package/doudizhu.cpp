@@ -106,7 +106,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
 
-        CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "feiyang", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "feiyang", "");
         room->moveCardTo(dummy, player, NULL, Player::DiscardPile, reason, true);
 
         if (player->isAlive() && room->getCardPlace(card->getEffectiveId()) == Player::PlaceDelayedTrick)
@@ -213,7 +213,7 @@ public:
     {
         if (target->hasEquipArea(0)&&target->hasSkill("ruyi"))
             return "ddz_jingubang";
-        return QString();
+        return "";
     }
 };
 
@@ -228,7 +228,7 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         return to_select->isKindOf("Weapon")
-		&&Sanguosha->currentRoom()->getCardPlace(to_select->getEffectiveId())==Player::PlaceHand;
+		&&Sanguosha->getCardPlace(to_select->getEffectiveId())==Player::PlaceHand;
     }
 
     const Card *viewAs(const Card *c) const
@@ -1470,7 +1470,7 @@ public:
     {
         if (target->hasSkill("jiejiu"))
             return "Analeptic";
-        return QString();
+        return "";
     }
 };
 

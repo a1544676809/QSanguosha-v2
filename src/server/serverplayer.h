@@ -39,16 +39,16 @@ public:
     //int getRandomHandCardId() const;
     //const Card *getRandomHandCard() const;
     void obtainCard(const Card *card, bool unhide = true);
-    void throwAllEquips(const QString &reason = QString());
-    void throwAllHandCards(const QString &reason = QString());
-    void throwAllHandCardsAndEquips(const QString &reason = QString());
-    void throwAllCards(const QString &reason = QString());
+    void throwAllEquips(const QString &reason = "");
+    void throwAllHandCards(const QString &reason = "");
+    void throwAllHandCardsAndEquips(const QString &reason = "");
+    void throwAllCards(const QString &reason = "");
     void bury();
     void throwAllMarks(bool visible_only = true);
     void clearOnePrivatePile(const QString &pile_name);
     void clearPrivatePiles();
-    void drawCards(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
-    QList<int> drawCardsList(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
+    void drawCards(int n, const QString &reason = "", bool isTop = true, bool visible = false);
+    QList<int> drawCardsList(int n, const QString &reason = "", bool isTop = true, bool visible = false);
     bool askForSkillInvoke(const QString &skill_name, const QVariant &data = QVariant(), bool notify = true);
     bool askForSkillInvoke(const Skill *skill, const QVariant &data = QVariant(), bool notify = true);
     bool askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify = true);
@@ -128,9 +128,9 @@ public:
     void addToPile(const QString &pile_name, int card_id, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players, CardMoveReason reason);
-    void addToRenPile(const Card *card, const QString &skill_name = QString());
-    void addToRenPile(int card_id, const QString &skill_name = QString());
-    void addToRenPile(QList<int> card_ids, const QString &skill_name = QString());
+    void addToRenPile(const Card *card, const QString &skill_name = "");
+    void addToRenPile(int card_id, const QString &skill_name = "");
+    void addToRenPile(QList<int> card_ids, const QString &skill_name = "");
     void exchangeFreelyFromPrivatePile(const QString &skill_name, const QString &pile_name, int upperlimit = 1000, bool include_equip = false);
     void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
     void throwEquipArea(int i);
@@ -218,8 +218,8 @@ public:
 
     // static function
     static bool CompareByActionOrder(ServerPlayer *a, ServerPlayer *b);
-    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = QString());
-    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = QString());
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = "");
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = "");
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, const Card *m_toCard = NULL);
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, bool isProvision = false, const Card *m_toCard = NULL);
     QList<ServerPlayer *> assignmentCards(QList<int> &cards, const QString &prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);

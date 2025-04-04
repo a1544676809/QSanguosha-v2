@@ -174,7 +174,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 						|| (c->objectName() == "god_ship" && p->getGeneralName().endsWith("shensunquan"))
 						|| (c->objectName() == "god_headdress" && p->getGeneralName().endsWith("shenzhenji"))
 						|| (c->objectName() == "god_blade" && p->getGeneralName().endsWith("shenguanyu"))) {
-						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", QString()));
+						room->moveCardTo(c, p, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, p->objectName(), "gamerule", ""));
 					}
 				}
 			}
@@ -395,16 +395,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         else if (player == p && tip.endsWith("-SelfClear"))
                             room->setCardTip(c->getId(), "-" + tip);
                     }
-                    if (c->getSkillName()=="suijiyingbian"){
-						QList<const Card *> suijiyingbians;
-                        suijiyingbians << c;
-						room->filterCards(p, suijiyingbians, true);
-					}
+                    if (c->getSkillName()=="suijiyingbian"||(p==player&&c->getSkillName()=="wangmeizhike"))
+						room->filterCards(p, QList<const Card*>() << c, true);
                 }
             }
 			foreach (QString sk, player->tag["god_speelSkills"].toStringList()){
-				room->removePlayerMark(player,"Qingcheng"+sk);
 				room->removePlayerMark(player,"&god_speel+:+"+sk);
+				room->removePlayerMark(player,"Qingcheng"+sk);
 			}
 			player->tag.remove("god_speelSkills");
 			QStringList lose;
@@ -819,11 +816,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case EventLoseSkill: {
         QString skill_name = data.toString();
 
-		QList<const Card*> fc;
 		foreach (const Card*c, player->getCards("he")) {
-			if(c->getSkillName()==skill_name) fc << c;
+			if(c->getSkillName()==skill_name)
+				room->filterCards(player, QList<const Card*>() << c, true);
 		}
-		room->filterCards(player, fc, true);
 		QString st = Sanguosha->getSkill(skill_name)->getLimitMark();
 		if(!st.isEmpty()) room->removePlayerMark(player,st);
 		QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
@@ -974,6 +970,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				data.setValue(damage);
 			}
         }
+		if(damage.card){
+			log.type += "Card";
+			log.card_str = damage.card->toString();
+		}
         log.to << damage.to;
         log.arg = QString::number(damage.damage);
 		log.arg2 = "normal_nature";
@@ -995,19 +995,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
         }
 
-        int lose_hujia = damage.ignore_hujia ? 0 : qMin(damage.to->getHujia(), damage.damage);
-        int new_hp = damage.to->getHp() + lose_hujia - damage.damage;
-
-        damage.to->loseHujia(lose_hujia);
-		room->setPlayerMark(damage.to, "lose_hujia", lose_hujia);
+        int hj = damage.ignore_hujia?0:damage.to->getHujia();
+		if(hj>0){
+			hj = qMin(hj, damage.damage);
+			damage.to->loseHujia(hj);
+		}
 
         JsonArray arg;
-        arg << damage.to->objectName() << -damage.damage << damage.nature;
+        arg << damage.to->objectName() << -damage.damage << damage.nature << hj;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
+        hj -= damage.damage;
 
-        if (new_hp != damage.to->getHp()){
+        if (hj != 0){
             room->setTag("HpChangedData", data);
-            room->setPlayerProperty(damage.to, "hp", new_hp);
+            room->setPlayerProperty(damage.to, "hp", damage.to->getHp()+hj);
 		}
         break;
     }
@@ -1033,7 +1034,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					chain_damage.to = p;
 					chain_damage.chain = true;
 					chain_damage.transfer = false;
-					chain_damage.transfer_reason = QString();
+					chain_damage.transfer_reason = "";
 					chain_damage.tips.removeAll("need_chain_damage");
 					room->damage(chain_damage);
 				}
@@ -1105,14 +1106,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         if (!effect.to->isAlive())
             break;
         if (effect.jink_num == 1) {
-            const Card *jink = room->askForCard(effect.to, "jink", "slash-jink:" + slasher, data, Card::MethodUse, effect.from, false, QString(), false, effect.slash);
+            const Card *jink = room->askForCard(effect.to, "jink", "slash-jink:" + slasher, data, Card::MethodUse, effect.from, false, "", false, effect.slash);
             room->slashResult(effect, room->isJinkEffected(effect.to, jink) ? jink : NULL);
         } else {
             DummyCard *jink = new DummyCard;
             for (int i = effect.jink_num; i > 0; i--) {
-                QString prompt = QString("@multi-jink%1:%2::%3").arg(i == effect.jink_num ? "-start" : QString())
+                QString prompt = QString("@multi-jink%1:%2::%3").arg(i == effect.jink_num ? "-start" : "")
                     .arg(slasher).arg(i);
-				const Card *asked_jink = room->askForCard(effect.to, "jink", prompt, data, Card::MethodUse, effect.from, false, QString(), false, effect.slash);
+				const Card *asked_jink = room->askForCard(effect.to, "jink", prompt, data, Card::MethodUse, effect.from, false, "", false, effect.slash);
                 if (!room->isJinkEffected(effect.to, asked_jink)) {
                     delete jink;
                     room->slashResult(effect, NULL);
@@ -1209,7 +1210,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
         room->moveCardTo(judge->card, judge->who, Player::PlaceJudge,
-            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, QString()), true);
+            CardMoveReason(CardMoveReason::S_REASON_JUDGE, judge->who->objectName(), judge->reason, ""), true);
         judge->updateResult();
 		data.setValue(judge);
         break;
@@ -1238,7 +1239,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case FinishJudge: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         if (judge->throw_card && room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
-            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, judge->who->objectName(), judge->reason, "");
             if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
             reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, NULL, Player::DiscardPile, reason, true);
@@ -1905,7 +1906,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         if (!tricks.isEmpty()) {
             DummyCard *dummy = new DummyCard;
             dummy->addSubcards(tricks);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "");
             room->throwCard(dummy, reason, NULL);
             delete dummy;
         }
@@ -2195,7 +2196,7 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
         if (Config.Enable2ndGeneral && player->getGeneral2Name() == "anjiang") {
             QStringList generals = player->property("basara_generals").toString().split("+");
             room->changePlayerGeneral2(player, generals.at(0));
-            player->setProperty("basara_generals", QString());
+            player->setProperty("basara_generals", "");
             room->notifyProperty(player, player, "basara_generals");
         }
         break;

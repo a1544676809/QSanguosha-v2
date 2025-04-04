@@ -193,15 +193,6 @@ public:
         return;
     }
 
-    inline virtual QMap<QString, int> getMarks() const
-    {
-        return marks;
-    }
-    inline virtual void setMarks(QMap<QString, int> m_marks) const
-    {
-        marks = m_marks;
-    }
-
     // static functions
     static bool CompareByNumber(const Card *a, const Card *b);
     static bool CompareBySuit(const Card *a, const Card *b);
@@ -231,8 +222,6 @@ protected:
     bool damage_card;
     bool single_target;
     Card::HandlingMethod handling_method;
-
-    mutable QMap<QString, int> marks;
 
     mutable QStringList flags;
 };

@@ -98,4 +98,3 @@ public:
 extern Settings Config;
 
 #endif
-

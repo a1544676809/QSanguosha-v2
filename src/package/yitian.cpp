@@ -475,7 +475,7 @@ const Card *LianliSlashCard::validate(CardUseStruct &cardUse) const
 
     ServerPlayer *xiahoujuan = room->findPlayerBySkillName("lianli");
     if (xiahoujuan) {
-        const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", QVariant(), Card::MethodResponse, NULL, false, QString(), true);
+        const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", QVariant(), Card::MethodResponse, NULL, false, "", true);
         if (slash){
             room->setCardFlag(slash,"YUANBEN");
 			return slash;
@@ -535,7 +535,7 @@ public:
 
         ServerPlayer *xiahoujuan = room->findPlayerBySkillName("lianli");
         if (xiahoujuan) {
-            const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", data, Card::MethodResponse, NULL, false, QString(), true);
+            const Card *slash = room->askForCard(xiahoujuan, "slash", "@lianli-slash", data, Card::MethodResponse, NULL, false, "", true);
             if (slash) {
 				room->setCardFlag(slash,"YUANBEN");
                 room->provide(slash);
@@ -571,7 +571,7 @@ public:
         foreach (ServerPlayer *player, room->getOtherPlayers(xiahoujuan)) {
             if (player->getMark("@tied") > 0) {
                 ServerPlayer *zhangfei = player;
-                const Card *jink = room->askForCard(zhangfei, "jink", "@lianli-jink", data, Card::MethodResponse, NULL, false, QString(), true);
+                const Card *jink = room->askForCard(zhangfei, "jink", "@lianli-jink", data, Card::MethodResponse, NULL, false, "", true);
                 if (jink) {
 					room->setCardFlag(jink,"YUANBEN");
                     room->provide(jink);
@@ -1006,7 +1006,7 @@ public:
                 if (judge->card->isRed()) {
                     if (room->getCardPlace(judge->card->getEffectiveId()) == Player::PlaceJudge) {
                         if (canRetrial) {
-                            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, caizhaoji->objectName(), QString(), judge->reason);
+                            CardMoveReason reason(CardMoveReason::S_REASON_JUDGEDONE, caizhaoji->objectName(), "", judge->reason);
                             room->moveCardTo(judge->card, caizhaoji, NULL, Player::PlaceTable, reason, true);
                             QVariantList luoshen_list = caizhaoji->tag[objectName()].toList();
                             luoshen_list << judge->card->getEffectiveId();

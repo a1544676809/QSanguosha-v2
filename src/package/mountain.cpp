@@ -80,7 +80,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         if (to){
 			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, from->objectName(), to->objectName());
             room->moveCardTo(card, from, to, place,
-			CardMoveReason(CardMoveReason::S_REASON_TRANSFER, zhanghe->objectName(), m_skillName, QString()), true);
+			CardMoveReason(CardMoveReason::S_REASON_TRANSFER, zhanghe->objectName(), m_skillName, ""), true);
 		}
         room->removeTag(tag);
     }
@@ -260,9 +260,8 @@ public:
             player->peiyin(this, index);
             room->notifySkillInvoked(player, objectName());
 
-            QList<const Skill *> skills = death.damage->from->getVisibleSkillList();
             QStringList detachList;
-            foreach (const Skill *skill, skills) {
+            foreach (const Skill *skill, death.damage->from->getVisibleSkillList()) {
                 if (!skill->inherits("SPConvertSkill") && !skill->isAttachedLordSkill())
                     detachList.append("-" + skill->objectName());
             }
@@ -389,8 +388,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Snatch *snatch = new Snatch(originalCard->getSuit(), originalCard->getNumber());
-        snatch->addSubcard(originalCard);
         snatch->setSkillName(objectName());
+        snatch->addSubcard(originalCard);
         return snatch;
     }
 
@@ -720,7 +719,7 @@ void ZhijianCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *erzhang = effect.from;
     erzhang->getRoom()->moveCardTo(this, erzhang, effect.to, Player::PlaceEquip,
         CardMoveReason(CardMoveReason::S_REASON_PUT,
-        erzhang->objectName(), "zhijian", QString()));
+        erzhang->objectName(), "zhijian", ""));
 
     LogMessage log;
     log.type = "$ZhijianEquip";
@@ -2328,7 +2327,6 @@ MountainPackage::MountainPackage()
     dengai->addSkill(new Tuntian);
     dengai->addSkill(new TuntianDistance);
     dengai->addSkill(new Zaoxian);
-    dengai->addRelateSkill("jixi");
     related_skills.insertMulti("tuntian", "#tuntian-dist");
 
     General *jiangwei = new General(this, "jiangwei", "shu"); // SHU 012

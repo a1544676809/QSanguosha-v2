@@ -300,14 +300,14 @@ class TiansuanDialog : public QDialog
     Q_OBJECT
 
 public:
-    static TiansuanDialog *getInstance(const QString &name, const QString &choices = QString());
+    static TiansuanDialog *getInstance(const QString &name, const QString &choices = "");
 
 public slots:
     void popup();
     void selectChoice(QAbstractButton *button);
 
 private:
-    explicit TiansuanDialog(const QString &name, const QString &choices = QString());
+    explicit TiansuanDialog(const QString &name, const QString &choices = "");
 
     QAbstractButton *createChoiceButton(const QString &choice);
     bool MarkJudge(const QString &choice);
@@ -784,10 +784,57 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class mobileBsPackage : public Package
+{
+    Q_OBJECT
 
+public:
+    mobileBsPackage();
+};
 
+class BsHanzhanCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE BsHanzhanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
+class ZhenfengCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhenfengCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class DaozhuanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE DaozhuanCard();
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
+};
+
+class FujiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE FujiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

@@ -166,9 +166,6 @@ public:
         if (player->isKongcheng())
             return false;
         else {
-			foreach (const Card *h, player->getHandcards()) {
-				if(player->isLocked(h)) return false;
-			}
             int n = player->getMark("SkillDescriptionArg1_qice");
 			if (n <= 1) return !player->hasUsed("QiceCard");
             else return player->usedTimes("QiceCard") < n;
@@ -291,6 +288,7 @@ public:
         if (triggerEvent == EventPhaseStart && TriggerSkill::triggerable(target)
             && target->getPhase() == Player::Start) {
             if (room->askForSkillInvoke(target, objectName())) {
+                room->broadcastSkillInvoke(objectName());
                 JudgeStruct judge;
                 judge.reason = objectName();
                 judge.play_animation = false;
@@ -310,7 +308,6 @@ public:
                 ServerPlayer *victim = room->askForPlayerChosen(target, to_choose, objectName());
                 QString pattern = QString(".|%1|.|hand$0").arg(color);
 
-                room->broadcastSkillInvoke(objectName());
                 room->setPlayerFlag(victim, "QianxiTarget");
                 room->addPlayerMark(victim, QString("@qianxi_%1").arg(color));
                 room->setPlayerCardLimitation(victim, "use,response", pattern, false);
@@ -983,7 +980,6 @@ void ChunlaoCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) con
 ChunlaoWineCard::ChunlaoWineCard()
 {
     m_skillName = "chunlao";
-    mute = true;
     target_fixed = true;
     will_throw = false;
     handling_method = Card::MethodNone;
@@ -1179,7 +1175,7 @@ public:
                 move.card_ids << card1 << card2;
                 bool diff = (Sanguosha->getCard(card1)->getColor() != Sanguosha->getCard(card2)->getColor());
 
-                move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, shuangying->objectName(), "fuhun", QString());
+                move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, shuangying->objectName(), "fuhun", "");
                 move.to_place = Player::PlaceTable;
                 room->moveCardsAtomic(move, true);
                 room->getThread()->delay();

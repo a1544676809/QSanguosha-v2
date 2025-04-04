@@ -12,8 +12,8 @@
 #include "exppattern.h"
 
 Skill::Skill(const QString &name, Frequency frequency)
-    : frequency(frequency), limit_mark(QString()), attached_lord_skill(false), change_skill(false),
-	hide_skill(false), shiming_skill(false), waked_skills(QString()), lord_skill(false)
+    : frequency(frequency), attached_lord_skill(false), change_skill(false),
+	hide_skill(false), shiming_skill(false), lord_skill(false)
 {
     limited_skill = frequency == Limited;
     QString copy = name;
@@ -285,7 +285,7 @@ QDialog *Skill::getDialog() const
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)
-    : Skill(name), response_pattern(QString()), response_or_use(false), expand_pile(QString())
+    : Skill(name), response_pattern(""), response_or_use(false), expand_pile("")
 {
 }
 
@@ -354,7 +354,7 @@ bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) 
 }
 
 OneCardViewAsSkill::OneCardViewAsSkill(const QString &name)
-    : ViewAsSkill(name), filter_pattern(QString())
+    : ViewAsSkill(name), filter_pattern("")
 {
 }
 
@@ -386,7 +386,7 @@ bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 
 const Card *OneCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.length() == 1)
+    if (cards.length()>0)
         return viewAs(cards.first());
 	return NULL;
 }
@@ -680,7 +680,7 @@ ViewAsEquipSkill::ViewAsEquipSkill(const QString &name) : Skill(name, Skill::Com
 
 QString ViewAsEquipSkill::viewAsEquip(const Player *) const
 {
-    return QString();
+    return "";
 }
 
 CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compulsory)
@@ -689,12 +689,12 @@ CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compuls
 
 QString CardLimitSkill::limitList(const Player *) const
 {
-    return QString();
+    return "";
 }
 
 QString CardLimitSkill::limitPattern(const Player *) const
 {
-    return QString();
+    return "";
 }
 
 QString CardLimitSkill::limitList(const Player *player, const Card *) const

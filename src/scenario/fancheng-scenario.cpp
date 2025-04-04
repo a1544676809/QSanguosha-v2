@@ -257,7 +257,7 @@ bool ZhiyuanCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ZhiyuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), targets.first()->objectName(), "zhiyuan", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), targets.first()->objectName(), "zhiyuan", "");
     room->obtainCard(targets.first(), this, reason, false);
     room->removePlayerMark(source, "zhiyuan");
 }

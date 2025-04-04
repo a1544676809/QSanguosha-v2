@@ -44,7 +44,7 @@ public:
         ClientStatusBasicMask = 0x0F
     };
 
-    explicit Client(QObject *parent, const QString &filename = QString());
+    explicit Client(QObject *parent, const QString &filename = "");
     ~Client();
 
     // cheat functions
@@ -219,6 +219,9 @@ public:
         return available_cards;
     }
 
+    const Player *getCardOwner(int card_id) const;
+    Player::Place getCardPlace(int card_id) const;
+
     // public fields
     bool m_isDiscardActionRefusable;
     bool m_canDiscardEquip;
@@ -275,6 +278,9 @@ private:
     QString skill_to_invoke_data;
     QList<int> available_cards;
 
+    QMap<int, const Player*> owner_map;
+    QMap<int, Player::Place> place_map;
+
     unsigned int _m_lastServerSerial;
 
     void updatePileNum();
@@ -314,7 +320,7 @@ signals:
     void orders_got(QSanProtocol::Game3v3ChooseOrderCommand reason);
 
     void seats_arranged(const QList<const ClientPlayer *> &seats);
-    void hp_changed(const QString &who, int delta, DamageStruct::Nature nature, bool losthp);
+    void hp_changed(const QString &who, int delta, int nature, int losthj);
     void maxhp_changed(const QString &who, int delta);
     void status_changed(Client::Status oldStatus, Client::Status newStatus);
     void avatars_hiden();
@@ -375,4 +381,3 @@ signals:
 extern Client *ClientInstance;
 
 #endif
-

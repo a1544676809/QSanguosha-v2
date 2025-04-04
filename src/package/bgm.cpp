@@ -153,7 +153,7 @@ public:
         log.from = sp_pangtong;
         log.card_str = ListI2S(dummy->getSubcards()).join("+");
         room->sendLog(log);
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, sp_pangtong->objectName(), "manjuan", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, sp_pangtong->objectName(), "manjuan", "");
 		room->moveCardTo(dummy, NULL, NULL, Player::DiscardPile, reason);
 
         if (!sp_pangtong->hasFlag("CurrentPlayer") || !sp_pangtong->askForSkillInvoke(this, data))
@@ -186,7 +186,7 @@ public:
 
         QList<int> ids = room->getNCards(3, false);
         CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "zuixiang", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "zuixiang", ""));
         room->moveCardsAtomic(move, true);
 
         room->getThread()->delay();
@@ -209,7 +209,7 @@ public:
 	
 				player->setFlags("ManjuanInvoke");
 				CardsMoveStruct move(ids, player, Player::PlaceHand,
-					CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), "zuixiang", QString()));
+					CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), "zuixiang", ""));
 				room->moveCardsAtomic(move, true);
                 break;
             }
@@ -281,7 +281,7 @@ public:
 			}
             return trs.join(",");
 		}
-        return QString();
+        return "";
     }
 };
 
@@ -432,7 +432,7 @@ public:
             if (!to_givelist.isEmpty()) {
                 ServerPlayer *to_give = room->askForPlayerChosen(pindian->from, to_givelist, "dahe", "@dahe-give", true);
                 if (!to_give) return false;
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, pindian->from->objectName(), to_give->objectName(), "dahe", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, pindian->from->objectName(), to_give->objectName(), "dahe", "");
                 to_give->obtainCard(pindian->to_card);
             }
         } else {
@@ -669,7 +669,7 @@ public:
             int id = room->drawCard();
             cardIds << id;
             CardsMoveStruct move(id, NULL, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, liubei->objectName(), QString(), "zhaolie", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, liubei->objectName(), "", "zhaolie", ""));
             room->moveCardsAtomic(move, true);
             room->getThread()->delay();
         }
@@ -686,7 +686,7 @@ public:
             } else
                 cards << card;
         }
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, QString(), "zhaolie", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "zhaolie", "");
         if (dummy->subcardsLength() > 0)
             room->throwCard(dummy, reason, NULL);
         dummy->clearSubcards();
@@ -759,7 +759,7 @@ void ShichouCard::onEffect(CardEffectStruct &effect) const
     victim->gainMark("@hate_to");
     room->setPlayerMark(victim, "hate_" + player->objectName(), 1);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), victim->objectName(), "shichou", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), victim->objectName(), "shichou", "");
     room->obtainCard(victim, this, reason, false);
 }
 
@@ -898,7 +898,7 @@ void YanxiaoCard::onUse(Room *room, CardUseStruct &card_use) const
 	}else if(hasFlag("JINGYIN"))
 		x = 0;
     room->broadcastSkillInvoke("yanxiao", x, card_use.from);
-    CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, card_use.from->objectName(), "yanxiao", QString());
+    CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON, card_use.from->objectName(), "yanxiao", "");
 	room->moveCardTo(this,NULL,Player::PlaceTable,reason,true);
     DelayedTrick::onUse(room, card_use);
 }
@@ -1065,7 +1065,7 @@ void JunweiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
     room->throwCard(this, reason, NULL);
 
     ServerPlayer *ganning = effect.from;
@@ -1787,7 +1787,7 @@ public:
         int card_id = room->askForAG(liuxie, edict, false, "hantong");
         room->clearAG(liuxie);
 
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, liuxie->objectName(), "hantong_acquire", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, liuxie->objectName(), "hantong_acquire", "");
         room->throwCard(Sanguosha->getCard(card_id), reason, NULL);
     }
 

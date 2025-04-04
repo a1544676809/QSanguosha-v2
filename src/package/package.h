@@ -91,12 +91,12 @@ public:
     }
 
 protected:
-    QList<const QMetaObject *> metaobjects;
-    QList<const Skill *> skills;
-    QMap<QString, const CardPattern *> patterns;
-    QMultiMap<QString, QString> related_skills, convert_pairs;
     Type type;
 	bool forbid;
+    QList<const Skill *> skills;
+    QList<const QMetaObject *> metaobjects;
+    QMap<QString, const CardPattern *> patterns;
+    QMultiMap<QString, QString> related_skills, convert_pairs;
 };
 
 typedef QHash<QString, Package *> PackageHash;
@@ -115,4 +115,3 @@ public:
 #define ADD_PACKAGE(name) static PackageAdder name##PackageAdder(#name, new name##Package);
 
 #endif
-

@@ -55,7 +55,7 @@ void Chengxiang::onDamaged(ServerPlayer *target, const DamageStruct &damage) con
     dummy->clearSubcards();
     if (!to_throw.isEmpty() || !card_ids.isEmpty()) {
         dummy->addSubcards(to_throw + card_ids);
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName(), objectName(), QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName(), objectName(), "");
         room->throwCard(dummy, reason, NULL);
     }
     delete dummy;
@@ -97,7 +97,7 @@ public:
             }
         } else if (triggerEvent == ChoiceMade) {
             QStringList data_list = data.toString().split(":");
-            if (data_list.length() > 3 && data_list.at(2) == "@renxin-card" && data_list.last() != "_nil_")
+            if (data_list.contains("@renxin-card") && data_list.last() != "")
                 player->turnOver();
         }
         return false;
@@ -165,7 +165,7 @@ void JunxingCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &targets
     ServerPlayer *target = targets.first();
     if (!target->isAlive()) return;
 
-    QString type_name[4] = { QString(), "BasicCard", "TrickCard", "EquipCard" };
+    QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
     QStringList types;
     types << "BasicCard" << "TrickCard" << "EquipCard";
     foreach (int id, subcards) {
@@ -235,7 +235,7 @@ public:
             room->showCard(target, card->getEffectiveId());
             if (!damage.from || damage.from->isDead()) return;
 
-            QString type_name[4] = { QString(), "BasicCard", "TrickCard", "EquipCard" };
+            QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
             QStringList types;
             types << "BasicCard" << "TrickCard" << "EquipCard";
             types.removeOne(type_name[card->getTypeId()]);
@@ -469,7 +469,6 @@ public:
 						log.card_str = use.card->toString();
 						log.arg = "qiaoshui";
 						room->sendLog(log);
-						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, jianyong->objectName(), extra->objectName());
 						use.to.append(extra);
 						room->sortByActionOrder(use.to);
 					}
@@ -665,7 +664,7 @@ const Card *XiansiSlashCard::validate(CardUseStruct &cardUse) const
 {
     Room *room = cardUse.from->getRoom();
 
-	CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), cardUse.to.first()->objectName(), "xiansi", QString());
+	CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), cardUse.to.first()->objectName(), "xiansi", "");
     room->throwCard(this, reason, NULL);
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
@@ -951,7 +950,7 @@ void DanshouCard::onEffect(CardEffectStruct &effect) const
         if (!effect.to->isNude()) {
             const Card *card = room->askForExchange(effect.to, "danshou", 1, 1, true, "@danshou-give::" + effect.from->objectName());
             if (card) {
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.to->objectName(), effect.from->objectName(), "danshou", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.to->objectName(), effect.from->objectName(), "danshou", "");
                 room->obtainCard(effect.from, card, reason, false);
             }
         }
@@ -1063,7 +1062,7 @@ bool MiejiCard::targetFilter(const QList<const Player *> &targets, const Player 
 void MiejiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), QString(), "mieji", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "", "mieji", "");
     room->moveCardTo(this, effect.from, NULL, Player::DrawPile, reason, true);
 
     QList<const Card *> cards = effect.to->getCards("he");
@@ -1399,7 +1398,7 @@ public:
                 const Card *card = NULL;
                 if (!target->isKongcheng())
                     card = room->askForCard(target, "Jink", "@qiuyuan-give:" + player->objectName(), data, Card::MethodNone);
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", "");
                 if (!card) {
                     if (use.from->canSlash(target, use.card, false)) {
                         LogMessage log;
@@ -1533,7 +1532,7 @@ void NosRenxinCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> 
     room->broadcastSkillInvoke("renxin");
     DummyCard *handcards = player->wholeHandCards();
     player->turnOver();
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), who->objectName(), "nosrenxin", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), who->objectName(), "nosrenxin", "");
     room->obtainCard(who, handcards, reason, false);
     delete handcards;
     room->recover(who, RecoverStruct("nosrenxin", player));
@@ -1666,7 +1665,7 @@ public:
                     Q_ASSERT(target->getHandcardNum() == 1);
                     card = target->getHandcards().first();
                 }
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", "");
                 room->obtainCard(player, card, reason);
                 room->showCard(player, card->getEffectiveId());
                 if (!card->isKindOf("Jink")) {
@@ -1764,7 +1763,6 @@ public:
             log.arg = use.card->objectName();
             log.arg2 = objectName();
             room->sendLog(log);
-            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
 
             if (use.card->isKindOf("Collateral")) {
                 ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();

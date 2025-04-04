@@ -33,12 +33,12 @@ QVariant LogMessage::toVariant() const
 
 DamageStruct::DamageStruct()
     : from(NULL), to(NULL), card(NULL), damage(1), nature(Normal), chain(false),
-    transfer(false), by_user(true), reason(QString()), transfer_reason(QString()), prevented(false), tips(QStringList()), ignore_hujia(false)
+    transfer(false), by_user(true), reason(""), transfer_reason(""), prevented(false), tips(QStringList()), ignore_hujia(false)
 {
 }
 
 DamageStruct::DamageStruct(const Card *card, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
-    : chain(false), transfer(false), by_user(true), reason(QString()), transfer_reason(QString()), prevented(false), tips(QStringList()),
+    : chain(false), transfer(false), by_user(true), reason(""), transfer_reason(""), prevented(false), tips(QStringList()),
       ignore_hujia(false)
 {
     this->card = card;
@@ -49,7 +49,7 @@ DamageStruct::DamageStruct(const Card *card, ServerPlayer *from, ServerPlayer *t
 }
 
 DamageStruct::DamageStruct(const QString &reason, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
-    : card(NULL), chain(false), transfer(false), by_user(true), transfer_reason(QString()), prevented(false), tips(QStringList()),
+    : card(NULL), chain(false), transfer(false), by_user(true), transfer_reason(""), prevented(false), tips(QStringList()),
       ignore_hujia(false)
 {
     this->from = from;
@@ -61,11 +61,11 @@ DamageStruct::DamageStruct(const QString &reason, ServerPlayer *from, ServerPlay
 
 QString DamageStruct::getReason() const
 {
-    if (reason != QString())
+    if (reason != "")
         return reason;
     else if (card)
         return card->objectName();
-    return QString();
+    return "";
 }
 
 CardEffectStruct::CardEffectStruct()
@@ -102,17 +102,17 @@ RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recov
 }
 
 MarkStruct::MarkStruct()
-    : who(NULL), name(QString()), count(1), gain(-1)
+    : who(NULL), name(""), count(1), gain(-1)
 {
 }
 
 DrawStruct::DrawStruct()
-    : who(NULL), reason(QString()), num(1), top(true), visible(false), card_ids(QList<int>())
+    : who(NULL), reason(""), num(1), top(true), visible(false), card_ids(QList<int>())
 {
 }
 
 HpLostStruct::HpLostStruct()
-    : from(NULL), to(NULL), reason(QString()), lose(1), ignore_hujia(true)
+    : from(NULL), to(NULL), reason(""), lose(1), ignore_hujia(true)
 {
 }
 
@@ -126,7 +126,7 @@ HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, Se
 }
 
 MaxHpStruct::MaxHpStruct()
-    : who(NULL), change(0), reason(QString())
+    : who(NULL), change(0), reason("")
 {
 }
 
@@ -306,9 +306,6 @@ void CardUseStruct::changeCard(Card *newcard)
 	QVariantMap tag = newcard->tag;
 	tag.unite(card->tag);
     newcard->tag = tag;
-	QMap<QString, int> marks = newcard->getMarks();
-	marks.unite(card->getMarks());
-    newcard->setMarks(marks);
 	QStringList flags = newcard->getFlags();
 	flags << card->getFlags();
     newcard->setFlags(flags);
@@ -321,9 +318,6 @@ void CardResponseStruct::changeCard(Card *newcard)
 	QVariantMap tag = newcard->tag;
 	tag.unite(m_card->tag);
     newcard->tag = tag;
-	QMap<QString, int> marks = newcard->getMarks();
-	marks.unite(m_card->getMarks());
-    newcard->setMarks(marks);
 	QStringList flags = newcard->getFlags();
 	flags << m_card->getFlags();
     newcard->setFlags(flags);
@@ -337,7 +331,7 @@ QString EventTriplet::toString() const
         .arg(_m_event)
         .arg(_m_room->getId())
         .arg(_m_target ? _m_target->objectName() : "NULL")
-        .arg(_m_target ? _m_target->getGeneralName() : QString());
+        .arg(_m_target ? _m_target->getGeneralName() : "");
 }
 
 RoomThread::RoomThread(Room *room)

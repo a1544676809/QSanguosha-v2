@@ -353,7 +353,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.damage >= player->getHp()&&player->askForSkillInvoke(this)) {
             room->setEmotion(player, "armor/huxinjing");
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "huxinjing", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "huxinjing", "");
             room->throwCard(player->getArmor(), reason, NULL);
             return player->damageRevises(data,-damage.damage);
         }
@@ -454,7 +454,7 @@ public:
 					room->setEmotion(player, "treasure/tianjitu");
 					room->notifySkillInvoked(player, "tianjitu");
 					player->tag["TianjituDiscardForAI"] = move.card_ids[i];
-					room->askForDiscard(player, objectName(), 1, 1, false, true, QString(), "^" + QString::number(move.card_ids[i]));
+					room->askForDiscard(player, objectName(), 1, 1, false, true, "", "^" + QString::number(move.card_ids[i]));
                 }
             }
         }
@@ -546,7 +546,9 @@ bool Suijiyingbian::isAvailable(const Player *player) const
 
 bool Suijiyingbian::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
+	QString cn = Self->property("Suijiyingbian").toString();
+	if(cn.isEmpty()) return false;
+    Card *dc = Sanguosha->cloneCard(cn);
 	dc->setSkillName("suijiyingbian");
 	dc->addSubcard(this);
     dc->deleteLater();
@@ -555,17 +557,26 @@ bool Suijiyingbian::targetFilter(const QList<const Player *> &targets, const Pla
 
 bool Suijiyingbian::targetFixed() const
 {
-    if(!Self||!Self->hasFlag("CurrentPlayer")) return true;
-	Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
-	dc->setSkillName("suijiyingbian");
-	dc->addSubcard(this);
-    dc->deleteLater();
-    return dc->targetFixed();
+	if(Self){
+		foreach (const Player *p, Self->getAliveSiblings(true)) {
+			QString cn = p->property("Suijiyingbian").toString();
+			if(!cn.isEmpty()&&p->hasFlag("CurrentPlayer")){
+				Card *dc = Sanguosha->cloneCard(cn);
+				dc->setSkillName("suijiyingbian");
+				dc->addSubcard(this);
+				dc->deleteLater();
+				return dc->targetFixed();
+			}
+		}
+	}
+    return true;
 }
 
 bool Suijiyingbian::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    Card *dc = Sanguosha->cloneCard(Self->property("Suijiyingbian").toString());
+	QString cn = Self->property("Suijiyingbian").toString();
+	if(cn.isEmpty()) return false;
+    Card *dc = Sanguosha->cloneCard(cn);
 	dc->setSkillName("suijiyingbian");
 	dc->addSubcard(this);
     dc->deleteLater();

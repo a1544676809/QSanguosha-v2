@@ -801,12 +801,12 @@
     <message>
         <location filename="../src/client/client.cpp" line="1527"/>
         <source>You are dying, please provide %1 peach(es)(or analeptic) to save yourself</source>
-        <translation>你处于濒死状态，请使用 %1 个【桃】或【酒】来自救</translation>
+        <translation>你陷入濒死，需使用 %1 个【桃】或【酒】来自救</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1531"/>
         <source>%1 is dying, please provide %2 peach(es) to save him</source>
-        <translation>%1 处于濒死状态，请使用 %2 个【桃】来挽救该角色</translation>
+        <translation>%1 陷入濒死，需使用 %2 个【桃】来挽救其</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1563"/>

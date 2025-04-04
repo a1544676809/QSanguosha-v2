@@ -138,7 +138,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 
             QString subcard_str = bold(Sanguosha->getEngineCard(card->getId())->getLogName(), Qt::yellow);/*
             if (card->isKindOf("DelayedTrick"))
-                log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg(QString());
+                log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg("");
             else*/
                 log = QString("因“%1”效果，%from 的 %2 视为 %3 %4").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
                 //log = tr("Due to the effect of [%1], %from %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
@@ -188,7 +188,7 @@ QString ClientLogBox::bold(const QString &str, QColor color) const
 
 void ClientLogBox::appendLog(const QStringList &log_str)
 {
-    QString err_string = QString();
+    QString err_string = "";
     if (log_str.length() != 9 || (!log_str.first().startsWith("$") && !log_str.first().startsWith("#"))) {
         err_string = tr("Log string is not well formatted: %1").arg(log_str.join(","));
         append(QString("<font color='%2'>%1</font>").arg(err_string).arg(Config.TextEditColor.name()));

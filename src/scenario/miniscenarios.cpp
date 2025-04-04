@@ -45,19 +45,19 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             }
         }
 
-        if (player->getPhase() == Player::RoundStart && this->players.first()["beforeNext"] != QString()) {
+        if (player->getPhase() == Player::RoundStart && this->players.first()["beforeNext"] != "") {
             if (player->tag["playerHasPlayed"].toBool())
                 room->gameOver(this->players.first()["beforeNext"]);
             else player->tag["playerHasPlayed"] = true;
         }
 
         if (player->getPhase() != Player::NotActive) return false;
-        if (player->getState() == "robot" || this->players.first()["singleTurn"] == QString())
+        if (player->getState() == "robot" || this->players.first()["singleTurn"] == "")
             return false;
         room->gameOver(this->players.first()["singleTurn"]);
         return true;
     } else if (triggerEvent == FetchDrawPileCard) {
-        if (this->players.first()["endedByPile"] != QString()) {
+        if (this->players.first()["endedByPile"] != "") {
             const QList<int> &drawPile = room->getDrawPile();
             foreach (int id, m_fixedDrawCards) {
                 if (drawPile.contains(id))
@@ -170,19 +170,19 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             //room->setPlayerProperty(sp, "kingdom", sp->getGeneral()->getKingdom());
 
             QString str = this->players.at(i)["maxhp"];
-            if (str == QString()) str = QString::number(sp->getGeneralMaxHp());
+            if (str == "") str = QString::number(sp->getGeneralMaxHp());
             sp->setMaxHp(str.toInt());
             room->broadcastProperty(sp, "maxhp");
 
             str = this->players.at(i)["hpadj"];
-            if (str != QString()) {
+            if (str != "") {
                 sp->setMaxHp(sp->getMaxHp() + str.toInt());
                 room->broadcastProperty(sp, "maxhp");
             }
 
             str = QString::number(sp->getMaxHp());
             QString str2 = this->players.at(i)["hp"];
-            if (str2 != QString())
+            if (str2 != "")
                 str = str2;
             else {
                 int max_hp = sp->getMaxHp();
@@ -198,34 +198,34 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 room->addPlayerMark(sp, "@HuJia", hujia);
 
             str = this->players.at(i)["acquireSkills"];
-            if (str != QString()) {
+            if (str != "") {
                 room->handleAcquireDetachSkills(sp, str.split(","));
             }
 
-            if (this->players.at(i)["chained"] != QString()) {
+            if (this->players.at(i)["chained"] != "") {
                 sp->setChained(true);
                 room->broadcastProperty(sp, "chained");
                 room->setEmotion(sp, "chain");
             }
 
-            if (this->players.at(i)["turned"] != QString()) {
+            if (this->players.at(i)["turned"] != "") {
                 if (sp->faceUp())
                     sp->turnOver();
             }
 
-            if (this->players.at(i)["starter"] != QString()) {
+            if (this->players.at(i)["starter"] != "") {
                 room->setCurrent(sp);
                 QVariant data = QVariant::fromValue(sp);
                 room->setTag("Starter", data);
             }
 
             str = this->players[i]["nationality"];
-			if (str != QString()) {
+			if (str != "") {
                 room->setPlayerProperty(sp, "kingdom", str);
             }
 
             str = this->players[i]["marks"];
-            if (str != QString()) {
+            if (str != "") {
                 foreach (QString qs, str.split(",")) {
                     QStringList keys = qs.split("*");
                     str = keys[1];
@@ -240,27 +240,27 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 int id = equip.toInt(&ok);
                 if (ok)
                     room->moveCardTo(Sanguosha->getCard(id), sp, Player::PlaceEquip,
-					CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, QString()));
+					CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, ""));
                 else
                     room->installEquip(sp, equip);
             }
 
             str = this->players.at(i)["judge"];
-            if (str != QString()) {
+            if (str != "") {
                 foreach(QString judge, str.split(","))
                     room->moveCardTo(Sanguosha->getCard(judge.toInt()), sp, Player::PlaceDelayedTrick,
-					CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, QString()));
+					CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, ""));
             }
 
             str = this->players.at(i)["hand"];
-            if (str != QString()) {
+            if (str != "") {
                 DummyCard *dummy = new DummyCard(ListS2I(str.split(",")));
                 room->obtainCard(sp, dummy);
                 dummy->deleteLater();
             }
 
             str = this->players[i]["draw"];
-            if (str == QString()) str = "4";
+            if (str == "") str = "4";
             //room->drawCards(sp, str.toInt(), "InitialHandCards");
             room->setTag("FirstRound", false);
 			draws << str.toInt();
@@ -351,7 +351,7 @@ MiniScene::MiniScene(const QString &name)
 
 void MiniScene::setupCustom(QString name) const
 {
-    if (name == QString()) name = "custom_scenario";
+    if (name == "") name = "custom_scenario";
     name.prepend("etc/customScenes/");
     name.append(".txt");
 

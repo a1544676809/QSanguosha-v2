@@ -62,7 +62,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     m_skillButtonSank = false;
     m_ShefuAskState = ShefuAskNecessary;
-    guhuo_log = QString();
+    guhuo_log = "";
 
 	recorder_eventsave = Config.value("recorder/eventsave",false).toBool();
 
@@ -120,7 +120,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     change_general_menu = new QMenu(main_window);
     QAction *action = change_general_menu->addAction(tr("Change general ..."));
-    FreeChooseDialog *general_changer = new FreeChooseDialog(QString(), main_window);
+    FreeChooseDialog *general_changer = new FreeChooseDialog("", main_window);
     connect(action, SIGNAL(triggered()), general_changer, SLOT(exec()));
     connect(general_changer, SIGNAL(general_chosen(QString)), this, SLOT(changeGeneral(QString)));
     to_change = NULL;
@@ -144,7 +144,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(seats_arranged(QList<const ClientPlayer *>)), SLOT(arrangeSeats(QList<const ClientPlayer *>)));
     connect(ClientInstance, SIGNAL(status_changed(Client::Status, Client::Status)), this, SLOT(updateStatus(Client::Status, Client::Status)));
     connect(ClientInstance, SIGNAL(avatars_hiden()), this, SLOT(hideAvatars()));
-    connect(ClientInstance, SIGNAL(hp_changed(QString, int, DamageStruct::Nature, bool)), SLOT(changeHp(QString, int, DamageStruct::Nature, bool)));
+    connect(ClientInstance, SIGNAL(hp_changed(QString, int, int, int)), SLOT(changeHp(QString, int, int, int)));
     connect(ClientInstance, SIGNAL(maxhp_changed(QString, int)), SLOT(changeMaxHp(QString, int)));
     connect(ClientInstance, SIGNAL(pile_reset()), this, SLOT(resetPiles()));
     connect(ClientInstance, SIGNAL(update_areas(QString)), this, SLOT(updateAreas(QString)));
@@ -652,7 +652,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
                 type = "#TransfigureDual";
                 arg2 = "GeneralB";
             }
-            log_box->appendLog(type, player->objectName(), QStringList(), QString(), newHeroName, arg2);
+            log_box->appendLog(type, player->objectName(), QStringList(), "", newHeroName, arg2);
         }
         if (player->getGeneralName() == "shenlvbu1" && (newHeroName == "shenlvbu2" || newHeroName == "shenlvbu3")
             && player->getMark("secondMode") > 0)
@@ -870,7 +870,7 @@ void RoomScene::adjustItems()
     QSanSkinFactory &factory = QSanSkinFactory::getInstance();
 
     bool use_full = Config.value("UseFullSkin", true).toBool();
-    QString suf = use_full ? "full" : QString();
+    QString suf = use_full ? "full" : "";
     factory.S_DEFAULT_SKIN_NAME = suf + "default";
     factory.S_COMPACT_SKIN_NAME = suf + "compact";
 
@@ -1684,7 +1684,7 @@ void RoomScene::chooseGeneral(const QStringList &generals)
     if(m_choiceDialog!=NULL)
 		delete m_choiceDialog;
     if (generals.isEmpty())
-        m_choiceDialog = new FreeChooseDialog(QString(), main_window);
+        m_choiceDialog = new FreeChooseDialog("", main_window);
     else
         m_choiceDialog = new ChooseGeneralDialog(generals, main_window);
 }
@@ -1753,7 +1753,7 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
     QGroupBox *box = new QGroupBox(tr("Please choose:"));
     QHBoxLayout *layout = new QHBoxLayout;
 
-    QGroupBox *box1 = new QGroupBox(QString());
+    QGroupBox *box1 = new QGroupBox("");
     QVBoxLayout *layout1 = new QVBoxLayout;
 
     foreach (QString option, options) {
@@ -1900,7 +1900,7 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
 
         if (skillName.contains("guhuo") && !guhuo_log.isEmpty() && tip.isEmpty()) {
             new_tip = guhuo_log;
-            guhuo_log = QString();
+            guhuo_log = "";
         }
 
         if (!new_tip.isEmpty()) {
@@ -2138,7 +2138,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 		}
 		if(ids.length()>0){
 			QString join = ListI2S(ids).join("+");
-			log_box->appendLog("$removeRenPile", QString(), QStringList(), join, QString::number(ids.length()), "ren_pile");
+			log_box->appendLog("$removeRenPile", "", QStringList(), join, QString::number(ids.length()), "ren_pile");
 			QStringList Rens;
 			foreach(int id, RenPile){
 				const Card*c = Sanguosha->getEngineCard(id);
@@ -2225,11 +2225,11 @@ void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
 QString RoomScene::_translateMovement(const CardsMoveStruct &move)
 {
     CardMoveReason reason = move.reason;
-    if (reason.m_reason == CardMoveReason::S_REASON_UNKNOWN) return QString();
+    if (reason.m_reason == CardMoveReason::S_REASON_UNKNOWN) return "";
     // ============================================
     if (move.from && move.card_ids.length() == 1 && move.to_place == Player::DrawPile
         && move.from->property("zongxuan_move").toString() == QString::number(move.card_ids.first()))
-        reason = CardMoveReason(CardMoveReason::S_REASON_PUT, move.from_player_name, QString(), "zongxuan", QString());
+        reason = CardMoveReason(CardMoveReason::S_REASON_PUT, move.from_player_name, "", "zongxuan", "");
     // ============================================
     Photo *srcPhoto = name2photo[reason.m_playerId];
     Photo *dstPhoto = name2photo[reason.m_targetId];
@@ -2343,14 +2343,14 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 	if(move.to_place == Player::PlaceHand){
 		if(move.from_place == Player::DrawPile){//DrawNCards
 			/*if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				log_box->appendLog("#DrawNCards", move.to_player_name, tos, QString(), length);
+				log_box->appendLog("#DrawNCards", move.to_player_name, tos, "", length);
 			else*/
 				log_box->appendLog("$DrawCards", move.to_player_name, tos, card_str, length);
 		}else if (move.from_place == Player::DiscardPile)
 			log_box->appendLog("$RecycleCard", move.to_player_name, tos, card_str);
 		else if(move.from_place == Player::PlaceSpecial&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE){
 			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, QString(), move.from_pile_name, length);
+				log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, "", move.from_pile_name, length);
 			else
 				log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, card_str, move.from_pile_name);
 		}else if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
@@ -2365,7 +2365,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 	}else if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
 		// private pile
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, QString(), move.to_pile_name, length);
+            log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, "", move.to_pile_name, length);
         else
             log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
     }else if (move.to_place == Player::PlaceDelayedTrick&&move.from) {
@@ -2386,7 +2386,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 		&& move.to_place != Player::PlaceJudge
         && move.to && move.from != move.to) {
         if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#MoveNCards", move.from_player_name, tos, QString(), length);
+            log_box->appendLog("#MoveNCards", move.from_player_name, tos, "", length);
 		else
             log_box->appendLog("$MoveCard", move.from_player_name, tos, card_str);
     }
@@ -2432,7 +2432,7 @@ void RoomScene::acquireSkill(const ClientPlayer *, const QString &skill_name)
     /*QString type = "#AcquireSkill";
     QString from_general = player->objectName();
     QString arg = skill_name;
-    log_box->appendLog(type, from_general, QStringList(), QString(), arg);*/
+    log_box->appendLog(type, from_general, QStringList(), "", arg);*/
 
     addSkillButton(Sanguosha->getSkill(skill_name));
 }
@@ -2741,7 +2741,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 				}
             } else if (newStatus == Client::Playing)
                 reason = CardUseStruct::CARD_USE_REASON_PLAY;
-            button->setEnabled(vsSkill->isAvailable(Self, reason, pattern) && !pattern.endsWith("!"));
+            button->setEnabled(!pattern.endsWith("!")&&vsSkill->isAvailable(Self, reason, pattern));
         } else {
             const Skill *skill = button->getSkill();
             button->setEnabled(skill->getFrequency(Self)==Skill::Wake&&Self->getMark(skill->objectName())>0);
@@ -2819,7 +2819,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
             }
         } else {
             if (pattern.endsWith("!"))
-                pattern = pattern.mid(0, pattern.length() - 1);
+                pattern.chop(1);
             response_skill->setPattern(pattern);
             if (newStatus == Client::RespondingForDiscard)
                 response_skill->setRequest(Card::MethodDiscard);
@@ -3145,22 +3145,21 @@ void RoomScene::startInXs()
     if (return_to_main_menu) return_to_main_menu->hide();
 }
 
-void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nature, bool losthp)
+void RoomScene::changeHp(const QString &who, int delta, int nature, int losthj)
 {
     // update
     Photo *photo = name2photo.value(who, NULL);
     if (photo) photo->updateHp();
     else dashboard->update();
     ClientPlayer *player = ClientInstance->getPlayer(who);
-	int hj = player->getMark("lose_hujia");
     if (delta <= 0) {
-        if (losthp)
+        if (nature<0)
             Sanguosha->playSystemAudioEffect("hplost");
         else{
 			QString damage_effect = "injure3";
 			if(delta>=-1) damage_effect = "injure1";
 			else if(delta==-2) damage_effect = "injure2";
-			if(hj>0) Sanguosha->playSystemAudioEffect("hujia");
+			if(losthj>0) Sanguosha->playSystemAudioEffect("hujia");
 			else Sanguosha->playSystemAudioEffect(damage_effect);
 			if (nature == DamageStruct::Fire){
 				doAnimation(S_ANIMATE_FIRE, QStringList() << who);
@@ -3181,10 +3180,9 @@ void RoomScene::changeHp(const QString &who, int delta, DamageStruct::Nature nat
     } else{
 		if(nature != DamageStruct::Normal)
 			Sanguosha->playSystemAudioEffect("recover");
-        log_box->appendLog("#Recover", who, QStringList(), QString(), QString::number(delta));
+        log_box->appendLog("#Recover", who, QStringList(), "", QString::number(delta));
 	}
-    QString hp = QString::number(player->getHp() + hj + delta);
-	log_box->appendLog("#GetHp", who, QStringList(), QString(), hp, QString::number(player->getMaxHp()));
+	log_box->appendLog("#GetHp", who, QStringList(), "", QString::number(player->getHp() + losthj + delta), QString::number(player->getMaxHp()));
 }
 
 void RoomScene::changeMaxHp(const QString &who, int delta)
@@ -3193,11 +3191,8 @@ void RoomScene::changeMaxHp(const QString &who, int delta)
         Sanguosha->playSystemAudioEffect("maxhplost");
 
     ClientPlayer *player = ClientInstance->getPlayer(who);
-    QString hp = QString::number(player->getHp());
-    QString maxhp = QString::number(player->getMaxHp());
 
-    QString from_general = player->objectName();
-    log_box->appendLog("#GetHp", from_general, QStringList(), QString(), hp, maxhp);
+    log_box->appendLog("#GetHp", player->objectName(), QStringList(), "", QString::number(player->getHp()), QString::number(player->getMaxHp()));
 }
 
 void RoomScene::onStandoff()
@@ -4234,7 +4229,7 @@ void RoomScene::showSkillInvocation(const QString &who, const QString &skill_nam
     if (player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name)){
 		const Skill *skill = Sanguosha->getSkill(skill_name);
 		if (skill && skill->inherits("SPConvertSkill")) return;
-		log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), QString(), skill_name);
+		log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), "", skill_name);
 	}
 }
 
@@ -4364,7 +4359,7 @@ void RoomScene::doLightboxAnimation(const QString &, const QStringList &args)
 #ifndef Q_OS_WINRT
     else if (word.startsWith("skill=")) {
         const QString hero = word.mid(6);
-        const QString skill = args.value(1, QString());
+        const QString skill = args.value(1, "");
 
         _m_animationContext->setContextProperty("sceneWidth", sceneRect().width());
         _m_animationContext->setContextProperty("sceneHeight", sceneRect().height());
@@ -4487,7 +4482,7 @@ void RoomScene::doAnimation(int name, const QStringList &args)
     }
 
     AnimationFunc func = map.value((AnimateType)name, NULL);
-    if (func) (this->*func)(anim_name.value((AnimateType)name, QString()), args);
+    if (func) (this->*func)(anim_name.value((AnimateType)name, ""), args);
 }
 
 void RoomScene::showServerInformation()
@@ -4520,7 +4515,7 @@ void RoomScene::surrender()
 void RoomScene::fillGenerals1v1(const QStringList &names)
 {
     int len = names.length() / 2;
-    QString path = QString("image/system/1v1/select%1.png").arg(len == 5 ? QString() : "2");
+    QString path = QString("image/system/1v1/select%1.png").arg(len == 5 ? "" : "2");
     selector_box = new QSanSelectableItem(path, true);
     selector_box->setPos(m_tableCenterPos);
     selector_box->setFlag(QGraphicsItem::ItemIsMovable);
@@ -4755,7 +4750,7 @@ void RoomScene::startArrange(const QString &to_arrange)
         addItem(selector_box);
         selector_box->setZValue(10);
     } else {
-        QString suffix = (mode == "1v1" && down_generals.length() == 6) ? "2" : QString();
+        QString suffix = (mode == "1v1" && down_generals.length() == 6) ? "2" : "";
         QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
         selector_box->load(path);
         selector_box->setPos(m_tableCenterPos);

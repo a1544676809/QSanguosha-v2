@@ -4,10 +4,14 @@
 ExpPattern::ExpPattern(const QString &exp)
 {
     this->exp = exp;
+	available = exp.startsWith("$");
+	if(available) this->exp.remove("$");
 }
 
 bool ExpPattern::match(const Player *player, const Card *card) const
 {
+	if(available&&player&&!card->isAvailable(player))
+		return false;
 	if(exp.contains('#')){
 		foreach(QString one_exp, exp.split('#'))
 			if (matchOne(player, card, one_exp)) return true;

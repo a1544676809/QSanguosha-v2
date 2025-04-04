@@ -9,7 +9,7 @@ class Window : public QGraphicsObject
     Q_OBJECT
 
 public:
-    explicit Window(const QString &title, const QSizeF &size, const QString &path = QString());
+    explicit Window(const QString &title, const QSizeF &size, const QString &path = "");
     ~Window();
 
     void addContent(const QString &content);

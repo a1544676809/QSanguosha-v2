@@ -172,7 +172,7 @@ public:
             }
             foreach (ServerPlayer *liege, lieges) {
                 const Card *slash = room->askForCard(liege, "slash", "@oljijiang-slash:" + liubei->objectName(),
-                    QVariant(), Card::MethodResponse, liubei, false, QString(), true);
+                    QVariant(), Card::MethodResponse, liubei, false, "", true);
                 if (slash) {
                     room->setCardFlag(slash,"YUANBEN");
                     room->provide(slash);
@@ -421,7 +421,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             QList<int> ids = room->getNCards(1, false);
             CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "olyajiao", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "olyajiao", ""));
             room->moveCardsAtomic(move, true);
             int id = ids.first();
             if (room->getCardPlace(id) == Player::PlaceTable)
@@ -435,7 +435,7 @@ public:
                 room->clearAG(player);
                 if (!target) return false;
                 room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olyajiao", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olyajiao", "");
                 room->obtainCard(target, card, reason, true);
             } else {
                 QList<ServerPlayer *> targets;
@@ -682,7 +682,7 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
     bool success = false;
     if (questioned.isEmpty()) {
         success = true;
-		CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "olguhuo");
+		CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), "", "olguhuo");
         CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
         moves.append(move);
         room->moveCardsAtomic(moves, true);
@@ -697,13 +697,13 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
         else
             success = card->match(user_string);
         if (success) {
-            CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "olguhuo");
+            CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), "", "olguhuo");
             CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
             moves.append(move);
             room->moveCardsAtomic(moves, true);
         } else {
             room->moveCardTo(this, yuji, NULL, Player::DiscardPile,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "olguhuo"), true);
+                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), "", "olguhuo"), true);
         }
     }
 	foreach (ServerPlayer *player, aps) {
@@ -1225,7 +1225,7 @@ public:
             "@olpiaoling-invoke:" + judge.card->objectName(), true);
         if (target) {
             room->doAnimate(1, player->objectName(), target->objectName());
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olpiaoling", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "olpiaoling", "");
             room->obtainCard(target, judge.card, reason, true);
             if (player->isDead() || target != player || !player->canDiscard(player, "he")) return false;
             room->askForDiscard(player, objectName(), 1, 1, false, true);
@@ -1235,7 +1235,7 @@ public:
             log.from = player;
             log.card_str = judge.card->toString();
             room->sendLog(log);
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olpiaoling", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olpiaoling", "");
             CardsMoveStruct move(judge.card->getEffectiveId(), NULL, NULL, Player::PlaceJudge, Player::DrawPile, reason);
             room->moveCardsAtomic(move, true);
         }
@@ -2331,7 +2331,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             int id = room->askForCardChosen(player, damage.to, "hej", objectName(), false, Card::MethodDiscard);
             CardMoveReason reason(CardMoveReason::S_REASON_DISMANTLE, player->objectName(), damage.to->objectName(),
-                objectName(), QString());
+                objectName(), "");
             const Card *c = Sanguosha->getCard(id);
             room->throwCard(c, reason, damage.to, player);
             if (c->isKindOf("Horse") && player->isAlive())
@@ -3871,7 +3871,7 @@ bool OLMiejiCard::targetFilter(const QList<const Player *> &targets, const Playe
 void OLMiejiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "olmieji", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "olmieji", "");
     room->moveCardTo(this, effect.from, NULL, Player::DrawPile, reason, true);
 
     QList<const Card *> cards = effect.to->getCards("he");
@@ -4058,7 +4058,6 @@ void OLChunlaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 			room->throwCard(subcards, "olchunlao", NULL);
 			Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
 			analeptic->setSkillName("_olchunlao");
-			analeptic->setFlags("YUANBEN");
 			room->useCard(CardUseStruct(analeptic, who, who, false));
 			analeptic->deleteLater();
 		}
@@ -4213,7 +4212,7 @@ public:
 			dummy->clearSubcards();
 			dummy->addSubcards(to_throw + card_ids);
 			if (dummy->subcardsLength()>0) {
-				CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), objectName(), QString());
+				CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), objectName(), "");
 				room->throwCard(dummy, reason, NULL);
 			}
 			delete dummy;
@@ -4240,9 +4239,9 @@ void OLGanluCard::swapEquip(ServerPlayer *first, ServerPlayer *second) const
 
     QList<CardsMoveStruct> exchangeMove;
     CardsMoveStruct move1(equips1, second, Player::PlaceEquip,
-        CardMoveReason(CardMoveReason::S_REASON_SWAP, first->objectName(), second->objectName(), "olganlu", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_SWAP, first->objectName(), second->objectName(), "olganlu", ""));
     CardsMoveStruct move2(equips2, first, Player::PlaceEquip,
-        CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), "olganlu", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), "olganlu", ""));
     exchangeMove.push_back(move2);
     exchangeMove.push_back(move1);
     room->moveCardsAtomic(exchangeMove, false);
@@ -4479,7 +4478,7 @@ void OLZhijianCard::onEffect(CardEffectStruct &effect) const
 		exchangeMove.append(move2);
 	}
 	CardsMoveStruct move1(getEffectiveId(), effect.to, Player::PlaceEquip,
-		CardMoveReason(CardMoveReason::S_REASON_USE, effect.to->objectName(), getSkillName(), QString()));
+		CardMoveReason(CardMoveReason::S_REASON_USE, effect.to->objectName(), getSkillName(), ""));
 	exchangeMove.append(move1);
 	room->moveCardsAtomic(exchangeMove, true);
     effect.from->drawCards(1, getSkillName());
@@ -4685,7 +4684,7 @@ public:
 					return card->toString();//则这张牌不能被target弃置
 			}
 		}
-		return QString();
+		return "";
     }
 };
 
@@ -4982,7 +4981,7 @@ OLXuanhuoCard::OLXuanhuoCard()
 void OLXuanhuoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "olxuanhuo", QString());
+    CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "olxuanhuo", "");
     room->obtainCard(effect.to, this, r, false);
 
     if (effect.from->isDead()) return;
@@ -5197,7 +5196,7 @@ OLZongxuanCard::OLZongxuanCard()
 
 void OLZongxuanCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *> &) const
 {
-	CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olzongxuan", QString());
+	CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "olzongxuan", "");
 	room->moveCardTo(this, NULL, Player::DrawPile, reason, true, true);
 }
 
@@ -5506,7 +5505,93 @@ public:
     }
 };
 
+OlQingjianCard::OlQingjianCard()
+{
+    will_throw = false;
+    handling_method = Card::MethodNone;
+}
 
+void OlQingjianCard::onUse(Room *, CardUseStruct &card_use) const
+{
+    card_use.to.first()->obtainCard(this);
+}
+
+class OlQingjianVS : public ViewAsSkill
+{
+public:
+    OlQingjianVS() : ViewAsSkill("olqingjian")
+    {
+        expand_pile = "olqingjian";
+        response_pattern = "@@olqingjian!";
+    }
+
+    bool viewFilter(const QList<const Card *> &, const Card *to_select) const
+    {
+        return Self->getPile("olqingjian").contains(to_select->getId());
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.isEmpty())
+            return NULL;
+
+        OlQingjianCard *qj = new OlQingjianCard;
+        qj->addSubcards(cards);
+        return qj;
+    }
+};
+
+class OlQingjian : public TriggerSkill
+{
+public:
+    OlQingjian() : TriggerSkill("olqingjian")
+    {
+        events << CardsMoveOneTime << EventPhaseChanging;
+        view_as_skill = new OlQingjianVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.to_place == Player::PlaceHand&&move.to == player&&player->getPhase() != Player::Draw
+			&&!room->getTag("FirstRound").toBool()&&player->isAlive()&&player->hasSkill(this)) {
+                QList<int> ids;
+                foreach (int id, move.card_ids) {
+                    if (player->handCards().contains(id))
+                        ids << id;
+                }
+                if (ids.isEmpty()) return false;
+                player->tag["olqingjian"] = ListI2V(ids);
+                const Card *c = room->askForExchange(player, "olqingjian", ids.length(), 1, false, "@olqingjian", true, ListI2S(ids).join(","));
+                if (c){
+					player->peiyin("olqingjian");
+					player->addToPile("olqingjian", c);
+					player->setFlags("olqingjian");
+				}
+            }
+        } else {
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+            if (change.to == Player::NotActive) {
+                foreach (ServerPlayer *p, room->getAllPlayers()) {
+                    if (p->hasFlag("olqingjian")) {
+                        p->setFlags("-olqingjian");
+                        while (p->isAlive()&&!p->getPile("olqingjian").isEmpty()) { // cannot cancel!!!!!!!! must have AI to make program continue
+                            if (!room->askForUseCard(p, "@@olqingjian!", "@olqingjian-distribute", -1, Card::MethodNone))
+								break;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+};
 
 
 
@@ -5527,6 +5612,11 @@ OLJXTPPackage::OLJXTPPackage()
     ol_caocao->addSkill(new OLHujia);
     ol_caocao->addSkill(new OLHujiaDraw);
     related_skills.insertMulti("olhujia", "#olhujia");
+
+    General *ol_xiahd = new General(this, "ol_xiahoudun", "wei");
+    ol_xiahd->addSkill("ganglie");
+    ol_xiahd->addSkill(new OlQingjian);
+    addMetaObject<OlQingjianCard>();
 
     General *ol_liubei = new General(this, "ol_liubei$", "shu", 4);
     ol_liubei->addSkill("tenyearrende");

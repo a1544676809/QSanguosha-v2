@@ -764,7 +764,7 @@ public:
 
         if (!cards.isEmpty()) {
             DummyCard *dummy = new DummyCard(cards);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "mtweiqie", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "mtweiqie", "");
             room->throwCard(dummy, reason, NULL);
             delete dummy;
         }
@@ -1294,7 +1294,7 @@ public:
             room->notifySkillInvoked(player, objectName());
             player->peiyin(this);
 
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "mtfeiren", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "mtfeiren", "");
             room->throwCard(c, reason, NULL);
             if (player->isDead()) return false;
             room->obtainCard(player, use.card);
@@ -1650,7 +1650,7 @@ int MTGuzhaoCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *
     move1.to = NULL;
     move1.to_place = Player::PlaceTable;
     move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-        pindian_struct->to->objectName(), pindian_struct->reason, QString());
+        pindian_struct->to->objectName(), pindian_struct->reason, "");
 
     CardsMoveStruct move2;
     move2.card_ids << pindian_struct->to_card->getEffectiveId();
@@ -1658,7 +1658,7 @@ int MTGuzhaoCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *
     move2.to = NULL;
     move2.to_place = Player::PlaceTable;
     move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
-		pindian_struct->reason, QString());
+		pindian_struct->reason, "");
 
     moves.append(move1);
     moves.append(move2);
@@ -1705,7 +1705,7 @@ int MTGuzhaoCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *
         move1.to = NULL;
         move1.to_place = Player::DiscardPile;
         move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
-            pindian_struct->to->objectName(), pindian_struct->reason, QString());
+            pindian_struct->to->objectName(), pindian_struct->reason, "");
         moves.append(move1);
     }
 
@@ -1716,7 +1716,7 @@ int MTGuzhaoCard::pindian(ServerPlayer *from, ServerPlayer *target, const Card *
         move2.to = NULL;
         move2.to_place = Player::DiscardPile;
         move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
-			pindian_struct->reason, QString());
+			pindian_struct->reason, "");
         moves.append(move2);
     }
     if (!moves.isEmpty())
@@ -1955,7 +1955,7 @@ public:
 
             room->setPlayerProperty(p, "MTGuquSuits", all_suits.join("+"));
             const Card *c = room->askForCard(p, "@@mtguqu", prompt, QVariant(), objectName());
-            room->setPlayerProperty(p, "MTGuquSuits", QString());
+            room->setPlayerProperty(p, "MTGuquSuits", "");
 
             if (!c || p->isDead()) continue;
             p->peiyin(this);
@@ -2529,7 +2529,7 @@ public:
         if (remove.isEmpty()) return false;
 
         DummyCard remove_card(remove);
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), objectName(), QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), objectName(), "");
         room->throwCard(&remove_card, reason, NULL);
         return false;
     }

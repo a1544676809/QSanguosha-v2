@@ -59,7 +59,7 @@ QString GeneralSelector::selectFirst(ServerPlayer *player, const QStringList &ca
     QStringList choice_list;
     while (!_candidates.isEmpty() && choice_list.length() < 6) {
         qreal max = -1;
-        QString choice = QString();
+        QString choice = "";
         foreach (QString candidate, _candidates) {
             qreal value = values.value(candidate, 5.0);
             if (value > max) {

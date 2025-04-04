@@ -1184,5 +1184,45 @@ public:
     const Card *validate(CardUseStruct &cardUse) const;
 };
 
+class OL2ShanjiaCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OL2ShanjiaCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class LucunCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE LucunCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validateInResponse(ServerPlayer *user) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
+class DiciCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE DiciCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+
+
+
+
+
+
 
 #endif

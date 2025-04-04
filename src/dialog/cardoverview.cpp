@@ -141,7 +141,7 @@ void CardOverview::addCard(int i, const Card *card)
 	
 	static QStringList LuaPackages;
 	if(LuaPackages.isEmpty())
-		LuaPackages = Config.value("LuaPackages", QString()).toString().split("+");
+		LuaPackages = Config.value("LuaPackages", "").toString().split("+");
     if (LuaPackages.contains(card->getPackage())) {
         item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
         item->setToolTip(tr("This is an Lua extension"));

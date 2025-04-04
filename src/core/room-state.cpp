@@ -11,8 +11,22 @@ RoomState::~RoomState()
 
 Card *RoomState::getCard(int cardId) const
 {
-    if (m_cards.contains(cardId))
+	if (m_cards.contains(cardId)){/*
+		Player::Place place = Sanguosha->getCardPlace(cardId);
+		if(place != Player::PlaceSpecial){
+			const Player*owner = Sanguosha->getCardOwner(cardId);
+			if(owner){
+				foreach (const Skill *skill, owner->getSkillList(true, false)) {
+					if (skill->inherits("FilterSkill")){
+						const FilterSkill *fs = qobject_cast<const FilterSkill *>(skill);
+						if (fs->viewFilter(m_cards[cardId]))
+							fs->viewAs(m_cards[cardId]);
+					}
+				}
+			}
+		}*/
         return m_cards[cardId];
+	}
     return NULL;
 }
 
@@ -22,7 +36,6 @@ void RoomState::resetCard(int cardId)
     if (newCard){
 		newCard->tag = m_cards[cardId]->tag;
 		newCard->setFlags(m_cards[cardId]->getFlags());
-		newCard->setMarks(m_cards[cardId]->getMarks());
 		m_cards[cardId]->copyEverythingFrom(newCard);
 		m_cards[cardId]->setModified(false);
 		newCard->clearFlags();

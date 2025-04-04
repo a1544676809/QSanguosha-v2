@@ -598,9 +598,9 @@ public:
 
             QList<CardsMoveStruct> exchangeMove;
             CardsMoveStruct move1(player->handCards(), user, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_SWAP, player->objectName(), user->objectName(), "koujing", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_SWAP, player->objectName(), user->objectName(), "koujing", ""));
             CardsMoveStruct move2(shows, player, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_SWAP, user->objectName(), player->objectName(), "koujing", QString()));
+                CardMoveReason(CardMoveReason::S_REASON_SWAP, user->objectName(), player->objectName(), "koujing", ""));
             exchangeMove.push_back(move1);
             exchangeMove.push_back(move2);
             room->moveCardsAtomic(exchangeMove, false);
@@ -881,7 +881,7 @@ public:
     {
         QString ids = target->property("cibeiIds").toString();
         if (!ids.isEmpty()&&target->hasSkill("cibei")) return ids;
-		return QString();
+		return "";
     }
 };
 

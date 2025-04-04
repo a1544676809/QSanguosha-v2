@@ -37,7 +37,7 @@ public:
     static QStringList getSkills(ServerPlayer *player, const QString &kingdom, bool lord_skill, bool wake_skill, bool lua)
     {
         QStringList names = Sanguosha->getLimitedGeneralNames(kingdom), skills, _skills;
-        QStringList lua_packages = Config.value("LuaPackages", QString()).toString().split("+");
+        QStringList lua_packages = Config.value("LuaPackages", "").toString().split("+");
         foreach (QString name, names) {
             const General *gen = Sanguosha->getGeneral(name);
             if (!gen) continue;
@@ -861,7 +861,7 @@ void DevXiaohunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *>
         int id = hash[p] - 1;
         if (id < 0) continue;
         CardsMoveStruct move(id, source, p, Player::PlaceHand, Player::PlaceHand,
-            CardMoveReason(CardMoveReason::S_REASON_GIVE, source->objectName(), p->objectName(), "dev_xiaohun", QString()));
+            CardMoveReason(CardMoveReason::S_REASON_GIVE, source->objectName(), p->objectName(), "dev_xiaohun", ""));
         moves.append(move);
     }
     if (moves.isEmpty()) return;
@@ -1239,7 +1239,7 @@ DevChengzhiCard::DevChengzhiCard()
 void DevChengzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     CardsMoveStruct move(subcards, NULL, Player::DrawPile,
-                         CardMoveReason(CardMoveReason::S_REASON_PUT, source->objectName(), "dev_chengzhi", QString()));
+                         CardMoveReason(CardMoveReason::S_REASON_PUT, source->objectName(), "dev_chengzhi", ""));
     room->moveCardsAtomic(move, true);
     ServerPlayer *dying = room->getCurrentDyingPlayer();
     if (!dying || dying->getHp() >= 1) return;
@@ -1297,7 +1297,7 @@ void DevBanchengCard::onEffect(CardEffectStruct &effect) const
     }
     if (!cards.isEmpty()) {
         DummyCard dummy(cards);
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, effect.from->objectName(), "dev_bancheng", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, effect.from->objectName(), "dev_bancheng", "");
         room->throwCard(&dummy, reason, NULL);
     }
 }
@@ -1534,7 +1534,7 @@ void DevGengxinCard::onEffect(CardEffectStruct &effect) const
         effect.to->broadcastSkillInvoke(Sanguosha->getCard(getEffectiveId()));
         room->moveCardTo(this, effect.from, effect.to, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_PUT,
-            effect.from->objectName(), "dev_gengxin", QString()));
+            effect.from->objectName(), "dev_gengxin", ""));
 
         if (effect.from->isDead()) return;
         const Weapon *weapon = qobject_cast<const Weapon *>(Sanguosha->getCard(getEffectiveId())->getRealCard());
@@ -2314,10 +2314,10 @@ public:
             DummyCard *dummy = new DummyCard(ids);
             dummy->deleteLater();
             if (player->getMark("dev_xuexi_" + type + "-Clear") > 0) {
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "dev_xuexi", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "dev_xuexi", "");
                 room->throwCard(dummy, reason, NULL);
             } else {
-                CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, player->objectName(), "dev_xuexi", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, player->objectName(), "dev_xuexi", "");
                 room->obtainCard(player, dummy, reason);
             }
         }
@@ -2688,7 +2688,7 @@ public:
             }
         } else if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->setPlayerProperty(player, "dev_juanlao_card", QString());
+            room->setPlayerProperty(player, "dev_juanlao_card", "");
             foreach (QString mark, player->getMarkNames()) {
                 if (!mark.startsWith("&dev_juanlao+:+") || player->getMark(mark) <= 0) continue;
                 room->setPlayerMark(player, mark, 0);

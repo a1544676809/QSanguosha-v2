@@ -949,7 +949,7 @@ public:
                     const Card *c = room->askForCard(target, choice, QString("@conqueror-exchange:%1::%2").arg(player->objectName()).arg(choice), choice, Card::MethodNone);
                     if (c != NULL) {
                         room->broadcastSkillInvoke(objectName(), 2);
-                        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), objectName(), QString());
+                        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), objectName(), "");
                         room->obtainCard(player, c, reason);
                         use.nullified_list << target->objectName();
                         data = QVariant::fromValue(use);
@@ -1076,7 +1076,7 @@ void XintanCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *hanba = effect.from;
     Room *room = hanba->getRoom();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, hanba->objectName(), objectName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, hanba->objectName(), objectName(), "");
     room->moveCardTo(this, NULL, Player::DiscardPile, reason, true);
 
     room->loseHp(HpLostStruct(effect.to, 1, "xintan", hanba));
@@ -2016,7 +2016,7 @@ public:
     {
         if (target->getPile("food").length()>0&&target->hasSkill("tunchu"))
             return "Slash,Duel";
-        return QString();
+        return "";
     }
 };
 
@@ -2029,7 +2029,7 @@ ShuliangCard::ShuliangCard()
 
 void ShuliangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    CardMoveReason r(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "shuliang", QString());
+    CardMoveReason r(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "shuliang", "");
     room->moveCardTo(this, NULL, Player::DiscardPile, r, true);
 }
 

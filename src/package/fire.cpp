@@ -439,7 +439,7 @@ public:
     {
         if (target->hasEquipArea(1) && !target->getArmor())
             return "eight_diagram";
-        return QString();
+        return "";
     }
 };
 
@@ -872,7 +872,7 @@ bool KuangfengCard::targetFilter(const QList<const Player *> &targets, const Pla
 
 void KuangfengCard::onEffect(CardEffectStruct &effect) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, effect.from->objectName(), "kuangfeng", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, effect.from->objectName(), "kuangfeng", "");
     effect.to->getRoom()->throwCard(this, reason, NULL);
     effect.to->gainMark("&kuangfeng");
 	effect.from->tag["kuangfengUse"] = true;
@@ -964,7 +964,7 @@ bool DawuCard::targetsFeasible(const QList<const Player *> &targets, const Playe
 
 void DawuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "dawu", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "dawu", "");
     room->throwCard(this, reason, NULL);
 
     source->tag["dawuUse"] = true;

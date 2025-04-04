@@ -434,8 +434,7 @@ const Card *Dashboard::getSelected() const
         return pending_card;
     else if (selected)
         return selected->getCard();
-    else
-        return NULL;
+    return NULL;
 }
 
 void Dashboard::selectCard(CardItem *item, bool isSelected)
@@ -1107,7 +1106,7 @@ void Dashboard::startPending(const ViewAsSkill *skill)
     bool expand = (skill && skill->isResponseOrUse());
     if (!expand && skill && skill->inherits("ResponseSkill")) {
         const ResponseSkill *resp_skill = qobject_cast<const ResponseSkill *>(skill);
-        if (resp_skill && (resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse))
+        if (resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse)
             expand = true;
     }
 
@@ -1193,11 +1192,7 @@ void Dashboard::expandPileCards(const QString &pile_name)
         QString equip = new_name.split("/").first();
         new_name = new_name.split("/").last();
 
-        foreach (const Card *card, Self->getEquips()) {
-            if (card->isKindOf(equip.toStdString().c_str()))
-                pile << card->getEffectiveId();
-        }
-        foreach(const Player *p, Self->getAliveSiblings()) {
+        foreach(const Player *p, Self->getAliveSiblings(true)) {
             foreach (const Card *card, p->getEquips()) {
                 if (card->isKindOf(equip.toStdString().c_str()))
                     pile << card->getEffectiveId();

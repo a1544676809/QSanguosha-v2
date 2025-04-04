@@ -243,7 +243,7 @@ public:
     {
         if (target->getPhase() == Player::Play && target->getMark(name + "_used-PlayClear") >= target->getMaxHp() && target->hasSkill(name))
             return ".|.|.|hand";
-        return QString();
+        return "";
     }
 private:
     QString name;
@@ -1882,7 +1882,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == RoundStart) {
-            room->setPlayerProperty(player, "jinzhuosheng_ids", QString());
+            room->setPlayerProperty(player, "jinzhuosheng_ids", "");
             foreach (int id, player->handCards() + player->getEquipsId())
                 room->setCardTip(id, "-jinzhuosheng");
         } else {
@@ -2403,8 +2403,8 @@ void JinYanxiCard::onEffect(CardEffectStruct &effect) const
     int id = room->askForAG(effect.from, new_list, false, "jinyanxi");
     room->clearAG(effect.from);
 
-    CardMoveReason reason1(CardMoveReason::S_REASON_UNKNOWN, effect.from->objectName(), "jinyanxi", QString());
-    CardMoveReason reason2(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName(), "jinyanxi", QString());
+    CardMoveReason reason1(CardMoveReason::S_REASON_UNKNOWN, effect.from->objectName(), "jinyanxi", "");
+    CardMoveReason reason2(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName(), "jinyanxi", "");
     if (id == hand_id) {
         QList<CardsMoveStruct> exchangeMove;
         new_list.removeOne(hand_id);
@@ -3980,7 +3980,7 @@ public:
             }
             return ".|" + suits.join(",");
         }
-        return QString();
+        return "";
     }
 };
 
@@ -4039,7 +4039,7 @@ public:
                 room->broadcastSkillInvoke(objectName());
 
             if (!to || to->isDead() || !slash->isKindOf("Slash") || !Slash::IsAvailable(player) || !player->canSlash(to, slash)) {
-                CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), objectName(), QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, player->objectName(), objectName(), "");
                 room->throwCard(&dummy, reason, NULL);
             } else {
                 room->setCardFlag(slash, "jinmaihuo_using");
@@ -4056,7 +4056,7 @@ public:
 
             DummyCard dummy;
             dummy.addSubcards(pile);
-            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, damage.to->objectName(), objectName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, damage.to->objectName(), objectName(), "");
             room->throwCard(&dummy, reason, NULL);
         }
         return false;

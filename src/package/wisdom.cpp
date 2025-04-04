@@ -300,7 +300,7 @@ public:
             CardsMoveStruct move;
             move.card_ids = ids;
             move.to_place = Player::PlaceTable;
-            move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), objectName(), QString());
+            move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), objectName(), "");
             room->moveCardsAtomic(move, true);
             room->getThread()->delay(2 * Config.AIDelay);
 
@@ -327,7 +327,7 @@ public:
                 foreach(int id, card_to_throw)
                     dummy->addSubcard(id);
 
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), objectName(), QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), objectName(), "");
                 room->throwCard(dummy, reason, NULL);
                 dummy->deleteLater();
             }

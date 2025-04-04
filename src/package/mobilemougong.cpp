@@ -54,7 +54,7 @@ void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
     if (allhand)
         room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
 
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), QString(), "mobilemouzhiheng", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), "", "mobilemouzhiheng", "");
     room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
 
     thread->trigger(CardUsed, room, card_use.from, data);
@@ -833,7 +833,7 @@ MobileMouShipoCard::MobileMouShipoCard()
 void MobileMouShipoCard::onUse(Room *room, CardUseStruct &use) const
 {
     ServerPlayer *player = use.from, *to = use.to.first();
-    room->setPlayerProperty(player, "mobilemoushipo_card_ids", QString());
+    room->setPlayerProperty(player, "mobilemoushipo_card_ids", "");
     room->giveCard(player, to, this, "mobilemoushipo");
 }
 
@@ -945,7 +945,7 @@ public:
 
         room->setPlayerProperty(player, "mobilemoushipo_card_ids", ListI2S(ids).join("+"));
         room->askForUseCard(player, "@@mobilemoushipo", "@mobilemoushipo", -1, Card::MethodNone);
-        room->setPlayerProperty(player, "mobilemoushipo_card_ids", QString());
+        room->setPlayerProperty(player, "mobilemoushipo_card_ids", "");
         return false;
     }
 };
@@ -1466,7 +1466,7 @@ public:
 				}
 			}
 		}
-        return QString();
+        return "";
     }
 };
 
@@ -1681,7 +1681,7 @@ public:
         } else if (event == CardOnEffect || event == CardOffset) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             if (!effect.card->hasFlag("mobilemouliegongUsed")) return false;
-            room->setPlayerProperty(effect.to, "MobileMouLiegongTargetRecords", QString());
+            room->setPlayerProperty(effect.to, "MobileMouLiegongTargetRecords", "");
         } else if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->hasFlag("mobilemouliegongUsed")) return false;
@@ -1751,7 +1751,7 @@ public:
 			records << "^EquipCard";
 		if(records.length()>0)
 			return records.join(",")+"|.|.|hand";
-        return QString();
+        return "";
     }
 };
 
@@ -1836,7 +1836,7 @@ public:
     {
         if (!target->hasFlag("Global_Dying") && target->hasSkill("mobilemoukeji"))
             return "Peach";
-        return QString();
+        return "";
     }
 };
 
@@ -2173,7 +2173,7 @@ public:
     {
 		if(target->hasSkill("mobilemoujinjiu"))
 			return "Analeptic";
-        return QString();
+        return "";
     }
 };
 
@@ -2195,7 +2195,7 @@ public:
 			if(p->hasFlag("CurrentPlayer")&&p->hasSkill("mobilemoujinjiu"))
 				return "Analeptic";
 		}
-        return QString();
+        return "";
     }
 };
 

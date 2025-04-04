@@ -99,7 +99,7 @@ void FeijunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
         room->addPlayerMark(target, "feijun_hasused_" + source->objectName());
         if (target->isKongcheng()) return;
         const Card *card = room->askForExchange(target, "feijun", 1, 1, true, "feijun-givehand:" + source->objectName());
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), target->objectName(), "feijun", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), target->objectName(), "feijun", "");
         room->obtainCard(source, card, reason, false);
     } else {
         ServerPlayer *target = room->askForPlayerChosen(source, equipp, "feijun", "@feijun-chooseequip");
@@ -520,22 +520,19 @@ public:
             log.arg = lijun;
             room->sendLog(log);
             room->doAnimate(1, player->objectName(), sunliang->objectName());
-            if (!sunliang->isWeidi()) {
-                room->notifySkillInvoked(sunliang, objectName());
-                room->broadcastSkillInvoke(objectName());
-            } else {
+            if (sunliang->isWeidi()) {
                 room->notifySkillInvoked(sunliang, "weidi");
-                room->broadcastSkillInvoke("weidi");
-            }
+            } else
+                room->notifySkillInvoked(sunliang, objectName());
             room->addPlayerMark(sunliang, lijun + "-Clear");
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), sunliang->objectName(), lijun, QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), sunliang->objectName(), lijun, "");
             room->obtainCard(sunliang, use.card, reason, true);
 
             if (!sunliang->askForSkillInvoke(objectName(), player)) return false;
-            if (!sunliang->isWeidi())
-                room->broadcastSkillInvoke(objectName());
-            else
+            if (sunliang->isWeidi())
                 room->broadcastSkillInvoke("weidi");
+            else
+                room->broadcastSkillInvoke(objectName());
             player->drawCards(1, objectName());
             if (lijun == "ollijun" && player->isAlive())
                 room->addPlayerMark(player, "ollijun_extra-PlayClear");
@@ -666,7 +663,7 @@ void ShenshiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     room->setChangeSkillState(effect.from, "shenshi", 2);
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "shenshi", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "shenshi", "");
     room->obtainCard(effect.to, this, reason, false);
     room->damage(DamageStruct("shenshi", effect.from, effect.to));
 }
@@ -722,7 +719,7 @@ public:
                 room->doGongxin(player, damage.from, QList<int>(), objectName());
                 if (player->isKongcheng()) return false;
                 const Card *card = room->askForExchange(player, objectName(), 1, 1, true, "shenshi-give:" + damage.from->objectName());
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), damage.from->objectName(), "shenshi", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), damage.from->objectName(), "shenshi", "");
                 room->obtainCard(damage.from, card, reason, false);
                 int id = card->getSubcards().first();
                 QVariantList ids = damage.from->tag["shenshi_" + player->objectName()].toList();
@@ -924,7 +921,7 @@ public:
             log.card_str = ListI2S(ids).join("+");
             room->sendLog(log);
         }
-        CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yinshicai", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yinshicai", "");
         room->moveCardTo(use.card, NULL, Player::DrawPile, reason, true, true);
         player->drawCards(1, objectName());
         return false;

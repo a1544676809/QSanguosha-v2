@@ -483,7 +483,7 @@ public:
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
-			room->setPlayerProperty(player, "fulin_list", QString());
+			room->setPlayerProperty(player, "fulin_list", "");
         } else if(triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             QStringList fulinlist = player->property("fulin_list").toString().split("+");
@@ -893,7 +893,7 @@ void ZhigeCard::onEffect(CardEffectStruct &effect) const
               QVariant::fromValue(effect.from), Card::MethodNone);
         if (!card)
             card = effect.to->getCards("e").at(qrand() % effect.to->getCards("e").length());
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "zhige", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "zhige", "");
         room->obtainCard(effect.from, card, reason, true);
     }
 }
@@ -1211,14 +1211,14 @@ public:
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
 
-        QString type_name[4] = { QString(), "BasicCard", "TrickCard", "EquipCard" };
+        QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
         types.removeOne(type_name[card->getTypeId()]);
         const Card *c = room->askForCard(target, types.join(","),
                 "@taoluan-give:" + zhangrang->objectName() + "::" + card->getType(), data, Card::MethodNone);
         if (c) {
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), "");
             room->obtainCard(zhangrang, c, reason, true);
         } else {
             room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
@@ -1327,14 +1327,14 @@ public:
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
 
-        QString type_name[4] = { QString(), "BasicCard", "TrickCard", "EquipCard" };
+        QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
         types.removeOne(type_name[use.card->getTypeId()]);
         const Card *card = room->askForCard(target, types.join(","),
                 "@taoluan-give:" + zhangrang->objectName() + "::" + use.card->getType(), data, Card::MethodNone);
         if (card) {
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), "");
             room->obtainCard(zhangrang, card, reason, true);
         } else {
             room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));

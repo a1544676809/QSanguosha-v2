@@ -387,7 +387,7 @@ class DetachEffectSkill : public TriggerSkill
     Q_OBJECT
 
 public:
-    DetachEffectSkill(const QString &skillname, const QString &pilename = QString());
+    DetachEffectSkill(const QString &skillname, const QString &pilename = "");
 
     bool triggerable(const ServerPlayer *target) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;

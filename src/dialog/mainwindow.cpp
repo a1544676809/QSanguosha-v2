@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 春分 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 谷雨 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
@@ -666,7 +666,7 @@ void MainWindow::on_actionBroadcast_triggered()
 
 void MainWindow::on_actionAcknowledgement_triggered()
 {
-    Window *window = new Window(QString(), QSize(1000, 677), "image/system/acknowledgement.png");
+    Window *window = new Window("", QSize(1000, 677), "image/system/acknowledgement.png");
     scene->addItem(window);
 
     Button *button = window->addCloseButton(tr("OK"));

@@ -697,7 +697,7 @@ bool QingceCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void QingceCard::onEffect(CardEffectStruct &effect) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), "qingce", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "qingce", "");
     Room *room = effect.to->getRoom();
     room->throwCard(this, reason, NULL);
     if (effect.to->getCards("ej").isEmpty()) return;
@@ -845,7 +845,7 @@ public:
             QList<ServerPlayer *> _player;
             _player << player;
             CardsMoveStruct move(dis_list, NULL, player, Player::DiscardPile, Player::PlaceHand,
-                CardMoveReason(CardMoveReason::S_REASON_RECYCLE, player->objectName(), objectName(), QString()));
+                CardMoveReason(CardMoveReason::S_REASON_RECYCLE, player->objectName(), objectName(), ""));
             QList<CardsMoveStruct> moves;
             moves.append(move);
             room->notifyMoveCards(true, moves, true, _player);
@@ -862,7 +862,7 @@ public:
                                                        CardMoveReason(), "leiweidi-give", flag);
                 if (!give) break;
                 CardsMoveStruct move(QList<int>(), player, NULL, Player::PlaceHand, Player::DiscardPile,
-                    CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), NULL, objectName(), QString()));
+                    CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), NULL, objectName(), ""));
                 foreach (int id, origin_list) {
                     if (room->getCardPlace(id) != Player::DiscardPile) {
                         move.card_ids << id;
@@ -882,7 +882,7 @@ public:
 
             if (!dis_list.isEmpty()) {
                 CardsMoveStruct move(dis_list, player, NULL, Player::PlaceHand, Player::DiscardPile,
-                                     CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), NULL, objectName(), QString()));
+                                     CardMoveReason(CardMoveReason::S_REASON_PUT, player->objectName(), NULL, objectName(), ""));
                 QList<CardsMoveStruct> moves;
                 moves.append(move);
                 room->notifyMoveCards(true, moves, false, _player);
@@ -1010,7 +1010,7 @@ public:
     {
         if (target->getMark("xiongluan_to-Clear") > 0)
             return ".|.|.|hand";
-        return QString();
+        return "";
     }
 };
 
@@ -1185,7 +1185,7 @@ void OLQingceCard::onEffect(CardEffectStruct &effect) const
             room->obtainCard(effect.from, id, true);
         }
         else {
-            CardMoveReason reason(CardMoveReason::S_REASON_THROW, effect.from->objectName(), "olqingce", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_THROW, effect.from->objectName(), "olqingce", "");
             room->throwCard(Sanguosha->getCard(id), reason, effect.from, NULL);
         }
     }
@@ -1675,7 +1675,7 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
 
     QList<CardsMoveStruct> moves;
     if (!from_ids.isEmpty()) {
-        CardMoveReason reason1(CardMoveReason::S_REASON_THROW, effect.from->objectName(), NULL, "poxi", QString());
+        CardMoveReason reason1(CardMoveReason::S_REASON_THROW, effect.from->objectName(), NULL, "poxi", "");
         CardsMoveStruct move1(from_ids, effect.from, NULL, Player::PlaceHand, Player::DiscardPile, reason1);
         moves << move1;
         LogMessage log;
@@ -1686,7 +1686,7 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
 
     }
     if (!to_ids.isEmpty()) {
-        CardMoveReason reason2(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), effect.to->objectName(), "poxi", QString());
+        CardMoveReason reason2(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), effect.to->objectName(), "poxi", "");
         CardsMoveStruct move2(to_ids, effect.to, NULL, Player::PlaceHand, Player::DiscardPile, reason2);
         moves << move2;
         LogMessage log;

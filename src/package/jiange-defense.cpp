@@ -879,7 +879,7 @@ public:
 
             CardsMoveStruct move;
             move.card_ids = ids;
-            move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, target->objectName(), objectName(), QString());
+            move.reason = CardMoveReason(CardMoveReason::S_REASON_TURNOVER, target->objectName(), objectName(), "");
             move.to_place = Player::PlaceTable;
             room->moveCardsAtomic(move, true);
             room->getThread()->delay();
@@ -1025,7 +1025,7 @@ public:
 
             QList<int> ids = room->getNCards(3, false);
             CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, target->objectName(), objectName(), QString()));
+                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, target->objectName(), objectName(), ""));
             room->moveCardsAtomic(move, true);
 
             room->getThread()->delay();
@@ -1050,7 +1050,7 @@ public:
             }
             if (!card_to_throw.isEmpty()) {
                 DummyCard *dummy = new DummyCard(card_to_throw);
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName(), objectName(), QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName(), objectName(), "");
                 room->throwCard(dummy, reason, NULL);
                 delete dummy;
             }

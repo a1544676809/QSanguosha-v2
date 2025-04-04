@@ -124,7 +124,7 @@ void HuangtianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
         }
 
         room->notifySkillInvoked(zhangjiao, "huangtian");
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), zhangjiao->objectName(), "huangtian", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), zhangjiao->objectName(), "huangtian", "");
         room->obtainCard(zhangjiao, this, reason);
         QList<ServerPlayer *> zhangjiaos;
         QList<ServerPlayer *> players = room->getOtherPlayers(source);
@@ -1000,7 +1000,7 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     bool success = false;
     if (!questioned) {
         success = true;
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "guhuo");
+        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), "", "guhuo");
         CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
         room->moveCardsAtomic(move, true);
     } else {
@@ -1015,13 +1015,13 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
             success = card->match(user_string);
 
         if (success) {
-            CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "guhuo");
+            CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), "", "guhuo");
             CardsMoveStruct move(subcards, yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
             room->moveCardsAtomic(move, true);
 			room->acquireSkill(questioned, "chanyuan");
         } else {
             room->moveCardTo(this, yuji, NULL, Player::DiscardPile,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "guhuo"), true);
+                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), "", "guhuo"), true);
         }
     }
     yuji->tag.remove("GuhuoSaveSelf");
@@ -1694,7 +1694,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
         success = real && card->getSuit() == Card::Heart;
         if (!success) {
             room->moveCardTo(this, yuji, NULL, Player::DiscardPile,
-                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), QString(), "nosguhuo"), true);
+                CardMoveReason(CardMoveReason::S_REASON_PUT, yuji->objectName(), "", "nosguhuo"), true);
         }
         foreach (ServerPlayer *player, questioned) {
 			if (real) room->loseHp(HpLostStruct(player, 1, "nosguhuo", yuji));
@@ -1702,7 +1702,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
         }
     }
     if (success) {
-        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), QString(), "nosguhuo");
+        CardMoveReason reason(CardMoveReason::S_REASON_USE, yuji->objectName(), "", "nosguhuo");
         CardsMoveStruct move(getSubcards(), yuji, NULL, Player::PlaceUnknown, Player::PlaceTable, reason);
         room->moveCardsAtomic(move, true);
     }
@@ -1981,8 +1981,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Player::Place place = Sanguosha->currentRoom()->getCardPlace(to_select->getId());
-        return place == Player::PlaceHand && to_select->getSuit() == Card::Heart;
+        return to_select->getSuit() == Card::Heart
+		&&Sanguosha->getCardPlace(to_select->getId()) == Player::PlaceHand;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -2111,9 +2111,8 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return to_select->getSuit() == Card::Heart && place == Player::PlaceHand;
+        return to_select->getSuit() == Card::Heart
+		&& Sanguosha->getCardPlace(to_select->getEffectiveId()) == Player::PlaceHand;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -2224,7 +2223,7 @@ public:
         dummy->clearSubcards();
         if (!to_throw.isEmpty()) {
             dummy->addSubcards(to_throw);
-            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, shenlvmeng->objectName(), objectName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, shenlvmeng->objectName(), objectName(), "");
             room->throwCard(dummy, reason, NULL);
         }
         delete dummy;
@@ -2258,11 +2257,11 @@ void GongxinCard::onEffect(CardEffectStruct &effect) const
         QString result = room->askForChoice(effect.from, "gongxin", "discard+put");
         effect.from->tag.remove("gongxin");
         if (result == "discard") {
-            CardMoveReason reason(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), QString(), "gongxin", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), "", "gongxin", "");
             room->throwCard(Sanguosha->getCard(card_id), reason, effect.to, effect.from);
         } else {
             effect.from->setFlags("Global_GongxinOperator");
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), QString(), "gongxin", QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "", "gongxin", "");
             room->moveCardTo(Sanguosha->getCard(card_id), effect.to, NULL, Player::DrawPile, reason, true);
             effect.from->setFlags("-Global_GongxinOperator");
         }

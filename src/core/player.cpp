@@ -12,12 +12,12 @@ Player::Player(QObject *parent)
     : QObject(parent), owner(false), general(NULL), general2(NULL),
     m_gender(General::Sexless), hp(-1), max_hp(-1), role("unknown"), state("online"),
 	seat(0), player_seat(0), alive(true), phase(NotActive),
-	equip_area(QList<int>()), equips(QList<const EquipCard *>()),
+	//equip_area(QList<int>()), equips(QList<const EquipCard *>()),
     //weapon(NULL), armor(NULL), defensive_horse(NULL), offensive_horse(NULL), treasure(NULL),
     face_up(true), chained(false),
     //hasweaponarea(true), hasarmorarea(true), hasdefensivehorsearea(true), hasoffensivehorsearea(true), hastreasurearea(true),
     hasjudgearea(true),
-    role_shown(false), pile_open(QMap<QString, QStringList>())
+    role_shown(false)//, pile_open(QMap<QString, QStringList>())
 {
 	equip_area << 0 << 1 << 2 << 3 << 4;
 	static QStringList areas;
@@ -178,7 +178,7 @@ void Player::setAlive(bool alive)
 
 QString Player::getFlags() const
 {
-    return QStringList(flags.toList()).join("|");
+    return getFlagList().join("|");
 }
 
 QStringList Player::getFlagList() const
@@ -252,9 +252,9 @@ int Player::getAttackRange(bool include_weapon) const
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
 {
     if (attack_range_pair.contains(other)) return true;
-    if (this == other) return false;
+    if (this==other||property("BanAttackRange").toString().split("+").contains(other->objectName())) return false;
 
-	if (other->property("inMyAttackRangeKingdoms").toString().split("+").contains(getKingdom()))
+	if (other->property("inMyAttackRangeKingdoms").toString().contains(getKingdom()))
 		return true;
 
 	if (getKingdom() == "wu"){
@@ -321,7 +321,7 @@ int Player::distanceTo(const Player *other, int distance_fix) const
 	if (right>0) return right;
 
     if (fixed_distance.contains(other)) {
-        right = 10000;
+        right = 999;
         foreach (int d, fixed_distance.values(other)) {
             if (right > d) right = d;
         }
@@ -360,7 +360,7 @@ QString Player::getGeneralName() const
 {
     if (general)
         return general->objectName();
-    return QString();
+    return "";
 }
 
 void Player::setGeneral2Name(const QString &general_name)
@@ -377,7 +377,7 @@ QString Player::getGeneral2Name() const
 {
     if (general2)
         return general2->objectName();
-    return QString();
+    return "";
 }
 
 const General *Player::getGeneral2() const
@@ -442,7 +442,7 @@ bool Player::isLord() const
 bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 {
     if(skills.contains(skill_name)||acquired_skills.contains(skill_name)
-		||(!skill_name.isEmpty()&&property("pingjian_triggerskill").toString()==skill_name)){
+		||(skill_name!=""&&property("pingjian_triggerskill").toString()==skill_name)){
 		if(include_lose||hasEquipSkill(skill_name))
 			return true;
 		else{
@@ -929,18 +929,17 @@ int Player::getMaxCards() const
 
 QString Player::getKingdom() const
 {
-    if (kingdom.isEmpty() && general)
-        return general->getKingdom();
-    else if (!kingdom.isEmpty()) {
-        QStringList kins = kingdom.split("+");
-        QString kin = kins.first();
-        if (kin == "god" && kins.length() > 1) {
-            foreach (QString king, kins)
-                if (king != "god") return king;
-        }
-        return kin;
-    }
-    return QString();
+	if(kingdom.isEmpty()){
+		if(general) return general->getKingdom();
+	}else{
+		if(kingdom.contains("+")){
+			QStringList kins = kingdom.split("+");
+			foreach (QString king, kins)
+				if (king != "god") return king;
+			return kins.first();
+		}
+	}
+    return kingdom;
 }
 
 void Player::setKingdom(const QString &kingdom)
@@ -1048,16 +1047,12 @@ void Player::setChained(bool chained)
 
 void Player::addMark(const QString &mark, int add_num)
 {
-    int value = marks.value(mark, 0);
-    value += add_num;
-    setMark(mark, value);
+    setMark(mark, marks.value(mark, 0)+add_num);
 }
 
 void Player::removeMark(const QString &mark, int remove_num)
 {
-    int value = marks.value(mark, 0);
-    value -= remove_num;
-    setMark(mark, qMax(0, value));
+    setMark(mark, qMax(0, marks.value(mark, 0)-remove_num));
 }
 
 void Player::setMark(const QString &mark, int value)
@@ -1132,7 +1127,7 @@ QString Player::getPileName(int card_id) const
         if (piles[pile_name].contains(card_id))
             return pile_name;
     }
-    return QString();
+    return "";
 }
 
 bool Player::pileOpen(const QString &pile_name, const QString &player) const
@@ -1731,12 +1726,12 @@ bool Player::isJieGeneral(const QString &name, const QString &except_name) const
 {
     if (!isJieGeneral()) return false;
 
-    if (except_name != QString()) {
+    if (except_name != "") {
         if (getGeneralName().contains(except_name) || getGeneral2Name().contains(except_name))
             return false;
     }
 
-    if (name == QString()) return true;
+    if (name == "") return true;
 
     if (getGeneralName().contains(name) || getGeneral2Name().contains(name)) return true;
     return false;

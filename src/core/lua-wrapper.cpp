@@ -25,8 +25,7 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
 {
     if (priority_table.keys().contains(triggerEvent))
         return priority_table[triggerEvent];
-    else
-        return priority;
+    return priority;
 }
 
 QDialog *LuaTriggerSkill::getDialog() const
@@ -73,7 +72,7 @@ QDialog *LuaViewAsSkill::getDialog() const
 {
     if (guhuo_type != "") {
         GuhuoDialog *guhuo = GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
-                             !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
+					!guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
         return guhuo;
     } else if (juguan_type != "") {
         JuguanDialog *juguan = JuguanDialog::getInstance(objectName(), juguan_type);
@@ -138,8 +137,7 @@ static QHash<QString, const LuaSkillCard *> LuaSkillCards;
 static QHash<QString, QString> LuaSkillCardsSkillName;
 
 LuaSkillCard::LuaSkillCard(const char *name, const char *skillName)
-    : SkillCard(), filter(0), feasible(0),
-    about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
+    : SkillCard(), filter(0), feasible(0), about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
 {
     if (name) {
         LuaSkillCards.insert(name, this);
@@ -229,7 +227,7 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
     new_card->setUserString(user_string);
     QString skillName = c->getSkillName(false);
 	if(skillName.isEmpty()){
-		skillName = LuaSkillCardsSkillName.value(name, QString());
+		skillName = LuaSkillCardsSkillName.value(name, "");
 		if (skillName.isEmpty()) skillName = name.toLower().remove("card");
 	}
 	new_card->setSkillName(skillName);

@@ -128,8 +128,8 @@ public:
     bool targetFixed() const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
-	const Card *validate(CardUseStruct &card_use) const;
-	const Card *validateInResponse(ServerPlayer *yuji) const;
+	const Card *validate(CardUseStruct &use) const;
+	const Card *validateInResponse(ServerPlayer *player) const;
 };
 
 #endif

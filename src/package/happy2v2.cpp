@@ -77,7 +77,7 @@ void KuijiCard::onUse(Room *room, CardUseStruct &card_use) const
     log.arg = card->objectName();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), card_use.from->objectName(), "kuiji", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), card_use.from->objectName(), "kuiji", "");
     room->moveCardTo(card, card_use.from, card_use.from, Player::PlaceDelayedTrick, reason, true);
 
     if (card_use.from->isDead()) return;

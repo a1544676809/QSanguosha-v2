@@ -42,7 +42,7 @@ struct DamageStruct {
 
 struct HpLostStruct {
     HpLostStruct();
-    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = QString(), ServerPlayer *from = NULL, bool ignore_hujia = true);
+    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = "", ServerPlayer *from = NULL, bool ignore_hujia = true);
 
     ServerPlayer *from;
     ServerPlayer *to;
@@ -383,7 +383,7 @@ struct DeathStruct {
 };
 
 struct RecoverStruct {
-    RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1, const QString &reason = QString());
+    RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1, const QString &reason = "");
     RecoverStruct(const QString &reason, ServerPlayer *who = NULL, int recover = 1);
 
     int recover;
@@ -394,7 +394,7 @@ struct RecoverStruct {
 
 struct MaxHpStruct {
     MaxHpStruct();
-    MaxHpStruct(ServerPlayer *who, int change, const QString &reason = QString());
+    MaxHpStruct(ServerPlayer *who, int change, const QString &reason = "");
 
     ServerPlayer *who;
     int change;

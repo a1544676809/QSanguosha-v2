@@ -212,7 +212,7 @@ public:
 			if (!p->hasFlag("CurrentPlayer") && p->hasSkill("futai"))
 				return "Peach";
 		}
-		return QString();
+		return "";
     }
 };
 
@@ -544,7 +544,7 @@ public:
 			if (p->getPhase() == Player::Play && p->getMark("sipu-PlayClear")<2 && p->hasSkill("sipu"))
 				return ".";
 		}
-		return QString();
+		return "";
     }
 };
 

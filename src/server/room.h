@@ -109,12 +109,12 @@ public:
     bool useCard(const CardUseStruct &use, bool add_history = false);
     bool useCard(CardUseStruct &use, bool add_history = false);
     void damage(const DamageStruct &damage_struct);
-    void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const QString &reason = QString());
+    void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = NULL, const QString &reason = "");
     void loseHp(const HpLostStruct &lost_data);
-    void changePlayerMaxHp(ServerPlayer *player, int change = 1, const QString &reason = QString());
-    void loseMaxHp(ServerPlayer *victim, int lose = 1, const QString &reason = QString());
-    void gainMaxHp(ServerPlayer *player, int gain = 1, const QString &reason = QString());
-    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const QString &reason = QString());
+    void changePlayerMaxHp(ServerPlayer *player, int change = 1, const QString &reason = "");
+    void loseMaxHp(ServerPlayer *victim, int lose = 1, const QString &reason = "");
+    void gainMaxHp(ServerPlayer *player, int gain = 1, const QString &reason = "");
+    bool changeMaxHpForAwakenSkill(ServerPlayer *player, int magnitude = -1, const QString &reason = "");
     void recover(ServerPlayer *player, const RecoverStruct &recover, bool set_emotion = false);
     void changeKingdom(ServerPlayer *player, const QString &kingdom);
     ServerPlayer *getSaver(ServerPlayer *player) const;
@@ -253,13 +253,13 @@ public:
     //        If true, all players will be able to see the face of card regardless of whether the movement is
     //        relevant or not.
     bool notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &move, bool forceVisible, QList<ServerPlayer *> players = QList<ServerPlayer *>());
-    bool notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const QString &value = QString());
+    bool notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const QString &value = "");
     bool notifyUpdateCard(ServerPlayer *player, int cardId, const Card *newCard);
     bool broadcastUpdateCard(const QList<ServerPlayer *> &players, int cardId, const Card *newCard);
     bool notifyResetCard(ServerPlayer *player, int cardId);
     bool broadcastResetCard(const QList<ServerPlayer *> &players, int cardId);
 
-    bool broadcastProperty(ServerPlayer *player, const char *property_name, const QString &value = QString());
+    bool broadcastProperty(ServerPlayer *player, const char *property_name, const QString &value = "");
     void notifySkillInvoked(ServerPlayer *player, const QString &skill_name);
     void broadcastSkillInvoke(const QString &skillName, ServerPlayer *player = NULL);
     void broadcastSkillInvoke(const QString &skillName, const QString &category);
@@ -269,10 +269,10 @@ public:
     void doLightbox(const QString &lightboxName, int duration = 2000, int pixelSize = 0);
     void doSuperLightbox(const QString &heroName, const QString &skillName, bool delay = true);
     void doSuperLightbox(ServerPlayer *player, const QString &skillName, bool delay = true);
-    void doAnimate(QSanProtocol::AnimateType type, const QString &arg1 = QString(), const QString &arg2 = QString(),
+    void doAnimate(QSanProtocol::AnimateType type, const QString &arg1 = "", const QString &arg2 = "",
         QList<ServerPlayer *> players = QList<ServerPlayer *>());
 
-    inline void doAnimate(int type, const QString &arg1 = QString(), const QString &arg2 = QString(),
+    inline void doAnimate(int type, const QString &arg1 = "", const QString &arg2 = "",
         QList<ServerPlayer *> players = QList<ServerPlayer *>())
     {
         doAnimate((QSanProtocol::AnimateType)type, arg1, arg2, players);
@@ -337,10 +337,10 @@ public:
     ServerPlayer *getCardOwner(int card_id) const;
     void setCardMapping(int card_id, ServerPlayer *owner, Player::Place place);
 
-    QList<int> drawCardsList(ServerPlayer *player, int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
-    void drawCards(ServerPlayer *player, int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
-    void drawCards(QList<ServerPlayer *> players, int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
-    void drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QString &reason = QString(), bool isTop = true, bool visible = false);
+    QList<int> drawCardsList(ServerPlayer *player, int n, const QString &reason = "", bool isTop = true, bool visible = false);
+    void drawCards(ServerPlayer *player, int n, const QString &reason = "", bool isTop = true, bool visible = false);
+    void drawCards(QList<ServerPlayer *> players, int n, const QString &reason = "", bool isTop = true, bool visible = false);
+    void drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QString &reason = "", bool isTop = true, bool visible = false);
     void obtainCard(ServerPlayer *target, const Card *card, bool unhide = true);
     void obtainCard(ServerPlayer *target, int card_id, bool unhide = true);
     void obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool unhide = true);
@@ -370,15 +370,15 @@ public:
     void askForLuckCard(QList<CardsMoveStruct> &cards_moves);
     Card::Suit askForSuit(ServerPlayer *player, const QString &reason);
     QString askForKingdom(ServerPlayer *player, const QString &reason, QStringList kingdoms, bool send_log = true);
-    QString askForKingdom(ServerPlayer *player, const QString &reason = QString(), const QString &kingdoms = QString(), bool send_log = true);
+    QString askForKingdom(ServerPlayer *player, const QString &reason = "", const QString &kingdoms = "", bool send_log = true);
     bool askForSkillInvoke(ServerPlayer *player, const QString &skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const QString &skill_name, const QString &choices, const QVariant &data = QVariant(),
-                         const QString &except_choices = QString(), const QString &tip = QString());
+                        const QString &except_choices = "", const QString &tip = "");
     const Card *askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
-        bool optional = false, bool include_equip = false, const QString &prompt = QString(), const QString &pattern = ".",
-        const QString &skill_name = QString());
+        bool optional = false, bool include_equip = false, const QString &prompt = "", const QString &pattern = ".",
+        const QString &skill_name = "");
     const Card *askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
-        bool include_equip = false, const QString &prompt = QString(), bool optional = false, const QString &pattern = ".");
+        bool include_equip = false, const QString &prompt = "", bool optional = false, const QString &pattern = ".");
     const Card *askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
     bool useNullified(const Card *use_card);
     const Card *isCanceled(const CardEffectStruct &effect);
@@ -388,48 +388,48 @@ public:
     const Card *askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt, const QVariant &data, const QString &skill_name);
     const Card *askForCard(ServerPlayer *player, const QString &pattern, const QString &prompt, const QVariant &data = QVariant(),
         Card::HandlingMethod method = Card::MethodDiscard, ServerPlayer *m_who = NULL, bool isRetrial = false,
-        const QString &skill_name = QString(), bool isProvision = false, const Card *m_toCard = NULL);
+        const QString &skill_name = "", bool isProvision = false, const Card *m_toCard = NULL);
     const Card *askForUseCard(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index = -1,
         Card::HandlingMethod method = Card::MethodUse, bool addHistory = true, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
+        QString flag = "");
     CardUseStruct askForUseCardStruct(ServerPlayer *player, const QString &pattern, const QString &prompt, int notice_index = -1,
         Card::HandlingMethod method = Card::MethodUse, bool addHistory = true, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
+        QString flag = "");
     const Card *askForUseSlashTo(ServerPlayer *slasher, ServerPlayer *victim, const QString &prompt,
         bool distance_limit = true, bool disable_extra = false, bool addHistory = false, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
+        QString flag = "");
     const Card *askForUseSlashTo(ServerPlayer *slasher, QList<ServerPlayer *> victims, const QString &prompt,
         bool distance_limit = true, bool disable_extra = false, bool addHistory = false, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
+        QString flag = "");
     CardUseStruct askForUseSlashToStruct(ServerPlayer *slasher, ServerPlayer *victim, const QString &prompt,
         bool distance_limit = true, bool disable_extra = false, bool addHistory = false, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
+        QString flag = "");
     CardUseStruct askForUseSlashToStruct(ServerPlayer *slasher, QList<ServerPlayer *> victims, const QString &prompt,
         bool distance_limit = true, bool disable_extra = false, bool addHistory = false, ServerPlayer *who = NULL, const Card *whocard = NULL,
-        QString flag = QString());
-    int askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusable, const QString &reason, const QString &prompt = QString());
+        QString flag = "");
+    int askForAG(ServerPlayer *player, const QList<int> &card_ids, bool refusable, const QString &reason, const QString &prompt = "");
     const Card *askForCardShow(ServerPlayer *player, ServerPlayer *requestor, const QString &reason);
-    ServerPlayer *askForYiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = QString(),
+    ServerPlayer *askForYiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = "",
         bool is_preview = false, bool visible = false, bool optional = true, int max_num = -1,
         QList<ServerPlayer *> players = QList<ServerPlayer *>(), CardMoveReason reason = CardMoveReason(),
-        const QString &prompt = QString(), bool notify_skill = false);
-    QList<int> askForyiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = QString(),
+        const QString &prompt = "", bool notify_skill = false);
+    QList<int> askForyiji(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = "",
         bool is_preview = false, bool visible = false, bool optional = true, int max_num = -1,
         QList<ServerPlayer *> players = QList<ServerPlayer *>(), CardMoveReason reason = CardMoveReason(),
-        const QString &prompt = QString(), bool notify_skill = false);
-    CardsMoveStruct askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = QString(),
+        const QString &prompt = "", bool notify_skill = false);
+    CardsMoveStruct askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, const QString &skill_name = "",
         bool is_preview = false, bool visible = false, bool optional = true, int max_num = -1,
         QList<ServerPlayer *> players = QList<ServerPlayer *>(), CardMoveReason reason = CardMoveReason(),
-        const QString &prompt = QString(), bool notify_skill = false, bool get = true);
+        const QString &prompt = "", bool notify_skill = false, bool get = true);
     const Card *askForPindian(ServerPlayer *player, ServerPlayer *from, const QString &reason);
     QList<const Card *> askForPindianRace(ServerPlayer *from, ServerPlayer *to, const QString &reason);
     ServerPlayer *askForPlayerChosen(ServerPlayer *player, const QList<ServerPlayer *> &targets, const QString &reason,
-        const QString &prompt = QString(), bool optional = false, bool notify_skill = false);
+        const QString &prompt = "", bool optional = false, bool notify_skill = false);
     QList<ServerPlayer *> askForPlayersChosen(ServerPlayer *player, const QList<ServerPlayer *> &targets,
-        const QString &reason, int min_num = 0, int max_num = 2, const QString &prompt = QString(),
+        const QString &reason, int min_num = 0, int max_num = 2, const QString &prompt = "",
         bool notify_skill = false, bool sort_ActionOrder = true);
-    QString askForGeneral(ServerPlayer *player, const QStringList &generals, const QString &default_choice = QString());
-    QString askForGeneral(ServerPlayer *player, const QString &generals, const QString &default_choice = QString());
+    QString askForGeneral(ServerPlayer *player, const QStringList &generals, const QString &default_choice = "");
+    QString askForGeneral(ServerPlayer *player, const QString &generals, const QString &default_choice = "");
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const QString &key, int times = 1);
     bool changeBGM(const QString &bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
@@ -463,13 +463,13 @@ public:
     void addSlashMubiao(ServerPlayer *player, int num, bool one_turn = true);
     void addSlashBuff(ServerPlayer *player, const QString &flags, int num, bool one_turn = true);
     void addDistance(ServerPlayer *player, int num, bool player_isfrom = true, bool one_turn = true);
-    QList<int> getAvailableCardList(ServerPlayer *player, const QString &flags = QString(), const QString &skill_name = QString(), const Card *card = NULL,
+    QList<int> getAvailableCardList(ServerPlayer *player, const QString &flags = "", const QString &skill_name = "", const Card *card = NULL,
                                     bool except_delayedtrick = true);
     QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>(),
                                     bool isHandcard = false);
-    bool canMoveField(const QString &flags = QString(), QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
+    bool canMoveField(const QString &flags = "", QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
                       QList<ServerPlayer *> tos = QList<ServerPlayer *>());
-    bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = QString(),
+    bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = "",
                    QList<ServerPlayer *> froms = QList<ServerPlayer *>(), QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     bool isWeidi(ServerPlayer *player);
     void changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num = -1);

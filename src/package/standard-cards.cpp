@@ -83,19 +83,13 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 	}
     if (!use.from->hasFlag("slashDisableExtraTarget")&&this!=use.card) {
 		n = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
-        if (n>0) {/*
-            QList<const Player *> targets_const;
-            foreach(ServerPlayer *p, use.to)
-                targets_const << p;*/
+        if (n>0) {
 			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.from->canSlash(p, use.card, !use.from->hasFlag("slashNoDistanceLimit")))
                     targets << p;
             targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, n, "@slash_extra_targets", false, false);
-            if (targets.length()>0){
-                use.to << targets;
-                room->sortByActionOrder(use.to);
-            }
+            if (targets.length()>0) use.to << targets;
         }
     }
 
@@ -825,7 +819,7 @@ void SavageAssault::onEffect(CardEffectStruct &effect) const
         room->getThread()->delay();
     } else {*/
         const Card *slash = room->askForCard(effect.to, "slash", "savage-assault-slash:" + effect.from->objectName(),
-            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, QString(), false, this);
+            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, "", false, this);
         if (!slash) {
             room->damage(DamageStruct(this, effect.from, effect.to));
             room->getThread()->delay();
@@ -848,7 +842,7 @@ void ArcheryAttack::onEffect(CardEffectStruct &effect) const
         room->getThread()->delay();
     } else {*/
         const Card *jink = room->askForCard(effect.to, "jink", "archery-attack-jink:" + effect.from->objectName(),
-            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, QString(), false, this);
+            QVariant::fromValue(effect), Card::MethodResponse, effect.from, false, "", false, this);
         if (!jink) {
             room->damage(DamageStruct(this, effect.from, effect.to));
             room->getThread()->delay();
@@ -1053,7 +1047,7 @@ void Duel::onEffect(CardEffectStruct &effect) const
             if (!first->isAlive()) break;/*
             if (second->tag["Wushuang_" + toString()].toStringList().contains(first->objectName())) {
                 const Card *slash = room->askForCard(first,"slash","@wushuang-slash-1:"+second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second, false, QString(), false, this);
+                    QVariant::fromValue(effect),Card::MethodResponse,second, false, "", false, this);
                 if (!slash) break;
 
                 QList<int> list;
@@ -1068,7 +1062,7 @@ void Duel::onEffect(CardEffectStruct &effect) const
                 first->tag["DuelSlash" + toString()] = slash_list_first;
 
                 slash = room->askForCard(first,"slash","@wushuang-slash-2:" + second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second,false,QString(),false,this);
+                    QVariant::fromValue(effect),Card::MethodResponse,second,false,"",false,this);
                 if (!slash) break;
 
                 if (slash->isVirtualCard())
@@ -1081,7 +1075,7 @@ void Duel::onEffect(CardEffectStruct &effect) const
                 first->tag["DuelSlash" + toString()] = slash_list_first;
             } else {*/
                 const Card *slash = room->askForCard(first,"slash","duel-slash:"+second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second,false,QString(),false,this);
+                    QVariant::fromValue(effect),Card::MethodResponse,second,false,"",false,this);
                 if (!slash) break;
 
                 QList<int> list;

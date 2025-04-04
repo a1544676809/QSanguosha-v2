@@ -212,7 +212,7 @@ protected:
     bool _addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo);
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
     virtual void mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent);
-    void _addHandCard(CardItem *card_item, bool prepend = false, const QString &footnote = QString());
+    void _addHandCard(CardItem *card_item, bool prepend = false, const QString &footnote = "");
     void _adjustCards();
     void _adjustCards(const QList<CardItem *> &list, int y);
 

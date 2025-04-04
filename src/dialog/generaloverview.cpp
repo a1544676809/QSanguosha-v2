@@ -314,7 +314,7 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 
 	static QStringList LuaPackages;
 	if(LuaPackages.isEmpty())
-		LuaPackages = Config.value("LuaPackages", QString()).toString().split("+");
+		LuaPackages = Config.value("LuaPackages", "").toString().split("+");
 
     for (int i = 0; i < copy_generals.length(); i++) {
         const General *general = copy_generals[i];

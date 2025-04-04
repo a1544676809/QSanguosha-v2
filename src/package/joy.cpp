@@ -272,7 +272,7 @@ void MudSlide::takeEffect(ServerPlayer *target) const
             room->damage(damage);
         } else {
 			foreach (const Card *e, equips) {
-                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, player->objectName(), "mudslide", QString());
+                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, player->objectName(), "mudslide", "");
                 room->throwCard(e, reason, player);
 				to_destroy--;
 				if (to_destroy<=0) return;
@@ -594,7 +594,7 @@ public:
                 damage.from = target;
                 data = QVariant::fromValue(damage);
                 room->moveCardTo(player->getWeapon(), player, target, Player::PlaceHand,
-                    CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), QString()));
+                    CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), ""));
             }
         }
         return damage.to->isDead();

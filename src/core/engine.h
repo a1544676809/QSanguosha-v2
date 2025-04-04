@@ -78,7 +78,7 @@ public:
     void addPackage(const QString &name);
 
     const General *getGeneral(const QString &name) const;
-    int getGeneralCount(bool include_banned = false, const QString &kingdom = QString()) const;
+    int getGeneralCount(bool include_banned = false, const QString &kingdom = "") const;
     const Skill *getSkill(const QString &skill_name) const;
     const Skill *getSkill(const EquipCard *card) const;
     QStringList getSkillNames() const;
@@ -107,10 +107,10 @@ public:
 
     QStringList getLords(bool contain_banned = false) const;
     QStringList getRandomLords() const;
-    QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = QString()) const;
+    QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = "") const;
     QList<int> getRandomCards(bool derivative = false) const;
     QString getRandomGeneralName() const;
-    QStringList getLimitedGeneralNames(const QString &kingdom = QString() , bool available = true) const;
+    QStringList getLimitedGeneralNames(const QString &kingdom = "" , bool available = true) const;
     QStringList getSlashNames() const;
     QStringList getCardNames(const QString &pattern = ".") const;
     bool hasCard(const QString &name) const;
@@ -140,6 +140,9 @@ public:
     QObject *currentRoomObject();
     Room *currentRoom();
     RoomState *currentRoomState();
+
+    const Player *getCardOwner(int card_id);
+    Player::Place getCardPlace(int card_id);
 
     QString getCurrentCardUsePattern();
     CardUseStruct::CardUseReason getCurrentCardUseReason();
@@ -172,18 +175,6 @@ private:
     mutable QMap<QString, const CardPattern *> patterns;
     mutable QMap<QString, ExpPattern *> exp_patterns;
     QHash<QString, QList<int> > audio_type;
-
-    // special skills
-    /*QList<const ProhibitSkill *> prohibit_skills;
-    QList<const ProhibitPindianSkill *> prohibitpindian_skills;
-    QList<const DistanceSkill *> distance_skills;
-    QList<const MaxCardsSkill *> maxcards_skills;
-    QList<const TargetModSkill *> targetmod_skills;
-    QList<const InvaliditySkill *> invalidity_skills;
-    QList<const TriggerSkill *> global_trigger_skills;
-    QList<const AttackRangeSkill *> attack_range_skills;
-    QList<const ViewAsEquipSkill *> view_as_equip_skills;
-    QList<const CardLimitSkill *> card_limit_skills;*/
 
     QList<Card *> cards;
     QSet<QString> ban_package;

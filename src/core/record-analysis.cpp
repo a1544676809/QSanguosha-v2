@@ -403,23 +403,23 @@ void RecAnalysis::setDesignation()
         if (s->m_turnCount == 0) rec_data++;
         rec_data *= 2;
     }
-    addDesignation(tr("Soy"), NoOption, rec_data / 2, true, QString(), false, true);
+    addDesignation(tr("Soy"), NoOption, rec_data / 2, true, "", false, true);
 
     rec_data = 0;
     foreach (PlayerRecordStruct *s, m_recordMap.values()) {
         if (s->m_turnCount == 1 && m_currentPlayer == s) rec_data++;
         rec_data *= 2;
     }
-    addDesignation(tr("Rapid Victory"), NoOption, rec_data / 2, true, QString(), true, false, true);
+    addDesignation(tr("Rapid Victory"), NoOption, rec_data / 2, true, "", true, false, true);
 
     addDesignation(tr("Burning Soul"), MostDamage | MostDamaged);
-    addDesignation(tr("Regretful Lose"), MostDamage | ZeroKill, M_ALL_PLAYER, true, QString(), false, false, false, true);
+    addDesignation(tr("Regretful Lose"), MostDamage | ZeroKill, M_ALL_PLAYER, true, "", false, false, false, true);
     addDesignation(tr("Fall Short"), NoOption, findPlayerOfKills(m_recordPlayers - 2), m_recordWinners.contains("lord"),
         "renegade", false, false, false, true);
     addDesignation(tr("Wicked Kill"), LeastDamage | MostKill);
     addDesignation(tr("Peaceful Watcher"), ZeroDamage | LeastDamaged, findPlayerOfRecover(1));
     addDesignation(tr("MVP"), MostKill | MostDamage | MostRecover, findPlayerOfDamage(10) & findPlayerOfRecover(10),
-        true, QString(), true, false, true);
+        true, "", true, false, true);
     addDesignation(tr("Useless alive"), ZeroDamage | ZeroDamaged | ZeroRecover | ZeroKill);
     addDesignation(tr("Awe Prestige"), MostKill | MostDamage, findPlayerOfKills(3), true, "lord", true);
 
@@ -430,7 +430,7 @@ void RecAnalysis::setDesignation()
     addDesignation(tr("Fierce Lord"), MostKill, findPlayerOfKills(2), true, "lord", true);
     addDesignation(tr("Blood Judgement"), MostKill, findPlayerOfKills((int)(m_recordPlayers / 2.0 + 0.5)));
     addDesignation(tr("Rampage"), MostKill, findPlayerOfKills(m_recordPlayers - 1));
-    addDesignation(tr("Unrealized Aspiration"), MostKill | MostDamage, M_ALL_PLAYER, true, QString(), false, false, false, true);
+    addDesignation(tr("Unrealized Aspiration"), MostKill | MostDamage, M_ALL_PLAYER, true, "", false, false, false, true);
 
     bool only = true;
     int count_kill = 0, count_dead = 0;
@@ -459,8 +459,8 @@ void RecAnalysis::setDesignation()
 
     addDesignation(tr("Fodder"), MostDamaged | ZeroDamage, M_ALL_PLAYER, true, "~lord", false, true);
     addDesignation(tr("Fire Target"), MostDamaged, findPlayerOfDamaged(15));
-    addDesignation(tr("Master Tank"), MostDamaged, findPlayerOfDamaged(10), true, QString(), true, false, true);
-    addDesignation(tr("War Spirit"), MostDamaged, findPlayerOfDamaged(10), true, QString(), true, false, false, true);
+    addDesignation(tr("Master Tank"), MostDamaged, findPlayerOfDamaged(10), true, "", true, false, true);
+    addDesignation(tr("War Spirit"), MostDamaged, findPlayerOfDamaged(10), true, "", true, false, false, true);
 
     int loyal_num = 0, rebel_num = 0;
     foreach (PlayerRecordStruct *s, m_recordMap.values()) {

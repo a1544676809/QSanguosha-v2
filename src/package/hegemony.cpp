@@ -698,7 +698,7 @@ void QingchengCard::onUse(Room *room, CardUseStruct &card_use) const
     thread->trigger(PreCardUsed, room, player, data);
     card_use = data.value<CardUseStruct>();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), QString(), card_use.card->getSkillName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "", card_use.card->getSkillName(), "");
     room->moveCardTo(this, player, NULL, Player::DiscardPile, reason, true);
 
     thread->trigger(CardUsed, room, card_use.from, data);

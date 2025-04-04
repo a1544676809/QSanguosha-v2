@@ -86,7 +86,7 @@ void EquipCard::onUse(Room *room, CardUseStruct &use) const
     log.card_str = use.card->toString();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), use.card->getSkillName(), "");
     if (use.to.size()==1&&use.to.first()!=use.from) reason.m_targetId = use.to.first()->objectName();
     reason.m_extraData = QVariant::fromValue(getRealCard());
     reason.m_useStruct = use;
@@ -116,7 +116,7 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 		QList<CardsMoveStruct> exchangeMove;
 		if (to->getEquips(location()).length()>=to->getEquipArea(location())){
 			CardsMoveStruct move2(to->getEquip(location())->getEffectiveId(), NULL, Player::DiscardPile,
-				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), QString(), "change equip"));
+				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), "", "change equip"));
 			exchangeMove.append(move2);
 		}
 		/*if (isVirtualCard(true)){
@@ -125,7 +125,7 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
             room->broadcastUpdateCard(room->getPlayers(), getEffectiveId(), wrapped);
 		}*/
         CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
-            CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), QString()));
+            CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), ""));
         exchangeMove.append(move1);
 		room->moveCardsAtomic(exchangeMove, true);
         return;
@@ -356,7 +356,7 @@ bool DelayedTrick::targetFilter(const QList<const Player *> &targets, const Play
     log.card_str = toString();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), getSkillName(), QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_USE, use.from->objectName(), getSkillName(), "");
     if (use.to.size()==1&&use.to.first()!=use.from) reason.m_targetId = use.to.first()->objectName();
     reason.m_extraData = QVariant::fromValue(getRealCard());
     reason.m_useStruct = use;
@@ -372,7 +372,7 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 {
     if (!room->CardInTable(this)) return;
     CardUseStruct use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
-	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), QString());
+	CardMoveReason reason(CardMoveReason::S_REASON_USE, source->objectName(), getSkillName(), "");
 	reason.m_extraData = QVariant::fromValue(getRealCard());
 	foreach (ServerPlayer *to, targets) {
 		if (to->isDead()||!to->hasJudgeArea()||to->containsTrick(objectName())) continue;
@@ -425,7 +425,7 @@ void DelayedTrick::onEffect(CardEffectStruct &effect) const
     if (judge_struct.isBad()) {
         takeEffect(effect.to);
         if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable)
-            room->throwCard(this, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, QString()), NULL);
+            room->throwCard(this, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, ""), NULL);
     } else
         onNullified(effect.to);
 }
@@ -487,7 +487,7 @@ void DelayedTrick::onNullified(ServerPlayer *source) const
 				wrapped->takeOver(Sanguosha->cloneCard(this));
 				room->broadcastUpdateCard(players, wrapped->getId(), wrapped);
 			}*/
-            CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), getSkillName(), QString());
+            CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), getSkillName(), "");
 			reason.m_extraData = QVariant::fromValue(getRealCard());
 			reason.m_useStruct = CardUseStruct(this,NULL,target);
             if (source != target){

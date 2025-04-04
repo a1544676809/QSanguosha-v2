@@ -318,8 +318,7 @@ public:
     bool viewFilter(const Card* to_select) const
     {
         if (to_select->getTypeId() == Card::TypeEquip){
-			Room *room = Sanguosha->currentRoom();
-			return room->getCardPlace(to_select->getId()) != Player::PlaceEquip;
+			return Sanguosha->getCardPlace(to_select->getId()) != Player::PlaceEquip;
 		}
         return false;
     }

@@ -350,10 +350,10 @@ public:
 	void peiyin(const Skill *skill, int type = -1);
     void peiyin(const char *skillName, int type = -1);
     void obtainCard(const Card *card, bool unhide = true);
-    void throwAllEquips(const char *reason = QString());
-    void throwAllHandCards(const char *reason = QString());
-    void throwAllHandCardsAndEquips(const char *reason = QString());
-    void throwAllCards(const char *reason = QString());
+    void throwAllEquips(const char *reason = "");
+    void throwAllHandCards(const char *reason = "");
+    void throwAllHandCardsAndEquips(const char *reason = "");
+    void throwAllCards(const char *reason = "");
     void bury();
     void throwAllMarks(bool visible_only = true);
     void clearOnePrivatePile(const char *pile_name);
@@ -426,9 +426,9 @@ public:
     void addToPile(const char *pile_name, int card_id, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const char *pile_name, QList<int> card_ids, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const char *pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players, CardMoveReason reason);
-    void addToRenPile(const Card *card, const char *skill_name = QString());
-    void addToRenPile(int card_id, const char *skill_name = QString());
-    void addToRenPile(QList<int> card_ids, const char *skill_name = QString());
+    void addToRenPile(const Card *card, const char *skill_name = "");
+    void addToRenPile(int card_id, const char *skill_name = "");
+    void addToRenPile(QList<int> card_ids, const char *skill_name = "");
     void exchangeFreelyFromPrivatePile(const char *skill_name, const char *pile_name, int upperlimit = 1000, bool include_equip = false);
     void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
 
@@ -452,7 +452,7 @@ public:
 	int getDerivativeCard(const char *card_name, Player::Place place = Player::PlaceEquip, bool visible = true) const;
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
-    QList<ServerPlayer *> assignmentCards(QList<int> &cards, const char *prompt = QString(), QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
+    QList<ServerPlayer *> assignmentCards(QList<int> &cards, const char *prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
     void skillInvoked(const char *skill_name, int type = 0, ServerPlayer *owner = NULL);
     void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
@@ -1293,6 +1293,9 @@ public:
 
     Room *currentRoom();
 
+    const Player *getCardOwner(int card_id);
+    Player::Place getCardPlace(int card_id);
+
     QString getCurrentCardUsePattern();
     CardUseStruct::CardUseReason getCurrentCardUseReason();
 
@@ -1580,7 +1583,7 @@ public:
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
     Card::Suit askForSuit(ServerPlayer *player, const char *reason);
-    QString askForKingdom(ServerPlayer *player, const char *reason = QString(), const char *kingdoms = QString(), bool send_log = true);
+    QString askForKingdom(ServerPlayer *player, const char *reason = "", const char *kingdoms = "", bool send_log = true);
     bool askForSkillInvoke(ServerPlayer *player, const char *skill_name, const QVariant &data = QVariant(), bool notify = true);
     QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
 						const char *except_choices = NULL, const char *tip = NULL);
@@ -1628,9 +1631,9 @@ public:
     ServerPlayer *askForPlayerChosen(ServerPlayer *player, const QList<ServerPlayer *> &targets, const char *reason,
                                      const char *prompt = NULL, bool optional = false, bool notify_skill = false);
 	QList<ServerPlayer *> askForPlayersChosen(ServerPlayer *player, const QList<ServerPlayer *> &targets,
-        const char *reason, int min_num = 0, int max_num = 2, const char *prompt = QString(),
+        const char *reason, int min_num = 0, int max_num = 2, const char *prompt = "",
         bool notify_skill = false, bool sort_ActionOrder = true);
-	QString askForGeneral(ServerPlayer *player, const char *generals, const char *default_choice = QString());
+	QString askForGeneral(ServerPlayer *player, const char *generals, const char *default_choice = "");
     const Card *askForSinglePeach(ServerPlayer *player, ServerPlayer *dying);
     void addPlayerHistory(ServerPlayer *player, const char *key, int times = 1);
     bool changeBGM(const char *bgm_name, bool reset = false, QList<ServerPlayer *> to_assign = QList<ServerPlayer *>());
@@ -1650,7 +1653,7 @@ public:
     bool moveField(ServerPlayer *player, const char *reason, bool optional = false, const char *flags = NULL, QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
 					QList<ServerPlayer *> tos = QList<ServerPlayer *>());
 	bool isWeidi(ServerPlayer *player);
-	void changeTranslation(ServerPlayer *player, const char *skill_name, const char *new_translation);
+	void changeTranslation(ServerPlayer *player, const char *skill_name, const char *new_translation, int num = 0);
 	void changeTranslation(ServerPlayer *player, const char *skill_name, int num = 1);
 	int getChangeSkillState(ServerPlayer *player, const char *skill_name);
     void setChangeSkillState(ServerPlayer *player, const char *skill_name, int n);

@@ -95,29 +95,24 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
         map_bad.set("renegade", "rebel", Enemy, true);
     }
 
-    if (a->aliveCount() == 2)
-        return Enemy;
+    /*if (a->aliveCount() == 2)
+        return Enemy;*/
 
+    int good = 0;
+
+    foreach (ServerPlayer *p, a->getRoom()->getAlivePlayers()) {
+        switch (p->getRoleEnum()) {
+        case Player::Lord:
+        case Player::Loyalist:
+        case Player::Renegade: good++; break;
+        case Player::Rebel: good--; break;
+        }
+    }
     QString roleA = a->getRole();
     QString roleB = b->getRole();
 
-    Room *room = a->getRoom();
-
-    int good = 0, bad = 0;
-
-    foreach (ServerPlayer *player, room->getAlivePlayers()) {
-        switch (player->getRoleEnum()) {
-        case Player::Lord:
-        case Player::Loyalist: good++; break;
-        case Player::Rebel: bad++; break;
-        case Player::Renegade: good++; break;
-        }
-    }
-
-    if (bad > good)
-        return map_bad.get(roleA, roleB);
-    else if (good > bad)
-        return map_good.get(roleA, roleB);
+    if (good>0) return map_good.get(roleA, roleB);
+    else if (good<0) return map_bad.get(roleA, roleB);
     return map.get(roleA, roleB);
 }
 

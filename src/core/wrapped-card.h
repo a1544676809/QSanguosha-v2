@@ -29,28 +29,28 @@ public:
     inline void setId(int id)
     {
         m_id = id;
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->setId(id);
     }
 
     inline void setNumber(int number)
     {
         m_number = number;
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->setNumber(number);
     }
 
     inline void setSuit(Suit suit)
     {
         m_suit = suit;
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->setSuit(suit);
     }
 
     inline void setSkillName(const QString &skillName)
     {
         m_skillName = skillName;
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->setSkillName(skillName);
     }
 
@@ -66,7 +66,7 @@ public:
     // Inherited member functions
     inline void onNullified(ServerPlayer *target) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->onNullified(target);
 
     }
@@ -76,49 +76,49 @@ public:
     }
     inline QString getClassName() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->getClassName();
     }
 
     inline const Card *getRealCard() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card;
     }
 
     inline bool isMute() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->isMute();
     }
 
     inline bool willThrow() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->willThrow();
     }
 
     inline bool canRecast() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->canRecast();
     }
 
     inline Card::HandlingMethod getHandlingMethod() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->getHandlingMethod();
     }
 
     inline bool hasPreAction() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->hasPreAction();
     }
 
     inline QString getPackage() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->getPackage();
     }
 
@@ -129,13 +129,13 @@ public:
     //inline bool isEquipped() const{ return m_card->isEquipped(); }
     inline QString getCommonEffectName() const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->getCommonEffectName();
     }
 
     inline bool match(const QString &pattern) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->match(pattern);
     }
 
@@ -207,7 +207,7 @@ public:
     inline bool targetFilter(const QList<const Player *> &targets, const Player *to_select,
         const Player *Self, int &maxVotes) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->targetFilter(targets, to_select, Self, maxVotes);
     }
 
@@ -218,49 +218,49 @@ public:
 
     inline const Card *validate(CardUseStruct &cardUse) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->validate(cardUse);
     }
 
     inline const Card *validateInResponse(ServerPlayer *user) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->validateInResponse(user);
     }
 
     inline void doPreAction(Room *room, const CardUseStruct &cardUse) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->doPreAction(room, cardUse);
     }
 
     inline void onUse(Room *room, CardUseStruct &cardUse) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->onUse(room, cardUse);
     }
 
     inline void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->use(room, source, targets);
     }
 
     inline void onEffect(CardEffectStruct &effect) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         m_card->onEffect(effect);
     }
 
     inline bool isCancelable(const CardEffectStruct &effect) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->isCancelable(effect);
     }
 
     inline bool isKindOf(const char *cardType) const
     {
-        Q_ASSERT(m_card != NULL);
+        //Q_ASSERT(m_card != NULL);
         return m_card->isKindOf(cardType);
     }
 
@@ -270,4 +270,3 @@ protected:
 };
 
 #endif
-

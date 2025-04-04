@@ -108,7 +108,7 @@ void HuyuanCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *caohong = effect.from;
     Room *room = caohong->getRoom();
     room->moveCardTo(this, caohong, effect.to, Player::PlaceEquip,
-        CardMoveReason(CardMoveReason::S_REASON_PUT, caohong->objectName(), "huyuan", QString()));
+        CardMoveReason(CardMoveReason::S_REASON_PUT, caohong->objectName(), "huyuan", ""));
 
     const Card *card = Sanguosha->getCard(subcards.first());
 
@@ -456,7 +456,7 @@ void ShangyiCard::onEffect(CardEffectStruct &effect) const
         int card_id = room->doGongxin(effect.from, player, ids, "shangyi");
         if (card_id == -1) return;
         effect.from->tag.remove("shangyi");
-        CardMoveReason reason(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), QString(), "shangyi", QString());
+        CardMoveReason reason(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), "", "shangyi", "");
         room->throwCard(Sanguosha->getCard(card_id), reason, effect.to, effect.from);
     } else if (choice == "remainedgenerals") {
         QStringList list;
@@ -617,7 +617,7 @@ public:
                 }
                 yuji->addToPile("sorcery", id);
                 if (duplicate) {
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
+                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
                     room->throwCard(Sanguosha->getCard(id), reason, NULL);
                 }
             }
@@ -641,7 +641,7 @@ public:
                     } else {
                         id = ids.first();
                     }
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, QString(), objectName(), QString());
+                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
                     room->throwCard(Sanguosha->getCard(id), reason, NULL);
 
                     LogMessage log;
