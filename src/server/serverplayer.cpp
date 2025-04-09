@@ -123,12 +123,10 @@ void ServerPlayer::obtainCard(const Card *card, bool unhide)
 
 void ServerPlayer::throwAllEquips(const QString &reason)
 {
-    DummyCard *card = new DummyCard;
+    QList<int>ids;
     foreach (const Card *equip, getEquips())
-        if (!isJilei(card)) card->addSubcard(equip);
-    if (card->subcardsLength() > 0)
-        room->throwCard(card, reason, this);
-    delete card;
+        if (!isJilei(equip)) ids << equip->getId();
+    room->throwCard(ids, reason, this);
 }
 
 void ServerPlayer::throwAllHandCards(const QString &reason)
@@ -156,10 +154,8 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
     if (piles.contains(pile_name)){
-		DummyCard *dummy = new DummyCard(piles[pile_name]);
 		CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
-		room->throwCard(dummy, reason, NULL);
-		delete dummy;
+		room->throwCard(piles[pile_name], reason, NULL);
 		piles.remove(pile_name);
 	}
 }
@@ -175,7 +171,7 @@ void ServerPlayer::bury()
 {
     clearFlags();
     clearHistory();
-    throwAllCards();
+    throwAllCards("bury");
     throwAllMarks();
     clearPrivatePiles();
 
@@ -184,17 +180,9 @@ void ServerPlayer::bury()
 
 void ServerPlayer::throwAllCards(const QString &reason)
 {
-    DummyCard *card = wholeHandCards();
-    foreach(const Card *equip, getEquips())
-        card->addSubcard(equip);
-    if (card->subcardsLength() > 0)
-        room->throwCard(card, reason, this);
-    delete card;
+    room->throwCard(handCards()+getEquipsId(), reason, this);
 
-    foreach (const Card *trick, getJudgingArea()) {
-        CardMoveReason reason2(CardMoveReason::S_REASON_THROW, objectName(), "", reason);
-        room->throwCard(trick, reason2, NULL);
-    }
+	room->throwCard(getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, objectName(), "", reason), NULL);
 }
 
 void ServerPlayer::drawCards(int n, const QString &reason, bool isTop, bool visible)
@@ -1494,14 +1482,15 @@ void ServerPlayer::throwEquipArea(int i)
 void ServerPlayer::throwEquipArea(QList<int> list)
 {
     QVariantList newlist;
-    DummyCard *card = new DummyCard;
 	static QStringList areas;
 	if(areas.isEmpty())
 		areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
-    foreach (int i, list) {
+    QList<int>ids;
+	foreach (int i, list) {
         if (i<0||i>4) continue;
 		if (hasEquipArea(i)) {
             setEquipArea(i, false);
+            if (getEquip(i)) ids << getEquip(i)->getId();
 			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
 			newlist << i;
 
@@ -1510,17 +1499,10 @@ void ServerPlayer::throwEquipArea(QList<int> list)
             log.from = this;
             log.arg = areas.at(i);
             room->sendLog(log);
-            if (getEquip(i)) card->addSubcard(getEquip(i));
-            //room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 1);
         }
     }
-    if (card->subcardsLength() > 0){
-		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
-		room->throwCard(card, reason, NULL);
-		room->broadcastProperty(this, "weapon_area");
-	}
-    delete card;
     if (newlist.isEmpty()) return;
+	room->throwCard(ids, CardMoveReason(CardMoveReason::S_REASON_THROW, objectName()), NULL);
     QVariant data = newlist;
     room->getThread()->trigger(ThrowEquipArea, room, this, data);
 }
@@ -1535,29 +1517,18 @@ void ServerPlayer::throwEquipArea()
 		for (int n = 0; n < getEquipArea(i); n++) {
             setEquipArea(i, false);
 			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
-			//room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
     }
-    //room->setPlayerMark(this, "@Equip5lose", 1);
-    if (!list.isEmpty()) {
-        LogMessage log;
-        log.type = "#ThrowArea";
-        log.from = this;
-        log.arg = "equip_area";
-        room->sendLog(log);
-    }
-    DummyCard *card = new DummyCard(getEquipsId());
-    if (card->subcardsLength() > 0){
-		CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
-		room->throwCard(card, reason, NULL);
-		room->broadcastProperty(this, "weapon_area");
-	}
-    delete card;
-    if (!list.isEmpty()) {
-        QVariant data = list;
-        room->getThread()->trigger(ThrowEquipArea, room, this, data);
-    }
+    if (list.isEmpty()) return;
+	LogMessage log;
+	log.type = "#ThrowArea";
+	log.from = this;
+	log.arg = "equip_area";
+	room->sendLog(log);
+	room->throwCard(getEquipsId(), CardMoveReason(CardMoveReason::S_REASON_THROW, objectName()), NULL);
+	QVariant data = list;
+	room->getThread()->trigger(ThrowEquipArea, room, this, data);
 }
 
 void ServerPlayer::obtainEquipArea(int i)
@@ -1585,15 +1556,9 @@ void ServerPlayer::obtainEquipArea(QList<int> list)
             log.from = this;
             log.arg = areas.at(i);
             room->sendLog(log);
-			//room->setPlayerMark(this, "@Equip" + QString::number(i) + "lose", 0);
         }
     }
     if (newlist.isEmpty()) return;
-    /*room->setPlayerMark(this, "@Equip5lose", 0);
-    for (int m = 0; m < 5; m++) {
-        if (!hasEquipArea(m))
-            room->setPlayerMark(this, "@Equip" + QString::number(m) + "lose", 1);
-    }*/
     QVariant data = newlist;
     room->getThread()->trigger(ObtainEquipArea, room, this, data);
 }
@@ -1608,11 +1573,9 @@ void ServerPlayer::obtainEquipArea()
         if (!hasEquipArea(i)) {
             setEquipArea(i, true);
 			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
-			//room->setPlayerMark(this, "@Equip"+QString::number(i)+"lose", 0);
             list << i;
         }
     }
-    //room->setPlayerMark(this, "@Equip5lose", 0);
     if (!list.isEmpty()) {
         LogMessage log;
         log.type = "#ObtainArea";
@@ -1636,13 +1599,7 @@ void ServerPlayer::throwJudgeArea()
         log.arg = "judge_area";
         room->sendLog(log);
 
-        DummyCard *card = new DummyCard(getJudgingAreaID());
-        if (card->subcardsLength() > 0) {
-            CardMoveReason reason(CardMoveReason::S_REASON_THROW, objectName());
-            room->throwCard(card, reason, NULL);
-        }
-        delete card;
-		//room->setPlayerMark(this, "@Judgelose", 1);
+		room->throwCard(getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, objectName()), NULL);
         room->getThread()->trigger(ThrowJudgeArea, room, this);
     }
 }
@@ -1657,7 +1614,6 @@ void ServerPlayer::obtainJudgeArea()
         log.from = this;
         log.arg = "judge_area";
         room->sendLog(log);
-		//room->setPlayerMark(this, "@Judgelose", 0);
         room->getThread()->trigger(ObtainJudgeArea, room, this);
     }
 }
@@ -1750,58 +1706,37 @@ void ServerPlayer::endPlayPhase(bool sendLog)
 
 void ServerPlayer::breakYinniState()
 {
-    QString generalname = property("yinni_general").toString();
-    QString general2name = property("yinni_general2").toString();
-    if (generalname.isEmpty() && general2name.isEmpty()) return;
+    QStringList names;
+    if (getGeneralName() == "yinni_hide") {
+		QString generalname = property("yinni_general").toString();
+        if (!generalname.isEmpty()) names << generalname;
+    }
+	QString general2name = property("yinni_general2").toString();
+    if (!general2name.isEmpty()&&getGeneral2Name() == "yinni_hide")
+        names << general2name;
+    if (names.isEmpty()) return;
     room->setPlayerProperty(this, "yinni_general", "");
     room->setPlayerProperty(this, "yinni_general2", "");
 
-    if (getGeneralName() != "yinni_hide" && getGeneral2Name() != "yinni_hide") return;
+	LogMessage log;
+	log.from = this;
+	log.arg = names.first();
+	log.type = "#BreakYinniState";
+	if (names.length()>1) {
+		log.type = "#BreakYinniState2";
+		log.arg2 = names.last();
+		room->changeHero(this, log.arg, false, false, false, false);
+		room->changeHero(this, log.arg2, false, false, true, false);
+	} else
+		room->changeHero(this, log.arg, false, false, log.arg==general2name, false);
+	room->sendLog(log);
 
-    QStringList name;
-    if (getGeneral()) {
-        if (getGeneralName() == "yinni_hide")
-            generalname = generalname.isEmpty() ? getGeneralName() : generalname;
-        else
-            generalname = getGeneralName();
-        //name << Sanguosha->translate(generalname);
-        name << generalname;
-    }
-    if (getGeneral2()) {
-        if (getGeneral2Name() == "yinni_hide")
-            general2name = general2name.isEmpty() ? getGeneral2Name() : general2name;
-        else
-            general2name = getGeneral2Name();
-        //name << Sanguosha->translate(general2name);
-        name << general2name;
-    }
-    if (!name.isEmpty()) {  //这么处理可能会有一些bug，再说吧。。。
-        LogMessage log;
+	Player::setMaxHp(getGeneralMaxHp());
+	Player::setHp(getGeneralStartHp());
+	room->broadcastProperty(this, "maxhp");
+	room->broadcastProperty(this, "hp");
 
-        log.from = this;
-        //log.arg = name.join("/");  双将时发送的log是???/???
-        if (getGeneral2()) {
-            log.type = "#BreakYinniState2";
-            log.arg = name.first();
-            log.arg2 = name.last();
-        } else {
-            log.type = "#BreakYinniState";
-            log.arg = generalname;
-        }
-        room->sendLog(log);
-
-        if (!generalname.isEmpty() && generalname != getGeneralName())
-            room->changeHero(this, generalname, false, false, false, false);
-        if (!general2name.isEmpty() && general2name != getGeneral2Name())
-            room->changeHero(this, general2name, false, false, true, false);
-
-        Player::setMaxHp(getGeneralMaxHp());
-        Player::setHp(getGeneralStartHp());
-        room->broadcastProperty(this, "maxhp");
-        room->broadcastProperty(this, "hp");
-
-        room->getThread()->trigger(Appear, room, this);
-    }
+	room->getThread()->trigger(Appear, room, this);
 }
 
 void ServerPlayer::enterYinniState(int type)
@@ -1938,7 +1873,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	}
 	int n = 0;
 	QString prompt1 = prompt, prompt2;
-	if (prompt.contains("|")) prompt2 = prompt.split("|").at(1);
+	if (prompt.contains("|")) prompt2 = prompt.split("|")[1];
 	while (isAlive()&&n<max_num) {
 		bool optional = n>=min_num;
 		if (min_num<0&&n>0) optional = false;

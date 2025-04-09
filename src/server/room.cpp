@@ -1825,24 +1825,25 @@ void Room::_setAreaMark(ServerPlayer *player, int i, bool flag)
 
 void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, const QVariant &value)
 {
-    int old = 0;
-	QString propertyName = QString(property_name);
-    if (propertyName == "maxhp") old = player->getMaxHp();
-	bool has = player->property(property_name).toString()!=value.toString();
+    int old = player->getMaxHp();
+	bool same = player->property(property_name).toString()==value.toString();
 
 #ifdef QT_DEBUG
-    if(currentThread()!=player->thread()){
+    if(currentThread()==player->thread()){
+        player->setProperty(property_name, value);
+    }else{
 		playerPropertySet = false;
         emit signalSetProperty(player,property_name,value);
 		//while (!playerPropertySet) {}
-    }else
-        player->setProperty(property_name, value);
+	}
 #else
 	player->setProperty(property_name, value);
 #endif // QT_DEBUG
 	broadcastProperty(player, property_name);
 
-	if(!has) return;
+	if(same) return;
+
+	QString propertyName = QString(property_name);
     if (propertyName == "hp") {
         QVariant data = getTag("HpChangedData");
         thread->trigger(HpChanged, this, player, data);
@@ -1914,10 +1915,7 @@ void Room::setPlayerProperty(ServerPlayer *player, const char *property_name, co
         if (player->hasJudgeArea()) {
             thread->trigger(ObtainJudgeArea, this, player);
         } else {
-            DummyCard *card = new DummyCard(player->getJudgingAreaID());
-            if (card->subcardsLength() > 0)
-                throwCard(card, CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
-            delete card;
+            throwCard(player->getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), NULL);
             thread->trigger(ThrowJudgeArea, this, player);
         }
     }
@@ -4485,12 +4483,12 @@ void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
 
 void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower)
 {
-    QList<int> to_discard;
-    if (card->isVirtualCard()){
-        to_discard = card->getSubcards();
-		if (to_discard.isEmpty()) return;
-	}else
-        to_discard << card->getId();
+    throwCard(card->getSubcards(), reason, who, thrower);
+}
+
+void Room::throwCard(QList<int> card_ids, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower)
+{
+    if (card_ids.isEmpty()) return;
 
     LogMessage log;
 	log.type = "$EnterDiscardPile";
@@ -4503,20 +4501,20 @@ void Room::throwCard(const Card *card, const CardMoveReason &reason, ServerPlaye
             log.to << who;
         }
     }
-    log.card_str = ListI2S(to_discard).join("+");
+    log.card_str = ListI2S(card_ids).join("+");
     sendLog(log);
-	CardsMoveStruct move(to_discard, who, NULL, Player::PlaceUnknown, Player::DiscardPile, reason);
+	CardsMoveStruct move(card_ids, who, NULL, Player::PlaceUnknown, Player::DiscardPile, reason);
 	moveCardsAtomic(move, true);
 }
 
 void Room::throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower)
 {
-    throwCard(Sanguosha->getCard(card_id), who, thrower);
+    throwCard(QList<int>() << card_id, "", who, thrower);
 }
 
 void Room::throwCard(int card_id, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
-    throwCard(Sanguosha->getCard(card_id), skill_name, who, thrower);
+    throwCard(QList<int>() << card_id, skill_name, who, thrower);
 }
 
 void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
@@ -4527,16 +4525,21 @@ void Room::throwCard(const Card *card, const QString &skill_name, ServerPlayer *
         reason.m_targetId = who ? who->objectName() : "";
         reason.m_playerId = thrower->objectName();
     }
-	reason.m_extraData = QVariant::fromValue(card);
     reason.m_skillName = skill_name;
+	reason.m_extraData = QVariant::fromValue(card);
     throwCard(card, reason, who, thrower);
 }
 
 void Room::throwCard(QList<int> card_ids, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower)
 {
-	DummyCard *dummy = new DummyCard(card_ids);
-    throwCard(dummy, skill_name, who, thrower);
-	dummy->deleteLater();
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW,who?who->objectName():"");
+    if (thrower) {
+        reason.m_reason = CardMoveReason::S_REASON_DISMANTLE;
+        reason.m_targetId = who ? who->objectName() : "";
+        reason.m_playerId = thrower->objectName();
+    }
+    reason.m_skillName = skill_name;
+    throwCard(card_ids, reason, who, thrower);
 }
 
 RoomThread *Room::getThread() const
@@ -5319,10 +5322,10 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
 			}
 		}
     }
-	QList<const Card *>fc;
-    foreach(const Card *c, player->getCards("he"))
-        if (sks.contains(c->getSkillName())||c->getSkillName().isEmpty()) fc << c;
-
+    foreach(const Card *c, player->getCards("he")){
+        if (sks.contains(c->getSkillName()))
+			filterCards(player, QList<const Card*>() << c, true);
+	}
     setPlayerProperty(player, "general", new_general);
 	gen = player->getGeneral();
     player->setGender(gen->getGender());
@@ -5331,16 +5334,17 @@ void Room::changePlayerGeneral(ServerPlayer *player, const QString &new_general)
         if (skill->isAttachedLordSkill())
             player->loseAttachLordSkill(skill->objectName());
     foreach(const Skill *skill, gen->getSkillList()) {
-        if (skill->isLordSkill() && !player->isLord()) continue;
+        //if (skill->isLordSkill() && !player->isLord()) continue;
 		if (player->hasSkill(skill,true)) continue;
         player->addSkill(skill->objectName());
     }
-    filterCards(player, fc, true);
+    filterCards(player, player->getCards("he"), false);
 }
 
 void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general)
 {
     const General *gen = player->getGeneral2();
+	QStringList sks;
     if (gen) {
         foreach(const Skill *skill, gen->getSkillList()) {
             player->loseSkill(skill->objectName());
@@ -5350,6 +5354,7 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
                         setPlayerMark(player, mark, 0);
                 }
             }
+			sks << skill->objectName();
  			if (skill->inherits("ViewAsEquipSkill")) {
 				const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 				foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
@@ -5359,6 +5364,10 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
 			}
         }
     }
+    foreach(const Card *c, player->getCards("he")){
+        if (sks.contains(c->getSkillName()))
+			filterCards(player, QList<const Card*>() << c, true);
+	}
     setPlayerProperty(player, "general2", new_general);
     foreach(const Skill *skill, player->getVisibleSkillList())
         if (skill->isAttachedLordSkill())
@@ -5366,12 +5375,12 @@ void Room::changePlayerGeneral2(ServerPlayer *player, const QString &new_general
 	gen = player->getGeneral2();
     if (gen) {
         foreach(const Skill *skill, gen->getSkillList()) {
-            if (skill->isLordSkill() && !player->isLord()) continue;
-			if(player->hasSkill(skill,true)) continue;
+            //if (skill->isLordSkill() && !player->isLord()) continue;
+			if (player->hasSkill(skill,true)) continue;
             player->addSkill(skill->objectName());
         }
     }
-    filterCards(player, player->getCards("he"), true);
+    filterCards(player, player->getCards("he"), false);
 }
 
 void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool refilter)
@@ -5802,7 +5811,6 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 		thread->trigger(ShowCards, this, player, data);
 	}
     if (to_discard.isEmpty()) return NULL;
-    DummyCard *dummy_card = new DummyCard(to_discard);
 	CardMoveReason mreason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, "");
     if (skill_name != "") {
         LogMessage log;
@@ -5818,8 +5826,9 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
     } else {
         if (reason == "gamerule")
 			mreason.m_reason = CardMoveReason::S_REASON_RULEDISCARD;
-		throwCard(dummy_card, mreason, player);
+		throwCard(to_discard, mreason, player);
     }
+    DummyCard *dummy_card = new DummyCard(to_discard);
     QVariant data = QString("cardDiscard:%1:%2").arg(reason).arg(dummy_card->toString());
     thread->trigger(ChoiceMade, this, player, data);
     dummy_card->deleteLater();
@@ -7102,22 +7111,20 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 
 bool Room::isWeidi(ServerPlayer *player)
 {
-    return player && !player->isLord() && player->hasSkill("weidi");
+    return player && player->isWeidi();
 }
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num)
 {
     Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
-    if (!player->hasSkill(skill_name, true)) return;
-	JsonArray args1;//, args2;
+	JsonArray args1;
 	args1 << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL << player->objectName() << skill_name;
-	//args2 << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
 	if (num>0) args1 << num;
 	else args1 << new_translation.toUtf8().toBase64();
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
-	//doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args2);
     //更新技能图标上的技能描述
-    doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
+    if (player->hasSkill(skill_name, true))
+		doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)

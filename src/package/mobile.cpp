@@ -12825,8 +12825,8 @@ public:
 							foreach (ServerPlayer *q, room->getOtherPlayers(p)){
 								room->setPlayerMark(q,"&weiming+#"+p->objectName(),0);
 							}
-							Sanguosha->addTranslationEntry(":xietu1",Sanguosha->translate(":xietu4"));
-							Sanguosha->addTranslationEntry(":xietu2",Sanguosha->translate(":xietu5"));
+							room->changeTranslation(p,"xietu1",Sanguosha->translate(":xietu4"));
+							room->changeTranslation(p,"xietu2",Sanguosha->translate(":xietu5"));
 							room->changeTranslation(p,"xietu",p->getChangeSkillState("xietu"));
 						}else if(death.damage&&death.damage->from==p){
 							room->setPlayerMark(p,"weimingShiming",1);
@@ -15098,6 +15098,179 @@ public:
     }
 };
 
+LvemingCard::LvemingCard()
+{
+}
+
+bool LvemingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return targets.isEmpty() && to_select != Self && to_select->getEquips().length() < Self->getEquips().length();
+}
+
+void LvemingCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.from->getRoom();
+    room->addPlayerMark(effect.from, "&lveming");
+    QStringList nums;
+    for (int i = 1; i < 14; i++) {
+        nums << QString::number(i);
+    }
+    QString choice = room->askForChoice(effect.to, "lveming", nums.join("+"));
+    LogMessage log;
+    log.type = "#FumianFirstChoice";
+    log.from = effect.to;
+    log.arg = choice;
+    room->sendLog(log);
+
+    JudgeStruct judge;
+    judge.pattern = ".";
+    judge.who = effect.from;
+    judge.reason = "lveming";
+    judge.play_animation = false;
+    room->judge(judge);
+
+    int number = judge.pattern.toInt();
+
+    if (number == choice.toInt()) {
+        room->damage(DamageStruct("lveming", effect.from, effect.to, 2));
+    } else {
+        if (effect.to->isAllNude()) return;
+        const Card *card = effect.to->getCards("hej").at(qrand() % effect.to->getCards("hej").length());
+        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
+        room->obtainCard(effect.from, card, reason, room->getCardPlace(card->getEffectiveId()) != Player::PlaceHand);
+    }
+}
+
+class LvemingVS : public ZeroCardViewAsSkill
+{
+public:
+    LvemingVS() : ZeroCardViewAsSkill("lveming")
+    {
+    }
+
+    const Card *viewAs() const
+    {
+        return new LvemingCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("LvemingCard") && !player->getEquips().isEmpty();
+    }
+};
+
+class Lveming : public TriggerSkill
+{
+public:
+    Lveming() : TriggerSkill("lveming")
+    {
+        events << FinishJudge;
+        view_as_skill = new LvemingVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
+    {
+        JudgeStruct *judge = data.value<JudgeStruct *>();
+        if (judge->reason != objectName()) return false;
+        judge->pattern = QString::number(judge->card->getNumber());
+        return false;
+    }
+};
+
+TunjunCard::TunjunCard()
+{
+}
+
+bool TunjunCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const
+{
+    return targets.isEmpty();
+}
+
+QList<int> TunjunCard::removeList(QList<int> equips, QList<int> ids) const
+{
+    foreach (int id, ids)
+        equips.removeOne(id);
+    return equips;
+}
+
+void TunjunCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.from->getRoom();
+    room->doSuperLightbox(effect.from, "tunjun");
+    room->removePlayerMark(effect.from, "@tunjunMark");
+
+    int n = effect.from->getMark("&lveming");
+    if (n <= 0) return;
+
+    QList<int> weapon, armor, defensivehorse, offensivehorse, treasure, equips;
+    foreach (int id, room->getDrawPile()) {
+        equips << id;
+        const Card *card = Sanguosha->getCard(id);
+        if (card->isKindOf("Weapon"))
+            weapon << id;
+        else if (card->isKindOf("Armor"))
+            armor << id;
+        else if (card->isKindOf("DefensiveHorse"))
+            defensivehorse << id;
+        else if (card->isKindOf("OffensiveHorse"))
+            offensivehorse << id;
+        else if (card->isKindOf("Treasure"))
+            treasure << id;
+        else
+            equips.removeOne(id);
+    }
+    if (equips.isEmpty()) return;
+
+    QList<int> use_cards;
+    for (int i = 0; i < n; i++) {
+        if (equips.isEmpty()) break;
+        int id = equips.at(qrand() % equips.length());
+        use_cards << id;
+        if (weapon.contains(id))
+            equips = removeList(equips, weapon);
+        else if (armor.contains(id))
+            equips = removeList(equips, armor);
+        else if (defensivehorse.contains(id))
+            equips = removeList(equips, defensivehorse);
+        else if (offensivehorse.contains(id))
+            equips = removeList(equips, offensivehorse);
+        else if (treasure.contains(id))
+            equips = removeList(equips, treasure);
+    }
+    if (use_cards.isEmpty()) return;
+
+    foreach (int id, use_cards) {
+        if (effect.from->isDead()) return;
+        const Card *card = Sanguosha->getCard(id);
+        if (!card->isAvailable(effect.to)) continue;
+        room->useCard(CardUseStruct(card, effect.to), true);
+    }
+}
+
+class Tunjun : public ZeroCardViewAsSkill
+{
+public:
+    Tunjun() : ZeroCardViewAsSkill("tunjun")
+    {
+        frequency = Limited;
+        limit_mark = "@tunjunMark";
+    }
+
+    const Card *viewAs() const
+    {
+        return new TunjunCard;
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("@tunjunMark") > 0 && player->getMark("&lveming") > 0;
+    }
+};
 
 
 
@@ -15265,6 +15438,12 @@ mobileSpPackage::mobileSpPackage()
     liuyan->addSkill(new LimuTargetMod);
     related_skills.insertMulti("limu", "#limu-target");
     addMetaObject<LimuCard>();
+
+	General *sp_zhangji = new General(this, "sp_zhangji", "qun", 4);
+    sp_zhangji->addSkill(new Lveming);
+    sp_zhangji->addSkill(new Tunjun);
+    addMetaObject<LvemingCard>();
+    addMetaObject<TunjunCard>();
 
     General *mobile_shenpei = new General(this, "mobile_shenpei", "qun", 3, true, false, false, 2);
     mobile_shenpei->addSkill(new MobileShouye);

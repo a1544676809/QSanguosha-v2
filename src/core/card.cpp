@@ -943,24 +943,15 @@ void Card::removeTag(const QString &key) const
 
 bool Card::sameNameWith(const Card *card, bool different_slash) const
 {
-    //Q_ASSERT(card != NULL);
-    if (card == NULL) return false;
-    if (!different_slash && isKindOf("Slash") && card->isKindOf("Slash"))
-        return true;
+    if (!different_slash && isKindOf("Slash"))
+        return card->isKindOf("Slash");
     return objectName() == card->objectName();
 }
 
 bool Card::sameNameWith(const QString &card_name, bool different_slash) const
 {
-    if (!different_slash && isKindOf("Slash")){
-		Card *card = Sanguosha->cloneCard(card_name);
-		if(card){
-			card->deleteLater();
-			if (card->isKindOf("Slash"))
-				return true;
-		}
-	}
-
+    if (!different_slash && isKindOf("Slash"))
+		return card_name.endsWith("slash");
     return objectName() == card_name;
 }
 

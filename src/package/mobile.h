@@ -836,6 +836,24 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class LvemingCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE LvemingCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class TunjunCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE TunjunCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
+    QList<int> removeList(QList<int> equips, QList<int> ids) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
 
 
 

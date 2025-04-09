@@ -2061,6 +2061,4 @@ BGMDIYPackage::BGMDIYPackage() : Package("BGMDIY")
     addMetaObject<HantongCard>();
     addMetaObject<DIYYicongCard>();
 }
-
 ADD_PACKAGE(BGMDIY)
-

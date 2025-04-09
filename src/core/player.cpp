@@ -1645,11 +1645,6 @@ bool Player::isYourFriend(const Player *fri) const
     return fri->getRole().startsWith(role.at(0));
 }
 
-bool Player::isWeidi() const
-{
-    return !isLord() && hasSkill("weidi");
-}
-
 int Player::getChangeSkillState(const QString &skill_name) const
 {
     QString str = "ChangeSkill_" + skill_name + "_State";

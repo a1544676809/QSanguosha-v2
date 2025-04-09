@@ -2167,24 +2167,7 @@ class JinTuishi : public TriggerSkill
 public:
     JinTuishi() : TriggerSkill("jintuishi")
     {
-        events << Appear;
-        hide_skill = true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        if (!room->hasCurrent() || room->getCurrent() == player) return false;
-        room->setPlayerMark(player, "&jintuishi-Clear", 1);
-        return false;
-    }
-};
-
-class JinTuishiEffect : public TriggerSkill
-{
-public:
-    JinTuishiEffect() : TriggerSkill("#jintuishi-effect")
-    {
-        events << EventPhaseChanging;
+        events << Appear << EventPhaseChanging;
         hide_skill = true;
     }
 
@@ -2193,27 +2176,31 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (player->isDead()) return false;
-            if (p->isDead() || p->getMark("&jintuishi-Clear") <= 0) return false;
-            QList<ServerPlayer *> targets;
-            foreach (ServerPlayer *pl, room->getOtherPlayers(player)) {
-                if (player->inMyAttackRange(pl) && player->canSlash(pl))
-                    targets << pl;
-            }
-            if (targets.isEmpty()) return false;
-            p->tag["jintuishi_from"] = QVariant::fromValue(player);
-            ServerPlayer * target = room->askForPlayerChosen(p, targets, "jintuishi", "@jintuishi-invoke:" + player->objectName(), true, true);
-            if (!target) continue;
-            room->broadcastSkillInvoke("jintuishi");
-
-            if (room->askForUseSlashTo(player, target, "@jintuishi_slash:" + target->objectName(), true, false, true, p)) continue;
-            room->damage(DamageStruct("jintuishi", p, player));
-        }
-
+		if(event==Appear){
+			if(room->getCurrent() == player) return false;
+			if(player->hasSkill(this,true))
+				room->setPlayerMark(player, "&jintuishi-Clear", 1);
+		}else{
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (player->isDead()) break;
+				if (p->getMark("&jintuishi-Clear")<1||!p->hasSkill(this)) continue;
+				QList<ServerPlayer *> targets;
+				foreach (ServerPlayer *pl, room->getOtherPlayers(player)) {
+					if (player->inMyAttackRange(pl) && player->canSlash(pl))
+						targets << pl;
+				}
+				p->tag["jintuishi_from"] = QVariant::fromValue(player);
+				ServerPlayer *target = room->askForPlayerChosen(p, targets, "jintuishi", "@jintuishi-invoke:" + player->objectName(), true, true);
+				if (!target) continue;
+				room->broadcastSkillInvoke("jintuishi");
+	
+				if (room->askForUseSlashTo(player, target, "@jintuishi_slash:" + target->objectName(), true, false, true, p)) continue;
+				room->damage(DamageStruct("jintuishi", p, player));
+			}
+		}
         return false;
     }
 };
@@ -2274,15 +2261,17 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != NULL && target->getMark("jinchoufa_target")>0;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        if (player->getMark("jinchoufa_target") <= 0) return false;
         room->setPlayerMark(player, "jinchoufa_target", 0);
-        room->filterCards(player, player->getCards("he"), true);
+		foreach (const Card *c, player->getCards("h")) {
+			if(c->getSkillName()==objectName())
+				room->filterCards(player, QList<const Card*>() << c, true);
+		}
         return false;
     }
 };
@@ -2941,12 +2930,10 @@ GuoPackage::GuoPackage()
 
     General *jin_simazhao = new General(this, "jin_simazhao$", "jin", 3);
     jin_simazhao->addSkill(new JinTuishi);
-    jin_simazhao->addSkill(new JinTuishiEffect);
     jin_simazhao->addSkill(new JinChoufa);
     jin_simazhao->addSkill(new JinZhaoran);
     jin_simazhao->addSkill(new JinZhaoranEffect);
     jin_simazhao->addSkill(new Skill("jinchengwu$", Skill::Compulsory));
-    related_skills.insertMulti("jintuishi", "#jintuishi-effect");
     related_skills.insertMulti("jinzhaoran", "#jinzhaoran-effect");
 
     General *jin_wangyuanji = new General(this, "jin_wangyuanji", "jin", 3, false);

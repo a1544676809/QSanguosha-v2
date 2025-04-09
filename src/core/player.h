@@ -267,7 +267,6 @@ public:
     bool canPindian(bool except_self = true) const;
     bool canBePindianed(bool except_self = true) const;
     bool isYourFriend(const Player *fri) const;
-    bool isWeidi() const;
     int getChangeSkillState(const QString &skill_name) const;
     bool hasCard(const Card *card) const;
     bool hasCard(int id) const;
@@ -292,6 +291,11 @@ public:
 		return isCardLimited(card, Card::MethodUse, isHandcard);
     }*/
     bool isLocked(const Card *card, bool isHandcard = false) const;
+
+    inline bool isWeidi() const
+    {
+		return role!="lord"&&hasSkill("weidi");
+    }
 
     void setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn = false);
     void removeCardLimitation(const QString &limit_list, const QString &pattern);

@@ -318,10 +318,9 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 
     for (int i = 0; i < copy_generals.length(); i++) {
         const General *general = copy_generals[i];
-        QString general_name = general->objectName();
         QString name, kingdom, gender, max_hp, package;
 
-        name = Sanguosha->translate(general_name);
+        name = Sanguosha->translate(general->objectName());
         foreach (QString kin, general->getKingdoms().split("+"))
             kingdom.append(Sanguosha->translate(kin)).append("/");
         if (kingdom.endsWith("/"))
@@ -342,14 +341,14 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
         else max_hp = QString::number(maxhp);
         package = Sanguosha->translate(general->getPackage());
 
-        QString nickname = Sanguosha->translate("#"+general_name);
+        QString nickname = Sanguosha->translate("#"+general->objectName());
         if (nickname.contains("_")) nickname = Sanguosha->translate("#"+nickname.split("_").last());
         if (nickname.contains("#")) nickname = "";
         QTableWidgetItem *g_item = new QTableWidgetItem(nickname);
-        g_item->setData(Qt::UserRole, general_name);
+        g_item->setData(Qt::UserRole, general->objectName());
         g_item->setTextAlignment(Qt::AlignCenter);
 
-        if (Sanguosha->isGeneralHidden(general_name)) {
+        if (Sanguosha->isGeneralHidden(general->objectName())) {
             g_item->setBackgroundColor(Qt::gray);
             g_item->setToolTip(tr("This general is hidden"));
         }
@@ -357,13 +356,13 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 
         g_item = new QTableWidgetItem(name);
         g_item->setTextAlignment(Qt::AlignCenter);
-        g_item->setData(Qt::UserRole, general_name);
+        g_item->setData(Qt::UserRole, general->objectName());
         if (general->isLord()) {
             g_item->setIcon(lord_icon);
             g_item->setTextAlignment(Qt::AlignCenter);
         }
 
-        if (Sanguosha->isGeneralHidden(general_name)) {
+        if (Sanguosha->isGeneralHidden(general->objectName())) {
             g_item->setBackgroundColor(Qt::gray);
             g_item->setToolTip(tr("This general is hidden"));
         }
@@ -381,23 +380,15 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
         g_item->setTextAlignment(Qt::AlignCenter);
         ui->tableWidget->setItem(i, 4, g_item);
 
-        g_item = new QTableWidgetItem(package);
+        /*name = general->getSubPackage();
+		if(!name.isEmpty()) package.append("["+Sanguosha->translate(name)+"]");*/
+		g_item = new QTableWidgetItem(package);
         g_item->setTextAlignment(Qt::AlignCenter);
         if (LuaPackages.contains(general->getPackage())) {
             g_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
             g_item->setToolTip(tr("This is an Lua extension"));
         }
         ui->tableWidget->setItem(i, 5, g_item);
-		/*package = general->getSubPackage();
-		if(!package.isEmpty()){
-			g_item = new QTableWidgetItem(Sanguosha->translate(package));
-			g_item->setTextAlignment(Qt::AlignCenter);
-			if (LuaPackages.contains(general->getPackage())) {
-				g_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-				g_item->setToolTip(tr("This is an Lua extension"));
-			}
-			ui->tableWidget->setItem(i, 6, g_item);
-		}*/
     }
 
     ui->tableWidget->setColumnWidth(0, 80);
@@ -406,7 +397,6 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->setColumnWidth(3, 40);
     ui->tableWidget->setColumnWidth(4, 40);
     ui->tableWidget->setColumnWidth(5, 111);
-    //ui->tableWidget->setColumnWidth(6, 66);
 
     ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 }

@@ -4772,15 +4772,9 @@ public:
 
 
 
-
-
-
-
 MobileJXTPPackage::MobileJXTPPackage()
     : Package("MobileJXTP")
 {
-
-
 
 
 
