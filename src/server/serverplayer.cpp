@@ -117,8 +117,7 @@ const Card *ServerPlayer::getRandomHandCard() const
 
 void ServerPlayer::obtainCard(const Card *card, bool unhide)
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_GOTCARD, objectName());
-    room->obtainCard(this, card, reason, unhide);
+    room->obtainCard(this, card, CardMoveReason(CardMoveReason::S_REASON_GOTCARD, objectName()), unhide);
 }
 
 void ServerPlayer::throwAllEquips(const QString &reason)
@@ -154,8 +153,7 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
     if (piles.contains(pile_name)){
-		CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName());
-		room->throwCard(piles[pile_name], reason, NULL);
+		room->throwCard(piles[pile_name], CardMoveReason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName()), NULL);
 		piles.remove(pile_name);
 	}
 }
@@ -164,7 +162,6 @@ void ServerPlayer::clearPrivatePiles()
 {
     foreach(QString pile_name, piles.keys())
         clearOnePrivatePile(pile_name);
-    piles.clear();
 }
 
 void ServerPlayer::bury()
@@ -1376,8 +1373,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
         will_to_handcard << card_id;
         if (pile.length() >= upperlimit) break;
 
-        CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName());
-        room->obtainCard(this, Sanguosha->getCard(card_id), reason, false);
+        room->obtainCard(this, Sanguosha->getCard(card_id), CardMoveReason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName()), false);
     }
 
     Config.AIDelay = ai_delay;
@@ -1420,8 +1416,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
     room->setPlayerFlag(this, "-" + tempMovingFlag);
 
     DummyCard *dummy = new DummyCard(will_to_handcard_x);
-    CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName());
-    room->obtainCard(this, dummy, reason, false);
+    room->obtainCard(this, dummy, CardMoveReason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, objectName()), false);
     delete dummy;
 }
 
@@ -1788,8 +1783,7 @@ int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place plac
 			return id;
        } else {
 			if (place == Player::PlaceEquip) return id;
-			CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
-            CardsMoveStruct move(id, (Player *)this, place, reason);
+            CardsMoveStruct move(id, (Player *)this, place, CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE, objectName()));
             room->moveCardsAtomic(move, visible);
 			return id;
 		}

@@ -181,7 +181,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     addItem(guanxing_box);
     guanxing_box->setZValue(21);
 
-    connect(ClientInstance, SIGNAL(guanxing(QList<int>, bool)), guanxing_box, SLOT(doGuanxing(QList<int>, bool)));
+    connect(ClientInstance, SIGNAL(guanxing(QList<int>, int)), guanxing_box, SLOT(doGuanxing(QList<int>, int)));
     guanxing_box->moveBy(-120, 0);
 
     card_container = new CardContainer();

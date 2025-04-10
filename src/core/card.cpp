@@ -596,9 +596,8 @@ Card *Card::Clone(const Card *card)
     if (card_obj) {
         card_obj->setObjectName(card->objectName());
         card_obj->setId(card->getId());
-        return card_obj;
     }
-    return NULL;
+    return card_obj;
 }
 
 bool Card::targetFixed() const

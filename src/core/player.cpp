@@ -211,14 +211,12 @@ void Player::clearFlags()
 int Player::getAttackRange(bool include_weapon) const
 {
     if (hasFlag("InfinityAttackRange") || getMark("InfinityAttackRange") > 0)
-        return 1000;
+        return 999;
 
     int range = Sanguosha->correctAttackRange(this, include_weapon, true);
-    if (range >= 0) return range;
+    if (range<0) range = 1;
 
-    range = 1;
-
-    if (hasSkill("benshi"))
+    if (include_weapon&&hasSkill("benshi"))
         include_weapon = false;
 
     if (include_weapon&&(marks["IgnoreArea0"]>0||hasWeaponArea())) {
@@ -230,16 +228,12 @@ int Player::getAttackRange(bool include_weapon) const
 			if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
 		}
 		if (view_as_equips.length()>0){
-			bool origin = true;
 			static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
 			foreach (const Weapon *w, weapons) {
 				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
 					if(hasWeapon(w->objectName(),false)){
-						if (origin){
-							origin = false;
-							range = w->getRange();
-						}else
-							range = qMax(range, w->getRange());
+						if (range==1) range = w->getRange();
+						else range = qMax(range,w->getRange());
 					}
 				}
 			}
@@ -618,8 +612,10 @@ void Player::removeEquip(const Card *equip)
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     //Q_ASSERT(card != NULL);
     foreach (const EquipCard *e, equips) {
-        if (e->getEffectiveId()==equip->getEffectiveId())
+        if (e->getEffectiveId()==equip->getEffectiveId()){
 			equips.removeAll(e);
+			break;
+		}
     }
 	/*switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = NULL; break;
@@ -760,7 +756,7 @@ bool Player::viewAsEquip(const QString &equip_name) const
 
 bool Player::isLocked(const Card *card, bool isHandcard) const
 {
-	if(Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
+	if(Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE)
 		return isCardLimited(card, Card::MethodResponse, isHandcard);
 	return isCardLimited(card, Card::MethodUse, isHandcard);
 }
@@ -922,7 +918,7 @@ int Player::getMaxCards() const
     if (origin < 0) origin = qMax(hp, 0);
     if (general2&&Config.MaxHpScheme==3) {
         if (getMark("AwakenLostMaxHp")<1&&(general->getMaxHp()+general2->getMaxHp())%2!=0)
-            origin += 1;
+            origin++;
     }
     return qMax(origin+Sanguosha->correctMaxCards(this),0);
 }
@@ -968,17 +964,7 @@ bool Player::isAllNude() const
 
 bool Player::canDiscard(const Player *to, const QString &flags) const
 {
-    if (!to || isDead() || to->isDead()) return false;/*
-    static QChar handcard_flag('h');
-    static QChar equip_flag('e');
-    static QChar judging_flag('j');
-
-    if (flags.contains(handcard_flag) && !to->isKongcheng()) return true;
-    if (flags.contains(judging_flag) && !to->getJudgingArea().isEmpty()) return true;
-    if (flags.contains(equip_flag)) {
-        if (to->getDefensiveHorse() || to->getOffensiveHorse()) return true;
-        if ((to->getWeapon() || to->getArmor() || to->getTreasure()) && (!to->hasSkill("qicai") || this == to)) return true;
-    }*/
+    if (!to || isDead() || to->isDead()) return false;
     if (flags.contains("h")){
 		foreach (const Card *card, to->getHandcards())
 			if (canDiscard(to,card->getEffectiveId())) return true;
@@ -996,18 +982,8 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
 
 bool Player::canDiscard(const Player *to, int card_id) const
 {
-	const Card *c = Sanguosha->getCard(card_id);/*
-    if (to->hasSkill("qicai") && this != to) {
-        if ((to->getWeapon() && card_id == to->getWeapon()->getEffectiveId())
-            || (to->getArmor() && card_id == to->getArmor()->getEffectiveId())
-            || (to->getTreasure() && card_id == to->getTreasure()->getEffectiveId()))
-            return false;
-    } else if (this == to) {
-        if (!getJudgingArea().contains(c) && isJilei(c))
-            return false;
-    }*/
-	if (this==to) return !isCardLimited(c,Card::MethodDiscard);
-	return Sanguosha->isCardLimited(this,c,Card::MethodDiscard)==NULL;
+	if (this==to) return !isCardLimited(Sanguosha->getCard(card_id),Card::MethodDiscard);
+	return Sanguosha->isCardLimited(this,Sanguosha->getCard(card_id),Card::MethodDiscard)==NULL;
 }
 
 void Player::addDelayedTrick(const Card *trick)

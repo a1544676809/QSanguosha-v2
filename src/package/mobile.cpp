@@ -15274,8 +15274,6 @@ public:
 
 
 
-
-
 mobileSpPackage::mobileSpPackage()
     : Package("mobile_sp")
 {
@@ -15439,7 +15437,7 @@ mobileSpPackage::mobileSpPackage()
     related_skills.insertMulti("limu", "#limu-target");
     addMetaObject<LimuCard>();
 
-	General *sp_zhangji = new General(this, "sp_zhangji", "qun", 4);
+	General *sp_zhangji = new General(this, "sp_zhangji*xh_tianzhu", "qun", 4);
     sp_zhangji->addSkill(new Lveming);
     sp_zhangji->addSkill(new Tunjun);
     addMetaObject<LvemingCard>();

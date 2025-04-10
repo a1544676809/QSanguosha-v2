@@ -1437,7 +1437,7 @@ QList<int> Engine::getRandomCards(bool derivative) const
 			if (removed) break;
         }
         if (removed) continue;
-        card->clearFlags();
+        //card->clearFlags();
         if ((using_2012_3v3 || using_2013_3v3) && card->getPackage() == "New3v3Card")
             list << card->getId();
         else if (using_2013_3v3 && card->getPackage() == "New3v3_2013Card")
@@ -1682,8 +1682,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 bool Engine::correctSkillValidity(const Player *player, const Skill *skill) const
 {
     foreach (const InvaliditySkill *is, getInvaliditySkills()) {
-        if (!is->isSkillValid(player, skill))
-            return false;
+        if (is->isSkillValid(player, skill)) continue;
+		return false;
     }
     return true;
 }

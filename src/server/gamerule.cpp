@@ -1902,8 +1902,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         else
             room->doSuperLightbox("shenlvbu3", "StageChange");
 
-		CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "");
-		room->throwCard(lord->getJudgingAreaID(), reason, NULL);
+		room->throwCard(lord->getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, ""), NULL);
         if (!lord->faceUp())
             lord->turnOver();
         if (lord->isChained())

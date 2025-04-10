@@ -13,6 +13,264 @@
 #include "roomthread.h"
 #include "clientstruct.h"
 
+TunanCard::TunanCard()
+{
+}
+
+void TunanCard::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.from->getRoom();
+    QList<int> ids = room->getNCards(1, false);
+    room->returnToTopDrawPile(ids);
+
+    LogMessage log;
+    log.type = "$ViewDrawPile";
+    log.from = effect.to;
+    log.arg = QString::number(1);
+    log.card_str = ListI2S(ids).join("+");
+    room->sendLog(log, effect.to);
+
+    room->fillAG(ids, effect.to);
+    room->askForAG(effect.to, ids, true, "tunan");
+
+    QStringList choices;
+    QList<ServerPlayer *> players, slash_to;
+    const Card *card = Sanguosha->getCard(ids.first());
+	room->setCardFlag(card,"tunan_distance");
+
+    Slash *slash = new Slash(card->getSuit(), card->getNumber());
+    slash->addSubcard(card);
+    slash->setSkillName("_tunan");
+    slash->deleteLater();
+
+    foreach (ServerPlayer *p, room->getAlivePlayers()) {
+        if (effect.to->canUse(card, p))
+            players << p;
+        if (effect.to->canSlash(p, slash, true))
+            slash_to << p;
+    }
+    if (!players.isEmpty())
+        choices << "use";
+    if (!slash_to.isEmpty())
+        choices << "slash";
+
+    if (choices.isEmpty()) {
+        room->clearAG(effect.to);
+		room->setCardFlag(card,"-tunan_distance");
+        return;
+    }
+
+    QString choice = room->askForChoice(effect.to, "tunan", choices.join("+"), QVariant::fromValue(card));
+    room->clearAG(effect.to);
+    room->addPlayerMark(effect.to, "tunan_id-PlayClear", ids.first() + 1);
+
+    ServerPlayer *target = NULL;
+    if (choice == "use") {
+        if (card->targetFixed())
+            room->useCard(CardUseStruct(card, effect.to), false);
+        else {
+            if (!room->askForUseCard(effect.to, "@@tunan1!", "@tunan1:" + card->objectName(), 1)) {
+                if (card->targetFixed())
+                    target = effect.to;
+                else
+                    target = players.at(qrand() % players.length());
+
+                if (target) {
+                    if (card->isKindOf("Collateral")) {
+                        QList<ServerPlayer *> victims;
+                        foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
+                            if (target->canSlash(p, NULL, true))
+                                victims << p;
+                        }
+                        Q_ASSERT(!victims.isEmpty());
+                        target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
+                    }
+                    room->useCard(CardUseStruct(card, effect.to, target), false);
+                }
+            }
+        }
+    } else {
+        if (!room->askForUseCard(effect.to, "@@tunan2!", "@tunan2", 2)) {
+            target = slash_to.at(qrand() % slash_to.length());
+            if (target)
+                room->useCard(CardUseStruct(slash, effect.to, target), false);
+        }
+    }
+    room->setPlayerMark(effect.to, "tunan_id-PlayClear", 0);
+}
+
+class Tunan : public ZeroCardViewAsSkill
+{
+public:
+    Tunan() : ZeroCardViewAsSkill("tunan")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return !player->hasUsed("TunanCard");
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern == "@@tunan1!" || pattern == "@@tunan2!";
+    }
+
+    const Card *viewAs() const
+    {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern == "@@tunan1!") {
+            return Sanguosha->getCard(Self->getMark("tunan_id-PlayClear") - 1);
+        } else if (pattern == "@@tunan2!") {
+            const Card *card = Sanguosha->getEngineCard(Self->getMark("tunan_id-PlayClear") - 1);
+            Slash *slash = new Slash(card->getSuit(), card->getNumber());
+            slash->setSkillName("_tunan");
+            slash->addSubcard(card);
+            return slash;
+        }
+		return new TunanCard;
+    }
+};
+
+class TunanTargetMod : public TargetModSkill
+{
+public:
+    TunanTargetMod() : TargetModSkill("#tunan-target")
+    {
+        frequency = NotFrequent;
+        pattern = ".";
+    }
+
+    int getDistanceLimit(const Player *, const Card *card, const Player *) const
+    {
+        if (card->hasFlag("tunan_distance"))
+            return 1000;
+        return 0;
+    }
+};
+
+class Bijing : public TriggerSkill
+{
+public:
+    Bijing() : TriggerSkill("bijing")
+    {
+        events << EventPhaseStart << CardsMoveOneTime << EventLoseSkill;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == EventPhaseStart) {
+            if (player->getPhase() == Player::Finish && player->hasSkill(this)) {
+                if (player->isKongcheng()) return false;
+                const Card *card = room->askForCard(player, ".|.|.|hand", "bijing-invoke", data, Card::MethodNone);
+                if (!card) return false;
+                LogMessage log;
+                log.type = "#InvokeSkill";
+                log.from = player;
+                log.arg = objectName();
+                room->sendLog(log);
+                room->notifySkillInvoked(player, objectName());
+                player->peiyin(this);
+
+                int id = card->getSubcards().first();
+                if (!player->handCards().contains(id)) return false;
+                QVariantList bijing = player->tag["BijingIds"].toList();
+                if (!bijing.contains(QVariant(id))) {
+                    bijing << id;
+                    room->setCardTip(id, objectName());
+                }
+                player->tag["BijingIds"] = bijing;
+            } else if (player->getPhase() == Player::Start && player->hasSkill(this)) {
+                QVariantList bijing = player->tag["BijingIds"].toList();
+                QList<int> ids = ListV2I(bijing);
+                player->tag.remove("BijingIds");
+                if (ids.isEmpty()) return false;
+
+                DummyCard *dummy = new DummyCard();
+                foreach (int id, player->handCards()) {
+                    if (!ids.contains(id)) continue;
+                    room->setCardTip(id, "-bijing");
+                    if (player->canDiscard(player, id))
+                        dummy->addSubcard(id);
+                }
+                if (dummy->subcardsLength() > 0) {
+                    room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+                    room->throwCard(dummy, objectName(), player);
+                }
+                delete dummy;
+            } else if (player->getPhase() == Player::Discard) {
+                int n = player->getMark("bijing_lose-Clear");
+                if (n <= 0) return false;
+                room->setPlayerMark(player, "bijing_lose-Clear", 0);
+                QList<ServerPlayer *> losers;
+                foreach (ServerPlayer *p, room->getAlivePlayers()) {
+                    if (p->hasSkill(this)) {
+                        int n = p->getMark("bijing_lose_from-Clear");
+                        if (n > 0) {
+                            for (int i = 0; i < n; i++) {
+                                losers << p;
+                            }
+                            room->setPlayerMark(p, "bijing_lose_from-Clear", 0);
+                        }
+                    }
+                }
+                if (losers.isEmpty()) return false;
+
+                int num = qMin(n, losers.length());
+                for (int i = 0; i < num; i++) {
+                    if (player->isDead()) return false;
+                    foreach (ServerPlayer *p, losers) {
+                        if (p->isDead() || !p->hasSkill(this))
+                            losers.removeOne(p);
+                    }
+                    if (losers.isEmpty()) return false;
+                    if (player->isNude()) {
+                        LogMessage log;
+                        log.type = "#BijingKongcheng";
+                        log.from = losers.first();
+                        log.to << player;
+                        log.arg = objectName();
+                        room->sendLog(log);
+                        room->notifySkillInvoked(losers.first(), objectName());
+                        room->broadcastSkillInvoke(objectName());
+                        return false;
+                    }
+                    room->sendCompulsoryTriggerLog(losers.first(), objectName(), true, true);
+                    losers.removeFirst();
+                    room->askForDiscard(player, objectName(), 2, 2, false, true);
+                    if (!player->canDiscard(player, "he")) return false;
+                }
+          }
+        } else if (event == EventLoseSkill) {
+            if (data.toString() != objectName()) return false;
+            player->tag.remove("BijingIds");
+        } else {
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+            if (move.from == player && player->hasSkill(this) && !player->hasFlag("CurrentPlayer")
+				&& move.from_places.contains(Player::PlaceHand)) {
+                ServerPlayer *current = room->getCurrent();
+                if (!current || current->isDead()) return false;
+                QVariantList bijing = player->tag["BijingIds"].toList();
+                QList<int> ids = ListV2I(bijing);
+                foreach (int id, move.card_ids) {
+                    if (ids.contains(id)) {
+                        ids.removeOne(id);
+                        room->addPlayerMark(player, "bijing_lose_from-Clear");
+                        room->addPlayerMark(current, "bijing_lose-Clear");
+                    }
+                }
+                QVariantList new_bijing = ListI2V(ids);
+                player->tag["BijingIds"] = new_bijing;
+            }
+        }
+        return false;
+    }
+};
 
 class OlShenxian : public TriggerSkill
 {
@@ -25842,265 +26100,6 @@ public:
     }
 };
 
-TunanCard::TunanCard()
-{
-}
-
-void TunanCard::onEffect(CardEffectStruct &effect) const
-{
-    Room *room = effect.from->getRoom();
-    QList<int> ids = room->getNCards(1, false);
-    room->returnToTopDrawPile(ids);
-
-    LogMessage log;
-    log.type = "$ViewDrawPile";
-    log.from = effect.to;
-    log.arg = QString::number(1);
-    log.card_str = ListI2S(ids).join("+");
-    room->sendLog(log, effect.to);
-
-    room->fillAG(ids, effect.to);
-    room->askForAG(effect.to, ids, true, "tunan");
-
-    QStringList choices;
-    QList<ServerPlayer *> players, slash_to;
-    const Card *card = Sanguosha->getCard(ids.first());
-	room->setCardFlag(card,"tunan_distance");
-
-    Slash *slash = new Slash(card->getSuit(), card->getNumber());
-    slash->addSubcard(card);
-    slash->setSkillName("_tunan");
-    slash->deleteLater();
-
-    foreach (ServerPlayer *p, room->getAlivePlayers()) {
-        if (effect.to->canUse(card, p))
-            players << p;
-        if (effect.to->canSlash(p, slash, true))
-            slash_to << p;
-    }
-    if (!players.isEmpty())
-        choices << "use";
-    if (!slash_to.isEmpty())
-        choices << "slash";
-
-    if (choices.isEmpty()) {
-        room->clearAG(effect.to);
-		room->setCardFlag(card,"-tunan_distance");
-        return;
-    }
-
-    QString choice = room->askForChoice(effect.to, "tunan", choices.join("+"), QVariant::fromValue(card));
-    room->clearAG(effect.to);
-    room->addPlayerMark(effect.to, "tunan_id-PlayClear", ids.first() + 1);
-
-    ServerPlayer *target = NULL;
-    if (choice == "use") {
-        if (card->targetFixed())
-            room->useCard(CardUseStruct(card, effect.to), false);
-        else {
-            if (!room->askForUseCard(effect.to, "@@tunan1!", "@tunan1:" + card->objectName(), 1)) {
-                if (card->targetFixed())
-                    target = effect.to;
-                else
-                    target = players.at(qrand() % players.length());
-
-                if (target) {
-                    if (card->isKindOf("Collateral")) {
-                        QList<ServerPlayer *> victims;
-                        foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                            if (target->canSlash(p, NULL, true))
-                                victims << p;
-                        }
-                        Q_ASSERT(!victims.isEmpty());
-                        target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
-                    }
-                    room->useCard(CardUseStruct(card, effect.to, target), false);
-                }
-            }
-        }
-    } else {
-        if (!room->askForUseCard(effect.to, "@@tunan2!", "@tunan2", 2)) {
-            target = slash_to.at(qrand() % slash_to.length());
-            if (target)
-                room->useCard(CardUseStruct(slash, effect.to, target), false);
-        }
-    }
-    room->setPlayerMark(effect.to, "tunan_id-PlayClear", 0);
-}
-
-class Tunan : public ZeroCardViewAsSkill
-{
-public:
-    Tunan() : ZeroCardViewAsSkill("tunan")
-    {
-    }
-
-    bool isEnabledAtPlay(const Player *player) const
-    {
-        return !player->hasUsed("TunanCard");
-    }
-
-    bool isEnabledAtResponse(const Player *, const QString &pattern) const
-    {
-        return pattern == "@@tunan1!" || pattern == "@@tunan2!";
-    }
-
-    const Card *viewAs() const
-    {
-        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-        if (pattern == "@@tunan1!") {
-            return Sanguosha->getCard(Self->getMark("tunan_id-PlayClear") - 1);
-        } else if (pattern == "@@tunan2!") {
-            const Card *card = Sanguosha->getEngineCard(Self->getMark("tunan_id-PlayClear") - 1);
-            Slash *slash = new Slash(card->getSuit(), card->getNumber());
-            slash->setSkillName("_tunan");
-            slash->addSubcard(card);
-            return slash;
-        }
-		return new TunanCard;
-    }
-};
-
-class TunanTargetMod : public TargetModSkill
-{
-public:
-    TunanTargetMod() : TargetModSkill("#tunan-target")
-    {
-        frequency = NotFrequent;
-        pattern = ".";
-    }
-
-    int getDistanceLimit(const Player *, const Card *card, const Player *) const
-    {
-        if (card->hasFlag("tunan_distance"))
-            return 1000;
-        return 0;
-    }
-};
-
-class Bijing : public TriggerSkill
-{
-public:
-    Bijing() : TriggerSkill("bijing")
-    {
-        events << EventPhaseStart << CardsMoveOneTime << EventLoseSkill;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == EventPhaseStart) {
-            if (player->getPhase() == Player::Finish && player->hasSkill(this)) {
-                if (player->isKongcheng()) return false;
-                const Card *card = room->askForCard(player, ".|.|.|hand", "bijing-invoke", data, Card::MethodNone);
-                if (!card) return false;
-                LogMessage log;
-                log.type = "#InvokeSkill";
-                log.from = player;
-                log.arg = objectName();
-                room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
-                player->peiyin(this);
-
-                int id = card->getSubcards().first();
-                if (!player->handCards().contains(id)) return false;
-                QVariantList bijing = player->tag["BijingIds"].toList();
-                if (!bijing.contains(QVariant(id))) {
-                    bijing << id;
-                    room->setCardTip(id, objectName());
-                }
-                player->tag["BijingIds"] = bijing;
-            } else if (player->getPhase() == Player::Start && player->hasSkill(this)) {
-                QVariantList bijing = player->tag["BijingIds"].toList();
-                QList<int> ids = ListV2I(bijing);
-                player->tag.remove("BijingIds");
-                if (ids.isEmpty()) return false;
-
-                DummyCard *dummy = new DummyCard();
-                foreach (int id, player->handCards()) {
-                    if (!ids.contains(id)) continue;
-                    room->setCardTip(id, "-bijing");
-                    if (player->canDiscard(player, id))
-                        dummy->addSubcard(id);
-                }
-                if (dummy->subcardsLength() > 0) {
-                    room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-                    room->throwCard(dummy, objectName(), player);
-                }
-                delete dummy;
-            } else if (player->getPhase() == Player::Discard) {
-                int n = player->getMark("bijing_lose-Clear");
-                if (n <= 0) return false;
-                room->setPlayerMark(player, "bijing_lose-Clear", 0);
-                QList<ServerPlayer *> losers;
-                foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                    if (p->hasSkill(this)) {
-                        int n = p->getMark("bijing_lose_from-Clear");
-                        if (n > 0) {
-                            for (int i = 0; i < n; i++) {
-                                losers << p;
-                            }
-                            room->setPlayerMark(p, "bijing_lose_from-Clear", 0);
-                        }
-                    }
-                }
-                if (losers.isEmpty()) return false;
-
-                int num = qMin(n, losers.length());
-                for (int i = 0; i < num; i++) {
-                    if (player->isDead()) return false;
-                    foreach (ServerPlayer *p, losers) {
-                        if (p->isDead() || !p->hasSkill(this))
-                            losers.removeOne(p);
-                    }
-                    if (losers.isEmpty()) return false;
-                    if (player->isNude()) {
-                        LogMessage log;
-                        log.type = "#BijingKongcheng";
-                        log.from = losers.first();
-                        log.to << player;
-                        log.arg = objectName();
-                        room->sendLog(log);
-                        room->notifySkillInvoked(losers.first(), objectName());
-                        room->broadcastSkillInvoke(objectName());
-                        return false;
-                    }
-                    room->sendCompulsoryTriggerLog(losers.first(), objectName(), true, true);
-                    losers.removeFirst();
-                    room->askForDiscard(player, objectName(), 2, 2, false, true);
-                    if (!player->canDiscard(player, "he")) return false;
-                }
-          }
-        } else if (event == EventLoseSkill) {
-            if (data.toString() != objectName()) return false;
-            player->tag.remove("BijingIds");
-        } else {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from == player && player->hasSkill(this) && !player->hasFlag("CurrentPlayer")
-				&& move.from_places.contains(Player::PlaceHand)) {
-                ServerPlayer *current = room->getCurrent();
-                if (!current || current->isDead()) return false;
-                QVariantList bijing = player->tag["BijingIds"].toList();
-                QList<int> ids = ListV2I(bijing);
-                foreach (int id, move.card_ids) {
-                    if (ids.contains(id)) {
-                        ids.removeOne(id);
-                        room->addPlayerMark(player, "bijing_lose_from-Clear");
-                        room->addPlayerMark(current, "bijing_lose-Clear");
-                    }
-                }
-                QVariantList new_bijing = ListI2V(ids);
-                player->tag["BijingIds"] = new_bijing;
-            }
-        }
-        return false;
-    }
-};
-
 
 
 
@@ -26807,7 +26806,7 @@ OLCcxhPackage::OLCcxhPackage()
     ol_sunru->addSkill(new Weimian);
     addMetaObject<WeimianCard>();
 
-    General *lvkai = new General(this, "lvkai", "shu", 3);
+    General *lvkai = new General(this, "lvkai*xh_sibi", "shu", 3);
     lvkai->addSkill(new Tunan);
     lvkai->addSkill(new TunanTargetMod);
     lvkai->addSkill(new Bijing);

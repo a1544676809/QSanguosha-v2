@@ -1705,9 +1705,8 @@ void Client::askForGuanxing(const QVariant &arg)
 
     QList<int> card_ids;
     JsonUtils::tryParse(args[0], card_ids);
-    bool single_side = args[1].toBool();
 
-    emit guanxing(card_ids, single_side);
+    emit guanxing(card_ids, args[1].toInt());
     setStatus(AskForGuanxing);
 }
 

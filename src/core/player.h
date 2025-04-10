@@ -292,7 +292,7 @@ public:
     }*/
     bool isLocked(const Card *card, bool isHandcard = false) const;
 
-    inline bool isWeidi() const
+    bool isWeidi() const
     {
 		return role!="lord"&&hasSkill("weidi");
     }

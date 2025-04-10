@@ -5935,12 +5935,12 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 		if (ai) {
 			QElapsedTimer timer;
 			timer.start();
-			ai->askForGuanxing(cards, top_cards, bottom_cards, (int)guanxing_type);
+			ai->askForGuanxing(cards, top_cards, bottom_cards, guanxing_type);
 			if (Config.AIDelay-timer.elapsed()>0)
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {
 			JsonArray guanxingArgs;
-			guanxingArgs << JsonUtils::toJsonArray(cards) << (guanxing_type != GuanxingBothSides);
+			guanxingArgs << JsonUtils::toJsonArray(cards) << guanxing_type;
 			if(doRequest(zhuge, S_COMMAND_SKILL_GUANXING, guanxingArgs, true)){
 				guanxingArgs = zhuge->getClientReply().value<JsonArray>();
 				if (guanxingArgs.size() > 1) {

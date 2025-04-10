@@ -4489,6 +4489,7 @@ public:
 				int n = player->getMark("&mobilebenxi-PlayClear");
 				if(n>0&&player->getMark("mobilebenxiUse-PlayClear")<1){
 					player->addMark("mobilebenxiUse-PlayClear");
+					room->setCardFlag(use.card,"mobilebenxiBf");
 					QList<ServerPlayer *>tps = room->getCardTargets(player,use.card,use.to);
 					foreach (ServerPlayer *t, tps) {
 						if(player->distanceTo(t)!=1)
@@ -4498,7 +4499,6 @@ public:
 					tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"mobilebenxi1:"+use.card->objectName(),false,false);
 					if(tps.length()>0){
 						use.to << tps;
-						room->setCardFlag(use.card,"mobilebenxiBf");
 						room->sortByActionOrder(use.to);
 						data.setValue(use);
 					}

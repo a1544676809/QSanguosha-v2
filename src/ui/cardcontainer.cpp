@@ -260,40 +260,54 @@ GuanxingBox::GuanxingBox()
     setFlag(ItemIsMovable);
 }
 
-void GuanxingBox::doGuanxing(const QList<int> &card_ids, bool up_only)
+void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type)
 {
     if (card_ids.isEmpty()) {
         clear();
         return;
     }
-    this->up_only = up_only;
+    this->type = type;
     up_items.clear();
+    down_items.clear();
 
     foreach (int card_id, card_ids) {
-        CardItem *card_item = new CardItem(Sanguosha->getCard(card_id));
+        const Card*c = Sanguosha->getCard(card_id);
+		CardItem *card_item = new CardItem(c);
         card_item->setAutoBack(false);
         card_item->setFlag(QGraphicsItem::ItemIsFocusable);
 		QStringList footnotes;
-		foreach (const QString &tip, Sanguosha->getCard(card_id)->getTips())
+		foreach (const QString &tip, c->getTips())
 			footnotes << Sanguosha->translate(tip);
 		card_item->setFootnote(footnotes.join(","));
 		
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
 
-        up_items << card_item;
+        if(type!=-1) up_items << card_item;
+		else down_items << card_item;
         card_item->setParentItem(this);
     }
 
     show();
 
-    QPointF source(start_x, start_y1);
-    for (int i = 0; i < up_items.length(); i++) {
-        CardItem *card_item = up_items.at(i);
-        QPointF pos(start_x + i * skip, start_y1);
-        card_item->setPos(source);
-        card_item->setHomePos(pos);
-        card_item->goBack(true);
-    }
+    if(type==-1){
+		QPointF source(start_x, start_y2);
+		for (int i = 0; i < down_items.length(); i++) {
+			CardItem *card_item = down_items.at(i);
+			QPointF pos(start_x + i * skip, start_y2);
+			card_item->setPos(source);
+			card_item->setHomePos(pos);
+			card_item->goBack(true);
+		}
+	}else{
+		QPointF source(start_x, start_y1);
+		for (int i = 0; i < up_items.length(); i++) {
+			CardItem *card_item = up_items.at(i);
+			QPointF pos(start_x + i * skip, start_y1);
+			card_item->setPos(source);
+			card_item->setHomePos(pos);
+			card_item->goBack(true);
+		}
+	}
 }
 
 void GuanxingBox::adjust()
@@ -304,7 +318,9 @@ void GuanxingBox::adjust()
     up_items.removeOne(item);
     down_items.removeOne(item);
 
-    QList<CardItem *> *items = (up_only || item->y() <= middle_y) ? &up_items : &down_items;
+    QList<CardItem *> *items = (item->y()<=middle_y)?&up_items:&down_items;
+	if(type==-1) items = &down_items;
+	else if(type==1) items = &up_items;
     int c = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
     c = qBound(0, c, items->length());
     items->insert(c, item);
