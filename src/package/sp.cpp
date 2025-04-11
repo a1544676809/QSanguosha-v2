@@ -576,7 +576,6 @@ private:
 
 MeibuFilter::MeibuFilter(const QString &skill_name) : FilterSkill(QString("#%1-filter").arg(skill_name)), n(skill_name)
 {
-
 }
 
 bool MeibuFilter::viewFilter(const Card *to_select) const

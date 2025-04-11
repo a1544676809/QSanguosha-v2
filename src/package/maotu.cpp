@@ -1074,7 +1074,6 @@ void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
             int id = room->askForAG(p, subcards, false, "mtrenyi");
             subcards.removeOne(id);
             room->takeAG(p, id, false);
-            //room->takeAG(p, id);  //用takeAG牌卡住了
             room->obtainCard(p, id);
         }
         room->clearAG();

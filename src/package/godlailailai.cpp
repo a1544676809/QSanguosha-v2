@@ -336,7 +336,7 @@ public:
         if (target->getPhase() == Player::RoundStart) {
             SavageAssault *aa = new SavageAssault(Card::NoSuit, 0);
             aa->setSkillName("_" + objectName());
-		    		aa->deleteLater();
+		   	aa->deleteLater();
             bool can_invoke = false;
             if (!target->isCardLimited(aa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
@@ -355,7 +355,7 @@ public:
         } else if (target->getPhase() == Player::NotActive) {
             ArcheryAttack *sa = new ArcheryAttack(Card::NoSuit, 0);
             sa->setSkillName("_" + objectName());
-		    		sa->deleteLater();
+		   	sa->deleteLater();
             bool can_invoke = false;
             if (!target->isCardLimited(sa, Card::MethodUse)) {
                 foreach (ServerPlayer *p, room->getOtherPlayers(target)) {

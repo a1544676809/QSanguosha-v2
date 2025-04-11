@@ -480,7 +480,7 @@ public:
 
         SavageAssault *sa = new SavageAssault(Card::NoSuit, 0);
         sa->setSkillName("_" + objectName());
-		    sa->deleteLater();
+		sa->deleteLater();
         bool can_invoke = false;
         if (!target->isCardLimited(sa, Card::MethodUse)) {
             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {

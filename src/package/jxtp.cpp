@@ -2159,10 +2159,7 @@ void TenyearChunlaoWineCard::use(Room *room, ServerPlayer *source, QList<ServerP
     if (!who) return;
 
     if (subcards.length() != 0) {
-        CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", tenyearchunlao, "");
-        DummyCard *dummy = new DummyCard(subcards);
-        room->throwCard(dummy, reason, NULL);
-        delete dummy;
+        room->throwCard(subcards, CardMoveReason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), tenyearchunlao, ""), NULL);
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_" + tenyearchunlao);
         room->useCard(CardUseStruct(analeptic, who, who, false));
@@ -7086,7 +7083,6 @@ TenyearXiansiCard::TenyearXiansiCard()
 {
    will_throw = false;
    handling_method = Card::MethodNone;
-   mute = true;
 }
 
 bool TenyearXiansiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -7099,8 +7095,7 @@ bool TenyearXiansiCard::targetFilter(const QList<const Player *> &targets, const
 
 void TenyearXiansiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "", "tenyearxiansi", "");
-    room->throwCard(this, reason, NULL);
+    room->throwCard(subcards, CardMoveReason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "tenyearxiansi", ""), NULL);
     if (source->isDead()) return;
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("_tenyearxiansi");
@@ -7187,14 +7182,13 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if ((triggerEvent == GameStart && TriggerSkill::triggerable(player))
-            || (triggerEvent == EventAcquireSkill && data.toString() == "tenyearxiansi")) {
+            || triggerEvent == EventAcquireSkill) {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (!p->hasSkill("tenyearxiansi_slash", true))
                     room->attachSkillToPlayer(p, "tenyearxiansi_slash");
             }
         } else if (triggerEvent == Debut) {
-            QList<ServerPlayer *> liufengs = room->findPlayersBySkillName("tenyearxiansi");
-            foreach (ServerPlayer *liufeng, liufengs) {
+            foreach (ServerPlayer *liufeng, room->findPlayersBySkillName("tenyearxiansi")) {
                 if (player != liufeng && !player->hasSkill("tenyearxiansi_slash", true)) {
                     room->attachSkillToPlayer(player, "tenyearxiansi_slash");
                     break;
@@ -7208,7 +7202,6 @@ public:
 TenyearXiansiSlashCard::TenyearXiansiSlashCard()
 {
     m_skillName = "tenyearxiansi_slash";
-    mute = true;
 }
 
 bool TenyearXiansiSlashCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
@@ -7235,8 +7228,7 @@ const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
 {
     Room *room = cardUse.from->getRoom();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), "tenyearxiansi", "");
-    room->throwCard(this, reason, NULL);
+    room->throwCard(subcards, CardMoveReason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, cardUse.from->objectName(), "tenyearxiansi", ""), NULL);
 
     Slash *slash = new Slash(Card::SuitToBeDecided, -1);
     slash->setSkillName("_tenyearxiansi");

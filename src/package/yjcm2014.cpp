@@ -406,7 +406,7 @@ public:
                     room->setTag("YonglveUser", QVariant::fromValue(hs));
                     Slash *slash = new Slash(Card::NoSuit, 0);
                     slash->setSkillName("_yonglve");
-	    	        		slash->deleteLater();
+					slash->deleteLater();
                     room->useCard(CardUseStruct(slash, hs, target));
                 }
             }

@@ -18327,7 +18327,127 @@ public:
     }
 };
 
+class Yingjia : public TriggerSkill
+{
+public:
+    Yingjia() :TriggerSkill("yingjia")
+    {
+        events << CardFinished << EventPhaseChanging;
+    }
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player!=NULL;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if(event == CardFinished){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&player->isAlive()&&player->hasSkill(this)){
+				bool has = true;
+				foreach (ServerPlayer *p, use.to){
+					if(p->isAlive()&&player->distanceTo(p)>1){
+						if(has){
+							room->sendCompulsoryTriggerLog(player,this);
+							has = false;
+						}
+						player->addMark(p->objectName()+"yingjiaBf-Clear");
+						room->setFixedDistance(player,p,1);
+						foreach (ServerPlayer *q, room->getAlivePlayers()){
+							if(player->distanceTo(q)>1) has = true;
+						}
+						if(!has){
+							ServerPlayer *tp = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"yingjia0",true);
+							if(tp){
+								room->doAnimate(1,player->objectName(),tp->objectName());
+								Card*dc = dummyCard(tp->handCards());
+								room->obtainCard(player,dc,false);
+								if(player->isDead()||tp->isDead()||dc->subcardsLength()<1) continue;
+								const Card*sc = room->askForExchange(player,objectName(),dc->subcardsLength(),dc->subcardsLength(),true,"yingjia1:"+tp->objectName());
+								if(sc) tp->obtainCard(sc,false);
+							}
+						}
+					}
+				}
+			}
+		}else{
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			foreach (ServerPlayer *p, room->getAlivePlayers()){
+				foreach (ServerPlayer *q, room->getAlivePlayers()){
+					if(p->getMark(q->objectName()+"yingjiaBf-Clear")>0)
+						room->removeFixedDistance(p,q,1);
+				}
+			}
+		}
+        return false;
+    }
+};
 
+XianjuCard::XianjuCard()
+{
+    target_fixed = true;
+}
+
+void XianjuCard::onUse(Room *room, CardUseStruct &use) const
+{
+	foreach (ServerPlayer *p, room->getAlivePlayers()){
+		if(use.from->inMyAttackRange(p)) use.to << p;
+	}
+}
+
+void XianjuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+	foreach (ServerPlayer *p, targets){
+		if(p->isKongcheng()||source->isDead()) continue;
+		int id = room->askForCardChosen(source,p,"h","xianju");
+		if(id>=0) room->obtainCard(source,id,false);
+	}
+	source->addMark("xianjuUse-PlayClear");
+}
+
+class XianjuVs : public ZeroCardViewAsSkill
+{
+public:
+    XianjuVs() : ZeroCardViewAsSkill("xianju")
+    {
+		response_pattern = "@@xianju!";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+		return player->usedTimes("XianjuCard")<1;
+    }
+
+    const Card *viewAs() const
+    {
+        XianjuCard *sc = new XianjuCard;
+		sc->setUserString(Sanguosha->getCurrentCardUsePattern());
+		return sc;
+    }
+};
+
+class Xianju : public TriggerSkill
+{
+public:
+    Xianju() :TriggerSkill("xianju")
+    {
+        events << EventPhaseEnd;
+		view_as_skill = new XianjuVs;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if(event == EventPhaseEnd){
+			if(player->getPhase()==Player::Play&&player->getMark("xianjuUse-PlayClear")>0){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				int n = 0;
+				foreach (ServerPlayer *p, room->getAlivePlayers()){
+					if(!player->inMyAttackRange(p)) n++;
+				}
+				room->askForDiscard(player,objectName(),n,n,false,true);
+			}
+		}
+        return false;
+    }
+};
 
 
 
@@ -18596,6 +18716,10 @@ TenyearMouPackage::TenyearMouPackage()
     tymou_dongcheng->addSkill(new Douwei);
     addMetaObject<DouweiCard>();
 
+    General *tymou_caohong = new General(this, "tymou_caohong", "wei", 4);
+    tymou_caohong->addSkill(new Yingjia);
+    tymou_caohong->addSkill(new Xianju);
+    addMetaObject<XianjuCard>();
 
 
 

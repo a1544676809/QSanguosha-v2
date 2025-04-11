@@ -212,7 +212,6 @@ public:
 
 ShensuCard::ShensuCard()
 {
-    mute = true;
 }
 
 bool ShensuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const

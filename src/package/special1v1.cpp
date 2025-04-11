@@ -214,9 +214,10 @@ public:
             delete drowning;
             return false;
         }
-        if (room->askForSkillInvoke(player, objectName()))
-            room->useCard(CardUseStruct(drowning, player, opponent));
-        else
+        if (room->askForSkillInvoke(player, objectName())){
+            player->peiyin(this);
+			room->useCard(CardUseStruct(drowning, player, opponent));
+		}else
             delete drowning;
         return false;
     }

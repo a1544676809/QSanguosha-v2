@@ -1190,7 +1190,7 @@ public:
             }
             fire_slash->setSkillName("_" + objectName());
 
-            //room->broadcastSkillInvoke(objectName());
+            room->broadcastSkillInvoke(objectName());
             LogMessage log;
             log.type = "#Zonghuo";
             log.from = player;

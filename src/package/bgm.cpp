@@ -1374,7 +1374,6 @@ ADD_PACKAGE(BGM)
 // DIY Generals
 ZhaoxinCard::ZhaoxinCard()
 {
-    mute = true;
 }
 
 bool ZhaoxinCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1390,7 +1389,7 @@ void ZhaoxinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("_zhaoxin");
-		slash->deleteLater();
+	slash->deleteLater();
     room->useCard(CardUseStruct(slash, source, targets));
 }
 

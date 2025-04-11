@@ -1411,6 +1411,14 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class XianjuCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE XianjuCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

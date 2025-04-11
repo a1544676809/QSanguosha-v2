@@ -414,7 +414,7 @@ void ShuangrenCard::onEffect(CardEffectStruct &effect) const
 
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_shuangren");
-		  	slash->deleteLater();
+		slash->deleteLater();
         room->useCard(CardUseStruct(slash, effect.from, target));
     } else {
         room->broadcastSkillInvoke("shuangren", 3);

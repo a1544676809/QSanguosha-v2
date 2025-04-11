@@ -693,12 +693,13 @@ public:
             if (!TriggerSkill::triggerable(hetaihou))
                 continue;
 
-            if (!hetaihou->isAlive() || !hetaihou->canDiscard(hetaihou, "h") || hetaihou->getPhase() == Player::Play)
+            if (!hetaihou->canDiscard(hetaihou, "h") || hetaihou->getPhase() == Player::Play)
                 continue;
             if (room->askForCard(hetaihou, ".", "@zhendu-discard", QVariant(), objectName())) {
                 Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
                 analeptic->setSkillName("_zhendu");
 	    	   	analeptic->deleteLater();
+				hetaihou->peiyin(this);
                 room->useCard(CardUseStruct(analeptic, player, QList<ServerPlayer *>()), true);
                 if (player->isAlive())
                     room->damage(DamageStruct(objectName(), hetaihou, player));

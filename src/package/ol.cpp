@@ -18408,7 +18408,8 @@ public:
             if (!hetaihou->canDiscard(hetaihou, "h"))
                 continue;
             if (room->askForCard(hetaihou, ".", "@newzhendu-discard:" + player->objectName(), QVariant::fromValue(player), objectName())){
-                Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
+                hetaihou->peiyin(this);
+				Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
                 analeptic->setSkillName("_newzhendu");
 		       	analeptic->deleteLater();
                 room->useCard(CardUseStruct(analeptic, player), true);

@@ -86,7 +86,6 @@ public:
 
 ShanjiaCard::ShanjiaCard(QString shanjia) : shanjia(shanjia)
 {
-    mute = true;
 }
 
 bool ShanjiaCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -108,7 +107,6 @@ void ShanjiaCard::onUse(Room *room, CardUseStruct &card_use) const
 
 OLShanjiaCard::OLShanjiaCard() : ShanjiaCard("olshanjia")
 {
-    mute = true;
 }
 
 class ShanjiaViewAsSkill : public ZeroCardViewAsSkill
@@ -15271,6 +15269,14 @@ public:
         return player->getMark("@tunjunMark") > 0 && player->getMark("&lveming") > 0;
     }
 };
+
+
+
+
+
+
+
+
 
 
 

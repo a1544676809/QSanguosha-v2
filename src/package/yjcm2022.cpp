@@ -663,9 +663,10 @@ public:
     {
         Room *room = player->getRoom();
 		if(n==1){
-			if(player->canDiscard(player,"he")&&room->askForCard(player,"..","diezhang0:1:"+to->objectName())){
+			if(player->canDiscard(player,"he")&&room->askForCard(player,"..","diezhang0:1:"+to->objectName(),QVariant(),objectName())){
 				if(x==1) room->setChangeSkillState(player, objectName(), 2);
 				else player->addMark("diezhangUse-Clear");
+				player->peiyin(this);
 				Card*dc = Sanguosha->cloneCard("slash");
 				dc->setSkillName("_diezhang");
 				for (int i = 0; i < x; i++) {
@@ -678,6 +679,7 @@ public:
 			if(player->askForSkillInvoke(this,to)){
 				if(x==1) room->setChangeSkillState(player, objectName(), 2);
 				else player->addMark("diezhangUse-Clear");
+				player->peiyin(this);
 				player->drawCards(x,objectName());
 				Card*dc = Sanguosha->cloneCard("slash");
 				dc->setSkillName("_diezhang");

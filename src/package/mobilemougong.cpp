@@ -2951,6 +2951,160 @@ public:
     }
 };
 
+class MobileMouWushuang : public TriggerSkill
+{
+public:
+    MobileMouWushuang() : TriggerSkill("mobilemouwushuang")
+    {
+        events << TargetSpecified << CardEffected << CardResponded << TargetConfirmed << CardUsed;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == TargetSpecified) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Slash")) {
+                if (player->hasSkill(this)) {
+					room->sendCompulsoryTriggerLog(player, this);
+					QVariantList jink_list = player->tag["Jink_" + use.card->toString()].toList();
+					for (int i = 0; i < use.to.length(); i++) {
+						if (jink_list.at(i).toInt()==1)
+							jink_list.replace(i, QVariant(2));
+					}
+					player->tag["Jink_" + use.card->toString()] = jink_list;
+					room->setCardFlag(use.card,"mobilemouwushuangBf");
+				}
+            } else if (use.card->isKindOf("Duel")) {
+                if (player->hasSkill(this)) {
+					room->sendCompulsoryTriggerLog(player, this);
+					QStringList mobilemouwushuang_tag;
+                    foreach(ServerPlayer *to, use.to)
+                        mobilemouwushuang_tag << to->objectName();
+					room->setTag("MobileMouWushuang_"+use.card->toString(), mobilemouwushuang_tag);
+					room->setCardFlag(use.card,"mobilemouwushuangBf");
+                }
+            }
+        } else if (triggerEvent == TargetConfirmed) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Duel")&&use.to.contains(player)&&player->hasSkill(this)) {
+				room->sendCompulsoryTriggerLog(player, this);
+				QStringList mobilemouwushuang_tag;
+				mobilemouwushuang_tag << use.from->objectName();
+				room->setTag("MobileMouWushuang_"+use.card->toString(), mobilemouwushuang_tag);
+				room->setCardFlag(use.card,"mobilemouwushuangBf");
+            }
+        } else if (triggerEvent == CardEffected) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->isKindOf("Duel")){
+				QStringList mobilemouwushuang_tag = room->getTag("MobileMouWushuang_"+effect.card->toString()).toStringList();
+				if(mobilemouwushuang_tag.contains(effect.to->objectName())||mobilemouwushuang_tag.contains(effect.from->objectName()))
+					room->setTag("mobilemouwushuangData",data);
+			}
+        } else if (triggerEvent == CardResponded) {
+            CardResponseStruct resp = data.value<CardResponseStruct>();
+			if(resp.m_toCard&&resp.m_toCard->isKindOf("Duel")&&!player->hasFlag("mobilemouwushuangSlash")){
+				CardEffectStruct effect = room->getTag("mobilemouwushuangData").value<CardEffectStruct>();
+				room->setCardFlag(resp.m_toCard,"mobilemouwushuangUse"+player->objectName());
+				if(resp.m_toCard==effect.card){
+					QStringList mobilemouwushuang_tag = room->getTag("MobileMouWushuang_"+effect.card->toString()).toStringList();
+					if(mobilemouwushuang_tag.contains(player->objectName())){
+						room->setPlayerFlag(player,"mobilemouwushuangSlash");
+						if(!room->askForCard(player,"slash","duel-slash:"+effect.from->objectName(),QVariant::fromValue(effect),
+							Card::MethodResponse,effect.from,false,"",false,effect.card)){
+							resp.nullified = true;
+							data.setValue(resp);
+						}
+						room->setPlayerFlag(player,"-mobilemouwushuangSlash");
+					}
+				}
+			}
+        } else if (triggerEvent == CardUsed) {
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Jink")){
+				if(use.whocard){
+					room->setCardFlag(use.whocard,"mobilemouwushuangUse"+player->objectName());
+				}
+			}
+        } else if (triggerEvent == ConfirmDamage) {
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->hasFlag("mobilemouwushuangBf")){
+				if(damage.card->isKindOf("Slash")){
+					if(damage.card->hasFlag("mobilemouwushuangUse"+damage.to->objectName())) return false;
+					player->damageRevises(data,1);
+				}else if(damage.card->isKindOf("Duel")){
+					QStringList mobilemouwushuang_tag = room->getTag("MobileMouWushuang_"+damage.card->toString()).toStringList();
+					if(mobilemouwushuang_tag.contains(damage.to->objectName())){
+						if(damage.card->hasFlag("mobilemouwushuangUse"+damage.to->objectName())) return false;
+						player->damageRevises(data,1);
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class MobileMouLiyu : public TriggerSkill
+{
+public:
+    MobileMouLiyu() : TriggerSkill("mobilemouliyu")
+    {
+        events << Damage;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.to->isAlive() && player != damage.to && !damage.to->hasFlag("Global_DebutFlag")
+			&& !damage.to->isAllNude() && damage.card && damage.card->isKindOf("Slash")) {
+            if(player->askForSkillInvoke(this,damage.to)){
+				player->peiyin(this);
+				int n = qMin(damage.damage,damage.to->getCardCount(true,true));
+				Card*dc = dummyCard();
+				for (int i = 0; i < n; i++) {
+					int id = room->askForCardChosen(player,damage.to,"hej",objectName(),false,Card::MethodNone,dc->getSubcards(),i>0);
+					if(id<0) break;
+					dc->addSubcard(id);
+				}
+				player->obtainCard(dc,false);
+				if(damage.to->isAlive())
+					dc->addSubcards(damage.to->drawCardsList(dc->subcardsLength(),objectName()));
+				if(damage.to->isAlive()){
+					QStringList ts;
+					foreach (int id, dc->getSubcards()) {
+						QString type = Sanguosha->getCard(id)->getType();
+						if(ts.contains(type)) continue;
+						ts.append(type);
+					}
+					if(ts.length()>2){
+						Duel *duel = new Duel(Card::NoSuit, 0);
+						duel->setSkillName("_mobilemouliyu");
+						QList<ServerPlayer *> targets;
+						foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+							if(player->isDead()) break;
+							if (p != damage.to && player->canUse(duel, p))
+								targets << p;
+						}
+						duel->deleteLater();
+						ServerPlayer *target = room->askForPlayerChosen(damage.to, targets, objectName(), "mobilemouliyu0:" + player->objectName(), true);
+						if(target){
+							room->useCard(CardUseStruct(duel, player, target));
+						}else{
+							room->acquireOneTurnSkills(damage.to,objectName(),objectName());
+						}
+					}
+				}
+			}
+        }
+        return false;
+    }
+};
 
 
 
@@ -2986,6 +3140,10 @@ MobileMouNengPackage::MobileMouNengPackage()
     mobilemou_zhugejin->addSkill(new MobileMouHuanshi);
     mobilemou_zhugejin->addSkill(new MobileMouHongyuan);
     mobilemou_zhugejin->addSkill(new MobileMouMingzhe);
+
+    General *mobilemou_lvbu = new General(this, "mobilemou_lvbu", "qun", 4);
+    mobilemou_lvbu->addSkill(new MobileMouWushuang);
+    mobilemou_lvbu->addSkill(new MobileMouLiyu);
 
 }
 
