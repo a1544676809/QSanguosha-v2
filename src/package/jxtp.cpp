@@ -7179,7 +7179,7 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if ((triggerEvent == GameStart && TriggerSkill::triggerable(player))
             || triggerEvent == EventAcquireSkill) {

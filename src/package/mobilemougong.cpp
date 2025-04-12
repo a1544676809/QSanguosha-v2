@@ -445,7 +445,7 @@ public:
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 					if(p->hasSkill(this)){
 						bool has = player->getCardCount()<1;
-						foreach (ServerPlayer *q, room->getOtherPlayers(player)) {
+						foreach (ServerPlayer *q, room->getOtherPlayers(player,true)) {
 							if(q==p||has) continue;
 							if(p->getMark(q->objectName()+"mobilemouzishouDamage-Clear")>0)
 								has = true;

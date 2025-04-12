@@ -434,15 +434,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-
-class TenyearZzPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    TenyearZzPackage();
-};
-
 class TanbeiCard : public SkillCard
 {
     Q_OBJECT
@@ -622,14 +613,6 @@ class FuhaiCard : public SkillCard
 public:
     Q_INVOKABLE FuhaiCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
-};
-
-class TenyearLzPackage : public Package
-{
-    Q_OBJECT
-
-public:
-    TenyearLzPackage();
 };
 
 class ChanniCard : public SkillCard
@@ -1420,7 +1403,23 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class TyKegouCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE TyKegouCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class DixianCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE DixianCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

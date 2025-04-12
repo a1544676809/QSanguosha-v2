@@ -1586,17 +1586,13 @@ bool Player::canPindian(const Player *target, bool except_self) const
 {
     if (isDead() || isKongcheng() || !target || target->isDead() || target->isKongcheng()) return false;
     if (except_self && this == target) return false;
-    if (isPindianProhibited(target)) return false;
-    return true;
+    return !isPindianProhibited(target);
 }
 
 bool Player::canPindian(bool except_self) const
 {
     if (isDead() || isKongcheng()) return false;
-    //if (isPindianProhibited(NULL)) return false;
-    QList<const Player *> players = getAliveSiblings();
-    players << this;
-    foreach (const Player *p, players) {
+    foreach (const Player *p, getAliveSiblings(!except_self)) {
         if (canPindian(p, except_self))
             return true;
     }
@@ -1606,9 +1602,7 @@ bool Player::canPindian(bool except_self) const
 bool Player::canBePindianed(bool except_self) const
 {
     if (isDead() || isKongcheng()) return false;
-    QList<const Player *> players = getAliveSiblings();
-    players << this;
-    foreach (const Player *p, players) {
+    foreach (const Player *p, getAliveSiblings(!except_self)) {
         if (p->canPindian(this, except_self))
             return true;
     }

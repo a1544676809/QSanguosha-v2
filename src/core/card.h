@@ -254,7 +254,7 @@ public:
     QString getSubtype() const;
     QString getType() const;
     QString toString(bool hidden = false) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 #endif
-

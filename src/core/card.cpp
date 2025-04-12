@@ -954,7 +954,7 @@ bool Card::sameNameWith(const QString &card_name, bool different_slash) const
     return objectName() == card_name;
 }
 
-// ---------   Skill card     ------------------
+// --------- Skill card ------------------
 
 SkillCard::SkillCard() : Card(NoSuit, 0)
 {
@@ -997,7 +997,7 @@ QString SkillCard::toString(bool hidden) const
     return QString("%1:%2").arg(str).arg(user_string);
 }
 
-// ---------- Dummy card      -------------------
+// ---------- Dummy card -------------------
 
 DummyCard::DummyCard(const QList<int> &subcards) : SkillCard()
 {
@@ -1022,3 +1022,6 @@ QString DummyCard::toString(bool) const
     return "$" + subcardString();
 }
 
+void DummyCard::onUse(Room *, CardUseStruct &) const
+{
+}
