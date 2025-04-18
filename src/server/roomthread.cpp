@@ -35,32 +35,22 @@ DamageStruct::DamageStruct()
 }
 
 DamageStruct::DamageStruct(const Card *card, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
-    : chain(false), transfer(false), by_user(true), prevented(false), ignore_hujia(false)
+    : from(from), to(to), card(card), damage(damage), nature(nature),
+    chain(false), transfer(false), by_user(true), prevented(false), ignore_hujia(false)
 {
-    this->card = card;
-    this->from = from;
-    this->to = to;
-    this->damage = damage;
-    this->nature = nature;
 }
 
 DamageStruct::DamageStruct(const QString &reason, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
-    : card(NULL), chain(false), transfer(false), by_user(true), prevented(false), ignore_hujia(false)
+    : from(from), to(to), card(NULL), damage(damage), nature(nature),
+    chain(false), transfer(false), by_user(true), reason(reason), prevented(false), ignore_hujia(false)
 {
-    this->from = from;
-    this->to = to;
-    this->damage = damage;
-    this->nature = nature;
-    this->reason = reason;
 }
 
 QString DamageStruct::getReason() const
 {
-    if (reason != "")
-        return reason;
-    else if (card)
+    if (reason.isEmpty()&&card)
         return card->objectName();
-    return "";
+    return reason;
 }
 
 CardEffectStruct::CardEffectStruct()
@@ -97,17 +87,17 @@ RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recov
 }
 
 MarkStruct::MarkStruct()
-    : who(NULL), name(""), count(1), gain(-1)
+    : who(NULL), count(1), gain(-1)
 {
 }
 
 DrawStruct::DrawStruct()
-    : who(NULL), reason(""), num(1), top(true), visible(false), card_ids(QList<int>())
+    : who(NULL), num(1), top(true), visible(false)
 {
 }
 
 HpLostStruct::HpLostStruct()
-    : from(NULL), to(NULL), reason(""), lose(1), ignore_hujia(true)
+    : from(NULL), to(NULL), lose(1), ignore_hujia(true)
 {
 }
 
@@ -121,15 +111,13 @@ HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, Se
 }
 
 MaxHpStruct::MaxHpStruct()
-    : who(NULL), change(0), reason("")
+    : who(NULL), change(0)
 {
 }
 
 MaxHpStruct::MaxHpStruct(ServerPlayer *who, int change, const QString &reason)
+    : who(who), change(change), reason(reason)
 {
-    this->who = who;
-    this->change = change;
-    this->reason = reason;
 }
 
 PindianStruct::PindianStruct()
@@ -185,31 +173,22 @@ PhaseChangeStruct::PhaseChangeStruct()
 }
 
 CardUseStruct::CardUseStruct()
-    : card(NULL), from(NULL), to(QList<ServerPlayer *>()), m_isOwnerUse(true), m_addHistory(true), nullified_list(QStringList()), whocard(NULL), who(NULL),
-    no_respond_list(QStringList()), no_offset_list(QStringList())
+    : card(NULL), from(NULL), m_isOwnerUse(true),
+	m_addHistory(true), whocard(NULL), who(NULL)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
+    : card(card), from(from), to(to), m_isOwnerUse(isOwnerUse),
+	m_addHistory(true), whocard(whocard), who(who)
 {
-    this->card = card;
-    this->from = from;
-    this->to = to;
-    this->m_isOwnerUse = isOwnerUse;
-    this->m_addHistory = true;
-    this->whocard = whocard;
-    this->who = who;
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
+    : card(card), from(from), m_isOwnerUse(isOwnerUse),
+	m_addHistory(true), whocard(whocard), who(who)
 {
-    this->card = card;
-    this->from = from;
 	if (target) this->to << target;
-    this->m_isOwnerUse = isOwnerUse;
-    this->m_addHistory = true;
-    this->whocard = whocard;
-    this->who = who;
 }
 
 bool CardUseStruct::isValid(const QString &pattern) const

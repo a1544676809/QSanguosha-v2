@@ -41,10 +41,10 @@ bool DiscardSkill::viewFilter(const QList<const Card *> &selected, const Card *c
     if (selected.length() >= num)
         return false;
 
-    if (!Sanguosha->matchExpPattern(pattern, Self, card))
+    if (!include_equip && card->isEquipped())
         return false;
 
-    if (!include_equip && card->isEquipped())
+    if (!Sanguosha->matchExpPattern(pattern, Self, card))
         return false;
 
     if (is_discard && Self->isCardLimited(card, Card::MethodDiscard))
@@ -59,8 +59,8 @@ const Card *DiscardSkill::viewAs(const QList<const Card *> &cards) const
         card->clearSubcards();
         card->addSubcards(cards);
         return card;
-    } else
-        return NULL;
+    }
+	return NULL;
 }
 
 // -------------------------------------------

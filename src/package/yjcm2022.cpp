@@ -1027,8 +1027,8 @@ YJCM2022Package::YJCM2022Package()
     hanlong->addSkill(new CibeiLimit);
     hanlong->addSkill(new CibeiMod);
 
-    General *ty_sufei = new General(this, "ty_sufei", "wu", 4);
-    ty_sufei->addSkill(new Shujian);
+    General *th_sufei = new General(this, "th_sufei", "wu", 4);
+    th_sufei->addSkill(new Shujian);
     addMetaObject<ShujianCard>();
 
     addMetaObject<BiejunCard>();

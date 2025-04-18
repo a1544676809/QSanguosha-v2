@@ -894,32 +894,43 @@ bool Collateral::targetsFeasible(const QList<const Player *> &targets, const Pla
 
 void Collateral::onUse(Room *room, CardUseStruct &card_use) const
 {
-    //Q_ASSERT(card_use.to.length()%2==0);
-	QList<ServerPlayer *> tos;
-	QList<const Player *> targets;
 	int n = 1;
+	QList<ServerPlayer *> tos;
     foreach (ServerPlayer *p, card_use.to) {
 		if (n%2==1){
 			tos << p;
-			targets << p;
 			if(card_use.to.length()>n)
-				p->tag["collateralVictim"] = QVariant::fromValue(card_use.to.at(n));
-			else{
-				QList<ServerPlayer *> tops;
-				foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
-					int x = 0;
-					if(targetFilter(targets,tp,card_use.from,x)||x>0)
-						tops << tp;
-				}
-				ServerPlayer *top = room->askForPlayerChosen(card_use.from,tops,objectName());
-				if(top) p->tag["collateralVictim"] = QVariant::fromValue(top);
-				else tos.removeOne(p);
-			}
+				p->tag["attachTarget"] = QVariant::fromValue(card_use.to[n]);
 		}
 		n++;
 	}
 	card_use.to = tos;
     SingleTargetTrick::onUse(room, card_use);
+}
+
+void Collateral::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+    foreach (ServerPlayer *p, targets) {
+		ServerPlayer *victim = p->tag["attachTarget"].value<ServerPlayer *>();
+		if (victim==NULL){
+			QList<ServerPlayer *> tops;
+			foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
+				int x = 0;
+				if(targetFilter(QList<const Player*>() << p,tp,source,x)||x>0)
+					tops << tp;
+			}
+			victim = room->askForPlayerChosen(source,tops,objectName());
+			if(victim) p->tag["attachTarget"] = QVariant::fromValue(victim);
+			else continue;
+		}
+		room->doAnimate(1, p->objectName(), victim->objectName());
+		LogMessage log;
+		log.type = "#CollateralSlash";
+		log.from = source;
+		log.to << victim;
+		room->sendLog(log);
+    }
+    SingleTargetTrick::use(room, source, targets);
 }
 
 bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *victim, const QString &prompt, ServerPlayer *user) const
@@ -933,8 +944,8 @@ bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *vi
 void Collateral::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    ServerPlayer *victim = effect.to->tag["collateralVictim"].value<ServerPlayer *>();
-    effect.to->tag.remove("collateralVictim");
+    ServerPlayer *victim = effect.to->tag["attachTarget"].value<ServerPlayer *>();
+    effect.to->tag.remove("attachTarget");
     if (victim && victim->isAlive() && effect.to->isAlive()) {
         QString prompt = QString("collateral-slash:%1:%2").arg(victim->objectName()).arg(effect.from->objectName());
         if (doCollateral(room, effect.to, victim, prompt, effect.from)) return;
@@ -962,13 +973,24 @@ bool Nullification::targetFilter(const QList<const Player *> &, const Player *, 
 
 void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tos) const
 {
-    /*CardUseStruct card_use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
-	if(card_use.nullified_list.contains("_ALL_TARGETS")) return;
+    CardUseStruct card_use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
+	if(card_use.nullified_list.contains("_ALL_TARGETS")) return;/*
     CardEffectStruct TrickEffect = room->getTag("TrickEffectData").value<CardEffectStruct>();
     if (isCancelable(TrickEffect)&&room->_askForNullification(this, source, to, !positive, aiHelper))
         return;
 	card_use.no_offset_list << "_NOT_OFFSET";
 	room->setTag("UseHistory"+toString(),QVariant::fromValue(card_use));*/
+	CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
+	QString tn = source->objectName();
+	if (effect.to) tn = effect.to->objectName();
+	if (effect.from&&effect.card->isKindOf("Nullification")) tn = effect.from->objectName();
+	room->doAnimate(QSanProtocol::S_ANIMATE_NULLIFICATION, source->objectName(), tn);
+	LogMessage log;
+	log.type = "#NullificationDetails";
+	log.from = effect.from;
+	log.to << effect.to;
+	log.card_str = effect.card->toString();
+	room->sendLog(log);
     SingleTargetTrick::use(room,source,tos);
 }
 

@@ -1396,7 +1396,7 @@ public:
         if (damage.to == player || damage.to->isDead()) return false;
         int n = damage.to->getHp() - damage.damage;
         if (n < 0) n = 0;
-        if (!player->askForSkillInvoke(this, QString("jinyimie:%1::%2").arg(damage.to->objectName()).arg(QString::number(n)))) return false;
+        if (!player->askForSkillInvoke(this, QString("jinyimie:%1::%2").arg(damage.to->objectName()).arg(n))) return false;
         room->broadcastSkillInvoke(objectName());
         room->addPlayerMark(player, "jinyimie-Clear");
         damage.tips << "jinyimie_damage_" + QString::number(n)
@@ -1471,9 +1471,9 @@ public:
             if (player->getPhase() != Player::Play) return false;
             int mark = player->getMark("&jintairanrecover");
             bool dis = false;
-            foreach (int id, player->handCards()) {
-                if (!Sanguosha->getCard(id)->hasTip("jintairan")) continue;
-                if (player->canDiscard(player, id)) {
+            foreach (const Card*h, player->getHandcards()) {
+                if (!h->hasTip("jintairan")) continue;
+                if (player->canDiscard(player, h->getId())) {
                     dis = true;
                     break;
                 }
@@ -1486,36 +1486,35 @@ public:
 
             if (mark > 0)
                 room->loseHp(HpLostStruct(player, mark, "jintairan", player));
-            if (player->isDead()) return false;
-            DummyCard dummy;
-            foreach (int id, player->handCards()) {
-                if (!Sanguosha->getCard(id)->hasTip("jintairan")) continue;
-                room->setCardTip(id, "-jintairan");
-                if (player->canDiscard(player, id))
-                    dummy.addSubcard(id);
+            QList<int>ids;
+            foreach (const Card*h, player->getHandcards()) {
+                if (!h->hasTip("jintairan")) continue;
+                room->setCardTip(h->getId(), "-jintairan");
+                if (player->canDiscard(player, h->getId()))
+                    ids << h->getId();
             }
-            if (dummy.subcardsLength() > 0)
-                room->throwCard(&dummy, objectName(), player);
+            room->throwCard(ids, objectName(), player);
         } else {
             if (!TriggerSkill::triggerable(player)) return false;
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
-            if (player->getLostHp() > 0 || player->getHandcardNum() < player->getMaxCards())
+			int lost = player->getMaxHp() - player->getHp();
+            if (lost > 0 || player->getHandcardNum() < player->getMaxCards())
                 room->sendCompulsoryTriggerLog(player, this);
 
-            if (player->getLostHp() > 0){
-                int lost = player->getMaxHp() - player->getHp();
+            if (lost > 0){
                 room->addPlayerMark(player, "&jintairanrecover", lost);
                 room->recover(player, RecoverStruct(objectName(), player, lost));
             }
-            if (player->getHandcardNum() < player->getMaxCards()) {
-                QList<int> draws = room->drawCardsList(player, player->getMaxCards() - player->getHandcardNum());
+			lost = player->getMaxCards() - player->getHandcardNum();
+            if (lost>0) {
+                QList<int> draws = room->drawCardsList(player, lost);
                 QList<int> hands = player->handCards();
                 int i = 0;
                 foreach (int id, draws) {
                     if (!hands.contains(id)) continue;
-                    i++;
                     room->setCardTip(id, objectName());
+                    i++;
                 }
                 room->addPlayerMark(player, "&jintairan+draw", i);
             }
@@ -1794,7 +1793,7 @@ public:
                                 if (extra->canSlash(p))
                                     victims << p;
                             }
-                            extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+                            extra->tag["attachTarget"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
 							LogMessage log;
 							log.type = "#QiaoshuiAdd";
 							log.from = player;

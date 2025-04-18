@@ -877,26 +877,6 @@ public:
             use.from->tag.remove("zenhui");
             if (target) {
                 player->setFlags(objectName());
-
-                // Collateral
-                ServerPlayer *collateral_victim = NULL;
-                if (use.card->isKindOf("Collateral")) {
-                    QList<ServerPlayer *> victims;
-                    foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                        if (target->canSlash(p))
-                            victims << p;
-                    }
-                    Q_ASSERT(!victims.isEmpty());
-                    collateral_victim = room->askForPlayerChosen(player, victims, "zenhui_collateral", "@zenhui-collateral:" + target->objectName());
-                    target->tag["collateralVictim"] = QVariant::fromValue((collateral_victim));
-
-                    LogMessage log;
-                    log.type = "#CollateralSlash";
-                    log.from = player;
-                    log.to << collateral_victim;
-                    room->sendLog(log);
-                }
-
                 room->broadcastSkillInvoke(objectName());
 
                 bool extra_target = true;
@@ -927,9 +907,6 @@ public:
                     room->sendLog(log);
 
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
-                    if (use.card->isKindOf("Collateral") && collateral_victim)
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, target->objectName(), collateral_victim->objectName());
-
                     use.to.append(target);
                     room->sortByActionOrder(use.to);
                     data = QVariant::fromValue(use);
@@ -1761,12 +1738,12 @@ public:
 						player->tag.remove("ExtraCollateralTarget");
                         if (!target) {
                             target = available_targets.at(qrand() % available_targets.length() - 1);
-                            QList<ServerPlayer *> victims;
                             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                                if (target->canSlash(p))
-                                    victims << p;
+                                if (target->canSlash(p)){
+									target->tag["attachTarget"] = QVariant::fromValue(p);
+									break;
+								}
                             }
-                            target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length() - 1)));
                         }
 					}else
                         target = room->askForPlayerChosen(player, available_targets, objectName(), "@olbenxi-extra:" + use.card->objectName());
@@ -1783,18 +1760,6 @@ public:
                     log.card_str = use.card->toString();
                     log.arg = "olbenxi";
                     room->sendLog(log);
-
-                    if (use.card->isKindOf("Collateral")) {
-                        ServerPlayer *victim = target->tag["collateralVictim"].value<ServerPlayer *>();
-                        if (victim) {
-                            LogMessage log;
-                            log.type = "#CollateralSlash";
-                            log.from = player;
-                            log.to << victim;
-                            room->sendLog(log);
-                            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, target->objectName(), victim->objectName());
-                        }
-                    }
                     data = QVariant::fromValue(use);
                 } else if (choice == "ignore") {
                     room->setCardFlag(use.card, "olbenxi_ignore");

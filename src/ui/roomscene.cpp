@@ -774,6 +774,9 @@ QGraphicsPixmapItem *RoomScene::createDashboardButtons()
     cancel_button->setEnabled(false);
     discard_button->setEnabled(false);
     trust_button->setEnabled(false);
+	ok_button->setToolTip("快捷键 Return（Enter）");
+	cancel_button->setToolTip("快捷键 Escape");
+	discard_button->setToolTip("快捷键 空格");
     return widget;
 }
 
@@ -1533,7 +1536,6 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
     case Qt::Key_Right: dashboard->selectCard(".", true, control_is_down); break; // iterate all cards
 
     case Qt::Key_Return: {
-        //if (ok_button->isEnabled()) doOkButton();
 		doOkButton();
         break;
     }
@@ -1543,6 +1545,8 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
             enableTargets(NULL);
         } else
             dashboard->unselectAll();
+        if (cancel_button->isEnabled())
+            doCancelButton();
         break;
     }
     case Qt::Key_Space: {
@@ -1757,19 +1761,19 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
     QVBoxLayout *layout1 = new QVBoxLayout;
 
     foreach (QString option, options) {
-        QString old_option = option, tip, tip2, tip3;
+        QString old_option = option, src, arg, arg2;
         if (option.contains("=")) {
             QStringList _options = option.split("=");
             option = _options.first();
             if (_options.length() == 2)
-                tip = _options.last();
+                src = _options.last();
             else if (_options.length() == 3) {
-                tip = _options.at(1);
-                tip2 = _options.last();
+                src = _options.at(1);
+                arg = _options.last();
             } else if (_options.length() == 4) {
-                tip = _options.at(1);
-                tip2 = _options.at(2);
-                tip3 = _options.last();
+                src = _options.at(1);
+                arg = _options.at(2);
+                arg2 = _options.last();
             }
         }
 
@@ -1778,13 +1782,12 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
         QString translated = Sanguosha->translate(text);
         if (text == translated)
             translated = Sanguosha->translate(option);
-        //if (!tip.isEmpty() && ClientInstance->getPlayerName(tip) != tip)
-        if (!tip.isEmpty())  //考虑到tip是数字的问题
-            translated.replace("%src", ClientInstance->getPlayerName(tip));
-        if (!tip3.isEmpty())
-            translated.replace("%arg2", ClientInstance->getPlayerName(tip3));
-        if (!tip2.isEmpty())
-            translated.replace("%arg", ClientInstance->getPlayerName(tip2));
+        if (!src.isEmpty())  //考虑到tip是数字的问题
+            translated.replace("%src", ClientInstance->getPlayerName(src));
+        if (!arg2.isEmpty())
+            translated.replace("%arg2", ClientInstance->getPlayerName(arg2));
+        if (!arg.isEmpty())
+            translated.replace("%arg", ClientInstance->getPlayerName(arg));
 
         button->setObjectName(old_option);
         button->setText(translated);
@@ -1817,8 +1820,7 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
 {
     QDialog *dialog = new QDialog;
     QVBoxLayout *layout = new QVBoxLayout;
-    QString title = Sanguosha->translate(skillName);
-    dialog->setWindowTitle(title);
+    dialog->setWindowTitle(Sanguosha->translate(skillName));
 
     if (skillName.startsWith("BossModeExpStore")) {
         QString objectname = Self->property("bossmodeexp").toString();
@@ -2308,30 +2310,16 @@ QString RoomScene::_translateMovement(const CardsMoveStruct &move)
 
 void RoomScene::keepLoseCardLog(const CardsMoveStruct &move)
 {
-    if (move.from && move.to_place == Player::DrawPile) {
-        if (move.reason.m_reason == CardMoveReason::S_REASON_PUT && move.reason.m_skillName == "luck_card") return;
-        bool hidden = move.card_ids.contains(Card::S_UNKNOWN_CARD_ID);
-        QString type = hidden ? "#PutCard" : "$PutCard";
-        if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE)
-            type = hidden ? "#ShuffleCard" : "$ShuffleCard";
-        else if (move.reason.m_reason == CardMoveReason::S_REASON_PUT_END)
-            type = hidden ? "#PutCardEnd" : "$PutCardEnd";
-		
-        if (hidden)
-            log_box->appendLog(type, move.from?move.from->objectName():"", QStringList(), "", QString::number(move.card_ids.length()));
-        else
-            log_box->appendLog(type, move.from?move.from->objectName():"", QStringList(), ListI2S(move.card_ids).join("+"));
-    }
     if (move.from_place == Player::DrawPile) {
         if(move.to_place == Player::PlaceHand){
 			for (int i = 0; i < move.card_ids.length(); i++){
 				Sanguosha->playSystemAudioEffect(QString("draw%1").arg(qrand()%2+1));
 				if(i>1) break;
 			}
-		}else{
+		}else
 			Sanguosha->playSystemAudioEffect("judge");
-		}
-    }
+    }else if (move.from_place == Player::PlaceEquip)
+        log_box->appendLog("#Uninstall", move.from_player_name, QStringList()<<move.to_player_name, ListI2S(move.card_ids).join("+"));
 }
 
 void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
@@ -2349,10 +2337,10 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 		}else if (move.from_place == Player::DiscardPile)
 			log_box->appendLog("$RecycleCard", move.to_player_name, tos, card_str);
 		else if(move.from_place == Player::PlaceSpecial&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE){
-			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				log_box->appendLog("#GotNCardFromPile", move.to_player_name, tos, "", move.from_pile_name, length);
-			else
-				log_box->appendLog("$GotCardFromPile", move.to_player_name, tos, card_str, move.from_pile_name);
+			//if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				log_box->appendLog("#GotNCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name, length);
+			//else
+				//log_box->appendLog("$GotCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name);
 		}else if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
 			&& move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
 			if (!move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) {
@@ -2362,25 +2350,36 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 					log_box->appendLog("$TakeAG", move.to_player_name, tos, card_str);
 			}
 		}
-	}else if (move.to_place == Player::PlaceSpecial && !move.to_pile_name.startsWith('#')) {
-		// private pile
-        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, "", move.to_pile_name, length);
-        else
-            log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
-    }else if (move.to_place == Player::PlaceDelayedTrick&&move.from) {
-        // both src and dest are player
-        QString type = "$LightningMove";
-		//if (move.from != move.to && move.reason.m_reason == CardMoveReason::S_REASON_TRANSFER)
-		if (move.from_place != Player::PlaceDelayedTrick && move.reason.m_reason != CardMoveReason::S_REASON_TRANSFER)
-			type = "$PasteCard";
-		if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-			type = "#LightningMove";
-        log_box->appendLog(type, move.from_player_name, tos, card_str, length);
+	}else if (move.to_place == Player::PlaceSpecial) {
+		if(!move.to_pile_name.startsWith('#')){
+			// private pile
+			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, "", move.to_pile_name, length);
+			else
+				log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
+		}
+    }else if (move.from) {
+        if(move.to_place == Player::PlaceDelayedTrick){
+			// both src and dest are player
+			QString type = "$LightningMove";
+			if (move.from_place != Player::PlaceDelayedTrick && move.reason.m_reason != CardMoveReason::S_REASON_TRANSFER)
+				type = "$PasteCard";
+			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+				type = "#LightningMove";
+			log_box->appendLog(type, move.from_player_name, tos, card_str, length);
+		}else if(move.to_place == Player::DrawPile){
+			if (move.reason.m_reason == CardMoveReason::S_REASON_PUT && move.reason.m_skillName == "luck_card") return;
+			bool hidden = move.card_ids.contains(Card::S_UNKNOWN_CARD_ID);
+			QString type = hidden ? "#PutCard" : "$PutCard";
+			if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE)
+				type = hidden ? "#ShuffleCard" : "$ShuffleCard";
+			else if (move.reason.m_reason == CardMoveReason::S_REASON_PUT_END)
+				type = hidden ? "#PutCardEnd" : "$PutCardEnd";
+			if (hidden) log_box->appendLog(type, move.from_player_name, tos, "", length);
+			else log_box->appendLog(type, move.from_player_name, tos, card_str);
+		}
     }
 
-    if (move.from_place == Player::PlaceEquip)
-        log_box->appendLog("#Uninstall", move.from_player_name, tos, card_str);
     if (move.from && move.from_place != Player::PlaceJudge
         && move.to_place != Player::PlaceDelayedTrick
 		&& move.to_place != Player::PlaceJudge

@@ -2767,6 +2767,173 @@ public:
     }
 };
 
+class XinDulie : public TriggerSkill
+{
+public:
+    XinDulie() : TriggerSkill("xindulie")
+    {
+        events << TargetConfirming;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == TargetConfirming) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Slash")&&use.from->getHp()>player->getHp()){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				player->peiyin("dulie");
+				JudgeStruct judge;
+				judge.who = player;
+				judge.reason = objectName();
+				judge.pattern = ".|heart";
+				judge.good = true;
+				room->judge(judge);
+				if (judge.isGood()){
+					use.to.removeOne(player);
+					data.setValue(use);
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class XinPowei : public TriggerSkill
+{
+public:
+    XinPowei() : TriggerSkill("xinpowei")
+    {
+        events << GameStart << Damaged << EventPhaseStart << Dying;
+		shiming_skill = true;
+		waked_skills = "xinshenzhuo";
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == Damaged) {
+            player->loseAllMarks("&stscdlwei");
+        } else if(event == Dying){
+            DyingStruct dying = data.value<DyingStruct>();
+			if(dying.who==player&&player->hasSkill(this)&&player->getMark(objectName())<1){
+				player->peiyin("powei",3);
+				room->sendShimingLog(player,this,false);
+				room->recover(player,RecoverStruct(objectName(),player,1-player->getHp()));
+				foreach (ServerPlayer *p, room->getAllPlayers())
+					p->loseAllMarks("&stscdlwei");
+				player->throwAllEquips(objectName());
+			}
+        } else if(event == EventPhaseStart){
+			if(player->getPhase()==Player::RoundStart){
+				if(player->hasSkill(this)&&player->getMark(objectName())<1){
+					bool has = true;
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						has = p->getMark("&stscdlwei")>0;
+						if(has) break;
+					}
+					if(has){
+						room->sendCompulsoryTriggerLog(player,objectName());
+						player->peiyin("powei",1);
+						foreach (ServerPlayer *p, room->getAllPlayers()) {
+							if(p->getMark("&stscdlwei")>0){
+								ServerPlayer *tp = p->getNextAlive();
+								if(tp==player) tp = p->getNextAlive();
+								if(tp!=p){
+									p->loseAllMarks("&stscdlwei");
+									tp->gainMark("&stscdlwei");
+								}
+							}
+						}
+					}else{
+						player->peiyin("powei",2);
+						room->sendShimingLog(player,this,true);
+						room->acquireSkill(player,"xinshenzhuo");
+					}
+				}
+				if(player->getMark("&stscdlwei")>0){
+					foreach (ServerPlayer *p, room->getAllPlayers()) {
+						if(p->hasSkill(this)&&p->askForSkillInvoke(this,player)){
+							p->peiyin("powei",1);
+							room->insertAttackRangePair(player,p);
+							player->addMark("stscdlwei"+p->objectName());
+							if(room->askForCard(p,".","xinpowei0:"+player->objectName(),QVariant::fromValue(player))){
+								room->damage(DamageStruct(objectName(),p,player));
+							}else if(p->getHp()>=player->getHp()&&player->getHandcardNum()>0){
+								int id = room->askForCardChosen(p,player,"h",objectName());
+								if(id>=0) room->obtainCard(p,id,false);
+							}
+						}
+					}
+				}
+			}else if(player->getPhase()==Player::NotActive){
+				foreach (ServerPlayer *p, room->getAlivePlayers()) {
+					if(p->getMark("stscdlwei"+p->objectName())>0){
+						player->removeMark("stscdlwei"+p->objectName());
+						room->removeAttackRangePair(player,p);
+					}
+				}
+			}
+        } else {
+            if (player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				player->peiyin("powei",1);
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if(p->getMark("&stscdlwei")<1) p->gainMark("&stscdlwei");
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class XinShenzhuo : public TriggerSkill
+{
+public:
+    XinShenzhuo() : TriggerSkill("xinshenzhuo")
+    {
+        events << CardFinished << EventPhaseChanging;
+        frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardFinished) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Slash")&&!use.card->isVirtualCard()&&player->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(player,objectName());
+				player->peiyin("shenzhuo");
+				if(room->askForChoice(player,objectName(),"xinshenzhuo1+xinshenzhuo2",data)=="xinshenzhuo1"){
+					player->drawCards(1,objectName());
+					room->addSlashCishu(player,1);
+				}else{
+					player->drawCards(3,objectName());
+					room->setPlayerCardLimitation(player,"use","Slash",false);
+					player->addMark("xinshenzhuoBan-Clear");
+				}
+			}
+        }else{
+            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if(p->getMark("xinshenzhuoBan-Clear")>0)
+					room->removePlayerCardLimitation(p,"use","Slash");
+			}
+		}
+        return false;
+    }
+};
+
+
+
+
+
+
+
 MobileXinPackage::MobileXinPackage()
     : Package("mobilexin")
 {
@@ -2828,6 +2995,11 @@ MobileXinPackage::MobileXinPackage()
     addMetaObject<MobileXinLirangCard>();
     addMetaObject<MobileXinRongbeiCard>();
     addMetaObject<SecondMobileXinMouliCard>();
+
+    General *xin_shentaishici = new General(this, "xin_shentaishici", "god", 4);
+    xin_shentaishici->addSkill(new XinDulie);
+    xin_shentaishici->addSkill(new XinPowei);
+	skills << new XinShenzhuo;
 
     skills << new SecondMobileXinXuancun << new MobileXinMouliEffect << new SecondMobileXinMouli;
 }

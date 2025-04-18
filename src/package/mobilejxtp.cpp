@@ -2986,7 +2986,7 @@ public:
                                 if (extra->canSlash(p))
                                     victims << p;
                             }
-                            extra->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
+                            extra->tag["attachTarget"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
                         }
 					}else
                         extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());

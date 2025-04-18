@@ -304,7 +304,7 @@ void MixinCard::onEffect(CardEffectStruct &effect) const
     target->obtainCard(this, false);
     QList<ServerPlayer *> others;
     foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-        if (target->canSlash(p, NULL, false))
+        if (target->canSlash(p, false))
             others << p;
     }
     if (others.isEmpty())
@@ -327,7 +327,6 @@ void MixinCard::onEffect(CardEffectStruct &effect) const
         room->obtainCard(target2, cdid, false);
         room->clearAG(target2);
     }
-    return;
 }
 
 class Mixin :public OneCardViewAsSkill

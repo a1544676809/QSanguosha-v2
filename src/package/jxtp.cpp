@@ -2852,25 +2852,6 @@ public:
             use.from->tag["tenyearzenhui"] = data;
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@tenyearzenhui-invoke:" + use.to.first()->objectName(), true, true);
             if (target) {
-                // Collateral
-                ServerPlayer *collateral_victim = NULL;
-                if (use.card->isKindOf("Collateral")) {
-                    QList<ServerPlayer *> victims;
-                    foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                        if (target->canSlash(p))
-                            victims << p;
-                    }
-                    Q_ASSERT(!victims.isEmpty());
-                    collateral_victim = room->askForPlayerChosen(player, victims, "tenyearzenhui_collateral", "@tenyearzenhui-collateral:" + target->objectName());
-                    target->tag["collateralVictim"] = QVariant::fromValue((collateral_victim));
-
-                    LogMessage log;
-                    log.type = "#CollateralSlash";
-                    log.from = player;
-                    log.to << collateral_victim;
-                    room->sendLog(log);
-                }
-
                 room->broadcastSkillInvoke(objectName());
 
                 bool canbeextra = true;
@@ -2916,8 +2897,6 @@ public:
                     room->sendLog(log);
 
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
-                    if (use.card->isKindOf("Collateral") && collateral_victim)
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, target->objectName(), collateral_victim->objectName());
 
                     use.to.append(target);
                     room->sortByActionOrder(use.to);
@@ -3047,7 +3026,7 @@ public:
                                 if (target->canSlash(p))
                                     victims << p;
                             }
-                            target->tag["collateralVictim"] = QVariant::fromValue((victims.at(qrand() % victims.length() - 1)));
+                            target->tag["attachTarget"] = QVariant::fromValue((victims.at(qrand() % victims.length() - 1)));
 							LogMessage log;
 							log.type = "#QiaoshuiAdd";
 							log.from = player;

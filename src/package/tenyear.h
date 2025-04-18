@@ -1225,11 +1225,11 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class TyZhenguiCard : public SkillCard
+class ThZhenguiCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE TyZhenguiCard();
+    Q_INVOKABLE ThZhenguiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
@@ -1338,11 +1338,11 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class TyShuliangCard : public SkillCard
+class ThShuliangCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE TyShuliangCard();
+    Q_INVOKABLE ThShuliangCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &use) const;
@@ -1374,11 +1374,11 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class TyWuyanCard : public SkillCard
+class ThWuyanCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE TyWuyanCard();
+    Q_INVOKABLE ThWuyanCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void onUse(Room *room, CardUseStruct &use) const;
@@ -1403,12 +1403,12 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class TyKegouCard : public SkillCard
+class ThKegouCard : public SkillCard
 {
     Q_OBJECT
 
 public:
-    Q_INVOKABLE TyKegouCard();
+    Q_INVOKABLE ThKegouCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
 };
@@ -1420,6 +1420,25 @@ public:
     Q_INVOKABLE DixianCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
+
+class TenyearWeiPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearWeiPackage();
+};
+
+class WohengCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE WohengCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+
 
 
 

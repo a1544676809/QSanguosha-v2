@@ -601,7 +601,9 @@ const Card *Suijiyingbian::validate(CardUseStruct &use) const
 
 const Card *Suijiyingbian::validateInResponse(ServerPlayer *player) const
 {
-    Card *dc = Sanguosha->cloneCard(player->property("Suijiyingbian").toString(),getSuit(),getNumber());
+	QString cn = player->property("Suijiyingbian").toString();
+	if(cn.isEmpty()) return this;
+    Card *dc = Sanguosha->cloneCard(cn,getSuit(),getNumber());
 	dc->setSkillName("suijiyingbian");
 	if(isVirtualCard()){
 		dc->addSubcards(subcards);

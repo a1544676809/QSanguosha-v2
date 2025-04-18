@@ -1721,10 +1721,8 @@ void GameRule::rewardAndPunish(ServerPlayer *killer, ServerPlayer *victim) const
         if (victim->getRole() == "rebel") {
             foreach (ServerPlayer *p, room->getOtherPlayers(victim)) {
                 if (p->isAlive() && p->getRole() == "rebel") {
-                    QString choices = "draw";
-                    if (p->isWounded())
-                        choices = choices + "+recover";
-                    choices = choices + "+cancel";
+                    QString choices = "draw+cancel";
+                    if (p->isWounded()) choices = "draw+recover+cancel";
                     QString choice = room->askForChoice(p, "doudizhu", choices);
                     if (choice == "cancel") continue;
                     if (choice == "draw")

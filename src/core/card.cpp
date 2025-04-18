@@ -573,7 +573,7 @@ const Card *Card::Parse(const QString &str)
         card->setSkillName(m_skillName);
         card->deleteLater();
         return card;
-    } else {
+    } else if(copy != "."){
         bool ok = false;
         int card_id = copy.toInt(&ok);
         if (ok&&card_id>=0)
@@ -652,32 +652,6 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
     log.card_str = card_use.card->toString(card_use.card->getTypeId()<1&&!card_use.card->willThrow());
     room->sendLog(log);
-
-    if (card_use.card->isKindOf("Collateral")) { // put it here for I don't wanna repeat these codes in Card::onUse
-        foreach (ServerPlayer *p, card_use.to) {
-			ServerPlayer *victim = p->tag["collateralVictim"].value<ServerPlayer *>();
-			if (victim){
-				LogMessage log;
-				log.type = "#CollateralSlash";
-				log.from = card_use.from;
-				log.to << victim;
-				room->sendLog(log);
-				room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, p->objectName(), victim->objectName());
-			}
-		}
-    }else if (card_use.card->isKindOf("Nullification")) {
-		CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
-		LogMessage log;
-		log.type = "#NullificationDetails";
-		log.from = effect.from;
-		log.to << effect.to;
-		log.card_str = effect.card->toString();
-		room->sendLog(log);
-		QString tn = card_use.from->objectName();
-		if (effect.to) tn = effect.to->objectName();
-		if (effect.from&&effect.card->isKindOf("Nullification")) tn = effect.from->objectName();
-		room->doAnimate(QSanProtocol::S_ANIMATE_NULLIFICATION, card_use.from->objectName(), tn);
-	}
 
     QList<int> used_cards;
     if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();

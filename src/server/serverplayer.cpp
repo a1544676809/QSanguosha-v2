@@ -1115,9 +1115,9 @@ QString ServerPlayer::getIp() const
 
 void ServerPlayer::introduceTo(ServerPlayer *player)
 {
-    JsonArray introduce_str;
-    //QString screen_name = QString("[%1]%2").arg(getSeat()).arg(screenName());
-	//screen_name = screen_name.toUtf8().toBase64();
+    JsonArray introduce_str;/*
+    QString screen_name = QString("[%1]%2").arg(getPlayerSeat()).arg(screenName());
+	screen_name = screen_name.toUtf8().toBase64();*/
     QString screen_name = screenName().toUtf8().toBase64();
     introduce_str << objectName() << screen_name << property("avatar").toString();
 

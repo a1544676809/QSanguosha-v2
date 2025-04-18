@@ -107,6 +107,7 @@ bool LuaAI::askForSkillInvoke(const QString &skill_name, const QVariant &data)
         const char *error_msg = lua_tostring(lua, -1);
         lua_pop(lua, 1);
         room->output(error_msg);
+        return TrustAI::askForSkillInvoke(skill_name, data);
     }
 	bool invoke = lua_toboolean(lua, -1);
 	lua_pop(lua, 1);
@@ -234,7 +235,7 @@ void LuaAI::filterEvent(TriggerEvent event, ServerPlayer *player, const QVariant
     int error = lua_pcall(lua, 4, 0, 0);
     if (error) {
         const char *error_msg = lua_tostring(lua, -1);
-        lua_pop(lua, 1);
+		lua_pop(lua, 1);
         room->output(error_msg);
     }
 }
@@ -252,13 +253,10 @@ const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, con
     int error = lua_pcall(lua, 5, 1, 0);
     const QString &result = lua_tostring(lua, -1);
     lua_pop(lua, 1);
-    if (error) {
+    if (error||result.isEmpty()) {
         room->output(result);
         return TrustAI::askForCard(pattern, prompt, data, method);
     }
-
-    if (result.isEmpty())
-        return TrustAI::askForCard(pattern, prompt, data, method);
 	room->setTag("AiResult",result);
     return Card::Parse(result);
 }
@@ -289,7 +287,6 @@ int LuaAI::askForCardChosen(ServerPlayer *who, const QString &flags, const QStri
     }
 
     room->output(QString("The result of function %1 should be an integer!").arg(__FUNCTION__));
-    lua_pop(lua, 1);
     return TrustAI::askForCardChosen(who, flags, reason, method);
 }
 
@@ -344,9 +341,8 @@ QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &ta
         return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
     }
 
-    size_t len = lua_rawlen(lua, -1);
     size_t i;
-    int fails = 0;
+    size_t len = lua_rawlen(lua, -1);
     for (i = 0; i < len; i++) {
         lua_rawgeti(lua, -1, i + 1);
         void *player_ptr;
@@ -354,15 +350,6 @@ QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &ta
         lua_pop(lua, 1);
         if (SWIG_IsOK(result))
             return_result << static_cast<ServerPlayer *>(player_ptr);
-        else
-            ++fails;
-    }
-
-    lua_pop(lua, 1);
-
-    if (fails > 0) {
-        //room->output(QString("The result of function %1 should all be ServerPlayers!").arg(__FUNCTION__));
-        return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
     }
     return return_result;
 }
@@ -426,17 +413,12 @@ const Card *LuaAI::askForSinglePeach(ServerPlayer *dying)
     SWIG_NewPointerObj(lua, dying, SWIGTYPE_p_ServerPlayer, 0);
 
     int error = lua_pcall(lua, 2, 1, 0);
-    if (error) {
-        const char *error_msg = lua_tostring(lua, -1);
-        lua_pop(lua, 1);
-        room->output(error_msg);
-
+    const QString &result = lua_tostring(lua, -1);
+    lua_pop(lua, 1);
+    if (error||result.isEmpty()) {
+        room->output(result);
         return TrustAI::askForSinglePeach(dying);
     }
-    const char *result = lua_tostring(lua, -1);
-    lua_pop(lua, 1);
-    if (result == NULL)
-        return TrustAI::askForSinglePeach(dying);
     return Card::Parse(result);
 }
 
@@ -447,16 +429,13 @@ const Card *LuaAI::askForPindian(ServerPlayer *requestor, const QString &reason)
     pushCallback(lua, __FUNCTION__);
     SWIG_NewPointerObj(lua, requestor, SWIGTYPE_p_ServerPlayer, 0);
     lua_pushstring(lua, reason.toLatin1());
-
     int error = lua_pcall(lua, 3, 1, 0);
     if (error) {
         const char *error_msg = lua_tostring(lua, -1);
         lua_pop(lua, 1);
         room->output(error_msg);
-
         return TrustAI::askForPindian(requestor, reason);
     }
-
     void *card_ptr;
     int result = SWIG_ConvertPtr(lua, -1, &card_ptr, SWIGTYPE_p_Card, 0);
     lua_pop(lua, 1);
@@ -476,14 +455,13 @@ Card::Suit LuaAI::askForSuit(const QString &reason)
         const char *error_msg = lua_tostring(lua, -1);
         lua_pop(lua, 1);
         room->output(error_msg);
-
         return TrustAI::askForSuit(reason);
     }
 
     if (lua_isnumber(lua, -1)) {
-        Card::Suit result = (Card::Suit)lua_tointeger(lua, -1);
+        int result = lua_tointeger(lua, -1);
         lua_pop(lua, 1);
-        return result;
+        return (Card::Suit)result;
     }
     return TrustAI::askForSuit(reason);
 }

@@ -897,9 +897,45 @@ public:
     const Card *validate(CardUseStruct &cardUse) const;
 };
 
+class XiezhengCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE XiezhengCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
 
+class QiantunCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE QiantunCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MobileDaoshuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileDaoshuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class WeisiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE WeisiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

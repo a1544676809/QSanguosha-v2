@@ -445,16 +445,13 @@ bool LuaAI::getTable(lua_State *lua, QList<int> &table)
         return false;
     }
 
-    size_t len = lua_rawlen(lua, -1);
     size_t i;
+    size_t len = lua_rawlen(lua, -1);
     for (i = 0; i < len; i++) {
         lua_rawgeti(lua, -1, i + 1);
         table << lua_tointeger(lua, -1);
         lua_pop(lua, 1);
     }
-
-    lua_pop(lua, 1);
-
     return true;
 }
 
@@ -500,8 +497,8 @@ void LuaAI::pushQIntList(lua_State *lua, const QList<int> &list)
 void LuaAI::reportError(lua_State *lua)
 {
     const char *error_msg = lua_tostring(lua, -1);
-    room->output(error_msg);
     lua_pop(lua, 1);
+    room->output(error_msg);
 }
 
 void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)

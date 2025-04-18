@@ -37,11 +37,11 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class TyQimeiCard : public SkillCard
+class ThQimeiCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE TyQimeiCard();
+    Q_INVOKABLE ThQimeiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };

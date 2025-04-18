@@ -306,7 +306,7 @@ void ExtraCollateralCard::onUse(Room *room, CardUseStruct &use) const
 
     QStringList tos = use.from->property("extra_collateral").toString().split("+");
     use.from->tag["ExtraCollateralTarget"] = QVariant::fromValue(killer);
-    killer->tag["collateralVictim"] = QVariant::fromValue(victim);
+    killer->tag["attachTarget"] = QVariant::fromValue(victim);
 
 	LogMessage log;
 	log.type = "#QiaoshuiAdd";
@@ -315,12 +315,6 @@ void ExtraCollateralCard::onUse(Room *room, CardUseStruct &use) const
 	log.card_str = tos.first();
 	log.arg = tos.last();
 	room->sendLog(log);
-
-	log.type = "#CollateralSlash";
-	log.to.clear();
-	log.to << victim;
-	room->sendLog(log);
-	room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, killer->objectName(), victim->objectName());
 }
 
 class ExtraCollateral : public ZeroCardViewAsSkill
@@ -431,7 +425,6 @@ public:
 				QStringList choices;
 				if (available_targets.length()>0) choices.append("add");
 				if (use.to.length() > 1) choices.append("remove");
-				if (choices.isEmpty()) return false;
 				choices << "cancel";
 				QString choice = room->askForChoice(jianyong, "qiaoshui", choices.join("+"), data);
 				if (choice == "cancel")
@@ -456,7 +449,7 @@ public:
 									victims << p;
 							}
 							if(victims.length()>0)
-								extra->tag["collateralVictim"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
+								extra->tag["attachTarget"] = QVariant::fromValue(victims.at(qrand() % victims.length()));
 						}
 					}else{
 						extra = room->askForPlayerChosen(jianyong, available_targets, "qiaoshui", "@qiaoshui-add:::" + use.card->objectName());
@@ -1763,18 +1756,6 @@ public:
             log.arg = use.card->objectName();
             log.arg2 = objectName();
             room->sendLog(log);
-
-            if (use.card->isKindOf("Collateral")) {
-                ServerPlayer *victim = extra->tag["collateralVictim"].value<ServerPlayer *>();
-                if (victim) {
-                    LogMessage log;
-                    log.type = "#CollateralSlash";
-                    log.from = player;
-                    log.to << victim;
-                    room->sendLog(log);
-                    room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, extra->objectName(), victim->objectName());
-                }
-            }
         }
         return false;
     }

@@ -817,7 +817,7 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 {
     if (fixed_func == 0)
-        return DistanceSkill::getFixed(from,to);
+        return 0;//DistanceSkill::getFixed(from,to);
 
     lua_State*L = Sanguosha->getLuaState();
 
@@ -830,7 +830,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
     int error = lua_pcall(L, 3, 1, 0);
     if (error) {
         Error(L);
-        return DistanceSkill::getFixed(from,to);
+        return 0;//DistanceSkill::getFixed(from,to);
     }
 
     int extra = lua_tointeger(L, -1);
@@ -842,7 +842,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 int LuaMaxCardsSkill::getExtra(const Player *target) const
 {
     if (extra_func == 0)
-        return MaxCardsSkill::getExtra(target);
+        return 0;//MaxCardsSkill::getExtra(target);
 
     lua_State*L = Sanguosha->getLuaState();
 
@@ -854,7 +854,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
     int error = lua_pcall(L, 2, 1, 0);
     if (error) {
         Error(L);
-        return MaxCardsSkill::getExtra(target);
+        return 0;//MaxCardsSkill::getExtra(target);
     }
 
     int extra = lua_tointeger(L, -1);
@@ -866,7 +866,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
 int LuaMaxCardsSkill::getFixed(const Player *target) const
 {
     if (fixed_func == 0)
-        return MaxCardsSkill::getFixed(target);
+        return -1;//MaxCardsSkill::getFixed(target);
 
     lua_State*L = Sanguosha->getLuaState();
 
@@ -878,7 +878,7 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
     int error = lua_pcall(L, 2, 1, 0);
     if (error) {
         Error(L);
-        return MaxCardsSkill::getFixed(target);
+        return -1;//MaxCardsSkill::getFixed(target);
     }
 
     int extra = lua_tointeger(L, -1);
@@ -967,7 +967,7 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
 int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) const
 {
     if (extra_func == 0)
-        return AttackRangeSkill::getExtra(target, include_weapon);
+        return 0;//AttackRangeSkill::getExtra(target, include_weapon);
 
     lua_State*L = Sanguosha->getLuaState();
 
@@ -980,7 +980,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
     int error = lua_pcall(L, 3, 1, 0);
     if (error) {
         Error(L);
-        return AttackRangeSkill::getExtra(target, include_weapon);
+        return 0;//AttackRangeSkill::getExtra(target, include_weapon);
     }
 
     int extra = lua_tointeger(L, -1);
@@ -992,7 +992,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
 int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) const
 {
     if (fixed_func == 0)
-        return AttackRangeSkill::getFixed(target, include_weapon);
+        return -1;//AttackRangeSkill::getFixed(target, include_weapon);
 
     lua_State*L = Sanguosha->getLuaState();
 
@@ -1005,7 +1005,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
     int error = lua_pcall(L, 3, 1, 0);
     if (error) {
         Error(L);
-        return AttackRangeSkill::getFixed(target, include_weapon);
+        return -1;//AttackRangeSkill::getFixed(target, include_weapon);
     }
 
     int extra = lua_tointeger(L, -1);
@@ -1503,8 +1503,7 @@ void LuaSkillCard::onEffect(CardEffectStruct &effect) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = effect.to->getRoom();
-        room->output(error_msg);
+        effect.to->getRoom()->output(error_msg);
     }
 }
 
@@ -1734,8 +1733,7 @@ void LuaBasicCard::onEffect(CardEffectStruct &effect) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = effect.to->getRoom();
-        room->output(error_msg);
+        effect.to->getRoom()->output(error_msg);
     }
 }
 
@@ -1979,8 +1977,7 @@ void LuaTrickCard::onEffect(CardEffectStruct &effect) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = effect.to->getRoom();
-        room->output(error_msg);
+        effect.to->getRoom()->output(error_msg);
     }
 }
 
@@ -2111,8 +2108,7 @@ void LuaWeapon::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2134,8 +2130,7 @@ void LuaWeapon::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2242,8 +2237,7 @@ void LuaArmor::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2265,8 +2259,7 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2373,8 +2366,7 @@ void LuaHorse::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2396,8 +2388,7 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2504,8 +2495,7 @@ void LuaOffensiveHorse::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2527,8 +2517,7 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2635,8 +2624,7 @@ void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2658,8 +2646,7 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2766,8 +2753,7 @@ void LuaTreasure::onInstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
@@ -2789,8 +2775,7 @@ void LuaTreasure::onUninstall(ServerPlayer *player) const
     if (error) {
         const char *error_msg = lua_tostring(L, -1);
         lua_pop(L, 1);
-        Room *room = player->getRoom();
-        room->output(error_msg);
+        player->getRoom()->output(error_msg);
     }
 }
 
