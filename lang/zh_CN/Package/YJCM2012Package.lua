@@ -32,7 +32,7 @@ return {
 	[":miji"] = "结束阶段，若你已受伤，你可以摸至多X张牌，然后将等量的手牌任意分配给其他角色。（X为你已损失的体力值）",
 	["miji_draw"] = "秘计摸牌数",
 	
-	["second_wangyi"] = "王异[第二版]",
+	["second_wangyi"] = "王异[二版]",
 	["&second_wangyi"] = "王异",
 	["illustrator:second_wangyi"] = "团扇子大人",
 	["secondmiji"] = "秘计",
@@ -121,7 +121,7 @@ return {
 	["olzishou"] = "自守",
 	[":olzishou"] = "摸牌阶段，你可以多摸X张牌（X为全场势力数），然后本回合内，当你对其他角色造成伤害时，防止此伤害。",
 	["olzishou:olzishou"] = "你是否发动“自守”多摸%src张牌？",
-	["#OLzishouPrevent"] = "%from 的“%arg”被触发，防止了对 %to 的 %arg2 点伤害",
+	["#OLzishouPrevent"] = "%from 的“%arg”触发，防止了对 %to 的 %arg2 点伤害",
 	
 	["#huaxiong"] = "魔将",
 	["huaxiong"] = "YJ华雄",

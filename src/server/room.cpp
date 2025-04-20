@@ -2862,10 +2862,16 @@ void Room::assignGeneralsForPlayers(const QList<ServerPlayer *> &to_assign)
 {
     QSet<QString> existed;
     foreach (ServerPlayer *player, m_players) {
-        if (player->getGeneral())
-            existed << player->getGeneralName();
-        if (player->getGeneral2())
-            existed << player->getGeneral2Name();
+        QString gn = player->getGeneralName();
+		if(gn.isEmpty()) continue;
+		existed << gn;
+		if(gn=="yinni_hide")
+			existed << player->property("yinni_general").toString();
+		gn = player->getGeneral2Name();
+		if(gn.isEmpty()) continue;
+		existed << gn;
+		if(gn=="yinni_hide")
+			existed << player->property("yinni_general2").toString();
     }
     if (Config.Enable2ndGeneral) {
         foreach(QString name, BanPair::getAllBanSet())
@@ -3026,12 +3032,30 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
         }
         if (Config.EnableSame) {
             foreach (ServerPlayer *p, players) {
-                if (!p->isLord())
-                    p->setGeneralName(general);
+                if (p!=the_lord){
+					p->setGeneralName(general);
+                    if(general=="yinni_hide")
+						setPlayerProperty(p, "yinni_general", the_lord->property("yinni_general"));
+				}
             }
             Config.Enable2ndGeneral = false;
             return;
-        }
+        }else if(Config.Enable2ndGeneral){
+			if(general=="yinni_hide") general = the_lord->property("yinni_general").toString();
+			lord_list = Sanguosha->getRandomGenerals(Config.value("MaxChoice", 5).toInt(),QSet<QString>()<<general);
+			general = askForGeneral(the_lord, lord_list);
+			the_lord->setGeneral2Name(general);
+			notifyProperty(the_lord, the_lord, "general2");
+			if (!Config.EnableBasara) {
+				if (the_lord->hasHideSkill()){
+					setPlayerProperty(the_lord, "yinni_general2", general);
+					general = "yinni_hide";
+					the_lord->setGeneral2Name(general);
+				}
+				if (mode != "03_1v2")
+					broadcastProperty(the_lord, "general2", general);
+			}
+		}
     }
     QList<ServerPlayer *> to_assign = players;
     if (the_lord && !Config.EnableHegemony)
@@ -3055,7 +3079,7 @@ void Room::chooseGenerals(QList<ServerPlayer *> players)
     }
 
     if (Config.Enable2ndGeneral) {
-        to_assign = players;
+        //to_assign = players;
         assignGeneralsForPlayers(to_assign);
         foreach(ServerPlayer *player, to_assign)
             _setupChooseGeneralRequestArgs(player);

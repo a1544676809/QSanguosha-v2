@@ -43,7 +43,7 @@ return {
 	[":duliang"] = "出牌阶段限一次，你可以获得一名其他角色的一张手牌，然后选择一项：1.令其观看牌堆顶的两张牌，然后获得其中的基本牌；2.令其于其下个摸牌阶段多摸一张牌。",
 	["duliang:watch"] = "令其观看牌堆顶的两张牌，然后获得其中的基本牌",
 	["duliang:draw"] = "令其于其下个摸牌阶段多摸一张牌。",
-	["#DuliangEffect"] = "%from 的“%arg”效果被触发，额外摸 %arg2 张牌",
+	["#DuliangEffect"] = "%from 的“%arg”效果触发，额外摸 %arg2 张牌",
 	["fulin"] = "腹鳞",
 	[":fulin"] = "锁定技，弃牌阶段内，你于此回合内获得的牌不计入你的手牌数。",
 	
@@ -80,7 +80,7 @@ return {
 	["~jishe"] = "选择目标角色→点“确定”",
 	["lianhuo"] = "链祸",
 	[":lianhuo"] = "锁定技，当你受到火焰伤害时，若你的武将牌横置且你是传导伤害的起点，则此伤害+1。",
-	["#LianhuoDamage"] = "%from 的“<font color=\"yellow\"><b>链祸</b></font>”被触发，受到的伤害由 %arg 点增加至 %arg2 点",
+	["#LianhuoDamage"] = "%from 的“<font color=\"yellow\"><b>链祸</b></font>”触发，受到的伤害由 %arg 点增加至 %arg2 点",
 	
 	["liuyu"] = "刘虞",
 	["#liuyu"] = "甘棠永固",
@@ -98,7 +98,7 @@ return {
 	["#tenyear_liuyu"] = "维城燕北",
 	["illustrator:tenyear_liuyu"] = "君桓文化",
 	["tenyearsuifu"] = "绥抚",
-	[":tenyearsuifu"] = "其他角色的结束阶段，若本回合你和一号位中任意一名角色受到了至少2点伤害，你可将当前回合角色的所有手牌置于牌堆顶，视为使用一张【五谷丰登】。",
+	[":tenyearsuifu"] = "其他角色的结束阶段，若本回合你和一号位共计受到了至少2点伤害，你可将当前回合角色的所有手牌置于牌堆顶，视为使用一张【五谷丰登】。",
 	["tenyearpijing"] = "辟境",
 	[":tenyearpijing"] = "结束阶段，你可选择包含你的任意名角色，这些角色获得“自牧”直到你发动“辟境”。",
 	["@tenyearpijing-target"] = "你可以选择任意名角色获得“自牧”",

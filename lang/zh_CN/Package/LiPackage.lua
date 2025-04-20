@@ -19,7 +19,7 @@ return {
 	["jinquanbian"] = "权变",
 	[":jinquanbian"] = "当你于出牌阶段内第一次使用或打出一种花色的手牌时，你可以从牌堆顶的X张牌中获得一张与此牌花色不同的牌，并将其余牌以任意顺序置于牌堆顶。出牌阶段，你至多可使用X张手牌（X为你的体力上限）。",
 	
-	["second_jin_simayi"] = "司马懿[第二版]",
+	["second_jin_simayi"] = "司马懿[二版]",
 	["&second_jin_simayi"] = "司马懿",
 	["#second_jin_simayi"] = "通达权变",
 	["illustrator:second_jin_simayi"] = "",
@@ -62,7 +62,7 @@ return {
 	["jinnaxiang"] = "纳降",
 	[":jinnaxiang"] = "锁定技，其他角色对你造成伤害或受到你对其造成的伤害后，你对其发动“才望”的“弃置”修改为“获得”直到你的回合开始。",
 	
-	["second_jin_simazhou"] = "司马伷[第二版]",
+	["second_jin_simazhou"] = "司马伷[二版]",
 	["&second_jin_simazhou"] = "司马伷",
 	["#second_jin_simazhou"] = "琅琊武王",
 	["illustrator:second_jin_simazhou"] = "",

@@ -14,7 +14,7 @@ return {
 	["&neo_xuchu"] = "许褚",
 	["neoluoyi"] = "裸衣",
         [":neoluoyi"] = "出牌阶段限一次，你可以弃置一张装备牌，若如此做，本回合你使用【杀】或【决斗】对目标角色造成伤害时，此伤害+1。",
-	["#LuoyiBuff"] = "%from 的“<font color=\"yellow\"><b>裸衣</b></font>”效果被触发，伤害从 %arg 点增加至 %arg2 点",
+	["#LuoyiBuff"] = "%from 的“<font color=\"yellow\"><b>裸衣</b></font>”效果触发，伤害从 %arg 点增加至 %arg2 点",
 
 	["neo_caoren"] = "曹仁-翼",
 	["&neo_caoren"] = "曹仁",

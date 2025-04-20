@@ -3,7 +3,7 @@
 return {
 
 -- CV&Designer
-	["designer:weiwudi"] = "官方内测第三版",
+	["designer:weiwudi"] = "官方内测三版",
 	["illustrator:weiwudi"] = "三国志大战",
 	["cv:weiwudi"] = "极光星逝",
 	["$weiwudi_guixin1"] = "青青子衿，悠悠我心。",

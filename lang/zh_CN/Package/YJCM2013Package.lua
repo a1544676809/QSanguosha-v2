@@ -87,7 +87,7 @@ return {
 	["@duodao-get"] = "你可以弃置一张牌发动“夺刀”",
 	["anjian"] = "暗箭",
 	[":anjian"] = "当你使用【杀】对目标角色造成伤害时，若你不在其攻击范围内，此伤害+1。",
-	["#AnjianBuff"] = "%from 的“<font color=\"yellow\"><b>暗箭</b></font>”效果被触发，伤害从 %arg 点增加至 %arg2 点",
+	["#AnjianBuff"] = "%from 的“<font color=\"yellow\"><b>暗箭</b></font>”触发，伤害从 %arg 点增加至 %arg2 点",
 
 	["#yufan"] = "狂直之士",
 	["yufan"] = "虞翻",

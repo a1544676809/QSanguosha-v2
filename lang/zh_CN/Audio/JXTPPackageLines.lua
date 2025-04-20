@@ -195,7 +195,7 @@ return {
 	["$tenyearzhenjun2"] = "诸军严整，敌军自乱！",
 	["~tenyear_yujin"] = "忍辱偷生，无颜以面丞相厚恩……",
 	
-	--界于禁-第二版
+	--界于禁-二版
 	["$secondtenyearzhenjun1"] = "奉令无犯，当敌制决",
 	["$secondtenyearzhenjun2"] = "质忠性一，守执节义，自当无坚不陷",
 	["~second_tenyear_yujin"] = "呃……晚节不保",
@@ -204,7 +204,7 @@ return {
 	["$tenyearjingce1"] = "方策精详，有备无患。",
 	["$tenyearjingce2"] = "精兵据敌，策守如山。",
 	
-	--界郭淮-第二版
+	--界郭淮-二版
 	["$secondtenyearjingce1"] = "精细入微，策敌制胜",
 	["$secondtenyearjingce2"] = "妙策如神，精兵强将，安有不胜之理？",
 	["~second_tenyear_guohuai"] = "岂料姜维空手接箭",
@@ -225,7 +225,7 @@ return {
 	["$tenyearchunlao2"] = "无碍，且饮一杯。",
 	["~tenyear_chengpu"] = "没……没有酒啦……",
 	
-	--界程普-第二版
+	--界程普-二版
 	["cv:second_tenyear_chengpu"] = "官方",
 	["$secondtenyearlihuo1"] = "叛军者，非烈火灼身难泄吾恨",
 	["$secondtenyearlihuo2"] = "投敌于火，烧炙其身，皮焦肉烂！",
@@ -239,7 +239,7 @@ return {
 	["$tenyearjiangchi2"]= "吾定当身先士卒，震魏武雄风！",--弃牌
 	["~tenyear_caozhang"] = "子桓，你害我！",
 	
-	--界曹彰-第二版
+	--界曹彰-二版
 	["cv:second_tenyear_caozhang"] = "官方",
 	["$secondtenyearjiangchi1"]= "率师而行，所向皆破！",--摸牌
 	["$secondtenyearjiangchi2"]= "数从征伐，志意慷慨，不避险阻！",--弃牌
@@ -249,7 +249,7 @@ return {
 	["$tenyearwurong1"] = "兵不血刃，亦可先声夺人！",
 	["$tenyearwurong2"] = "从，则安之；犯，则诛之！",
 	
-	--界张嶷-第二版
+	--界张嶷-二版
 	["$tenyearwurong3"] = "策略以入算，果烈以立威！",
 	["$tenyearwurong4"] = "诈与和亲，不攻可得！",
 	["$secondtenyearshizhi1"] = "",
@@ -304,7 +304,7 @@ return {
 	["$jinjiu4"] = "饮酒误事，必当严禁",
 	["~tenyear_gaoshun"] = "力尽于布，与之偕死",
 	
-	--界高顺-第二版
+	--界高顺-二版
 	["$secondtenyearxianzhen1"] = "精练整齐，每战必克",
 	["$secondtenyearxianzhen2"] = "陷阵杀敌，好不爽快",
 	["$secondtenyearjinjiu1"] = "好酒之徒，难堪大任，不入我营",

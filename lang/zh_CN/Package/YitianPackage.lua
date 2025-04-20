@@ -5,14 +5,14 @@ return {
 	["yitian_cards"] = "倚天卡牌包",
 
 	["yitian_sword"] = "倚天剑",
-	[":yitian_sword"] = "装备/武器\
+	[":yitian_sword"] = "装备牌/武器\
 		<b>攻击范围</b>：２\
 		<b>武器技能</b>：当你于回合外受到伤害结算后，你可以使用一张【杀】；当你失去装备区里的【倚天剑】时，你可以对一名其他角色造成1点伤害。",
 	["@YitianSword-lost"] = "【倚天剑】：你可以选择一名其他角色，对其造成1点伤害。",
 	["yitian-lost"] = "倚天剑",
 	["@YitianSword-slash"] = "【倚天剑】：你在回合外受到了伤害，可以使用一张【杀】",
 
-	-- 神曹操内测[第三版]
+	-- 神曹操内测[三版]
 	["#yt_shencaocao"] = "超世之英杰",
 	["yt_shencaocao"] = "魏武帝",
 	["weiwudi_guixin"] = "归心",
@@ -125,9 +125,9 @@ return {
 	["zonghuo"] = "纵火",
         [":zonghuo"] = "锁定技，你使用的【杀】视为【火杀】。",
 	["#ShenjunChoose"] = "%from 选择了 %arg 作为初始性别",
-	["#ShenjunProtect"] = "%to 的“%arg”被触发，异性(%from)的非雷属性伤害无效",
-	["#ShenjunFlip"] = "%from 的“%arg”被触发，性别倒置",
-	["#Zonghuo"] = "%from 的锁定技“%arg”被触发，【杀】变为火属性",
+	["#ShenjunProtect"] = "%to 的“%arg”触发，异性(%from)的非雷属性伤害无效",
+	["#ShenjunFlip"] = "%from 的“%arg”触发，性别倒置",
+	["#Zonghuo"] = "%from 的锁定技“%arg”触发，【杀】变为火属性",
 
 	-- 钟会
 	["#zhongshiji"] = "狠毒的野心家",
@@ -163,9 +163,9 @@ return {
         [":sizhan"] = "锁定技，当你受到一次伤害时，你防止此伤害并获得等同于伤害点数的“死战”标记；结束阶段，你弃置所有的“死战”标记并失去等量的体力。",
 	["shenli"] = "神力",
         [":shenli"] = "锁定技，你于出牌阶段内<font color='red'>第一次</font>使用【杀】造成伤害时，此伤害+X（X为当前死战标记数且最大为3）。",
-	["#SizhanPrevent"] = "%from 的锁定技【%arg2】被触发，防止了当前的 %arg 点伤害",
-	["#SizhanLoseHP"] = "%from 的锁定技【%arg2】被触发，流失了 %arg 点体力",
-	["#ShenliBuff"] = "%from 的锁定技【神力】被触发，【杀】的伤害增加了 %arg, 达到了 %arg2 点",
+	["#SizhanPrevent"] = "%from 的锁定技【%arg2】触发，防止了当前的 %arg 点伤害",
+	["#SizhanLoseHP"] = "%from 的锁定技【%arg2】触发，流失了 %arg 点体力",
+	["#ShenliBuff"] = "%from 的锁定技【神力】触发，【杀】的伤害增加了 %arg, 达到了 %arg2 点",
 	["@struggle"] = "死战",
 
 	-- 邓艾
@@ -210,7 +210,7 @@ return {
 	[":taichen"] = "出牌阶段，你可以失去1点体力或弃置一张武器牌，依次弃置你攻击范围内的一名角色区域内的两张牌。",
 
 -- CV&Designer
-	["designer:weiwudi"] = "官方内测[第三版]",
+	["designer:weiwudi"] = "官方内测[三版]",
 	["illustrator:weiwudi"] = "三国志大战",
 	["cv:weiwudi"] = "",
 

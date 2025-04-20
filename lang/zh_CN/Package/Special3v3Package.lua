@@ -39,7 +39,7 @@ return {
         [":zhongyi_p"] = "限定技，出牌阶段，你可以将一张红色手牌置于武将牌上。【杀】对目标角色造成伤害时，若你有“忠义”牌，你可以令此伤害+1。你的下个回合开始时，你将“忠义”牌置入弃牌堆。",
 	["loyal"] = "忠义",
 	["$ZhongyiAnimate"] = "image=image/animate/zhongyi.png",
-	["#ZhongyiBuff"] = "%from 的“<font color=\"yellow\"><b>忠义</b></font>”效果被触发，伤害从 %arg 点增加至 %arg2 点",
+	["#ZhongyiBuff"] = "%from 的“<font color=\"yellow\"><b>忠义</b></font>”效果触发，伤害从 %arg 点增加至 %arg2 点",
 
 	["vs_nos_zhaoyun"] = "赵云3v3",
 	["&vs_nos_zhaoyun"] = "赵云",
@@ -70,5 +70,5 @@ return {
 	["~zhenwei"] = "选择至多X名其他角色→点击确定",
 
 	["vscrossbow"] = "连弩",
-        [":vscrossbow"] = "装备/武器<br/><b>攻击范围</b>：１<br/><b>武器技能</b>：锁定技，出牌阶段，你可以额外使用三张【杀】。",
+        [":vscrossbow"] = "装备牌/武器<br/><b>攻击范围</b>：１<br/><b>武器技能</b>：锁定技，出牌阶段，你可以额外使用三张【杀】。",
 }

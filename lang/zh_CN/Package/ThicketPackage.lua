@@ -28,7 +28,7 @@ return {
         [":huoshou"] = "锁定技，【南蛮入侵】对你无效。当一名角色指定【南蛮入侵】的目标后，你成为【南蛮入侵】的伤害来源。",
 	["zaiqi"] = "再起",
 	[":zaiqi"] = "摸牌阶段开始时，若你已受伤，你可以放弃摸牌并亮出牌堆顶的X张牌：每有一张红桃牌，你回复1点体力，然后将所有红桃牌置入弃牌堆并获得其余的牌。（X为你已损失的体力值）",
-	["#HuoshouTransfer"] = "%from 的“%arg2”被触发，【<font color=\"yellow\"><b>南蛮入侵</b></font>】的伤害来源改为 %from",
+	["#HuoshouTransfer"] = "%from 的“%arg2”触发，【<font color=\"yellow\"><b>南蛮入侵</b></font>】的伤害来源改为 %from",
 
 	["#zhurong"] = "野性的女王",
 	["zhurong"] = "祝融",
@@ -68,8 +68,8 @@ return {
         [":luanwu"] = "限定技，出牌阶段，你可以令所有其他角色对距离最近的另一名角色使用一张【杀】，否则该角色失去1点体力。",
 	["@luanwu-slash"] = "请使用一张【杀】响应“乱武”",
 	["$LuanwuAnimate"] = "image=image/animate/luanwu.png",
-	["#WanshaOne"] = "%from 的“%arg”被触发，只能 %from 自救",
-	["#WanshaTwo"] = "%from 的“%arg”被触发，只有 %from 和 %to 才能救 %to",
+	["#WanshaOne"] = "%from 的“%arg”触发，只能 %from 自救",
+	["#WanshaTwo"] = "%from 的“%arg”触发，只有 %from 和 %to 才能救 %to",
 
 	["#dongzhuo"] = "魔王",
 	["dongzhuo"] = "董卓",

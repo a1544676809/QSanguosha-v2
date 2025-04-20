@@ -28,11 +28,10 @@ return {
 	["$mobilemouliegong2"] = "吾虽年迈，箭矢犹锋！（万军取首！）",
 	["~mobilemou_huangzhong"] = "弦断弓藏，将老孤亡。",
 	--马超
-	["$mobilemoutieqi1"] = "你可闪得过此一击？",
-	["$mobilemoutieqi2"] = "厉兵秣马，只待今日！",
-	["$mobilemoutieqi3"] = "敌军防备空虚，出击直取敌营！",
-	["$mobilemoutieqi4"] = "敌军早有防备，先行扰阵疲敌！",
-	["$mobilemoutieqi5"] = "全军速撤回营，以期再觅良机！",
+	["$mobilemoutieqi1"] = "厉兵秣马，只待今日！",
+	["$mobilemoutieqi2"] = "敌军防备空虚，出击直取敌营！",
+	["$mobilemoutieqi3"] = "敌军早有防备，先行扰阵疲敌！",
+	["$mobilemoutieqi4"] = "全军速撤回营，以期再觅良机！",
 	["~mobilemou_machao"] = "父兄妻儿俱丧，吾有何面目活于世间？",
 	--徐晃
 	["$mobilemouduanliang1"] = "常读兵法，终有良策也！",
@@ -50,6 +49,14 @@ return {
 	["$mobilemoujiuyuan1"] = "汝救护有功，吾必当厚赐。",
 	["$mobilemoujiuyuan2"] = "诸位将军，快快拦住贼军！",
 	["~mobilemou_sunquan"] = "风疾遽发，命不久矣……",
+
+	--谋夏侯惇
+	["$mobilemouganglie1"] = "一军之帅，岂惧暗箭之伤。",
+	["$mobilemouganglie2"] = "宁陨沙场，不容折悔。",
+	["$mobilemouqingjian1"] = "如今乱世，还是当以俭治军。",
+	["$mobilemouqingjian2"] = "浮奢之举，非是正道。",
+
+	["~mobilemou_xiahoudun"] = "急攻盲进，实是有愧丞相……",
 	
 
 }

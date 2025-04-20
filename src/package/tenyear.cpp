@@ -5142,7 +5142,7 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>1){
 				int t = player->tag["juchuiType"].toInt();
-				if(t==3&&use.card->getTypeId()==2){
+				if(t==3&&use.card->getTypeId()==2&&player->hasSkill(this)){
 					ServerPlayer *tp = room->askForPlayerChosen(player,use.to,objectName(),"juchui0",false,true);
 					if(tp){
 						player->peiyin(this);

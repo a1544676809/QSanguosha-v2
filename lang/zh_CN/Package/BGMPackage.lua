@@ -29,7 +29,7 @@ return {
 	[":kuiwei"] = "结束阶段，你可以摸X+2张牌：若如此做，将武将牌翻面，且你的下个摸牌阶段开始时，你弃置X张牌。（X为场上武器牌的数量）",
 	["yanzheng"] = "严整",
 	[":yanzheng"] = "若你的手牌数大于你的体力值，你可以将一张装备区的牌当【无懈可击】使用。",
-	["#KuiweiDiscard"] = "%from 的“%arg2”效果被触发，须弃置 %arg 张牌";
+	["#KuiweiDiscard"] = "%from 的“%arg2”触发，须弃置 %arg 张牌";
 
 	["#bgm_pangtong"] = "荆楚之高俊",
 	["bgm_pangtong"] = "☆SP庞统",
@@ -43,8 +43,8 @@ return {
 	["dream"] = "醉乡",
 	["$ZuixiangAnimate"] = "image=image/animate/zuixiang.png",
 	["$ManjuanGot"] = "%from 即将获得 %card 并将此牌置入弃牌堆",
-	["#ZuiXiang1"] = "%from 的“%arg2”效果被触发， %to 的卡牌【%arg】对其无效",
-	["#ZuiXiang2"] = "%from 的“%arg2”效果被触发，【%arg】对其无效",
+	["#ZuiXiang1"] = "%from 的“%arg2”触发， %to 的卡牌【%arg】对其无效",
+	["#ZuiXiang2"] = "%from 的“%arg2”触发，【%arg】对其无效",
 	["$ZuixiangGot"] = "%from “醉乡牌”中有重复点数，获得所有“醉乡牌”：%card",
 
 	["#bgm_zhangfei"] = "横矛立马",
@@ -57,8 +57,8 @@ return {
 	["dahe"] = "大喝",
         [":dahe"] = "出牌阶段限一次，你可以与一名其他角色拼点：若你赢，你可以将该角色的拼点牌交给一名体力值不大于你的角色，本回合该角色使用的非红桃【闪】无效；若你没赢，你展示所有手牌，然后弃置一张手牌。",
 	["@dahe-give"] = "你可以将拼点牌交给一名体力值不大于你的角色",
-	["#Jie"] = "%from 的“<font color=\"yellow\"><b>嫉恶</b></font>”效果被触发，伤害从 %arg 点增加至 %arg2 点",
-	["#DaheEffect"] = "%from 的“%arg2”效果被触发，%to 使用的 %arg 【<font color=\"yellow\"><b>闪</b></font>】无效",
+	["#Jie"] = "%from 的“<font color=\"yellow\"><b>嫉恶</b></font>”触发，伤害从 %arg 点增加至 %arg2 点",
+	["#DaheEffect"] = "%from 的“%arg2”触发，%to 使用的 %arg 【<font color=\"yellow\"><b>闪</b></font>】无效",
 
 	["#bgm_lvmeng"] = "国士之风",
 	["bgm_lvmeng"] = "☆SP吕蒙",
@@ -88,7 +88,7 @@ return {
 	["@shichou-give"] = "你可以发动“誓仇”",
 	["~shichou"] = "选择两张牌→选择一名其他蜀势力角色→点击确定",
 	["$ShichouAnimate"] = "image=image/animate/shichou.png",
-	["#ShichouProtect"] = "%from 的“%arg”被触发，将伤害转移给 %to ",
+	["#ShichouProtect"] = "%from 的“%arg”触发，将伤害转移给 %to ",
 
 	["#bgm_daqiao"] = "韶光易逝",
 	["bgm_daqiao"] = "☆SP大乔",
@@ -131,7 +131,7 @@ return {
         [":xuehen"] = "锁定技，当你的体力牌横置时，你选择一项：1.弃置当前回合角色X张牌。 2.视为你使用一张无距离限制的【杀】。（X为你已损失的体力值）",
 	["xuehen:discard"] = "弃置当前回合角色X张牌",
 	["xuehen:slash"] = "视为使用一张【杀】",
-	["#FenyongAvoid"] = "%from 的“%arg”被触发，防止了本次伤害",
+	["#FenyongAvoid"] = "%from 的“%arg”触发，防止了本次伤害",
 
 	["BGMDIY"] = "桌游志贴纸",
 

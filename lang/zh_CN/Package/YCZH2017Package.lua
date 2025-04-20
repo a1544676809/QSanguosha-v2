@@ -14,7 +14,7 @@ return {
 	[":zhuandui"] = "当你使用【杀】指定目标后，你可以与其拼点，若你赢，其不能响应此【杀】；当你成为【杀】的目标后，你可以与使用者拼点，若你赢，此【杀】对你无效。",
 	["tianbian"] = "天辩",
 	[":tianbian"] = "你可以用牌堆顶牌进行拼点；若你拼点的牌花色为红桃，点数视为13。",
-	["#TianbianK"] = "%from 的“%arg”被触发，拼点牌点数视为 <font color=\"yellow\"><b>13</b></font>",
+	["#TianbianK"] = "%from 的“%arg”触发，拼点牌点数视为 <font color=\"yellow\"><b>13</b></font>",
 	
 	["wuxian"] = "吴苋",
 	["#wuxian"] = "穆皇后",
@@ -64,7 +64,7 @@ return {
 	["tenyearcaishi"] = "才识",
 	[":tenyearcaishi"] = "摸牌阶段结束时，若你此阶段摸的牌花色相同，“忠鉴”改为“出牌阶段限两次”，但不能选择相同的角色；若花色不同，你可以回复1点体力，然后本回合不能对自己使用牌。",
 	["tenyearcaishi:tenyearcaishi"] = "你是否发动“才识”回复1点体力？",
-	["#TenyearCaishiSame"] = "%from 的“%arg”被触发，“%arg2”改为“出牌阶段限两次”",
+	["#TenyearCaishiSame"] = "%from 的“%arg”效果触发，“%arg2”改为“出牌阶段限两次”",
 	
 	["ol_xinxianying"] = "辛宪英[OL]",
 	["&ol_xinxianying"] = "辛宪英",

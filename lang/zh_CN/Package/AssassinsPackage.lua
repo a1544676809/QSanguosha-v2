@@ -29,8 +29,6 @@ return {
 	["@jieyuan-decrease"] = "你可以弃置一张红色手牌令 %src 造成的伤害-1",
 	["@jieyuan-increase2"] = "你可以弃置一张牌令 %src 受到的伤害+1",
 	["@jieyuan-decrease2"] = "你可以弃置一张牌令 %src 造成的伤害-1",
-	["#JieyuanIncrease"] = "%from 发动了“<font color=\"yellow\"><b>竭缘</b></font>”，伤害点数从 %arg 点增加至 %arg2 点",
-	["#JieyuanDecrease"] = "%from 发动了“<font color=\"yellow\"><b>竭缘</b></font>”，伤害点数从 %arg 点减少至 %arg2 点",
 	["fenxin"] = "焚心",
 	[":fenxin"] = "限定技，若你不是主公，当你杀死一名非主公的其他角色时，你可以与该角色交换身份牌。",
 	["@burnheart"] = "焚心",

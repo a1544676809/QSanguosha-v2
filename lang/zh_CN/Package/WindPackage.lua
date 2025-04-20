@@ -111,5 +111,5 @@ return {
 	["#GuhuoCannotQuestion"] = "%from 当前体力值为 %arg，无法质疑",
 	["#GuhuoQuery"] = "%from 表示 %arg",
 	["$GuhuoResult"] = "%from 的“<font color=\"yellow\"><b>蛊惑</b></font>”牌是 %card",
-	["#Chanyuan"] = "%from 的“%arg”被触发，无法质疑",
+	["#Chanyuan"] = "%from 的“%arg”触发，无法质疑",
 }

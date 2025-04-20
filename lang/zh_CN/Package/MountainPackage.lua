@@ -100,7 +100,7 @@ return {
 	["duanchang"] = "断肠",
         [":duanchang"] = "锁定技，杀死你的角色失去所有武将技能。",
 	["@duanchang"] = "断肠",
-	["#DuanchangLoseSkills"] = "%from 的“%arg”被触发， %to 失去所有武将技能",
+	["#DuanchangLoseSkills"] = "%from 的“%arg”触发， %to 失去所有武将技能",
 
 	["#zuoci"] = "谜之仙人",
 	["zuoci"] = "左慈",

@@ -167,12 +167,12 @@ return {
 	[":yhboben"] = "每个回合限一次，当一名其他角色使用的【杀】结算完时，你可以弃置2-X张牌（若X大于1则跳过此步骤），视为对其使用一张【决斗】。" ..
 					"若你以此法弃置了基本牌，当你受到此【决斗】的伤害时，防止之（X为本回合该角色已结算完的【杀】的数量）。",
 	["@yhboben-discard"] = "你可以弃置%arg张牌，视为对%src使用【决斗】",
-	["#YHBobenDuel"] = "%from 的“%arg”被触发，防止了此【%arg2】的伤害",
+	["#YHBobenDuel"] = "%from 的“%arg”触发，防止了此【%arg2】的伤害",
 	["yhhankai"] = "酣慨",
 	[":yhhankai"] = "锁定技，出牌阶段开始时，若你的装备区内没有牌，你视为使用一张【酒】。当【酒】对你生效时，此牌对你无效，然后你获得以下效果直至下回合开始：" ..
 					"你不能使用【酒】；你造成和受到的伤害+1；当你进入濒死状态时，将体力回复至1点，然后结束上述效果。",
-	["#YHHankaiDamage"] = "%from 的“%arg”被触发，对 %to 的伤害由 %arg2 点增加为 %arg3 点",
-	["#YHHankaiDamaged"] = "%from 的“%arg”被触发，受到的伤害由 %arg2 点增加为 %arg3 点",
+	["#YHHankaiDamage"] = "%from 的“%arg”触发，对 %to 的伤害由 %arg2 点增加为 %arg3 点",
+	["#YHHankaiDamaged"] = "%from 的“%arg”触发，受到的伤害由 %arg2 点增加为 %arg3 点",
 	
 	["yh_shenmachao"] = "神马超",
 	["#yh_shenmachao"] = "神威天将军",
@@ -189,7 +189,7 @@ return {
 	["yhchouxi"] = "仇袭",
 	[":yhchouxi"] = "锁定技，每名角色限一次，一名角色进入濒死状态时，本局游戏你造成的伤害+1。",
 	[":&yhchouxi"] = "你本局游戏造成的伤害+%src",
-	["#YHChouxiDamage"] = "%from 的“%arg”被触发，受到的伤害由 %arg2 点增加为 %arg3 点",
+	["#YHChouxiDamage"] = "%from 的“%arg”触发，受到的伤害由 %arg2 点增加为 %arg3 点",
 	
 	["yh_nvzhuangsimayi"] = "女装司马懿",
 	["&yh_nvzhuangsimayi"] = "司马懿",

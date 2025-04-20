@@ -3151,6 +3151,7 @@ public:
     OL2Shanjia() : TriggerSkill("ol2shanjia")
     {
         events << GameStart << CardsMoveOneTime << EventPhaseEnd << CardFinished;
+		view_as_skill = new OL2ShanjiaVs;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -6225,7 +6226,7 @@ public:
 						if(has) break;
 					}
 					if(has){
-						const Card *sc = room->askForCard(player,".|"+chouce+"|.|hand","liantao1:",QVariant::fromValue(tp));
+						const Card *sc = room->askForCard(player,".|"+chouce+"|.|hand","liantao1:"+chouce,QVariant::fromValue(tp),Card::MethodNone);
 						if(sc){
 							Card*dc = Sanguosha->cloneCard("duel");
 							dc->setSkillName("_liantao");
@@ -10398,15 +10399,13 @@ public:
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
-        QVariantList InitialHandCard = player->property("InitialHandCards").toList();
-        if (InitialHandCard.isEmpty()){}
-		else if(!player->canWake(objectName()))
-			return false;
-        room->sendCompulsoryTriggerLog(player, this);
-        room->doSuperLightbox(player, "jindezhang");
-        room->addPlayerMark(player, objectName());
-        if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
-            room->acquireSkill(player, "jinweishu");
+		if(player->canWake(objectName())||player->property("InitialHandCards").toList().isEmpty()){
+			room->sendCompulsoryTriggerLog(player, this);
+			room->doSuperLightbox(player, "jindezhang");
+			room->addPlayerMark(player, objectName());
+			if (room->changeMaxHpForAwakenSkill(player, -1, objectName()))
+				room->acquireSkill(player, "jinweishu");
+		}
         return false;
     }
 };
@@ -25755,7 +25754,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->usedTimes("DiciCard")<2;
+        return player->usedTimes("DiciCard")<1;
     }
 };
 
