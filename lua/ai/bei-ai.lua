@@ -9,7 +9,8 @@ end
 
 --宜室
 sgs.ai_skill_use["@@jinyishi"] = function(self,data)
-	local card_ids = self.player:getTag("jinyishi_forAI"):toString():split("+")
+	local card_ids = self.player:getTag("jinyishiForAI"):toIntList()
+	card_ids = sgs.QList2Table(card_ids)
 	local who = self.player:getTag("jinyishi_from"):toPlayer()
 
 	if self:isLihunTarget(self.player,#card_ids-1) then return "." end
@@ -446,8 +447,71 @@ sgs.ai_skill_playerchosen.jinzhuosheng = function(self,players)
 	return destlist[1]
 end
 
+sgs.ai_fill_skill.tousui = function(self)
+    local cards = self.player:getCards("he")
+	local dc = dummyCard()
+	dc:setSkillName("tousui")
+	if dc:isAvailable(self.player) then
+		local d = self:aiUseCard(dc)
+		if d.card then
+			self.tousuiUse = d
+			cards = self:sortByKeepValue(cards) -- 按保留值排序
+			local ids = {}
+			for i,c in sgs.list(cards)do
+				if table.contains(self.toUse,c) and not c:isKindOf("Slash")
+				or #ids>#cards/2 then continue end
+				table.insert(ids,c:getId())
+				if #ids>getCardsNum("Jink",d.to:at(0),self.player)
+				then return sgs.Card_Parse("@TousuiCard="..table.concat(ids,"+")) end
+			end
+		end
+	end
+end
 
+sgs.ai_skill_use_func["TousuiCard"] = function(card,use,self)
+	use.card = card
+	use.to = self.tousuiUse.to
+end
 
+sgs.ai_use_value.TousuiCard = 2.4
+sgs.ai_use_priority.TousuiCard = 6.2
+
+function sgs.ai_cardsview.tousui(self,class_name,player)
+    local cards = player:getCards("he")
+	cards = self:sortByKeepValue(cards) -- 按保留值排序
+	if #cards>0 then
+		return "@TousuiCard="..cards[1]:getId()
+	end
+end
+
+sgs.ai_skill_choice.chuming = function(self,choices)
+	local items = choices:split("+")
+	self.chumingUse = nil
+	local subcards = self.player:property("chumingSubcard"):toString():split("+");
+	for _,pc in sgs.list(items)do
+		local dc = dummyCard(pc)
+		dc:setSkillName("_chuming")
+		for _,id in sgs.list(subcards)do
+			dc:addSubcard(id)
+		end
+		local d = self:aiUseCard(dc)
+		if d.card then
+			self.chumingUse = d
+			return pc
+		end
+	end
+end
+
+sgs.ai_skill_use["@@chuming!"] = function(self,prompt)
+    local d = self.chumingUse
+   	if d and d.card then
+      	local tos = {}
+       	for _,p in sgs.list(d.to)do
+       		table.insert(tos,p:objectName())
+       	end
+       	return d.card:toString().."->"..table.concat(tos,"+")
+    end
+end
 
 
 

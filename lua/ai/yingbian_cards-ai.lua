@@ -84,10 +84,8 @@ sgs.ai_card_intention.Chuqibuyi = 80
 
 sgs.ai_nullification.Chuqibuyi = function(self,trick,from,to,positive)
     local null_num = self:getCardsNum("Nullification")
-	if positive
-	then
-        if to:objectName()==self.player:objectName()
-		then
+	if positive then
+        if to==self.player then
 			for _,c in sgs.list(to:getHandcards())do
 				if c:getSuit()==trick:getSuit()
 				then continue end
@@ -110,7 +108,7 @@ function SmartAI:useCardZhujinqiyuan(card,use)
 	if #tos<1 then return end
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
-	for _,p in sgs.list(self:findPlayerToDiscard("hej",false,false,tos,true,"zhujinqiyuan"))do
+	for _,p in sgs.list(self:findPlayerToDiscard("hej",false,false,tos,"zhujinqiyuan"))do
 		if isCurrent(use,p) then continue end
 		if table.contains(tos,p)
 		then
@@ -213,8 +211,8 @@ end
 sgs.ai_skill_discard.tianjitu = function(self,discard_num,min_num,optional,include_equip,pattern)
 	local cards = self.player:getCards("he")
 	cards = self:sortByKeepValue(cards,nil,true)
-	for i,c in sgs.list(cards)do
-		i = c:getEffectiveId()
+	for _,c in sgs.list(cards)do
+		local i = c:getEffectiveId()
 		if sgs.Sanguosha:matchExpPattern(pattern,self.player,c)
 		and self.player:canDiscard(self.player,i)
 		then return {i} end
@@ -223,7 +221,7 @@ sgs.ai_skill_discard.tianjitu = function(self,discard_num,min_num,optional,inclu
 end
 
 sgs.ai_armor_value.tianjitu = function(player,self,card)
-	return player:hasEquip(card) and player:getHandcardNum()<5 and player:getHandcardNum()-10 or 1
+	return card and player:hasEquip(card) and player:getHandcardNum()<5 and player:getHandcardNum()-10 or 1
 end
 
 sgs.ai_use_revises.tianjitu = function(self,card,use)
@@ -270,16 +268,14 @@ end
 sgs.ai_skill_playerchosen.yb_fujia2 = function(self,targets)
 	local use = self.player:getTag("yb_fujia2_data"):toCardUse()
 	if not use then return nil end
-	if use.card:isKindOf("GodSalvation")
-	then
+	if use.card:isKindOf("GodSalvation") then
 		self:sort(self.enemies,"hp")
 		for _,enemy in sgs.list(self.enemies)do
 			if enemy:isWounded() and targets:contains(enemy)
 			and self:hasTrickEffective(use.card,enemy,self.player)
 			then return enemy end
 		end
-	elseif use.card:isKindOf("AmazingGrace")
-	then
+	elseif use.card:isKindOf("AmazingGrace") then
 		self:sort(self.enemies)
 		for _,enemy in sgs.list(self.enemies)do
 			if targets:contains(enemy)
@@ -288,8 +284,7 @@ sgs.ai_skill_playerchosen.yb_fujia2 = function(self,targets)
 			and not hasManjuanEffect(enemy)
 			then return enemy end
 		end
-	elseif use.card:isKindOf("AOE")
-	then
+	elseif use.card:isKindOf("AOE") then
 		self:sort(self.friends_noself)
 		local lord = self.room:getLord()
 		if lord and self:isFriend(lord) and self:isWeak(lord)
@@ -302,15 +297,13 @@ sgs.ai_skill_playerchosen.yb_fujia2 = function(self,targets)
 	end
 	local destlist = sgs.QList2Table(targets) -- 将列表转换为表
 	self:sort(destlist,"hp")
-	if use.card:isDamageCard()
-	then
+	if use.card:isDamageCard() then
 		for _,target in sgs.list(destlist)do
 			if self:isFriend(target)
 			and self:hasTrickEffective(use.card,target,self.player)
 			then return target end
 		end
-	elseif use.card:isKindOf("GlobalEffect")
-	then
+	elseif use.card:isKindOf("GlobalEffect") then
 		for _,target in sgs.list(destlist)do
 			if self:isEnemy(target)
 			then return target end
@@ -322,28 +315,24 @@ end
 --助战->依次执行所有选项
 sgs.ai_skill_discard.yb_zhuzhan1 = function(self,discard_num,min_num,optional,include_equip)
 	local use = self.player:getTag("yb_zhuzhan_data"):toCardUse()
-	if not use then return {} end
-	if self:isFriend(use.from)
-	then
-		local handcards = self.player:getCards("he")
-		handcards = self:sortByKeepValue(handcards,nil,true) -- 按保留值排序
+	if use and use.from and self:isFriend(use.from) then
 		if use.card:isKindOf("Drowning") and use.to:at(0):getEquips():length()<1
 		or use.card:isKindOf("Zhujinqiyuan") and use.to:at(0):getCardCount()<2
-		or self:isFriend(use.to:at(0))
-		then return {} end
+		or self:isFriend(use.to:at(0)) then return {} end
+		local handcards = self.player:getCards("he")
+		handcards = self:sortByKeepValue(handcards,nil,true) -- 按保留值排序
 		for _,c in sgs.list(handcards)do
 			if c:getTypeId()==use.card:getTypeId()
 			then return {c:getEffectiveId()} end
 		end
 	end
+	return {}
 end
 
 --助战->目标+1
 sgs.ai_skill_discard.yb_zhuzhan2 = function(self,discard_num,min_num,optional,include_equip)
 	local use = self.player:getTag("yb_zhuzhan2_data"):toCardUse()
-	if not use then return {} end
-	if self:isFriend(use.from)
-	then
+	if use and use.from and self:isFriend(use.from) then
 		local ids = {}
 		local cards = self.player:getCards("he")
 		for _,c in sgs.list(self:sortByKeepValue(cards,nil,true))do
@@ -351,9 +340,7 @@ sgs.ai_skill_discard.yb_zhuzhan2 = function(self,discard_num,min_num,optional,in
 			then ids = {c:getEffectiveId()} break end
 		end
 		if #ids<1 then return {} end
-		if math.random()<0.6
-		and #self.enemies>0
-		then
+		if math.random()<0.6 and #self.enemies>0 then
 			cards = {
 				"可以+1",
 				"可以加个人的",
@@ -371,15 +358,13 @@ sgs.ai_skill_discard.yb_zhuzhan2 = function(self,discard_num,min_num,optional,in
 		for _,p in sgs.list(self.room:getOtherPlayers(use.from))do
 			if use.to:contains(p) then continue end
 			if use.from:canUse(use.card,p,true)
-			and self:canCanmou(p,use)
-			then
+			and self:canCanmou(p,use) then
 				if use.to:contains(use.from)
 				and self:isFriend(p) then return ids
 				elseif use.card:isDamageCard()
 				and not self:isFriend(use.to:at(0))
 				and self:isEnemy(p) then return ids
-				elseif not self:isFriend(p)
-				then
+				elseif not self:isFriend(p) then
 					for _,to in sgs.list(use.to)do
 						if self:isFriend(to)
 						then return {} end
@@ -389,6 +374,7 @@ sgs.ai_skill_discard.yb_zhuzhan2 = function(self,discard_num,min_num,optional,in
 			end
 		end
 	end
+	return {}
 end
 
 sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
@@ -396,8 +382,7 @@ sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
 	if type(use.card)~="userdata" then return nil end
 	local tos = self:sort(targets,"hp")
 	local dummy_use = dummy(true,0,use.to)
-	if use.card:isKindOf("Peach")
-	then
+	if use.card:isKindOf("Peach") then
 		for _,friend in sgs.list(tos)do
 			if friend:isWounded()
 			and self:isFriend(friend)
@@ -406,19 +391,16 @@ sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
 			then return friend end
 		end
 	elseif use.card:isKindOf("ExNihilo")
-	or use.card:isKindOf("Dongzhuxianji")
-	then
+	or use.card:isKindOf("Dongzhuxianji") then
 		for _,p in sgs.list(self:findPlayerToDraw(false,2,#self.friends_noself))do
 			if targets:contains(p) and self:canCanmou(p,use)
 			then return p end
 		end
 	elseif use.card:isKindOf("Snatch")
 	or use.card:isKindOf("Dismantlement")
-	or use.card:isKindOf("Slash")
-	then
+	or use.card:isKindOf("Slash") then
 		self:aiUseCard(use.card,dummy_use)
-		if dummy_use.card
-		then
+		if dummy_use.card then
 			for _,p in sgs.list(dummy_use.to)do
 				if targets:contains(p)
 				and self:canCanmou(p,use)
@@ -428,15 +410,13 @@ sgs.ai_skill_playerchosen.yb_zhuzhan2 = function(self,targets)
 	end
 	for _,p in sgs.list(tos)do
 		if use.from:canUse(use.card,p,true)
-		and self:canCanmou(p,use)
-		then
+		and self:canCanmou(p,use) then
 			if use.to:contains(use.from)
 			and self:isFriend(p) then return p
 			elseif use.card:isDamageCard()
 			and not self:isFriend(use.to:at(0))
 			and self:isEnemy(p) then return p
-			elseif not self:isFriend(p)
-			then
+			elseif not self:isFriend(p) then
 				for _,to in sgs.list(use.to)do
 					if self:isFriend(to)
 					then return end

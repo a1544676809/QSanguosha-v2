@@ -854,47 +854,40 @@ addAiSkills("taoluan").getTurnUseCard = function(self)
     local cards = self:addHandPile("he")
     self:sortByKeepValue(cards) -- 按保留值排序
 	if #cards<2 then return end
-   	self:sort(self.enemies,"hp")
    	self:sort(self.friends_noself,"card",true)
     for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
-        if card and card:isAvailable(self.player)
-		and self.player:getMark("taoluan_"..name)<1
+        if card and self.player:getMark("taoluan_"..name)<1
 		and (card:isKindOf("BasicCard") or card:isNDTrick())
-		then
+		and self:getCardsNum(card:getClassName())<1 and #self.friends_noself>0
+		and self.friends_noself[1]:getHandcardNum()>1 then
             card:addSubcard(cards[1])
             card:setSkillName("taoluan")
-         	local dummy = self:aiUseCard(card)
-			self.taoluan_dummy = dummy
-            local num = self:getCardsNum(card:getClassName(),"he")
-			if dummy.card and dummy.to
-			and num<1 and #self.friends_noself>0
-        	and self.friends_noself[1]:getHandcardNum()>1
-			then
-	           	if card:canRecast()
-				and dummy.to:length()<1
-				then continue end
-				return sgs.Card_Parse("@TaoluanCard="..cards[1]:getEffectiveId()..":"..name)
+			if card:isAvailable(self.player) then
+				local dummy = self:aiUseCard(card)
+				if dummy.card then
+					self.taoluan_dummy = dummy
+					if card:canRecast() and dummy.to:length()<1 then continue end
+					return sgs.Card_Parse("@TaoluanCard="..cards[1]:getEffectiveId()..":"..name)
+				end
 			end
 		end
 	end
+   	self:sort(self.enemies,"hp")
     for _,name in sgs.list(patterns())do
         local card = dummyCard(name)
-        if card and card:isAvailable(self.player)
-		and self.player:getMark("taoluan_"..name)<1
+        if card and self.player:getMark("taoluan_"..name)<1
 		and (card:isKindOf("BasicCard") or card:isNDTrick())
-		then
+		and card:isDamageCard() and #self.enemies>0 and self:isWeak(self.enemies[1])
+		and self:getCardsNum(card:getClassName())<1 then
             card:addSubcard(cards[1])
             card:setSkillName("taoluan")
-         	local dummy = self:aiUseCard(card)
-			self.taoluan_dummy = dummy
-            local num = self:getCardsNum(card:getClassName(),"he")
-			if dummy.card and dummy.to
-			and num<1 and #self.enemies>0
-			and self:isWeak(self.enemies[1])
-        	and card:isDamageCard()
-			then
-				return sgs.Card_Parse("@TaoluanCard="..cards[1]:getEffectiveId()..":"..name)
+			if card:isAvailable(self.player) then
+				local dummy = self:aiUseCard(card)
+				if dummy.card then
+					self.taoluan_dummy = dummy
+					return sgs.Card_Parse("@TaoluanCard="..cards[1]:getEffectiveId()..":"..name)
+				end
 			end
 		end
 	end

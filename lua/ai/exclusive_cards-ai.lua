@@ -75,8 +75,7 @@ end
 
 sgs.ai_skill_invoke._secondpiliche = function(self,data)
 	local target = data:toPlayer()
-	if target
-	then
+	if target then
 		return not self:isFriend(target)
 	end
 end
@@ -128,9 +127,58 @@ sgs.ai_skill_choice._xishu = function(self,choices)
 	then return "discard" end
 end
 
+sgs.ai_skill_invoke._bintieshuangji = function(self,data)
+    return not self:isWeak() and #self.enemies>0
+end
 
+sgs.ai_use_revises["_zhaogujing"] = function(self,card,use)
+	if self.player:getHandcards():contains(card) and self:getOverflow()<1 then
+		if card:getTypeId()==1 or card:isNDTrick() then
+			local uc = #self.toUse>0 and card
+			for _,c in sgs.list(self.toUse)do
+				if c:getTypeId()==1 or c:isNDTrick()
+				then uc = c end
+			end
+			if uc==card then return false end
+		end
+	end
+end
 
+sgs.ai_skill_cardask["_zhaogujing0"] = function(self,data,pattern,prompt)
+	local cards = self.player:getHandcards()
+	cards = self:sortByUseValue(cards)
+	for _,c in sgs.list(cards)do
+		if c:isNDTrick() or c:getTypeId()==1 then
+			local dc = dummyCard(c:objectName())
+			dc:setSkillName("_zhaogujing")
+			if dc:isAvailable(self.player) then
+				local d = self:aiUseCard(dc)
+				if d.card then
+					if dc:canRecast() and d.to:isEmpty()
+					then continue end
+					self._zhaogujingUse = d
+					return c:toString()
+				end
+			end
+		end
+	end
+	return "."
+end
 
+sgs.ai_skill_use["@@_zhaogujing"] = function(self,prompt)
+    local dummy = self._zhaogujingUse
+   	if dummy.card then
+      	local tos = {}
+       	for _,p in sgs.list(dummy.to)do
+       		table.insert(tos,p:objectName())
+       	end
+       	return dummy.card:toString().."->"..table.concat(tos,"+")
+    end
+end
+
+sgs.ai_ajustdamage_to["_taipingyaoshu"] = function(self,from,to,card,nature)
+	if nature~="N" then return -99 end
+end
 
 
 

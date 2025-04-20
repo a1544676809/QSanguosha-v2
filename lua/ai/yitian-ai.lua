@@ -435,7 +435,7 @@ sgs.ai_choicemade_filter.skillInvoke["lianli-jink"] = function(self,player,promp
 end
 
 sgs.ai_choicemade_filter.cardResponded["@lianli-jink"] = function(self,player,promptlist)
-	if promptlist[#promptlist]~="_nil_" then
+	if promptlist[#promptlist]~="" then
 		-- sgs.updateIntention(player,sgs.lianlisource,-80)
 		local xiahoujuan = player:getRoom():findPlayerBySkillName("lianli")
 		assert(xiahoujuan)
@@ -948,13 +948,10 @@ sgs.ai_need_damaged.toudu = function(self,attacker,player)
 	local peaches = getCardsNum("Peach",player)
 	if peaches>=player:getLostHp() and peaches>0 then return true end
 	if self.player:objectName()==player:objectName() and player:getHp()>1 then
-		local slash = dummyCard()
 		for _,target in ipairs(self.enemies)do
-			if self:isEnemy(target) and self:slashIsEffective(slash,target) 
-			and not self:needToLoseHp(target,self.player,slash)
-			and getCardsNum("Jink",target,self.player)<1
-			and (target:getHp()==1 or self:ajustDamage(player,target,1,dummyCard())>1
-			and target:getHp()==2)
+			if self:isEnemy(target) and getCardsNum("Jink",target,self.player)<1
+			and (target:getHp()==1 or self:ajustDamage(player,target,1,dummyCard())>1 and target:getHp()==2)
+			and self:slashIsEffective(dummyCard(),target) 
 			then return true end
 		end
 	end

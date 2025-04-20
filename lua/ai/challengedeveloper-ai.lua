@@ -887,7 +887,7 @@ sgs.ai_playerchosen_intention.dev_zhiyu = -100
 
 --指引
 sgs.ai_skill_playerchosen.dev_zhiyin = function(self,targets)
-	return self:findPlayerToDiscard("j",false,true,targets)
+	return self:findPlayerToDiscard("j",false,true,targets)[1]
 end
 
 sgs.ai_playerchosen_intention.dev_zhiyin = -20
@@ -905,6 +905,10 @@ function SmartAI:DevLimitedSkillSort(players,no_mark)
 	if type(players)~="table" then
 		players = sgs.QList2Table(players)
 	end
+	local pds = {}
+	for _,p in sgs.list(players)do
+		pds[p:objectName()] = self:getDefenseSlash(p)
+	end
 	local func = function(a,b)
 		local c1,c2 = 0,0
 		for _,skill in sgs.qlist(a:getVisibleSkillList())do
@@ -918,7 +922,7 @@ function SmartAI:DevLimitedSkillSort(players,no_mark)
 			c2 = c2+1
 		end
 		if c1==c2 then
-			return sgs.getDefenseSlash(a,self)>sgs.getDefenseSlash(b,self)
+			return pds[a:objectName()]>pds[b:objectName()]
 		end
 		return c1>c2
 	end

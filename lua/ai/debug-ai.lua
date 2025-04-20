@@ -20,13 +20,12 @@ function debugFunc(self,player,data)
 	local owner = self.room:getOwner()
 	repeat
 		local choice = self.room:askForChoice(owner,"aidebug",table.concat(choices,"+"))
-		if choice=="showVisiblecards"
-		then
+		if choice=="showVisiblecards" then
 			debugmsg(" ")
 			debugmsg("===================")
-			debugmsg("查看已知牌; 当前AI是: %s[%s]",sgs.Sanguosha:translate(player:getGeneralName()),sgs.Sanguosha:translate(player:getRole()) )
+			debugmsg("查看已知牌; 当前AI是: %s[%s]",player:getLogName(),sgs.Sanguosha:translate(player:getRole()) )
 			for _,p in sgs.list(players)do
-				local msg=string.format("%s已知牌:",sgs.Sanguosha:translate(p:getGeneralName()))
+				local msg=string.format("%s已知牌:",player:getLogName())
 				local flag=string.format("%s_%s_%s","visible",player:objectName(),p:objectName())
 				for _,card in sgs.list(p:getHandcards())do
 					if card:hasFlag("visible") or card:hasFlag(flag)
@@ -34,42 +33,39 @@ function debugFunc(self,player,data)
 				end
 				debugmsg(msg)
 			end
-		elseif choice=="showHandcards"
-		then
+		elseif choice=="showHandcards" then
 			debugmsg(" ")
 			debugmsg("===================")
-			debugmsg("查看手牌; 当前AI是: %s[%s]",sgs.Sanguosha:translate(player:getGeneralName()),sgs.Sanguosha:translate(player:getRole()) )
+			debugmsg("查看手牌; 当前AI是: %s[%s]",player:getLogName(),sgs.Sanguosha:translate(player:getRole()) )
 			for _,p in sgs.list(players)do
-				local msg=string.format("%s手牌:",sgs.Sanguosha:translate(p:getGeneralName()))
+				local msg=string.format("%s手牌:",player:getLogName())
 				for _,card in sgs.list(p:getHandcards())do
 					msg = msg..card:getLogName()..","
 				end
 				debugmsg(msg)
 			end
-		elseif choice=="objectiveLevel"
-		then
+		elseif choice=="objectiveLevel" then
 			debugmsg(" ")
 			debugmsg("============%s(%.1f)",sgs.gameProcess(),sgs.gameProcess(1))
-			debugmsg("查看关系; 当前AI是: %s[%s]",sgs.Sanguosha:translate(player:getGeneralName()),sgs.Sanguosha:translate(player:getRole()) )
-			for l,p in sgs.list(players)do
-				l=self:objectiveLevel(p)
+			debugmsg("查看关系; 当前AI是: %s[%s]",player:getLogName(),sgs.Sanguosha:translate(player:getRole()) )
+			for _,p in sgs.list(players)do
+				local l=self:objectiveLevel(p)
 				local rel = l>0 and "敌对" or l<0 and "友好" or "中立"
 				rel = rel.." "..l
 				debugmsg("%s[%s]: %d:%d:%d %s",
-					sgs.Sanguosha:translate(p:getGeneralName()),
+					p:getLogName(),
 					sgs.Sanguosha:translate(sgs.ai_role[p:objectName()]),
 					sgs.roleValue[p:objectName()]["rebel"],
 					sgs.roleValue[p:objectName()]["loyalist"],
 					sgs.roleValue[p:objectName()]["renegade"],
 					rel)
 			end
-		elseif choice=="getDefenseSlash"
-		then
+		elseif choice=="getDefenseSlash" then
 			debugmsg(" ")
 			debugmsg("===================")
-			debugmsg("查看对杀的防御; 当前AI是: %s[%s]",sgs.Sanguosha:translate(player:getGeneralName()),sgs.Sanguosha:translate(player:getRole()))
+			debugmsg("查看对杀的防御; 当前AI是: %s[%s]",p:getLogName(),sgs.Sanguosha:translate(player:getRole()))
 			for _,p in sgs.list(players)do
-				debugmsg("%s:%.2f",sgs.Sanguosha:translate(p:getGeneralName()),sgs.getDefenseSlash(p))
+				debugmsg("%s:%.2f",p:getLogName(),self:getDefenseSlash(p))
 			end
 		else
 			break
@@ -91,15 +87,12 @@ function endlessNiepan(who)
 	local renegade_value = sgs.roleValue[who:objectName()]["renegade"]
 	local loyalist_value = sgs.roleValue[who:objectName()]["loyalist"]
 	for _,skill in sgs.list(who:getVisibleSkillList())do
-		if skill:getLocation()==sgs.Skill_Right
-		then
+		if skill:getLocation()==sgs.Skill_Right then
 			room:detachSkillFromPlayer(who,skill:objectName())
 		end
 	end
 	room:changeHero(who,sgs.Sanguosha:getRandomGenerals(1)[1],true,true,false,true)
-	room:setPlayerProperty(who,"kingdom",sgs.QVariant(who:getGeneral():getKingdom()))
 	room:setPlayerProperty(who,"maxhp",sgs.QVariant(5))
-	who:setGender(who:getGeneral():getGender())
 	room:setTag("SwapPile",sgs.QVariant(0))
 	who:bury()
 	who:drawCards(5,"endlessNiepan")
@@ -154,8 +147,8 @@ function sgs.checkMisjudge(player)
 	if not lord then return end
 	local mode = global_room:getMode()
 	if player then
-		if sgs.playerRoles[player:getRole()]>sgs.mode_player[mode][player:getRole()] or sgs.playerRoles[player:getRole()]<0
-		then
+		if sgs.playerRoles[player:getRole()]>sgs.mode_player[mode][player:getRole()]
+		or sgs.playerRoles[player:getRole()]<0 then
 			global_room:writeToConsole("Misjudge--------> Role:"..player:getRole().." Current players:"..sgs.playerRoles[player:getRole()]
 			.." Valid players:"..sgs.mode_player[mode][player:getRole()])
 		end
@@ -178,19 +171,19 @@ function sgs.checkMisjudge(player)
 		if evaluate_renegade<1 then
 			if (evaluate_rebel>=rebel_num+renegade_num and evaluate_rebel>rebel_num)
 			or (evaluate_loyalist>=loyalist_num+renegade_num and evaluate_loyalist>loyalist_num)
-			or (evaluate_rebel==rebel_num+1 and evaluate_loyalist==loyalist_num+1)
-			then
+			or (evaluate_rebel==rebel_num+1 and evaluate_loyalist==loyalist_num+1) then
 				outputPlayersEvaluation()
 				if evaluate_rebel>=rebel_num+renegade_num and evaluate_rebel>rebel_num
 				then sgs.modifiedRoleTrends("rebel")
 				elseif evaluate_loyalist>=loyalist_num+renegade_num and evaluate_loyalist>loyalist_num and rebel_num>0
 				then sgs.modifiedRoleTrends("loyalist")
-				elseif  evaluate_rebel>rebel_num and evaluate_loyalist>loyalist_num
+				elseif evaluate_rebel>rebel_num and evaluate_loyalist>loyalist_num
 				then sgs.modifiedRoleTrends("rebel") sgs.modifiedRoleTrends("loyalist") end
 			end
 		else
-			if evaluate_rebel>rebel_num or evaluate_loyalist>loyalist_num or evaluate_renegade>renegade_num
-			then
+			if evaluate_rebel>rebel_num
+			or evaluate_loyalist>loyalist_num
+			or evaluate_renegade>renegade_num then
 				outputPlayersEvaluation()
 				if evaluate_rebel>rebel_num then sgs.modifiedRoleTrends("rebel") end
 				if evaluate_loyalist>loyalist_num then sgs.modifiedRoleTrends("loyalist") end

@@ -2,7 +2,7 @@ sgs.ai_chat = {}
 
 function AIChat(p)
 	if p and p:getState()~="robot" then return end
-	return sgs.delay>0 and sgs.AIHumanized--sgs.AIChat
+	return global_delay>0 and sgs.ai_humanized--sgs.AIChat
 end
 
 sgs.ai_event_callback[sgs.Death].stupid_lord=function(self,player,data)
@@ -30,22 +30,19 @@ sgs.ai_event_callback[sgs.Dying].fuck_renegade=function(self,player,data)
 		"999...999...",
 		"来捞一下啊....",
 	}
-	if sgs.role~="renegade" and sgs.playerRoles["renegade"]>0
-	then
+	if self.role~="renegade" and sgs.playerRoles["renegade"]>0 then
 		table.insert(chat,"9啊，不9就输了")
 		table.insert(chat,"小内你还不救，要崩盘了")
 		table.insert(chat,"没戏了小内不出手全部托管吧")
 		table.insert(chat,"小内，我死了你也赢不了")
 	end
 	if self:getAllPeachNum()+player:getHp()<1
-	and #self.friends_noself>0
-	then
+	and #self.friends_noself>0 then
 		table.insert(chat,"寄")
 		table.insert(chat,"要寄.....")
 		table.insert(chat,"还有救吗.....")
 	end
-	if #self.enemies<player:aliveCount()-1
-	then
+	if #self.enemies<player:aliveCount()-1 then
 		table.insert(chat,"不要见死不救啊.....")
 		table.insert(chat,"我还不能死.....")
 		table.insert(chat,"6了6了")
@@ -59,8 +56,7 @@ sgs.ai_event_callback[sgs.DamageForseen].kylin_bow = function(self,player,data)
 	if AIChat(player) and damage.card and damage.from
 	and damage.card:isKindOf("Slash") and damage.from:hasWeapon("kylin_bow")
 	and (player:getOffensiveHorse() or player:getDefensiveHorse())
-	and self:isEnemy(damage.from) and math.random()<0.6
-	then
+	and self:isEnemy(damage.from) and math.random()<0.6 then
 		local chat = {
 			"我靠，5弓",
 			"敢杀我马？",
@@ -79,46 +75,36 @@ sgs.ai_event_callback[sgs.CardFinished].analeptic = function(self,player,data)
 		if math.random()>0.95 and p:getState()=="robot"
 		then p:speak("<#"..math.random(1,56).."#>") end
 	end
-	if use.card:isKindOf("Analeptic")
-	and use.card:getSkillName()~="zhendu"
-	then
-		local to = use.to:first()
+	if use.card:isKindOf("Analeptic") and player:getPhase()<=sgs.Player_Play
+	and use.card:getSkillName()~="zhendu" then
 		local chat = {
 			"!",
 			"不要吓我...",
 		}
-		for _,p in sgs.qlist(self.room:getOtherPlayers(to))do
-			if p:getState()=="robot"
-			and not self:isFriend(p)
-			and math.random()<0.3
-			then
-				if p:getLostHp()<1
-				then
+		for _,p in sgs.qlist(self.room:getOtherPlayers(player))do
+			if p:getState()=="robot" and not self:isFriend(p)
+			and math.random()<0.3 then
+				if p:getLostHp()<1 then
 					table.insert(chat,"喜闻乐见")
 					table.insert(chat,"我满血，不慌")
 					table.insert(chat,"来呀，来砍我呀，我满血")
 					table.insert(chat,"系兄弟就来啃我！")
 				end
-				if p:getHp()<3
-				and #self.enemies>1
-				then
+				if p:getHp()<3 and #self.enemies>1 then
 					table.insert(chat,"队友呢，有桃没？")
 					table.insert(chat,"有点慌，但有队友应该可以...")
-				elseif p:getHp()>3
-				then
+				elseif p:getHp()>3 then
 					table.insert(chat,"我血多，不怕")
 					table.insert(chat,"绝对带不走")
 					table.insert(chat,"我菊花一紧")
 				end
-				if p:getHandcardNum()>0
-				then
+				if p:getHandcardNum()>0 then
 					table.insert(chat,"打不中的")
 					table.insert(chat,"猜猜我有没有闪")
 					table.insert(chat,"不要砍我，我有"..PatternsCard("jink"):getLogName())
 					table.insert(chat,"没闪，但是有"..PatternsCard("peach"):getLogName())
 				else
-					if to:canSlash(p)
-					then
+					if player:canSlash(p) then
 						table.insert(chat,"敢不敢放过我")
 						table.insert(chat,"空城..药丸...")
 						table.insert(chat,"不要杀我，我给你钱（先打欠条）")
@@ -131,9 +117,7 @@ sgs.ai_event_callback[sgs.CardFinished].analeptic = function(self,player,data)
 				p:speak(chat[math.random(1,#chat)])
 			end
 		end
-	elseif use.card:isKindOf("Crossbow")
-	then
-		local to = use.to:first()
+	elseif use.card:isKindOf("Crossbow") then
 		local chat = {
 			"你小子早该突突了！",
 			"哒哒哒！",
@@ -143,24 +127,20 @@ sgs.ai_event_callback[sgs.CardFinished].analeptic = function(self,player,data)
 			"看我反手掏出这大家伙",
 			"满手的杀哦"
 		}
-		if to:getState()=="robot"
-		and (self:getCardsNum("Slash")>1 or math.random()<0.4 and to:getHandcardNum()>1)
-		then to:speak(chat[math.random(1,#chat)]) end
-		for _,p in sgs.qlist(self.room:getOtherPlayers(to))do
+		if player:getState()=="robot"
+		and (self:getCardsNum("Slash")>1 or math.random()<0.4 and player:getHandcardNum()>1)
+		then player:speak(chat[math.random(1,#chat)]) end
+		for _,p in sgs.qlist(self.room:getOtherPlayers(player))do
 			if p:getState()=="robot" and math.random()<0.3
-			and not self:isFriend(p,to)
-			then
+			and not self:isFriend(p,player) then
 				chat = {"额，AK出现了","有点危险","得找机会拿过来","好家伙"}
-				if to:canSlash(p)
-				then
-					if p:getLostHp()<1
-					then
+				if player:canSlash(p) then
+					if p:getLostHp()<1 then
 						table.insert(chat,"我满血，不慌")
 						table.insert(chat,"来呀，来砍我呀，我满血")
 					end
-					if getCardsNum("Slash",to,p)<1
-					and to:getHandcardNum()<5
-					then
+					if getCardsNum("Slash",player,p)<1
+					and player:getHandcardNum()<5 then
 						table.insert(chat,"我赌你没有杀")
 						table.insert(chat,"断杀，啊哈哈哈哈")
 						table.insert(chat,"你这趁手的AK怎么没有弹药呢，哈哈哈")
@@ -179,19 +159,16 @@ sgs.ai_event_callback[sgs.CardFinished].analeptic = function(self,player,data)
 				p:speak(chat[math.random(1,#chat)])
 			end
 		end
-	elseif use.card:isKindOf("Peach")
-	then
+	elseif use.card:isKindOf("Peach") then
 		for chat,p in sgs.qlist(use.to)do
 			if p==use.from or p:getHp()<1
 			or p:getState()~="robot" then continue end
 			if use.from:isFemale() and math.random()<0.2
 			and p:getGender()~=use.from:getGender()
-			and use.from:getState()=="robot"
-			then
+			and use.from:getState()=="robot" then
 				use.from:speak("复活吧，我的勇士")
 				p:speak("为你而战，我的女王")
-			elseif math.random()<0.5
-			then
+			elseif math.random()<0.5 then
 				chat = {
 					"大人功德无量！",
 					"杀不死的我，会更加强大！",
@@ -209,8 +186,7 @@ sgs.ai_event_callback[sgs.CardFinished].analeptic = function(self,player,data)
 			end
 		end
 	elseif use.card:isKindOf("OffensiveHorse")
-	and player:getState()=="robot"
-	then
+	and player:getState()=="robot" then
 		for _,p in sgs.qlist(self.room:getOtherPlayers(player))do
 			if self:isEnemy(player,p) and player:distanceTo(p,1)==2 and math.random()<0.2
 			then player:speak("妖人"..p:screenName().."你往哪里跑") return end
@@ -221,18 +197,15 @@ end
 sgs.ai_event_callback[sgs.PreCardUsed].CardUse = function(self,player,data)
 	if not AIChat() then return end
 	local use = data:toCardUse()
-	if player:getState()=="robot"
-	then
+	if player:getState()=="robot" then
 		local ac = sgs.ai_chat[use.card:objectName()]
 		if player:isFemale() then ac = sgs.ai_chat[use.card:objectName().."_female"] or ac end
 		if type(ac)=="table" and math.random()<0.6
 		then player:speak(ac[math.random(1,#ac)])
 		elseif type(ac)=="function" then ac(self)
-		elseif use.card:getSkillName():match("luanji")
-		then
+		elseif use.card:getSkillName():match("luanji") then
 			if not sgs.ai_yuanshao_ArcheryAttack
-			or #sgs.ai_yuanshao_ArcheryAttack<1
-			then
+			or #sgs.ai_yuanshao_ArcheryAttack<1 then
 				sgs.ai_yuanshao_ArcheryAttack = {
 					"此身，为剑所成",
 					"血如钢铁，心似琉璃",
@@ -251,8 +224,7 @@ sgs.ai_event_callback[sgs.PreCardUsed].CardUse = function(self,player,data)
 		end
 	end
 	if use.card:isDamageCard()
-	and use.to:length()>player:aliveCount()/2
-	then
+	and use.to:length()>player:aliveCount()/2 then
 		local chat = {
 			"我靠，AOE",
 			"喜闻乐见",
@@ -261,19 +233,15 @@ sgs.ai_event_callback[sgs.PreCardUsed].CardUse = function(self,player,data)
 		self.aoeTos = use.to
 		for _,p in sgs.qlist(self.room:getOtherPlayers(use.from))do
 			if math.random()<0.8 or p:getState()~="robot" then continue end
-			if use.to:contains(p) and self:aoeIsEffective(use.card,p,use.from)
-			then
-				if self:isWeak(p)
-				or p:isKongcheng()
-				then
+			if use.to:contains(p) and self:aoeIsEffective(use.card,p,use.from) then
+				if self:isWeak(p) or p:isKongcheng() then
 					table.insert(chat,"不要哇")
 					table.insert(chat,"不要收割我....")
 					table.insert(chat,"有点慌")
 				else
 					table.insert(chat,"血多，不慌")
 				end
-				if use.from:usedTimes(use.card:getClassName())>1
-				then
+				if use.from:usedTimes(use.card:getClassName())>1 then
 					table.insert(chat,"哪来这么多AOE啊")
 					table.insert(chat,"你特么....")
 					table.insert(chat,"怎么还有....")
@@ -289,8 +257,7 @@ sgs.ai_event_callback[sgs.PreCardUsed].CardUse = function(self,player,data)
 			p:speak(chat[math.random(1,#chat)])
 		end
 		self.aoeTos = nil
-	elseif use.card:isKindOf("Slash")
-	then
+	elseif use.card:isKindOf("Slash") then
 		local chat ={
 			"您老悠着点儿阿",
 			"泥玛杀我，你等着阿",
@@ -298,26 +265,22 @@ sgs.ai_event_callback[sgs.PreCardUsed].CardUse = function(self,player,data)
 		}
 		for _,p in sgs.qlist(use.to)do
 			if math.random()>0.3 or p:getState()~="robot" then continue end
-			if sgs.ai_role[p:objectName()]=="neutral"
-			then
+			if sgs.ai_role[p:objectName()]=="neutral" then
 				table.insert(chat,"盲狙一时爽啊,我泪奔")
 				table.insert(chat,"我次奥，盲狙能不能轻点？")
-				if use.from:usedTimes("Analeptic")>0
-				then
+				if use.from:usedTimes("Analeptic")>0 then
 					table.insert(chat,"喝醉了吧，乱砍人？")
 				end
 			end
 			if p:getRole()~="lord"
-			and self:hasCrossbowEffect(use.from)
-			then
+			and self:hasCrossbowEffect(use.from) then
 				table.insert(chat,"杀得我也是醉了。。。")
 				table.insert(chat,"果然是连弩降智商....")
 				table.insert(chat,"杀死我也没牌拿，真2")
 			end
 			if use.from:getRole()=="lord"
 			and sgs.playerRoles.loyalist>0
-			and sgs.ai_role[p:objectName()]~="rebel"
-			then
+			and sgs.ai_role[p:objectName()]~="rebel" then
 				table.insert(chat,"尼玛眼瞎啊，老子是忠！")
 				table.insert(chat,"主公别打我，我是忠")
 				table.insert(chat,"主公别开枪，自己人")
@@ -330,10 +293,8 @@ end
 
 sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 	if not AIChat() then return end
-	if player:getPhase()==sgs.Player_Play
-	and self.player:getMark("@chaos")>0
-	and self.player:hasSkill("luanwu")
-	then
+	if player:getPhase()==sgs.Player_Play and self.player:getMark("@chaos")>0
+	and self.player:hasSkill("luanwu") then
 		local chat = {
 			"乱一个，乱一个",
 			"要乱了",
@@ -367,10 +328,8 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 	then player:speak(chat[1+(os.time()%#chat)]) end
 	if player:getPhase()==sgs.Player_Start and math.random()<0.4
 	and sgs.playerRoles["renegade"]+sgs.playerRoles["loyalist"]<1
-	and sgs.playerRoles["rebel"]>=2
-	then
-		if self.role=="rebel"
-		then
+	and sgs.playerRoles["rebel"]>=2 then
+		if self.role=="rebel" then
 			chat = {
 				"大家一起围观主公",
 				"不要一下弄死了，慢慢来",
@@ -382,8 +341,7 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 				"投降给全尸"
 			}
 		else
-			if sgs.turncount>4
-			then
+			if sgs.turncount>4 then
 				chat = {
 					"看我一人包围你们全部......",
 					"这就是所谓一人包围全场",
@@ -411,8 +369,7 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 	end
 	if player:getPhase()==sgs.Player_RoundStart
 	and self.room:getMode()=="08_defense"
-	and math.random()<0.3
-	then
+	and math.random()<0.3 then
 		local kingdom = self.player:getKingdom()
 		local chat1 = {
 			"无知小儿，报上名来，饶你不死！",
@@ -426,38 +383,32 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 			"呱~！",
 			"发动机已启动，随时可以出发——"
 		}
-		if kingdom=="shu"
-		then
+		if kingdom=="shu" then
 			table.insert(chat1,"人在塔在！")
 			table.insert(chat1,"汉室存亡，在此一战！")
 			table.insert(chat1,"星星之火，可以燎原")
 			table.insert(chat2,"红色！")
-		elseif kingdom=="wei"
-		then
+		elseif kingdom=="wei" then
 			table.insert(chat1,"众将官，剑阁去者！")
 			table.insert(chat1,"此战若胜，大业必成！")
 			table.insert(chat1,"一切反动派都是纸老虎")
 			table.insert(chat2,"蓝色！")
 		end
 		if string.find(self.player:getGeneral():objectName(),"baihu") then table.insert(chat2,"喵~！") end
-		if string.find(self.player:getGeneral():objectName(),"jiangwei")
-		then  --姜维
+		if string.find(self.player:getGeneral():objectName(),"jiangwei") then  --姜维
 			table.insert(chat1,"白水地狭路多，非征战之所，不如且退，去救剑阁")
 			table.insert(chat1,"若剑阁一失，是绝路也。")
 			table.insert(chat1,"今四面受敌，粮道不同，不如退守剑阁，再作良图。")
-		elseif string.find(self.player:getGeneral():objectName(),"dengai")
-		then  --邓艾
+		elseif string.find(self.player:getGeneral():objectName(),"dengai") then  --邓艾
 			table.insert(chat1,"剑阁之守必还赴涪，则会方轨而进")
 			table.insert(chat1,"剑阁之军不还，则应涪之兵寡矣")
 			table.insert(chat1,"以愚意度之，可引一军从阴平小路出汉中德阳亭")
 			table.insert(chat1,"用奇兵径取成都，姜维必撤兵来救，将军乘虚就取剑阁，可获全功")
-		elseif string.find(self.player:getGeneral():objectName(),"simayi")
-		then  --司马懿
+		elseif string.find(self.player:getGeneral():objectName(),"simayi") then  --司马懿
 			table.insert(chat1,"吾前军不能独当孔明之众，而又分兵为前后，非胜算也")
 			table.insert(chat1,"不如留兵守上邽，余众悉往祁山")
 			table.insert(chat1,"蜀兵退去，险阻处必有埋伏，须十分仔细，方可追之。")
-		elseif string.find(self.player:getGeneral():objectName(),"zhugeliang")
-		then --诸葛亮
+		elseif string.find(self.player:getGeneral():objectName(),"zhugeliang") then --诸葛亮
 			table.insert(chat1,"老臣受先帝厚恩，誓以死报")
 			table.insert(chat1,"今若内有奸邪，臣安能讨贼乎？")
 			table.insert(chat1,"吾伐中原，非一朝一夕之事")
@@ -469,13 +420,11 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 	end
 	if isRolePredictable() then
 	elseif player:getPhase()==sgs.Player_RoundStart
-	and math.random()<0.2
-	then
+	and math.random()<0.2 then
 		local friend_name,enemy_name
-		for st,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
-			st = sgs.Sanguosha:translate(p:getGeneralName())
-			if self:isFriend(p) and math.random()<0.5 then friend_name = st
-			elseif self:isEnemy(p) and math.random()<0.5 then enemy_name = st end
+		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+			if self:isFriend(p) and math.random()<0.5 then friend_name = p:getLogName()
+			elseif self:isEnemy(p) and math.random()<0.5 then enemy_name = p:getLogName() end
 		end
 		local chat1 = {
 			"要记住该跳就跳，不要装身份",
@@ -536,14 +485,12 @@ sgs.ai_event_callback[sgs.EventPhaseStart].luanwu = function(self,player,data)
 		elseif sgs.ai_role[player:objectName()]=="rebel"
 		or sgs.ai_role[player:objectName()]=="renegade" and math.random()<0.2
 		then table.insert(chat,role3[math.random(1,#role3)]) end
-		if #chat>0 and sgs.turncount>=2
-		then
+		if #chat>0 and sgs.turncount>=2 then
 			player:speak(chat[math.random(1,#chat)])
 		end
 	end
 	if player:getPhase()==sgs.Player_Play
-	and player:hasSkill("jieyin")
-	then
+	and player:hasSkill("jieyin") then
 		chat = {
 			"香香睡我",
 			"香香救我",
@@ -570,11 +517,12 @@ sgs.ai_event_callback[sgs.ChoiceMade].state = function(self,player,data)
 	end
 end
 
-sgs.ai_event_callback[sgs.DrawInitialCards].screen = function(self,player,data)
+sgs.ai_event_callback[sgs.DrawNCards].screen = function(self,player,data)
+	local draw = data:toDraw()
+	if draw.reason~="InitialHandCards" then return end
 	local sn = player:screenName()
 	if sn:match("神小杀")
-	and AIChat(player)
-	then
+	and AIChat(player) then
 		local speaks = {
 			sn.."准备就绪",
 			sn.."随时可以开始",
@@ -586,16 +534,55 @@ sgs.ai_event_callback[sgs.DrawInitialCards].screen = function(self,player,data)
 	end
 end
 
+sgs.ai_event_callback[sgs.StartJudge].isBad = function(self,player,data)
+	local judge = data:toJudge()
+	if judge:isBad() and math.random()<0.6 then
+		local dc = dummyCard(judge.reason)
+		if not(dc and dc:isDamageCard()) then return end
+		local chat = {
+			"我靠，天谴之子",
+			"竞是如此",
+			"蛤！炸了",
+			"劈哩批哩喽"
+		}
+		if player:getKingdom()=="wei" then
+			table.insert(chat,"大魏招雷术")
+			table.insert(chat,"大魏引雷法")
+			table.insert(chat,"这就是大魏")
+		end
+		for _,p in sgs.list(self.room:getAlivePlayers())do
+			if math.random()>0.77 and AIChat(p) then
+				if self:isFriend(p,player) then
+					table.insert(chat,"不可能！")
+					table.insert(chat,"不可以！")
+					table.insert(chat,"那种事情不要啊.....")
+					if #self.friends_noself>0 then
+						table.insert(chat,"有改判的吗.....")
+						table.insert(chat,"判官，我要重新裁决.....")
+					end
+				else
+					table.insert(chat,"该！")
+					table.insert(chat,"哦嚯")
+					table.insert(chat,"早该劈劈了")
+					table.insert(chat,"一次不够，下次我也放雷")
+					table.insert(chat,"你小子做了什么伤天害理之事啊")
+					table.insert(chat,"这就是天弃之子")
+				end
+				p:speak(chat[math.random(1,#chat)])
+			end
+		end
+	end
+end
+
 function SmartAI:speak(cardtype,isFemale)
 	if AIChat(self.player) then else return end
 	local ac = sgs.ai_chat[cardtype]
 	if type(ac)=="function" then ac(self)
-	elseif type(ac)=="table"
-	then
+	elseif type(ac)=="table" then
 		if isFemale then ac = sgs.ai_chat[cardtype.."_female"] or ac end
 		self.player:speak(ac[math.random(1,#ac)])
-		if self.player:getPhase()<=sgs.Player_Play then self.room:getThread():delay(math.random(sgs.delay*0.5,sgs.delay*1.5))
-		elseif self.player:hasFlag("Global_Dying") then self.room:getThread():delay(math.random(sgs.delay,sgs.delay*2)) end
+		if self.player:getPhase()<=sgs.Player_Play then self.room:getThread():delay(math.random(global_delay*0.5,global_delay*1.5))
+		elseif self.player:hasFlag("Global_Dying") then self.room:getThread():delay(math.random(global_delay,global_delay*2)) end
 		return true
 	end
 end
@@ -671,7 +658,8 @@ sgs.ai_chat.zhujinqiyuan_female = sgs.ai_chat.snatch_female
 
 sgs.ai_chat.respond_hostile={
 	"擦，小心菊花不保",
-	"内牛满面了","哎哟我去"
+	"内牛满面了",
+	"哎哟我去"
 }
 
 sgs.ai_chat.friendly={

@@ -453,7 +453,7 @@ sgs.ai_skill_invoke.yanhuo = function(self,data)
 end
 
 sgs.ai_skill_playerchosen.yanhuo = function(self,targets)
-	local target = self:findPlayerToDiscard(nil,nil,true,targets)
+	local target = self:findPlayerToDiscard(nil,nil,true,targets)[1]
 	if target and target:objectName()~=self.player:objectName() then return target end
 end
 
@@ -491,7 +491,7 @@ end
 
 sgs.ai_skill_use_func.PujiCard = function(card,use,self)
 	self.puji_id_choice = nil
-	local players = self:findPlayerToDiscard("he",false,true,nil,true)
+	local players = self:findPlayerToDiscard("he",false,true)
 	for _,p in sgs.list(players)do
 		local id = self:askForCardChosen(p,"he","dummyreason",sgs.Card_MethodDiscard)
 		local chosen_card

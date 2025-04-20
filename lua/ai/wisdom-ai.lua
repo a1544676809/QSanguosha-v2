@@ -394,7 +394,7 @@ sgs.ai_event_callback[sgs.ChoiceMade].weidai=function(self,player,data)
 	if choices[1]=="cardResponded" and choices[3]=="@weidai-analeptic" then
 		local target = self.room:findPlayerByObjectName(choices[4])
 		local card = choices[#choices]
-		if card~="_nil_" then
+		if card~="" then
 			sgs.updateIntention(player,target,-80)
 		end
 	end

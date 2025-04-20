@@ -10,11 +10,13 @@ sgs.ai_skill_playerchosen.jintuishi = function(self,targets)
 			return p
 		end
 	end
+	
 	for _,p in sgs.list(targets)do
 		if self:isFriend(from,p) and self:slashIsEffective(slash,p,from) then
 			return p
 		end
 	end
+	
 	for _,p in sgs.list(targets)do
 		if self:isFriend(from,p) then
 			return p
@@ -27,7 +29,7 @@ sgs.ai_skill_playerchosen.jintuishi = function(self,targets)
 		end
 	end
 	
-	if getCardsNum("Slash",from,self.player)==0 then
+	if getCardsNum("Slash",from,self.player)<1 then
 		targets = sgs.reverse(targets)
 		return targets[1]
 	end
@@ -85,23 +87,21 @@ sgs.ai_use_value.JinChoufaCard = 10
 sgs.ai_skill_invoke.jinzhaoran = true
 
 sgs.ai_skill_playerchosen.jinzhaoran = function(self,targets)
-	return self:findPlayerToDiscard("he",false,true,targets)
+	return self:findPlayerToDiscard("he",false,true,targets)[1]
 end
 
 --识人
 sgs.ai_skill_invoke.jinshiren = function(self,data)
 	local current = data:toPlayer()
 	if self:isFriend(current) then
-		if self:needToThrowLastHandcard(current) then return true end
-		if self:getOverflow(current)>2 then return true end
-		if not self:doDisCard(current) then return true end
+		return self:doDisCard(current,"h",true)
+		or self:needToThrowLastHandcard(current)
+		or self:getOverflow(current)>2
 	elseif self:isEnemy(current) then
-		if not self:needToThrowLastHandcard(current) then return true end
-		if self:doDisCard(current) then return true end
-	else
-		return true
+		return self:doDisCard(current,"h",true)
+		or not self:needToThrowLastHandcard(current)
 	end
-	return false
+	return true
 end
 
 sgs.ai_can_damagehp.jinshiren = function(self,from,card,to)
@@ -119,17 +119,13 @@ jinyanxi_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.JinYanxiCard = function(card,use,self)
-	local target = nil
 	self:sort(self.enemies,"handcard")
 	for _,p in sgs.list(self.enemies)do
-		if not self:doDisCard(p,"h") then continue end
-		target = p
-		break
-	end
-	if not target then return end
-	if target:getHandcardNum()>0 then
-		use.card = card
-		use.to:append(target)
+		if self:doDisCard(p,"h",true) then
+			use.card = card
+			use.to:append(p)
+			break
+		end
 	end
 end
 

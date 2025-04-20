@@ -104,7 +104,7 @@ sgs.jujian_keep_value = {
 	SavageAssault = 5
 }
 
-function sgs.ai_armor_value.yizhong(card)
+function sgs.ai_armor_value.yizhong(p,s,card)
 	if not card then return 4 end
 end
 
@@ -258,10 +258,9 @@ sgs.ai_need_damaged.enyuan = function (self,attacker,player)
 	if self:isEnemy(attacker,player) and self:isWeak(attacker) and attacker:getHandcardNum()<3
 	  and not self:hasSkills("lianying|noslianying|shangshi|nosshangshi",attacker)
 	  and not (attacker:hasSkill("kongcheng") and attacker:getHandcardNum()>0)
-	  and not (self:needToLoseHp(attacker) and not self:hasSkills(sgs.masochism_skill,attacker)) then
-		return true
+	  and not attacker:hasSkills(sgs.masochism_skill) then
+		return not self:isWeak(player)
 	end
-	return false
 end
 
 function sgs.ai_cardneed.enyuan(to,card,self)
@@ -460,7 +459,6 @@ ganlu_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.GanluCard = function(card,use,self)
-	local lost_hp = self.player:getLostHp()
 	local target,min_friend,max_enemy
 
 	local compare_func = function(a,b)
@@ -478,7 +476,7 @@ sgs.ai_skill_use_func.GanluCard = function(card,use,self)
 				local fe = friend:getEquips():length()
 				local value = self:evaluateArmor(enemy:getArmor(),friend)-self:evaluateArmor(friend:getArmor(),enemy)
 					- self:evaluateArmor(friend:getArmor(),friend)+self:evaluateArmor(enemy:getArmor(),enemy)
-				if math.abs(ee-fe)<=lost_hp and ee>0 and (ee>fe or ee==fe and value>0) then
+				if math.abs(ee-fe)<=self.player:getLostHp() and ee>0 and (ee>fe or ee==fe and value>0) then
 					if self:hasSkills(sgs.lose_equip_skill,friend) then
 						use.card = card
 						use.to:append(friend)
@@ -487,6 +485,7 @@ sgs.ai_skill_use_func.GanluCard = function(card,use,self)
 					elseif not min_friend and not max_enemy then
 						min_friend = friend
 						max_enemy = enemy
+						break
 					end
 				end
 			end
@@ -499,19 +498,15 @@ sgs.ai_skill_use_func.GanluCard = function(card,use,self)
 		return
 	end
 
-	target = nil
 	for _,friend in ipairs(self.friends)do
-		if self:needToThrowArmor(friend) or ((self:hasSkills(sgs.lose_equip_skill,friend)
-		or (hasTuntianEffect(friend,true)  and friend:getPhase()==sgs.Player_NotActive))
-		and not friend:getEquips():isEmpty())
-		then
-			target = friend
-			break
-		end
+		if self:needToThrowArmor(friend)
+		or (friend:hasEquip() and (self:hasSkills(sgs.lose_equip_skill,friend) or hasTuntianEffect(friend,true)))
+		then target = friend break end
 	end
 	if not target then return end
 	for _,friend in ipairs(self.friends)do
-		if friend:objectName()~=target:objectName() and math.abs(friend:getEquips():length()-target:getEquips():length())<=lost_hp then
+		if friend:objectName()~=target:objectName()
+		and math.abs(friend:getEquips():length()-target:getEquips():length())<=self.player:getLostHp() then
 			use.card = card
 			use.to:append(friend)
 			use.to:append(target)
@@ -675,7 +670,7 @@ sgs.ai_skill_use_func.MingceCard = function(card,use,self)
 	for _,friend in ipairs(friends)do
 		if canMingceTo(friend) then
 			for _,enemy in ipairs(self.enemies)do
-				if friend:canSlash(enemy) and not self:slashProhibit(slash,enemy) and sgs.getDefenseSlash(enemy,self)<=2
+				if friend:canSlash(enemy) and not self:slashProhibit(slash,enemy) and self:getDefenseSlash(enemy)<=2
 				and self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
 				and enemy:objectName()~=self.player:objectName() then
 					target = friend
@@ -953,3 +948,107 @@ sgs.ai_card_intention.PaiyiCard = function(self,card,from,tos)
 		sgs.updateIntention(from,to,60)
 	end
 end
+
+sgs.ai_skill_invoke.noszhenggong = function(self,data)
+	local from = data:toPlayer()
+	return self:doDisCard(from,"e",true)
+end
+
+sgs.ai_skill_invoke.nosquanji = function(self,data)
+	local to = data:toPlayer()
+	return self:doDisCard(to,"j",true)
+	or self:isEnemy(to) and to:getHandcardNum()<self.player:getHandcardNum()
+end
+
+sgs.ai_skill_invoke.nosyexin = function(self,data)
+	return #self.enemies>0
+end
+
+local nosyexin = {}
+nosyexin.name = "nosyexin"
+table.insert(sgs.ai_skills,nosyexin)
+nosyexin.getTurnUseCard = function(self)
+	local hs = self.player:getHandcards()
+	hs = sgs.QList2Table(hs)
+	self:sortByKeepValue(hs)
+	local cards = {}
+	for _,id in sgs.qlist(self.player:getPile("nospower"))do
+		table.insert(cards,sgs.Sanguosha:getCard(id))
+	end
+	local ids = {}
+	for _,h in sgs.list(hs)do
+		for _,c in sgs.list(cards)do
+			if table.contains(ids,c:getId()) then continue end
+			if self:getKeepValue(h)<self:getKeepValue(c) and self:aiUseCard(c).card then
+				table.insert(ids,h:getId())
+				table.insert(ids,c:getId())
+			end
+		end
+	end
+	if #ids>1 then
+		return sgs.Card_Parse("@NosYexinCard="..table.concat(ids,"+"))
+	end
+end
+
+sgs.ai_skill_use_func.NosYexinCard = function(card,use,self)
+	use.card = card
+end
+
+sgs.ai_use_priority.NosYexinCard = 9.2
+
+sgs.ai_skill_use["@@nospaiyi"] = function(self,prompt)
+	local valid,to = {},nil
+	local cards = {}
+	for _,id in sgs.qlist(self.player:getPile("nospower"))do
+		table.insert(cards,sgs.Sanguosha:getCard(id))
+	end
+	local c,p = self:getCardNeedPlayer(cards,true)
+	if c and p then
+		sgs.ai_skill_choice.nospaiyi = "hand_area"
+		return string.format("@NosPaiyiCard=%s:->%s",c:getId(),p:objectName())
+	end
+	local players = self.room:getAlivePlayers()
+    players = self:sort(players)
+    for _,p in sgs.list(players)do
+      	if self:isEnemy(p) then
+			for _,c in sgs.list(cards)do
+				if c:isKindOf("DelayedTrick") then
+					if seif.player:isProhibited(p,c) then continue end
+					sgs.ai_skill_choice.nospaiyi = "judge_area"
+					return string.format("@NosPaiyiCard=%s:->%s",c:getId(),p:objectName())
+				elseif c:isKindOf("EquipCard") then
+					if #self:poisonCards({c},p)<1 then continue end
+					if seif.player:isProhibited(p,c) then continue end
+					local n = c:getRealCard():toEquipCard():location()
+					if p:hasEquip(n) then continue end
+					sgs.ai_skill_choice.nospaiyi = "equip_area"
+					return string.format("@NosPaiyiCard=%s:->%s",c:getId(),p:objectName())
+				end
+			end
+		elseif self:isFriend(p) then
+			for _,c in sgs.list(cards)do
+				if c:isKindOf("EquipCard") then
+					if #self:poisonCards({c},p)>0 then continue end
+					if seif.player:isProhibited(p,c) then continue end
+					local n = c:getRealCard():toEquipCard():location()
+					if p:hasEquip(n) then continue end
+					sgs.ai_skill_choice.nospaiyi = "equip_area"
+					return string.format("@NosPaiyiCard=%s:->%s",c:getId(),p:objectName())
+				end
+			end
+			for _,c in sgs.list(cards)do
+				if self:canDraw(p) then
+					if #self:poisonCards({c},p)>0 then continue end
+					sgs.ai_skill_choice.nospaiyi = "hand_area"
+					return string.format("@NosPaiyiCard=%s:->%s",c:getId(),p:objectName())
+				end
+			end
+		end
+	end
+end
+
+
+
+
+
+

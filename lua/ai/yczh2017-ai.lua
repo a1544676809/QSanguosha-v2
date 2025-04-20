@@ -366,7 +366,7 @@ sgs.ai_skill_use_func.OLZhongjianCard = function(card,use,self)
 end
 
 sgs.ai_skill_playerchosen.olzhongjian = function(self,targets)
-	local target = self:findPlayerToDiscard("he",false,true,targets)
+	local target = self:findPlayerToDiscard("he",false,true,targets)[1]
 	if target then return target end
 	return nil
 end
@@ -682,7 +682,7 @@ sgs.ai_skill_playerchosen.mobilejuexiang = function(self,targets)
 end
 
 sgs.ai_skill_playerchosen.mobilejuexiang_discard = function(self,targets)
-	local target = self:findPlayerToDiscard("ej",true,true,targets)
+	local target = self:findPlayerToDiscard("ej",true,true,targets)[1]
 	if target then return target end
 	
 	local targets = sgs.QList2Table(targets)

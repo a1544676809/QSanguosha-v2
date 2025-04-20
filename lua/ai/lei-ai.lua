@@ -345,7 +345,7 @@ qingce_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.QingceCard = function(card,use,self)	
-	local to = self:findPlayerToDiscard("ej",true,false,players,return_table)
+	local to = self:findPlayerToDiscard("ej",true,false,players)[1]
 	if not to then return end
 	use.card = card			
 	use.to:append(to)
@@ -355,7 +355,7 @@ sgs.ai_use_priority.QingceCard = 4.2
 
 --OL征荣
 sgs.ai_skill_playerchosen.olzhengrong = function(self,targets)
-	local to = self:findPlayerToDiscard("he",true,false,targets)
+	local to = self:findPlayerToDiscard("he",true,false,targets)[1]
 	if to then return to end
 	for _,to in sgs.qlist(targets)do
 		if not self:isFriend(to) and self:doDisCard(to,"he",true) then return to end
@@ -424,7 +424,7 @@ olqingce_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.OLQingceCard = function(card,use,self)	
-	local to = self:findPlayerToDiscard("ej",true,false,players)
+	local to = self:findPlayerToDiscard("ej",true,false,players)[1]
 	if not to then return end
 	use.card = card			
 	use.to:append(to)
@@ -434,7 +434,7 @@ sgs.ai_use_priority.OLQingceCard = sgs.ai_use_priority.Dismantlement-0.1
 
 --手杀征荣
 sgs.ai_skill_playerchosen.mobilezhengrong = function(self,targets)
-	local to = self:findPlayerToDiscard("he",false,false,targets)
+	local to = self:findPlayerToDiscard("he",false,false,targets)[1]
 	if to then return to end
 	for _,to in sgs.qlist(targets)do
 		if not self:isFriend(to) and self:doDisCard(to) then return to end
@@ -605,3 +605,410 @@ sgs.ai_use_priority.XiongluanCard = sgs.ai_use_priority.Slash+0.5
 sgs.ai_use_value.XiongluanCard = 3
 
 
+--夺锐
+sgs.ai_skill_invoke.duorui = function(self,data)
+	local player = data:toPlayer()
+	if self:isFriend(player) then return false end
+	local name = player:getGeneralName()
+	local g = sgs.Sanguosha:getGeneral(name)
+	if not g then return false end
+	--[[if self:isFriend(player) then
+		for _,sk in sgs.list(g:getSkillList())do
+			if not sk:isVisible() then continue end
+			if sk:isLimitedSkill() then continue end
+			if sk:getFrequency()==sgs.Skill_Wake then continue end
+			if sk:isLordSkill() then continue end
+			if string.find(sgs.bad_skills,sk:objectName()) and player:hasSkill(sk) then return true end
+		end
+		if player:getGeneral2() then
+			local name2 = player:getGeneral2Name()
+			local g2 = sgs.Sanguosha:getGeneral(name2)
+			if g2 then
+				for _,sk in sgs.list(g2:getSkillList())do
+					if not sk:isVisible() then continue end
+					if sk:isLimitedSkill() then continue end
+					if sk:getFrequency()==sgs.Skill_Wake then continue end
+					if sk:isLordSkill() then continue end
+					if string.find(sgs.bad_skills,sk:objectName()) and player:hasSkill(sk) then return true end
+				end
+			end
+		end
+	end]]
+	if not self:isFriend(player) then
+		for _,sk in sgs.list(g:getSkillList())do
+			if not sk:isVisible() then continue end
+			if sk:isLimitedSkill() then continue end
+			if sk:getFrequency()==sgs.Skill_Wake then continue end
+			if sk:isLordSkill() then continue end
+			if string.find(sgs.bad_skills,sk:objectName()) then continue end
+			return true
+		end
+		if player:getGeneral2() then
+			local name2 = player:getGeneral2Name()
+			local g2 = sgs.Sanguosha:getGeneral(name2)
+			if g2 then
+				for _,sk in sgs.list(g2:getSkillList())do
+					if not sk:isVisible() then continue end
+					if sk:isLimitedSkill() then continue end
+					if sk:getFrequency()==sgs.Skill_Wake then continue end
+					if sk:isLordSkill() then continue end
+					if string.find(sgs.bad_skills,sk:objectName()) then continue end
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+sgs.ai_skill_choice.duorui_area = function(self,choices,data)
+	local items = choices:split("+")
+	if self:needToThrowArmor() and self.player:hasEquipArea(1) and table.contains(items,"1") then
+		return "1"
+	elseif self.player:hasEquipArea(4) and not self.player:getTreasure() and table.contains(items,"4") then
+		return "4"
+	elseif self.player:hasEquipArea(1) and not self.player:getArmor() and table.contains(items,"1") then
+		return "1"	
+	elseif self.player:hasEquipArea(0) and not self.player:getWeapon() and table.contains(items,"0") then
+		return "0"
+	elseif self.player:hasEquipArea(3) and not self.player:getOffensiveHorse() and table.contains(items,"3") then
+		return "3"	
+	elseif self.player:hasEquipArea(2) and not self.player:getDefensiveHorse() and table.contains(items,"2") then
+		return "2"
+	elseif self.player:hasEquipArea(4) and not self:keepWoodenOx() and table.contains(items,"4") then
+		return "4"
+	elseif self.player:hasEquipArea(1) and table.contains(items,"1") then
+		return "1"	
+	elseif self.player:hasEquipArea(0) and table.contains(items,"0") then
+		return "0"	
+	elseif self.player:hasEquipArea(3) and table.contains(items,"3") then
+		return "3"
+	elseif self.player:hasEquipArea(2) and table.contains(items,"2") then
+		return "2"
+	else
+		return items[1]
+	end
+end
+
+sgs.ai_skill_choice.duorui = function(self,choices,data)
+	local player = data:toDamage().to
+	local skills = choices:split("+")
+	--[[if self:isFriend(player) then
+		for _,sk in sgs.list(skills)do
+			if string.find(sgs.bad_skills,sk) and player:hasSkill(sk) then return sk end
+		end
+		return skills[1]
+	end]]
+	
+	for _,sk in sgs.list(skills)do
+		if self:isValueSkill(sk,player,true) then
+			return sk
+		end
+	end
+	
+	for _,sk in sgs.list(skills)do
+		if self:isValueSkill(sk,player) then
+			return sk
+		end
+	end
+	
+	local not_bad_skills = {}
+	for _,sk in sgs.list(skills)do
+		if string.find(sgs.bad_skills,sk) then continue end
+		table.insert(not_bad_skills,sk)
+	end
+	if #not_bad_skills>0 then
+		return not_bad_skills[math.random(1,#not_bad_skills)]
+	end
+	
+	return skills[math.random(1,#skills)]
+end
+
+--止啼
+sgs.ai_skill_choice.zhiti = function(self,choices,data)
+	local items = choices:split("+")
+	if not self.player:hasEquipArea(1) then
+		return "1"
+	elseif not self.player:hasEquipArea(0) then
+		return "0"
+	elseif not self.player:hasEquipArea(2) then
+		return "2"
+	elseif not self.player:hasEquipArea(3) then
+		return "3"
+	elseif not self.player:hasEquipArea(4) then
+		return "4"
+	else
+		return items[1]
+	end
+end
+
+--魄袭
+local poxi_skill = {}
+poxi_skill.name = "poxi"
+table.insert(sgs.ai_skills,poxi_skill)
+poxi_skill.getTurnUseCard = function(self,inclusive)
+	return sgs.Card_Parse("@PoxiCard=.")
+end
+
+sgs.ai_skill_use_func.PoxiCard = function(card,use,self)
+	if #self.enemies<=0 then return end
+	local target = nil
+	self:sort(self.enemies,"handcard")
+	self.enemies = sgs.reverse(self.enemies)
+	for _,p in sgs.list(self.enemies)do
+		if self:doDisCard(p,"h")
+		then target = p	break end
+	end
+	if not target then return end
+	self.poxi_target = nil
+	if target:getHandcardNum()>0 then
+		use.card = card
+		self.poxi_target = target
+		use.to:append(target)
+	end
+end
+
+sgs.ai_skill_use["@@poxi"] = function(self,prompt)
+	if self.poxi_target then
+		local target_handcards = sgs.QList2Table(self.poxi_target:getCards("h"))
+		self:sortByUseValue(target_handcards,inverse)
+		local handcards = sgs.QList2Table(self.player:getCards("h"))
+		local discard_cards = {}
+		local spade_check = true
+		local heart_check = true
+		local club_check = true
+		local diamond_check = true
+		local target_discard_count = 0
+		
+		for _,c in sgs.list(target_handcards)do
+			if spade_check and c:getSuit()==sgs.Card_Spade then
+				spade_check = false
+				table.insert(discard_cards,c:getEffectiveId())
+			elseif heart_check and c:getSuit()==sgs.Card_Heart then
+				heart_check = false
+				table.insert(discard_cards,c:getEffectiveId())
+			elseif club_check and c:getSuit()==sgs.Card_Club then
+				club_check = false
+				table.insert(discard_cards,c:getEffectiveId())
+			elseif diamond_check and c:getSuit()==sgs.Card_Diamond then
+				diamond_check = false
+				table.insert(discard_cards,c:getEffectiveId())
+			end
+			target_discard_count = #discard_cards
+		end
+		
+		for _,c in sgs.list(handcards)do
+			if not c:isKindOf("Peach")
+			and not c:isKindOf("Duel")
+			and not c:isKindOf("Indulgence")
+			and not c:isKindOf("SupplyShortage")
+			and not (self:getCardsNum("Jink")==1 and c:isKindOf("Jink"))
+			and not (self:getCardsNum("Analeptic")==1 and c:isKindOf("Analeptic"))
+			then
+				if spade_check and c:getSuit()==sgs.Card_Spade then
+					spade_check = false
+					table.insert(discard_cards,c:getEffectiveId())
+				elseif heart_check and c:getSuit()==sgs.Card_Heart then
+					heart_check = false
+					table.insert(discard_cards,c:getEffectiveId())
+				elseif club_check and c:getSuit()==sgs.Card_Club then
+					club_check = false
+					table.insert(discard_cards,c:getEffectiveId())
+				elseif diamond_check and c:getSuit()==sgs.Card_Diamond then
+					diamond_check = false
+					table.insert(discard_cards,c:getEffectiveId())
+				end
+			end
+		end
+		
+		if target_discard_count==4 and not self.player:isWounded() then return "." end
+		if 4-target_discard_count==1 and self.player:getHandcardNum()>self.player:getMaxCards() then return "." end
+		
+		if #discard_cards==4 then
+			return "@PoxiDisCard="..table.concat(discard_cards,"+")
+		end
+	end
+	return "."
+end
+
+sgs.ai_use_priority.PoxiCard = 3
+sgs.ai_use_value.PoxiCard = 3
+sgs.ai_card_intention.PoxiCard = 50
+
+--劫营
+sgs.ai_skill_playerchosen.jieyingg = function(self,targets)
+	self:sort(self.enemies,"handcard")
+	self.enemies = sgs.reverse(self.enemies)
+	
+	for _,enemy in sgs.list(self.enemies)do
+		if enemy:containsTrick("indulgence") then
+			return enemy
+		end
+	end
+	local second
+	for _,enemy in sgs.list(self.enemies)do
+		if enemy:faceUp() and not enemy:hasSkills("tenyearliegong|tieji") and not self:needKongcheng(enemy) 
+		and not (enemy:hasSkills("rende|nosrende|olrende|tenyearrende|mingjian|newmingjian|mizhao") and self:findFriendsByType(sgs.Friend_Draw,enemy)) then
+			if not enemy:inMyAttackRange(self.player) or enemy:getHandcardNum()>3 or self:hasSkills(sgs.notActive_cardneed_skill,enemy) then return enemy end
+			if not second then second = enemy end
+		end
+	end
+	self:sort(self.friends_noself,"handcard")
+	for _,friend in sgs.list(self.friends_noself)do
+		if self:needKongcheng(friend) or friend:hasSkills("tenyearliegong|tieji|rende|nosrende|olrende|tenyearrende|mingjian|newmingjian|mizhao") then
+			return friend
+		end
+	end
+	if second then return second end
+	return nil
+end
+
+
+--OL夺锐
+sgs.ai_skill_invoke.olduorui = function(self,data)
+	local player = data:toPlayer()
+	if self:isFriend(player) then return false end
+	local name = player:getGeneralName()
+	local g = sgs.Sanguosha:getGeneral(name)
+	if not g then return false end
+	for _,sk in sgs.list(g:getSkillList())do
+		if not sk:isVisible() then continue end
+		if string.find(sgs.bad_skills,sk:objectName()) then continue end
+		return true
+	end
+	if player:getGeneral2() then
+		local name2 = player:getGeneral2Name()
+		local g2 = sgs.Sanguosha:getGeneral(name2)
+		if g2 then
+			for _,sk in sgs.list(g2:getSkillList())do
+				if not sk:isVisible() then continue end
+				if string.find(sgs.bad_skills,sk:objectName()) then continue end
+				return true
+			end
+		end
+	end
+	return false
+end
+
+sgs.ai_skill_choice.olduorui = function(self,choices,data)
+	local player = data:toDamage().to
+	local skills = choices:split("+")
+	
+	for _,sk in sgs.list(skills)do
+		if self:isValueSkill(sk,player,true) then
+			return sk
+		end
+	end
+	
+	for _,sk in sgs.list(skills)do
+		if self:isValueSkill(sk,player) then
+			return sk
+		end
+	end
+	
+	local not_bad_skills = {}
+	for _,sk in sgs.list(skills)do
+		if string.find(sgs.bad_skills,sk) then continue end
+		table.insert(not_bad_skills,sk)
+	end
+	if #not_bad_skills>0 then
+		return not_bad_skills[math.random(1,#not_bad_skills)]
+	end
+	
+	return skills[math.random(1,#skills)]
+end
+
+--OL止啼
+function getEquipAreaNum(player)
+	local num = 0
+	if player:hasEquipArea(0) then num = num+1 end
+	if player:hasEquipArea(1) then num = num+1 end
+	if player:hasEquipArea(2) then num = num+1 end
+	if player:hasEquipArea(3) then num = num+1 end
+	if player:hasEquipArea(4) then num = num+1 end
+	return num
+end
+
+function hasOnlyEquipArea(player,area)
+	if not area then return false end
+	if not player:hasEquipArea(area) then return false end
+	for i = 0,4 do
+		if i==area then continue end
+		if player:hasEquipArea(i) then return false end
+	end
+	return true
+end
+
+function getOnlyEquipArea(player)
+	local num = -1
+	for i = 0,4 do
+		if hasOnlyEquipArea(player,i) then return i end
+	end
+	return num
+end
+
+sgs.ai_skill_playerchosen.olzhiti = function(self,targets)
+	local players = {}
+	for _,p in sgs.list(targets)do
+		if self:isFriend(p) and hasOnlyEquipArea(p,1) and p:getEquip(1) and self:needToThrowArmor(p) then return p end
+		if self:isEnemy(p) and getOnlyEquipArea(p)>-1 and p:getEquip(getOnlyEquipArea(p)) and self:doDisCard(p,"e") then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	for _,p in sgs.list(targets)do
+		if self:isEnemy(p) and p:hasEquipArea() and p:getEquips():isEmpty() and getOnlyEquipArea(p)>-1 then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	for _,p in sgs.list(targets)do
+		if self:isEnemy(p) and p:hasEquipArea() and p:getEquips():isEmpty() and p:hasSkills(sgs.lose_equip_skill) then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	for _,p in sgs.list(targets)do
+		if self:isEnemy(p) and p:hasEquipArea() and p:getEquips():isEmpty() then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	for _,p in sgs.list(targets)do
+		if self:isEnemy(p) and getEquipAreaNum(p)<=2*p:getEquips():length() and self:doDisCard(p,"e") then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	for _,p in sgs.list(targets)do
+		if self:isEnemy(p) and getEquipAreaNum(p)<=2*p:getEquips():length() then
+			table.insert(players,p)
+		end
+	end
+	if #players>0 then
+		self:sort(players,"defense")
+		return players[1]
+	end
+	
+	return nil
+end

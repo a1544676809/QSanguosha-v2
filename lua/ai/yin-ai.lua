@@ -279,7 +279,7 @@ end
 
 --掣政
 sgs.ai_skill_playerchosen.chezheng = function(self,targets)
-	local to = self:findPlayerToDiscard("he",false,false,targets,return_table)
+	local to = self:findPlayerToDiscard("he",false,false,targets)[1]
 	if to then return to end
 	for _,to in sgs.qlist(targets)do
 		if not self:isFriend(to) and self:doDisCard(to,"he") then return to end
@@ -700,3 +700,163 @@ sgs.ai_use_value.OLZhenliangCard = 7
 sgs.ai_skill_playerchosen.olzhenliang = function(self,targets)
 	return sgs.ai_skill_playerchosen.zhenliang(self,targets)
 end
+
+
+
+--结营
+sgs.ai_skill_playerchosen.jieying = function(self,targets)
+	self:sort(self.enemies,"defense")
+	for _,enemy in sgs.list(self.enemies)do
+		if not enemy:isChained() and enemy:hasSkill("lianhuo") then return enemy end
+	end
+	for _,enemy in sgs.list(self.enemies)do
+		if not enemy:isChained() then return enemy end
+	end
+	targets = sgs.QList2Table(targets)
+	for _,enemy in sgs.list(targets)do
+		if not self:isFriend(enemy) and not enemy:isChained() then return enemy end
+	end
+	return targets[1]
+end
+
+sgs.ai_target_revises.jieying = function(to,card,self,use)
+    if card:isKindOf("IronChain") then return true end
+end
+
+--摧克
+sgs.ai_skill_playerchosen.cuike = function(self,targets)
+	local mark = self.player:getMark("&junlve")
+	if mark % 2==1 then
+		local target = self:findPlayerToDamage(1,self.player,sgs.DamageStruct_Normal,targets)[1]
+		if target then return target end
+		self:sort(self.enemies,"hp")
+		for _,enemy in sgs.list(self.enemies)do
+			if self:canDamage(enemy) then return enemy end
+		end
+		for _,friend in sgs.list(self.friends)do
+			if self:canDamage(friend) then return friend end
+		end
+	else
+		self:sort(self.enemies,"defense")
+		for _,friend in sgs.list(self.friends_noself)do
+			if self:needToThrowCard(friend,"j") then
+				return friend
+			end
+		end
+		for _,enemy in sgs.list(self.enemies)do
+			if self:doDisCard(enemy) and not enemy:isChained() and not enemy:hasSkills("qianjie|jieying") then
+				return enemy
+			end
+		end
+		for _,enemy in sgs.list(self.enemies)do
+			if self:doDisCard(enemy) then
+				return enemy
+			end
+		end
+		for _,friend in sgs.list(self.friends_noself)do
+			if self:needToThrowCard(friend,"hej",true) and friend:isChained() then
+				return friend
+			end
+		end
+	end
+	return nil
+end
+
+sgs.ai_skill_invoke.cuike = function(self,data)
+	self:sort(self.friends_noself,"hp")
+	
+	local has_weak_friend = false
+	for _,friend in sgs.list(self.friends_noself)do
+		if self:isWeak(friend) then
+			has_weak_friend = true
+		end
+	end
+	
+	if self.player:getRole()=="renegade" then return not self:isWeak(self.room:getLord()) end
+	if self.player:getRole()=="loyalist" or self.player:isLord() then return not has_weak_friend end
+	if self.player:getRole()=="rebel" then
+		if has_weak_friend then
+			local friend_peach_num = 0
+			local one_hp_friend_analeptic_num = 0
+			local one_hp_friend_num = 0
+			local has_analeptic_friend = {}
+			for _,friend in sgs.list(self.friends)do
+				for _,c in sgs.list(friend:getCards("h"))do
+					if c:isKindOf("Peach") then
+						friend_peach_num = friend_peach_num+1
+					end
+				end
+			end
+			for _,friend in sgs.list(self.friends_noself)do
+				if friend:getHp()==1 then
+					one_hp_friend_num = one_hp_friend_num+1
+					for _,c in sgs.list(friend:getCards("h"))do
+						if c:isKindOf("Analeptic") and not table.contains(has_analeptic_friend,friend) then
+							table.insert(has_analeptic_friend,friend)
+						end
+					end
+				end
+			end
+			if friend_peach_num<one_hp_friend_num and #has_analeptic_friend<one_hp_friend_num then return true end
+			return false
+		end
+	end
+	return true
+end
+
+--绽火
+local zhanhuo_skill = {}
+zhanhuo_skill.name = "zhanhuo"
+table.insert(sgs.ai_skills,zhanhuo_skill)
+zhanhuo_skill.getTurnUseCard = function(self,inclusive)
+	for _,friend in sgs.list(self.friends)do
+		if self:isWeak(friend) and friend:isChained()
+		and self:damageIsEffective(friend,sgs.DamageStruct_Fire,self.player)
+		then return end
+	end
+	return sgs.Card_Parse("@ZhanhuoCard=.")
+end
+
+sgs.ai_skill_use_func.ZhanhuoCard = function(card,use,self)
+	local can_zhanhuo = false
+	self:sort(self.enemies,"hp")
+	for _,enemy in sgs.list(self.enemies)do
+		if enemy:isChained() and self:canDamage(enemy,self.player,false,sgs.DamageStruct_Fire) then
+			if enemy:getHp()<2 and self:isWeak(enemy) then
+				can_zhanhuo = true
+				break
+			elseif self:isWeak() then
+				can_zhanhuo = true
+				break
+			end
+		end
+	end
+	if not can_zhanhuo then return end
+	local targets = {}
+	for _,enemy in sgs.list(self.enemies)do
+		if #targets<self.player:getMark("&junlve") and enemy:isChained() and self:doDisCard(enemy,"e") and
+			self:canDamage(enemy,self.player,false,sgs.DamageStruct_Fire) then
+			table.insert(targets,enemy)
+		end
+	end
+	for _,friend in sgs.list(self.friends)do
+		if #targets<self.player:getMark("&junlve") and friend:isChained() and not self:keepWoodenOx(friend)
+		and self:needToThrowCard(friend,"e") then
+			table.insert(targets,friend)
+		end
+	end
+	if #targets==0 then return end
+	use.card = card
+	for i = 1,#targets,1 do
+		use.to:append(targets[i])
+	end
+end
+
+sgs.ai_skill_playerchosen.zhanhuo = function(self,targets)
+	local target = self:findPlayerToDamage(1,self.player,sgs.DamageStruct_Fire,targets)[1]
+	if target then return target end
+	return target:first()
+end
+
+sgs.ai_use_priority.ZhanhuoCard = 3
+sgs.ai_use_value.ZhanhuoCard = 3

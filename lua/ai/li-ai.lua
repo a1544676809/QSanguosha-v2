@@ -40,8 +40,7 @@ sgs.ai_skill_use["@@jinxiongzhi!"] = function(self,prompt,method)
 	local id = self.player:getMark("jinxiongzhi_id-PlayClear")
     local card = sgs.Sanguosha:getCard(id)
 	local dummy = self:aiUseCard(card)
-	if dummy.card and dummy.to
-	then
+	if dummy.card and dummy.to then
 		local tos = {}
 		for _,p in sgs.qlist(dummy.to)do
 			table.insert(tos,p:objectName())
@@ -56,7 +55,7 @@ sgs.ai_skill_invoke.jinquanbian = function(self,data)
 	return self:canDraw()
 end
 
---第二版权变
+--二版权变
 sgs.ai_skill_invoke.secondjinquanbian = function(self,data)
 	return self:canDraw()
 end

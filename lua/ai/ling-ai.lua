@@ -240,12 +240,9 @@ end
 sgs.ai_need_damaged.neoganglie = function (self,attacker,player)
 	if not player:hasSkill("neoganglie") then return false end
 	if not attacker then return end
-	if self:isEnemy(attacker,player) and attacker:getHp()<=2 and not attacker:hasSkill("buqu") and self:isGoodTarget(attacker,self.enemies)
-	and not self:needToLoseHp(attacker,player)
-	then
-		return true
+	if self:isEnemy(attacker,player) and attacker:getHp()<=2 and not attacker:hasSkill("buqu") then
+		return not self:isWeak(player)
 	end
-	return false
 end
 
 sgs.ai_skill_choice.neoganglie = function(self,choices)
@@ -282,5 +279,3 @@ sgs.ai_skill_discard.neoganglie = function(self,discard_num,min_num,optional,inc
 	end
 	return to_discard
 end
-
-sgs.ai_suit_priority.yishi= "club|spade|diamond|heart"

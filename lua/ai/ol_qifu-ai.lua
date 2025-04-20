@@ -84,11 +84,17 @@ end
 
 sgs.ai_use_value.DuwuCard = 4.4
 sgs.ai_use_priority.DuwuCard = -0.8
+
 sgs.ai_skill_invoke.olpojun = function(self,data)
 	local target = data:toPlayer()
-	if target
-	then
+	if target then
 		return not self:isFriend(target)
+	end
+end
+
+sgs.ai_use_revises.olpojun = function(self,card,use)
+	if card:isKindOf("Slash") then
+		card:setFlags("Qinggang")
 	end
 end
 
@@ -162,11 +168,17 @@ end
 
 sgs.ai_skill_use["@@bushi"] = function(self,prompt,method)
     local zhanglu = self.room:findPlayerBySkillName("bushi")
-    if not zhanglu or zhanglu:getPile("rice"):length()<1 then return "." end
-    if self:isEnemy(zhanglu) and zhanglu:getPile("rice"):length()==1 and zhanglu:isWounded() then return "." end
-    if self:isFriend(zhanglu) and (not (zhanglu:getPile("rice"):length()==1 and zhanglu:isWounded())) and self:getOverflow()>1 then return "." end
+    if not zhanglu then return "." end
+    local ids = zhanglu:getPile("rice")
+    if self:isEnemy(zhanglu) and ids:length()==1 and zhanglu:isWounded() then return "." end
+    if self:isFriend(zhanglu) then
+		local damage = self.room:getTag("CurrentDamageStruct"):toDamage()
+		if damage.damage<ids:length() and self:getOverflow()>1 or not zhanglu:isWounded() then
+			return "."
+		end
+	end
     local cards = {}
-    for _,id in sgs.list(zhanglu:getPile("rice"))do
+    for _,id in sgs.list(ids)do
         table.insert(cards,sgs.Sanguosha:getCard(id))
     end
     self:sortByUseValue(cards,true)
@@ -289,7 +301,7 @@ sgs.ai_skill_use_func["OlAnxuCard"] = function(card,use,self)
 	end
 end
 --room->askForExchange(playerA,"olanxu",1,1,false,QString("@olanxu:%1:%2").arg(source->objectName()).arg(playerB->objectName()))
-sgs.ai_skill_discard["olanxu"] = function(self,discard_num,min_num,optional,include_equip)
+sgs.ai_skill_discard["olanxu"] = function(self,discard_num,min_num,optional,include_equip,pattern)
     for _,p in sgs.list(self.room:getOtherPlayers(self.player))do
         if p:hasFlag("olanxu_target") and self:isFriend(target)
 		and not hasManjuanEffect(target)
@@ -299,7 +311,7 @@ sgs.ai_skill_discard["olanxu"] = function(self,discard_num,min_num,optional,incl
 			return {handcards[1]:getEffectiveId()}
 		end
     end
-    return self:askForDiscard("dummy",discard_num,min_num,optional,include_equip)
+    return self:askForDiscard("dummy",discard_num,min_num,optional,include_equip,pattern)
 end
 --room->askForChoice(source,"olanxu",choices)
 sgs.ai_skill_choice["olanxu"] = function(self,choices,data)
@@ -924,10 +936,19 @@ sgs.ai_skill_choice.fengpo = function(self,choices,data)
 	return "drawCards"
 end
 
-sgs.ai_skill_discard["olqingjian"] = function(self,discard_num,min_num,optional,include_equip)
-    if #self.friends_noself>0 then
-		return self:askForDiscard("dummy",discard_num,min_num,optional,include_equip)
+sgs.ai_skill_discard["olqingjian"] = function(self,discard_num,min_num,optional,include_equip,pattern)
+    local qj = self.player:getTag("olqingjian"):toIntList()
+	qj = sgs.QList2Table(qj)
+	local n = #qj
+	local ids = {}
+	for i=1,n do
+		local to,id = sgs.ai_skill_askforyiji.nosyiji(self,qj)
+		if to and id then
+			table.insert(ids,id)
+			table.removeOne(qj,id)
+		end
 	end
+	return ids
 end
 
 sgs.ai_skill_use["@@olqingjian!"] = function(self,prompt,method)
@@ -942,15 +963,12 @@ sgs.ai_skill_use["@@olqingjian!"] = function(self,prompt,method)
     end
     self:sortByUseValue(cards,true)
 	for _,p in sgs.list(self.friends_noself)do
-		if self:canDraw(p)
-		and not hasManjuanEffect(p)
-		then
+		if self:canDraw(p) and not hasManjuanEffect(p) then
 			return "@OlQingjianCard="..cards[1]:getEffectiveId().."->"..p:objectName()
 		end
 	end
 	for _,p in sgs.list(self.room:getOtherPlayers(self.player))do
-		if not self:isEnemy(p) and not hasManjuanEffect(p)
-		then
+		if not self:isEnemy(p) and not hasManjuanEffect(p) then
 			return "@OlQingjianCard="..cards[1]:getEffectiveId().."->"..p:objectName()
 		end
 	end
@@ -961,6 +979,9 @@ end
 
 
 
+sgs.ai_skill_invoke.liangzhu = function(self,data)
+	return true
+end
 
 sgs.ai_skill_choice.liangzhu = function(self,choices,data)
 	local current = self.room:getCurrent()
@@ -1099,4 +1120,102 @@ sgs.ai_skill_use["@@jiqiao"] = function(self,prompt,method)
 		return "@JiqiaoCard="..table.concat(use_cards,"+")
 	end
 end
+
+
+addAiSkills("xufa").getTurnUseCard = function(self)
+	local ids = self.player:getPile("xufa")
+	local toids = {}
+	if ids:length()>0 and self.player:getMark("xufa2-PlayClear")<1 then
+		local xf = {}
+		for _,id in sgs.list(ids)do
+			table.insert(xf,sgs.Sanguosha:getCard(id))
+		end
+		xf = self:sortByUseValue(xf)
+		local cards = self.player:getCards("he")
+		cards = self:sortByUseValue(cards)
+		for _,c in sgs.list(xf)do
+			if c:isNDTrick() and #cards>0 then
+				local dc = dummyCard(c:objectName())
+				dc:setSkillName("xufa")
+				table.insert(toids,c:getId())
+				for _,c in sgs.list(sgs.reverse(xf))do
+					if not table.contains(toids,c:getId()) and #toids<#xf/2 then
+						table.insert(toids,c:getId())
+					end
+				end
+				dc:addSubcard(cards[#cards])
+				if dc:isAvailable(self.player) then
+					local d = self:aiUseCard(dc)
+					if d.card then
+						if dc:canRecast() and d.to:length()<1
+						then continue end
+						self.xufaUse = d
+						sgs.ai_skill_choice.xufa = c:objectName()
+						return sgs.Card_Parse("@XufaCard="..table.concat(toids,"+"))
+					end
+				end
+				toids = {}
+			end
+		end
+	end
+	local cards = self.player:getCards("he")
+	if cards:length()>0 and self.player:getMark("xufa1-PlayClear")<1 then
+		cards = self:sortByUseValue(cards)
+		for _,c in sgs.list(cards)do
+			if c:isNDTrick() then
+				local dc = dummyCard(c:objectName())
+				dc:setSkillName("xufa")
+				table.insert(toids,c:getId())
+				for _,c in sgs.list(sgs.reverse(cards))do
+					if not table.contains(toids,c:getId()) and #toids<#cards/2 then
+						if dc:subcardsLength()<1 then
+							dc:addSubcard(c)
+						else
+							table.insert(toids,c:getId())
+						end
+					end
+				end
+				if dc:isAvailable(self.player) then
+					local d = self:aiUseCard(dc)
+					if d.card then
+						if dc:canRecast() and d.to:length()<1
+						then continue end
+						self.xufaUse = d
+						sgs.ai_skill_choice.xufa = c:objectName()
+						return sgs.Card_Parse("@XufaCard="..table.concat(toids,"+"))
+					end
+				end
+				toids = {}
+			end
+		end
+	end
+end
+
+sgs.ai_skill_use_func["XufaCard"] = function(card,use,self)
+	use.card = card
+end
+
+sgs.ai_use_value.XufaCard = 4.4
+sgs.ai_use_priority.XufaCard = 11.8
+
+sgs.ai_skill_use["@@xufa"] = function(self,prompt,method)
+    local d = self.xufaUse
+   	if d.card then
+		if d.card:canRecast() and d.to:length()<1
+		and method~=sgs.Card_MethodRecast
+		then return end
+      	local tos = {}
+       	for _,p in sgs.list(d.to)do
+       		table.insert(tos,p:objectName())
+       	end
+       	return d.card:toString().."->"..table.concat(tos,"+")
+    end
+end
+
+
+
+
+
+
+
 

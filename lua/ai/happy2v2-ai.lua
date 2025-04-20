@@ -43,11 +43,10 @@ sgs.ai_use_value.KuijiCard = 10
 --挫锐
 sgs.ai_skill_playerchosen.happycuorui = function(self,targets)
 	if self.player:isYourFriend(targets:first()) then
-		local target = self:findPlayerToDiscard("hej",true,true,targets)
-		return target
+		return self:findPlayerToDiscard("hej",true,true,targets)[1]
 	end
 	
-	local target = self:findPlayerToDiscard("e",false,true,targets)
+	local target = self:findPlayerToDiscard("e",false,true,targets)[1]
 	if target then return target end
 	
 	local enemies = {}
@@ -86,8 +85,7 @@ sgs.ai_skill_choice.happycuorui = function(self,choices,data)
 end
 
 sgs.ai_skill_playerchosen.happycuorui2 = function(self,targets)
-	local target = self:findPlayerToDiscard("e",false,true,targets)
-	return target
+	return self:findPlayerToDiscard("e",false,true,targets)[1]
 end
 
 sgs.ai_skill_playerchosen.happycuorui3 = function(self,targets)

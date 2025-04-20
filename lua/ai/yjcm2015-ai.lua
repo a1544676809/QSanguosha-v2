@@ -1,5 +1,15 @@
 sgs.ai_skill_playerchosen.huituo = function(self,targets)
     self:sort(self.friends)
+	for _,p in sgs.list(self.friends)do
+		if p:isWounded() then
+			return p
+		end
+	end
+	for _,p in sgs.list(self.friends)do
+		if self:canDraw(p) then
+			return p
+		end
+	end
     return self.friends[1]
 end
 
@@ -28,6 +38,32 @@ sgs.ai_skill_playerchosen.mingjian = function(self,targets)
 end
 
 sgs.ai_playerchosen_intention.mingjian = -80
+
+addAiSkills("newmingjian").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@NewMingjianCard=.:")
+end
+
+sgs.ai_skill_use_func["NewMingjianCard"] = function(card,use,self)
+	self:sort(self.friends_noself)
+	for _,p in sgs.list(self.friends_noself)do
+		if self:isWeak(p) then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+	self:sort(self.friends_noself,nil,true)
+	for _,p in sgs.list(self.friends_noself)do
+		if not self:isWeak(p) then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.NewMingjianCard = 2.4
+sgs.ai_use_priority.NewMingjianCard = -2.4
 
 
 sgs.ai_skill_invoke.xingshuai = sgs.ai_skill_invoke.niepan
@@ -438,7 +474,7 @@ sgs.ai_skill_use_func["HuaiyiCard"] = function(card,use,self)
         end
     end
     
-    local targets = self:findPlayerToDiscard("he",false,false,nil,true)
+    local targets = self:findPlayerToDiscard("he",false,false)
     local n_reds,n_blacks,n_targets = #reds,#blacks,#targets
     if n_targets==0 then
         return 
@@ -484,7 +520,7 @@ sgs.ai_skill_use["@@huaiyi"] = function(self,prompt,method)
     if n==0 then
         return "."
     end
-    local targets = self:findPlayerToDiscard("he",false,false,nil,true)
+    local targets = self:findPlayerToDiscard("he",false,false)
     local names = {}
     for index,target in ipairs(targets)do
         if index<=n then
@@ -561,7 +597,7 @@ zhanjue_skill = {name = "zhanjue"}
 table.insert(sgs.ai_skills,zhanjue_skill)
 zhanjue_skill.getTurnUseCard = function(self)
     if self.player:getHandcardNum()>self.player:getHp()
-	or self.player:isKongcheng() then return end
+	or self.player:isKongcheng() or #self.toUse>1 then return end
 	local duel = dummyCard("duel")
     duel:addSubcards(self.player:getHandcards())
     duel:setSkillName("zhanjue")
@@ -569,12 +605,10 @@ zhanjue_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_use_revises.zhanjue = function(self,card,use)
-	if card:getSkillName()=="zhanjue"
-	then
+	if card:getSkillName()=="zhanjue" then
 		for _,ep in sgs.list(self.enemies)do
 			if CanToCard(card,self.player,ep,use.to)
-			and getCardsNum("Slash",ep,self.player)<1
-			then
+			and getCardsNum("Slash",ep,self.player)<1 then
 				use.card = card
 				use.to:append(ep)
 			end
@@ -817,7 +851,7 @@ sgs.ai_skill_use_func.YjYanyuCard = function(card,use,self)
 
     local ns,fs,ts = {},{},{}
     for _,c in sgs.qlist(self.player:getHandcards())do
-        if (c:isKindOf("Slash")) then
+        if c:isKindOf("Slash") then
             n = n+1
             if (c:isKindOf("FireSlash")) then
                 table.insert(fs,c)
@@ -833,7 +867,7 @@ sgs.ai_skill_use_func.YjYanyuCard = function(card,use,self)
 
     local hasmale = false
     for _,p in ipairs(self.friends_noself)do
-        if (p:isMale()) then
+        if p:isMale() then
             hasmale = true
             break
         end
@@ -841,18 +875,18 @@ sgs.ai_skill_use_func.YjYanyuCard = function(card,use,self)
 
     if not hasmale then return nil end
 
-    local id = nil
+    local id = -1
     if #ns>0 then
         id = ns[1]:getEffectiveId()
     elseif #ts>0 then
         id = ts[1]:getEffectiveId()
     elseif #fs>0 then
-        id  = fs[1]:getEffectiveId()
+        id = fs[1]:getEffectiveId()
     end
 
-    if not id then return nil end
+    if id<0 then return nil end
 
-    use.card = sgs.Card_Parse("@YjYanyuCard="..tostring(id))
+    use.card = sgs.Card_Parse("@YjYanyuCard="..id)
 end
 
 sgs.ai_skill_playerchosen.yjyanyu = function(self)
@@ -906,7 +940,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
     --自己展示的一定不是【杀】，目标展示的必须是【闪】，方可获得目标一张牌
     if no_slash then
         local others = self.room:getOtherPlayers(self.player)
-        local targets = self:findPlayerToDiscard("he",false,false,others,true)
+        local targets = self:findPlayerToDiscard("he",false,false,others)
         for _,p in ipairs(targets)do
             if not p:isKongcheng() then
                 local knowns,unknowns = getKnownHandcards(self.player,p)
@@ -929,7 +963,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
     
     --自己展示的一定是【杀】，目标展示的不是【闪】时，可对目标造成1点伤害
     if all_slash and not target then
-        local targets = self:findPlayerToDamage(1,self.player,nil,nil,false,5,true)
+        local targets = self:findPlayerToDamage(1,self.player,nil,nil,false,5)
         for _,p in ipairs(targets)do
             if not p:isKongcheng() then
                 local knowns,unknowns = getKnownHandcards(self.player,p)
@@ -971,8 +1005,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
     --自己展示的不一定是【杀】，可根据目标情况决定展示的牌
     if not target then
         local friends,enemies,others = {},{},{}
-        local other_players = self.room:getOtherPlayers(self.player)
-        for _,p in sgs.qlist(other_players)do
+        for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
             if not p:isKongcheng() then
                 if self:isFriend(p) then
                     table.insert(friends,p)
@@ -984,7 +1017,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
             end
         end
         
-        local to_damage = self:findPlayerToDamage(1,self.player,nil,enemies,false,5,true)
+        local to_damage = self:findPlayerToDamage(1,self.player,nil,enemies,false,5)
         for _,enemy in ipairs(to_damage)do
             local knowns,unknowns = getKnownHandcards(self.player,enemy)
             local no_jink = true
@@ -1006,7 +1039,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
         
         if not target then
             local other_players = self.room:getOtherPlayers(self.player)
-            local to_obtain = self:findPlayerToDiscard("he",false,false,other_players,true)
+            local to_obtain = self:findPlayerToDiscard("he",false,false,other_players)
             for _,p in ipairs(to_obtain)do
                 if not p:isKongcheng() then
                     local knowns,unknowns = getKnownHandcards(self.player,p)
@@ -1044,7 +1077,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
         end
         
         if not target then
-            to_damage = self:findPlayerToDamage(1,self.player,nil,friends,false,25,true)
+            to_damage = self:findPlayerToDamage(1,self.player,nil,friends,false,25)
             for _,friend in ipairs(to_damage)do
                 local knowns,unknowns = getKnownHandcards(self.player,friend)
                 local all_jink = true
@@ -1062,7 +1095,7 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
         end
         
         if not target then
-            local victim = self:findPlayerToDamage(1,self.player,nil,others,false,5)
+            local victim = self:findPlayerToDamage(1,self.player,nil,others,false,5)[1]
             if victim then
                 need_slash,target = true,victim
             end
@@ -1085,13 +1118,11 @@ sgs.ai_skill_use_func.WurongCard = function(card,use,self)
         end
     end
     
-    if target and not target:isKongcheng() then
+    if target and not target:isKongcheng() and target~=self.player then
         local use_cards = need_slash and my_slashes or my_cards
         if #use_cards>0 then
             self:sortByUseValue(use_cards,true)
-            local card_str = "@WurongCard="..use_cards[1]:getEffectiveId()
-            local acard = sgs.Card_Parse(card_str)
-            use.card = acard
+            use.card = sgs.Card_Parse("@WurongCard="..use_cards[1]:getEffectiveId())
             use.to:append(target)
         end
     end
@@ -1272,7 +1303,7 @@ function SmartAI:zhaofuSort()
 			end
 		end
 		if a1==b1 then
-			if sgs.getDefenseSlash(a,self)>sgs.getDefenseSlash(b,self) then
+			if self:getDefenseSlash(a)>self:getDefenseSlash(b) then
 				a1 = a1-1
 			end
 		end

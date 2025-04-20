@@ -45,43 +45,34 @@ local function GuanXing(self,cards)
 	local up,bottom = {},getIdToCard(cards)
 	local has_lightning,self_has_judged,willSkipDrawPhase,willSkipPlayPhase
 	self:sortByUseValue(bottom,true)
-	if self.player:hasSkill("myjincui")
-	then
+	if self.player:hasSkill("myjincui") then
 		local cs = {}
 		for i,c in sgs.list(table.copyFrom(bottom))do
-			if c:getNumber()==7
-			then
+			if c:getNumber()==7 then
 				table.insert(cs,c)
 				table.removeOne(bottom,c)
 			end
 		end
 		table.insertTable(bottom,cs)
 	end
-	local judged_list = {}
    	local target = self.room:getCurrent() or self.player
 	local judge = sgs.QList2Table(target:getJudgingArea())
 	if #judge>0 and target:getPhase()<sgs.Player_Play
-	and not target:containsTrick("YanxiaoCard")
-	then
+	and not target:containsTrick("YanxiaoCard") then
 		local j_c = {}
-		for i,jc in sgs.list(sgs.reverse(judge))do
-			if jc:isKindOf("Lightning")
-			then
+		for _,jc in sgs.list(sgs.reverse(judge))do
+			if jc:isKindOf("Lightning") then
 				has_lightning = jc
-			elseif jc:isKindOf("Indulgence")
-			then
+			elseif jc:isKindOf("Indulgence") then
 				willSkipPlayPhase = true
 				if target:isSkipped(sgs.Player_Play) then continue end
-			elseif jc:isKindOf("SupplyShortage")
-			then
+			elseif jc:isKindOf("SupplyShortage") then
 				willSkipDrawPhase = true
 				if target:isSkipped(sgs.Player_Draw) then continue end
 			end
 			local judge_str = sgs.ai_judgestring[jc:objectName()]
-			if type(judge_str)~="table"
-			then
-				if type(judge_str)=="string"
-				then
+			if type(judge_str)~="table" then
+				if type(judge_str)=="string" then
 					judge_str = {judge_str,true}
 				else
 					self.room:writeToConsole(debug.traceback())
@@ -91,8 +82,7 @@ local function GuanXing(self,cards)
 			for _,c in sgs.list(table.copyFrom(bottom))do
 				local cf = CardFilter(c,target)
 				if sgs.Sanguosha:matchExpPattern(judge_str[1],target,cf)==judge_str[2] and self:isFriend(target)
-				or sgs.Sanguosha:matchExpPattern(judge_str[1],target,cf)~=judge_str[2] and self:isEnemy(target)
-				then
+				or sgs.Sanguosha:matchExpPattern(judge_str[1],target,cf)~=judge_str[2] and self:isEnemy(target) then
 					j_c[jc:objectName()] = c
 					table.removeOne(bottom,c)
 					if jc:isKindOf("SupplyShortage")
@@ -104,24 +94,22 @@ local function GuanXing(self,cards)
 				end
 			end
 		end
-		for c,jc in sgs.list(sgs.reverse(judge))do
-			c = j_c[jc:objectName()]
+		for _,jc in sgs.list(sgs.reverse(judge))do
+			local c = j_c[jc:objectName()]
 			if c then table.insert(up,c)
 			else table.insert(up,table.remove(bottom,1)) end
 		end
 	end
-	if sgs.cardEffect and sgs.cardEffect.card:isKindOf("Dongzhuxianji")
-	or sgs.guanXingFriend
-	then
+	if sgs.cardEffect and sgs.cardEffect.card and sgs.cardEffect.card:isKindOf("Dongzhuxianji")
+	or sgs.guanXingFriend then
+		sgs.guanXingFriend = false
 		for _,c in sgs.list(table.copyFrom(bottom))do
 			if self.player:getPhase()<=sgs.Player_Play and self:cardNeed(c)>6
 			and c:isAvailable(self.player) and self:aiUseCard(c).card
 			then table.insert(up,c) table.removeOne(bottom,c) end
 		end
-		sgs.guanXingFriend = false
 		for _,c in sgs.list(table.copyFrom(bottom))do
-			if self:cardNeed(c)>6
-			then
+			if self:cardNeed(c)>6 then
 				table.insert(up,c)
 				table.removeOne(bottom,c)
 			end
@@ -130,7 +118,7 @@ local function GuanXing(self,cards)
 	local drawCards = self:ImitateResult_DrawNCards(target,target:getVisibleSkillList(true))
 	if willSkipDrawPhase or target:getPhase()>sgs.Player_Draw then drawCards = 0 end
 	
-	judged_list = {}
+	local judged_list = {}
 	local np = target:getNextAlive()
 	while np~=target do
 		if np:faceUp() then break end
@@ -139,11 +127,10 @@ local function GuanXing(self,cards)
 	judge = sgs.QList2Table(np:getJudgingArea())
 	if has_lightning and not np:containsTrick("lightning") then table.insert(judge,has_lightning) end
 	for i,jc in sgs.list(sgs.reverse(judge))do
-		i = i-1
-		if #bottom-drawCards-i<1 then break end
+		local n = i-1
+		if #bottom-drawCards-n<1 then break end
 		local judge_str = sgs.ai_judgestring[jc:objectName()]
-		if type(judge_str)~="table"
-		then
+		if type(judge_str)~="table" then
 			if type(judge_str)=="string"
 			then judge_str = {judge_str,true}
 			else
@@ -153,16 +140,13 @@ local function GuanXing(self,cards)
 		end
 		for _,c in sgs.list(table.copyFrom(bottom))do
 			local cf = CardFilter(c,np)
-			if self:isFriend(np)
-			then
-				if sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)==judge_str[2]
-				then
+			if self:isFriend(np) then
+				if sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)==judge_str[2] then
 					judged_list[jc:objectName()] = c
 					table.removeOne(bottom,c)
 					break
 				end
-			elseif sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)~=judge_str[2]
-			then
+			elseif sgs.Sanguosha:matchExpPattern(judge_str[1],np,cf)~=judge_str[2] then
 				judged_list[jc:objectName()] = c
 				table.removeOne(bottom,c)
 				break
@@ -170,40 +154,37 @@ local function GuanXing(self,cards)
 		end
 	end
 	self:sortByUseValue(bottom)
-	if #bottom>0 and self.player:hasSkill("myjincui")
-	then
+	if #bottom>0 and self.player:hasSkill("myjincui") then
 		local cs = {}
 		for i,c in sgs.list(table.copyFrom(bottom))do
-			if c:getNumber()==7
-			then
+			if c:getNumber()==7 then
 				table.insert(cs,c)
 				table.removeOne(bottom,c)
 			end
 		end
 		table.insertTable(bottom,cs)
 	end
-	for i=1,drawCards do
-		if #bottom<1 then break end
-		local nocan = true
-		for _,c in sgs.list(table.copyFrom(bottom))do
-			if self:aiUseCard(c).card
-			then
-				table.insert(up,c)
-				table.removeOne(bottom,c)
-				nocan = false
-				break
+	if drawCards>0 and target==self.player then
+		for i=1,drawCards do
+			if #bottom<1 then break end
+			local nocan = true
+			for _,c in sgs.list(table.copyFrom(bottom))do
+				if self:aiUseCard(c).card then
+					table.insert(up,c)
+					table.removeOne(bottom,c)
+					nocan = false
+					break
+				end
+			end
+			if nocan then
+				table.insert(up,table.remove(bottom,1))
 			end
 		end
-		if nocan
-		then
-			table.insert(up,table.remove(bottom,1))
-		end
 	end
-	for c,jc in sgs.list(sgs.reverse(judge))do
-		c = judged_list[jc:objectName()]
+	for _,jc in sgs.list(sgs.reverse(judge))do
+		local c = judged_list[jc:objectName()]
 		if c then table.insert(up,c)
-		elseif #bottom>0
-		then table.insert(up,table.remove(bottom,#bottom)) end
+		elseif #bottom>0 then table.insert(up,table.remove(bottom,#bottom)) end
 	end
 	
 	return getBackToId(up),getBackToId(bottom)
@@ -217,8 +198,7 @@ local function XinZhan(self,cards)
 	judge = sgs.QList2Table(judge)
 	for i,j in sgs.list(sgs.reverse(judge))do
 		local judge_str = sgs.ai_judgestring[j:objectName()]
-		if type(judge_str)~="table"
-		then
+		if type(judge_str)~="table" then
 			if type(judge_str)=="string"
 			then judge_str = {judge_str,true}
 			else
@@ -232,8 +212,7 @@ local function XinZhan(self,cards)
 		for _,for_judge in sgs.list(bottom)do
 			local cf = CardFilter(for_judge,np)
 			if string.find(judge_str[1],"spade")
-			and not lightning_flag
-			then
+			and not lightning_flag then
 				if cf:getNumber()>=2 and cf:getNumber()<=9 then lightning_flag = true end
 			end
 			if self:isFriend(np) then
@@ -279,8 +258,7 @@ end
 
 function SmartAI:askForGuanxing(cards,guanxing_type)
 	--KOF模式--
-	if guanxing_type~=sgs.Room_GuanxingDownOnly
-	then
+	if guanxing_type~=sgs.Room_GuanxingDownOnly then
 		local func = Tactic("guanxing",self,guanxing_type==sgs.Room_GuanxingUpOnly)
 		if func then return func(self,cards) end
 	end

@@ -40,7 +40,7 @@ sgs.ai_skill_cardask["@xiaoguo"] = function(self,data)
 end
 
 sgs.ai_choicemade_filter.cardResponded["@xiaoguo"] = function(self,player,promptlist)
-	if promptlist[#promptlist]~="_nil_" then
+	if promptlist[#promptlist]~="" then
 		local current = self.room:getCurrent()
 		if not current then return end
 		local intention = 10
@@ -348,7 +348,7 @@ sgs.ai_skill_askforyiji.lirang = function(self,card_ids)
 end
 
 sgs.ai_skill_playerchosen.sijian = function(self,targets)
-	return self:findPlayerToDiscard()
+	return self:findPlayerToDiscard()[1]
 end
 
 sgs.ai_playerchosen_intention.sijian = function(self,from,to)

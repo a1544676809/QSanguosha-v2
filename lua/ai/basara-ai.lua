@@ -1,3 +1,5 @@
+
+--国战相关
 function askForShowGeneral(self,choices)
 	local triggerEvent = self.player:getTag("triggerEvent"):toInt()
 	local data = self.player:getTag("triggerEventData")

@@ -30,15 +30,15 @@ function sgs.CreateTriggerSkill(spec)
 		end
 	end
 	if type(spec.global)=="boolean" then skill:setGlobal(spec.global) end
-	if type(spec.on_trigger)=="function" then
+	--if type(spec.on_trigger)=="function" then
 		skill.on_trigger = spec.on_trigger
-	end
-	if type(spec.can_trigger)=="function" then
+	--end
+	--if type(spec.can_trigger)=="function" then
 		skill.can_trigger = spec.can_trigger
-	end
-	if type(spec.can_wake)=="function" then
+	--end
+	--if type(spec.can_wake)=="function" then
 		skill.can_wake = spec.can_wake
-	end
+	--end
 	if spec.view_as_skill then
 		skill:setViewAsSkill(spec.view_as_skill)
 	end
@@ -54,14 +54,14 @@ function sgs.CreateTriggerSkill(spec)
 			skill:insertPriorityTable(spec.events,spec.priority[1])
 		end
 	end
-	if type(spec.dynamic_frequency)=="function" then
+	--if type(spec.dynamic_frequency)=="function" then
 		skill.dynamic_frequency = spec.dynamic_frequency
-	end
+	--end
 	return skill
 end
 
 function sgs.CreateScenarioRule(spec)
-	assert(type(spec.on_trigger)=="function")
+	--assert(type(spec.on_trigger)=="function")
 	assert(spec.scenario)
     local rule = sgs.LuaScenarioRule(spec.scenario)
 	if type(spec.events)=="number" then
@@ -71,18 +71,17 @@ function sgs.CreateScenarioRule(spec)
 			rule:addEvent(event)
 		end
 	end
-	if type(spec.can_trigger)=="function" then
+	--if type(spec.can_trigger)=="function" then
 		rule.can_trigger = spec.can_trigger
-	end
-	if type(spec.global)=="boolean" then rule:setGlobal(spec.global)
-	else rule:setGlobal(true) end
+	--end
+	rule:setGlobal(spec.global~=false)
 	rule.on_trigger = spec.on_trigger
 	spec.priority = spec.priority or 1
 	if type(spec.priority)=="number" then
 		rule.priority = spec.priority
 	elseif type(spec.priority)=="table" then
 		if type(spec.events)=="table" then
-			for i = 1,#spec.events,1 do
+			for i = 1,#spec.events do
 				if i>#spec.priority then break end
 				rule:insertPriorityTable(spec.events[i],spec.priority[i])
 			end
@@ -114,38 +113,53 @@ function sgs.CreateScenario(spec)
 			scenario:addScenarioRenegades(g)
 		end
 	end
+	--[[if spec.on_assign then
+		function scenario:on_assign(...)
+			return spec.on_assign(self,...)
+		end
+	end]]
 	return scenario
 end
 
 function sgs.CreateProhibitSkill(spec)
 	assert(type(spec.name)=="string")
   	local skill = sgs.LuaProhibitSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.is_prohibited)=="function" then skill.is_prohibited = spec.is_prohibited end
+	--if type(spec.is_prohibited)=="function" then
+		skill.is_prohibited = spec.is_prohibited
+	--end
 	return skill
 end
 
 function sgs.CreateProhibitPindianSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaProhibitPindianSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.is_pindianprohibited)=="function" then skill.is_pindianprohibited = spec.is_pindianprohibited end
+	--if type(spec.is_pindianprohibited)=="function" then
+		skill.is_pindianprohibited = spec.is_pindianprohibited
+	--end
 	return skill
 end
 
 function sgs.CreateFilterSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaFilterSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.view_filter)=="function" then skill.view_filter = spec.view_filter end
-	if type(spec.view_as)=="function" then skill.view_as = spec.view_as end
+	--if type(spec.view_filter)=="function" then
+		skill.view_filter = spec.view_filter
+	--end
+	--if type(spec.view_as)=="function" then
+		skill.view_as = spec.view_as
+	--end
 	return skill
 end
 
 function sgs.CreateDistanceSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaDistanceSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.correct_func)=="function" then skill.correct_func = spec.correct_func end
+	--if type(spec.correct_func)=="function" then
+		skill.correct_func = spec.correct_func
+	--end
 	if type(spec.fixed_func)=="function" then
-		function skill:fixed_func(...)
-			return spec.fixed_func(self,...) or -1
+		function skill.fixed_func(...)
+			return spec.fixed_func(...) or -1
 		end
 		--skill.fixed_func = spec.fixed_func
 	end
@@ -155,10 +169,12 @@ end
 function sgs.CreateMaxCardsSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaMaxCardsSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.extra_func)=="function" then skill.extra_func = spec.extra_func end
+	--if type(spec.extra_func)=="function" then
+		skill.extra_func = spec.extra_func
+	--end
 	if type(spec.fixed_func)=="function" then
-		function skill:fixed_func(...)
-			return spec.fixed_func(self,...) or -1
+		function skill.fixed_func(...)
+			return spec.fixed_func(...) or -1
 		end
 		--skill.fixed_func = spec.fixed_func
 	end
@@ -169,26 +185,36 @@ function sgs.CreateTargetModSkill(spec)
 	assert(type(spec.name)=="string")
 	if spec.pattern then assert(type(spec.pattern)=="string") end
 	local skill = sgs.LuaTargetModSkill(spec.name,spec.pattern or "Slash",spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.residue_func)=="function" then skill.residue_func = spec.residue_func end
-	if type(spec.distance_limit_func)=="function" then skill.distance_limit_func = spec.distance_limit_func end
-	if type(spec.extra_target_func)=="function" then skill.extra_target_func = spec.extra_target_func end
+	--if type(spec.residue_func)=="function" then
+		skill.residue_func = spec.residue_func
+	--end
+	--if type(spec.distance_limit_func)=="function" then
+		skill.distance_limit_func = spec.distance_limit_func
+	--end
+	--if type(spec.extra_target_func)=="function" then
+		skill.extra_target_func = spec.extra_target_func
+	--end
 	return skill
 end
 
 function sgs.CreateInvaliditySkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaInvaliditySkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.skill_valid)=="function" then skill.skill_valid = spec.skill_valid end
+	--if type(spec.skill_valid)=="function" then
+		skill.skill_valid = spec.skill_valid
+	--end
 	return skill
 end
 
 function sgs.CreateAttackRangeSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaAttackRangeSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.extra_func)=="function" then skill.extra_func = spec.extra_func end
+	--if type(spec.extra_func)=="function" then
+		skill.extra_func = spec.extra_func
+	--end
 	if type(spec.fixed_func)=="function" then
-		function skill:fixed_func(...)
-			return spec.fixed_func(self,...) or -1
+		function skill.fixed_func(...)
+			return spec.fixed_func(...) or -1
 		end
 		--skill.fixed_func = spec.fixed_func
 	end
@@ -198,15 +224,21 @@ end
 function sgs.CreateViewAsEquipSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaViewAsEquipSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.view_as_equip)=="function" then skill.view_as_equip = spec.view_as_equip end
+	--if type(spec.view_as_equip)=="function" then
+		skill.view_as_equip = spec.view_as_equip
+	--end
 	return skill
 end
 
 function sgs.CreateCardLimitSkill(spec)
 	assert(type(spec.name)=="string")
 	local skill = sgs.LuaCardLimitSkill(spec.name,spec.frequency or sgs.Skill_Compulsory)
-	if type(spec.limit_list)=="function" then skill.limit_list = spec.limit_list end
-	if type(spec.limit_pattern)=="function" then skill.limit_pattern = spec.limit_pattern end
+	--if type(spec.limit_list)=="function" then
+		skill.limit_list = spec.limit_list
+	--end
+	--if type(spec.limit_pattern)=="function" then
+		skill.limit_pattern = spec.limit_pattern
+	--end
 	return skill
 end
 
@@ -237,8 +269,7 @@ function sgs.CreateDrawCardsSkill(spec)
 		local draw = data:toDraw()
 		if spec.is_initial then
 			if draw.reason~="InitialHandCards" then return false end
-		elseif draw.reason~="draw_phase"
-		then return false end
+		elseif draw.reason~="draw_phase" then return false end
 		draw.num = spec.draw_num_func(skill,player,draw.num,room)
 		data:setValue(draw)
 		return false
@@ -282,6 +313,9 @@ function sgs.CreateSkillCard(spec)
 
 	if type(spec.will_throw)=="boolean" then
 		card:setWillThrow(spec.will_throw)
+		if not spec.will_throw then
+			card:setHandlingMethod(sgs.Card_MethodNone)
+		end
 	end
 
 	if type(spec.can_recast)=="boolean" then
@@ -298,17 +332,17 @@ function sgs.CreateSkillCard(spec)
 
 	if type(spec.target_fixed)=="boolean"
 	then card:setTargetFixed(spec.target_fixed)end
-	
+
 	if type(spec.filter)=="function" then
-		function card:filter(...)
-			local result,vote = spec.filter(self,...)
+		function card.filter(...)
+			local result,vote = spec.filter(...)
 			if type(result)=="number" then
 				vote = result
 				result = result>0
 			elseif type(vote)~="number" then
 				vote = result and 1 or 0
 			end
-			return result,vote
+			return (result~=false and result~=nil),vote
 		end
 	end
 	card.feasible = spec.feasible
@@ -336,29 +370,29 @@ function sgs.CreateBasicCard(spec)
 	if type(spec.can_recast)=="boolean" then
 		card:setCanRecast(spec.can_recast)
 	end
-	
+
 	if type(spec.damage_card)=="boolean" then
 		card:setDamageCard(spec.damage_card)
 	end
-	
+
 	if type(spec.is_gift)=="boolean" then
 		card:setGift(spec.is_gift)
 	end
-	
+
 	if type(spec.single_target)=="boolean" then
 		card:setSingleTargetCard(spec.single_target)
 	end
 
 	if type(spec.filter)=="function" then
-		function card:filter(...)
-			local result,vote = spec.filter(self,...)
+		function card.filter(...)
+			local result,vote = spec.filter(...)
 			if type(result)=="number" then
 				vote = result
 				result = result>0
 			elseif type(vote)~="number" then
 				vote = result and 1 or 0
 			end
-			return result,vote
+			return (result~=false and result~=nil),vote
 		end
 	end
 	card.feasible = spec.feasible
@@ -518,15 +552,20 @@ function use_DelayedTrick(self,room,source,targets)
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,source:objectName(),self:getSkillName(),"")
 	reason.m_extraData:setValue(self:getRealCard())
 	for _,p in ipairs(targets)do
-		if table.contains(use.nullified_list,"_ALL_TARGETS")
-		or table.contains(use.nullified_list,p:objectName())
-		or p:containsTrick(self:objectName()) or p:isDead() then
-		elseif p:hasJudgeArea() then
+		if p:isDead() or p:containsTrick(self:objectName()) then continue end
+		if table.contains(use.nullified_list,"_ALL_TARGETS") or table.contains(use.nullified_list,p:objectName()) then
+			local log = sgs.LogMessage()
+			log.type = "#CardNullified"
+			log.card_str = self:toString()
+			log.from = p
+			room:sendLog(log)
+			room:setEmotion(p, "skill_nullify");
+			continue
+		end
+		if p:hasJudgeArea() then
 			local wrapped = sgs.Sanguosha:getWrappedCard(self:getEffectiveId())
 			if self:isVirtualCard(true) then
-				local tc = sgs.Sanguosha:cloneCard(self)
-				tc:setId(-1)
-				wrapped:takeOver(tc)
+				wrapped:takeOver(sgs.Sanguosha:cloneCard(self))
 				room:broadcastUpdateCard(room:getPlayers(), wrapped:getId(), wrapped)
 			end
 			reason.m_targetId = p:objectName()
@@ -674,15 +713,15 @@ function sgs.CreateTrickCard(spec)
 	end
 	
 	if type(spec.filter)=="function" then
-		function card:filter(...)
-			local result,vote = spec.filter(self,...)
+		function card.filter(...)
+			local result,vote = spec.filter(...)
 			if type(result)=="number" then
 				vote = result
 				result = result>0
 			elseif type(vote)~="number" then
 				vote = result and 1 or 0
 			end
-			return result,vote
+			return (result~=false and result~=nil),vote
 		end
 	end
 	
@@ -836,17 +875,19 @@ function sgs.CreateEquipCard(spec)
 	if spec.equip_skill then addToSkills(spec.equip_skill) end
 	if type(spec.is_gift)=="boolean" then card:setGift(spec.is_gift) end
 	if type(spec.target_fixed)=="boolean" then card:setTargetFixed(spec.target_fixed)end
-	if type(spec.feasible)=="function" then card.feasible = spec.feasible end
+	--if type(spec.feasible)=="function" then
+		card.feasible = spec.feasible
+	--end
 	if type(spec.filter)=="function" then
-		function card:filter(...)
-			local result,vote = spec.filter(self,...)
+		function card.filter(...)
+			local result,vote = spec.filter(...)
 			if type(result)=="number" then
 				vote = result
 				result = result>0
 			elseif type(vote)~="number" then
 				vote = result and 1 or 0
 			end
-			return result,vote
+			return (result~=false and result~=nil),vote
 		end
 	end
 	card.available = spec.available

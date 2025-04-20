@@ -328,12 +328,12 @@ sgs.dynamic_value.benefit.TenyearRendeCard = true
 
 sgs.ai_skill_askforag.tenyearrende = function(self,card_ids)
 	local cards = {}
-	for d,id in ipairs(card_ids)do
+	for _,id in ipairs(card_ids)do
 		local card = sgs.Sanguosha:getEngineCard(id)
 		if card:isKindOf("Analeptic") and self:getCardsNum("Slash")<1 then continue end  --这里应该判断会不会使用【杀】，偷懒一下
 		if card:targetFixed() then table.insert(cards,card)
 		else
-			d = dummyCard(card:objectName())
+			local d = dummyCard(card:objectName())
 			d:setSkillName("_tenyearrende")
 			if self:aiUseCard(d).card then
 				table.insert(cards,card)
@@ -358,8 +358,7 @@ sgs.ai_skill_use["@@tenyearrende"] = function(self,prompt,method)
 	local card = dummyCard(name)
 	card:setSkillName("_tenyearrende")
 	local d = self:aiUseCard(card)
-	if d.card
-	then
+	if d.card then
 		local tos = {}
 		for _,p in sgs.qlist(d.to)do
 			table.insert(tos,p:objectName())
@@ -871,7 +870,7 @@ sgs.ai_skill_use["@@tenyeartuxi"] = function(self,prompt)
 		self:getEnemyNumBySeat(self.player,zhijiangwei)<=(zhijiangwei:getHp()>=3 and 1 or 0) then
 		local isGood
 		for _,enemy in ipairs(self.enemies)do
-			local def = sgs.getDefenseSlash(enemy)
+			local def = self:getDefenseSlash(enemy)
 			local slash = dummyCard()
 			local eff = self:slashIsEffective(slash,enemy,zhijiangwei) and self:isGoodTarget(enemy,self.enemies,slash)
 			if zhijiangwei:canSlash(enemy,slash) and not self:slashProhibit(slash,enemy,zhijiangwei) and eff and def<4 then
@@ -1052,6 +1051,10 @@ end
 --狂骨
 sgs.ai_skill_choice.tenyearkuanggu = function(self,choices)
 	choices = choices:split("+")
+	if table.contains(choices,"draw") and #self.enemies>0
+	and self.player:getPhase()==sgs.Player_Play and sgs.Slash_IsAvailable(self.player) then 
+		return "draw"
+	end
 	if table.contains(choices,"recover") and self.player:getLostHp()>0 and self:isWeak() then 
 		return "recover"
 	end
@@ -1070,32 +1073,26 @@ tenyearqimou_skill.name = "tenyearqimou"
 table.insert(sgs.ai_skills,tenyearqimou_skill)
 tenyearqimou_skill.getTurnUseCard = function(self)
 	if #self.enemies<=0 then return end
-	if self.player:getHp()+self:getCardsNum("Analeptic,Peach")<2 then return end
+	self.qm_lose = math.min(self:getCardsNum("Slash")-1,self.player:getHp()+self:getCardsNum("Analeptic,Peach")-1)
+	if self.qm_lose<2 then return end
 	return sgs.Card_Parse("@TenyearQimouCard=.")
 end
 
 sgs.ai_skill_use_func.TenyearQimouCard = function(card,use,self)
-	self.tenyearqimou_lose = 0
-	local slashcount = self:getCardsNum("Slash")-1
-	self.tenyearqimou_lose = math.min(slashcount,self.player:getHp())
-	if self.tenyearqimou_lose<=0 then return end
-	
-	self.room:addDistance(self.player,-self.tenyearqimou_lose)
+	self.room:addDistance(self.player,-self.qm_lose)
 	local slash = self:getCard("Slash")
-	if not slash then self.room:addDistance(self.player,self.tenyearqimou_lose) return end
-	
+	if not slash then self.room:addDistance(self.player,self.qm_lose) return end
 	local dummy_use = dummy()
 	if slash then self:useBasicCard(slash,dummy_use) end
-	self.room:addDistance(self.player,self.tenyearqimou_lose)
+	self.room:addDistance(self.player,self.qm_lose)
 	if not dummy_use.card or dummy_use.to:isEmpty() then return end
 	use.card = card
 end
 
 sgs.ai_skill_choice.tenyearqimou = function(self,choices)
 	choices = choices:split("+")
-	local num = self.tenyearqimou_lose
 	for _,choice in ipairs(choices)do
-		if tonumber(choice)==num then return choice end
+		if tonumber(choice)==self.qm_lose then return choice end
 	end
 	return choices[1]
 end
@@ -1121,7 +1118,7 @@ sgs.ai_skill_use["@@tenyearshensu3"] = function(self,prompt)
 	local selfSub = self:getOverflow()
 	local selfDef = sgs.getDefense(self.player)
 	for _,enemy in ipairs(self.enemies)do
-		local def = sgs.getDefenseSlash(enemy,self)
+		local def = self:getDefenseSlash(enemy)
 		local slash = dummyCard()
 		slash:setSkillName("_tenyearshensu")
 		local eff = self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
@@ -1537,22 +1534,19 @@ end
 
 sgs.ai_cardsview_valuable.tenyearchunlao = function(self,class_name,player)
 	local dying = player:getRoom():getCurrentDyingPlayer()
-	if dying
-	then
+	if dying then
 		if dying:isLocked(dummyCard("analeptic")) then return end
 		local wines = player:getPile("wine")
 		local wine_id = wines:first()
 		if not self:willSkipPlayPhase()
-		and self:canDraw()
-		then
+		and self:canDraw() then
 			for _,id in sgs.qlist(wines)do
 				if sgs.Sanguosha:getCard(id):isKindOf("ThunderSlash")
 				then wine_id = id break end
 			end
 		end
 		if self:isWeak(nil,false)
-		and player:getLostHp()>0
-		then
+		and player:getLostHp()>0 then
 			for _,id in sgs.qlist(wines)do
 				if sgs.Sanguosha:getCard(id):isKindOf("FireSlash")
 				then wine_id = id break end
@@ -1562,7 +1556,7 @@ sgs.ai_cardsview_valuable.tenyearchunlao = function(self,class_name,player)
 	end
 end
 
---第二版疠火
+--二版疠火
 function sgs.ai_cardneed.secondtenyearlihuo(to,card,self)
 	return sgs.ai_cardneed.lihuo(to,card,self)
 end
@@ -1609,7 +1603,7 @@ secondtenyearlihuo_skill.getTurnUseCard = function(self)
 	return sgs.Card_Parse(("fire_slash:secondtenyearlihuo[%s:%s]=%d"):format(suit,number,card_id))
 end
 
---第二版醇醪
+--二版醇醪
 sgs.ai_cardneed.secondtenyearchunlao = function(to,card)
 	return sgs.ai_cardneed.chunlao(to,card)
 end
@@ -1672,10 +1666,9 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
     local need_slash,target = nil,nil
     
     --自己展示的一定不是【杀】，目标展示的必须是【闪】，方可获得目标一张牌
+	local other_players = self.room:getOtherPlayers(self.player)
     if no_slash then
-        local others = self.room:getOtherPlayers(self.player)
-        local targets = self:findPlayerToDiscard("he",false,false,others,true)
-        for _,p in ipairs(targets)do
+        for _,p in ipairs(self:findPlayerToDiscard("he",false,false,other_players))do
             if not p:isKongcheng() then
                 local knowns,unknowns = getKnownHandcards(self.player,p)
                 if #unknowns==0 then
@@ -1697,9 +1690,8 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
     
     --自己展示的一定是【杀】，目标展示的不是【闪】时，可对目标造成1点伤害
     if all_slash and not target then
-        local targets = self:findPlayerToDamage(1,self.player,nil,nil,false,5,true)
-        for _,p in ipairs(targets)do
-            if not p:isKongcheng() then
+        for _,p in ipairs(self:findPlayerToDamage(1,self.player,nil,nil,false,5))do
+            if self.player~=p and not p:isKongcheng() then
                 local knowns,unknowns = getKnownHandcards(self.player,p)
                 if self:isFriend(p) then
                     local all_jink = true
@@ -1739,7 +1731,6 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
     --自己展示的不一定是【杀】，可根据目标情况决定展示的牌
     if not target then
         local friends,enemies,others = {},{},{}
-        local other_players = self.room:getOtherPlayers(self.player)
         for _,p in sgs.qlist(other_players)do
             if not p:isKongcheng() then
                 if self:isFriend(p) then
@@ -1752,8 +1743,7 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
             end
         end
         
-        local to_damage = self:findPlayerToDamage(1,self.player,nil,enemies,false,5,true)
-        for _,enemy in ipairs(to_damage)do
+        for _,enemy in ipairs(self:findPlayerToDamage(1,self.player,nil,enemies,false,5))do
             local knowns,unknowns = getKnownHandcards(self.player,enemy)
             local no_jink = true
             if #unknowns==0 then
@@ -1766,16 +1756,14 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
             else
                 no_jink = false
             end
-            if no_jink then
+            if no_jink and enemy~=self.player then
                 need_slash,target = true,enemy
                 break
             end
         end
         
         if not target then
-            local other_players = self.room:getOtherPlayers(self.player)
-            local to_obtain = self:findPlayerToDiscard("he",false,false,other_players,true)
-            for _,p in ipairs(to_obtain)do
+            for _,p in ipairs(self:findPlayerToDiscard("he",false,false,other_players))do
                 if not p:isKongcheng() then
                     local knowns,unknowns = getKnownHandcards(self.player,p)
                     if self:isFriend(p) then
@@ -1812,8 +1800,7 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
         end
         
         if not target then
-            to_damage = self:findPlayerToDamage(1,self.player,nil,friends,false,25,true)
-            for _,friend in ipairs(to_damage)do
+            for _,friend in ipairs(self:findPlayerToDamage(1,self.player,nil,friends,false,25))do
                 local knowns,unknowns = getKnownHandcards(self.player,friend)
                 local all_jink = true
                 for _,c in ipairs(knowns)do
@@ -1830,7 +1817,7 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
         end
         
         if not target then
-            local victim = self:findPlayerToDamage(1,self.player,nil,others,false,5)
+            local victim = self:findPlayerToDamage(1,self.player,nil,others,false,5)[1]
             if victim then
                 need_slash,target = true,victim
             end
@@ -1857,9 +1844,7 @@ sgs.ai_skill_use_func.TenyearWurongCard = function(card,use,self)
         local use_cards = need_slash and my_slashes or my_cards
         if #use_cards>0 then
             self:sortByUseValue(use_cards,true)
-            local card_str = "@TenyearWurongCard="..use_cards[1]:getEffectiveId()
-            local acard = sgs.Card_Parse(card_str)
-            use.card = acard
+            use.card = sgs.Card_Parse("@TenyearWurongCard="..use_cards[1]:getEffectiveId())
             use.to:append(target)
         end
     end
@@ -1957,7 +1942,6 @@ sgs.ai_skill_playerchosen.tenyearzenhui = function(self,targetlist)
 	self:useCardByClassName(use.card,dummy_use)
 	if dummy_use.card and use.card:getClassName()==dummy_use.card:getClassName() and not dummy_use.to:isEmpty() then
 		if use.card:isKindOf("Collateral") then
-			assert(dummy_use.to:length()==2)
 			local player = dummy_use.to:first()
 			if targetlist:contains(player) and (self:isFriend(player) or self:hasTrickEffective(use.card,target,player)) then
 				self.tenyearzenhui_collateral = dummy_use.to:at(1)
@@ -2183,7 +2167,7 @@ tenyearkuangfu_skill.getTurnUseCard = function(self,inclusive)
 end
 
 sgs.ai_skill_use_func.TenyearKuangfuCard = function(card,use,self)
-	local target = self:findPlayerToDiscard("e",true,true,self.room:getAlivePlayers())
+	local target = self:findPlayerToDiscard("e",true,true,self.room:getAlivePlayers())[1]
 	if target then
 		use.card = card
 		use.to:append(target)
@@ -2197,8 +2181,7 @@ sgs.ai_skill_use["@@tenyearkuangfu!"] = function(self,prompt)
 	slash:setSkillName("_tenyearkuangfu")
    	local d = self:aiUseCard(slash)
    	if slash:isAvailable(self.player)
-	and d.card and d.to
-   	then
+	and d.card and d.to then
 	   	local c_tos = {}
 	   	for _,p in sgs.list(d.to)do
 	   		table.insert(c_tos,p:objectName())
@@ -2221,6 +2204,12 @@ end
 sgs.ai_skill_choice.tenyearpojun_num = function(self,choices,data)
 	local items = choices:split("+")
 	return items[#items]
+end
+
+sgs.ai_use_revises.tenyearpojun = function(self,card,use)
+	if card:isKindOf("Slash") then
+		card:setFlags("Qinggang")
+	end
 end
 
 --断粮
@@ -2410,7 +2399,7 @@ end
 
 --慎断
 sgs.ai_skill_use["@@tenyearshenduan"] = function(self)
-	for _,id in ipairs(self.player:getTag("tenyearshenduan_forAI"):toString():split("+"))do
+	for _,id in sgs.list(self.player:getTag("tenyearshenduanForAI"):toIntList())do
 		local ss = dummyCard("supply_shortage")
 		ss:addSubcard(id)
 		if self.player:isCardLimited(ss,sgs.Card_MethodUse) then continue end
@@ -2430,8 +2419,7 @@ sgs.ai_skill_invoke.tenyearyonglve = function(self,data)
 	if not current or current:isDead() then return false end
 	local slash = dummyCard()
 	slash:setSkillName("_tenyearyonglve")
-	if self:isFriend(current) and self:doDisCard(current,"j")
-	then
+	if self:isFriend(current) and self:doDisCard(current,"j") then
 		if self.player:inMyAttackRange(current) then return true end
 		if not self:slashIsEffective(slash,current,self.player) then return true end
 		if not self:isWeak(current) or getKnownCard(current,self.player,"Jink")>0 then return true end
@@ -2451,8 +2439,7 @@ sgs.ai_skill_invoke.tenyearyonglve = function(self,data)
 		end
 		if self.player:inMyAttackRange(current) and self.player:getHandcardNum()<3 then return true end
 		if self:isWeak(current) and current:getHp()<2 and (sgs.card_lack[current:objectName()]["Jink"]==1 or getCardsNum("Jink",current,self.player)<1)
-		and self:slashIsEffective(slash,current,self.player)
-		then
+		and self:slashIsEffective(slash,current,self.player) then
 			sgs.ai_skill_cardchosen.tenyearyonglve = self:getCardRandomly(current,"j")
 			return true
 		end
@@ -2743,18 +2730,12 @@ sgs.ai_skill_use_func.TenyearXianzhenCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if enemy:hasFlag("AI_HuangtianPindian") and enemy:getHandcardNum()==1 and self.player:canPindian(enemy) then
 				self.tenyearxianzhen_card = max_card:getId()
-				use.card = sgs.Card_Parse("@TenyearXianzhenCard=.")
+				use.card = card
 				use.to:append(enemy)
 				enemy:setFlags("-AI_HuangtianPindian")
 				return
 			end
 		end
-
-		local slash = self:getCard("Slash")
-		assert(slash)
-		local dummy_use = dummy()
-		self:useBasicCard(slash,dummy_use)
-
 		for _,enemy in ipairs(self.enemies)do
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and self:canAttack(enemy,self.player)
 				and not self:canLiuli(enemy,self.friends_noself) and not self:findLeijiTarget(enemy,50,self.player) then
@@ -2762,7 +2743,7 @@ sgs.ai_skill_use_func.TenyearXianzhenCard = function(card,use,self)
 				local enemy_max_point =enemy_max_card and enemy_max_card:getNumber() or 100
 				if max_point>enemy_max_point then
 					self.tenyearxianzhen_card = max_card:getId()
-					use.card = sgs.Card_Parse("@TenyearXianzhenCard=.")
+					use.card = card
 					use.to:append(enemy)
 					return
 				end
@@ -2773,7 +2754,7 @@ sgs.ai_skill_use_func.TenyearXianzhenCard = function(card,use,self)
 				and not self:canLiuli(enemy,self.friends_noself) and not self:findLeijiTarget(enemy,50,self.player) then
 				if max_point>=10 then
 					self.tenyearxianzhen_card = max_card:getId()
-					use.card = sgs.Card_Parse("@TenyearXianzhenCard=.")
+					use.card = card
 					use.to:append(enemy)
 					return
 				end
@@ -2786,7 +2767,7 @@ sgs.ai_skill_use_func.TenyearXianzhenCard = function(card,use,self)
 		for _,enemy in ipairs(self.enemies)do
 			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1) and self.player:canPindian(enemy) and not enemy:hasSkills("tuntian+zaoxian") then
 				self.tenyearxianzhen_card = cards[1]:getId()
-				use.card = sgs.Card_Parse("@TenyearXianzhenCard=.")
+				use.card = card
 				use.to:append(enemy)
 				return
 			end
@@ -2811,6 +2792,80 @@ sgs.ai_card_intention.TenyearXianzhenCard = sgs.ai_card_intention.XianzhenCard
 sgs.dynamic_value.control_card.TenyearXianzhenCard = sgs.dynamic_value.control_card.XianzhenCard
 sgs.ai_use_value.TenyearXianzhenCard = sgs.ai_use_value.XianzhenCard
 sgs.ai_use_priority.TenyearXianzhenCard = sgs.ai_use_priority.XianzhenCard
+
+--陷阵
+local secondtenyearxianzhen = {}
+secondtenyearxianzhen.name = "secondtenyearxianzhen"
+table.insert(sgs.ai_skills,secondtenyearxianzhen)
+secondtenyearxianzhen.getTurnUseCard = function(self)
+	return sgs.Card_Parse("@SecondTenyearXianzhenCard=.")
+end
+
+sgs.ai_skill_use_func.SecondTenyearXianzhenCard = function(card,use,self)
+	self:sort(self.enemies,"handcard")
+	local max_card = self:getMaxCard()
+	local max_point = max_card:getNumber()
+	local slashcount = self:getCardsNum("Slash")
+	if max_card:isKindOf("Slash") then slashcount = slashcount-1 end
+
+	if slashcount>0  then
+		for _,enemy in ipairs(self.enemies)do
+			if enemy:hasFlag("AI_HuangtianPindian") and enemy:getHandcardNum()==1 and self.player:canPindian(enemy) then
+				self.secondtenyearxianzhen_card = max_card:getId()
+				use.card = card
+				use.to:append(enemy)
+				enemy:setFlags("-AI_HuangtianPindian")
+				return
+			end
+		end
+		for _,enemy in ipairs(self.enemies)do
+			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1)
+			and self.player:canPindian(enemy) and self:canAttack(enemy,self.player)
+			and not self:canLiuli(enemy,self.friends_noself)
+			and not self:findLeijiTarget(enemy,50,self.player) then
+				local enemy_max_card = self:getMaxCard(enemy)
+				local enemy_max_point =enemy_max_card and enemy_max_card:getNumber() or 100
+				if max_point>enemy_max_point then
+					self.secondtenyearxianzhen_card = max_card:getId()
+					use.card = card
+					use.to:append(enemy)
+					return
+				end
+			end
+		end
+		for _,enemy in ipairs(self.enemies)do
+			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1)
+			and self.player:canPindian(enemy) and self:canAttack(enemy,self.player)
+			and not self:canLiuli(enemy,self.friends_noself)
+			and not self:findLeijiTarget(enemy,50,self.player) then
+				if max_point>=10 then
+					self.secondtenyearxianzhen_card = max_card:getId()
+					use.card = card
+					use.to:append(enemy)
+					return
+				end
+			end
+		end
+	end
+	local cards = sgs.QList2Table(self.player:getHandcards())
+	self:sortByUseValue(cards,true)
+	if (self:getUseValue(cards[1])<6 and self:getKeepValue(cards[1])<6) or self:getOverflow()>0 then
+		for _,enemy in ipairs(self.enemies)do
+			if not (enemy:hasSkill("kongcheng") and enemy:getHandcardNum()==1)
+			and self.player:canPindian(enemy) and not enemy:hasSkills("tuntian+zaoxian") then
+				self.secondtenyearxianzhen_card = cards[1]:getId()
+				use.card = card
+				use.to:append(enemy)
+				return
+			end
+		end
+	end
+end
+
+sgs.ai_card_intention.SecondTenyearXianzhenCard = sgs.ai_card_intention.XianzhenCard
+sgs.dynamic_value.control_card.SecondTenyearXianzhenCard = sgs.dynamic_value.control_card.XianzhenCard
+sgs.ai_use_value.SecondTenyearXianzhenCard = sgs.ai_use_value.XianzhenCard
+sgs.ai_use_priority.SecondTenyearXianzhenCard = sgs.ai_use_priority.XianzhenCard
 
 --避乱
 sgs.ai_skill_cardask["@tenyearbiluan-discard"] = function(self,data)
@@ -2893,7 +2948,7 @@ sgs.ai_skill_cardchosen.tenyearxuanfeng = function(self,who,flags)
 end
 
 sgs.ai_skill_playerchosen.tenyearxuanfeng_damage = function(self,targets)
-	return self:findPlayerToDamage(1,self.player,nil,targets,false)
+	return self:findPlayerToDamage(1,self.player,nil,targets)[1]
 end
 
 sgs.tenyearxuanfeng_keep_value = sgs.xuanfeng_keep_value
@@ -3190,7 +3245,7 @@ sgs.ai_skill_use_func.TenyearHuaiyiCard = function(card,use,self)
         end
     end
     
-    local targets = self:findPlayerToDiscard("he",false,false,nil,true)
+    local targets = self:findPlayerToDiscard("he",false,false)
     local n_reds,n_blacks,n_targets = #reds,#blacks,#targets
 	
 	if n_reds==0 or n_blacks==0 then
@@ -3223,7 +3278,7 @@ sgs.ai_skill_use["@@tenyearhuaiyi"] = function(self,prompt,method)
     if n==0 then
         return "."
     end
-    local targets = self:findPlayerToDiscard("he",false,false,nil,true)
+    local targets = self:findPlayerToDiscard("he",false,false)
     local names = {}
     for index,target in ipairs(targets)do
         if index<=n then
@@ -3321,7 +3376,7 @@ sgs.ai_skill_use_func.TenyearGongqiCard = function(card,use,self)
 end
 
 sgs.ai_skill_playerchosen.tenyeargongqi = function(self,targets)
-	local player = self:findPlayerToDiscard()
+	local player = self:findPlayerToDiscard()[1]
 	return player
 end
 
@@ -3420,7 +3475,7 @@ sgs.ai_skill_cardask["@tenyearlongyin"] = function(self,data)
 	return sgs.ai_skill_cardask["@longyin"](self,data)
 end
 
---第二版镇军
+--二版镇军
 sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 	local destlist = sgs.QList2Table(players) -- 将列表转换为表
 	self:sort(destlist,"card",true)
@@ -3442,7 +3497,7 @@ sgs.ai_skill_playerchosen.secondtenyearzhenjun = function(self,players)
 end
 
 
---第二版精策
+--二版精策
 sgs.ai_skill_invoke.secondtenyearjingce = function(self,data)
 	return true
 end
@@ -3456,7 +3511,7 @@ sgs.ai_skill_choice.secondtenyearjingce = function(self,choices)
 	then return "play" end
 end
 
---第二版将驰
+--二版将驰
 sgs.ai_skill_invoke.secondtenyearjiangchi = function(self,data)
 	return true
 end
@@ -3612,7 +3667,7 @@ sgs.ai_skill_playerchosen.tenyearzongxuan = function(self,players)
 end
 
 sgs.ai_skill_use["@@tenyearzongxuan"] = function(self,prompt)
-	local zx_help = self.player:getTag("tenyearzongxuan_forAI"):toString():split("+")
+	local zx_help = self.player:getTag("tenyearzongxuanForAI"):toIntList()
 	local n1,n2 = {},{}
 	for c,id in sgs.list(zx_help)do
 		table.insert(n1,sgs.Sanguosha:getCard(id))
@@ -3631,7 +3686,7 @@ sgs.ai_skill_use["@@tenyearzongxuan"] = function(self,prompt)
 end
 
 sgs.ai_skill_use["@@tenyearzongxuan!"] = function(self,prompt)
-	local zx_help = self.player:getTag("tenyearzongxuan_forAI"):toString():split("+")
+	local zx_help = self.player:getTag("tenyearzongxuanForAI"):toIntList()
 	local n1,n2 = {},{}
 	for c,id in sgs.list(zx_help)do
 		table.insert(n1,sgs.Sanguosha:getCard(id))
@@ -3725,16 +3780,15 @@ addAiSkills("tenyearjiaozhao").getTurnUseCard = function(self)
 	local basic = self.player:getMark("tenyearjiaozhao_basic-Clear")-1
 	local trick = self.player:getMark("tenyearjiaozhao_trick-Clear")-1
 	local bname = self.player:property("tenyearjiaozhao_name"):toString()
-  	for d,c in sgs.list(cards)do
+  	for _,c in sgs.list(cards)do
 		if c:getEffectiveId()~=basic
 		and c:getEffectiveId()~=trick
 		then continue end
 		local bn = dummyCard(bname)
-		if bn and bn:isAvailable(self.player)
-		then
+		if bn and bn:isAvailable(self.player) then
 			bn:setSkillName("tenyearjiaozhao")
 			bn:addSubcard(c)
-			d = self:aiUseCard(bn)
+			local d = self:aiUseCard(bn)
 			if d.card and d.to
 			then
 				if bn:canRecast()
@@ -3743,7 +3797,6 @@ addAiSkills("tenyearjiaozhao").getTurnUseCard = function(self)
 				sgs.ai_use_priority.TenyearJiaozhaoCard = sgs.ai_use_priority[bn:getClassName()]-0.5
 				return bn
 			end
-			bn:deleteLater()
 		end
 	end
 	local level = self.player:property("tenyearjiaozhao_level"):toInt()
@@ -4104,24 +4157,20 @@ end
 addAiSkills("tenyearzhanjue").getTurnUseCard = function(self)
 	local fs = dummyCard("duel")
 	fs:setSkillName("tenyearzhanjue")
-  	for i,c in sgs.list(self.player:getHandcards())do
-		i = c:getEffectiveId()
-		if self.player:getMark("tenyearzhanjueIgnore_"..i.."-Clear")>0
-	   	then continue end
-		fs:addSubcard(c)
+  	for _,c in sgs.list(self.player:getHandcards())do
+		if self.player:getMark("tenyearzhanjueIgnore_"..c:getId().."-Clear")<1
+	   	then fs:addSubcard(c) end
 	end
 	if fs:subcardsLength()>0
+	and #self.toUse<2
 	then return fs end
-	fs:deleteLater()
 end
 
 sgs.ai_use_revises.tenyearzhanjue = function(self,card,use)
-	if card:getSkillName()=="tenyearzhanjue"
-	then
+	if card:getSkillName()=="tenyearzhanjue" then
 		for _,ep in sgs.list(self.enemies)do
 			if CanToCard(card,self.player,ep,use.to)
-			and getCardsNum("Slash",ep,self.player)<1
-			then
+			and getCardsNum("Slash",ep,self.player)<1 then
 				use.card = card
 				use.to:append(ep)
 			end
@@ -4131,8 +4180,7 @@ sgs.ai_use_revises.tenyearzhanjue = function(self,card,use)
 end
 
 addAiSkills("tenyearqinwang").getTurnUseCard = function(self)
-	if self.room:getLieges("shu",self.player):length()>0
-	then
+	if self.room:getLieges("shu",self.player):length()>0 then
 		return sgs.Card_Parse("@TenyearQinwangCard=.")
 	end
 end
@@ -4181,11 +4229,9 @@ addAiSkills("tenyearxiansi").getTurnUseCard = function(self)
 	then
 	   	local fs = dummyCard()
 		fs:setSkillName("_tenyearxiansi")
-		if fs:isAvailable(self.player)
-	   	then
+		if fs:isAvailable(self.player) then
 			fs = self:aiUseCard(fs)
-			if fs.card and fs.to
-			then
+			if fs.card and fs.to then
 				self.tenyearxiansi_to = fs.to
 				sgs.ai_use_priority.TenyearXiansiCard = sgs.ai_use_priority.Slash+0.5
 				return sgs.Card_Parse("@TenyearXiansiCard="..ids:at(0))
@@ -4211,8 +4257,7 @@ addAiSkills("tenyearxiansi_slash").getTurnUseCard = function(self)
 		if ids:length()<2 then continue end
 	   	local fs = dummyCard()
 		fs:setSkillName("_tenyearxiansi")
-		if fs:isAvailable(self.player)
-	   	then
+		if fs:isAvailable(self.player)	then
 			local d = self:aiUseCard(fs)
 			if d.card and d.to
 			and d.to:contains(owner)
@@ -4306,9 +4351,7 @@ addAiSkills("tenyearmingce").getTurnUseCard = function(self)
 	local cards = self.player:getCards("he")
 	cards = self:sortByKeepValue(cards)
 	for _,c in sgs.list(cards)do
-		if c:isKindOf("Slash")
-		or c:isKindOf("EquipCard")
-		then
+		if c:isKindOf("Slash") or c:isKindOf("EquipCard") then
 			return sgs.Card_Parse("@TenyearMingceCard="..c:getEffectiveId())
 		end
 	end
@@ -4356,8 +4399,7 @@ sgs.ai_skill_use_func["TenyearMingceCard"] = function(card,use,self)
 		return
 	end
 	for _,fp in sgs.list(self.room:getOtherPlayers(self.player))do
-		if not self:isEnemy(fp)
-		then
+		if not self:isEnemy(fp) then
 			use.card = card
 			use.to:append(fp)
 			return
@@ -4387,8 +4429,7 @@ end
 sgs.ai_skill_choice.tenyearmingce = function(self,choices)
 	local items = choices:split("+")
 	if table.contains(items,"use")
-	and sgs.mingce_to
-	then
+	and sgs.mingce_to then
 		local dc = dummyCard()
 		dc:setSkillName("tenyearmingce")
 		if not self:isFriend(sgs.mingce_to) and self:isWeak(sgs.mingce_to)
@@ -4402,8 +4443,15 @@ sgs.ai_skill_choice.tenyearmingce = function(self,choices)
 end
 
 sgs.ai_skill_invoke.tenyearzhiyu = function(self,data)
-    local damage = data:toDamage()
-	return not(damage.from and self:isFriend(damage.from))
+    if self:canDraw() then
+		local hs = self.player:getHandcards()
+		for _,h in sgs.list(hs)do
+			if hs:first():getColor()~=h:getColor()
+			then return true end
+		end
+		local damage = data:toDamage()
+		return not(damage.from and self:isFriend(damage.from))
+	end
 end
 
 sgs.ai_can_damagehp.tenyearzhiyu = function(self,from,card,to)
@@ -4424,16 +4472,14 @@ end
 sgs.ai_skill_use_func["TenyearFenchengCard"] = function(card,use,self)
 	self:sort(self.friends,"card",true)
 	for _,ep in sgs.list(self.friends)do
-		if self:isEnemy(ep:getNextAlive())
-		then
+		if self:isEnemy(ep:getNextAlive()) then
 			use.card = card
 			use.to:append(ep)
 			return
 		end
 	end
 	for _,ep in sgs.list(self.room:getOtherPlayers(self.player))do
-		if not self:isEnemy(ep) and self:isEnemy(ep:getNextAlive())
-		then
+		if not self:isEnemy(ep) and self:isEnemy(ep:getNextAlive()) then
 			use.card = card
 			use.to:append(ep)
 			return
@@ -4456,8 +4502,7 @@ sgs.ai_skill_discard.tenyearfencheng = function(self,max,min)
 	if to==self.room:getCurrent()
 	then to = to:getNextAlive() end
 	if self:isEnemy(to)	and self:isWeak(to)
-	and to:getCardCount()<=#card
-	then
+	and to:getCardCount()<=#cards then
 		min = min>to:getCardCount() and min or to:getCardCount()
 	end
 	for _,c in sgs.list(cards)do

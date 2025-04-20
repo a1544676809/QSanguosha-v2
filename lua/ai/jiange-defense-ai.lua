@@ -248,10 +248,9 @@ sgs.ai_playerchosen_intention.jgdidong = 80
 sgs.ai_skill_invoke.jglianyu = true
 
 function sgs.ai_skill_invoke.jgdixian(self,data)
-	local throw,e= 0,0
+	local throw = 0
 	for _,enemy in ipairs(self.enemies)do
-			e = enemy:getCards("e"):length()
-			throw = throw+e
+		throw = throw+enemy:getCards("e"):length()
 	end
 	if not self.player:faceUp() then return true end
 	for _,friend in ipairs(self.friends)do
@@ -261,3 +260,109 @@ function sgs.ai_skill_invoke.jgdixian(self,data)
 end
 
 sgs.ai_skill_invoke.jgkonghun = true
+
+
+sgs.ai_fill_skill.jgjiaoxie = function(self)
+    return sgs.Card_Parse("@JGJiaoxieCard=.")
+end
+
+sgs.ai_skill_use_func["JGJiaoxieCard"] = function(card,use,self)
+	self:sort(self.enemies,"handcard")
+	for _,p in sgs.list(self.enemies)do
+		if use.to:length()<2 and p:getGeneralName():contains("jg_machine_") and p:getCardCount()>0 then
+			use.card = card
+			use.to:append(p)
+		end
+	end
+end
+
+sgs.ai_use_value.JGJiaoxieCard = 3.4
+sgs.ai_use_priority.JGJiaoxieCard = 9.2
+
+sgs.ai_skill_invoke.jgbashi = function(self,data)
+	local use = data:toCardUse()
+	if use.card:isKindOf("Slash") then
+		return self:getCardsNum("Jink")<1 and self:isWeak()
+	end
+	if use.card:isDamageCard() then
+		local tcn = sgs.aiResponse[use.card:getClassName()] or "Nullification"
+		return self:getCardsNum(tcn)<1 and self:isWeak()
+	end
+end
+
+sgs.ai_skill_invoke.jgdanjing = function(self,data)
+	return self:getAllPeachNum()<1
+end
+
+sgs.ai_fill_skill.jgyingji = function(self)
+    return sgs.Card_Parse("@JGYingjiCard=.")
+end
+
+sgs.ai_skill_use_func["JGYingjiCard"] = function(card,use,self)
+	local dc = dummyCard()
+	local d = self:aiUseCard(dc)
+	if d.card then
+		use.card = card
+		use.to = d.to
+	end
+end
+
+sgs.ai_use_value.JGYingjiCard = 3.4
+sgs.ai_use_priority.JGYingjiCard = 3.7
+
+sgs.ai_skill_cardask.jgweizhu = function(self,data,pattern,prompt)
+    local damage = data:toDamage()
+    if self:isFriend(damage.to) and self:isWeak(damage.to)
+	then return true end
+	return "."
+end
+
+sgs.ai_fill_skill.jghanjun = function(self)
+    return sgs.Card_Parse("@JGHanjunCard=.")
+end
+
+sgs.ai_skill_use_func["JGHanjunCard"] = function(card,use,self)
+	local n = 0
+	for _,p in sgs.list(self.enemies)do
+		if p:getCardCount()>0 then
+			n = n+1
+		end
+	end
+	if n>=#self.enemies/2 then
+		use.card = card
+	end
+end
+
+sgs.ai_use_value.JGHanjunCard = 3.4
+sgs.ai_use_priority.JGHanjunCard = 9.2
+
+sgs.ai_skill_use["@@jgkeding"] = function(self,prompt)
+	local user = self.player:property("jgkedingUser"):toString():split("+");
+	local dc = sgs.Card_Parse(user[1])
+	local valid,ids = {},{}
+    local cards = self.player:getCards("h")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	for _,h in sgs.list(cards)do
+		if self:getKeepValue(h)<7 then table.insert(ids,h:toString()) end
+	end
+	local d = self:aiUseCard(dc,dummy(nil,99,{user[2]}))
+    for _,p in sgs.list(d.to)do
+    	if #ids>#valid then
+			table.insert(valid,p:objectName())
+		end
+	end
+	while #ids>#valid do
+		table.removeOne(ids,ids[#ids])
+	end
+	if #valid<1 then return end
+	return string.format("@JGKedingCard=%s:->%s",table.concat(ids,"+"),table.concat(valid,"+"))
+end
+
+sgs.ai_skill_invoke.jglongwei = function(self,data)
+	return self:getAllPeachNum()<1
+end
+
+
+
+

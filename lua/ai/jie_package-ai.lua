@@ -8,11 +8,10 @@ local jinbolan_skill={}
 jinbolan_skill.name="jinbolan_skill"
 table.insert(sgs.ai_skills,jinbolan_skill)
 jinbolan_skill.getTurnUseCard = function(self)
-	if self:isWeak() then return end
+	if self:isWeak() or self.player:getHp()<2 then return end
     for _,ep in sgs.list(self.room:getOtherPlayers(self.player))do
 		if ep:hasSkill("jinbolan") and ep:getMark("jinbolan-PlayClear")<1
-		and (not self:isEnemy(ep) or math.random()<0.3)
-		then
+		and (not self:isEnemy(ep) or math.random()<0.3) then
 			self.jinbolan_to=ep
 			return sgs.Card_Parse("@JinBolanSkillCard=.")
 		end
@@ -31,8 +30,8 @@ function SmartAI:canCanmou(to,use)
 	local cu = {from=use.from,card=use.card,to=sgs.SPlayerList()}
 	InsertList(cu.to,use.to)
 	cu.to:append(to)
-	for tr,ac in sgs.list(aiConnect(to))do
-      	tr = sgs.ai_target_revises[ac]
+	for _,ac in sgs.list(aiConnect(to))do
+      	local tr = sgs.ai_target_revises[ac]
        	if type(tr)=="function"
 		and tr(to,cu.card,self,cu)
         then return end
@@ -42,11 +41,10 @@ end
 
 sgs.ai_skill_playerchosen.jincanmou = function(self,players)
 	local destlist = sgs.QList2Table(players) -- 将列表转换为表
-	self:sort(destlist,"hp")
+	self:sort(destlist)
 	local use = self.player:getTag("JincanmouData"):toCardUse()
 	if use.to:contains(use.from)
-	and not use.card:isDamageCard()
-	then
+	and not use.card:isDamageCard() then
 		for _,target in sgs.list(destlist)do
 			if self:isFriend(target)
 			and self:canCanmou(target,use)
@@ -58,8 +56,7 @@ sgs.ai_skill_playerchosen.jincanmou = function(self,players)
 			and self:canCanmou(target,use)
 			then return target end
 		end
-	elseif use.card:isDamageCard()
-	then
+	elseif use.card:isDamageCard() then
 		for _,target in sgs.list(destlist)do
 			if self:isEnemy(target)
 			and self:canCanmou(target,use)
@@ -71,11 +68,9 @@ sgs.ai_skill_playerchosen.jincanmou = function(self,players)
 			and self:canCanmou(target,use)
 			then return target end
 		end
-	elseif not self:isFriend(use.from)
-	then
+	elseif not self:isFriend(use.from) then
 		for _,to in sgs.list(use.to)do
-			if self:isFriend(to)
-			then
+			if self:isFriend(to) then
 				for _,target in sgs.list(destlist)do
 					if self:isEnemy(target)
 				and self:canCanmou(target,use)
@@ -89,11 +84,9 @@ sgs.ai_skill_playerchosen.jincanmou = function(self,players)
 				end
 			end
 		end
-	elseif self:isFriend(use.from)
-	then
+	elseif self:isFriend(use.from) then
 		for _,to in sgs.list(use.to)do
-			if self:isFriend(to)
-			then
+			if self:isFriend(to) then
 				for _,target in sgs.list(destlist)do
 					if self:isFriend(target)
 					and self:canCanmou(target,use)
@@ -105,8 +98,7 @@ sgs.ai_skill_playerchosen.jincanmou = function(self,players)
 					and self:canCanmou(target,use)
 					then return target end
 				end
-			elseif self:isEnemy(to)
-			then
+			elseif self:isEnemy(to) then
 				for _,target in sgs.list(destlist)do
 					if self:isEnemy(target)
 					and self:canCanmou(target,use)

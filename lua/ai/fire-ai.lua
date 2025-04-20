@@ -285,7 +285,7 @@ sgs.ai_cardneed.kanpo = function(to,card,self)
 	return card:isBlack()
 end
 
-function sgs.ai_armor_value.bazhen(card)
+function sgs.ai_armor_value.bazhen(p,s,card)
 	if not card then return 4 end
 end
 
@@ -652,5 +652,365 @@ sgs.ai_skill_invoke.mengjin = function(self,data)
 end
 
 sgs.ai_suit_priority.lianhuan= "club|diamond|heart|spade"
-sgs.ai_suit_priority.huoji= "club|spade|diamond|heart"
 sgs.ai_suit_priority.kanpo= "diamond|heart|club|spade"
+
+
+sgs.ai_skill_invoke.qinyin = function(self,data)
+	self:sort(self.friends,"hp")
+	self:sort(self.enemies,"hp")
+	local up = 0
+	local down = 0
+
+	for _,friend in sgs.list(self.friends)do
+		down = down-10
+		up = up+(friend:isWounded() and 10 or 0)
+		if self:hasSkills(sgs.masochism_skill,friend) then
+			down = down-5
+			if friend:isWounded() then up = up+5 end
+		end
+		if self:needToLoseHp(friend,nil,nil,true) then down = down+5 end
+		if self:needToLoseHp(friend,nil,nil,true,true) and friend:isWounded() then up = up-5 end
+
+		if self:isWeak(friend) then
+			if friend:isWounded() then up = up+10+(friend:isLord() and 20 or 0) end
+			down = down-10-(friend:isLord() and 40 or 0)
+			if friend:getHp()<=1 and not friend:hasSkill("buqu") or friend:getPile("buqu"):length()>4 then
+				down = down-20-(friend:isLord() and 40 or 0)
+			end
+		end
+	end
+
+	for _,enemy in sgs.list(self.enemies)do
+		down = down+10
+		up = up-(enemy:isWounded() and 10 or 0)
+		if self:hasSkills(sgs.masochism_skill,enemy) then
+			down = down+10
+			if enemy:isWounded() then up = up-10 end
+		end
+		if self:needToLoseHp(enemy,nil,nil,true) then down = down-5 end
+		if self:needToLoseHp(enemy,nil,nil,true,true) and enemy:isWounded() then up = up-5 end
+
+		if self:isWeak(enemy) then
+			if enemy:isWounded() then up = up-10 end
+			down = down+10
+			if enemy:getHp()<=1 and not enemy:hasSkill("buqu") then
+				down = down+10+((enemy:isLord() and #self.enemies>1) and 20 or 0)
+			end
+		end
+	end
+
+	if down>0 then
+		sgs.ai_skill_choice.qinyin = "down"
+		return true
+	elseif up>0 then
+		sgs.ai_skill_choice.qinyin = "up"
+		return true
+	end
+	return false
+end
+
+local yeyan_skill = {}
+yeyan_skill.name = "yeyan"
+table.insert(sgs.ai_skills,yeyan_skill)
+yeyan_skill.getTurnUseCard = function(self)
+	if self.player:getHandcardNum()>=4 then
+		local spade,club,heart,diamond
+		for _,card in sgs.list(self.player:getHandcards())do
+			if card:getSuit()==sgs.Card_Spade then spade = true
+			elseif card:getSuit()==sgs.Card_Club then club = true
+			elseif card:getSuit()==sgs.Card_Heart then heart = true
+			elseif card:getSuit()==sgs.Card_Diamond then diamond = true
+			end
+		end
+		if spade and club and diamond and heart then
+			self:sort(self.enemies,"hp")
+			local target_num = 0
+			for _,enemy in sgs.list(self.enemies)do
+				if ((enemy:hasArmorEffect("vine") or enemy:getHp()<=3) and not enemy:isChained())
+				or (enemy:isChained() and self:isGoodChainTarget(enemy,nil,nil,3))
+				then target_num = target_num+1 end
+			end
+			if target_num>=1 then
+				return sgs.Card_Parse("@GreatYeyanCard=.")
+			end
+		end
+	end
+
+	self.yeyanchained = false
+	if self.player:getHp()+self:getCardsNum("Peach")+self:getCardsNum("Analeptic")<=2 then
+		return sgs.Card_Parse("@SmallYeyanCard=.")
+	end
+	local target_num = 0
+	local chained = 0
+	for _,enemy in sgs.list(self.enemies)do
+                if ((enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0) or enemy:getHp()<=1)
+			and not (self.role=="renegade" and enemy:isLord()) then
+			target_num = target_num+1
+		end
+	end
+	for _,enemy in sgs.list(self.enemies)do
+		if enemy:isChained() and self:isGoodChainTarget(enemy)
+		then
+			if chained==0 then target_num = target_num +1 end
+			chained = chained+1
+		end
+	end
+	self.yeyanchained = (chained>1)
+	if target_num>2 or (target_num>1 and self.yeyanchained) or
+	(#self.enemies+1==self.room:alivePlayerCount() and self.room:alivePlayerCount()<sgs.Sanguosha:getPlayerCount(self.room:getMode())) then
+		return sgs.Card_Parse("@SmallYeyanCard=.")
+	end
+end
+
+sgs.ai_skill_use_func.GreatYeyanCard = function(card,use,self)
+	if self.role=="lord" and (sgs.turncount<=1 or sgs.playerRoles["rebel"]>#self:getChainedEnemies() or self:getAllPeachNum()<4-self.player:getHp()) then
+		return
+	end
+	if self.role=="renegade" and self.player:aliveCount()>2 and self:getCardsNum("Peach")<3-self.player:getHp() then return end
+	local cards = self.player:getHandcards()
+	cards = sgs.QList2Table(cards)
+	self:sortByUseValue(cards,true)
+	local need_cards = {}
+	local spade,club,heart,diamond
+	for _,card in sgs.list(cards)do
+		if card:getSuit()==sgs.Card_Spade and not spade then spade = true table.insert(need_cards,card:getId())
+		elseif card:getSuit()==sgs.Card_Club and not club then club = true table.insert(need_cards,card:getId())
+		elseif card:getSuit()==sgs.Card_Heart and not heart then heart = true table.insert(need_cards,card:getId())
+		elseif card:getSuit()==sgs.Card_Diamond and not diamond then diamond = true table.insert(need_cards,card:getId())
+		end
+	end
+	if #need_cards<4 then return end
+	local greatyeyan = sgs.Card_Parse("@GreatYeyanCard="..table.concat(need_cards,"+"))
+	assert(greatyeyan)
+
+	local first
+	self:sort(self.enemies,"hp")
+	for _,enemy in sgs.list(self.enemies)do
+		if not enemy:hasArmorEffect("silver_lion") and self:objectiveLevel(enemy)>3
+		and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+		and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0)
+		and enemy:isChained() and self:isGoodChainTarget(enemy,nil,nil,3)
+		then
+            if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0
+			then
+				use.card = greatyeyan
+				use.to:append(enemy)
+				use.to:append(enemy)
+				use.to:append(enemy)
+				return
+			elseif not first then first = enemy end
+		end
+	end
+	if first then
+		use.card = greatyeyan
+		use.to:append(first)
+		use.to:append(first)
+		use.to:append(first)
+		return
+	end
+
+	local second
+	for _,enemy in sgs.list(self.enemies)do
+		if not enemy:hasArmorEffect("silver_lion") and self:objectiveLevel(enemy)>3 and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+		and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and not enemy:isChained()
+		then
+            if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0
+			then
+				use.card = greatyeyan
+				use.to:append(enemy)
+				use.to:append(enemy)
+				use.to:append(enemy)
+				return
+			elseif not second then second = enemy end
+		end
+	end
+	if second then
+		use.card = greatyeyan
+		use.to:append(second)
+		use.to:append(second)
+		use.to:append(second)
+		return
+	end
+end
+
+sgs.ai_use_value.GreatYeyanCard = 8
+sgs.ai_use_priority.GreatYeyanCard = 9
+
+sgs.ai_card_intention.GreatYeyanCard = 200
+
+sgs.ai_skill_use_func.SmallYeyanCard = function(card,use,self)
+	if self.player:getMark("@flame")==0 then return end
+	local targets = sgs.SPlayerList()
+	self:sort(self.enemies,"hp")
+	for _,enemy in sgs.list(self.enemies)do
+		if not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+        and enemy:isChained() and self:isGoodChainTarget(enemy) and (enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0)
+		then
+			targets:append(enemy)
+			if targets:length()>=3 then break end
+		end
+	end
+	if targets:length()<3 then
+		for _,enemy in sgs.list(self.enemies)do
+			if not targets:contains(enemy)
+			and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0)
+			and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+			and enemy:isChained() and self:isGoodChainTarget(enemy)
+			then
+				targets:append(enemy)
+				if targets:length()>=3 then break end
+			end
+		end
+	end
+	if targets:length()<3 then
+		for _,enemy in sgs.list(self.enemies)do
+			if not targets:contains(enemy)
+				and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+                                and not enemy:isChained() and (enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0) then
+				targets:append(enemy)
+				if targets:length()>=3 then break end
+			end
+		end
+	end
+	if targets:length()<3 then
+		for _,enemy in sgs.list(self.enemies)do
+			if not targets:contains(enemy)
+				and not (enemy:hasSkill("tianxiang") and enemy:getHandcardNum()>0) and self:damageIsEffective(enemy,sgs.DamageStruct_Fire)
+				and not enemy:isChained() then
+				targets:append(enemy)
+				if targets:length()>=3 then break end
+			end
+		end
+	end
+	if targets:length()>0 then
+		use.card = card
+		use.to = targets
+	end
+end
+
+sgs.ai_card_intention.SmallYeyanCard = 80
+sgs.ai_use_priority.SmallYeyanCard = 2.3
+
+sgs.ai_skill_discard.qixing = function(self,discard_num,optional,include_equip)
+	local cards = sgs.QList2Table(self.player:getHandcards())
+	local to_discard = {}
+	local compare_func = function(a,b)
+		return self:getKeepValue(a)<self:getKeepValue(b)
+	end
+	table.sort(cards,compare_func)
+	for _,card in sgs.list(cards)do
+		if #to_discard>=discard_num then break end
+		table.insert(to_discard,card:getId())
+	end
+
+	return to_discard
+end
+sgs.ai_skill_use["@@qixing"] = function(self,prompt)
+	local pile = self.player:getPile("stars")
+	local piles = {}
+	local cards = self.player:getHandcards()
+	cards = sgs.QList2Table(cards)
+	local max_num = math.min(pile:length(),#cards)
+	if pile:isEmpty() or (#cards==0) then
+		return "."
+	end
+	for _,card_id in sgs.list(pile)do
+		table.insert(piles,sgs.Sanguosha:getCard(card_id))
+	end
+	local exchange_to_pile = {}
+	local exchange_to_handcard = {}
+	self:sortByCardNeed(cards)
+	self:sortByCardNeed(piles)
+	for i = 1 ,max_num,1 do
+		if self:cardNeed(piles[#piles])>self:cardNeed(cards[1]) then
+			table.insert(exchange_to_handcard,piles[#piles])
+			table.insert(exchange_to_pile,cards[1])
+			table.removeOne(piles,piles[#piles])
+			table.removeOne(cards,cards[1])
+		else
+			break
+		end
+	end
+	if #exchange_to_handcard==0 then return "." end
+	local exchange = {}
+
+	for _,c in sgs.list(exchange_to_handcard)do
+		table.insert(exchange,c:getId())
+	end
+
+	for _,c in sgs.list(exchange_to_pile)do
+		table.insert(exchange,c:getId())
+	end
+
+	return "@QixingCard="..table.concat(exchange,"+")
+end
+
+sgs.ai_skill_use["@@kuangfeng"] = function(self,prompt)
+	local friendly_fire
+	for _,friend in sgs.list(self.friends_noself)do
+                if friend:getMark("&kuangfeng")==0 and self:damageIsEffective(friend,sgs.DamageStruct_Fire) and friend:faceUp() and not self:willSkipPlayPhase(friend)
+			and (friend:hasSkill("huoji") or friend:hasWeapon("fan") or (friend:hasSkill("yeyan") and friend:getMark("@flame")>0)) then
+			friendly_fire = true
+			break
+		end
+	end
+
+	local is_chained = 0
+	local target = {}
+	for _,enemy in sgs.list(self.enemies)do
+                if enemy:getMark("&kuangfeng")==0 and self:damageIsEffective(enemy,sgs.DamageStruct_Fire) then
+			if enemy:isChained() then
+				is_chained = is_chained+1
+				table.insert(target,enemy)
+			elseif enemy:hasArmorEffect("vine") then
+				table.insert(target,1,enemy)
+				break
+			end
+		end
+	end
+	local usecard=false
+	if friendly_fire and is_chained>1 then usecard=true end
+	self:sort(self.friends,"hp")
+	if target[1] and not self:isWeak(self.friends[1]) then
+		if target[1]:hasArmorEffect("vine") and friendly_fire then usecard = true end
+	end
+	if usecard then
+		if not target[1] then table.insert(target,self.enemies[1]) end
+		if target[1] then return "@KuangfengCard="..self.player:getPile("stars"):first().."->"..target[1]:objectName() else return "." end
+	else
+		return "."
+	end
+end
+
+sgs.ai_card_intention.KuangfengCard = 80
+
+sgs.ai_skill_use["@@dawu"] = function(self,prompt)
+	self:sort(self.friends_noself,"hp")
+	local targets = {}
+	local lord = self.room:getLord()
+	self:sort(self.friends_noself,"defense")
+        if lord and lord:getMark("&dawu")==0 and self:isFriend(lord) and not sgs.isLordHealthy() and not self.player:isLord() and not lord:hasSkill("buqu")
+		and not (lord:hasSkill("hunzi") and lord:getMark("hunzi")==0 and lord:getHp()>1) then
+			table.insert(targets,lord:objectName())
+	else
+		for _,friend in sgs.list(self.friends_noself)do
+                        if friend:getMark("&dawu")==0 and self:isWeak(friend) and not friend:hasSkill("buqu")
+				and not (friend:hasSkill("hunzi") and friend:getMark("hunzi")==0 and friend:getHp()>1) then
+					table.insert(targets,friend:objectName())
+					break
+			end
+		end
+	end
+	if self.player:getPile("stars"):length()>#targets and self:isWeak() then table.insert(targets,self.player:objectName()) end
+	if #targets>0 then
+		local s = sgs.QList2Table(self.player:getPile("stars"))
+		local length = #targets
+		for i = 1,#s-length do
+			table.remove(s,#s)
+		end
+		return "@DawuCard="..table.concat(s,"+").."->"..table.concat(targets,"+")
+	end
+	return "."
+end
+
+sgs.ai_card_intention.DawuCard = -70

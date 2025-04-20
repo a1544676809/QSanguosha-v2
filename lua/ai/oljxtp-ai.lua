@@ -85,7 +85,7 @@ sgs.ai_card_intention.OLJijiangCard = function(self,card,from,tos)
 end
 
 sgs.ai_choicemade_filter.cardResponded["@oljijiang-slash"] = function(self,player,promptlist)
-	if promptlist[#promptlist]~="_nil_" then
+	if promptlist[#promptlist]~="" then
 		sgs.updateIntention(player,sgs.oljijiangsource,-40)
 		sgs.oljijiangsource = nil
 		sgs.oljijiangtarget = nil
@@ -238,7 +238,7 @@ sgs.ai_playerchosen_intention.olyajiao = function(self,from,to)
 end
 
 sgs.ai_skill_playerchosen.olyajiao_discard = function(self,targets)
-	return self:findPlayerToDiscard("hej",false,true,targets)
+	return self:findPlayerToDiscard("hej",false,true,targets)[1]
 end
 
 --救援
@@ -294,7 +294,6 @@ end
 sgs.ai_skill_cardask["@olguidao-card"]=function(self,data)
 	local all_cards = sgs.ai_skill_cardask["@guidao-card"](self,data)
 	if all_cards~="." then return all_cards end
-	local judge = data:toJudge()
 	all_cards = self:addHandPile("he")
 	if #all_cards<1 then return "." end
 	local cards = {}
@@ -302,6 +301,7 @@ sgs.ai_skill_cardask["@olguidao-card"]=function(self,data)
 		if c:getSuit()==0 and c:getNumber()>1 and c:getNumber()<10
 		then table.insert(cards,c) end
 	end
+	local judge = data:toJudge()
 	if #cards>0 then
 		local id = self:getRetrialCardId(cards,judge,nil,true)
 		if id>-1 then
@@ -315,9 +315,7 @@ sgs.ai_skill_cardask["@olguidao-card"]=function(self,data)
 	end
 	cards = {}
 	for _,c in sgs.list(all_cards)do
-		if c:isBlack() then
-			table.insert(cards,c)
-		end
+		if c:isBlack() then table.insert(cards,c) end
 	end
 	if #cards>0 then
 		local id = self:getRetrialCardId(cards,judge,nil,true)
@@ -827,7 +825,7 @@ sgs.ai_skill_invoke.olxueyi = function(self,data)
 	return false
 end
 
---血裔-第二版
+--血裔-二版
 sgs.ai_skill_invoke.secondolxueyi = function(self,data)
 	if not self:canDraw() then return false end
 	if self.player:getHandcardNum()>=4 then return false end
@@ -877,6 +875,20 @@ end
 
 sgs.ai_cardneed.olhuoji = function(to,card,self)
 	return sgs.ai_cardneed.huoji(to,card,self)
+end
+
+sgs.ai_skill_cardask["olhuoji0"] = function(self,data,pattern)
+	local effect = data:toCardEffect()
+    local cards = self.player:getCards("h")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	for _,h in sgs.list(cards)do
+		if sgs.Sanguosha:matchExpPattern(pattern,self.player,h)
+		and (not self:isFriend(effect.to) or effect.to:isChained())
+		and self:damageIsEffective(effect.to,effect.card)
+    	then return h:getEffectiveId() end
+	end
+    return "."
 end
 
 --看破
@@ -966,16 +978,14 @@ sgs.ai_skill_invoke.olhanzhan = function(self,data)
 	return false
 end
 
---第二版酣战
+--二版酣战
 sgs.ai_skill_invoke.secondolhanzhan = function(self,data)
 	return sgs.ai_skill_invoke.olhanzhan(self,data)
 end
 
 sgs.ai_skill_use["@@secondolhanzhan"] = function(self,prompt,method)
-	local ids = self.player:getTag("secondolhanzhan_forAI"):toStringList()
-	if #ids<=0 then return "." end
-	for _,id in ipairs(ids)do
-		id = tonumber(id)
+	local ids = self.player:getTag("secondolhanzhanForAI"):toIntList()
+	for _,id in sgs.qlist(ids)do
 		local card = sgs.Sanguosha:getCard(id)
 		if not self.player:canUse(card) then continue end
 		local dummyuse = dummy()
@@ -985,7 +995,7 @@ sgs.ai_skill_use["@@secondolhanzhan"] = function(self,prompt,method)
 		end
 	end
 	if not self:canDraw() then return "." end
-	return "@SecondOLHanzhanCard="..tonumber(ids[1])
+	return "@SecondOLHanzhanCard="..ids:at(0)
 end
 
 --武烈
@@ -1420,7 +1430,7 @@ end
 addAiSkills("olduanliang").getTurnUseCard = function(self)
 	local cards = self:addHandPile("he")
 	cards = self:sortByKeepValue(cards,nil,true)
-  	for d,c in sgs.list(cards)do
+  	for _,c in sgs.list(cards)do
 	   	if c:getTypeId()~=1 and c:getTypeId()~=3 then continue end
 		local fs = dummyCard("SupplyShortage")
 		fs:setSkillName("olduanliang")
@@ -1467,7 +1477,7 @@ sgs.ai_skill_choice.olqiaobian = function(self,choices)
 			for _,fp in sgs.list(self.friends)do
 				if can then break end
 				self.olqiaobian_to = fp
-				for n,j in sgs.list(fp:getJudgingArea())do
+				for _,j in sgs.list(fp:getJudgingArea())do
 					if can then break end
 					if self:doDisCard(fp,j:getEffectiveId())
 					then
@@ -1489,10 +1499,10 @@ sgs.ai_skill_choice.olqiaobian = function(self,choices)
 			for _,ep in sgs.list(self.enemies)do
 				if can then break end
 				self.olqiaobian_to = ep
-				for n,e in sgs.list(ep:getEquips())do
+				for _,e in sgs.list(ep:getEquips())do
 					if can then break end
 					self.olqiaobian_ej = e
-					n = e:getRealCard():toEquipCard():location()
+					local n = e:getRealCard():toEquipCard():location()
 					for _,fp in sgs.list(self.friends)do
 						if self:doDisCard(ep,e:getEffectiveId())
 						and not fp:getEquip(n)
@@ -1530,7 +1540,7 @@ sgs.ai_skill_choice.olqiaobian = function(self,choices)
 			for _,fp in sgs.list(self.friends)do
 				if can then break end
 				self.olqiaobian_to = fp
-				for n,j in sgs.list(fp:getJudgingArea())do
+				for _,j in sgs.list(fp:getJudgingArea())do
 					if can then break end
 					if self:doDisCard(fp,j:getEffectiveId())
 					then
@@ -1552,10 +1562,10 @@ sgs.ai_skill_choice.olqiaobian = function(self,choices)
 			for _,ep in sgs.list(self.enemies)do
 				if can then break end
 				self.olqiaobian_to = ep
-				for n,e in sgs.list(ep:getEquips())do
+				for _,e in sgs.list(ep:getEquips())do
 					if can then break end
 					self.olqiaobian_ej = e
-					n = e:getRealCard():toEquipCard():location()
+					local n = e:getRealCard():toEquipCard():location()
 					for _,fp in sgs.list(self.friends)do
 						if self:doDisCard(ep,e:getEffectiveId())
 						and not fp:getEquip(n)
@@ -1779,7 +1789,447 @@ sgs.ai_skill_playerchosen["#olhujia"] = function(self,players)
 	end
 end
 
+sgs.ai_skill_invoke.olqieting = function(self,data)
+	return self:canDraw()
+end
 
+sgs.ai_skill_choice.olzaiqi = function(self,choices,data)
+	local items = choices:split("+")
+	local target = data:toPlayer()
+	if self:isFriend(target)
+	and table.contains(items,"draw")
+	then return "draw" end
+	return items[1]
+end
+
+addAiSkills("oljianmie").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@OLJianmieCard=.")
+end
+
+sgs.ai_skill_use_func["OLJianmieCard"] = function(card,use,self)
+	self:sort(self.enemies,nil,true)
+	for _,ep in sgs.list(self.enemies)do
+		if ep:getCardCount()>=self.player:getCardCount() then
+			use.card = card
+			use.to:append(ep)
+			return
+		end
+	end
+	for _,ep in sgs.list(self.enemies)do
+		use.card = card
+		use.to:append(ep)
+		return
+	end
+end
+
+sgs.ai_use_value.OLJianmieCard = 5.4
+sgs.ai_use_priority.OLJianmieCard = -0.8
+
+addAiSkills("olmieji").getTurnUseCard = function(self)
+	local cards = self.player:getCards("h")
+	cards = self:sortByKeepValue(cards)
+	if #cards<1 then return end
+  	for _,c in sgs.list(cards)do
+		if table.contains(self.toUse,c) or c:getTypeId()~=2 then continue end
+		return sgs.Card_Parse("@OLMiejiCard="..c:getId())
+	end
+end
+
+sgs.ai_skill_use_func["OLMiejiCard"] = function(card,use,self)
+	self:sort(self.enemies)
+	for _,ep in sgs.list(self.enemies)do
+		if ep:getCardCount()>1 and self.player:inMyAttackRange(ep) then
+			use.card = card
+			use.to:append(ep)
+			return
+		end
+	end
+	for _,ep in sgs.list(self.enemies)do
+		if ep:getCardCount()>0 then
+			use.card = card
+			use.to:append(ep)
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.OLMiejiCard = 4.4
+sgs.ai_use_priority.OLMiejiCard = 2.8
+
+sgs.ai_skill_invoke.ollihuo = function(self,data)
+	return sgs.ai_skill_invoke.fan(self,data)
+end
+
+sgs.ai_skill_discard.ollihuo = function(self,max,min)
+	local cards = self.player:getCards("he")
+	cards = self:sortByKeepValue(cards)
+	if #cards>0 and (self:isWeak() or #cards>3) then
+       	return {cards[1]}
+	end
+	return {}
+end
+
+sgs.ai_skill_use["@@olchunlao"] = function(self,prompt)
+	local valid = {}
+	local ids = self.player:getPile("wine")
+	if ids:length()<2 then return end
+	for _,id in sgs.list(ids)do
+		if #valid>1 then break end
+		table.insert(valid,id)
+	end
+	if #valid>0 then
+    	return "@OLChunlaoCard="..table.concat(valid,"+")
+	end
+end
+
+function sgs.ai_cardsview_valuable.olchunlao(self,class_name,player)
+	local dy = self.room:getCurrentDyingPlayer()
+	if dy and self:isFriend(dy) then
+		local ids = player:getPile("wine")
+		return "@OLChunlaoCard="..ids:at(0)
+	end
+end
+
+sgs.ai_skill_cardask["olrenxin0"] = function(self,data,pattern,prompt)
+    local dy = data:toDying()
+    if self:isFriend(dy.who)
+	then return true end
+	return "."
+end
+
+sgs.ai_skill_invoke.olchengxiang = function(self,data)
+	return self:canDraw()
+end
+
+sgs.ai_skill_invoke.olbuyi = function(self,data)
+	local target = data:toPlayer()
+	if target then
+		return self:isFriend(target)
+	end
+end
+
+sgs.ai_skill_cardchosen.olbuyi = function(self,who,flags,method)
+	if self:isFriend(who) then
+		for _,e in sgs.list(who:getEquips())do
+			return e:getId()
+		end
+	end
+end
+
+function sgs.ai_cardsview_valuable.oljiushi(self,class_name,player)
+	local dc = dummyCard("analeptic")
+	dc:setSkillName("oljiushi")
+	return dc:toString()
+end
+
+addAiSkills("oljiushi").getTurnUseCard = function(self)
+	local dc = dummyCard("analeptic")
+	dc:setSkillName("oljiushi")
+	return dc
+end
+
+sgs.ai_skill_invoke.oljiushi = function(self,data)
+	return true
+end
+
+sgs.ai_skill_invoke.olguzheng = function(self,data)
+	if data:toString()~="" then
+		return self:canDraw()
+	end
+	local target = data:toPlayer()
+	if target then
+		return not self:isEnemy(target)
+		or self.player:getMark("olguzhengNum")>2 and self:canDraw()
+	end
+end
+
+local olzhijian_skill = {}
+olzhijian_skill.name = "olzhijian"
+table.insert(sgs.ai_skills,olzhijian_skill)
+olzhijian_skill.getTurnUseCard = function(self)
+	local equips = {}
+	for _,card in sgs.qlist(self.player:getHandcards())do
+		if card:getTypeId()==sgs.Card_TypeEquip then
+			table.insert(equips,card)
+		end
+	end
+	if #equips==0 then return end
+
+	return sgs.Card_Parse("@OLZhijianCard=.")
+end
+
+sgs.ai_skill_use_func.OLZhijianCard = function(card,use,self)
+	local equips = {}
+	for _,card in sgs.qlist(self.player:getHandcards())do
+		if card:isKindOf("Armor") or card:isKindOf("Weapon") then
+			if not self:getSameEquip(card) then
+			elseif card:isKindOf("GudingBlade") and self:getCardsNum("Slash")>0 then
+				local HeavyDamage
+				local slash = self:getCard("Slash")
+				for _,enemy in ipairs(self.enemies)do
+					if self.player:canSlash(enemy,slash,true) and not self:slashProhibit(slash,enemy) and
+						self:slashIsEffective(slash,enemy) and not hasJueqingEffect(self.player,enemy) and enemy:isKongcheng() then
+							HeavyDamage = true
+							break
+					end
+				end
+				if not HeavyDamage then table.insert(equips,card) end
+			else
+				table.insert(equips,card)
+			end
+		elseif card:getTypeId()==sgs.Card_TypeEquip then
+			table.insert(equips,card)
+		end
+	end
+
+	if #equips==0 then return end
+
+	local select_equip,target
+	for _,friend in ipairs(self.friends_noself)do
+		for _,equip in ipairs(equips)do
+			local index = equip:getRealCard():toEquipCard():location()
+			if not friend:hasEquipArea(index) then continue end
+			if not self:getSameEquip(equip,friend) and self:hasSkills(sgs.need_equip_skill.."|"..sgs.lose_equip_skill,friend) then
+				target = friend
+				select_equip = equip
+				break
+			end
+		end
+		if target then break end
+		for _,equip in ipairs(equips)do
+			local index = equip:getRealCard():toEquipCard():location()
+			if not friend:hasEquipArea(index) then continue end
+			if not self:getSameEquip(equip,friend) then
+				target = friend
+				select_equip = equip
+				break
+			end
+		end
+		if target then break end
+	end
+
+	if not target then return end
+	use.to:append(target)
+	use.card = sgs.Card_Parse("@OLZhijianCard="..select_equip:getId())
+end
+
+sgs.ai_card_intention.OLZhijianCard = -80
+sgs.ai_use_priority.OLZhijianCard = sgs.ai_use_priority.RendeCard+0.1  -- 刘备二张双将的话，优先直谏
+sgs.ai_cardneed.olzhijian = sgs.ai_cardneed.equip
+
+sgs.ai_skill_invoke.oljiang = function(self,data)
+	local use = data:toCardUse()
+	if use.card then
+		return self:canDraw()
+	end
+	return not self:isWeak()
+end
+
+sgs.ai_skill_invoke.olfuli = function(self,data)
+	return self:getAllPeachNum()+self.player:getHp()<1
+end
+
+sgs.ai_skill_invoke.oldangxian = function(self,data)
+	if self:getCardsNum("Slash")<1 then
+		for _,enemy in ipairs(self.enemies)do
+			if self.player:canSlash(enemy) then
+				return true
+			end
+		end
+	end
+end
+
+sgs.ai_skill_invoke.olenyuan = function(self,data)
+	local damage = data:toDamage()
+	if damage.from then
+		return not self:isFriend(damage.from)
+	end
+	local move = data:toMoveOneTime()
+	if move.from then
+		return self:isFriend(move.from)
+	end
+end
+
+sgs.ai_skill_use["@@olxuanhuo"] = function(self,prompt)
+	local destlist = self.room:getOtherPlayers(self.player)
+    destlist = sgs.QList2Table(destlist) -- 将列表转换为表
+    self:sort(destlist,nil,true)
+	local cards = self.player:getCards("h")
+	cards = self:sortByKeepValue(cards)
+	for _,p in sgs.list(destlist)do
+		for _,e in sgs.list(self.enemies)do
+			if p:canSlash(e,false) then
+				local valid = {}
+				for _,h in sgs.list(cards)do
+					table.insert(valid,h:toString())
+					if #valid>1 then
+						return "@OLXuanhuoCard="..table.concat(valid,"+").."->"..p:objectName()
+					end
+				end
+			end
+		end
+	end
+end
+
+sgs.ai_skill_playerchosen.olxuanhuo = function(self,players)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target)
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target)
+		then return target end
+	end
+end
+
+sgs.ai_skill_cardask["olenyuan0"] = function(self,data,pattern,prompt)
+	local damage = data:toDamage()
+    if self:isFriend(damage.to) or self:isWeak()
+	or self:getOverflow()>0
+	then return true end
+	return "."
+end
+
+sgs.ai_skill_invoke.oljiangchi = function(self,data)
+	return self:canDraw()
+end
+
+sgs.ai_skill_cardask["oljiangchi0"] = function(self,data,pattern,prompt)
+    if self:getCardsNum("Slash")>0
+	then return true end
+	return "."
+end
+
+sgs.ai_skill_use["@@olzongxuan"] = function(self,prompt)
+	local valid = {}
+	local cs = {}
+	for _,id in sgs.list(self.player:getTag("olzongxuanForAI"):toIntList())do
+		table.insert(cs,sgs.Sanguosha:getCard(id))
+	end
+	self:sortByKeepValue(cs,true)
+	if self.player:getPhase()==sgs.Player_NotActive then
+		for _,c in sgs.list(cs)do
+			if self:aiUseCard(c).card or self:getKeepValue(c)>7 then
+				table.insert(valid,c:getId())
+			end
+		end
+		for _,c in sgs.list(cs)do
+			if #valid<1 then
+				table.insert(valid,c:getId())
+			end
+		end
+	else
+		self:sort(self.enemies)
+		for _,c in sgs.list(cs)do
+			if c:getTypeId()==3 then
+				if self:isWeak(self.friends) then
+					table.insert(valid,c:getId())
+				end
+			elseif self:isWeak(self.enemies) and self.enemies[1]:getHp()~=self.player:getHp() then
+				table.insert(valid,c:getId())
+			end
+		end
+	end
+	if #valid>0 then
+    	return "@OLZongxuanCard="..table.concat(valid,"+")
+	end
+end
+
+sgs.ai_skill_playerchosen.olzhiyan = function(self,players)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+	local c = sgs.Sanguosha:getCard(self.room:getDrawPile():first())
+	if c and c:hasFlag("visible") then
+		if c:getTypeId()==3 then
+			for _,p in sgs.list(destlist)do
+				if self:isFriend(p) and p:isWounded()
+				then return p end
+			end
+			for _,p in sgs.list(destlist)do
+				if self:isFriend(p) and not self:getSameEquip(c) and #self:poisonCards({c},p)<1
+				then return p end
+			end
+			for _,p in sgs.list(destlist)do
+				if self:isFriend(p) and p:isWounded()
+				and not c:isAvailable(p)
+				then return p end
+			end
+			for _,p in sgs.list(destlist)do
+				if self:isEnemy(p) and not p:isWounded()
+				and #self:poisonCards({c},p)>0
+				and c:isAvailable(p)
+				then return p end
+			end
+			for _,p in sgs.list(destlist)do
+				if not self:isEnemy(p)
+				then return p end
+			end
+		end
+	end
+	for _,p in sgs.list(destlist)do
+		if self:isFriend(p) and self.player:getHp()==p:getHp()
+		and self:canDraw(p)
+		then return p end
+	end
+	for _,p in sgs.list(destlist)do
+		if self:isEnemy(p) and self.player:getHp()~=p:getHp()
+		then return p end
+	end
+    for _,p in sgs.list(destlist)do
+		if not self:isFriend(p)
+		then return p end
+	end
+end
+
+sgs.ai_skill_invoke.oljiezishou = function(self,data)
+	return self:canDraw() and #self.enemies>0
+end
+
+sgs.ai_skill_invoke.olzhuikong = function(self,data)
+	local to = data:toPlayer()
+	if self:isEnemy(to) then
+		if to:inMyAttackRange(self.player) then
+			local mc = self:getMaxCard()
+			if mc then
+				return mc:getNumber()>9
+			end
+		end
+		return #self.enemies>1
+	end
+end
+
+sgs.ai_skill_playerchosen.olqiuyuan = function(self,players)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target)
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target)
+		then return target end
+	end
+end
+
+sgs.ai_skill_cardask["olqiuyuan1"] = function(self,data,pattern,prompt)
+    local use = data:toCardUse()
+	if use.card:isKindOf("Slash") then
+		if self:slashIsEffective(use.card,self.player) and self:getCardsNum("Jink")<1 then
+			return true
+		end
+	else
+		if self:hasTrickEffective(use.card,use.from,self.player) and self:getCardsNum("Nullification")<1 then
+			return true
+		end
+	end
+	return "."
+end
+
+sgs.ai_skill_invoke.oljiejingce = function(self,data)
+	return self:canDraw()
+end
 
 
 

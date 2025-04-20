@@ -681,9 +681,7 @@ yanxiao_skill.getTurnUseCard = function(self)
 		local number = diamond_card:getNumberString()
 		local card_id = diamond_card:getEffectiveId()
 		local card_str = ("YanxiaoCard:yanxiao[%s:%s]=%d"):format(suit,number,card_id)
-		local yanxiaocard = sgs.Card_Parse(card_str)
-		assert(yanxiaocard)
-		return yanxiaocard
+		return sgs.Card_Parse(card_str)
 	end
 end
 
@@ -796,18 +794,12 @@ yinling_skill.getTurnUseCard = function(self,inclusive)
 	end
 
 	if black_card then
-		local card_id = black_card:getEffectiveId()
-		local card_str = ("@YinlingCard="..card_id)
-		local yinling = sgs.Card_Parse(card_str)
-
-		assert(yinling)
-
-		return yinling
+		return sgs.Card_Parse("@YinlingCard="..black_card:getEffectiveId())
 	end
 end
 
 sgs.ai_skill_use_func.YinlingCard = function(card,use,self)
-	self:useDismantlement(card,use)
+	self:useCardDismantlement(card,use)
 end
 
 sgs.ai_use_value.YinlingCard = sgs.ai_use_value.Dismantlement+1
@@ -892,7 +884,7 @@ sgs.ai_skill_invoke.fenyong = function(self,data)
 	if self:isFriend(current) then
 		self:sort(self.enemies,"defenseSlash")
 		for _,enemy in sgs.list(self.enemies)do
-			local def = sgs.getDefenseSlash(enemy,self)
+			local def = self:getDefenseSlash(enemy)
 			local slash = dummyCard()
 			local eff = self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
 
@@ -917,11 +909,9 @@ sgs.ai_need_damaged.fenyong = function (self,attacker,player)
 	if not player:hasSkill("fenyong") then return false end
 	if not player:hasSkill("xuehen") then return false end
 	for _,enemy in sgs.list(self.enemies)do
-		local def = sgs.getDefenseSlash(enemy,self)
-		local slash = dummyCard()
-		local eff = self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
-
-		if self.player:canSlash(enemy,nil,false) and not self:slashProhibit(nil,enemy) and eff and def<6 then
+		local def = self:getDefenseSlash(enemy)
+		if self.player:canSlash(enemy,nil,false) and not self:slashProhibit(nil,enemy)
+		and self:slashIsEffective(dummyCard(),enemy) and def<6 then
 			return true
 		end
 	end
@@ -941,7 +931,7 @@ sgs.ai_skill_choice.xuehen = function(self,choices)
 	end
 	self:sort(self.enemies,"defenseSlash")
 	for _,enemy in sgs.list(self.enemies)do
-		local def = sgs.getDefenseSlash(enemy,self)
+		local def = self:getDefenseSlash(enemy)
 		local slash = dummyCard()
 		local eff = self:slashIsEffective(slash,enemy) and self:isGoodTarget(enemy,self.enemies,slash)
 
@@ -988,7 +978,6 @@ sgs.ai_skill_playerchosen.xuehen = function(self,targets)
 	return to or targets[1]
 end
 
-sgs.ai_suit_priority.jie = "club|spade|diamond|heart"
 sgs.ai_suit_priority.yanxiao = "club|spade|heart|diamond"
 sgs.ai_suit_priority.yinling = "diamond|heart|club|spade"
 

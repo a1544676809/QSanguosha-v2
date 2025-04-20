@@ -36,8 +36,8 @@ sgs.ai_skill_playerchosen.bossxiaoshou = function(self,targets)
 	end
 end
 
-sgs.ai_armor_value.bossmanjia = function(card,player,self)
-	if not card then return sgs.ai_armor_value.vine(player,self,true) end
+sgs.ai_armor_value.bossmanjia = function(player,self,card)
+	if not card then return sgs.ai_armor_value.vine(player,self) end
 end
 
 sgs.ai_skill_invoke.bosslianyu = function(self,data)
@@ -150,11 +150,18 @@ end
 function SmartAI:useCardGodNihilo(card, use)
 	if CanToCard(card,self.player,self.player) then
 		local xiahou = self.room:findPlayerBySkillName("yanyu")
-		if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2") > 0 then return end
+		if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2")>0 then return end
+		if self.player:getKingdom()=="god" then
+		elseif self.player:hasCard(card) then
+			if self.player:getHandcardNum()>math.min(5,self.player:getMaxHp())
+			then return end
+		elseif self.player:getHandcardNum()>=math.min(5,self.player:getMaxHp())
+		then return end
 		use.card = card
 		use.to:append(self.player)
 		for _,p in sgs.list(self.friends_noself)do
 			if CanToCard(card,self.player,p,use.to)
+			and self:canDraw(p) and p:getHandcardNum()<math.min(5,p:getMaxHp())
 			then use.to:append(p) end
 		end
 	end
@@ -266,9 +273,10 @@ sgs.ai_skill_cardask["god_axe0"] = function(self,data)
     local cards = self.player:getCards("he")
     cards = sgs.QList2Table(cards) -- 将列表转换为表
     self:sortByKeepValue(cards) -- 按保留值排序
-	if #cards>2 and self:isEnemy(use.to:at(0))
-	and use.to:at(0):getMark("god_axeArmorNullified-Clear")<1
-	and use.card:isDamageCard() 	then
+	local to = use.to:first()
+	if #cards>2 and to:getMark("god_axeArmorNullified-Clear")<1 and use.card:isDamageCard()
+	and (to:getCardCount()>0 and self:isWeak(to) or to:getHandcardNum()>0 or to:hasArmorEffect(nil))
+	and self:isEnemy(to) then
 		local dc = dummyCard()
 		for _,c in sgs.list(cards)do
 			if c:objectName()~="god_axe"
@@ -383,8 +391,17 @@ sgs.ai_nullification.GodSpeel = function(self,trick,from,to,positive)
 	and positive
 end
 
+sgs.ai_card_intention.GodSpeel = 80
 
+sgs.ai_ajustdamage_from.god_qin = function(self,from,to,card,nature)
+	nature = "F"
+end
 
+sgs.ai_ajustdamage_from.god_deer = function(self,from,to,card,nature)
+	if nature ~= "N" then
+		return 1
+	end
+end
 
 sgs.ai_target_revises.yl_remen = function(to,card)
     if to:hasEquipArea() and to:getArmor()==nil then
@@ -394,6 +411,72 @@ sgs.ai_target_revises.yl_remen = function(to,card)
 		then return true end
 	end
 end
+
+
+sgs.ai_skill_playerchosen.god_ship = function(self,players)
+    for _,target in sgs.list(players)do
+		if self:doDisCard(target,"ej",false)
+		then return target end
+	end
+end
+
+
+sgs.ai_skill_invoke.yl_shiyou = function(self,data)
+	return self:canDraw()
+end
+
+sgs.ai_skill_invoke.yl_dayuan = function(self,data)
+   	local judge = data:toJudge()
+	local dc = dummyCard(judge.card:objectName())
+	for s=3,0,-1 do
+		sgs.ai_skill_suit.yl_dayuan = s
+		dc:setSuit(s)
+		for n=13,1,-1 do
+			dc:setNumber(n)
+			sgs.ai_skill_choice.yl_dayuan = n..""
+			if self:isFriend(judge.who) and judge:isGood(dc)
+			or self:isEnemy(judge.who) and not judge:isGood(dc) then
+				return self:needRetrial(judge)
+			end
+		end
+	end
+end
+
+sgs.ai_fill_skill.yl_diting = function(self)
+    local cards = self.player:getCards("he")
+    cards = sgs.QList2Table(cards) -- 将列表转换为表
+    self:sortByKeepValue(cards) -- 按保留值排序
+	for _,c in sgs.list(cards)do
+		if c:isKindOf("Horse") and not self.player:isCardLimited(c,sgs.Card_MethodRecast) then
+			return sgs.Card_Parse("#yl_ditingCard:"..c:getId()..":")
+		end
+	end
+end
+
+sgs.ai_skill_use_func["#yl_ditingCard"] = function(card,use,self)
+	use.card = card
+end
+
+sgs.ai_use_value.yl_ditingCard = 3.4
+sgs.ai_use_priority.yl_ditingCard = 9.2
+
+function SmartAI:useCardYlHuihun(card,use)
+	for _,p in sgs.list(self.friends)do
+		if p:getTag("yl_wanghunSkill"):toString()~="" then
+	    	use.card = card
+		end
+	end
+end
+sgs.ai_use_priority.YlHuihun = 7.4
+sgs.ai_keep_value.YlHuihun = 2
+sgs.ai_use_value.YlHuihun = 3.7
+
+sgs.ai_nullification.YlHuihun = function(self,trick,from,to,positive)
+    return self:isEnemy(to) and positive
+end
+
+sgs.ai_card_intention.YlHuihun = 80
+
 
 
 

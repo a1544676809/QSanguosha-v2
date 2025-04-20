@@ -148,7 +148,8 @@ end
 sgs.ai_card_intention.HongyuanCard = -70
 
 sgs.ai_suit_priority.mingzhe=function(self)
-	return self.player:getPhase()==sgs.Player_NotActive and "diamond|heart|club|spade" or "club|spade|diamond|heart"
+	return self.player:getPhase()==sgs.Player_NotActive
+	and "diamond|heart|club|spade"
 end
 
 sgs.huanshi_suit_value = {
@@ -199,7 +200,7 @@ end
 sgs.ai_need_damaged.vsganglie = function(self,attacker,player)
 	for _,enemy in sgs.list(self.enemies)do
 		if self:isEnemy(enemy,player) and enemy:getHp()+enemy:getHandcardNum()<=3
-			and not (enemy:hasSkills(sgs.need_kongcheng) and not hasBuquEffect(enemy) and enemy:getHandcardNum()>1) and self:isGoodTarget(enemy,self.enemies) then
+		and not (enemy:hasSkills(sgs.need_kongcheng) and not hasBuquEffect(enemy) and enemy:getHandcardNum()>1) then
 			return true
 		end
 	end
@@ -335,7 +336,7 @@ sgs.ai_skill_use["@@zhenwei"] = function(self,prompt)
 end
 
 sgs.ai_card_intention.ZhenweiCard = function(self,card,from,tos)
-	if #(self:getFriendsNoself(from))>0 then
+	if #self:getFriends(from,true)>0 then
 		for _,to in sgs.list(tos)do
 			sgs.updateIntention(from,to,-50)
 		end

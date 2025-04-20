@@ -1,104 +1,87 @@
 sgs.ai_skill_invoke.xingshang = true
 
-function SmartAI:toTurnOver(player,n,reason) -- @todo: param of toTurnOver
-	if not player then global_room:writeToConsole(debug.traceback()) return end
+function SmartAI:toTurnOver(to,n,reason) -- @todo: param of toTurnOver
+	if not to then global_room:writeToConsole(debug.traceback()) return end
 	n = n or 0
-	if self:isEnemy(player) then
+	if self:isEnemy(to) then
 		local manchong = self.room:findPlayerBySkillName("junxing")
-		if manchong and self:isFriend(player,manchong) and self:playerGetRound(manchong)<self:playerGetRound(player)
+		if manchong and self:isFriend(to,manchong) and self:playerGetRound(manchong)<self:playerGetRound(to)
 		and manchong:faceUp() and not self:willSkipPlayPhase(manchong)
 		and not(manchong:isKongcheng() and self:willSkipDrawPhase(manchong))
 		then return false end
 	end
-	if not player:faceUp() and not player:hasFlag("ShenfenUsing") and not player:hasFlag("guixinUsing") and not player:hasFlag("newguixinUsing")
+	if not to:faceUp() and not to:hasFlag("ShenfenUsing")
+	and not to:hasFlag("guixinUsing") and not to:hasFlag("newguixinUsing")
 	then return false end
-	if reason and (reason=="fangzhu" or reason=="mobilefangzhu") and player:getHp()==1 and sgs.ai_AOE_data
-	then
-		local use = sgs.ai_AOE_data:toCardUse()
-		if use.to:contains(player) and self:aoeIsEffective(use.card,player)
-		and self:playerGetRound(player)>self:playerGetRound(self.player)
-		and player:isKongcheng()
-		then return false end
+	reason = reason or ""
+	if reason:match("fangzhu") and to:getHp()<=1 and self:playerGetRound(to)>self:playerGetRound(self.player)
+	and sgs.cardEffect and sgs.cardEffect.card and sgs.cardEffect.card:isKindOf("AOE") then
+		local use = sgs.filterData[sgs.TargetSpecified]:toCardUse()
+		if use.to:contains(to) and self:aoeIsEffective(sgs.cardEffect.card,to)
+		and to:isKongcheng() then return false end
 	end
-	if player:hasUsed("ShenfenCard") and player:faceUp() and player:getPhase()==sgs.Player_Play
-    and (not player:hasUsed("ShenfenCard") and player:getMark("&wrath")>=6 or player:hasFlag("ShenfenUsing"))
+	if to:getPhase()<=sgs.Player_Play and (not to:hasUsed("ShenfenCard") and to:getMark("&wrath")>=6 or to:hasFlag("ShenfenUsing"))
+	or to:hasUsed("ShenfenCard") and to:faceUp()
 	then return false end
 	if n>1 then
-		if player:getPhase()~=sgs.Player_NotActive and (player:hasSkills(sgs.Active_cardneed_skill) or player:hasWeapon("Crossbow"))
-		or player:getPhase()==sgs.Player_NotActive and player:hasSkills(sgs.notActive_cardneed_skill)
+		if to:getPhase()~=sgs.Player_NotActive and (to:hasSkills(sgs.Active_cardneed_skill) or to:hasWeapon("Crossbow"))
+		or to:getPhase()==sgs.Player_NotActive and to:hasSkills(sgs.notActive_cardneed_skill)
 		then return false end
 	end
-	if self:hasSkills("jushou|neojushou|nosjushou|kuiwei",player) and player:getPhase()<=sgs.Player_Finish
-	or player:hasSkill("lihun") and not player:hasUsed("LihunCard") and player:faceUp() and player:getPhase()==sgs.Player_Play
+	if to:hasSkills("jushou|neojushou|nosjushou|kuiwei") and to:getPhase()<=sgs.Player_Finish
+	or to:hasSkill("lihun") and not to:hasUsed("LihunCard") and to:faceUp() and to:getPhase()<=sgs.Player_Play
 	then return false end
 	return true
 end
 
 sgs.ai_skill_playerchosen.fangzhu = function(self,targets)
 	self:sort(self.friends_noself,"handcard")
-	local target = nil
-	local n = self.player:getLostHp()
 	for _,friend in ipairs(self.friends_noself)do
 		if not friend:faceUp() then
-				target = friend
-			break
+			return friend
 		end
-		if not target then
-			if not self:toTurnOver(friend,n,"fangzhu") then
-				target = friend
-				break
+	end
+	local n = self.player:getLostHp()
+	for _,friend in ipairs(self.friends_noself)do
+		if not self:toTurnOver(friend,n,"fangzhu") then
+			return friend
+		end
+	end
+	if n>=3 then
+		local target = self:findPlayerToDraw(false,n)
+		if target then return target end
+		for _,enemy in ipairs(self.enemies)do
+			if self:toTurnOver(enemy,n,"fangzhu") and hasManjuanEffect(enemy) then
+				return enemy
+			end
+		end
+	else
+		self:sort(self.enemies)
+		for _,enemy in ipairs(self.enemies)do
+			if self:toTurnOver(enemy,n,"fangzhu") and hasManjuanEffect(enemy) then
+				return enemy
+			end
+		end
+		for _,enemy in ipairs(self.enemies)do
+			if self:toTurnOver(enemy,n,"fangzhu") and enemy:hasSkills(sgs.priority_skill) then
+				return enemy
+			end
+		end
+		for _,enemy in ipairs(self.enemies)do
+			if self:toTurnOver(enemy,n,"fangzhu") then
+				return enemy
 			end
 		end
 	end
-	if not target then
-		if n>=3 then
-			target = self:findPlayerToDraw(false,n)
-			if not target then
-				for _,enemy in ipairs(self.enemies)do
-					if self:toTurnOver(enemy,n,"fangzhu") and hasManjuanEffect(enemy) then
-						target = enemy
-						break
-					end
-				end
-			end
-		else
-			self:sort(self.enemies)
-			for _,enemy in ipairs(self.enemies)do
-				if self:toTurnOver(enemy,n,"fangzhu") and hasManjuanEffect(enemy) then
-					target = enemy
-					break
-				end
-			end
-			if not target then
-				for _,enemy in ipairs(self.enemies)do
-					if self:toTurnOver(enemy,n,"fangzhu") and self:hasSkills(sgs.priority_skill,enemy) then
-						target = enemy
-						break
-					end
-				end
-			end
-			if not target then
-				for _,enemy in ipairs(self.enemies)do
-					if self:toTurnOver(enemy,n,"fangzhu") then
-						target = enemy
-						break
-					end
-				end
-			end
-		end
-	end
-
-	return target
 end
 
 sgs.ai_skill_playerchosen.songwei = function(self,targets)
 	targets = sgs.QList2Table(targets)
 	for _,target in ipairs(targets)do
-		if self:isFriend(target) and target:isAlive() then
+		if self:isFriend(target) then
 			return target
 		end
 	end
-	return nil
 end
 
 sgs.ai_playerchosen_intention.songwei = -50
@@ -115,19 +98,19 @@ sgs.ai_playerchosen_intention.fangzhu = function(self,from,to)
 end
 
 sgs.ai_need_damaged.fangzhu = function (self,attacker,player)
-	if not player:hasSkill("fangzhu") then return false end
 	local enemies = self:getEnemies(player)
 	if #enemies<1 then return false end
 	self:sort(enemies,"defense")
+	local n = player:getLostHp()
 	for _,enemy in ipairs(enemies)do
-		if player:getLostHp()<1 and self:toTurnOver(enemy,player:getLostHp()+1) then
-			return true
-		end
+		if n<1 and self:toTurnOver(enemy,n+1)
+		then return true end
 	end
-	local friends = self:getFriendsNoself(player)
+	local friends = self:getFriends(player,true)
 	self:sort(friends,"defense")
 	for _,friend in ipairs(friends)do
-		if not self:toTurnOver(friend,player:getLostHp()+1) then return true end
+		if not self:toTurnOver(friend,n+1)
+		then return true end
 	end
 	return false
 end
@@ -825,4 +808,334 @@ sgs.jiuchi_suit_value = {
 }
 
 sgs.ai_suit_priority.jiuchi= "diamond|heart|club|spade"
-sgs.ai_suit_priority.duanliang= "club|spade|diamond|heart"
+
+
+function getGuixinValue(self,player)
+	if player:isAllNude() then return 0 end
+	local card_id = self:askForCardChosen(player,"hej","dummy")
+	if self:isEnemy(player) then
+		for _,card in sgs.list(player:getJudgingArea())do
+			if card:getEffectiveId()==card_id then
+				if card:isKindOf("YanxiaoCard") then return 0
+				elseif card:isKindOf("Lightning") then
+					if self:hasWizard(self.enemies,true) then return 0.8
+					elseif self:hasWizard(self.friends,true) then return 0.4
+					else return 0.5*(#self.friends)/(#self.friends+#self.enemies) end
+				else
+					return -0.2
+				end
+			end
+		end
+		for i = 0,3 do
+			local card = player:getEquip(i)
+			if card and card:getEffectiveId()==card_id then
+				if card:isKindOf("Armor") and self:needToThrowArmor(player) then return 0 end
+				local value = 0
+				if self:getDangerousCard(player)==card_id then value = 1.5
+				elseif self:getValuableCard(player)==card_id then value = 1.1
+				elseif i==1 then value = 1
+				elseif i==2 then value = 0.8
+				elseif i==0 then value = 0.7
+				elseif i==3 then value = 0.5
+				end
+				if player:hasSkills(sgs.lose_equip_skill) or not self:doDisCard(player,"e") then value = value-0.2 end
+				return value
+			end
+		end
+		if self:needKongcheng(player) and player:getHandcardNum()==1 then return 0 end
+		if not self:hasLoseHandcardEffective() then return 0.1
+		else
+			local index = player:hasSkills("jijiu|qingnang|leiji|nosleiji|jieyin|beige|kanpo|liuli|qiaobian|zhiheng|guidao|longhun|xuanfeng|tianxiang|noslijian|lijian") and 0.7 or 0.6
+			local value = 0.2+index/(player:getHandcardNum()+1)
+			if not self:doDisCard(player,"h") then value = value-0.1 end
+			return value
+		end
+	elseif self:isFriend(player) then
+		for _,card in sgs.list(player:getJudgingArea())do
+			if card:getEffectiveId()==card_id then
+				if card:isKindOf("YanxiaoCard") then return 0
+				elseif card:isKindOf("Lightning") then
+					if self:hasWizard(self.enemies,true) then return 1
+					elseif self:hasWizard(self.friends,true) then return 0.8
+					else return 0.4*(#self.enemies)/(#self.friends+#self.enemies) end
+				else
+					return 1.5
+				end
+			end
+		end
+		for i = 0,3 do
+			local card = player:getEquip(i)
+			if card and card:getEffectiveId()==card_id then
+				if card:isKindOf("Armor") and self:needToThrowArmor(player) then return 0.9 end
+				local value = 0
+				if i==1 then value = 0.1
+				elseif i==2 then value = 0.2
+				elseif i==0 then value = 0.25
+				elseif i==3 then value = 0.25
+				end
+				if player:hasSkills(sgs.lose_equip_skill) then value = value+0.1 end
+				if player:hasSkills("tuntian+zaoxian") then value = value+0.1 end
+				return value
+			end
+		end
+		if self:needKongcheng(player,true) and player:getHandcardNum()==1 then return 0.5
+		elseif self:needKongcheng(player) and player:getHandcardNum()==1 then return 0.3 end
+		if not self:hasLoseHandcardEffective() then return 0.2
+		else
+			local index = player:hasSkills("jijiu|qingnang|leiji|nosleiji|jieyin|beige|kanpo|liuli|qiaobian|zhiheng|guidao|longhun|xuanfeng|tianxiang|noslijian|lijian") and 0.5 or 0.4
+			local value = 0.2-index/(player:getHandcardNum()+1)
+			if player:hasSkills("tuntian+zaoxian") then value = value+0.1 end
+			return value
+		end
+	end
+	return 0.3
+end
+
+sgs.ai_skill_invoke.guixin = function(self,data)
+	local damage = data:toDamage()
+	local diaochans = self.room:findPlayersBySkillName("lihun")
+	local lihun_eff = false
+	for _,diaochan in sgs.list(diaochans)do
+		if self:isEnemy(diaochan) then
+			lihun_eff = true
+			break
+		end
+	end
+	local manjuan_eff = hasManjuanEffect(self.player)
+	if lihun_eff and not manjuan_eff then return false end
+	if not self.player:faceUp() then return true
+	else
+		if manjuan_eff then return false end
+		local value = 0
+		for _,player in sgs.list(self.room:getOtherPlayers(self.player))do
+			value = value+getGuixinValue(self,player)
+		end
+		local left_num = damage.damage-self.player:getMark("guixinTimes")
+		return value>=1.3 or left_num>0
+	end
+end
+
+sgs.ai_need_damaged.guixin = function(self,attacker,player)
+	if self.room:alivePlayerCount()<=3 or player:hasSkill("manjuan") then return false end
+	local diaochan = self.room:findPlayerBySkillName("lihun")
+	local drawcards = 0
+	for _,aplayer in sgs.list(self.room:getOtherPlayers(player))do
+		if aplayer:getCards("hej"):length()>0 then drawcards = drawcards+1 end
+	end
+	return not self:isLihunTarget(player,drawcards)
+end
+
+sgs.ai_skill_invoke.newguixin = function(self,data)
+	local damage = data:toDamage()
+	local diaochans = self.room:findPlayersBySkillName("lihun")
+	local lihun_eff = false
+	for _,diaochan in sgs.list(diaochans)do
+		if self:isEnemy(diaochan) then
+			lihun_eff = true
+			break
+		end
+	end
+	local manjuan_eff = hasManjuanEffect(self.player)
+	if lihun_eff and not manjuan_eff then return false end
+	if not self.player:faceUp() then return true
+	else
+		if manjuan_eff then return false end
+		local value = 0
+		for _,player in sgs.list(self.room:getOtherPlayers(self.player))do
+			value = value+getGuixinValue(self,player)
+		end
+		local left_num = damage.damage-self.player:getMark("newguixinTimes")
+		return value>=1.3 or left_num>0
+	end
+end
+
+sgs.ai_need_damaged.newguixin = function(self,attacker,player)
+	return sgs.ai_need_damaged.guixin(self,attacker,player)
+end
+
+sgs.ai_skill_choice.wumou = function(self,choices)
+        if self.player:getMark("&wrath")>6 then return "discard" end
+	if self.player:getHp()+self:getCardsNum("Peach")>3 then return "losehp"
+	else return "discard"
+	end
+end
+
+sgs.ai_use_revises.wumou = function(self,card,use)
+	if card:isNDTrick() and self.player:getMark("&wrath")<7
+	then
+        if not (card:isKindOf("AOE") or card:isKindOf("IronChain") or card:isKindOf("Drowning"))
+        and not (card:isKindOf("Duel") and self.player:getMark("&wrath")>0)
+		then return false end
+	end
+end
+
+local wuqian_skill = {}
+wuqian_skill.name = "wuqian"
+table.insert(sgs.ai_skills,wuqian_skill)
+wuqian_skill.getTurnUseCard = function(self)
+    if self.player:getMark("&wrath")<2 then return end
+	return sgs.Card_Parse("@WuqianCard=.")
+end
+
+sgs.ai_skill_use_func.WuqianCard = function(wuqiancard,use,self)
+	if self:getCardsNum("Slash")>0 and not self.player:hasSkill("wushuang") then
+		for _,card in sgs.list(self.player:getHandcards())do
+			if isCard("Duel",card,self.player) then
+				local dummy_use = dummy()
+				dummy_use.isWuqian = true
+				local duel = dummyCard("duel")
+				self:useCardDuel(duel,dummy_use)
+				if dummy_use.card and dummy_use.to:length()>0 and (self:isWeak(dummy_use.to:first()) and dummy_use.to:first():getHp()==1 or dummy_use.to:length()>1) then
+					use.card = wuqiancard
+					use.to:append(dummy_use.to:first())
+					return
+				end
+			end
+		end
+	end
+end
+
+sgs.ai_use_value.WuqianCard = 5
+sgs.ai_use_priority.WuqianCard = 10
+sgs.ai_card_intention.WuqianCard = 80
+
+local shenfen_skill = {}
+shenfen_skill.name = "shenfen"
+table.insert(sgs.ai_skills,shenfen_skill)
+shenfen_skill.getTurnUseCard = function(self)
+	return sgs.Card_Parse("@ShenfenCard=.")
+end
+
+function SmartAI:canSaveSelf(player)
+	if hasBuquEffect(player) then return true end
+	if getCardsNum("Analeptic",player,self.player)>0 then return true end
+	if player:hasSkills("jiushi|mobilejiushi") and player:faceUp() then return true end
+	if player:hasSkills("jiuchi|mobilejiuchi|oljiuchi") then
+		for _,c in sgs.list(player:getHandcards())do
+			if c:getSuit()==sgs.Card_Spade then return true end
+		end
+	end
+	return false
+end
+
+local function getShenfenUseValueOfHECards(self,to)
+	local value = 0
+	-- value of handcards
+	local value_h = 0
+	local hcard = to:getHandcardNum()
+	if to:hasSkill("lianying") then
+		hcard = hcard-0.9
+	elseif to:hasSkills("shangshi|nosshangshi") then
+		hcard = hcard-0.9*to:getLostHp()
+	else
+		local jwfy = self.room:findPlayerBySkillName("shoucheng")
+		if jwfy and self:isFriend(jwfy,to) and (not self:isWeak(jwfy) or jwfy:getHp()>1) then hcard = hcard-0.9 end
+	end
+	value_h = (hcard>4) and 16/hcard or hcard
+	if to:hasSkills("tuntian+zaoxian") then value = value*0.95 end
+	if (to:hasSkill("kongcheng") or (to:hasSkill("zhiji") and to:getHp()>2 and to:getMark("zhiji")==0)) and not to:isKongcheng() then value_h = value_h*0.7 end
+	if to:hasSkills("jijiu|qingnang|leiji|nosleiji|jieyin|beige|kanpo|liuli|qiaobian|zhiheng|guidao|longhun|xuanfeng|tianxiang|noslijian|lijian") then value_h = value_h*0.95 end
+	value = value+value_h
+
+	-- value of equips
+	local value_e = 0
+	local equip_num = to:getEquips():length()
+	if to:hasArmorEffect("silver_lion") and to:isWounded() then equip_num = equip_num-1.1 end
+	value_e = equip_num*1.1
+	if to:hasSkills("kofxiaoji|xiaoji") then value_e = value_e*0.7 end
+	if to:hasSkill("nosxuanfeng") then value_e = value_e*0.85 end
+	if to:hasSkills("bazhen|yizhong") and to:getArmor() then value_e = value_e-1 end
+	value = value+value_e
+
+	return value
+end
+
+local function getDangerousShenGuanYu(self)
+	local most = -100
+	local target
+	for _,player in sgs.list(self.room:getAllPlayers())do
+                local nm_mark = player:getMark("&nightmare")
+		if player:objectName()==self.player:objectName() then nm_mark = nm_mark+1 end
+		if nm_mark>0 and nm_mark>most or (nm_mark==most and self:isEnemy(player)) then
+			most = nm_mark
+			target = player
+		end
+	end
+	if target and self:isEnemy(target) then return true end
+	return false
+end
+
+sgs.ai_skill_use_func.ShenfenCard = function(card,use,self)
+	if (self.role=="loyalist" or self.role=="renegade") and self.room:getLord() and self:isWeak(self.room:getLord()) and not self.player:isLord() then return end
+	local benefit = 0
+	for _,player in sgs.list(self.room:getOtherPlayers(self.player))do
+		if self:isFriend(player) then benefit = benefit-getShenfenUseValueOfHECards(self,player) end
+		if self:isFriend(player) then benefit = benefit+getShenfenUseValueOfHECards(self,player) end
+	end
+	local friend_save_num = self:getSaveNum(true)
+	local enemy_save_num = self:getSaveNum(false)
+	local others = 0
+	for _,player in sgs.list(self.room:getOtherPlayers(self.player))do
+		if self:damageIsEffective(player,sgs.DamageStruct_Normal) then
+			others = others+1
+			local value_d = 3.5/math.max(player:getHp(),1)
+			if player:getHp()<=1 then
+				if player:hasSkill("wuhun") then
+					local can_use = getDangerousShenGuanYu(self)
+					if not can_use then return else value_d = value_d*0.1 end
+				end
+				if self:canSaveSelf(player) then
+					value_d = value_d*0.9
+				elseif self:isFriend(player) and friend_save_num>0 then
+					friend_save_num = friend_save_num-1
+					value_d = value_d*0.9
+				elseif self:isEnemy(player) and enemy_save_num>0 then
+					enemy_save_num = enemy_save_num-1
+					value_d = value_d*0.9
+				end
+			end
+			if player:hasSkill("fankui") then value_d = value_d*0.8 end
+			if player:hasSkill("guixin") then
+				if not player:faceUp() then
+					value_d = value_d*0.4
+				else
+					value_d = value_d*0.8*(1.05-self.room:alivePlayerCount()/15)
+				end
+			end
+			if self:needToLoseHp(player,self.player) or getBestHp(player)==player:getHp()-1 then value_d = value_d*0.8 end
+			if self:isFriend(player) then benefit = benefit-value_d end
+			if self:isEnemy(player) then benefit = benefit+value_d end
+		end
+	end
+	if not self.player:faceUp() or self.player:hasSkills("jushou|nosjushou|neojushou|kuiwei") then
+		benefit = benefit+1
+	else
+		local help_friend = false
+		for _,friend in sgs.list(self.friends_noself)do
+			if self:hasSkills("fangzhu|jilve",friend) then
+				help_friend = true
+				benefit = benefit+1
+				break
+			end
+		end
+		if not help_friend then benefit = benefit-0.5 end
+	end
+	if self.player:getKingdom()=="qun" then
+		for _,player in sgs.list(self.room:getOtherPlayers(self.player))do
+			if player:hasLordSkill("baonue") and self:isFriend(player) then
+				benefit = benefit+0.2*self.room:alivePlayerCount()
+				break
+			end
+		end
+	end
+	benefit = benefit+(others-7)*0.05
+	if benefit>0 then
+		use.card = card
+	end
+end
+
+sgs.ai_use_value.ShenfenCard = 8
+sgs.ai_use_priority.ShenfenCard = 5.3
+
+sgs.dynamic_value.damage_card.ShenfenCard = true
+sgs.dynamic_value.control_card.ShenfenCard = true

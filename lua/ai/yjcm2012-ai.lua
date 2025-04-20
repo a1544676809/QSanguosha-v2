@@ -122,14 +122,15 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 			if self:ajustDamage(use.from,self.player,1,use.card)>1 then return true end
 			local jink_num = self:getExpectedJinkNum(use)
 			local hasHeart = false
+			local jn = 0
 			for _,card in ipairs(self:getCards("Jink"))do
 				if card:getSuit()==sgs.Card_Heart then
 					hasHeart = true
-					break
 				end
+				jn = jn+1
 			end
-			if self:getCardsNum("Jink")<1 or jink_num<1 or self:getCardsNum("Jink")<jink_num
-			or (use.from:hasSkill("dahe") and self.player:hasFlag("dahe") and not hasHeart) then
+			if jn<1 or jink_num<1 or jn<jink_num
+			or self.player:hasFlag("dahe") and not hasHeart then
 				if use.card:isKindOf("NatureSlash") and self.player:isChained() and not self:isGoodChainTarget(self.player,use.card,use.from) then return true end
 				if use.from:hasSkill("nosqianxi") and use.from:distanceTo(self.player)==1 then return true end
 				if self:isFriend(use.from) and self.role=="loyalist" and not use.from:hasSkill("jueqing") and use.from:isLord() and self.player:getHp()<2 then return true end
@@ -159,7 +160,7 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 			if sj_num==0 and friend_null<=0 then
 				if self:isEnemy(from) and from:hasSkill("jueqing") then return self:doDisCard(from,"he") end
 				if self:isFriend(from) and self.role=="loyalist" and from:isLord() and self.player:getHp()==1 and not from:hasSkill("jueqing") then return true end
-				if (not (self:hasSkills(sgs.masochism_skill) or (self.player:hasSkill("tianxiang") and getKnownCard(self.player,self.player,"heart")>0)) or use.from:hasSkill("jueqing"))
+				if (not (self:hasSkills(sgs.masochism_skill) or self.player:hasSkill("tianxiang") and getKnownCard(self.player,self.player,"heart")>0) or use.from:hasSkill("jueqing"))
 					and self:doDisCard(use.from,"he") then
 					return true
 				end
@@ -385,7 +386,7 @@ sgs.ai_skill_use_func.GongqiCard = function(card,use,self)
 end
 
 sgs.ai_skill_playerchosen.gongqi = function(self,targets)
-	local player = self:findPlayerToDiscard()
+	local player = self:findPlayerToDiscard()[1]
 	return player
 end
 
@@ -813,81 +814,67 @@ local qice_skill = {}
 qice_skill.name = "qice"
 table.insert(sgs.ai_skills,qice_skill)
 qice_skill.getTurnUseCard = function(self)
-	if #self.toUse>1 then return end
+	if #self.toUse>2 then return end
 	local ids = self.player:handCards()
 	local canCs = {}
-	for c,p in ipairs(patterns())do
-		c = dummyCard(p)
-		if c and c:isKindOf("TrickCard")
-		and (c:isDamageCard() or c:targetFixed())
-		then
-			c:addSubcards(ids)
-			c:setSkillName("qice")
-			if c:isAvailable(self.player)
-			then table.insert(canCs,c) end
+	for _,pn in ipairs(patterns())do
+		local dc = dummyCard(pn)
+		if dc and dc:isNDTrick() then
+			dc:addSubcards(ids)
+			dc:setSkillName("qice")
+			if dc:isAvailable(self.player)
+			then table.insert(canCs,dc) end
 		end
 	end
 	ids = sgs.QList2Table(ids)
 	self:sortByUseValue(canCs)
 	sgs.ai_use_priority.QiceCard = 4-#ids
-	if #ids<3
-	then
-		for d,c in ipairs(canCs)do
-			if c:isKindOf("AOE")
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+	if #ids<3 then
+		for _,c in ipairs(canCs)do
+			if c:isKindOf("AOE") then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
-		for d,c in ipairs(canCs)do
+		for _,c in ipairs(canCs)do
 			if c:targetFixed() and not c:isDamageCard()
-			and self:getCardsNum("Jink")+self:getCardsNum("Peach")<1
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+			and self:getCardsNum("Jink,Peach")<1 then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
 	end
-	if #ids==3
-	then
-		for d,c in ipairs(canCs)do
-			if c:isKindOf("AOE")
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+	if #ids==3 then
+		for _,c in ipairs(canCs)do
+			if c:isKindOf("AOE") then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
-		for d,c in ipairs(canCs)do
+		for _,c in ipairs(canCs)do
 			if c:isKindOf("GlobalEffect")
-			and self.player:isWounded()
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+			and self.player:isWounded() then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
-		for d,c in ipairs(canCs)do
+		for _,c in ipairs(canCs)do
 			if c:targetFixed() and not c:isDamageCard()
-			and self:getCardsNum("Jink")+self:getCardsNum("Peach")+self:getCardsNum("Analeptic")+self:getCardsNum("Nullification")<1
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+			and self:getCardsNum("Jink,Peach,Analeptic,Nullification")<1 then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
@@ -895,60 +882,51 @@ qice_skill.getTurnUseCard = function(self)
 		end
 	end
 	local caocao = self.room:findPlayerBySkillName("jianxiong")
-	for d,c in ipairs(canCs)do
+	for _,c in ipairs(canCs)do
 		if c:isKindOf("AOE")
-		and self:getAoeValue(c)>-5
-		and caocao and self:isFriend(caocao) and caocao:getHp()>1 and not self:willSkipPlayPhase(caocao)
-		and not self.player:hasSkill("jueqing") and self:aoeIsEffective(c,caocao,self.player)
-		then
-			d = self:aiUseCard(c)
-			if d.card
-			then
+		and caocao and caocao:getHp()>1
+		and self:getAoeValue(c)>-5 and self:isFriend(caocao) and not self:willSkipPlayPhase(caocao)
+		and not self.player:hasSkill("jueqing") and self:aoeIsEffective(c,caocao,self.player) then
+			local d = self:aiUseCard(c)
+			if d.card then
 				self.qice_to = d.to
 				return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 			end
 		end
 	end
-	if self:getCardsNum("Jink")+self:getCardsNum("Peach")+self:getCardsNum("Analeptic")+self:getCardsNum("Nullification")<1
-	and #ids<=3
-	then
-		for d,c in ipairs(canCs)do
+	if #ids<=3
+	and self:getCardsNum("Jink,Peach,Analeptic,Nullification")<1 then
+		for _,c in ipairs(canCs)do
 			if c:isKindOf("GlobalEffect")
-			and self.player:isWounded()
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+			and self.player:isWounded() then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
-		for d,c in ipairs(canCs)do
-			if c:targetFixed() and not c:isDamageCard()
-			then
-				d = self:aiUseCard(c)
-				if d.card
-				then
+		for _,c in ipairs(canCs)do
+			if c:targetFixed() and not c:isDamageCard() then
+				local d = self:aiUseCard(c)
+				if d.card then
 					self.qice_to = d.to
 					return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 				end
 			end
 		end
 	end
-	for d,c in ipairs(canCs)do
-		d = self:aiUseCard(c)
+	for _,c in ipairs(canCs)do
+		local d = self:aiUseCard(c)
 		if d.card and c:isDamageCard()
-		and self:getUseValue(c)>#ids*2.1
-		then
+		and self:getUseValue(c)>#ids*2.1 then
 			self.qice_to = d.to
 			return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 		end
 	end
-	for d,c in ipairs(canCs)do
-		d = self:aiUseCard(c)
-		if d.card and self:getUseValue(c)>#ids*2.6
-		then
+	for _,c in ipairs(canCs)do
+		local d = self:aiUseCard(c)
+		if d.card and self:getUseValue(c)>#ids*2.6 then
 			self.qice_to = d.to
 			return sgs.Card_Parse("@QiceCard="..table.concat(ids,"+")..":"..c:objectName())
 		end
@@ -956,18 +934,15 @@ qice_skill.getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func.QiceCard = function(card,use,self)
-	use.card = card
 	for _,c in sgs.qlist(self.player:getHandcards())do
-		if isCard("Peach",c,self.player)
-		and self.player:getHandcardNum()>1
+		if self.player:getHandcardNum()>1
 		and self.player:isWounded()
+		and isCard("Peach",c,self.player)
 		and not self:needToLoseHp(self.player)
 		and c:isAvailable(self.player)
-		then
-			use.card = c
-			return
-		end
+		then return end
 	end
+	use.card = card
 	use.to = self.qice_to
 end
 

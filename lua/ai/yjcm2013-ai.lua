@@ -242,11 +242,11 @@ sgs.ai_skill_use["@@xiansi"] = function(self,prompt)
 		return #targets
 	end
 
-	local player = self:findPlayerToDiscard("he",true,false)
+	local player = self:findPlayerToDiscard("he",true,false)[1]
 	if player then
 		if rest_num==1 then return "@XiansiCard=.->"..player:objectName() end
 		add_player(player,self:isFriend(player) and 1 or nil)
-		local another = self:findPlayerToDiscard("he",true,false,self.room:getOtherPlayers(player))
+		local another = self:findPlayerToDiscard("he",true,false,self.room:getOtherPlayers(player))[1]
 		if another then
 			add_player(another,self:isFriend(another) and 1 or nil)
 			return "@XiansiCard=.->"..table.concat(targets,"+")
@@ -308,7 +308,7 @@ sgs.ai_skill_use["@@xiansi"] = function(self,prompt)
 		local target = self.room:findPlayerByObjectName(targets[1])
 		if target then
 			local another
-			if rest_num>1 then another = self:findPlayerToDiscard("he",true,false,self.room:getOtherPlayers(target)) end
+			if rest_num>1 then another = self:findPlayerToDiscard("he",true,false,self.room:getOtherPlayers(target))[1] end
 			if another then
 				add_player(another,self:isFriend(another) and 1 or nil)
 				return "@XiansiCard=.->"..table.concat(targets,"+")
@@ -372,7 +372,7 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 		use.to:append(liufeng)
 	else
 		sgs.ai_use_priority.XiansiSlashCard = 2.6
-		local dummy_use = { to = sgs.SPlayerList() }
+		local dummy_use = dummy()
 		self:useCardSlash(slash,dummy_use)
 		if dummy_use.card then
 			if (dummy_use.card:isKindOf("GodSalvation") or dummy_use.card:isKindOf("Analeptic") or dummy_use.card:isKindOf("Weapon"))
@@ -549,7 +549,7 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 	self.qiaoshui_collateral = nil
 	local use = data:toCardUse()
 	local dummy_use = dummy(true,0,use.to)
-	if use.card:isKindOf("Collateral") then
+	if use.card:isKindOf("Collateral") and choices:contains("add") then
 		self:useCardCollateral(use.card,dummy_use)
 		if dummy_use.card and dummy_use.to:length()==2 then
 			local first = dummy_use.to:at(0):objectName()
@@ -557,7 +557,7 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 			self.qiaoshui_collateral = {first,second}
 			return "add"
 		end
-	elseif use.card:isKindOf("Peach") then
+	elseif use.card:isKindOf("Peach") and choices:contains("add") then
 		self:sort(self.friends_noself,"hp")
 		for _,friend in ipairs(self.friends_noself)do
 			if friend:isWounded() and friend:getHp()<getBestHp(friend) then
@@ -565,27 +565,25 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 				return "add"
 			end
 		end
-	elseif use.card:isKindOf("GodSalvation") then
+	elseif use.card:isKindOf("GodSalvation") and choices:contains("remove") then
 		self:sort(self.enemies,"hp")
 		for _,enemy in ipairs(self.enemies)do
 			if use.to:contains(enemy) and enemy:isWounded()
-			and self:hasTrickEffective(use.card,enemy,self.player)
-			then
+			and self:hasTrickEffective(use.card,enemy,self.player) then
 				self.qiaoshui_target = enemy
 				return "remove"
 			end
 		end
-	elseif use.card:isKindOf("AmazingGrace") then
+	elseif use.card:isKindOf("AmazingGrace") and choices:contains("remove") then
 		self:sort(self.enemies)
 		for _,enemy in ipairs(self.enemies)do
 			if self:hasTrickEffective(use.card,enemy,self.player) and not hasManjuanEffect(enemy)
-			and not self:needKongcheng(enemy,true)
-			then
+			and not self:needKongcheng(enemy,true) then
 				self.qiaoshui_target = enemy
 				return "remove"
 			end
 		end
-	elseif use.card:isKindOf("AOE") then
+	elseif use.card:isKindOf("AOE") and choices:contains("remove") then
 		self:sort(self.friends_noself)
 		local lord = self.room:getLord()
 		if lord and use.to:contains(lord) and self:isFriend(lord) and self:isWeak(lord) then
@@ -594,22 +592,22 @@ sgs.ai_skill_choice.qiaoshui = function(self,choices,data)
 		end
 		for _,friend in ipairs(self.friends_noself)do
 			if use.to:contains(friend)
-			and self:hasTrickEffective(use.card,friend,self.player)
-			then
+			and self:hasTrickEffective(use.card,friend,self.player) then
 				self.qiaoshui_target = friend
 				return "remove"
 			end
 		end
-	elseif use.card:targetFixed() then
+	elseif use.card:targetFixed() and choices:contains("add") then
 		local friends = self:findPlayerToDraw(false,2,#self.friends_noself,true)
 		if #friends>0 then
 			for _,p in ipairs(friends)do
-				if not self:hasTrickEffective(card,p,self.player) or self.player:isProhibited(p,use.card) then continue end
+				if not self:hasTrickEffective(use.card,p,self.player)
+				or self.player:isProhibited(p,use.card) then continue end
 				self.qiaoshui_target = p
 				return "add"
 			end
 		end
-	else
+	elseif choices:contains("add") then
 		self:aiUseCard(use.card,dummy_use)
 		if dummy_use.card and dummy_use.to:length()>0 then
 			self.qiaoshui_target = dummy_use.to:first()
@@ -831,10 +829,9 @@ sgs.ai_choicemade_filter.cardChosen.danshou = sgs.ai_choicemade_filter.cardChose
 
 
 sgs.ai_skill_use["@@zongxuan"] = function(self,prompt)
-	if self.top_draw_pile_id or self.player:getPhase()>=sgs.Player_Finish then return "." end
-	local list = self.player:property("zongxuan"):toString():split("+")
+	if self.player:getPhase()>=sgs.Player_Finish then return "." end
 	local valuable
-	for _,id in ipairs(list)do
+	for _,id in ipairs(self.player:property("zongxuan"):toString():split("+"))do
 		local card_id = tonumber(id)
 		local card = sgs.Sanguosha:getCard(card_id)
 		if card:isKindOf("EquipCard") then
@@ -842,7 +839,6 @@ sgs.ai_skill_use["@@zongxuan"] = function(self,prompt)
 				if not (card:isKindOf("Armor") and not friend:getArmor() and friend:hasSkills("bazhen|yizhong"))
 					and (not self:getSameEquip(card,friend) or card:isKindOf("DefensiveHorse") or card:isKindOf("OffensiveHorse")
 						or (card:isKindOf("Weapon") and self:evaluateWeapon(card)>self:evaluateWeapon(friend:getWeapon())-1)) then
-					self.top_draw_pile_id = card_id
 					return "@ZongxuanCard="..card_id
 				end
 			end
@@ -851,15 +847,14 @@ sgs.ai_skill_use["@@zongxuan"] = function(self,prompt)
 		end
 	end
 	if valuable then
-		self.top_draw_pile_id = valuable
 		return "@ZongxuanCard="..valuable
 	end
 	return "."
 end
 
 sgs.ai_skill_playerchosen.zhiyan = function(self,targets)
-	if self.top_draw_pile_id then
-		local card = sgs.Sanguosha:getCard(self.top_draw_pile_id)
+	local card = sgs.Sanguosha:getCard(self.room:getDrawPile():first())
+	if card and card:hasFlag("visible") then
 		if card:isKindOf("EquipCard") then
 			self:sort(self.friends,"hp")
 			for _,friend in ipairs(self.friends)do
@@ -873,8 +868,7 @@ sgs.ai_skill_playerchosen.zhiyan = function(self,targets)
 				return self.player
 			end
 		else
-			local cards = { card }
-			local card,player = self:getCardNeedPlayer(cards)
+			local card,player = self:getCardNeedPlayer({ card })
 			if player then
 				return player
 			else

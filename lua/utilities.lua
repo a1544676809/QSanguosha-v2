@@ -1,7 +1,6 @@
 
 -- the iterator of QList object
 local qlist_iterator = function(list,n)
---	if type(list)~="userdata" then return end
 	if n<list:length()-1 then
 		return n+1,list:at(n+1) -- the next element of list
 	end
@@ -238,7 +237,10 @@ sgs.CommandType = {
 	"S_COMMAND_SIGN_UP",
 	"S_COMMAND_UPDATE_SKILL",
 	"S_COMMAND_ADD_ROUND",
-	"S_COMMAND_CHANGE_TABLE_BG"
+	"S_COMMAND_CHANGE_TABLE_BG",
+	"S_COMMAND_OPERATION_TIMEOUT",
+	"S_COMMAND_WEAPON_RANGE",
+	"S_COMMAND_PLAY_AUDIO"
 }
 
 for i,command in ipairs(sgs.CommandType)do

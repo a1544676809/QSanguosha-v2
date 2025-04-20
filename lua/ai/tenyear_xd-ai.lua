@@ -44,3 +44,27 @@ sgs.ai_skill_choice.qingshi = function(self,choices,data)
 	return items[1]
 end
 
+sgs.ai_skill_invoke.tenyearsuifu = function(self,data)
+	local target = self.room:getCurrent()
+	if target then
+		return not self:isFriend(target)
+		or #self:poisonCards("he",target)>target:getCardCount()/2
+	end
+end
+
+sgs.ai_skill_playerschosen.tenyearpijing = function(self,players,x,n)
+	local destlist = sgs.QList2Table(players)
+	self:sort(destlist,"hp")
+	local tos = {}
+	for _,to in sgs.list(destlist)do
+		if #tos>=x then break end
+		if self:isFriend(to) then table.insert(tos,to) end
+	end
+	for _,to in sgs.list(destlist)do
+		if #tos>=x or #tos>self.player:aliveCount()/2 then break end
+		if not table.contains(tos,to) and not self:isEnemy(to)
+		then table.insert(tos,to) end
+	end
+	return tos
+end
+
