@@ -483,9 +483,8 @@ bool Player::hasInnateSkill(const Skill *skill) const
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
 	if(isLord()){
-		if (ServerInfo.EnableHegemony
-		|| QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode)
-		|| Config.value("WithoutLordskill", false).toBool())
+		if (ServerInfo.EnableHegemony|| Config.value("WithoutLordskill", false).toBool()
+		|| QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode))
 			return false;
 		return hasSkill(skill_name, include_lose);
 	}else{
@@ -530,7 +529,7 @@ bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
 
 void Player::acquireSkill(const QString &skill_name)
 {
-    acquired_skills.append(skill_name);
+    acquired_skills << skill_name;
 }
 
 void Player::detachSkill(const QString &skill_name)
@@ -1430,51 +1429,6 @@ bool Player::isNostalGeneral(const Player *p, const QString &general_name)
     }
 
     return false;
-}
-
-void Player::loseAttachLordSkill(const QString &skill_name )
-{
-    int nline = skill_name.indexOf("-");
-    if (nline == -1) nline = skill_name.indexOf("_");
-    QString engskillname = skill_name.left(nline);
-    //find the lordskill that the lord owns from the attached skill. e.g. find "huangtian" of zhangjiao
-    //from "huangtian_attach" of othen "qun" hero by splitting the "-" or "_";
-    bool remove = true;
-    
-    foreach (const Player* p, getSiblings()) {
-        const General* general = p->getGeneral();
-        if (general->hasSkill(engskillname)) {
-            remove = false;
-            break;
-        } else {
-            if (general->hasSkill("weidi") && isLord() && hasSkill(engskillname)) {
-                remove = false;
-                break;
-            }
-            if (general->hasSkill("weiwudi_guixin") && p->hasSkill(engskillname)) {
-                remove = false;
-                break;
-            }
-        }
-        if (p->getGeneral2()) {
-            const General* general2 = p->getGeneral2();
-            if (general2->hasSkill(engskillname)) {
-                remove = false;
-                break;
-            } else {
-                if (general2->hasSkill("weidi") && isLord() && hasSkill(engskillname)) {
-                    remove = false;
-                    break;
-                }
-                if (general2->hasSkill("weiwudi_guixin") && p->hasSkill(engskillname)) {
-                    remove = false;
-                    break;
-                }
-            }
-        }
-    }
-    if (remove)
-        loseSkill(skill_name);
 }
 
 bool Player::hasEquipArea(int i) const

@@ -176,13 +176,32 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
     connect(ClientInstance, &Client::skill_updated, this, &RoomScene::updateSkill);
 
-    guanxing_box = new GuanxingBox;
-    guanxing_box->hide();
-    addItem(guanxing_box);
-    guanxing_box->setZValue(21);
+    guanxing_x_box = new GuanxingXBox;
+    guanxing_x_box->hide();
+    addItem(guanxing_x_box);
+    guanxing_x_box->setZValue(21);
 
-    connect(ClientInstance, SIGNAL(guanxing(QList<int>, int)), guanxing_box, SLOT(doGuanxing(QList<int>, int)));
-    guanxing_box->moveBy(-120, 0);
+    connect(ClientInstance, SIGNAL(guanxing(QList<int>, int)), guanxing_x_box, SLOT(doGuanxing(QList<int>, int)));
+    guanxing_x_box->moveBy(-120, 0);
+
+	guanxing_box3 = new GuanxingBox("image/system/guanxing-box3.png");
+    guanxing_box3->hide();
+    guanxing_box3->setZValue(21);
+    guanxing_box3->moveBy(-120, 0);
+	guanxing_x_box->addBox3(guanxing_box3);
+    addItem(guanxing_box3);
+	guanxing_box7 = new GuanxingBox("image/system/guanxing-box7.png");
+    guanxing_box7->hide();
+    guanxing_box7->setZValue(21);
+    guanxing_box7->moveBy(-120, 0);
+	guanxing_x_box->addBox7(guanxing_box7);
+    addItem(guanxing_box7);
+	guanxing_box9 = new GuanxingBox("image/system/guanxing-box9.png");
+    guanxing_box9->hide();
+    guanxing_box9->setZValue(21);
+    guanxing_box9->moveBy(-120, 0);
+	guanxing_x_box->addBox9(guanxing_box9);
+    addItem(guanxing_box9);
 
     card_container = new CardContainer();
     card_container->hide();
@@ -636,43 +655,40 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		if(arg[2].toBool()) container->updateSmallAvatar();
 		else container->updateAvatar();
 		break;
-		}
+	}
     case S_GAME_EVENT_CHANGE_HERO: {
         QString playerName = arg[1].toString();
         QString newHeroName = arg[2].toString();
         bool isSecondaryHero = arg[3].toBool();
         bool sendLog = arg[4].toBool();
+		const General* hero = Sanguosha->getGeneral(newHeroName);
+		if(hero==NULL) break;
         ClientPlayer *player = ClientInstance->getPlayer(playerName);
-        if (Sanguosha->getGeneral(newHeroName) && sendLog) {
+        if (sendLog) {
             QString arg2, type = "#Transfigure";
-            if (player->getGeneral2() && !isSecondaryHero) {
-                type = "#TransfigureDual";
-                arg2 = "GeneralA";
-            } else if (isSecondaryHero) {
-                type = "#TransfigureDual";
-                arg2 = "GeneralB";
-            }
-            log_box->appendLog(type, player->objectName(), QStringList(), "", newHeroName, arg2);
+			if(player->getGeneral2()||isSecondaryHero){
+				type = "#TransfigureDual";
+				if(isSecondaryHero) arg2 = "GeneralB";
+				else arg2 = "GeneralA";
+			}
+            log_box->appendLog(type, playerName, QStringList(), "", newHeroName, arg2);
         }
         if (player->getGeneralName() == "shenlvbu1" && (newHeroName == "shenlvbu2" || newHeroName == "shenlvbu3")
             && player->getMark("secondMode") > 0)
             Sanguosha->playSystemAudioEffect("stagechange");
         if (player != Self) break;
-        const General* hero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
-        if (hero) {
-            foreach(const Skill *skill, hero->getVisibleSkills())
+        const General* ghero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
+        if (ghero) {
+            foreach(const Skill *skill, ghero->getVisibleSkills()){
                 detachSkill(skill->objectName());
-            if (hero->hasSkill("huashen",true)) {
-                PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-                container->stopHuaShen();
-            }
+				if(skill->objectName().contains("huashen")){
+					PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
+					container->stopHuaShen();
+				}
+			}
         }
-        hero = Sanguosha->getGeneral(newHeroName);
-
-        if (hero) {
-            foreach(const Skill *skill, hero->getVisibleSkills())
-                attachSkill(skill->objectName());
-        }
+		foreach(const Skill *skill, hero->getVisibleSkills())
+			attachSkill(skill->objectName());
         break;
     }
     case S_GAME_EVENT_PLAYER_REFORM: {
@@ -1127,7 +1143,10 @@ void RoomScene::updateTable()
         _m_roomLayout->m_discardPileMinWidth), _m_commonLayout->m_cardNormalHeight);
     m_tablePile->adjustCards();
     card_container->setPos(m_tableCenterPos);
-    guanxing_box->setPos(m_tableCenterPos);
+    guanxing_x_box->setPos(m_tableCenterPos);
+    guanxing_box3->setPos(m_tableCenterPos);
+    guanxing_box7->setPos(m_tableCenterPos);
+    guanxing_box9->setPos(m_tableCenterPos);
     /*if (NULL != prompt_box_widget) {
         QRectF promptBoxRect = prompt_box_widget->boundingRect();
         int promptBoxWidth = promptBoxRect.width();
@@ -2536,7 +2555,7 @@ void RoomScene::useSelectedCard()
         break;
     }
     case Client::AskForGuanxing: {
-        guanxing_box->reply();
+        guanxing_x_box->reply();
         break;
     }
     case Client::AskForGongxin: {
@@ -2761,7 +2780,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
             if (m_choiceDialog != NULL && m_choiceDialog->isVisible())
                 m_choiceDialog->hide();
         } else if (oldStatus == Client::AskForGuanxing || oldStatus == Client::AskForGongxin) {
-            guanxing_box->clear();
+            guanxing_x_box->clear();
             if (!card_container->retained())
                 card_container->clear();
         }

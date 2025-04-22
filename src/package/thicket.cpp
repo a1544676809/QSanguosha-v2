@@ -103,13 +103,13 @@ public:
                     else
                         room->broadcastSkillInvoke(objectName(), player->isMale() ? 1 : 2);
 
-                    room->notifySkillInvoked(caopi, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = player;
                     log.to << caopi;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(caopi, objectName());
 
                     caopi->drawCards(1, objectName());
                     caopis.removeOne(caopi);
@@ -640,14 +640,13 @@ public:
     bool trigger(TriggerEvent event , Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == Dying) {
-			if (player->getPhase() == Player::NotActive) return false;
-			
+			if (!player->hasFlag("CurrentPlayer")) return false;
+
 			if (player->hasInnateSkill("wansha") || !player->hasSkill("jilve"))
 				room->broadcastSkillInvoke(objectName());
 			else
 				room->broadcastSkillInvoke("jilve", 3);
 
-			room->notifySkillInvoked(player, objectName());
 			DyingStruct dying = data.value<DyingStruct>();
 
 			LogMessage log;
@@ -659,6 +658,7 @@ public:
 				log.to << dying.who;
 			}
 			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
         }
         return false;
     }
@@ -1070,10 +1070,10 @@ public:
         log.arg = QString::number(damage.damage);
         log.arg2 = objectName();
         room->sendLog(log);
+        room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(player, objectName());
 
         room->addPlayerMark(player, "&wrath", damage.damage);
-        room->broadcastSkillInvoke(objectName());
         return false;
     }
 };

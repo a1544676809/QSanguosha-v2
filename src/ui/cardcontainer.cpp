@@ -253,8 +253,8 @@ void CardContainer::view(const ClientPlayer *player)
     fillCards(card_ids);
 }
 
-GuanxingBox::GuanxingBox()
-    : QSanSelectableItem("image/system/guanxing-box.png", true)
+GuanxingBox::GuanxingBox(const QString &box)
+    : QSanSelectableItem(box, true)
 {
     setFlag(ItemIsFocusable);
     setFlag(ItemIsMovable);
@@ -362,5 +362,62 @@ void GuanxingBox::reply()
 
     ClientInstance->onPlayerReplyGuanxing(up_cards, down_cards);
     clear();
+}
+
+GuanxingXBox::GuanxingXBox()
+    : GuanxingBox()
+{
+}
+
+void GuanxingXBox::addBox3(GuanxingBox* box)
+{
+    guanxing_box3 = box;
+}
+
+void GuanxingXBox::addBox7(GuanxingBox* box)
+{
+    guanxing_box7 = box;
+}
+
+void GuanxingXBox::addBox9(GuanxingBox* box)
+{
+    guanxing_box9 = box;
+}
+
+void GuanxingXBox::doGuanxing(const QList<int> &card_ids, int type)
+{
+	n = card_ids.length();
+	if(n<=3){
+		guanxing_box3->doGuanxing(card_ids,type);
+	}else if(n<=5)
+		GuanxingBox::doGuanxing(card_ids,type);
+	else if(n<=7){
+		guanxing_box7->doGuanxing(card_ids,type);
+	}else
+		guanxing_box9->doGuanxing(card_ids,type);
+}
+
+void GuanxingXBox::clear()
+{
+	if(n<=3)
+		guanxing_box3->clear();
+	else if(n<=5)
+		GuanxingBox::clear();
+	else if(n<=7)
+		guanxing_box7->clear();
+	else
+		guanxing_box9->clear();
+}
+
+void GuanxingXBox::reply()
+{
+	if(n<=3)
+		guanxing_box3->reply();
+	else if(n<=5)
+		GuanxingBox::reply();
+	else if(n<=7)
+		guanxing_box7->reply();
+	else
+		guanxing_box9->reply();
 }
 

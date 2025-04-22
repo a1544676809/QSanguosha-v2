@@ -27,7 +27,7 @@ public:
 
         int maxhp = killer ? (killer->getMaxHp() + 1) / 2 : 5;
         room->setPlayerProperty(player, "maxhp", maxhp);
-        room->setPlayerProperty(player, "hp", player->getMaxHp());
+        room->setPlayerProperty(player, "hp", maxhp);
         room->setPlayerProperty(player, "role", "renegade");
         player->detachSkill("peaching");
 
@@ -35,8 +35,6 @@ public:
         log.type = "#Zombify";
         log.from = player;
         room->sendLog(log);
-
-        room->updateStateItem();
 
         player->tag.remove("zombie");
     }
@@ -74,40 +72,27 @@ public:
                         room->setPlayerProperty(p, "role", "lord");
                         room->setPlayerProperty(p, "maxhp", p->getMaxHp() + 1);
 
-                        RecoverStruct recover;
-                        recover.who = p;
-                        recover.recover = 1;
-                        recover.reason = "ZombieRule";
-                        room->recover(p, recover);
+                        room->recover(p, RecoverStruct("ZombieRule",p));
 
-                        p->gainMark("@round", player->getMark("@round") > 1 ? player->getMark("@round") - 1 : 1);
+                        p->gainMark("@round", qMax(1,player->getMark("@round")-1));
                         hasHuman = true;
                         break;
                     }
                 }
-
             } else
                 hasHuman = true;
 
             DeathStruct death = data.value<DeathStruct>();
             DamageStruct *damage = death.damage;
             if (damage && damage->from) {
-                ServerPlayer *killer = damage->from;
-
                 if (player->getGeneral2Name() == "zombie") {
-                    RecoverStruct recover;
-                    recover.who = killer;
-                    recover.recover = killer->getLostHp();
-                    recover.reason = "ZombieRule";
-                    room->recover(killer, recover);
+                    room->recover(damage->from, RecoverStruct("ZombieRule",damage->from,damage->from->getLostHp()));
                     if (player->getRole() == "renegade")
-						killer->drawCards(3,"ZombieRule");
-
-                } else if (killer->getGeneral2Name() == "zombie") {
-                    zombify(player, killer);
-                    room->setPlayerProperty(player, "role", "renegade");
+						damage->from->drawCards(3,"ZombieRule");
+                } else if (damage->from->getGeneral2Name() == "zombie") {
+                    room->setPlayerProperty(damage->from, "role", "rebel");
+                    zombify(player, damage->from);
                     room->revivePlayer(player);
-                    room->setPlayerProperty(killer, "role", "rebel");
                 }
             }
             if (!hasHuman) room->gameOver("rebel");
@@ -127,14 +112,14 @@ public:
 
                     room->gameOver("lord+loyalist");
                 } else if (room->getTag("TurnLengthCount").toInt() == 2) {
-                    QList<ServerPlayer *> players = room->getOtherPlayers(room->getLord());
+                    QList<ServerPlayer *> players = room->getOtherPlayers(player);
                     qShuffle(players);
-                    players.at(0)->tag["zombie"] = true;
-                    players.at(1)->tag["zombie"] = true;
+                    players.first()->tag["zombie"] = true;
+                    players.last()->tag["zombie"] = true;
                 }
             } else if (player->tag.contains("zombie")) {
 
-                player->bury();
+                //player->bury();
                 room->killPlayer(player);
                 zombify(player);
                 room->setPlayerProperty(player, "role", "rebel");
@@ -282,7 +267,6 @@ public:
 PeachingCard::PeachingCard()
     :QingnangCard()
 {
-
 }
 
 bool PeachingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -303,7 +287,6 @@ public:
     {
         PeachingCard *qingnang_card = new PeachingCard;
         qingnang_card->addSubcard(originalCard->getId());
-
         return qingnang_card;
     }
 };

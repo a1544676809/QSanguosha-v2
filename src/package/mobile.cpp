@@ -13385,9 +13385,10 @@ public:
 			if(death.who==player&&player->getGeneralName().startsWith("mobile_caomao")){
 				room->doLightbox("image=image/animate/mobile_caomao_death.png",4444);
 			}
-		}else if(player->hasLordSkill(this)&&player->hasSkill("mobile_qianlong",true)){
+		}else {
 			MarkStruct mark = data.value<MarkStruct>();
-			if(mark.name=="&daoxin"&&mark.gain==20&&room->getLieges("wei",player).length()>0){
+			if(mark.name=="&daoxin"&&mark.gain==20&&player->hasLordSkill(this)
+				&&player->hasSkill("mobile_qianlong",true)&&room->getLieges("wei",player).length()>0){
 				room->sendCompulsoryTriggerLog(player,this);
 				mark.count = qMin(99-player->getMark("&daoxin"),60);
 				data.setValue(mark);

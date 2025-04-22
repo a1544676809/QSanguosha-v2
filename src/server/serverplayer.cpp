@@ -1736,23 +1736,16 @@ void ServerPlayer::breakYinniState()
 
 void ServerPlayer::enterYinniState(int type)
 {
-    if (type > 0) {  //只变主将
+    if(type>=0){
         room->setPlayerProperty(this, "yinni_general", getGeneralName());
-        QString kingdom = getKingdom();
-        room->setPlayerProperty(this, "yinni_general_kingdom", kingdom);
+        room->setPlayerProperty(this, "yinni_general_kingdom", getKingdom());
+	}
+	if (type > 0) {  //只变主将
         room->changeHero(this, "yinni_hide", false, false, false, false);
-        //room->setPlayerProperty(this, "kingdom", kingdom); 写在changeHero里了
-    } else if (type == 0) {  //主将、副将都变
-        room->setPlayerProperty(this, "yinni_general", getGeneralName());
-        QString kingdom = getKingdom();
-        room->setPlayerProperty(this, "yinni_general_kingdom", kingdom);
+		return;
+    } else if (type == 0)  //主将、副将都变
         room->changeHero(this, "yinni_hide", true, false, false, false);
-        if (getGeneral2()) {
-            room->setPlayerProperty(this, "yinni_general2", getGeneral2Name());
-            room->changeHero(this, "yinni_hide", true, false, true, false);
-        }
-    } else {  //只变副将
-        if (!getGeneral2()) return;
+	if(getGeneral2()){  //只变副将
         room->setPlayerProperty(this, "yinni_general2", getGeneral2Name());
         room->changeHero(this, "yinni_hide", false, false, true, false);
     }

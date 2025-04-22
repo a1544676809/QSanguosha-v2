@@ -239,7 +239,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->getMark("tenyearzhanyi_basic-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1412,15 +1412,17 @@ public:
     MinsiTargetMod() : TargetModSkill("#minsi-target")
     {
         frequency = NotFrequent;
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        QVariantList minsi_black = from->property("minsi_black").toList();
-        if (card->isBlack()&&minsi_black.contains(card->getEffectiveId())
-			&&(!card->isVirtualCard() || card->subcardsLength() == 1))
-            return 1000;
+        if (card->isBlack()&&(!card->isVirtualCard() || card->subcardsLength() == 1)
+			&&from->property("minsi_black").toList().contains(card->getEffectiveId()))
+            return 999;
+        if (from->getMark("&jieyingh-SelfClear")>0&&from->hasFlag("CurrentPlayer")
+			&&(card->isKindOf("Slash")||card->isNDTrick()))
+            return 999;
         return 0;
     }
 };
@@ -1965,23 +1967,6 @@ public:
             }
         }
         return false;
-    }
-};
-
-class JieyinghTargetMod : public TargetModSkill
-{
-public:
-    JieyinghTargetMod() : TargetModSkill("#jieyingh")
-    {
-        frequency = NotFrequent;
-        pattern = ".";
-    }
-    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
-    {
-        if (from->getMark("&jieyingh-SelfClear")>0&&from->hasFlag("CurrentPlayer")
-			&&(card->isKindOf("Slash")||card->isNDTrick()))
-            return 1000;
-        return 0;
     }
 };
 
@@ -4222,7 +4207,7 @@ class KuangcaiTarget : public TargetModSkill
 public:
     KuangcaiTarget() : TargetModSkill("#kuangcai")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
@@ -5414,14 +5399,14 @@ public:
     int getResidueNum(const Player *, const Card *card, const Player *) const
     {
         if (card->hasFlag("lieyi_use_card"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->hasFlag("lieyi_use_card"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -6488,15 +6473,13 @@ public:
     {
         if (from->getPhase() == Player::Play)
             return getSuiZhengMark(from, false);
-        if (from->getMark("&dufeng")>1)
-            return from->getMark("&dufeng")-1;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (getSuiZhengMark(from, true) > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -7949,23 +7932,6 @@ public:
     }
 };
 
-class GuowuTargetMod : public TargetModSkill
-{
-public:
-    GuowuTargetMod() : TargetModSkill("#guowu")
-    {
-        frequency = NotFrequent;
-        pattern = ".";
-    }
-
-    int getDistanceLimit(const Player *from, const Card *, const Player *) const
-    {
-        if (from->getMark("guowu_two-PlayClear") > 0)
-            return 1000;
-        return 0;
-    }
-};
-
 class Zhuangrong : public TriggerSkill
 {
 public:
@@ -9406,23 +9372,6 @@ public:
     }
 };
 
-class FupingTargetMod : public TargetModSkill
-{
-public:
-    FupingTargetMod() : TargetModSkill("#fuping")
-    {
-        frequency = NotFrequent;
-        pattern = ".";
-    }
-
-    int getDistanceLimit(const Player *from, const Card *, const Player *) const
-    {
-        if (from->getMark("fuping_lose_all_area")>0&&from->hasSkill("fuping"))
-            return 1000;
-        return 0;
-    }
-};
-
 WeilieCard::WeilieCard()
 {
 }
@@ -9609,22 +9558,6 @@ public:
             }
         }
         return false;
-    }
-};
-
-class XiyanTargetMod : public TargetModSkill
-{
-public:
-    XiyanTargetMod() : TargetModSkill("#xiyan")
-    {
-        pattern = ".";
-    }
-
-    int getResidueNum(const Player *from, const Card *, const Player *) const
-    {
-        if (from->getMark("&xiyan1-Clear") > 0)
-            return 1000;
-        return 0;
     }
 };
 
@@ -10045,18 +9978,26 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (card->hasFlag("jinhui_card"))
-            return 1000;
+            return 999;
         if (from->hasFlag("wanchanUse"))
-            return 1000;
+            return 999;
+        if (from->getMark("&xiyan1-Clear") > 0)
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->hasFlag("jinhui_card"))
-            return 1000;
+            return 999;
         if (from->hasFlag("wanchanUse"))
-            return 1000;
+            return 999;
+        if (from->getMark("fuping_lose_all_area")>0&&from->hasSkill("fuping"))
+            return 999;
+        if (from->getMark("guowu_two-PlayClear") > 0)
+            return 999;
+        if (card->hasFlag("fanyin_use_card"))
+            return 999;
         return 0;
     }
 
@@ -11772,10 +11713,11 @@ void PingzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 				room->throwCard(id,"pingzhi",source);
 				Card*dc = Sanguosha->cloneCard("FireAttack");
 				dc->setSkillName("_pingzhi");
-				dc->addMark("PingzhiCard");
 				if(p->canUse(dc,source)){
+					room->setCardFlag(dc,"PingzhiDamage");
+					p->setMark("PingzhiDamage"+dc->toString(),0);
 					room->useCard(CardUseStruct(dc,p,source));
-					if(dc->getMark("PingzhiCard")>0){
+					if(source->getMark("PingzhiDamage"+dc->toString())<1){
 						room->addPlayerHistory(source,"PingzhiCard",-1);
 					}
 				}
@@ -11851,19 +11793,19 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if(event == ShowCards) {
-			QVariantList ids = player->tag["gangjianIds"].toList();
-			foreach (QVariant t, data.toList()) {
+			QStringList ids = room->getTag("gangjianIds").toStringList();
+			foreach (QString t, data.toString().split(":").first().split("+")) {
 				if(ids.contains(t)) continue;
 				ids.append(t);
 			}
-			player->tag["gangjianIds"] = ids;
+			room->setTag("gangjianIds",ids);
         }else if (event == DamageDone) {
 			player->addMark("gangjianDamage-Clear");
 		}else{
 			if(data.value<PhaseChangeStruct>().to==Player::NotActive){
-				QVariantList ids = player->tag["gangjianIds"].toList();
-				player->tag.remove("gangjianIds");
-				if(player->getMark("gangjianDamage-Clear")<1&&player->hasSkill(this)){
+				QStringList ids = room->getTag("gangjianIds").toStringList();
+				room->removeTag("gangjianIds");
+				if(player->getMark("gangjianDamage-Clear")<1&&ids.length()>0&&player->hasSkill(this)){
 					room->sendCompulsoryTriggerLog(player,this);
 					player->drawCards(qMin(5,ids.length()),objectName());
 				}
@@ -12123,7 +12065,6 @@ public:
 				}
 				for (int i = 0; i < 2; i++) {
 					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
-					choices << "cancel";
 					if(choice=="dufeng1"){
 						room->loseHp(player,1,true,player,objectName());
 						choices.removeOne(choice);
@@ -12135,6 +12076,7 @@ public:
 						choice = choice.split("ea").last();
 						player->throwEquipArea(choice.toInt());
 					}
+					choices << "cancel";
 				}
 				int n = player->getLostHp();
 				for (int i = 0; i < 5; i++) {
@@ -12143,7 +12085,7 @@ public:
 				}
 				n = qMin(n,player->getMaxHp());
 				player->drawCards(n,objectName());
-				room->setPlayerMark(player,"&dufeng",n);
+				room->setPlayerMark(player,"&dufeng-PlayClear",n);
 			}
 		}
         return false;
@@ -12159,8 +12101,8 @@ public:
 
     int getFixed(const Player *target, bool) const
     {
-        if(target->getMark("&dufeng")>0)
-			return target->getMark("&dufeng");
+        if(target->getMark("&dufeng-PlayClear")>0)
+			return target->getMark("&dufeng-PlayClear");
 		return -1;
     }
 };
@@ -12414,7 +12356,7 @@ public:
 				if(ids.isEmpty()) return false;
 				const Card*c = room->askForCard(player,ids.join(","),"diou0",data,Card::MethodNone);
 				if(c){
-					player->peiyin(this);
+					player->skillInvoked(this);
 					room->showCard(player,c->getId());
 					player->addMark("diouShow-Clear");
 					if(player->getMark("diouShow-Clear")==1||c->sameNameWith(use.card)){
@@ -12443,7 +12385,7 @@ ZhengyueCard::ZhengyueCard()
 void ZhengyueCard::onUse(Room *room, CardUseStruct &use) const
 {
 	room->moveCardTo(this,use.from,Player::PlaceTable);
-	if(use.from->isAlive()) use.from->addToPile("yanzuo",subcards);
+	if(use.from->isAlive()) use.from->addToPile("zyzheng",subcards);
 }
 
 class ZhengyueVs : public ViewAsSkill
@@ -12506,7 +12448,7 @@ public:
 			QList<int>ids = player->getPile("zyzheng");
 			if(ids.isEmpty()) return false;
 			const Card*c = Sanguosha->getCard(ids.first());
-			if(c->sameNameWith(use.card)||c->getSuit()==use.card->getSuit()||c->getNumber()==c->getNumber()){
+			if(c->sameNameWith(use.card)||c->getSuit()==use.card->getSuit()||c->getNumber()==use.card->getNumber()){
 				room->throwCard(c,objectName(),player);
 				player->drawCards(2,objectName());
 			}else if(ids.length()<5&&!room->getCardOwner(use.card->getEffectiveId())){
@@ -12550,6 +12492,7 @@ public:
 						if(p->getMark("tg_renzhi")<2)
 							choices << "tg_renzhi";
 						if(choices.isEmpty()) continue;
+						room->sendCompulsoryTriggerLog(p,this);
 						QString choice = room->askForChoice(p,objectName(),choices.join("+"),QVariant::fromValue(player));
 						p->addMark(choice);
 						room->setPlayerMark(player,"tongguan_"+choice,1);
@@ -12653,13 +12596,16 @@ bool YinluCard::targetFilter(const QList<const Player *> &targets, const Player 
 {
     if(Sanguosha->getCurrentCardUsePattern()=="@@yinlu1"){
 		if(targets.isEmpty()){
-			return to->getMark("&yl_lequan")>0||to->getMark("&yl_huoxi")>0
-			||to->getMark("&yl_zhangqi")>0||to->getMark("&yl_yunxiang")>0;
-		}
-		return targets.length()<2&&!targets.contains(to);
+			if(to->getMark("&yl_lequan")>0||to->getMark("&yl_huoxi")>0
+			||to->getMark("&yl_zhangqi")>0){//||to->getMark("&yl_yunxiang")>0
+				m = 1;
+			}
+		}else if(targets.length()<2&&!targets.contains(to))
+			m = 1;
+		return m==1;
 	}
 	m = targets.length()<3?1:0;
-	return targets.length()<3;
+	return m==1;
 }
 
 bool YinluCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
@@ -12686,19 +12632,19 @@ void YinluCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 				choices.removeOne(m);
 		}
 		QString choice = room->askForChoice(source,"jiaohao",choices.join("+"));
-		room->setPlayerMark(use.to.first(),"&"+choice,0);
-		room->setPlayerMark(use.to.last(),"&"+choice,1);
+		use.to.first()->loseAllMarks("&"+choice);
+		use.to.last()->gainMark("&"+choice);
 	}else{
 		foreach (ServerPlayer *p, use.to)
-			room->addPlayerMark(p,"&"+choices.takeFirst());
-		room->addPlayerMark(source,"&"+choices.takeLast());
+			p->gainMark("&"+choices.takeFirst());
+		room->acquireSkill(source,choices.takeLast());
 	}
 }
 
 class YinluVs : public ZeroCardViewAsSkill
 {
 public:
-    YinluVs() : ZeroCardViewAsSkill("jiaohao")
+    YinluVs() : ZeroCardViewAsSkill("yinlu")
     {
     }
 
@@ -12751,18 +12697,21 @@ public:
 			}else if(mark.name=="&yl_zhangqi"){
 				if(mark.gain>0) room->acquireSkill(player,"yl_zhangqi");
 				else room->detachSkillFromPlayer(player,"yl_zhangqi");
-			}else if(mark.name=="&yl_yunxiang"){
+			}/*else if(mark.name=="&yl_yunxiang"){
 				if(mark.gain>0) room->acquireSkill(player,"yl_yunxiang");
 				else room->detachSkillFromPlayer(player,"yl_yunxiang");
-			}
+			}*/
 		}else if(player->isAlive()&&player->hasSkill(this)){
 			DeathStruct death = data.value<DeathStruct>();
 			QStringList choices;
-			choices << "yl_lequan" << "yl_huoxi" << "yl_zhangqi" << "yl_yunxiang";
+			choices << "yl_lequan" << "yl_huoxi" << "yl_zhangqi";// << "yl_yunxiang";
 			foreach (QString m, choices){
 				if(death.who->getMark("&"+m)>0){
 					ServerPlayer *tp = room->askForPlayerChosen(player,room->getAlivePlayers(),objectName(),"yinlu2:"+m,true,true);
-					if(tp) room->setPlayerMark(tp,"&"+m,1);
+					if(tp){
+						death.who->loseAllMarks("&"+m);
+						tp->gainMark("&"+m);
+					}
 				}
 			}
 		}
@@ -13275,8 +13224,11 @@ public:
 			}
 		}else if(event == GameStart){
 			if(player->hasSkill(this)){
-				room->sendCompulsoryTriggerLog(player,this);
-				player->drawCards(room->getPlayers().length()*4,objectName());
+				int n = room->getPlayers().length()*4-player->getHandcardNum();
+				if(n>0){
+					room->sendCompulsoryTriggerLog(player,this);
+					player->drawCards(n,objectName());
+				}
 			}
 		}
         return false;
@@ -13313,7 +13265,7 @@ ThShuliangCard::ThShuliangCard()
 
 bool ThShuliangCard::targetFilter(const QList<const Player *> &targets, const Player *to, const Player *Self) const
 {
-	return targets.length()<subcardsLength()&&to!=Self;
+	return targets.length()<subcardsLength()&&to!=Self&&to->isKongcheng();
 }
 
 bool ThShuliangCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
@@ -13419,15 +13371,15 @@ public:
 			if(move.from_places.contains(Player::PlaceHand)&&move.from==player){
 				foreach (int id, move.card_ids){
 					if(Sanguosha->getCard(id)->hasFlag("thjiaowei_xuan")){
-						room->setPlayerMark(player,"&tyjiaowei-Clear",1);
+						room->setPlayerMark(player,"&thjiaowei-Clear",1);
 						room->setCardFlag(id,"-tyjiaowei_xuan");
 					}
 				}
 			}
         }else if(event == DamageInflicted){
-			if(player->getMark("&tyjiaowei-Clear")>0){
+			if(player->getMark("&thjiaowei-Clear")>0){
 				DamageStruct damage = data.value<DamageStruct>();
-				room->setPlayerMark(player,"&tyjiaowei-Clear",0);
+				room->setPlayerMark(player,"&thjiaowei-Clear",0);
 				return player->damageRevises(data,-damage.damage);
 			}
         }else{
@@ -14016,18 +13968,18 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *to) const
     {
         if (from->getMark("tanbei_from-Clear") > 0 && to && to->getMark("tanbei_to-Clear") > 0)
-            return 1000;
+            return 999;
 		if(card->hasTip("lianjie"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *to) const
     {
         if (from->getMark("tanbei_from-Clear") > 0 && to && to->getMark("tanbei_to-Clear") > 0)
-            return 1000;
+            return 999;
 		if(card->hasTip("lianjie"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -14147,7 +14099,7 @@ public:
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "sidao")
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -16850,13 +16802,14 @@ class DouzhenTargetMod : public TargetModSkill
 public:
     DouzhenTargetMod() : TargetModSkill("#douzhen-target")
     {
-        change_skill = true;
     }
 
-    int getResidueNum(const Player *, const Card *c, const Player *) const
+    int getResidueNum(const Player *from, const Card *c, const Player *) const
     {
         if (c->getSkillName() == "douzhen" || c->hasFlag("douzhen_used_slash"))
-            return 1000;
+            return 999;
+        if (from->getMark("&dufeng-PlayClear")>1)
+            return from->getMark("&dufeng-PlayClear")-1;
         return 0;
     }
 };
@@ -17436,7 +17389,7 @@ class WujieTargetMod : public TargetModSkill
 public:
     WujieTargetMod() : TargetModSkill("#wujie")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
@@ -17449,7 +17402,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (from->hasSkill("wujie") && !card->isBlack() && !card->isRed())
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -18218,13 +18171,13 @@ public:
     HeqiaTargetMod() : TargetModSkill("#heqia")
     {
         frequency = NotFrequent;
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "heqia")
-            return 1000;
+            return 999;
         return 0;
     }
 
@@ -18878,7 +18831,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->hasSkill("zhuilie"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -19082,7 +19035,7 @@ public:
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "tenyearjinggong" || card->hasFlag("tenyearjinggong_used_slash"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -19915,7 +19868,7 @@ public:
     Fanyin() : PhaseChangeSkill("fanyin")
     {
         view_as_skill = new FanyinVS;
-        waked_skills = "#fanyin,#fanyin-target";
+        waked_skills = "#fanyin";
     }
 
     int getCardId(Room *room, int number) const
@@ -20043,23 +19996,6 @@ public:
             data = QVariant::fromValue(use);
         }
         return false;
-    }
-};
-
-class FanyinTargetMod : public TargetModSkill
-{
-public:
-    FanyinTargetMod() : TargetModSkill("#fanyin-target")
-    {
-        frequency = NotFrequent;
-        pattern = "^SkillCard";
-    }
-
-    int getDistanceLimit(const Player *, const Card *card, const Player *) const
-    {
-        if (card->hasFlag("fanyin_use_card"))
-            return 1000;
-        return 0;
     }
 };
 
@@ -21203,7 +21139,7 @@ public:
     int getDistanceLimit(const Player *, const Card *card, const Player *to) const
     {
         if (card->getSkillName() == "jianjiyh" && to && to->hasFlag("jianjiyhTarget"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -27484,9 +27420,7 @@ TenyearHcPackage::TenyearHcPackage()
 
     General *hanfu = new General(this, "hanfu", "qun", 4);
     hanfu->addSkill(new Jieyingh);
-    hanfu->addSkill(new JieyinghTargetMod);
     hanfu->addSkill(new Weipo);
-    related_skills.insertMulti("jieyingh", "#jieyingh");
     addMetaObject<JieyinghCard>();
 
     General *tenyear_dingyuan = new General(this, "tenyear_dingyuan*xh_tianzhu", "qun", 4);
@@ -27893,15 +27827,11 @@ TenyearHcPackage::TenyearHcPackage()
     General *zhangyao = new General(this, "zhangyao", "wu", 3, false);
     zhangyao->addSkill(new Yuanyu);
     zhangyao->addSkill(new Xiyan);
-    zhangyao->addSkill(new XiyanTargetMod);
-    related_skills.insertMulti("xiyan", "#xiyan");
     addMetaObject<YuanyuCard>();
 
     General *xiahoulingnv = new General(this, "xiahoulingnv", "wei", 4, false);
     xiahoulingnv->addSkill(new Fuping);
-    xiahoulingnv->addSkill(new FupingTargetMod);
     xiahoulingnv->addSkill(new Weilie);
-    related_skills.insertMulti("fuping", "#fuping");
     addMetaObject<FupingCard>();
     addMetaObject<WeilieCard>();
 
@@ -27943,11 +27873,9 @@ TenyearHcPackage::TenyearHcPackage()
 
     General *lvlingqi = new General(this, "lvlingqi", "qun", 4, false);
     lvlingqi->addSkill(new Guowu);
-    lvlingqi->addSkill(new GuowuTargetMod);
     lvlingqi->addSkill(new Zhuangrong);
     lvlingqi->addRelateSkill("shenwei");
     lvlingqi->addRelateSkill("wushuang");
-    related_skills.insertMulti("guowu", "#guowu");
     addMetaObject<GuowuCard>();
 
     General *tenggongzhu = new General(this, "tenggongzhu", "wu", 3, false);
@@ -28314,7 +28242,6 @@ TenyearHcPackage::TenyearHcPackage()
     General *dukui = new General(this, "dukui", "wei", 3);
     dukui->addSkill(new Fanyin);
     dukui->addSkill(new FanyinEffect);
-    dukui->addSkill(new FanyinTargetMod);
     dukui->addSkill(new Peiqi);
 
     General *zhaozhi = new General(this, "zhaozhi", "shu", 3);

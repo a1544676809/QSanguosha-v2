@@ -572,19 +572,19 @@ void PlayerCardContainer::_updateEquips()
 
 void PlayerCardContainer::refresh(bool)
 {
-    if (!m_player || !m_player->getGeneral() || !m_player->isAlive()) {
-        _m_faceTurnedIcon->setVisible(false);
-        _m_chainIcon->setVisible(false);
-        _m_actionIcon->setVisible(false);
-        _m_saveMeIcon->setVisible(false);
-    } else if (m_player) {
+	if(m_player&&m_player->isAlive()&&m_player->getGeneral()){
         if (_m_faceTurnedIcon) _m_faceTurnedIcon->setVisible(!m_player->faceUp());
         if (_m_chainIcon) _m_chainIcon->setVisible(m_player->isChained());
         if (_m_actionIcon) _m_actionIcon->setVisible(m_player->hasFlag("actioned"));
         if (_m_deathIcon && !(ServerInfo.GameMode == "04_1v3" && m_player->getGeneralName() != "shenlvbu2"
 				&& m_player->getGeneralName() != "shenlvbu3"))
             _m_deathIcon->setVisible(m_player->isDead());
-    }
+	}else{
+        _m_faceTurnedIcon->setVisible(false);
+        _m_chainIcon->setVisible(false);
+        _m_actionIcon->setVisible(false);
+        _m_saveMeIcon->setVisible(false);
+	}
     updateHandcardNum();
     _adjustComponentZValues();
 }
