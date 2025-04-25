@@ -27309,7 +27309,7 @@ public:
     {
 		DamageStruct damage = data.value<DamageStruct>();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (player->isDead()||p->isDead()||damage.from==p||!p->hasSkill(this)) continue;
+            if(player->isDead()||p->isDead()||damage.from==p||!p->hasSkill(this)) continue;
             if(damage.card&&(p==player||p->inMyAttackRange(player))&&p->askForSkillInvoke(this,player)){
 				p->peiyin(this);
 				JudgeStruct judge;

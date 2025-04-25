@@ -7192,8 +7192,7 @@ QList<int> Room::showDrawPile(ServerPlayer *player, int num, const QString &skil
     if (num <= 0) return QList<int>();
     QList<int> ids = getNCards(num, liangchu, isTop);
     if (liangchu) {
-        CardsMoveStruct move(ids, NULL, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), skill_name, ""));
+        CardsMoveStruct move(ids,NULL,Player::PlaceTable,CardMoveReason(CardMoveReason::S_REASON_TURNOVER,player->objectName(),skill_name,""));
         moveCardsAtomic(move, true);
     } else {
 		JsonArray arg;

@@ -1121,10 +1121,8 @@ QList<int> Player::getHandPile() const
 {
     QList<int> result;
     foreach (QString pile, getPileNames()) {
-        if (pile=="wooden_ox"||pile.startsWith("&")) {
-            foreach (int id, getPile(pile))
-                result << id;
-        }
+        if (pile=="wooden_ox"||pile.startsWith("&"))
+			result << getPile(pile);
     }
     return result;
 }

@@ -4473,12 +4473,12 @@ void ShimouCard::onUse(Room *room, CardUseStruct &use) const
 		}
 		SkillCard::onUse(room,use);
 	}else{
-		QStringList pnts = use.from->property("shimouPN").toStringList();
+		QStringList pnts = use.from->property("shimouPN").toString().split(":");
 		foreach (ServerPlayer *p, room->getAlivePlayers()){
 			if(pnts[1]==p->objectName()) use.from = p;
 		}
 		Card *card = Sanguosha->cloneCard(pnts.last());
-		card->setSkillName("shimou");
+		card->setSkillName("_shimou");
 		card->deleteLater();
 		use.card = card;
 		card->onUse(room,use);
@@ -4547,7 +4547,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
         if(event == GameStart){
-			if(room->askForChoice(player,objectName(),"1+2")=="2"){
+			if(room->askForChoice(player,objectName(),"1_num+2_num")=="2_num"){
 				room->setChangeSkillState(player,objectName(),2);
 			}
 		}
@@ -4665,8 +4665,8 @@ QuzhouCard::QuzhouCard()
 
 void QuzhouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-	QList<int>ids = room->getNCards(1);
 	Card*dc = dummyCard();
+	QList<int>ids = room->getNCards(1);
 	while(source->isAlive()){
 		CardsMoveStruct move(ids,NULL,Player::PlaceTable,CardMoveReason(CardMoveReason::S_REASON_TURNOVER,source->objectName(), "quzhou", ""));
 		room->moveCardsAtomic(move, true);
@@ -4760,7 +4760,7 @@ public:
 						QStringList choices;
 						for (int i = 0; i < 5; i++) {
 							if(p->hasEquipArea(i))
-								choices << QString("EquipArea").arg(i);
+								choices << QString("EquipArea%1").arg(i);
 						}
 						QString choice = room->askForChoice(p,objectName(),choices.join("+"));
 						p->throwEquipArea(choice.split("ea")[1].toInt());
@@ -4922,6 +4922,7 @@ void XianjuCard::onUse(Room *room, CardUseStruct &use) const
 	foreach (ServerPlayer *p, room->getAlivePlayers()){
 		if(use.from->inMyAttackRange(p)) use.to << p;
 	}
+	SkillCard::onUse(room,use);
 }
 
 void XianjuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
@@ -4993,16 +4994,16 @@ void WohengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 	int n = source->getMark("&woheng_lun");
 	room->addPlayerMark(source,"&woheng_lun");
 	foreach (ServerPlayer *p, targets){
-		if(n<1) break;
-		QString choices = "woheng1="+QString::number(n)+"+woheng2="+QString::number(n);
-		if(room->askForChoice(source,"woheng",choices,QVariant::fromValue(p)).contains("woheng1")){
-			p->drawCards(n,"woheng");
-		}else{
-			room->askForDiscard(p,"woheng",n,n,false,true);
+		if(n>0){
+			QString choices = "woheng1="+QString::number(n)+"+woheng2="+QString::number(n);
+			if(p->canDiscard(p,"he")&&room->askForChoice(source,"woheng",choices,QVariant::fromValue(p)).contains("woheng2")){
+				room->askForDiscard(p,"woheng",n,n,false,true);
+			}else
+				p->drawCards(n,"woheng");
 		}
 		if(p->getHandcardNum()!=source->getHandcardNum()||n>2){
-			source->drawCards(2,"woheng");
 			room->addPlayerMark(source,"sgswohengBan-Clear");
+			source->drawCards(2,"woheng");
 		}
 	}
 }
@@ -5077,7 +5078,8 @@ public:
 							p->obtainCard(sc);
 							int n = player->getMark("&woheng_lun");
 							room->setPlayerMark(player,"&woheng_lun",1);
-							room->askForUseCard(player,"@@woheng","woheng0:1");
+							sc = room->askForUseCard(player,"@@woheng","woheng0:1");
+							if(sc&&player->hasSkill(this,true)) n++;
 							room->setPlayerMark(player,"&woheng_lun",n);
 						}
 					}
