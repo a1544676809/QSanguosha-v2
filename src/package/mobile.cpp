@@ -15775,7 +15775,8 @@ public:
 					bool has = dc->subcardsLength()>=player->getEquips().length();
 					dc->clearSubcards();
 					foreach (int id, room->getDiscardPile()){
-						if(Sanguosha->getCard(id)->getSuit()==c->getSuit())
+						const Card*sc = Sanguosha->getCard(id);
+						if(sc->getSuit()==c->getSuit()&&sc->isKindOf("EquipCard"))
 							dc->addSubcard(id);
 					}
 					if(dc->subcardsLength()>0&&player->isAlive()){
@@ -15911,7 +15912,6 @@ public:
         return false;
     }
 };
-
 
 
 

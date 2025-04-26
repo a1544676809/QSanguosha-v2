@@ -489,8 +489,7 @@ public:
                 room->broadcastSkillInvoke(objectName());
                 JudgeStruct judge;
                 judge.pattern = ".|black";
-                judge.good = false;
-                judge.negative = true;
+                judge.good = true;
                 judge.reason = objectName();
                 judge.who = player;
                 room->judge(judge);

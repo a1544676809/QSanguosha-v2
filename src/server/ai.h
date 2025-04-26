@@ -125,9 +125,7 @@ public:
 private:
     void pushCallback(lua_State *L, const char *function_name);
     void pushQIntList(lua_State *L, const QList<int> &list);
-    void reportError(lua_State *L);
     bool getTable(lua_State *L, QList<int> &table);
 };
 
 #endif
-

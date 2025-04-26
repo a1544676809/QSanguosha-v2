@@ -333,18 +333,16 @@ QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &ta
         return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
     }
 
-    QList<ServerPlayer *> return_result;
-
     if (!lua_istable(lua, -1)) {
         lua_pop(lua, 1);
         //room->output(QString("The result of function %1 should all a table!").arg(__FUNCTION__));
         return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
     }
 
-    size_t i;
+    QList<ServerPlayer *> return_result;
     size_t len = lua_rawlen(lua, -1);
-    for (i = 0; i < len; i++) {
-        lua_rawgeti(lua, -1, i + 1);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(lua, -1, i);
         void *player_ptr;
         int result = SWIG_ConvertPtr(lua, -1, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
         lua_pop(lua, 1);

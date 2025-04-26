@@ -5961,7 +5961,6 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 			}
 		}
 	}
-
     if ((top_cards+bottom_cards).toSet()!=cards.toSet()) {
         if (guanxing_type == GuanxingDownOnly) {
             bottom_cards = cards;
@@ -5991,7 +5990,6 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 			sendLog(log, zhuge);
 		}
 	}
-
     if(getCardPlace(cards.first())==Player::DrawPile){
 		QListIterator<int> ids(top_cards);
 		ids.toBack();

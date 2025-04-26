@@ -1185,11 +1185,6 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 0;
-    }
-
     QDialog *getDialog() const
     {
         return TaoluanDialog::getInstance("taoluan");
@@ -1221,8 +1216,8 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), "");
             room->obtainCard(zhangrang, c, reason, true);
         } else {
-            room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TaoluanInvalid-Clear");
+            room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
         }
         return false;
     }
@@ -1299,7 +1294,7 @@ public:
     TenyearTaoluan() : TriggerSkill("tenyeartaoluan")
     {
         view_as_skill = new TenyearTaoluanVS;
-        events << CardFinished;
+        events << CardFinished << EventPhaseChanging;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1307,29 +1302,32 @@ public:
         return target != NULL && target->isAlive();
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 0;
-    }
-
     QDialog *getDialog() const
     {
         return TaoluanDialog::getInstance("tenyeartaoluan");
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangrang, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *zhangrang, QVariant &data) const
     {
+        if(event==EventPhaseChanging){
+			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.to == Player::NotActive){
+				foreach(ServerPlayer *p, room->getAllPlayers()) {
+					if(p->getMark("TenyearTaoluanInvalid-Clear") > 0)
+						room->loseHp(HpLostStruct(p, 1, objectName(), p));
+				}
+			}
+			return false;
+		}
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard") || !use.card->hasFlag(objectName())) return false;
 
-        //room->broadcastSkillInvoke(objectName());
-        //room->notifySkillInvoked(zhangrang, objectName());
         ServerPlayer *target = room->askForPlayerChosen(zhangrang, room->getOtherPlayers(zhangrang), objectName(), "@taoluan-choose");
         room->doAnimate(1, zhangrang->objectName(), target->objectName());
 
-        QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
         QStringList types;
         types << "BasicCard" << "TrickCard" << "EquipCard";
+        QString type_name[4] = { "", "BasicCard", "TrickCard", "EquipCard" };
         types.removeOne(type_name[use.card->getTypeId()]);
         const Card *card = room->askForCard(target, types.join(","),
                 "@taoluan-give:" + zhangrang->objectName() + "::" + use.card->getType(), data, Card::MethodNone);
@@ -1337,7 +1335,6 @@ public:
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), zhangrang->objectName(), objectName(), "");
             room->obtainCard(zhangrang, card, reason, true);
         } else {
-            room->loseHp(HpLostStruct(zhangrang, 1, objectName(), zhangrang));
             room->addPlayerMark(zhangrang, "TenyearTaoluanInvalid-Clear");
         }
         return false;

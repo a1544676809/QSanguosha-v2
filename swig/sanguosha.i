@@ -829,8 +829,8 @@ enum TriggerEvent {
 
     DrawNCards,
     AfterDrawNCards,
-    DrawInitialCards,
-    AfterDrawInitialCards,
+    DrawInitialCards,//已废除，不再触发
+    AfterDrawInitialCards,//已废除，不再触发
 
 	StartHpRecover,
     PreHpRecover,

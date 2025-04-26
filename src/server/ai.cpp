@@ -428,7 +428,9 @@ QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_
 
     int error = lua_pcall(lua, 7, 1, 0);
     if (error) {
-        reportError(lua);
+		const QString &error_msg = lua_tostring(lua, -1);
+		lua_pop(lua, 1);
+		room->output(error_msg);
         return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
     }
 
@@ -444,11 +446,9 @@ bool LuaAI::getTable(lua_State *lua, QList<int> &table)
         lua_pop(lua, 1);
         return false;
     }
-
-    size_t i;
     size_t len = lua_rawlen(lua, -1);
-    for (i = 0; i < len; i++) {
-        lua_rawgeti(lua, -1, i + 1);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(lua, -1, i);
         table << lua_tointeger(lua, -1);
         lua_pop(lua, 1);
     }
@@ -466,7 +466,9 @@ int LuaAI::askForAG(const QList<int> &card_ids, bool refusable, const QString &r
 
     int error = lua_pcall(lua, 4, 1, 0);
     if (error) {
-        reportError(lua);
+		const QString &error_msg = lua_tostring(lua, -1);
+		lua_pop(lua, 1);
+		room->output(error_msg);
         return TrustAI::askForAG(card_ids, refusable, reason);
     }
 
@@ -494,13 +496,6 @@ void LuaAI::pushQIntList(lua_State *lua, const QList<int> &list)
     }
 }
 
-void LuaAI::reportError(lua_State *lua)
-{
-    const char *error_msg = lua_tostring(lua, -1);
-    lua_pop(lua, 1);
-    room->output(error_msg);
-}
-
 void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)
 {
     lua_State *lua = room->getLuaState();
@@ -511,11 +506,24 @@ void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &
 
     int error = lua_pcall(lua, 3, 2, 0);
     if (error) {
-        reportError(lua);
+		const QString &error_msg = lua_tostring(lua, -1);
+		lua_pop(lua, 1);
+		room->output(error_msg);
         return TrustAI::askForGuanxing(cards, up, bottom, guanxing_type);
     }
-
-    getTable(lua, bottom);
-    getTable(lua, up);
+    size_t len = lua_rawlen(lua, -1);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(lua, -1, i);
+        bottom << lua_tointeger(lua, -1);
+		lua_pop(lua, 1);
+    }
+	len = lua_rawlen(lua, -2);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(lua, -2, i);
+        up << lua_tointeger(lua, -1);
+		lua_pop(lua, 1);
+    }
+    //getTable(lua, bottom);
+    //getTable(lua, up);
 }
 
