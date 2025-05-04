@@ -269,7 +269,7 @@ class Weapon : public EquipCard
     Q_OBJECT
 
 public:
-    Weapon(Suit suit, int number, int range);
+    Weapon(Suit suit, int number, int range = 1);
     int getRange() const;
     void setRange(int n);
 

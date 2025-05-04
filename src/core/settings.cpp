@@ -127,6 +127,7 @@ void Settings::init()
     EnableEffects = value("EnableEffects", true).toBool();
     EnableLastWord = value("EnableLastWord", true).toBool();
     EnableBgMusic = value("EnableBgMusic", true).toBool();
+    EnableCardDescription = value("EnableCardDescription", true).toBool();
     BGMVolume = value("BGMVolume", 1.0f).toFloat();
     EffectVolume = value("EffectVolume", 1.0f).toFloat();
     FrontBGMVolume = value("FrontBGMVolume", 1.0f).toFloat();

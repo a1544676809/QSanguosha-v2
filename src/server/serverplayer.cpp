@@ -855,7 +855,6 @@ void ServerPlayer::gainMark(const QString &mark, int n)
 	if (log.arg.contains("+"))
 		log.arg = log.arg.split("+").first();
     log.arg2 = QString::number(n);
-
     room->sendLog(log);
     room->setPlayerMark(this, mark, value);
 }
@@ -880,7 +879,6 @@ void ServerPlayer::loseMark(const QString &mark, int n)
     log.from = this;
     log.arg = new_mark;
     log.arg2 = QString::number(n);
-
     room->sendLog(log);
     room->setPlayerMark(this, mark, value);
 }

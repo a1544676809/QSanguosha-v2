@@ -1121,6 +1121,11 @@
         <translation>自动切换主公“疆土”背景</translation>
     </message>
     <message>
+        <location filename="../src/dialog/configdialog.ui" line="630"/>
+        <source>The card description shows the English name</source>
+        <translation>卡牌描述显示英文名</translation>
+    </message>
+    <message>
         <location filename="../src/dialog/configdialog.ui" line="580"/>
         <source>录像</source>
         <translation>录像</translation>
@@ -2402,6 +2407,11 @@
         <location filename="../src/dialog/mainwindow.ui" line="66"/>
         <source>Help</source>
         <translation>帮助</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/mainwindow.ui" line="71"/>
+        <source>shortcut</source>
+        <translation>快捷键</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="80"/>

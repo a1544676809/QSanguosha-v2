@@ -2716,20 +2716,40 @@ class Wushuang : public TriggerSkill
 public:
     Wushuang() : TriggerSkill("wushuang")
     {
-        events << TargetSpecified << CardEffected << CardResponded << TargetConfirmed;
+        events << TargetSpecified << CardEffected << CardResponded;
         frequency = Compulsory;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash")&&player->hasSkill(this)) {
+            if (use.card->isKindOf("Duel")) {
+				QStringList wushuang_tag;
+                if (player->hasSkill(this)) {
+					int n = qrand()%2+1;
+					if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
+						n++;
+					room->sendCompulsoryTriggerLog(player, this, n);
+                    foreach(ServerPlayer *to, use.to)
+                        wushuang_tag << to->objectName();
+                }
+				foreach(ServerPlayer *to, use.to){
+					if(to->hasSkill(this)){
+						int n = qrand()%2+1;
+						if(to->getGeneralName().startsWith("nos_")||to->getGeneral2Name().startsWith("nos_"))
+							n++;
+						room->sendCompulsoryTriggerLog(to, this, n);
+						wushuang_tag << player->objectName();
+					}
+				}
+				room->setTag("Wushuang_"+use.card->toString(), wushuang_tag);
+            }else if(use.card->isKindOf("Slash")&&player->hasSkill(this)) {
                 int n = qrand()%2+1;
 				if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
 					n++;
@@ -2740,44 +2760,8 @@ public:
                         jink_list.replace(i, QVariant(2));
                 }
                 player->tag["Jink_" + use.card->toString()] = jink_list;
-            } else if (use.card->isKindOf("Duel")) {
-                if (player->hasSkill(this)) {
-					int n = qrand()%2+1;
-					if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
-						n++;
-					room->sendCompulsoryTriggerLog(player, this, n);
-					QStringList wushuang_tag;
-                    foreach(ServerPlayer *to, use.to)
-                        wushuang_tag << to->objectName();
-                    //player->tag["Wushuang_" + use.card->toString()] = wushuang_tag;
-					room->setTag("Wushuang_"+use.card->toString(), wushuang_tag);
-                }/*
-                foreach (ServerPlayer *p, use.to) {
-                    if (TriggerSkill::triggerable(p)) {
-                        room->broadcastSkillInvoke(objectName());
-                        room->sendCompulsoryTriggerLog(p, objectName());
-                        p->tag["Wushuang_" + use.card->toString()] = QStringList(player->objectName());
-                    }
-                }*/
-            }
-        } else if (triggerEvent == TargetConfirmed) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Duel")&&use.to.contains(player)&&player->hasSkill(this)) {
-				int n = qrand()%2+1;
-				if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
-					n++;
-				room->sendCompulsoryTriggerLog(player, this, n);
-				QStringList wushuang_tag;
-				wushuang_tag << use.from->objectName();
-				room->setTag("Wushuang_"+use.card->toString(), wushuang_tag);
-            }
-        } else if (triggerEvent == CardFinished) {/*
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Duel")) {
-                foreach(ServerPlayer *p, room->getAllPlayers())
-                    p->tag.remove("Wushuang_" + use.card->toString());
-            }*/
-        } else if (triggerEvent == CardEffected) {
+			}
+        }else if (triggerEvent == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
 			if(effect.card->isKindOf("Duel")){
 				QStringList wushuang_tag = room->getTag("Wushuang_"+effect.card->toString()).toStringList();
@@ -2787,18 +2771,15 @@ public:
         } else if (triggerEvent == CardResponded) {
             CardResponseStruct resp = data.value<CardResponseStruct>();
 			if(resp.m_toCard&&resp.m_toCard->isKindOf("Duel")&&!player->hasFlag("wushuangSlash")){
-				CardEffectStruct effect = room->getTag("wushuangData").value<CardEffectStruct>();
-				if(resp.m_toCard==effect.card){
-					QStringList wushuang_tag = room->getTag("Wushuang_"+effect.card->toString()).toStringList();
-					if(wushuang_tag.contains(player->objectName())){
-						room->setPlayerFlag(player,"wushuangSlash");
-						if(!room->askForCard(player,"slash","duel-slash:"+effect.from->objectName(),QVariant::fromValue(effect),
-							Card::MethodResponse,effect.from,false,"",false,effect.card)){
-							resp.nullified = true;
-							data.setValue(resp);
-						}
-						room->setPlayerFlag(player,"-wushuangSlash");
+				QStringList wushuang_tag = room->getTag("Wushuang_"+resp.m_toCard->toString()).toStringList();
+				if(wushuang_tag.contains(player->objectName())){
+					room->setPlayerFlag(player,"wushuangSlash");
+					if(!room->askForCard(player,"slash","duel-slash:"+resp.m_who->objectName(),room->getTag("wushuangData"),
+						Card::MethodResponse,resp.m_who,false,"",false,resp.m_toCard)){
+						resp.nullified = true;
+						data.setValue(resp);
 					}
+					room->setPlayerFlag(player,"-wushuangSlash");
 				}
 			}
 		}

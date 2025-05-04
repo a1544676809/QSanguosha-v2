@@ -818,7 +818,7 @@ QString ZhizheSuijiyingbian::getSubtype() const
 }
 
 ZhizheWeapon::ZhizheWeapon(Suit suit, int number)
-    : Weapon(suit, number, 0)
+    : Weapon(suit, number, 1)
 {
     setObjectName("_zhizhe_weapon");
 }
@@ -1233,30 +1233,16 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 
     for (int i = 0; i < 5; i++) {
         cards << new ZhizheBasic(Card::NoSuit, 0);
-    }
-    for (int i = 0; i < 5; i++) {
         cards << new ZhizheTrick(Card::NoSuit, 0);
-    }
-    for (int i = 0; i < 5; i++) {
         cards << new ZhizheSuijiyingbian(Card::NoSuit, 0);
-    }
-    for (int i = 0; i < 5; i++) {
         cards << new ZhizheWeapon(Card::NoSuit, 0);
-    }
-    for (int i = 0; i < 5; i++) {
         cards << new ZhizheArmor(Card::NoSuit, 0);
-    }
-    for (int i = 0; i < 5; i++) {
-        DefensiveHorse *zhizhe = new DefensiveHorse(Card::NoSuit, 0);
-        zhizhe->setObjectName("_zhizhe_defensivehorse");
-        cards << zhizhe;
-    }
-    for (int i = 0; i < 5; i++) {
-        OffensiveHorse *zhizhe = new OffensiveHorse(Card::NoSuit, 0);
-        zhizhe->setObjectName("_zhizhe_offensivehorse");
-        cards << zhizhe;
-    }
-    for (int i = 0; i < 5; i++) {
+        DefensiveHorse *zhizhedh = new DefensiveHorse(Card::NoSuit, 0, 0);
+        zhizhedh->setObjectName("_zhizhe_defensivehorse");
+        cards << zhizhedh;
+        OffensiveHorse *zhizheoh = new OffensiveHorse(Card::NoSuit, 0, 0);
+        zhizheoh->setObjectName("_zhizhe_offensivehorse");
+        cards << zhizheoh;
         cards << new ZhizheTreasure(Card::NoSuit, 0);
     }
 

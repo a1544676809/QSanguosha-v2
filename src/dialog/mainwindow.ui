@@ -20,7 +20,7 @@
      <x>0</x>
      <y>0</y>
      <width>600</width>
-     <height>26</height>
+     <height>23</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuGame">
@@ -66,6 +66,27 @@
     <property name="title">
      <string>Help</string>
     </property>
+    <widget class="QMenu" name="menuKjj">
+     <property name="title">
+      <string>shortcut</string>
+     </property>
+     <addaction name="action1"/>
+     <addaction name="action2"/>
+     <addaction name="action3"/>
+     <addaction name="action4"/>
+     <addaction name="action5"/>
+     <addaction name="actionKey_D"/>
+     <addaction name="actionKey_Z"/>
+     <addaction name="action6"/>
+     <addaction name="actionKey_Return"/>
+     <addaction name="actionKey_Escape"/>
+     <addaction name="actionKey_Space"/>
+     <addaction name="actionKey_Left"/>
+     <addaction name="actionKey_Right"/>
+     <addaction name="action7"/>
+    </widget>
+    <addaction name="menuKjj"/>
+    <addaction name="separator"/>
     <addaction name="actionAbout"/>
     <addaction name="actionAbout_Qt"/>
     <addaction name="actionAbout_GPLv3"/>
@@ -440,6 +461,208 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+L</string>
+   </property>
+  </action>
+  <action name="action1">
+   <property name="text">
+    <string>选择技能发动</string>
+   </property>
+   <property name="shortcut">
+    <string>F2</string>
+   </property>
+  </action>
+  <action name="action2">
+   <property name="text">
+    <string>手牌默认排序</string>
+   </property>
+   <property name="shortcut">
+    <string>F3</string>
+   </property>
+  </action>
+  <action name="action3">
+   <property name="text">
+    <string>反选手牌</string>
+   </property>
+   <property name="shortcut">
+    <string>F4</string>
+   </property>
+  </action>
+  <action name="action4">
+   <property name="text">
+    <string>刷新场景</string>
+   </property>
+   <property name="shortcut">
+    <string>F5</string>
+   </property>
+  </action>
+  <action name="action5">
+   <property name="text">
+    <string>添加电脑</string>
+   </property>
+   <property name="shortcut">
+    <string>F7</string>
+   </property>
+  </action>
+  <action name="action6">
+   <property name="text">
+    <string>查看化身</string>
+   </property>
+   <property name="shortcut">
+    <string>F12</string>
+   </property>
+  </action>
+  <action name="action7">
+   <property name="text">
+    <string>牌名首字母选择</string>
+   </property>
+   <property name="toolTip">
+    <string notr="true">在牌局中可以通过字母键按牌名首字母选择可用牌</string>
+   </property>
+  </action>
+  <action name="action8">
+   <property name="text">
+    <string>Key_J</string>
+   </property>
+  </action>
+  <action name="action9">
+   <property name="text">
+    <string>Key_P</string>
+   </property>
+  </action>
+  <action name="actionKey_O">
+   <property name="text">
+    <string>Key_O</string>
+   </property>
+  </action>
+  <action name="actionKey_E">
+   <property name="text">
+    <string>Key_E</string>
+   </property>
+  </action>
+  <action name="actionKey_W">
+   <property name="text">
+    <string>Key_W</string>
+   </property>
+  </action>
+  <action name="actionKey_F">
+   <property name="text">
+    <string>Key_F</string>
+   </property>
+  </action>
+  <action name="actionKey_H">
+   <property name="text">
+    <string>Key_H</string>
+   </property>
+  </action>
+  <action name="actionKey_T">
+   <property name="text">
+    <string>Key_T</string>
+   </property>
+  </action>
+  <action name="actionKey_A">
+   <property name="text">
+    <string>Key_A</string>
+   </property>
+  </action>
+  <action name="actionKey_N">
+   <property name="text">
+    <string>Key_N</string>
+   </property>
+  </action>
+  <action name="actionKey_Q">
+   <property name="text">
+    <string>Key_Q</string>
+   </property>
+  </action>
+  <action name="actionKey_C">
+   <property name="text">
+    <string>Key_C</string>
+   </property>
+  </action>
+  <action name="actionKey_U">
+   <property name="text">
+    <string>Key_U</string>
+   </property>
+  </action>
+  <action name="actionKey_L">
+   <property name="text">
+    <string>Key_L</string>
+   </property>
+  </action>
+  <action name="actionKey_I">
+   <property name="text">
+    <string>Key_I</string>
+   </property>
+  </action>
+  <action name="actionKey_B">
+   <property name="text">
+    <string>Key_B</string>
+   </property>
+  </action>
+  <action name="actionKey_Left">
+   <property name="text">
+    <string>往左选牌</string>
+   </property>
+   <property name="shortcut">
+    <string>Left</string>
+   </property>
+  </action>
+  <action name="actionKey_Right">
+   <property name="text">
+    <string>往右选牌</string>
+   </property>
+   <property name="shortcut">
+    <string>Right</string>
+   </property>
+  </action>
+  <action name="actionKey_Return">
+   <property name="text">
+    <string>确定操作</string>
+   </property>
+   <property name="shortcut">
+    <string>Return</string>
+   </property>
+  </action>
+  <action name="actionKey_Escape">
+   <property name="text">
+    <string>取消操作</string>
+   </property>
+   <property name="shortcut">
+    <string>Esc</string>
+   </property>
+  </action>
+  <action name="actionKey_Space">
+   <property name="text">
+    <string>结束操作</string>
+   </property>
+   <property name="shortcut">
+    <string>Space</string>
+   </property>
+  </action>
+  <action name="action0_4">
+   <property name="text">
+    <string>Key_0~4</string>
+   </property>
+  </action>
+  <action name="actionKey_5_9">
+   <property name="text">
+    <string>Key_5~9</string>
+   </property>
+  </action>
+  <action name="actionKey_D">
+   <property name="text">
+    <string>显示距离</string>
+   </property>
+   <property name="shortcut">
+    <string>F9</string>
+   </property>
+  </action>
+  <action name="actionKey_Z">
+   <property name="text">
+    <string>折叠技能按钮</string>
+   </property>
+   <property name="shortcut">
+    <string>F10</string>
    </property>
   </action>
  </widget>

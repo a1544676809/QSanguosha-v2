@@ -6220,25 +6220,27 @@ public:
 				room->showAllCards(player);
 				room->removeTag("liantaoDamage");
 				while(player->getHandcardNum()>0&&tp->isAlive()){
-					bool has = false;
+					QStringList ids;
+					Card*dc = Sanguosha->cloneCard("duel");
+					dc->setSkillName("_liantao");
 					foreach(const Card *h, player->getHandcards()){
-						has = h->getColorString()==chouce;
-						if(has) break;
-					}
-					if(has){
-						const Card *sc = room->askForCard(player,".|"+chouce+"|.|hand","liantao1:"+chouce,QVariant::fromValue(tp),Card::MethodNone);
-						if(sc){
-							Card*dc = Sanguosha->cloneCard("duel");
-							dc->setSkillName("_liantao");
-							dc->addSubcard(sc);
+						if(h->getColorString()==chouce){
+							dc->addSubcard(h);
 							if(player->canUse(dc,tp))
-								room->useCard(CardUseStruct(dc,player,tp));
-							dc->deleteLater();
-							if(player->getMark("liantaoDying-PlayClear")>0||tp->getMark("liantaoDying-PlayClear")>0)
-								break;
+								ids << h->toString();
+							dc->clearSubcards();
 						}
-					}else
-						break;
+					}
+					dc->deleteLater();
+					if(ids.isEmpty()) break;
+					const Card *sc = room->askForCard(player,ids.join(",")+"!","liantao1:"+chouce,QVariant::fromValue(tp),Card::MethodNone);
+					if(sc){
+						dc->addSubcard(sc);
+						if(player->canUse(dc,tp))
+							room->useCard(CardUseStruct(dc,player,tp));
+						if(player->getMark("liantaoDying-PlayClear")>0||tp->getMark("liantaoDying-PlayClear")>0)
+							break;
+					}
 				}
 				int n = room->getTag("liantaoDamage").toInt();
 				if(n>0) player->drawCards(n,objectName());
@@ -21217,17 +21219,18 @@ const Card *WeijieCard::validateInResponse(ServerPlayer *user) const
 	}
 	QString cho = room->askForChoice(user,"weijie",choices.join("+"));
 	room->addPlayerMark(user,"weijieUse-Clear");
-	LogMessage log;
-	log.type = "$weijie0";
-	log.from = user;
-	log.arg = cho;
-	room->sendLog(log);
 	QList<ServerPlayer *>tos;
 	foreach(ServerPlayer *p, room->getAlivePlayers()){
 		if(user->distanceTo(p)==1&&user->canDiscard(p,"h"))
 			tos << p;
 	}
 	ServerPlayer *to = room->askForPlayerChosen(user,tos,"weijie","weijie0:",false,true);
+	LogMessage log;
+	log.type = "$weijie0";
+	log.from = user;
+	log.arg = cho;
+	room->sendLog(log);
+	user->peiyin("weijie");
 	if(to){
 		int id = room->askForCardChosen(user,to,"h","weijie",false,Card::MethodDiscard);
 		if(id>-1){
@@ -21256,17 +21259,18 @@ const Card *WeijieCard::validate(CardUseStruct &use) const
 	}
 	QString cho = room->askForChoice(use.from,"weijie",choices.join("+"));
 	room->addPlayerMark(use.from,"weijieUse-Clear");
-	LogMessage log;
-	log.type = "$weijie0";
-	log.from = use.from;
-	log.arg = cho;
-	room->sendLog(log);
 	QList<ServerPlayer *>tos;
 	foreach(ServerPlayer *p, room->getAlivePlayers()){
 		if(use.from->distanceTo(p)==1&&use.from->canDiscard(p,"h"))
 			tos << p;
 	}
 	ServerPlayer *to = room->askForPlayerChosen(use.from,tos,"weijie","weijie0:",false,true);
+	LogMessage log;
+	log.type = "$weijie0";
+	log.from = use.from;
+	log.arg = cho;
+	room->sendLog(log);
+	use.from->peiyin("weijie");
 	if(to){
 		int id = room->askForCardChosen(use.from,to,"h","weijie",false,Card::MethodDiscard);
 		if(id>-1){
@@ -21293,7 +21297,7 @@ public:
 
     const Card *viewAs() const
     {
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
 		WeijieCard *card = new WeijieCard;
 		card->setUserString(pattern);
 		return card;
@@ -21310,7 +21314,6 @@ public:
 		foreach(QString pc, pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(pc);
 			if(dc){
-				dc->setSkillName("weijie");
 				dc->deleteLater();
 				if(dc->isKindOf("BasicCard"))
 					return true;
@@ -25667,9 +25670,8 @@ public:
 				player->addToPile("lu_cun",player->handCards());
 			}else{
 				ServerPlayer *cp = room->getCurrent();
-				if(cp->isAlive()){
+				if(cp->isAlive())
 					cp->obtainCard(dummyCard(player->getPile("lu_cun")));
-				}
 				room->recover(player,RecoverStruct(objectName(),player));
 			}
 			room->recover(player,RecoverStruct(objectName(),player));
@@ -25972,6 +25974,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isDamageCard()&&use.to.length()==1&&player->hasSkill(this)&&player->canDiscard(player,"he")){
 				QString prompt = "sibing0:"+use.to.last()->objectName();
+                room->setTag("sibingData",data);
 				const Card*sc = room->askForDiscard(player,objectName(),998,1,true,true,prompt,".|red",objectName());
 				if(sc){
 					player->peiyin(this);

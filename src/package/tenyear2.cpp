@@ -7239,8 +7239,8 @@ public:
             if (player->getPhase() != Player::Play) return false;
             player->tag.remove("TenyearXizhenTargets");
         } else {
+            ServerPlayer *who = NULL;
             const Card *card = NULL, *tocard = NULL;
-            ServerPlayer *who;
             if (event == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 card = use.card;
@@ -7256,18 +7256,15 @@ public:
             if (card == NULL || tocard == NULL || card->isKindOf("SkillCard") || tocard->isKindOf("SkillCard")) return false;
             if (!who || who->isDead() || who->getMark("tenyearxizhen_from-PlayClear") <= 0) return false;
 
-            QStringList target_names = who->tag["TenyearXizhenTargets"].toStringList();
             QList<ServerPlayer *> targets;
-            foreach (QString name, target_names) {
+            foreach (QString name, who->tag["TenyearXizhenTargets"].toStringList()) {
                 ServerPlayer *p = room->findChild<ServerPlayer *>(name);
-                if (!p) continue;
-                targets << p;
+                if (p) targets << p;
             }
-            if (targets.isEmpty()) return false;
             room->sortByActionOrder(targets);
             foreach (ServerPlayer *p, targets) {
                 //if (who->isDead()) return false;
-                room->sendCompulsoryTriggerLog(who, "tenyearxizhen", true, true);
+                room->sendCompulsoryTriggerLog(who, "tenyearxizhen");
                 int num = 1;
                 if (p->isAlive() && p->getHp() == p->getMaxHp())
                     num = 2;
@@ -10353,6 +10350,8 @@ public:
 
     QString limitPattern(const Player *target) const
     {
+        if (target->getMark("zhengyueUse-Clear") > 1)
+            return ".";
         if (target->getMark("yachai_limit-Clear") > 0)
             return ".|.|.|hand";
         return "";
@@ -11630,7 +11629,7 @@ public:
     {
         if (event == Damage) {
             DamageStruct damage = data.value<DamageStruct>();
-			if(damage.to!=player&&damage.to->isAlive()&&player->askForSkillInvoke(this)){
+			if(damage.to!=player&&damage.to->isAlive()&&player->askForSkillInvoke(this,data)){
 				player->peiyin(this);
 				player->drawCards(2,objectName());
 				int n = player->distanceTo(damage.to);
@@ -12359,9 +12358,8 @@ public:
 					player->skillInvoked(this);
 					room->showCard(player,c->getId());
 					player->addMark("diouShow-Clear");
-					if(player->getMark("diouShow-Clear")==1||c->sameNameWith(use.card)){
+					if(player->getMark("diouShow-Clear")==1||c->sameNameWith(use.card))
 						player->drawCards(2,objectName());
-					}
 					Card*dc = Sanguosha->cloneCard(c->objectName());
 					dc->deleteLater();
 					if(player->isAlive()&&dc->isAvailable(player)){
@@ -12452,6 +12450,7 @@ public:
 				room->throwCard(c,objectName(),player);
 				player->drawCards(2,objectName());
 			}else if(ids.length()<5&&!room->getCardOwner(use.card->getEffectiveId())){
+				room->addPlayerMark(player,"zhengyueUse-Clear");
 				player->addToPile("zyzheng",use.card);
 				if(player->isAlive())
 					room->askForUseCard(player,"@@zhengyue","zhengyue1:");
@@ -12918,6 +12917,7 @@ public:
 					if(c->isKindOf("EquipCard")){
 						if(player->askForSkillInvoke(this)){
 							player->peiyin(this);
+							player->setMark("hanyingId",id);
 							room->fillAG(QList<int>() << id);
 							QList<ServerPlayer *>tps;
 							foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -27310,7 +27310,7 @@ public:
 		DamageStruct damage = data.value<DamageStruct>();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if(player->isDead()||p->isDead()||damage.from==p||!p->hasSkill(this)) continue;
-            if(damage.card&&(p==player||p->inMyAttackRange(player))&&p->askForSkillInvoke(this,player)){
+            if(damage.card&&(p==player||p->inMyAttackRange(player))&&p->askForSkillInvoke(this,data)){
 				p->peiyin(this);
 				JudgeStruct judge;
 				judge.pattern = ".|.|1~"+QString::number(damage.card->getNumber());

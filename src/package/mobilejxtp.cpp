@@ -3906,6 +3906,7 @@ MobileJianyingCard::MobileJianyingCard()
 bool MobileJianyingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     Card *card = Sanguosha->cloneCard(user_string);
+    card->setSkillName("mobilejianying");
     card->addSubcard(subcards.first());
     card->setCanRecast(false);
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
@@ -3927,6 +3928,7 @@ bool MobileJianyingCard::targetFilter(const QList<const Player *> &targets, cons
 bool MobileJianyingCard::targetFixed() const
 {
     Card *card = Sanguosha->cloneCard(user_string);
+    card->setSkillName("mobilejianying");
     card->addSubcard(subcards.first());
     card->setCanRecast(false);
     card->deleteLater();
@@ -3936,6 +3938,7 @@ bool MobileJianyingCard::targetFixed() const
 bool MobileJianyingCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
     Card *card = Sanguosha->cloneCard(user_string);
+    card->setSkillName("mobilejianying");
     card->setCanRecast(false);
     QString suitstring = Self->property("MobileJianyingLastSuitString").toString();
     if (!suitstring.isEmpty()){

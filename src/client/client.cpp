@@ -867,15 +867,15 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
 
     m_isDiscardActionRefusable = !card_pattern.endsWith("!");
 
-    QString temp_pattern = _processCardPattern(card_pattern);
+    QString text = _processCardPattern(card_pattern);
     QRegExp rx("^@@?(\\w+)(-card)?$");
-    if (rx.exactMatch(temp_pattern)) {
-        QString skill_name = rx.capturedTexts().at(1);
-        const Skill *skill = Sanguosha->getSkill(skill_name);
+    if (rx.exactMatch(text)) {
+        const Skill *skill = Sanguosha->getSkill(rx.capturedTexts().at(1));
         if (skill) {
-            QString text = prompt_doc->toHtml();
-            if (!skill->getNotice(index).startsWith("~"))
-                text.append(tr("<br/> <b>Notice</b>: %1<br/>").arg(skill->getNotice(index)));
+            text = prompt_doc->toHtml();
+			textsString = skill->getNotice(index);
+            if (!textsString.startsWith("~"))
+                text.append(tr("<br/> <b>Notice</b>: %1<br/>").arg(textsString));
             prompt_doc->setHtml(text);
         }
     }

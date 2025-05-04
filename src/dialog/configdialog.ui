@@ -50,7 +50,7 @@
     </size>
    </property>
    <property name="currentIndex">
-    <number>0</number>
+    <number>1</number>
    </property>
    <widget class="QWidget" name="envTab">
     <attribute name="title">
@@ -519,8 +519,8 @@
     <widget class="QWidget" name="horizontalLayoutWidget">
      <property name="geometry">
       <rect>
-       <x>11</x>
-       <y>145</y>
+       <x>10</x>
+       <y>170</y>
        <width>441</width>
        <height>22</height>
       </rect>
@@ -551,7 +551,7 @@
        <x>11</x>
        <y>11</y>
        <width>441</width>
-       <height>128</height>
+       <height>150</height>
       </rect>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -624,13 +624,20 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="backgroundCardDescription">
+        <property name="text">
+         <string>The card description shows the English name</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
     <widget class="QGroupBox" name="groupBoxRecorder">
      <property name="geometry">
       <rect>
        <x>10</x>
-       <y>170</y>
+       <y>200</y>
        <width>440</width>
        <height>60</height>
       </rect>

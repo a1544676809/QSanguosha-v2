@@ -789,10 +789,10 @@ QGraphicsPixmapItem *RoomScene::createDashboardButtons()
     ok_button->setEnabled(false);
     cancel_button->setEnabled(false);
     discard_button->setEnabled(false);
-    trust_button->setEnabled(false);
+    trust_button->setEnabled(false);/*
 	ok_button->setToolTip("快捷键 Return（Enter）");
 	cancel_button->setToolTip("快捷键 Escape");
-	discard_button->setToolTip("快捷键 空格");
+	discard_button->setToolTip("快捷键 空格");*/
     return widget;
 }
 
@@ -1531,7 +1531,33 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
         break;
     }
 
-    case Qt::Key_S: dashboard->selectCard("slash");  break;
+    case Qt::Key_Q: dashboard->selectCard("Q"); break;
+	case Qt::Key_W: dashboard->selectCard("W"); break;
+	case Qt::Key_E: dashboard->selectCard("E"); break;
+	case Qt::Key_R: dashboard->selectCard("R"); break;
+	case Qt::Key_T: dashboard->selectCard("T"); break;
+	case Qt::Key_Y: dashboard->selectCard("Y"); break;
+	case Qt::Key_U: dashboard->selectCard("U"); break;
+	case Qt::Key_I: dashboard->selectCard("I"); break;
+	case Qt::Key_O: dashboard->selectCard("O"); break;
+	case Qt::Key_P: dashboard->selectCard("P"); break;
+	case Qt::Key_A: dashboard->selectCard("A"); break;
+	case Qt::Key_S: dashboard->selectCard("S"); break;
+	case Qt::Key_D: dashboard->selectCard("D"); break;
+	case Qt::Key_F: dashboard->selectCard("F"); break;
+	case Qt::Key_G: dashboard->selectCard("G"); break;
+	case Qt::Key_H: dashboard->selectCard("H"); break;
+	case Qt::Key_J: dashboard->selectCard("J"); break;
+	case Qt::Key_K: dashboard->selectCard("K"); break;
+	case Qt::Key_L: dashboard->selectCard("L"); break;
+	case Qt::Key_Z: dashboard->selectCard("Z"); break;
+	case Qt::Key_X: dashboard->selectCard("X"); break;
+	case Qt::Key_C: dashboard->selectCard("C"); break;
+	case Qt::Key_V: dashboard->selectCard("V"); break;
+	case Qt::Key_B: dashboard->selectCard("B"); break;
+	case Qt::Key_N: dashboard->selectCard("N"); break;
+	case Qt::Key_M: dashboard->selectCard("M"); break;
+	/*case Qt::Key_S: dashboard->selectCard("slash");  break;
     case Qt::Key_J: dashboard->selectCard("jink"); break;
     case Qt::Key_P: dashboard->selectCard("peach"); break;
     case Qt::Key_O: dashboard->selectCard("analeptic"); break;
@@ -1549,7 +1575,7 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
     case Qt::Key_U: dashboard->selectCard("duel"); break;
     case Qt::Key_L: dashboard->selectCard("lightning"); break;
     case Qt::Key_I: dashboard->selectCard("indulgence"); break;
-    case Qt::Key_B: dashboard->selectCard("supply_shortage"); break;
+    case Qt::Key_B: dashboard->selectCard("supply_shortage"); break;*/
 
     case Qt::Key_Left: dashboard->selectCard(".", false, control_is_down); break;
     case Qt::Key_Right: dashboard->selectCard(".", true, control_is_down); break; // iterate all cards
@@ -1596,7 +1622,22 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
         break;
     }
 
-    case Qt::Key_D: {
+	case Qt::Key_F9: {
+        if (Self == NULL) return;
+        foreach (Photo *photo, photos) {
+            if (photo->getPlayer() && photo->getPlayer()->isAlive())
+                photo->showDistance();
+        }
+        break;
+    }
+	case Qt::Key_F10: {
+        if (dashboard) {
+            m_skillButtonSank = !m_skillButtonSank;
+            dashboard->updateSkillButton();
+        }
+        break;
+    }
+    /*case Qt::Key_D: {
         if (Self == NULL) return;
         foreach (Photo *photo, photos) {
             if (photo->getPlayer() && photo->getPlayer()->isAlive())
@@ -1610,7 +1651,7 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
             dashboard->updateSkillButton();
         }
         break;
-    }
+    }*/
     }
 }
 

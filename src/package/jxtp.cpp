@@ -5420,8 +5420,8 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->hasSkill(this) && target->getMark("@tenyearjiezhongMark") > 0 &&
-                target->getPhase() == Player::Play;
+        return target&&target->isAlive()&&target->getMark("@tenyearjiezhongMark")>0
+		&&target->getPhase()==Player::Play &&target->getMaxHp()>target->getHandcardNum()&&target->hasSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const

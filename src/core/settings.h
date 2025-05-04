@@ -82,6 +82,7 @@ public:
     bool EnableLastWord;
     bool EnableBgMusic;
     float BGMVolume, EffectVolume, FrontBGMVolume;
+    bool EnableCardDescription;
 
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;

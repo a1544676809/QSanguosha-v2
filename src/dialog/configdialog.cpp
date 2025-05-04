@@ -46,6 +46,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bubbleChatBoxKeepSpinBox->setSuffix(tr(" millisecond"));
     ui->bubbleChatBoxKeepSpinBox->setValue(Config.BubbleChatBoxKeepTime);
     ui->backgroundChangeCheckBox->setChecked(Config.EnableAutoBackgroundChange);
+    ui->backgroundCardDescription->setChecked(Config.EnableCardDescription);
 
     connect(ui->checkBoxRecorderAutoSave, SIGNAL(toggled(bool)), ui->checkBoxRecorderNetworkOnly, SLOT(setEnabled(bool)));
     ui->checkBoxRecorderAutoSave->setChecked(Config.value("recorder/autosave", true).toBool());
@@ -167,6 +168,9 @@ void ConfigDialog::saveConfig()
 
     Config.EnableAutoBackgroundChange = ui->backgroundChangeCheckBox->isChecked();
     Config.setValue("EnableAutoBackgroundChange", Config.EnableAutoBackgroundChange);
+
+    Config.EnableCardDescription = ui->backgroundCardDescription->isChecked();
+    Config.setValue("EnableCardDescription", Config.EnableCardDescription);
 
     enabled = ui->checkBoxRecorderAutoSave->isChecked();
     Config.setValue("recorder/autosave", enabled);

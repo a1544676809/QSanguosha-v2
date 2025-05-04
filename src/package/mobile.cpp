@@ -1732,7 +1732,7 @@ public:
     {
         if(!isNormalGameMode(player->getGameMode())&&player->hasSkill("zggongli")){
 			foreach (const Player *p, player->getAliveSiblings()) {
-				if(p->getGeneralName().contains(mt)&&p->getRole()==player->getRole())
+				if(p->getGeneralName().contains(mt)&&player->isYourFriend(p))
 					return true;
 			}
 		}
@@ -1918,6 +1918,7 @@ public:
             if (move.to_place==Player::PlaceHand&&move.card_ids.length()>1&&player->getMark("mobile_manjuan_lun")<5
 			&&player==move.to&&move.reason.m_skillName!=objectName()&&move.reason.m_skillName!="InitialHandCards"){
 				QStringList ids = ListI2S(move.card_ids);
+				player->tag["mobile_manjuanIds"] = ids;
 				const Card*dc = room->askForExchange(player,objectName(),ids.length(),1,true,"mobile_manjuan0",true,ids.join(","));
 				if(dc){
 					player->addMark("mobile_manjuan_lun");
@@ -1960,7 +1961,7 @@ public:
     {
         if(!isNormalGameMode(player->getGameMode())&&player->hasSkill("ptgongli")){
 			foreach (const Player *p, player->getAliveSiblings()) {
-				if(p->getGeneralName().contains(mt)&&p->getRole()==player->getRole())
+				if(p->getGeneralName().contains(mt)&&player->isYourFriend(p))
 					return true;
 			}
 		}
@@ -2526,7 +2527,7 @@ public:
     {
         if(!isNormalGameMode(player->getGameMode())&&player->hasSkill("xsgongli")){
 			foreach (const Player *p, player->getAliveSiblings()) {
-				if(p->getGeneralName().contains(mt)&&p->getRole()==player->getRole())
+				if(p->getGeneralName().contains(mt)&&player->isYourFriend(p))
 					return true;
 			}
 		}
@@ -15290,8 +15291,7 @@ void ZhuguoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 		if(n>0){
 			p->drawCards(n,"zhuguo");
 		}else{
-			if(n<0)
-				room->askForDiscard(p,"zhuguo",-n,-n);
+			if(n<0) room->askForDiscard(p,"zhuguo",-n,-n);
 			room->recover(p,RecoverStruct("zhuguo",source));
 		}
 		if(p->isAlive()){

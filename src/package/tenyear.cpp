@@ -1016,16 +1016,16 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("yuyun_from-Clear") > 0 && to && to->getMark("yuyun_to-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("yuyun_from-Clear") > 0 && to && to->getMark("yuyun_to-Clear") > 0)
-            return 1000;
+            return 999;
         if (from->getMark("thzhanjue1-PlayClear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1814,14 +1814,14 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (card->getSuit()>5&&from->hasSkill("xunshi"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->getSuit()>5&&from->hasSkill("xunshi"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -2351,14 +2351,14 @@ public:
     int getResidueNum(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "cuixin" || (card->isKindOf("Slash") && card->hasFlag("cuixin_used_slash")))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "cuixin" || (card->isKindOf("Slash") && card->hasFlag("cuixin_used_slash")))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -3557,8 +3557,8 @@ void ThKegouCard::onEffect(CardEffectStruct &effect) const
 	if(from->canPindian(to)){
 		PindianStruct*pd = from->PinDian(to,"thkegou");
 		if(pd->success){
-			int x = qMin(3,pd->from_number-pd->to_number);
 			QList<int>nts;
+			int x = qMin(3,pd->from_number-pd->to_number);
 			foreach (int id, room->getDrawPile()) {
 				const Card*c = Sanguosha->getCard(id);
 				if(nts.contains(c->getNumber())) continue;
@@ -3566,11 +3566,11 @@ void ThKegouCard::onEffect(CardEffectStruct &effect) const
 			}
 			Card*dc = dummyCard();
 			foreach (int id, room->getDrawPile()) {
-				const Card*c = Sanguosha->getCard(id);
 				int n = 998;
 				foreach (int nt, nts){
 					if(nt<n) n = nt;
 				}
+				const Card*c = Sanguosha->getCard(id);
 				if(c->getNumber()<=n){
 					dc->addSubcard(id);
 					nts.removeOne(n);
@@ -3636,7 +3636,7 @@ public:
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				if(p->getMark("thkegouNum-Clear")>0&&!p->hasFlag("CurrentPlayer")
 				&&p->canPindian()&&p->hasSkill(this)){
-					room->askForUseCard(player,"@@thkegou","thkegou1");
+					room->askForUseCard(p,"@@thkegou","thkegou1");
 				}
 			}
 		}
@@ -4424,8 +4424,7 @@ bool ShimouCard::targetFilter(const QList<const Player *> &targets, const Player
 
 bool ShimouCard::targetFixed() const
 {
-    if (user_string.isEmpty()||!Self)
-        return true;
+    if (user_string.isEmpty()||!Self) return true;
 	QStringList pnts = Self->property("shimouPN").toString().split(":");
     Card *card = Sanguosha->cloneCard(pnts.last());
     card->setSkillName("shimou");
@@ -4451,8 +4450,7 @@ bool ShimouCard::targetsFeasible(const QList<const Player *> &targets, const Pla
 void ShimouCard::onUse(Room *room, CardUseStruct &use) const
 {
     if (user_string.isEmpty()){
-		int n = use.from->getChangeSkillState("shimou");
-		if(n==1){
+		if(use.from->getChangeSkillState("shimou")==1){
 			int x = 998;
 			foreach (ServerPlayer *p, room->getAlivePlayers()){
 				if(p->getHandcardNum()<x) x = p->getHandcardNum();
@@ -4588,9 +4586,8 @@ public:
 						if(room->getCardOwner(id))
 							ids.removeOne(id);
 					}
-					if(ids.length()>0){
+					if(ids.length()>0)
 						p->assignmentCards(ids,"bizuo|bizuo1",room->getAlivePlayers(),ids.length(),ids.length());
-					}
 				}
 				p->tag.remove("bizuoIds");
 			}
@@ -5190,7 +5187,6 @@ public:
         return false;
     }
 };
-
 
 
 

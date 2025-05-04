@@ -22,10 +22,12 @@ public:
             if (use.card->isKindOf("BasicCard")||(use.card->isNDTrick()&&use.card->isSingleTargetCard())) {
                 if(use.to.length()==1){
 					QList<ServerPlayer *>tos = room->getCardTargets(player,use.card,use.to);
+					int n = player->distanceTo(use.to.last());
 					foreach (ServerPlayer *p, tos){
-						if(player->distanceTo(p)!=use.to.last()->distanceTo(p))
+						if(player->distanceTo(p)!=n)
 							tos.removeOne(p);
 					}
+					room->setTag("zhituData",data);
 					tos = room->askForPlayersChosen(player,tos,objectName(),0,9,"zhitu0",true,true);
 					if(tos.length()>0){
 						player->peiyin(this);
@@ -52,7 +54,7 @@ void FujueCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 	int h = 5-source->getHandcardNum();
 	if(h>0) source->drawCards(h,"fujue");
 	else if(h<0) room->askForDiscard(source,"fujue",-h,-h);
-	if(x>n&&h<0){
+	if((x<n&&h>0)||(x>n&&h<0)){
 		room->addDistance(source,-1);
 	}
 }
@@ -173,8 +175,7 @@ public:
 					const Card*c = Sanguosha->getEngineCard(id);
 					if(c->isKindOf("BasicCard")){
 						room->sendCompulsoryTriggerLog(player,objectName());
-						damage.damage++;
-						data.setValue(damage);
+						player->damageRevises(data,1);
 						break;
 					}
 				}
@@ -205,6 +206,7 @@ public:
     Jingqiao() : TriggerSkill("jingqiao")
     {
         events << CardsMoveOneTime;
+        frequency = Compulsory;
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
@@ -237,14 +239,15 @@ BeiyuCard::BeiyuCard()
 
 void BeiyuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
+	QList<int>ids;
 	int n = source->getMaxHp()-source->getHandcardNum();
 	if(n>0) source->drawCards(n,"beiyu");
-	const Card *dc = room->askForCard(source,".","beiyu0:",QVariant(),Card::MethodNone);
-	QList<int>ids;
+	const Card *dc = room->askForCard(source,".!","beiyu0:",QVariant(),Card::MethodNone);
 	foreach (const Card*h, source->getHandcards()){
-		if(h->getSuit()==dc->getSuit()) ids << h->getId();
+		if(h->getSuit()==dc->getSuit())
+			ids << h->getId();
 	}
-	qShuffle(ids);
+	//qShuffle(ids);
 	room->moveCardsToEndOfDrawpile(source,ids,"beiyu");
 }
 
