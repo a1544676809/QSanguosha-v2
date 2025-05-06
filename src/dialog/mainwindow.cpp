@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(tr("Sanguosha")+" 谷雨 "+Sanguosha->getVersionNumber());
+    setWindowTitle(tr("Sanguosha")+" 立夏 "+Sanguosha->getVersionNumber());
 
     scene = NULL;
 
@@ -389,6 +389,16 @@ void MainWindow::gotoStartScene()
 
     addAction(ui->actionShow_Hide_Menu);
     addAction(ui->actionFullscreen);
+
+    ui->actionView_Discarded->setEnabled(false);
+    ui->actionView_distance->setEnabled(false);
+    ui->actionView_Maxcards->setEnabled(false);
+    ui->actionServerInformation->setEnabled(false);
+    ui->actionSurrender->setEnabled(false);
+    ui->actionNever_nullify_my_trick->setEnabled(false);
+    ui->actionSaveRecord->setEnabled(false);
+    ui->actionPause_Resume->setEnabled(false);
+    ui->actionHide_Show_chat_box->setEnabled(false);
 
     if (ClientInstance) {
         ClientInstance->disconnectFromHost();

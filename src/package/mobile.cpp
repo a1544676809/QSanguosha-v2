@@ -953,7 +953,7 @@ public:
 		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
 		if(pattern.isEmpty()){
 			const Card *dc = Self->tag.value(objectName()).value<const Card *>();
-			pattern = dc->objectName();
+			if(dc) pattern = dc->objectName();
 		}
 		foreach (QString pn, pattern.split("+")) {
 			Card *c = Sanguosha->cloneCard(pn);
@@ -10630,8 +10630,9 @@ public:
 
         if (pattern.isEmpty()) {
 			const Card *c = Self->tag.value("secondzhanyi").value<const Card *>();
-			pattern = c->objectName();
+			if(c) pattern = c->objectName();
         }
+		if (pattern.isEmpty()) return NULL;
 		SecondZhanyiViewAsBasicCard *card = new SecondZhanyiViewAsBasicCard;
 		card->addSubcard(originalCard);
 		card->setUserString(pattern);
@@ -11940,10 +11941,10 @@ public:
 						if(m.startsWith("&que_yc+-+")&&m.endsWith(player->objectName())&&p->getMark(m)>0){
 							room->sendCompulsoryTriggerLog(player,this);
 							damage.from = p;
+							data.setValue(damage);
 						}
 					}
 				}
-				data = QVariant::fromValue(damage);
 			}
 		}
         return false;
@@ -15848,6 +15849,7 @@ void MobileDaoshuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
 			foreach (const Card*h,hs) {
 				if(source->isJilei(h)) continue;
 				dc->addSubcard(h);
+				if(dc->subcardsLength()>1) break;
 			}
 			room->throwCard(dc,"mobiledaoshu",source);
 		}
@@ -16734,7 +16736,7 @@ public:
             if (player->getPhase()==Player::Finish&&player->hasSkill(this)) {
 				if(room->getMode()=="03_1v2"&&player->getMark("xiezhengUse")>0) return false;
 				int n = room->getMode()=="03_1v2"?2:1;
-				QList<ServerPlayer *>tps = room->askForPlayersChosen(player,room->getAlivePlayers(),objectName(),1,n,"xiezheng0",true);
+				QList<ServerPlayer *>tps = room->askForPlayersChosen(player,room->getAlivePlayers(),objectName(),0,n,"xiezheng0",true);
 				if(tps.length()>0){
 					player->peiyin("xingxiezheng");
 					player->addMark("xiezhengUse");
@@ -17492,9 +17494,13 @@ public:
 
     const Card *viewAs() const
     {
-		DaozhuanCard *sc = new DaozhuanCard;
 		QString pn = Sanguosha->getCurrentCardUsePattern();
-		if(pn.isEmpty()) pn = Self->tag.value(objectName()).value<const Card *>()->objectName();
+		if(pn.isEmpty()){
+			const Card *c = Self->tag.value(objectName()).value<const Card *>();
+			if(c) pn = c->objectName();
+		}
+		if(pn.isEmpty()) return NULL;
+		DaozhuanCard *sc = new DaozhuanCard;
 		sc->setUserString(pn);
 		return sc;
     }

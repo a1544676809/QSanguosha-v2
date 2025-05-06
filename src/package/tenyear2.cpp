@@ -9271,8 +9271,8 @@ public:
             card->setUserString(c->objectName());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 
@@ -11600,7 +11600,7 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        return selected.isEmpty()&&to_select->isKindOf("Armor")
+        return selected.isEmpty()&&to_select->isKindOf("Weapon")
 		&&!Self->isJilei(to_select);
     }
 
@@ -13445,15 +13445,17 @@ public:
     {
         if(event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->hasFlag("qinxinUse"))
+			if(use.card->hasFlag("qinxinUse")){
+				player->addMark("qinxinUse-Clear");
+			}else if(use.card->getTypeId()==1&&player->getMark("qinxinUse-Clear")<2
+			&&player->askForSkillInvoke(this,data)){
 				player->peiyin(this);
-			else if(use.card->getTypeId()==1&&player->askForSkillInvoke(this,data)){
-				player->peiyin(this);
+				player->addMark("qinxinUse-Clear");
 				player->drawCards(2,objectName());
 			}
 		}else if(event == CardsMoveOneTime){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"
+			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"&&player->getMark("qinxinUse-Clear")<2
 			&&move.card_ids.length()==2&&move.reason.m_skillName!=objectName()&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW){
 				room->askForUseCard(player,"$BasicCard","qinxin0",-1,Card::MethodUse,true,NULL,NULL,"qinxinUse");
 			}
@@ -13551,9 +13553,13 @@ public:
 
     const Card *viewAs() const
     {
-        JiusiCard*sc = new JiusiCard;
         QString pattern = Sanguosha->getCurrentCardUsePattern();
-		if(pattern.isEmpty()) pattern = Self->tag.value("jiusi").value<const Card *>()->objectName();
+		if(pattern.isEmpty()){
+			const Card *c = Self->tag.value("jiusi").value<const Card *>();
+			if(c) pattern = c->objectName();
+		}
+		if(pattern.isEmpty()) return NULL;
+        JiusiCard*sc = new JiusiCard;
 		sc->setUserString(pattern);
 		return sc;
     }

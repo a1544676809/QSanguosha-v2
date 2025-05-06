@@ -24178,8 +24178,11 @@ public:
 
     const Card *viewAs(const QList<const Card *> &) const
     {
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-		if(pattern.isEmpty()) pattern = Self->tag["jueya"].value<const Card *>()->objectName();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
+		if(pattern.isEmpty()){
+			const Card *c = Self->tag["jueya"].value<const Card *>();
+			if(c) pattern = c->objectName();
+		}
 		foreach(QString pn, pattern.split("+")){
 			if(Self->getMark("jueya_guhuo_remove_"+pn)>0) continue;
 			Card*dc = Sanguosha->cloneCard(pn);
@@ -25556,7 +25559,11 @@ public:
     const Card *viewAs() const
     {
 		QString pattern = Sanguosha->getCurrentCardUsePattern();
-		if(pattern.isEmpty()) pattern = Self->tag["lucun"].value<const Card *>()->objectName();
+		if(pattern.isEmpty()){
+			const Card *c = Self->tag["lucun"].value<const Card *>();
+			if(c) pattern = c->objectName();
+		}
+		if(pattern.isEmpty()) return NULL;
 		LucunCard *card = new LucunCard;
 		card->setUserString(pattern);
 		return card;

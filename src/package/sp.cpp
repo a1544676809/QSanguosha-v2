@@ -1925,8 +1925,8 @@ public:
             card->setUserString(c->objectName());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 

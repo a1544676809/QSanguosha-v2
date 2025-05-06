@@ -21,31 +21,16 @@ MobileMouZhihengCard::MobileMouZhihengCard()
 
 void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct use = card_use;
-    QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
 
-    thread->trigger(PreCardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-
-    if (card_use.from->hasInnateSkill("mobilemouzhiheng") || !card_use.from->hasSkill("jilve"))
-        room->broadcastSkillInvoke("mobilemouzhiheng");
-    else
+    if (card_use.from->hasSkill("jilve",true))
         room->broadcastSkillInvoke("jilve", 4);
+    else
+        room->broadcastSkillInvoke("mobilemouzhiheng");
 
-    LogMessage log;
-    log.from = card_use.from;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
-    bool allhand = true;
-    if (card_use.from->isKongcheng())
-        allhand = false;
+    bool allhand = !card_use.from->isKongcheng();
     if (allhand) {
-        QList<int> sub = subcards;
         foreach(int id, card_use.from->handCards()) {
-            if (!sub.contains(id)) {
+            if (!subcards.contains(id)) {
                 allhand = false;
                 break;
             }
@@ -53,13 +38,7 @@ void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
     }
     if (allhand)
         room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
-
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), "", "mobilemouzhiheng", "");
-    room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);
-
-    thread->trigger(CardUsed, room, card_use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, card_use.from, data);
+	SkillCard::onUse(room, card_use);
 }
 
 void MobileMouZhihengCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const

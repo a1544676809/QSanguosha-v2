@@ -2804,8 +2804,8 @@ class XinPowei : public TriggerSkill
 public:
     XinPowei() : TriggerSkill("xinpowei")
     {
-        events << GameStart << Damaged << EventPhaseStart << Dying;
 		shiming_skill = true;
+        events << GameStart << Damaged << EventPhaseStart << Dying;
 		waked_skills = "xinshenzhuo";
     }
     bool triggerable(const ServerPlayer *target) const
@@ -2837,15 +2837,19 @@ public:
 					if(has){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						player->peiyin("powei",1);
+						QList<ServerPlayer *>tps;
 						foreach (ServerPlayer *p, room->getAllPlayers()) {
 							if(p->getMark("&stscdlwei")>0){
 								ServerPlayer *tp = p->getNextAlive();
-								if(tp==player) tp = p->getNextAlive();
+								if(tp==player) tp = tp->getNextAlive();
 								if(tp!=p){
 									p->loseAllMarks("&stscdlwei");
-									tp->gainMark("&stscdlwei");
+									tps << tp;
 								}
 							}
+						}
+						foreach (ServerPlayer *p, tps) {
+							p->gainMark("&stscdlwei");
 						}
 					}else{
 						player->peiyin("powei",2);

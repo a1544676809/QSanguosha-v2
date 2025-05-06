@@ -1018,8 +1018,8 @@ public:
                 card->setUserString(Self->tag["OLGuhuoSlash"].toString());
             card->addSubcard(originalCard);
             return card;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 
     QDialog *getDialog() const
