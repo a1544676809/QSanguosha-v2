@@ -2388,48 +2388,46 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 	tos << move.to_player_name;
 	QString length = QString::number(move.card_ids.length()), card_str = ListI2S(move.card_ids).join("+");
     
+	bool hidden = move.card_ids.contains(Card::S_UNKNOWN_CARD_ID);
 	if(move.to_place == Player::PlaceHand){
-		if(move.from_place == Player::DrawPile){//DrawNCards
-			/*if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+		if(move.from_place == Player::DrawPile){
+			/*if (hidden)
 				log_box->appendLog("#DrawNCards", move.to_player_name, tos, "", length);
 			else*/
 				log_box->appendLog("$DrawCards", move.to_player_name, tos, card_str, length);
 		}else if (move.from_place == Player::DiscardPile)
 			log_box->appendLog("$RecycleCard", move.to_player_name, tos, card_str);
-		else if(move.from_place == Player::PlaceSpecial&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE){
-			//if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
+		else if(move.from_place == Player::PlaceSpecial){//&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE
+			//if (hidden)
 				log_box->appendLog("#GotNCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name, length);
-			//else
-				//log_box->appendLog("$GotCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name);
-		}else if ((move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge)
-			&& move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
-			if (!move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) {
-				if (move.reason.m_reason != CardMoveReason::S_REASON_EXCLUSIVE)
-					log_box->appendLog("$GotCardBack", move.to_player_name, tos, card_str);
-				else
-					log_box->appendLog("$TakeAG", move.to_player_name, tos, card_str);
+			//else log_box->appendLog("$GotCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name);
+		}else if (move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge){
+			if (!hidden&&move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
+				if(move.reason.m_reason==CardMoveReason::S_REASON_EXCLUSIVE) log_box->appendLog("$TakeAG", move.to_player_name, tos, card_str);
+				else log_box->appendLog("$GotCardBack", move.to_player_name, tos, card_str);
+			}
+		}else if(move.from){
+			if(move.from == move.to&&move.from_place == Player::PlaceEquip){
+				log_box->appendLog("$GotCardBack", move.to_player_name, tos, card_str);
+			}else{
+				if (hidden) log_box->appendLog("#MoveNCards", move.from_player_name, tos, "", length);
+				else log_box->appendLog("$MoveCard", move.from_player_name, tos, card_str);
 			}
 		}
 	}else if (move.to_place == Player::PlaceSpecial) {
-		if(!move.to_pile_name.startsWith('#')){
-			// private pile
-			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, "", move.to_pile_name, length);
-			else
-				log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
+		if(!move.to_pile_name.startsWith('#')){// private pile
+			if (hidden) log_box->appendLog("#RemoveFromGame", move.to_player_name, tos, "", move.to_pile_name, length);
+			else log_box->appendLog("$AddToPile", move.to_player_name, tos, card_str, move.to_pile_name);
 		}
     }else if (move.from) {
         if(move.to_place == Player::PlaceDelayedTrick){
-			// both src and dest are player
-			QString type = "$LightningMove";
+			QString type = "$LightningMove";// both src and dest are player
 			if (move.from_place != Player::PlaceDelayedTrick && move.reason.m_reason != CardMoveReason::S_REASON_TRANSFER)
 				type = "$PasteCard";
-			if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-				type = "#LightningMove";
+			if (hidden) type = "#LightningMove";
 			log_box->appendLog(type, move.from_player_name, tos, card_str, length);
 		}else if(move.to_place == Player::DrawPile){
 			if (move.reason.m_reason == CardMoveReason::S_REASON_PUT && move.reason.m_skillName == "luck_card") return;
-			bool hidden = move.card_ids.contains(Card::S_UNKNOWN_CARD_ID);
 			QString type = hidden ? "#PutCard" : "$PutCard";
 			if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE)
 				type = hidden ? "#ShuffleCard" : "$ShuffleCard";
@@ -2440,17 +2438,13 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 		}
     }
 
-    if (move.from && move.from_place != Player::PlaceJudge
-        && move.to_place != Player::PlaceDelayedTrick
-		&& move.to_place != Player::PlaceJudge
-        && move.to && move.from != move.to) {
-        if (move.card_ids.contains(Card::S_UNKNOWN_CARD_ID))
-            log_box->appendLog("#MoveNCards", move.from_player_name, tos, "", length);
-		else
-            log_box->appendLog("$MoveCard", move.from_player_name, tos, card_str);
-    }
-	if(move.to_place == Player::PlaceEquip)
+	if(move.to_place == Player::PlaceEquip){
+		if(move.from&&move.from != move.to){
+			if (hidden) log_box->appendLog("#MoveNCards", move.from_player_name, tos, "", length);
+			else log_box->appendLog("$MoveCard", move.from_player_name, tos, card_str);
+		}
 		log_box->appendLog("#Install", move.to_player_name, tos, card_str);
+	}
     if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
         log_box->appendLog("$TurnOver", move.reason.m_playerId, tos, card_str);
 }

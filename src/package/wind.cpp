@@ -491,8 +491,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *zhoutai, QVariant &data) const
     {
-        DyingStruct dying_data = data.value<DyingStruct>();
-        if (dying_data.who != zhoutai || zhoutai->getHp() > 0)
+        DyingStruct dying = data.value<DyingStruct>();
+        if (dying.who != zhoutai || zhoutai->getHp() > 0)
             return false;
 
         room->sendCompulsoryTriggerLog(zhoutai, this);
@@ -501,6 +501,13 @@ public:
         int num = Sanguosha->getCard(id)->getNumber();
         foreach (int card_id, zhoutai->getPile("buqu")) {
             if (card_id!=id&&Sanguosha->getCard(card_id)->getNumber()==num) {
+                QList<int> ids;
+				ids << id << card_id;
+				LogMessage log;
+                log.type = "$NosBuquDuplicateItem";
+                log.from = zhoutai;
+                log.card_str = ListI2S(ids).join("+");
+                room->sendLog(log);
 				room->throwCard(id, objectName(), NULL);
                 return false;
             }

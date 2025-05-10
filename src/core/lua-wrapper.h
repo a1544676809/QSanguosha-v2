@@ -448,9 +448,9 @@ public:
 		switch (subclass) {
 		case TypeSingleTargetTrick: return strcmp(cardType, "SingleTargetTrick") == 0; break;
 		case TypeDelayedTrick: return strcmp(cardType, "DelayedTrick") == 0; break;
-		case TypeAOE: return strcmp(cardType, "AOE") == 0; break;
 		case TypeGlobalEffect: return strcmp(cardType, "GlobalEffect") == 0; break;
-		case TypeNormal:
+		case TypeAOE: return strcmp(cardType, "AOE") == 0; break;
+		//case TypeNormal:
 		default:
 			break;
         }

@@ -263,6 +263,7 @@ public:
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
     void setEquipArea(int i, bool flag);
+    int getEquipArea(int i = -1);
     bool hasWeaponArea() const;
     bool hasArmorArea() const;
     bool hasDefensiveHorseArea() const;

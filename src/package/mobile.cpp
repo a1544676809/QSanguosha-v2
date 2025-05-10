@@ -624,15 +624,14 @@ public:
             room->doAnimate(1, player->objectName(), target->objectName());
             QStringList all_lord_skills;
             foreach (QString lord, Sanguosha->getLords()) {
-                const General *general = Sanguosha->getGeneral(lord);
-                foreach (const Skill *skill, general->findChildren<const Skill *>()) {
+                foreach (const Skill *skill, Sanguosha->getGeneral(lord)->getVisibleSkillList()) {
                     if (skill->isLordSkill() && skill->isVisible() && !all_lord_skills.contains(skill->objectName()))
                         all_lord_skills << skill->objectName();
                 }
             }
 
             QStringList lord_skills;
-            for (int i = 1; i <= 3; i++) {
+            for (int i = 0; i < 3; i++) {
                 if (all_lord_skills.isEmpty()) break;
                 QString lordskill = all_lord_skills.at(qrand() % all_lord_skills.length());
                 all_lord_skills.removeOne(lordskill);
@@ -696,7 +695,7 @@ class MobileKuangcaiMod : public TargetModSkill
 public:
     MobileKuangcaiMod() : TargetModSkill("#mobilekuangcai_mod")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
@@ -3286,12 +3285,12 @@ class AoshiBf : public TargetModSkill
 public:
     AoshiBf() : TargetModSkill("#aoshibf")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (to&&to->getMark("&aoshi+#"+from->objectName()+"-PlayClear")>0)
-            return 1000;
+            return 999;
         return from->getMark("qihui3Bf");
     }
 };
@@ -4622,18 +4621,18 @@ public:
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->getNumber()<from->getMark("qiangwu-Clear"))
-            return 1000;
+            return 999;
 		if(card->getSkillName().contains("xuanjian")&&XSGongli::GlTrigger(from,"you_pangtong"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (from->getMark("qiangwu-Clear")>0&&(card->getNumber()>from->getMark("qiangwu-Clear")||card->hasFlag("Global_SlashAvailabilityChecker")))
-            return 1000;
+            return 999;
         if (from->getPile("yangming").contains(card->getEffectiveId()))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -5924,20 +5923,20 @@ public:
     LimuTargetMod() : TargetModSkill("#limu-target")
     {
         frequency = NotFrequent;
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (from->getJudgingArea().length()>0&&to&&from->inMyAttackRange(to)&&from->hasSkill("limu"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getJudgingArea().length()>0&&to&&from->inMyAttackRange(to)&&from->hasSkill("limu"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -8594,9 +8593,9 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
 		if(from->getMark("&mjyffeng") > 0){
-			if(from->hasSkill("yingfeng")) return 1000;
+			if(from->hasSkill("yingfeng")) return 999;
 			foreach (const Player *p, from->getAliveSiblings()) {
-				if (p->hasSkill("yingfeng")) return 1000;
+				if (p->hasSkill("yingfeng")) return 999;
 			}
 		}
         return 0;
@@ -9616,14 +9615,14 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (card->getTypeId() == from->getMark("qianchong-Clear"))
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->getTypeId() == from->getMark("qianchong-Clear"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -11380,7 +11379,7 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("newhuxiao_from-Clear") > 0 && to && to->getMark("newhuxiao_to-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -17026,15 +17025,15 @@ public:
         events << DamageInflicted;
 		setProperty("IgnoreInvalidity",true);
     }
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DamageInflicted) {
-			if(player->hasLordSkill(this,true)&&player->getMark("dangyiUse-Clear")<1&&player->getMark("dangyiUse")<2){
+			if(player->getMark("dangyiUse-Clear")<1&&player->getMark("&dangyi")<2&&player->hasLordSkill(this,true)){
 				DamageStruct damage = data.value<DamageStruct>();
 				if(player->askForSkillInvoke(this,damage.to)){
 					player->peiyin("xingdangyi");
 					player->addMark("dangyiUse-Clear");
-					player->addMark("dangyiUse");
+					room->addPlayerMark(player,"&dangyi");
 					player->damageRevises(data,1);
 				}
 			}
@@ -17580,6 +17579,8 @@ void FujiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) co
 	foreach (ServerPlayer *p, room->getAlivePlayers()){
 		if(p->getHandcardNum()<source->getHandcardNum()) return;
 	}
+	if(source->getGeneralName().endsWith("yuji"))
+		source->setAvatarIcon("bsshi_yuji2");
 	source->drawCards(1,objectName());
 	room->setPlayerMark(source,"&fuji",1);
 }
@@ -17677,12 +17678,12 @@ public:
 				}
 			}
         }else if (triggerEvent == EventPhaseChanging) {
-            if (data.value<PhaseChangeStruct>().from==Player::NotActive) {
-				foreach (ServerPlayer *p, room->getAlivePlayers()){
-					room->setPlayerMark(p,"&fuji",0);
-					p->removeMark("fujiSlash");
-					p->removeMark("fujiJink");
-				}
+            if (data.value<PhaseChangeStruct>().from==Player::NotActive&&player->getMark("&fuji")>0) {
+				if(player->getGeneralName().endsWith("yuji"))
+					player->setAvatarIcon(player->getGeneralName());
+				room->setPlayerMark(player,"&fuji",0);
+				player->removeMark("fujiSlash");
+				player->removeMark("fujiJink");
             }
 		}
         return false;

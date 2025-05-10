@@ -1810,12 +1810,12 @@ class ZhanyiNoDistanceLimit : public TargetModSkill
 public:
     ZhanyiNoDistanceLimit() : TargetModSkill("#zhanyi-trick")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        return from->hasFlag("zhanyiTrick") ? 1000 : 0;
+        return from->hasFlag("zhanyiTrick") ? 999 : 0;
     }
 };
 

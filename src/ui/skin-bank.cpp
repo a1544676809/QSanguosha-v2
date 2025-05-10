@@ -939,10 +939,9 @@ bool QSanRoomSkin::_loadLayoutConfig(const QVariant &layout)
 
         JsonArray subconfig = config[key].value<JsonArray>();
         for (int j = 0; j < 4 && j < subconfig.size(); j++) {
-            int index = i * 4 + j;
             JsonArray config = subconfig[j].value<JsonArray>();
-            if (config.size() < 2)
-                continue;
+            if (config.size() < 2) continue;
+            int index = i * 4 + j;
             tryParse(config[0], _m_dashboardLayout.m_skillTextColors[index]);
             tryParse(config[1], _m_dashboardLayout.m_skillTextShadowColors[index]);
         }

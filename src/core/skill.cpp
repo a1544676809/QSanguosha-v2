@@ -176,20 +176,20 @@ QString Skill::getDescription(const Player *target) const
         name = "<img src=\"image/mark/" + name + ".png\">";
         if (!des_src.startsWith(name)) des_src = name + des_src;
     }
-    if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
+    if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
         QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
         foreach (QString skill_type, colorMap.keys()) {
             name = Sanguosha->translate(skill_type);
             des_src.replace(name, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(name));
         }
     }
-    if (Config.value("AutoSuitReplacement", true).toBool()) {
+    if (Config.value("AutoSuitReplacement").toBool()) {
         for (int i = 0; i < 4; i++) {
             QString suit = Card::Suit2String((Card::Suit)i);
-            QString suit_char = Sanguosha->translate(suit + "_char");
-            QString red_char = QString("<font color=red>%1</font>").arg(suit_char);
-            if (i < 2) red_char = suit_char;
-            des_src.replace(suit_char, red_char);
+            name = Sanguosha->translate(suit + "_char");
+            QString red_char = QString("<font color=red>%1</font>").arg(name);
+            if (i < 2) red_char = name;
+            des_src.replace(name, red_char);
             des_src.replace(Sanguosha->translate(suit), red_char);
         }
     }

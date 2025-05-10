@@ -2374,7 +2374,6 @@ MountainPackage::MountainPackage()
     General *shensimayi = new General(this, "shensimayi", "god", 4); // LE 008
     shensimayi->addSkill(new Renjie);
     shensimayi->addSkill(new Baiyin);
-    shensimayi->addRelateSkill("jilve");
     related_skills.insertMulti("jilve", "#jilve-clear");
     shensimayi->addSkill(new Lianpo);
     shensimayi->addSkill(new LianpoCount);

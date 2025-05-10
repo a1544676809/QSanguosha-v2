@@ -588,73 +588,71 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
     foreach(const Skill *skill, skills)
         addLines(skill);
 
+	QString oggtxt = "audio/death/"+general_name+".ogg";
     QString last_word = Sanguosha->translate("~" + general_name);
-	QString death_audio = "audio/death/"+general_name+".ogg";
     int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
     if (skin_index > 0) {
-        QString hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
-        last_word = Sanguosha->translate(hero_skin);
-		hero_skin = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
-		if (QFile::exists(hero_skin)) death_audio = hero_skin;
+        QString hero_skin = Sanguosha->translate(QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index));
+		if (!hero_skin.startsWith("~")){
+			oggtxt = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
+			last_word = hero_skin;
+		}
     }
-    if (last_word.startsWith("~"))
-        last_word = Sanguosha->translate("~" + general_name);
     if (last_word.startsWith("~") && general_name.contains("_")) {
         QString new_general_name = general_name.split("_").last();
-		death_audio = "audio/death/"+new_general_name+".ogg";
-        skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
+		oggtxt = "audio/death/"+new_general_name+".ogg";
+        last_word = Sanguosha->translate("~" + new_general_name);
+        skin_index = Config.value("HeroSkin/"+new_general_name, 0).toInt();
         if (skin_index > 0) {
-            QString hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
-            last_word = Sanguosha->translate(hero_skin);
-			hero_skin = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
-			if (QFile::exists(hero_skin)) death_audio = hero_skin;
+            QString hero_skin = Sanguosha->translate(QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index));
+			if (!hero_skin.startsWith("~")){
+				oggtxt = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
+				last_word = hero_skin;
+			}
         }
-        if (last_word.startsWith("~"))
-            last_word = Sanguosha->translate("~" + new_general_name);
     }
 
-    if (!last_word.startsWith("~")) {
-        if (last_word == " ") last_word = tr("Translation missing.");
-        QCommandLinkButton *death_button = new QCommandLinkButton(tr("Death"), last_word);
-        button_layout->addWidget(death_button);
+    if(last_word.startsWith("~")) last_word = "";
+	else if(last_word == " ") last_word = tr("Translation missing.");
+	QCommandLinkButton *button = new QCommandLinkButton(tr("Death"), last_word);
+	button_layout->addWidget(button);
 
-        death_button->setObjectName(death_audio);
-		death_button->setEnabled(QFile::exists(death_audio));
-        connect(death_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+	button->setObjectName(oggtxt);
+	button->setEnabled(QFile::exists(oggtxt));
+	connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
 
-        addCopyAction(death_button);
-    }
-	if (QFile::exists("audio/win/"+general_name+".ogg")){
-		last_word = Sanguosha->translate("$" + general_name);
-        QCommandLinkButton *win_button = new QCommandLinkButton(tr("Victory"), last_word);
+	addCopyAction(button);
+	oggtxt = "audio/win/"+general_name+".ogg";
+	if (QFile::exists(oggtxt)){
+        button = new QCommandLinkButton(tr("Victory"), Sanguosha->translate("$" + general_name));
 
-        button_layout->addWidget(win_button);
+        button_layout->addWidget(button);
 
-        win_button->setObjectName("audio/win/"+general_name+".ogg");
-        connect(win_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-        addCopyAction(win_button);
+        button->setObjectName(oggtxt);
+        connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+        addCopyAction(button);
 	} else if (general_name.contains("caocao")) {
-        QCommandLinkButton *win_button = new QCommandLinkButton(tr("Victory"),
+        button = new QCommandLinkButton(tr("Victory"),
             tr("Six dragons lead my chariot, "
             "I will ride the wind with the greatest speed."
             "With all of the feudal lords under my command,"
             "to rule the world with one name!"));
 
-        button_layout->addWidget(win_button);
-        addCopyAction(win_button);
+        button_layout->addWidget(button);
+        addCopyAction(button);
 
-        win_button->setObjectName("audio/win/caocao.ogg");
-        connect(win_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+        button->setObjectName("audio/win/caocao.ogg");
+        connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
     }
 
     if (general_name == "shenlvbu1" || general_name == "shenlvbu2" || general_name == "shenlvbu3") {
-        QCommandLinkButton *stage_change_button = new QCommandLinkButton(tr("Stage Change"),tr("Trashes, the real fun is just beginning!"));
+        button = new QCommandLinkButton(tr("Stage Change"),tr("Trashes, the real fun is just beginning!"));
 
-        button_layout->addWidget(stage_change_button);
-        addCopyAction(stage_change_button);
+        button_layout->addWidget(button);
+        addCopyAction(button);
 
-        stage_change_button->setObjectName("audio/system/stagechange.ogg");
-        connect(stage_change_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+        button->setObjectName("audio/system/stagechange.ogg");
+        connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
     }
 
     QString designer_text = Sanguosha->translate("designer:" + general_name);

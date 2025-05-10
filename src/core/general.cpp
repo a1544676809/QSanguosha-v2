@@ -276,24 +276,18 @@ QString General::getBriefName() const
 void General::lastWord() const
 {
     int skin = Config.value("HeroSkin/"+objectName(), 0).toInt();
-    if (skin > 0) {
-        if (Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(objectName()).arg(skin)))
-            return;
-    }
+	if (skin>0&&Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(objectName()).arg(skin)))
+		return;
 
     if (Sanguosha->playAudioEffect(QString("audio/death/%1.ogg").arg(objectName())))
         return;
 
     QStringList origins = objectName().split("_");
-    if (origins.length() > 1) {
-        if (Sanguosha->getGeneral(origins.last())) {
-            skin = Config.value("HeroSkin/"+origins.last(), 0).toInt();
-            if (skin > 0) {
-                if (Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(origins.last()).arg(skin)))
-                    return;
-            }
-            Sanguosha->playAudioEffect(QString("audio/death/%1.ogg").arg(origins.last()));
-        }
+    if (origins.length()>1&&Sanguosha->getGeneral(origins.last())) {
+		skin = Config.value("HeroSkin/"+origins.last(), 0).toInt();
+		if (skin>0&&Sanguosha->playAudioEffect(QString("image/heroskin/audio/%1_%2/death/%1.ogg").arg(origins.last()).arg(skin)))
+			return;
+		Sanguosha->playAudioEffect(QString("audio/death/%1.ogg").arg(origins.last()));
     }
 }
 

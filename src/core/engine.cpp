@@ -243,9 +243,6 @@ Engine::Engine(bool isManualMode)
         if (!dir.exists())
             QDir::current().mkdir("manual");
 
-        Config.setValue("AutoSkillTypeColorReplacement", false);
-        Config.setValue("AutoSuitReplacement", false);
-
         QList<ManualSkill *>::iterator iter = allSkills.begin();
         for (char c = 'a'; c <= 'z'; ++c) {
             QChar upper = QChar(c).toUpper();
@@ -288,6 +285,8 @@ Engine::Engine(bool isManualMode)
         }
         return;
     }
+	Config.setValue("AutoSkillTypeColorReplacement", true);
+	Config.setValue("AutoSuitReplacement", true);
 
     // available game modes
     modes["02p"] = tr("2 players");

@@ -206,19 +206,18 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("NatureSlash")) return false;
-        QList<const NatureSlash *> slashs = Sanguosha->findChildren<const NatureSlash *>();
         QStringList choices;
 
-        foreach (const NatureSlash *slash, slashs) {
+        foreach (const NatureSlash *slash, Sanguosha->findChildren<const NatureSlash *>()) {
             QString name = slash->objectName();
             if (name.startsWith("_") || name == use.card->objectName()) continue;
             if (!ServerInfo.Extensions.contains("!" + slash->getPackage()) && !choices.contains(slash->objectName())) {
                 bool can_use = true;
 
-                Card *card = Sanguosha->cloneCard(name, Card::SuitToBeDecided, 0);
-                if (use.card->isVirtualCard() && use.card->subcardsLength() > 0)
+                Card *card = Sanguosha->cloneCard(name);
+                if (use.card->isVirtualCard())
                     card->addSubcards(use.card->getSubcards());
-                else if (!use.card->isVirtualCard())
+                else
                     card->addSubcard(use.card);
                 card->setSkillName(objectName());
                 card->deleteLater();
@@ -319,6 +318,7 @@ public:
                 log.arg2 = use.card->objectName();
                 room->sendLog(log);
                 room->setEmotion(player, "armor/heiguangkai");
+				room->notifySkillInvoked(player,objectName());
 
                 use.nullified_list << player->objectName();
                 data = QVariant::fromValue(use);

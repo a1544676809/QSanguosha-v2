@@ -3141,7 +3141,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->usedTimes("OL2Shanjia")<1;
+        return player->usedTimes("OL2ShanjiaCard")<1;
     }
 };
 
@@ -18505,12 +18505,12 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.to.contains(player) && use.card->isKindOf("Slash") && room->askForSkillInvoke(player, objectName())){
-            room->broadcastSkillInvoke(objectName(), 1);
+            room->broadcastSkillInvoke(objectName());
             room->askForDiscard(player, objectName(), 2, 2, false, true);
             player->drawCards(2, objectName());
 
             int max = player->getHp();
-            foreach(ServerPlayer *p, room->getAllPlayers()){
+            foreach(ServerPlayer *p, room->getAlivePlayers()){
                 if (p->getHp() > max)
                     max = p->getHp();
             }
@@ -18518,19 +18518,15 @@ public:
                 return false;
 
             QList<ServerPlayer *> maxs;
-            foreach(ServerPlayer *p, room->getAllPlayers()){
+            foreach(ServerPlayer *p, room->getAlivePlayers()){
                 if (p->getHp() == max)
                     maxs << p;
                 if (maxs.size() > 1)
                     return false;
             }
             ServerPlayer *mosthp = maxs.first();
-            if (room->askForSkillInvoke(mosthp, objectName())){
+            if (room->askForSkillInvoke(mosthp, objectName(),false)){
                 room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), mosthp->objectName());
-                int index = 2;
-                if (mosthp->isFemale())
-                    index = 3;
-                room->broadcastSkillInvoke(objectName(), index);
                 room->askForDiscard(mosthp, objectName(), 2, 2, false, true);
                 mosthp->drawCards(2, objectName());
             }
@@ -25876,7 +25872,8 @@ public:
     {
 		if(event==TargetSpecified){
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.to.length()==1&&(use.card->isKindOf("Slash")||(use.card->isNDTrick()&&use.card->isDamageCard()))){
+            if (use.to.length()==1&&player->hasSkill(this)
+			&&(use.card->isKindOf("Slash")||(use.card->isNDTrick()&&use.card->isDamageCard()))){
 				QStringList choices;
 				if(player->getMark("fulve1-Clear")<1)
 					choices << "fulve1";

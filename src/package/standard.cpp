@@ -425,14 +425,15 @@ void DelayedTrick::onEffect(CardEffectStruct &effect) const
     if (judge_struct.isBad()) {
         takeEffect(effect.to);
         if (room->getCardPlace(getEffectiveId()) == Player::PlaceTable)
-            room->throwCard(this, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, ""), NULL);
+            room->throwCard(this, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, effect.to->objectName()), NULL);
     } else
         onNullified(effect.to);
 }
 
 void DelayedTrick::onNullified(ServerPlayer *source) const
 {
-    Room *room = source->getRoom();
+    if(getEffectiveId()<0) return;
+	Room *room = source->getRoom();
     if (movable) {
         QList<ServerPlayer *> players = room->getOtherPlayers(source);
         players << source;

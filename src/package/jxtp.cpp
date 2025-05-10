@@ -4116,7 +4116,7 @@ public:
     TenyearXianzhenTargetMod(const QString &xianzhen) : TargetModSkill("#" + xianzhen + "-target"), xianzhen(xianzhen)
     {
         frequency = NotFrequent;
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getResidueNum(const Player *from, const Card *, const Player *to) const

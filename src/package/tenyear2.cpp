@@ -11580,14 +11580,14 @@ void FuxieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 	if(subcardsLength()<1){
 		QStringList skills;
 		foreach (const Skill *s, source->getVisibleSkillList()) {
-			if(s->isAttachedLordSkill()) continue;
+			if(s->isAttachedLordSkill()||s->objectName()=="fuxie") continue;
 			skills << s->objectName();
 		}
 		QString choice = room->askForChoice(source,"fuxie",skills.join("+"));
 		room->detachSkillFromPlayer(source,choice);
 	}
 	foreach (ServerPlayer *p, targets) {
-		room->askForDiscard(p,"fuxie",2,2);
+		room->askForDiscard(p,"fuxie",2,2,false,true);
 	}
 }
 
@@ -11606,7 +11606,14 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        Card *card = new FuxieCard();
+        if(cards.isEmpty()){
+			foreach (const Skill *s, Self->getVisibleSkillList()) {
+				if(s->isAttachedLordSkill()||s->objectName()=="fuxie") continue;
+				return new FuxieCard();
+			}
+			return NULL;
+		}
+		Card *card = new FuxieCard();
         card->addSubcards(cards);
         return card;
     }
@@ -11661,8 +11668,8 @@ const Card *ShouxingCard::validate(CardUseStruct &card_use) const
 {
     card_use.m_addHistory = false;
 	Card *c = Sanguosha->cloneCard("slash");
-    c->addSubcards(subcards);
     c->setSkillName("shouxing");
+    c->addSubcards(subcards);
 	c->deleteLater();
     return c;
 }
@@ -13434,10 +13441,10 @@ public:
     }
 };
 
-class Qinxin : public TriggerSkill
+class ThQixin : public TriggerSkill
 {
 public:
-    Qinxin() :TriggerSkill("qinxin")
+    ThQixin() :TriggerSkill("thqixin")
     {
         events << CardUsed << CardsMoveOneTime;
     }
@@ -13445,19 +13452,19 @@ public:
     {
         if(event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->hasFlag("qinxinUse")){
-				player->addMark("qinxinUse-Clear");
-			}else if(use.card->getTypeId()==1&&player->getMark("qinxinUse-Clear")<2
+			if(use.card->hasFlag("thqixinUse")){
+				player->addMark("thqixinUse-Clear");
+			}else if(use.card->getTypeId()==1&&player->getMark("thqixinUse-Clear")<2
 			&&player->askForSkillInvoke(this,data)){
 				player->peiyin(this);
-				player->addMark("qinxinUse-Clear");
+				player->addMark("thqixinUse-Clear");
 				player->drawCards(2,objectName());
 			}
 		}else if(event == CardsMoveOneTime){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"&&player->getMark("qinxinUse-Clear")<2
+			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"&&player->getMark("thqixinUse-Clear")<2
 			&&move.card_ids.length()==2&&move.reason.m_skillName!=objectName()&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW){
-				room->askForUseCard(player,"$BasicCard","qinxin0",-1,Card::MethodUse,true,NULL,NULL,"qinxinUse");
+				room->askForUseCard(player,"$BasicCard","thqixin0",-1,Card::MethodUse,true,NULL,NULL,"thqixinUse");
 			}
 		}
         return false;
@@ -13577,7 +13584,7 @@ public:
     {
         return player&&player->isAlive();
     }
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
         if(event == TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -13598,9 +13605,9 @@ public:
 							dc->addSubcard(id);
 						}
 					}
-					room->obtainCard(player,dc);
+					room->obtainCard(p,dc);
 					foreach (int id, dc->getSubcards()){
-						if(player->handCards().contains(id))
+						if(p->handCards().contains(id))
 							room->setCardTip(id,"laoyan");
 					}
 				}
@@ -28569,7 +28576,7 @@ TenyearHcPackage::TenyearHcPackage()
     addMetaObject<YanzuoCard>();
 
     General *erliu = new General(this, "erliu", "wei", 3,false);
-    erliu->addSkill(new Qinxin);
+    erliu->addSkill(new ThQixin);
     erliu->addSkill(new Jiusi);
     addMetaObject<JiusiCard>();
 

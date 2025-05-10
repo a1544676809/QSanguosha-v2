@@ -112,6 +112,12 @@ void GongqiaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	CardsMoveStruct move1(getEffectiveId(), source, Player::PlaceEquip,
 		CardMoveReason(CardMoveReason::S_REASON_USE, source->objectName(), "gongqiao", ""));
 	exchangeMove.append(move1);
+    QStringList info;
+    info << choice << getSuitString() << QString::number(getNumber());
+    room->setTag("ZhizheFilter_" + QString::number(getEffectiveId()), info.join("+"));
+
+    foreach (ServerPlayer *p, room->getPlayers())
+        room->acquireSkill(p, "#zhizhe");
 	room->moveCardsAtomic(exchangeMove, true);
 }
 

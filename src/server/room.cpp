@@ -365,7 +365,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
     broadcastProperty(victim, "alive");
     broadcastProperty(victim, "role");
 
-    doBroadcastNotify(S_COMMAND_KILL_PLAYER, QVariant(victim->objectName()));
+    doBroadcastNotify(S_COMMAND_KILL_PLAYER, victim->objectName());
 
     thread->trigger(GameOverJudge, this, victim, data);
 
@@ -1243,7 +1243,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 			validHumanPlayers << player;
 			player->m_commandArgs = args;
 			if (card_use.to.length()>1)
-                doNotify(player, S_COMMAND_NULLIFICATION_ASKED, QVariant(trick->objectName()));
+                doNotify(player, S_COMMAND_NULLIFICATION_ASKED, trick->objectName());
 		}
 	}
 	
@@ -1311,8 +1311,8 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 			thread->delay(Config.AIDelay/2);*/
 		}
 	}
-    trickEffect.card = use.card;
     trickEffect.to = use.from;
+    trickEffect.card = use.card;
     if (use.card->isCancelable(trickEffect)&&_askForNullification(use.card, use.from, to, !positive, aiHelper))
         return NULL;
     return use.card;
@@ -3294,7 +3294,7 @@ void Room::run()
                 const Package *pack = Sanguosha->findChild<const Package *>(gen_name.mid(8));
                 if (pack) {
                     foreach(const General *general, pack->findChildren<const General *>()) {
-                        if (general->isTotallyHidden()||names.contains(general->objectName())) continue;
+                        if(general->isTotallyHidden()||names.contains(general->objectName())) continue;
 						if(!Config.AddGodGeneral&&general->getKingdoms().contains("god")) continue;
                         names << general->objectName();
                     }
@@ -4616,8 +4616,8 @@ static bool CompareByActionOrder_OneTime(CardsMoveOneTimeStruct move1, CardsMove
     if (b == NULL) b = move2.to;
 
     if (a == NULL || b == NULL) return a != NULL;
-    ServerPlayer *sa = (ServerPlayer *)a, *sb = (ServerPlayer *)b;
-    return sa->getRoom()->getFront(sa, sb) == sa;
+    ServerPlayer *sa = (ServerPlayer *)a;
+    return sa->getRoom()->getFront(sa, (ServerPlayer *)b) == sa;
 }
 
 static bool CompareByActionOrder(CardsMoveStruct move1, CardsMoveStruct move2)
@@ -4627,8 +4627,8 @@ static bool CompareByActionOrder(CardsMoveStruct move1, CardsMoveStruct move2)
     if (b == NULL) b = move2.to;
 
     if (a == NULL || b == NULL) return a != NULL;
-    ServerPlayer *sa = (ServerPlayer *)a, *sb = (ServerPlayer *)b;
-    return sa->getRoom()->getFront(sa, sb) == sa;
+    ServerPlayer *sa = (ServerPlayer *)a;
+    return sa->getRoom()->getFront(sa, (ServerPlayer *)b) == sa;
 }
 
 QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_moves)

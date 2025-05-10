@@ -190,7 +190,7 @@ void ConfigDialog::on_browseBgMusicButton_clicked()
 {
     QString filename = QFileDialog::getOpenFileName(this,
         tr("Select a background music"),
-        "audio/system",
+        "audio/system/BGM",
         tr("Audio files (*.wav *.mp3 *.ogg)"));
     if (!filename.isEmpty()) {
         QString app_path = QApplication::applicationDirPath();

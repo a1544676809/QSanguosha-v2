@@ -45,8 +45,8 @@ int main(int argc, char *argv[])
 #endif
 
 #ifdef Q_OS_LINUX
-    QDir dir(QString("lua"));
-    if (dir.exists() && (dir.exists(QString("config.lua")))) {
+    QDir dir("lua");
+    if (dir.exists() && (dir.exists("config.lua"))) {
         // things look good and use current dir
     } else
         QDir::setCurrent(qApp->applicationFilePath().replace("games", "share"));

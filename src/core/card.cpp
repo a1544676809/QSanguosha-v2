@@ -417,14 +417,14 @@ QString Card::getDescription() const
     if (desc.startsWith("[NoAutoRep]"))
         desc = desc.mid(11);
     else {
-        if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
+        if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
             QMap<QString, QColor> color_map = Sanguosha->getSkillTypeColorMap();
             foreach (QString skill_type, color_map.keys()) {
                 QString type_name = Sanguosha->translate(skill_type);
                 desc.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(type_name));
             }
         }
-        if (Config.value("AutoSuitReplacement", true).toBool()) {
+        if (Config.value("AutoSuitReplacement").toBool()) {
             for (int i = 0; i < 4; i++) {
                 QString suit = Suit2String((Suit)i);
                 QString suit_char = Sanguosha->translate(suit + "_char");

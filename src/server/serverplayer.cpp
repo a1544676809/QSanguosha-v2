@@ -1661,19 +1661,19 @@ void ServerPlayer::removeViewAsEquip(const QString &equip_name, bool all_duplica
 	}
 }
 
-bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool player_must_be_target)
+bool ServerPlayer::canUse(const Card *card, QList<ServerPlayer *> players, bool)
 {
-    if(isCardLimited(card,Card::MethodUse)) return false;
+	if(isCardLimited(card,Card::MethodUse)) return false;
     if(players.isEmpty()) players = room->getAlivePlayers();
+	addMark("&xiyan1-Clear");
     foreach (ServerPlayer *p, players) {
-		if((player_must_be_target||p==this)&&!card->isAvailable(this))
-			continue;
 		int maxVotes = 0;
-		if (card->targetFilter(QList<const Player *>(),p,this,maxVotes)||maxVotes>0)
+		if (card->targetFilter(QList<const Player *>(),p,this,maxVotes)||maxVotes>0){
+			removeMark("&xiyan1-Clear");
 			return true;
-		else if(card->isKindOf("Slash")&&canSlash(p, card))
-			return true;
+		}
     }
+    removeMark("&xiyan1-Clear");
     return false;
 }
 

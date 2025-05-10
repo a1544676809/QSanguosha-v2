@@ -1055,19 +1055,18 @@ void MobileMouXingshangCard::onEffect(CardEffectStruct &effect) const
 	QStringList choices;
 	foreach (ServerPlayer *p, room->getPlayers()) {
 		if(p->isDead()){
-			n++;
 			if(!p->property("ZhuisiPlayer").toBool())
 				choices << "ZhuisiPlayer="+p->objectName();
 				//dps << p;
+			n++;
 		}
 	}
 	n = qMax(2,qMin(5,n));
-	if(effect.from->getMark("&mobilemouxingshang_song")>1){
+	if(effect.from->getMark("&mobilemouxingshang_song")>1)
 		choice = "2mobilemouxingshang="+QString::number(n);
-	}
-	if(effect.from->getMark("&mobilemouxingshang_song")>4&&effect.from==effect.to&&effect.from->hasSkill("mobilemouxingshang",true)){
+	if(effect.from->getMark("&mobilemouxingshang_song")>4
+	&&effect.from==effect.to&&effect.from->hasSkill("mobilemouxingshang",true))
 		choice += "+5mobilemouxingshang";
-	}
     choice = room->askForChoice(effect.from,"mobilemouxingshang",choice,QVariant::fromValue(effect.to));
 	if(choice=="5mobilemouxingshang"){
 		effect.from->loseMark("&mobilemouxingshang_song",5);
@@ -1085,7 +1084,7 @@ void MobileMouXingshangCard::onEffect(CardEffectStruct &effect) const
 			}
 		}
 		//ServerPlayer *t = room->askForPlayerChosen(effect.to,dps,"mobilemouxingshang","mobilemouxingshang0");
-		if(choices.length()>0){
+		if(choices.length()>0&&effect.to==effect.from){
 			choice = room->askForChoice(effect.from,"mobilemouxingshangZhuisi",choices.join("+"));
 			ServerPlayer *t = room->findChild<ServerPlayer *>(choice.split("=").last());
 			QStringList sks;
@@ -2935,13 +2934,13 @@ class MobileMouWushuang : public TriggerSkill
 public:
     MobileMouWushuang() : TriggerSkill("mobilemouwushuang")
     {
-        events << TargetSpecified << CardEffected << CardResponded << TargetConfirmed << CardUsed;
+        events << TargetSpecified << CardEffected << CardResponded << CardUsed << ConfirmDamage;
         frequency = Compulsory;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2960,23 +2959,21 @@ public:
 					room->setCardFlag(use.card,"mobilemouwushuangBf");
 				}
             } else if (use.card->isKindOf("Duel")) {
+				QStringList mobilemouwushuang_tag;
                 if (player->hasSkill(this)) {
 					room->sendCompulsoryTriggerLog(player, this);
-					QStringList mobilemouwushuang_tag;
                     foreach(ServerPlayer *to, use.to)
                         mobilemouwushuang_tag << to->objectName();
-					room->setTag("MobileMouWushuang_"+use.card->toString(), mobilemouwushuang_tag);
 					room->setCardFlag(use.card,"mobilemouwushuangBf");
                 }
-            }
-        } else if (triggerEvent == TargetConfirmed) {
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Duel")&&use.to.contains(player)&&player->hasSkill(this)) {
-				room->sendCompulsoryTriggerLog(player, this);
-				QStringList mobilemouwushuang_tag;
-				mobilemouwushuang_tag << use.from->objectName();
+				foreach(ServerPlayer *to, use.to){
+					if(to->hasSkill(this)){
+						room->sendCompulsoryTriggerLog(player, this);
+						mobilemouwushuang_tag << player->objectName();
+						room->setCardFlag(use.card,"mobilemouwushuangBf");
+					}
+				}
 				room->setTag("MobileMouWushuang_"+use.card->toString(), mobilemouwushuang_tag);
-				room->setCardFlag(use.card,"mobilemouwushuangBf");
             }
         } else if (triggerEvent == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
@@ -2988,27 +2985,23 @@ public:
         } else if (triggerEvent == CardResponded) {
             CardResponseStruct resp = data.value<CardResponseStruct>();
 			if(resp.m_toCard&&resp.m_toCard->isKindOf("Duel")&&!player->hasFlag("mobilemouwushuangSlash")){
-				CardEffectStruct effect = room->getTag("mobilemouwushuangData").value<CardEffectStruct>();
 				room->setCardFlag(resp.m_toCard,"mobilemouwushuangUse"+player->objectName());
-				if(resp.m_toCard==effect.card){
-					QStringList mobilemouwushuang_tag = room->getTag("MobileMouWushuang_"+effect.card->toString()).toStringList();
-					if(mobilemouwushuang_tag.contains(player->objectName())){
-						room->setPlayerFlag(player,"mobilemouwushuangSlash");
-						if(!room->askForCard(player,"slash","duel-slash:"+effect.from->objectName(),QVariant::fromValue(effect),
-							Card::MethodResponse,effect.from,false,"",false,effect.card)){
-							resp.nullified = true;
-							data.setValue(resp);
-						}
-						room->setPlayerFlag(player,"-mobilemouwushuangSlash");
+				QStringList mobilemouwushuang_tag = room->getTag("MobileMouWushuang_"+resp.m_toCard->toString()).toStringList();
+				if(mobilemouwushuang_tag.contains(player->objectName())){
+					room->setPlayerFlag(player,"mobilemouwushuangSlash");
+					if(!room->askForCard(player,"slash","duel-slash:"+resp.m_who->objectName(),room->getTag("mobilemouwushuangData"),
+						Card::MethodResponse,resp.m_who,false,"",false,resp.m_toCard)){
+						resp.nullified = true;
+						data.setValue(resp);
 					}
+					room->setPlayerFlag(player,"-mobilemouwushuangSlash");
 				}
 			}
         } else if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("Jink")){
-				if(use.whocard){
+				if(use.whocard)
 					room->setCardFlag(use.whocard,"mobilemouwushuangUse"+player->objectName());
-				}
 			}
         } else if (triggerEvent == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();

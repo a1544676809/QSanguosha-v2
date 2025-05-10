@@ -1919,7 +1919,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 			room->drawCards(room->getAlivePlayers(),n_list, "InitialHandCards");
 			foreach(ServerPlayer *p, room->getAlivePlayers())
 				p->setProperty("InitialHandCards", ListI2V(p->handCards()));
-			
+
 			foreach(ServerPlayer *p, room->getAllPlayers()){
 				if (room->getTag("FirstRound").toBool()) {
 					room->setTag("FirstRound", false);

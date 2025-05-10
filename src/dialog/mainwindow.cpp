@@ -685,16 +685,15 @@ void MainWindow::on_actionAcknowledgement_triggered()
     window->shift(scene && scene->inherits("RoomScene") ? scene->width() : 0,
         scene && scene->inherits("RoomScene") ? scene->height() : 0);
 
+    window->addContent(QString("<a style = \"color:#0072c1; \">%1</a>").arg(Sanguosha->translate("Acknowledgement")));
     window->appear();
 }
-
 
 void MainWindow::on_actionManage_Ban_IP_triggered()
 {
     BanIpDialog *dlg = new BanIpDialog(this, server);
     dlg->show();
 }
-
 
 void MainWindow::on_actionReplay_file_convert_triggered()
 {

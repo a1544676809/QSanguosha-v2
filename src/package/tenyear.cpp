@@ -211,7 +211,7 @@ void ZhizheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     info << c->objectName() << c->getSuitString() << QString::number(c->getNumber());
     room->setTag("ZhizheFilter_" + QString::number(id), info.join("+"));
 
-    foreach (ServerPlayer *p, room->getAllPlayers(true))
+    foreach (ServerPlayer *p, room->getPlayers())
         room->acquireSkill(p, "#zhizhe");
 
     CardsMoveStruct move(id, source, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE, source->objectName()));
@@ -2138,7 +2138,7 @@ public:
             return 999;
         if (card->hasTip("lianjie"))
             return 999;
-        if (card->getSkillName()=="beixiang"&&card->isKindOf("Analeptic"))
+        if (card->getSkillName()=="peiniang"&&card->isKindOf("Analeptic"))
             return 999;
         return 0;
     }
@@ -3406,10 +3406,10 @@ public:
     }
 };
 
-class Beixiang : public OneCardViewAsSkill
+class Peiniang : public OneCardViewAsSkill
 {
 public:
-    Beixiang() : OneCardViewAsSkill("beixiang")
+    Peiniang() : OneCardViewAsSkill("peiniang")
     {
     }
     bool viewFilter(const Card *to_select) const
@@ -3433,7 +3433,7 @@ public:
         if(Sanguosha->getCurrentCardUsePattern().contains("peach")&&oc->isKindOf("Analeptic"))
 			return oc;
         Card *card = Sanguosha->cloneCard("analeptic");
-		card->setSkillName("beixiang");
+		card->setSkillName("peiniang");
         card->addSubcard(oc);
         return card;
     }
@@ -3808,7 +3808,7 @@ TenyearXdPackage::TenyearXdPackage()
 
     General *pangfengyi = new General(this, "pangfengyi", "shu", 3, false);
     pangfengyi->addSkill(new Yitong);
-    pangfengyi->addSkill(new Beixiang);
+    pangfengyi->addSkill(new Peiniang);
 
 //高山仰止
     General *tenyear_wanglang = new General(this, "tenyear_wanglang", "wei", 3);
@@ -5187,6 +5187,17 @@ public:
         return false;
     }
 };
+
+
+
+
+
+
+
+
+
+
+
 
 
 
