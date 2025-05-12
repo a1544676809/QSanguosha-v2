@@ -17292,13 +17292,13 @@ void ZhenfengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		for (int i = 0; i < 2; i++) {
 			QString choice = room->askForChoice(source,"zhenfeng",choices.join("+"));
 			if(choice=="zhenfeng1"){
-				room->recover(source,RecoverStruct("zhenfeng",source));
+				room->recover(source,RecoverStruct("zhenfeng",source,2));
 				break;
-			}
-			choices.removeOne(choice);
+			}else
+				choices.removeOne("zhenfeng1");
 			QStringList ms = choice.split("=");
 			foreach (QString m, choices){
-				if(!m.contains(ms.last()))
+				if(m.contains(ms.last()))
 					choices.removeOne(m);
 			}
 			source->tag[ms.last()+"Xzhenfeng"] = ms.first();

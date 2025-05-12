@@ -1330,9 +1330,8 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
         if(kingdom.isEmpty()||itor.value()->getKingdoms().contains(kingdom))
             general_names << itor.key();
     }
-
     // special case for neo standard package
-    if (ban.contains("standard") && !ban.contains("nostal_standard")) {
+    if (ban.contains("standard") && general_names.length()<5) {
         if (kingdom.isEmpty() || kingdom == "wei")
             general_names << "zhenji";
         if (kingdom.isEmpty() || kingdom == "shu")
@@ -1340,7 +1339,6 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
         if (kingdom.isEmpty() || kingdom == "wu")
             general_names << "sunquan" << "sunshangxiang";
     }
-
     return general_names;
 }
 

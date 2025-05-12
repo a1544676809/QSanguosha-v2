@@ -3009,7 +3009,7 @@ public:
 					foreach (int id, ids) {
 						if(damage.to->canDiscard(damage.to,id))
 							dc->addSubcard(id);
-						if(dc->subcardsLength()>=ids.length()/2) break;
+						if(dc->subcardsLength()>=ids.length()/2.0) break;
 					}
 					room->throwCard(dc,objectName(),damage.to);
 				}else if(choice=="lq_tianchong"){
@@ -4994,8 +4994,8 @@ bool WohengCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void WohengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-	int n = source->getMark("&woheng_lun");
 	room->addPlayerMark(source,"&woheng_lun");
+	int n = source->getMark("&woheng_lun");
 	foreach (ServerPlayer *p, targets){
 		if(n>0){
 			QString choices = "woheng1="+QString::number(n)+"+woheng2="+QString::number(n);

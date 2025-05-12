@@ -140,7 +140,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
             if (card->isKindOf("DelayedTrick"))
                 log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg("");
             else*/
-                log = QString("因“%1”效果，%from 的 %2 视为 %3 %4").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
+                log = QString("%from 的 %2 因“%1”效果视为 %3 %4").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
                 //log = tr("Due to the effect of [%1], %from %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
         } else
             log = tr("%from %2 %1").arg(card_name).arg(reason);

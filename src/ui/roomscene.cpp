@@ -3813,6 +3813,8 @@ void RoomScene::killPlayer(const QString &who)
         item2player.remove(dashboard);
         if (ServerInfo.GameMode == "02_1v1")
 			self_box->killPlayer(general->objectName());
+        foreach (const Skill *skill, Self->getVisibleSkills())
+            detachSkill(skill->objectName());
     } else {
         Photo *photo = name2photo[who];
         photo->stopHuaShen();

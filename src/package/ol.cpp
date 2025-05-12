@@ -17061,8 +17061,7 @@ public:
     {
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
 		if (pattern=="@@aocai"){
-			int id = Self->getMark("aocaiId");
-			return Sanguosha->getCard(id);
+			return Sanguosha->getCard(Self->getMark("aocaiId"));
 		}
         AocaiCard *aocai_card = new AocaiCard;
 		/*if (pattern == "peach+analeptic" && Self->getMark("Global_PreventPeach") > 0)
@@ -24276,8 +24275,7 @@ public:
 						if(c){
 							p->skillInvoked(this,-1);
 							p->broadcastSkillInvoke("@recast");
-							CardMoveReason reason(CardMoveReason::S_REASON_RECAST, p->objectName(), objectName(), "");
-							room->moveCardTo(c,NULL,Player::DiscardPile,reason);
+							room->moveCardTo(c,NULL,Player::DiscardPile,CardMoveReason(CardMoveReason::S_REASON_RECAST, p->objectName(), objectName(), ""));
 							p->drawCards(1,"recast");
 							if((c->isDamageCard()&&use.card->isDamageCard())||(!c->isDamageCard()&&!use.card->isDamageCard()))
 								room->setCardFlag(use.card,"bingcaiUse");
@@ -24315,12 +24313,13 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
 		if(cards.isEmpty()) return NULL;
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
 		if(pattern.isEmpty()) pattern = "slash";
 		foreach(QString pn, pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(pn);
 			if(dc){
 				dc->setSkillName("jueya");
+				dc->addSubcards(cards);
 				if(!Self->isLocked(dc))
 					return dc;
 				dc->deleteLater();
@@ -24331,7 +24330,7 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-		if(Sanguosha->currentRoomState()->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_RESPONSE) return false;
+		if(Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_RESPONSE) return false;
 		return !player->isKongcheng()&&(pattern.contains("slash")||pattern.contains("jink"));
     }
 

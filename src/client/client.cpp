@@ -1322,13 +1322,13 @@ void Client::killPlayer(const QVariant &player_name)
 {
     if (!JsonUtils::isString(player_name)) return;
 
-    alive_count--;
+    alive_count--;/*
     ClientPlayer *player = getPlayer(player_name.toString());
     if (player == Self) {
         foreach (const Skill *skill, Self->getVisibleSkills())
             emit skill_detached(skill->objectName());
-    }
-    player->detachAllSkills();
+    }*/
+    //player->detachAllSkills();
 
     if (!Self->hasFlag("marshalling"))
         updatePileNum();

@@ -934,6 +934,7 @@ public:
     Cunmu() : TriggerSkill("cunmu")
     {
         events << DrawNCards;
+        frequency = Compulsory;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

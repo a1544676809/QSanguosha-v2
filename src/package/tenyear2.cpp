@@ -27352,32 +27352,25 @@ public:
         events << Damage;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-		int n = player->getMark("anjingUse");
-		if(n<1){
-			if(player->askForSkillInvoke(this,data)){
-				player->peiyin(this);
-				player->addMark("anjingUse");
+		QList<ServerPlayer *>tps;
+		foreach (ServerPlayer *p, room->getAlivePlayers()) {
+			if(p->isWounded()) tps << p;
+		}
+		int n = player->getMark("&anjing")+1;
+		tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"anjing0:"+QString::number(n),true);
+		if(tps.length()>0){
+			player->peiyin(this);
+			room->addPlayerMark(player,"&anjing");
+			room->drawCards(tps,1,objectName());
+			n = 998;
+			foreach (ServerPlayer *p, tps) {
+				if(p->isAlive()&&p->getHp()<n) n = p->getHp();
 			}
-		}else{
-			QList<ServerPlayer *>tps;
-			foreach (ServerPlayer *p, room->getAlivePlayers()) {
-				if(p->isWounded()) tps << p;
-			}
-			tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"anjing0:"+QString::number(n),true);
-			if(tps.length()>0){
-				player->peiyin(this);
-				player->addMark("anjingUse");
-				room->drawCards(tps,1,objectName());
-				n = 998;
-				foreach (ServerPlayer *p, tps) {
-					if(p->isAlive()&&p->getHp()<n) n = p->getHp();
-				}
-				foreach (ServerPlayer *p, tps) {
-					if(p->isAlive()&&p->getHp()<=n)
-						room->recover(p,RecoverStruct(objectName(),player));
-				}
+			foreach (ServerPlayer *p, tps) {
+				if(p->isAlive()&&p->getHp()<=n)
+					room->recover(p,RecoverStruct(objectName(),player));
 			}
 		}
         return false;
