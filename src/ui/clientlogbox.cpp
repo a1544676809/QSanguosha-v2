@@ -43,14 +43,11 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     if (tos.length()>0) {
         QStringList to_list;
         foreach(QString t, tos){
-            if(t==from_general)
-				to_list << "自己";
-			else
-				to_list << ClientInstance->getPlayerName(t);
+            if(t==from_general) to_list << "自己";
+			else to_list << ClientInstance->getPlayerName(t);
 		}
         to = bold(to_list.join(", "), Qt::red);
     }
-
     QString log = Sanguosha->translate(type);
 
     if(card_str.isEmpty()){}
@@ -63,35 +60,28 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
             if (card) log_name << card->getLogName();
         }
         log.replace("%card", bold(log_name.join(", "), Qt::yellow));/*
-
         if (!arg5.isEmpty()) {
             arg5 = bold(Sanguosha->translate(arg5), Qt::yellow);
             log.replace("%arg5", arg5);
         }
-
         if (!arg4.isEmpty()) {
             arg4 = bold(Sanguosha->translate(arg4), Qt::yellow);
             log.replace("%arg4", arg4);
         }
-
         if (!arg3.isEmpty()) {
             arg3 = bold(Sanguosha->translate(arg3), Qt::yellow);
             log.replace("%arg3", arg3);
         }
-
         if (!arg2.isEmpty()) {
             arg2 = bold(Sanguosha->translate(arg2), Qt::yellow);
             log.replace("%arg2", arg2);
         }
-
         if (!arg.isEmpty()) {
             arg = bold(Sanguosha->translate(arg), Qt::yellow);
             log.replace("%arg", arg);
         }
-
         log = QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name());
         append(log);
-
         return;*/
     }else if (type.startsWith("#UseCard") && !from_general.isEmpty()) {
         // do Indicator animation
@@ -99,43 +89,29 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         if (card == NULL) return;
         foreach(QString t, tos)
             RoomSceneInstance->showIndicator(from_general, t);
-
         QString card_name = bold(card->getLogName(), Qt::yellow);
-
         QString reason = tr("using");
         if (type.endsWith("_Resp")) reason = tr("playing");
         if (type.endsWith("_Recast")) reason = tr("recasting");
-
 		QString skill_name = card->getSkillName();
-
         if (card->isVirtualCard()) {
-
-            bool eff = (card->getSkillName(false) != skill_name);
+            bool eff = (card->getTypeId()>0&&card->getSkillName(false)!=skill_name);
             QString meth = eff ? tr("carry out") : tr("use skill");
             QString suffix = eff ? tr("effect") : "";
             skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
-
             QStringList subcard_list;
             foreach (int id, card->getSubcards())
                 subcard_list << bold(Sanguosha->getEngineCard(id)->getLogName(), Qt::yellow);
-
             if (card->inherits("SkillCard") && !card->isKindOf("YanxiaoCard")) {
-                if (subcard_list.isEmpty() || !card->willThrow())
-                    log = tr("%from %2 [%1] %3").arg(skill_name).arg(meth).arg(suffix);
-                else
-                    log = tr("%from %3 [%1] %4, and the cost is %2").arg(skill_name).arg(subcard_list.join(", ")).arg(meth).arg(suffix);
-            } else {
-                if (subcard_list.isEmpty())// || card->getSkillName().contains("guhuo"))
-                    log = tr("%from %4 [%1] %5, %3 [%2]").arg(skill_name).arg(card_name).arg(reason).arg(meth).arg(suffix);
-                else
-                    log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_list.join(", ")).arg(card_name).arg(reason).arg(meth).arg(suffix);
+                if (subcard_list.isEmpty() || !card->willThrow()) log = tr("%from %2 [%1] %3").arg(skill_name).arg(meth).arg(suffix);
+                else log = tr("%from %3 [%1] %4, and the cost is %2").arg(skill_name).arg(subcard_list.join(", ")).arg(meth).arg(suffix);
+            } else {// || card->getSkillName().contains("guhuo"))
+                if (subcard_list.isEmpty()) log = tr("%from %4 [%1] %5, %3 [%2]").arg(skill_name).arg(card_name).arg(reason).arg(meth).arg(suffix);
+                else log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_list.join(", ")).arg(card_name).arg(reason).arg(meth).arg(suffix);
             }
-
             //delete card;
         } else if (skill_name != "") {
-
             skill_name = bold(Sanguosha->translate(skill_name), Qt::yellow);
-
             QString subcard_str = bold(Sanguosha->getEngineCard(card->getId())->getLogName(), Qt::yellow);/*
             if (card->isKindOf("DelayedTrick"))
                 log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg("");
@@ -144,7 +120,6 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
                 //log = tr("Due to the effect of [%1], %from %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
         } else
             log = tr("%from %2 %1").arg(card_name).arg(reason);
-
         if (!to.isEmpty()) log.append(tr(", target is %to"));
     } else {
         const Card *card = Card::Parse(card_str);

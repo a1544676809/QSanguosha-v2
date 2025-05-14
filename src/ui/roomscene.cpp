@@ -3933,8 +3933,7 @@ void RoomScene::detachSkill(const QString &skill_name)
 {
     // for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-    if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
-        return;
+    if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0) return;
 	QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
 	if (!btn) return;//be care LordSkill and SPConvertSkill
 	m_skillButtons.removeAll(btn);

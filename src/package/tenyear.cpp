@@ -4195,8 +4195,10 @@ public:
     {
         if(event == Damage){
 			foreach (ServerPlayer *p, room->getAllPlayers()){
-				if(p->hasSkill(this)&&p->distanceTo(player)<2&&p->askForSkillInvoke(this,player)){
+				if(p->getMark("jinglunUse-Clear")<1&&p->hasSkill(this)
+					&&p->distanceTo(player)<2&&p->askForSkillInvoke(this,player)){
 					p->peiyin(this);
+					p->addMark("jinglunUse-Clear");
 					player->drawCards(player->getEquips().length(),objectName());
 					room->useCard(CardUseStruct(new ZhongyanCard(),p,player));
 				}
