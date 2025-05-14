@@ -2984,12 +2984,12 @@ public:
 		int n = player->getChangeSkillState(objectName());
 		if(event==PreCardUsed){
 			QList<int> ids = player->handCards();
-			if (ids.isEmpty()) return false;
+			if(ids.isEmpty()) return false;
 			if(n==1){
-				if(use.card->getSubcards().contains(ids.last()))
+				if(use.card->getSubcards().contains(ids.first()))
 					room->setCardFlag(use.card,"ziruo");
 			}else{
-				if(use.card->getSubcards().contains(ids.first()))
+				if(use.card->getSubcards().contains(ids.last()))
 					room->setCardFlag(use.card,"ziruo");
 			}
 		}else if(use.card->hasFlag("ziruo")){
@@ -3092,9 +3092,9 @@ public:
 		}
         QList<int> ids = Self->getPile("xufa");
 		if(ids.contains(cards[0]->getEffectiveId())){
-			if (cards.length()<ids.length()/2) return NULL;
+			if (cards.length()<ids.length()/2.0) return NULL;
 		}else{
-			if (cards.length()<Self->getHandcardNum()/2) return NULL;
+			if (cards.length()<Self->getHandcardNum()/2.0) return NULL;
 		}
         XufaCard *sc = new XufaCard;
         sc->addSubcards(cards);

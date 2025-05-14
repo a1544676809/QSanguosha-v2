@@ -666,11 +666,6 @@ static bool CompareByPriority(TriggerSkill *a, TriggerSkill *b)
 	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("TreasureSkill") || b->inherits("GameRule");
 }
 
-/*static bool CompareByInt(int a, int b)
-{
-	return a > b;
-}*/
-
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data)
 {
     // push it to event stack
@@ -711,29 +706,6 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				i = 0;
             }
         }
-		/*QList<int> prioritys;
-        foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
-			int p = skill->getPriority(triggerEvent);
-			if(prioritys.contains(p)) continue;
-			prioritys << p;
-		}
-        QList<const TriggerSkill *> triggered;
-        qStableSort(prioritys.begin(), prioritys.end(), CompareByInt);
-        for (int i = 0; i < prioritys.length(); i++) {
-			foreach (const TriggerSkill *skill, skill_table[triggerEvent]){
-				if (triggered.contains(skill)||skill->getPriority(triggerEvent)<prioritys[i]) continue;
-				if (skill->triggerable(target, room, triggerEvent)) {
-					triggered << skill;
-					if (skill->getFrequency(target)==Skill::Wake&&!skill->canWake(triggerEvent,target,data,room))
-						continue;
-					room->tryPause();
-					broken = skill->trigger(triggerEvent, room, target, data);
-					i = 0;
-					break;
-				}
-			}
-			if (broken) break;
-		}*/
         if (target) target->getSmartAI()->filterEvent(triggerEvent, target, data);
 		event_stack.pop_back();// pop event stack
     }catch (TriggerEvent throwed_event) {

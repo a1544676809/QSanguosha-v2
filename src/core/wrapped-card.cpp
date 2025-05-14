@@ -35,9 +35,9 @@ void WrappedCard::takeOver(Card *card)
 		}
 		m_card = card;
 		m_card->setId(getId());
-		setObjectName(card->objectName());
 		setSuit(card->getSuit());
 		setNumber(card->getNumber());
+		setObjectName(card->objectName());
 		m_skillName = card->getSkillName(false);
 	}
 }

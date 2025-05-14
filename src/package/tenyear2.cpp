@@ -2671,33 +2671,6 @@ public:
     }
 };
 
-SpNiluanCard::SpNiluanCard()
-{
-    mute = true;
-    will_throw = false;
-    handling_method = Card::MethodUse;
-}
-
-bool SpNiluanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
-{
-    const Card *card = Sanguosha->getCard(getSubcards().first());
-    Slash *slash = new Slash(card->getSuit(), card->getNumber());
-    slash->addSubcard(card);
-    slash->setSkillName("spniluan");
-    slash->deleteLater();
-    return !Self->isLocked(slash) && slash->targetFilter(targets, to_select, Self);
-}
-
-void SpNiluanCard::onUse(Room *room, CardUseStruct &card_use) const
-{
-    Slash *slash = new Slash(getSuit(), getNumber());
-    slash->addSubcard(this);
-    slash->setSkillName("spniluan");
-    room->setCardFlag(slash, "spniluan_slash");
-    slash->deleteLater();
-    room->useCard(CardUseStruct(slash, card_use.from, card_use.to), true);
-}
-
 class SpNiluanVS : public OneCardViewAsSkill
 {
 public:
@@ -2709,7 +2682,8 @@ public:
 
     const Card *viewAs(const Card *card) const
     {
-        SpNiluanCard *c = new SpNiluanCard;
+        Card *c = Sanguosha->cloneCard("slash");
+		c->setSkillName("spniluan");
         c->addSubcard(card);
         return c;
     }
@@ -2737,7 +2711,7 @@ public:
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-		if (!use.card->getSkillNames().contains(objectName()) && !use.card->hasFlag("spniluan_slash")) return false;
+		if (!use.card->getSkillNames().contains(objectName())) return false;
 		if (use.card->hasFlag("DamageDone")) return false;
 		use.m_addHistory = false;
 		data = QVariant::fromValue(use);
@@ -11659,7 +11633,8 @@ bool ShouxingCard::targetFilter(const QList<const Player *> &targets, const Play
 		dc->setSkillName("shouxing");
 		dc->addSubcards(subcards);
 		dc->deleteLater();
-		return Self->canSlash(to_select,dc,false);
+		return Self->canSlash(to_select,dc,false)
+		&&Self->getSlashCount()<=Sanguosha->correctCardTarget(TargetModSkill::Residue, Self, dc, to_select);
 	}
 	return false;
 }
@@ -11695,7 +11670,16 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getCardCount()>0&&Slash::IsAvailable(player);
+		Card*dc = Sanguosha->cloneCard("slash");
+		dc->setSkillName("shouxing");
+		dc->deleteLater();
+		foreach (const Player *p, player->getAliveSiblings()) {
+			if(player->getSlashCount()>Sanguosha->correctCardTarget(TargetModSkill::Residue, player, dc, p))
+				continue;
+			if(!player->inMyAttackRange(p)&&player->canSlash(p,dc,false))
+				return true;
+		}
+		return false;
     }
 };
 
@@ -27400,7 +27384,6 @@ TenyearHcPackage::TenyearHcPackage()
     General *sp_hansui = new General(this, "sp_hansui", "qun", 4);
     sp_hansui->addSkill(new SpNiluan);
     sp_hansui->addSkill(new Weiwu);
-    addMetaObject<SpNiluanCard>();
     addMetaObject<WeiwuCard>();
 
     General *zhujun = new General(this, "zhujun", "qun", 4);

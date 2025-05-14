@@ -299,8 +299,8 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
 		case CardUseStruct::CARD_USE_REASON_RESPONSE:
 		case CardUseStruct::CARD_USE_REASON_RESPONSE_USE:
-			return isEnabledAtResponse(invoker, pattern)
-				|| invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
+			return isEnabledAtResponse(invoker, pattern);
+				//|| invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
 		default:
 			break;
 		}
@@ -315,14 +315,13 @@ bool ViewAsSkill::isEnabledAtPlay(const Player *) const
 
 bool ViewAsSkill::isEnabledAtResponse(const Player *, const QString &pattern) const
 {
-    if (!response_pattern.isEmpty())
-        return response_pattern.contains(pattern);//pattern == response_pattern;
-    return false;
+    if(response_pattern.isEmpty()) return false;
+	return response_pattern.contains(pattern);//pattern == response_pattern;
 }
 
 bool ViewAsSkill::isEnabledAtNullification(const ServerPlayer *) const
 {
-    return false; // return response_pattern.contains("nullification");
+    return false;//return response_pattern.contains("nullification");
 }
 
 const ViewAsSkill *ViewAsSkill::parseViewAsSkill(const Skill *skill)

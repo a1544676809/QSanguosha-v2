@@ -556,8 +556,8 @@ public:
             aa->addSubcards(cards);
             aa->setSkillName(objectName());
             return aa;
-        } else
-            return NULL;
+        }
+		return NULL;
     }
 };
 
@@ -579,19 +579,17 @@ public:
     {
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("ArcheryAttack") || use.card->getSkillNames().contains("mobileluanji")) return false;
-            if (!use.card->isVirtualCard() || use.card->getSubcards().isEmpty()) return false;
+            if (!use.card->isKindOf("ArcheryAttack") || !use.card->getSkillNames().contains("mobileluanji")) return false;
+            if (!use.card->isVirtualCard()) return false;
             QStringList suits = player->property("mobileluanji_suitstring").toString().split("+");
             foreach (int id, use.card->getSubcards()) {
-                const Card *card = Sanguosha->getCard(id);
-                if (!suits.contains(card->getSuitString()))
-                    suits << card->getSuitString();
+                suits << Sanguosha->getCard(id)->getSuitString();
             }
             room->setPlayerProperty(player, "mobileluanji_suitstring", suits.join("+"));
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::NotActive)
-                room->setPlayerProperty(player, "mobileluanji_suitstring", QStringList());
+                room->setPlayerProperty(player, "mobileluanji_suitstring", QString());
         } else if (event == CardResponded) {
             CardResponseStruct res = data.value<CardResponseStruct>();
             if (res.m_isRetrial) return false;  //不加改判会崩，不知为啥

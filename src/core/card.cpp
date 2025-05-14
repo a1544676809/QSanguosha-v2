@@ -412,8 +412,8 @@ QString Card::getDescription() const
     QString yingbian = property("YingBianEffects").toString();
 	if(!yingbian.isEmpty())
 		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + yingbian)));
-	foreach (QString tag, property("CharTag").toStringList())
-		desc += "<br/><font color=red><b>" + Sanguosha->translate(":" + tag) + "</b></font>";
+	foreach (QString t, property("CharTag").toStringList())
+		desc += "<br/><font color=red><b>" + Sanguosha->translate(":" + t) + "</b></font>";
     if (desc.startsWith("[NoAutoRep]"))
         desc = desc.mid(11);
     else {
@@ -694,6 +694,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
         room->moveCardsAtomic(move, true);
 	}
     room->getThread()->trigger(CardFinished, room, card_use.from, data);
+    card_use = data.value<CardUseStruct>();
 }
 
 void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const

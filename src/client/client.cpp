@@ -1546,10 +1546,8 @@ void Client::askForSinglePeach(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
     if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])) return;
-
     ClientPlayer *dying = getPlayer(args[0].toString());
     int peaches = args[1].toInt();
-
     // @todo: anti-cheating of askForSinglePeach is not done yet!!!
     QStringList pattern;
     pattern << "peach";
@@ -1581,8 +1579,8 @@ void Client::askForSinglePeach(const QVariant &arg)
         }
     }
     _m_roomState.setCurrentCardUsePattern(pattern.join("+"));
-    m_isDiscardActionRefusable = true;
     m_respondingUseFixedTarget = dying;
+    m_isDiscardActionRefusable = true;
     setStatus(RespondingUse);
 }
 

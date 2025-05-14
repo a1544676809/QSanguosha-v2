@@ -126,6 +126,7 @@ public:
     {
         return false;
     }
+
     //inline bool isEquipped() const{ return m_card->isEquipped(); }
     inline QString getCommonEffectName() const
     {

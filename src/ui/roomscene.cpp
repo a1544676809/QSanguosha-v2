@@ -1344,7 +1344,7 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
     if (dashboard->isAvatarUnderMouse())
         victim = dashboard;
 
-    if (victim != NULL && victim->canBeSelected()) {
+    if (victim!=NULL && victim->canBeSelected()) {
         victim->setSelected(true);
         updateSelectedTargets();
     }
@@ -1352,20 +1352,18 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 
 void RoomScene::enableTargets(const Card *card)
 {
-    if (card != NULL) {
+    Client::Status status = ClientInstance->getStatus();
+    if (card!=NULL) {
 		bool enabled = true;
-        Client::Status status = ClientInstance->getStatus();
-        if (status == Client::Playing)
-            enabled = card->isAvailable(Self);
-		else if (status == Client::Responding || status == Client::RespondingUse) {
-            if(status == Client::RespondingUse && ClientInstance->m_respondingUseFixedTarget)
+		if (status == Client::Playing)
+			enabled = card->isAvailable(Self);
+        else if (status == Client::Responding || status == Client::RespondingUse) {
+			Card::HandlingMethod method = card->getHandlingMethod();
+			if (status == Client::Responding && method == Card::MethodUse)
+				method = Card::MethodResponse;
+			enabled = !Self->isCardLimited(card, method);
+            if(enabled && status == Client::RespondingUse && ClientInstance->m_respondingUseFixedTarget)
 				enabled = !Sanguosha->isProhibited(Self, ClientInstance->m_respondingUseFixedTarget, card);
-			else{
-				Card::HandlingMethod method = card->getHandlingMethod();
-				if (status == Client::Responding && method == Card::MethodUse)
-					method = Card::MethodResponse;
-				enabled = !Self->isCardLimited(card, method);
-			}
         }else if (status == Client::RespondingForDiscard)
             enabled = !Self->isCardLimited(card, Card::MethodDiscard);
 		if (!enabled) {
@@ -1373,49 +1371,40 @@ void RoomScene::enableTargets(const Card *card)
 			return;
 		}
     }
-
     selected_targets.clear();
-
     // unset avatar and all photo
     foreach(PlayerCardContainer *item, item2player.keys())
         item->setSelected(false);
-
     if (card == NULL) {
         foreach (PlayerCardContainer *item, item2player.keys()) {
             animations->effectOut(item->getMouseClickReceiver());
             item->setFlag(QGraphicsItem::ItemIsSelectable, false);
             item->setEnabled(true);
         }
-
         ok_button->setEnabled(false);
         return;
     }
-
-    Client::Status status = ClientInstance->getStatus();
-    if (card->targetFixed()
-        || ((status & Client::ClientStatusBasicMask) == Client::Responding
-			&& (status == Client::Responding || (card->getTypeId() != Card::TypeSkill && status != Client::RespondingUse)))
+    if (card->targetFixed() || ((status & Client::ClientStatusBasicMask) == Client::Responding
+		&& (status == Client::Responding || (card->getTypeId() != Card::TypeSkill && status != Client::RespondingUse)))
         || status == Client::AskForShowOrPindian) {
         foreach (PlayerCardContainer *item, item2player.keys()) {
             animations->effectOut(item->getMouseClickReceiver());
             item->setFlag(QGraphicsItem::ItemIsSelectable, false);
         }
-
         ok_button->setEnabled(true);
         return;
     }
-
     updateTargetsEnablity(card);
-
     if (selected_targets.isEmpty()) {
         if (card->isKindOf("Slash") && Self->hasFlag("slashTargetFixToOne")) {
             unselectAllTargets();
             foreach (Photo *photo, photos) {
-                if (photo->flags() & QGraphicsItem::ItemIsSelectable)
+                if (photo->flags() & QGraphicsItem::ItemIsSelectable){
                     if (!photo->isSelected()) {
                         photo->setSelected(true);
                         break;
                     }
+				}
             }
         } else if (Config.EnableAutoTarget) {
             if (!card->targetsFeasible(selected_targets, Self)) {
@@ -1431,7 +1420,6 @@ void RoomScene::enableTargets(const Card *card)
             }
         }
     }
-
     ok_button->setEnabled(card->targetsFeasible(selected_targets, Self));
 }
 
@@ -1440,23 +1428,18 @@ void RoomScene::updateTargetsEnablity(const Card *card)
 	QMapIterator<PlayerCardContainer *, const ClientPlayer *> itor(item2player);
     while (itor.hasNext()) {
         itor.next();
-
         PlayerCardContainer *item = itor.key();
         int maxVotes = 0;
-
         if (card) {
             card->targetFilter(selected_targets, itor.value(), Self, maxVotes);
             item->setMaxVotes(maxVotes);
         }
-
         if (item->isSelected()) continue;
-
         QGraphicsItem *animationTarget = item->getMouseClickReceiver();
         if (!card || maxVotes > 0)
             animations->effectOut(animationTarget);
         else if (!animationTarget->graphicsEffect() || !animationTarget->graphicsEffect()->inherits("SentbackEffect"))
             animations->sendBack(animationTarget);
-
         if (card)
             item->setFlag(QGraphicsItem::ItemIsSelectable, !card || maxVotes > 0);
     }
@@ -1466,7 +1449,6 @@ void RoomScene::updateSelectedTargets()
 {
     PlayerCardContainer *item = qobject_cast<PlayerCardContainer *>(sender());
     if (item == NULL) return;
-
     const Card *card = dashboard->getSelected();
     if (card) {
         const ClientPlayer *player = item2player.value(item, NULL);
@@ -1487,7 +1469,6 @@ void RoomScene::updateSelectedTargets()
         ok_button->setEnabled(card->targetsFeasible(selected_targets, Self));
     } else
         selected_targets.clear();
-
     updateTargetsEnablity(card);
 }
 
@@ -3933,8 +3914,7 @@ void RoomScene::detachSkill(const QString &skill_name)
 {
     // for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value &) }
     // this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-    if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0)
-        return;
+    if (Self && Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0) return;
 	QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
 	if (!btn) return;//be care LordSkill and SPConvertSkill
 	m_skillButtons.removeAll(btn);

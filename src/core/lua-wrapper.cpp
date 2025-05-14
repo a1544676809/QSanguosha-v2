@@ -16,9 +16,6 @@ LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const ch
     this->shiming_skill = shiming_skill;
     this->waked_skills = QString(waked_skills);
     this->priority = 2;//(frequency == Skill::Wake) ? 3 : 2;
-    this->guhuo_type = "";
-    this->juguan_type = "";
-    this->tiansuan_type = "";
 }
 
 int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
@@ -61,9 +58,6 @@ LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, b
     this->response_pattern = response_pattern;
     this->response_or_use = response_or_use;
     this->expand_pile = expand_pile;
-    this->guhuo_type = "";
-    this->juguan_type = "";
-    this->tiansuan_type = "";
     this->frequency = frequency;
     this->limit_mark = QString(limit_mark);
 }

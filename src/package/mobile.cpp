@@ -9242,7 +9242,7 @@ bool YizanCard::targetFilter(const QList<const Player *> &targets, const Player 
 {
 	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
 	if(card){
-		card->addSubcards(getSubcards());
+		card->addSubcards(subcards);
 		card->setSkillName("yizan");
 		card->deleteLater();
 		return card->targetFilter(targets, to_select, Self);
@@ -9270,7 +9270,7 @@ bool YizanCard::targetsFeasible(const QList<const Player *> &targets, const Play
 {
 	Card *card = Sanguosha->cloneCard(user_string.split("+").first());
 	if(card){
-		card->addSubcards(getSubcards());
+		card->addSubcards(subcards);
 		card->setSkillName("yizan");
 		card->deleteLater();
 		return card->targetFixed();
@@ -9370,13 +9370,6 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE) {
-            if (Self->isCardLimited(to_select, Card::MethodResponse))
-                return false;
-        } else {
-            if (Self->isLocked(to_select))
-                return false;
-        }
         int level = Self->property("yizan_level").toInt();
         if (level < 1) {
             level = selected.length();
@@ -9384,18 +9377,16 @@ public:
 			else if (level >= 2) return false;
             else if (selected.first()->isKindOf("BasicCard"))
                 return true;
-            else
-                return to_select->isKindOf("BasicCard");
-        } else
-            return selected.isEmpty() && to_select->isKindOf("BasicCard");
-        return false;
+            return to_select->isKindOf("BasicCard");
+        }
+		return selected.isEmpty() && to_select->isKindOf("BasicCard");
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        int n = 2, level = Self->property("yizan_level").toInt();
-        if (level >= 1) n = 1;
-        if (cards.length() != n) return NULL;
+        int level = Self->property("yizan_level").toInt();
+        if (level < 1) level = 2;
+        if (cards.length() != level) return NULL;
         if (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE
             || Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
             YizanCard *card = new YizanCard;
@@ -17097,6 +17088,7 @@ mobileXhPackage::mobileXhPackage()
     mobile_simazhao->addSkill(new Zhaoxiong);
     addMetaObject<XiezhengCard>();
     addMetaObject<QiantunCard>();
+    addMetaObject<WeisiCard>();
 	skills << new Dangyi;
 
 
