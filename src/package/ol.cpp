@@ -20,8 +20,7 @@ TunanCard::TunanCard()
 void TunanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    QList<int> ids = room->getNCards(1, false);
-    room->returnToTopDrawPile(ids);
+    QList<int> ids = room->getNCards(1);
 
     LogMessage log;
     log.type = "$ViewDrawPile";
@@ -54,6 +53,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     if (!slash_to.isEmpty())
         choices << "slash";
 
+    room->returnToTopDrawPile(ids);
     if (choices.isEmpty()) {
         room->clearAG(effect.to);
 		room->setCardFlag(card,"-tunan_distance");
@@ -67,7 +67,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *target = NULL;
     if (choice == "use") {
         if (card->targetFixed())
-            room->useCard(CardUseStruct(card, effect.to), false);
+            room->useCard(CardUseStruct(card, effect.to));
         else {
             if (!room->askForUseCard(effect.to, "@@tunan1!", "@tunan1:" + card->objectName(), 1)) {
                 if (card->targetFixed())
@@ -75,25 +75,15 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
                 else
                     target = players.at(qrand() % players.length());
 
-                if (target) {
-                    if (card->isKindOf("Collateral")) {
-                        QList<ServerPlayer *> victims;
-                        foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-                            if (target->canSlash(p, NULL, true))
-                                victims << p;
-                        }
-                        Q_ASSERT(!victims.isEmpty());
-                        target->tag["attachTarget"] = QVariant::fromValue((victims.at(qrand() % victims.length())));
-                    }
-                    room->useCard(CardUseStruct(card, effect.to, target), false);
-                }
+                if (target)
+                    room->useCard(CardUseStruct(card, effect.to, target));
             }
         }
     } else {
         if (!room->askForUseCard(effect.to, "@@tunan2!", "@tunan2", 2)) {
             target = slash_to.at(qrand() % slash_to.length());
             if (target)
-                room->useCard(CardUseStruct(slash, effect.to, target), false);
+                room->useCard(CardUseStruct(slash, effect.to, target));
         }
     }
     room->setPlayerMark(effect.to, "tunan_id-PlayClear", 0);
@@ -2818,7 +2808,7 @@ public:
         if (x == 0) return false;
         if (!player->askForSkillInvoke(this)) return false;
         room->broadcastSkillInvoke(objectName());
-        room->askForGuanxing(player, room->getNCards(x, false), Room::GuanxingUpOnly);
+        room->askForGuanxing(player, room->getNCards(x), Room::GuanxingUpOnly);
         return false;
     }
 };
@@ -5568,11 +5558,11 @@ public:
 				}
 				if(!player->hasSkill(this)) return false;
 				room->sendCompulsoryTriggerLog(player,this);
-				QList<int> ids;
-				ids << room->getDrawPile().first();
+				QList<int> ids = room->getNCards(1);
 				room->fillAG(ids,player);
 				const Card*dc = room->askForCard(player,"..","tianhou0:",ids.first(),Card::MethodNone);
 				room->clearAG(player);
+				room->returnToTopDrawPile(ids);
 				if(dc){
 					QList<CardsMoveStruct> exchangeMove;
 					CardsMoveStruct move1(ids, player, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GOTBACK, player->objectName()));
@@ -17097,7 +17087,7 @@ public:
         if (player!=room->getCurrent()
             && (pattern.contains("slash") || pattern.contains("Slash") || pattern == "jink")
             && room->askForSkillInvoke(player, objectName(), data)){
-            QList<int> ids = room->getNCards(2, false);
+            QList<int> ids = room->getNCards(2);
             QList<int> enabled, disabled;
             foreach(int id, ids){
                 if (Sanguosha->getCard(id)->objectName().contains(pattern))
@@ -17196,7 +17186,7 @@ bool AocaiCard::targetsFeasible(const QList<const Player *> &targets, const Play
 const Card *AocaiCard::validateInResponse(ServerPlayer *user) const
 {
     Room *room = user->getRoom();
-    QList<int> ids = room->getNCards(2, false);
+    QList<int> ids = room->getNCards(2);
     QStringList names = user_string.split("+");
     //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 
@@ -17231,7 +17221,7 @@ const Card *AocaiCard::validate(CardUseStruct &cardUse) const
 {
     cardUse.m_isOwnerUse = false;
     Room *room = cardUse.from->getRoom();
-    QList<int> ids = room->getNCards(2, false);
+    QList<int> ids = room->getNCards(2);
     QStringList names = user_string.split("+");
     //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 
@@ -21833,7 +21823,11 @@ public:
     {
 		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
 		if(pattern.contains("leiluan")||qMax(1,Self->getMark("&leiluan"))<=selects.length()) return false;
-		if(pattern.isEmpty()) pattern = Self->tag["leiluan"].value<const Card*>()->objectName();
+		if(pattern.isEmpty()){
+			const Card *dc = Self->tag["leiluan"].value<const Card*>();
+			if(!dc) return false;
+			pattern = dc->objectName();
+		}
 		foreach(QString pc, pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(pc);
 			if(dc){
@@ -21879,7 +21873,11 @@ public:
 			}
 		}
 		if(cards.length()<qMax(1,Self->getMark("&leiluan"))) return NULL;
-		if(pattern.isEmpty()) pattern = Self->tag["leiluan"].value<const Card*>()->objectName();
+		if(pattern.isEmpty()){
+			const Card *dc = Self->tag["leiluan"].value<const Card*>();
+			if(!dc) return NULL;
+			pattern = dc->objectName();
+		}
 		foreach(QString pc, pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(pc);
 			if(dc){
@@ -25580,7 +25578,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-		if(player->getMark("weijieUse-Clear")>0) return false;
+		if(player->getMark("lucunUse-Clear")>0) return false;
         return true;
     }
 };

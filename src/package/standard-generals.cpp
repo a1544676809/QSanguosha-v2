@@ -1725,16 +1725,13 @@ public:
                 index += 2;
             room->broadcastSkillInvoke(objectName(), index);
             QList<int> guanxing = room->getNCards(getGuanxingNum(room));
-
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = zhuge;
             log.card_str = ListI2S(guanxing).join("+");
             room->sendLog(log, zhuge);
-
             room->askForGuanxing(zhuge, guanxing);
         }
-
         return false;
     }
 
@@ -2970,16 +2967,15 @@ public:
                 room->broadcastSkillInvoke(objectName(), index);
                 QList<ServerPlayer *> p_list;
                 p_list << lidian;
-                QList<int> card_ids = room->getNCards(4);
-                QList<int> obtained;
+                QList<int> obtained,card_ids = room->getNCards(4);
                 room->fillAG(card_ids, lidian);
-                int id1 = room->askForAG(lidian, card_ids, false, objectName());
-                card_ids.removeOne(id1);
-                obtained << id1;
-                room->takeAG(lidian, id1, false, p_list);
-                int id2 = room->askForAG(lidian, card_ids, false, objectName());
-                card_ids.removeOne(id2);
-                obtained << id2;
+                int id = room->askForAG(lidian, card_ids, false, objectName());
+                card_ids.removeOne(id);
+                obtained << id;
+                room->takeAG(lidian, id, false, p_list);
+                id = room->askForAG(lidian, card_ids, false, objectName());
+                card_ids.removeOne(id);
+                obtained << id;
                 room->clearAG(lidian);
 
                 room->askForGuanxing(lidian, card_ids, Room::GuanxingDownOnly);
@@ -2990,7 +2986,6 @@ public:
                 return true;
             }
         }
-
         return false;
     }
 };
@@ -3430,7 +3425,7 @@ void NosYiji::onDamaged(ServerPlayer *guojia, const DamageStruct &damage) const
             return;
         room->broadcastSkillInvoke("nosyiji");
 
-        QList<int> yiji_cards = room->getNCards(n, false);
+        QList<int> yiji_cards = room->getNCards(n);
 		guojia->assignmentCards(yiji_cards,objectName());
 		if(!yiji_cards.isEmpty()){
 			DummyCard *dummy = new DummyCard(yiji_cards);

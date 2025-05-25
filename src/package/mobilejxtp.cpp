@@ -3102,8 +3102,7 @@ public:
         foreach (ServerPlayer *p, jianyongs) {
             if (p->isDead() || !p->hasSkill(this) || !p->askForSkillInvoke(this)) continue;
             room->broadcastSkillInvoke(objectName());
-            QList<int> draw = room->getNCards(1, false);
-            room->returnToTopDrawPile(draw);
+            QList<int> draw = room->getNCards(1);
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = p;
@@ -3129,6 +3128,7 @@ public:
             room->notifyMoveToPile(p, draw, "mobilezongshih_draw", Player::DrawPile, false);
             if (!pdlist.isEmpty())
                 room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", Player::PlaceTable, false);
+            room->returnToTopDrawPile(draw);
             if (!c) continue;
             room->obtainCard(p, c, false);
         }

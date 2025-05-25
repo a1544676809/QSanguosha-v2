@@ -78,14 +78,13 @@ void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disa
                 pos.setX(pos.x() + (i - half) * real_skip);
             }
         }
-        CardItem *item = items[i];
-        item->setPos(pos);
-        item->setHomePos(pos);
-        item->setOpacity(1.0);
-        item->setHomeOpacity(1.0);
-        item->setFlag(QGraphicsItem::ItemIsFocusable);
-        if (disabled_ids.contains(item->getCard()->getEffectiveId())) item->setEnabled(false);
-        item->show();
+        items[i]->setPos(pos);
+        items[i]->setHomePos(pos);
+        items[i]->setOpacity(1.0);
+        items[i]->setHomeOpacity(1.0);
+        items[i]->setFlag(QGraphicsItem::ItemIsFocusable);
+        items[i]->setEnabled(!disabled_ids.contains(items[i]->getCard()->getEffectiveId()));
+        items[i]->show();
     }
 }
 

@@ -582,7 +582,7 @@ void Room::slashResult(const SlashEffectStruct &effect, const Card *jink)
 void Room::attachSkillToPlayer(ServerPlayer *player, const QString &skill_name)
 {
     player->acquireSkill(skill_name);
-    doNotify(player, S_COMMAND_ATTACH_SKILL, QVariant(skill_name));
+    doNotify(player, S_COMMAND_ATTACH_SKILL, skill_name);
 }
 
 void Room::detachSkillFromPlayer(ServerPlayer *player, const QString &skill_name, bool is_equip, bool acquire_only, bool event_and_log)
@@ -5925,7 +5925,7 @@ ServerPlayer *Room::getLord() const
 
 QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, GuanxingType guanxing_type, bool sendLod)
 {
-    if (zhuge->isDead()) return cards;
+    if (zhuge->isDead()||cards.isEmpty()) return cards;
 
     tryPause();
     notifyMoveFocus(zhuge, S_COMMAND_SKILL_GUANXING);

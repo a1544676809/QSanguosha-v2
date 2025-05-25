@@ -1392,6 +1392,7 @@ public:
         QString pattern = Sanguosha->getCurrentCardUsePattern();
 		if(pattern.isEmpty()){
 			const Card *dc = Self->tag.value(objectName()).value<const Card *>();
+			if(!dc) return NULL;
 			pattern = dc->objectName();
 		}
 		foreach (QString pn, pattern.split("+")) {

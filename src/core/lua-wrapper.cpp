@@ -237,7 +237,7 @@ QString LuaSkillCard::toString(bool hidden) const
 }
 
 LuaBasicCard::LuaBasicCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype)
-    : BasicCard(suit, number), filter(0), feasible(0), available(0), about_to_use(0), on_use(0), on_effect(0)
+    : BasicCard(suit, number), filter(0), feasible(0), available(0), about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -263,13 +263,15 @@ LuaBasicCard *LuaBasicCard::clone(Card::Suit suit, int number) const
     new_card->about_to_use = about_to_use;
     new_card->on_use = on_use;
     new_card->on_effect = on_effect;
+    new_card->on_validate = on_validate;
+    new_card->on_validate_in_response = on_validate_in_response;
 
     return new_card;
 }
 
 LuaTrickCard::LuaTrickCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype)
     : TrickCard(suit, number), filter(0), feasible(0), available(0), is_cancelable(0),
-    about_to_use(0), on_use(0), on_effect(0), on_nullified(0)
+    about_to_use(0), on_use(0), on_effect(0), on_nullified(0), on_validate(0), on_validate_in_response(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -298,6 +300,8 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
     new_card->on_use = on_use;
     new_card->on_effect = on_effect;
     new_card->on_nullified = on_nullified;
+    new_card->on_validate = on_validate;
+    new_card->on_validate_in_response = on_validate_in_response;
 
     return new_card;
 }

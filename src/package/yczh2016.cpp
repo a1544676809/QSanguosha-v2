@@ -363,7 +363,7 @@ void DuliangCard::onEffect(CardEffectStruct &effect) const
     if (room->askForChoice(effect.from, "duliang", "watch+draw") == "draw")
         room->addPlayerMark(effect.to, "&duliang");
     else {
-        QList<int> ids = room->getNCards(2, false);
+        QList<int> ids = room->getNCards(2);
         LogMessage log;
         log.type = "$ViewDrawPile";
         log.from = effect.to;
@@ -372,20 +372,17 @@ void DuliangCard::onEffect(CardEffectStruct &effect) const
         LogMessage newlog;
         newlog.type = "#ViewDrawPile";
         newlog.from = effect.to;
-        newlog.arg = QString::number(2);
-        foreach(ServerPlayer *p, room->getAllPlayers(true)) {
-            if (p == effect.to) continue;
-            room->sendLog(newlog, p);
-        }
+        newlog.arg = "2";
+		room->sendLog(newlog, room->getOtherPlayers(effect.to,true));
         room->fillAG(ids, effect.to);
         room->askForAG(effect.to, ids, true, "duliang");
         room->clearAG(effect.to);
-        room->returnToTopDrawPile(ids);
         QList<int> to_obtain;
         foreach (int card_id, ids) {
             if (Sanguosha->getCard(card_id)->getTypeId() == Card::TypeBasic)
                 to_obtain << card_id;
         }
+        room->returnToTopDrawPile(ids);
         if (!to_obtain.isEmpty()) {
             DummyCard get(to_obtain);
             effect.to->obtainCard(&get, false);

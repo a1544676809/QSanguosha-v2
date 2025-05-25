@@ -142,7 +142,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		} else if (use.from->hasSkill("newshichou")) {
 			room->broadcastSkillInvoke("newshichou");
 			room->notifySkillInvoked(use.from, "newshichou");
-		}else if (use.from->hasWeapon("halberd") && use.from->isLastHandCard(this)) {
+		}else if (use.from->hasWeapon("Halberd") && use.from->isLastHandCard(this)) {
 			room->setEmotion(use.from, "weapon/halberd");
 			room->notifySkillInvoked(use.from, "halberd");
 		}
@@ -620,7 +620,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasWeapon("halberd") && from->isLastHandCard(card))
+        if (from->hasWeapon("Halberd") && from->isLastHandCard(card))
             return 2;
         return 0;
     }

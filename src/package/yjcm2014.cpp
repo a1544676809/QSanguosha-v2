@@ -268,24 +268,19 @@ public:
     ShenduanViewAsSkill() : OneCardViewAsSkill("shenduan")
     {
         response_pattern = "@@shenduan";
+        expand_pile = "#shenduan";
     }
 
     bool viewFilter(const Card *to_select) const
     {
-        QStringList shenduan = Self->property("shenduan").toString().split("+");
-        foreach (QString id, shenduan) {
-            bool ok;
-            if (id.toInt(&ok) == to_select->getEffectiveId() && ok)
-                return true;
-        }
-        return false;
+        return Self->getPile("#shenduan").contains(to_select->getEffectiveId());
     }
 
     const Card *viewAs(const Card *originalCard) const
     {
         SupplyShortage *ss = new SupplyShortage(originalCard->getSuit(), originalCard->getNumber());
         ss->addSubcard(originalCard);
-        ss->setSkillName("_shenduan");
+        ss->setSkillName("shenduan");
         return ss;
     }
 };
@@ -295,70 +290,39 @@ class Shenduan : public TriggerSkill
 public:
     Shenduan() : TriggerSkill("shenduan")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
         view_as_skill = new ShenduanViewAsSkill;
+    }
+    int getPriority(TriggerEvent) const
+    {
+        return 4;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player)
-            return false;
-        if (move.to_place == Player::DiscardPile
+        if (move.to_place == Player::DiscardPile && move.from == player
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
-
             int i = 0;
             QList<int> shenduan_card;
-            foreach (int card_id, move.card_ids) {
-                const Card *c = Sanguosha->getCard(card_id);
-                if (room->getCardOwner(card_id) == move.from
-                    && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)
-                    && c->isBlack() && c->getTypeId() == Card::TypeBasic) {
-                    shenduan_card << card_id;
+            foreach (int id, move.card_ids) {
+                const Card *c = Sanguosha->getCard(id);
+                if (room->getCardOwner(id)==NULL && c->isBlack() && c->getTypeId() == Card::TypeBasic
+                    && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
+                    shenduan_card << id;
                 }
                 i++;
             }
-            if (shenduan_card.isEmpty())
-                return false;
-
-            room->setPlayerProperty(player, "shenduan", ListI2S(shenduan_card).join("+"));
-            do {
-                if (!room->askForUseCard(player, "@@shenduan", "@shenduan-use")) break;
-                QList<int> ids = ListS2I(player->property("shenduan").toString().split("+"));
-                QList<int> to_remove;
-                foreach (int card_id, shenduan_card) {
-                    if (!ids.contains(card_id))
-                        to_remove << card_id;
-                }
-                move.removeCardIds(to_remove);
-                data = QVariant::fromValue(move);
-                shenduan_card = ids;
-            } while (!shenduan_card.isEmpty());
-        }
-        return false;
-    }
-};
-
-class ShenduanUse : public TriggerSkill
-{
-public:
-    ShenduanUse() : TriggerSkill("#shenduan")
-    {
-        events << PreCardUsed;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SupplyShortage") && use.card->getSkillNames().contains("shenduan")) {
-            QList<int> ids = ListS2I(player->property("shenduan").toString().split("+"));
-            ids.removeOne(use.card->getEffectiveId());
-            room->setPlayerProperty(player, "shenduan", ListI2S(ids).join("+"));
+            while (!shenduan_card.isEmpty()&&player->isAlive()) {
+				room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, true);
+                const Card *c = room->askForUseCard(player, "@@shenduan", "@shenduan-use");
+				if (!c) break;
+				shenduan_card.removeOne(c->getEffectiveId());
+				foreach (int id, shenduan_card) {
+					if (room->getCardOwner(id))
+						shenduan_card.removeOne(id);
+				}
+            }
         }
         return false;
     }
@@ -1811,11 +1775,9 @@ YJCM2014Package::YJCM2014Package()
 
     General *hanhaoshihuan = new General(this, "hanhaoshihuan", "wei"); // YJ 305
     hanhaoshihuan->addSkill(new Shenduan);
-    hanhaoshihuan->addSkill(new ShenduanUse);
     hanhaoshihuan->addSkill(new ShenduanTargetMod);
     hanhaoshihuan->addSkill(new Yonglve);
     hanhaoshihuan->addSkill(new YonglveSlash);
-    related_skills.insertMulti("shenduan", "#shenduan");
     related_skills.insertMulti("shenduan", "#shenduan-target");
     related_skills.insertMulti("yonglve", "#yonglve");
 

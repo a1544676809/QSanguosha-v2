@@ -559,12 +559,16 @@ void PlayerCardContainer::_updateEquips()
 					_m_equipRegions[i]->setToolTip(description);
 				}else
 					_m_equipRegions[i]->setOpacity(0);
+				//_m_equipRegions[i]->setEnabled(true);
+				//_m_equipLabel[i]->setEnabled(true);
 			}else{
 				_m_equipLabel[i]->setPixmap(_getEquipPixmap(NULL,QString("equip%1lose").arg(i)));
 				_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
 				_m_equipRegions[i]->setToolTip("");
 				_m_equipRegions[i]->setOpacity(1);
 				_m_equipRegions[i]->show();
+				//_m_equipRegions[i]->setEnabled(false);
+				//_m_equipLabel[i]->setEnabled(false);
 			}
 		}
     }

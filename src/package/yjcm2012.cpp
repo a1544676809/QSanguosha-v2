@@ -1423,7 +1423,7 @@ public:
             room->judge(judge);
 
             if (judge.isGood() && wangyi->isAlive()) {
-                QList<int> pile_ids = room->getNCards(wangyi->getLostHp(), false);
+                QList<int> pile_ids = room->getNCards(wangyi->getLostHp());
                 room->fillAG(pile_ids, wangyi);
                 ServerPlayer *target = room->askForPlayerChosen(wangyi, room->getAllPlayers(), objectName());
                 room->clearAG(wangyi);

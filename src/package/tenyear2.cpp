@@ -7706,10 +7706,11 @@ public:
 			const Card *ex = room->askForExchange(player, objectName(), show, 1, false, "@xingchong-show:" + QString::number(show), true);
 			if (!ex) return false;
 	
-			QList<int> subcards = ex->getSubcards();
-			foreach (int id, subcards)
+			foreach (int id, ex->getSubcards()){
 				room->setPlayerMark(player, "xingchong_" + QString::number(id) + "_lun", 1);
-			room->showCard(player, subcards);
+				room->setCardTip(id, "xingchong");
+			}
+			room->showCard(player, ex->getSubcards());
 		}
         return false;
     }
@@ -14860,8 +14861,7 @@ public:
         QStringList choices;
         choices << "1" << "2" << "3";
         QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
-        QList<int> views = room->getNCards(choice.toInt(), false);
-        room->returnToTopDrawPile(views);
+        QList<int> views = room->getNCards(choice.toInt());
 
         LogMessage log;
         log.type = "$ViewDrawPile";
@@ -14875,10 +14875,8 @@ public:
         QStringList suits, duplication;
         foreach (int id, views) {
             QString suit = Sanguosha->getCard(id)->getSuitString();
-            if (!suits.contains(suit))
-                suits << suit;
-            else
-                duplication << suit;
+            if (!suits.contains(suit)) suits << suit;
+            else duplication << suit;
         }
 
         QList<int> enabled, disabled;
@@ -14889,18 +14887,14 @@ public:
                 enabled << id;
         }
 
-        if (enabled.isEmpty()) {
-            room->fillAG(views, player);
-            room->askForAG(player, views, true, objectName());
-            room->clearAG(player);
-            return false;
-        }
         room->fillAG(views, player, disabled);
-        if (!player->getAI() && enabled.length() == 1)
-            room->getThread()->delay(1000);
-        int id = room->askForAG(player, enabled, false, objectName());
+        int id = room->askForAG(player, enabled, enabled.length()<2, objectName());
         room->clearAG(player);
-        room->obtainCard(player, id, false);
+        room->returnToTopDrawPile(views);
+		if(!enabled.isEmpty()){
+			if(id<0) id = enabled.first();
+			room->obtainCard(player, id, false);
+		}
         return false;
     }
 };
@@ -15464,8 +15458,7 @@ JijieCard::JijieCard()
 
 void JijieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QList<int> ids = room->getNCards(1, false, false);
-    room->returnToEndDrawPile(ids);
+    QList<int> ids = room->getNCards(1, true, false);
 
     QList<ServerPlayer *> _source;
     _source.append(source);
@@ -15487,9 +15480,10 @@ void JijieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
     room->notifyMoveCards(true, moves, false, _source);
     room->notifyMoveCards(false, moves, false, _source);
 
-    ServerPlayer *target = jijie_move.to != NULL ? (ServerPlayer *)jijie_move.to : NULL;
-    if (!target)
-        target = source;
+    ServerPlayer *target = (ServerPlayer *)jijie_move.to;
+    if (!target) target = source;
+
+    room->returnToEndDrawPile(ids);
 
     CardMoveReason reason(CardMoveReason::S_REASON_PREVIEWGIVE, source->objectName(), "jijie", "");
     room->obtainCard(target, Sanguosha->getCard(ids.first()), reason, false);
@@ -19322,8 +19316,7 @@ public:
        if (objectName() == "tenyeartuiyan")
            n = 3;
 
-       QList<int> ids = room->getNCards(n, false);
-       room->returnToTopDrawPile(ids);
+       QList<int> ids = room->getNCards(n);
        LogMessage log;
        log.type = "$ViewDrawPile";
        log.from = player;
@@ -19337,6 +19330,7 @@ public:
        room->fillAG(ids, player);
        room->askForAG(player, ids, true, objectName());
        room->clearAG(player);
+       room->returnToTopDrawPile(ids);
        return false;
     }
 private:
@@ -19718,8 +19712,7 @@ public:
             if (!p->askForSkillInvoke(this, "tianyun:" + QString::number(num))) continue;
             p->peiyin(this);
 
-            QList<int> ids = room->getNCards(num, false);
-            QList<int> puts = room->askForGuanxing(p, ids);
+            QList<int> puts = room->askForGuanxing(p, room->getNCards(num));
             if (!puts.isEmpty() || p->isDead()) continue;
 
             ServerPlayer *t = room->askForPlayerChosen(p, room->getAlivePlayers(), objectName(), "@tianyun-draw:" + QString::number(num), true);
@@ -21253,8 +21246,7 @@ public:
         } else {
             if (player->getPhase() != Player::Finish || player->getHandcardNum() <= player->getMaxHp()) return false;
             room->sendCompulsoryTriggerLog(player, this);
-            QList<int> ids = room->getNCards(1, false);
-            room->askForGuanxing(player, ids, Room::GuanxingBothSides);
+            room->askForGuanxing(player, room->getNCards(1), Room::GuanxingBothSides);
         }
         return false;
     }
@@ -21862,8 +21854,7 @@ public:
         if (!player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
 
-        QList<int> watch_cards = room->getNCards(watch, false);
-        //room->returnToTopDrawPile(watch_cards);
+        QList<int> watch_cards = room->getNCards(watch);
 
         try {
             LogMessage log;
@@ -21878,48 +21869,31 @@ public:
 
             room->fillAG(watch_cards, player);
             int id = room->askForAG(player, watch_cards, false, objectName());
-            room->clearAG(player);
-            room->obtainCard(player, id, false);
-
+			room->takeAG(player,id,false,QList<ServerPlayer*>()<<player);
             watch_cards.removeOne(id);
-            if (watch_cards.isEmpty()) {
-                if (room->hasCurrent())
-                    room->addPlayerMark(player, "&xialei_watch-Clear");
-                return false;
-            }
+            room->obtainCard(player, id, false);
+			if (room->hasCurrent())
+				room->addPlayerMark(player, "&xialei_watch-Clear");
 
-            if (player->isDead()) {
-                room->returnToTopDrawPile(watch_cards);
-            } else {
-                room->fillAG(watch_cards, player);
-                bool put = player->askForSkillInvoke("xialei_put", "xialei_put");
-                room->clearAG(player);
-
-                if (put) {
-                    LogMessage mes;
-                    mes.type = "$XialeiPut";
-                    mes.from = player;
-                    mes.card_str = ListI2S(watch_cards).join("+");
-                    room->sendLog(mes, player);
-
-                    mes.type = "#XialeiPut";
-                    mes.arg = QString::number(watch_cards.length());
-                    room->sendLog(mes, room->getOtherPlayers(player, true));
-
+            if (!watch_cards.isEmpty()) {
+				if(player->askForSkillInvoke("xialei_put", "xialei_put",false)){
+					room->clearAG(player);
+                    log.type = "$XialeiPut";
+                    log.card_str = ListI2S(watch_cards).join("+");
+                    room->sendLog(log, player);
+                    log.type = "#XialeiPut";
+                    log.arg = QString::number(watch_cards.length());
+                    room->sendLog(log, room->getOtherPlayers(player, true));
                     room->returnToEndDrawPile(watch_cards);
-                    if (room->hasCurrent())
-                        room->addPlayerMark(player, "&xialei_watch-Clear");
-                } else {
-                    room->returnToTopDrawPile(watch_cards);
-                    if (room->hasCurrent())
-                        room->addPlayerMark(player, "&xialei_watch-Clear");
-                }
+					return false;
+				}
             }
+            room->clearAG(player);
+			room->returnToTopDrawPile(watch_cards);
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-                if (!watch_cards.isEmpty())
-                    room->returnToTopDrawPile(watch_cards);
+                room->returnToTopDrawPile(watch_cards);
             }
         }
         return false;
@@ -23791,18 +23765,18 @@ public:
         room->broadcastSkillInvoke(objectName());
 
         QList<int> views = room->getNCards(3, false, false);
-        room->returnToEndDrawPile(views);
 
         LogMessage log;
         log.type = "$ViewEndDrawPile";
         log.from = player;
-        log.arg = QString::number(3);
+        log.arg = "3";
         log.card_str = ListI2S(views).join("+");
         room->sendLog(log, player);
 
         room->notifyMoveToPile(player, views, objectName(), Player::DrawPile, true);
         const Card *card = room->askForUseCard(player, "@@xingzuo", "@xingzuo", -1, Card::MethodNone);
         room->notifyMoveToPile(player, views, objectName(), Player::DrawPile, false);
+        room->returnToEndDrawPile(views);
 		if(card){
 			QList<int> get, hand;
 			room->addPlayerMark(player, "xingzuo-Clear");
@@ -23813,8 +23787,8 @@ public:
 			if (!hand.isEmpty())
 				room->moveCardsToEndOfDrawpile(player, hand, objectName(), false, true);
 			if (!get.isEmpty() && player->isAlive()) {
-				DummyCard gett(get);
-				room->obtainCard(player, &gett, false);
+				DummyCard dc(get);
+				room->obtainCard(player, &dc, false);
 			};
 		}
         return false;
@@ -24312,19 +24286,18 @@ public:
             jiaogei = qMax(1, jiaogei);
 
             //QList<int> views = room->showDrawPile(p, guankan, objectName(), false);
-            QList<int> views = room->getNCards(guankan, false);
+            QList<int> views = room->getNCards(guankan);
             LogMessage log;
             log.type = "$TurnOver";
             log.from = player;
             log.card_str = ListI2S(views).join("+");
             room->sendLog(log, p);
-            room->returnToTopDrawPile(views);
 
-            room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, true);
             room->setPlayerMark(p, "yuqi_help", jiaogei);
+            room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, true);
             const Card *card = room->askForUseCard(p, "@@yuqi1", "@yuqi1:" + player->objectName() + "::" + QString::number(jiaogei), 1, Card::MethodNone);
-            room->setPlayerMark(p, "yuqi_help", 0);
             room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, false);
+            room->returnToTopDrawPile(views);
 
             QList<int> gives;
             if (card)
@@ -24343,10 +24316,9 @@ public:
             huode = qMin(huode, 5);
             huode = qMax(1, huode);
 
-            room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, true);
             room->setPlayerMark(p, "yuqi_help", huode);
+            room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, true);
             const Card *card2 = room->askForUseCard(p, "@@yuqi2", "@yuqi2:" + QString::number(huode), 2, Card::MethodNone);
-            room->setPlayerMark(p, "yuqi_help", 0);
             room->notifyMoveToPile(p, views, objectName(), Player::DrawPile, false);
 
             if (!card2) continue;
@@ -25326,7 +25298,7 @@ public:
             int num = 2;
             if (player->isKongcheng())
                 num = 4;
-            QList<int> ids = room->getNCards(num, false);
+            QList<int> ids = room->getNCards(num);
             QList<int> enabled, disabled;
             foreach (int id, ids) {
                 if (Sanguosha->getCard(id)->objectName().contains(pattern))
@@ -25420,7 +25392,7 @@ const Card *TenyearAocaiCard::validateInResponse(ServerPlayer *user) const
     int num = 2;
     if (user->isKongcheng())
         num = 4;
-    QList<int> ids = room->getNCards(num, false);
+    QList<int> ids = room->getNCards(num);
     QStringList names = user_string.split("+");
     //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 
@@ -25458,7 +25430,7 @@ const Card *TenyearAocaiCard::validate(CardUseStruct &cardUse) const
     int num = 2;
     if (cardUse.from->isKongcheng())
         num = 4;
-    QList<int> ids = room->getNCards(num, false);
+    QList<int> ids = room->getNCards(num);
     QStringList names = user_string.split("+");
     //if (names.contains("slash")) names << "fire_slash" << "thunder_slash";
 

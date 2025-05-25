@@ -295,7 +295,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
     connect(ClientInstance, SIGNAL(log_received(QStringList)), log_box, SLOT(appendLog(QStringList)));
 
 	m_timerLabel = new TimerLabel(this);
-    m_timerLabel->setPos(QPointF(width()*1.32, -1));
     m_timerLabel->resize(60, 30);
 	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
 
@@ -307,7 +306,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	ren_widget->setWidget(button);
 	button->setText("仁(%1)");
 	button->setToolTip("这里是显示具体卡牌的");
-    ren_widget->setPos(QPointF(width()*0.1, -height()*0.2));
     ren_widget->resize(70, 30);
     ren_widget->setParent(this);
     ren_widget->setZValue(10);
@@ -373,7 +371,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     updateRoles(roles);
 
     control_panel = addRect(0, 0, 500, 150, Qt::NoPen);
-    control_panel->hide();
+    //control_panel->hide();
 
     add_robot = NULL;
     start_game = NULL;
@@ -404,7 +402,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     return_to_main_menu->show();
 
     connect(return_to_main_menu, SIGNAL(clicked()), this, SIGNAL(return_to_start()));
-    control_panel->show();
+    //control_panel->show();
 
     animations = new EffectAnimation();
     animations->setParent(this);
@@ -1147,6 +1145,10 @@ void RoomScene::updateTable()
     guanxing_box3->setPos(m_tableCenterPos);
     guanxing_box7->setPos(m_tableCenterPos);
     guanxing_box9->setPos(m_tableCenterPos);
+
+    m_timerLabel->setPos(QPointF(width()*0.77, -1));
+    ren_widget->setPos(QPointF(width()*0.15, -height()*0.1));
+
     /*if (NULL != prompt_box_widget) {
         QRectF promptBoxRect = prompt_box_widget->boundingRect();
         int promptBoxWidth = promptBoxRect.width();
@@ -1481,7 +1483,7 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
     bool alt_is_down = event->modifiers() & Qt::AltModifier;
 
     switch (event->key()) {
-    case Qt::Key_F1: break;
+    case Qt::Key_F1: trust(); break;
     case Qt::Key_F2: chooseSkillButton(); break;
     case Qt::Key_F3: dashboard->beginSorting(); break;
     case Qt::Key_F4: dashboard->reverseSelection(); break;
@@ -3969,7 +3971,6 @@ void RoomScene::speak()
             Audio::stopBGM();
             Audio::playBGM(_m_bgMusicPath);
             Audio::setBGMVolume(Config.BGMVolume);
-#endif
         } else if (text.startsWith(".StartBgMusic=")) {
             broadcast = false;
             Config.EnableBgMusic = true;
@@ -3981,7 +3982,6 @@ void RoomScene::speak()
                 Config.setValue("BackgroundMusic", path);
                 _m_bgMusicPath = path;
             }
-#ifdef AUDIO_SUPPORT
             Audio::stopBGM();
             Audio::playBGM(path);
             Audio::setBGMVolume(Config.BGMVolume);

@@ -6525,7 +6525,6 @@ public:
         room->broadcastSkillInvoke(objectName());
 
         QList<int> views = room->getNCards(3, false);
-        room->returnToTopDrawPile(views);
 
         LogMessage log;
         log.type = "$ViewDrawPile";
@@ -6554,6 +6553,7 @@ public:
         room->fillAG(views, player, disabled);
         int id = room->askForAG(player, enabled, enabled.length()<=1, objectName());
         room->clearAG(player);
+        room->returnToTopDrawPile(views);
 		if(!enabled.isEmpty()){
 			if(id<0) id = enabled.first();
 			room->obtainCard(player, id, false);
@@ -7336,15 +7336,12 @@ TiansuanDialog::TiansuanDialog(const QString &name, const QString &choices)
 
 bool TiansuanDialog::MarkJudge(const QString &choice)
 {
-    bool judge = true;
     QString mark = objectName() + "_tiansuan_remove_" + choice;
     foreach (QString m, Self->getMarkNames()) {
-        if (m.startsWith(mark) && Self->getMark(m) > 0) {
-            judge = false;
-            break;
-        }
+        if (m.startsWith(mark) && Self->getMark(m) > 0)
+            return false;
     }
-    return judge;
+    return true;
 }
 
 void TiansuanDialog::popup()
@@ -7399,22 +7396,17 @@ void TiansuanDialog::popup()
                 break;
         }
     } else {
-        if (tiansuan_choices.isEmpty()) return;
-        QStringList tiansuan_choices_list = tiansuan_choices.split(",");
-        foreach (QString choice, tiansuan_choices_list) {
+        foreach (QString choice, tiansuan_choices.split(",")) {
             if (choice.isEmpty() || !MarkJudge(choice)) continue;
             choices << choice;
         }
     }
-
     if (choices.isEmpty()) return;
-
     foreach (QString choice, choices) {
         QAbstractButton *button = createChoiceButton(choice);
         button->setEnabled(true);
         button_layout->addWidget(button);
     }
-
     exec();
 }
 
@@ -7427,7 +7419,6 @@ void TiansuanDialog::selectChoice(QAbstractButton *button)
 
 QAbstractButton *TiansuanDialog::createChoiceButton(const QString &choice)
 {
-
     QString _choice = objectName() + ":" + choice.split("=").first();
     QString translate = Sanguosha->translate(_choice);
     QString name = choice.split("=").last();
@@ -7437,9 +7428,8 @@ QAbstractButton *TiansuanDialog::createChoiceButton(const QString &choice)
     QCommandLinkButton *button = new QCommandLinkButton(translate);
     button->setObjectName(choice);
 
-    QString effect = Sanguosha->translate(_choice + ":effect");
-    if (effect != _choice + ":effect")
-        button->setToolTip(effect);
+    translate = Sanguosha->translate(_choice + ":effect");
+    if (!translate.endsWith(":effect")) button->setToolTip(translate);
 
     group->addButton(button);
     return button;

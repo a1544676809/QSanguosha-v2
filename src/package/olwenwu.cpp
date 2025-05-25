@@ -80,8 +80,7 @@ void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
     room->doSuperLightbox(source, "jinxiongzhi");
 
     while (source->isAlive()) {
-        QList<int> list = room->getNCards(1, false);
-        room->returnToTopDrawPile(list);
+        QList<int> list = room->getNCards(1);
         const Card *card = Sanguosha->getCard(list.first());
 
         LogMessage log;
@@ -89,7 +88,7 @@ void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
         log.from = source;
         log.card_str = card->toString();
         room->sendLog(log, source);
-
+        room->returnToTopDrawPile(list);
         if(source->canUse(card)) {
             if (card->targetFixed()) {
                 room->useCard(CardUseStruct(card, source), true);
@@ -260,15 +259,13 @@ public:
     {
         Room *room = player->getRoom();
         int draw_num = room->getDrawPile().length();
-        if (draw_num >= 10)
-            draw_num = draw_num % 10;
+        if (draw_num >= 10) draw_num = draw_num % 10;
         if (!player->askForSkillInvoke(this, QString("jinhuishi_invoke:%1").arg(QString::number(draw_num)))) return n;
         room->broadcastSkillInvoke(objectName());
         if (draw_num <= 0) return -n;
         int get_num = floor(draw_num / 2);
+		QList<int> list = room->getNCards(draw_num);
         if (get_num <= 0) {
-            QList<int> list = room->getNCards(draw_num, false);
-            room->returnToEndDrawPile(list);
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = player;
@@ -277,32 +274,32 @@ public:
             room->fillAG(list, player);
             room->askForAG(player, list, true, objectName());
             room->clearAG(player);
+            room->returnToEndDrawPile(list);
             return -n;
         }
 
-        QList<int> list = room->getNCards(draw_num, false);
         LogMessage log;
         log.type = "$ViewDrawPile";
         log.from = player;
         log.card_str = ListI2S(list).join("+");
         room->sendLog(log, player);
 
+		room->fillAG(list, player);
         QList<int> enabled = list, disabled;
         while (disabled.length() < get_num) {
-            if (player->isDead()) break;
-            room->fillAG(list, player, disabled);
+            if (player->isDead()||enabled.isEmpty()) break;
             int id = room->askForAG(player, enabled, false, objectName());
-            room->clearAG(player);
+			room->takeAG(player,id,false,QList<ServerPlayer *>()<<player);
             enabled.removeOne(id);
             disabled << id;
-            if (enabled.isEmpty()) break;
         }
+		room->clearAG(player);
         if (player->isAlive()) {
             DummyCard get(disabled);
             room->obtainCard(player, &get, false);
-            room->returnToEndDrawPile(enabled);
-        } else
-            room->returnToTopDrawPile(list);
+			list = enabled;
+        }
+		room->returnToTopDrawPile(list);
 
         return -n;
     }

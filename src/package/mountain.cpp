@@ -646,7 +646,7 @@ public:
             index += 3;
         else if (!player->hasInnateSkill(this) && player->getMark("fengliang") > 0)
             index += 5;
-        else if (player->hasArmorEffect("eight_diagram"))
+        else if (player->hasArmorEffect("EightDiagram"))
             index = 3;
         return index;
     }

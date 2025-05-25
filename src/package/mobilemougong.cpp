@@ -2831,22 +2831,25 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == AskForRetrial) {
-			QList<int>ids = room->getNCards(1,false);
-			room->returnToTopDrawPile(ids);
+			QList<int>ids = room->getNCards(1);
 			room->fillAG(ids,player);
 			if(player->askForSkillInvoke(this,data,false)){
 				room->clearAG(player);
-				ids << player->handCards();
-				room->fillAG(ids,player);
-				int id = room->askForAG(player,ids,false,objectName(),"mobilemouhuanshi0");
+				QList<int>hids = player->handCards();
+				hids << ids;
+				room->fillAG(hids,player);
+				int id = room->askForAG(player,hids,false,objectName(),"mobilemouhuanshi0");
 				JudgeStruct *judge = data.value<JudgeStruct *>();
 				player->peiyin(this);
 				room->notifySkillInvoked(player,objectName());
-				if(id==ids.first())
+				if(id==hids.last()){
+					ids.removeOne(id);
 					room->moveCardTo(judge->card,NULL,Player::DrawPile,true);
-				room->retrial(Sanguosha->getCard(id),player,judge,objectName(),id!=ids.first());
+				}
+				room->retrial(Sanguosha->getCard(id),player,judge,objectName(),id!=hids.last());
 			}
 			room->clearAG(player);
+			room->returnToTopDrawPile(ids);
 		}
         return false;
     }

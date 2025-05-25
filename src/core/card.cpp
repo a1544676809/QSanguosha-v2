@@ -437,8 +437,8 @@ QString Card::getDescription() const
     }
     desc.replace("\n", "<br/>");
 	if(Config.EnableCardDescription)
-		return QString("<b>[%1]</b> %2 %3").arg(getName()).arg(getClassName()).arg(desc);
-    return QString("<b>[%1]</b> %2").arg(getName()).arg(desc);
+		return QString("<b>【%1】</b> %2 %3").arg(getName()).arg(getClassName()).arg(desc);
+    return QString("<b>【%1】</b> %2").arg(getName()).arg(desc);
 }
 
 QString Card::toString(bool hidden) const

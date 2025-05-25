@@ -65,17 +65,16 @@ public:
     int ZuilunGetNum(ServerPlayer *player) const
     {
         int num = 0;
-        Room *room = player->getRoom();
         if (player->getMark("damage_point_round") > 0)
             num++;
         bool minhandnum = true;
-        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+        foreach (ServerPlayer *p, player->getRoom()->getAlivePlayers()) {
             if (p->getHandcardNum() < player->getHandcardNum()) {
                 minhandnum = false;
                 break;
             }
         }
-        if (minhandnum == true)
+        if (minhandnum)
             num++;
         if (player->getMark("zuilun_discard-Clear") <= 0)
             num++;
@@ -86,16 +85,10 @@ public:
     {
         if (triggerEvent == EventPhaseStart) {
             if (!player->hasSkill(this) || player->getPhase() != Player::Finish) return false;
-            int num = ZuilunGetNum(player);
-            if (!player->askForSkillInvoke(this, "zuilun_get:" + QString::number(num))) return false;
+            if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
-            /*LogMessage log;
-            log.type = "#ZuilunNum";
-            log.from = player;
-            log.arg = QString::number(num);
-            room->sendLog(log);*/
-            num = ZuilunGetNum(player);
-            room->askForGuanxing(player, room->getNCards(3, false), Room::GuanxingUpOnly);
+            int num = ZuilunGetNum(player);
+			QList<int>ids = room->getNCards(3);
             if (num == 0) {
                 ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@zuilun-lose");
                 room->doAnimate(1, player->objectName(), target->objectName());
@@ -107,9 +100,18 @@ public:
                     room->loseHp(HpLostStruct(p, 1, "zuilun", player));
                 }
             } else {
-                DummyCard get(room->getNCards(num ,false));
-                room->obtainCard(player, &get, false);
+				room->fillAG(ids,player);
+				Card*dc = dummyCard();
+				for (int i = 0; i < num; i++) {
+					int id = room->askForAG(player,ids,false,objectName(),"zuilun0");
+					dc->addSubcard(id);
+					ids.removeOne(id);
+					room->takeAG(player,false,id,QList<ServerPlayer *>()<<player);
+				}
+				room->clearAG(player);
+                room->obtainCard(player, dc, false);
             }
+            room->askForGuanxing(player, ids, Room::GuanxingUpOnly);
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {

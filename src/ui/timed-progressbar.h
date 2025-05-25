@@ -104,4 +104,3 @@ private slots:
 };
 
 #endif
-

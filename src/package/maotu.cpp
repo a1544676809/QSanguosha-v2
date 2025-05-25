@@ -800,9 +800,7 @@ public:
         if (!slash || !player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
 
-        QList<int> two = room->getNCards(2, false);
-        room->returnToTopDrawPile(two);
-
+        QList<int> two = room->getNCards(2);
         LogMessage log;
         log.from = player;
         log.type = "$ViewDrawPile";
@@ -819,6 +817,7 @@ public:
 
         if (red && id > -1)
             room->obtainCard(player, id, false);
+        room->returnToTopDrawPile(two);
         return false;
     }
 };

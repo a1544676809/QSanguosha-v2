@@ -4298,6 +4298,7 @@ public:
 		if(pattern.isEmpty()){
 			const Card *c = Self->tag.value("saying").value<const Card *>();
 			if (c) pattern = c->objectName();
+			else return false;
 		}
 		if(pattern.contains("peach")||pattern.contains("analeptic")) return to_select->isEquipped();
 		return !to_select->isEquipped()&&to_select->isKindOf("EquipCard")&&to_select->isAvailable(Self);

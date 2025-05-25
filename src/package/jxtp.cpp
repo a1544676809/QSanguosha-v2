@@ -3552,8 +3552,7 @@ bool TenyearShenduanCard::targetFilter(const QList<const Player *> &targets, con
     ss->addSubcard(cc);
     ss->setSkillName("tenyearshenduan");
     ss->deleteLater();
-    return ss->targetFilter(targets, to_select, Self) && !Self->isCardLimited(ss, Card::MethodUse) && !Self->isProhibited(to_select, ss)
-            && to_select->hasJudgeArea();
+    return ss->targetFilter(targets, to_select, Self) && !Self->isCardLimited(ss, Card::MethodUse);
 }
 
 void TenyearShenduanCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -3577,7 +3576,10 @@ public:
 
     const Card *viewAs(const Card *card) const
     {
-        TenyearShenduanCard *c = new TenyearShenduanCard;
+        //TenyearShenduanCard *c = new TenyearShenduanCard;
+        //c->addSubcard(card);
+        SupplyShortage *c = new SupplyShortage(card->getSuit(), card->getNumber());
+        c->setSkillName("tenyearshenduan");
         c->addSubcard(card);
         return c;
     }
@@ -3597,8 +3599,7 @@ public:
         if (Sanguosha->getBanPackages().contains("maneuvering")) return false;
 
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player) return false;
-        if (move.to_place == Player::DiscardPile
+        if (move.to_place == Player::DiscardPile&&move.from == player
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
             QList<int> shenduan_card;
             for (int i = 0; i < move.card_ids.length(); i++) {
@@ -3610,44 +3611,16 @@ public:
                     }
                 }
             }
-            if (shenduan_card.isEmpty()) return false;
-
-            try {
-                while (!shenduan_card.isEmpty()) {
-                    room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, true);
-
-                    const Card *c = room->askForUseCard(player, "@@tenyearshenduan", "@tenyearshenduan");
-                    if (!c) break;
-
-                    room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, false);
-
-                    int id = c->getSubcards().first();
-                    shenduan_card.removeOne(id);
-
-                    foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                        if (p->hasFlag("tenyearshenduan_target")) {
-                            room->setPlayerFlag(p, "-tenyearshenduan_target");
-                            const Card *cc = Sanguosha->getCard(id);
-                            SupplyShortage *ss = new SupplyShortage(cc->getSuit(), cc->getNumber());
-                            ss->addSubcard(cc);
-                            ss->setSkillName("tenyearshenduan");
-                            ss->deleteLater();
-                            room->useCard(CardUseStruct(ss, player, p));
-                            break;
-                        }
-                    }
-                    if (player->isDead()) break;
-                }
-            }
-            catch (TriggerEvent triggerEvent) {
-                if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-                    if (!shenduan_card.isEmpty())
-                        room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, false);
-                }
-                throw triggerEvent;
-            }
-            if (!shenduan_card.isEmpty())
-                room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, false);
+			while (!shenduan_card.isEmpty()&&player->isAlive()) {
+				room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, true);
+				const Card *c = room->askForUseCard(player, "@@tenyearshenduan", "@tenyearshenduan");
+				if (!c) break;
+				shenduan_card.removeOne(c->getEffectiveId());
+				foreach (int id, shenduan_card) {
+					if(room->getCardOwner(id))
+						shenduan_card.removeOne(id);
+				}
+			}
         }
         return false;
     }
@@ -6353,9 +6326,8 @@ public:
             use_card->setSkillName("tenyearjiaozhao");
             use_card->deleteLater();
             return use_card->isAvailable(player);
-        } else if (level >= 2)
-            return true;
-        return false;
+        }
+        return level >= 2;
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
@@ -6369,8 +6341,8 @@ public:
         QString tname = player->property("tenyearjiaozhao_trick_name").toString();
         if (bname.isEmpty() && tname.isEmpty()) return false;
 
-        int basic = Self->getMark("tenyearjiaozhao_basic-Clear") - 1;
-        int trick = Self->getMark("tenyearjiaozhao_trick-Clear") - 1;
+        int basic = player->getMark("tenyearjiaozhao_basic-Clear") - 1;
+        int trick = player->getMark("tenyearjiaozhao_trick-Clear") - 1;
         if (!bname.isEmpty() && basic < 0) return false;
         if (!tname.isEmpty() && trick < 0) return false;
 
@@ -6392,7 +6364,7 @@ public:
     {
         QString tname = player->property("tenyearjiaozhao_trick_name").toString();
         if (tname.isEmpty()) return false;
-        int trick = Self->getMark("tenyearjiaozhao_trick-Clear") - 1;
+        int trick = player->getMark("tenyearjiaozhao_trick-Clear") - 1;
         return trick > -1 && tname == "nullification";
     }
 };
@@ -6459,16 +6431,13 @@ public:
             target->drawCards(1, objectName());
 
             int level = target->property("tenyearjiaozhao_level").toInt();
-            if (level < 0)
-                level = 0;
-            if (level <= 1) {
+            if (level<2) {
                 LogMessage log;
                 log.type = "#JiexunChange";
                 log.from = target;
                 log.arg = "tenyearjiaozhao";
                 room->sendLog(log);
-                level = level + 1;
-                if (level > 2) level = 2;
+                level++;
                 room->setPlayerProperty(target, "tenyearjiaozhao_level", level);
                 room->setPlayerMark(target, "&tenyearjiaozhao_level", level);
                 room->changeTranslation(target, "tenyearjiaozhao", level);

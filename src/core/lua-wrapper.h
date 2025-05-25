@@ -374,6 +374,8 @@ public:
 			|| class_name.split("|").contains(QString(cardType))
 			|| BasicCard::isKindOf(cardType);
     }
+    const Card *validate(CardUseStruct &cardUse) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
 
     // the lua callbacks
     LuaFunction filter;
@@ -382,6 +384,8 @@ public:
     LuaFunction about_to_use;
     LuaFunction on_use;
     LuaFunction on_effect;
+    LuaFunction on_validate;
+    LuaFunction on_validate_in_response;
 
 private:
     QString class_name, subtype;
@@ -456,6 +460,8 @@ public:
         }
 		return false;
     }
+    const Card *validate(CardUseStruct &cardUse) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
 
     // the lua callbacks
     LuaFunction filter;
@@ -466,6 +472,8 @@ public:
     LuaFunction on_use;
     LuaFunction on_effect;
     LuaFunction on_nullified;
+    LuaFunction on_validate;
+    LuaFunction on_validate_in_response;
 
 private:
     SubClass subclass;

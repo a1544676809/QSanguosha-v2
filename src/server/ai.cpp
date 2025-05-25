@@ -103,8 +103,8 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
     foreach (ServerPlayer *p, a->getRoom()->getAlivePlayers()) {
         switch (p->getRoleEnum()) {
         case Player::Lord:
-        case Player::Loyalist:
-        case Player::Renegade: good++; break;
+        case Player::Loyalist: good++; break;
+        case Player::Renegade: break;
         case Player::Rebel: good--; break;
         }
     }
