@@ -165,3 +165,4 @@ void BubbleChatBox::BubbleChatLabel::setWrapMode(QTextOption::WrapMode wrap)
     option.setWrapMode(wrap);
     doc->setDefaultTextOption(option);
 }
+

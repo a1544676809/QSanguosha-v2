@@ -112,9 +112,9 @@ void General::addSkill(Skill *skill)
 {
     if (skill) {
 		if (!skillname_list.contains(skill->objectName())) {
+			skillname_list << skill->objectName();
 			QString ws = skill->getWakedSkills();
 			if(!ws.isEmpty()) related_skills << ws.split(",");
-			skillname_list << skill->objectName();
 			skill->setParent(this);
 		}
     }else
@@ -123,10 +123,9 @@ void General::addSkill(Skill *skill)
 
 void General::addSkill(const QString &skill_name)
 {
-    if (!skillname_list.contains(skill_name)) {
-        skillname_list << skill_name;
-        extra_set.insert(skill_name);
-    }
+    if(skillname_list.contains(skill_name)) return;
+	skillname_list << skill_name;
+	extra_set.insert(skill_name);
 }
 
 bool General::hasSkill(const QString &skill_name, bool related) const

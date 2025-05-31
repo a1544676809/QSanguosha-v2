@@ -1426,7 +1426,7 @@ void ServerPlayer::gainAnExtraTurn(QList<Player::Phase> phases)
 		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
 		QVariantList Qphases;
 		foreach (Player::Phase p, phases)
-			Qphases << static_cast<int>(p);
+			Qphases << (int)p;
 		tag["extraTurnPhases"] = Qphases;
         room->setTag("Global_ExtraTurn" + objectName(), true);
         room->getThread()->trigger(TurnStart, room, this);

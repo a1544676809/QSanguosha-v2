@@ -15463,20 +15463,18 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard")) return false;
 
-        QList<ServerPlayer *> tos;
+        LogMessage log;
         foreach(ServerPlayer *p, room->getOtherPlayers(use.from)){
             if (p->distanceTo(use.from) != 1) continue;
-            tos << p;
+            log.to << p;
             use.no_respond_list << p->objectName();
         }
-        if (tos.isEmpty()) return false;
+        if (log.to.isEmpty()) return false;
 
-        LogMessage log;
         log.type = "#FuqiNoResponse";
         log.from = use.from;
         log.arg = objectName();
         log.card_str = use.card->toString();
-        log.to = tos;
         room->sendLog(log);
         room->notifySkillInvoked(use.from, objectName());
         room->broadcastSkillInvoke(objectName());
@@ -15498,9 +15496,8 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        int hand = player->getHandcardNum();
-        foreach(ServerPlayer *p, room->getAlivePlayers()){
-            if (p->getHandcardNum() >= hand && p != player)
+        foreach(ServerPlayer *p, room->getOtherPlayers(player)){
+            if (p->getHandcardNum() >= player->getHandcardNum())
                 return false;
         }
 

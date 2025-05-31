@@ -787,6 +787,10 @@ public:
     {
 		room->setPlayerMark(player,"&chang_shi",cs.length());
 		QStringList cs2s,cssk,taunts;
+		foreach (QString s, player->tag["DangguSkills"].toStringList()) {
+			if(s.startsWith("-")) continue;
+			cssk << "-"+s;
+		}
         QString cs1 = cs[qrand()%cs.length()];
 		if(cs1=="cs_gaowang")
 			taunts << "cs_hanli" << "cs_duangui" << "cs_guosheng" << "cs_bilan";
@@ -820,6 +824,7 @@ public:
 				break;
 			}
 		}
+		player->tag["DangguSkills"] = cssk;
 		room->handleAcquireDetachSkills(player,cssk,true);
 		player->tag["ChangshiCards"] = cs;
 		room->setPlayerMark(player,"&chang_shi",cs.length());
@@ -890,9 +895,9 @@ public:
 				if(!csai.isEmpty()) player->setAvatarIcon(csai+"2");
 				csai = player->property("avatarIcon2").toString();
 				if(!csai.isEmpty()) player->setAvatarIcon(csai+"2",true);
-				room->doBroadcastNotify(QSanProtocol::S_COMMAND_KILL_PLAYER, QVariant(player->objectName()));
+				room->doBroadcastNotify(QSanProtocol::S_COMMAND_KILL_PLAYER, player->objectName());
 				player->tag["RestTurn"] = room->getTag("TurnLengthCount");
-				player->detachAllSkills();
+				//player->detachAllSkills();
 				return true;
 			}
         } else if (triggerEvent == EventPhaseStart) {

@@ -417,6 +417,11 @@ int TriggerSkill::getPriority(TriggerEvent) const
     return 2;
 }
 
+bool TriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event,const ServerPlayer *) const
+{
+    return triggerable(target,room,event);
+}
+
 bool TriggerSkill::triggerable(const ServerPlayer *target, Room *, TriggerEvent) const
 {
     return triggerable(target);
@@ -430,6 +435,11 @@ bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room 
 bool TriggerSkill::triggerable(const ServerPlayer *target) const
 {
     return target && (global || (target->isAlive() && target->hasSkill(objectName())));
+}
+
+bool TriggerSkill::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data, ServerPlayer *) const
+{
+    return trigger(triggerEvent,room,player,data);
 }
 
 bool TriggerSkill::hasEvent(TriggerEvent triggerEvent) const

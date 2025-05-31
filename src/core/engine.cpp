@@ -461,7 +461,6 @@ void Engine::addPackage(Package *package)
     foreach (Card *card, package->findChildren<Card *>()) {
         card->setId(cards.length());
         cards << card;
-
         if (card->inherits("LuaBasicCard")) {
             if(luaBasicCards.contains(card->objectName())) continue;
             luaBasicCards.insert(card->getClassName(), card);
@@ -498,14 +497,13 @@ void Engine::addPackage(Package *package)
         }
     }
 
-	QList<const Skill *> sks = package->getSkills();
-
-    foreach (const Skill *skill, package->findChildren<const Skill *>()) {
-		sks << skill;
+	QList<const Skill*> sks = package->getSkills();
+	sks << package->findChildren<const Skill *>();
+    foreach (const Skill *skill, sks) {
 		QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
         foreach (QString sk_name, ws.split(",")) {
-            if (sk_name.startsWith("#") && !related_skills.values(skill->objectName()).contains(sk_name))
+            if (sk_name.startsWith("#"))
 				related_skills.insertMulti(skill->objectName(), sk_name);
         }
     }
@@ -513,8 +511,9 @@ void Engine::addPackage(Package *package)
     foreach (General *general, package->findChildren<General *>()) {
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
-			foreach(QString name, related_skills.values(skill_name))
-                general->addSkill(name);
+			foreach(QString name, related_skills.values(skill_name)){
+				if (name.startsWith("#")) general->addSkill(name);
+			}
         }
         generals.insert(general->objectName(), general);
     }
@@ -551,23 +550,10 @@ void Engine::setPackage(Package *package)
     related_skills.unite(package->getRelatedSkills());
     sp_convert_pairs.unite(package->getConvertPairs());
 
-    foreach (const Skill *skill, package->findChildren<const Skill *>()) {
-		if (skills.contains(skill->objectName())) continue;
-		const_cast<Skill *>(skill)->setParent(this);
-		skills.insert(skill->objectName(), skill);
-		QString ws = skill->getWakedSkills();
-		if(ws.isEmpty()) continue;
-        foreach (QString sk_name, ws.split(",")) {
-            if (sk_name.startsWith("#") && !related_skills.values(skill->objectName()).contains(sk_name))
-				related_skills.insertMulti(skill->objectName(), sk_name);
-        }
-    }
-
     foreach (Card *card, package->findChildren<Card *>()) {
         if (card->getId()>=0||cards.contains(card)) continue;
 		card->setId(cards.length());
         cards << card;
-
         if (card->inherits("LuaBasicCard")) {
             if(luaBasicCards.contains(card->objectName())) continue;
             luaBasicCards.insert(card->getClassName(), card);
@@ -604,18 +590,27 @@ void Engine::setPackage(Package *package)
         }
     }
 
-    foreach (const Skill *skill, package->getSkills()) {
-        if (skills.contains(skill->objectName())) continue;
+	QList<const Skill*> sks = package->getSkills();
+	sks << package->findChildren<const Skill *>();
+    foreach (const Skill *skill, sks) {
+		if (skills.contains(skill->objectName())) continue;
 		const_cast<Skill *>(skill)->setParent(this);
-        skills.insert(skill->objectName(), skill);
+		skills.insert(skill->objectName(), skill);
+		QString ws = skill->getWakedSkills();
+		if(ws.isEmpty()) continue;
+        foreach (QString sk_name, ws.split(",")) {
+            if (sk_name.startsWith("#"))
+				related_skills.insertMulti(skill->objectName(), sk_name);
+        }
     }
 
     foreach (General *general, package->findChildren<General *>()) {
         if (generals.contains(general->objectName())) continue;
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
-			foreach(QString name, related_skills.values(skill_name))
-                general->addSkill(name);
+			foreach(QString name, related_skills.values(skill_name)){
+				if (name.startsWith("#")) general->addSkill(name);
+			}
         }
         generals.insert(general->objectName(), general);
     }

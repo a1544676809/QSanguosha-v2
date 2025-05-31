@@ -142,14 +142,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			//Q_ASSERT(general != NULL);
 			if (general->getKingdoms().split("+").length() > 1)
 				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p, general->objectName() + "_ChooseKingdom")); 
-			if (Sanguosha->getBanPackages().contains("Godlailailai")){
+			if (general->getKingdom() == "demon")
+				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_demon"));
+			else if (Sanguosha->getBanPackages().contains("Godlailailai")){
 				if (general->getKingdom() == "god" && p->getGeneralName() != "anjiang"
 					&& !p->getGeneralName().startsWith("boss_") && !room->getScenario())
 					room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_god"));
 			}
 			foreach (const Skill *skill, p->getVisibleSkillList()) {
-				if (skill->isLimitedSkill() && !skill->getLimitMark().isEmpty()
-					&& (!skill->isLordSkill() || p->hasLordSkill(skill->objectName(),true)))
+				if (skill->isLimitedSkill() && (!skill->isLordSkill() || p->hasLordSkill(skill,true)))
 					room->setPlayerMark(p, skill->getLimitMark(), 1);
 			}
 		}

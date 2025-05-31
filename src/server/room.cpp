@@ -633,7 +633,6 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 				if (player->getAcquiredSkills().contains(skill_name)) player->detachSkill(skill_name);
 				else if(!acquire_only) player->loseSkill(skill_name);
 				else continue;
-				
 				const Skill *skill = Sanguosha->getSkill(skill_name);
 				if(skill){
 					if (skill->isVisible()) {
@@ -668,8 +667,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
 			if(skill){
 				if (skill->inherits("TriggerSkill"))
 					thread->addTriggerSkill(qobject_cast<const TriggerSkill *>(skill));
-
-				if (skill->inherits("ViewAsEquipSkill")) {
+				else if (skill->inherits("ViewAsEquipSkill")) {
 					const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 					foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 						const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
@@ -2244,12 +2242,10 @@ void Room::installEquip(ServerPlayer *player, const QString &equip_name)
 		card = player->getEquip(equip->location());
 		if(card){
 			reason.m_reason = CardMoveReason::S_REASON_PUT;
-			CardsMoveStruct move(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
-			moves << move;
+			moves << CardsMoveStruct(card->getEffectiveId(), NULL, Player::DiscardPile, reason);
 		}
-		CardsMoveStruct move(card_id, player, Player::PlaceEquip, reason);
-		moves << move;
-		moveCardsAtomic(move, true);
+		moves << CardsMoveStruct(card_id, player, Player::PlaceEquip, reason);
+		moveCardsAtomic(moves, true);
 	}
 }
 
@@ -4820,9 +4816,7 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> cards_mo
 void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible, bool guanxing)
 {
     QList<CardsMoveStruct> moves;
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT_END, player->objectName(), skill_name, "");
-    CardsMoveStruct move(card_ids, NULL, Player::DrawPile, reason);
-    moves << move;
+    moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT_END, player->objectName(), skill_name, ""));
     moves = _breakDownCardMoves(moves);
 	if(moves.length()<1) return;
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
@@ -4908,9 +4902,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     if (n <= 0) n = qrand()%length + 1;
     if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
     QList<CardsMoveStruct> moves;
-    CardMoveReason reason(CardMoveReason::S_REASON_SHUFFLE, player->objectName(), skill_name, "");
-    CardsMoveStruct move(card_ids, NULL, Player::DrawPile, reason);
-    moves << move;
+    moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player->objectName(), skill_name, ""));
     moves = _breakDownCardMoves(moves);
 	if(moves.length()<1) return;
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
@@ -4967,9 +4959,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible)
 {
     QList<CardsMoveStruct> moves;
-    CardMoveReason reason(CardMoveReason::S_REASON_SHUFFLE, player ? player->objectName() : "", skill_name, "");
-    CardsMoveStruct move(card_ids, NULL, Player::DrawPile, reason);
-    moves << move;
+    moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player ? player->objectName() : "", skill_name, ""));
     moves = _breakDownCardMoves(moves);
 	if(moves.length()<1) return;
     QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
@@ -5435,46 +5425,42 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
 void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, bool getmark, bool event_and_log)
 {
     //Q_ASSERT(skill != NULL);
-    if (!skill||player->hasSkill(skill, true)) return;
-    QString skill_name = skill->objectName();
-    player->acquireSkill(skill_name);/*
+    if (!skill||player->hasSkill(skill->objectName(), true)) return;
+    player->acquireSkill(skill->objectName());
 	
-	if (Sanguosha->getSkill(skill_name)==NULL){
-		QList<const Skill *> skills;
-		skills << skill;
-		Sanguosha->addSkills(skills);
-	}*/
+	/*if (Sanguosha->getSkill(skill_name)==NULL)
+		Sanguosha->addSkills(QList<const Skill *>() << skill);*/
 	
     if (skill->inherits("TriggerSkill"))
         thread->addTriggerSkill(qobject_cast<const TriggerSkill *>(skill));
-	
-	if (skill->inherits("ViewAsEquipSkill")) {
-		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
+	else if (skill->inherits("ViewAsEquipSkill")) {
+		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill->objectName());
 		foreach (QString equip_name, vaes->viewAsEquip(player).split(",")) {
 			const ViewAsSkill *vsSkill = Sanguosha->getViewAsSkill(equip_name);
 			if (vsSkill) attachSkillToPlayer(player,equip_name);
 		}
 	}
+	
     if (getmark && !skill->getLimitMark().isEmpty())
         setPlayerMark(player, skill->getLimitMark(), 1);
 	
     if (skill->isVisible()) {
         if (open) {
             JsonArray args;
-			args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill_name;
+			args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill->objectName();
             doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
             if (event_and_log) {
                 LogMessage log;
-                log.type = "#AcquireSkill";
                 log.from = player;
-                log.arg = skill_name;
+                log.type = "#AcquireSkill";
+                log.arg = skill->objectName();
                 sendLog(log);
             }
         }
-        foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name))
+        foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill->objectName()))
             acquireSkill(player, rs);
         if (event_and_log) {
-            QVariant data = skill_name;
+            QVariant data = skill->objectName();
             thread->trigger(EventAcquireSkill, this, player, data);
         }
     }
@@ -5482,8 +5468,7 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 
 void Room::acquireSkill(ServerPlayer *player, const QString &skill_name, bool open, bool getmark, bool event_and_log)
 {
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (skill) acquireSkill(player, skill, open, getmark, event_and_log);
+    acquireSkill(player, Sanguosha->getSkill(skill_name), open, getmark, event_and_log);
 }
 
 void Room::setTag(const QString &key, const QVariant &value)
@@ -5703,6 +5688,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
     if(kingdoms.isEmpty()||kingdoms.first().isEmpty()){
 		kingdoms = Sanguosha->getKingdoms();
 		kingdoms.removeOne("god");
+		kingdoms.removeOne("demon");
 	}
 	QStringList _all = (gkd.isEmpty()||gkd=="god") ? kingdoms : gkd.split("+");
     if (_all.isEmpty()) return "god";
@@ -6781,16 +6767,14 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
         thread->trigger(PreCardResponded, this, player, data);
 	
     QList<CardsMoveStruct> moves;
-    CardsMoveStruct move1(card->getEffectiveId(), judge->who, Player::PlaceJudge,
-        CardMoveReason(CardMoveReason::S_REASON_RETRIAL, player->objectName(), skill_name, ""));
-    moves.append(move1);
+    moves << CardsMoveStruct(card->getEffectiveId(), judge->who, Player::PlaceJudge,
+		CardMoveReason(CardMoveReason::S_REASON_RETRIAL, player->objectName(), skill_name, ""));
 	if(getCardPlace(judge->card->getEffectiveId())==Player::PlaceJudge){
 		int reasonType = exchange ? CardMoveReason::S_REASON_OVERRIDE : CardMoveReason::S_REASON_JUDGEDONE;
 		CardMoveReason reason(reasonType, player->objectName(), exchange ? skill_name : "", "");
 		if (judge->retrial_by_response) reason.m_extraData = QVariant::fromValue(judge->retrial_by_response);
-		CardsMoveStruct move2(judge->card->getEffectiveId(), judge->who, exchange ? player : NULL,
+		moves << CardsMoveStruct(judge->card->getEffectiveId(), judge->who, exchange ? player : NULL,
 			Player::PlaceUnknown, exchange ? Player::PlaceHand : Player::DiscardPile, reason);
-		moves.append(move2);
 	}
     judge->retrial_by_response = player;
 	

@@ -58,3 +58,4 @@ void DialogSLSettings::on_pushButtonDefualt_clicked()
     ui->checkBoxAutoGetInfo->setChecked(true);
     ui->checkBoxShort->setChecked(true);
 }
+

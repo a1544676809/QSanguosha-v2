@@ -2048,8 +2048,8 @@ public:
         log.arg = objectName();
         log.card_str = use.card->toString();
         room->sendLog(log);
-        room->notifySkillInvoked(use.from, objectName());
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(use.from, objectName());
 
         data = QVariant::fromValue(use);
         return false;
