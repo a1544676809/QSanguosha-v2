@@ -69,7 +69,7 @@ public:
     QList<Player::Phase> &getPhases();
     void skip(Player::Phase phase, bool isCost = false);
     void insertPhase(Player::Phase phase);
-    bool isSkipped(Player::Phase phase);
+    bool isSkipped(Player::Phase phase) const;
 
     void gainMark(const QString &mark, int n = 1);
     void loseMark(const QString &mark, int n = 1);

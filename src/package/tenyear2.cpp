@@ -11707,7 +11707,7 @@ void PingzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 				if(p->canUse(dc,source)){
 					room->setCardFlag(dc,"PingzhiDamage");
 					p->setMark("PingzhiDamage"+dc->toString(),0);
-					room->useCard(CardUseStruct(dc,p,source));
+					room->useCard(CardUseStruct(dc,p,source),true);
 					if(source->getMark("PingzhiDamage"+dc->toString())<1){
 						room->addPlayerHistory(source,"PingzhiCard",-1);
 					}
@@ -11719,7 +11719,14 @@ void PingzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 			const Card*c = Sanguosha->getCard(id);
 			room->setCardFlag(id,"PingzhiDamage");
 			p->setMark("PingzhiDamage"+c->toString(),0);
-			if(c->isAvailable(p)&&room->askForUseCard(p,c->toString()+"!","pingzhi0:"+c->objectName())){
+			if(c->isAvailable(p)){
+				if(!room->askForUseCard(p,c->toString()+"!","pingzhi0:"+c->objectName())){
+					if(c->targetFixed())
+						room->useCard(CardUseStruct(c,p),true);
+					else{
+						room->useCard(CardUseStruct(c,p,room->getCardTargets(p,c).first()),true);
+					}
+				}
 				if(p->getMark("PingzhiDamage"+c->toString())>0)
 					room->addPlayerHistory(source,"PingzhiCard",-1);
 			}

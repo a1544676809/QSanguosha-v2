@@ -7291,9 +7291,7 @@ public:
         if (event == PreCardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Duel") || !use.card->getSkillNames().contains(objectName())) return false;
-            int id = use.card->getSubcards().first();
-            const Card *c = Sanguosha->getCard(id);
-            if (c->isKindOf("Weapon")){
+            if (Sanguosha->getCard(use.card->getEffectiveId())->isKindOf("Weapon")){
                 room->addPlayerMark(player, "qiaoliWeapon-PlayClear");
                 room->setCardFlag(use.card, "qiaoliUser_" + player->objectName());
             } else {
@@ -7395,7 +7393,7 @@ public:
     {
         if (!room->hasCurrent() || player->getMark("qingliangUsed-Clear") > 0) return false;
         CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isKindOf("Slash") && !use.card->isNDTrick()) return false;
+        if (!use.card->isDamageCard()) return false;
         if (!use.to.contains(player) || use.to.length() != 1 || use.from == player) return false;
         if (player->isKongcheng() || !player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
@@ -11104,15 +11102,19 @@ public:
         response_pattern = "@@shefu";
     }
 
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+        return pattern.contains("@@shefu");
+    }
+
     const Card *viewAs(const Card *originalCard) const
     {
         const Card *c = Self->tag.value("shefu").value<const Card *>();
         if (c){
-            QString user_string = c->objectName();
-            if (Self->getMark("Shefu_" + user_string) > 0)
+            if (Self->getMark("Shefu_" + c->objectName()) > 0)
                 return NULL;
             ShefuCard *card = new ShefuCard;
-            card->setUserString(user_string);
+            card->setUserString(c->objectName());
             card->addSubcard(originalCard);
             return card;
         }
@@ -11164,9 +11166,9 @@ public:
                     room->throwCard(Sanguosha->getCard(id), reason, NULL);
 
                     use.nullified_list << "_ALL_TARGETS";
+					data = QVariant::fromValue(use);
                 }
             }
-            data = QVariant::fromValue(use);
 		}else if(player->getPhase() == Player::Finish && !player->isKongcheng() && player->hasSkill(this)){
 			room->askForUseCard(player, "@@shefu", "@shefu-prompt", -1, Card::MethodNone);
         }

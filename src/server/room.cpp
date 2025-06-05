@@ -2301,9 +2301,10 @@ void Room::changeHero(ServerPlayer *player, const QString &new_general, bool ful
 	if(kingdom.isEmpty()){
 		kingdom = old_kingdom;
 		if(gen&&!isSecondaryHero){
+			kingdom = gen->getKingdom();
 			if(gen->getKingdoms().contains("+"))
 				kingdom = askForKingdom(player, new_general+"_ChooseKingdom");
-			else if(!scenario&&gen->getKingdom()=="god"&&new_general!="anjiang"&&!new_general.startsWith("boss_"))
+			else if(!scenario&&kingdom=="god"&&new_general!="anjiang"&&!new_general.startsWith("boss_"))
 				kingdom = askForKingdom(player);
 		}
 	}else
@@ -2504,7 +2505,7 @@ void Room::prepareForStart()
 							qShuffle(roles);
 							for (int i = 0; i < all_players.count(); i++) {
 								all_players[i]->setRole(roles[i]);
-								if (mode.contains("_")||(roles[i] == "lord" && !ServerInfo.EnableHegemony))
+								if (mode.contains("_")||roles[i] == "lord")
 									broadcastProperty(all_players[i], "role", roles[i]);
 								else
 									notifyProperty(all_players[i], all_players[i], "role");
@@ -2517,7 +2518,7 @@ void Room::prepareForStart()
 								owner = findChild<ServerPlayer *>(name);
 								setPlayerProperty(owner, "role", role);
 								m_players.swap(i, m_players.indexOf(owner));
-								if (mode.contains("_")||(role == "lord" && !ServerInfo.EnableHegemony))
+								if (mode.contains("_")||role == "lord")
 									broadcastProperty(owner, "role", role);
 								else
 									notifyProperty(owner, owner, "role");
@@ -5427,10 +5428,8 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
     //Q_ASSERT(skill != NULL);
     if (!skill||player->hasSkill(skill->objectName(), true)) return;
     player->acquireSkill(skill->objectName());
-	
 	/*if (Sanguosha->getSkill(skill_name)==NULL)
 		Sanguosha->addSkills(QList<const Skill *>() << skill);*/
-	
     if (skill->inherits("TriggerSkill"))
         thread->addTriggerSkill(qobject_cast<const TriggerSkill *>(skill));
 	else if (skill->inherits("ViewAsEquipSkill")) {
@@ -5440,11 +5439,9 @@ void Room::acquireSkill(ServerPlayer *player, const Skill *skill, bool open, boo
 			if (vsSkill) attachSkillToPlayer(player,equip_name);
 		}
 	}
-	
-    if (getmark && !skill->getLimitMark().isEmpty())
-        setPlayerMark(player, skill->getLimitMark(), 1);
-	
     if (skill->isVisible()) {
+		if (getmark && !skill->getLimitMark().isEmpty())
+			setPlayerMark(player, skill->getLimitMark(), 1);
         if (open) {
             JsonArray args;
 			args << QSanProtocol::S_GAME_EVENT_ACQUIRE_SKILL << player->objectName() << skill->objectName();

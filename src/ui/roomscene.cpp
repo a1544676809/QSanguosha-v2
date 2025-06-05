@@ -2765,7 +2765,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
     foreach (QSanSkillButton *button, m_skillButtons) {
         const ViewAsSkill *vsSkill = button->getViewAsSkill();
         if (vsSkill) {
-            QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+			QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
             CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
             if ((newStatus & Client::ClientStatusBasicMask) == Client::Responding) {
                 if (newStatus == Client::RespondingUse)
@@ -2826,10 +2826,11 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         cancel_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
         discard_button->setEnabled(false);
 
-        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
         if (rx.exactMatch(pattern)) {
             QString skill_name = rx.capturedTexts().at(1);
+            if (skill_name.endsWith("!")) skill_name.chop(1);
             const ViewAsSkill *skill = Sanguosha->getViewAsSkill(skill_name);
             if (skill) {
                 CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
@@ -2843,10 +2844,10 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
                 }
                 if (Self->hasSkill(skill_name)) {
                     foreach (QSanSkillButton *button, m_skillButtons) {
-                        //const ViewAsSkill *vsSkill = button->getViewAsSkill();
-                        if (button->getViewAsSkill() == skill && skill->isAvailable(Self, reason, pattern))
+                        if (button->getViewAsSkill() == skill && skill->isAvailable(Self, reason, pattern)){
                             button->click();
-                        break;
+							break;
+						}
                     }
                 }
                 dashboard->startPending(skill);
@@ -2854,8 +2855,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
                     dashboard->selectOnlyCard();
             }
         } else {
-            if (pattern.endsWith("!"))
-                pattern.chop(1);
+            if (pattern.endsWith("!")) pattern.chop(1);
             response_skill->setPattern(pattern);
             if (newStatus == Client::RespondingForDiscard)
                 response_skill->setRequest(Card::MethodDiscard);
@@ -2878,8 +2878,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
         cancel_button->setEnabled(false);
         discard_button->setEnabled(false);
 
-        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-        showorpindian_skill->setPattern(pattern);
+        showorpindian_skill->setPattern(Sanguosha->currentRoomState()->getCurrentCardUsePattern());
         dashboard->startPending(showorpindian_skill);
 
         break;

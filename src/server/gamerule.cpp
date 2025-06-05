@@ -525,7 +525,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							log.card_str = card_use.card->toString();
 							log.arg = "yb_fujia1";
 							room->sendLog(log);
-
 							card_use.no_respond_list << "_ALL_TARGETS";
 						} else if (yingbian == "yb_fujia2") {
 							if (card_use.to.length() > 1) {
@@ -2029,12 +2028,11 @@ int BasaraMode::getPriority(TriggerEvent) const
 
 void BasaraMode::playerShowed(ServerPlayer *player) const
 {
-    Room *room = player->getRoom();
     QString name = player->property("basara_generals").toString();
-    if (name.isEmpty())
-        return;
+    if (name.isEmpty()) return;
     QStringList names = name.split("+");
 
+    Room *room = player->getRoom();
     if (Config.EnableHegemony) {
         QMap<QString, int> kingdom_roles;
         foreach(ServerPlayer *p, room->getOtherPlayers(player))
@@ -2045,8 +2043,7 @@ void BasaraMode::playerShowed(ServerPlayer *player) const
             return;
     }
 
-    QString answer = room->askForChoice(player, "RevealGeneral", "yes+no");
-    if (answer == "yes") {
+    if (room->askForChoice(player, "RevealGeneral", "yes+no") == "yes") {
         QString general_name = room->askForGeneral(player, names);
 
         generalShowed(player, general_name);
@@ -2057,32 +2054,26 @@ void BasaraMode::playerShowed(ServerPlayer *player) const
 
 void BasaraMode::generalShowed(ServerPlayer *player, QString general_name) const
 {
-    Room *room = player->getRoom();
     QString name = player->property("basara_generals").toString();
-    if (name.isEmpty())
-        return;
-    QStringList names = name.split("+");
+    if (name.isEmpty()) return;
 
+    Room *room = player->getRoom();
     if (player->getGeneralName() == "anjiang") {
         room->changeHero(player, general_name, false, false, false, false);
 
-        const General *general = player->getGeneral();
-        //Q_ASSERT(general != NULL);
-
-        QStringList kingdoms = general->getKingdoms().split("+");
-        if (kingdoms.length() > 1) {
-            kingdoms.removeOne("god");
-            room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
-        } else {
-            if (general->getKingdom() == "god")
-                room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
-        }
+        QString k = player->getGeneral()->getKingdoms();
+        if (k.contains("+")) {
+            k = room->askForKingdom(player, player->getGeneralName() + "_ChooseKingdom");
+        } else if(k=="god")
+			k = room->askForKingdom(player);
+		room->setPlayerProperty(player, "kingdom", k);
 
         if (Config.EnableHegemony)
             room->setPlayerProperty(player, "role", getMappedRole(player->getKingdom()));
     } else {
         room->changeHero(player, general_name, false, false, true, false);
     }
+    QStringList names = name.split("+");
 
     names.removeOne(general_name);
     player->setProperty("basara_generals", names.join("+"));

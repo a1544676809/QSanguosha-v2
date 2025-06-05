@@ -1777,7 +1777,7 @@ public:
 			}
 			if(n<1) return;
 			QStringList choices;
-			player->setMark("yanceFalse",0);
+			player->setMark("yanceTrue",0);
 			player->setMark("yanceDraw",0);
 			player->setMark("yanceUse",0);
 			for (int i = 0; i < n; i++) {
@@ -1794,8 +1794,10 @@ public:
 		QStringList choices = player->tag["yanceChoice"].toStringList();
 		int n = player->getMark("yanceTrue");
 		int x = player->getMark("fangqiuNum");
-		if(n==0)
+		if(n==0){
+			room->loseHp(player,1+x,true,player,objectName());
 			player->tag["yanceNum"] = player->tag["yanceNum"].toInt()-1-x;
+		}
 		if(choices.length()/2>n)
 			room->askForDiscard(player,objectName(),2+x,2+x,false,true);
 		else{
@@ -1803,7 +1805,7 @@ public:
 			foreach (int id, room->getDrawPile()) {
 				const Card*c = Sanguosha->getCard(id);
 				foreach (QString cn, choices) {
-					if(c->getSuitString()==cn||c->isKindOf(cn.toLocal8Bit().data())){
+					if(c->getColorString()==cn||c->isKindOf(cn.toLocal8Bit().data())){
 						room->obtainCard(player,c);
 						if(m>0) m--;
 						else c = NULL;

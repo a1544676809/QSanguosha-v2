@@ -624,8 +624,6 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 
     log.type = pindian_struct->success ? "#PindianSuccess" : "#PindianFailure";
     log.from = this;
-    log.to.clear();
-    log.to << target;
     room->sendLog(log);
 
     JsonArray arg;
@@ -832,7 +830,7 @@ void ServerPlayer::insertPhase(Player::Phase phase)
     _m_phases_state.insert(_m_phases_index, _phase);
 }
 
-bool ServerPlayer::isSkipped(Player::Phase phase)
+bool ServerPlayer::isSkipped(Player::Phase phase) const
 {
     for (int i = _m_phases_index; i < _m_phases_state.size(); i++) {
         if (_m_phases_state[i].phase == phase)

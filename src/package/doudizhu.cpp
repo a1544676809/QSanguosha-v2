@@ -1947,6 +1947,155 @@ public:
 };
 
 
+class Duanti : public TriggerSkill
+{
+public:
+    Duanti() : TriggerSkill("duanti")
+    {
+        events << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardsMoveOneTime){
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"
+			&&move.reason.m_reason==CardMoveReason::S_REASON_DRAW){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->damage(DamageStruct(objectName(),NULL,player));
+			}
+		}
+        return false;
+    }
+};
+
+class Lianwu : public TriggerSkill
+{
+public:
+    Lianwu() : TriggerSkill("lianwu")
+    {
+        events << TargetSpecified << TargetConfirmed;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		CardUseStruct use = data.value<CardUseStruct>();
+		if(event==TargetSpecified){
+			if(use.card->isKindOf("Slash")&&use.to.length()==1){
+			}else return false;
+		}else if(event==TargetConfirmed){
+			if(use.card->isKindOf("Slash")&&use.to.length()==1&&use.to.last()==player){
+			}else return false;
+		}
+		if(use.from->canDiscard(use.to.last(),"he")&&use.from->askForSkillInvoke(this,data)){
+			player->peiyin(this);
+			if(use.from->getWeapon()){
+				int id = room->askForCardChosen(use.from,use.to.last(),"he",objectName(),false,Card::MethodDiscard);
+				room->throwCard(id,objectName(),use.to.last(),use.from);
+			}
+			if(use.card->tag["drank"].toInt()>0&&use.from->canDiscard(use.to.last(),"he")){
+				int id = room->askForCardChosen(use.from,use.to.last(),"he",objectName(),false,Card::MethodDiscard);
+				room->throwCard(id,objectName(),use.to.last(),use.from);
+			}
+		}
+        return false;
+    }
+};
+
+class DdzChengxiang : public TriggerSkill
+{
+public:
+    DdzChengxiang() : TriggerSkill("ddzchengxiang")
+    {
+        events << Damaged;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==Damaged){
+			DamageStruct damage = data.value<DamageStruct>();
+			for (int i = 0; i < damage.damage; i++) {
+				if(!player->isAlive()||!player->askForSkillInvoke(this,data)) break;
+				player->peiyin(this);
+				int n = 4+player->getMark("&ddzchengxiang");
+				QList<int> ids;
+				if(player->hasSkill("duanti")){
+					bool max = true,min = true;
+					foreach (ServerPlayer *p, room->getAlivePlayers()) {
+						if(p->getHp()>player->getHp()) max = false;
+						if(p->getHp()<player->getHp()) min = false;
+					}
+					if(max||min){
+						room->sendCompulsoryTriggerLog(player,"duanti");
+						if(max){
+							QList<int> &dps = room->getDrawPile();
+							foreach (int id, dps) {
+								const Card*c = Sanguosha->getCard(id);
+								if(c->isKindOf("Weapon")||c->isDamageCard()){
+									dps.removeOne(id);
+									ids << id;
+									n--;
+									break;
+								}
+							}
+						}
+						if(min){
+							QList<int> &dps = room->getDrawPile();
+							foreach (int id, dps) {
+								const Card*c = Sanguosha->getCard(id);
+								if(c->isKindOf("Peach")||c->isKindOf("Analeptic")){
+									dps.removeOne(id);
+									ids << id;
+									n--;
+									break;
+								}
+							}
+						}
+					}
+				}
+				ids << room->getNCards(n);
+				room->setPlayerMark(player,"&ddzchengxiang",0);
+				QList<int> to_get, to_throw;
+				room->fillAG(ids);
+				while (!ids.isEmpty()) {
+					n = 0;
+					foreach(int id, to_get)
+						n += Sanguosha->getCard(id)->getNumber();
+					foreach (int id, ids) {
+						if (n + Sanguosha->getCard(id)->getNumber() > 13) {
+							room->takeAG(NULL, id, false);
+							ids.removeOne(id);
+							to_throw << id;
+						}
+					}
+					if (ids.isEmpty()) break;
+					int id = room->askForAG(player, ids, ids.length() < 4, objectName());
+					if (id == -1) break;
+					room->takeAG(player, id, false);
+					ids.removeOne(id);
+					to_get << id;
+				}
+				room->clearAG();
+				player->obtainCard(dummyCard(to_get));
+				n = 0;
+				foreach(int id, to_get)
+					n += Sanguosha->getCard(id)->getNumber();
+				if(n==13) room->addPlayerMark(player,"&ddzchengxiang");
+				room->throwCard(to_throw+ids,objectName(),NULL);
+			}
+		}
+        return false;
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2043,6 +2192,10 @@ DoudizhuPackage::DoudizhuPackage()
     ddz_xiahouen->addSkill(new Yinfeng);
     ddz_xiahouen->addSkill(new DdzFulu);
 
+    General *ddz_caochong = new General(this, "ddz_caochong", "wei", 3);
+    ddz_caochong->addSkill(new Duanti);
+    ddz_caochong->addSkill(new Lianwu);
+    ddz_caochong->addSkill(new DdzChengxiang);
 
 
 
