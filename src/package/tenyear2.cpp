@@ -2061,7 +2061,6 @@ PingjianDialog *PingjianDialog::getInstance()
     static PingjianDialog *instance;
     if (instance == NULL)
         instance = new PingjianDialog();
-
     return instance;
 }
 
@@ -2070,7 +2069,6 @@ PingjianDialog::PingjianDialog()
     setObjectName("pingjian");
     setWindowTitle(Sanguosha->translate("pingjian"));
     group = new QButtonGroup(this);
-
     button_layout = new QVBoxLayout;
     setLayout(button_layout);
     connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(selectSkill(QAbstractButton *)));
@@ -2084,8 +2082,7 @@ void PingjianDialog::popup()
         group->removeButton(button);
         delete button;
     }
-
-    QStringList ava_generals, pingjian_skills = Self->property("pingjian_has_used_skills").toStringList();
+    QStringList generals, ava_generals, pingjian_skills = Self->property("pingjian_has_used_skills").toString().split("+");
     foreach (QString general_name, Sanguosha->getLimitedGeneralNames()) {
         if (ava_generals.contains(general_name)) continue;
         const General *general = Sanguosha->getGeneral(general_name);
@@ -2103,8 +2100,6 @@ void PingjianDialog::popup()
 			}
         }
     }
-
-    QStringList generals;
     for (int i = 1; i <= 3; i++) {
         if (ava_generals.isEmpty()) break;
         QString general = ava_generals.at(qrand() % ava_generals.length());
@@ -2112,16 +2107,12 @@ void PingjianDialog::popup()
         generals << general;
     }
     if (generals.isEmpty()) return;
-
     foreach (QString general, generals) {
         bool has_general_button = false;
-
         foreach (const Skill *skill, Sanguosha->getGeneral(general)->getVisibleSkillList()) {
             if (skill->objectName() == "pingjian" || pingjian_skills.contains(skill->objectName())) continue;
-
             const ViewAsSkill *vs = Sanguosha->getViewAsSkill(skill->objectName());
             if (!vs || !vs->isEnabledAtPlay(Self)) continue;
-
             QString translation = skill->getDescription();
 			if(translation.contains("出牌阶段限一次，") || translation.contains("阶段技，")){
 				if (!has_general_button) {
@@ -2130,15 +2121,12 @@ void PingjianDialog::popup()
 					button->setEnabled(false);
 					button_layout->addWidget(button);
 				}
-
 				QAbstractButton *button = createSkillButton(skill->objectName());
 				button->setEnabled(true);
 				button_layout->addWidget(button);
 			}
-
         }
     }
-
     exec();
 }
 
@@ -2155,12 +2143,9 @@ QAbstractButton *PingjianDialog::createSkillButton(const QString &skill_name)
     if (!skill) {
         if (!Sanguosha->getGeneral(skill_name)) return NULL;
     }
-
     QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(skill_name));
     button->setObjectName(skill_name);
-    if (skill)
-        button->setToolTip(skill->getDescription());
-
+    if (skill) button->setToolTip(skill->getDescription());
     group->addButton(button);
     return button;
 }
@@ -2173,103 +2158,98 @@ PingjianCard::PingjianCard()
 
 /*bool PingjianCard::targetFixed() const
 {
-    QString skill_name = Self->tag["pingjian"].toString();
-    if (skill_name.isEmpty()) return false;
-
-    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
+    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(Self->tag["pingjian"].toString());
     if (vs_skill) {
         QList<const Card *> cards;
         foreach (int id, subcards)
             cards << Sanguosha->getCard(id);
         const Card *card = vs_skill->viewAs(cards);
-        return card && card->targetFixed();
+		if(card){
+			bool has = card->targetFixed();
+			delete card;
+			return has;
+		}
     }
     return false;
 }*/
 
 bool PingjianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    QString skill_name = Self->tag["pingjian"].toString();
-    if (skill_name.isEmpty()) return false;
-
-    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
+    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(Self->tag["pingjian"].toString());
     if (vs_skill) {
-        QList<const Card *> cards;
-        foreach (int id, subcards)
-            cards << Sanguosha->getCard(id);
+		QList<const Card *> cards;
+		foreach (int id, subcards)
+			cards << Sanguosha->getCard(id);
         const Card *card = vs_skill->viewAs(cards);
-        return card && card->targetFilter(targets, to_select, Self);
+		if(card){
+			bool has = card->targetFilter(targets, to_select, Self);
+			delete card;
+			return has;
+		}
     }
     return false;
 }
 
 bool PingjianCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    QString skill_name = Self->tag["pingjian"].toString();
-    if (skill_name.isEmpty()) return false;
-
-    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
+    const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(Self->tag["pingjian"].toString());
     if (vs_skill) {
-        QList<const Card *> cards;
-        foreach (int id, subcards)
-            cards << Sanguosha->getCard(id);
+		QList<const Card *> cards;
+		foreach (int id, subcards)
+			cards << Sanguosha->getCard(id);
         const Card *card = vs_skill->viewAs(cards);
-        return card && card->targetsFeasible(targets, Self);
+		if(card){
+			bool has = card->targetsFeasible(targets, Self);
+			delete card;
+			return has;
+		}
     }
     return false;
 }
 
 void PingjianCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    QString skill_name = getUserString();
+    QString skill_name = getUserString().split("|").first();
     if (skill_name.isEmpty()) return;
-
-    QStringList skills = card_use.from->property("pingjian_has_used_skills").toStringList();
+    QStringList skills = card_use.from->property("pingjian_has_used_skills").toString().split("+");
     skills << skill_name;
-    room->setPlayerProperty(card_use.from, "pingjian_has_used_skills", skills);
-
+    room->setPlayerProperty(card_use.from, "pingjian_has_used_skills", skills.join("+"));
     const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
     if (vs_skill) {
         QList<const Card *> cards;
         foreach (int id, subcards)
             cards << Sanguosha->getCard(id);
-		ClientPlayer *sp = Self;
-		Self = (ClientPlayer *)card_use.from;
+		ClientPlayer*sp = Self;
+		Self = (ClientPlayer*)card_use.from;
         const Card *card = vs_skill->viewAs(cards);
 		Self = sp;
         if (card) {
-            const Skill *skill = Sanguosha->getSkill(skill_name);
+			SkillCard*sc = (SkillCard*)card;
+			sc->setUserString(getUserString().split("|").last());
+			const Skill *skill = Sanguosha->getSkill(skill_name);
             if (skill) {
-                if (skill->inherits("TriggerSkill")) {
-                    const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-                    room->getThread()->addTriggerSkill(trigger_skill);
-                }
-                foreach (const Skill *related_skill, Sanguosha->getRelatedSkills(skill_name)) {
-                    if (!related_skill->isVisible() && related_skill->inherits("TriggerSkill")) {
-                        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(related_skill);
-                        room->getThread()->addTriggerSkill(trigger_skill);
-                    }
+                if (skill->inherits("TriggerSkill"))
+                    room->getThread()->addTriggerSkill((const TriggerSkill*)skill);
+                foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name)) {
+                    if (rs->inherits("TriggerSkill"))
+                        room->getThread()->addTriggerSkill((const TriggerSkill*)rs);
                 }
             }
-
             LogMessage log;
             log.from = card_use.from;
             log.type = "#InvokeSkill";
             log.arg = "pingjian";
             room->sendLog(log);
+            room->broadcastSkillInvoke("pingjian",card_use.from);
+            room->addPlayerHistory(card_use.from, sc->getClassName());
             room->notifySkillInvoked(card_use.from, "pingjian");
-            room->broadcastSkillInvoke("pingjian");
-
-            room->addPlayerHistory(card_use.from, card->getClassName());
-
-            CardUseStruct new_card_use;
-            new_card_use.card = card;
-            new_card_use.from = card_use.from;
-            new_card_use.to = card_use.to;
-
-            if (!card->isMute())
-                room->broadcastSkillInvoke(skill_name);
-            card->onUse(room, new_card_use);
+            CardUseStruct use;
+            use.card = sc;
+            use.to = card_use.to;
+            use.from = card_use.from;
+            if (!sc->isMute()) room->broadcastSkillInvoke(skill_name,card_use.from);
+            sc->onUse(room, use);
+			sc->deleteLater();
         }
     }
 }
@@ -2288,24 +2268,22 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        QString skill_name = Self->tag["pingjian"].toString();
-        if (skill_name.isEmpty()) return false;
-        const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
+        const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(Self->tag["pingjian"].toString());
         if (vs_skill) return vs_skill->viewFilter(selected, to_select);
         return false;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        QString skill_name = Self->tag["pingjian"].toString();
-        if (skill_name.isEmpty()) return NULL;
+		QString skill_name = Self->tag["pingjian"].toString();
         const ViewAsSkill *vs_skill = Sanguosha->getViewAsSkill(skill_name);
         if (vs_skill) {
             const Card *card = vs_skill->viewAs(cards);
             if (card) {
-                PingjianCard *pj = new PingjianCard;
-                pj->addSubcards(cards);
+                skill_name = skill_name+"|"+((const SkillCard*)card)->getUserString();
+				PingjianCard *pj = new PingjianCard;
                 pj->setUserString(skill_name);
+                pj->addSubcards(cards);
                 return pj;
             }
         }
@@ -2330,14 +2308,13 @@ public:
     void getpingjianskill(ServerPlayer *source, const QString &str, const QString &strr, TriggerEvent event, QVariant &data) const
     {
         Room *room = source->getRoom();
-        QStringList ava_generals, pingjian_skills = source->property("pingjian_has_used_skills").toStringList();
+        QStringList ava_generals, pingjian_skills = source->property("pingjian_has_used_skills").toString().split("+");
         foreach (QString general_name, Sanguosha->getLimitedGeneralNames()) {
             if (ava_generals.contains(general_name)) continue;
             const General *general = Sanguosha->getGeneral(general_name);
             foreach (const Skill *skill, general->getVisibleSkillList()) {
                 if (skill->objectName() == "pingjian") continue;
                 if (pingjian_skills.contains(skill->objectName())) continue;
-
                 if (!skill->inherits("TriggerSkill")) continue;
                 const TriggerSkill *triggerskill = Sanguosha->getTriggerSkill(skill->objectName());
                 if (!triggerskill) continue;
@@ -2353,7 +2330,6 @@ public:
                     }
                 }
                 if (!has_event) continue;
-
                 QString translation = skill->getDescription();
                 if (!translation.contains(str) && !strr.isEmpty() && !translation.contains(strr)) continue;
                 if (str == "结束阶段" && (translation.contains("的结束阶段") || translation.contains("结束阶段结束"))) continue;
@@ -2370,14 +2346,11 @@ public:
             generals << general;
         }
         if (generals.isEmpty()) return;
-
         QString general = room->askForGeneral(source, generals);
-
         QStringList skills;
         foreach (const Skill *skill, Sanguosha->getGeneral(general)->getVisibleSkillList()) {
             if (skill->objectName() == "pingjian") continue;
             if (pingjian_skills.contains(skill->objectName())) continue;
-
             if (!skill->inherits("TriggerSkill")) continue;
             const TriggerSkill *triggerskill = Sanguosha->getTriggerSkill(skill->objectName());
             if (!triggerskill) continue;
@@ -2393,18 +2366,15 @@ public:
                 }
             }
             if (!has_event) continue;
-
             QString translation = skill->getDescription();
             if (!translation.contains(str) && !strr.isEmpty() && !translation.contains(strr)) continue;
             if (str == "结束阶段" && (translation.contains("的结束阶段") || translation.contains("结束阶段结束"))) continue;
             skills << skill->objectName();
         }
         if (skills.isEmpty()) return;
-
         QString skill_name = room->askForChoice(source, "pingjian", skills.join("+"));
         pingjian_skills << skill_name;
-        room->setPlayerProperty(source, "pingjian_has_used_skills", pingjian_skills);
-
+        room->setPlayerProperty(source, "pingjian_has_used_skills", pingjian_skills.join("+"));
         const TriggerSkill *triggerskill = Sanguosha->getTriggerSkill(skill_name);
         if (!triggerskill) return;
         bool has_event = false;
@@ -2425,14 +2395,12 @@ public:
             room->setPlayerProperty(source, "pingjian_triggerskill", "");
             return;
         }
-
         if (triggerskill->getFrequency(source) == Skill::Wake) {
             if (!triggerskill->triggerable(source)) {
                 room->setPlayerProperty(source, "pingjian_triggerskill", "");
                 return;
             }
         }
-
         room->getThread()->addTriggerSkill(triggerskill);
         try {
             triggerskill->trigger(event, room, source, data);
@@ -3905,8 +3873,7 @@ public:
                             n++;
                         }
                         QList<int> ncards, exs;
-                        if (n > 1)
-                            ncards = room->getNCards(n - 1, false);
+                        if (n > 1) ncards = room->getNCards(n - 1, false);
                         exs = room->getNCards(1, false);
                         if (!ncards.isEmpty())
                             room->returnToTopDrawPile(ncards);
@@ -8918,10 +8885,10 @@ public:
 				room->setCardFlag(use2.card,"tongliUse");
 				use2.m_addHistory = false;
 				for (int i = 0; i < num; i++){
-					use2.card->onUse(room,use2);
 					foreach (ServerPlayer *p, use2.to) {
 						if(p->isDead()) return false;
 					}
+					use2.card->onUse(room,use2);
 				}
 			}
 		}
@@ -11803,9 +11770,11 @@ public:
 			if(data.value<PhaseChangeStruct>().to==Player::NotActive){
 				QStringList ids = room->getTag("gangjianIds").toStringList();
 				room->removeTag("gangjianIds");
-				if(player->getMark("gangjianDamage-Clear")<1&&ids.length()>0&&player->hasSkill(this)){
-					room->sendCompulsoryTriggerLog(player,this);
-					player->drawCards(qMin(5,ids.length()),objectName());
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
+					if(p->getMark("gangjianDamage-Clear")<1&&ids.length()>0&&p->hasSkill(this)){
+						room->sendCompulsoryTriggerLog(p,this);
+						p->drawCards(qMin(5,ids.length()),objectName());
+					}
 				}
 			}
 		}
@@ -14574,7 +14543,7 @@ public:
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
         return player->getMark("xiongrao_debuff")<1 || skill->getFrequency(player) == Skill::Compulsory
-			|| skill->getFrequency(player) == Skill::Wake || skill->isLimitedSkill() || skill->isAttachedLordSkill();
+			|| skill->getFrequency(player) == Skill::Wake || skill->isLimitedSkill();
     }
 };
 

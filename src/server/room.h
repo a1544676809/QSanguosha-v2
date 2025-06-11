@@ -508,6 +508,8 @@ public:
 
     int getBossModeExpMult(int level) const;
 
+    const Card *_askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
+
 protected:
     virtual void run();
     int _m_Id;
@@ -701,7 +703,6 @@ private:
         ServerPlayer *m_from;
         ServerPlayer *m_to;
     };
-    const Card *_askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive, _NullificationAiHelper helper);
     void _setupChooseGeneralRequestArgs(ServerPlayer *player);
 
 private slots:

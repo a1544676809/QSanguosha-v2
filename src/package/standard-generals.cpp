@@ -1391,8 +1391,7 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("@skill_invalidity")<1 || skill->getFrequency(player) == Skill::Compulsory
-			|| skill->getFrequency(player) == Skill::Wake || skill->isAttachedLordSkill();
+        return player->getMark("@skill_invalidity")<1 || skill->getFrequency(player) == Skill::Compulsory;
     }
 };
 
@@ -1550,12 +1549,8 @@ public:
                 CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "yajiao", ""));
             room->moveCardsAtomic(move, true);
             int id = ids.first();
-            if (room->getCardPlace(id) == Player::PlaceTable)
-                room->returnToTopDrawPile(ids);
 
             const Card *card = Sanguosha->getCard(id);
-            room->fillAG(ids, player);
-            bool dealt = false;
             if (card->getTypeId() == cardstar->getTypeId()) {
                 player->setMark("yajiao", id); // For AI
                 ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(),
@@ -1564,26 +1559,20 @@ public:
                     .arg(card->getNumberString()),
                     true);
                 if (target) {
-                    room->clearAG(player);
-                    dealt = true;
                     //CardMoveReason reason(CardMoveReason::S_REASON_DRAW, target->objectName(), "yajiao", "");
                     //room->obtainCard(target, card, reason);
                     room->obtainCard(target, id, true);
+					return false;
                 }
             } else {
-                QVariant carddata = QVariant::fromValue(card);
-                if (room->askForChoice(player, objectName(), "throw+cancel", carddata) == "throw") {
-                    room->clearAG(player);
-                    dealt = true;
+                if (room->askForChoice(player, objectName(), "throw+cancel", QVariant::fromValue(card)) == "throw") {
                     CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "yajiao", "");
                     room->throwCard(card, reason, NULL);
+					return false;
                 }
             }
-            if (!dealt) {
-                room->clearAG(player);
-                if (room->getCardPlace(id) == Player::PlaceTable)
-                    room->returnToTopDrawPile(ids);
-            }
+			if (room->getCardPlace(id) == Player::PlaceTable)
+				room->returnToTopDrawPile(ids);
         }
         return false;
     }

@@ -443,7 +443,6 @@ public:
                     if (p->inMyAttackRange(player) && player->canDiscard(p, "hej"))
                         targets << p;
                 }
-                if (targets.isEmpty()) return false;
                 ServerPlayer *target = room->askForPlayerChosen(player, targets, "olyajiao_discard", "@olyajiao-discard", true, true);
                 if (!target) return false;
                 room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());

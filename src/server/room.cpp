@@ -1196,21 +1196,21 @@ bool Room::verifyNullificationResponse(ServerPlayer *, const QVariant &response,
 
 const Card *Room::askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive)
 {
-    _NullificationAiHelper aiHelper;
+    /*_NullificationAiHelper aiHelper;
     aiHelper.m_from = from;
     aiHelper.m_to = to;
-    aiHelper.m_trick = trick;
-    return _askForNullification(trick, from, to, positive, aiHelper);
+    aiHelper.m_trick = trick;*/
+    return _askForNullification(trick, from, to, positive);
 }
 
-const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to,
-    bool positive, _NullificationAiHelper aiHelper)
+const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive)
 {
     tryPause();
 	
     CardUseStruct card_use = getTag("UseHistory"+trick->toString()).value<CardUseStruct>();
 	if (card_use.no_respond_list.contains("_ALL_TARGETS")||card_use.no_offset_list.contains("_ALL_TARGETS")) return NULL;
 	
+    _m_roomState.setCurrentCardUsePattern("nullification");
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
     QList<ServerPlayer *> validPlayers,validHumanPlayers;
 	
@@ -1226,11 +1226,10 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 	QVariant data = QVariant::fromValue(trickEffect);
     foreach (ServerPlayer *player, getAllPlayers()) {
 		if (card_use.no_respond_list.contains(player->objectName())||card_use.no_offset_list.contains(player->objectName())) continue;
-        if (player->hasNullification()) {
-            if(thread->trigger(TrickCardCanceling,this,player,data)) continue;
+        if (player->hasNullification()&&!thread->trigger(TrickCardCanceling,this,player,data))
 			validPlayers << player;
-        }
     }
+    if (validPlayers.isEmpty()) return NULL;
 	
     JsonArray args;
     args << trick->objectName();
@@ -1262,7 +1261,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
         foreach (ServerPlayer *player, validPlayers) {
             AI *ai = player->getAI();
             if (ai){
-				use.card = ai->askForNullification(aiHelper.m_trick, aiHelper.m_from, aiHelper.m_to, positive);
+				use.card = ai->askForNullification(TrickEffect.card, TrickEffect.from, TrickEffect.to, positive);
 				if (use.card) {
 					use.from = player;
 					if (Config.AIDelay-timer.elapsed()>0)
@@ -1276,44 +1275,23 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     setTag("NullifyingEffect", data);
     use.whocard = trick;
     use.who = from;
+	setTag("Positive"+use.card->toString(),positive);
     if (!useCard(use))
-        return _askForNullification(trick, from, to, positive, aiHelper);
+        return _askForNullification(trick, from, to, positive);/*
 	QString tn = use.from->objectName();
 	if (to) tn = to->objectName();
     thread->delay(Config.AIDelay/2);
-	trickEffect = data.value<CardEffectStruct>();
     data = "Nullification:"+trick->getClassName()+":"+tn+":"+(positive?"true":"false");
-    thread->trigger(ChoiceMade, this, use.from, data);
-	//data = QVariant::fromValue(use.card);
-    if (useNullified(use.card))//thread->trigger(NullificationEffect, this, use.from, data)
-        return _askForNullification(trick, from, to, positive, aiHelper);
-	if(trickEffect.offset_num>1&&!trick->tag["NullifiOffsetNum"].toBool()){
-		for (int i=1;i<trickEffect.offset_num;i++) {
-            trick->setTag("NullifiOffsetNum",true);
-			use.card = _askForNullification(trick, from, to, positive, aiHelper);
-            trick->removeTag("NullifiOffsetNum");
-			if (!use.card) return NULL;
-			/*AI *ai = use.from->getAI();
-            if (ai)
-				use.card = ai->askForNullification(aiHelper.m_trick, aiHelper.m_from, aiHelper.m_to, positive);
-			else{
-				time_t timeOut = ServerInfo.getCommandTimeout(S_COMMAND_NULLIFICATION, S_SERVER_INSTANCE);
-				if (doBroadcastRaceRequest(QList<ServerPlayer*>()<<use.from, S_COMMAND_NULLIFICATION, timeOut, &Room::verifyNullificationResponse)) {
-					JsonArray clientReply = use.from->getClientReply().value<JsonArray>();
-					if (clientReply.size() > 0 && JsonUtils::isString(clientReply[0]))
-						use.card = Card::Parse(clientReply[0].toString());
-				}
-			}
-			if (!use.card||!useCard(use)||useNullified(use.card))
-				return _askForNullification(trick, from, to, positive, aiHelper);
-			thread->delay(Config.AIDelay/2);*/
-		}
-	}
-    trickEffect.to = use.from;
-    trickEffect.card = use.card;
-    if (use.card->isCancelable(trickEffect)&&_askForNullification(use.card, use.from, to, !positive, aiHelper))
+    thread->trigger(ChoiceMade, this, use.from, data);*/
+	card_use = getTag("UseHistory"+use.card->toString()).value<CardUseStruct>();
+	if(card_use.no_offset_list.contains("_HAS_EFFECT"))
+		return use.card;
+	return NULL;/*
+    if (useNullified(use.card))
+        return _askForNullification(trick, from, to, positive);
+    if (_askForNullification(use.card, use.from, to, !positive))
         return NULL;
-    return use.card;
+    return use.card;*/
 }
 
 int Room::askForCardChosen(ServerPlayer *player, ServerPlayer *who, const QString &flags, const QString &reason,
@@ -1499,26 +1477,22 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 			log.card_str = card->toString();
 			CardMoveReason reason(CardMoveReason::S_REASON_LETUSE, player->objectName(), card->getSkillName(), "");
 			reason.m_extraData = QVariant::fromValue(card);
-			if (method == Card::MethodUse){
-				sendLog(log);
-				CardsMoveStruct move(ids, NULL, Player::PlaceTable, reason);
-				moveCardsAtomic(move, true);
-			}else{
+			QList<CardsMoveStruct> moves;
+			if(method == Card::MethodResponse){
 				log.type += "_Resp";
-				sendLog(log);
 				reason.m_reason = CardMoveReason::S_REASON_RESPONSE;
-				CardsMoveStruct move(ids, NULL, isProvision ? Player::PlaceTable : Player::DiscardPile, reason);
-				moveCardsAtomic(move, true);
-			}
+				moves << CardsMoveStruct(ids, NULL, isProvision?Player::PlaceTable:Player::DiscardPile, reason);
+			}else
+				moves << CardsMoveStruct(ids, NULL, Player::PlaceTable, reason);
+			sendLog(log);
+			moveCardsAtomic(moves, true);
 			thread->trigger(CardResponded, this, player, askedData);
 			resp = askedData.value<CardResponseStruct>();
 			if (method == Card::MethodUse) {
-				QList<CardsMoveStruct> moves;
+				moves.clear();
 				foreach (int id, ids) {
-					if (getCardPlace(id) == Player::PlaceTable) {
-						CardsMoveStruct move(id, player, NULL, Player::PlaceTable, Player::DiscardPile, reason);
-						moves << move;
-					}
+					if (getCardPlace(id) == Player::PlaceTable)
+						moves << CardsMoveStruct(id, player, NULL, Player::PlaceTable, Player::DiscardPile, reason);
 				}
 				moveCardsAtomic(moves, true);
 			}
@@ -1728,6 +1702,7 @@ const Card *Room::askForSinglePeach(ServerPlayer *player, ServerPlayer *dying)
 {
     tryPause();
     notifyMoveFocus(player, S_COMMAND_ASK_PEACH);
+    _m_roomState.setCurrentCardUsePattern(player==dying?"peach+analeptic":"peach");
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 
     const Card *card = NULL;
@@ -5511,8 +5486,8 @@ void Room::activate(ServerPlayer *player, CardUseStruct &card_use)
     }
 
     notifyMoveFocus(player, S_COMMAND_PLAY_CARD);
-    _m_roomState.setCurrentCardUsePattern("");
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_PLAY);
+    _m_roomState.setCurrentCardUsePattern("");
 
 	card_use.from = player;
 
@@ -7049,21 +7024,16 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
     QList<int> disabled_ids;
     if (tos.isEmpty()) tos = getOtherPlayers(from);
 	foreach (const Card *c, from->getCards(newflags)) {
-		bool add = true;
+		bool has = true;
 		foreach (ServerPlayer *d, tos) {
+			if (from->isProhibited(d, c)) continue;
 			if (c->isKindOf("EquipCard")) {
-				if (!d->getEquip(qobject_cast<const EquipCard *>(c->getRealCard())->location()) && !from->isProhibited(from, c)){
-					add = false;
-					break;
-				}
-			} else if (c->isKindOf("DelayedTrick")) {
-				if (!from->isProhibited(d, c)){
-					add = false;
-					break;
-				}
+				if (d->getEquip(((const EquipCard *)c)->location()))
+					continue;
 			}
+			has = false;
 		}
-		if (add)
+		if (has)
 			disabled_ids << c->getId();
 	}
 	doAnimate(S_ANIMATE_INDICATE, player->objectName(), from->objectName());

@@ -632,9 +632,9 @@ public:
     {
     }
 
-    bool isSkillValid(const Player *player, const Skill *skill) const
+    bool isSkillValid(const Player *player, const Skill *) const
     {
-        if (player->getHp() >= (player->getMaxHp() + 1) / 2 && !skill->isAttachedLordSkill()) {
+        if (player->getHp() >= (player->getMaxHp() + 1) / 2) {
             foreach (const Player *p, player->getAliveSiblings()) {
                 if (p->hasFlag("CurrentPlayer")&&p->hasSkill("huoshui"))
                     return false;

@@ -441,7 +441,10 @@ bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 			return true;
 		else{
 			const Skill *skill = Sanguosha->getSkill(skill_name);
-			if(skill) return !skill->isVisible()||skill->property("IgnoreInvalidity").toBool()||Sanguosha->correctSkillValidity(this, skill);
+			if(skill)
+				return !skill->isVisible()||skill->isAttachedLordSkill()
+					||skill->property("IgnoreInvalidity").toBool()
+					||Sanguosha->correctSkillValidity(this, skill);
 		}
 	}
     return false;

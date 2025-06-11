@@ -815,9 +815,9 @@ public:
         int id = room->askForAG(player, two, true, objectName(), red ? "@mtguanda-get" : "@mtguanda-see");
         room->clearAG(player);
 
+        room->returnToTopDrawPile(two);
         if (red && id > -1)
             room->obtainCard(player, id, false);
-        room->returnToTopDrawPile(two);
         return false;
     }
 };

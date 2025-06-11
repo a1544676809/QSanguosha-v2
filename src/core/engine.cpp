@@ -60,7 +60,8 @@ void Engine::addPackage(const QString &name)
 
 struct ManualSkill
 {
-    ManualSkill(const Skill *skill) : skill(skill), baseName(skill->objectName().split("_").last())
+    ManualSkill(const Skill *skill)
+	: skill(skill), baseName(skill->objectName().split("_").last())
     {
         static const QString prefixes[] = { "boss", "gd", "jg", "jsp", "kof", "neo", "nos", "ol", "sp",
 			"tw", "vs", "yt", "diy", "new", "tenyear", "mobile", "second", "third" };
@@ -76,7 +77,6 @@ struct ManualSkill
 
         printf("%s:%d", skill->objectName().toLocal8Bit().constData(), translatedBytes.length());
     }
-
     const Skill *skill;
     QString baseName;
     QByteArray translatedBytes;
@@ -1675,7 +1675,7 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
 
 bool Engine::correctSkillValidity(const Player *player, const Skill *skill) const
 {
-    foreach (const InvaliditySkill *is, getInvaliditySkills()) {
+	foreach (const InvaliditySkill *is, getInvaliditySkills()) {
         if (is->isSkillValid(player, skill)) continue;
 		return false;
     }

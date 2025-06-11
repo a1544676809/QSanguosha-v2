@@ -1698,7 +1698,6 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        if(skill->isAttachedLordSkill()) return true;
 		foreach (QString m, player->getMarkNames()){
 			if(player->getMark(m)>0&&m.contains("huanliSkill-SelfClear")){
 				return player->getMark(skill->objectName()+"huanliSkill-SelfClear")>0;

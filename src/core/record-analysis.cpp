@@ -136,7 +136,7 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_SET_MARK) {
             JsonArray args = packet.getMessageBody().value<JsonArray>();
-            if (args.size() != 3)
+            if (args.size() < 3)
                 continue;
 
             QString who = args.at(0).toString();
@@ -169,16 +169,12 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_CHANGE_HP) {
             JsonArray change = packet.getMessageBody().value<JsonArray>();
-            if (change.size() != 3 || !JsonUtils::isString(change[0])
+            if (change.size() < 3 || !JsonUtils::isString(change[0])
                 || !JsonUtils::isNumber(change[1]) || !JsonUtils::isNumber(change[2]))
                 continue;
 
             QString name = change[0].toString();
             int hp_change = change[1].toInt();
-
-            /*int nature_index = change[2].toInt();
-            DamageStruct::Nature nature = DamageStruct::Normal;
-            if (nature_index > 0) nature = (DamageStruct::Nature)nature_index;*/
 
             if (hp_change > 0)
                 getPlayer(name)->m_recover += hp_change;
@@ -188,7 +184,7 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_LOG_SKILL) {
             QStringList log;
-            if (!JsonUtils::tryParse(packet.getMessageBody(), log) || log.size() != 9)
+            if (!JsonUtils::tryParse(packet.getMessageBody(), log) || log.size() < 9)
                 continue;
 
             const QString &type = log.at(0);

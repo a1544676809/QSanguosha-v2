@@ -247,7 +247,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
             if (fontCols + currentX < cols)
                 fontClippedCols = fontCols;
 
-            if (bitmap.pitch == bitmap.width) {
+            if (bitmap.pitch == (int)bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;
                     fontPtr++;
@@ -429,7 +429,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
             if (fontCols + currentX < cols)
                 fontClippedCols = fontCols;
 
-            if (bitmap.pitch == bitmap.width) {
+            if (bitmap.pitch == (int)bitmap.width) {
                 for (int x = 0; x < fontClippedCols; x++) {
                     *imagePtr = *fontPtr;
                     fontPtr++;

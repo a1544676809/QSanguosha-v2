@@ -4774,11 +4774,11 @@ void ShimouCard::onUse(Room *room, CardUseStruct &use) const
 		}
 		Card *card = Sanguosha->cloneCard(pnts.last());
 		card->setSkillName("_shimou");
-		card->deleteLater();
 		use.card = card;
 		card->onUse(room,use);
 		if(use.from->getMark("shimouBf")==2)
 			card->use(room,use.from,use.to);
+		card->deleteLater();
 	}
 }
 
@@ -4874,6 +4874,7 @@ public:
 			}
 			foreach (ServerPlayer *p, room->getAllPlayers()){
 				if(p->getMark("bizuoTo"+player->objectName())>0){
+					p->setMark("bizuoTo"+player->objectName(),0);
 					QList<int> ids = ListV2I(p->tag["bizuoIds"].toList());
 					foreach (int id, ids){
 						if(room->getCardOwner(id))

@@ -43,7 +43,7 @@ void JinYingshiCard::onUse(Room *room, CardUseStruct &card_use) const
     int maxhp = card_use.from->getMaxHp();
     if (maxhp <= 0) return;
 	card_use.from->peiyin(getSkillName());
-    QList<int> list = room->getNCards(maxhp, false);
+    QList<int> list = room->getNCards(maxhp);
     room->returnToTopDrawPile(list);
     room->fillAG(list, card_use.from);
     room->askForAG(card_use.from, list, true, "jinyingshi");
@@ -2371,9 +2371,8 @@ void JinYanxiCard::onEffect(CardEffectStruct &effect) const
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
     int hand_id = effect.to->getRandomHandCardId();
-    QList<int> list = room->getNCards(2, false);
+    QList<int> list = room->getNCards(2);
     QList<int> new_list;
-    room->returnToTopDrawPile(list);
     list << hand_id;
     //qShuffle(list);
     for (int i = 0; i < 3; i++) {
@@ -2382,6 +2381,7 @@ void JinYanxiCard::onEffect(CardEffectStruct &effect) const
         list.removeOne(id);
         if (list.isEmpty()) break;
     }
+    room->returnToTopDrawPile(list);
     if (new_list.isEmpty()) return;
 
     room->fillAG(new_list, effect.from);

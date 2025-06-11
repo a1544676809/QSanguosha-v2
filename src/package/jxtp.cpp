@@ -608,7 +608,7 @@ public:
 
             int num = 5;
             if (room->alivePlayerCount() < 4) num = 3;
-            QList<int> guanxing = room->getNCards(num, false);
+            QList<int> guanxing = room->getNCards(num);
             LogMessage log;
             log.type = "$ViewDrawPile";
             log.from = zhuge;
@@ -661,28 +661,15 @@ public:
             CardsMoveStruct move(ids, NULL, Player::PlaceTable,
                 CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), "tenyearyajiao", ""));
             room->moveCardsAtomic(move, true);
-            int id = ids.first();
-            if (room->getCardPlace(id) == Player::PlaceTable)
-                room->returnToTopDrawPile(ids);
 
-            const Card *card = Sanguosha->getCard(id);
-            room->fillAG(ids, player);
-            bool dealt = false;
-            player->setMark("tenyearyajiao", id); // For AI
+            const Card *card = Sanguosha->getCard(ids.first());
+            player->setMark("tenyearyajiao", ids.first()); // For AI
             ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(),
                 QString("@tenyearyajiao-give:::%1:%2\\%3").arg(card->objectName()).arg(card->getSuitString() + "_char").arg(card->getNumberString()));
-            room->clearAG(player);
-            dealt = true;
             CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "tenyearyajiao", "");
             room->obtainCard(target, card, reason, true);
-            if (card->getTypeId() != cardstar->getTypeId() && player->canDiscard(player, "he")) {
+            if (card->getTypeId() != cardstar->getTypeId())
                 room->askForDiscard(player, objectName(), 1, 1, false, true);
-            }
-            if (!dealt) {
-                room->clearAG(player);
-                if (room->getCardPlace(id) == Player::PlaceTable)
-                    room->returnToTopDrawPile(ids);
-            }
         }
         return false;
     }

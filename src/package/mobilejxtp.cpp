@@ -496,8 +496,7 @@ public:
             if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             room->addPlayerMark(player, "ViewAsSkill_mobileshuangxiongEffect");
-            QList<int> ids = room->getNCards(2, false);
-            room->returnToTopDrawPile(ids);
+            QList<int> ids = room->getNCards(2);
             LogMessage log;
             log.type = "$TurnOver";
             log.from = player;
@@ -506,6 +505,7 @@ public:
             room->fillAG(ids);
             int id = room->askForAG(player, ids, false, objectName());
             room->clearAG();
+            room->returnToTopDrawPile(ids);
             room->obtainCard(player, id, true);
             const Card *card = Sanguosha->getCard(id);
             room->addPlayerMark(player, "mobileshuangxiong_"+card->getColorString()+"-Clear");

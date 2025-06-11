@@ -84,7 +84,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == EventPhaseStart) {
-            if (!player->hasSkill(this) || player->getPhase() != Player::Finish) return false;
+            if (player->getPhase() != Player::Finish) return false;
             if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             int num = ZuilunGetNum(player);
@@ -106,7 +106,7 @@ public:
 					int id = room->askForAG(player,ids,false,objectName(),"zuilun0");
 					dc->addSubcard(id);
 					ids.removeOne(id);
-					room->takeAG(player,false,id,QList<ServerPlayer *>()<<player);
+					room->takeAG(player,id,false,QList<ServerPlayer *>()<<player);
 				}
 				room->clearAG(player);
                 room->obtainCard(player, dc, false);
@@ -117,8 +117,6 @@ public:
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
                 if (move.from == player && player->hasFlag("CurrentPlayer"))
                     room->addPlayerMark(player, "zuilun_discard-Clear");
-                if (room->hasCurrent() && move.to_place == Player::DiscardPile)
-                    room->addPlayerMark(player, "pingxi_discard-Clear", move.card_ids.length());
             }
         }
         return false;
@@ -1467,10 +1465,10 @@ public:
         log.arg = skill;
         room->sendLog(log);
 
-        QStringList sks = damage.to->property("duorui_invalidity_skills").toStringList();
+        QStringList sks = damage.to->property("duorui_invalidity_skills").toString().split("+");
         if (!sks.contains(skill)) {
             sks << skill;
-            room->setPlayerProperty(damage.to, "duorui_invalidity_skills", sks);
+            room->setPlayerProperty(damage.to, "duorui_invalidity_skills", sks.join("+"));
             if (damage.to->getMark("&duorui+:+" + skill) <= 0)
                 room->addPlayerMark(damage.to, "&duorui+:+" + skill);
             foreach(ServerPlayer *p, room->getAllPlayers())
@@ -1511,7 +1509,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QStringList sks = player->property("duorui_invalidity_skills").toStringList();
+        QStringList sks = player->property("duorui_invalidity_skills").toString().split("+");
         if (sks.isEmpty()) return false;
         if (event == EventPhaseChanging) {
             if (player->isDead()) return false;
@@ -1520,7 +1518,7 @@ public:
             if (data.value<DeathStruct>().who != player) return false;
         }
 
-        room->setPlayerProperty(player, "duorui_invalidity_skills", QStringList());
+        room->setPlayerProperty(player, "duorui_invalidity_skills", QString());
         foreach (QString sk, sks) {
             if (player->getMark("&duorui+:+" + sk) > 0)
                 room->setPlayerMark(player, "&duorui+:+" + sk, 0);
@@ -1562,7 +1560,8 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return !player->property("duorui_invalidity_skills").toStringList().contains(skill->objectName());
+        return !player->property("duorui_invalidity_skills").toString().split("+").contains(skill->objectName())
+		&&!player->property("olduorui_invalidity_skills").toString().split("+").contains(skill->objectName());
     }
 };
 
@@ -1920,15 +1919,13 @@ public:
         if (player->getPhase() != Player::Play) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->isDead()) return false;
-        QStringList dr = damage.to->property("olduorui_invalidity_skills").toStringList();
+        QStringList dr = damage.to->property("olduorui_invalidity_skills").toString().split("+");
         if (!dr.isEmpty()) return false;
 
         QStringList list;
-        QString name = damage.to->getGeneralName();
-        const General *g = Sanguosha->getGeneral(name);
+        const General *g = Sanguosha->getGeneral(damage.to->getGeneralName());
         if (g) {
-            QList<const Skill *> skills = g->getSkillList();
-            foreach (const Skill *skill, skills) {
+            foreach (const Skill *skill, g->getSkillList()) {
                 if (!skill->isVisible()) continue;
                 if (!list.contains(skill->objectName()))
                     list << skill->objectName();
@@ -1936,11 +1933,9 @@ public:
         }
 
         if (damage.to->getGeneral2()) {
-            QString name2 = damage.to->getGeneral2Name();
-            const General *g2 = Sanguosha->getGeneral(name2);
-            if (g2) {
-                QList<const Skill *> skills2 = g2->getSkillList();
-                foreach (const Skill *skill, skills2) {
+            g = Sanguosha->getGeneral(damage.to->getGeneral2Name());
+            if (g) {
+                foreach (const Skill *skill, g->getSkillList()) {
                     if (!skill->isVisible()) continue;
                     if (!list.contains(skill->objectName()))
                         list << skill->objectName();
@@ -1953,7 +1948,7 @@ public:
         room->broadcastSkillInvoke(objectName());
         QString skill = room->askForChoice(player, objectName(), list.join("+"), data);
         dr << skill;
-        room->setPlayerProperty(damage.to, "olduorui_invalidity_skills", dr);
+        room->setPlayerProperty(damage.to, "olduorui_invalidity_skills", dr.join("+"));
 
         LogMessage log;
         log.type = "#DuoruiInvalidity";
@@ -1992,7 +1987,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QStringList sks = player->property("olduorui_invalidity_skills").toStringList();
+        QStringList sks = player->property("olduorui_invalidity_skills").toString().split("+");
         if (sks.isEmpty()) return false;
         if (event == EventPhaseChanging) {
             if (player->isDead()) return false;
@@ -2001,7 +1996,7 @@ public:
             if (data.value<DeathStruct>().who != player) return false;
         }
 
-        room->setPlayerProperty(player, "olduorui_invalidity_skills", QStringList());
+        room->setPlayerProperty(player, "olduorui_invalidity_skills", QString());
         foreach (QString sk, sks) {
             if (player->getMark("&olduorui+:+" + sk) > 0)
                 room->setPlayerMark(player, "&olduorui+:+" + sk, 0);
@@ -2015,19 +2010,6 @@ public:
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
 
         return false;
-    }
-};
-
-class OLDuoruiInvalidity : public InvaliditySkill
-{
-public:
-    OLDuoruiInvalidity() : InvaliditySkill("#olduorui-inv")
-    {
-    }
-
-    bool isSkillValid(const Player *player, const Skill *skill) const
-    {
-        return !player->property("olduorui_invalidity_skills").toStringList().contains(skill->objectName());
     }
 };
 
@@ -2179,11 +2161,9 @@ LeiPackage::LeiPackage()
     General *ol_shenzhangliao = new General(this, "ol_shenzhangliao", "god");
     ol_shenzhangliao->addSkill(new OLDuorui);
     ol_shenzhangliao->addSkill(new OLDuoruiClear);
-    ol_shenzhangliao->addSkill(new OLDuoruiInvalidity);
     ol_shenzhangliao->addSkill(new OLZhiti);
     ol_shenzhangliao->addSkill(new OLZhitiEffect);
     related_skills.insertMulti("olduorui", "#olduorui-clear");
-    related_skills.insertMulti("olduorui", "#olduorui-inv");
     related_skills.insertMulti("olzhiti", "#olzhiti-effect");
 
     General *shenganning = new General(this, "shenganning", "god", 6, true, false, false, 3);

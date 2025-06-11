@@ -13347,11 +13347,10 @@ public:
     {
     }
 
-    bool isSkillValid(const Player *player, const Skill *skill) const
+    bool isSkillValid(const Player *player, const Skill *) const
     {
-        if(player->getMark("&mobilemoufangzhu+2-SelfClear")>0)
-			return skill->isAttachedLordSkill();
-		return player->getMark("&qlfangzhu-SelfClear")<1||skill->isAttachedLordSkill();
+        if(player->getMark("&mobilemoufangzhu+2-SelfClear")>0) return false;
+		return player->getMark("&qlfangzhu-SelfClear")<1;
     }
 };
 
