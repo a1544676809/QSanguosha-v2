@@ -11675,9 +11675,8 @@ void PingzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 					room->setCardFlag(dc,"PingzhiDamage");
 					p->setMark("PingzhiDamage"+dc->toString(),0);
 					room->useCard(CardUseStruct(dc,p,source),true);
-					if(source->getMark("PingzhiDamage"+dc->toString())<1){
+					if(p->getMark("PingzhiDamage"+dc->toString())<1)
 						room->addPlayerHistory(source,"PingzhiCard",-1);
-					}
 				}
 				dc->deleteLater();
 			}
@@ -13699,7 +13698,8 @@ void ThWuyanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 	CardUseStruct use = room->getTag("thwuyanUse").value<CardUseStruct>();
 	room->setPlayerFlag(use.to.first(),"thwuyanUseF");
 	room->setPlayerFlag(use.to.last(),"thwuyanUseT");
-	room->askForUseCard(use.to.first(),"$.|.|.|hand","thwuyan1:"+use.to.last()->objectName(),-1,Card::MethodUse,true,NULL,NULL,"thwuyanUseC");
+	if(room->askForUseCard(use.to.first(),"$.|.|.|hand","thwuyan1:"+use.to.last()->objectName(),-1,Card::MethodUse,true,NULL,NULL,"thwuyanUseC"))
+		source->drawCards(2,"thwuyan");
 	room->setPlayerFlag(use.to.first(),"-tywuyanUseF");
 	room->setPlayerFlag(use.to.last(),"-tywuyanUseT");
 	if(use.to.first()->hasFlag("DamageDone")){

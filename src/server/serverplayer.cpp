@@ -653,13 +653,11 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
             move2.from = pindian_struct->to;
             move2.to = NULL;
             move2.to_place = Player::DiscardPile;
-            move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
-				reason, "");
+            move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(), reason, "");
             moves.append(move2);
         }
     }
-    if (!moves.isEmpty())
-        room->moveCardsAtomic(moves, true);
+    room->moveCardsAtomic(moves, true);
 
     data = QString("pindian:%1:%2:%3:%4:%5").arg(reason).arg(objectName()).arg(pindian_struct->from_card->getEffectiveId())
 		.arg(target->objectName()).arg(pindian_struct->to_card->getEffectiveId());

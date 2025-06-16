@@ -17009,12 +17009,12 @@ class Dangyi : public TriggerSkill
 public:
     Dangyi() : TriggerSkill("dangyi$")
     {
-        events << DamageInflicted;
+        events << DamageCaused;
 		setProperty("IgnoreInvalidity",true);
     }
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == DamageInflicted) {
+        if (triggerEvent == DamageCaused) {
 			if(player->getMark("dangyiUse-Clear")<1&&player->getMark("&dangyi")<2&&player->hasLordSkill(this,true)){
 				DamageStruct damage = data.value<DamageStruct>();
 				if(player->askForSkillInvoke(this,damage.to)){

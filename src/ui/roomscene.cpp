@@ -1652,11 +1652,11 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
         private_pile->setEnabled(false);
 		foreach (const ClientPlayer *player, item2player.values()) {
 			foreach (QString pile_name, player->getPileNames()) {
+				if(pile_name.startsWith("#")) continue;
 				foreach (int id, player->getPile(pile_name)) {
 					if (id != Card::S_UNKNOWN_CARD_ID) {
 						QAction *action = private_pile->addAction(QString("%1 %2")
-							.arg(player->getLogName())
-							.arg(Sanguosha->translate(pile_name)));
+							.arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
 						action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
 						connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
 						private_pile->setEnabled(true);
@@ -4042,16 +4042,13 @@ void RoomScene::showPlayerCards()
         const ClientPlayer *player = ClientInstance->getPlayer(names.first());
         if (names.length() > 1) {
             QList<const Card *> cards;
-            QString pile_name = names.last();
-            foreach (int id, player->getPile(pile_name)) {
+            foreach (int id, player->getPile(names.last())) {
                 const Card *card = Sanguosha->getEngineCard(id);
                 if (card) cards << card;
             }
 
             CardOverview *overview = new CardOverview;
-            overview->setWindowTitle(QString("%1 %2")
-                .arg(player->getLogName())
-                .arg(Sanguosha->translate(pile_name)));
+            overview->setWindowTitle(QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(names.last())));
             overview->loadFromList(cards);
             overview->show();
         } else {
@@ -4061,9 +4058,7 @@ void RoomScene::showPlayerCards()
                 known = player->getHandcards();
                 //QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
             CardOverview *overview = new CardOverview;
-            overview->setWindowTitle(QString("%1 %2")
-                .arg(player->getLogName())
-                .arg(tr("Known cards")));
+            overview->setWindowTitle(QString("%1 %2").arg(player->getLogName()).arg(tr("Known cards")));
             overview->loadFromList(known);
             overview->show();
         }

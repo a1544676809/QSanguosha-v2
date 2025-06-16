@@ -130,8 +130,8 @@ Card::Suit Card::getSuit() const
 		else{
 			Color color = Sanguosha->getCard(subcards.first())->getColor();
 			foreach (int id, subcards) {
-				Color color2 = Sanguosha->getCard(id)->getColor();
-				if (color != color2) return NoSuit;
+				if (color != Sanguosha->getCard(id)->getColor())
+					return NoSuit;
 			}
 			if(color == Red) return NoSuitRed;
 			else if(color == Black) return NoSuitBlack;

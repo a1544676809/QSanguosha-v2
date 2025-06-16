@@ -975,11 +975,10 @@ void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 {
     CardUseStruct card_use = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
 	if(card_use.nullified_list.contains("_ALL_TARGETS")) return;
-	CardEffectStruct effect = room->getTag("NullifyingEffect").value<CardEffectStruct>();
+	CardEffectStruct effect = source->tag["NullifyingEffect"].value<CardEffectStruct>();
 	QString tn = source->objectName();
 	if (effect.to) tn = effect.to->objectName();
-	bool positive = room->getTag("Positive"+toString()).toBool();
-    QVariant data = "Nullification:"+card_use.whocard->getClassName()+":"+tn+":"+(positive?"true":"false");
+    QVariant data = "Nullification:"+card_use.whocard->getClassName()+":"+tn+":"+(effect.nullified?"true":"false");
 	if (effect.from&&effect.card->isKindOf("Nullification")) tn = effect.from->objectName();
 	room->doAnimate(QSanProtocol::S_ANIMATE_NULLIFICATION, source->objectName(), tn);
 	LogMessage log;
@@ -990,7 +989,7 @@ void Nullification::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 	room->sendLog(log);
     room->getThread()->delay(Config.AIDelay/2);
     room->getThread()->trigger(ChoiceMade, room, source, data);
-	if(room->_askForNullification(this,source,effect.to,!positive)) return;
+	if(room->_askForNullification(this,source,effect.to,!effect.nullified)) return;
     SingleTargetTrick::use(room,source,tos);
 	card_use.no_offset_list << "_HAS_EFFECT";
 	room->setTag("UseHistory"+toString(),QVariant::fromValue(card_use));

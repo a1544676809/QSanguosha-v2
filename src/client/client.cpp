@@ -969,7 +969,7 @@ void Client::askForNullification(const QVariant &arg)
 
     if (Config.NeverNullifyMyTrick && source == Self) {
 		const Card *trick_card = Sanguosha->findChild<const Card *>(trick_name);
-        if (trick_card->isKindOf("SingleTargetTrick") || trick_card->isKindOf("IronChain")) {
+        if (trick_card->isKindOf("SingleTargetTrick") || !trick_card->targetFixed()) {
             onPlayerResponseCard(NULL);
             return;
         }

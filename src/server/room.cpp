@@ -30,7 +30,7 @@ using namespace QSanProtocol;
 Room::Room(QObject *parent, const QString &mode)
     : QThread(parent), mode(mode), current(NULL), pile1(Sanguosha->getRandomCards(true)),
     m_drawPile(&pile1), m_discardPile(&pile2),
-	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),//CreateLuaState();
+	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),//(CreateLuaState());
 	thread(NULL),//game_started(false), game_finished(false),
     thread_3v3(NULL), thread_xmode(NULL), thread_1v1(NULL), _m_semRaceRequest(0), _m_semRoomMutex(1),
     _m_raceStarted(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
@@ -1161,7 +1161,7 @@ const Card *Room::isCanceled(const CardEffectStruct &effect)
 {
     if (effect.offset_num<1||effect.no_offset||effect.no_respond) return NULL;
 	if (effect.card->isKindOf("TrickCard")&&effect.card->isCancelable(effect)) {
-		tag["TrickEffectData"] = QVariant::fromValue(effect);
+		effect.to->tag["TrickEffectData"] = QVariant::fromValue(effect);
 		return askForNullification(effect.card, effect.from, effect.to, true);
 	}else if (effect.card->isKindOf("Slash")){
 		if (effect.offset_num==1) {
@@ -1214,7 +1214,7 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
     QList<ServerPlayer *> validPlayers,validHumanPlayers;
 	
-    CardEffectStruct trickEffect,TrickEffect = getTag("TrickEffectData").value<CardEffectStruct>();
+    CardEffectStruct trickEffect,TrickEffect = to->tag["TrickEffectData"].value<CardEffectStruct>();
 	if(TrickEffect.card==trick)
 		trickEffect = TrickEffect;
 	else{
@@ -1272,20 +1272,18 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
         }
     }
     if (!use.card) return NULL;
-    setTag("NullifyingEffect", data);
     use.whocard = trick;
     use.who = from;
-	setTag("Positive"+use.card->toString(),positive);
-    if (!useCard(use))
-        return _askForNullification(trick, from, to, positive);/*
+	trickEffect.nullified = positive;
+	use.from->tag["NullifyingEffect"] = QVariant::fromValue(trickEffect);
+    if (!useCard(use)) return _askForNullification(trick, from, to, positive);/*
 	QString tn = use.from->objectName();
 	if (to) tn = to->objectName();
     thread->delay(Config.AIDelay/2);
     data = "Nullification:"+trick->getClassName()+":"+tn+":"+(positive?"true":"false");
     thread->trigger(ChoiceMade, this, use.from, data);*/
 	card_use = getTag("UseHistory"+use.card->toString()).value<CardUseStruct>();
-	if(card_use.no_offset_list.contains("_HAS_EFFECT"))
-		return use.card;
+	if(card_use.no_offset_list.contains("_HAS_EFFECT")) return use.card;
 	return NULL;/*
     if (useNullified(use.card))
         return _askForNullification(trick, from, to, positive);
@@ -6759,7 +6757,7 @@ void Room::retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, c
     log.to << judge->who;
     log.card_str = judge->card->toString();
     sendLog(log);
-	
+	notifySkillInvoked(player, skill_name);
     moveCardsAtomic(moves, true);
     judge->updateResult();
 	

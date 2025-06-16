@@ -2085,10 +2085,201 @@ public:
     }
 };
 
+class Lieti : public TriggerSkill
+{
+public:
+    Lieti() : TriggerSkill("lieti")
+    {
+        events << CardsMoveOneTime << DrawNCards;
+		waked_skills = "#LietiBf,#LietiBf2";
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardsMoveOneTime){
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::PlaceHand&&move.to==player){
+				if(move.reason.m_skillName=="InitialHandCards"){
+					QList<int>ids = player->handCards();
+					int n = 1;
+					foreach (int id, move.card_ids) {
+						if(ids.contains(id)){
+							if(n<=ids.length()/2)
+								room->setCardTip(id,"lt_yuanshao");
+							else
+								room->setCardTip(id,"lt_yuanshu");
+							n++;
+						}
+					}
+				}else{
+					QString gn = player->property("lietiGN").toString();
+					if(gn.isEmpty()) return false;
+					room->sendCompulsoryTriggerLog(player,this);
+					foreach (int id, move.card_ids) {
+						if(player->handCards().contains(id))
+							room->setCardTip(id,gn);
+					}
+				}
+			}
+		}else if(event==DrawNCards){
+			DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards") return false;
+			room->sendCompulsoryTriggerLog(player,this);
+			draw.num += draw.num;
+			data.setValue(draw);
+		}
+        return false;
+    }
+};
 
+class LietiBf : public CardLimitSkill
+{
+public:
+    LietiBf() : CardLimitSkill("#LietiBf")
+    {
+    }
 
+    QString limitList(const Player *) const
+    {
+        return "use,response";
+    }
 
+    QString limitPattern(const Player *target, const Card *c) const
+    {
+        if (target->hasSkill("lieti")){
+			if(target->getMark("shigongUse-Clear")<1&&target->hasSkill("shigong")){
+				return "";
+			}
+			QString gn = target->property("lietiGN").toString();
+			if(!c->hasTip(gn)&&target->handCards().contains(c->getId())){
+				return c->toString();
+			}
+		}
+        return "";
+    }
+};
 
+class LietiBf2 : public CardLimitSkill
+{
+public:
+    LietiBf2() : CardLimitSkill("#LietiBf2")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "ignore";
+    }
+
+    QString limitPattern(const Player *target, const Card *c) const
+    {
+        if (target->hasSkill("lieti")){
+			QString gn = target->property("lietiGN").toString();
+			if(!c->hasTip(gn)&&target->handCards().contains(c->getId())){
+				return c->toString();
+			}
+		}
+        return "";
+    }
+};
+
+class Shigong : public TriggerSkill
+{
+public:
+    Shigong() : TriggerSkill("shigong")
+    {
+        events << CardFinished << PreCardUsed;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==PreCardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0){
+				room->addPlayerMark(player,"shigongUse-Clear");
+				if(player->getMark("shigongUse-Clear")==1){
+					room->setCardFlag(use.card,"shigongUse");
+					foreach (QString f, use.card->getTips()) {
+						if(f.contains("lt_yuansh"))
+							room->setCardFlag(use.card,f);
+					}
+				}
+			}
+		}else{
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("shigongUse")){
+				room->sendCompulsoryTriggerLog(player,this);
+				foreach (QString f, use.card->getFlags()) {
+					if(f.contains("lt_yuansh")&&Sanguosha->getGeneral(f)){
+						room->setPlayerProperty(player,"lietiGN",f);
+						room->setPlayerProperty(player, "ChangeHeroMaxHp", player->getMaxHp()+1);
+						room->changeHero(player,f,false,false);
+						if(f=="lt_yuanshao"){
+							Card*dc = Sanguosha->cloneCard("archery_attack");
+							dc->setSkillName("_shigong");
+							if(player->canUse(dc))
+								room->useCard(CardUseStruct(dc,player));
+							dc->deleteLater();
+						}else
+							player->drawCards(2,objectName());
+						break;
+					}
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class Luankui : public TriggerSkill
+{
+public:
+    Luankui() : TriggerSkill("luankui")
+    {
+        events << Damage << CardsMoveOneTime << ConfirmDamage << DrawNCards;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardsMoveOneTime){
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place==Player::PlaceHand&&move.to==player&&move.reason.m_skillName!="InitialHandCards"){
+				player->addMark("luankuiCards-Clear");
+				QStringList ids;
+				foreach (const Card*c, player->getHandcards()) {
+					if(c->hasTip("lt_yuanshu")) ids << c->toString();
+				}
+				if(ids.length()>0&&player->getMark("luankuiCards-Clear")==2
+				&&room->askForCard(player,ids.join(","),"luankui1",data,objectName())){
+					room->setPlayerMark(player,"&luankui+draw-Clear",1);
+				}
+			}
+		}else if(event==Damage){
+			player->addMark("luankuiDamage-Clear");
+			QStringList ids;
+			foreach (const Card*c, player->getHandcards()) {
+				if(c->hasTip("lt_yuanshao")) ids << c->toString();
+			}
+			if(ids.length()>0&&player->getMark("luankuiDamage-Clear")==2
+			&&room->askForCard(player,ids.join(","),"luankui0",data,objectName())){
+				room->setPlayerMark(player,"&luankui+damage-Clear",1);
+			}
+		}else if(event==ConfirmDamage){
+			DamageStruct damage = data.value<DamageStruct>();
+			if(player->getMark("&luankui+damage-Clear")>0){
+				room->setPlayerMark(player,"&luankui+damage-Clear",0);
+				player->damageRevises(data,damage.damage);
+			}
+		}else if(event==DrawNCards){
+			if(player->getMark("&luankui+draw-Clear")>0){
+				room->setPlayerMark(player,"&luankui+draw-Clear",0);
+				DrawStruct draw = data.value<DrawStruct>();
+				draw.num += draw.num;
+				data.setValue(draw);
+			}
+		}
+        return false;
+    }
+};
 
 
 
@@ -2196,6 +2387,22 @@ DoudizhuPackage::DoudizhuPackage()
     ddz_caochong->addSkill(new Lianwu);
     ddz_caochong->addSkill(new DdzChengxiang);
 
+    General *ddz_yuanshaoyuanshu = new General(this, "ddz_yuanshaoyuanshu", "qun", 4);
+    ddz_yuanshaoyuanshu->addSkill(new Lieti);
+    ddz_yuanshaoyuanshu->addSkill(new LietiBf);
+    ddz_yuanshaoyuanshu->addSkill(new LietiBf2);
+    ddz_yuanshaoyuanshu->addSkill(new Shigong);
+    ddz_yuanshaoyuanshu->addSkill(new Luankui);
+
+    General *lt_yuanshao = new General(this, "lt_yuanshao", "qun", 4, true, true, true);
+    lt_yuanshao->addSkill("lieti");
+    lt_yuanshao->addSkill("shigong");
+    lt_yuanshao->addSkill("luankui");
+
+    General *lt_yuanshu = new General(this, "lt_yuanshu", "qun", 4, true, true, true);
+    lt_yuanshu->addSkill("lieti");
+    lt_yuanshu->addSkill("shigong");
+    lt_yuanshu->addSkill("luankui");
 
 
 

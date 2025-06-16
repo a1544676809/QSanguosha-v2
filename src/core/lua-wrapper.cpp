@@ -65,15 +65,12 @@ LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, b
 QDialog *LuaViewAsSkill::getDialog() const
 {
     if (guhuo_type != "") {
-        GuhuoDialog *guhuo = GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
-					!guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
-        return guhuo;
+        return GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
+			!guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
     } else if (juguan_type != "") {
-        JuguanDialog *juguan = JuguanDialog::getInstance(objectName(), juguan_type);
-        return juguan;
+        return JuguanDialog::getInstance(objectName(), juguan_type);
     } else if (tiansuan_type != "") {
-        TiansuanDialog *tiansuan = TiansuanDialog::getInstance(objectName(), tiansuan_type);
-        return tiansuan;
+        return TiansuanDialog::getInstance(objectName(), tiansuan_type);
     }
     return NULL;
 }

@@ -1847,11 +1847,8 @@ public:
                 choices << "losehp=" + player->objectName();
             if (player->getHp() <= p->getHp() && player->isWounded())
                 choices << "recover=" + player->objectName();
-            if (choices.isEmpty()) continue;
-            choices << "cancel";
+            if (choices.isEmpty()||!p->askForSkillInvoke(this,player)) continue;
             QString choice = room->askForChoice(p, objectName(), choices.join("+"), QVariant::fromValue(player));
-            if (choice == "cancel") continue;
-
             targets << player->objectName();
             room->setPlayerProperty(p, "weiyi_targets", targets);
             if (choice.startsWith("losehp")){
@@ -1861,7 +1858,6 @@ public:
                 room->broadcastSkillInvoke(objectName(), 2);
                 room->recover(player, RecoverStruct("weiyi", p));
             }
-
         }
     }
 };
@@ -4685,7 +4681,7 @@ class Manwang : public ViewAsSkill
 public:
     Manwang() : ViewAsSkill("manwang")
     {
-        waked_skills = "panqin";
+        waked_skills = "panqin,#panqin";
     }
 
     bool viewFilter(const QList<const Card *> &, const Card *to_select) const
@@ -4712,6 +4708,7 @@ class Panqin : public TriggerSkill
 public:
     Panqin() : TriggerSkill("panqin")
     {
+        waked_skills = "#panqin";
         events << EventPhaseEnd << CardUsed;
     }
 
@@ -6372,7 +6369,6 @@ OLSpPackage::OLSpPackage()
     sp_menghuo->addSkill(new Manwang);
     sp_menghuo->addSkill(new PanqinRecord);
     addMetaObject<ManwangCard>();
-    related_skills.insertMulti("panqin", "#panqin");
     skills << new Panqin;
 
     General *sp_zhanghe = new General(this, "sp_zhanghe", "qun", 4);
@@ -14190,9 +14186,8 @@ void GuanxuCard::onEffect(CardEffectStruct &effect) const
     if (effect.to->isKongcheng()) return;
     Room *room = effect.from->getRoom();
     QList<int> drawpile = room->getNCards(5, false), hands = effect.to->handCards(), _drawpile;
-    room->returnToTopDrawPile(drawpile);
 
-    foreach(int id, drawpile) //???????
+    foreach(int id, drawpile)
         _drawpile.prepend(id);
 
     LogMessage log;
@@ -14209,6 +14204,7 @@ void GuanxuCard::onEffect(CardEffectStruct &effect) const
 
     room->notifyMoveToPile(effect.from, hands, "guanxuhand", Player::PlaceHand, false);
     room->notifyMoveToPile(effect.from, _drawpile, "guanxudrawpile", Player::DrawPile, false);
+    room->returnToTopDrawPile(drawpile);
 
     if (!card || effect.to->isDead()) return;
     int hand_id = -1, drawpile_id = -1;
@@ -14233,7 +14229,8 @@ void GuanxuCard::onEffect(CardEffectStruct &effect) const
 
     QList<int> spade, club, heart, diamond, all;
     foreach(const Card *c, effect.to->getCards("h")){
-        if (c->getSuit() == Card::Spade)
+        if(!effect.from->canDiscard(effect.to,c->getId())) continue;
+		if (c->getSuit() == Card::Spade)
             spade << c->getEffectiveId();
         if (c->getSuit() == Card::Club)
             club << c->getEffectiveId();
@@ -26042,10 +26039,10 @@ public:
     }
 };
 
-class Pinzhong : public TriggerSkill
+class Pingzhong : public TriggerSkill
 {
 public:
-    Pinzhong() : TriggerSkill("pinzhong")
+    Pingzhong() : TriggerSkill("pingzhong")
     {
         events << PreCardUsed << Damaged;
     }
@@ -26062,10 +26059,10 @@ public:
 				foreach(ServerPlayer *p, room->getAlivePlayers()){
 					if(p->isKongcheng()) n++;
 				}
-				player->addMark("pinzhongUse-Clear");
-				if(n>=player->getMark("pinzhongUse-Clear")&&use.to.length()>0&&player->hasSkill(this)){
+				player->addMark("pingzhongUse-Clear");
+				if(n>=player->getMark("pingzhongUse-Clear")&&use.to.length()>0&&player->hasSkill(this)){
 					QList<ServerPlayer *>tps = room->getCardTargets(player,use.card,use.to);
-					tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"pinzhong0:"+use.card->objectName()+":"+QString::number(n));
+					tps = room->askForPlayersChosen(player,tps,objectName(),0,n,"pingzhong0:"+use.card->objectName()+":"+QString::number(n));
 					if(tps.length()>0){
 						player->peiyin(this);
 						use.to << tps;
@@ -26321,8 +26318,7 @@ public:
 					player->drawCards(2,objectName());
 					bool has = false;
 					foreach(int id, player->getPile("xw_er")){
-						const Card*c = Sanguosha->getCard(id);
-						if(c->getSuit()==0) has = true;
+						if(Sanguosha->getCard(id)->getSuit()==0) has = true;
 					}
 					if(!has)
 						room->addPlayerMark(player,"youqueBan-Clear");
@@ -26331,8 +26327,7 @@ public:
 					damage.to->drawCards(2,objectName());
 					bool has = false;
 					foreach(int id, damage.to->getPile("xw_er")){
-						const Card*c = Sanguosha->getCard(id);
-						if(c->getSuit()==0) has = true;
+						if(Sanguosha->getCard(id)->getSuit()==0) has = true;
 					}
 					if(!has)
 						room->addPlayerMark(damage.to,"youqueBan-Clear");
@@ -26466,7 +26461,7 @@ OLCcxhPackage::OLCcxhPackage()
 : Package("ol_ccxh")
 {
     General *ol_yangfu = new General(this, "ol_yangfu", "wei", 3);
-    ol_yangfu->addSkill(new Pinzhong);
+    ol_yangfu->addSkill(new Pingzhong);
     ol_yangfu->addSkill(new Suyi);
     addMetaObject<SuyiCard>();
 

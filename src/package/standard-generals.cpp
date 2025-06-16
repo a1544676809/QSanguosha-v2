@@ -1280,9 +1280,7 @@ public:
 
     bool viewFilter(const Card *card) const
     {
-        if (!card->isRed())
-            return false;
-
+        if (!card->isRed()) return false;
         if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             Slash *slash = new Slash(Card::SuitToBeDecided, -1);
             slash->addSubcard(card->getEffectiveId());
@@ -1309,7 +1307,6 @@ public:
             index += 4;
         else if (player->getGeneralName().contains("guansuo") || (player->getGeneralName() != "guanyu" && player->getGeneral2Name().contains("guansuo")))
             index = 7;
-
         return index;
     }
 };

@@ -111,8 +111,8 @@ public:
         bool exist = false;
         foreach (ManualSkill *manualSkill, m_skills) {
             if (skill == manualSkill->skill) {
-                exist = true;
                 manualSkill->relatedGenerals << owner;
+                exist = true;
             }
         }
 
@@ -318,6 +318,11 @@ Engine::Engine(bool isManualMode)
 	ZhinangCards << "ExNihilo" << "Dismantlement" << "Nullification" << "Qizhengxiangsheng"
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 	available_generals = generals;
+    foreach (Card *c, cards) {
+		if(patterns.contains(c->objectName())) continue;
+		if(c->isKindOf("BasicCard")||c->isNDTrick())
+			patterns[c->objectName()] = new ExpPattern(c->getClassName());
+	}
 }
 
 lua_State *Engine::getLuaState() const
@@ -1088,14 +1093,13 @@ QString Engine::getSetupString() const
         flags.append(c);
     }
 
-    QString server_name = Config.ServerName.toUtf8().toBase64();
     QString mode = Config.GameMode;
     if (mode == "02_1v1")
-        mode = mode + Config.value("1v1/Rule", "2013").toString();
+        mode += Config.value("1v1/Rule", "2013").toString();
     else if (mode == "06_3v3")
-        mode = mode + Config.value("3v3/OfficialRule", "2013").toString();
+        mode += Config.value("3v3/OfficialRule", "2013").toString();
     QStringList setup_items;
-    setup_items << server_name
+    setup_items << Config.ServerName.toUtf8().toBase64()
         << mode
         << QString::number(Config.OperationNoLimit ? 0 : Config.OperationTimeout)
         << QString::number(Config.NullificationCountDown)
@@ -1259,7 +1263,6 @@ QStringList Engine::getRandomLords() const
 	QStringList lords,gns = getLimitedGeneralNames();
     godLottery(gns);
     qShuffle(gns);
-
     int n = Config.value("LordMaxChoice", -1).toInt();
 	if(n<0) lords = getLords(true);
     else if (n>0) {
@@ -1279,7 +1282,6 @@ QStringList Engine::getRandomLords() const
 			}
 		}
     }
-
     n = Config.value("NonLordMaxChoice", 2).toInt()+lords.length();
     foreach (QString nolord, gns) {
 		if(lords.length()>=n) break;
@@ -1291,7 +1293,6 @@ QStringList Engine::getRandomLords() const
 		if(ban) continue;
         lords << nolord;
 	}
-
     return lords;
 }
 
@@ -1640,8 +1641,8 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player *
     int x = 0;
 	QStringList subcardNames;
 	if (card->isVirtualCard()){
-        foreach (int id, card->getSubcards()){
-            if(from->getEquipsId().contains(id))
+        foreach (int id, from->getEquipsId()){
+            if (card->getSubcards().contains(id))
 				subcardNames << Sanguosha->getCard(id)->objectName();
 		}
 	}
