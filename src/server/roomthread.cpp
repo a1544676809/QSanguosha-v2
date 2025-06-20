@@ -661,9 +661,8 @@ const QList<EventTriplet> *RoomThread::getEventStack() const
 
 static bool CompareByPriority(TriggerSkill *a, TriggerSkill *b)
 {
-    double va = a->getDynamicPriority(), vb = b->getDynamicPriority();
-	if (va != vb) return va > vb;
-	return b->inherits("WeaponSkill") || b->inherits("ArmorSkill") || b->inherits("TreasureSkill") || b->inherits("GameRule");
+	if (a->getDynamicPriority()!=b->getDynamicPriority()) return a->getDynamicPriority()>b->getDynamicPriority();
+	return b->inherits("WeaponSkill")||b->inherits("ArmorSkill")||b->inherits("TreasureSkill")||b->inherits("GameRule");
 }
 
 bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data)
@@ -776,23 +775,21 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
     if (!skill || skillSet.contains(skill)) return;
     skillSet << skill;
 	QList<ServerPlayer *> players = room->getAllPlayers(true);
-	TriggerSkill *mutable_skill = const_cast<TriggerSkill *>(skill);
     foreach (TriggerEvent event, skill->getTriggerEvents()) {
-        skill_table[event] << mutable_skill;
-		if(skill_table[event].length()>1){
-			foreach (TriggerSkill *askill, skill_table[event]) {
-				double len = players.length(), priority = askill->getPriority(event);
-				foreach (ServerPlayer *p, players) {
-					if (p->hasSkill(askill->objectName(),true)) {
-						priority += len/100.0;
-						break;
-					}
-					len--;
+        skill_table[event] << const_cast<TriggerSkill *>(skill);
+		if(skill_table[event].length()<2) continue;
+		foreach (TriggerSkill *ts, skill_table[event]) {
+			double len = players.length(), priority = ts->getPriority(event);
+			foreach (ServerPlayer *p, players) {
+				if (p->hasSkill(ts->objectName(),true)) {
+					priority += len/100.0;
+					break;
 				}
-				askill->setDynamicPriority(priority);
+				len--;
 			}
-			qStableSort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
+			ts->setDynamicPriority(priority);
 		}
+		qStableSort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
     }
     if (skill->isVisible()) {
         foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill->objectName()))

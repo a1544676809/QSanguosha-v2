@@ -2126,7 +2126,7 @@ void RoomScene::toggleDiscards()
     overview->show();
 }
 
-GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, Player *player)
+GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, const Player *player)
 {
     if (place==Player::DiscardPile||place==Player::PlaceJudge||place == Player::DrawPile||place==Player::PlaceTable)
 		return m_tablePile;// @todo: AG must be a pile with name rather than simply using the name special...
@@ -3859,21 +3859,20 @@ void RoomScene::takeAmazingGrace(ClientPlayer *taker, int card_id, bool move_car
 
 void RoomScene::showCard(const QString &player_name, QList<int> card_ids)
 {
-    const ClientPlayer *player = ClientInstance->getPlayer(player_name);
+    Player *player = ClientInstance->getPlayer(player_name);
 
-    GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, (Player *)player);
+    GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, player);
     QList<CardItem *> card_items = container->cloneCardItems(card_ids);
-    CardMoveReason reason(CardMoveReason::S_REASON_DEMONSTRATE, player->objectName());
     bringToFront(m_tablePile);
     CardsMoveStruct move;
     move.from_place = Player::PlaceHand;
     move.to_place = Player::PlaceTable;
-    move.reason = reason;
+    move.reason = CardMoveReason(CardMoveReason::S_REASON_DEMONSTRATE, player_name);
     foreach (CardItem *card_item, card_items)
         card_item->setFootnote(_translateMovement(move));
     m_tablePile->addCardItems(card_items, move);
 
-    log_box->appendLog("$ShowCard", player->objectName(), QStringList(), ListI2S(card_ids).join("+"));
+    log_box->appendLog("$ShowCard", player_name, QStringList(), ListI2S(card_ids).join("+"));
 }
 
 void RoomScene::chooseSkillButton()
@@ -4429,7 +4428,6 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
 
     QString name = args.first();
     QStringList hargs = args.last().split(":");
-    ClientPlayer *player = ClientInstance->getPlayer(name);
     bool owner = (hargs.first() != "unknown");
 
     QVariantList huashen_list;
@@ -4444,12 +4442,12 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
         generals.append(item);
     }
     CardsMoveStruct move;
-    move.to = player;
+    move.to = ClientInstance->getPlayer(name);
     move.from_place = Player::DrawPile;
     move.to_place = Player::PlaceSpecial;
     move.to_pile_name = "huashen";
 
-    GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, player);
+    GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, move.to);
     container->addCardItems(generals, move);
 
     if (owner) Self->tag["Huashens"] = huashen_list;

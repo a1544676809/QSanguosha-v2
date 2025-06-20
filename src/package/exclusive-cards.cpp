@@ -1085,9 +1085,7 @@ public:
 					n--;
 					room->setTag(tt,n);
 					room->sendCompulsoryTriggerLog(player,this);
-					if(n<1){
-						room->breakCard(ids,player);
-					}
+					if(n<1) room->breakCard(ids,player);
 				}
 			}
 		}else{
@@ -1100,9 +1098,7 @@ public:
 				x = qMin(damage.damage,n);
 				n -= x;
 				room->setTag(tt,n);
-				if(n<1){
-					room->breakCard(player->getWeapon(),player);
-				}
+				if(n<1) room->breakCard(player->getWeapon(),player);
 			}
 			if(x>0)
 				return player->damageRevises(data,-x);
@@ -1122,6 +1118,9 @@ void DagongcheShouyu::onInstall(ServerPlayer *player) const
 	Room *room = player->getRoom();
 	room->setTag("durable"+toString(),4);
 	Weapon::onInstall(player);
+	QList<int>ids = player->getEquipsId();
+	ids.removeAll(getEffectiveId());
+	room->throwCard(ids,objectName(),NULL);
 }
 
 void DagongcheShouyu::onUninstall(ServerPlayer *player) const

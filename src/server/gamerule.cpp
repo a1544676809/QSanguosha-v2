@@ -96,12 +96,11 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         break;
     }
     case Player::Discard: {
-        int num = player->getHandcardNum();
+        int num = player->getHandcardNum()-player->getMaxCards();
 		foreach (const Card *c, player->getHandcards()) {
 			if (player->isCardLimited(c, Card::MethodIgnore))
 				num--;
 		}
-        num -= player->getMaxCards();
         if (num>0) room->askForDiscard(player, "gamerule", num, num);
         break;
     }
@@ -140,9 +139,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
 			const General *general = p->getGeneral();
 			//Q_ASSERT(general != NULL);
-			if (general->getKingdoms().split("+").length() > 1)
+			if (general->getKingdoms().contains("+"))
 				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p, general->objectName() + "_ChooseKingdom")); 
-			if (general->getKingdom() == "demon")
+			if (p->getKingdom() == "demon")
 				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_demon"));
 			else if (Sanguosha->getBanPackages().contains("Godlailailai")){
 				if (general->getKingdom() == "god" && p->getGeneralName() != "anjiang"
@@ -496,7 +495,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->setEmotion(player, "slash");
 			
 			cardName = card_use.card->getSkillName(false);
-            if (!cardName.isEmpty()&&card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
+            if (card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
                 room->notifySkillInvoked(card_use.from, cardName);
         }
         break;
@@ -1327,9 +1326,7 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     const General *general = player->getGeneral();
     //Q_ASSERT(general != NULL);
 
-    QStringList kingdoms = general->getKingdoms().split("+");
-    if (kingdoms.length() > 1) {
-        kingdoms.removeOne("god");
+    if (general->getKingdoms().contains("+")) {
         room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
     } else {
         if (general->getKingdom() == "god")
@@ -1393,9 +1390,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     const General *general = player->getGeneral();
     //Q_ASSERT(general != NULL);
 
-    QStringList kingdoms = general->getKingdoms().split("+");
-    if (kingdoms.length() > 1) {
-        kingdoms.removeOne("god");
+    if (general->getKingdoms().contains("+")) {
         room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
     } else {
         if (general->getKingdom() == "god")
@@ -2063,7 +2058,7 @@ void BasaraMode::generalShowed(ServerPlayer *player, QString general_name) const
 
         QString k = player->getGeneral()->getKingdoms();
         if (k.contains("+")) {
-            k = room->askForKingdom(player, player->getGeneralName() + "_ChooseKingdom");
+            k = room->askForKingdom(player, general_name + "_ChooseKingdom");
         } else if(k=="god")
 			k = room->askForKingdom(player);
 		room->setPlayerProperty(player, "kingdom", k);

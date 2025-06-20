@@ -14442,6 +14442,7 @@ public:
     Quchong() : TriggerSkill("quchong")
     {
         events << EventPhaseStart << EventPhaseChanging;
+		waked_skills = "_dagongche_jinji,_dagongche_shouyu";
         view_as_skill = new QuchongVs;
     }
     bool triggerable(const ServerPlayer *target) const

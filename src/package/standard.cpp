@@ -824,35 +824,32 @@ public:
         }else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if (move.to_place == Player::PlaceEquip) {
-				DummyCard *dummy = new DummyCard;
+				QList<int>ids;
 				foreach (int id, move.card_ids) {
 					const Card *card = Sanguosha->getCard(id);
 					if(card->isKindOf("EquipCard")){
-						const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-						if (move.to->hasEquipArea(equip->location())) continue;
+						if (move.to->hasEquipArea(((const EquipCard*)card->getRealCard())->location())) continue;
 					}
-					dummy->addSubcard(id);
+					ids << id;
 				}
-				dummy->deleteLater();
-				if (dummy->subcardsLength()<1) return false;
-				move.removeCardIds(dummy->getSubcards());
+				if (ids.isEmpty()) return false;
+				move.removeCardIds(ids);
 				data = QVariant::fromValue(move);
-				room->throwCard(dummy, CardMoveReason(move.reason.m_reason, move.from?move.from->objectName():""), NULL);
+				room->throwCard(ids, move.reason.m_skillName, NULL);
 			} else if (move.to_place == Player::PlaceDelayedTrick){
-				DummyCard *dummy = new DummyCard;
+				QList<int>ids;
 				foreach (int id, move.card_ids) {
 					if(move.to->hasJudgeArea()){
 						const Card *card = Sanguosha->getCard(id);
 						if(!card->isKindOf("DelayedTrick")||!move.to->containsTrick(card->objectName()))
 							continue;
 					}
-					dummy->addSubcard(id);
+					ids << id;
 				}
-				dummy->deleteLater();
-				if (dummy->subcardsLength()<1) return false;
-				move.removeCardIds(dummy->getSubcards());
+				if (ids.isEmpty()) return false;
+				move.removeCardIds(ids);
 				data = QVariant::fromValue(move);
-				room->throwCard(dummy, CardMoveReason(move.reason.m_reason, move.from?move.from->objectName():""), NULL);
+				room->throwCard(ids, move.reason.m_skillName, NULL);
 			}
 		}
         return false;

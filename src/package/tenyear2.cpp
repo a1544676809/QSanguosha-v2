@@ -19503,7 +19503,7 @@ void TianjiangCard::onEffect(CardEffectStruct &effect) const
 
     QList<CardsMoveStruct> exchangeMove;
     CardsMoveStruct move1(subcards.first(), effect.to, Player::PlaceEquip, CardMoveReason(CardMoveReason::S_REASON_PUT, effect.from->objectName(),
-                          effect.to->objectName(), "tianjiang", ""));
+						effect.to->objectName(), "tianjiang", ""));
     exchangeMove.append(move1);
 
     if (effect.to->getEquip(equip->location())) {
@@ -19553,8 +19553,7 @@ public:
             const Card *card = Sanguosha->getCard(id);
             if (!card->isKindOf("EquipCard")) continue;
             const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-            int equip_index = static_cast<int>(equip->location());
-            if (!player->hasEquipArea(equip_index) || player->getEquip(equip_index)) continue;
+            if (!player->hasEquipArea(equip->location()) || player->getEquip(equip->location())) continue;
             equips << equip;
         }
         if (equips.isEmpty()) return;
@@ -19563,9 +19562,8 @@ public:
         const EquipCard *equip1 = equips.at(qrand() % equips.length());
         get_equips << equip1->getEffectiveId();
 
-        int index = static_cast<int>(equip1->location());
         foreach (const EquipCard *equip, equips) {
-            if (static_cast<int>(equip->location()) == index)
+            if (equip->location() == equip1->location())
                 equips.removeOne(equip);
         }
         if (!equips.isEmpty()) {

@@ -266,7 +266,7 @@ private:
     const QSanRoomSkin* _m_roomSkin;
     QGraphicsItem *_m_last_front_item;
     double _m_last_front_ZValue;
-    GenericCardContainer *_getGenericCardContainer(Player::Place place, Player *player = NULL);
+    GenericCardContainer *_getGenericCardContainer(Player::Place place, const Player *player = NULL);
     QMap<int, QList<QList<CardItem *> > > _m_cardsMoveStash;
     Button *add_robot, *start_game, *return_to_main_menu;
     QList<Photo *> photos;

@@ -346,11 +346,11 @@ void Engine::addModes(const QString &key, const QString &value, const QString &r
 
 Engine::~Engine()
 {
-    lua_close(lua);
     delete m_customScene;
 #ifdef AUDIO_SUPPORT
     Audio::quit();
 #endif
+    lua_close(lua);
 }
 
 QStringList Engine::getModScenarioNames() const

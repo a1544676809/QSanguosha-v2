@@ -30,7 +30,7 @@ using namespace QSanProtocol;
 Room::Room(QObject *parent, const QString &mode)
     : QThread(parent), mode(mode), current(NULL), pile1(Sanguosha->getRandomCards(true)),
     m_drawPile(&pile1), m_discardPile(&pile2),
-	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),//(CreateLuaState());
+	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),//(CreateLuaState()),
 	thread(NULL),//game_started(false), game_finished(false),
     thread_3v3(NULL), thread_xmode(NULL), thread_1v1(NULL), _m_semRaceRequest(0), _m_semRoomMutex(1),
     _m_raceStarted(false), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
@@ -45,15 +45,17 @@ Room::Room(QObject *parent, const QString &mode)
 
     if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua"))//(!DoLuaScript(m_lua, "lua/sanguosha.lua") || !DoLuaScript(m_lua, "lua/ai/smart-ai.lua"))
         m_lua = NULL;
+	if (!m_lua)
+		QMessageBox::warning(NULL, "", "LuaAI加载失败，程序将无法进行AI操作");
 
     connect(this,SIGNAL(signalSetProperty(ServerPlayer*,const char*,QVariant)),this, SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
 }
 
 Room::~Room()
 {
-    //lua_close(m_lua);
 	if (thread != NULL)
 		delete thread;
+    //lua_close(m_lua);
 }
 
 void Room::initCallbacks()
@@ -1212,7 +1214,6 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 	
     _m_roomState.setCurrentCardUsePattern("nullification");
     _m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
-    QList<ServerPlayer *> validPlayers,validHumanPlayers;
 	
     CardEffectStruct trickEffect,TrickEffect = to->tag["TrickEffectData"].value<CardEffectStruct>();
 	if(TrickEffect.card==trick)
@@ -1223,11 +1224,15 @@ const Card *Room::_askForNullification(const Card *trick, ServerPlayer *from, Se
 		trickEffect.to = to;
 	}
 	
+    QList<ServerPlayer *> validPlayers,validHumanPlayers;
 	QVariant data = QVariant::fromValue(trickEffect);
     foreach (ServerPlayer *player, getAllPlayers()) {
 		if (card_use.no_respond_list.contains(player->objectName())||card_use.no_offset_list.contains(player->objectName())) continue;
-        if (player->hasNullification()&&!thread->trigger(TrickCardCanceling,this,player,data))
+        if (player->hasNullification()){
+			if(thread->trigger(TrickCardCanceling,this,player,data)) continue;
 			validPlayers << player;
+		}else
+			tryPause();
     }
     if (validPlayers.isEmpty()) return NULL;
 	
@@ -1450,16 +1455,13 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		if (method == Card::MethodDiscard) {
 			log.type = "$DiscardCardWithSkill";
 			log.card_str = ListI2S(ids).join("+");
+			if (skill_name.isEmpty()) log.type = "$DiscardCard";
 			log.arg = skill_name;
-			if (skill_name.isEmpty())
-				log.type = "$DiscardCard";
 			sendLog(log);
 			CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), skill_name, "");
 			reason.m_extraData = QVariant::fromValue(card);
-			CardsMoveStruct move(ids, NULL, Player::DiscardPile, reason);
-			if (!skill_name.isEmpty())
-				notifySkillInvoked(player, skill_name);
-			moveCardsAtomic(move, true);
+			if (!skill_name.isEmpty()) notifySkillInvoked(player, skill_name);
+			moveCardsAtomic(CardsMoveStruct(ids, NULL, Player::DiscardPile, reason), true);
 		} else if (method == Card::MethodUse || method == Card::MethodResponse) {
 			CardResponseStruct resp(card, m_who, method == Card::MethodUse);
 			resp.m_isHandcard = ids.length()>0;
@@ -2210,7 +2212,7 @@ void Room::installEquip(ServerPlayer *player, const QString &equip_name)
 		CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, player->objectName());
 		QList<CardsMoveStruct> moves;
 		const Card *card = Sanguosha->getCard(card_id);
-		const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+		const EquipCard *equip = (const EquipCard *)card->getRealCard();
 		if(!player->hasEquipArea(equip->location())) return;
 		card = player->getEquip(equip->location());
 		if(card){
@@ -3789,33 +3791,28 @@ bool Room::useCard(const CardUseStruct &use, bool add_history)
 
 bool Room::useCard(CardUseStruct &use, bool add_history)
 {
-    QList<int> ids, hands = use.from->handCards();
-    if (use.card->isVirtualCard()) ids = use.card->getSubcards();
-    else ids << use.card->getId();
-    use.m_isHandcard = ids.length()>0;
-	foreach (int id, ids) {
-		if (hands.contains(id)) continue;
-		use.m_isHandcard = false;
-		break;
-	}
     use.m_addHistory = add_history;
 	tag.remove("UseHistory"+use.card->toString());
     const Card *card = use.card->validate(use);
     if (!card||((!card->canRecast()||use.from->isCardLimited(card,Card::MethodRecast))&&use.from->isCardLimited(card,card->getHandlingMethod())))
         return false;
 	add_history = false;
+    QList<int> ids, hands = use.from->handCards();
+    if (use.card->isVirtualCard()) ids = card->getSubcards();
+    else ids << card->getId();
+    use.m_isHandcard = ids.length()>0;
+	foreach (int id, ids) {
+		if (hands.contains(id)) continue;
+		use.m_isHandcard = false;
+		break;
+	}
 	QString key = use.card->getClassName();
-	if (use.card->inherits("LuaSkillCard"))
-		key = "#" + use.card->objectName();
-	if (use.m_addHistory && hasCurrent()){
-		if (key == "Analeptic"){
-			add_history = true;
-			addPlayerHistory(use.from, key);
-		}else if (use.from->getPhase() == Player::Play) {
-			addPlayerHistory(NULL, "pushPile");
-			addPlayerHistory(use.from, key);
-			add_history = true;
-		}
+	//use.m_isOwnerUse = (ids.isEmpty()&&use.m_isOwnerUse)||getCardOwner(ids.first())==use.from;
+	if (use.card->inherits("LuaSkillCard")) key = "#"+use.card->objectName();
+	if (use.m_addHistory&&(key=="Analeptic"||use.from->getPhase()==Player::Play)){
+		addPlayerHistory(NULL, "pushPile");
+		addPlayerHistory(use.from, key);
+		add_history = true;
 	}
     try {
         if (use.card->getRealCard() == card) {
@@ -5358,12 +5355,11 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
             //WrappedCard *card = Sanguosha->getWrappedCard(cardId);
             //if (card && card->isModified()) {
                 resetCard(cardId);
-                Player::Place place = getCardPlace(cardId);
-                if (place == Player::PlaceHand) {
+                if (getCardPlace(cardId) == Player::PlaceHand) {
                     notifyResetCard(player, cardId);
                 } else{
                     QList<ServerPlayer *> players = m_players;
-                    if (place == Player::PlaceSpecial) {
+                    if (getCardPlace(cardId) == Player::PlaceSpecial) {
                         QString pilename = player->getPileName(cardId);
                         foreach (ServerPlayer *p, m_players) {
                             if (!player->pileOpen(pilename, p->objectName()))
@@ -5632,11 +5628,10 @@ Card::Suit Room::askForSuit(ServerPlayer *player, const QString &reason)
     AI *ai = player->getAI();
     if (ai) suit = ai->askForSuit(reason);
     else if (doRequest(player, S_COMMAND_CHOOSE_SUIT, QVariant(), true)) {
-        const QVariant &clientReply = player->getClientReply();
-        if (clientReply.toString() == "spade") suit = Card::Spade;
-        else if (clientReply.toString() == "club") suit = Card::Club;
-        else if (clientReply.toString() == "heart") suit = Card::Heart;
-        else if (clientReply.toString() == "diamond") suit = Card::Diamond;
+        if (player->getClientReply().toString() == "spade") suit = Card::Spade;
+        else if (player->getClientReply().toString() == "club") suit = Card::Club;
+        else if (player->getClientReply().toString() == "heart") suit = Card::Heart;
+        else if (player->getClientReply().toString() == "diamond") suit = Card::Diamond;
     }else{
 		ai = player->getAI();
 		if (ai) suit = ai->askForSuit(reason);
@@ -6980,8 +6975,7 @@ bool Room::canMoveField(const QString &flags, QList<ServerPlayer *> froms, QList
         foreach (const Card *c, p->getCards(newflags)) {
             foreach (ServerPlayer *d, new_tos) {
                 if (c->isKindOf("EquipCard")) {
-                    const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
-                    if (!d->getEquip(equip->location())&&!p->isProhibited(d, c))
+                    if (!d->getEquip(((const EquipCard *)c->getRealCard())->location())&&!p->isProhibited(d, c))
                         return true;
                 } else if (c->isKindOf("DelayedTrick")) {
                     if (!p->isProhibited(d, c))
@@ -7026,7 +7020,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 		foreach (ServerPlayer *d, tos) {
 			if (from->isProhibited(d, c)) continue;
 			if (c->isKindOf("EquipCard")) {
-				if (d->getEquip(((const EquipCard *)c)->location()))
+				if (d->getEquip(((const EquipCard *)c->getRealCard())->location()))
 					continue;
 			}
 			has = false;
@@ -7042,7 +7036,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
     QList<ServerPlayer *> to_players;
     foreach (ServerPlayer *p, tos) {
         if (place == Player::PlaceEquip) {
-            if (!p->getEquip(qobject_cast<const EquipCard *>(c->getRealCard())->location()) && !from->isProhibited(p, c))
+            if (!p->getEquip(((const EquipCard *)c->getRealCard())->location()) && !from->isProhibited(p, c))
                 to_players << p;
         } else if (place == Player::PlaceDelayedTrick) {
             if (!from->isProhibited(p, c))

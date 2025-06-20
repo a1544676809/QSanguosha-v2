@@ -441,10 +441,9 @@ bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 			return true;
 		else{
 			const Skill *skill = Sanguosha->getSkill(skill_name);
-			if(skill)
-				return !skill->isVisible()||skill->isAttachedLordSkill()
+			if(skill) return !skill->isVisible()||skill->isAttachedLordSkill()
 					||skill->property("IgnoreInvalidity").toBool()
-					||Sanguosha->correctSkillValidity(this, skill);
+					||Sanguosha->correctSkillValidity(this,skill);
 		}
 	}
     return false;
@@ -486,21 +485,20 @@ bool Player::hasInnateSkill(const Skill *skill) const
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
 	if(isLord()){
-		if (ServerInfo.EnableHegemony|| Config.value("WithoutLordskill", false).toBool()
-		|| QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode))
+		if (ServerInfo.EnableHegemony||Config.value("WithoutLordskill",false).toBool()
+		||QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode))
 			return false;
 		return hasSkill(skill_name, include_lose);
 	}else{
 		if (hasSkill("weidi")) {
 			foreach (const Player *player, getAliveSiblings()) {
-				if (player->isLord()&&player->hasLordSkill(skill_name, true))
+				if (player->isLord()&&player->hasLordSkill(skill_name,true))
 					return true;
 			}
 		}
-		return acquired_skills.contains(skill_name)&&hasSkill(skill_name, include_lose);
-	}/*
-
-	if (!isLord() && hasSkill("weidi")) {
+		return acquired_skills.contains(skill_name)&&hasSkill(skill_name,include_lose);
+	}
+	/*if (!isLord() && hasSkill("weidi")) {
         foreach (const Player *player, getAliveSiblings()) {
             if (player->isLord()&&player->hasLordSkill(skill_name, true))
 				return true;
@@ -1147,8 +1145,8 @@ int Player::getSlashCount() const
     foreach (const Slash *slash, slashs) {
         QString classname = slash->getClassName();
         if (classnames.contains(classname)) continue;
-        classnames << classname;
         count += history.value(classname, 0);
+        classnames << classname;
     }
     return count;
 }

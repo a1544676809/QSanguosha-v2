@@ -683,10 +683,8 @@
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="603"/>
-        <source>
- wait for the lord player choosing general, please</source>
-        <translation>
-请等待主公选择武将</translation>
+        <source>wait for the lord player choosing general, please</source>
+        <translation>请等待主公选择武将</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="818"/>
@@ -701,7 +699,7 @@
     <message>
         <location filename="../src/client/client.cpp" line="894"/>
         <source>Do you want to invoke skill [%1] ?</source>
-        <translation>你想发动技能“%1”吗?</translation>
+        <translation>你可以发动“%1”</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="862"/>
@@ -711,7 +709,7 @@
     <message>
         <location filename="../src/client/client.cpp" line="926"/>
         <source>&lt;br/&gt; &lt;b&gt;Notice&lt;/b&gt;: if all people on your side decides to surrender. You&apos;ll lose this game.</source>
-        <translation>&lt;br/&gt; &lt;b&gt;警告&lt;/b&gt;: 如果你所在阵营里包括你在内的所有玩家表示投降，游戏将以你失败为结果立即结束。</translation>
+        <translation>&lt;br/&gt; &lt;b&gt;警告&lt;/b&gt;: 如果你所在阵营里包括你在内的所有玩家表示投降，游戏将以你失败为结果立即结束</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1153"/>
@@ -726,17 +724,17 @@
     <message>
         <location filename="../src/client/client.cpp" line="898"/>
         <source>Do you want to invoke skill [%1] to %2 ?</source>
-        <translation>你想对 %2 发动技能“%1”吗?</translation>
+        <translation>你可以对 %2 发动“%1”</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="923"/>
         <source>%1 initiated a vote for disadvataged side to claim capitulation. Click &quot;OK&quot; to surrender or &quot;Cancel&quot; to resist.</source>
-        <translation>%1 要求所有人表决是否投降。 点【确定】表示你要投降，点【取消】拒绝向其他玩家投降。</translation>
+        <translation>%1 要求所有人表决是否投降。 点【确定】表示你要投降，点【取消】拒绝向其他玩家投降</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="938"/>
         <source>Do you want to use the luck card?</source>
-        <translation>你想使用手气卡吗？</translation>
+        <translation>你可以使用“手气卡”更换手牌</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="975"/>

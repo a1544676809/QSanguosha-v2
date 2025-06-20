@@ -69,10 +69,6 @@ void TablePile::clear(bool delayRequest)
     if (m_visibleCards.isEmpty()) return;
     _m_mutex_pileCards.lock();
     // check again since we just gain the lock.
-    if (m_visibleCards.isEmpty()) {
-        _m_mutex_pileCards.unlock();
-        return;
-    }
 
     if (delayRequest) {
         foreach(CardItem *toRemove, m_visibleCards)
@@ -92,8 +88,8 @@ void TablePile::_fadeOutCardsLocked(const QList<CardItem *> &cards)
         toRemove->setZValue(0.0);
         toRemove->setHomeOpacity(0.0);
         toRemove->setHomePos(QPointF(toRemove->homePos().x(), toRemove->homePos().y()));
-        toRemove->deleteLater();
         group->addAnimation(toRemove->getGoBackAnimation(true, false, 1000));
+        toRemove->deleteLater();
     }
     group->start(QAbstractAnimation::DeleteWhenStopped);
 }
@@ -104,11 +100,10 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
     CardItem *judgeCard = NULL;
     QList<CardItem *> cardsToClear;
     for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-        CardItem *item = m_visibleCards[i];
-        if (item->getCard() && item->getCard()->getId() == cardId && judgeCard == NULL)
+        if (m_visibleCards[i]->getCard() && m_visibleCards[i]->getCard()->getId() == cardId && judgeCard == NULL)
             judgeCard = m_visibleCards[i];
         else
-            cardsToClear.append(item);
+            cardsToClear.append(m_visibleCards[i]);
     }
     if (judgeCard == NULL)
         judgeCard = _createCard(cardId);
@@ -170,7 +165,7 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 
 void TablePile::adjustCards()
 {
-    if (m_visibleCards.length() == 0) return;
+    if (m_visibleCards.isEmpty()) return;
     _disperseCards(m_visibleCards, m_cardsDisplayRegion, Qt::AlignCenter, true, true);
     QParallelAnimationGroup *animation = new QParallelAnimationGroup;
     foreach(CardItem *card_item, m_visibleCards)

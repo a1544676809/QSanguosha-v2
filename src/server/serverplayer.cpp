@@ -178,8 +178,7 @@ void ServerPlayer::bury()
 void ServerPlayer::throwAllCards(const QString &reason)
 {
     room->throwCard(handCards()+getEquipsId(), reason, this);
-
-	room->throwCard(getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, objectName(), "", reason), NULL);
+	room->throwCard(getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, objectName(), reason, ""), NULL);
 }
 
 void ServerPlayer::drawCards(int n, const QString &reason, bool isTop, bool visible)
@@ -205,7 +204,7 @@ bool ServerPlayer::askForSkillInvoke(const Skill *skill, const QVariant &data, b
 
 bool ServerPlayer::askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify)
 {
-    return askForSkillInvoke(skill_name, player == NULL ? QVariant() : QVariant::fromValue(player), notify);
+    return askForSkillInvoke(skill_name, QVariant::fromValue(player), notify);
 }
 
 bool ServerPlayer::askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify)
@@ -520,15 +519,12 @@ bool ServerPlayer::hasNullification() const
         if (!hasSkill(skill)) continue;
         if (skill->inherits("ViewAsSkill")) {
             const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(skill);
-            //if (vsskill->isEnabledAtNullification(this)) return true;
             if (vsskill->isEnabledAtResponse(this, "nullification")) return true;
+            //if (vsskill->isEnabledAtNullification(this)) return true;
         } else if (skill->inherits("TriggerSkill")) {
-            const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-            if (trigger_skill && trigger_skill->getViewAsSkill()) {
-                const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(trigger_skill->getViewAsSkill());
-                //if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
-                if (vsskill && vsskill->isEnabledAtResponse(this, "nullification")) return true;
-            }
+			const ViewAsSkill *vsskill = qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
+			if (vsskill && vsskill->isEnabledAtResponse(this, "nullification")) return true;
+			//if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
         }
     }
     return false;
@@ -1747,33 +1743,27 @@ void ServerPlayer::enterYinniState(int type)
 
 int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place place, bool visible) const
 {
-	if (card_name.isEmpty()) return -1;
 	foreach (int id, Sanguosha->getRandomCards(true)) {
-       const Card *card = Sanguosha->getCard(id);
-       if (card->objectName() != card_name || room->getCardOwner(id)) continue;
-       if (place == Player::PlaceTable) return id;
-       if (card->isKindOf("EquipCard")) {
-			CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
-			QList<CardsMoveStruct> moves;
+		const Card *card = Sanguosha->getCard(id);
+		if (card->objectName() != card_name || room->getCardOwner(id)) continue;
+		if (place == Player::PlaceTable) return id;
+		CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
+		QList<CardsMoveStruct> moves;
+		if (card->isKindOf("EquipCard")) {
 			if (place == Player::PlaceEquip){
 				reason.m_reason = CardMoveReason::S_REASON_PUT;
 				const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
 				if(!hasEquipArea(equip->location())) return id;
-				if(getEquip(equip->location())){
-					CardsMoveStruct move(getEquip(equip->location())->getEffectiveId(), NULL, Player::DiscardPile, reason);
-					moves << move;
-				}
+				equip = getEquip(equip->location());
+				if(equip) moves << CardsMoveStruct(equip->getEffectiveId(), NULL, Player::DiscardPile, reason);
 			}
-			CardsMoveStruct move(id, (Player *)this, place, reason);
-			moves << move;
-			room->moveCardsAtomic(move, visible);
-			return id;
-       } else {
+			moves << CardsMoveStruct(id, (Player *)this, place, reason);
+		} else {
 			if (place == Player::PlaceEquip) return id;
-            CardsMoveStruct move(id, (Player *)this, place, CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE, objectName()));
-            room->moveCardsAtomic(move, visible);
-			return id;
+			moves << CardsMoveStruct(id, (Player *)this, place, reason);
 		}
+		room->moveCardsAtomic(moves, visible);
+		return id;
 	}
 	return -1;
 }
