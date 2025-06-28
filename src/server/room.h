@@ -503,8 +503,12 @@ public:
     {
         _m_roomState.resetCard(cardId);
     }
-    void updateCardsOnLose(const CardsMoveStruct &move);
-    void updateCardsOnGet(const CardsMoveStruct &move);
+    inline void setCurrentCardUse(const QString &newPattern, CardUseStruct::CardUseReason reason)
+    {
+		_m_roomState.setCurrentCardUsePattern(newPattern);
+		_m_roomState.setCurrentCardUseReason(reason);
+    }
+    void updateCardsChange(const CardsMoveStruct &move);
 
     int getBossModeExpMult(int level) const;
 
@@ -720,4 +724,3 @@ signals:
 };
 
 #endif
-

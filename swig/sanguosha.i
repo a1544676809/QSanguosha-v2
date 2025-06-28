@@ -188,8 +188,8 @@ public:
     bool containsTrick(const char *trick_name) const;
 
     virtual int getHandcardNum() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
     virtual QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
 
@@ -395,8 +395,8 @@ public:
     AI *getSmartAI() const;
 
     virtual int aliveCount() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
 
     void addVictim(ServerPlayer *victim);
     QList<ServerPlayer *> getVictims() const;
@@ -483,8 +483,8 @@ public:
     virtual int getHandcardNum() const;
     virtual QList<const Card *> getKnownCards() const;
     virtual QList<const Card *> getHandcards() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
     virtual void addKnownHandCard(const Card *card);
     virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 };
@@ -1209,7 +1209,7 @@ public:
     QStringList getZhinangCards() const;
     void setZhinangCard(const char *flag);
     Card *cloneCard(const Card *card) const;
-    Card *cloneCard(const char *name, Card::Suit suit = Card::SuitToBeDecided, int number = -1, QStringList flags = QStringList()) const;
+    Card *cloneCard(const char *name, Card::Suit suit = Card::NoSuit, int number = 0, const QStringList &flags = QStringList()) const;
     SkillCard *cloneSkillCard(const char *name) const;
     QString getVersion() const;
     QString getVersionName() const;
@@ -1676,6 +1676,8 @@ public:
     bool doNotify(ServerPlayer *player, int command, const QVariant &arg);
     bool doBroadcastNotify(int command, const QVariant &arg);
     bool doBroadcastNotify(const QList<ServerPlayer *> &players, int command, const QVariant &arg);
+
+    void setCurrentCardUse(const char *newPattern, CardUseStruct::CardUseReason reason);
 
     void updateStateItem();
     bool notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const char *value = NULL);

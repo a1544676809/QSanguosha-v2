@@ -1692,26 +1692,25 @@ QString Player::getLogName() const
 	return general_name;
 }
 
-void Player::removeCard(const Card *card, Place place)
+void Player::removeCard(int id, Place place)
 {
     switch (place) {
     case PlaceHand: {
 		foreach (const Card *h, handcards) {
-			if(h->getEffectiveId()==card->getEffectiveId())
+			if(h->getEffectiveId()==id)
 				handcards.removeOne(h);
 		}
         break;
     }case PlaceEquip: {
-        removeEquip(card);
+        removeEquip(Sanguosha->getCard(id));
         break;
     }case PlaceDelayedTrick: {
-        removeDelayedTrick(card);
+        removeDelayedTrick(Sanguosha->getCard(id));
         break;
     }case PlaceSpecial: {
-        int card_id = card->getEffectiveId();
 		foreach (QString pile_name, piles.keys()) {
-			if (piles[pile_name].contains(card_id)){
-				piles[pile_name].removeAll(card_id);
+			if (piles[pile_name].contains(id)){
+				piles[pile_name].removeAll(id);
 				if(piles[pile_name].isEmpty())
 					piles.remove(pile_name);
 			}
@@ -1727,21 +1726,21 @@ QList<const Card *> Player::getHandcards() const
     return handcards;
 }
 
-void Player::addCard(const Card *card, Place place)
+void Player::addCard(int id, Place place)
 {
     switch (place) {
     case PlaceHand: {
 		foreach (const Card *h, handcards) {
-			if(h->getEffectiveId()==card->getEffectiveId())
+			if(h->getEffectiveId()==id)
 				return;
 		}
-        handcards << card;
+        handcards << Sanguosha->getCard(id);
         break;
     }case PlaceEquip: {
-        setEquip(card);
+        setEquip(Sanguosha->getCard(id));
         break;
     }case PlaceDelayedTrick: {
-        addDelayedTrick(card);
+        addDelayedTrick(Sanguosha->getCard(id));
         break;
     }default:
         break;

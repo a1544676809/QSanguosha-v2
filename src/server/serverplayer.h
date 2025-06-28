@@ -95,8 +95,8 @@ public:
 
     virtual int aliveCount() const;
     //virtual int getHandcardNum() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
     //virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     void addVictim(ServerPlayer *victim);

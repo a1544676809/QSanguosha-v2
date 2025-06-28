@@ -131,6 +131,7 @@ void MobileQingjianCard::onEffect(CardEffectStruct &effect) const
     if (effect.from->isDead() || effect.to->isDead()) return;
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "mobileqingjian", "");
     effect.from->getRoom()->obtainCard(effect.to, this, reason, false);
+	effect.from->addMark("mobileqingjian_num",subcardsLength());
 }
 
 class MobileQingjianVS : public ViewAsSkill
@@ -161,7 +162,7 @@ class MobileQingjian : public TriggerSkill
 public:
     MobileQingjian() : TriggerSkill("mobileqingjian")
     {
-        events << EventPhaseChanging;
+        events << EventPhaseChanging << CardsMoveOneTime;
         view_as_skill = new MobileQingjianVS;
     }
 
@@ -170,72 +171,55 @@ public:
         return target != NULL;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p->isDead() || !p->hasSkill(this) || p->getPile("mobileqingjian").isEmpty()) continue;
-            while (!p->getPile("mobileqingjian").isEmpty()) {
-                if (p->isDead()) break;
-                if (!room->askForUseCard(p, "@@mobileqingjian!", "@mobileqingjian")) {
-                    ServerPlayer *target = room->getOtherPlayers(p).at(qrand() % room->getOtherPlayers(p).length());
-                    LogMessage log;
-                    log.type = "#ChoosePlayerWithSkill";
-                    log.from = p;
-                    log.to << target;
-                    log.arg = "mobileqingjian";
-                    room->sendLog(log);
-                    room->notifySkillInvoked(p, "mobileqingjian");
-                    room->broadcastSkillInvoke(objectName());
-                    room->doAnimate(1, p->objectName(), target->objectName());
-                    DummyCard *dummy = new DummyCard(p->getPile("mobileqingjian"));
-                    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, p->objectName(), target->objectName(), "mobileqingjian", "");
-                    room->obtainCard(target, dummy, reason, false);
-                    delete dummy;
-                }
-            }
-            if (p->isAlive() && p->getMark("mobileqingjian_num-Clear") > 1)
-                p->drawCards(1, objectName());
-        }
-        return false;
-    }
-};
-
-class MobileQingjianPut : public TriggerSkill
-{
-public:
-    MobileQingjianPut() : TriggerSkill("#mobileqingjian-put")
-    {
-        events << CardsMoveOneTime;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!room->getTag("FirstRound").toBool() && player->getPhase() != Player::Draw && move.to == player && move.to_place == Player::PlaceHand) {
-            if (!room->hasCurrent()) return false;
-            if (player->isKongcheng() || player->getMark("mobileqingjian-Clear") > 0) return false;
-            const Card *c = room->askForExchange(player, "mobileqingjian", 99999, 1, false, "@mobileqingjian-put", true);
-            if (!c) return false;
-            room->addPlayerMark(player, "mobileqingjian-Clear");
-            LogMessage log;
-            log.type = "#InvokeSkill";
-            log.from = player;
-            log.arg = "mobileqingjian";
-            room->sendLog(log);
-            room->notifySkillInvoked(player, "mobileqingjian");
-            room->broadcastSkillInvoke("mobileqingjian");
-            player->addToPile("mobileqingjian", c);
-        } else if (move.from == player && move.from_places.contains(Player::PlaceSpecial) && move.from_pile_names.contains("mobileqingjian")
-                   && move.reason.m_reason == CardMoveReason::S_REASON_GIVE && move.reason.m_skillName == "mobileqingjian") {
-            int length = 0;
-            for (int i = 0; i < move.card_ids.length(); i++) {
-                if (move.from_places.at(i) == Player::PlaceSpecial && move.from_pile_names.at(i) == "mobileqingjian")
-                    length++;
-            }
-            if (length <= 0) return false;
-            room->addPlayerMark(player, "mobileqingjian_num-Clear", length);
-        }
+        if(event==CardsMoveOneTime){
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if (!room->getTag("FirstRound").toBool() && player->getPhase() != Player::Draw
+			&& move.to == player && move.to_place == Player::PlaceHand&&player->isAlive()&&player->hasSkill(this)) {
+				if (!room->hasCurrent()) return false;
+				if (player->isKongcheng() || player->getMark("mobileqingjian-Clear") > 0) return false;
+				const Card *c = room->askForExchange(player, "mobileqingjian", 99999, 1, false, "@mobileqingjian-put", true);
+				if (!c) return false;
+				room->broadcastSkillInvoke("mobileqingjian");
+				room->addPlayerMark(player, "mobileqingjian-Clear");
+				LogMessage log;
+				log.type = "#InvokeSkill";
+				log.from = player;
+				log.arg = "mobileqingjian";
+				room->sendLog(log);
+				room->notifySkillInvoked(player, "mobileqingjian");
+				player->addToPile("mobileqingjian", c);
+			}
+		}else{
+			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if (p->isDead() || p->getPile("mobileqingjian").isEmpty()) continue;
+				p->setMark("mobileqingjian_num",0);
+				while (!p->getPile("mobileqingjian").isEmpty()) {
+					if (p->isDead()) break;
+					if (!room->askForUseCard(p, "@@mobileqingjian!", "@mobileqingjian")) {
+						ServerPlayer *target = room->getOtherPlayers(p).at(qrand() % room->getOtherPlayers(p).length());
+						LogMessage log;
+						log.type = "#ChoosePlayerWithSkill";
+						log.from = p;
+						log.to << target;
+						log.arg = "mobileqingjian";
+						room->sendLog(log);
+						room->notifySkillInvoked(p, "mobileqingjian");
+						room->broadcastSkillInvoke(objectName());
+						room->doAnimate(1, p->objectName(), target->objectName());
+						DummyCard *dummy = new DummyCard(p->getPile("mobileqingjian"));
+						CardMoveReason reason(CardMoveReason::S_REASON_GIVE, p->objectName(), target->objectName(), "mobileqingjian", "");
+						room->obtainCard(target, dummy, reason, false);
+						p->addMark("mobileqingjian_num",dummy->subcardsLength());
+						delete dummy;
+					}
+				}
+				if (p->getMark("mobileqingjian_num") > 1)
+					p->drawCards(1, objectName());
+			}
+		}
         return false;
     }
 };
@@ -265,7 +249,6 @@ public:
             player->drawCards(2, objectName());
             room->loseHp(HpLostStruct(p, 1, objectName(), p));
         }
-
         return false;
     }
 };
@@ -276,8 +259,8 @@ MobileQiangxiCard::MobileQiangxiCard()
 
 bool MobileQiangxiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty() &&
-            to_select != Self && to_select->getMark("mobileqiangxi_used-PlayClear") <= 0;
+    return Self->inMyAttackRange(to_select, subcards) && targets.isEmpty()
+	&& to_select != Self && to_select->getMark("mobileqiangxi_used-PlayClear") <= 0;
 }
 
 void MobileQiangxiCard::onEffect(CardEffectStruct &effect) const
@@ -4788,8 +4771,6 @@ MobileJXTPPackage::MobileJXTPPackage()
     General *mobile_xiahoudun = new General(this, "mobile_xiahoudun", "wei", 4);
     mobile_xiahoudun->addSkill("ganglie");
     mobile_xiahoudun->addSkill(new MobileQingjian);
-    mobile_xiahoudun->addSkill(new MobileQingjianPut);
-    related_skills.insertMulti("mobileqingjian", "#mobileqingjian-put");
 
     General *mobile_zhoutai = new General(this, "mobile_zhoutai", "wu", 4);
     mobile_zhoutai->addSkill("buqu");

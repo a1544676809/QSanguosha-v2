@@ -22,14 +22,14 @@ void ClientPlayer::addKnownHandCard(const Card *card)
         known_cards << card;
 }
 
-void ClientPlayer::addCard(const Card *card, Place place)
+void ClientPlayer::addCard(int id, Place place)
 {
-    if(!card) return;
-	Player::addCard(card, place);
+    if(id<0) return;
+	Player::addCard(id, place);
     if(place==PlaceHand){
-		known_cards << card;
-		if(!hand_ids.contains(card->getId()))
-			hand_ids << card->getId();
+		known_cards << Sanguosha->getCard(id);
+		if(!hand_ids.contains(id))
+			hand_ids << id;
 		if(hand_ids.size()>1)
 			qShuffle(hand_ids);
 	}
@@ -58,14 +58,18 @@ void ClientPlayer::addCard(const Card *card, Place place)
     }*/
 }
 
-void ClientPlayer::removeCard(const Card *card, Place place)
+void ClientPlayer::removeCard(int id, Place place)
 {
-    if(!card) return;
-	Player::removeCard(card,place);
+    if(id<0) return;
+	Player::removeCard(id,place);
 	if(place==PlaceHand){
-		hand_ids.removeAll(card->getId());
+		hand_ids.removeAll(id);
 		if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP")) known_cards.clear();
-		else known_cards.removeAll(card);
+		else{
+			foreach (const Card *kc, known_cards) {
+				if(kc->getId()==id) known_cards.removeOne(kc);
+			}
+		}
 	}
 	/*switch (place) {
     case PlaceHand: {
@@ -143,7 +147,7 @@ void ClientPlayer::addHandIds(JsonArray args)
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
 	foreach(int id, ids){
-		Player::addCard(Sanguosha->getCard(id),PlaceHand);
+		Player::addCard(id,PlaceHand);
 		hand_ids << id;
 	}
 	if (hand_ids.size()>1) qShuffle(hand_ids);
@@ -154,7 +158,7 @@ void ClientPlayer::removeHandIds(JsonArray args)
 	QList<int> ids;
 	JsonUtils::tryParse(args.first(), ids);
 	foreach(int id, ids){
-		Player::removeCard(Sanguosha->getCard(id),PlaceHand);
+		Player::removeCard(id,PlaceHand);
 		hand_ids.removeAll(id);
 	}
 	if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP"))

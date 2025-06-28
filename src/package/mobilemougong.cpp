@@ -440,8 +440,7 @@ public:
 			}
         } else if (triggerEvent == DamageDone) {
 			DamageStruct damage = data.value<DamageStruct>();
-            if (damage.from)
-				damage.from->addMark(player->objectName()+"mobilemouzishouDamage-Clear");
+            if (damage.from) damage.from->addMark(player->objectName()+"mobilemouzishouDamage-Clear");
         }
         return false;
     }

@@ -173,8 +173,8 @@ public:
     bool containsTrick(const QString &trick_name) const;
 
     virtual int getHandcardNum() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
     virtual QList<const Card *> getHandcards() const;
     QList<int> handCards() const;
     int getRandomHandCardId() const;

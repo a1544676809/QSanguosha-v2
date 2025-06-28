@@ -3488,6 +3488,7 @@ public:
     {
         events << PreCardUsed << PreCardResponded;
     }
+
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
@@ -6813,7 +6814,7 @@ public:
                 hash[p] = Sanguosha->getCard(id);
             }
 
-            if (player->isDead()) return false;
+            if (player->isDead()||hash[targets.first()]->getSuit()==hash[targets.last()]->getSuit()) return false;
             ServerPlayer *t = room->askForPlayerChosen(player, targets, objectName(), "@yingyu-target");
             targets.removeOne(t);
             const Card *c = hash[targets.first()];
@@ -7847,7 +7848,7 @@ public:
 			room->showAllCards(player);
 			n = getTypeNum(player);
 			LogMessage log;
-			log.type = "#GuoWuThpe";
+			log.type = "#GuoWuType";
 			log.from = player;
 			log.arg = QString::number(n);
 			room->sendLog(log);	
@@ -21920,8 +21921,7 @@ void AnzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
             room->obtainCard(t, dummy);
         delete dummy;
 
-        if (room->hasCurrent() && source->isAlive())
-            room->addPlayerMark(source, "anzhi_wuxiao-Clear");
+        room->addPlayerMark(source, "anzhi_wuxiao-Clear");
     }
 }
 

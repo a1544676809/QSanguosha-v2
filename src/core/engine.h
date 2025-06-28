@@ -211,4 +211,3 @@ static inline QVariant GetConfigFromLuaState(lua_State *L, const char *key)
 extern Engine *Sanguosha;
 
 #endif
-

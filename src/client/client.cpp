@@ -175,8 +175,8 @@ void Client::updateCard(const QVariant &val)
     if (JsonUtils::isNumber(val)) {
         // reset card
         int cardId = val.toInt();
-        Card *card = _m_roomState.getCard(cardId);
-        if (card && card->isModified())
+        WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
+        if (wrapped && wrapped->isModified())
 			_m_roomState.resetCard(cardId);
     } else {
         // update card
@@ -382,7 +382,7 @@ bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
 {
 	if (move.from_place == Player::DiscardPile) discarded_list.removeOne(card_id);
 	else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling")) pile_num--;
-    if (move.from) move.from->removeCard(Sanguosha->getCard(card_id), move.from_place);
+    if (move.from) move.from->removeCard(card_id, move.from_place);
     return true;
 }
 
@@ -390,7 +390,7 @@ bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
 	if (move.to_place == Player::DrawPile) pile_num++;
 	else if (move.to_place == Player::DiscardPile) discarded_list.prepend(card_id);
-	else if (move.to) move.to->addCard(Sanguosha->getCard(card_id), move.to_place);
+	else if (move.to) move.to->addCard(card_id, move.to_place);
     return true;
 }
 
@@ -1532,7 +1532,7 @@ void Client::takeAG(const QVariant &take_var)
     } else {
         ClientPlayer *taker = getPlayer(take[0].toString());
         if (move_cards)
-            taker->addCard(Sanguosha->getCard(card_id), Player::PlaceHand);
+            taker->addCard(card_id, Player::PlaceHand);
         emit ag_taken(taker, card_id, move_cards);
     }
 }

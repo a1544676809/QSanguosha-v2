@@ -1107,26 +1107,20 @@ void Dashboard::startPending(const ViewAsSkill *skill)
     bool expand = (skill && skill->isResponseOrUse());
     if (!expand && skill && skill->inherits("ResponseSkill")) {
         const ResponseSkill *resp_skill = qobject_cast<const ResponseSkill *>(skill);
-        if (resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse)
-            expand = true;
+        expand = resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse;
     }
 
     retractAllSkillPileCards();
-    if (expand) {
-        foreach (const QString &pile, Self->getPileNames()) {
-            if (pile == "wooden_ox" || pile.startsWith("&"))
-                expandPileCards(pile);
-        }
-    } else {
-        foreach (const QString &pile, Self->getPileNames()) {
-            if (pile == "wooden_ox" || pile.startsWith("&"))
-                retractPileCards(pile);
-        }
-    }
+	foreach (const QString &pile, Self->getPileNames()) {
+		if (pile == "wooden_ox" || pile.startsWith("&")){
+			if(expand) expandPileCards(pile);
+			else retractPileCards(pile);
+		}
+	}
 
     if (skill && !skill->getExpandPile().isEmpty()) {
         foreach(const QString &pile_name, skill->getExpandPile().split(",")) {
-            if ((pile_name == "wooden_ox" || pile_name.startsWith("&")) && skill->isResponseOrUse()) continue;
+            if ((pile_name == "wooden_ox" || pile_name.startsWith("&")) && expand) continue;
             expandPileCards(pile_name);
         }
     }
@@ -1221,11 +1215,8 @@ void Dashboard::expandPileCards(const QString &pile_name)
 
 void Dashboard::retractPileCards(const QString &pile_name)
 {
-    if (!_m_pile_expanded.contains(pile_name)) return;
-    QString new_name = pile_name;
-    QList<int> pile = _m_pile_expanded.value(new_name);
+    QList<int> pile = _m_pile_expanded.value(pile_name);
     _m_pile_expanded.remove(pile_name);
-    if (pile.isEmpty()) return;
     foreach (int card_id, pile) {
         CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
         if (card_item == selected) selected = NULL;
@@ -1291,7 +1282,7 @@ void Dashboard::updatePending()
         pended = cards;
     foreach (CardItem *item, m_handCards) {
         if (!item->isSelected() || pendings.isEmpty())
-            item->setEnabled(view_as_skill->viewFilter(pended, item->getCard()));
+            item->setEnabled(!item->getCard()->hasFlag("using")&&view_as_skill->viewFilter(pended,item->getCard()));
         if (!item->isEnabled())
             animations->effectOut(item);
     }
@@ -1300,7 +1291,7 @@ void Dashboard::updatePending()
         CardItem *equip = _m_equipCards[i];
         if (equip) {
             if(!equip->isMarked())
-				equip->setMarkable(view_as_skill->viewFilter(pended, equip->getCard()));
+				equip->setMarkable(!equip->getCard()->hasFlag("using")&&view_as_skill->viewFilter(pended,equip->getCard()));
 
 			if (!equip->isMarkable() && (!_m_equipSkillBtns[i] || !_m_equipSkillBtns[i]->isEnabled()))
                 _m_equipRegions[i]->setOpacity(0.7);
@@ -1314,7 +1305,7 @@ void Dashboard::updatePending()
         if (pending_card && !pending_card->parent() && pending_card->isVirtualCard()) {
             delete pending_card;
             pending_card = NULL;
-        }
+        }/*
         if (view_as_skill->objectName().contains("guhuo")
             && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             foreach (CardItem *item, m_handCards) {
@@ -1325,7 +1316,7 @@ void Dashboard::updatePending()
                     item->showFootnote();
                 }
             }
-        }
+        }*/
         pending_card = new_pending_card;
         emit card_selected(pending_card);
     }

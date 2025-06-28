@@ -381,11 +381,11 @@ QString ServerPlayer::reportHeader() const
     return QString("%1 ").arg(objectName().isEmpty()?tr("Anonymous"):objectName());
 }
 
-void ServerPlayer::removeCard(const Card *card, Place place)
+void ServerPlayer::removeCard(int id, Place place)
 {
     if(place==PlaceEquip)
-        qobject_cast<const EquipCard *>(card->getRealCard())->onUninstall(this);
-	Player::removeCard(card, place);
+        qobject_cast<const EquipCard *>(Sanguosha->getCard(id)->getRealCard())->onUninstall(this);
+	Player::removeCard(id, place);
 	/*switch (place) {
     case PlaceHand: {
         handcards.removeAll(card);
@@ -422,12 +422,11 @@ void ServerPlayer::removeCard(const Card *card, Place place)
     }*/
 }
 
-void ServerPlayer::addCard(const Card *card, Place place)
+void ServerPlayer::addCard(int id, Place place)
 {
-	Player::addCard(card, place);
-    if(place==PlaceEquip){
-        qobject_cast<const EquipCard *>(card->getRealCard())->onInstall(this);
-	}
+	Player::addCard(id, place);
+    if(place==PlaceEquip)
+        qobject_cast<const EquipCard *>(Sanguosha->getCard(id)->getRealCard())->onInstall(this);
 	/*switch (place) {
     case PlaceHand: {
         handcards << card;
@@ -1710,11 +1709,13 @@ void ServerPlayer::breakYinniState()
 	if (names.length()>1) {
 		log.type = "#BreakYinniState2";
 		log.arg2 = names.last();
+		room->sendLog(log);
 		room->changeHero(this, log.arg, false, false, false, false);
 		room->changeHero(this, log.arg2, false, false, true, false);
-	} else
+	} else{
+		room->sendLog(log);
 		room->changeHero(this, log.arg, false, false, log.arg==general2name, false);
-	room->sendLog(log);
+	}
 
 	Player::setMaxHp(getGeneralMaxHp());
 	Player::setHp(getGeneralStartHp());

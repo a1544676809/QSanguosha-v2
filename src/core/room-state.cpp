@@ -11,7 +11,7 @@ RoomState::~RoomState()
 
 Card *RoomState::getCard(int cardId) const
 {
-	if (m_cards.contains(cardId)){/*
+	/*if (m_cards.contains(cardId)){
 		Player::Place place = Sanguosha->getCardPlace(cardId);
 		if(place != Player::PlaceSpecial){
 			const Player*owner = Sanguosha->getCardOwner(cardId);
@@ -24,10 +24,9 @@ Card *RoomState::getCard(int cardId) const
 					}
 				}
 			}
-		}*/
-        return m_cards[cardId];
-	}
-    return NULL;
+		}
+	}*/
+    return m_cards[cardId];
 }
 
 void RoomState::resetCard(int cardId)
@@ -37,9 +36,9 @@ void RoomState::resetCard(int cardId)
 		newCard->tag = m_cards[cardId]->tag;
 		newCard->setFlags(m_cards[cardId]->getFlags());
 		m_cards[cardId]->copyEverythingFrom(newCard);
-		m_cards[cardId]->setModified(false);
+		m_cards[cardId]->setModified(false);/*
 		newCard->clearFlags();
-		newCard->tag.clear();
+		newCard->tag.clear();*/
 	}
 }
 
