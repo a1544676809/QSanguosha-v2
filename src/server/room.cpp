@@ -3416,10 +3416,10 @@ void Room::assignRoles()
 
 void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
 {
-	ServerPlayer *ap = m_alivePlayers.first();
+	//ServerPlayer *ap = m_alivePlayers.first();
     int seat1 = m_players.indexOf(a);
     int seat2 = m_players.indexOf(b);
-    m_players.swap(seat1, seat2);
+    m_players.swap(seat1, seat2);/*
 
     QList<ServerPlayer *> aps;
     foreach(ServerPlayer *p, m_players){
@@ -3429,7 +3429,7 @@ void Room::swapSeat(ServerPlayer *a, ServerPlayer *b)
     foreach(ServerPlayer *p, m_players){
 		if (!aps.contains(p)) aps << p;
 	}
-	m_players = aps;
+	m_players = aps;*/
 	QStringList player_circle;
     foreach(ServerPlayer *player, m_players)
         player_circle << player->objectName();
@@ -4185,7 +4185,7 @@ bool Room::hasWelfare(const ServerPlayer *player) const
         return player->isLord() || player->getRole() == "renegade";
     if (mode == "03_1v2")
         return player->isLord();
-    else if (Config.EnableHegemony || mode == "06_XMode")
+    if (Config.EnableHegemony || mode == "06_XMode" || mode == "06_ol" || mode == "05_ol")
         return false;
     return player->isLord() && player_count > 4;
 }
@@ -6188,10 +6188,8 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
     min_num = qMin(min_num, targets.length());
     max_num = qMin(max_num, targets.length());
     notifyMoveFocus(player, S_COMMAND_CHOOSE_PLAYER);
-    QList<ServerPlayer *> result;
-    if (targets.length() <= min_num)
-        result = targets;
-    else{
+    QList<ServerPlayer *> result = targets;
+    if (targets.length()>min_num){
 		AI *ai = player->getAI();
 		if (ai) {
 			QElapsedTimer timer;
@@ -6200,11 +6198,11 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
 			if (Config.AIDelay-timer.elapsed()>0)
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {
+			result.clear();
 			JsonArray req, req_targets;
 			foreach (ServerPlayer *target, targets)
 				req_targets << target->objectName();
 			req << QVariant(req_targets) << skillName << prompt << max_num << min_num;
-	
 			if(doRequest(player, S_COMMAND_CHOOSE_PLAYER, req, true)){
 				const QVariant &clientReply = player->getClientReply();
 				if(JsonUtils::isString(clientReply)){
@@ -6222,9 +6220,10 @@ QList<ServerPlayer *> Room::askForPlayersChosen(ServerPlayer *player, const QLis
 			QList<ServerPlayer *> copy = targets;
 			foreach (ServerPlayer *p, result)
 				copy.removeOne(p);
-			while (result.length() < min_num)
-				result << copy.takeAt(qrand() % copy.length());
-		}
+			while (result.length()<min_num&&copy.length()>0)
+				result << copy.takeAt(qrand()%copy.length());
+		}else if(min_num<0&&result.length()!=max_num)
+			result.clear();
 	}
     if (result.length()>0) {
         if (sort_ActionOrder)
@@ -7051,7 +7050,7 @@ void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, co
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
     //更新技能图标上的技能描述
     if (player->hasSkill(skill_name, true))
-		doNotify(player, S_COMMAND_UPDATE_SKILL, QVariant(skill_name));  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
+		doNotify(player, S_COMMAND_UPDATE_SKILL, skill_name);  //自带更新武将图上的技能描述的功能，但有时会失灵，不知道为何
 }
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, int num)

@@ -651,7 +651,6 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			room->sendLog(log);
 		}
 	}
-
     log.card_str = card_use.card->toString(card_use.card->getTypeId()<1&&!card_use.card->willThrow());
     room->sendLog(log);
 

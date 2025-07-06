@@ -285,7 +285,7 @@ QDialog *Skill::getDialog() const
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)
-    : Skill(name), response_pattern(""), response_or_use(false), expand_pile("")
+    : Skill(name), response_or_use(false)
 {
 }
 
@@ -352,7 +352,7 @@ bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) 
 }
 
 OneCardViewAsSkill::OneCardViewAsSkill(const QString &name)
-    : ViewAsSkill(name), filter_pattern("")
+    : ViewAsSkill(name)
 {
 }
 
@@ -546,7 +546,7 @@ bool SPConvertSkill::triggerable(const ServerPlayer *target) const
     if (!Config.value("EnableSPConvert", true).toBool()) return false;
     if (!isNormalGameMode(Config.GameMode)) return false;
     foreach (QString to_gen, to_list) {
-        if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
+        if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
 		const General *gen = Sanguosha->getGeneral(to_gen);
         if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage())) {
             return GameStartSkill::triggerable(target)
@@ -560,7 +560,7 @@ void SPConvertSkill::onGameStart(ServerPlayer *player) const
 {
     QStringList choicelist;
     foreach (QString to_gen, to_list) {
-        if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
+        if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
         const General *gen = Sanguosha->getGeneral(to_gen);
         if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
             choicelist << to_gen;

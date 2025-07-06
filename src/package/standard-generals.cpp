@@ -1230,7 +1230,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *liubei, QVariant &data) const
     {
         QStringList patterns = data.toStringList();
-        if (patterns.first() != "slash" || patterns.last() != "response" || patterns.at(1).contains("jijiang-slash"))
+        if (patterns.first() != "slash" || patterns.at(2) != "response" || patterns.at(1).contains("jijiang-slash"))
             return false;
         QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
         if (lieges.isEmpty())

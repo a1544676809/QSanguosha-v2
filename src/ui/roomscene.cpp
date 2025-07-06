@@ -620,15 +620,14 @@ void RoomScene::handleGameEvent(const QVariant &args)
     case S_GAME_EVENT_UPDATE_SKILL: {
 	    if(arg.size()>3){
 			QString skill_name = ":"+arg[2].toString();
-			if(JsonUtils::isNumber(arg[3])){
+			if(JsonUtils::isNumber(arg[3]))
 				Sanguosha->addTranslationEntry(skill_name,Sanguosha->translate(skill_name+arg[3].toString()));
-			}else{
+			else
 				Sanguosha->addTranslationEntry(skill_name,QString::fromUtf8(QByteArray::fromBase64(arg[3].toString().toLatin1())));
-			}
 		}
-        foreach(Photo *photo, photos)
-            photo->updateAvatarTooltip();
-        dashboard->updateAvatarTooltip();
+		foreach(Photo *photo, photos)
+			photo->updateAvatarTooltip();
+		dashboard->updateAvatarTooltip();
         if (eventType == S_GAME_EVENT_PREPARE_SKILL)
             updateSkillButtons(true);
         break;
@@ -2382,8 +2381,8 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 			log_box->appendLog("$RecycleCard", move.to_player_name, tos, card_str);
 		else if(move.from_place == Player::PlaceSpecial){//&&move.reason.m_reason == CardMoveReason::S_REASON_EXCHANGE_FROM_PILE
 			//if (hidden)
-				log_box->appendLog("#GotNCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name, length);
-			//else log_box->appendLog("$GotCardFromPile", move.from_player_name, tos, card_str, move.from_pile_name);
+				log_box->appendLog("#GotNCardFromPile", move.to_player_name, QStringList()<<move.from_player_name, card_str, move.from_pile_name, length);
+			//else log_box->appendLog("$GotCardFromPile", move.to_player_name, QStringList()<<move.from_player_name, card_str, move.from_pile_name);
 		}else if (move.from_place == Player::PlaceTable || move.from_place == Player::PlaceJudge){
 			if (!hidden&&move.reason.m_reason != CardMoveReason::S_REASON_PREVIEW) {
 				if(move.reason.m_reason==CardMoveReason::S_REASON_EXCLUSIVE) log_box->appendLog("$TakeAG", move.to_player_name, tos, card_str);

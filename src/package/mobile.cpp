@@ -897,7 +897,7 @@ public:
 				if(!csai.isEmpty()) player->setAvatarIcon(csai+"2",true);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_KILL_PLAYER, player->objectName());
 				player->tag["RestTurn"] = room->getTag("TurnLengthCount");
-				//player->detachAllSkills();
+				player->throwAllCards();
 				return true;
 			}
         } else if (triggerEvent == EventPhaseStart) {
@@ -3435,7 +3435,7 @@ public:
     {
         if (target->hasFlag("fengji"))
             return target->getMaxHp();
-        if (target->hasFlag("zhenbian"))
+        if (target->hasSkill("zhenbian"))
             return target->getMaxHp();
         return -1;
     }
@@ -7827,7 +7827,7 @@ public:
                 Card *c = Sanguosha->cloneCard(card_name);
                 if (!c) continue;
                 c->setSkillName("_secondzhiyi");
-                if (p->canUse(c))
+                if (c->isAvailable(p))
                     choices << card_name;
                 delete c;
             }
@@ -11817,11 +11817,14 @@ public:
     {
         if(event==BeforeCardsMove){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::PlaceHand&&player->hasSkill(this)){
+			if(move.to_place==Player::PlaceHand&&player->hasSkill(this)&&player->getMark("que_ycNum")<1){
 				QList<int> ids;
 				foreach (int id, move.card_ids) {
-					if(move.to->getMark("&que_yc+-+"+Sanguosha->getCard(id)->getSuitString()+"+#"+player->objectName())>0){
+					const Card *c = Sanguosha->getCard(id);
+					if(move.to->getMark("&que_yc+-+"+c->getSuitString()+"_char+#"+player->objectName())>0){
+						player->addMark("que_ycNum");
 						ids << id;
+						break;
 					}
 				}
 				if(ids.isEmpty()) return false;
@@ -11872,7 +11875,8 @@ public:
 							p->loseMark(m);
 					}
 				}
-				target->gainMark("&que_yc+-+"+st+"+#"+player->objectName());
+				target->gainMark("&que_yc+-+"+st+"_char+#"+player->objectName());
+				player->setMark("que_ycNum",0);
 			}
 		}else if(event==EventLoseSkill&&data.toString()==objectName()){
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {

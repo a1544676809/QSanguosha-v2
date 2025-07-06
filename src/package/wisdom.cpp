@@ -764,10 +764,8 @@ public:
             return false;
         foreach (ServerPlayer *tianfeng, room->findPlayersBySkillName(objectName())) {
             if (tianfeng->getCardCount(true) >= 2
-                //&& room->askForSkillInvoke(tianfeng, objectName(), QVariant::fromValue(player))
-                && room->askForDiscard(tianfeng, objectName(), 2, 2, true, true, "@shipo:"+player->objectName())) {
+			&& room->askForDiscard(tianfeng, objectName(), 2, 2, true, true, "@shipo:"+player->objectName(),".",objectName())) {
                 room->broadcastSkillInvoke(objectName());
-                room->notifySkillInvoked(tianfeng, objectName());
                 DummyCard *dummy = new DummyCard;
                 dummy->addSubcards(player->getJudgingArea());
                 tianfeng->obtainCard(dummy);

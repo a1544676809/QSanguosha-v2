@@ -32,10 +32,10 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator", false).toBool());
     ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim", false).toBool());
 
-    ui->bgmVolumeSlider->setValue(200 * Config.BGMVolume);
-    ui->effectVolumeSlider->setValue(200 * Config.EffectVolume);
-    ui->frontVolumeSlider->setValue(200 * Config.FrontBGMVolume);
-	//ui->frontVolumeSlider->setToolTip("音频文件地址为：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频");
+    ui->bgmVolumeSlider->setValue(Config.BGMVolume*100);
+    ui->effectVolumeSlider->setValue(Config.EffectVolume*100);
+    ui->frontVolumeSlider->setValue(Config.FrontBGMVolume*100);
+	ui->frontVolumeSlider->setToolTip("音频文件地址：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频");
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);
@@ -113,13 +113,13 @@ void ConfigDialog::on_resetBgButton_clicked()
 
 void ConfigDialog::saveConfig()
 {
-    float volume = ui->bgmVolumeSlider->value() / 200.0;
+    float volume = ui->bgmVolumeSlider->value() / 100.0;
     Config.BGMVolume = volume;
     Config.setValue("BGMVolume", volume);
-    volume = ui->effectVolumeSlider->value() / 200.0;
+    volume = ui->effectVolumeSlider->value() / 100.0;
     Config.EffectVolume = volume;
     Config.setValue("EffectVolume", volume);
-    volume = ui->frontVolumeSlider->value() / 200.0;
+    volume = ui->frontVolumeSlider->value() / 100.0;
     Config.FrontBGMVolume = volume;
     Config.setValue("FrontBGMVolume", volume);
 

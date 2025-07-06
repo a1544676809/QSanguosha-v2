@@ -176,7 +176,7 @@ TrustAI::TrustAI(ServerPlayer *player)
 void TrustAI::activate(CardUseStruct &card_use)
 {
     foreach (const Card *card, self->getHandcards()) {
-        if (card->targetFixed()) {
+        if (card->targetFixed()&&card->isAvailable(self)) {
             if (useCard(card)) {
                 card_use.card = card;
                 card_use.from = self;
@@ -190,9 +190,9 @@ bool TrustAI::useCard(const Card *card)
 {
     if (card->isKindOf("EquipCard")) {
         const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+		if(!self->getEquip(equip->location())) return true;
         switch (equip->location()) {
         case EquipCard::WeaponLocation: {
-            if(!self->getWeapon()) return true;
 			const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
             const Weapon *ole_weapon = qobject_cast<const Weapon *>(self->getWeapon());
             return new_weapon->getRange() > ole_weapon->getRange();
@@ -205,7 +205,7 @@ bool TrustAI::useCard(const Card *card)
             return true;
         }
     }
-    return false;
+    return card->isDamageCard()&&getEnemies().length()>=getFriends().length();
 }
 
 Card::Suit TrustAI::askForSuit(const QString &)

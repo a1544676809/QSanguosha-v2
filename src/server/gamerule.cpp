@@ -154,8 +154,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 		}
 		if (room->getMode() == "06_ol") {
-			room->setPlayerProperty(lord, "hp", lord->getHp() - 1);
-			room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
 				foreach (int id, room->getDrawPile()) {
 					const Card *c = Sanguosha->getCard(id);
@@ -200,10 +198,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 			}*/
 		}
-		if (room->getMode() == "05_ol") {
-			room->setPlayerProperty(lord, "hp", lord->getHp() - 1);
-			room->setPlayerProperty(lord, "maxhp", lord->getMaxHp() - 1);
-			/*int n = 1;
+		/*if (room->getMode() == "05_ol") {
+			int n = 1;
 			foreach (ServerPlayer *p, room->getPlayers()) {
 				Player *peo = (Player *)p;
 				if (n > 1) {
@@ -223,8 +219,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					peo->setSeat(n);
 					++n;
 				}
-			}*/
-		}
+			}
+		}*/
 		QList<int> n_list;
 		room->setTag("FirstRound", true);
 		bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
@@ -251,10 +247,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
 						choicelist << to_gen;
 				}
-				if(choicelist.isEmpty()) continue;
+				if(choicelist.isEmpty()) continue;/*
 				QString choice = choicelist.join("\\,\\");
 				if (choicelist.length() >= 2)
-					choice.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());
+					choice.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());*/
 				if (p->askForSkillInvoke("sp_convert", "sp:"+choicelist.last(), false)) {
 					QString to_cv = room->askForGeneral(p, choicelist);
 					room->changeHero(p, to_cv, true, false, false);
@@ -293,7 +289,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				rsdata = rsdata.toInt()+1;
 				room->setTag("TurnLengthCount", rsdata);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND, rsdata);
-				foreach(ServerPlayer *p, room->getAllPlayers()){
+				foreach (ServerPlayer *p, room->getAllPlayers()){
 					p->setMark("TurnLengthCount",rsdata.toInt());
 					room->getThread()->trigger(RoundStart, room, p, rsdata);
 				}
@@ -325,9 +321,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		else if (player == room->getAlivePlayers().last()) {
 			QVariant rsdata = room->getTag("TurnLengthCount");
 			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
-				foreach(ServerPlayer *p, room->getAllPlayers())
+				foreach (ServerPlayer *p, room->getAllPlayers()) {
 					room->getThread()->trigger(RoundEnd, room, p, rsdata);
-				foreach (ServerPlayer *p, room->getPlayers()) {
 					foreach (QString mark, p->getMarkNames()) {
 						if (mark.endsWith("_lun"))
 							room->setPlayerMark(p, mark, 0);
@@ -1779,53 +1774,44 @@ QString GameRule::getWinner(ServerPlayer *victim, Room *room) const
         else if (!alive_roles.contains("rebel"))
             winner = "loyalist";
     } else if (Config.EnableHegemony) {
-        bool has_anjiang = false, has_diff_kingdoms = false;
         QString init_kingdom;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (!p->property("basara_generals").toString().isEmpty())
-                has_anjiang = true;
-
+                return winner;
             if (init_kingdom.isEmpty())
                 init_kingdom = p->getKingdom();
             else if (init_kingdom != p->getKingdom())
-                has_diff_kingdoms = true;
+                return winner;
         }
 
-        if (!has_anjiang && !has_diff_kingdoms) {
-            QStringList winners;
-            QString aliveKingdom = room->getAlivePlayers().first()->getKingdom();
-            foreach (ServerPlayer *p, room->getPlayers()) {
-                if (p->isAlive()) winners << p->objectName();
-                if (p->getKingdom() == aliveKingdom) {
-                    QStringList generals = p->property("basara_generals").toString().split("+");
-                    if (generals.size() && !Config.Enable2ndGeneral) continue;
-                    if (generals.size() > 1) continue;
+		QStringList winners;
+		foreach (ServerPlayer *p, room->getPlayers()) {
+			if (p->isAlive()) winners << p->objectName();
+			else if (p->getKingdom() == init_kingdom) {
+				QStringList generals = p->property("basara_generals").toString().split("+");
+				if (generals.size() == 1 && !Config.Enable2ndGeneral) continue;
+				if (generals.size() >= 2) continue;
 
-                    //if someone showed his kingdom before death,
-                    //he should be considered victorious as well if his kingdom survives
-                    winners << p->objectName();
-                }
-            }
-            winner = winners.join("+");
-        }
-        if (!winner.isEmpty()) {
+				//if someone showed his kingdom before death,
+				//he should be considered victorious as well if his kingdom survives
+				winners << p->objectName();
+			}
+		}
+        if (!winners.isEmpty()) {
             foreach (ServerPlayer *player, room->getAllPlayers()) {
+				QStringList generals = player->property("basara_generals").toString().split("+");
+				if (generals.isEmpty()) continue;
                 if (player->getGeneralName() == "anjiang") {
-                    QStringList generals = player->property("basara_generals").toString().split("+");
-                    room->changePlayerGeneral(player, generals.at(0));
-
-                    room->setPlayerProperty(player, "kingdom", player->getGeneral()->getKingdom());
+                    room->changePlayerGeneral(player, generals.takeFirst());
+                    //room->setPlayerProperty(player, "kingdom", player->getGeneral()->getKingdom());
                     room->setPlayerProperty(player, "role", BasaraMode::getMappedRole(player->getKingdom()));
-
-                    generals.takeFirst();
-                    player->setProperty("basara_generals", generals.join("+"));
-                    room->notifyProperty(player, player, "basara_generals");
                 }
-                if (Config.Enable2ndGeneral && player->getGeneral2Name() == "anjiang") {
-                    QStringList generals = player->property("basara_generals").toString().split("+");
-                    room->changePlayerGeneral2(player, generals.at(0));
-                }
+                if (Config.Enable2ndGeneral && player->getGeneral2Name() == "anjiang")
+                    room->changePlayerGeneral2(player, generals.takeLast());
+				player->setProperty("basara_generals", generals.join("+"));
+				room->notifyProperty(player, player, "basara_generals");
             }
+			winner = winners.join("+");
         }
     } else {
         QStringList alive_roles = room->aliveRoles(victim);
@@ -2051,29 +2037,21 @@ void BasaraMode::generalShowed(ServerPlayer *player, QString general_name) const
 {
     QString name = player->property("basara_generals").toString();
     if (name.isEmpty()) return;
-
     Room *room = player->getRoom();
-    if (player->getGeneralName() == "anjiang") {
-        room->changeHero(player, general_name, false, false, false, false);
-
-        QString k = player->getGeneral()->getKingdoms();
-        if (k.contains("+")) {
-            k = room->askForKingdom(player, general_name + "_ChooseKingdom");
-        } else if(k=="god")
-			k = room->askForKingdom(player);
-		room->setPlayerProperty(player, "kingdom", k);
-
-        if (Config.EnableHegemony)
-            room->setPlayerProperty(player, "role", getMappedRole(player->getKingdom()));
-    } else {
-        room->changeHero(player, general_name, false, false, true, false);
-    }
     QStringList names = name.split("+");
-
     names.removeOne(general_name);
     player->setProperty("basara_generals", names.join("+"));
     room->notifyProperty(player, player, "basara_generals");
-
+    if (player->getGeneralName() == "anjiang") {
+        room->changeHero(player, general_name, false, false, false, false);
+        QString k = player->getGeneral()->getKingdoms();
+        if (k.contains("+")) k = room->askForKingdom(player, general_name + "_ChooseKingdom");
+        else if(k=="god") k = room->askForKingdom(player);
+		room->setPlayerProperty(player, "kingdom", k);
+        if (Config.EnableHegemony)
+            room->setPlayerProperty(player, "role", getMappedRole(player->getKingdom()));
+    } else
+        room->changeHero(player, general_name, false, false, true, false);
     LogMessage log;
     log.type = "#BasaraReveal";
     log.from = player;
@@ -2161,19 +2139,18 @@ bool BasaraMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *pl
     }case BeforeGameOverJudge: {
         if (player->getGeneralName() == "anjiang") {
             QStringList generals = player->property("basara_generals").toString().split("+");
-            room->changePlayerGeneral(player, generals.at(0));
+            room->changePlayerGeneral(player, generals.takeFirst());
 
             room->setPlayerProperty(player, "kingdom", player->getGeneral()->getKingdom());
             if (Config.EnableHegemony)
                 room->setPlayerProperty(player, "role", getMappedRole(player->getKingdom()));
 
-            generals.takeFirst();
             player->setProperty("basara_generals", generals.join("+"));
             room->notifyProperty(player, player, "basara_generals");
         }
         if (Config.Enable2ndGeneral && player->getGeneral2Name() == "anjiang") {
             QStringList generals = player->property("basara_generals").toString().split("+");
-            room->changePlayerGeneral2(player, generals.at(0));
+            room->changePlayerGeneral2(player, generals.last());
             player->setProperty("basara_generals", "");
             room->notifyProperty(player, player, "basara_generals");
         }

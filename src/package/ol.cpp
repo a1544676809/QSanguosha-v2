@@ -7390,7 +7390,7 @@ public:
         if (!room->hasCurrent() || player->getMark("qingliangUsed-Clear") > 0) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isDamageCard()) return false;
-        if (!use.to.contains(player) || use.to.length() != 1 || use.from == player) return false;
+        if (!use.to.contains(player) || use.to.length() != 1 || use.from == player||!use.from) return false;
         if (player->isKongcheng() || !player->askForSkillInvoke(this)) return false;
         player->peiyin(this);
         room->addPlayerMark(player, "qingliangUsed-Clear");
@@ -26354,7 +26354,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
 		if(event==EventPhaseStart){
-            if (player->getPhase()==Player::Play){
+            if (player->getPhase()==Player::Play&&player->hasSkill(this)){
 				room->sendCompulsoryTriggerLog(player,this);
 				QStringList choices;
 				for (int i = 0; i < player->getHp(); i++) {

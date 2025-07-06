@@ -1428,6 +1428,90 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class ZhanpanCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ZhanpanCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class LingseCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE LingseCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class ManhouCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ManhouCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class TanluanCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE TanluanCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+class WeitiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE WeitiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class GuilinCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE GuilinCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class ThMuzhenCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ThMuzhenCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class ChuanyuCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ChuanyuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

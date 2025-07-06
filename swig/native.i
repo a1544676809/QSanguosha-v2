@@ -58,20 +58,17 @@ static int GetConfig(lua_State *lua)
     case LUA_TNUMBER: {
         int n = luaL_checkint(lua, 2);
         lua_pushinteger(lua, Config.value(key, n).toInt());
-
         break;
     }
     case LUA_TBOOLEAN: {
         bool b = lua_toboolean(lua, 2);
         lua_pushboolean(lua, Config.value(key, b).toBool());
-
         break;
     }
     case LUA_TSTRING: {
         const char *str = luaL_checkstring(lua, 2);
         QString qstr = Config.value(key, str).toString();
         lua_pushstring(lua, qstr.toUtf8().constData());
-
         break;
     }
     default:
