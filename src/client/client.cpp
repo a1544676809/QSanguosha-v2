@@ -1291,7 +1291,6 @@ void Client::gameOver(const QVariant &arg)
     foreach (const QVariant &role, args[1].value<JsonArray>())
         roles << role.toString();
 
-
     //Q_ASSERT(roles.length() == m_players.length());
 
     for (int i = 0; i < roles.length(); i++) {
@@ -1320,15 +1319,15 @@ void Client::gameOver(const QVariant &arg)
 
 void Client::killPlayer(const QVariant &player_name)
 {
-    if (!JsonUtils::isString(player_name)) return;
-
-    alive_count--;/*
     ClientPlayer *player = getPlayer(player_name.toString());
+    if (!player) return;
+
+    alive_count--;
     if (player == Self) {
         foreach (const Skill *skill, Self->getVisibleSkills())
             emit skill_detached(skill->objectName());
-    }*/
-    //player->detachAllSkills();
+    }
+    player->detachAllSkills();
 
     if (!Self->hasFlag("marshalling"))
         updatePileNum();

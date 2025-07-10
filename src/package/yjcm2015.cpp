@@ -113,7 +113,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->hasLordSkill(this) && target->getMark("xingshuai_act") == 0 && hasWeiGens(target);
+        return target != NULL && target->isAlive() && target->hasLordSkill(this) && target->getMark(limit_mark) > 0 && hasWeiGens(target);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -122,46 +122,39 @@ public:
         if (dying.who != player)
             return false;
 
-
         if (player->askForSkillInvoke(this, data)) {
+            room->removePlayerMark(player, limit_mark);
             if (!player->isLord() && player->hasSkill("weidi")) {
                 room->broadcastSkillInvoke("weidi");
             } else {
                 room->broadcastSkillInvoke(objectName());
             }
+            QList<ServerPlayer *> invokes,weis = room->getLieges("wei", player);
+            foreach (ServerPlayer *wei, weis) {
+				room->doAnimate(1,player->objectName(),wei->objectName());
+			}
 			room->doSuperLightbox(player, "xingshuai");
 
-            room->setPlayerMark(player, limit_mark, 0);
-            player->setMark("xingshuai_act", 1);
-
-            QList<ServerPlayer *> weis = room->getLieges("wei", player);
-            QList<ServerPlayer *> invokes;
-
-            room->sortByActionOrder(weis);
             foreach (ServerPlayer *wei, weis) {
-                if (wei->askForSkillInvoke("_xingshuai", "xing")) {
-                    invokes << wei;
+                if (wei->askForSkillInvoke("_xingshuai", "xing:"+player->objectName())) {
                     room->recover(player, RecoverStruct("xingshuai", wei));
+                    invokes << wei;
                 }
             }
 
-            room->sortByActionOrder(invokes);
             foreach (ServerPlayer *wei, invokes)
                 room->damage(DamageStruct(objectName(), NULL, wei));
         }
-
         return false;
     }
 
 private:
     static bool hasWeiGens(const Player *lord)
     {
-        QList<const Player *> sib = lord->getAliveSiblings();
-        foreach (const Player *p, sib) {
+        foreach (const Player *p, lord->getAliveSiblings()) {
             if (p->getKingdom() == "wei")
                 return true;
         }
-
         return false;
     }
 };

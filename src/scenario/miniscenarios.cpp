@@ -111,7 +111,6 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             qShuffle(int_list);
 
         QStringList all = Sanguosha->getRandomGenerals(Sanguosha->getGeneralCount());
-        qShuffle(all);
         for (int i = 0; i < players.length(); i++) {
             QString general = this->players[i]["general"];
             if (!general.isEmpty() && general != "select") all.removeOne(general);

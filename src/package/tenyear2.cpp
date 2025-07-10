@@ -28267,6 +28267,186 @@ public:
     }
 };
 
+GengduCard::GengduCard()
+{
+    target_fixed = true;
+}
+
+void GengduCard::onUse(Room *room, CardUseStruct &use) const
+{
+    QList<int>ids = room->getAvailableCardList(use.from,"trick","gengdu");
+	foreach (int id, ids) {
+		if(use.from->getMark(QString::number(id)+"tanluanId-Clear")>0&&Sanguosha->getCard(id)->isAvailable(use.from)){
+			ids << id;
+		}
+	}
+	if(ids.length()>0){
+		room->fillAG(ids,use.from);
+		int id = room->askForAG(use.from,ids,false,"gengdu","gengdu1");
+		room->clearAG(use.from);
+		if(id>-1){
+			const Card *c = Sanguosha->getCard(id);
+			room->setPlayerProperty(use.from,"gengduCN",c->objectName());
+			room->askForUseCard(use.from,"@@gengdu","gengdu2:"+c->objectName());
+		}
+	}
+}
+
+class Gengduvs : public ViewAsSkill
+{
+public:
+    Gengduvs() : ViewAsSkill("gengdu")
+    {
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *card) const
+    {
+        return selected.isEmpty()&&card->isRed()
+		&&Sanguosha->getCurrentCardUsePattern()=="@@gengdu";
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+		if(Sanguosha->getCurrentCardUsePattern()=="@@gengdu"){
+			if(cards.isEmpty()) return NULL;
+			Card*dc = Sanguosha->cloneCard(Self->property("gengduCN").toString());
+			dc->setSkillName("gengdu");
+			dc->addSubcards(cards);
+			return dc;
+		}
+		return new GengduCard;
+    }
+
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
+    {
+		return pattern.contains("@@gengdu");
+	}
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->getMark("&gengdu+red-PlayClear")>0;
+    }
+};
+
+class Gengdu : public TriggerSkill
+{
+public:
+    Gengdu() : TriggerSkill("gengdu")
+    {
+        events << EventPhaseStart << CardFinished << PreCardUsed;
+		view_as_skill = new Gengduvs;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==EventPhaseStart){
+			if(player->getPhase()==Player::Play&&player->hasSkill(this)&&player->askForSkillInvoke(this)){
+				player->peiyin(this);
+				QList<int>ids = room->showDrawPile(player,4,objectName());
+				room->fillAG(ids,player);
+				int cid = room->askForAG(player,ids,false,objectName(),"gengdu0");
+				room->clearAG(player);
+				Card*dc = dummyCard();
+				const Card *c = Sanguosha->getCard(cid);
+				foreach(int id, ids){
+					if(Sanguosha->getCard(id)->getColor()==c->getColor()){
+						dc->addSubcard(id);
+						ids.removeOne(id);
+					}
+				}
+				room->setPlayerMark(player,"&gengdu+"+c->getColorString()+"-PlayClear",ids.length());
+				player->obtainCard(dc);
+				room->throwCard(ids,objectName(),NULL);
+			}
+		}else if(event==PreCardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isNDTrick()){
+				room->addPlayerMark(player,use.card->objectName()+"gengduUse-Clear");
+				if(use.card->getSkillNames().contains(objectName()))
+					room->removePlayerMark(player,"&gengdu+red-PlayClear");
+			}
+		}else if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isBlack()&&use.card->getTypeId()>0&&player->getMark("&gengdu+black-PlayClear")>0){
+				foreach(int id, player->drawCardsList(2,objectName())){
+					if(player->handCards().contains(id))
+						room->setCardTip(id,"gengdu-Clear");
+				}
+			}
+		}
+        return false;
+    }
+};
+
+class GengduLimit : public CardLimitSkill
+{
+public:
+    GengduLimit() : CardLimitSkill("#GengduLimit")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "ignore,use,response";
+    }
+
+    QString limitPattern(const Player *target,const Card *card) const
+    {
+        if (card->hasTip("gengdu")&&target->hasSkill("gengdu"))
+            return card->toString();
+        return "";
+    }
+};
+
+class Gumai : public TriggerSkill
+{
+public:
+    Gumai() : TriggerSkill("gumai")
+    {
+        events << DamageCaused << DamageInflicted;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(player->getMark("gumaiUse-Clear")>0&&player->getHandcardNum()>0&&player->askForSkillInvoke(this,data)){
+			player->addMark("gumaiUse-Clear");
+			player->peiyin(this);
+			room->showAllCards(player);
+			DamageStruct damage = data.value<DamageStruct>();
+			bool has = false;
+			if(room->askForChoice(player,objectName(),"1+2",data)=="1"){
+				has = player->damageRevises(data,1);
+			}else{
+				has = player->damageRevises(data,-1);
+			}
+			bool can = true;
+			QList<int>ids = player->handCards();
+			foreach(int id, ids){
+				if(Sanguosha->getCard(id)->getColor()!=Sanguosha->getCard(ids.first())->getColor()){
+					can = false;
+					break;
+				}
+			}
+			if(can&&room->askForCard(player,".","gumai0",data))
+				player->removeMark("gumaiUse-Clear");
+			return has;
+		}
+        return false;
+    }
+};
+
+
+
+
+
+
+
+
 
 
 
@@ -29028,6 +29208,12 @@ TenyearHcPackage::TenyearHcPackage()
     th_xiangchong->addSkill(new ThGuying);
     th_xiangchong->addSkill(new ThMuzhen);
     addMetaObject<ThMuzhenCard>();
+
+    General *zhugejun = new General(this, "zhugejun", "shu", 3);
+    zhugejun->addSkill(new Gengdu);
+    zhugejun->addSkill(new GengduLimit);
+    zhugejun->addSkill(new Gumai);
+    addMetaObject<GengduCard>();
 
 //太平甲子
     General *guanhai = new General(this, "guanhai", "qun", 4);

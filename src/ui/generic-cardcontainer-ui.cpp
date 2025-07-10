@@ -217,27 +217,23 @@ void PlayerCardContainer::updateAvatar()
         if (m_player->getGeneral()) {
             _paintPixmap(_m_kingdomIcon, _m_layout->m_kingdomIconArea,
                 G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, m_player->getKingdom()), _getAvatarParent());
-            name = inherits("Photo") ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
+            QString key = inherits("Photo") ? QSanRoomSkin::S_SKIN_KEY_KINGDOM_COLOR_MASK : QSanRoomSkin::S_SKIN_KEY_DASHBOARD_KINGDOM_COLOR_MASK;
             _paintPixmap(_m_kingdomColorMaskIcon, _m_layout->m_kingdomMaskArea,
-                G_ROOM_SKIN.getPixmap(name, m_player->getKingdom()), _getAvatarParent());
+                G_ROOM_SKIN.getPixmap(key, m_player->getKingdom()), _getAvatarParent());
             _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
                 _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, m_player->getKingdom()), _getAvatarParent());
-            _m_layout->m_avatarNameFont.paintText(_m_avatarNameItem,
-                _m_layout->m_avatarNameArea,
-                Qt::AlignLeft | Qt::AlignJustify, general->getBriefName());
+			if(m_player->property("avatarIcon").isNull()) name = general->getBriefName();
+			else name = Sanguosha->translate(name);
+            _m_layout->m_avatarNameFont.paintText(_m_avatarNameItem, _m_layout->m_avatarNameArea, Qt::AlignLeft | Qt::AlignJustify, name);
         } else {
             _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
-                _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, QString(QSanRoomSkin::S_SKIN_KEY_DEFAULT_SECOND)),
-                _getAvatarParent());
+			_getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, QSanRoomSkin::S_SKIN_KEY_DEFAULT_SECOND), _getAvatarParent());
         }
     } else {
-        _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea,
-            QSanRoomSkin::S_SKIN_KEY_BLANK_GENERAL, _getAvatarParent());
+        _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, QSanRoomSkin::S_SKIN_KEY_BLANK_GENERAL, _getAvatarParent());
         _clearPixmap(_m_kingdomColorMaskIcon);
         _clearPixmap(_m_kingdomIcon);
-        _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
-            _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, QString(QSanRoomSkin::S_SKIN_KEY_DEFAULT_SECOND)),
-            _getAvatarParent());
+        _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, QSanRoomSkin::S_SKIN_KEY_DEFAULT_SECOND), _getAvatarParent());
         _m_avatarArea->setToolTip("");
     }
     _m_avatarIcon->show();
@@ -274,21 +270,18 @@ void PlayerCardContainer::updateSmallAvatar()
         _clearPixmap(smallAvatarIconTmp);
         _clearPixmap(_m_circleItem);
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
-            _m_layout->m_smallAvatarNameArea,
-            Qt::AlignLeft | Qt::AlignJustify, name);
+            _m_layout->m_smallAvatarNameArea, Qt::AlignLeft | Qt::AlignJustify, name);
         _m_smallAvatarArea->setToolTip(name);
     } else {
         _paintPixmap(smallAvatarIconTmp, _m_layout->m_smallAvatarArea,
             paintByMask(G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_smallAvatarSize))), _getAvatarParent());
         _paintPixmap(_m_circleItem, _m_layout->m_circleArea,
-            QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize),
-            _getAvatarParent());
+            QString(QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_IMAGE).arg(_m_layout->m_circleImageSize), _getAvatarParent());
         _m_smallAvatarArea->setToolTip(m_player->getSkillDescription());
 		if(m_player->getGeneral2()) name = m_player->getGeneral2()->getBriefName();
 		else name = Sanguosha->translate(name);
         _m_layout->m_smallAvatarNameFont.paintText(_m_smallAvatarNameItem,
-            _m_layout->m_smallAvatarNameArea,
-            Qt::AlignLeft | Qt::AlignJustify, name);
+            _m_layout->m_smallAvatarNameArea, Qt::AlignLeft | Qt::AlignJustify, name);
         _m_smallAvatarIcon->show();
     }
     _adjustComponentZValues();

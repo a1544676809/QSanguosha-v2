@@ -640,7 +640,7 @@ void Engine::setZhinangCard(const QString &flag)
 
 QString Engine::translate(const QString &to_translate, bool initial) const
 {
-    if(to_translate.isEmpty()) return to_translate;
+    if(to_translate.isEmpty()) return "";
 	if(to_translate.contains("\\")){
 		QString res;
 		foreach(QString str, to_translate.split("\\"))
@@ -977,7 +977,7 @@ SkillCard *Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20250505";
+    return "20250605";
 }
 #endif
 
@@ -1266,9 +1266,8 @@ QStringList Engine::getRandomLords() const
     int n = Config.value("LordMaxChoice", -1).toInt();
 	if(n<0) lords = getLords(true);
     else if (n>0) {
-		QStringList lgns = getLords(true);
-		foreach (QString alord, gns) {
-			if(lgns.contains(alord)){
+		foreach (QString alord, getLords(true)) {
+			if(gns.contains(alord)){
 				bool ban = false;
 				foreach (QString bn, lords){
 					ban = sameNameWith(bn,alord);
@@ -1284,7 +1283,6 @@ QStringList Engine::getRandomLords() const
     }
     n = Config.value("NonLordMaxChoice", 2).toInt()+lords.length();
     foreach (QString nolord, gns) {
-		if(lords.length()>=n) break;
 		bool ban = false;
 		foreach (QString bn, lords){
 			ban = sameNameWith(bn,nolord);
@@ -1292,6 +1290,8 @@ QStringList Engine::getRandomLords() const
 		}
 		if(ban) continue;
         lords << nolord;
+		if(lords.length()>=n)
+			break;
 	}
     return lords;
 }

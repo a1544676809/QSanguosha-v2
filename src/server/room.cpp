@@ -205,30 +205,28 @@ void Room::enterDying(ServerPlayer *player, DamageStruct *reason, HpLostStruct *
     dying.hplost = hplost;
     QVariant dying_data = QVariant::fromValue(dying);
 
-    if (!(thread->trigger(EnterDying, this, player, dying_data) || player->isDead() || player->getHp() > 0)) {
+    if (!(thread->trigger(EnterDying, this, player, dying_data) || !player->hasFlag("Global_Dying"))) {
 		LogMessage log;
 		log.type = "#enterDying";
 		log.from = player;
 		//sendLog(log);
         foreach(ServerPlayer *p, getAllPlayers()) {
-            if (thread->trigger(Dying, this, p, dying_data) || player->getHp() > 0 || player->isDead())
+            if (thread->trigger(Dying, this, p, dying_data) || !player->hasFlag("Global_Dying"))
                 break;
         }
-        if (player->isAlive()) {
-            if (player->getHp() < 1){
-                log.type = "#AskForPeaches";
-                log.to = getAllPlayers();
-                log.arg = QString::number(1 - player->getHp());
-                sendLog(log);
-                foreach(ServerPlayer *saver, log.to) {
-                    if (player->getHp() > 0 || player->isDead()) break;
-                    QString cd = saver->property("currentdying").toString();
-                    setPlayerProperty(saver, "currentdying", player->objectName());
-                    thread->trigger(AskForPeaches, this, saver, dying_data);
-                    setPlayerProperty(saver, "currentdying", cd);
-                }
-				notifyMoveFocus(player, S_COMMAND_ASK_PEACH);
-            }
+        if (player->hasFlag("Global_Dying")) {
+			log.type = "#AskForPeaches";
+			log.to = getAllPlayers();
+			log.arg = QString::number(1 - player->getHp());
+			sendLog(log);
+			foreach(ServerPlayer *saver, log.to) {
+				QString cd = saver->property("currentdying").toString();
+				setPlayerProperty(saver, "currentdying", player->objectName());
+				thread->trigger(AskForPeaches, this, saver, dying_data);
+				setPlayerProperty(saver, "currentdying", cd);
+				if (!player->hasFlag("Global_Dying")) break;
+			}
+			notifyMoveFocus(player, S_COMMAND_ASK_PEACH);
             thread->trigger(AskForPeachesDone, this, player, dying_data);
         }
     }
@@ -335,8 +333,6 @@ void Room::updateStateItem()
 
 void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *hplost)
 {
-    ServerPlayer *killer = reason ? reason->from : NULL;
-
     victim->setAlive(false);
 
     int n = m_alivePlayers.indexOf(victim)+1;
@@ -357,6 +353,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     updateStateItem();
 
+    ServerPlayer *killer = reason ? reason->from : NULL;
+
     LogMessage log;
     log.type = killer ? (killer == victim ? "#Suicide" : "#Murder") : "#Contingency";
     log.to << victim;
@@ -369,6 +367,8 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     doBroadcastNotify(S_COMMAND_KILL_PLAYER, victim->objectName());
 
+    victim->detachAllSkills();
+
     thread->trigger(GameOverJudge, this, victim, data);
 
     if (victim->isAlive()) return;
@@ -379,8 +379,6 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
             thread->trigger(Death, this, p, data);
 
     if (victim->isAlive()) return;
-
-    victim->detachAllSkills();
 
     try {
         thread->trigger(BuryVictim, this, victim, data);
@@ -415,7 +413,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
                 if (Config.EnableHegemony) {
                     QString role = p->getKingdom();
                     if (role == "god")
-                        role = Sanguosha->getGeneral(p->property("basara_generals").toString().split("+")[0])->getKingdom();
+                        role = Sanguosha->getGeneral(p->property("basara_generals").toString().split("+").first())->getKingdom();
                     role = BasaraMode::getMappedRole(role);
                     broadcastProperty(p, "role", role);
                 }
@@ -697,7 +695,7 @@ void Room::handleAcquireDetachSkills(ServerPlayer *player, const QStringList &sk
             }
         }
     }
-    for (int i = 0; i < triggerList.length(); i++) {
+    for (int i = 0; i < events.length(); i++) {
         QVariant data = triggerList.at(i);
         thread->trigger(events.at(i), this, player, data);
     }
@@ -4321,7 +4319,7 @@ void Room::startGame()
     foreach(int card_id, *m_drawPile)
         setCardMapping(card_id, NULL, Player::DrawPile);
 
-    doBroadcastNotify(S_COMMAND_UPDATE_PILE, QVariant(m_drawPile->length()));
+    doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
 
 	if(!thread) thread = new RoomThread(this);
 
@@ -5065,8 +5063,8 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
     if (players.isEmpty()) players = m_players;
     foreach (ServerPlayer *player, players) {
         if (player->isOffline()) continue;
-        JsonArray arg;
-        arg << moveId;
+		JsonArray arg;
+		arg << moveId;
         for (int i = 0; i < moves.length(); i++) {
             moves[i].open = forceVisible || moves[i].isRelevant(player)
                 // forceVisible will override cards to be visible
@@ -5074,8 +5072,8 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
             // the player put someone's cards to the drawpile
             arg << moves[i].toVariant();
         }
-		player->setFlags("-Global_GongxinOperator");
         doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
+		if(!isLostPhase) player->setFlags("-Global_GongxinOperator");
     }
     return true;
 }
@@ -5894,7 +5892,7 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 				}
 			}else{
 				ai = zhuge->getAI();
-				if(ai) ai->askForGuanxing(cards, top_cards, bottom_cards, (int)guanxing_type);
+				if(ai) ai->askForGuanxing(cards, top_cards, bottom_cards, guanxing_type);
 			}
 		}
 	}

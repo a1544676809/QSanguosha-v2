@@ -156,25 +156,23 @@ void RoomThread3v3::takeGeneral(ServerPlayer *player, const QString &name)
     room->doBroadcastNotify(S_COMMAND_TAKE_GENERAL, JsonUtils::toJsonArray(QStringList() << group << name << rule));
 }
 
-void RoomThread3v3::startArrange(QList<ServerPlayer *> &players)
+void RoomThread3v3::startArrange(QList<ServerPlayer *> players)
 {
     room->tryPause();
-    QList<ServerPlayer *> online = players;
     foreach (ServerPlayer *player, players) {
-        if (!player->isOnline()) {
+        if (player->isOnline())
+			player->m_commandArgs = QVariant();
+		else{
             GeneralSelector *selector = GeneralSelector::getInstance();
             arrange(player, selector->arrange3v3(player));
-            online.removeOne(player);
+            players.removeOne(player);
         }
     }
-    if (online.isEmpty()) return;
+    if (players.isEmpty()) return;
 
-    foreach(ServerPlayer *player, online)
-        player->m_commandArgs = QVariant();
+    room->doBroadcastRequest(players, S_COMMAND_ARRANGE_GENERAL);
 
-    room->doBroadcastRequest(online, S_COMMAND_ARRANGE_GENERAL);
-
-    foreach (ServerPlayer *player, online) {
+    foreach (ServerPlayer *player, players) {
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
         if (player->m_isClientResponseReady && clientReply.size() == 3) {
             QStringList arranged;

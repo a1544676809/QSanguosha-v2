@@ -1497,6 +1497,13 @@ public:
     void onUse(Room *room, CardUseStruct &use) const;
 };
 
+class GengduCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE GengduCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
 
 
 

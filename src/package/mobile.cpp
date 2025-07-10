@@ -896,6 +896,7 @@ public:
 				csai = player->property("avatarIcon2").toString();
 				if(!csai.isEmpty()) player->setAvatarIcon(csai+"2",true);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_KILL_PLAYER, player->objectName());
+				player->detachAllSkills();
 				player->tag["RestTurn"] = room->getTag("TurnLengthCount");
 				player->throwAllCards();
 				return true;

@@ -98,7 +98,7 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
     case Player::Discard: {
         int num = player->getHandcardNum()-player->getMaxCards();
 		foreach (const Card *c, player->getHandcards()) {
-			if (player->isCardLimited(c, Card::MethodIgnore))
+			if (num>0&&player->isCardLimited(c, Card::MethodIgnore))
 				num--;
 		}
         if (num>0) room->askForDiscard(player, "gamerule", num, num);
@@ -124,7 +124,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if(player) break;
 		ServerPlayer *lord = room->getLord();
 		if (room->getMode() == "04_boss") {
-			int difficulty = Config.value("BossModeDifficulty", 0).toInt();
+			int difficulty = Config.value("BossModeDifficulty").toInt();
 			if ((difficulty & (1 << GameRule::BMDIncMaxHp)) > 0) {
 				foreach (ServerPlayer *p, room->getPlayers()) {
 					if (p==lord) continue;
@@ -242,7 +242,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			if(!kof_mode&&pairs.contains(p->getGeneralName())){
 				QStringList choicelist, to_list(pairs.values(p->getGeneralName()));
 				foreach (QString to_gen, to_list) {
-					if(Config.value("Banlist/Roles", "").toStringList().contains(to_gen)) continue;
+					if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
 					const General *gen = Sanguosha->getGeneral(to_gen);
 					if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
 						choicelist << to_gen;
@@ -299,11 +299,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				if (level+rs == 1) room->doLightbox("BossLevelA\\ 1 \\BossLevelB", 2000, 100);
 				room->addPlayerMark(player, "BossTurnCount");
 				rs = player->getMark("BossTurnCount");
-				LogMessage log2;
-				log2.type = "#BossTurnCount";
-				log2.from = player;
-				log2.arg = QString::number(rs);
-				room->sendLog(log2);
+				log.type = "#BossTurnCount";
+				log.from = player;
+				log.arg = QString::number(rs);
+				room->sendLog(log);
 				if (level < Config.BossLevel && rs > Config.value("BossModeTurnLimit", 70).toInt())
 					room->gameOver("lord");
 			}
@@ -385,13 +384,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					room->setPlayerProperty(p,"Suijiyingbian","");
                 foreach (const Card *c, p->getHandcards() + p->getEquips()) {
                     foreach (const QString &tip, c->getTips(false)) {
-                        if (tip.endsWith("-Clear"))
-                            room->setCardTip(c->getId(), "-" + tip);
-                        else if (player == p && tip.endsWith("-SelfClear"))
-                            room->setCardTip(c->getId(), "-" + tip);
+                        if (tip.endsWith("-Clear")||(player==p&&tip.endsWith("-SelfClear")))
+                            room->setCardTip(c->getId(),"-"+tip);
                     }
                     if (c->getSkillName()=="suijiyingbian"||(p==player&&c->getSkillName()=="wangmeizhike"))
-						room->filterCards(p, QList<const Card*>() << c, true);
+						room->filterCards(p,QList<const Card*>() << c,true);
                 }
             }
 			foreach (QString sk, player->tag["god_speelSkills"].toStringList()){
@@ -701,17 +698,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
         if (use.card->isKindOf("Slash")) {
             if (use.card->hasFlag("SlashIgnoreArmor")) {
-                room->setCardFlag(use.card, "-SlashIgnoreArmor");
                 foreach (ServerPlayer *p, use.to)
                     p->addQinggangTag(use.card);
             }
             if (use.card->hasFlag("SlashNoRespond")) {
-                room->setCardFlag(use.card, "-SlashNoRespond");
                 use.no_respond_list << "_ALL_TARGETS";
                 data.setValue(use);
             }
             if (use.card->hasFlag("SlashNoOffset")) {
-                room->setCardFlag(use.card, "-SlashNoOffset");
                 use.no_offset_list << "_ALL_TARGETS";
                 data.setValue(use);
             }
@@ -799,9 +793,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case TrickCardCanceling: {
         CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (effect.no_respond || effect.no_offset)
-            return true;
-        break;
+        return effect.no_respond || effect.no_offset;
     }
     case EventAcquireSkill:{
 		room->filterCards(player, player->getCards("he"), false);
@@ -865,7 +857,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case AskForPeaches: {
         DyingStruct dying = data.value<DyingStruct>();
-        while (dying.who->getHp()<1&&dying.who->isAlive()) {
+        while (dying.who->hasFlag("Global_Dying")) {
             //room->getThread()->trigger(PreventPeach, room, player, data);
 			const Card *peach = room->askForSinglePeach(player, dying.who);
             //room->getThread()->trigger(AfterPreventPeach, room, player, data);
@@ -875,7 +867,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case AskForPeachesDone: {
-        if (player->getHp()<1&&player->isAlive()) {
+        if (player->hasFlag("Global_Dying")) {
             DyingStruct dying = data.value<DyingStruct>();
             room->killPlayer(player, dying.damage, dying.hplost);
         }
@@ -910,7 +902,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case DamageCaused: {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.nature == DamageStruct::Ice && !damage.chain && damage.from && damage.from->isAlive() && damage.from->canDiscard(damage.to, "he")) {
+        if (damage.nature == DamageStruct::Ice && !damage.chain && damage.from && damage.from->canDiscard(damage.to, "he")) {
             damage.from->tag["IceDamageData"] = data;
             if (damage.from->askForSkillInvoke("IceDamagePrevent",QString("info:%1::%2").arg(damage.to->objectName()).arg(damage.damage), false)) {
                 LogMessage log;
@@ -919,12 +911,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 log.to << damage.to;
                 log.arg = "ice_nature";
                 room->sendLog(log);
-                int card_id = room->askForCardChosen(damage.from, damage.to, "he", "IceDamagePrevent", false, Card::MethodDiscard);
-                room->throwCard(card_id, "IceDamagePrevent", damage.to, damage.from);
-                if (damage.from->isAlive() && damage.to->isAlive() && damage.from->canDiscard(damage.to, "he")) {
-                    card_id = room->askForCardChosen(damage.from, damage.to, "he", "IceDamagePrevent", false, Card::MethodDiscard);
-                    room->throwCard(card_id, "IceDamagePrevent", damage.to, damage.from);
-                }
+				for (int i=0;i<2;i++){
+					if(damage.from->canDiscard(damage.to, "he")){
+						int card_id = room->askForCardChosen(damage.from, damage.to, "he", "IceDamagePrevent", false, Card::MethodDiscard);
+						room->throwCard(card_id, "IceDamagePrevent", damage.to, damage.from);
+					}
+				}
                 return true;
             }
         } else if(damage.nature == DamageStruct::God && damage.from && damage.from->isAlive() && damage.to->isAlive()){
@@ -1105,8 +1097,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         } else {
             DummyCard *jink = new DummyCard;
             for (int i = effect.jink_num; i > 0; i--) {
-                QString prompt = QString("@multi-jink%1:%2::%3").arg(i == effect.jink_num ? "-start" : "")
-                    .arg(slasher).arg(i);
+                QString prompt = QString("@multi-jink%1:%2::%3").arg(i == effect.jink_num ? "-start" : "").arg(slasher).arg(i);
 				const Card *asked_jink = room->askForCard(effect.to, "jink", prompt, data, Card::MethodUse, effect.from, false, "", false, effect.slash);
                 if (!room->isJinkEffected(effect.to, asked_jink)) {
                     delete jink;
@@ -1128,8 +1119,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case GameOverJudge: {
-        if (room->getMode() == "04_boss" && player->isLord()
-            && (Config.value("BossModeEndless", false).toBool() || room->getTag("BossModeLevel").toInt() < Config.BossLevel - 1))
+        if (room->getMode() == "04_boss" && player->isLord() && (Config.value("BossModeEndless").toBool() || room->getTag("BossModeLevel").toInt() < Config.BossLevel - 1))
             break;
         else if (room->getMode() == "02_1v1") {
             QStringList list = player->tag["1v1Arrange"].toStringList();
@@ -1138,11 +1128,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
 
         QString winner = getWinner(player, room);
-        if (!winner.isEmpty()) {
-            room->gameOver(winner);
-            return true;
-        }
-        break;
+        if (winner.isEmpty()) break;
+		room->gameOver(winner);
+		return true;
     }
     case BuryVictim: {
         DeathStruct death = data.value<DeathStruct>();
@@ -1155,13 +1143,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         //if (killer)
             rewardAndPunish(killer, player);
 
-		if (room->getMode() == "06_ol" && player->getGeneralName() == "zhuyin" && killer && killer->getRole() == "rebel"){
-			killer->drawCards(3, "gamerule");
-			room->recover(killer, RecoverStruct(killer));
-		}else if (room->getMode() == "05_ol" && player->getRole() == "rebel"){
-			foreach (ServerPlayer *p, room->getAlivePlayers()) {
-				if (p->getRole() == "rebel")
-					p->drawCards(3, "gamerule");
+		if (room->getMode() == "06_ol"){
+			if(player->getGeneralName() == "zhuyin" && killer && killer->getRole() == "rebel"){
+				killer->drawCards(3, "gamerule");
+				room->recover(killer, RecoverStruct(killer));
+			}
+		}else if (room->getMode() == "05_ol"){
+			if(player->getRole() == "rebel"){
+				foreach (ServerPlayer *p, room->getAlivePlayers()) {
+					if (p->getRole() == "rebel")
+						p->drawCards(3, "gamerule");
+				}
 			}
 		}else if (room->getMode() == "02_1v1") {
             QStringList list = player->tag["1v1Arrange"].toStringList();
@@ -1264,17 +1256,16 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}*/
 		if (move.to == player && move.to_place == Player::PlaceHand){
 			QString name = player->property("Suijiyingbian").toString();
-			if (!name.isEmpty()){
-				foreach (int id, move.card_ids) {
-					if(!player->handCards().contains(id)) continue;
-					const Card *c = Sanguosha->getCard(id);
-					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-						Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
-						clone->setSkillName("suijiyingbian");
-						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
-						w_card->takeOver(clone);
-						room->notifyUpdateCard(player,id,w_card);
-					}
+			if(name.isEmpty()) break;
+			foreach (int id, move.card_ids) {
+				if(!player->handCards().contains(id)) continue;
+				const Card *c = Sanguosha->getCard(id);
+				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
+					Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
+					clone->setSkillName("suijiyingbian");
+					WrappedCard *w_card = Sanguosha->getWrappedCard(id);
+					w_card->takeOver(clone);
+					room->notifyUpdateCard(player,id,w_card);
 				}
 			}
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {
@@ -1433,7 +1424,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     room->doBroadcastNotify(QSanProtocol::S_COMMAND_UPDATE_BOSS_LEVEL, QVariant(level));
     if (level <= Config.BossLevel - 1) {
         QStringList boss_generals = Config.BossGenerals.at(level).split("+");
-		if (Config.value("BossYanluo", false).toBool()){
+		if (Config.value("BossYanluo").toBool()){
 			boss_generals.clear();
 			if (level==1)
 				boss_generals << "yl_chujiang" << "yl_songdi" << "yl_wuguan" << "yl_yanluo";
@@ -1443,7 +1434,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 				boss_generals << "yl_zhuanlun";
 			}
 		}
-        if (Config.value("OptionalBoss", false).toBool())
+        if (Config.value("OptionalBoss").toBool())
             general = room->askForGeneral(player, boss_generals);
         else
             general = boss_generals.at(qrand() % boss_generals.length());
@@ -1460,8 +1451,8 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
     if (level >= Config.BossLevel)
         actualmaxhp = level * 5 + 5;
 
-	if (!Config.value("BossYanluo", false).toBool()){
-		int difficulty = Config.value("BossModeDifficulty", 0).toInt();
+	if (!Config.value("BossYanluo").toBool()){
+		int difficulty = Config.value("BossModeDifficulty").toInt();
 		if ((difficulty & (1 << BMDDecMaxHp)) > 0) {
 			if (level == 1) actualmaxhp -= 2;
 			else if (level == 2) actualmaxhp -= 4;
@@ -1499,7 +1490,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
         throw triggerEvent;
     }
     //room->getThread()->trigger(AfterDrawInitialCards, room, player, data);
-	if (Config.value("BossYanluo", false).toBool()){
+	if (Config.value("BossYanluo").toBool()){
 		foreach (ServerPlayer *p, room->getAlivePlayers())
 			room->getThread()->trigger(GameStart, room, p);
 	}
@@ -1524,7 +1515,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
 {
     Room *room = lord->getRoom();
     QList<ServerPlayer *> unions = room->getOtherPlayers(lord, true);
-    int difficulty = Config.value("BossModeDifficulty", 0).toInt();
+    int difficulty = Config.value("BossModeDifficulty").toInt();
     if ((difficulty & (1 << BMDRevive)) > 0) {
         foreach (ServerPlayer *p, unions) {
             if (p->isDead() && p->getMaxHp() > 0) {
@@ -1588,7 +1579,7 @@ void GameRule::doBossModeDifficultySettings(ServerPlayer *lord) const
             }
         }
     }
-    if (Config.value("BossModeExp", false).toBool()) {
+    if (Config.value("BossModeExp").toBool()) {
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->isLord() || p->isDead()) continue;
 

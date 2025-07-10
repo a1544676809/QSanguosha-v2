@@ -27,12 +27,10 @@ StartScene::StartScene()
 StartScene::~StartScene()
 {
     delete logo;
-    logo = NULL;
 
-    foreach (Button *b, buttons) {
+    foreach (Button *b, buttons)
         delete b;
-        b = NULL;
-    }
+	buttons.clear();
 }
 
 void StartScene::addButton(QAction *action)

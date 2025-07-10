@@ -1612,9 +1612,6 @@ public:
     {
         ServerPlayer *who = data.value<DyingStruct>().who;
         if (player->getMark("dev_xueba_used_" + who->objectName()) > 0) return false;
-        Peach *peach = new Peach(Card::NoSuit, 0);
-        peach->deleteLater();
-        if (player->isCardLimited(peach, Card::MethodUse) || player->isProhibited(who, peach)) return false;
 
         const Card *used_peach = NULL;
         foreach (int id, room->getDrawPile()) {
@@ -1624,8 +1621,9 @@ public:
                 break;
             }
         }
+        if (!used_peach || player->isCardLimited(used_peach, Card::MethodUse) || player->isProhibited(who, used_peach)) return false;
 
-        if (!used_peach || !player->askForSkillInvoke(this, who)) return false;
+        if (!player->askForSkillInvoke(this, who)) return false;
         room->broadcastSkillInvoke(this);
         room->addPlayerMark(player, "dev_xueba_used_" + who->objectName());
         room->useCard(CardUseStruct(used_peach, player, who), true);

@@ -2219,9 +2219,8 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
     int count = 0;
     for (int i = 0; i < card_moves.length(); i++) {
-        CardsMoveStruct &movement = card_moves[i];
-        if (_processCardsMove(movement, false)||_shouldIgnoreDisplayMove(movement)) continue;
-        card_container->m_currentPlayer = (ClientPlayer *)movement.to;
+        if (_processCardsMove(card_moves[i], false)||_shouldIgnoreDisplayMove(card_moves[i])) continue;
+        card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
         QList<CardItem *> cards = _m_cardsMoveStash[moveId][count];
         for (int j = 0; j < cards.length(); j++) {
             CardItem *card = cards[j];
@@ -2234,17 +2233,17 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
                 cards.removeAt(j);
                 j--;
 			}
-            card->setFootnote(_translateMovement(movement));
+            card->setFootnote(_translateMovement(card_moves[i]));
             card->hideFootnote();
         }
-        GenericCardContainer *to_container = _getGenericCardContainer(movement.to_place, movement.to);
-		if(movement.from||movement.from_place==Player::PlaceTable){
+        GenericCardContainer *to_container = _getGenericCardContainer(card_moves[i].to_place, card_moves[i].to);
+		if(card_moves[i].from||card_moves[i].from_place==Player::PlaceTable){
 			foreach (Photo *photo, photos)
 				photo->setZValue(to_container==photo?2:1);
 		}
         bringToFront(to_container);
-        to_container->addCardItems(cards, movement);
-        keepGetCardLog(movement);
+        to_container->addCardItems(cards, card_moves[i]);
+        keepGetCardLog(card_moves[i]);
         count++;
     }
     _m_cardsMoveStash[moveId].clear();
@@ -2253,96 +2252,88 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
     for (int i = 0; i < card_moves.length(); i++) {
-        CardsMoveStruct &movement = card_moves[i];
-        if (_processCardsMove(movement, true)||_shouldIgnoreDisplayMove(movement)) continue;
-        card_container->m_currentPlayer = (ClientPlayer *)movement.to;
-        GenericCardContainer *from_container = _getGenericCardContainer(movement.from_place, movement.from);
-        QList<CardItem *> cards = from_container->removeCardItems(movement.card_ids, movement.from_place);
+        if (_processCardsMove(card_moves[i], true)||_shouldIgnoreDisplayMove(card_moves[i])) continue;
+        card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
+        GenericCardContainer *from_container = _getGenericCardContainer(card_moves[i].from_place, card_moves[i].from);
+        QList<CardItem *> cards = from_container->removeCardItems(card_moves[i].card_ids, card_moves[i].from_place);
         foreach(CardItem *card, cards)
             card->setEnabled(false);
-
         _m_cardsMoveStash[moveId].append(cards);
-        keepLoseCardLog(movement);
+        keepLoseCardLog(card_moves[i]);
     }
 }
 
 QString RoomScene::_translateMovement(const CardsMoveStruct &move)
 {
-    CardMoveReason reason = move.reason;
-    if (reason.m_reason == CardMoveReason::S_REASON_UNKNOWN) return "";
-    // ============================================
-    if (move.from && move.card_ids.length() == 1 && move.to_place == Player::DrawPile
-        && move.from->property("zongxuan_move").toString() == QString::number(move.card_ids.first()))
-        reason = CardMoveReason(CardMoveReason::S_REASON_PUT, move.from_player_name, "", "zongxuan", "");
-    // ============================================
-    Photo *srcPhoto = name2photo[reason.m_playerId];
-    Photo *dstPhoto = name2photo[reason.m_targetId];
+    if (move.reason.m_reason == CardMoveReason::S_REASON_UNKNOWN) return "";
+
     QString playerName, targetName;
 
-    if (srcPhoto != NULL)
-        playerName = srcPhoto->getPlayer()->getGeneral()->getBriefName();
-    else if (reason.m_playerId == Self->objectName())
+	if (move.reason.m_playerId == Self->objectName())
         playerName = QString("%1(%2)").arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
+	else{
+		Photo *srcPhoto = name2photo[move.reason.m_playerId];
+		if(srcPhoto) playerName = srcPhoto->getPlayer()->getGeneral()->getBriefName();
+	}
 
-    if (dstPhoto != NULL)
-        targetName = Sanguosha->translate("use upon").append(dstPhoto->getPlayer()->getGeneral()->getBriefName());
-    else if (reason.m_targetId == Self->objectName())
-        targetName = QString("%1%2(%3)").arg(Sanguosha->translate("use upon"))
-        .arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
+	if (move.reason.m_targetId == Self->objectName())
+        targetName = QString("%1%2(%3)").arg(Sanguosha->translate("use upon")).arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
+	else{
+		Photo *dstPhoto = name2photo[move.reason.m_targetId];
+		if (dstPhoto) targetName = Sanguosha->translate("use upon").append(dstPhoto->getPlayer()->getGeneral()->getBriefName());
+	}
 
     QString result(playerName + targetName);
-    result.append(Sanguosha->translate(reason.m_skillName));
-    result.append(Sanguosha->translate(reason.m_eventName));
-    if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_USE && reason.m_skillName.isEmpty()) {
+    result.append(Sanguosha->translate(move.reason.m_skillName));
+    result.append(Sanguosha->translate(move.reason.m_eventName));
+    if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_USE && move.reason.m_skillName.isEmpty()) {
         result.append(Sanguosha->translate("use"));
-    } else if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_RESPONSE) {
-        if (reason.m_reason == CardMoveReason::S_REASON_RETRIAL)
+    } else if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_RESPONSE) {
+        if (move.reason.m_reason == CardMoveReason::S_REASON_RETRIAL)
             result.append(Sanguosha->translate("retrial"));
-        else if (reason.m_skillName.isEmpty())
+        else if (move.reason.m_skillName.isEmpty())
             result.append(Sanguosha->translate("response"));
-    } else if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
-        if (reason.m_reason == CardMoveReason::S_REASON_RULEDISCARD)
+    } else if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+        if (move.reason.m_reason == CardMoveReason::S_REASON_RULEDISCARD)
             result.append(Sanguosha->translate("discard"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_THROW)
+        else if (move.reason.m_reason == CardMoveReason::S_REASON_THROW||move.reason.m_reason == CardMoveReason::S_REASON_DISMANTLE)
             result.append(Sanguosha->translate("throw"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_CHANGE_EQUIP)
+        else if (move.reason.m_reason == CardMoveReason::S_REASON_CHANGE_EQUIP)
             result.append(Sanguosha->translate("change equip"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_DISMANTLE)
-            result.append(Sanguosha->translate("throw"));
-    } else if (reason.m_reason == CardMoveReason::S_REASON_RECAST) {
+    } else if (move.reason.m_reason == CardMoveReason::S_REASON_RECAST) {
         result.append(Sanguosha->translate("recast"));
-    } else if (reason.m_reason == CardMoveReason::S_REASON_PINDIAN) {
+    } else if (move.reason.m_reason == CardMoveReason::S_REASON_PINDIAN) {
         result.append(Sanguosha->translate("pindian"));
-    } else if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_SHOW) {
-        if (reason.m_reason == CardMoveReason::S_REASON_JUDGE)
+    } else if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_SHOW) {
+        if (move.reason.m_reason == CardMoveReason::S_REASON_JUDGE)
             result.append(Sanguosha->translate("judge"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
+        else if (move.reason.m_reason == CardMoveReason::S_REASON_TURNOVER)
             result.append(Sanguosha->translate("turnover"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_DEMONSTRATE)
+        else if (move.reason.m_reason == CardMoveReason::S_REASON_DEMONSTRATE)
             result.append(Sanguosha->translate("show"));
-        else if (reason.m_reason == CardMoveReason::S_REASON_PREVIEW)
+        else if (move.reason.m_reason == CardMoveReason::S_REASON_PREVIEW)
             result.append(Sanguosha->translate("preview"));
-    } else if ((reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_PUT) {
-        if (reason.m_reason == CardMoveReason::S_REASON_PUT) {
+    } else if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_PUT) {
+        if (move.reason.m_reason == CardMoveReason::S_REASON_PUT) {
             result.append(Sanguosha->translate("put"));
             if (move.to_place == Player::DiscardPile)
                 result.append(Sanguosha->translate("discardPile"));
             else if (move.to_place == Player::DrawPile)
                 result.append(Sanguosha->translate("drawPileTop"));
-        } else if (reason.m_reason == CardMoveReason::S_REASON_NATURAL_ENTER) {
+        } else if (move.reason.m_reason == CardMoveReason::S_REASON_NATURAL_ENTER) {
             result.append(Sanguosha->translate("enter"));
             if (move.to_place == Player::DiscardPile)
                 result.append(Sanguosha->translate("discardPile"));
             else if (move.to_place == Player::DrawPile)
                 result.append(Sanguosha->translate("drawPileTop"));
-        } else if (reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE) {
+        } else if (move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE) {
             result.append(Sanguosha->translate("judgedone"));
-        } else if (reason.m_reason == CardMoveReason::S_REASON_REMOVE_FROM_PILE) {
+        } else if (move.reason.m_reason == CardMoveReason::S_REASON_REMOVE_FROM_PILE) {
             result.append(Sanguosha->translate("backinto"));
-        } else if (reason.m_reason == CardMoveReason::S_REASON_PUT_END) {
+        } else if (move.reason.m_reason == CardMoveReason::S_REASON_PUT_END) {
             result.append(Sanguosha->translate("put"));
             result.append(Sanguosha->translate("drawPileEnd"));
-        } else if (reason.m_reason == CardMoveReason::S_REASON_SHUFFLE) {
+        } else if (move.reason.m_reason == CardMoveReason::S_REASON_SHUFFLE) {
             result.append(Sanguosha->translate("shuffle"));
             result.append(Sanguosha->translate("drawPile"));
         }
@@ -3793,9 +3784,9 @@ void RoomScene::killPlayer(const QString &who)
         general = Self->getGeneral();
         item2player.remove(dashboard);
         if (ServerInfo.GameMode == "02_1v1")
-			self_box->killPlayer(general->objectName());
+			self_box->killPlayer(general->objectName());/*
         foreach (const Skill *skill, Self->getVisibleSkills())
-            detachSkill(skill->objectName());
+            detachSkill(skill->objectName());*/
     } else {
         Photo *photo = name2photo[who];
         photo->stopHuaShen();

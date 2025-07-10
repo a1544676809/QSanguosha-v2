@@ -788,12 +788,10 @@ ZongxuanCard::ZongxuanCard()
     target_fixed = true;
 }
 
-void ZongxuanCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
+void ZongxuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QVariantList subcardsList;
-    foreach(int id, subcards)
-        subcardsList << id;
-    source->tag["zongxuan"] = QVariant::fromValue(subcardsList);
+	CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "zongxuan", "");
+	room->moveCardTo(this, source, NULL, Player::DrawPile, reason, true);
 }
 
 class ZongxuanViewAsSkill : public ViewAsSkill
@@ -806,13 +804,7 @@ public:
 
     bool viewFilter(const QList<const Card *> &, const Card *to_select) const
     {
-        QStringList zongxuan = Self->property("zongxuan").toString().split("+");
-        foreach (QString id, zongxuan) {
-            bool ok;
-            if (id.toInt(&ok) == to_select->getEffectiveId() && ok)
-                return true;
-        }
-        return false;
+        return Self->getPileName(to_select->getEffectiveId())=="#zongxuan";
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
@@ -830,56 +822,28 @@ class Zongxuan : public TriggerSkill
 public:
     Zongxuan() : TriggerSkill("zongxuan")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
         view_as_skill = new ZongxuanViewAsSkill;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from || move.from != player)
-            return false;
-        if (move.to_place == Player::DiscardPile
-            && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
+        if (!move.from || move.from != player) return false;
+        if (move.to_place == Player::DiscardPile && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
 
             int i = 0;
-            QList<int> zongxuan_card;
+            QList<int> ids;
             foreach (int card_id, move.card_ids) {
-                if (room->getCardOwner(card_id) == move.from
-                    && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
-                    zongxuan_card << card_id;
+                if (!room->getCardOwner(card_id) && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
+                    ids << card_id;
                 }
                 i++;
             }
-            if (zongxuan_card.isEmpty())
-                return false;
-
-            room->setPlayerProperty(player, "zongxuan", ListI2S(zongxuan_card).join("+"));
-            do {
-                if (!room->askForUseCard(player, "@@zongxuan", "@zongxuan-put")) break;
-
-                QList<int> subcards;
-                QVariantList subcards_variant = player->tag["zongxuan"].toList();
-                if (!subcards_variant.isEmpty()) {
-                    subcards = ListV2I(subcards_variant);
-                    QStringList zongxuan = player->property("zongxuan").toString().split("+");
-                    foreach (int id, subcards) {
-                        zongxuan_card.removeOne(id);
-                        zongxuan.removeOne(QString::number(id));
-                        room->setPlayerProperty(player, "zongxuan", zongxuan.join("+"));
-                        QList<int> _id;
-                        _id << id;
-                        move.removeCardIds(_id);
-                        data = QVariant::fromValue(move);
-                        room->setPlayerProperty(player, "zongxuan_move", QString::number(id)); // For UI to translate the move reason
-                        room->moveCardTo(Sanguosha->getCard(id), player, NULL, Player::DrawPile, move.reason, true);
-                        if (!player->isAlive())
-                            break;
-                    }
-                }
-                player->tag.remove("zongxuan");
-            } while (!zongxuan_card.isEmpty());
-        }
+			if (ids.isEmpty()) return false;
+			room->notifyMoveToPile(player,ids,"zongxuan");
+            room->askForUseCard(player, "@@zongxuan", "@zongxuan-put");
+		}
         return false;
     }
 };
@@ -1378,37 +1342,33 @@ public:
         if (use.card->isKindOf("Slash")) {
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p != use.from)
-                    targets << p;
+                if (p != use.from) targets << p;
             }
-            if (targets.isEmpty()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "qiuyuan-invoke", true, true);
             if (target) {
                 if (target->getGeneralName().contains("fuwan") || target->getGeneral2Name().contains("fuwan"))
                     room->broadcastSkillInvoke("qiuyuan", 2);
                 else
                     room->broadcastSkillInvoke("qiuyuan", 1);
-                const Card *card = NULL;
-                if (!target->isKongcheng())
-                    card = room->askForCard(target, "Jink", "@qiuyuan-give:" + player->objectName(), data, Card::MethodNone);
-                CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", "");
-                if (!card) {
-                    if (use.from->canSlash(target, use.card, false)) {
+                const Card *card = room->askForCard(target, "Jink", "@qiuyuan-give:" + player->objectName(), data, Card::MethodNone);
+                if (card) {
+ 					CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", "");
+					room->obtainCard(player, card, reason);
+                } else {
+					if (use.from->canSlash(target, use.card, false)) {
                         LogMessage log;
                         log.type = "#BecomeTarget";
                         log.from = target;
                         log.card_str = use.card->toString();
                         room->sendLog(log);
 
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
+                        //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
 
                         use.to.append(target);
                         room->sortByActionOrder(use.to);
                         data = QVariant::fromValue(use);
                         //room->getThread()->trigger(TargetConfirming, room, target, data);
                     }
-                } else {
-                    room->obtainCard(player, card, reason);
                 }
             }
         }
@@ -1642,22 +1602,14 @@ public:
                 if (!p->isKongcheng() && p != use.from)
                     targets << p;
             }
-            if (targets.isEmpty()) return false;
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "nosqiuyuan-invoke", true, true);
             if (target) {
                 if (target->getGeneralName().contains("fuwan") || target->getGeneral2Name().contains("fuwan"))
                     room->broadcastSkillInvoke("qiuyuan", 2);
                 else
                     room->broadcastSkillInvoke("qiuyuan", 1);
-                const Card *card = NULL;
-                if (target->getHandcardNum() > 1) {
-                    card = room->askForCard(target, ".!", "@nosqiuyuan-give:" + player->objectName(), data, Card::MethodNone);
-                    if (!card)
-                        card = target->getHandcards().at(qrand() % target->getHandcardNum());
-                } else {
-                    Q_ASSERT(target->getHandcardNum() == 1);
-                    card = target->getHandcards().first();
-                }
+                const Card *card = room->askForCard(target, ".!", "@nosqiuyuan-give:" + player->objectName(), data, Card::MethodNone);
+                if (!card) card = target->getHandcards().first();
                 CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "nosqiuyuan", "");
                 room->obtainCard(player, card, reason);
                 room->showCard(player, card->getEffectiveId());
@@ -1669,12 +1621,12 @@ public:
                         log.card_str = use.card->toString();
                         room->sendLog(log);
 
-                        room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
+                        //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
 
                         use.to.append(target);
                         room->sortByActionOrder(use.to);
                         data = QVariant::fromValue(use);
-                        room->getThread()->trigger(TargetConfirming, room, target, data);
+                        //room->getThread()->trigger(TargetConfirming, room, target, data);
                     }
                 }
             }

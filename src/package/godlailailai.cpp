@@ -1187,22 +1187,16 @@ public:
     Baoying() : TriggerSkill("baoying")
     {
         frequency = Limited;
-        events << EnterDying;
+        events << Dying;
         limit_mark = "@baoying";
     }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-            if (TriggerSkill::triggerable(p) && p->getMark("@baoying") > 0 && p->askForSkillInvoke(this, data)) {
-                room->recover(player, RecoverStruct(objectName(), p, 1 - player->getHp()));
-                room->removePlayerMark(p, "@baoying");
-            }
+        ServerPlayer *who = data.value<DyingStruct>().who;
+		if (who->getHp()<1&&player->isYourFriend(who)
+		&& player->getMark("@baoying") > 0 && player->askForSkillInvoke(this, data)) {
+			room->removePlayerMark(player, "@baoying");
+			room->recover(who, RecoverStruct(objectName(), player, 1 - who->getHp()));
         }
         return false;
     }

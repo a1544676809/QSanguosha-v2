@@ -738,6 +738,10 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 			TriggerSkill *ts = skill_table[triggerEvent][i];
 			if (triggered.contains(ts)) continue;
 			triggered << ts;
+			if(triggerEvent==EnterDying||triggerEvent==Dying||triggerEvent==AskForPeaches){
+				if(!data.value<DyingStruct>().who->hasFlag("Global_Dying"))
+					break;
+			}
 			if (ts->triggerable(target,room,triggerEvent)) {
 				if(ts->getFrequency(target)==Skill::Wake&&!ts->canWake(triggerEvent,target,data,room))
 					continue;

@@ -2281,7 +2281,98 @@ public:
     }
 };
 
+class Huaquan : public TriggerSkill
+{
+public:
+    Huaquan() : TriggerSkill("huaquan")
+    {
+        events << TargetSpecified << CardFinished << ConfirmDamage;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==TargetSpecified){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&use.card->isBlack()){
+				foreach (ServerPlayer *p, use.to) {
+					if(player!=p){
+						room->sendCompulsoryTriggerLog(player,this);
+						QString choice = room->askForChoice(player,objectName(),"huaquan1+huaquan2",data);
+						room->setCardFlag(use.card,choice);
+						break;
+					}
+				}
+				if(use.card->hasFlag("huaquan1")||use.card->hasFlag("huaquan2")){
+					foreach(ServerPlayer*p,use.to){
+						if(player!=p){
+							QString choice = room->askForChoice(p,"huaquan0","huaquan1+huaquan2",data);
+							if(use.card->hasFlag(choice)||!player->hasSkill("sanou",true)) continue;
+							room->sendCompulsoryTriggerLog(player,"sanou");
+							p->gainMark("&so_jidao");
+						}
+					}
+				}
+			}
+		}else if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("huaquan2")){
+				player->drawCards(1,objectName());
+			}
+		}else if(event==ConfirmDamage){
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->hasFlag("huaquan1"))
+				player->damageRevises(data,1);
+		}
+        return false;
+    }
+};
 
+class Sanou : public TriggerSkill
+{
+public:
+    Sanou() : TriggerSkill("sanou")
+    {
+        events << CardsMoveOneTime << Damaged << MarkChanged << EventPhaseChanging;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardsMoveOneTime){
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(player->getMark("&is_jidao")>0&&(move.from_places.contains(Player::DrawPile)||move.to_place==Player::DiscardPile)){
+				player->addMark("is_jidaoNum",move.card_ids.length());
+				if(player->getMark("is_jidaoNum")>9)
+					room->setPlayerMark(player,"&is_jidao",0);
+			}
+		}else if(event==EventPhaseChanging){
+            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if(change.to==Player::Play&&player->getMark("&is_jidao")>0)
+				player->skip(change.to);
+		}else if(event==MarkChanged){
+			MarkStruct mark = data.value<MarkStruct>();
+			if(mark.name=="&so_jidao"&&mark.gain>0&&mark.count>2){
+				foreach(ServerPlayer*p,room->getAlivePlayers()){
+					if(p->hasSkill(this)){
+						player->loseAllMarks("&so_jidao");
+						room->setPlayerMark(player,"&is_jidao",1);
+						player->setMark("is_jidaoNum",0);
+						break;
+					}
+				}
+			}
+		}else if(event==Damaged){
+			DamageStruct damage = data.value<DamageStruct>();
+			if(damage.from&&damage.from->hasSkill(this)){
+				room->sendCompulsoryTriggerLog(damage.from,this);
+				player->gainMark("&so_jidao");
+			}
+		}
+        return false;
+    }
+};
 
 
 
@@ -2404,6 +2495,9 @@ DoudizhuPackage::DoudizhuPackage()
     lt_yuanshu->addSkill("shigong");
     lt_yuanshu->addSkill("luankui");
 
+    General *ddz_liru = new General(this, "ddz_liru", "qun", 4);
+    ddz_liru->addSkill(new Huaquan);
+    ddz_liru->addSkill(new Sanou);
 
 
 

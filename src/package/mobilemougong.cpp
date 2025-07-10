@@ -3070,7 +3070,7 @@ public:
 						if(target){
 							room->useCard(CardUseStruct(duel, player, target));
 						}else{
-							room->acquireOneTurnSkills(damage.to,objectName(),objectName());
+							room->acquireOneTurnSkills(damage.to,objectName(),"wushuang");
 						}
 					}
 				}

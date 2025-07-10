@@ -1494,7 +1494,7 @@ class OLKanpo : public TriggerSkill
 public:
     OLKanpo() : TriggerSkill("olkanpo")
     {
-        events << CardUsed << TrickCardCanceling;
+        events << CardUsed;
 		view_as_skill = new OLKanpoVs;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -1513,19 +1513,12 @@ public:
     {
         if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-			room->setCardMark(use.card,"olkanpobf",0);
             if (use.card->isKindOf("Nullification")&&player->hasSkill(this)){
-				room->sendCompulsoryTriggerLog(use.from,objectName(),true,!use.card->getSkillName().contains("kanpo"));
-				room->setCardMark(use.card,"olkanpobf",1);
+				room->sendCompulsoryTriggerLog(use.from,this,use.card->getSkillName().contains("kanpo")?0:-1);
+				use.no_respond_list << "_ALL_TARGETS";
+				data.setValue(use);
 			}
-        }else{
-            CardEffectStruct effect = data.value<CardEffectStruct>();/*
-			if(effect.from&&effect.from->hasSkill(this)){
-				effect.offset_num = 2;
-				data.setValue(effect);
-			}*/
-			return effect.card->getMark("olkanpobf")>0;
-		}
+        }
         return false;
     }
 };
