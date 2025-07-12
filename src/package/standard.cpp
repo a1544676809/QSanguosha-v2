@@ -137,8 +137,7 @@ static bool isEquipSkillViewAsSkill(const Skill *skill)
 {
     if (skill->inherits("TriggerSkill")) {
         const TriggerSkill *ts = qobject_cast<const TriggerSkill *>(skill);
-        if (ts && ts->getViewAsSkill())
-            return true;
+        if (ts && ts->getViewAsSkill()) return true;
     }
     return skill->inherits("ViewAsSkill");
 }

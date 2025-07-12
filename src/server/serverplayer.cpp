@@ -144,7 +144,7 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 {
     // throw all marks
     foreach (QString m, marks.keys()) {
-        if (marks[m]==0 || m == "@bossExp" || (visible_only && !m.startsWith("@") && !m.startsWith("&")) || m.endsWith("-Keep"))
+        if (m == "@bossExp" || (visible_only && !m.startsWith("@") && !m.startsWith("&")) || m.endsWith("-Keep"))
             continue;
 		room->setPlayerMark(this, m, 0);
     }
@@ -166,8 +166,8 @@ void ServerPlayer::clearPrivatePiles()
 
 void ServerPlayer::bury()
 {
-    clearFlags();
-    clearHistory();
+	room->setPlayerFlag(this,".");
+    room->addPlayerHistory(this,".");
     throwAllCards("bury");
     throwAllMarks();
     clearPrivatePiles();
@@ -1126,7 +1126,7 @@ void ServerPlayer::marshal(ServerPlayer *player) const
     room->notifyProperty(player, this, "gender");
     room->notifyProperty(player, this, "player_seat");
 
-    if (getKingdom() != getGeneral()->getKingdom())
+    //if (getKingdom() != getGeneral()->getKingdom())
         room->notifyProperty(player, this, "kingdom");
 
     if (isAlive()) {
@@ -1147,81 +1147,61 @@ void ServerPlayer::marshal(ServerPlayer *player) const
 
     QList<CardsMoveStruct> moves;
 
-    QList<int> ids = handCards();
-	if (ids.length()>0) {
-        CardsMoveStruct move;
-        foreach (int id, ids) {
-            move.card_ids << id;
-            if (player == this) {
-				move.to = player;
+	CardsMoveStruct move;
+	move.to = (Player*)this;
+	move.to_player_name = objectName();
+	move.from_place = DrawPile;
+	move.card_ids = handCards();
+	if (move.card_ids.length()>0) {
+		if (player == this) {
+			foreach (int id, move.card_ids) {
                 WrappedCard *wrapped = qobject_cast<WrappedCard *>(Sanguosha->getCard(id));
                 if (wrapped&&wrapped->isModified())
                     room->notifyUpdateCard(player, id, wrapped);
             }
         }
-        move.from_place = DrawPile;
-        move.to_player_name = objectName();
         move.to_place = PlaceHand;
         moves << move;
     }
 
-    ids = getEquipsId();
-	if (ids.length()>0) {
-        CardsMoveStruct move;
-        foreach (int id, ids) {
-            move.card_ids << id;
+	move.card_ids = getEquipsId();
+	if (move.card_ids.length()>0) {
+        foreach (int id, move.card_ids) {
             WrappedCard *wrapped = qobject_cast<WrappedCard *>(Sanguosha->getCard(id));
             if (wrapped&&wrapped->isModified())
                 room->notifyUpdateCard(player, id, wrapped);
         }
-        move.from_place = DrawPile;
-        move.to_player_name = objectName();
         move.to_place = PlaceEquip;
         moves << move;
     }
 
-    ids = getJudgingAreaID();
-	if (ids.length()>0) {
-        CardsMoveStruct move;
-		move.card_ids = ids;
-        move.from_place = DrawPile;
-        move.to_player_name = objectName();
+	move.card_ids = getJudgingAreaID();
+	if (move.card_ids.length()>0) {
         move.to_place = PlaceDelayedTrick;
         moves << move;
     }
 
-    QList<ServerPlayer*> players;
-    players << player;
-
-    if (moves.length()>0) {
-        room->notifyMoveCards(true, moves, false, players);
-        room->notifyMoveCards(false, moves, false, players);
-    }
-
-    if (getPileNames().length()>0) {
-        CardsMoveStruct move;
-        move.from_place = DrawPile;
-        move.to_player_name = objectName();
+    if (piles.keys().length()>0) {
         move.to_place = PlaceSpecial;
         foreach (QString pile, piles.keys()) {
             move.card_ids = piles[pile];
             move.to_pile_name = pile;
-            QList<CardsMoveStruct> moves2;
-            moves2 << move;
-            bool open = pileOpen(pile, player->objectName());
-            room->notifyMoveCards(true, moves2, open, players);
-            room->notifyMoveCards(false, moves2, open, players);
+            moves << move;
         }
+    }
+
+    if (moves.length()>0) {
+		QList<ServerPlayer*> players;
+		players << player;
+        room->notifyMoveCards(true, moves, false, players);
+        room->notifyMoveCards(false, moves, false, players);
     }
 
     foreach (QString mark_name, marks.keys()) {
         if (mark_name.startsWith("@") || mark_name.startsWith("&")) {
-            int value = getMark(mark_name);
-            if (value > 0) {
-                JsonArray arg;
-                arg << objectName() << mark_name << value;
-                room->doNotify(player, S_COMMAND_SET_MARK, arg);
-            }
+			JsonArray arg;
+			arg << objectName() << mark_name << getMark(mark_name);
+			room->doNotify(player, S_COMMAND_SET_MARK, arg);
         }
     }
 
@@ -1235,12 +1215,9 @@ void ServerPlayer::marshal(ServerPlayer *player) const
         room->notifyProperty(player, this, "flags", flag);
 
     foreach (QString item, history.keys()) {
-        int value = history.value(item);
-        if (value > 0) {
-            JsonArray arg;
-            arg << item << value;
-            room->doNotify(player, S_COMMAND_ADD_HISTORY, arg);
-        }
+        JsonArray arg;
+		arg << item << history.value(item);
+		room->doNotify(player, S_COMMAND_ADD_HISTORY, arg);
     }
 
     if (hasShownRole())

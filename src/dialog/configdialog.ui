@@ -50,7 +50,7 @@
     </size>
    </property>
    <property name="currentIndex">
-    <number>1</number>
+    <number>0</number>
    </property>
    <widget class="QWidget" name="envTab">
     <attribute name="title">
@@ -152,16 +152,6 @@
         <widget class="QCheckBox" name="enableLastWordCheckBox">
          <property name="text">
           <string>Enable last word</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QCheckBox" name="enableBgMusicCheckBox">
-         <property name="text">
-          <string>Enable background music</string>
-         </property>
-         <property name="checked">
-          <bool>true</bool>
          </property>
         </widget>
        </item>

@@ -18530,68 +18530,36 @@ public:
             if (!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             room->addPlayerMark(player, "qingjiao-Clear");
-            player->throwAllHandCards();
+            player->throwAllHandCards(objectName());
+
+            if (player->isDead()) return false;
 
             QList<int> ids = room->getDrawPile() + room->getDiscardPile();
-            if (ids.isEmpty()) return false;
-
-            QStringList names;
+            qShuffle(ids);
+			QStringList names;
+            DummyCard *dummy = new DummyCard();
             foreach (int id, ids) {
                 const Card *card = Sanguosha->getCard(id);
                 QString name = card->objectName();
-                if (card->isKindOf("Weapon"))
-                    name = "Weapon";
-                else if (card->isKindOf("Armor"))
-                    name = "Armor";
-                else if (card->isKindOf("DefensiveHorse"))
-                    name = "DefensiveHorse";
-                else if (card->isKindOf("OffensiveHorse"))
-                    name = "OffensiveHorse";
-                else if (card->isKindOf("Treasure"))
-                    name = "Treasure";
-                if (!names.contains(name))
+                if (card->isKindOf("Weapon")) name = "Weapon";
+                else if (card->isKindOf("Armor")) name = "Armor";
+                else if (card->isKindOf("DefensiveHorse")) name = "DefensiveHorse";
+                else if (card->isKindOf("OffensiveHorse")) name = "OffensiveHorse";
+                else if (card->isKindOf("Treasure")) name = "Treasure";
+                if (!names.contains(name)){
+					dummy->addSubcard(id);
                     names << name;
+					if(names.length()>=8) break;
+				}
             }
-            if (names.isEmpty()) return false;
-
-            QStringList eight_names;
-            int length = names.length();
-            length = qMin(length, 8);
-            for (int i = 0; i < length; i++) {
-                int n = qrand() % names.length();
-                QString str = names.at(n);
-                names.removeOne(str);
-                eight_names << str;
-                if (names.isEmpty()) break;
-            }
-            if (eight_names.isEmpty()) return false;
-
-            QList<int> get;
-            foreach (QString name, eight_names) {
-                QList<int> name_ids;
-                foreach (int id, ids) {
-                    const Card *card = Sanguosha->getCard(id);
-                    const char *ch = name.toStdString().c_str();
-                    if ((name == "Weapon" || name == "Armor" || name == "DefensiveHorse" || name == "OffensiveHorse" || name == "Treasure")
-                            && card->isKindOf(ch))
-                        name_ids << id;
-                    else if ((name != "Weapon" && name != "Armor" && name != "DefensiveHorse" && name != "OffensiveHorse" && name != "Treasure") &&
-                             name == card->objectName())
-                        name_ids << id;
-                }
-                if (name_ids.isEmpty()) continue;
-                get << name_ids.at(qrand() % name_ids.length());
-            }
-            if (get.isEmpty()) return false;
-            DummyCard *dummy = new DummyCard(get);
             room->obtainCard(player, dummy, true);
             delete dummy;
         } else if (player->getPhase() == Player::Finish) {
             if (player->getMark("qingjiao-Clear") <= 0) return false;
-            if (player->isNude()) return false;
+			room->setPlayerMark(player, "qingjiao-Clear", 0);
+			if (player->isNude()) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-            room->setPlayerMark(player, "qingjiao-Clear", 0);
-            player->throwAllHandCardsAndEquips();
+            player->throwAllHandCardsAndEquips(objectName());
         }
         return false;
     }

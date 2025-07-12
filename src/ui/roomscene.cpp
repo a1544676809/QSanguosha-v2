@@ -492,9 +492,9 @@ void RoomScene::handleGameEvent(const QVariant &args)
         break;
     }
     case S_GAME_EVENT_PLAY_EFFECT: {
-        QString skillName = arg[1].toString();
         int type = arg[3].toInt();
 		if(type == 0) break;
+        QString skillName = arg[1].toString();
 
         ClientPlayer *player = ClientInstance->getPlayer(arg[4].toString());
         //const Card *card = Sanguosha->findChild<const Card *>(skillName);
@@ -554,7 +554,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         }
         QString category;
         if (JsonUtils::isBool(arg[2])) category = arg[2].toBool() ? "male" : "female";
-        else if (JsonUtils::isString(arg[2])) category = arg[2].toString();
+        else category = arg[2].toString();
 
         Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(skillName, category, type));
         break;
@@ -741,7 +741,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
         break;
     }
     case S_GAME_EVENT_CHANGE_BGM: {
-		if (arg.length() < 3) break;
+		if (arg.length()<3||Config.BGMVolume<=0) break;
 
 #ifdef AUDIO_SUPPORT
 		if(arg[2].toBool()) Audio::stopBGM();
@@ -3951,18 +3951,20 @@ void RoomScene::speak()
         QString text = chat_edit->text();
         if (text == ".StartBgMusic") {
             broadcast = false;
-            Config.EnableBgMusic = true;
-            Config.setValue("EnableBgMusic", true);
+            //Config.EnableBgMusic = true;
+            //Config.setValue("EnableBgMusic", true);
             _m_bgEnabled = true;
             _m_bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
 #ifdef AUDIO_SUPPORT
             Audio::stopBGM();
-            Audio::playBGM(_m_bgMusicPath);
-            Audio::setBGMVolume(Config.BGMVolume);
+			if(Config.BGMVolume>0){
+				Audio::playBGM(_m_bgMusicPath);
+				Audio::setBGMVolume(Config.BGMVolume);
+			}
         } else if (text.startsWith(".StartBgMusic=")) {
             broadcast = false;
-            Config.EnableBgMusic = true;
-            Config.setValue("EnableBgMusic", true);
+            //Config.EnableBgMusic = true;
+            //Config.setValue("EnableBgMusic", true);
             _m_bgEnabled = true;
             QString path = text.mid(14);
             if (path.startsWith("|")) {
@@ -3971,14 +3973,16 @@ void RoomScene::speak()
                 _m_bgMusicPath = path;
             }
             Audio::stopBGM();
-            Audio::playBGM(path);
-            Audio::setBGMVolume(Config.BGMVolume);
+			if(Config.BGMVolume>0){
+				Audio::playBGM(path);
+				Audio::setBGMVolume(Config.BGMVolume);
+			}
         } else if (text == ".StopBgMusic") {
             Audio::stopBGM();
 #endif
             broadcast = false;
-            Config.EnableBgMusic = false;
-            Config.setValue("EnableBgMusic", false);
+            //Config.EnableBgMusic = false;
+            //Config.setValue("EnableBgMusic", false);
             _m_bgEnabled = false;
         }
         if (broadcast)
@@ -4151,7 +4155,7 @@ void RoomScene::onGameStart()
         }
     }
     // end
-    if (Config.EnableBgMusic) {
+    if (Config.BGMVolume>0) {
         // start playing background music
         _m_bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
 #ifdef AUDIO_SUPPORT
@@ -5087,13 +5091,12 @@ void RoomScene::fillRobots()
 void RoomScene::updateVolumeConfig()
 {
     if (!game_started) return;
-    if (Config.EnableBgMusic) {
+    if (Config.BGMVolume>0) {
         // start playing background music
         QString bgMusicPath = Config.value("BackgroundMusic", "audio/system/background.ogg").toString();
-        bool modified = false;
-        if (bgMusicPath != _m_bgMusicPath) {
+        bool modified = bgMusicPath != _m_bgMusicPath;
+        if (modified) {
             _m_bgMusicPath = bgMusicPath;
-            modified = true;
 #ifdef AUDIO_SUPPORT
             Audio::stopBGM();
         }

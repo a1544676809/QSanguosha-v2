@@ -1451,7 +1451,6 @@ Server::Server(QObject *parent)
     //synchronize ServerInfo on the server side to avoid ambiguous usage of Config and ServerInfo
     ServerInfo.parse(Sanguosha->getSetupString());
 
-    current = NULL;
     if (!createNewRoom()) created_successfully = false;
 
     connect(server, SIGNAL(new_connection(ClientSocket *)), this, SLOT(processNewConnection(ClientSocket *)));
@@ -1564,7 +1563,7 @@ void Server::processRequest(const char *request)
         }
     }
 
-    if (current == NULL || current->isFull() || current->isFinished()) {
+    if (!current || current->isFull() || current->isFinished()) {
         if (!createNewRoom()) return;
     }
 

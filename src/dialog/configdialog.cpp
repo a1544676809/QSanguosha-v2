@@ -24,13 +24,13 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->enableLastWordCheckBox->setChecked(Config.EnableLastWord);
     connect(ui->enableEffectCheckBox, SIGNAL(toggled(bool)), ui->enableLastWordCheckBox, SLOT(setEnabled(bool)));
 
-    ui->enableBgMusicCheckBox->setChecked(Config.EnableBgMusic);
+    //ui->enableBgMusicCheckBox->setChecked(Config.EnableBgMusic);
 
     bool enabled_full = QFile::exists("skins/fulldefaultSkin.layout.json");
     ui->fullSkinCheckBox->setEnabled(enabled_full);
     ui->fullSkinCheckBox->setChecked(enabled_full && Config.value("UseFullSkin", true).toBool());
-    ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator", false).toBool());
-    ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim", false).toBool());
+    ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator").toBool());
+    ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim").toBool());
 
     ui->bgmVolumeSlider->setValue(Config.BGMVolume*100);
     ui->effectVolumeSlider->setValue(Config.EffectVolume*100);
@@ -131,12 +131,12 @@ void ConfigDialog::saveConfig()
     Config.EnableLastWord = enabled;
     Config.setValue("EnableLastWord", enabled);
 
-    enabled = ui->enableBgMusicCheckBox->isChecked();
+    /*enabled = ui->enableBgMusicCheckBox->isChecked();
     Config.EnableBgMusic = enabled;
-    Config.setValue("EnableBgMusic", enabled);
+    Config.setValue("EnableBgMusic", enabled);*/
 
 #ifdef AUDIO_SUPPORT
-	if(enabled){
+	if(volume>0){
 		if (!ServerInfo.DuringGame&&QFile::exists("audio/system/BGM/front-bgm.ogg"))
 			Audio::playBGM("audio/system/BGM/front-bgm.ogg");
 		Audio::setBGMVolume(volume);
@@ -179,11 +179,11 @@ void ConfigDialog::saveConfig()
     enabled = ui->checkBoxRecorderEventSave->isChecked();
     Config.setValue("recorder/eventsave", enabled);
 
-    /*if (RoomSceneInstance)
-        RoomSceneInstance->updateVolumeConfig();*/
-    MainWindow *mw = static_cast<MainWindow*>(Sanguosha->parent());
-    if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance && RoomSceneInstance != NULL)
-        RoomSceneInstance->updateVolumeConfig();
+    if (RoomSceneInstance){
+		MainWindow *mw = static_cast<MainWindow*>(Sanguosha->parent());
+		if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance)
+			RoomSceneInstance->updateVolumeConfig();
+	}
 }
 
 void ConfigDialog::on_browseBgMusicButton_clicked()

@@ -1497,10 +1497,7 @@ public:
         events << CardUsed;
 		view_as_skill = new OLKanpoVs;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
+
     int getEffectIndex(const ServerPlayer *player, const Card *) const
     {
         int index = qrand() % 2 + 1;
@@ -1513,8 +1510,10 @@ public:
     {
         if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Nullification")&&player->hasSkill(this)){
-				room->sendCompulsoryTriggerLog(use.from,this,use.card->getSkillName().contains("kanpo")?0:-1);
+            if (use.card->isKindOf("Nullification")){
+				int n = getEffectIndex(player,use.card);
+				if(use.card->getSkillName().contains("olkanpo")) n = 0;
+				room->sendCompulsoryTriggerLog(player,this,n);
 				use.no_respond_list << "_ALL_TARGETS";
 				data.setValue(use);
 			}

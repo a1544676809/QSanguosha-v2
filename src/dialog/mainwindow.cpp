@@ -405,7 +405,7 @@ void MainWindow::gotoStartScene()
         delete ClientInstance;
         ClientInstance = NULL;
     }
-	if (Config.EnableBgMusic&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+	if (Config.FrontBGMVolume>0&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
 #ifdef AUDIO_SUPPORT
 		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
 		Audio::setBGMVolume(Config.FrontBGMVolume);

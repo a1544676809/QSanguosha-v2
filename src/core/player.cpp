@@ -219,7 +219,7 @@ int Player::getAttackRange(bool include_weapon) const
     if (include_weapon&&hasSkill("benshi"))
         include_weapon = false;
 
-    if (include_weapon&&(marks["IgnoreArea0"]>0||hasWeaponArea())) {
+    if (include_weapon&&(getMark("IgnoreArea0")>0||hasWeaponArea())) {
         QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
 		foreach (const Card *card, getEquips(0))
 			view_as_equips << card->objectName();
@@ -781,7 +781,7 @@ bool Player::isEquipsNullified(const Card *card) const
 
 bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 {
-    if (!alive||(need_area&&marks["IgnoreArea0"]<1&&!hasEquipArea(0))) return false;
+    if (!alive||(need_area&&getMark("IgnoreArea0")<1&&!hasEquipArea(0))) return false;
 	foreach (const Card *w, getEquips(0)) {
 		if(w->objectName()==weapon_name||w->isKindOf(weapon_name.toStdString().c_str()))
 			return !isEquipsNullified(w);
@@ -796,7 +796,7 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 
 bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
-	if (!alive||(need_area&&marks["IgnoreArea1"]<1&&!hasEquipArea(1))||marks["Armor_Nullified"]>0)
+	if (!alive||(need_area&&getMark("IgnoreArea1")<1&&!hasEquipArea(1))||getMark("Armor_Nullified")>0)
         return false;
     if (armor_name.isEmpty()) {
 		foreach (const Card *a, getEquips(1)) {
@@ -832,7 +832,7 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 
 bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 {
-    if (!alive||(need_area&&marks["IgnoreArea2"]<1&&!hasEquipArea(2))) return false;
+    if (!alive||(need_area&&getMark("IgnoreArea2")<1&&!hasEquipArea(2))) return false;
 	foreach (const Card *h, getEquips(2)) {
 		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
 			return !isEquipsNullified(h);
@@ -847,7 +847,7 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 
 bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 {
-    if (!alive||(need_area&&marks["IgnoreArea3"]<1&&!hasEquipArea(3))) return false;
+    if (!alive||(need_area&&getMark("IgnoreArea3")<1&&!hasEquipArea(3))) return false;
 	foreach (const Card *h, getEquips(3)) {
 		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
 			return !isEquipsNullified(h);
@@ -862,7 +862,7 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 
 bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 {
-    if (!alive||(need_area&&marks["IgnoreArea4"]<1&&!hasEquipArea(4))) return false;
+    if (!alive||(need_area&&getMark("IgnoreArea4")<1&&!hasEquipArea(4))) return false;
 	foreach (const Card *t, getEquips(4)) {
 		if(t->objectName()==treasure_name||t->isKindOf(treasure_name.toStdString().c_str()))
 			return !isEquipsNullified(t);
@@ -1023,12 +1023,12 @@ void Player::setChained(bool chained)
 
 void Player::addMark(const QString &mark, int add_num)
 {
-    setMark(mark, marks.value(mark, 0)+add_num);
+    setMark(mark, getMark(mark)+add_num);
 }
 
 void Player::removeMark(const QString &mark, int remove_num)
 {
-    setMark(mark, qMax(0, marks.value(mark, 0)-remove_num));
+    setMark(mark, qMax(0, getMark(mark)-remove_num));
 }
 
 void Player::setMark(const QString &mark, int value)

@@ -2552,11 +2552,10 @@ void Room::reportDisconnection()
         setPlayerProperty(player, "state", "offline");
 
         bool someone_is_online = false;
-        foreach (ServerPlayer *player, m_players) {
-            if (player->getState() == "online" || player->getState() == "trust") {
-                someone_is_online = true;
-                break;
-            }
+        foreach (ServerPlayer *p, m_players) {
+            if (p->isOffline()) continue;
+			someone_is_online = true;
+			break;
         }
 
         if (!someone_is_online) {
@@ -2570,11 +2569,10 @@ void Room::reportDisconnection()
         player->setOwner(false);
         broadcastProperty(player, "owner");
         foreach (ServerPlayer *p, m_players) {
-            if (p->getState() == "online") {
-                p->setOwner(true);
-                broadcastProperty(p, "owner");
-                break;
-            }
+            if (p->isOffline()) continue;
+			p->setOwner(true);
+			broadcastProperty(p, "owner");
+			break;
         }
     }
 }
@@ -4212,14 +4210,12 @@ void Room::marshal(ServerPlayer *player)
     notifyProperty(player, player, "role");
     notifyProperty(player, player, "flags", "marshalling");
 
+    QStringList player_circle;
     foreach (ServerPlayer *p, m_players) {
-        if (p != player)
-            p->introduceTo(player);
+        if (p != player) p->introduceTo(player);
+        player_circle << p->objectName();
     }
 
-    QStringList player_circle;
-    foreach(ServerPlayer *player, m_players)
-        player_circle << player->objectName();
     doNotify(player, S_COMMAND_ARRANGE_SEATS, JsonUtils::toJsonArray(player_circle));
 
     doNotify(player, S_COMMAND_START_IN_X_SECONDS, QVariant(0));
@@ -5166,6 +5162,7 @@ void Room::broadcastSkillInvoke(const QString &skill_name, ServerPlayer *player)
 
 void Room::broadcastSkillInvoke(const QString &skill_name, int type, ServerPlayer *player)
 {
+    if (type==0) return;
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT << skill_name << true << type;
     if (!player) player = findPlayerBySkillName(skill_name, true);
@@ -5175,6 +5172,7 @@ void Room::broadcastSkillInvoke(const QString &skill_name, int type, ServerPlaye
 
 void Room::broadcastSkillInvoke(const QString &skill_name, bool isMale, int type)
 {
+    if (type==0) return;
     JsonArray args;
     args << QSanProtocol::S_GAME_EVENT_PLAY_EFFECT << skill_name << isMale << type << "";
     doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
@@ -5195,11 +5193,27 @@ void Room::doLightbox(const QString &lightboxName, int duration, int pixelSize)
 void Room::doSuperLightbox(const QString &heroName, const QString &skillName, bool delay)
 {
     if (Config.AIDelay<1) return;
+    int n = Config.value("HeroSkin/"+heroName).toInt();
+	if (n>0){
+		QString skin = QString("image/animate/%1_%2.png").arg(heroName).arg(n);
+		if (QFile::exists(skin)){
+			doAnimate(S_ANIMATE_LIGHTBOX,"skill=Animate:"+skin,skillName);
+			if(delay) thread->delay(4500);
+			return;
+		}else{
+			skin = QString("image/heroskin/fullskin/generals/full/%1_%2.jpg").arg(heroName).arg(n);
+			if (QFile::exists(skin)){
+				doAnimate(S_ANIMATE_LIGHTBOX,"skill="+skin,skillName);
+				if(delay) thread->delay(4500);
+				return;
+			}
+		}
+	}
 	if (QFile::exists("image/animate/"+heroName+".png")){
-		doAnimate(S_ANIMATE_LIGHTBOX,"skill=Animate:"+heroName,skillName);
+		doAnimate(S_ANIMATE_LIGHTBOX,"skill=Animate:image/animate/"+heroName+".png",skillName);
 		if(delay) thread->delay(4500);
 	}else if (QFile::exists("image/fullskin/generals/full/"+heroName+".jpg")){
-		doAnimate(S_ANIMATE_LIGHTBOX,"skill="+heroName,skillName);
+		doAnimate(S_ANIMATE_LIGHTBOX,"skill=image/fullskin/generals/full/"+heroName+".jpg",skillName);
 		if(delay) thread->delay(4500);
 	}
 }
@@ -6575,15 +6589,12 @@ void Room::sendLog(const LogMessage &log, ServerPlayer *player)
 
 void Room::sendCompulsoryTriggerLog(ServerPlayer *player, const QString &skill_name, bool notify_skill, bool broadcast, int type)
 {
+    if (broadcast) broadcastSkillInvoke(skill_name, type, player);
     LogMessage log;
     log.type = "#TriggerSkill";
     log.arg = skill_name;
     log.from = player;
     sendLog(log);
-    if (broadcast) {
-        if (type > 0) broadcastSkillInvoke(skill_name, type, player);
-        else broadcastSkillInvoke(skill_name, player);
-    }
     if (notify_skill) notifySkillInvoked(player, skill_name);
 }
 

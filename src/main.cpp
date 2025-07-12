@@ -93,10 +93,9 @@ int main(int argc, char *argv[])
 
 #ifdef AUDIO_SUPPORT
     Audio::init();
-    Config.EnableBgMusic = Config.value("EnableBgMusic", true).toBool();
-	if (Config.EnableBgMusic&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+	Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
+	if (Config.FrontBGMVolume>0&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
 		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
-		Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
 		Audio::setBGMVolume(Config.FrontBGMVolume);
 	}
 #endif
