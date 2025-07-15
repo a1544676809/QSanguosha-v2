@@ -2396,5 +2396,4 @@ MountainPackage::MountainPackage()
     skills << new MobileJilve;
 
 }
-
 ADD_PACKAGE(Mountain)

@@ -1,20 +1,89 @@
-#ifndef OLJXTP_H
-#define OLJXTP_H
+#ifndef OL_STRENGTHEN_H
+#define OL_STRENGTHEN_H
 
 //#include "package.h"
 //#include "card.h"
 //#include "skill.h"
-#include "jxtp.h"
+#include "tenyear-strengthen.h"
 #include "standard-generals.h"
 #include "mountain.h"
 
-class OLJXTPPackage : public Package
+class OLStStandardPackage : public Package
 {
     Q_OBJECT
 
 public:
-    OLJXTPPackage();
+    OLStStandardPackage();
 };
+
+class OLStWindPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStWindPackage();
+};
+
+class OLStThicketPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStThicketPackage();
+};
+
+class OLStFirePackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStFirePackage();
+};
+
+class OLStMountainPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStMountainPackage();
+};
+
+class OLStYJ2011Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYJ2011Package();
+};
+
+class OLStYJ2012Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYJ2012Package();
+};
+
+class OLStYJ2013Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYJ2013Package();
+};
+
+class OLStYJ2014Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYJ2014Package();
+};
+
+
+
+
+
 
 class OLJijiangCard : public JijiangCard
 {

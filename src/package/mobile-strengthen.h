@@ -1,18 +1,91 @@
-#ifndef MOBILEJXTP_H
-#define MOBILEJXTP_H
+#ifndef MOBILE_STRENGTHEN_H
+#define MOBILE_STRENGTHEN_H
 
 //#include "package.h"
 //#include "card.h"
 //#include "skill.h"
 #include "wind.h"
 
-class MobileJXTPPackage : public Package
+class MobileStStandardPackage : public Package
 {
     Q_OBJECT
 
 public:
-    MobileJXTPPackage();
+    MobileStStandardPackage();
 };
+
+class MobileStWindPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStWindPackage();
+};
+
+class MobileStThicketPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStThicketPackage();
+};
+
+class MobileStFirePackage : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStFirePackage();
+};
+
+class MobileStMountainPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStMountainPackage();
+};
+
+class MobileStYJ2011Package : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStYJ2011Package();
+};
+
+class MobileStYJ2012Package : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStYJ2012Package();
+};
+
+class MobileStYJ2013Package : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStYJ2013Package();
+};
+
+class MobileStYJ2014Package : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStYJ2014Package();
+};
+
+class MobileStYJ2015Package : public Package
+{
+    Q_OBJECT
+
+public:
+    MobileStYJ2015Package();
+};
+
 
 class MobileQingjianCard : public SkillCard
 {

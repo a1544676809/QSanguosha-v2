@@ -1,4 +1,4 @@
-#include "oljxtp.h"
+#include "ol-strengthen.h"
 //#include "settings.h"
 //#include "skill.h"
 //#include "standard.h"
@@ -5591,11 +5591,9 @@ public:
 
 
 
-OLJXTPPackage::OLJXTPPackage()
-    : Package("OLJXTP")
+OLStStandardPackage::OLStStandardPackage()
+    : Package("OLStStandard")
 {
-
-
 
     General *ol_caocao = new General(this, "ol_caocao$", "wei", 4);
     ol_caocao->addSkill("tenyearjianxiong");
@@ -5639,6 +5637,51 @@ OLJXTPPackage::OLJXTPPackage()
     ol_lvmeng->addSkill(new OLBotuMark);
     related_skills.insertMulti("olbotu", "#olbotu-mark");
 
+    General *ol_gongsunzan = new General(this, "ol_gongsunzan", "qun", 4);
+    ol_gongsunzan->addSkill(new OLQiaomeng);
+    ol_gongsunzan->addSkill(new OLYicong);
+    ol_gongsunzan->addSkill(new OLYicongEffect);
+    related_skills.insertMulti("olyicong", "#olyicong-effect");
+
+
+    addMetaObject<OLJijiangCard>();
+    addMetaObject<OLHuangtianCard>();
+    addMetaObject<OLGuhuoCard>();
+    addMetaObject<OLQimouCard>();
+    addMetaObject<OLTianxiangCard>();
+    addMetaObject<OLWulieCard>();
+    addMetaObject<OLFangquanCard>();
+    addMetaObject<OLZhibaCard>();
+    addMetaObject<OLZhibaPindianCard>();
+    addMetaObject<SecondOLHanzhanCard>();
+    addMetaObject<OLChangbiaoCard>();
+    addMetaObject<OLTiaoxinCard>();
+    addMetaObject<OLZaiqiCard>();
+    addMetaObject<OLQiaobianCard>();
+    addMetaObject<OLQiangxiCard>();
+
+    skills << new OLHuangtianViewAsSkill << new OLSishu << new OLZhibaPindian;
+}
+ADD_PACKAGE(OLStStandard)
+
+OLStWindPackage::OLStWindPackage()
+    : Package("OLStWind")
+{
+    General *ol_weiyan = new General(this, "ol_weiyan", "shu", 4);
+    ol_weiyan->addSkill("tenyearkuanggu");
+    ol_weiyan->addSkill(new OLQimou);
+
+    General *ol_xiahouyuan = new General(this, "ol_xiahouyuan", "wei", 4);
+    ol_xiahouyuan->addSkill("tenyearshensu");
+    ol_xiahouyuan->addSkill(new OLShebian);
+
+    General *ol_xiaoqiao = new General(this, "ol_xiaoqiao", "wu", 3, false);
+    ol_xiaoqiao->addSkill(new OLTianxiang);
+    ol_xiaoqiao->addSkill(new OLHongyan);
+    ol_xiaoqiao->addSkill(new OLHongyanKeep);
+    ol_xiaoqiao->addSkill(new OLPiaoling);
+    related_skills.insertMulti("olhongyan", "#olhongyan-keep");
+
     General *ol_zhangjiao = new General(this, "ol_zhangjiao$", "qun", 3);
     ol_zhangjiao->addSkill(new OLLeiji);
     ol_zhangjiao->addSkill(new OLGuidao);
@@ -5652,33 +5695,55 @@ OLJXTPPackage::OLJXTPPackage()
     General *ol_yuji = new General(this, "ol_yuji", "qun", 3);
     ol_yuji->addSkill(new OLGuhuo);
 
-    General *ol_xiahouyuan = new General(this, "ol_xiahouyuan", "wei", 4);
-    ol_xiahouyuan->addSkill("tenyearshensu");
-    ol_xiahouyuan->addSkill(new OLShebian);
 
-    General *ol_weiyan = new General(this, "ol_weiyan", "shu", 4);
-    ol_weiyan->addSkill("tenyearkuanggu");
-    ol_weiyan->addSkill(new OLQimou);
+}
+ADD_PACKAGE(OLStWind)
 
-    General *ol_xiaoqiao = new General(this, "ol_xiaoqiao", "wu", 3, false);
-    ol_xiaoqiao->addSkill(new OLTianxiang);
-    ol_xiaoqiao->addSkill(new OLHongyan);
-    ol_xiaoqiao->addSkill(new OLHongyanKeep);
-    ol_xiaoqiao->addSkill(new OLPiaoling);
-    related_skills.insertMulti("olhongyan", "#olhongyan-keep");
+OLStThicketPackage::OLStThicketPackage()
+    : Package("OLStThicket")
+{
+    General *ol_zhurong = new General(this, "ol_zhurong", "shu", 4, false);
+    ol_zhurong->addSkill("juxiang");
+    ol_zhurong->addSkill("lieren");
+    ol_zhurong->addSkill(new OLChangbiao);
+    ol_zhurong->addSkill(new SlashNoDistanceLimitSkill("olchangbiao"));
+    related_skills.insertMulti("olchangbiao", "#olchangbiao-slash-ndl");
 
-    General *ol_yuanshao = new General(this, "ol_yuanshao$", "qun", 4);
-    ol_yuanshao->addSkill(new OLLuanji);
-    ol_yuanshao->addSkill(new OLXueyi("olxueyi"));
-    ol_yuanshao->addSkill(new OLXueyiKeep("olxueyi"));
-    related_skills.insertMulti("olxueyi", "#olxueyi-keep");
+    General *ol_menghuo = new General(this, "ol_menghuo", "shu", 4);
+    ol_menghuo->addSkill("huoshou");
+    ol_menghuo->addSkill(new OLZaiqi);
 
-    General *second_ol_yuanshao = new General(this, "second_ol_yuanshao$", "qun", 4);
-    second_ol_yuanshao->addSkill("olluanji");
-    second_ol_yuanshao->addSkill(new OLXueyi("secondolxueyi"));
-    second_ol_yuanshao->addSkill(new OLXueyiKeep("secondolxueyi"));
-    related_skills.insertMulti("secondolxueyi", "#secondolxueyi-keep");
+    General *ol_xuhuang = new General(this, "ol_xuhuang", "wei", 4);
+    ol_xuhuang->addSkill(new OLDuanliang);
+    ol_xuhuang->addSkill(new OLDuanliangTargetMod);
+    ol_xuhuang->addSkill(new OLJiezi);
 
+    General *ol_sunjian = new General(this, "ol_sunjian", "wu", 4);
+    ol_sunjian->addSkill("yinghun");
+    ol_sunjian->addSkill(new OLWulie);
+
+    General *second_ol_sunjian = new General(this, "second_ol_sunjian", "wu", 5, true, false, false, 4);
+    second_ol_sunjian->addSkill("yinghun");
+    second_ol_sunjian->addSkill("olwulie");
+
+    General *ol_dongzhuo = new General(this, "ol_dongzhuo$", "qun", 8);
+    ol_dongzhuo->addSkill(new OLJiuchi);
+    ol_dongzhuo->addSkill(new OLJiuchiTargetMod);
+    ol_dongzhuo->addSkill("roulin");
+    ol_dongzhuo->addSkill("benghuai");
+    ol_dongzhuo->addSkill(new OLBaonue);
+    related_skills.insertMulti("oljiuchi", "#oljiuchi-target");
+
+
+
+
+
+}
+ADD_PACKAGE(OLStThicket)
+
+OLStFirePackage::OLStFirePackage()
+    : Package("OLStFire")
+{
     General *ol_wolong = new General(this, "ol_wolong", "shu", 3);
     ol_wolong->addSkill("bazhen");
     ol_wolong->addSkill(new OLHuoji);
@@ -5699,9 +5764,14 @@ OLJXTPPackage::OLJXTPPackage()
     ol_pangtong->addSkill(new OLNiepan);
     related_skills.insertMulti("ollianhuan", "#ollianhuanmod");
 
-    General *ol_pangde = new General(this, "ol_pangde", "qun", 4);
-    ol_pangde->addSkill(new OLJianchu);
-    ol_pangde->addSkill("mashu");
+    General *ol_xunyu = new General(this, "ol_xunyu", "wei", 3);
+    ol_xunyu->addSkill("quhu");
+    ol_xunyu->addSkill(new OLJieming);
+    ol_xunyu->addSkill(new OLJiemingDeath);
+
+    General *ol_dianwei = new General(this, "ol_dianwei", "wei", 4);
+    ol_dianwei->addSkill(new OLQiangxi);
+    ol_dianwei->addSkill(new OLNinge);
 
     General *ol_taishici = new General(this, "ol_taishici", "wu", 4);
     ol_taishici->addSkill("tianyi");
@@ -5711,21 +5781,45 @@ OLJXTPPackage::OLJXTPPackage()
     second_ol_taishici->addSkill("tianyi");
     second_ol_taishici->addSkill(new SecondOLHanzhan);
 
-    General *ol_sunjian = new General(this, "ol_sunjian", "wu", 4);
-    ol_sunjian->addSkill("yinghun");
-    ol_sunjian->addSkill(new OLWulie);
+    General *ol_pangde = new General(this, "ol_pangde", "qun", 4);
+    ol_pangde->addSkill(new OLJianchu);
+    ol_pangde->addSkill("mashu");
 
-    General *second_ol_sunjian = new General(this, "second_ol_sunjian", "wu", 5, true, false, false, 4);
-    second_ol_sunjian->addSkill("yinghun");
-    second_ol_sunjian->addSkill("olwulie");
+    General *ol_yuanshao = new General(this, "ol_yuanshao$", "qun", 4);
+    ol_yuanshao->addSkill(new OLLuanji);
+    ol_yuanshao->addSkill(new OLXueyi("olxueyi"));
+    ol_yuanshao->addSkill(new OLXueyiKeep("olxueyi"));
+    related_skills.insertMulti("olxueyi", "#olxueyi-keep");
 
-    General *ol_dongzhuo = new General(this, "ol_dongzhuo$", "qun", 8);
-    ol_dongzhuo->addSkill(new OLJiuchi);
-    ol_dongzhuo->addSkill(new OLJiuchiTargetMod);
-    ol_dongzhuo->addSkill("roulin");
-    ol_dongzhuo->addSkill("benghuai");
-    ol_dongzhuo->addSkill(new OLBaonue);
-    related_skills.insertMulti("oljiuchi", "#oljiuchi-target");
+    General *second_ol_yuanshao = new General(this, "second_ol_yuanshao$", "qun", 4);
+    second_ol_yuanshao->addSkill("olluanji");
+    second_ol_yuanshao->addSkill(new OLXueyi("secondolxueyi"));
+    second_ol_yuanshao->addSkill(new OLXueyiKeep("secondolxueyi"));
+    related_skills.insertMulti("secondolxueyi", "#secondolxueyi-keep");
+
+
+
+
+}
+ADD_PACKAGE(OLStFire)
+
+OLStMountainPackage::OLStMountainPackage()
+    : Package("OLStMountain")
+{
+    General *ol_jiangwei = new General(this, "ol_jiangwei", "shu", 4);
+    ol_jiangwei->addSkill(new OLTiaoxin);
+    ol_jiangwei->addSkill(new OLZhiji);
+
+    General *ol_zhanghe = new General(this, "ol_zhanghe", "wei", 4);
+    ol_zhanghe->addSkill(new OLQiaobian);
+    ol_zhanghe->addSkill(new OLQiaobianGameStart);
+    ol_zhanghe->addSkill(new OLQiaobianMark);
+    related_skills.insertMulti("olqiaobian", "#olqiaobian");
+    related_skills.insertMulti("olqiaobian", "#olqiaobian-mark");
+
+    General *ol_caiwenji = new General(this, "ol_jie_caiwenji", "qun", 3, false);
+    ol_caiwenji->addSkill(new OLBeige);
+    ol_caiwenji->addSkill("duanchang");
 
     General *ol_zuoci = new General(this, "ol_zuoci", "qun", 3);
     ol_zuoci->addSkill(new OLHuashen);
@@ -5756,65 +5850,28 @@ OLJXTPPackage::OLJXTPPackage()
     related_skills.insertMulti("oltuntian", "#oltuntian-dist");
     related_skills.insertMulti("olzaoxian", "#olzaoxian-extra-turn");
 
-    General *ol_gongsunzan = new General(this, "ol_gongsunzan", "qun", 4);
-    ol_gongsunzan->addSkill(new OLQiaomeng);
-    ol_gongsunzan->addSkill(new OLYicong);
-    ol_gongsunzan->addSkill(new OLYicongEffect);
-    related_skills.insertMulti("olyicong", "#olyicong-effect");
-
-    General *ol_zhurong = new General(this, "ol_zhurong", "shu", 4, false);
-    ol_zhurong->addSkill("juxiang");
-    ol_zhurong->addSkill("lieren");
-    ol_zhurong->addSkill(new OLChangbiao);
-    ol_zhurong->addSkill(new SlashNoDistanceLimitSkill("olchangbiao"));
-    related_skills.insertMulti("olchangbiao", "#olchangbiao-slash-ndl");
-
-    General *ol_jiangwei = new General(this, "ol_jiangwei", "shu", 4);
-    ol_jiangwei->addSkill(new OLTiaoxin);
-    ol_jiangwei->addSkill(new OLZhiji);
-
-    General *ol_menghuo = new General(this, "ol_menghuo", "shu", 4);
-    ol_menghuo->addSkill("huoshou");
-    ol_menghuo->addSkill(new OLZaiqi);
-
-    General *ol_xuhuang = new General(this, "ol_xuhuang", "wei", 4);
-    ol_xuhuang->addSkill(new OLDuanliang);
-    ol_xuhuang->addSkill(new OLDuanliangTargetMod);
-    ol_xuhuang->addSkill(new OLJiezi);
-
-    General *ol_zhanghe = new General(this, "ol_zhanghe", "wei", 4);
-    ol_zhanghe->addSkill(new OLQiaobian);
-    ol_zhanghe->addSkill(new OLQiaobianGameStart);
-    ol_zhanghe->addSkill(new OLQiaobianMark);
-    related_skills.insertMulti("olqiaobian", "#olqiaobian");
-    related_skills.insertMulti("olqiaobian", "#olqiaobian-mark");
-
-    General *ol_caiwenji = new General(this, "ol_jie_caiwenji", "qun", 3, false);
-    ol_caiwenji->addSkill(new OLBeige);
-    ol_caiwenji->addSkill("duanchang");
-
-    General *ol_xunyu = new General(this, "ol_xunyu", "wei", 3);
-    ol_xunyu->addSkill("quhu");
-    ol_xunyu->addSkill(new OLJieming);
-    ol_xunyu->addSkill(new OLJiemingDeath);
-
-    General *ol_dianwei = new General(this, "ol_dianwei", "wei", 4);
-    ol_dianwei->addSkill(new OLQiangxi);
-    ol_dianwei->addSkill(new OLNinge);
-
-    General *oljie_fazheng = new General(this, "oljie_fazheng", "shu", 3);
-    oljie_fazheng->addSkill(new OLXuanhuo);
-    oljie_fazheng->addSkill(new OLEnyuan);
-    addMetaObject<OLXuanhuoCard>();
-
     General *oljie_erzhang = new General(this, "oljie_erzhang", "wu", 3);
     oljie_erzhang->addSkill(new OLZhijian);
     oljie_erzhang->addSkill(new OLGuzheng);
     addMetaObject<OLZhijianCard>();
 
-    General *oljie_caifuren = new General(this, "oljie_caifuren", "qun", 3,false);
-    oljie_caifuren->addSkill(new OLQieting);
-    oljie_caifuren->addSkill("xianzhou");
+
+
+
+}
+ADD_PACKAGE(OLStMountain)
+
+OLStYJ2011Package::OLStYJ2011Package()
+    : Package("OLStYJ2011")
+{
+    General *oljie_caozhi = new General(this, "oljie_caozhi", "wei", 3);
+    oljie_caozhi->addSkill("luoying");
+    oljie_caozhi->addSkill(new OLJiushi);
+
+    General *oljie_fazheng = new General(this, "oljie_fazheng", "shu", 3);
+    oljie_fazheng->addSkill(new OLXuanhuo);
+    oljie_fazheng->addSkill(new OLEnyuan);
+    addMetaObject<OLXuanhuoCard>();
 
     General *oljie_zhangchunhua = new General(this, "oljie_zhangchunhua", "wei", 3,false);
     oljie_zhangchunhua->addSkill("jueqing");
@@ -5822,30 +5879,17 @@ OLJXTPPackage::OLJXTPPackage()
     oljie_zhangchunhua->addSkill(new OLJianmie);
     addMetaObject<OLJianmieCard>();
 
-    General *oljie_liru = new General(this, "oljie_liru", "qun", 3);
-    oljie_liru->addSkill("juece");
-    oljie_liru->addSkill(new OLMieji);
-    oljie_liru->addSkill("tenyearfencheng");
-    addMetaObject<OLMiejiCard>();
-
-    General *oljie_chengpu = new General(this, "oljie_chengpu", "wu", 4);
-    oljie_chengpu->addSkill(new OLLihuo);
-    oljie_chengpu->addSkill(new OLChunlao);
-    addMetaObject<OLChunlaoCard>();
-
-    General *oljie_caochong = new General(this, "oljie_caochong", "wei", 3);
-    oljie_caochong->addSkill(new OLChengxiang);
-    oljie_caochong->addSkill(new OLRenxin);
-
     General *oljie_wuguotai = new General(this, "oljie_wuguotai", "wu", 3,false);
     oljie_wuguotai->addSkill(new OLGanlu);
     oljie_wuguotai->addSkill(new OLBuyi);
     addMetaObject<OLGanluCard>();
 
-    General *oljie_caozhi = new General(this, "oljie_caozhi", "wei", 3);
-    oljie_caozhi->addSkill("luoying");
-    oljie_caozhi->addSkill(new OLJiushi);
+}
+ADD_PACKAGE(OLStYJ2011)
 
+OLStYJ2012Package::OLStYJ2012Package()
+    : Package("OLStYJ2012")
+{
     General *oljie_liaohua = new General(this, "oljie_liaohua", "shu", 4);
     oljie_liaohua->addSkill(new OLDangxian);
     oljie_liaohua->addSkill(new OLFuli);
@@ -5853,46 +5897,60 @@ OLJXTPPackage::OLJXTPPackage()
     General *oljie_caozhang = new General(this, "oljie_caozhang", "wei", 4);
     oljie_caozhang->addSkill(new OLJiangchi);
 
-    General *oljie_yufan = new General(this, "oljie_yufan", "wu", 3);
-    oljie_yufan->addSkill(new OLZongxuan);
-    oljie_yufan->addSkill(new OLZhiyan);
-    addMetaObject<OLZongxuanCard>();
+    General *oljie_chengpu = new General(this, "oljie_chengpu", "wu", 4);
+    oljie_chengpu->addSkill(new OLLihuo);
+    oljie_chengpu->addSkill(new OLChunlao);
+    addMetaObject<OLChunlaoCard>();
 
     General *oljie_liubiao = new General(this, "oljie_liubiao", "qun", 3);
     oljie_liubiao->addSkill(new OLJieZishou);
     oljie_liubiao->addSkill(new OLZongshi);
 
-    General *oljie_fuhuanghou = new General(this, "oljie_fuhuanghou", "qun", 3,false);
-    oljie_fuhuanghou->addSkill(new OLZhuikong);
-    oljie_fuhuanghou->addSkill(new OLQiuyuan);
+
+}
+ADD_PACKAGE(OLStYJ2012)
+
+OLStYJ2013Package::OLStYJ2013Package()
+    : Package("OLStYJ2013")
+{
+    General *oljie_caochong = new General(this, "oljie_caochong", "wei", 3);
+    oljie_caochong->addSkill(new OLChengxiang);
+    oljie_caochong->addSkill(new OLRenxin);
 
     General *oljie_guohuai = new General(this, "oljie_guohuai", "wei", 3);
     oljie_guohuai->addSkill(new OLJieJingce);
 
+    General *oljie_yufan = new General(this, "oljie_yufan", "wu", 3);
+    oljie_yufan->addSkill(new OLZongxuan);
+    oljie_yufan->addSkill(new OLZhiyan);
+    addMetaObject<OLZongxuanCard>();
+
+    General *oljie_fuhuanghou = new General(this, "oljie_fuhuanghou", "qun", 3,false);
+    oljie_fuhuanghou->addSkill(new OLZhuikong);
+    oljie_fuhuanghou->addSkill(new OLQiuyuan);
+
+    General *oljie_liru = new General(this, "oljie_liru", "qun", 3);
+    oljie_liru->addSkill("juece");
+    oljie_liru->addSkill(new OLMieji);
+    oljie_liru->addSkill("tenyearfencheng");
+    addMetaObject<OLMiejiCard>();
 
 
-
-
-
-
-
-    addMetaObject<OLJijiangCard>();
-    addMetaObject<OLHuangtianCard>();
-    addMetaObject<OLGuhuoCard>();
-    addMetaObject<OLQimouCard>();
-    addMetaObject<OLTianxiangCard>();
-    addMetaObject<OLWulieCard>();
-    addMetaObject<OLFangquanCard>();
-    addMetaObject<OLZhibaCard>();
-    addMetaObject<OLZhibaPindianCard>();
-    addMetaObject<SecondOLHanzhanCard>();
-    addMetaObject<OLChangbiaoCard>();
-    addMetaObject<OLTiaoxinCard>();
-    addMetaObject<OLZaiqiCard>();
-    addMetaObject<OLQiaobianCard>();
-    addMetaObject<OLQiangxiCard>();
-
-    skills << new OLHuangtianViewAsSkill << new OLSishu << new OLZhibaPindian;
 }
+ADD_PACKAGE(OLStYJ2013)
 
-ADD_PACKAGE(OLJXTP)
+OLStYJ2014Package::OLStYJ2014Package()
+    : Package("OLStYJ2014")
+{
+    General *oljie_caifuren = new General(this, "oljie_caifuren", "qun", 3,false);
+    oljie_caifuren->addSkill(new OLQieting);
+    oljie_caifuren->addSkill("xianzhou");
+
+
+
+
+
+
+
+}
+ADD_PACKAGE(OLStYJ2014)

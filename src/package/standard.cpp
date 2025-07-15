@@ -891,5 +891,4 @@ StandardPackage::StandardPackage()
     skills << new GameRuleProhibit << new GameRuleMaxCards << new GameRuleAttackRange << new GameRuleSlashBuff
            << new GameRuleDistanceFrom <<  new GameRuleDistanceTo << new GameRuleState;
 }
-
 ADD_PACKAGE(Standard)

@@ -735,12 +735,11 @@ AmazingGrace::AmazingGrace(Suit suit, int number)
 
 void AmazingGrace::clearRestCards(Room *room) const
 {
-    room->clearAG();
-    QVariantList ag_list = room->getTag("AmazingGrace").toList();
+    room->getThread()->delay();
+	room->clearAG();
+    QVariantList ag_list = room->getTag("AmazingGrace"+toString()).toList();
     if (ag_list.isEmpty()) return;
-    DummyCard *dummy = new DummyCard(ListV2I(ag_list));
-    room->throwCard(dummy, CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), NULL);
-    delete dummy;
+    room->throwCard(ListV2I(ag_list), CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), NULL);
 }
 
 /*void AmazingGrace::doPreAction(Room *room, const CardUseStruct &) const
@@ -756,7 +755,7 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (length <= 0) return;
     QList<int> card_ids = room->getNCards(length);
     room->fillAG(card_ids);
-    room->setTag("AmazingGrace", ListI2V(card_ids));
+    room->setTag("AmazingGrace"+toString(), ListI2V(card_ids));
     try {
         GlobalEffect::use(room, source, targets);
         clearRestCards(room);
@@ -769,19 +768,16 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
 void AmazingGrace::onEffect(CardEffectStruct &effect) const
 {
-    QList<int> card_ids;
     Room *room = effect.from->getRoom();
-    QVariantList ag_list = room->getTag("AmazingGrace").toList();
-    foreach(QVariant card_id, ag_list)
-        card_ids << card_id.toInt();
-    if (card_ids.isEmpty()) return;
+    QVariantList ag_list = room->getTag("AmazingGrace"+toString()).toList();
+    if (ag_list.isEmpty()) return;
 
-    int card_id = room->askForAG(effect.to, card_ids, false, objectName(), "amazing_grace_take_ag");
+    int card_id = room->askForAG(effect.to, ListV2I(ag_list), false, objectName(), "amazing_grace_take_ag");
 
     room->takeAG(effect.to, card_id);
     ag_list.removeOne(card_id);
 
-    room->setTag("AmazingGrace", ag_list);
+    room->setTag("AmazingGrace"+toString(), ag_list);
 }
 
 GodSalvation::GodSalvation(Suit suit, int number)

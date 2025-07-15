@@ -2393,7 +2393,4 @@ WindPackage::WindPackage()
     skills << new HuangtianViewAsSkill << new Chanyuan << new ChanyuanInvalidity;
     related_skills.insertMulti("chanyuan", "#chanyuan-inv");
 }
-
 ADD_PACKAGE(Wind)
-
-

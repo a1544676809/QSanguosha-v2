@@ -4,12 +4,12 @@
 #include "skill.h"
 #include "card.h"
 
-class BreakthroughPackage : public Package
+class StrengthenPackage : public Package
 {
     Q_OBJECT
 
 public:
-    BreakthroughPackage();
+    StrengthenPackage();
 };
 
 class TestPackage : public Package

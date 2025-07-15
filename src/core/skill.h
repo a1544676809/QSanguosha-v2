@@ -62,7 +62,8 @@ protected:
 private:
     bool lord_skill;
     QStringList sources;
-    QMap<QString, QStringList> description_swap;
+    QMultiMap<QString, QString> description_p2ks;
+    QMap<QString, QString> description_kp2v;
 };
 
 class ViewAsSkill : public Skill

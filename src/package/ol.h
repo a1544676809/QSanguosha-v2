@@ -1270,6 +1270,95 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class OLDemonPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    OLDemonPackage();
+};
+
+class KuanmoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE KuanmoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class GangqianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GangqianCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class HuanhuoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE HuanhuoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class OLQingshiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLQingshiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MiluoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MiluoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class OLJueyanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLJueyanCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validateInResponse(ServerPlayer *user) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

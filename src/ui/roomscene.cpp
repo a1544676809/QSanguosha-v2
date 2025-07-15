@@ -617,14 +617,14 @@ void RoomScene::handleGameEvent(const QVariant &args)
         break;
     }
     case S_GAME_EVENT_PREPARE_SKILL:
-    case S_GAME_EVENT_UPDATE_SKILL: {
+    case S_GAME_EVENT_UPDATE_SKILL: {/*
 	    if(arg.size()>3){
 			QString skill_name = ":"+arg[2].toString();
 			if(JsonUtils::isNumber(arg[3]))
 				Sanguosha->addTranslationEntry(skill_name,Sanguosha->translate(skill_name+arg[3].toString()));
 			else
 				Sanguosha->addTranslationEntry(skill_name,QString::fromUtf8(QByteArray::fromBase64(arg[3].toString().toLatin1())));
-		}
+		}*/
 		foreach(Photo *photo, photos)
 			photo->updateAvatarTooltip();
 		dashboard->updateAvatarTooltip();
@@ -2138,17 +2138,13 @@ GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place, c
 
 bool RoomScene::_shouldIgnoreDisplayMove(CardsMoveStruct &movement)
 {
-    if ((movement.from_place == Player::PlaceSpecial && movement.from_pile_name.startsWith('#'))
-        || (movement.to_place == Player::PlaceSpecial && movement.to_pile_name.startsWith('#')))
+    if(movement.to_place==Player::PlaceSpecial&&movement.to_pile_name.startsWith('#'))
+		return true;
+	if(movement.from_place==Player::PlaceSpecial&&movement.from_pile_name.startsWith('#'))
         return true;
-    else {
-        static QList<Player::Place> ignore_place;
-        if (ignore_place.isEmpty())
-            ignore_place << Player::DiscardPile << Player::PlaceTable << Player::PlaceJudge;
-        return movement.reason.m_skillName != "manjuan"
-            && ignore_place.contains(movement.from_place)
-			&& ignore_place.contains(movement.to_place);
-    }
+	static QList<Player::Place> ignore_place;
+	if (ignore_place.isEmpty()) ignore_place << Player::DiscardPile << Player::PlaceTable << Player::PlaceJudge;
+	return movement.reason.m_skillName != "manjuan" && ignore_place.contains(movement.from_place) && ignore_place.contains(movement.to_place);
 }
 
 bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)

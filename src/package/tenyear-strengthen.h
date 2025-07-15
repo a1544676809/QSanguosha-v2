@@ -1,17 +1,68 @@
-#ifndef JXTP_H
-#define JXTP_H
+#ifndef TENYEAR_STRENGTHEN_H
+#define TENYEAR_STRENGTHEN_H
 
 #include "package.h"
 #include "card.h"
 //#include "skill.h"
 
-class JXTPPackage : public Package
+class TenyearStStandardPackage : public Package
 {
     Q_OBJECT
 
 public:
-    JXTPPackage();
+    TenyearStStandardPackage();
 };
+
+class TenyearStYJ2011Package : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStYJ2011Package();
+};
+
+class TenyearStYJ2012Package : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStYJ2012Package();
+};
+
+class TenyearStYJ2013Package : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStYJ2013Package();
+};
+
+class TenyearStYJ2014Package : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStYJ2014Package();
+};
+
+class TenyearStYJ2015Package : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStYJ2015Package();
+};
+
+class TenyearStWindPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStWindPackage();
+};
+
+
+
 
 class TenyearZhihengCard : public SkillCard
 {

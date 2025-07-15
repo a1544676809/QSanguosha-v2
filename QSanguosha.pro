@@ -140,9 +140,9 @@ SOURCES += \
 	src/package/yjcm2022.cpp \
 	src/package/yjcm2023.cpp \
 	src/package/doudizhu.cpp \
-	src/package/jxtp.cpp \
-	src/package/oljxtp.cpp \
-	src/package/mobilejxtp.cpp \
+	src/package/tenyear-strengthen.cpp \
+	src/package/ol-strengthen.cpp \
+	src/package/mobile-strengthen.cpp \
     swig/sanguosha_wrap.cxx \
     src/dialog/banipdialog.cpp \
     src/package/tw.cpp \
@@ -266,9 +266,9 @@ HEADERS += \
 	src/package/yjcm2022.h \
 	src/package/yjcm2023.h \
 	src/package/doudizhu.h \
-	src/package/jxtp.h \
-	src/package/oljxtp.h \
-	src/package/mobilejxtp.h \
+	src/package/tenyear-strengthen.h \
+	src/package/ol-strengthen.h \
+	src/package/mobile-strengthen.h \
     src/core/room-state.h \
     src/core/wrapped-card.h \
     src/ui/bubblechatbox.h \

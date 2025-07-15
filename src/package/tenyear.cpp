@@ -5732,8 +5732,118 @@ public:
     }
 };
 
+class Lianzhan : public TriggerSkill
+{
+public:
+    Lianzhan() : TriggerSkill("lianzhan")
+    {
+        events << CardFinished << TargetSpecifying << DamageDone;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardFinished) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->hasFlag("lianzhanBf")){
+				room->setCardFlag(use.card,"-lianzhanBf");
+				use.card->use(room,player,use.to);
+			}
+            if (use.card->hasFlag("lianzhanUse")){
+				int n = 0;
+				foreach (ServerPlayer *p, use.to) {
+					n += use.card->getMark("lianzhanDamage"+p->objectName());
+				}
+				if(n==2){
+					if(player->isWounded())
+						room->recover(player,RecoverStruct(objectName(),player));
+					else
+						player->drawCards(2,objectName());
+				}else if(n==0){
+					foreach (ServerPlayer *p, use.to) {
+						if(p->isAlive()&&player->isAlive()){
+							Card*dc = Sanguosha->cloneCard(use.card->objectName());
+							dc->setSkillName("_lianzhan");
+							dc->deleteLater();
+							if(p->canUse(dc,player)){
+								room->useCard(CardUseStruct(dc,p,player));
+							}
+						}
+					}
+				}
+			}
+        }else if(event == DamageDone){
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.card&&damage.card->hasFlag("lianzhanUse")){
+				room->addCardMark(damage.card,"lianzhanDamage"+damage.to->objectName());
+			}
+        }else if(event == TargetSpecifying){
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isDamageCard()&&use.to.length()==1&&player->hasSkill(this)&&player->askForSkillInvoke(this,data)){
+				player->peiyin(this);
+				QList<ServerPlayer *>tps = room->getCardTargets(player,use.card,use.to);
+				ServerPlayer *tp = room->askForPlayerChosen(player,tps,objectName(),"lianzhan0:"+use.card->objectName(),true);
+				room->setCardFlag(use.card,"lianzhanUse");
+				if(tp){
+					use.to << tp;
+					room->sortByActionOrder(use.to);
+					data.setValue(use);
+					room->doAnimate(1,player->objectName(),tp->objectName());
+				}else{
+					room->setCardFlag(use.card,"lianzhanBf");
+				}
+			}
+		}
+        return false;
+    }
+};
 
-
+class ThWeiming : public TriggerSkill
+{
+public:
+    ThWeiming() : TriggerSkill("thweiming")
+    {
+        events << CardUsed << DamageDone;
+        frequency = Compulsory;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target&&target->isAlive();
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == CardUsed) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->getTypeId()>0){
+				foreach (ServerPlayer *p, use.to) {
+					if(p!=player&&p->hasSkill(this)){
+						bool hasHp = p->getHp()>player->getHp();
+						bool hasDamage = p->getMark(player->objectName()+"thweimingDamage_lun")>0;
+						if(hasHp||hasDamage){
+							room->sendCompulsoryTriggerLog(p,this);
+							QList<const Card*> hs = player->getHandcards();
+							qShuffle(hs);
+							foreach (const Card*h, hs) {
+								if(player->canDiscard(player,h->getId())){
+									room->throwCard(h,objectName(),player);
+									break;
+								}
+							}
+							if(hasHp&&hasDamage)
+								p->drawCards(1,objectName());
+						}
+					}
+				}
+			}
+        }else if(event == DamageDone){
+            DamageStruct damage = data.value<DamageStruct>();
+			if(damage.from) damage.from->addMark(player->objectName()+"thweimingDamage_lun");
+        }
+        return false;
+    }
+};
 
 
 
@@ -5818,6 +5928,9 @@ TenyearMouPackage::TenyearMouPackage()
     thmou_liuxie->addSkill(new Skill("tiancheng$", Skill::Compulsory));
     addMetaObject<ZhanpanCard>();
 
+    General *thmou_wenchou = new General(this, "thmou_wenchou", "qun", 4);
+    thmou_wenchou->addSkill(new Lianzhan);
+    thmou_wenchou->addSkill(new ThWeiming);
 
 
 

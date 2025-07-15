@@ -1646,7 +1646,7 @@ public:
     void addSlashBuff(ServerPlayer *player, const char *flags, int num, bool one_turn = true);
     void addDistance(ServerPlayer *player, int num, bool player_isfrom = true, bool one_turn = true);
     QList<int> getAvailableCardList(ServerPlayer *player, const char *flags = NULL, const char *skill_name = NULL, const Card *card = NULL, bool except_delayedtrick = true);
-	QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>(), bool isHandcard = false);
+	QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>());
 	bool canMoveField(const char *flags = NULL, QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
 						QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     bool moveField(ServerPlayer *player, const char *reason, bool optional = false, const char *flags = NULL, QList<ServerPlayer *> froms = QList<ServerPlayer *>(),

@@ -1,4 +1,4 @@
-#include "mobilejxtp.h"
+#include "mobile-strengthen.h"
 #include "settings.h"
 //#include "skill.h"
 //#include "standard.h"
@@ -4748,6 +4748,132 @@ public:
     }
 };
 
+class OlYongsi : public TriggerSkill
+{
+public:
+    OlYongsi() : TriggerSkill("olyongsi") {
+        frequency = Compulsory;
+        events << DrawNCards << EventPhaseStart;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == DrawNCards) {
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase") return false;
+			room->sendCompulsoryTriggerLog(player, "olyongsi", true);
+            room->broadcastSkillInvoke("olyongsi");
+
+            QSet<QString> kingdoms;
+            QList<ServerPlayer *> alives = room->getAlivePlayers();
+            foreach(ServerPlayer *p, alives) {
+                QString kingdom = p->getKingdom();
+                if (!kingdoms.contains(kingdom))
+                    kingdoms.insert(kingdom);
+            }
+			draw.num = kingdoms.count();
+            data = QVariant::fromValue(draw);
+        }
+        else {
+            if (player->getPhase() == Player::Discard) {
+                room->sendCompulsoryTriggerLog(player, "olyongsi", true);
+                if (!room->askForDiscard(player, "olyongsi", 1, 1, true, true, "@olyongsi"))
+                    room->loseHp(HpLostStruct(player, 1, "olyongsi", player));
+            }
+        }
+        return false;
+    }
+};
+
+class OlJixi : public PhaseChangeSkill
+{
+public:
+    OlJixi() : PhaseChangeSkill("oljixi") {
+        frequency = Wake;
+        waked_skills = "wangzun";
+    }
+
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player && player->isAlive()&&player->getPhase() == Player::Finish
+		&& player->getMark(objectName())<1&&player->hasSkill(this);
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        if (player->getMark("oljixi_turn") == 3) {
+            LogMessage msg;
+            msg.type = "#oljixi-wake";
+            msg.from = player;
+            msg.arg = objectName();
+            room->sendLog(msg);
+        }else if(!player->canWake("oljixi"))
+			return false;
+        room->setPlayerMark(player, objectName(), 1);
+
+        room->broadcastSkillInvoke("oljixi");
+        room->notifySkillInvoked(player, "oljixi");
+        room->doSuperLightbox(player, "oljixi");
+        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
+            room->recover(player, RecoverStruct("oljixi", player));
+            QStringList choices,lordskills;
+            if (Sanguosha->getSkill("wangzun"))
+                choices << "wangzun";
+            ServerPlayer *lord = room->getLord();
+            if (lord) {
+                foreach(const Skill *skill, lord->getVisibleSkillList()) {
+                    if (skill->isLordSkill() && lord->hasLordSkill(skill, true)) {
+                        lordskills.append(skill->objectName());
+                    }
+                }
+            }
+            if (!lordskills.isEmpty())
+                choices << "lordskill";
+            if (choices.isEmpty())
+                return false;
+
+            QString choice = room->askForChoice(player, "oljixi", choices.join("+"));
+            if (choice == "wangzun")
+                room->handleAcquireDetachSkills(player, "wangzun");
+            else {
+                room->drawCards(player, 2, "oljixi");
+                room->handleAcquireDetachSkills(player, lordskills);
+            }
+        }
+        return false;
+    }
+};
+
+class OlJixiRecord : public TriggerSkill
+{
+public:
+    OlJixiRecord() : TriggerSkill("#oljixi") {
+        //frequency = Wake;
+        events << EventPhaseStart << HpLost;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->isAlive();
+    }
+
+    int getPriority(TriggerEvent triggerEvent) const
+    {
+        return TriggerSkill::getPriority(triggerEvent) + 1;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventPhaseStart) {
+            if (player->getPhase() == Player::Finish && player->getMark("oljixi") == 0)
+                room->addPlayerMark(player, "oljixi_turn", 1);
+        }
+        else if (triggerEvent == HpLost) {
+            if (player->getMark("oljixi") == 0)
+                room->setPlayerMark(player, "oljixi_turn", 0);
+        }
+        return false;
+    }
+};
 
 
 
@@ -4756,8 +4882,8 @@ public:
 
 
 
-MobileJXTPPackage::MobileJXTPPackage()
-    : Package("MobileJXTP")
+MobileStStandardPackage::MobileStStandardPackage()
+    : Package("MobileStStandard")
 {
 
 
@@ -4772,266 +4898,11 @@ MobileJXTPPackage::MobileJXTPPackage()
     mobile_xiahoudun->addSkill("ganglie");
     mobile_xiahoudun->addSkill(new MobileQingjian);
 
-    General *mobile_zhoutai = new General(this, "mobile_zhoutai", "wu", 4);
-    mobile_zhoutai->addSkill("buqu");
-    mobile_zhoutai->addSkill(new MobileFenji);
-
-    General *mobile_wolong = new General(this, "mobile_wolong", "shu", 3);
-    mobile_wolong->addSkill("bazhen");
-    mobile_wolong->addSkill("olhuoji");
-    mobile_wolong->addSkill("olkanpo");
-
-    General *mobile_dianwei = new General(this, "mobile_dianwei", "wei", 4);
-    mobile_dianwei->addSkill(new MobileQiangxi);
-
-    General *mobile_xunyu = new General(this, "mobile_xunyu", "wei", 3);
-    mobile_xunyu->addSkill("quhu");
-    mobile_xunyu->addSkill(new MobileJieming);
-
-    General *mobile_pangtong = new General(this, "mobile_pangtong", "shu", 3);
-    mobile_pangtong->addSkill("ollianhuan");
-    mobile_pangtong->addSkill(new MobileNiepan);
-
-    General *mobile_yanliangwenchou = new General(this, "mobile_yanliangwenchou", "qun", 4);
-    mobile_yanliangwenchou->addSkill(new MobileShuangxiong);
-
-    General *mobile_yuanshao = new General(this, "mobile_yuanshao$", "qun", 4);
-    mobile_yuanshao->addSkill(new MobileLuanji);
-    mobile_yuanshao->addSkill("xueyi");
-
-    General *mobile_menghuo = new General(this, "mobile_menghuo", "shu", 4);
-    mobile_menghuo->addSkill("huoshou");
-    mobile_menghuo->addSkill(new MobileZaiqi);
-
-    General *mobile_zhurong = new General(this, "mobile_zhurong", "shu", 4, false);
-    mobile_zhurong->addSkill("juxiang");
-    mobile_zhurong->addSkill(new MobileLieren);
-
-    General *mobile_caopi = new General(this, "mobile_caopi$", "wei", 3);
-    mobile_caopi->addSkill(new MobileXingshang);
-    mobile_caopi->addSkill(new MobileFangzhu);
-    mobile_caopi->addSkill("songwei");
-
-    General *mobile_sunjian = new General(this, "mobile_sunjian", "wu", 4);
-    mobile_sunjian->addSkill("yinghun");
-    mobile_sunjian->addSkill(new MobilePolu);
-
-    General *mobile_dongzhuo = new General(this, "mobile_dongzhuo$", "qun", 8);
-    mobile_dongzhuo->addSkill(new MobileJiuchi);
-    mobile_dongzhuo->addSkill("roulin");
-    mobile_dongzhuo->addSkill("benghuai");
-    mobile_dongzhuo->addSkill("baonue");
-
-    General *mobile_dengai = new General(this, "mobile_dengai", "wei", 4);
-    mobile_dengai->addSkill(new MobileTuntian);
-    mobile_dengai->addSkill(new MobileTuntianDistance);
-    mobile_dengai->addSkill("zaoxian");
-    related_skills.insertMulti("mobiletuntian", "#mobiletuntian-dist");
-
-    General *mobile_jiangwei = new General(this, "mobile_jiangwei", "shu", 4);
-    mobile_jiangwei->addSkill(new MobileTiaoxin);
-    mobile_jiangwei->addSkill(new MobileZhiji);
-    mobile_jiangwei->addRelateSkill("tenyearguanxing");
-
-    General *mobile_sunce = new General(this, "mobile_sunce$", "wu", 4);
-    mobile_sunce->addSkill("jiang");
-    mobile_sunce->addSkill(new MobileHunzi);
-    mobile_sunce->addSkill("zhiba");
-
-    General *mobile_caiwenji = new General(this, "mobile_caiwenji", "qun", 3, false);
-    mobile_caiwenji->addSkill(new MobileBeige);
-    mobile_caiwenji->addSkill("duanchang");
-
-    General *mobile_erzhang = new General(this, "mobile_erzhang", "wu", 3);
-    mobile_erzhang->addSkill(new MobileZhijian);
-    mobile_erzhang->addSkill("guzheng");
-
-    General *mobile_liushan = new General(this, "mobile_liushan$", "shu", 3);
-    mobile_liushan->addSkill("xiangle");
-    mobile_liushan->addSkill(new MobileFangquan);
-    mobile_liushan->addSkill(new MobileFangquanMax);
-    mobile_liushan->addSkill("ruoyu");
-    related_skills.insertMulti("mobilefangquan", "#mobilefangquan-max");
-
-    General *mobile_xusheng = new General(this, "mobile_xusheng", "wu", 4);
-    mobile_xusheng->addSkill(new MobilePojun);
-
-    General *mobile_wuguotai = new General(this, "mobile_wuguotai", "wu", 3, false);
-    mobile_wuguotai->addSkill(new MobileGanlu);
-    mobile_wuguotai->addSkill("buyi");
-
-    General *mobile_yujin = new General(this, "mobile_yujin", "wei", 4);
-    mobile_yujin->addSkill(new MobileJieyue);
-
-    General *mobile_liaohua = new General(this, "mobile_liaohua", "shu", 4);
-    mobile_liaohua->addSkill(new MobileDangxian);
-    mobile_liaohua->addSkill(new MobileFuli);
-
-    General *mobile_bulianshi = new General(this, "mobile_bulianshi", "wu", 3, false);
-    mobile_bulianshi->addSkill(new MobileAnxu);
-    mobile_bulianshi->addSkill("zhuiyi");
-
-    General *mobile_liubiao = new General(this, "mobile_liubiao", "qun", 3);
-    mobile_liubiao->addSkill("olzishou");
-    mobile_liubiao->addSkill(new MobileZongshi);
-    mobile_liubiao->addSkill(new MobileZongshiKeep);
-    related_skills.insertMulti("mobilezongshi", "#mobilezongshi-keep");
-
-    General *mobile_gongsunzan = new General(this, "mobile_gongsunzan", "qun", 4);
-    mobile_gongsunzan->addSkill(new MobileYicong);
-    mobile_gongsunzan->addSkill("qiaomeng");
-
-    General *mobile_lingtong = new General(this, "mobile_lingtong", "wu", 4);
-    mobile_lingtong->addSkill(new MobileXuanfeng);
-
-    General *mobile_caozhi = new General(this, "mobile_caozhi", "wei", 3);
-    mobile_caozhi->addSkill("luoying");
-    mobile_caozhi->addSkill(new MobileJiushi);
-    mobile_caozhi->addSkill(new MobileChengzhang);
-    mobile_caozhi->addSkill(new MobileChengzhangRecord);
-    related_skills.insertMulti("mobilechengzhang", "#mobilechengzhang");
-
-    General *mobile_handang = new General(this, "mobile_handang", "wu", 4);
-    mobile_handang->addSkill(new MobileGongqi);
-    mobile_handang->addSkill(new MobileGongqiAttack);
-    mobile_handang->addSkill("jiefan");
-    related_skills.insertMulti("mobilegongqi", "#mobilegongqi-attack");
-
-    General *mobile_zhonghui = new General(this, "mobile_zhonghui", "wei", 4);
-    mobile_zhonghui->addSkill(new MobileQuanji);
-    mobile_zhonghui->addSkill(new MobileQuanjiKeep);
-    mobile_zhonghui->addSkill("zili");
-    mobile_zhonghui->addRelateSkill("paiyi");
-    related_skills.insertMulti("mobilequanji", "#mobilequanji");
-
-    General *mobile_chengpu = new General(this, "mobile_chengpu", "wu", 4);
-    mobile_chengpu->addSkill(new MobileLihuo);
-    mobile_chengpu->addSkill("chunlao");
-
-    General *mobile_yufan = new General(this, "mobile_yufan", "wu", 3);
-    mobile_yufan->addSkill(new MobileZongxuan);
-    mobile_yufan->addSkill("zhiyan");
-
-    General *mobile_manchong = new General(this, "mobile_manchong", "wei", 3);
-    mobile_manchong->addSkill(new MobileJunxing);
-    mobile_manchong->addSkill("yuce");
-
-    General *mobile_liru = new General(this, "mobile_liru", "qun", 3);
-    mobile_liru->addSkill(new MobileJuece);
-    mobile_liru->addSkill(new MobileJueceRecord);
-    mobile_liru->addSkill(new MobileMieji);
-    mobile_liru->addSkill("fencheng");
-    related_skills.insertMulti("mobilejuece", "#mobilejuece-record");
-
-    General *mobile_gaoshun = new General(this, "mobile_gaoshun", "qun", 4);
-    mobile_gaoshun->addSkill(new MobileXianzhen);
-    mobile_gaoshun->addSkill(new MobileXianzhenClear);
-    mobile_gaoshun->addSkill(new MobileXianzhenTargetMod);
-    mobile_gaoshun->addSkill(new MobileJinjiu);
-    mobile_gaoshun->addSkill(new MobileJinjiuLimit);
-    mobile_gaoshun->addSkill(new MobileJinjiuEffect);
-    related_skills.insertMulti("mobilexianzhen", "#mobilexianzhen-clear");
-    related_skills.insertMulti("mobilexianzhen", "#mobilexianzhen-target");
-    related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu-limit");
-    related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu");
-
-    General *mobile_jianyong = new General(this, "mobile_jianyong", "shu", 3);
-    mobile_jianyong->addSkill(new MobileQiaoshui);
-    mobile_jianyong->addSkill(new MobileQiaoshuiTargetMod);
-    mobile_jianyong->addSkill(new MobileZongshih);
-    related_skills.insertMulti("mobileqiaoshui", "#mobileqiaoshui-target");
-
-    General *mobile_zhuran = new General(this, "mobile_zhuran", "wu", 4);
-    mobile_zhuran->addSkill(new MobileDanshou);
-    mobile_zhuran->addSkill(new MobileDanshouRecord);
-    related_skills.insertMulti("mobiledanshou", "#mobiledanshou-record");
-
-    General *mobile_panzhangmazhong = new General(this, "mobile_panzhangmazhong", "wu", 4);
-    mobile_panzhangmazhong->addSkill(new MobileDuodao);
-    mobile_panzhangmazhong->addSkill(new MobileAnjian);
-
-    General *mobile_fuhuanghou = new General(this, "mobile_fuhuanghou", "qun", 3, false);
-    mobile_fuhuanghou->addSkill(new MobileZhuikong);
-    mobile_fuhuanghou->addSkill(new MobileZhuikongProhibit);
-    mobile_fuhuanghou->addSkill(new MobileQiuyuan);
-    related_skills.insertMulti("mobilezhuikong", "#mobilezhuikong");
-
-    General *mobile_guohuai = new General(this, "mobile_guohuai", "wei", 4);
-    mobile_guohuai->addSkill(new MobileJingce);
-    mobile_guohuai->addSkill(new MobileJingceRecord);
-    related_skills.insertMulti("mobilejingce", "#mobilejingce-record");
-
-    General *mobile_chenqun = new General(this, "mobile_chenqun", "wei", 3);
-    mobile_chenqun->addSkill(new MobileDingpin);
-    mobile_chenqun->addSkill("faen");
-
-    General *mobile_zhoucang = new General(this, "mobile_zhoucang", "shu", 4);
-    mobile_zhoucang->addSkill(new MobileZhongyong);
-    mobile_zhoucang->addSkill(new MobileZhongyongEffect);
-    mobile_zhoucang->addSkill(new MobileZhongyongRemove);
-    related_skills.insertMulti("mobilezhongyong", "#mobilezhongyong-effect");
-    related_skills.insertMulti("mobilezhongyong", "#mobilezhongyong-remove");
-
-    General *mobile_guyong = new General(this, "mobile_guyong", "wu", 3);
-    mobile_guyong->addSkill(new MobileShenxing);
-    mobile_guyong->addSkill(new MobileBingyi);
-
-    General *mobile_caifuren = new General(this, "mobile_caifuren", "qun", 3, false);
-    mobile_caifuren->addSkill(new MobileQieting);
-    mobile_caifuren->addSkill("xianzhou");
-
-    General *mobile_jushou = new General(this, "mobile_jushou", "qun", 3);
-    mobile_jushou->addSkill(new MobileJianying);
-    mobile_jushou->addSkill(new MobileJianyingTargetMod);
-    mobile_jushou->addSkill("shibei");
-    related_skills.insertMulti("mobilejianying", "#mobilejianying-target");
-
-    General *mobile_sunxiu = new General(this, "mobile_sunxiu$", "wu", 3);
-    mobile_sunxiu->addSkill(new MobileYanzhu);
-    mobile_sunxiu->addSkill(new MobileXingxue);
-    mobile_sunxiu->addSkill("zhaofu");
-
-    General *mobile_caozhen = new General(this, "mobile_caozhen", "wei", 4);
-    mobile_caozhen->addSkill(new MobileSidi);
-    addMetaObject<MobileSidiCard>();
-
-    General *mobile_quancong = new General(this, "mobile_quancong", "wu", 4);
-    mobile_quancong->addSkill(new MobileYaoming);
-    addMetaObject<MobileYaomingCard>();
-
-    General *mobile_caoxiu = new General(this, "mobile_caoxiu", "wei", 4);
-    mobile_caoxiu->addSkill("qianju");
-    mobile_caoxiu->addSkill(new MobileQingxi);
-
-    General *mobile_zhuzhi = new General(this, "mobile_zhuzhi", "wu", 4);
-    mobile_zhuzhi->addSkill(new MobileAnguo);
-
-    General *mobile_wuyi = new General(this, "mobile_wuyi", "shu", 4);
-    mobile_wuyi->addSkill(new MobileBenxi);
-
-    General *mobile_zhuhuan = new General(this, "mobile_zhuhuan", "wu", 4);
-    mobile_zhuhuan->addSkill("fenli");
-    mobile_zhuhuan->addSkill(new MobilePingkou);
-
-    General *mobile_zhangyi = new General(this, "mobile_zhangyi", "shu", 4);
-    mobile_zhangyi->addSkill(new MobileFurong);
-    mobile_zhangyi->addSkill("shizhi");
-    addMetaObject<MobileFurongCard>();
-
-    General *mobile_xiahouyuan = new General(this, "mobile_xiahouyuan", "wei", 4);
-    mobile_xiahouyuan->addSkill(new MobileShensu);
-    mobile_xiahouyuan->addSkill(new MobileZhengzi);
-    addMetaObject<MobileShensuCard>();
-
-
-
-
-
-
-
-
-
-
+    General *mobile2_yuanshu = new General(this, "mobile2_yuanshu", "qun");
+    mobile2_yuanshu->addSkill(new OlYongsi);
+    mobile2_yuanshu->addSkill(new OlJixi);
+    mobile2_yuanshu->addSkill(new OlJixiRecord);
+    related_skills.insertMulti("oljixi", "#oljixi");
 
     addMetaObject<MobileQingjianCard>();
     addMetaObject<MobileQiangxiCard>();
@@ -5060,5 +4931,319 @@ MobileJXTPPackage::MobileJXTPPackage()
     addMetaObject<MobileYanzhuCard>();
     addMetaObject<MobileXingxueCard>();
 }
+ADD_PACKAGE(MobileStStandard)
 
-ADD_PACKAGE(MobileJXTP)
+MobileStWindPackage::MobileStWindPackage()
+    : Package("MobileStWind")
+{
+    General *mobile_zhoutai = new General(this, "mobile_zhoutai", "wu", 4);
+    mobile_zhoutai->addSkill("buqu");
+    mobile_zhoutai->addSkill(new MobileFenji);
+
+    General *mobile_xiahouyuan = new General(this, "mobile_xiahouyuan", "wei", 4);
+    mobile_xiahouyuan->addSkill(new MobileShensu);
+    mobile_xiahouyuan->addSkill(new MobileZhengzi);
+    addMetaObject<MobileShensuCard>();
+
+
+}
+ADD_PACKAGE(MobileStWind)
+
+MobileStThicketPackage::MobileStThicketPackage()
+    : Package("MobileStThicket")
+{
+    General *mobile_zhurong = new General(this, "mobile_zhurong", "shu", 4, false);
+    mobile_zhurong->addSkill("juxiang");
+    mobile_zhurong->addSkill(new MobileLieren);
+
+    General *mobile_menghuo = new General(this, "mobile_menghuo", "shu", 4);
+    mobile_menghuo->addSkill("huoshou");
+    mobile_menghuo->addSkill(new MobileZaiqi);
+
+    General *mobile_caopi = new General(this, "mobile_caopi$", "wei", 3);
+    mobile_caopi->addSkill(new MobileXingshang);
+    mobile_caopi->addSkill(new MobileFangzhu);
+    mobile_caopi->addSkill("songwei");
+
+    General *mobile_sunjian = new General(this, "mobile_sunjian", "wu", 4);
+    mobile_sunjian->addSkill("yinghun");
+    mobile_sunjian->addSkill(new MobilePolu);
+
+    General *mobile_dongzhuo = new General(this, "mobile_dongzhuo$", "qun", 8);
+    mobile_dongzhuo->addSkill(new MobileJiuchi);
+    mobile_dongzhuo->addSkill("roulin");
+    mobile_dongzhuo->addSkill("benghuai");
+    mobile_dongzhuo->addSkill("baonue");
+
+
+}
+ADD_PACKAGE(MobileStThicket)
+
+MobileStFirePackage::MobileStFirePackage()
+    : Package("MobileStFire")
+{
+    General *mobile_wolong = new General(this, "mobile_wolong", "shu", 3);
+    mobile_wolong->addSkill("bazhen");
+    mobile_wolong->addSkill("olhuoji");
+    mobile_wolong->addSkill("olkanpo");
+
+    General *mobile_pangtong = new General(this, "mobile_pangtong", "shu", 3);
+    mobile_pangtong->addSkill("ollianhuan");
+    mobile_pangtong->addSkill(new MobileNiepan);
+
+    General *mobile_dianwei = new General(this, "mobile_dianwei", "wei", 4);
+    mobile_dianwei->addSkill(new MobileQiangxi);
+
+    General *mobile_xunyu = new General(this, "mobile_xunyu", "wei", 3);
+    mobile_xunyu->addSkill("quhu");
+    mobile_xunyu->addSkill(new MobileJieming);
+
+    General *mobile_yuanshao = new General(this, "mobile_yuanshao$", "qun", 4);
+    mobile_yuanshao->addSkill(new MobileLuanji);
+    mobile_yuanshao->addSkill("xueyi");
+
+    General *mobile_yanliangwenchou = new General(this, "mobile_yanliangwenchou", "qun", 4);
+    mobile_yanliangwenchou->addSkill(new MobileShuangxiong);
+
+}
+ADD_PACKAGE(MobileStFire)
+
+MobileStMountainPackage::MobileStMountainPackage()
+    : Package("MobileStMountain")
+{
+    General *mobile_liushan = new General(this, "mobile_liushan$", "shu", 3);
+    mobile_liushan->addSkill("xiangle");
+    mobile_liushan->addSkill(new MobileFangquan);
+    mobile_liushan->addSkill(new MobileFangquanMax);
+    mobile_liushan->addSkill("ruoyu");
+    related_skills.insertMulti("mobilefangquan", "#mobilefangquan-max");
+
+    General *mobile_jiangwei = new General(this, "mobile_jiangwei", "shu", 4);
+    mobile_jiangwei->addSkill(new MobileTiaoxin);
+    mobile_jiangwei->addSkill(new MobileZhiji);
+    mobile_jiangwei->addRelateSkill("tenyearguanxing");
+
+    General *mobile_dengai = new General(this, "mobile_dengai", "wei", 4);
+    mobile_dengai->addSkill(new MobileTuntian);
+    mobile_dengai->addSkill(new MobileTuntianDistance);
+    mobile_dengai->addSkill("zaoxian");
+    related_skills.insertMulti("mobiletuntian", "#mobiletuntian-dist");
+
+    General *mobile_sunce = new General(this, "mobile_sunce$", "wu", 4);
+    mobile_sunce->addSkill("jiang");
+    mobile_sunce->addSkill(new MobileHunzi);
+    mobile_sunce->addSkill("zhiba");
+
+    General *mobile_erzhang = new General(this, "mobile_erzhang", "wu", 3);
+    mobile_erzhang->addSkill(new MobileZhijian);
+    mobile_erzhang->addSkill("guzheng");
+
+    General *mobile_caiwenji = new General(this, "mobile_caiwenji", "qun", 3, false);
+    mobile_caiwenji->addSkill(new MobileBeige);
+    mobile_caiwenji->addSkill("duanchang");
+
+}
+ADD_PACKAGE(MobileStMountain)
+
+MobileStYJ2011Package::MobileStYJ2011Package()
+    : Package("MobileStYJ2011")
+{
+    General *mobile_caozhi = new General(this, "mobile_caozhi", "wei", 3);
+    mobile_caozhi->addSkill("luoying");
+    mobile_caozhi->addSkill(new MobileJiushi);
+    mobile_caozhi->addSkill(new MobileChengzhang);
+    mobile_caozhi->addSkill(new MobileChengzhangRecord);
+    related_skills.insertMulti("mobilechengzhang", "#mobilechengzhang");
+
+    General *mobile_yujin = new General(this, "mobile_yujin", "wei", 4);
+    mobile_yujin->addSkill(new MobileJieyue);
+
+    General *mobile_xusheng = new General(this, "mobile_xusheng", "wu", 4);
+    mobile_xusheng->addSkill(new MobilePojun);
+
+    General *mobile_wuguotai = new General(this, "mobile_wuguotai", "wu", 3, false);
+    mobile_wuguotai->addSkill(new MobileGanlu);
+    mobile_wuguotai->addSkill("buyi");
+
+    General *mobile_lingtong = new General(this, "mobile_lingtong", "wu", 4);
+    mobile_lingtong->addSkill(new MobileXuanfeng);
+
+    General *mobile_gaoshun = new General(this, "mobile_gaoshun", "qun", 4);
+    mobile_gaoshun->addSkill(new MobileXianzhen);
+    mobile_gaoshun->addSkill(new MobileXianzhenClear);
+    mobile_gaoshun->addSkill(new MobileXianzhenTargetMod);
+    mobile_gaoshun->addSkill(new MobileJinjiu);
+    mobile_gaoshun->addSkill(new MobileJinjiuLimit);
+    mobile_gaoshun->addSkill(new MobileJinjiuEffect);
+    related_skills.insertMulti("mobilexianzhen", "#mobilexianzhen-clear");
+    related_skills.insertMulti("mobilexianzhen", "#mobilexianzhen-target");
+    related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu-limit");
+    related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu");
+
+}
+ADD_PACKAGE(MobileStYJ2011)
+
+MobileStYJ2012Package::MobileStYJ2012Package()
+    : Package("MobileStYJ2012")
+{
+    General *mobile_liaohua = new General(this, "mobile_liaohua", "shu", 4);
+    mobile_liaohua->addSkill(new MobileDangxian);
+    mobile_liaohua->addSkill(new MobileFuli);
+
+    General *mobile_zhonghui = new General(this, "mobile_zhonghui", "wei", 4);
+    mobile_zhonghui->addSkill(new MobileQuanji);
+    mobile_zhonghui->addSkill(new MobileQuanjiKeep);
+    mobile_zhonghui->addSkill("zili");
+    mobile_zhonghui->addRelateSkill("paiyi");
+    related_skills.insertMulti("mobilequanji", "#mobilequanji");
+
+    General *mobile_bulianshi = new General(this, "mobile_bulianshi", "wu", 3, false);
+    mobile_bulianshi->addSkill(new MobileAnxu);
+    mobile_bulianshi->addSkill("zhuiyi");
+
+    General *mobile_chengpu = new General(this, "mobile_chengpu", "wu", 4);
+    mobile_chengpu->addSkill(new MobileLihuo);
+    mobile_chengpu->addSkill("chunlao");
+
+    General *mobile_handang = new General(this, "mobile_handang", "wu", 4);
+    mobile_handang->addSkill(new MobileGongqi);
+    mobile_handang->addSkill(new MobileGongqiAttack);
+    mobile_handang->addSkill("jiefan");
+    related_skills.insertMulti("mobilegongqi", "#mobilegongqi-attack");
+
+    General *mobile_gongsunzan = new General(this, "mobile_gongsunzan", "qun", 4);
+    mobile_gongsunzan->addSkill(new MobileYicong);
+    mobile_gongsunzan->addSkill("qiaomeng");
+
+    General *mobile_liubiao = new General(this, "mobile_liubiao", "qun", 3);
+    mobile_liubiao->addSkill("olzishou");
+    mobile_liubiao->addSkill(new MobileZongshi);
+    mobile_liubiao->addSkill(new MobileZongshiKeep);
+    related_skills.insertMulti("mobilezongshi", "#mobilezongshi-keep");
+
+
+}
+ADD_PACKAGE(MobileStYJ2012)
+
+MobileStYJ2013Package::MobileStYJ2013Package()
+    : Package("MobileStYJ2013")
+{
+    General *mobile_jianyong = new General(this, "mobile_jianyong", "shu", 3);
+    mobile_jianyong->addSkill(new MobileQiaoshui);
+    mobile_jianyong->addSkill(new MobileQiaoshuiTargetMod);
+    mobile_jianyong->addSkill(new MobileZongshih);
+    related_skills.insertMulti("mobileqiaoshui", "#mobileqiaoshui-target");
+
+    General *mobile_manchong = new General(this, "mobile_manchong", "wei", 3);
+    mobile_manchong->addSkill(new MobileJunxing);
+    mobile_manchong->addSkill("yuce");
+
+    General *mobile_guohuai = new General(this, "mobile_guohuai", "wei", 4);
+    mobile_guohuai->addSkill(new MobileJingce);
+    mobile_guohuai->addSkill(new MobileJingceRecord);
+    related_skills.insertMulti("mobilejingce", "#mobilejingce-record");
+
+    General *mobile_zhuran = new General(this, "mobile_zhuran", "wu", 4);
+    mobile_zhuran->addSkill(new MobileDanshou);
+    mobile_zhuran->addSkill(new MobileDanshouRecord);
+    related_skills.insertMulti("mobiledanshou", "#mobiledanshou-record");
+
+    General *mobile_panzhangmazhong = new General(this, "mobile_panzhangmazhong", "wu", 4);
+    mobile_panzhangmazhong->addSkill(new MobileDuodao);
+    mobile_panzhangmazhong->addSkill(new MobileAnjian);
+
+    General *mobile_yufan = new General(this, "mobile_yufan", "wu", 3);
+    mobile_yufan->addSkill(new MobileZongxuan);
+    mobile_yufan->addSkill("zhiyan");
+
+    General *mobile_liru = new General(this, "mobile_liru", "qun", 3);
+    mobile_liru->addSkill(new MobileJuece);
+    mobile_liru->addSkill(new MobileJueceRecord);
+    mobile_liru->addSkill(new MobileMieji);
+    mobile_liru->addSkill("fencheng");
+    related_skills.insertMulti("mobilejuece", "#mobilejuece-record");
+
+    General *mobile_fuhuanghou = new General(this, "mobile_fuhuanghou", "qun", 3, false);
+    mobile_fuhuanghou->addSkill(new MobileZhuikong);
+    mobile_fuhuanghou->addSkill(new MobileZhuikongProhibit);
+    mobile_fuhuanghou->addSkill(new MobileQiuyuan);
+    related_skills.insertMulti("mobilezhuikong", "#mobilezhuikong");
+
+
+
+
+
+
+}
+ADD_PACKAGE(MobileStYJ2013)
+
+MobileStYJ2014Package::MobileStYJ2014Package()
+    : Package("MobileStYJ2014")
+{
+    General *mobile_wuyi = new General(this, "mobile_wuyi", "shu", 4);
+    mobile_wuyi->addSkill(new MobileBenxi);
+
+    General *mobile_zhoucang = new General(this, "mobile_zhoucang", "shu", 4);
+    mobile_zhoucang->addSkill(new MobileZhongyong);
+    mobile_zhoucang->addSkill(new MobileZhongyongEffect);
+    mobile_zhoucang->addSkill(new MobileZhongyongRemove);
+    related_skills.insertMulti("mobilezhongyong", "#mobilezhongyong-effect");
+    related_skills.insertMulti("mobilezhongyong", "#mobilezhongyong-remove");
+
+    General *mobile_caozhen = new General(this, "mobile_caozhen", "wei", 4);
+    mobile_caozhen->addSkill(new MobileSidi);
+    addMetaObject<MobileSidiCard>();
+
+    General *mobile_chenqun = new General(this, "mobile_chenqun", "wei", 3);
+    mobile_chenqun->addSkill(new MobileDingpin);
+    mobile_chenqun->addSkill("faen");
+
+    General *mobile_guyong = new General(this, "mobile_guyong", "wu", 3);
+    mobile_guyong->addSkill(new MobileShenxing);
+    mobile_guyong->addSkill(new MobileBingyi);
+
+    General *mobile_zhuhuan = new General(this, "mobile_zhuhuan", "wu", 4);
+    mobile_zhuhuan->addSkill("fenli");
+    mobile_zhuhuan->addSkill(new MobilePingkou);
+
+    General *mobile_caifuren = new General(this, "mobile_caifuren", "qun", 3, false);
+    mobile_caifuren->addSkill(new MobileQieting);
+    mobile_caifuren->addSkill("xianzhou");
+
+    General *mobile_jushou = new General(this, "mobile_jushou", "qun", 3);
+    mobile_jushou->addSkill(new MobileJianying);
+    mobile_jushou->addSkill(new MobileJianyingTargetMod);
+    mobile_jushou->addSkill("shibei");
+    related_skills.insertMulti("mobilejianying", "#mobilejianying-target");
+
+
+}
+ADD_PACKAGE(MobileStYJ2014)
+
+MobileStYJ2015Package::MobileStYJ2015Package()
+    : Package("MobileStYJ2015")
+{
+    General *mobile_zhangyi = new General(this, "mobile_zhangyi", "shu", 4);
+    mobile_zhangyi->addSkill(new MobileFurong);
+    mobile_zhangyi->addSkill("shizhi");
+    addMetaObject<MobileFurongCard>();
+
+    General *mobile_caoxiu = new General(this, "mobile_caoxiu", "wei", 4);
+    mobile_caoxiu->addSkill("qianju");
+    mobile_caoxiu->addSkill(new MobileQingxi);
+
+    General *mobile_sunxiu = new General(this, "mobile_sunxiu$", "wu", 3);
+    mobile_sunxiu->addSkill(new MobileYanzhu);
+    mobile_sunxiu->addSkill(new MobileXingxue);
+    mobile_sunxiu->addSkill("zhaofu");
+
+    General *mobile_quancong = new General(this, "mobile_quancong", "wu", 4);
+    mobile_quancong->addSkill(new MobileYaoming);
+    addMetaObject<MobileYaomingCard>();
+
+    General *mobile_zhuzhi = new General(this, "mobile_zhuzhi", "wu", 4);
+    mobile_zhuzhi->addSkill(new MobileAnguo);
+
+
+}
+ADD_PACKAGE(MobileStYJ2015)

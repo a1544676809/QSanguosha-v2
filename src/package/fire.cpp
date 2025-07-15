@@ -1051,6 +1051,46 @@ public:
     }
 };
 
+class TenyearJianchu : public TriggerSkill
+{
+public:
+    TenyearJianchu() : TriggerSkill("tenyearjianchu")
+    {
+        events << TargetSpecified;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        CardUseStruct use = data.value<CardUseStruct>();
+        if (!use.card->isKindOf("Slash")) return false;
+        foreach (ServerPlayer *p, use.to) {
+            if (player->isDead() || !player->hasSkill(this)) break;
+            if (p->isDead()) continue;
+            if (!player->canDiscard(p, "he") || !player->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
+            room->broadcastSkillInvoke(objectName());
+            int to_throw = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);
+            const Card *card = Sanguosha->getCard(to_throw);
+            room->throwCard(card, p, player);
+            if (card->isKindOf("EquipCard")) {
+                LogMessage log;
+                log.type = "#NoJink";
+                log.from = p;
+                room->sendLog(log);
+                use.no_respond_list << p->objectName();
+                data = QVariant::fromValue(use);
+            } else {
+                if (!room->CardInTable(use.card)) continue;
+                p->obtainCard(use.card, true);
+            }
+        }
+        return false;
+    }
+};
+
+
+
+
+
 FirePackage::FirePackage()
     : Package("fire")
 {
@@ -1089,6 +1129,10 @@ FirePackage::FirePackage()
     pangde->addSkill("mashu");
     pangde->addSkill(new Mengjin);
 
+    General *tenyear_pangde = new General(this, "tenyear_pangde", "qun", 4);
+    tenyear_pangde->addSkill(new TenyearJianchu);
+    tenyear_pangde->addSkill("mashu");
+
     General *shenzhouyu = new General(this, "shenzhouyu", "god"); // LE 003
     shenzhouyu->addSkill(new Qinyin);
     shenzhouyu->addSkill(new Yeyan);
@@ -1109,8 +1153,4 @@ FirePackage::FirePackage()
     addMetaObject<QiangxiCard>();
     addMetaObject<TianyiCard>();
 }
-
 ADD_PACKAGE(Fire)
-
-
-

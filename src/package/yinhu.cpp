@@ -4677,13 +4677,11 @@ public:
             if (!use.card->isKindOf("BasicCard") && !use.card->isNDTrick()) return false;
             if (last_color.isEmpty() || last_color == color) return false;
 
-            QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to, use.m_isHandcard);
-            if (targets.isEmpty()) return false;
+            QList<ServerPlayer *> targets = room->getCardTargets(player, use.card, use.to);
 
-            QString prompt = QString("@yhqupai-target:%1::%2").arg(use.card->objectName()).arg(mark);
             player->tag["YHQupaiData"] = data;
+            QString prompt = QString("@yhqupai-target:%1::%2").arg(use.card->objectName()).arg(mark);
             QList<ServerPlayer *> adds = room->askForPlayersChosen(player, targets, objectName(), 0, mark, prompt);
-            player->tag.remove("YHQupaiData");
             if (adds.isEmpty()) return false;
 
             LogMessage log;

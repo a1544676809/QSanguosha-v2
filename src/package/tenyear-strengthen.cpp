@@ -1,4 +1,4 @@
-#include "jxtp.h"
+#include "tenyear-strengthen.h"
 #include "settings.h"
 //#include "skill.h"
 //#include "standard.h"
@@ -1674,42 +1674,6 @@ public:
     }
 };
 
-class TenyearJianchu : public TriggerSkill
-{
-public:
-    TenyearJianchu() : TriggerSkill("tenyearjianchu")
-    {
-        events << TargetSpecified;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isKindOf("Slash")) return false;
-        foreach (ServerPlayer *p, use.to) {
-            if (player->isDead() || !player->hasSkill(this)) break;
-            if (p->isDead()) continue;
-            if (!player->canDiscard(p, "he") || !player->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
-            room->broadcastSkillInvoke(objectName());
-            int to_throw = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);
-            const Card *card = Sanguosha->getCard(to_throw);
-            room->throwCard(card, p, player);
-            if (card->isKindOf("EquipCard")) {
-                LogMessage log;
-                log.type = "#NoJink";
-                log.from = p;
-                room->sendLog(log);
-                use.no_respond_list << p->objectName();
-                data = QVariant::fromValue(use);
-            } else {
-                if (!room->CardInTable(use.card)) continue;
-                p->obtainCard(use.card, true);
-            }
-        }
-        return false;
-    }
-};
-
 TenyearSanyaoCard::TenyearSanyaoCard()
 {
 }
@@ -3120,68 +3084,6 @@ public:
                     DummyCard dummy(to_obtain);
 					room->obtainCard(p, &dummy, false);
                 }
-            }
-        }
-        return false;
-    }
-};
-
-class TenyearDuanliang : public OneCardViewAsSkill
-{
-public:
-    TenyearDuanliang() : OneCardViewAsSkill("tenyearduanliang")
-    {
-        filter_pattern = "BasicCard,EquipCard|black";
-        response_or_use = true;
-    }
-
-    const Card *viewAs(const Card *originalCard) const
-    {
-        SupplyShortage *shortage = new SupplyShortage(originalCard->getSuit(), originalCard->getNumber());
-        shortage->setSkillName(objectName());
-        shortage->addSubcard(originalCard);
-        return shortage;
-    }
-};
-
-class TenyearDuanliangTargetMod : public TargetModSkill
-{
-public:
-    TenyearDuanliangTargetMod() : TargetModSkill("#tenyearduanliang-target")
-    {
-        frequency = NotFrequent;
-        pattern = "SupplyShortage";
-    }
-
-    int getDistanceLimit(const Player *from, const Card *, const Player *to) const
-    {
-        if (to&&from->getHandcardNum()<=to->getHandcardNum()&&from->hasSkill("tenyearduanliang"))
-            return 1000;
-        return 0;
-    }
-};
-
-class TenyearJiezi : public TriggerSkill
-{
-public:
-    TenyearJiezi() : TriggerSkill("tenyearjiezi")
-    {
-        events << EventPhaseSkipped;
-        frequency = Compulsory;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        if (player->getPhase() != Player::Draw) return false;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isAlive() && p->hasSkill(this)) {
-                room->sendCompulsoryTriggerLog(p, objectName(), true, true);
-                p->drawCards(1, objectName());
             }
         }
         return false;
@@ -7760,8 +7662,8 @@ public:
     }
 };
 
-JXTPPackage::JXTPPackage()
-    : Package("JXTP")
+TenyearStStandardPackage::TenyearStStandardPackage()
+    : Package("TenyearStStandard")
 {
     General *tenyear_sunquan = new General(this, "tenyear_sunquan$", "wu", 4);
     tenyear_sunquan->addSkill(new TenyearZhiheng);
@@ -7840,224 +7742,6 @@ JXTPPackage::JXTPPackage()
     General *tenyear_huaxiong = new General(this, "tenyear_huaxiong", "qun", 6);
     tenyear_huaxiong->addSkill(new TenyearYaowu);
 
-    General *tenyear_huangzhong = new General(this, "tenyear_huangzhong", "shu", 4);
-    tenyear_huangzhong->addSkill(new TenyearLiegong);
-    tenyear_huangzhong->addSkill(new TenyearLiegongMod);
-    related_skills.insertMulti("tenyearliegong", "#tenyearliegongmod");
-
-    General *tenyear_weiyan = new General(this, "tenyear_weiyan", "shu", 4);
-    tenyear_weiyan->addSkill(new TenyearKuanggu);
-    tenyear_weiyan->addSkill(new TenyearKuangguRecord);
-    tenyear_weiyan->addSkill(new TenyearQimou);
-    related_skills.insertMulti("tenyearkuanggu", "#tenyearkuanggu-record");
-
-    General *tenyear_xiahouyuan = new General(this, "tenyear_xiahouyuan", "wei", 4);
-    tenyear_xiahouyuan->addSkill(new TenyearShensu);
-    tenyear_xiahouyuan->addSkill(new SlashNoDistanceLimitSkill("tenyearshensu"));
-    related_skills.insertMulti("tenyearshensu", "#tenyearshensu-slash-ndl");
-
-    General *tenyear_caoren = new General(this, "tenyear_caoren", "wei", 4);
-    tenyear_caoren->addSkill(new TenyearJushou);
-    tenyear_caoren->addSkill(new TenyearJiewei);
-
-    General *tenyear_xiaoqiao = new General(this, "tenyear_xiaoqiao", "wu", 3, false);
-    tenyear_xiaoqiao->addSkill(new TenyearTianxiang);
-    tenyear_xiaoqiao->addSkill("hongyan");
-
-    General *tenyear_pangde = new General(this, "tenyear_pangde", "qun", 4);
-    tenyear_pangde->addSkill(new TenyearJianchu);
-    tenyear_pangde->addSkill("mashu");
-
-    General *tenyear_masu = new General(this, "tenyear_masu", "shu", 3);
-    tenyear_masu->addSkill(new TenyearSanyao);
-    tenyear_masu->addSkill(new TenyearZhiman);
-
-    General *tenyear_yujin = new General(this, "tenyear_yujin", "wei", 4);
-    tenyear_yujin->addSkill(new TenyearZhenjun);
-
-    General *second_tenyear_yujin = new General(this, "second_tenyear_yujin", "wei", 4);
-    second_tenyear_yujin->addSkill(new SecondTenyearZhenjun);
-
-    General *tenyear_guohuai = new General(this, "tenyear_guohuai", "wei", 4);
-    tenyear_guohuai->addSkill(new TenyearJingce);
-    tenyear_guohuai->addSkill(new TenyearJingceRecord);
-    related_skills.insertMulti("tenyearjingce", "#tenyearjingce-record");
-
-    General *second_tenyear_guohuai = new General(this, "second_tenyear_guohuai", "wei", 4);
-    second_tenyear_guohuai->addSkill(new SecondTenyearJingce);
-    second_tenyear_guohuai->addSkill("#tenyearjingce-record");
-    related_skills.insertMulti("secondtenyearjingce", "#tenyearjingce-record");
-
-    General *tenyear_liaohua = new General(this, "tenyear_liaohua", "shu", 4);
-    tenyear_liaohua->addSkill(new TenyearDangxian);
-    tenyear_liaohua->addSkill(new TenyearFuli);
-
-    General *tenyear_chengpu = new General(this, "tenyear_chengpu", "wu", 4);
-    tenyear_chengpu->addSkill("lihuo");
-    tenyear_chengpu->addSkill(new TenyearChunlao);
-
-    General *second_tenyear_chengpu = new General(this, "second_tenyear_chengpu", "wu", 4);
-    second_tenyear_chengpu->addSkill(new SecondTenyearLihuo);
-    second_tenyear_chengpu->addSkill(new SecondTenyearLihuoRecord);
-    second_tenyear_chengpu->addSkill(new SecondTenyearLihuoTargetMod);
-    second_tenyear_chengpu->addSkill(new SecondTenyearChunlao);
-    related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-record");
-    related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-target");
-
-    General *tenyear_caozhang = new General(this, "tenyear_caozhang", "wei", 4);
-    tenyear_caozhang->addSkill(new TenyearJiangchi);
-
-    General *second_tenyear_caozhang = new General(this, "second_tenyear_caozhang", "wei", 4);
-    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchi);
-    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchiClear);
-    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchiMod);
-    related_skills.insertMulti("secondtenyearjiangchi", "#secondtenyearlihuo-clear");
-    related_skills.insertMulti("secondtenyearjiangchi", "#secondtenyearjiangchi-target");
-
-    General *tenyear_zhangyi = new General(this, "tenyear_zhangyi", "shu", 4);
-    tenyear_zhangyi->addSkill(new TenyearWurong);
-    tenyear_zhangyi->addSkill("shizhi");
-
-    General *second_tenyear_zhangyi = new General(this, "second_tenyear_zhangyi", "shu", 5);
-    second_tenyear_zhangyi->addSkill("tenyearwurong");
-    second_tenyear_zhangyi->addSkill(new SecondTenyearShizhi);
-    second_tenyear_zhangyi->addSkill(new SecondTenyearShizhiTrigger);
-    related_skills.insertMulti("secondtenyearshizhi", "#secondtenyearshizhi");
-
-    General *tenyear_quancong = new General(this, "tenyear_quancong", "wu", 4);
-    tenyear_quancong->addSkill(new TenyearYaoming);
-
-    General *tenyear_zhuran = new General(this, "tenyear_zhuran", "wu", 4);
-    tenyear_zhuran->addSkill(new TenyearDanshou);
-
-    General *tenyear_sunluban = new General(this, "tenyear_sunluban", "wu", 3, false);
-    tenyear_sunluban->addSkill(new TenyearZenhui);
-    tenyear_sunluban->addSkill(new TenyearJiaojin);
-
-    General *tenyear_wuyi = new General(this, "tenyear_wuyi", "shu", 4);
-    tenyear_wuyi->addSkill(new TenyearBenxi);
-
-
-    General *tenyear_xusheng = new General(this, "tenyear_xusheng", "wu", 4);
-    tenyear_xusheng->addSkill(new TenyearPojun);
-
-    General *tenyear_xuhuang = new General(this, "tenyear_xuhuang", "wei", 4);
-    tenyear_xuhuang->addSkill(new TenyearDuanliang);
-    tenyear_xuhuang->addSkill(new TenyearDuanliangTargetMod);
-    tenyear_xuhuang->addSkill(new TenyearJiezi);
-    related_skills.insertMulti("tenyearduanliang", "#tenyearduanliang-target");
-
-    General *tenyear_sunxiu = new General(this, "tenyear_sunxiu$", "wu", 3);
-    tenyear_sunxiu->addSkill(new TenyearYanzhu);
-    tenyear_sunxiu->addSkill(new TenyearXingxue);
-    tenyear_sunxiu->addSkill("zhaofu");
-
-    General *tenyear_caoxiu = new General(this, "tenyear_caoxiu", "wei", 4);
-    tenyear_caoxiu->addSkill(new TenyearQingxi);
-    tenyear_caoxiu->addSkill(new TenyearQingxiDamage);
-    tenyear_caoxiu->addSkill("qianju");
-    related_skills.insertMulti("tenyearqingxi", "#tenyearqingxi-damage");
-
-    General *tenyear_panzhangmazhong = new General(this, "tenyear_panzhangmazhong", "wu", 4);
-    tenyear_panzhangmazhong->addSkill(new TenyearDuodao);
-    tenyear_panzhangmazhong->addSkill(new TenyearAnjian);
-    tenyear_panzhangmazhong->addSkill(new TenyearAnjianEffect);
-    related_skills.insertMulti("tenyearanjian", "#tenyearanjian-effect");
-
-    General *tenyear_hanhaoshihuan = new General(this, "tenyear_hanhaoshihuan", "wei", 4);
-    tenyear_hanhaoshihuan->addSkill(new TenyearShenduan);
-    tenyear_hanhaoshihuan->addSkill(new TenyearShenduanTargetMod);
-    tenyear_hanhaoshihuan->addSkill(new TenyearYonglve);
-    related_skills.insertMulti("tenyearshenduan", "#tenyearshenduan-target");
-
-    General *tenyear_jianyong = new General(this, "tenyear_jianyong", "shu", 3);
-    tenyear_jianyong->addSkill(new TenyearQiaoshui);
-    tenyear_jianyong->addSkill(new TenyearQiaoshuiTargetMod);
-    tenyear_jianyong->addSkill("zongshih");
-    related_skills.insertMulti("tenyearqiaoshui", "#tenyearqiaoshui-target");
-
-
-    General *tenyear_gaoshun = new General(this, "tenyear_gaoshun", "qun", 4);
-    tenyear_gaoshun->addSkill(new TenyearXianzhen("tenyearxianzhen"));
-    tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("tenyearxianzhen"));
-    tenyear_gaoshun->addSkill(new TenyearXianzhenTargetMod("tenyearxianzhen"));
-    tenyear_gaoshun->addSkill("jinjiu");
-    related_skills.insertMulti("tenyearxianzhen", "#tenyearxianzhen-slash");
-    related_skills.insertMulti("tenyearxianzhen", "#tenyearxianzhen-target");
-
-    General *second_tenyear_gaoshun = new General(this, "second_tenyear_gaoshun", "qun", 4);
-    second_tenyear_gaoshun->addSkill(new TenyearXianzhen("secondtenyearxianzhen"));
-    second_tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("secondtenyearxianzhen"));
-    second_tenyear_gaoshun->addSkill(new TenyearXianzhenTargetMod("secondtenyearxianzhen"));
-    second_tenyear_gaoshun->addSkill(new SecondTenyearJinjiu);
-    second_tenyear_gaoshun->addSkill(new SecondTenyearJinjiuLimit);
-    related_skills.insertMulti("secondtenyearxianzhen", "#secondtenyearxianzhen-slash");
-    related_skills.insertMulti("secondtenyearxianzhen", "#secondtenyearxianzhen-target");
-    related_skills.insertMulti("secondtenyearjinjiu", "#secondtenyearjinjiu-limit");
-
-
-    General *tenyear_liubiao = new General(this, "tenyear_liubiao", "qun", 3);
-    tenyear_liubiao->addSkill(new TenyearZishou);
-    tenyear_liubiao->addSkill(new TenyearZongshi);
-    tenyear_liubiao->addSkill(new TenyearZongshiProtect);
-    related_skills.insertMulti("tenyearzongshi", "#tenyearzongshi-protect");
-
-    General *tenyear_lingtong = new General(this, "tenyear_lingtong", "wu", 4);
-    tenyear_lingtong->addSkill(new TenyearXuanfeng);
-    tenyear_lingtong->addSkill(new Tenyearyongjin);
-
-    General *tenyear_fazheng = new General(this, "tenyear_fazheng", "shu", 3);
-    tenyear_fazheng->addSkill(new TenyearEnyuan);
-    tenyear_fazheng->addSkill(new TenyearXuanhuo);
-
-    General *tenyear_fuhuanghou = new General(this, "tenyear_fuhuanghou", "qun", 3, false);
-    tenyear_fuhuanghou->addSkill(new TenyearZhuikong);
-    tenyear_fuhuanghou->addSkill(new TenyearZhuikongProhibit);
-    tenyear_fuhuanghou->addSkill(new TenyearQiuyuan);
-    related_skills.insertMulti("tenyearzhuikong", "#tenyearzhuikong");
-
-    General *tenyear_caozhen = new General(this, "tenyear_caozhen", "wei", 4);
-    tenyear_caozhen->addSkill(new TenyearSidi);
-    tenyear_caozhen->addSkill(new TenyearSidiEffect);
-    related_skills.insertMulti("tenyearsidi", "#tenyearsidi-effect");
-
-    General *tenyear_gongsunyuan = new General(this, "tenyear_gongsunyuan", "qun", 4);
-    tenyear_gongsunyuan->addSkill(new TenyearHuaiyi);
-
-    General *tenyear_zhangchunhua = new General(this, "tenyear_zhangchunhua", "wei", 3, false);
-    tenyear_zhangchunhua->addSkill(new Tenyearjueqing);
-    tenyear_zhangchunhua->addSkill(new TenyearjueqingComplete);
-    tenyear_zhangchunhua->addSkill("nosshangshi");
-    related_skills.insertMulti("tenyearjueqing", "#tenyearjueqing");
-
-    General *tenyear_handang = new General(this, "tenyear_handang", "wu", 4);
-    tenyear_handang->addSkill(new TenyearGongqi);
-    tenyear_handang->addSkill(new TenyearGongqiTargetMod);
-    tenyear_handang->addSkill(new TenyearJiefan);
-    related_skills.insertMulti("tenyeargongqi", "#tenyeargongqi-target");
-
-    General *tenyear_zhoucang = new General(this, "tenyear_zhoucang", "shu", 4);
-    tenyear_zhoucang->addSkill(new TenyearZhongyong);
-
-    General *tenyear_guotupangji = new General(this, "tenyear_guotupangji", "qun", 3);
-    tenyear_guotupangji->addSkill(new TenyearJigong);
-    tenyear_guotupangji->addSkill(new TenyearJigongMax);
-    tenyear_guotupangji->addSkill(new TenyearJigongRecover);
-    tenyear_guotupangji->addSkill("shifei");
-    related_skills.insertMulti("tenyearjigong", "#tenyearjigong");
-    related_skills.insertMulti("tenyearjigong", "#tenyearjigong-recover");
-
-    General *tenyear_guanping = new General(this, "tenyear_guanping", "shu", 4);
-    tenyear_guanping->addSkill(new TenyearJiezhong);
-    tenyear_guanping->addSkill(new TenyearLongyin);
-
-    General *tenyear_caifuren = new General(this, "tenyear_caifuren", "qun", 3, false);
-    tenyear_caifuren->addSkill(new TenyearQieting);
-    tenyear_caifuren->addSkill(new TenyearXianzhou);
-
-    General *tenyear_guyong = new General(this, "tenyear_guyong", "wu", 3);
-    tenyear_guyong->addSkill(new TenyearShenxing);
-    tenyear_guyong->addSkill(new TenyearBingyi);
 
     addMetaObject<TenyearZhihengCard>();
     addMetaObject<TenyearJieyinCard>();
@@ -8095,72 +7779,13 @@ JXTPPackage::JXTPPackage()
     addMetaObject<TenyearXianzhouCard>();
     addMetaObject<TenyearShenxingCard>();
     addMetaObject<TenyearBingyiCard>();
-    General *tenyear_wangyi = new General(this, "tenyear_wangyi", "wei", 4, false);
-    tenyear_wangyi->addSkill("zhenlie");
-    tenyear_wangyi->addSkill("secondmiji");
 
-    General *tenyear_yufan = new General(this, "tenyear_yufan", "wu", 3);
-    tenyear_yufan->addSkill(new TenyearZongxuan);
-    tenyear_yufan->addSkill(new TenyearZhiyan);
-
-    General *tenyear_xiahoushi = new General(this, "tenyear_xiahoushi", "shu", 3, false);
-    tenyear_xiahoushi->addSkill(new TenyearQiaoshi);
-    tenyear_xiahoushi->addSkill(new TenyearYjYanyu);
-
-    General *tenyear_madai = new General(this, "tenyear_madai", "shu", 4);
-    tenyear_madai->addSkill(new TenyearQianxi);
-    tenyear_madai->addSkill(new TenyearQianxiDraw);
-    tenyear_madai->addSkill(new TenyearQianxiLimit);
-    tenyear_madai->addSkill("mashu");
-    related_skills.insertMulti("tenyearqianxi", "#tenyearqianxi-draw");
-    related_skills.insertMulti("tenyearqianxi", "#tenyearqianxi-limit");
 
     General *tenyear_guohuanghou = new General(this, "tenyear_guohuanghou", "wei", 3, false);
     tenyear_guohuanghou->addSkill(new TenyearJiaozhao);
     tenyear_guohuanghou->addSkill(new TenyearJiaozhaoPro);
     tenyear_guohuanghou->addSkill(new TenyearDanxin);
     related_skills.insertMulti("tenyearjiaozhao", "#tenyearjiaozhao");
-
-    General *tenyear_wuguotai = new General(this, "tenyear_wuguotai", "wu", 3, false);
-    tenyear_wuguotai->addSkill(new TenyearGanlu);
-    tenyear_wuguotai->addSkill(new TenyearBuyi);
-
-    General *tenyear_xushu = new General(this, "tenyear_xushu", "shu", 4);
-    tenyear_xushu->addSkill(new TenyearZhuhai);
-    tenyear_xushu->addSkill(new TenyearQianxin);
-
-    General *tenyear_bulianshi = new General(this, "tenyear_bulianshi", "wu", 3, false);
-    tenyear_bulianshi->addSkill(new TenyearAnxu);
-    tenyear_bulianshi->addSkill(new TenyearZhuiyi);
-
-    General *tenyear_jushou = new General(this, "tenyear_jushou", "qun", 3);
-    tenyear_jushou->addSkill(new TenyearJianying);
-    tenyear_jushou->addSkill(new TenyearShibei);
-
-    General *tenyear_liuchen = new General(this, "tenyear_liuchen$", "shu", 4);
-    tenyear_liuchen->addSkill(new TenyearZhanjue);
-    tenyear_liuchen->addSkill(new TenyearQinwang);
-
-    General *tenyear_liufeng = new General(this, "tenyear_liufeng", "shu", 4);
-    tenyear_liufeng->addSkill(new TenyearXiansi);
-    tenyear_liufeng->addSkill(new TenyearXiansiAttach);
-
-    General *tenyear_zhuhuan = new General(this, "tenyear_zhuhuan", "wu", 4);
-    tenyear_zhuhuan->addSkill(new TenyearFenli);
-    tenyear_zhuhuan->addSkill(new TenyearPingkou);
-
-    General *tenyear_liru = new General(this, "tenyear_liru", "qun", 3);
-    tenyear_liru->addSkill("juece");
-    tenyear_liru->addSkill(new TenyearFencheng);
-    tenyear_liru->addSkill(new TenyearMieji);
-
-    General *tenyear_chengong = new General(this, "tenyear_chengong", "qun", 3);
-    tenyear_chengong->addSkill(new TenyearMingce);
-    tenyear_chengong->addSkill("zhichi");
-
-    General *tenyear_xunyou = new General(this, "tenyear_xunyou", "wei", 3);
-    tenyear_xunyou->addSkill("qice");
-    tenyear_xunyou->addSkill(new TenyearZhiyu);
 
     addMetaObject<TenyearZongxuanCard>();
     addMetaObject<TenyearYjYanyuCard>();
@@ -8176,7 +7801,325 @@ JXTPPackage::JXTPPackage()
     addMetaObject<TenyearMingceCard>();
 
     skills << new TenyearJianyan << new TenyearXiansiSlashViewAsSkill << new TenyearMiejiDiscard;
+}
+ADD_PACKAGE(TenyearStStandard)
+
+TenyearStWindPackage::TenyearStWindPackage()
+    : Package("TenyearStWind")
+{
+    General *tenyear_huangzhong = new General(this, "tenyear_huangzhong", "shu", 4);
+    tenyear_huangzhong->addSkill(new TenyearLiegong);
+    tenyear_huangzhong->addSkill(new TenyearLiegongMod);
+    related_skills.insertMulti("tenyearliegong", "#tenyearliegongmod");
+
+    General *tenyear_weiyan = new General(this, "tenyear_weiyan", "shu", 4);
+    tenyear_weiyan->addSkill(new TenyearKuanggu);
+    tenyear_weiyan->addSkill(new TenyearKuangguRecord);
+    tenyear_weiyan->addSkill(new TenyearQimou);
+    related_skills.insertMulti("tenyearkuanggu", "#tenyearkuanggu-record");
+
+    General *tenyear_xiahouyuan = new General(this, "tenyear_xiahouyuan", "wei", 4);
+    tenyear_xiahouyuan->addSkill(new TenyearShensu);
+    tenyear_xiahouyuan->addSkill(new SlashNoDistanceLimitSkill("tenyearshensu"));
+    related_skills.insertMulti("tenyearshensu", "#tenyearshensu-slash-ndl");
+
+    General *tenyear_caoren = new General(this, "tenyear_caoren", "wei", 4);
+    tenyear_caoren->addSkill(new TenyearJushou);
+    tenyear_caoren->addSkill(new TenyearJiewei);
+
+    General *tenyear_xiaoqiao = new General(this, "tenyear_xiaoqiao", "wu", 3, false);
+    tenyear_xiaoqiao->addSkill(new TenyearTianxiang);
+    tenyear_xiaoqiao->addSkill("hongyan");
 
 }
+ADD_PACKAGE(TenyearStWind)
 
-ADD_PACKAGE(JXTP)
+TenyearStYJ2011Package::TenyearStYJ2011Package()
+    : Package("TenyearStYJ2011")
+{
+    General *tenyear_xushu = new General(this, "tenyear_xushu", "shu", 4);
+    tenyear_xushu->addSkill(new TenyearZhuhai);
+    tenyear_xushu->addSkill(new TenyearQianxin);
+
+    General *tenyear_fazheng = new General(this, "tenyear_fazheng", "shu", 3);
+    tenyear_fazheng->addSkill(new TenyearEnyuan);
+    tenyear_fazheng->addSkill(new TenyearXuanhuo);
+
+    General *tenyear_masu = new General(this, "tenyear_masu", "shu", 3);
+    tenyear_masu->addSkill(new TenyearSanyao);
+    tenyear_masu->addSkill(new TenyearZhiman);
+
+    General *tenyear_zhangchunhua = new General(this, "tenyear_zhangchunhua", "wei", 3, false);
+    tenyear_zhangchunhua->addSkill(new Tenyearjueqing);
+    tenyear_zhangchunhua->addSkill(new TenyearjueqingComplete);
+    tenyear_zhangchunhua->addSkill("nosshangshi");
+    related_skills.insertMulti("tenyearjueqing", "#tenyearjueqing");
+
+    General *tenyear_yujin = new General(this, "tenyear_yujin", "wei", 4);
+    tenyear_yujin->addSkill(new TenyearZhenjun);
+
+    General *second_tenyear_yujin = new General(this, "second_tenyear_yujin", "wei", 4);
+    second_tenyear_yujin->addSkill(new SecondTenyearZhenjun);
+
+    General *tenyear_wuguotai = new General(this, "tenyear_wuguotai", "wu", 3, false);
+    tenyear_wuguotai->addSkill(new TenyearGanlu);
+    tenyear_wuguotai->addSkill(new TenyearBuyi);
+
+    General *tenyear_lingtong = new General(this, "tenyear_lingtong", "wu", 4);
+    tenyear_lingtong->addSkill(new TenyearXuanfeng);
+    tenyear_lingtong->addSkill(new Tenyearyongjin);
+
+    General *tenyear_xusheng = new General(this, "tenyear_xusheng", "wu", 4);
+    tenyear_xusheng->addSkill(new TenyearPojun);
+
+    General *tenyear_chengong = new General(this, "tenyear_chengong", "qun", 3);
+    tenyear_chengong->addSkill(new TenyearMingce);
+    tenyear_chengong->addSkill("zhichi");
+
+    General *tenyear_gaoshun = new General(this, "tenyear_gaoshun", "qun", 4);
+    tenyear_gaoshun->addSkill(new TenyearXianzhen("tenyearxianzhen"));
+    tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("tenyearxianzhen"));
+    tenyear_gaoshun->addSkill(new TenyearXianzhenTargetMod("tenyearxianzhen"));
+    tenyear_gaoshun->addSkill("jinjiu");
+    related_skills.insertMulti("tenyearxianzhen", "#tenyearxianzhen-slash");
+    related_skills.insertMulti("tenyearxianzhen", "#tenyearxianzhen-target");
+
+    General *second_tenyear_gaoshun = new General(this, "second_tenyear_gaoshun", "qun", 4);
+    second_tenyear_gaoshun->addSkill(new TenyearXianzhen("secondtenyearxianzhen"));
+    second_tenyear_gaoshun->addSkill(new TenyearXianzhenSlash("secondtenyearxianzhen"));
+    second_tenyear_gaoshun->addSkill(new TenyearXianzhenTargetMod("secondtenyearxianzhen"));
+    second_tenyear_gaoshun->addSkill(new SecondTenyearJinjiu);
+    second_tenyear_gaoshun->addSkill(new SecondTenyearJinjiuLimit);
+    related_skills.insertMulti("secondtenyearxianzhen", "#secondtenyearxianzhen-slash");
+    related_skills.insertMulti("secondtenyearxianzhen", "#secondtenyearxianzhen-target");
+    related_skills.insertMulti("secondtenyearjinjiu", "#secondtenyearjinjiu-limit");
+}
+ADD_PACKAGE(TenyearStYJ2011)
+
+TenyearStYJ2012Package::TenyearStYJ2012Package()
+    : Package("TenyearStYJ2012")
+{
+    General *tenyear_liaohua = new General(this, "tenyear_liaohua", "shu", 4);
+    tenyear_liaohua->addSkill(new TenyearDangxian);
+    tenyear_liaohua->addSkill(new TenyearFuli);
+
+    General *tenyear_madai = new General(this, "tenyear_madai", "shu", 4);
+    tenyear_madai->addSkill(new TenyearQianxi);
+    tenyear_madai->addSkill(new TenyearQianxiDraw);
+    tenyear_madai->addSkill(new TenyearQianxiLimit);
+    tenyear_madai->addSkill("mashu");
+    related_skills.insertMulti("tenyearqianxi", "#tenyearqianxi-draw");
+    related_skills.insertMulti("tenyearqianxi", "#tenyearqianxi-limit");
+
+    General *tenyear_wangyi = new General(this, "tenyear_wangyi", "wei", 4, false);
+    tenyear_wangyi->addSkill("zhenlie");
+    tenyear_wangyi->addSkill("secondmiji");
+
+    General *tenyear_caozhang = new General(this, "tenyear_caozhang", "wei", 4);
+    tenyear_caozhang->addSkill(new TenyearJiangchi);
+
+    General *second_tenyear_caozhang = new General(this, "second_tenyear_caozhang", "wei", 4);
+    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchi);
+    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchiClear);
+    second_tenyear_caozhang->addSkill(new SecondTenyearJiangchiMod);
+    related_skills.insertMulti("secondtenyearjiangchi", "#secondtenyearlihuo-clear");
+    related_skills.insertMulti("secondtenyearjiangchi", "#secondtenyearjiangchi-target");
+
+    General *tenyear_xunyou = new General(this, "tenyear_xunyou", "wei", 3);
+    tenyear_xunyou->addSkill("qice");
+    tenyear_xunyou->addSkill(new TenyearZhiyu);
+
+    General *tenyear_bulianshi = new General(this, "tenyear_bulianshi", "wu", 3, false);
+    tenyear_bulianshi->addSkill(new TenyearAnxu);
+    tenyear_bulianshi->addSkill(new TenyearZhuiyi);
+
+    General *tenyear_chengpu = new General(this, "tenyear_chengpu", "wu", 4);
+    tenyear_chengpu->addSkill("lihuo");
+    tenyear_chengpu->addSkill(new TenyearChunlao);
+
+    General *second_tenyear_chengpu = new General(this, "second_tenyear_chengpu", "wu", 4);
+    second_tenyear_chengpu->addSkill(new SecondTenyearLihuo);
+    second_tenyear_chengpu->addSkill(new SecondTenyearLihuoRecord);
+    second_tenyear_chengpu->addSkill(new SecondTenyearLihuoTargetMod);
+    second_tenyear_chengpu->addSkill(new SecondTenyearChunlao);
+    related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-record");
+    related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-target");
+
+    General *tenyear_handang = new General(this, "tenyear_handang", "wu", 4);
+    tenyear_handang->addSkill(new TenyearGongqi);
+    tenyear_handang->addSkill(new TenyearGongqiTargetMod);
+    tenyear_handang->addSkill(new TenyearJiefan);
+    related_skills.insertMulti("tenyeargongqi", "#tenyeargongqi-target");
+
+    General *tenyear_liubiao = new General(this, "tenyear_liubiao", "qun", 3);
+    tenyear_liubiao->addSkill(new TenyearZishou);
+    tenyear_liubiao->addSkill(new TenyearZongshi);
+    tenyear_liubiao->addSkill(new TenyearZongshiProtect);
+    related_skills.insertMulti("tenyearzongshi", "#tenyearzongshi-protect");
+
+
+
+
+
+}
+ADD_PACKAGE(TenyearStYJ2012)
+
+TenyearStYJ2013Package::TenyearStYJ2013Package()
+    : Package("TenyearStYJ2013")
+{
+    General *tenyear_guanping = new General(this, "tenyear_guanping", "shu", 4);
+    tenyear_guanping->addSkill(new TenyearJiezhong);
+    tenyear_guanping->addSkill(new TenyearLongyin);
+
+    General *tenyear_liufeng = new General(this, "tenyear_liufeng", "shu", 4);
+    tenyear_liufeng->addSkill(new TenyearXiansi);
+    tenyear_liufeng->addSkill(new TenyearXiansiAttach);
+
+    General *tenyear_jianyong = new General(this, "tenyear_jianyong", "shu", 3);
+    tenyear_jianyong->addSkill(new TenyearQiaoshui);
+    tenyear_jianyong->addSkill(new TenyearQiaoshuiTargetMod);
+    tenyear_jianyong->addSkill("zongshih");
+    related_skills.insertMulti("tenyearqiaoshui", "#tenyearqiaoshui-target");
+
+    General *tenyear_guohuai = new General(this, "tenyear_guohuai", "wei", 4);
+    tenyear_guohuai->addSkill(new TenyearJingce);
+    tenyear_guohuai->addSkill(new TenyearJingceRecord);
+    related_skills.insertMulti("tenyearjingce", "#tenyearjingce-record");
+
+    General *second_tenyear_guohuai = new General(this, "second_tenyear_guohuai", "wei", 4);
+    second_tenyear_guohuai->addSkill(new SecondTenyearJingce);
+    second_tenyear_guohuai->addSkill("#tenyearjingce-record");
+    related_skills.insertMulti("secondtenyearjingce", "#tenyearjingce-record");
+
+    General *tenyear_zhuran = new General(this, "tenyear_zhuran", "wu", 4);
+    tenyear_zhuran->addSkill(new TenyearDanshou);
+
+    General *tenyear_panzhangmazhong = new General(this, "tenyear_panzhangmazhong", "wu", 4);
+    tenyear_panzhangmazhong->addSkill(new TenyearDuodao);
+    tenyear_panzhangmazhong->addSkill(new TenyearAnjian);
+    tenyear_panzhangmazhong->addSkill(new TenyearAnjianEffect);
+    related_skills.insertMulti("tenyearanjian", "#tenyearanjian-effect");
+
+    General *tenyear_yufan = new General(this, "tenyear_yufan", "wu", 3);
+    tenyear_yufan->addSkill(new TenyearZongxuan);
+    tenyear_yufan->addSkill(new TenyearZhiyan);
+
+    General *tenyear_fuhuanghou = new General(this, "tenyear_fuhuanghou", "qun", 3, false);
+    tenyear_fuhuanghou->addSkill(new TenyearZhuikong);
+    tenyear_fuhuanghou->addSkill(new TenyearZhuikongProhibit);
+    tenyear_fuhuanghou->addSkill(new TenyearQiuyuan);
+    related_skills.insertMulti("tenyearzhuikong", "#tenyearzhuikong");
+
+    General *tenyear_liru = new General(this, "tenyear_liru", "qun", 3);
+    tenyear_liru->addSkill("juece");
+    tenyear_liru->addSkill(new TenyearFencheng);
+    tenyear_liru->addSkill(new TenyearMieji);
+
+
+
+
+
+
+}
+ADD_PACKAGE(TenyearStYJ2013)
+
+TenyearStYJ2014Package::TenyearStYJ2014Package()
+    : Package("TenyearStYJ2014")
+{
+    General *tenyear_wuyi = new General(this, "tenyear_wuyi", "shu", 4);
+    tenyear_wuyi->addSkill(new TenyearBenxi);
+
+    General *tenyear_zhoucang = new General(this, "tenyear_zhoucang", "shu", 4);
+    tenyear_zhoucang->addSkill(new TenyearZhongyong);
+
+    General *tenyear_caozhen = new General(this, "tenyear_caozhen", "wei", 4);
+    tenyear_caozhen->addSkill(new TenyearSidi);
+    tenyear_caozhen->addSkill(new TenyearSidiEffect);
+    related_skills.insertMulti("tenyearsidi", "#tenyearsidi-effect");
+
+    General *tenyear_hanhaoshihuan = new General(this, "tenyear_hanhaoshihuan", "wei", 4);
+    tenyear_hanhaoshihuan->addSkill(new TenyearShenduan);
+    tenyear_hanhaoshihuan->addSkill(new TenyearShenduanTargetMod);
+    tenyear_hanhaoshihuan->addSkill(new TenyearYonglve);
+    related_skills.insertMulti("tenyearshenduan", "#tenyearshenduan-target");
+
+    General *tenyear_sunluban = new General(this, "tenyear_sunluban", "wu", 3, false);
+    tenyear_sunluban->addSkill(new TenyearZenhui);
+    tenyear_sunluban->addSkill(new TenyearJiaojin);
+
+    General *tenyear_zhuhuan = new General(this, "tenyear_zhuhuan", "wu", 4);
+    tenyear_zhuhuan->addSkill(new TenyearFenli);
+    tenyear_zhuhuan->addSkill(new TenyearPingkou);
+
+    General *tenyear_guyong = new General(this, "tenyear_guyong", "wu", 3);
+    tenyear_guyong->addSkill(new TenyearShenxing);
+    tenyear_guyong->addSkill(new TenyearBingyi);
+
+    General *tenyear_caifuren = new General(this, "tenyear_caifuren", "qun", 3, false);
+    tenyear_caifuren->addSkill(new TenyearQieting);
+    tenyear_caifuren->addSkill(new TenyearXianzhou);
+
+    General *tenyear_jushou = new General(this, "tenyear_jushou", "qun", 3);
+    tenyear_jushou->addSkill(new TenyearJianying);
+    tenyear_jushou->addSkill(new TenyearShibei);
+
+}
+ADD_PACKAGE(TenyearStYJ2014)
+
+TenyearStYJ2015Package::TenyearStYJ2015Package()
+    : Package("TenyearStYJ2015")
+{
+    General *tenyear_xiahoushi = new General(this, "tenyear_xiahoushi", "shu", 3, false);
+    tenyear_xiahoushi->addSkill(new TenyearQiaoshi);
+    tenyear_xiahoushi->addSkill(new TenyearYjYanyu);
+
+    General *tenyear_liuchen = new General(this, "tenyear_liuchen$", "shu", 4);
+    tenyear_liuchen->addSkill(new TenyearZhanjue);
+    tenyear_liuchen->addSkill(new TenyearQinwang);
+
+    General *tenyear_zhangyi = new General(this, "tenyear_zhangyi", "shu", 4);
+    tenyear_zhangyi->addSkill(new TenyearWurong);
+    tenyear_zhangyi->addSkill("shizhi");
+
+    General *second_tenyear_zhangyi = new General(this, "second_tenyear_zhangyi", "shu", 5);
+    second_tenyear_zhangyi->addSkill("tenyearwurong");
+    second_tenyear_zhangyi->addSkill(new SecondTenyearShizhi);
+    second_tenyear_zhangyi->addSkill(new SecondTenyearShizhiTrigger);
+    related_skills.insertMulti("secondtenyearshizhi", "#secondtenyearshizhi");
+
+    General *tenyear_caoxiu = new General(this, "tenyear_caoxiu", "wei", 4);
+    tenyear_caoxiu->addSkill(new TenyearQingxi);
+    tenyear_caoxiu->addSkill(new TenyearQingxiDamage);
+    tenyear_caoxiu->addSkill("qianju");
+    related_skills.insertMulti("tenyearqingxi", "#tenyearqingxi-damage");
+
+    General *tenyear_quancong = new General(this, "tenyear_quancong", "wu", 4);
+    tenyear_quancong->addSkill(new TenyearYaoming);
+
+    General *tenyear_sunxiu = new General(this, "tenyear_sunxiu$", "wu", 3);
+    tenyear_sunxiu->addSkill(new TenyearYanzhu);
+    tenyear_sunxiu->addSkill(new TenyearXingxue);
+    tenyear_sunxiu->addSkill("zhaofu");
+
+    General *tenyear_gongsunyuan = new General(this, "tenyear_gongsunyuan", "qun", 4);
+    tenyear_gongsunyuan->addSkill(new TenyearHuaiyi);
+
+    General *tenyear_guotupangji = new General(this, "tenyear_guotupangji", "qun", 3);
+    tenyear_guotupangji->addSkill(new TenyearJigong);
+    tenyear_guotupangji->addSkill(new TenyearJigongMax);
+    tenyear_guotupangji->addSkill(new TenyearJigongRecover);
+    tenyear_guotupangji->addSkill("shifei");
+    related_skills.insertMulti("tenyearjigong", "#tenyearjigong");
+    related_skills.insertMulti("tenyearjigong", "#tenyearjigong-recover");
+
+
+
+
+
+
+
+
+
+
+}
+ADD_PACKAGE(TenyearStYJ2015)

@@ -4033,132 +4033,6 @@ public:
     }
 };
 
-class OlYongsi : public TriggerSkill
-{
-public:
-    OlYongsi() : TriggerSkill("olyongsi") {
-        frequency = Compulsory;
-        events << DrawNCards << EventPhaseStart;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == DrawNCards) {
-            DrawStruct draw = data.value<DrawStruct>();
-			if(draw.reason!="draw_phase") return false;
-			room->sendCompulsoryTriggerLog(player, "olyongsi", true);
-            room->broadcastSkillInvoke("olyongsi");
-
-            QSet<QString> kingdoms;
-            QList<ServerPlayer *> alives = room->getAlivePlayers();
-            foreach(ServerPlayer *p, alives) {
-                QString kingdom = p->getKingdom();
-                if (!kingdoms.contains(kingdom))
-                    kingdoms.insert(kingdom);
-            }
-			draw.num = kingdoms.count();
-            data = QVariant::fromValue(draw);
-        }
-        else {
-            if (player->getPhase() == Player::Discard) {
-                room->sendCompulsoryTriggerLog(player, "olyongsi", true);
-                if (!room->askForDiscard(player, "olyongsi", 1, 1, true, true, "@olyongsi"))
-                    room->loseHp(HpLostStruct(player, 1, "olyongsi", player));
-            }
-        }
-        return false;
-    }
-};
-
-class OlJixi : public PhaseChangeSkill
-{
-public:
-    OlJixi() : PhaseChangeSkill("oljixi") {
-        frequency = Wake;
-        waked_skills = "wangzun";
-    }
-
-    bool triggerable(const ServerPlayer *player) const
-    {
-        return player && player->isAlive()&&player->getPhase() == Player::Finish
-		&& player->getMark(objectName())<1&&player->hasSkill(this);
-    }
-
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
-    {
-        if (player->getMark("oljixi_turn") == 3) {
-            LogMessage msg;
-            msg.type = "#oljixi-wake";
-            msg.from = player;
-            msg.arg = objectName();
-            room->sendLog(msg);
-        }else if(!player->canWake("oljixi"))
-			return false;
-        room->setPlayerMark(player, objectName(), 1);
-
-        room->broadcastSkillInvoke("oljixi");
-        room->notifySkillInvoked(player, "oljixi");
-        room->doSuperLightbox(player, "oljixi");
-        if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
-            room->recover(player, RecoverStruct("oljixi", player));
-            QStringList choices,lordskills;
-            if (Sanguosha->getSkill("wangzun"))
-                choices << "wangzun";
-            ServerPlayer *lord = room->getLord();
-            if (lord) {
-                foreach(const Skill *skill, lord->getVisibleSkillList()) {
-                    if (skill->isLordSkill() && lord->hasLordSkill(skill, true)) {
-                        lordskills.append(skill->objectName());
-                    }
-                }
-            }
-            if (!lordskills.isEmpty())
-                choices << "lordskill";
-            if (choices.isEmpty())
-                return false;
-
-            QString choice = room->askForChoice(player, "oljixi", choices.join("+"));
-            if (choice == "wangzun")
-                room->handleAcquireDetachSkills(player, "wangzun");
-            else {
-                room->drawCards(player, 2, "oljixi");
-                room->handleAcquireDetachSkills(player, lordskills);
-            }
-        }
-        return false;
-    }
-};
-
-class OlJixiRecord : public TriggerSkill
-{
-public:
-    OlJixiRecord() : TriggerSkill("#oljixi") {
-        //frequency = Wake;
-        events << EventPhaseStart << HpLost;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    int getPriority(TriggerEvent triggerEvent) const
-    {
-        return TriggerSkill::getPriority(triggerEvent) + 1;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        if (triggerEvent == EventPhaseStart) {
-            if (player->getPhase() == Player::Finish && player->getMark("oljixi") == 0)
-                room->addPlayerMark(player, "oljixi_turn", 1);
-        }
-        else if (triggerEvent == HpLost) {
-            if (player->getMark("oljixi") == 0)
-                room->setPlayerMark(player, "oljixi_turn", 0);
-        }
-        return false;
-    }
-};
 
 
 
@@ -4273,8 +4147,8 @@ void StandardPackage::addGenerals()
     addMetaObject<QingnangCard>();
 }
 
-BreakthroughPackage::BreakthroughPackage()
-    : Package("breakthrough")
+StrengthenPackage::StrengthenPackage()
+    : Package("strengthen")
 {
     General *caocao = new General(this, "caocao$*standard", "wei"); // WEI 001
     caocao->addSkill(new Jianxiong);
@@ -4398,12 +4272,6 @@ BreakthroughPackage::BreakthroughPackage()
     mobile_yuanshu->addSkill(new MobileTongji);
     addMetaObject<MobileTongjiCard>();
 
-    General *mobile2_yuanshu = new General(this, "mobile2_yuanshu", "qun");
-    mobile2_yuanshu->addSkill(new OlYongsi);
-    mobile2_yuanshu->addSkill(new OlJixi);
-    mobile2_yuanshu->addSkill(new OlJixiRecord);
-    related_skills.insertMulti("oljixi", "#oljixi");
-
     General *st_gongsunzan = new General(this, "st_gongsunzan*standard", "qun"); // QUN 026
     st_gongsunzan->addSkill(new Qiaomeng);
     st_gongsunzan->addSkill("yicong");
@@ -4423,10 +4291,8 @@ BreakthroughPackage::BreakthroughPackage()
     addMetaObject<JianyanCard>();
     addMetaObject<GuoseCard>();
     skills << new Xiaoxi << new NonCompulsoryInvalidity << new Jianyan;
-
 }
-
-ADD_PACKAGE(Breakthrough)
+ADD_PACKAGE(Strengthen)
 
 class SuperZhiheng : public Zhiheng
 {
@@ -4713,8 +4579,7 @@ public:
         if (target->getPhase() == Player::NotActive) {
             foreach (ServerPlayer *player, room->getAllPlayers()) {
                 QStringList gepi_list = player->tag["gepi"].toStringList();
-                if (gepi_list.isEmpty())
-                    continue;
+                if (gepi_list.isEmpty()) continue;
                 foreach (QString skill_name, gepi_list) {
                     room->setPlayerMark(player, "gepi_" + skill_name, 0);
                     if (player->hasSkill(skill_name)) {
@@ -4797,5 +4662,4 @@ TestPackage::TestPackage()
     related_skills.insertMulti("gepi", "#gepi");
     related_skills.insertMulti("gepi", "#gepi-inv");
 }
-
 ADD_PACKAGE(Test)

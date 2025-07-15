@@ -21,14 +21,14 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("BasicCard")||(use.card->isNDTrick()&&use.card->isSingleTargetCard())) {
                 if(use.to.length()==1){
-					QList<ServerPlayer *>tos = room->getCardTargets(player,use.card,use.to);
 					int n = player->distanceTo(use.to.last());
+					QList<ServerPlayer *>tos = room->getCardTargets(player,use.card,use.to);
 					foreach (ServerPlayer *p, tos){
 						if(player->distanceTo(p)!=n)
 							tos.removeOne(p);
 					}
 					room->setTag("zhituData",data);
-					tos = room->askForPlayersChosen(player,tos,objectName(),0,9,"zhitu0",true,true);
+					tos = room->askForPlayersChosen(player,tos,objectName(),0,9,"zhitu0:"+use.card->objectName(),true,true);
 					if(tos.length()>0){
 						player->peiyin(this);
 						use.to << tos;

@@ -367,8 +367,6 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 
     doBroadcastNotify(S_COMMAND_KILL_PLAYER, victim->objectName());
 
-    victim->detachAllSkills();
-
     thread->trigger(GameOverJudge, this, victim, data);
 
     if (victim->isAlive()) return;
@@ -387,6 +385,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
             victim->setMark("wujieNoRewardAndPunish-Keep", 0);
     }
 	victim->setMark("wujieNoRewardAndPunish-Keep", 0);
+    victim->detachAllSkills();
 
     death = data.value<DeathStruct>();
     if (death.damage) {
@@ -1957,9 +1956,7 @@ void Room::addCardMark(int card_id, const QString &mark, int add_num, ServerPlay
 void Room::addCardMark(const Card *card, const QString &mark, int add_num, ServerPlayer *who)
 {
     if (!card) return;
-    int value = card->getMark(mark);
-    value += add_num;
-    setCardMark(card, mark, value, who);
+    setCardMark(card, mark, card->getMark(mark)+add_num, who);
 }
 
 void Room::removeCardMark(int card_id, const QString &mark, int remove_num)
@@ -1970,10 +1967,7 @@ void Room::removeCardMark(int card_id, const QString &mark, int remove_num)
 void Room::removeCardMark(const Card *card, const QString &mark, int remove_num)
 {
     if (!card) return;
-    int value = card->getMark(mark);
-    if (value == 0) return;
-    value -= remove_num;
-    setCardMark(card, mark, qMax(0, value));
+    setCardMark(card, mark, qMax(0, card->getMark(mark)-remove_num));
 }
 
 void Room::setCardMark(const Card *card, const QString &mark, int value, ServerPlayer *who)
@@ -6940,10 +6934,9 @@ QList<int> Room::getAvailableCardList(ServerPlayer *player, const QString &flags
     return list;
 }
 
-QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players, bool isHandcard)
+QList<ServerPlayer *> Room::getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players)
 {
     QList<ServerPlayer *> targets;
-    if (from->isCardLimited(card, Card::MethodUse, isHandcard)) return targets;
     //if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
     //这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
     foreach (ServerPlayer *p, getAlivePlayers()) {
@@ -7051,11 +7044,16 @@ bool Room::isWeidi(ServerPlayer *player)
 
 void Room::changeTranslation(ServerPlayer *player, const QString &skill_name, const QString &new_translation, int num)
 {
-    Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
+    //Sanguosha->addTranslationEntry(":"+skill_name,new_translation);
 	JsonArray args1;
 	args1 << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL << player->objectName() << skill_name;
-	if (num>0) args1 << num;
-	else args1 << new_translation.toUtf8().toBase64();
+	if (num>0){
+		args1 << num;
+		setPlayerProperty(player,("changeTranslation"+skill_name).toStdString().c_str(),num);
+	}else{
+		args1 << new_translation.toUtf8().toBase64();
+		setPlayerProperty(player,("changeTranslation"+skill_name).toStdString().c_str(),args1.last());
+	}
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args1);
     //更新技能图标上的技能描述
     if (player->hasSkill(skill_name, true))
@@ -7215,8 +7213,8 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
 			move.from_pile_name = "#" + reason;
 			moves << move;
         }
-        foreach (int id, cards) {/*
-            const Card *card = Sanguosha->getCard(id);
+        foreach (int id, cards) {
+            /*const Card *card = Sanguosha->getCard(id);
             QStringList info;//为了处理锁定视为技影响的卡牌，先用这个蠢方法
             info << "CardInformationHelper" << card->getSuitString() << QString::number(card->getNumber());
             setCardFlag(card, info.join("|"));*/
@@ -7229,8 +7227,8 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
         CardsMoveStruct move = CardsMoveStruct(cards, getCardOwner(cards.first()), player, place, Player::PlaceSpecial, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
         move.to_pile_name = "#" + reason;
 		moves << move;*/
-    } else {/*
-        foreach (int id, cards) {
+    } else {
+        /*foreach (int id, cards) {
             const Card *card = Sanguosha->getCard(id);
             foreach (QString flag, card->getFlags()) {
                 if (flag.startsWith("CardInformationHelper|"))
@@ -7245,14 +7243,15 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
 			if(place==Player::PlaceUnknown) place_ = getCardPlace(id);
 			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, place_, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
 			move.from_pile_name = "#" + reason;
+			move.to_pile_name = "#" + reason;
 			moves << move;
         }
-		player->tag[reason + "ForAI"] = QVariantList();
+		player->tag.remove(reason + "ForAI");
     }
-    QList<ServerPlayer *> _player;
-    _player << player;
-    notifyMoveCards(true, moves, is_visible, _player);
-    notifyMoveCards(false, moves, is_visible, _player);
+    QList<ServerPlayer *> v_player;
+    v_player << player;
+    notifyMoveCards(true, moves, is_visible, v_player);
+    notifyMoveCards(false, moves, is_visible, v_player);
 }
 
 QString Room::ZhizheCardViewAsEquip(const Card *card)

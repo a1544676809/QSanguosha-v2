@@ -1245,6 +1245,68 @@ public:
     }
 };
 
+class TenyearDuanliang : public OneCardViewAsSkill
+{
+public:
+    TenyearDuanliang() : OneCardViewAsSkill("tenyearduanliang")
+    {
+        filter_pattern = "BasicCard,EquipCard|black";
+        response_or_use = true;
+    }
+
+    const Card *viewAs(const Card *originalCard) const
+    {
+        SupplyShortage *shortage = new SupplyShortage(originalCard->getSuit(), originalCard->getNumber());
+        shortage->setSkillName(objectName());
+        shortage->addSubcard(originalCard);
+        return shortage;
+    }
+};
+
+class TenyearDuanliangTargetMod : public TargetModSkill
+{
+public:
+    TenyearDuanliangTargetMod() : TargetModSkill("#tenyearduanliang-target")
+    {
+        frequency = NotFrequent;
+        pattern = "SupplyShortage";
+    }
+
+    int getDistanceLimit(const Player *from, const Card *, const Player *to) const
+    {
+        if (to&&from->getHandcardNum()<=to->getHandcardNum()&&from->hasSkill("tenyearduanliang"))
+            return 1000;
+        return 0;
+    }
+};
+
+class TenyearJiezi : public TriggerSkill
+{
+public:
+    TenyearJiezi() : TriggerSkill("tenyearjiezi")
+    {
+        events << EventPhaseSkipped;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (player->getPhase() != Player::Draw) return false;
+        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+            if (p->isAlive() && p->hasSkill(this)) {
+                room->sendCompulsoryTriggerLog(p, objectName(), true, true);
+                p->drawCards(1, objectName());
+            }
+        }
+        return false;
+    }
+};
+
 ThicketPackage::ThicketPackage()
     : Package("thicket")
 {
@@ -1252,6 +1314,12 @@ ThicketPackage::ThicketPackage()
     xuhuang->addSkill(new Duanliang);
     xuhuang->addSkill(new DuanliangTargetMod);
     related_skills.insertMulti("duanliang", "#duanliang-target");
+
+    General *tenyear_xuhuang = new General(this, "tenyear_xuhuang", "wei", 4);
+    tenyear_xuhuang->addSkill(new TenyearDuanliang);
+    tenyear_xuhuang->addSkill(new TenyearDuanliangTargetMod);
+    tenyear_xuhuang->addSkill(new TenyearJiezi);
+    related_skills.insertMulti("tenyearduanliang", "#tenyearduanliang-target");
 
     General *caopi = new General(this, "caopi$", "wei", 3); // WEI 014
     caopi->addSkill(new Xingshang);
@@ -1311,5 +1379,4 @@ ThicketPackage::ThicketPackage()
     addMetaObject<LuanwuCard>();
     addMetaObject<HaoshiCard>();
 }
-
 ADD_PACKAGE(Thicket)

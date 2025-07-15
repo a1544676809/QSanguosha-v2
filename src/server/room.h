@@ -466,8 +466,7 @@ public:
     void addDistance(ServerPlayer *player, int num, bool player_isfrom = true, bool one_turn = true);
     QList<int> getAvailableCardList(ServerPlayer *player, const QString &flags = "", const QString &skill_name = "", const Card *card = NULL,
                                     bool except_delayedtrick = true);
-    QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>(),
-                                    bool isHandcard = false);
+    QList<ServerPlayer *> getCardTargets(ServerPlayer *from, const Card *card, QList<ServerPlayer *> except_players = QList<ServerPlayer *>());
     bool canMoveField(const QString &flags = "", QList<ServerPlayer *> froms = QList<ServerPlayer *>(),
                       QList<ServerPlayer *> tos = QList<ServerPlayer *>());
     bool moveField(ServerPlayer *player, const QString &reason, bool optional = false, const QString &flags = "",
