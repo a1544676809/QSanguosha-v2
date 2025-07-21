@@ -399,8 +399,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->setEmotion(player, "treasure/taigongyinfu");
+            room->notifySkillInvoked(player, objectName());
 
             log.type = "#UseCard_Recast";
             log.card_str = card->toString();
@@ -469,8 +469,8 @@ public:
                     log.from = player;
                     log.arg = objectName();
                     room->sendLog(log);
-                    room->notifySkillInvoked(player, "tianjitu");
                     room->setEmotion(player, "treasure/tianjitu");
+                    room->notifySkillInvoked(player, "tianjitu");
                     player->drawCards(5 - player->getHandcardNum(), objectName());
                 }
 			}

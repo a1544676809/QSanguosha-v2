@@ -974,13 +974,14 @@ public:
 					log.arg = objectName();
 					log.from = caifuren;
 					room->sendLog(log);
-					room->notifySkillInvoked(caifuren, objectName());
 					if (choice == "draw") {
 						room->broadcastSkillInvoke(objectName(), 2);
+						room->notifySkillInvoked(caifuren, objectName());
 						caifuren->drawCards(1, objectName());
 					} else {
 						int index = choice.toInt();
 						room->broadcastSkillInvoke(objectName(), 1);
+						room->notifySkillInvoked(caifuren, objectName());
 						room->moveCardTo(player->getEquip(index), caifuren, Player::PlaceEquip);
 					}
 				}
@@ -1412,20 +1413,8 @@ public:
         if (event == CardOffset) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             if (!effect.card->isKindOf("Slash")) return false;
-            QVariantList slash = player->tag["newzhongyong_slash" + effect.card->toString()].toList();
-            if (effect.card->isVirtualCard() && effect.card->subcardsLength() > 0) {
-                foreach (int id, effect.card->getSubcards()) {
-                    if (slash.contains(QVariant(id))) continue;
-                    slash << id;
-                }
-            } else if (!effect.card->isVirtualCard()) {
-                if (!slash.contains(QVariant(effect.card->getEffectiveId())))
-                    slash << effect.card->getEffectiveId();
-            }
-            player->tag["newzhongyong_slash" + effect.card->toString()] = slash;
-
-            if (!effect.offset_card) return false;
-            QVariantList jink = player->tag["newzhongyong_jink" + effect.card->toString()].toList();
+            if (!effect.offset_card||!effect.offset_card->isKindOf("Jink")) return false;
+            QVariantList jink = effect.from->tag["newzhongyong_jink" + effect.card->toString()].toList();
             if (effect.offset_card->isVirtualCard() && effect.offset_card->subcardsLength() > 0) {
                 foreach (int id, effect.offset_card->getSubcards()) {
                     if (jink.contains(QVariant(id))) continue;
@@ -1435,7 +1424,7 @@ public:
                 if (!jink.contains(QVariant(effect.offset_card->getEffectiveId())))
                     jink << effect.offset_card->getEffectiveId();
             }
-            player->tag["newzhongyong_jink" + effect.card->toString()] = jink;
+            effect.from->tag["newzhongyong_jink" + effect.card->toString()] = jink;
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
             if (!use.card->isKindOf("Slash")) return false;
@@ -1447,12 +1436,10 @@ public:
             }
             if (targets.isEmpty()) return false;
 
-            QVariantList slash = player->tag["newzhongyong_slash" + use.card->toString()].toList();
             QVariantList jink = player->tag["newzhongyong_jink" + use.card->toString()].toList();
-            QList<int> slash_ids = ListV2I(slash);
-            QList<int> jink_ids = ListV2I(jink);
+            QList<int> slash_ids,jink_ids = ListV2I(jink);
 
-            foreach (int id, slash_ids) {
+            foreach (int id, use.card->getSubcards()) {
                 if (room->getCardPlace(id) != Player::DiscardPile)
                     slash_ids.removeOne(id);
             }
@@ -1462,22 +1449,17 @@ public:
             }
 
             QStringList choices;
-            if (!slash_ids.isEmpty())
-                choices << "slash";
-            if (!jink_ids.isEmpty())
-                choices << "jink";
+            if (!slash_ids.isEmpty()) choices << "slash";
+            if (!jink_ids.isEmpty()) choices << "jink";
             if (choices.isEmpty()) return false;
 
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@newzhongyong-invoke", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke(objectName());
 
-            QList<int> give_list;
-            QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
-            if (choice == "slash")
+            QList<int> give_list = jink_ids;
+            if (room->askForChoice(player, objectName(), choices.join("+"), data) == "slash")
                 give_list = slash_ids;
-            else
-                give_list = jink_ids;
             room->giveCard(player, target, give_list, objectName(), true);
 
             if (target->isDead()) return false;
@@ -1492,7 +1474,7 @@ public:
 
             QList<ServerPlayer *> tos;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (player->inMyAttackRange(p) && target->canSlash(p, NULL, true))
+                if (player->inMyAttackRange(p) && target->canSlash(p, true))
                     tos << p;
             }
             if (tos.isEmpty()) return false;

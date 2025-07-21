@@ -137,8 +137,8 @@ public:
         log.from = player;
         log.arg = "mobilemoutongye";
         room->sendLog(log);
-        room->notifySkillInvoked(player, "mobilemoutongye");
         player->peiyin("mobilemoutongye");
+        room->notifySkillInvoked(player, "mobilemoutongye");
         if (get)
             player->gainMark("&mobilemouye");
         else
@@ -274,8 +274,8 @@ public:
                 log.to << rec.who;
                 log.arg = skill;
                 room->sendLog(log);
-                room->notifySkillInvoked(player, skill);
                 room->broadcastSkillInvoke(skill);
+                room->notifySkillInvoked(player, skill);
 
                 rec.recover++;
                 data = QVariant::fromValue(rec);
@@ -894,8 +894,8 @@ public:
 
         log.to = choose;
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(this);
+        room->notifySkillInvoked(player, objectName());
 
         QList<int> cards;
         foreach (ServerPlayer *p, choose) {

@@ -66,12 +66,13 @@ void Audio::quit()
 void Audio::play(const QString &filename, bool superpose)
 {
     Sound *sound = SoundCache[filename];
-    if (sound == NULL) {
+	if(sound){
+		if (!superpose && sound->isPlaying())
+			return;
+	}else{
         sound = new Sound(filename);
         SoundCache.insert(filename, sound);
-    } else if (!superpose && sound->isPlaying()) {
-        return;
-    }
+	}
 
     sound->play();
 }

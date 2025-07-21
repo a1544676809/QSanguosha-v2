@@ -240,7 +240,6 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.from) {
             if (damage.from->getEquips().length() <= qMin(2, player->getEquips().length())) {
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
 
                 LogMessage log;
@@ -249,6 +248,7 @@ public:
                 log.arg = QString::number(damage.damage);
                 log.arg2 = QString::number(--damage.damage);
                 room->sendLog(log);
+                room->notifySkillInvoked(player, objectName());
 
                 if (damage.damage < 1)
                     return true;
@@ -354,13 +354,13 @@ public:
                 && room->askForSkillInvoke(target, objectName(), QString("draw:%1").arg(player->objectName()))) {
                 room->broadcastSkillInvoke(objectName(), 1);
                 if (target != player) {
-                    room->notifySkillInvoked(player, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = target;
                     log.to << player;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(player, objectName());
                 }
 
                 player->drawCards(1, objectName());
@@ -372,13 +372,13 @@ public:
             if (target && room->askForSkillInvoke(target, objectName(), QString("losehp:%1").arg(player->objectName()))) {
                 room->broadcastSkillInvoke(objectName(), 2);
                 if (target != player) {
-                    room->notifySkillInvoked(player, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = target;
                     log.to << player;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(player, objectName());
                 }
 
                 room->loseHp(HpLostStruct(player, 1, "suishi", player));

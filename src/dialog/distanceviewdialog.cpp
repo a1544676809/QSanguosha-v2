@@ -85,11 +85,9 @@ DistanceViewDialog::DistanceViewDialog(QWidget *parent)
     foreach(QLineEdit *edit, ui->distance_edits) {
         QString skill_name = edit->objectName();
 
-        const Skill *skill = Sanguosha->getSkill(edit->objectName());
-        if (Sanguosha->translate(skill->objectName()).startsWith("#")) {
-            const Skill *main_skill = Sanguosha->getMainSkill(skill->objectName());
-            if (main_skill)
-                skill_name = main_skill->objectName();
+        if (Sanguosha->translate(skill_name).startsWith("#")) {
+            const Skill *main_skill = Sanguosha->getMainSkill(skill_name);
+            if (main_skill) skill_name = main_skill->objectName();
         }
         box_layout->addRow(Sanguosha->translate(skill_name), edit);
     }

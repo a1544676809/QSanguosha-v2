@@ -1032,27 +1032,30 @@ bool Room::notifyMoveFocus(const QList<ServerPlayer *> &players, CommandType com
 
 bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, const QVariant &data, bool notify)
 {
-    QVariant skill_data = skill_name;
+    QString skillName = skill_name;
+	if(skill_name.contains("$"))
+		skillName = skill_name.split("$").first();
+	QVariant skill_data = skillName;
     thread->trigger(InvokeSkill, this, player, skill_data);
 
     tryPause();
     notifyMoveFocus(player, S_COMMAND_INVOKE_SKILL);
 
     bool invoked = false;
+    ServerPlayer *p = data.value<ServerPlayer *>();
     AI *ai = player->getAI();
     if (ai) {
 		QElapsedTimer timer;
 		timer.start();
-        invoked = ai->askForSkillInvoke(skill_name, data);
+        invoked = ai->askForSkillInvoke(skillName, data);
 		if (Config.AIDelay-timer.elapsed()>0)
 			thread->delay(Config.AIDelay-timer.elapsed());
     } else {
         JsonArray skillCommand;
-		skillCommand << skill_name;
+		skillCommand << skillName;
         if (data.type() == QVariant::String)
             skillCommand << data.toString();
         else {
-            ServerPlayer *p = data.value<ServerPlayer *>();
             if (p != NULL) skillCommand << "playerdata:" + p->objectName();
 			else skillCommand << "";
         }
@@ -1062,20 +1065,21 @@ bool Room::askForSkillInvoke(ServerPlayer *player, const QString &skill_name, co
                 invoked = skill_data.toBool();
         }else{
 			ai = player->getAI();
-			if(ai) invoked = ai->askForSkillInvoke(skill_name, data);
+			if(ai) invoked = ai->askForSkillInvoke(skillName, data);
 		}
     }
 
     if (invoked && notify) {
         JsonArray msg;
-        msg << skill_name << player->objectName();
+        msg << skillName << player->objectName();
         doBroadcastNotify(S_COMMAND_INVOKE_SKILL, msg);
-        notifySkillInvoked(player, skill_name);
+		if(skill_name.contains("$"))
+			broadcastSkillInvoke(skillName,skill_name.split("$").last().toInt(),player);
+        notifySkillInvoked(player, skillName);
     }
-    QString decision = "skillInvoke:"+skill_name;
-    ServerPlayer *p = data.value<ServerPlayer *>();
-    if (p != NULL) decision.append(":"+p->objectName());
-	skill_data = decision + ":" + (invoked ? "yes" : "no");
+    skillName = "skillInvoke:"+skillName;
+    if (p != NULL) skillName.append(":"+p->objectName());
+	skill_data = skillName + ":" + (invoked ? "yes" : "no");
     thread->trigger(ChoiceMade, this, player, skill_data);
     return invoked;
 }
@@ -1117,22 +1121,22 @@ QString Room::askForChoice(ServerPlayer *player, const QString &skill_name, cons
     return answer;
 }
 
-void Room::obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool unhide)
+void Room::obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool visible)
 {
-    moveCardTo(card, target, Player::PlaceHand, reason, unhide);
+    moveCardTo(card, target, Player::PlaceHand, reason, visible);
 }
 
-void Room::obtainCard(ServerPlayer *target, const Card *card, bool unhide)
+void Room::obtainCard(ServerPlayer *target, const Card *card, bool visible)
 {
-    obtainCard(target, card, "",unhide);
+    obtainCard(target, card, "",visible);
 }
 
-void Room::obtainCard(ServerPlayer *target, int card_id, bool unhide)
+void Room::obtainCard(ServerPlayer *target, int card_id, bool visible)
 {
-    obtainCard(target, Sanguosha->getCard(card_id), unhide);
+    obtainCard(target, Sanguosha->getCard(card_id), visible);
 }
 
-void Room::obtainCard(ServerPlayer *target, const Card *card, const QString &skill_name, bool unhide)
+void Room::obtainCard(ServerPlayer *target, const Card *card, const QString &skill_name, bool visible)
 {
     CardMoveReason reason(CardMoveReason::S_REASON_GOTBACK, target->objectName());
 	ServerPlayer *from = getCardOwner(card->getEffectiveId());
@@ -1142,12 +1146,12 @@ void Room::obtainCard(ServerPlayer *target, const Card *card, const QString &ski
 	}
 	reason.m_skillName = skill_name;
 	reason.m_extraData = QVariant::fromValue(card);
-    obtainCard(target, card, reason, unhide);
+    obtainCard(target, card, reason, visible);
 }
 
-void Room::obtainCard(ServerPlayer *target, int card_id, const QString &skill_name, bool unhide)
+void Room::obtainCard(ServerPlayer *target, int card_id, const QString &skill_name, bool visible)
 {
-    obtainCard(target, Sanguosha->getCard(card_id), skill_name, unhide);
+    obtainCard(target, Sanguosha->getCard(card_id), skill_name, visible);
 }
 
 bool Room::useNullified(const Card *use_card)
@@ -1450,11 +1454,20 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 	if (method == Card::MethodDiscard) {
 		log.type = "$DiscardCardWithSkill";
 		log.card_str = ListI2S(ids).join("+");
-		if (skill_name.isEmpty()) log.type = "$DiscardCard";
-		else reason.m_skillName = skill_name;
-		log.arg = skill_name;
+		if (skill_name.isEmpty())
+			log.type = "$DiscardCard";
+		else{
+			log.arg = skill_name;
+			if(skill_name.contains("$"))
+				log.arg = skill_name.split("$").first();
+			reason.m_skillName = log.arg;
+		}
 		sendLog(log);
-		if (!skill_name.isEmpty()) notifySkillInvoked(player, skill_name);
+		if (!skill_name.isEmpty()){
+			if(skill_name.contains("$"))
+				broadcastSkillInvoke(log.arg,skill_name.split("$").last().toInt(),player);
+			notifySkillInvoked(player, log.arg);
+		}
 		moveCardsAtomic(CardsMoveStruct(ids, NULL, Player::DiscardPile, reason), true);
 	} else if (method == Card::MethodUse || method == Card::MethodResponse) {
 		reason.m_reason = CardMoveReason::S_REASON_LETUSE;
@@ -4506,25 +4519,25 @@ RoomThread *Room::getThread() const
     return thread;
 }
 
-void Room::moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible, bool guanxin)
+void Room::moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool visible, bool guanxin)
 {
-    moveCardTo(card, dstPlayer, dstPlace, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, ""), forceMoveVisible, guanxin);
+    moveCardTo(card, dstPlayer, dstPlace, CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, ""), visible, guanxin);
 }
 
 void Room::moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace,
-    const CardMoveReason &reason, bool forceMoveVisible, bool guanxin)
+    const CardMoveReason &reason, bool visible, bool guanxin)
 {
-    moveCardTo(card, NULL, dstPlayer, dstPlace, "", reason, forceMoveVisible, guanxin);
+    moveCardTo(card, NULL, dstPlayer, dstPlace, "", reason, visible, guanxin);
 }
 
 void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace,
-    const CardMoveReason &reason, bool forceMoveVisible, bool guanxin)
+    const CardMoveReason &reason, bool visible, bool guanxin)
 {
-    moveCardTo(card, srcPlayer, dstPlayer, dstPlace, "", reason, forceMoveVisible, guanxin);
+    moveCardTo(card, srcPlayer, dstPlayer, dstPlace, "", reason, visible, guanxin);
 }
 
 void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace,
-    const QString &pileName, const CardMoveReason &reason, bool forceMoveVisible, bool guanxin)
+    const QString &pileName, const CardMoveReason &reason, bool visible, bool guanxin)
 {
     CardsMoveStruct move;
     if (card->isVirtualCard()) {
@@ -4537,7 +4550,7 @@ void Room::moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *d
     move.to_pile_name = pileName;
     move.from = srcPlayer;
     move.reason = reason;
-    moveCardsAtomic(move, forceMoveVisible, guanxin);
+    moveCardsAtomic(move, visible, guanxin);
 }
 
 void Room::_fillMoveInfo(CardsMoveStruct &moves, int id) const
@@ -4670,12 +4683,12 @@ QList<CardsMoveStruct> Room::_separateMoves(QList<CardsMoveOneTimeStruct> moveOn
     return card_moves;
 }
 
-void Room::moveCardsAtomic(CardsMoveStruct cards_move, bool forceMoveVisible, bool guanxing)
+void Room::moveCardsAtomic(CardsMoveStruct cards_move, bool visible, bool guanxing)
 {
-    moveCardsAtomic(QList<CardsMoveStruct>() << cards_move, forceMoveVisible, guanxing);
+    moveCardsAtomic(QList<CardsMoveStruct>() << cards_move, visible, guanxing);
 }
 
-void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVisible, bool guanxing)
+void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, bool guanxing)
 {
     cards_moves = _breakDownCardMoves(cards_moves);
 	if(cards_moves.length()<1) return;
@@ -4689,7 +4702,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
     }
     cards_moves = _separateMoves(moveOneTimes);
 	if(cards_moves.length()<1) return;
-    notifyMoveCards(true, cards_moves, forceMoveVisible);
+    notifyMoveCards(true, cards_moves, visible);
     // First, process remove card
     foreach(CardsMoveStruct move, cards_moves){
 		foreach(int id, move.card_ids){
@@ -4704,11 +4717,11 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool forceMoveVis
         }
         updateCardsChange(move);
     }
-    notifyMoveCards(false, cards_moves, forceMoveVisible);
+    notifyMoveCards(false, cards_moves, visible);
     foreach(CardsMoveStruct move, cards_moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            if (forceMoveVisible) setCardFlag(id, "visible");
+            if (visible) setCardFlag(id, "visible");
             else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
             if (move.to) move.to->addCard(id, move.to_place);
             switch (move.to_place) {
@@ -4764,7 +4777,7 @@ QList<CardsMoveStruct> Room::_breakDownCardMoves(QList<CardsMoveStruct> cards_mo
     return all_sub_moves;
 }
 
-void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible, bool guanxing)
+void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool visible, bool guanxing)
 {
     QList<CardsMoveStruct> moves;
     moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT_END, player->objectName(), skill_name, ""));
@@ -4780,7 +4793,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     }
     moves = _separateMoves(moveOneTimes);
 	if(moves.length()<1) return;
-    notifyMoveCards(true, moves, forceMoveVisible);
+    notifyMoveCards(true, moves, visible);
     // First, process remove card
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
@@ -4795,11 +4808,11 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
         }
         updateCardsChange(move);
     }
-    notifyMoveCards(false, moves, forceMoveVisible);
+    notifyMoveCards(false, moves, visible);
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            if (forceMoveVisible) setCardFlag(id, "visible");
+            if (visible) setCardFlag(id, "visible");
             else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
             if (move.to) move.to->addCard(id, move.to_place);
             switch (move.to_place) {
@@ -4828,29 +4841,29 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
     }
 }
 
-void Room::moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const QString &skill_name, int n, bool forceMoveVisible)
+void Room::moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const QString &skill_name, int n, bool visible)
 {
     QList<int> card_ids;
     if (card->isVirtualCard())
         card_ids = card->getSubcards();
     else card_ids << card->getId();
-    return moveCardsInToDrawpile(player, card_ids, skill_name, n, forceMoveVisible);
+    return moveCardsInToDrawpile(player, card_ids, skill_name, n, visible);
 }
 
-void Room::moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QString &skill_name, int n, bool forceMoveVisible)
+void Room::moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QString &skill_name, int n, bool visible)
 {
     //Q_ASSERT(card_id >= 0);
     QList<int> card_ids;
     card_ids << card_id;
-    return moveCardsInToDrawpile(player, card_ids, skill_name, n, forceMoveVisible);
+    return moveCardsInToDrawpile(player, card_ids, skill_name, n, visible);
 }
 
-void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n, bool forceMoveVisible)
+void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n, bool visible)
 {
     //Q_ASSERT(card_ids.length()>0);
     int length = m_drawPile->length();
     if (n <= 0) n = qrand()%length + 1;
-    if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, forceMoveVisible);
+    if (n >= length || length == 0) return moveCardsToEndOfDrawpile(player, card_ids, skill_name, visible);
     QList<CardsMoveStruct> moves;
     moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player->objectName(), skill_name, ""));
     moves = _breakDownCardMoves(moves);
@@ -4865,7 +4878,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     }
     moves = _separateMoves(moveOneTimes);
 	if(moves.length()<1) return;
-    notifyMoveCards(true, moves, forceMoveVisible);
+    notifyMoveCards(true, moves, visible);
     // First, process remove card
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
@@ -4881,7 +4894,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
         }
         updateCardsChange(move);
     }
-    notifyMoveCards(false, moves, forceMoveVisible);
+    notifyMoveCards(false, moves, visible);
     QList<int> ncards;
     for (int m = 1; m < n; m++)
        ncards << m_drawPile->takeFirst();
@@ -4890,7 +4903,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 		foreach(int id, move.card_ids){
             m_drawPile->prepend(id);
             clearCardTip(id);
-            if (forceMoveVisible) setCardFlag(id, "visible");
+            if (visible) setCardFlag(id, "visible");
             else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
         }
     }
@@ -4905,7 +4918,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
     }
 }
 
-void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible)
+void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool visible)
 {
     QList<CardsMoveStruct> moves;
     moves << CardsMoveStruct(card_ids, NULL, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player ? player->objectName() : "", skill_name, ""));
@@ -4921,7 +4934,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
     }
     moves = _separateMoves(moveOneTimes);
 	if(moves.length()<1) return;
-    notifyMoveCards(true, moves, forceMoveVisible);
+    notifyMoveCards(true, moves, visible);
     // First, process remove card
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
@@ -4937,12 +4950,12 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
         }
         updateCardsChange(move);
     }
-    notifyMoveCards(false, moves, forceMoveVisible);
+    notifyMoveCards(false, moves, visible);
     // Now, process add cards
     foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
             clearCardTip(id);
-            if (forceMoveVisible) setCardFlag(id, "visible");
+            if (visible) setCardFlag(id, "visible");
             else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
             QList<int> ncards;
 			int n = m_drawPile->length();
@@ -5068,31 +5081,31 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
     return true;
 }
 
-void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool unhide)
+void Room::giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool visible)
 {
     CardMoveReason reason1(CardMoveReason::S_REASON_GIVE, from->objectName(), to->objectName(), reason, "");
 	reason1.m_extraData = QVariant::fromValue(card);
-    obtainCard(to, card, reason1, unhide);
+    obtainCard(to, card, reason1, visible);
 }
 
-void Room::giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool unhide)
+void Room::giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool visible)
 {
 	DummyCard *dummy = new DummyCard(give_ids);
 	dummy->deleteLater();
-    return giveCard(from, to, dummy, reason, unhide);
+    return giveCard(from, to, dummy, reason, visible);
 }
 
-void Room::swapCards(ServerPlayer *first, ServerPlayer *second, const QString &flags, const QString &reason, bool unhide)
+void Room::swapCards(ServerPlayer *first, ServerPlayer *second, const QString &flags, const QString &reason, bool visible)
 {
 	if(flags.contains("h"))
-		swapCards(first,second,first->handCards(),second->handCards(),reason,unhide);
+		swapCards(first,second,first->handCards(),second->handCards(),reason,visible);
 	if(flags.contains("e"))
-		swapCards(first,second,first->getEquipsId(),second->getEquipsId(),reason,unhide);
+		swapCards(first,second,first->getEquipsId(),second->getEquipsId(),reason,visible);
 	if(flags.contains("j"))
-		swapCards(first,second,first->getJudgingAreaID(),second->getJudgingAreaID(),reason,unhide);
+		swapCards(first,second,first->getJudgingAreaID(),second->getJudgingAreaID(),reason,visible);
 }
 
-void Room::swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const QString &reason, bool unhide)
+void Room::swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const QString &reason, bool visible)
 {
     QList<CardsMoveStruct> exchangeMove;
 	foreach(int id, first_ids) {
@@ -5105,7 +5118,7 @@ void Room::swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first
 			CardMoveReason(CardMoveReason::S_REASON_SWAP, second->objectName(), first->objectName(), reason, ""));
 		exchangeMove << move;
 	}
-    moveCardsAtomic(exchangeMove, unhide);
+    moveCardsAtomic(exchangeMove, visible);
 }
 
 void Room::setPlayerChained(ServerPlayer *player)
@@ -5916,12 +5929,12 @@ QList<int> Room::askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, Gu
 	if(sendLod){
 		LogMessage log;
 		log.from = zhuge;
-		if (guanxing_type == GuanxingBothSides) {
+		//if (guanxing_type == GuanxingBothSides) {
 			log.type = "#GuanxingResult";
 			log.arg = QString::number(top_cards.length());
 			log.arg2 = QString::number(bottom_cards.length());
 			sendLog(log);
-		}
+		//}
 		if (top_cards.length()>0) {
 			log.type = "$GuanxingTop";
 			log.card_str = ListI2S(top_cards).join("+");
@@ -6283,8 +6296,7 @@ QString Room::askForGeneral(ServerPlayer *player, const QStringList &generals, c
 	}
 
     if (player->isOnline()) {
-        JsonArray options = JsonUtils::toJsonArray(generals).value<JsonArray>();
-		if (doRequest(player, S_COMMAND_CHOOSE_GENERAL, options, true)){
+		if (doRequest(player, S_COMMAND_CHOOSE_GENERAL, JsonUtils::toJsonArray(generals), true)){
 			QVariant clientResponse = player->getClientReply();
 			if (JsonUtils::isString(clientResponse)){
 				if (generals.contains(clientResponse.toString())||Config.FreeChoose||mode.startsWith("_mini_")||mode=="custom_scenario")
@@ -7204,13 +7216,14 @@ void Room::breakCard(const Card *card,ServerPlayer *player)
     return breakCard(ids,player);
 }
 
-void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool is_visible)
+void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place, bool in, bool visible)
 {
     QList<CardsMoveStruct> moves;
     if (in) {
         foreach (int id, ListV2I(player->tag[reason + "ForAI"].toList())) {
 			CardsMoveStruct move = CardsMoveStruct(id, player, getCardOwner(id), Player::PlaceSpecial, getCardPlace(id), CardMoveReason(CardMoveReason::S_REASON_UNKNOWN, player->objectName()));
 			move.from_pile_name = "#" + reason;
+			move.to_pile_name = "#" + reason;
 			moves << move;
         }
         foreach (int id, cards) {
@@ -7250,8 +7263,8 @@ void Room::notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const
     }
     QList<ServerPlayer *> v_player;
     v_player << player;
-    notifyMoveCards(true, moves, is_visible, v_player);
-    notifyMoveCards(false, moves, is_visible, v_player);
+    notifyMoveCards(true, moves, visible, v_player);
+    notifyMoveCards(false, moves, visible, v_player);
 }
 
 QString Room::ZhizheCardViewAsEquip(const Card *card)

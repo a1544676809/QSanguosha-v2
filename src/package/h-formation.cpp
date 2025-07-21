@@ -322,13 +322,13 @@ public:
                 if (jiangwei->isAlive() && (player == jiangwei || player->isAdjacentTo(jiangwei))
                     && room->askForSkillInvoke(player, objectName(), QVariant::fromValue(jiangwei))) {
                     if (player != jiangwei) {
-                        room->notifySkillInvoked(jiangwei, objectName());
                         LogMessage log;
                         log.type = "#InvokeOthersSkill";
                         log.from = player;
                         log.to << jiangwei;
                         log.arg = objectName();
                         room->sendLog(log);
+                        room->notifySkillInvoked(jiangwei, objectName());
                     }
                     jiangwei->addMark(objectName());
                     room->acquireSkill(jiangwei, "kanpo");
@@ -597,13 +597,13 @@ public:
             if (yuji && room->askForSkillInvoke(player, objectName(), "choice:" + yuji->objectName())) {
                 room->broadcastSkillInvoke(objectName());
                 if (yuji != player) {
-                    room->notifySkillInvoked(yuji, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = player;
                     log.to << yuji;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(yuji, objectName());
                 }
 
                 int id = room->drawCard();

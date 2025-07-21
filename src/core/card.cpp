@@ -990,7 +990,7 @@ QString DummyCard::getType() const
 
 QString DummyCard::getSubtype() const
 {
-    return "dummy_card";
+    return getType();
 }
 
 QString DummyCard::toString(bool) const

@@ -32,6 +32,8 @@ void WrappedCard::takeOver(Card *card)
 		if(m_card){
 			m_isModified = true;
 			m_card->deleteLater();
+			card->tag = m_card->tag;
+			card->setFlags(m_card->getFlags());
 		}
 		m_card = card;
 		m_card->setId(getId());
@@ -62,6 +64,8 @@ void WrappedCard::copyEverythingFrom(Card *card)
 		if (m_card) {
 			m_isModified = true;
 			m_card->deleteLater();
+			card->tag = m_card->tag;
+			card->setFlags(m_card->getFlags());
 		}
 		m_card = card;
 		Card::setId(card->getId());
@@ -69,7 +73,7 @@ void WrappedCard::copyEverythingFrom(Card *card)
 		Card::setNumber(card->getNumber());
 		m_skillName = card->getSkillName(false);
 		setObjectName(card->objectName());
-		flags = card->getFlags();
+		//flags = card->getFlags();
 	}
 }
 

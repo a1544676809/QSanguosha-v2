@@ -410,7 +410,7 @@ int TriggerSkill::getPriority(TriggerEvent) const
     return 2;
 }
 
-bool TriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event,const ServerPlayer *) const
+bool TriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *, QVariant &) const
 {
     return triggerable(target,room,event);
 }

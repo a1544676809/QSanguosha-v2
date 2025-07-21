@@ -480,9 +480,7 @@ public:
                     if (sunshangxiang->isWounded())
                         choicelist.prepend("recover");
                     QString choice = room->askForChoice(sunshangxiang, objectName(), choicelist.join("+"));
-                    if (choice == "cancel")
-                        return false;
-                    room->notifySkillInvoked(sunshangxiang, objectName());
+                    if (choice == "cancel") return false;
 
                     LogMessage log;
                     log.type = "#InvokeSkill";
@@ -491,9 +489,11 @@ public:
                     room->sendLog(log);
                     if (choice == "draw") {
                         room->broadcastSkillInvoke(objectName(), 1);
+						room->notifySkillInvoked(sunshangxiang, objectName());
                         sunshangxiang->drawCards(2, objectName());
                     } else {
                         room->broadcastSkillInvoke(objectName(), 2);
+						room->notifySkillInvoked(sunshangxiang, objectName());
                         room->recover(sunshangxiang, RecoverStruct(objectName(), sunshangxiang));
                     }
                 }

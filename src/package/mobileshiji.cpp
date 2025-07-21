@@ -581,8 +581,8 @@ public:
             log.from = player;
             log.arg = "secondmobilezhiduoji";
             room->sendLog(log);
-            room->notifySkillInvoked(xunchen, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(xunchen, objectName());
 
             CardMoveReason _reason(CardMoveReason::S_REASON_EXTRACTION, xunchen->objectName());
             room->obtainCard(xunchen, use.card, _reason);
@@ -612,8 +612,8 @@ public:
 
             ServerPlayer *xunchen = room->findPlayerBySkillName(objectName());
             if (xunchen) {
-                room->notifySkillInvoked(xunchen, objectName());
                 room->broadcastSkillInvoke(objectName());
+                room->notifySkillInvoked(xunchen, objectName());
             }
 
             QList<int> piles = player->getPile("smzdjji");
@@ -1672,8 +1672,8 @@ public:
             log.arg = "mobilexinheji";
             log.from = p;
             room->sendLog(log);
-            room->notifySkillInvoked(p, "mobilexinheji");
             room->broadcastSkillInvoke("mobilexinheji");
+            room->notifySkillInvoked(p, "mobilexinheji");
 
             room->useCard(CardUseStruct(card, p, to), false);
 
@@ -2335,8 +2335,8 @@ public:
         log.from = player;
         log.arg = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(this);
+        room->notifySkillInvoked(player, objectName());
         room->showCard(player, card->getEffectiveId());
         return false;
     }
@@ -2407,16 +2407,16 @@ public:
                     pindian->from_number = qMin(pindian->from_number, 13);
                     log.arg2 = QString::number(pindian->from_number);
                     room->sendLog(log);
-                    room->notifySkillInvoked(p, "mobilexinmingfa");
                     room->broadcastSkillInvoke("mobilexinmingfa");
+                    room->notifySkillInvoked(p, "mobilexinmingfa");
                     data = QVariant::fromValue(pindian);
                 } else if (p->hasSkill("mobilexinmingfa") && p == pindian->to) {
                     pindian->to_number += 2;
                     pindian->to_number = qMin(pindian->to_number, 13);
                     log.arg2 = QString::number(pindian->to_number);
                     room->sendLog(log);
-                    room->notifySkillInvoked(p, "mobilexinmingfa");
                     room->broadcastSkillInvoke("mobilexinmingfa");
+                    room->notifySkillInvoked(p, "mobilexinmingfa");
                     data = QVariant::fromValue(pindian);
                 }
             }
@@ -2568,8 +2568,8 @@ public:
             log.from = player;
             log.arg = name;
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(this);
+            room->notifySkillInvoked(player, objectName());
 
             beis << name;
             room->setPlayerProperty(player, "second_mobilexin_wangling_bei", beis.join("+"));
@@ -3201,8 +3201,8 @@ public:
             log.from = p;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(p, objectName());
             room->broadcastSkillInvoke(this);
+            room->notifySkillInvoked(p, objectName());
 
             room->giveCard(p, player, card, objectName());
             return true;
@@ -3851,13 +3851,13 @@ public:
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.card->isKindOf("SavageAssault")) {
             room->broadcastSkillInvoke("mobileyongxiangzhen");
-            room->notifySkillInvoked(player, "mobileyongxiangzhen");
             LogMessage log;
             log.type = "#SkillNullify";
             log.from = player;
             log.arg = "mobileyongxiangzhen";
             log.arg2 = "savage_assault";
             room->sendLog(log);
+            room->notifySkillInvoked(player, "mobileyongxiangzhen");
             return true;
         }
         return false;
@@ -4576,8 +4576,8 @@ public:
         log.from = player;
         log.arg = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(this);
+        room->notifySkillInvoked(player, objectName());
         room->setPlayerMark(player, "&mobileyanyanjiao_draw", 0);
         player->drawCards(mark, objectName());
         return false;

@@ -237,27 +237,22 @@ private:
     static void TaoxiMove(int id, bool movein, ServerPlayer *caoxiu)
     {
         Room *room = caoxiu->getRoom();
+		QList<CardsMoveStruct> moves;
         if (movein) {
-            CardsMoveStruct move(id, NULL, caoxiu, Player::PlaceTable, Player::PlaceSpecial,
+            CardsMoveStruct move(id, room->getCardOwner(id), caoxiu, Player::PlaceTable, Player::PlaceSpecial,
                 CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", ""));
             move.to_pile_name = "&taoxi";
-            QList<CardsMoveStruct> moves;
             moves.append(move);
-            QList<ServerPlayer *> _caoxiu;
-            _caoxiu << caoxiu;
-            room->notifyMoveCards(true, moves, false, _caoxiu);
-            room->notifyMoveCards(false, moves, false, _caoxiu);
         } else {
             CardsMoveStruct move(id, caoxiu, NULL, Player::PlaceSpecial, Player::PlaceTable,
                 CardMoveReason(CardMoveReason::S_REASON_PUT, caoxiu->objectName(), "taoxi", ""));
             move.from_pile_name = "&taoxi";
-            QList<CardsMoveStruct> moves;
             moves.append(move);
-            QList<ServerPlayer *> _caoxiu;
-            _caoxiu << caoxiu;
-            room->notifyMoveCards(true, moves, false, _caoxiu);
-            room->notifyMoveCards(false, moves, false, _caoxiu);
         }
+		QList<ServerPlayer *> _caoxiu;
+		_caoxiu << caoxiu;
+		room->notifyMoveCards(true, moves, false, _caoxiu);
+		room->notifyMoveCards(false, moves, false, _caoxiu);
         caoxiu->tag["TaoxiHere"] = movein;
     }
 

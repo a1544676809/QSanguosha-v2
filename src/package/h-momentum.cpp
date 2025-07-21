@@ -419,7 +419,6 @@ private:
 
     void doYingyangLog(Room *room, ServerPlayer *player, const QString &choice, int number) const
     {
-        room->notifySkillInvoked(player, objectName());
         if (choice == "up") {
             room->broadcastSkillInvoke(objectName(), 1);
 
@@ -437,6 +436,7 @@ private:
             log.arg = getNumberString(number);
             room->sendLog(log);
         }
+        room->notifySkillInvoked(player, objectName());
     }
 };
 

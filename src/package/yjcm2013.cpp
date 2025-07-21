@@ -47,6 +47,8 @@ void Chengxiang::onDamaged(ServerPlayer *target, const DamageStruct &damage) con
         room->takeAG(target, card_id, false);
         if (card_ids.isEmpty()) break;
     }
+	room->getThread()->delay();
+    room->clearAG();
     DummyCard *dummy = new DummyCard;
     if (!to_get.isEmpty()) {
         dummy->addSubcards(to_get);
@@ -59,8 +61,6 @@ void Chengxiang::onDamaged(ServerPlayer *target, const DamageStruct &damage) con
         room->throwCard(dummy, reason, NULL);
     }
     delete dummy;
-
-    room->clearAG();
 }
 
 class Renxin : public TriggerSkill
@@ -225,12 +225,12 @@ public:
         const Card *card = room->askForCard(target, ".", "@yuce-show", data, Card::MethodNone);
         if (card) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(target, objectName());
             LogMessage log;
             log.from = target;
             log.type = "#InvokeSkill";
             log.arg = objectName();
             room->sendLog(log);
+            room->notifySkillInvoked(target, objectName());
 
             room->showCard(target, card->getEffectiveId());
             if (!damage.from || damage.from->isDead()) return;
@@ -764,7 +764,6 @@ public:
         if (damage.from && !damage.to->inMyAttackRange(damage.from)
             && damage.card && damage.card->isKindOf("Slash")) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(damage.from, objectName());
 
             LogMessage log;
             log.type = "#AnjianBuff";
@@ -773,6 +772,7 @@ public:
             log.arg = QString::number(damage.damage);
             log.arg2 = QString::number(++damage.damage);
             room->sendLog(log);
+            room->notifySkillInvoked(damage.from, objectName());
 
             data = QVariant::fromValue(damage);
         }

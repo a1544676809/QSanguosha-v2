@@ -164,7 +164,7 @@ public:
             room->broadcastSkillInvoke(objectName(), index);
             room->notifySkillInvoked(xuyou, objectName());
 
-            xuyou->drawCards(1);
+            xuyou->drawCards(1,objectName());
         }
         return false;
     }
@@ -713,8 +713,7 @@ public:
         if (triggerEvent == ConfirmDamage) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card && damage.card->isKindOf("Slash") && damage.card->isBlack()) {
-                room->broadcastSkillInvoke(objectName(), 1);
-                room->notifySkillInvoked(player, objectName());
+                room->sendCompulsoryTriggerLog(player,this, 1);
                 LogMessage log;
                 log.type = "#Wenjiu2";
                 log.from = player;
@@ -728,19 +727,16 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Slash") && use.card->isRed() && use.to.contains(player)) {
                 QVariantList jink_list = use.from->tag["Jink_" + use.card->toString()].toList();
+                room->sendCompulsoryTriggerLog(player,this, 2);
                 int index = use.to.indexOf(player);
                 LogMessage log;
                 log.type = "#NoJink";
                 log.from = player;
                 room->sendLog(log);
                 jink_list.replace(index, QVariant(0));
-                use.from->tag["Jink_" + use.card->toString()] = QVariant::fromValue(jink_list);
-                room->broadcastSkillInvoke(objectName(), 2);
-                room->notifySkillInvoked(player, objectName());
+                use.from->tag["Jink_" + use.card->toString()] = jink_list;
             }
         }
-
-
         return false;
     }
 };
@@ -801,7 +797,7 @@ public:
             if (room->askForSkillInvoke(tianfeng, objectName(), data)) {
                 room->broadcastSkillInvoke(objectName());
                 room->notifySkillInvoked(tianfeng, objectName());
-                tianfeng->drawCards(1);
+                tianfeng->drawCards(1,objectName());
             }
         }
 
@@ -844,13 +840,13 @@ public:
         death.damage->from = tianfeng;
 
         room->broadcastSkillInvoke(objectName());
-        room->notifySkillInvoked(tianfeng, objectName());
 
         LogMessage log;
         log.type = "#TriggerSkill";
         log.from = tianfeng;
         log.arg = objectName();
         room->sendLog(log);
+        room->notifySkillInvoked(tianfeng, objectName());
 
         return false;
     }
@@ -975,14 +971,14 @@ public:
 
             if (room->askForSkillInvoke(player, objectName(), QVariant::fromValue((ServerPlayer *)shuijing))) {
                 room->broadcastSkillInvoke(objectName());
-                room->notifySkillInvoked(shuijing, objectName());
                 LogMessage log;
                 log.type = "#InvokeOthersSkill";
                 log.from = player;
                 log.to << shuijing;
                 log.arg = objectName();
                 room->sendLog(log);
-                shuijing->drawCards(1);
+                room->notifySkillInvoked(shuijing, objectName());
+                shuijing->drawCards(1,objectName());
             } else {
                 QString choice = room->askForChoice(player, "forbid_shien", "yes+no+maybe");
                 if (choice == "yes")

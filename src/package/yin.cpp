@@ -181,8 +181,8 @@ public:
 			if (event == DamageInflicted) {
 				DamageStruct damage = data.value<DamageStruct>();
 				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-					room->notifySkillInvoked(p, objectName());
 					room->broadcastSkillInvoke(objectName());
+					room->notifySkillInvoked(p, objectName());
 					player->loseMark("&orange");
 					LogMessage log;
 					log.type = "#HuaijuPrevent";
@@ -196,7 +196,6 @@ public:
 				DrawStruct draw = data.value<DrawStruct>();
 				if (draw.reason!="draw_phase") return false;
 				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
-					room->notifySkillInvoked(p, objectName());
 					room->broadcastSkillInvoke(objectName());
 					LogMessage log;
 					log.type = "#HuaijuDraw";
@@ -204,6 +203,7 @@ public:
 					log.arg = objectName();
 					log.arg2 = "1";
 					room->sendLog(log);
+					room->notifySkillInvoked(p, objectName());
 					draw.num++;
 					data = QVariant::fromValue(draw);
 				}
@@ -459,8 +459,8 @@ public:
             log.arg = objectName();
             log.arg2 = QString::number(damage.damage);
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
             return true;
         } else {
             CardUseStruct use = data.value<CardUseStruct>();
@@ -974,8 +974,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
 
             QList<int> ids = player->getPile("mrren");
             player->addToPile("mrren", card);
@@ -1098,8 +1098,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
 
             QList<int> ids = player->getPile("mrren");
             player->addToPile("mrren", card);

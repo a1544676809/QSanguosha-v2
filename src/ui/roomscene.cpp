@@ -4247,7 +4247,7 @@ void RoomScene::showSkillInvocation(const QString &who, const QString &skill_nam
     if (player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name)){
 		const Skill *skill = Sanguosha->getSkill(skill_name);
 		if (skill && skill->inherits("SPConvertSkill")) return;
-		log_box->appendLog("#InvokeSkill", player->objectName(), QStringList(), "", skill_name);
+		log_box->appendLog("#InvokeSkill", who, QStringList(), "", skill_name);
 	}
 }
 

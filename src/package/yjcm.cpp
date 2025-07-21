@@ -32,7 +32,6 @@ public:
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.card->isKindOf("Slash")&&effect.card->isBlack()) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(player, objectName());
 
             LogMessage log;
             log.type = "#SkillNullify";
@@ -40,6 +39,7 @@ public:
             log.arg = objectName();
             log.arg2 = effect.card->objectName();
             room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
 
             return true;
         }
@@ -188,8 +188,8 @@ public:
                 log.arg = damage.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName(), 2);
+                room->notifySkillInvoked(player, objectName());
 
                 return true;
             } else if (triggerEvent == DamageCaused && damage.from && TriggerSkill::triggerable(damage.from)) {
@@ -199,8 +199,8 @@ public:
                 log.arg = damage.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName(), 1);
+                room->notifySkillInvoked(player, objectName());
 
                 return true;
             }
@@ -415,15 +415,15 @@ public:
             log.to << killer;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
 
             QString killer_name = killer->getGeneralName();
             if (killer_name.contains("zhugeliang") || killer_name == "wolong")
                 room->broadcastSkillInvoke(objectName(), 1);
             else
                 room->broadcastSkillInvoke(objectName(), 2);
+            room->notifySkillInvoked(player, objectName());
 
-            killer->throwAllHandCardsAndEquips();
+            killer->throwAllHandCardsAndEquips(objectName());
         }
 
         return false;
@@ -807,12 +807,12 @@ public:
             if (effect.to->isJieGeneral())
                 index = 4;
             effect.to->peiyin("zhichi", index);
-            room->notifySkillInvoked(effect.to, "zhichi");
             LogMessage log;
             log.type = "#ZhichiAvoid";
             log.from = effect.to;
             log.arg = "zhichi";
             room->sendLog(log);
+            room->notifySkillInvoked(effect.to, "zhichi");
 
             return true;
         }
@@ -1111,10 +1111,10 @@ public:
             room->sendLog(log);
         }else if(!zhonghui->canWake(objectName()))
 			return false;
-        room->notifySkillInvoked(zhonghui, objectName());
 
         room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZiliAnimate", 4000);
+        room->notifySkillInvoked(zhonghui, objectName());
 
         room->doSuperLightbox(zhonghui, "zili");
 
@@ -1519,8 +1519,8 @@ public:
                 log.arg = effect.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(effect.from, objectName());
                 room->broadcastSkillInvoke("noswuyan");
+                room->notifySkillInvoked(effect.from, objectName());
                 return true;
             }
             if (effect.to->hasSkill(this) && effect.from) {
@@ -1531,8 +1531,8 @@ public:
                 log.arg = effect.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(effect.to, objectName());
                 room->broadcastSkillInvoke("noswuyan");
+                room->notifySkillInvoked(effect.to, objectName());
                 return true;
             }
         }

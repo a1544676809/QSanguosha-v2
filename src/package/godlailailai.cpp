@@ -26,7 +26,6 @@ public:
         if (damage.by_user && damage.card && damage.card->isKindOf("Slash") && damage.to->getHp() < player->getHp()) {
             room->broadcastSkillInvoke(objectName());
             //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.from->objectName(), damage.to->objectName());
-            room->notifySkillInvoked(player, objectName());
             LogMessage log;
             log.type = "#xiongshou";
             log.from = damage.from;
@@ -34,6 +33,7 @@ public:
             log.arg2 = QString::number(++damage.damage);
             log.arg3 = objectName();
             room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
             data = QVariant::fromValue(damage);
         }
         return false;
@@ -95,7 +95,6 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.from->getWeapon() && damage.to->hasSkill(objectName())) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(damage.to, objectName());
             //room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, damage.to->objectName(), damage.from->objectName());
             LogMessage log;
             log.type = "#xiongshou";
@@ -104,6 +103,7 @@ public:
             log.arg2 = QString::number(++damage.damage);
             log.arg3 = objectName();
             room->sendLog(log);
+            room->notifySkillInvoked(damage.to, objectName());
             data = QVariant::fromValue(damage);
         }
         return false;
@@ -1500,7 +1500,6 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.card && damage.card->isKindOf("Slash")) {
-			room->notifySkillInvoked(player, objectName());
 			room->setEmotion(player, "weapon/"+objectName());
 			LogMessage log;
 			log.type = "#xiongshou";
@@ -1509,6 +1508,7 @@ public:
 			log.arg2 = QString::number(++damage.damage);
 			log.arg3 = objectName();
 			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
 			data = QVariant::fromValue(damage);
 		}
 		return false;
@@ -1695,7 +1695,6 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         DamageStruct damage = data.value<DamageStruct>();
 		if (damage.nature != DamageStruct::Normal) {
-			room->notifySkillInvoked(player, objectName());
 			room->setEmotion(player, "horse/"+objectName());
 			LogMessage log;
 			log.type = "#xiongshou";
@@ -1704,6 +1703,7 @@ public:
 			log.arg2 = QString::number(++damage.damage);
 			log.arg3 = objectName();
 			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
 			data = QVariant::fromValue(damage);
 		}
 		return false;

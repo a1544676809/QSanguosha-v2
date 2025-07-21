@@ -70,13 +70,13 @@ public:
             log.to << drawer;
             log.arg = drawer->isWeidi() ? "weidi" : "olhujia";
             room->sendLog(log);
-            room->notifySkillInvoked(drawer, log.arg);
             if (drawer->isWeidi())
                 room->broadcastSkillInvoke("weidi");
             else {
                 int r = 1 + qrand() % 2;
                 room->broadcastSkillInvoke("hujia", r);
             }
+            room->notifySkillInvoked(drawer, log.arg);
             drawer->drawCards(1, "olhujia");
             caocaos = getCaocaos(player);
         }
@@ -199,7 +199,6 @@ public:
                 log.to << drawer;
                 log.arg = drawer->isWeidi() ? "weidi" : objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(drawer, objectName());
                 if (drawer->isWeidi())
                     room->broadcastSkillInvoke("weidi");
                 else {
@@ -210,6 +209,7 @@ public:
                         r = qrand() % 2 + 5;
                     room->broadcastSkillInvoke("jijiang", r);
                 }
+                room->notifySkillInvoked(drawer, objectName());
                 drawer->drawCards(1, objectName());
                 liubeis = getLiubeis(liubei);
             }
@@ -253,8 +253,8 @@ public:
             damage.damage += n;
             log.arg2 = QString::number(damage.damage);
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
             data = QVariant::fromValue(damage);
         }
         return false;
@@ -831,46 +831,38 @@ const Card *OLGuhuoCard::validate(CardUseStruct &card_use) const
 			use_card->deleteLater();
 		}
 
-        QList<ServerPlayer *> tos = card_use.to;
-        foreach (ServerPlayer *to, tos) {
-            const ProhibitSkill *skill = room->isProhibited(card_use.from, to, use_card);
+        foreach (ServerPlayer *to, card_use.to) {
+            const Skill *skill = room->isProhibited(card_use.from, to, use_card);
             if (skill) {
+				log.from = to;
+				log.type = "#SkillAvoid";
                 if (skill->isVisible()) {
-                    LogMessage log;
-                    log.type = "#SkillAvoid";
-                    log.from = to;
                     log.arg = skill->objectName();
                     log.arg2 = use_card->objectName();
                     room->sendLog(log);
 
-                    room->notifySkillInvoked(to, skill->objectName());
                     room->broadcastSkillInvoke(skill->objectName());
+                    room->notifySkillInvoked(to, skill->objectName());
                 } else {
-                    const Skill *new_skill = Sanguosha->getMainSkill(skill->objectName());
-                    if (new_skill && new_skill->isVisible()) {
-                        if (to->hasSkill(new_skill)) {
-                            QString skill_name = new_skill->objectName();
-                            LogMessage log;
-                            log.type = "#SkillAvoid";
-                            log.from = to;
-                            log.arg = skill_name;
+                    skill = Sanguosha->getMainSkill(skill->objectName());
+                    if (skill && skill->isVisible()) {
+						log.arg = skill->objectName();
+                        if (to->hasSkill(skill)) {
                             log.arg2 = objectName();
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(to, skill_name);
-                            room->broadcastSkillInvoke(skill_name);
-                        } else if (yuji->hasSkill(new_skill)) {
-                            QString skill_name = new_skill->objectName();
-                            LogMessage log;
+                            room->broadcastSkillInvoke(skill->objectName());
+                            room->notifySkillInvoked(to, skill->objectName());
+                        } else if (yuji->hasSkill(skill)) {
                             log.type = "#SkillAvoidFrom";
                             log.from = yuji;
+                            log.to.clear();
                             log.to << to;
-                            log.arg = skill_name;
                             log.arg2 = objectName();
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(yuji, skill_name);
-                            room->broadcastSkillInvoke(skill_name);
+                            room->broadcastSkillInvoke(skill->objectName());
+                            room->notifySkillInvoked(yuji, skill->objectName());
                         }
                     }
                 }
@@ -1290,7 +1282,6 @@ public:
         player->tag.remove("olluanji_data");
         if (!remove) return false;
         room->broadcastSkillInvoke(objectName());
-        room->notifySkillInvoked(player, objectName());
         LogMessage log;
         log.type = "#QiaoshuiRemove";
         log.from = player;
@@ -1299,6 +1290,7 @@ public:
         log.arg = "olluanji";
         room->sendLog(log);
         room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), remove->objectName());
+        room->notifySkillInvoked(player, objectName());
         use.to.removeOne(remove);
         data = QVariant::fromValue(use);
         return false;
@@ -1862,8 +1854,8 @@ public:
                 log.from = p;
                 log.arg = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(p, objectName());
                 room->broadcastSkillInvoke(objectName());
+                room->notifySkillInvoked(p, objectName());
                 room->obtainCard(p, c, true);
             }
         }
@@ -2242,14 +2234,6 @@ void OLZhibaPindianCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "olzhiba-PlayClear");
     if (!effect.from->canPindian(effect.to)) return;
-    if (effect.to->isWeidi()) {
-        room->broadcastSkillInvoke("weidi");
-        room->notifySkillInvoked(effect.to, "weidi");
-    }
-    else {
-        room->broadcastSkillInvoke("olzhiba");
-        room->notifySkillInvoked(effect.to, "olzhiba");
-    }
     if (room->askForChoice(effect.to, "olzhiba_pindian", "accept+reject") == "reject") {
         LogMessage log;
         log.type = "#ZhibaReject";
@@ -2258,6 +2242,13 @@ void OLZhibaPindianCard::onEffect(CardEffectStruct &effect) const
         log.arg = "olzhiba_pindian";
         room->sendLog(log);
         return;
+    }
+    if (effect.to->isWeidi()) {
+        room->broadcastSkillInvoke("weidi");
+        room->notifySkillInvoked(effect.to, "weidi");
+    }else {
+        room->broadcastSkillInvoke("olzhiba");
+        room->notifySkillInvoked(effect.to, "olzhiba");
     }
     PindianStruct *pindian = effect.from->PinDian(effect.to, "olzhiba_pindian", NULL);
     if (!pindian) return;
@@ -2718,8 +2709,8 @@ public:
                 log.arg = objectName();
                 log.arg2 = "benghuai";
                 room->sendLog(log);
-                room->notifySkillInvoked(player, "oljiuchi");
                 room->broadcastSkillInvoke("oljiuchi");
+                room->notifySkillInvoked(player, "oljiuchi");
             }
             room->addPlayerMark(player, "benghuai_nullification-Clear");
         }
@@ -2769,11 +2760,11 @@ public:
                 if (!p->askForSkillInvoke(this)) break;
 
                 if (p->isWeidi()) {
-                    room->notifySkillInvoked(p, "weidi");
                     room->broadcastSkillInvoke("weidi");
+                    room->notifySkillInvoked(p, "weidi");
                 } else {
-                    room->notifySkillInvoked(p, objectName());
                     room->broadcastSkillInvoke(objectName());
+                    room->notifySkillInvoked(p, objectName());
                 }
 
                 JudgeStruct judge;
@@ -2824,12 +2815,12 @@ public:
         log.to << sunquan;
         log.arg = "oljiuyuan";
         room->sendLog(log);
-        if (!sunquan->isWeidi()) {
-            room->notifySkillInvoked(sunquan, objectName());
-            room->broadcastSkillInvoke("jiuyuan");
-        } else {
-            room->notifySkillInvoked(sunquan, "weidi");
+        if (sunquan->isWeidi()) {
             room->broadcastSkillInvoke("weidi");
+            room->notifySkillInvoked(sunquan, "weidi");
+        } else {
+            room->broadcastSkillInvoke("jiuyuan");
+            room->notifySkillInvoked(sunquan, objectName());
         }
         room->recover(sunquan, RecoverStruct("oljiuyuan", player));
         player->drawCards(1, objectName());
@@ -3386,9 +3377,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (from->getMark("damage_point_round")<1&&from->hasSkill("olduanliang"))
-            return 1000;
-		if(card->hasTip("luoying")&&!from->faceUp()&&from->hasSkill("oljiushi"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -3524,8 +3513,8 @@ public:
         log.from = zhanghe;
         log.arg = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(zhanghe, objectName());
         zhanghe->peiyin(this);
+        room->notifySkillInvoked(zhanghe, objectName());
 
         if (choice.startsWith("mark"))
             zhanghe->loseMark("&olzhbian");
@@ -4195,6 +4184,7 @@ public:
 				to_get << sum;
 				room->takeAG(player, sum, false);
 			}
+			room->getThread()->delay();
 			room->clearAG();
 			DummyCard *dummy = new DummyCard(to_get);
 			if (dummy->subcardsLength()>0)
@@ -4642,13 +4632,15 @@ class OLQicai : public TargetModSkill
 public:
     OLQicai() : TargetModSkill("olqicai")
     {
-        pattern = "TrickCard";
+        pattern = ".";
     }
 
-    int getDistanceLimit(const Player *from, const Card *, const Player *) const
+    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
-        if (from->hasSkill(this))
-            return 1000;
+        if (card->isKindOf("TrickCard")&&from->hasSkill(this))
+            return 999;
+		if (card->hasTip("luoying")&&!from->faceUp()&&from->hasSkill("oljiushi"))
+            return 999;
         return 0;
     }
 };

@@ -945,6 +945,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
                 }
             }
         }
+		room->getThread()->delay();
 
         room->clearAG();
 
@@ -1480,8 +1481,8 @@ const Card *YHBuqueCard::validate(CardUseStruct &card_use) const
     log.from = source;
     log.arg = "yhbuque";
     room->sendLog(log);
-    room->notifySkillInvoked(source, "yhbuque");
     room->broadcastSkillInvoke("yhbuque");
+    room->notifySkillInvoked(source, "yhbuque");
 
     QString tl = user_string;
     if ((user_string.contains("slash") || user_string.contains("Slash")))
@@ -1531,8 +1532,8 @@ const Card *YHBuqueCard::validateInResponse(ServerPlayer *source) const
     log.from = source;
     log.arg = "yhbuque";
     room->sendLog(log);
-    room->notifySkillInvoked(source, "yhbuque");
     room->broadcastSkillInvoke("yhbuque");
+    room->notifySkillInvoked(source, "yhbuque");
 
     QString tl;
     if (user_string == "peach+analeptic")
@@ -2182,8 +2183,8 @@ public:
         log.arg = "yhboben";
         log.arg2 = "duel";
         room->sendLog(log);
-        room->notifySkillInvoked(player, "yhboben");
         room->broadcastSkillInvoke("yhboben");
+        room->notifySkillInvoked(player, "yhboben");
         return true;
     }
 };
@@ -2260,8 +2261,8 @@ public:
                 log.arg2 = QString::number(damage.damage);
                 log.arg3 = QString::number(damage.damage += m);
                 room->sendLog(log);
-                room->notifySkillInvoked(damage.from, "yhhankai");
                 room->broadcastSkillInvoke("yhhankai");
+                room->notifySkillInvoked(damage.from, "yhhankai");
                 data = QVariant::fromValue(damage);
             }
             if (damage.to->getMark(mark) > 0) {
@@ -2273,8 +2274,8 @@ public:
                 log.arg2 = QString::number(damage.damage);
                 log.arg3 = QString::number(damage.damage += m);
                 room->sendLog(log);
-                room->notifySkillInvoked(damage.to, "yhhankai");
                 room->broadcastSkillInvoke("yhhankai");
+                room->notifySkillInvoked(damage.to, "yhhankai");
                 data = QVariant::fromValue(damage);
             }
         } else {
@@ -2524,8 +2525,8 @@ public:
         log.arg2 = QString::number(damage.damage);
         log.arg3 = QString::number(damage.damage += mark);
         room->sendLog(log);
-        room->notifySkillInvoked(player, "yhchouxi");
         room->broadcastSkillInvoke("yhchouxi");
+        room->notifySkillInvoked(player, "yhchouxi");
         data = QVariant::fromValue(damage);
         return false;
     }
@@ -3724,10 +3725,9 @@ void YHKunmoCard::onUse(Room *room, CardUseStruct &card_use) const
     log.from = from;
     log.arg = "yhkunmo";
     room->sendLog(log);
-    room->notifySkillInvoked(from, "yhkunmo");
     from->peiyin("yhkunmo");
-    if (tos.isEmpty())
-        tos << from;
+    room->notifySkillInvoked(from, "yhkunmo");
+    if (tos.isEmpty()) tos << from;
     room->useCard(CardUseStruct(Sanguosha->getCard(subcards.first()), from, tos));
 }
 
@@ -4267,8 +4267,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             player->peiyin(this);
+            room->notifySkillInvoked(player, objectName());
 
             used = player->property("YHYanglianUsedYinni").toString().split("+");
             used << sk;
@@ -4382,8 +4382,8 @@ public:
         log.from = player;
         log.arg = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
+        room->notifySkillInvoked(player, objectName());
 
         if (choice.startsWith("fujiang")) {
             LogMessage log;
@@ -4536,8 +4536,8 @@ public:
                 log.from = player;
                 log.arg = objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 player->peiyin(this);
+                room->notifySkillInvoked(player, objectName());
             }
 
             int id = room->askForCardChosen(player, from, "ej", objectName(), false, Card::MethodNone, move_ids);
@@ -4605,8 +4605,8 @@ public:
         log.from = player;
         log.arg2 = "yhqupai:" + choice;
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
+        room->notifySkillInvoked(player, objectName());
 
         room->addPlayerMark(player, "yhqupai_choice_" + choice + "-PlayClear", 1);
         return false;
@@ -4648,8 +4648,8 @@ public:
             log.arg2 = QString::number(damage.damage);
             log.arg3 = QString::number(damage.damage += mark);
             room->sendLog(log);
-            room->notifySkillInvoked(player, "yhqupai");
             player->peiyin("yhqupai");
+            room->notifySkillInvoked(player, "yhqupai");
             data = QVariant::fromValue(damage);
         } else if (event == CardUsed) {
             int mark = player->getMark("yhqupai_choice_2-PlayClear");
@@ -4695,8 +4695,8 @@ public:
                 room->doAnimate(1, player->objectName(), p->objectName());
                 use.to << p;
             }
-            room->notifySkillInvoked(player, "yhqupai");
             player->peiyin("yhqupai");
+            room->notifySkillInvoked(player, "yhqupai");
 
             room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
@@ -4838,6 +4838,7 @@ public:
                 shows.removeOne(card_id);
                 room->takeAG(p, card_id);
             }
+			room->getThread()->delay();
             clearRestCards(room, shows);
         }
         catch (TriggerEvent triggerEvent) {

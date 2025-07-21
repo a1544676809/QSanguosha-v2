@@ -58,8 +58,8 @@ void KuijiCard::onUse(Room *room, CardUseStruct &card_use) const
     log.from = card_use.from;
     log.arg = "kuiji";
     room->sendLog(log);
-    room->notifySkillInvoked(card_use.from, "kuiji");
     room->broadcastSkillInvoke("kuiji");
+    room->notifySkillInvoked(card_use.from, "kuiji");
 
     int id = subcards.first();
     const Card *card = Sanguosha->getCard(id);

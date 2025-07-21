@@ -144,14 +144,14 @@ public:
                 log.arg = objectName();
                 if (p->hasSkill(this) && pindian->from_card->getSuit() == Card::Heart && p == pindian->from) {
                     room->sendLog(log);
-                    room->notifySkillInvoked(p, objectName());
                     room->broadcastSkillInvoke(objectName());
+                    room->notifySkillInvoked(p, objectName());
                     pindian->from_number = 13;
                     data = QVariant::fromValue(pindian);
                 } else if (p->hasSkill(this) && pindian->to_card->getSuit() == Card::Heart && p == pindian->to) {
                     room->sendLog(log);
-                    room->notifySkillInvoked(p, objectName());
                     room->broadcastSkillInvoke(objectName());
+                    room->notifySkillInvoked(p, objectName());
                     pindian->to_number = 13;
                     data = QVariant::fromValue(pindian);
                 }
@@ -902,8 +902,8 @@ bool WenguagiveCard::targetFilter(const QList<const Player *> &targets, const Pl
 void WenguagiveCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    room->notifySkillInvoked(effect.to, "wengua");
     room->broadcastSkillInvoke("wengua");
+    room->notifySkillInvoked(effect.to, "wengua");
     room->addPlayerMark(effect.to, "wengua-PlayClear");
     if (effect.from != effect.to) {
         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "wengua", "");
@@ -1503,72 +1503,62 @@ TongboCard::TongboCard()
     target_fixed = true;
 }
 
-void TongboCard::onUse(Room *room, CardUseStruct &card_use) const
+void TongboCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-    QList<int> pile = card_use.from->getPile("book");
-    QList<int> subCards = card_use.card->getSubcards();
+    QList<int> pile = source->getPile("book");
     QList<int> to_handcard;
     QList<int> to_pile;
-    foreach (int id, subCards) {
+    foreach (int id, subcards) {
         if (pile.contains(id))
             to_handcard << id;
         else
             to_pile << id;
     }
 
-    Q_ASSERT(to_handcard.length() == to_pile.length());
-
-    if (to_pile.length() == 0 || to_handcard.length() != to_pile.length())
-        return;
-
     LogMessage log;
     log.type = "#QixingExchange";
-    log.from = card_use.from;
+    log.from = source;
     log.arg = QString::number(to_pile.length());
     log.arg2 = "tongbo";
-    room->sendLog(log);
+    //room->sendLog(log);
 
-    card_use.from->addToPile("book", to_pile, false);
+    source->addToPile("book", to_pile, false);
 
     DummyCard to_handcard_x(to_handcard);
-    CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, card_use.from->objectName());
-    room->obtainCard(card_use.from, &to_handcard_x, reason, true);
+    CardMoveReason reason(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, source->objectName());
+    room->obtainCard(source, &to_handcard_x, reason, true);
+	to_handcard_x.deleteLater();
 
     QStringList suitlist;
-    foreach (int id, card_use.from->getPile("book")) {
+    pile = source->getPile("book");
+    foreach (int id, pile) {
         QString str = Sanguosha->getCard(id)->getSuitString();
-        if (!suitlist.contains(str))
-            suitlist << str;
+        if (!suitlist.contains(str)) suitlist << str;
     }
     if (suitlist.length() < 4) return;
     QList<ServerPlayer *> _player;
-    _player.append(card_use.from);
-    QList<int> ids = card_use.from->getPile("book");
+    _player.append(source);
 
-    CardsMoveStruct move(ids, card_use.from, card_use.from, Player::PlaceTable, Player::PlaceHand,
-        CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", ""));
+    CardsMoveStruct move(pile, source, source, Player::PlaceTable, Player::PlaceHand,
+        CardMoveReason(CardMoveReason::S_REASON_PUT, source->objectName(), "tongbo", ""));
     QList<CardsMoveStruct> moves;
     moves.append(move);
     room->notifyMoveCards(true, moves, false, _player);
     room->notifyMoveCards(false, moves, false, _player);
 
-    QList<int> origin_ids = ids;
-    while (room->askForYiji(card_use.from, ids, "tongbo", false, true, false, -1, room->getOtherPlayers(card_use.from))) {
-        CardsMoveStruct move(QList<int>(), card_use.from, card_use.from, Player::PlaceHand, Player::PlaceTable,
-            CardMoveReason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), "tongbo", ""));
+    QList<int> origin_ids = pile;
+    while (source->isAlive()&&room->askForYiji(source, pile, "tongbo", false, true, false, -1, room->getOtherPlayers(source))) {
+        CardsMoveStruct move(QList<int>(), source, source, Player::PlaceHand, Player::PlaceTable,
+            CardMoveReason(CardMoveReason::S_REASON_PUT, source->objectName(), "tongbo", ""));
         foreach (int id, origin_ids) {
-            if (room->getCardPlace(id) != Player::PlaceSpecial || room->getCardOwner(id) != card_use.from) {
+            if (!pile.contains(id))
                 move.card_ids << id;
-                ids.removeOne(id);
-            }
         }
-        origin_ids = ids;
+        origin_ids = pile;
         QList<CardsMoveStruct> moves;
         moves.append(move);
         room->notifyMoveCards(true, moves, false, _player);
         room->notifyMoveCards(false, moves, false, _player);
-        if (!card_use.from->isAlive())
-            return;
     }
 }
 

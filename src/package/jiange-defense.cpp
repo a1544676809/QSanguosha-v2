@@ -1110,7 +1110,6 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature == DamageStruct::Fire) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(player, objectName());
 
             LogMessage log;
             log.type = "#JGYuhuoProtect";
@@ -1118,6 +1117,7 @@ public:
             log.arg = QString::number(damage.damage);
             log.arg2 = "fire_nature";
             room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
             return true;
         }
         return false;

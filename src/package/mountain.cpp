@@ -489,7 +489,6 @@ void ZhibaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 {
     ServerPlayer *sunce = targets.first();
     room->setPlayerFlag(sunce, "ZhibaInvoked");
-    room->notifySkillInvoked(sunce, "zhiba");
     if ((sunce->getMark("hunzi") > 0 || sunce->getMark("mobilehunzi") > 0) && room->askForChoice(sunce, "zhiba_pindian", "accept+reject") == "reject") {
         LogMessage log;
         log.type = "#ZhibaReject";
@@ -508,6 +507,7 @@ void ZhibaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
         room->broadcastSkillInvoke("zhiba", qrand()%2+5);
 	else
         room->broadcastSkillInvoke("zhiba", 1);
+    room->notifySkillInvoked(sunce, "zhiba");
 
     PindianStruct *pindian = source->PinDian(sunce, "zhiba_pindian");
     if (!pindian) return;
@@ -1700,7 +1700,6 @@ public:
     {
         if (player->isWounded() && player->hasSkill("juejing")) {
             Room *room = player->getRoom();
-            room->notifySkillInvoked(player, "juejing");
             room->broadcastSkillInvoke("juejing");
 
             LogMessage log;
@@ -1709,6 +1708,7 @@ public:
             log.arg = QString::number(player->getLostHp());
             log.arg2 = "juejing";
             room->sendLog(log);
+            room->notifySkillInvoked(player, "juejing");
         }
         return n + player->getLostHp();
     }

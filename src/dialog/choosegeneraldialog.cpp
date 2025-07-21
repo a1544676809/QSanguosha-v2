@@ -45,7 +45,6 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
         setWindowTitle(title);
 
     QString lord_name;
-
     QList<const General *> generals;
     foreach (QString general_name, general_names) {
         if (general_name.contains("(lord)")) {
@@ -55,20 +54,15 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
                 lord_name = "yinni_hide";
             continue;
         }
-        const General *general = Sanguosha->getGeneral(general_name);
-        generals << general;
+        generals << Sanguosha->getGeneral(general_name);
     }
 
+    QSize icon_size;
     QSignalMapper *mapper = new QSignalMapper(this);
-    QList<OptionButton *> buttons;
     bool tooManyManyGenerals = (generals.length() > G_COMMON_LAYOUT.m_chooseGeneralBoxNoIconThreshold);
     bool tooManyGenerals = (generals.length() > G_COMMON_LAYOUT.m_chooseGeneralBoxSwitchIconSizeThreshold);
-    bool no_icon = false;
-    QSize icon_size;
     QSanRoomSkin::GeneralIconSize icon_type = QSanRoomSkin::S_GENERAL_ICON_SIZE_CARD;
-    if (tooManyManyGenerals)
-        no_icon = true;
-    else {
+    if (!tooManyManyGenerals){
         if (tooManyGenerals) {
             icon_type = QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE;
             icon_size = G_COMMON_LAYOUT.m_chooseGeneralBoxDenseIconSize;
@@ -77,10 +71,10 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             icon_size = G_COMMON_LAYOUT.m_chooseGeneralBoxSparseIconSize;
         }
     }
+    QList<OptionButton *> buttons;
     foreach (const General *general, generals) {
-        QString caption = Sanguosha->translate(general->objectName());
-        OptionButton *button = new OptionButton("", caption);
-        if (no_icon) {
+        OptionButton *button = new OptionButton("", Sanguosha->translate(general->objectName()));
+        if (tooManyManyGenerals) {
             button->setIcon(QIcon("image/system/no-general-icon.png"));
             button->setIconSize(QSize(G_COMMON_LAYOUT.m_chooseGeneralBoxDenseIconSize.width(), 1));
         } else {
@@ -106,9 +100,8 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
                     party++;
             if (party < 2)
                 buttons.at(index)->setEnabled(false);
-            if (Self->getGeneral())
-                if (Self->getGeneral()->getKingdom() != general->getKingdom()
-                    || Self->getGeneralName() == general->objectName())
+            else if (Self->getGeneral())
+                if (Self->getGeneral()->getKingdom() != general->getKingdom() || Self->getGeneralName() == general->objectName())
                     buttons.at(index)->setEnabled(false);
             index++;
         }
@@ -120,12 +113,10 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
     if (generals.length() <= columns) {
         layout = new QHBoxLayout;
 
-        if (lord_name.size() && !ServerInfo.EnableHegemony && !no_icon) {
-            const General *lord = Sanguosha->getGeneral(lord_name);
-
+        if (lord_name.size()>0 && !ServerInfo.EnableHegemony && !tooManyManyGenerals) {
             QLabel *label = new QLabel;
-            label->setPixmap(G_ROOM_SKIN.getGeneralPixmap(lord->objectName(), icon_type));
-            label->setToolTip(lord->getSkillDescription(true));
+            label->setPixmap(G_ROOM_SKIN.getGeneralPixmap(lord_name, icon_type));
+            label->setToolTip(Sanguosha->getGeneral(lord_name)->getSkillDescription(true));
             layout->addWidget(label);
         }
 
@@ -136,12 +127,10 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
         QHBoxLayout *hlayout = new QHBoxLayout;
         QVBoxLayout *lord_layout = new QVBoxLayout;
 
-        if (lord_name.size() && !ServerInfo.EnableHegemony && !no_icon) {
-            const General *lord = Sanguosha->getGeneral(lord_name);
-
+        if (lord_name.size()>0 && !ServerInfo.EnableHegemony && !tooManyManyGenerals) {
             QLabel *label = new QLabel;
-            label->setPixmap(G_ROOM_SKIN.getCardMainPixmap(lord->objectName()));
-            label->setToolTip(lord->getSkillDescription(true));
+            label->setPixmap(G_ROOM_SKIN.getCardMainPixmap(lord_name));
+            label->setToolTip(Sanguosha->getGeneral(lord_name)->getSkillDescription(true));
             lord_layout->addWidget(label);
         }
         lord_layout->addStretch();
@@ -157,12 +146,12 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
         layout = hlayout;
     }
 
-    QString default_name = generals.first()->objectName();
     QStringList _generals;
     for (int i = 0; i < buttons.size(); i++) {
         if (buttons.at(i)->isEnabled())
             _generals << generals.at(i)->objectName();
     }
+    QString default_name = generals.first()->objectName();
     if (!_generals.isEmpty())
         default_name = _generals.at(qrand() % _generals.length());
 
@@ -178,14 +167,17 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
 
     if (!view_only && !ServerInfo.EnableHegemony) {
         // role prompt
+		default_name = QString("CAPITAL(%1)").arg(Self->getSeat());
         QLabel *role_label = new QLabel(tr("Your role is %1").arg(Sanguosha->translate(Self->getRole())));
-        if (lord_name.size()>0) role_label->setText(tr("The lord has chosen %1. Your seat is %2. %3")
+        if (lord_name.size()>0)
+			role_label->setText(tr("The lord has chosen %1. Your seat is %2. %3")
             .arg(Sanguosha->translate(lord_name))
-            .arg(Sanguosha->translate("CAPITAL("+QString::number(Self->getSeat())+ ")"))
+            .arg(Sanguosha->translate(default_name))
             .arg(role_label->text()));
         else
-            role_label->setText(tr("Your seat is %1. %2").arg(Sanguosha->translate("CAPITAL("+QString::number(Self->getSeat())+")"))
-				.arg(role_label->text()));
+            role_label->setText(tr("Your seat is %1. %2")
+			.arg(Sanguosha->translate(default_name))
+			.arg(role_label->text()));
         dialog_layout->addWidget(role_label);
     }
 
@@ -216,9 +208,8 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
 
     last_layout->addStretch();
 
-    if (last_layout->count() != 0) {
+    if (last_layout->count() != 0)
         dialog_layout->addLayout(last_layout);
-    }
 
     setLayout(dialog_layout);
 }

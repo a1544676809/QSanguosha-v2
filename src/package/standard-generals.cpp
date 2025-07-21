@@ -407,14 +407,13 @@ const Card *JijiangCard::validate(CardUseStruct &cardUse) const
         room->broadcastSkillInvoke("jijiang", r);
     }
 
-    room->notifySkillInvoked(liubei, jijiang);
-
     LogMessage log;
     log.from = liubei;
     log.to = cardUse.to;
     log.type = "#UseCard";
     log.card_str = toString();
     room->sendLog(log);
+    room->notifySkillInvoked(liubei, jijiang);
 
 	const Card *slash = NULL;
     foreach(ServerPlayer *target, log.to)
@@ -560,8 +559,8 @@ public:
             log.arg = objectName();
             room->sendLog(log);
 
-            room->notifySkillInvoked(caocao, objectName());
             room->broadcastSkillInvoke(objectName(),qrand()%2+1,caocao);
+            room->notifySkillInvoked(caocao, objectName());
             if (choice == "obtain")
                 caocao->obtainCard(damage.card);
             else
@@ -1892,13 +1891,13 @@ public:
             }
         } else if (triggerEvent == PreCardUsed && player->hasFlag("ZhuhaiSlash")) {
             room->broadcastSkillInvoke(objectName());
-            room->notifySkillInvoked(player, objectName());
 
             LogMessage log;
             log.type = "#InvokeSkill";
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
 
             player->setFlags("-ZhuhaiSlash");
         }
@@ -2024,7 +2023,6 @@ public:
         } else if (triggerEvent == PreHpRecover) {
             RecoverStruct rec = data.value<RecoverStruct>();
             if (rec.card && rec.card->hasFlag("jiuyuan")) {
-                room->notifySkillInvoked(sunquan, "jiuyuan");
                 if (!sunquan->isLord() && sunquan->hasSkill("weidi"))
                     room->broadcastSkillInvoke("weidi");
                 else
@@ -2036,6 +2034,7 @@ public:
                 log.to << rec.who;
                 log.arg = objectName();
                 room->sendLog(log);
+                room->notifySkillInvoked(sunquan, "jiuyuan");
 
                 rec.recover++;
                 data.setValue(rec);
@@ -2794,7 +2793,6 @@ public:
             ServerPlayer *target = room->askForPlayerChosen(damage.to, targets, objectName(), "@liyu:" + player->objectName(), true);
 			if (target) {
 				room->broadcastSkillInvoke(objectName());
-				room->notifySkillInvoked(player, objectName());
 
 				LogMessage log;
 				log.type = "#InvokeOthersSkill";
@@ -2802,6 +2800,7 @@ public:
 				log.to << player;
 				log.arg = objectName();
 				room->sendLog(log);
+				room->notifySkillInvoked(player, objectName());
 
 				int id = room->askForCardChosen(player, damage.to, "he", objectName());
 				room->obtainCard(player, id);
@@ -3932,7 +3931,6 @@ void MobileTongjiCard::onUse(Room *room, CardUseStruct &card_use) const
     use = data.value<CardUseStruct>();
 
     room->broadcastSkillInvoke("mobiletongji");
-    room->notifySkillInvoked(card_use.to.first(), "mobiletongji");
 
     LogMessage log;
     log.from = card_use.from;
@@ -3942,6 +3940,7 @@ void MobileTongjiCard::onUse(Room *room, CardUseStruct &card_use) const
     log.arg = "mobiletongji";
     room->sendLog(log);
     room->doAnimate(1, card_use.from->objectName(), card_use.to.first()->objectName());
+    room->notifySkillInvoked(card_use.to.first(), "mobiletongji");
 
     CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), "", "mobiletongji", "");
     room->moveCardTo(this, card_use.from, NULL, Player::DiscardPile, reason, true);

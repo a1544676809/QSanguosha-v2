@@ -1150,46 +1150,37 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
 			use_card->addSubcard(subcards.first());
 			use_card->deleteLater();
 		}
-        QList<ServerPlayer *> tos = card_use.to;
-        foreach (ServerPlayer *to, tos) {
-            const ProhibitSkill *skill = room->isProhibited(card_use.from, to, use_card);
+        foreach (ServerPlayer *to, card_use.to) {
+            const Skill *skill = room->isProhibited(card_use.from, to, use_card);
             if (skill) {
+				log.type = "#SkillAvoid";
+				log.from = to;
                 if (skill->isVisible()) {
-                    LogMessage log;
-                    log.type = "#SkillAvoid";
-                    log.from = to;
                     log.arg = skill->objectName();
                     log.arg2 = use_card->objectName();
                     room->sendLog(log);
 
-                    room->notifySkillInvoked(to, skill->objectName());
                     room->broadcastSkillInvoke(skill->objectName());
+                    room->notifySkillInvoked(to, skill->objectName());
                 } else {
-                    const Skill *new_skill = Sanguosha->getMainSkill(skill->objectName());
-                    if (new_skill && new_skill->isVisible()) {
-                        if (to->hasSkill(new_skill)) {
-                            QString skill_name = new_skill->objectName();
-                            LogMessage log;
-                            log.type = "#SkillAvoid";
-                            log.from = to;
-                            log.arg = skill_name;
-                            log.arg2 = objectName();
+                    skill = Sanguosha->getMainSkill(skill->objectName());
+                    if (skill && skill->isVisible()) {
+						log.arg = skill->objectName();
+						log.arg2 = objectName();
+                        if (to->hasSkill(skill)) {
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(to, skill_name);
-                            room->broadcastSkillInvoke(skill_name);
-                        } else if (yuji->hasSkill(new_skill)) {
-                            QString skill_name = new_skill->objectName();
-                            LogMessage log;
+                            room->broadcastSkillInvoke(skill->objectName());
+                            room->notifySkillInvoked(to, skill->objectName());
+                        } else if (yuji->hasSkill(skill)) {
                             log.type = "#SkillAvoidFrom";
                             log.from = yuji;
+                            log.to.clear();
                             log.to << to;
-                            log.arg = skill_name;
-                            log.arg2 = objectName();
                             room->sendLog(log);
 
-                            room->notifySkillInvoked(yuji, skill_name);
-                            room->broadcastSkillInvoke(skill_name);
+                            room->broadcastSkillInvoke(skill->objectName());
+                            room->notifySkillInvoked(yuji, skill->objectName());
                         }
                     }
                 }
@@ -2171,8 +2162,8 @@ public:
         log.from = player;
         log.arg = "olwushen";
         room->sendLog(log);
-        //room->notifySkillInvoked(player, "olwushen");
         //room->broadcastSkillInvoke("olwushen");
+        //room->notifySkillInvoked(player, "olwushen");
         data = QVariant::fromValue(use);
         return false;
     }
@@ -2210,8 +2201,7 @@ public:
 
             room->takeAG(shenlvmeng, card_id, false);
 
-            QList<int> _card_ids = card_ids;
-            foreach (int id, _card_ids) {
+            foreach (int id, card_ids) {
                 const Card *c = Sanguosha->getCard(id);
                 if (c->getSuit() == suit) {
                     card_ids.removeOne(id);
@@ -2220,6 +2210,8 @@ public:
                 }
             }
         }
+		room->getThread()->delay();
+        room->clearAG();
         DummyCard *dummy = new DummyCard;
         if (!to_get.isEmpty()) {
             dummy->addSubcards(to_get);
@@ -2232,7 +2224,6 @@ public:
             room->throwCard(dummy, reason, NULL);
         }
         delete dummy;
-        room->clearAG();
         return true;
     }
 };

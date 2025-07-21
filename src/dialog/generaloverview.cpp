@@ -561,12 +561,12 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
 {
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
-    const General *general = Sanguosha->getGeneral(general_name);
     ui->generalPhoto->setPixmap(G_ROOM_SKIN.getCardMainPixmap(general_name));
     ui->changeHeroSkinButton->setVisible(hasSkin(general_name));
     ui->banGeneral->setVisible(!Config.value("Banlist/Roles").toStringList().contains(general_name));
     ui->untieGeneral->setVisible(Config.value("Banlist/Roles").toStringList().contains(general_name));
 
+    const General *general = Sanguosha->getGeneral(general_name);
     QList<const Skill *> skills = general->getVisibleSkillList();
 
     foreach (const Skill *skill, skills) {

@@ -227,7 +227,6 @@ public:
         if (choice == "cancel")
             return n;
 
-        room->notifySkillInvoked(caozhang, objectName());
         LogMessage log;
         log.from = caozhang;
         log.arg = objectName();
@@ -235,12 +234,14 @@ public:
             log.type = "#Jiangchi1";
             room->sendLog(log);
             room->broadcastSkillInvoke(objectName(), 1);
+			room->notifySkillInvoked(caozhang, objectName());
             room->setPlayerCardLimitation(caozhang, "use,response", "Slash", true);
             return n + 1;
         } else {
             log.type = "#Jiangchi2";
             room->sendLog(log);
             room->broadcastSkillInvoke(objectName(), 2);
+			room->notifySkillInvoked(caozhang, objectName());
             room->setPlayerFlag(caozhang, "JiangchiInvoke");
             return n - 1;
         }
@@ -1113,8 +1114,8 @@ public:
                 log.arg = objectName();
                 log.arg2 = QString::number(damage.damage);
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
+                room->notifySkillInvoked(player, objectName());
                 return true;
             }
         }

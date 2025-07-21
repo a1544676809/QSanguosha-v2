@@ -53,8 +53,8 @@ public:
                 log.from = player;
                 log.to << last;
                 room->sendLog(log);
-                room->notifySkillInvoked(last, objectName());
                 last->peiyin(this);
+                room->notifySkillInvoked(last, objectName());
                 last->drawCards(2, objectName());
             }
         }
@@ -80,8 +80,8 @@ void BiejunCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *from = effect.from, *to = effect.to;
     Room *room = from->getRoom();
 
-    room->notifySkillInvoked(to, "biejun");
     to->peiyin("biejun");
+    room->notifySkillInvoked(to, "biejun");
 
     if (room->hasCurrent())
         room->addPlayerMark(to, "biejunTarget-PlayClear");

@@ -179,7 +179,10 @@ void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets
 		effect.from = source;
         effect.to = target;
 		effect.multiple = targets.length() > 1;
-		effect.offset_num = jink_list[i].toInt();
+
+		if(i<jink_list.length())
+			effect.offset_num = jink_list[i].toInt();
+
         effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
 			||cardUse.nullified_list.contains(target->objectName());
         effect.no_respond = cardUse.no_respond_list.contains("_ALL_TARGETS")

@@ -170,9 +170,9 @@ bool Yongsi::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *yuansh
         log.arg = QString::number(x);
         log.arg2 = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(yuanshu, objectName());
 
         room->broadcastSkillInvoke("yongsi", x % 2 + 1);
+        room->notifySkillInvoked(yuanshu, objectName());
     } else if (triggerEvent == EventPhaseStart && yuanshu->getPhase() == Player::Discard) {
         int x = getKingdoms(yuanshu);
         LogMessage log;
@@ -1631,8 +1631,8 @@ public:
         log.to << player;
         log.arg = "xushen";
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox(player, "xushen");
         room->removePlayerMark(player, "@xushenMark");
         room->changeHero(saver, "guansuo", false, false);
@@ -2143,7 +2143,6 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature == DamageStruct::Fire) {
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
 
             LogMessage log;
@@ -2152,6 +2151,7 @@ public:
             log.arg = QString::number(damage.damage);
             log.arg2 = "fire_nature";
             room->sendLog(log);
+            room->notifySkillInvoked(player, objectName());
             return true;
         }
         return false;

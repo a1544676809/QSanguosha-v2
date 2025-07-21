@@ -284,10 +284,9 @@ public:
             if (shuangxiong->getPhase() == Player::Start) {
                 room->setPlayerMark(shuangxiong, "shuangxiong", 0);
             } else if (shuangxiong->getPhase() == Player::Draw && TriggerSkill::triggerable(shuangxiong)) {
-                if (shuangxiong->askForSkillInvoke(this)) {
+                if (shuangxiong->askForSkillInvoke(objectName()+"$1")) {
                     room->setPlayerFlag(shuangxiong, "shuangxiong");
 
-                    room->broadcastSkillInvoke("shuangxiong", 1);
                     JudgeStruct judge;
                     judge.good = true;
                     judge.play_animation = false;
@@ -328,8 +327,7 @@ public:
     {
         CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.card->isKindOf("Slash") && effect.to->isAlive() && pangde->canDiscard(effect.to, "he")) {
-            if (pangde->askForSkillInvoke(this, data)) {
-                room->broadcastSkillInvoke(objectName());
+            if (pangde->askForSkillInvoke(objectName()+"$-1", data)) {
                 int to_throw = room->askForCardChosen(pangde, effect.to, "he", objectName(), false, Card::MethodDiscard);
                 room->throwCard(Sanguosha->getCard(to_throw), effect.to, pangde);
             }
@@ -378,19 +376,13 @@ public:
         if (dying_data.who != pangtong)
             return false;
 
-        if (pangtong->askForSkillInvoke(this, data)) {
-            room->broadcastSkillInvoke(objectName());
+        if (pangtong->askForSkillInvoke(objectName()+"$-1", data)) {
             //room->doLightbox("$NiepanAnimate");
             room->doSuperLightbox(pangtong, "niepan");
 
             room->removePlayerMark(pangtong, "@nirvana");
 
-            pangtong->throwAllHandCardsAndEquips();
-            QList<const Card *> tricks = pangtong->getJudgingArea();
-            foreach (const Card *trick, tricks) {
-                CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, pangtong->objectName());
-                room->throwCard(trick, reason, NULL);
-            }
+            pangtong->throwAllCards(objectName());
 
             int n = qMin(3 - pangtong->getHp(), pangtong->getMaxHp() - pangtong->getHp());
             if (n > 0)
@@ -720,23 +712,20 @@ public:
             }
         }
         QString result = room->askForChoice(shenzhouyu, objectName(), choices.join("+"));
-        if (result == "cancel")
-            return;
-        else
-            room->notifySkillInvoked(shenzhouyu, "qinyin");
+        if (result == "cancel") return;
         if (result == "up") {
             room->broadcastSkillInvoke(objectName(), 2);
+			room->notifySkillInvoked(shenzhouyu, "qinyin");
             foreach(ServerPlayer *player, all_players)
                 room->recover(player, RecoverStruct(objectName(), shenzhouyu));
         } else if (result == "down") {
-            foreach(ServerPlayer *player, all_players)
-                room->loseHp(HpLostStruct(player, 1, "qinyin", shenzhouyu));
-
             int index = 1;
             if (room->findPlayer("caocao+shencaocao+yt_shencaocao"))
                 index = 3;
-
             room->broadcastSkillInvoke(objectName(), index);
+			room->notifySkillInvoked(shenzhouyu, "qinyin");
+            foreach(ServerPlayer *player, all_players)
+                room->loseHp(HpLostStruct(player, 1, "qinyin", shenzhouyu));
         }
     }
 
@@ -1066,8 +1055,7 @@ public:
         foreach (ServerPlayer *p, use.to) {
             if (player->isDead() || !player->hasSkill(this)) break;
             if (p->isDead()) continue;
-            if (!player->canDiscard(p, "he") || !player->askForSkillInvoke(this, QVariant::fromValue(p))) continue;
-            room->broadcastSkillInvoke(objectName());
+            if (!player->canDiscard(p, "he") || !player->askForSkillInvoke(objectName()+"$-1", QVariant::fromValue(p))) continue;
             int to_throw = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);
             const Card *card = Sanguosha->getCard(to_throw);
             room->throwCard(card, p, player);

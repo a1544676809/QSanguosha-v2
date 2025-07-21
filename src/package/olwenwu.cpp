@@ -458,8 +458,8 @@ public:
         log.arg = "jinxuanmu";
         log.arg2 = QString::number(damage.damage);
         room->sendLog(log);
-        room->notifySkillInvoked(player, "jinxuanmu");
         room->broadcastSkillInvoke("jinxuanmu");
+        room->notifySkillInvoked(player, "jinxuanmu");
         return true;
     }
 };
@@ -1768,9 +1768,8 @@ public:
                 choices << "cancel";
 
                 QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
-                if (choice == "cancel")
-                    return false;
-                else if (choice == "add") {
+                if (choice == "cancel") return false;
+                if (choice == "add") {
                     ServerPlayer *extra;
                     if (use.card->isKindOf("Collateral")){
                         QStringList tos;
@@ -1799,8 +1798,6 @@ public:
 							log.arg = "jinzhuosheng";
 							room->sendLog(log);
                         }
-						room->broadcastSkillInvoke(objectName());
-						room->notifySkillInvoked(player, objectName());
 					}else{
                         extra = room->askForPlayerChosen(player, available_targets, objectName(), "@qiaoshui-add:::" + use.card->objectName());
 						LogMessage log;
@@ -1810,8 +1807,6 @@ public:
 						log.card_str = use.card->toString();
 						log.arg = "jinzhuosheng";
 						room->sendLog(log);
-						room->broadcastSkillInvoke(objectName());
-						room->notifySkillInvoked(player, objectName());
 						room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), extra->objectName());
 					}
                     use.to.append(extra);
@@ -1826,9 +1821,9 @@ public:
                     log.card_str = use.card->toString();
                     log.arg = "jinzhuosheng";
                     room->sendLog(log);
-                    room->broadcastSkillInvoke(objectName());
-                    room->notifySkillInvoked(player, objectName());
                 }
+				room->broadcastSkillInvoke(objectName());
+				room->notifySkillInvoked(player, objectName());
                 data = QVariant::fromValue(use);
             }
         }
@@ -2897,8 +2892,8 @@ public:
                 log.from = player;
                 log.arg = "jinzhuiji";
                 room->sendLog(log);
-                room->notifySkillInvoked(player, "jinzhuiji");
                 room->broadcastSkillInvoke("jinzhuiji");
+                room->notifySkillInvoked(player, "jinzhuiji");
             }
             room->askForDiscard(player, "jinzhuiji", 2, 2, false, true);
         }
@@ -2911,8 +2906,8 @@ public:
                 log.from = player;
                 log.arg = "jinzhuiji";
                 room->sendLog(log);
-                room->notifySkillInvoked(player, "jinzhuiji");
                 room->broadcastSkillInvoke("jinzhuiji");
+                room->notifySkillInvoked(player, "jinzhuiji");
             }
             room->loseHp(HpLostStruct(player, 1, "jinzhuiji", player));
         }
@@ -3104,8 +3099,8 @@ void JinBolanSkillCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     room->addPlayerMark(effect.to, "jinbolan-PlayClear");
 
-    room->notifySkillInvoked(effect.to, "jinbolan");
     room->broadcastSkillInvoke("jinbolan");
+    room->notifySkillInvoked(effect.to, "jinbolan");
 
     room->loseHp(HpLostStruct(effect.from, 1, "jinbolan", effect.from));
 

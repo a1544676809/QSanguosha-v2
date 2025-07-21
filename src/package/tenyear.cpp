@@ -46,8 +46,8 @@ public:
             log.arg = objectName();
             log.arg2 = QString::number(seven);
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             player->peiyin(this);
+            room->notifySkillInvoked(player, objectName());
 
             room->setPlayerProperty(player, "hp", seven);
 
@@ -122,8 +122,8 @@ public:
         log.from = player;
         log.arg = objectName();
         room->sendLog(log);
-        room->notifySkillInvoked(player, objectName());
         player->peiyin(this);
+        room->notifySkillInvoked(player, objectName());
         room->addPlayerMark(player, "qingshiUsed_" + name + "-Clear");
 
         if (choice.startsWith("damage")) {
@@ -2071,8 +2071,8 @@ public:
                 log.arg = "sdatyfengtian";
                 log.arg2 = rec.card->objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(rec.who, "tuoyu");
                 rec.who->peiyin("tuoyu");
+                room->notifySkillInvoked(rec.who, "tuoyu");
                 data = QVariant::fromValue(rec);
             }
         } else if (event == ConfirmDamage) {
@@ -2088,8 +2088,8 @@ public:
             log.arg2 = damage.card->objectName();
             room->sendLog(log);
             if (damage.from) {
-                room->notifySkillInvoked(damage.from, "tuoyu");
                 damage.from->peiyin("tuoyu");
+                room->notifySkillInvoked(damage.from, "tuoyu");
             }
             data = QVariant::fromValue(damage);
         } else if (event == CardUsed) {
@@ -2102,8 +2102,8 @@ public:
 				log.arg = "sdatyqingqu";
 				log.arg2 = use.card->objectName();
 				room->sendLog(log);
-				room->notifySkillInvoked(player, "tuoyu");
 				player->peiyin("tuoyu");
+				room->notifySkillInvoked(player, "tuoyu");
 				use.m_addHistory = false;
 				data = QVariant::fromValue(use);
             }
@@ -2114,8 +2114,8 @@ public:
                 log.arg = "sdatyjunshan";
                 log.arg2 = use.card->objectName();
                 room->sendLog(log);
-                room->notifySkillInvoked(player, "tuoyu");
                 player->peiyin("tuoyu");
+                room->notifySkillInvoked(player, "tuoyu");
 
                 use.no_respond_list << "_ALL_TARGETS";
                 data = QVariant::fromValue(use);
@@ -2194,7 +2194,7 @@ public:
                 LogMessage log;
                 log.type = "#FumianFirstChoice";
                 log.from = player;
-                log.arg = "xianjin:" + choice;
+                log.arg = choice;
                 room->sendLog(log);
 
                 areas << choice;
@@ -2485,8 +2485,8 @@ public:
                         log.arg = objectName();
                         log.arg2 = QString::number(num);
                         room->sendLog(log);
-                        room->notifySkillInvoked(p, objectName());
                         room->broadcastSkillInvoke(objectName());
+                        room->notifySkillInvoked(p, objectName());
 
                         data = QVariant::fromValue(pindian);
 
@@ -5504,14 +5504,12 @@ void ZhanpanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 		tps = room->askForPlayersChosen(source,tps,"tiancheng",0,tps.length(),"tiancheng0",true);
 		if(tps.length()>0){
 			source->peiyin("tiancheng");
-			foreach (ServerPlayer *p, tps){
+			foreach (ServerPlayer *p, tps)
 				aps.removeOne(p);
-			}
 		}
 	}
-	foreach (ServerPlayer *p, aps){
+	foreach (ServerPlayer *p, aps)
 		room->doAnimate(1,source->objectName(),p->objectName());
-	}
 	foreach (ServerPlayer *p, aps){
 		int x = p->getHandcardNum();
 		int n = source->getHandcardNum()-x;
@@ -5586,8 +5584,8 @@ public:
 							has = true;
 					}
 					if(!has) continue;
-					room->sendCompulsoryTriggerLog(player,this);
-					player->drawCards(1,objectName());
+					room->sendCompulsoryTriggerLog(p,this);
+					p->drawCards(1,objectName());
 				}
 			}
 		}
@@ -5610,39 +5608,51 @@ public:
     {
         if (event == TargetConfirmed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->getTypeId()>0&&use.from&&use.from!=player&&use.to.contains(player)){
+            if (use.card->getTypeId()>0&&use.from&&use.from!=player&&use.to.contains(player)&&player->hasSkill(this)){
 				QStringList choices;
 				choices << "heart" << "diamond" << "spade" << "club";
 				foreach (QString ch, choices) {
-					if(use.from->getMark(ch+"duhai-SelfClear")>0)
+					if(use.from->getMark(ch+"duhaiSuit")>0)
 						choices.removeOne(ch);
 				}
 				if(choices.length()>0&&player->askForSkillInvoke(this,data)){
 					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
-					use.from->addMark(choice+"duhai-SelfClear");
+					use.from->addMark(choice+"duhaiSuit");
 					foreach (QString m, use.from->getMarkNames()) {
 						if(m.contains("&du_hai+")&&use.from->getMark(m)>0){
 							room->setPlayerMark(use.from,m,0);
-							m.remove("-SelfClear");
 							choices = m.split("+");
 							choices << choice+"_char";
-							room->setPlayerMark(use.from,choices.join("+")+"-SelfClear",1);
+							room->setPlayerMark(use.from,choices.join("+"),1);
 							return false;
 						}
 					}
-					room->setPlayerMark(use.from,"&du_hai+"+choice+"_char-SelfClear",1);
+					room->setPlayerMark(use.from,"&du_hai+"+choice+"_char",1);
 				}
 			}
         } else if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
 			QStringList choices;
             foreach (const Card *h, player->getHandcards()) {
-                if(!choices.contains(h->getSuitString())&&player->getMark(h->getSuitString()+"duhai-SelfClear")>0){
+                if(!choices.contains(h->getSuitString())&&player->getMark(h->getSuitString()+"duhaiSuit")>0)
 					choices << h->getSuitString();
-				}
             }
-			if(choices.length()>0)
+			if(choices.length()>0){
 				room->loseHp(player,choices.length(),true,NULL,objectName());
+				foreach (QString m, player->getMarkNames()) {
+					if(m.contains("&du_hai+")&&player->getMark(m)>0){
+						room->setPlayerMark(player,m,0);
+						QStringList ms = m.split("+");
+						foreach (QString s, choices) {
+							ms.removeOne(s+"_char");
+							player->setMark(s+"duhaiSuit",0);
+						}
+						if(ms.length()>1)
+							room->setPlayerMark(player,ms.join("+"),1);
+						break;
+					}
+				}
+			}
         }
         return false;
     }
@@ -5753,9 +5763,8 @@ public:
 			}
             if (use.card->hasFlag("lianzhanUse")){
 				int n = 0;
-				foreach (ServerPlayer *p, use.to) {
+				foreach (ServerPlayer *p, use.to)
 					n += use.card->getMark("lianzhanDamage"+p->objectName());
-				}
 				if(n==2){
 					if(player->isWounded())
 						room->recover(player,RecoverStruct(objectName(),player));
@@ -5776,9 +5785,8 @@ public:
 			}
         }else if(event == DamageDone){
             DamageStruct damage = data.value<DamageStruct>();
-			if(damage.card&&damage.card->hasFlag("lianzhanUse")){
+			if(damage.card&&damage.card->hasFlag("lianzhanUse"))
 				room->addCardMark(damage.card,"lianzhanDamage"+damage.to->objectName());
-			}
         }else if(event == TargetSpecifying){
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isDamageCard()&&use.to.length()==1&&player->hasSkill(this)&&player->askForSkillInvoke(this,data)){
@@ -5791,9 +5799,8 @@ public:
 					room->sortByActionOrder(use.to);
 					data.setValue(use);
 					room->doAnimate(1,player->objectName(),tp->objectName());
-				}else{
+				}else
 					room->setCardFlag(use.card,"lianzhanBf");
-				}
 			}
 		}
         return false;
@@ -5894,6 +5901,9 @@ TenyearXhPackage::TenyearXhPackage()
     thxing_zhangrang->addSkill(new Lingse);
     addMetaObject<LingseCard>();
 
+    General *thxing_wenchou = new General(this, "thxing_wenchou", "qun", 4);
+    thxing_wenchou->addSkill(new Lianzhan);
+    thxing_wenchou->addSkill(new ThWeiming);
 
 }
 ADD_PACKAGE(TenyearXh)
@@ -5922,15 +5932,12 @@ TenyearMouPackage::TenyearMouPackage()
     thmou_xunyu->addSkill(new Bizuo);
     addMetaObject<ShimouCard>();
 
-    General *thmou_liuxie = new General(this, "thmou_liuxie", "wei", 3);
+    General *thmou_liuxie = new General(this, "thmou_liuxie$", "qun", 3);
     thmou_liuxie->addSkill(new Zhanpan);
     thmou_liuxie->addSkill(new Chensheng);
     thmou_liuxie->addSkill(new Skill("tiancheng$", Skill::Compulsory));
     addMetaObject<ZhanpanCard>();
 
-    General *thmou_wenchou = new General(this, "thmou_wenchou", "qun", 4);
-    thmou_wenchou->addSkill(new Lianzhan);
-    thmou_wenchou->addSkill(new ThWeiming);
 
 
 

@@ -725,11 +725,11 @@ QList<const Skill *> Engine::getRelatedSkills(const QString &skill_name) const
 
 const Skill *Engine::getMainSkill(const QString &skill_name) const
 {
-    if (related_skills.contains(skill_name)||!skill_name.startsWith("#"))
-		return getSkill(skill_name);
-    foreach (QString key, related_skills.keys())
-		if (related_skills.values(key).contains(skill_name))
-			return getSkill(key);
+	if(skill_name.startsWith("#")){
+		foreach (QString key, related_skills.keys())
+			if (related_skills.values(key).contains(skill_name))
+				return getSkill(key);
+	}
     return getSkill(skill_name);
 }
 

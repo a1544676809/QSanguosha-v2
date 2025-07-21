@@ -102,11 +102,11 @@ public:
             log.to << killer;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
 
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
 
-            killer->throwAllHandCards();
+            killer->throwAllHandCards(objectName());
         }
 
         return false;
@@ -283,8 +283,7 @@ public:
         if (target->getPhase() != Player::Finish)
             return false;
 
-        if (room->askForSkillInvoke(target, objectName())) {
-            room->broadcastSkillInvoke(objectName());
+        if (room->askForSkillInvoke(target, objectName()+"$-1")) {
             foreach(ServerPlayer *p, room->getOtherPlayers(target))
                 room->damage(DamageStruct(objectName(), target, p, 1, DamageStruct::Fire));
         }
@@ -328,9 +327,7 @@ public:
                 to_chain << p;
         }
 
-        if (!to_chain.isEmpty() && room->askForSkillInvoke(target, objectName())) {
-            room->broadcastSkillInvoke(objectName());
-
+        if (!to_chain.isEmpty() && room->askForSkillInvoke(target, objectName()+"$-1")) {
             foreach (ServerPlayer *p, to_chain) {
                 if (p->isChained()) continue;
                 p->setChained(true);
@@ -402,8 +399,7 @@ public:
         }
         if (!can_invoke) return false;
 
-        if (room->askForSkillInvoke(target, objectName())) {
-            room->broadcastSkillInvoke(objectName());
+        if (room->askForSkillInvoke(target, objectName()+"$-1")) {
             foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
                 if (p->isAlive() && !p->isKongcheng()) {
                     int card_id = room->askForCardChosen(target, p, "h", "bossqiangzheng");
@@ -493,8 +489,7 @@ public:
         if (!can_invoke) {
             return false;
         }
-        if (room->askForSkillInvoke(target, objectName())) {
-            room->broadcastSkillInvoke(objectName());
+        if (room->askForSkillInvoke(target, objectName()+"$-1")) {
             room->useCard(CardUseStruct(sa, target, QList<ServerPlayer *>()));
         }
         return false;
@@ -527,8 +522,7 @@ public:
             delete aa;
             return false;
         }
-        if (room->askForSkillInvoke(target, objectName())) {
-            room->broadcastSkillInvoke(objectName());
+        if (room->askForSkillInvoke(target, objectName()+"$-1")) {
             room->useCard(CardUseStruct(aa, target, QList<ServerPlayer *>()));
         } else {
             delete aa;
@@ -649,8 +643,7 @@ public:
             if (player->getPhase() != Player::RoundStart) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill(this) || p->getHandcardNum() > p->getMaxHp()) continue;
-                if (!p->askForSkillInvoke(this)) return false;
-                room->broadcastSkillInvoke(objectName());
+                if (!p->askForSkillInvoke(objectName()+"$-1")) return false;
                 p->drawCards(2, objectName());
             }
         } else {
@@ -665,8 +658,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
             room->useCard(CardUseStruct(card, player, player));
         }
         return false;

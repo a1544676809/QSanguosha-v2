@@ -96,7 +96,7 @@ public:
 
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
 		if(choice=="cancel") return false;
-		player->skillInvoked(this);
+		player->skillInvoked(this,0);
         DOSTH(player, choice, true, objectName());
         return false;
     }
@@ -382,12 +382,12 @@ public:
                 int damage = flags.last().toInt();
                 if (damage < 2) continue;
 
-                room->notifySkillInvoked(player, objectName());
                 LogMessage log;
                 log.type = "#MTJieliTimes";
                 log.from = player;
                 log.arg = objectName();
                 room->sendLog(log);
+                room->notifySkillInvoked(player, objectName());
 
                 int mark = player->getMark("SkillDescriptionArg1_mtjieli");
                 if (mark <= 0) mark = 1;
@@ -508,8 +508,8 @@ public:
             log.arg = "mtfuyi";
             log.arg2 = QString::number(d);
             room->sendLog(log);
-            room->notifySkillInvoked(damage.from, "mtfuyi");
             damage.from->peiyin("mtfuyi");
+            room->notifySkillInvoked(damage.from, "mtfuyi");
 
             damage.damage = d;
             data = QVariant::fromValue(damage);
@@ -525,8 +525,8 @@ public:
             log.arg = "mtfuyi";
             log.arg2 = QString::number(d);
             room->sendLog(log);
-            room->notifySkillInvoked(damage.to, "mtfuyi");
             damage.to->peiyin("mtfuyi");
+            room->notifySkillInvoked(damage.to, "mtfuyi");
 
             damage.damage = d;
             data = QVariant::fromValue(damage);
@@ -1075,6 +1075,7 @@ void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
             room->takeAG(p, id, false);
             room->obtainCard(p, id);
         }
+		room->getThread()->delay();
         room->clearAG();
     }
     catch (TriggerEvent triggerEvent) {
@@ -1289,8 +1290,8 @@ public:
             log.from = player;
             log.arg = objectName();
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             player->peiyin(this);
+            room->notifySkillInvoked(player, objectName());
 
             CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "mtfeiren", "");
             room->throwCard(c, reason, NULL);
@@ -1454,8 +1455,8 @@ public:
                     log.to << player;
                     log.arg = objectName();
                     room->sendLog(log);
-                    room->notifySkillInvoked(player, objectName());
                     player->peiyin(this);
+                    room->notifySkillInvoked(player, objectName());
 
                     p->drawCards(1, objectName());
 
@@ -1601,8 +1602,8 @@ public:
         log.arg = "mtfengshang";
         room->sendLog(log);
         room->doAnimate(1, simayan->objectName(), player->objectName());
-        room->notifySkillInvoked(simayan, "mtfengshang");
         simayan->peiyin("mtfengshang");
+        room->notifySkillInvoked(simayan, "mtfengshang");
 
         player->drawCards(1, "mtfengshang");
 

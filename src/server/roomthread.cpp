@@ -673,14 +673,14 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
     bool broken = false;
 	
 	/*QList<ServerPlayer*>players = room->getAllPlayers(true);
-	foreach (ServerPlayer*p,players) {
+	foreach(ServerPlayer*p,players){
 		QList<TriggerSkill*>triggered;
 		while(broken==false){
 			QList<TriggerSkill*>tsks;
-			QMap<double,QList<TriggerSkill*> >d2ss;
-			foreach (TriggerSkill*ts,skill_table[triggerEvent]){
+			QHash<double,QList<TriggerSkill*> >d2ss;
+			foreach(TriggerSkill*ts,skill_table[triggerEvent]){
 				if(triggered.contains(ts)) continue;
-				if(ts->triggerable(target,room,triggerEvent,p)){
+				if(ts->triggerable(target,room,triggerEvent,data,p)){
 					ts->setDynamicPriority(ts->getPriority(triggerEvent));
 					d2ss[ts->getDynamicPriority()] << ts;
 					tsks << ts;
@@ -695,7 +695,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 						choices << ts->objectName();
 						continue;
 					}
-				}if(p!=players.last())
+				}if(p!=players.first())
 					continue;
 				triggered << ts;
 				room->tryPause();
@@ -703,10 +703,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				tsks.clear();
 				break;
 			}
-			if(broken||tsks.isEmpty()||choices.isEmpty()) break;
+			if(tsks.isEmpty()) continue;
+			if(choices.isEmpty()) break;
 			QString choice = choices.first();
 			if(choices.length()>1) choice = room->askForChoice(p,"triggered",choices.join("+"),data);
-			foreach (TriggerSkill*ts,tsks){
+			foreach(TriggerSkill*ts,tsks){
 				if(ts->objectName()==choice){
 					triggered << ts;
 					room->tryPause();

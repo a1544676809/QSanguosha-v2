@@ -341,11 +341,11 @@ public:
     void drawCards(ServerPlayer *player, int n, const QString &reason = "", bool isTop = true, bool visible = false);
     void drawCards(QList<ServerPlayer *> players, int n, const QString &reason = "", bool isTop = true, bool visible = false);
     void drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QString &reason = "", bool isTop = true, bool visible = false);
-    void obtainCard(ServerPlayer *target, const Card *card, bool unhide = true);
-    void obtainCard(ServerPlayer *target, int card_id, bool unhide = true);
-    void obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool unhide = true);
-    void obtainCard(ServerPlayer *target, const Card *card, const QString &skill_name, bool unhide = true);
-    void obtainCard(ServerPlayer *target, int card_id, const QString &skill_name, bool unhide = true);
+    void obtainCard(ServerPlayer *target, const Card *card, bool visible = true);
+    void obtainCard(ServerPlayer *target, int card_id, bool visible = true);
+    void obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool visible = true);
+    void obtainCard(ServerPlayer *target, const Card *card, const QString &skill_name, bool visible = true);
+    void obtainCard(ServerPlayer *target, int card_id, const QString &skill_name, bool visible = true);
 
     void throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower = NULL);
@@ -355,15 +355,15 @@ public:
     void throwCard(QList<int> card_ids, const QString &skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(QList<int> card_ids, const CardMoveReason &reason, ServerPlayer *who, ServerPlayer *thrower = NULL);
 
-    void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible = false, bool guanxin = false);
+    void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, const CardMoveReason &reason,
-        bool forceMoveVisible = false, bool guanxin = false);
+        bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace,
-        const CardMoveReason &reason, bool forceMoveVisible = false, bool guanxin = false);
+        const CardMoveReason &reason, bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace,
-        const QString &pileName, const CardMoveReason &reason, bool forceMoveVisible = false, bool guanxin = false);
-    void moveCardsAtomic(QList<CardsMoveStruct> cards_move, bool forceMoveVisible, bool guanxing = false);
-    void moveCardsAtomic(CardsMoveStruct cards_move, bool forceMoveVisible, bool guanxing = false);
+        const QString &pileName, const CardMoveReason &reason, bool visible = false, bool guanxin = false);
+    void moveCardsAtomic(QList<CardsMoveStruct> cards_move, bool visible, bool guanxing = false);
+    void moveCardsAtomic(CardsMoveStruct cards_move, bool visible, bool guanxing = false);
     QList<CardsMoveStruct> _breakDownCardMoves(QList<CardsMoveStruct> cards_moves);
 
     // interactive methods
@@ -445,16 +445,16 @@ public:
     void broadcastInvoke(const QSanProtocol::AbstractPacket *packet, ServerPlayer *except = NULL);
     void broadcastInvoke(const char *method, const QString &arg = ".", ServerPlayer *except = NULL);
     void networkDelayTestCommand(ServerPlayer *player, const QVariant &);
-    void moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible = false, bool guanxing = false);
-    void moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const QString &skill_name, int n = 0, bool forceMoveVisible = false);
-    void moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QString &skill_name, int n = 0, bool forceMoveVisible = false);
-    void moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n = 0, bool forceMoveVisible = false);
-    void shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool forceMoveVisible = false);
+    void moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool visible = false, bool guanxing = false);
+    void moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const QString &skill_name, int n = 0, bool visible = false);
+    void moveCardsInToDrawpile(ServerPlayer *player, int card_id, const QString &skill_name, int n = 0, bool visible = false);
+    void moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, int n = 0, bool visible = false);
+    void shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool visible = false);
     void removeDerivativeCards();
-    void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool unhide = false);
-    void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool unhide = false);
-    void swapCards(ServerPlayer *first, ServerPlayer *second, const QString &flags, const QString &reason = "", bool unhide = false);
-    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const QString &reason = "", bool unhide = false);
+    void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const QString &reason, bool visible = false);
+    void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const QString &reason, bool visible = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, const QString &flags, const QString &reason = "", bool visible = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const QString &reason = "", bool visible = false);
     void setPlayerChained(ServerPlayer *player);
     void setPlayerChained(ServerPlayer *player, bool is_chained);
     void addMaxCards(ServerPlayer *player, int num, bool one_turn = true);
@@ -486,7 +486,7 @@ public:
     void breakCard(QList<int> ids, ServerPlayer *player = NULL);
     void breakCard(int id, ServerPlayer *player = NULL);
     void breakCard(const Card *card, ServerPlayer *player = NULL);
-    void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
+    void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const QString &reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
     QString ZhizheCardViewAsEquip(const Card *card);
     void notifyWeaponRange(const QString &weapon_name, int range = 1);
 

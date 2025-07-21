@@ -1609,8 +1609,7 @@ void Client::askForAG(const QVariant &arg)
                 source = reason;
             else {
                 sk = Sanguosha->getMainSkill(reason);
-                if (sk)
-                    source = sk->objectName();
+                if (sk) source = sk->objectName();
             }
         } else
             source = reason;

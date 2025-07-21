@@ -350,7 +350,7 @@ public:
     void broadcastSkillInvoke(const char *card_name) const;
 	void peiyin(const Skill *skill, int type = -1);
     void peiyin(const char *skillName, int type = -1);
-    void obtainCard(const Card *card, bool unhide = true);
+    void obtainCard(const Card *card, bool visible = true);
     void throwAllEquips(const char *reason = "");
     void throwAllHandCards(const char *reason = "");
     void throwAllHandCardsAndEquips(const char *reason = "");
@@ -454,8 +454,8 @@ public:
 	void setCanWake(const char *skill_name, const char *waked_skill_name);
     bool canWake(const char *waked_skill_name);
     QList<ServerPlayer *> assignmentCards(QList<int> &cards, const char *prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
-    void skillInvoked(const char *skill_name, int type = 0, ServerPlayer *owner = NULL);
-    void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
+    void skillInvoked(const char *skill_name, int type = -1, ServerPlayer *owner = NULL);
+    void skillInvoked(const Skill *skill, int type = -1, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void setSkillDescriptionSwap(const char *skill_name, const char *key, const char *value);
     void setAvatarIcon(const char *avatar_name, bool small = false);
@@ -1341,12 +1341,13 @@ public:
     const ViewAsSkill *getViewAsSkill() const;
     QList<TriggerEvent> getTriggerEvents() const;
 
-    virtual int getPriority(TriggerEvent triggerEvent) const;
-    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent triggerEvent, const ServerPlayer *owner) const;
-    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent triggerEvent) const;
+    virtual int getPriority(TriggerEvent event) const;
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
+    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     virtual bool triggerable(const ServerPlayer *target) const;
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data, ServerPlayer *owner) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const = 0;
-	virtual bool hasEvent(TriggerEvent triggerEvent) const;
+	virtual bool hasEvent(TriggerEvent event) const;
 	virtual bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *room) const;
 
     bool isGlobal() const;
@@ -1484,16 +1485,16 @@ public:
     void doAnimate(int type, const char *arg1 = NULL, const char *arg2 = NULL, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void setPlayerChained(ServerPlayer *player);
 	void setPlayerChained(ServerPlayer *player, bool is_chained);
-    void moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, bool forceMoveVisible = false, bool guanxing = false);
-	void moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const char *skill_name, int n = 0, bool forceMoveVisible = false);
-    void moveCardsInToDrawpile(ServerPlayer *player, int card_id, const char *skill_name, int n = 0, bool forceMoveVisible = false);
-    void moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, int n = 0, bool forceMoveVisible = false);  //card_ids的顺序不会被打乱
-	void shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, bool forceMoveVisible = false);  //card_ids的顺序会被打乱
+    void moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, bool visible = false, bool guanxing = false);
+	void moveCardsInToDrawpile(ServerPlayer *player, const Card *card, const char *skill_name, int n = 0, bool visible = false);
+    void moveCardsInToDrawpile(ServerPlayer *player, int card_id, const char *skill_name, int n = 0, bool visible = false);
+    void moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, int n = 0, bool visible = false);  //card_ids的顺序不会被打乱
+	void shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const char *skill_name, bool visible = false);  //card_ids的顺序会被打乱
 	void removeDerivativeCards();
-	void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const char *skill_name, bool unhide = false);
-    void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const char *skill_name, bool unhide = false);
-    void swapCards(ServerPlayer *first, ServerPlayer *second, const char *flags, const char *reason = "", bool unhide = false);
-    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const char *reason = "", bool unhide = false);
+	void giveCard(ServerPlayer *from, ServerPlayer *to, const Card *card, const char *skill_name, bool visible = false);
+    void giveCard(ServerPlayer *from, ServerPlayer *to, QList<int> give_ids, const char *skill_name, bool visible = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, const char *flags, const char *reason = "", bool visible = false);
+    void swapCards(ServerPlayer *first, ServerPlayer *second, QList<int> first_ids, QList<int> second_ids, const char *reason = "", bool visible = false);
 
     void doSuperLightbox(const char *heroName, const char *skillName);
     void doSuperLightbox(ServerPlayer *player, const char *skillName);
@@ -1556,11 +1557,11 @@ public:
     void drawCards(ServerPlayer *player, int n, const char *reason = NULL, bool isTop = true, bool visible = false);
     void drawCards(QList<ServerPlayer *> players, int n, const char *reason = NULL, bool isTop = true, bool visible = false);
     void drawCards(QList<ServerPlayer *> players, QList<int> n_list, const char *reason = NULL, bool isTop = true, bool visible = false);
-    void obtainCard(ServerPlayer *target, const Card *card, bool unhide = true);
-    void obtainCard(ServerPlayer *target, int card_id, bool unhide = true);
-    void obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool unhide = true);
-    void obtainCard(ServerPlayer *target, const Card *card, const char *skill_name, bool unhide = true);
-    void obtainCard(ServerPlayer *target, int card_id, const char *skill_name, bool unhide = true);
+    void obtainCard(ServerPlayer *target, const Card *card, bool visible = true);
+    void obtainCard(ServerPlayer *target, int card_id, bool visible = true);
+    void obtainCard(ServerPlayer *target, const Card *card, const CardMoveReason &reason, bool visible = true);
+    void obtainCard(ServerPlayer *target, const Card *card, const char *skill_name, bool visible = true);
+    void obtainCard(ServerPlayer *target, int card_id, const char *skill_name, bool visible = true);
 
     void throwCard(int card_id, ServerPlayer *who, ServerPlayer *thrower = NULL);
     void throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower = NULL);
@@ -1569,15 +1570,15 @@ public:
 	void throwCard(const Card *card, const char *skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
 	void throwCard(QList<int> card_ids, const char *skill_name, ServerPlayer *who, ServerPlayer *thrower = NULL);
 	
-    void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool forceMoveVisible = false, bool guanxin = false);
+    void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *dstPlayer, Player::Place dstPlace, const CardMoveReason &reason,
-                    bool forceMoveVisible = false, bool guanxin = false);
+                    bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace, const CardMoveReason &reason,
-                    bool forceMoveVisible = false, bool guanxin = false);
+                    bool visible = false, bool guanxin = false);
     void moveCardTo(const Card *card, ServerPlayer *srcPlayer, ServerPlayer *dstPlayer, Player::Place dstPlace, const char *pileName,
-                    const CardMoveReason &reason, bool forceMoveVisible = false, bool guanxin = false);
-    void moveCardsAtomic(QList<CardsMoveStruct> cards_move, bool forceMoveVisible, bool guanxin = false);
-    void moveCardsAtomic(CardsMoveStruct cards_move, bool forceMoveVisible, bool guanxin = false);
+                    const CardMoveReason &reason, bool visible = false, bool guanxin = false);
+    void moveCardsAtomic(QList<CardsMoveStruct> cards_move, bool visible, bool guanxin = false);
+    void moveCardsAtomic(CardsMoveStruct cards_move, bool visible, bool guanxin = false);
 
     // interactive methods
     void activate(ServerPlayer *player, CardUseStruct &card_use);
@@ -1666,7 +1667,7 @@ public:
     void breakCard(QList<int> ids, ServerPlayer *player = NULL);
     void breakCard(int id, ServerPlayer *player = NULL);
     void breakCard(const Card *card, ServerPlayer *player = NULL);
-    void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool is_visible = true);
+    void notifyMoveToPile(ServerPlayer *player, const QList<int> &cards, const char *reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
 	QString ZhizheCardViewAsEquip(const Card *card);
     void notifyWeaponRange(const char *weapon_name, int range = 1);
 

@@ -488,8 +488,8 @@ public:
                         log.from = p;
                         log.arg = "zhengu";
                         room->sendLog(log);
-                        room->notifySkillInvoked(player, "zhengu");
                         room->broadcastSkillInvoke("zhengu");
+                        room->notifySkillInvoked(player, "zhengu");
                         if (h > hh)
                             p->drawCards(qMin(h - hh, 5 - hh), "zhengu");
                         else
@@ -512,8 +512,8 @@ public:
                         log.from = player;
                         log.arg = "zhengu";
                         room->sendLog(log);
-                        room->notifySkillInvoked(p, "zhengu");
                         room->broadcastSkillInvoke("zhengu");
+                        room->notifySkillInvoked(p, "zhengu");
                         if (h > hh)
                             player->drawCards(qMin(h - hh, 5 - hh), objectName());
                         else
@@ -752,8 +752,8 @@ public:
             log.arg = "leiyongsi";
             log.arg2 = QString::number(kingdoms.length());
             room->sendLog(log);
-            room->notifySkillInvoked(player, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
 			draw.num = kingdoms.length();
             data = QVariant::fromValue(draw);
         } else {
@@ -768,16 +768,15 @@ public:
                 log.type = "#LeiyongsiDraw";
                 log.arg2 = QString::number(draw);
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
-                if (draw > 0)
-                    player->drawCards(draw, objectName());
+                room->notifySkillInvoked(player, objectName());
+                if (draw > 0) player->drawCards(draw, objectName());
             } else if (point > 1) {
                 log.type = "#LeiyongsiMax";
                 log.arg2 = QString::number(player->getLostHp());
                 room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
+                room->notifySkillInvoked(player, objectName());
                 room->addPlayerMark(player, "leiyongsi-Clear");
             }
         }
@@ -1656,40 +1655,33 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
         log.to << effect.to;
         log.card_str = ListI2S(hand).join("+");
         room->sendLog(log, effect.from);
-
         room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, true);
     }
 
     const Card *c = room->askForUseCard(effect.from, "@@poxi", "@poxi:" + effect.to->objectName());
-    if (!hand.isEmpty())
-        room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, false);
+    if (!hand.isEmpty()) room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, false);
 
     if (!c) return;
 
     QList<int> from_ids, to_ids;
     foreach (int id, c->getSubcards()) {
-        if (hand.contains(id))
-            to_ids << id;
-        else
-            from_ids << id;
+        if (hand.contains(id)) to_ids << id;
+        else from_ids << id;
     }
 
     QList<CardsMoveStruct> moves;
     if (!from_ids.isEmpty()) {
         CardMoveReason reason1(CardMoveReason::S_REASON_THROW, effect.from->objectName(), NULL, "poxi", "");
-        CardsMoveStruct move1(from_ids, effect.from, NULL, Player::PlaceHand, Player::DiscardPile, reason1);
-        moves << move1;
+        moves << CardsMoveStruct(from_ids, effect.from, NULL, Player::PlaceHand, Player::DiscardPile, reason1);
         LogMessage log;
         log.type = "$DiscardCard";
         log.from = effect.from;
         log.card_str = ListI2S(from_ids).join("+");
         room->sendLog(log);
-
     }
     if (!to_ids.isEmpty()) {
         CardMoveReason reason2(CardMoveReason::S_REASON_DISMANTLE, effect.from->objectName(), effect.to->objectName(), "poxi", "");
-        CardsMoveStruct move2(to_ids, effect.to, NULL, Player::PlaceHand, Player::DiscardPile, reason2);
-        moves << move2;
+        moves << CardsMoveStruct(to_ids, effect.to, NULL, Player::PlaceHand, Player::DiscardPile, reason2);
         LogMessage log;
         log.type = "$DiscardCardByOther";
         log.from = effect.from;
@@ -1700,26 +1692,21 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
 
     if (!moves.isEmpty()) {
         room->moveCardsAtomic(moves, true);
-        int length = from_ids.length();
-        switch (length) {
+        switch (from_ids.length()) {
         case 0:
             if (effect.from->getMaxHp() > 0)
                 room->loseMaxHp(effect.from, 1, "poxi");
             break;
-
         case 1:
             room->addMaxCards(effect.from, -1);
             effect.from->endPlayPhase();
             break;
-
         case 3:
             room->recover(effect.from, RecoverStruct("poxi", effect.from));
             break;
-
         case 4:
             effect.from->drawCards(4, "poxi");
             break;
-
         default:
             break;
         }
@@ -1800,9 +1787,8 @@ public:
             ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@jieyingg-mark", true, true);
             if (!target) return false;
             room->broadcastSkillInvoke(objectName());
-            int n = player->getMark("&jygying");
             player->loseAllMarks("&jygying");
-            target->gainMark("&jygying", n);
+            target->gainMark("&jygying");
         }
         return false;
     }
@@ -1829,8 +1815,8 @@ public:
             int length = 0;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill("jieyingg")) continue;
-                room->notifySkillInvoked(p, "jieyingg");
                 room->broadcastSkillInvoke("jieyingg");
+                room->notifySkillInvoked(p, "jieyingg");
                 length++;
             }
             if (length <= 0) return false;
@@ -1845,13 +1831,11 @@ public:
         } else {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (player->isDead() || player->getMark("&jygying") <= 0) return false;
+                if (player->getMark("&jygying") <= 0) return false;
                 if (p->isDead() || !p->hasSkill("jieyingg")) continue;
                 room->sendCompulsoryTriggerLog(p, "jieyingg", true, true);
-                int n = player->getMark("&jygying");
                 player->loseAllMarks("&jygying");
-                p->gainMark("&jygying", n);
-                if (player->isDead()) return false;
+                p->gainMark("&jygying");
                 if (p->isDead() || player->isKongcheng()) continue;
                 DummyCard *handcards = player->wholeHandCards();
                 CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());

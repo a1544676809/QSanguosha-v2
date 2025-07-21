@@ -252,9 +252,9 @@ public:
     {
 		if(event==DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.to!=player&&player->getMark(damage.to->objectName()+"cibeiUse-Clear")<1&&player->askForSkillInvoke(this,damage.to)){
+			if(damage.to!=player&&player->getMark(damage.to->objectName()+"cibeiUse-Clear")<1
+			&&player->askForSkillInvoke(objectName()+"$-1",damage.to)){
 				player->addMark(damage.to->objectName()+"cibeiUse-Clear");
-				player->peiyin(this);
 				player->damageRevises(data,-damage.damage);
 				player->drawCards(5,objectName());
 				return true;
@@ -349,9 +349,8 @@ public:
     {
 		if(event==DamageInflicted){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(player->getMark("longgongUse-Clear")<1&&player->askForSkillInvoke(this,data)){
+			if(player->getMark("longgongUse-Clear")<1&&player->askForSkillInvoke(objectName()+"$-1",data)){
 				player->addMark("longgongUse-Clear");
-				player->peiyin(this);
 				player->damageRevises(data,-damage.damage);
 				if(damage.from&&damage.from->isAlive()){
 					foreach (int id, room->getDrawPile()) {
@@ -608,8 +607,8 @@ public:
 				foreach (QString v, yun[k]) {
 					if(tye.endsWith(v)){
 						tye = player->tag["shixian_yun"].toString();
-						if(tye==k&&player->getMark("&shixian+:+"+tye+"-Clear")>0&&player->askForSkillInvoke(this,data)){
-							player->peiyin(this);
+						if(tye==k&&player->getMark("&shixian+:+"+tye+"-Clear")>0
+						&&player->askForSkillInvoke(objectName()+"$-1",data)){
 							player->drawCards(1,objectName());
 							use.card->setFlags("shixianBf");
 						}
@@ -736,8 +735,7 @@ public:
 		if(event==EventPhaseStart&&player->getPhase()==Player::Start){
 			foreach (ServerPlayer *tp, room->getAllPlayers()) {
 				if(tp->getWeapon()&&tp->getWeapon()->objectName()=="qinggang_sword"
-					&&player->askForSkillInvoke(this,tp)){
-					player->peiyin(this);
+					&&player->askForSkillInvoke(objectName()+"$-1",tp)){
 					player->obtainCard(tp->getWeapon());
 				}
 			}
@@ -987,8 +985,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				foreach (ServerPlayer *tp, use.to) {
-					if(tp->getGender()!=player->getGender()&&player->askForSkillInvoke(this,tp)){
-						player->peiyin(this);
+					if(tp->getGender()!=player->getGender()&&player->askForSkillInvoke(objectName()+"$-1",tp)){
 						if(!tp->canDiscard(tp,"h")||!room->askForDiscard(tp,objectName(),1,1,true,false,"juanlv0:"+player->objectName()))
 							player->drawCards(1,objectName());
 					}
@@ -1063,8 +1060,8 @@ public:
 					if(player->hasSkill(sk,true)) continue;
 					foreach (QString s, Sanguosha->getSkill(sk)->getSources()) {
 						QString str = s.split("/").last().split(".").first();
-						if(Sanguosha->translate("$"+str).contains("谋")&&player->askForSkillInvoke(this,data)){
-							player->peiyin(this);
+						if(Sanguosha->translate("$"+str).contains("谋")
+							&&player->askForSkillInvoke(objectName()+"$-1",data)){
 							str = player->tag["zhinangSkill1"].toString();
 							QStringList sks;
 							sks << sk;
@@ -1078,8 +1075,8 @@ public:
 			}else if(use.card->isKindOf("EquipCard")){
 				foreach (QString sk, Sanguosha->getSkillNames()) {
 					if(player->hasSkill(sk,true)) continue;
-					if(Sanguosha->translate(sk).contains("谋")&&player->askForSkillInvoke(this,data)){
-						player->peiyin(this);
+					if(Sanguosha->translate(sk).contains("谋")
+						&&player->askForSkillInvoke(objectName()+"$-1",data)){
 						QString str = player->tag["zhinangSkill2"].toString();
 						QStringList sks;
 						sks << sk;
@@ -1500,8 +1497,7 @@ public:
 				}
 				if(ids.length()>0){
 					room->fillAG(ids,player);
-					if(player->askForSkillInvoke(this,tp)){
-						player->peiyin(this);
+					if(player->askForSkillInvoke(objectName()+"$-1",tp)){
 						int id = room->askForAG(player,ids,false,objectName());
 						room->clearAG(player);
 						const Card*c = Sanguosha->getCard(id);
@@ -1609,8 +1605,7 @@ public:
 					ids << id;
 				}
 			}
-			if(ids.length()>0&&player->askForSkillInvoke(this,"huiwan0:"+QString::number(draw.num))){
-				player->peiyin(this);
+			if(ids.length()>0&&player->askForSkillInvoke(objectName()+"$-1","huiwan0:"+QString::number(draw.num))){
 				room->fillAG(ids,player);
 				Card*dc = new DummyCard();
 				int n = draw.num;
@@ -1667,8 +1662,7 @@ public:
 			bool has2 = false;
 			foreach (ServerPlayer *tp, room->getOtherPlayers(player)){
 				if(tp->getMark(player->objectName()+"huanliUse-Clear")>2){
-					if(player->askForSkillInvoke(this,tp)){
-						player->peiyin(this);
+					if(player->askForSkillInvoke(objectName()+"$-1",tp)){
 						room->acquireOneTurnSkills(tp,objectName(),"yingzi|fanjian");
 						room->addPlayerMark(tp,"yingzihuanliSkill-SelfClear");
 						room->addPlayerMark(tp,"fanjianhuanliSkill-SelfClear");
@@ -1889,8 +1883,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()!=player){
 				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
-				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(this,data)){
-					player->peiyin(this);
+				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
 					if(id>0){
 						room->throwCard(id,objectName(),use.from,player);
@@ -1911,8 +1904,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()==player&&use.from!=player){
 				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
-				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(this,data)){
-					player->peiyin(this);
+				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
 					if(id>0){
 						room->throwCard(id,objectName(),use.from,player);
@@ -1985,8 +1977,7 @@ public:
 			if(use.card->isKindOf("Slash")&&use.to.length()==1&&use.to.last()==player){
 			}else return false;
 		}
-		if(use.from->canDiscard(use.to.last(),"he")&&use.from->askForSkillInvoke(this,data)){
-			player->peiyin(this);
+		if(use.from->canDiscard(use.to.last(),"he")&&use.from->askForSkillInvoke(objectName()+"$-1",data)){
 			if(use.from->getWeapon()){
 				int id = room->askForCardChosen(use.from,use.to.last(),"he",objectName(),false,Card::MethodDiscard);
 				room->throwCard(id,objectName(),use.to.last(),use.from);
@@ -2012,8 +2003,7 @@ public:
 		if(event==Damaged){
 			DamageStruct damage = data.value<DamageStruct>();
 			for (int i = 0; i < damage.damage; i++) {
-				if(!player->isAlive()||!player->askForSkillInvoke(this,data)) break;
-				player->peiyin(this);
+				if(!player->isAlive()||!player->askForSkillInvoke(objectName()+"$-1",data)) break;
 				int n = 4+player->getMark("&ddzchengxiang");
 				QList<int> ids;
 				if(player->hasSkill("duanti")){
@@ -2072,6 +2062,7 @@ public:
 					ids.removeOne(id);
 					to_get << id;
 				}
+				room->getThread()->delay();
 				room->clearAG();
 				player->obtainCard(dummyCard(to_get));
 				n = 0;
@@ -2508,5 +2499,4 @@ DoudizhuPackage::DoudizhuPackage()
 
 
 }
-
 ADD_PACKAGE(Doudizhu)

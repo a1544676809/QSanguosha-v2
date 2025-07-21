@@ -286,8 +286,8 @@ void Shuibojian::onUninstall(ServerPlayer *player) const
 			log.from = player;
 			log.arg = objectName();
 			room->sendLog(log);
-			room->notifySkillInvoked(player, "_shuibojian");
 			room->setEmotion(player, "weapon/_shuibojian");
+			room->notifySkillInvoked(player, "_shuibojian");
 		}
 		room->recover(player, RecoverStruct(NULL, this, 1, objectName()));
 	}
@@ -676,9 +676,8 @@ public:
             choices << "discard";
         if (choices.isEmpty()) return false;
 
-        if (!player->askForSkillInvoke(this)) return false;
+        if (!player->askForSkillInvoke(objectName()+"$-1")) return false;
         room->setEmotion(player, "treasure/_xishu");
-        room->broadcastSkillInvoke(this);
         QString choice = room->askForChoice(player, objectName(), choices.join("+"));
         if (choice == "judge")
             player->skip(Player::Judge);
@@ -954,7 +953,7 @@ public:
         if (player->getPhase() != Player::Play || player->isKongcheng()) return false;
         const Card*c = room->askForCard(player,"BasicCard,TrickCard+^DelayedTrick|.|.|hand","_zhaogujing0:",data,Card::MethodNone);
         if (c){
-			player->skillInvoked(this);
+			player->skillInvoked(this,0);
 			room->setEmotion(player, "treasure/_zhaogujing");
 			room->showCard(player,c->getEffectiveId());
 			Card*dc = Sanguosha->cloneCard(c->objectName());

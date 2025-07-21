@@ -32,9 +32,9 @@ Card *RoomState::getCard(int cardId) const
 void RoomState::resetCard(int cardId)
 {
     Card *newCard = Card::Clone(Sanguosha->getEngineCard(cardId));
-    if (newCard){
+    if (newCard){/*
 		newCard->tag = m_cards[cardId]->tag;
-		newCard->setFlags(m_cards[cardId]->getFlags());
+		newCard->setFlags(m_cards[cardId]->getFlags());*/
 		m_cards[cardId]->copyEverythingFrom(newCard);
 		m_cards[cardId]->setModified(false);/*
 		newCard->clearFlags();

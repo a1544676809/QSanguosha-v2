@@ -115,9 +115,9 @@ const Card *ServerPlayer::getRandomHandCard() const
     return handcards.at(qrand()%handcards.length());
 }*/
 
-void ServerPlayer::obtainCard(const Card *card, bool unhide)
+void ServerPlayer::obtainCard(const Card *card, bool visible)
 {
-    room->obtainCard(this, card, CardMoveReason(CardMoveReason::S_REASON_GOTCARD, objectName()), unhide);
+    room->obtainCard(this, card, CardMoveReason(CardMoveReason::S_REASON_GOTCARD, objectName()), visible);
 }
 
 void ServerPlayer::throwAllEquips(const QString &reason)
@@ -495,11 +495,14 @@ DummyCard *ServerPlayer::wholeHandCards() const
 QList<int> ServerPlayer::getHandPile() const
 {
     QList<int> handpile = Player::getHandPile();
-    if (tag.value("TaoxiHere", false).toBool()) {
+    if (tag["TaoxiHere"].toBool()) {
         bool ok = false;
         int id = tag.value("TaoxiId").toInt(&ok);
-        if (ok && !handpile.contains(id))
-            handpile << id;
+        if (ok) handpile << id;
+    }
+    foreach (ServerPlayer *p, room->getAlivePlayers()) {
+        if (p!=this&&getMark("&bshaoshi+#"+p->objectName())>0)
+            handpile << p->handCards();
     }
     return handpile;
 }
@@ -1888,7 +1891,7 @@ void ServerPlayer::skillInvoked(const QString &skill_name, int type, ServerPlaye
 	}else
 		owner = this;
 	room->sendLog(log);
-	if(type!=0) room->broadcastSkillInvoke(skill_name,type,owner);
+	room->broadcastSkillInvoke(skill_name,type,owner);
 	room->notifySkillInvoked(owner, skill_name);
 }
 

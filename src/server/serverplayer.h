@@ -38,7 +38,7 @@ public:
     void peiyin(const QString &skillName, int type = -1);
     //int getRandomHandCardId() const;
     //const Card *getRandomHandCard() const;
-    void obtainCard(const Card *card, bool unhide = true);
+    void obtainCard(const Card *card, bool visible = true);
     void throwAllEquips(const QString &reason = "");
     void throwAllHandCards(const QString &reason = "");
     void throwAllHandCardsAndEquips(const QString &reason = "");
@@ -223,8 +223,8 @@ public:
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, const Card *m_toCard = NULL);
 	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, bool isProvision = false, const Card *m_toCard = NULL);
     QList<ServerPlayer *> assignmentCards(QList<int> &cards, const QString &prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
-    void skillInvoked(const QString &skill_name, int type = 0, ServerPlayer *owner = NULL);
-    void skillInvoked(const Skill *skill, int type = 0, ServerPlayer *owner = NULL);
+    void skillInvoked(const QString &skill_name, int type = -1, ServerPlayer *owner = NULL);
+    void skillInvoked(const Skill *skill, int type = -1, ServerPlayer *owner = NULL);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
     void setAvatarIcon(const QString &avatar_name, bool small = false);

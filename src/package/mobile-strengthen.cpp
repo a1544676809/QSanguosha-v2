@@ -206,8 +206,8 @@ public:
 						log.to << target;
 						log.arg = "mobileqingjian";
 						room->sendLog(log);
-						room->notifySkillInvoked(p, "mobileqingjian");
 						room->broadcastSkillInvoke(objectName());
+						room->notifySkillInvoked(p, "mobileqingjian");
 						room->doAnimate(1, p->objectName(), target->objectName());
 						DummyCard *dummy = new DummyCard(p->getPile("mobileqingjian"));
 						CardMoveReason reason(CardMoveReason::S_REASON_GIVE, p->objectName(), target->objectName(), "mobileqingjian", "");
@@ -927,8 +927,8 @@ public:
                 log.arg = objectName();
                 log.arg2 = "benghuai";
                 room->sendLog(log);
-                room->notifySkillInvoked(player, "mobilejiuchi");
                 room->broadcastSkillInvoke("mobilejiuchi");
+                room->notifySkillInvoked(player, "mobilejiuchi");
             }
             room->addPlayerMark(player, "benghuai_nullification-Clear");
         }
@@ -1409,8 +1409,8 @@ public:
             log.arg2 = QString::number(++damage.damage);
             room->sendLog(log);
 
-            room->notifySkillInvoked(damage.from, objectName());
             room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(damage.from, objectName());
 
             data = QVariant::fromValue(damage);
         }
@@ -2019,8 +2019,8 @@ public:
 		}else if(!player->canWake(objectName()))
 			return false;
         room->setPlayerMark(player, "&mobilechengzhang", 0);
-        room->notifySkillInvoked(player, objectName());
         room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(player, objectName());
         room->doSuperLightbox(player, "mobilechengzhang");
         room->setPlayerMark(player, "mobilechengzhang", 1);
         if (room->changeMaxHpForAwakenSkill(player, 0, objectName())) {
@@ -2822,8 +2822,8 @@ public:
         if (!damage.card||!damage.card->isKindOf("Slash")) return false;
         int drank = damage.card->tag["drank"].toInt();
         if (drank <= 0) return false;
-        room->notifySkillInvoked(player, "mobilejinjiu");
         room->broadcastSkillInvoke("mobilejinjiu");
+        room->notifySkillInvoked(player, "mobilejinjiu");
         int n = damage.damage;
         LogMessage log;
         log.type = "#MobilejinjiuReduce";
@@ -3505,11 +3505,11 @@ public:
         } else if (event == CardOffset) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
 			if (!effect.card->isKindOf("Slash")) return false;
-            QStringList jink = player->tag["mobilezhongyong_" + effect.card->toString()].toStringList();
+            QStringList jink = effect.from->tag["mobilezhongyong_" + effect.card->toString()].toStringList();
             QString str = effect.offset_card->toString();
             if (!jink.contains(str)) {
                 jink << str;
-                player->tag["mobilezhongyong_" + effect.card->toString()] = jink;
+                effect.from->tag["mobilezhongyong_" + effect.card->toString()] = jink;
             }
         } else {
             if (player->getPhase() != Player::Play) return false;
@@ -4739,7 +4739,7 @@ public:
 			if(change.to!=Player::NotActive||player->getMark("mobilezhengziDamage-Clear")<player->getHp()||!player->hasSkill(this)) return false;
 			if(player->askForSkillInvoke(this,data)){
 				player->peiyin(this);
-				player->drawCards(2,objectName());
+				room->recover(player,RecoverStruct(objectName(),player));
 				if(!player->faceUp()) player->turnOver();
 				if(player->isChained()) room->setPlayerChained(player);
 			}

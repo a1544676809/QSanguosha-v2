@@ -633,7 +633,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->getThread()->trigger(TargetSpecified, room, card_use.from, data);
 				foreach(ServerPlayer *p, room->getAllPlayers())
 					room->getThread()->trigger(TargetConfirmed, room, p, data);
-				//card_use = data.value<CardUseStruct>();
+				card_use = data.value<CardUseStruct>();
 			}
 			room->setTag("UseHistory"+card_use.card->toString(),data);
 			card_use.card->use(room, card_use.from, card_use.to);

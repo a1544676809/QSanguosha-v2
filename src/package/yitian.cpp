@@ -27,7 +27,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == DamageComplete) {
-            if (WeaponSkill::triggerable(player) && player!=room->getCurrent())
+            if (player!=room->getCurrent()&&WeaponSkill::triggerable(player))
                 room->askForUseCard(player, "slash", "@YitianSword-slash");
         } else {
             if (player->hasFlag("YitianSwordDamage")) {
@@ -37,11 +37,10 @@ public:
                 for (int i = 0; i < move.card_ids.size(); i++) {
                     if (move.from_places[i] != Player::PlaceEquip) continue;
                     const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                    if (card->objectName() == objectName()) {
+                    if (card->isKindOf("YitianSword")) {
                         player->setFlags("-YitianSwordDamage");
-                        ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), "yitian_sword", "@YitianSword-lost", true, true);
-                        if (target != NULL)
-                            room->damage(DamageStruct("yitian_sword", player, target));
+                        ServerPlayer *target = room->askForPlayerChosen(player, room->getAlivePlayers(), objectName(), "@YitianSword-lost", true, true);
+                        if (target) room->damage(DamageStruct(objectName(), player, target));
                         return false;
                     }
                 }
@@ -61,6 +60,7 @@ void YitianSword::onUninstall(ServerPlayer *player) const
 {
     if (player->isAlive() && player->hasWeapon(objectName()))
         player->setFlags("YitianSwordDamage");
+	Weapon::onUninstall(player);
 }
 
 YTChengxiangCard::YTChengxiangCard()
@@ -702,9 +702,9 @@ public:
             if (xiahoujuan && xiahoujuan->askForSkillInvoke(this, QVariant::fromValue(damage))) {
                 room->broadcastSkillInvoke(objectName());
                 room->notifySkillInvoked(xiahoujuan, objectName());
-                xiahoujuan->drawCards(1);
+                xiahoujuan->drawCards(1,objectName());
                 if (zhangfei)
-                    zhangfei->drawCards(1);
+                    zhangfei->drawCards(1,objectName());
             } else
                 break;
         }
@@ -1504,7 +1504,6 @@ public:
         case Player::Start:{
             ServerPlayer *dongchaee = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@dongcha", true);
             if (dongchaee != NULL) {
-                room->notifySkillInvoked(player, objectName());
                 room->broadcastSkillInvoke(objectName());
 
                 LogMessage log;
@@ -1518,6 +1517,7 @@ public:
                 room->sendLog(log, room->getOtherPlayers(player, true));
 
                 room->doAnimate(1, player->objectName(), dongchaee->objectName(), QList<ServerPlayer *>() << player);
+                room->notifySkillInvoked(player, objectName());
 
                 room->addPlayerMark(player, "HandcardVisible_"+dongchaee->objectName());
 				player->setFlags("HandcardVisible_"+dongchaee->objectName());
