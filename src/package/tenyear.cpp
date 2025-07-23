@@ -3805,7 +3805,7 @@ public:
 					}
 					player->drawCards(player->getMark("&thlin"),objectName());
 					room->gainMaxHp(player,1,objectName());
-					room->acquireSkill(player,"lishi");
+					room->handleAcquireDetachSkills(player,"-thlinjie|lishi");
 				}
 			}
         }
@@ -3858,9 +3858,8 @@ public:
 						choices.removeOne(choice);
 						if(i==0) choices << "cancel";
 						has << choice;
-						foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+						foreach (ServerPlayer *p, room->getOtherPlayers(player))
 							p->setMark(choice,1);
-						}
 					}
 					player->loseMark("&thlin",has.length());
 					foreach (QString ch, has) {
@@ -3882,7 +3881,7 @@ class LishiBf : public TriggerSkill
 public:
     LishiBf() : TriggerSkill("#lishibf")
     {
-        events << EventPhaseChanging << EventPhaseProceeding << CardUsed << BeforeCardsMove;
+        events << EventPhaseChanging << EventPhaseProceeding << CardUsed << BeforeCardsMove << AfterDrawNCards;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -3892,28 +3891,30 @@ public:
     {
         if (event == EventPhaseChanging){
 				PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-				if(change.to==Player::Start&&player->getMark("lishi1")>0){
+				if((change.to==Player::Start||change.to==Player::Finish)&&player->getMark("lishi1")>0){
 					room->addPlayerMark(player,"@skill_invalidity");
 				}
-				if(change.from==Player::Start&&player->getMark("lishi1")>0){
-					room->removePlayerMark(player,"@skill_invalidity");
-				}
-				if(change.to==Player::Finish&&player->getMark("lishi1")>0){
-					room->addPlayerMark(player,"@skill_invalidity");
-				}
-				if(change.from==Player::Finish&&player->getMark("lishi1")>0){
-					player->setMark("lishi1",0);
+				if((change.from==Player::Start||change.from==Player::Finish)&&player->getMark("lishi1")>0){
+					if(change.from==Player::Finish) player->setMark("lishi1",0);
 					room->removePlayerMark(player,"@skill_invalidity");
 				}
 				if(change.from==Player::Play&&player->getMark("lishi4")>0){
 					player->setMark("lishi4",0);
 				}
-				if(change.to==Player::Draw&&player->getMark("lishi3")>0){
-					player->skip(change.to);
-				}
 				if(change.from==Player::Discard&&player->getMark("lishi5")>0){
 					player->setMark("lishi5",0);
 				}
+        }else if (event == AfterDrawNCards){
+			DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="draw_phase"||player->getMark("lishi3")<1) return false;
+			player->setMark("lishi3",0);
+			foreach (int id, draw.card_ids) {
+				if(Sanguosha->getCard(id)->getColor()!=Sanguosha->getCard(draw.card_ids.first())->getColor())
+					return false;
+				if(player->isJilei(Sanguosha->getCard(id)))
+					draw.card_ids.removeOne(id);
+			}
+			room->throwCard(draw.card_ids,"lishi",player);
         }else if (event == BeforeCardsMove){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.from==player&&player->getMark("lishi5")>0&&player->getPhase()==Player::Discard
@@ -3933,24 +3934,21 @@ public:
         }else if(event == EventPhaseProceeding){
             if(player->getPhase()==Player::Judge&&player->getMark("lishi2")>0){
 				player->setMark("lishi2",0);
+				QStringList choices,has;
+				choices << "lightning" << "indulgence" << "supply_shortage";
+				for (int i = 0; i < 2; i++) {
+					QString choice = room->askForChoice(player,"lishi2",choices.join("+"),data);
+					choices.removeOne(choice);
+					has << choice;
+				}
 				CardEffectStruct effect;
 				effect.to = player;
-				effect.card = Sanguosha->cloneCard("lightning");
-				effect.card->onEffect(effect);
-				delete effect.card;
-				if(player->isDead()) return false;
-				effect.card = Sanguosha->cloneCard("indulgence");
-				effect.card->onEffect(effect);
-				delete effect.card;
-				if(player->isDead()) return false;
-				effect.card = Sanguosha->cloneCard("supply_shortage");
-				effect.card->onEffect(effect);
-				delete effect.card;
-				if(player->isDead()) return false;
-			}
-            if(player->getPhase()==Player::Finish&&player->getMark("lishi3")>0){
-				player->setMark("lishi3",0);
-				player->drawCards(1,objectName());
+				foreach (QString cn, has) {
+					effect.card = Sanguosha->cloneCard(cn);
+					effect.card->onEffect(effect);
+					delete effect.card;
+					if(player->isDead()) break;
+				}
 			}
         }
         return false;

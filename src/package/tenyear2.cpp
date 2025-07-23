@@ -13380,13 +13380,13 @@ public:
 			if(use.card->getTypeId()<1) return false;
 			if(player->getMark("feibaiBan-Clear")<1&&player->askForSkillInvoke(this,data)){
 				player->peiyin(this);
-				QString pn = Sanguosha->translate(use.card->objectName());
+				int pn = use.card->nameLength();
 				if(player->getMark("feibaiName-Clear")>0)
-					pn += Sanguosha->translate(player->tag["feibaiName"].toString());
+					pn += player->tag["feibaiName"].toInt();
 				QList<int>ids = room->getDrawPile();
 				qShuffle(ids);
 				foreach (int id, ids){
-					if(Sanguosha->translate(Sanguosha->getCard(id)->objectName()).length()==pn.length()){
+					if(Sanguosha->getCard(id)->nameLength()==pn){
 						room->obtainCard(player,id);
 						ids.clear();
 						break;
@@ -13400,7 +13400,7 @@ public:
 				}
 			}
 			player->addMark("feibaiName-Clear");
-			player->tag["feibaiName"] = use.card->objectName();
+			player->tag["feibaiName"] = use.card->nameLength();
 		}
         return false;
     }

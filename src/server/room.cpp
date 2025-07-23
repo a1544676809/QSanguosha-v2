@@ -2458,7 +2458,7 @@ void Room::prepareForStart()
 	} else {
         if (Config.RandomSeat||mode=="08_defense")
             qShuffle(m_players);
-		if (mode!="04_2v2"&&!Config.EnableHegemony&&Config.EnableCheat&&Config.value("FreeAssign",false).toBool()) {
+		if (mode!="04_2v2"&&!Config.EnableHegemony&&Config.EnableCheat&&Config.value("FreeAssign").toBool()) {
 			ServerPlayer *owner = getOwner();
 			if (owner && owner->isOnline()) {
 				notifyMoveFocus(owner, S_COMMAND_CHOOSE_ROLE);
@@ -2850,8 +2850,7 @@ void Room::assignGeneralsForPlayers(const QList<ServerPlayer *> &to_assign)
     }
 
     const int max_choice = (Config.EnableHegemony && Config.Enable2ndGeneral) ?
-        Config.value("HegemonyMaxChoice", 7).toInt() :
-        Config.value("MaxChoice", 5).toInt();
+        Config.value("HegemonyMaxChoice", 7).toInt() : Config.value("MaxChoice", 5).toInt();
     const int total = Sanguosha->getGeneralCount();
     const int max_available = (total - existed.size()) / to_assign.length();
     const int choice_count = qMin(max_choice, max_available);
@@ -3400,11 +3399,14 @@ void Room::run()
 void Room::assignRoles()
 {
     QStringList roles = Sanguosha->getRoleList(mode);
-    if (mode == "04_2v2") {
+    if (mode == "04_2v2") {/*
         roles.clear();
         if (qrand()%2<1) roles << "loyalist" << "rebel" << "rebel" << "loyalist";
-        else roles << "rebel" << "loyalist" << "loyalist" << "rebel";
-    } else if (mode != "08_defense" && mode != "05_ol" && mode != "06_ol")
+        else roles << "rebel" << "loyalist" << "loyalist" << "rebel";*/
+        qShuffle(m_players);
+    } else if (mode == "02_1v1"){
+        roles.prepend(roles.takeLast());
+	}else if (mode != "08_defense" && mode != "05_ol" && mode != "06_ol")
         qShuffle(roles);
 
     for (int i = 0; i < m_players.count(); i++) {
@@ -3464,6 +3466,7 @@ void Room::adjustSeats()
             break;
 		n++;
     }
+	if(mode == "02_1v1") n = 0;
     QList<ServerPlayer *> players;
     for (int j = n; j < m_players.length(); j++)
         players << m_players.at(j);
@@ -4408,8 +4411,9 @@ void Room::drawCards(QList<ServerPlayer *> players, int n, const QString &reason
 
 void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QString &reason, bool isTop, bool visible)
 {
+    QVariantList datas;
 	QList<CardsMoveStruct> moves;
-    QHash<ServerPlayer *, QVariant> datas;
+	QList<ServerPlayer *> players2;
 	for (int i = 0; i < players.length(); i++) {
         DrawStruct draw;
 		draw.who = players[i];
@@ -4432,12 +4436,13 @@ void Room::drawCards(QList<ServerPlayer *> players, QList<int> n_list, const QSt
         move.reason = CardMoveReason(CardMoveReason::S_REASON_DRAW, draw.who->objectName(), reason, "");
         moves.append(move);
 		draw.card_ids = move.card_ids;
-		datas[draw.who] = QVariant::fromValue(draw);
+		datas << QVariant::fromValue(draw);
+		players2 << draw.who;
     }
     moveCardsAtomic(moves, visible);
-	
-    foreach (ServerPlayer *p, datas.keys())
-		thread->trigger(AfterDrawNCards, this, p, datas[p]);
+
+	for (int i = 0; i < players2.length(); i++)
+		thread->trigger(AfterDrawNCards, this, players2[i], datas[i]);
 }
 
 void Room::throwCard(const Card *card, ServerPlayer *who, ServerPlayer *thrower)
@@ -6275,7 +6280,7 @@ void Room::_setupChooseGeneralRequestArgs(ServerPlayer *player)
 
 	JsonArray options = JsonUtils::toJsonArray(selected).value<JsonArray>();
     if (Config.EnableBasara) options.append("anjiang(lord)");
-    else if(getLord()) options.append(QString("%1(lord)").arg(getLord()->getGeneralName()));
+    else if(getLord()&&mode!="03_1v2") options.append(getLord()->getGeneralName()+"(lord)");
     player->m_commandArgs = options;
 }
 

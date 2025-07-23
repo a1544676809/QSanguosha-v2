@@ -1393,9 +1393,8 @@ void TenyearQimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
     room->removePlayerMark(source, "@tenyearqimouMark");
     room->doSuperLightbox(source, "tenyearqimou");
     QStringList choices;
-    for (int i = 1; i <= source->getHp(); i++) {
+    for (int i = 1; i <= source->getHp(); i++)
         choices << QString::number(i);
-    }
     QString choice = room->askForChoice(source, "tenyearqimou", choices.join("+"));
     int n = choice.toInt();
     room->loseHp(HpLostStruct(source, n, "tenyearqimou", source));

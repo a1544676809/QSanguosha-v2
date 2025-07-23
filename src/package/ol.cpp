@@ -3168,9 +3168,9 @@ public:
                     if (move.from_places.at(i) == Player::PlaceHand || move.from_places.at(i) == Player::PlaceEquip){
                         const Card *c = Sanguosha->getCard(move.card_ids.at(i));
                         if (c->isKindOf("EquipCard")){
-							if (send){
+							if (send&&player->getMark("&sjbaijia")>0){
 								send = false;
-								room->sendCompulsoryTriggerLog(player, objectName(), true, true);
+								room->sendCompulsoryTriggerLog(player, objectName());
 							}
 							player->loseMark("&sjbaijia");
                         }else if(move.reason.m_skillName==objectName())
@@ -26335,7 +26335,7 @@ class Duoqi : public TriggerSkill
 public:
     Duoqi() : TriggerSkill("duoqi")
     {
-        events << TurnStart << Damage;
+        events << TurnStart << Damage << AfterDrawNCards;
 		frequency = Compulsory;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -26351,23 +26351,35 @@ public:
 					if(p->hasSkill(this)){
 						room->sendCompulsoryTriggerLog(p,this);
 						room->setPlayerMark(p,"duoqiBf",1);
-						p->gainAnExtraTurn();
+						p->changePhase(p->getPhase(),Player::Play);
+						p->setPhase(Player::NotActive);
+						room->broadcastProperty(p, "phase");
 						room->setPlayerMark(p,"duoqiBf",0);
 					}
 				}
+			}
+		}else if(event==AfterDrawNCards){
+            DrawStruct draw = data.value<DrawStruct>();
+			if(draw.reason!="InitialHandCards") return false;
+			player->tag["duoqiIds"] = ListI2V(draw.card_ids);
+			foreach(int id, draw.card_ids){
+				room->setCardTip(id,"duo_qi");
 			}
 		}else if(player->hasSkill(this)){
             DamageStruct damage = data.value<DamageStruct>();
 			player->addMark(damage.to->objectName()+"duoqiDamage-Clear");
 			if(player->getMark(damage.to->objectName()+"duoqiDamage-Clear")==1){
-				QList<int> ids,hands = ListV2I(damage.to->property("InitialHandCards").toList());
-				if(hands.isEmpty()) return false;
-				foreach(int id, damage.to->handCards()){
-					if(hands.contains(id)) continue;
-					ids << id;
+				QList<int> hands = ListV2I(damage.to->tag["duoqiIds"].toList());
+				foreach(int id, hands){
+					if(room->getCardOwner(id)==player)
+						hands.removeOne(id);
 				}
-				int id = room->askForCardChosen(player,damage.to,"h",objectName(),false,Card::MethodNone,ids);
-				if(id>=0) room->obtainCard(player,id,false);
+				if(hands.length()>0){
+					qShuffle(hands);
+					room->obtainCard(player,hands.first(),false);
+					if(player->handCards().contains(hands.first()))
+						room->setCardTip(hands.first(),"duo_qi");
+				}
 			}
 		}
         return false;
@@ -26387,6 +26399,7 @@ bool KuanmoCard::targetFilter(const QList<const Player *> &targets, const Player
 void KuanmoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     room->setPlayerMark(source,"&olmorumo",1);
+    room->addPlayerMark(source,"kuanmo_rumo");
 	foreach(ServerPlayer *p, targets){
 		room->setPlayerMark(source,"&kuan_mo+#"+p->objectName(),1);
 		room->setPlayerMark(p,"&kuan_mo+#"+source->objectName(),1);
@@ -26408,7 +26421,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("&olmorumo")<1;
+        return player->getMark("kuanmo_rumo")<1;
     }
 };
 
@@ -26438,9 +26451,18 @@ public:
 			DeathStruct death = data.value<DeathStruct>();
 			if(player->getMark("&kuan_mo+#"+death.who->objectName())>0){
 				room->setPlayerMark(player,"&kuan_mo+#"+death.who->objectName(),0);
-				QList<int> hands = ListV2I(death.who->property("InitialHandCards").toList());
-				if(!hands.isEmpty()&&death.damage&&death.damage->from==player)
+				QList<int> hands = ListV2I(death.who->tag["duoqiIds"].toList());
+				foreach(int id, hands){
+					if(room->getCardOwner(id)==player)
+						hands.removeOne(id);
+				}
+				if(!hands.isEmpty()&&death.damage&&death.damage->from==player){
 					player->obtainCard(dummyCard(hands),false);
+					foreach(int id, player->handCards()){
+						if(hands.contains(id))
+							room->setCardTip(id,"duo_qi");
+					}
+				}
 				if(player->hasSkill(this))
 					room->askForUseCard(player,"@@kuanmo!","kuanmo0");
 			}
@@ -26467,8 +26489,9 @@ void GangqianCard::onUse(Room *room, CardUseStruct &card_use) const
 	Card*dc = Sanguosha->cloneCard("fire_slash");
 	dc->setSkillName("gangqian");
 	dc->addSubcard(this);
-	dc->deleteLater();
+	card_use.card = dc;
     dc->onUse(room, card_use);
+	dc->deleteLater();
 }
 
 class GangqianVs : public OneCardViewAsSkill
@@ -26521,8 +26544,7 @@ public:
 		if(event==PreCardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
-				QList<int> hands = ListV2I(player->property("InitialHandCards").toList());
-				if(hands.contains(use.card->getEffectiveId()))
+				if(use.card->hasTip("duo_qi"))
 					room->setPlayerMark(player,"gangqianQi",1);
 				else
 					room->setPlayerMark(player,"gangqianQi",0);
@@ -26690,6 +26712,7 @@ public:
             if (player->getPhase()==Player::Start&&player->hasSkill(this)){
 				if(player->getMark("&olmorumo")<1&&player->askForSkillInvoke(this)){
 					player->peiyin(this);
+					player->addMark("olqingshi_rumo");
 					room->setPlayerMark(player,"&olmorumo",1);
 					foreach(ServerPlayer *p, room->getAllPlayers()){
 						foreach(int id, Sanguosha->getRandomCards()){
@@ -26698,19 +26721,29 @@ public:
 							if(c->isDamageCard()&&c->isSingleTargetCard()){
 								p->setMark("olqingshiId",id+1);
 								p->obtainCard(c);
+								if(p->handCards().contains(id)){
+									room->setCardTip(id,"olqingshi");
+									room->setCardFlag(id,"olqingshiBf");
+								}
 								break;
 							}
 						}
 					}
 				}
-				if(player->getMark("&olmorumo")>0){
+				if(player->getMark("olqingshi_rumo")>0){
 					foreach(ServerPlayer *p, room->getAlivePlayers()){
 						if(p->handCards().contains(p->getMark("olqingshiId")-1))
 							return false;
 					}
 					room->sendCompulsoryTriggerLog(player,this);
-					foreach(ServerPlayer *p, room->getAllPlayers())
-						room->obtainCard(p,p->getMark("olqingshiId")-1);
+					foreach(ServerPlayer *p, room->getAllPlayers()){
+						int id = p->getMark("olqingshiId")-1;
+						room->obtainCard(p,id);
+						if(p->handCards().contains(id)){
+							room->setCardTip(id,"olqingshi");
+							room->setCardFlag(id,"olqingshiBf");
+						}
+					}
 				}
 			}
 		}else if(event==Damage){
@@ -26758,7 +26791,7 @@ public:
 			if(move.to_place==Player::DiscardPile&&move.reason.m_reason!=CardMoveReason::S_REASON_USE
 				&&move.from&&player->hasSkill(this)){
 				foreach(int id, move.card_ids){
-					if(move.from->getMark("olqingshiId")-1==id&&!room->getCardOwner(id)){
+					if(Sanguosha->getCard(id)->hasFlag("olqingshiBf")&&!room->getCardOwner(id)){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						room->obtainCard(player,id);
 					}
@@ -27019,20 +27052,6 @@ public:
 OLCcxhPackage::OLCcxhPackage()
 : Package("ol_ccxh")
 {
-    General *ol_yangfu = new General(this, "ol_yangfu", "wei", 3);
-    ol_yangfu->addSkill(new Pingzhong);
-    ol_yangfu->addSkill(new Suyi);
-    addMetaObject<SuyiCard>();
-
-    General *ol_guanhai = new General(this, "ol_guanhai", "qun", 4);
-    ol_guanhai->addSkill(new Xiewei);
-    ol_guanhai->addSkill(new Youque);
-    addMetaObject<XieweiCard>();
-    addMetaObject<YouqueCard>();
-
-    General *ol_zhangmancheng = new General(this, "ol_zhangmancheng", "qun", 4);
-    ol_zhangmancheng->addSkill(new Kuangxin);
-    ol_zhangmancheng->addSkill(new Leishi);
 
 
 
@@ -27806,6 +27825,20 @@ OLCcxhPackage::OLCcxhPackage()
     addMetaObject<DiciCard>();
 	skills << new Yintian << new Biri;
 
+    General *ol_yangfu = new General(this, "ol_yangfu", "wei", 3);
+    ol_yangfu->addSkill(new Pingzhong);
+    ol_yangfu->addSkill(new Suyi);
+    addMetaObject<SuyiCard>();
+
+    General *ol_guanhai = new General(this, "ol_guanhai", "qun", 4);
+    ol_guanhai->addSkill(new Xiewei);
+    ol_guanhai->addSkill(new Youque);
+    addMetaObject<XieweiCard>();
+    addMetaObject<YouqueCard>();
+
+    General *ol_zhangmancheng = new General(this, "ol_zhangmancheng", "qun", 4);
+    ol_zhangmancheng->addSkill(new Kuangxin);
+    ol_zhangmancheng->addSkill(new Leishi);
 
 }
 ADD_PACKAGE(OLCcxh)

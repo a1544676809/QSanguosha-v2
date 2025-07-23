@@ -72,9 +72,11 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
     }
     case Player::Draw: {
         int num = 2;
-        if (player->hasFlag("Global_FirstRound")) {
-            room->setPlayerFlag(player, "-Global_FirstRound");
-            if (room->getMode() == "02_1v1") num--;
+        if (player->getMark("@extra_turn")<1) {
+            if (room->getMode()=="02_1v1"||room->getMode()=="04_2v2"){
+				if(!room->getTag("Global_FirstRound").toBool()) num--;
+				room->setTag("Global_FirstRound",true);
+			}
         }
 		player->drawCards(num, "draw_phase");
 		/*QVariant data = num;
@@ -226,10 +228,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
 			QVariant draw_data = kof_mode ? p->getMaxHp() : 4;
-			if (room->getMode() == "06_ol")
-				draw_data = p->isLord() ? 8 : 4;
-			else if (room->getMode() == "05_ol")
-				draw_data = p->getRole() == "rebel" ? 5 : 4;
+			if (room->getMode()=="06_ol"&&p->isLord()) draw_data = 8;
+			else if (room->getMode()=="05_ol"&&p->getRole()=="rebel") draw_data = 5;
 			//room->getThread()->trigger(DrawInitialCards, room, p, draw_data);
 			n_list << draw_data.toInt();
 		}
@@ -264,11 +264,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->getThread()->trigger(AfterDrawInitialCards, room, p, _nlistati);
 			i++;
 		}*/
+		room->setTag("FirstRound", false);
 		foreach(ServerPlayer *p, room->getAllPlayers()){
-			if (room->getTag("FirstRound").toBool()) {
-				room->setTag("FirstRound", false);
-				room->setPlayerFlag(p, "Global_FirstRound");
-			}
 			room->getThread()->trigger(GameStart, room, p);
 		}
 		foreach (int id, room->getDrawPile())
@@ -1892,11 +1889,8 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 			foreach(ServerPlayer *p, room->getAlivePlayers())
 				p->setProperty("InitialHandCards", ListI2V(p->handCards()));
 
+			room->setTag("FirstRound", false);
 			foreach(ServerPlayer *p, room->getAllPlayers()){
-				if (room->getTag("FirstRound").toBool()) {
-					room->setTag("FirstRound", false);
-					room->setPlayerFlag(p, "Global_FirstRound");
-				}
 				room->getThread()->trigger(GameStart, room, p);
 			}
 			foreach (int id, room->getDrawPile())

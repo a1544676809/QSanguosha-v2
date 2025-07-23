@@ -1187,9 +1187,7 @@ public:
 				if(sks.length()<5){
 					qShuffle(skills);
 					QString cn = "【"+Sanguosha->translate(card->objectName())+"】";
-					if(card->isKindOf("Slash")){
-						cn = "【杀】";
-					}
+					if(card->isKindOf("Slash")) cn = "【杀】";
 					foreach (QString sk, skills) {
 						if(sks.contains(sk)) continue;
 						if(Sanguosha->translate(":"+sk).contains(cn)){
@@ -1775,6 +1773,7 @@ public:
 					QList<int>ids = player->handCards();
 					ServerPlayer *tp = room->askForYiji(player,ids,objectName(),false,false,true,1,use.to,CardMoveReason(),"ddzfulu0",true);
 					if(tp&&tp->isAlive()&&player->isAlive()){
+						player->peiyin(this);
 						Card*dc = new DummyCard;
 						for (int i = 0; i < 2; i++) {
 							if(dc->subcardsLength()>=tp->getHandcardNum()) break;
@@ -1790,6 +1789,7 @@ public:
 					if(p->isAlive()&&use.card->hasFlag("ddzfuluTo"+p->objectName())&&p->hasSkill(this)&&player->getHandcardNum()>0){
 						const Card*sc = room->askForExchange(player,objectName(),1,1,false,"ddzfulu1:"+p->objectName(),true);
 						if(sc){
+							p->peiyin(this);
 							p->obtainCard(sc,false);
 							if(!player->isAlive()) return false;
 							Card*dc = new DummyCard;
@@ -2298,7 +2298,7 @@ public:
 						if(player!=p){
 							QString choice = room->askForChoice(p,"huaquan0","huaquan1+huaquan2",data);
 							if(use.card->hasFlag(choice)||!player->hasSkill("sanou",true)) continue;
-							room->sendCompulsoryTriggerLog(player,"sanou");
+							room->sendCompulsoryTriggerLog(player,"sanou",true,true,qrand()%2+1);
 							p->gainMark("&so_jidao");
 						}
 					}
@@ -2335,8 +2335,10 @@ public:
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(player->getMark("&is_jidao")>0&&(move.from_places.contains(Player::DrawPile)||move.to_place==Player::DiscardPile)){
 				player->addMark("is_jidaoNum",move.card_ids.length());
-				if(player->getMark("is_jidaoNum")>9)
+				if(player->getMark("is_jidaoNum")>9){
+					player->peiyin(this,4);
 					room->setPlayerMark(player,"&is_jidao",0);
+				}
 			}
 		}else if(event==EventPhaseChanging){
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -2347,6 +2349,7 @@ public:
 			if(mark.name=="&so_jidao"&&mark.gain>0&&mark.count>2){
 				foreach(ServerPlayer*p,room->getAlivePlayers()){
 					if(p->hasSkill(this)){
+						room->sendCompulsoryTriggerLog(p,this,3);
 						player->loseAllMarks("&so_jidao");
 						room->setPlayerMark(player,"&is_jidao",1);
 						player->setMark("is_jidaoNum",0);
@@ -2357,7 +2360,7 @@ public:
 		}else if(event==Damaged){
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.from&&damage.from->hasSkill(this)){
-				room->sendCompulsoryTriggerLog(damage.from,this);
+				room->sendCompulsoryTriggerLog(damage.from,this,qrand()%2+1);
 				player->gainMark("&so_jidao");
 			}
 		}

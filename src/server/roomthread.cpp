@@ -630,11 +630,8 @@ void RoomThread::run()
         } else {
             if (room->getMode() == "02_1v1") {
 				ServerPlayer *first = room->getAlivePlayers().first();
-                if (first->getRole() != "renegade")
-                    first = room->getAlivePlayers().at(1);
-                ServerPlayer *second = first->getNext();
                 trigger(Debut, (Room *)room, first);
-                trigger(Debut, (Room *)room, second);
+                trigger(Debut, (Room *)room, first->getNext());
 				room->setCurrent(first);
             }
             actionNormal(game_rule);

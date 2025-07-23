@@ -672,7 +672,7 @@ public:
         if(event==CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("Jink")&&use.card->getSuit()!=Card::Heart)
-				return target->getMark("&dahe-Clear")>0&&owner->hasSkill(this);
+				return target->getMark("&dahe-Clear")>0&&owner->isAlive()&&owner->hasSkill(this);
         }
 		return false;
     }
@@ -706,15 +706,13 @@ bool TanhuCard::targetFilter(const QList<const Player *> &targets, const Player 
 
 void TanhuCard::use(Room *room, ServerPlayer *lvmeng, QList<ServerPlayer *> &targets) const
 {
-    bool success = lvmeng->pindian(targets.first(), "tanhu", NULL);
-    if (success) {
+    if (lvmeng->pindian(targets.first(), "tanhu")) {
         room->broadcastSkillInvoke("tanhu", 2);
-        lvmeng->tag["TanhuInvoke"] = QVariant::fromValue(targets.first());
         targets.first()->setFlags("TanhuTarget");
+        lvmeng->tag["TanhuInvoke"] = QVariant::fromValue(targets.first());
         room->setFixedDistance(lvmeng, targets.first(), 1);
-    } else {
+    } else
         room->broadcastSkillInvoke("tanhu", 3);
-    }
 }
 
 class TanhuViewAsSkill : public ZeroCardViewAsSkill
@@ -753,22 +751,60 @@ public:
     {
         if (triggerEvent == TrickCardCanceling) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.from && effect.from->tag["TanhuInvoke"].value<ServerPlayer *>() != NULL
-                && effect.to && effect.to->hasFlag("TanhuTarget"))
-                return true;
-        } else if (player->tag["TanhuInvoke"].value<ServerPlayer *>() != NULL) {
+            if (effect.from && effect.from->tag["TanhuInvoke"].value<ServerPlayer *>() == player)
+                return player->hasFlag("TanhuTarget");
+        } else {
             if (triggerEvent == EventPhaseChanging) {
                 PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-                if (change.to != Player::NotActive)
-                    return false;
+                if (change.to != Player::NotActive) return false;
             } else if (triggerEvent == Death) {
                 DeathStruct death = data.value<DeathStruct>();
-                if (death.who != player)
-                    return false;
+                if (death.who != player) return false;
             }
-
             ServerPlayer *target = player->tag["TanhuInvoke"].value<ServerPlayer *>();
+			if (!target) return false;
+            target->setFlags("-TanhuTarget");
+            room->removeFixedDistance(player, target, 1);
+            player->tag.remove("TanhuInvoke");
+        }
+        return false;
+    }
 
+    int getEffectIndex(const ServerPlayer *, const Card *) const
+    {
+        return 1;
+    }
+};
+
+class TanhuBf2 : public TriggerSkill
+{
+public:
+    TanhuBf2() : TriggerSkill("#tanhu")
+    {
+        events << EventPhaseChanging << Death << TrickCardCanceling;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != NULL;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == TrickCardCanceling) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+            if (effect.from && effect.from->tag["TanhuInvoke"].value<ServerPlayer *>() == player)
+                return player->hasFlag("TanhuTarget");
+        } else {
+            if (triggerEvent == EventPhaseChanging) {
+                PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+                if (change.to != Player::NotActive) return false;
+            } else if (triggerEvent == Death) {
+                DeathStruct death = data.value<DeathStruct>();
+                if (death.who != player) return false;
+            }
+            ServerPlayer *target = player->tag["TanhuInvoke"].value<ServerPlayer *>();
+			if (!target) return false;
             target->setFlags("-TanhuTarget");
             room->removeFixedDistance(player, target, 1);
             player->tag.remove("TanhuInvoke");
@@ -787,18 +823,25 @@ class MouduanStart : public TriggerSkill
 public:
     MouduanStart() : TriggerSkill("#mouduan-start")
     {
-        events << GameStart << EventAcquireSkill;
+        events << EventAcquireSkill << EventLoseSkill;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *lvmeng, QVariant &data) const
     {
-        if (triggerEvent == GameStart) {
-            lvmeng->gainMark("@wu");
-            room->handleAcquireDetachSkills(lvmeng, "jiang|qianxun");
-        } else if (data.toString() == "mouduan") {
+        if (data.toString() != "mouduan")
+			return false;
+		if (triggerEvent == EventLoseSkill) {
+			if (lvmeng->getMark("@wu") > 0) {
+				lvmeng->loseMark("@wu");
+				room->handleAcquireDetachSkills(lvmeng, "-jiang|-qianxun", true);
+			} else if (lvmeng->getMark("@wen") > 0) {
+				lvmeng->loseMark("@wen");
+				room->handleAcquireDetachSkills(lvmeng, "-yingzi|-keji", true);
+			}
+        }else {
             if (lvmeng->getMark("@wu") > 0)
                 room->handleAcquireDetachSkills(lvmeng, "jiang|qianxun");
-            else if (lvmeng->getMark("@wen") > 0)
+            if (lvmeng->getMark("@wen") > 0)
                 room->handleAcquireDetachSkills(lvmeng, "yingzi|keji");
         }
         return false;
@@ -846,22 +889,45 @@ public:
     }
 };
 
-class MouduanClear : public DetachEffectSkill
+class Mouduan2 : public TriggerSkill
 {
 public:
-    MouduanClear() : DetachEffectSkill("mouduan")
+    Mouduan2() : TriggerSkill("mouduan")
     {
+        events << EventPhaseStart << CardsMoveOneTime << GameStart;
     }
 
-    void onSkillDetached(Room *room, ServerPlayer *player) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
     {
-        if (player->getMark("@wu") > 0) {
-            player->loseMark("@wu");
-            room->handleAcquireDetachSkills(player, "-jiang|-qianxun", true);
-        } else if (player->getMark("@wen") > 0) {
-            player->loseMark("@wen");
-            room->handleAcquireDetachSkills(player, "-yingzi|-keji", true);
+        if(event==GameStart){
+			return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+        }else if(event==EventPhaseStart){
+			return target->isAlive()&&target->getPhase()==Player::RoundStart&&target!=owner
+			&&owner->getMark("@wen")>0&&owner->canDiscard(owner,"he")&&owner->hasSkill(this);
+        }else if(event==CardsMoveOneTime){
+			return owner->getHandcardNum()<=2&&owner->getMark("@wen")<1&&owner->isAlive()&&owner->hasSkill(this);
+		}
+		return false;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data,ServerPlayer*owner) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            room->sendCompulsoryTriggerLog(player, objectName());
+			player->loseAllMarks("@wu");
+			player->gainMark("@wen");
+			room->handleAcquireDetachSkills(player, "-jiang|-qianxun|yingzi|keji", true);
+        }else if (triggerEvent == GameStart) {
+			room->sendCompulsoryTriggerLog(player, this);
+            player->gainMark("@wu");
+            room->handleAcquireDetachSkills(player, "jiang|qianxun");
+        } else if (room->askForCard(owner, "..", "@mouduan", data, objectName())) {
+			room->broadcastSkillInvoke(objectName());
+			owner->loseAllMarks("@wen");
+			owner->gainMark("@wu");
+			room->handleAcquireDetachSkills(owner, "-yingzi|-keji|jiang|qianxun", true);
         }
+        return false;
     }
 };
 
@@ -877,14 +943,13 @@ public:
         Room *room = liubei->getRoom();
         QList<ServerPlayer *> victims;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (liubei->inMyAttackRange(p))
-                victims << p;
+            if (liubei->inMyAttackRange(p)) victims << p;
         }
         ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie", "zhaolie-invoke", true, true);
         if (victim) {
             victim->setFlags("ZhaolieTarget");
             liubei->setFlags("zhaolie");
-            return n - 1;
+            n--;
         }
         return n;
     }
@@ -917,11 +982,11 @@ public:
         QList<int> cardIds;
         for (int i = 0; i < 3; i++) {
             int id = room->drawCard();
-            cardIds << id;
             CardsMoveStruct move(id, NULL, Player::PlaceTable,
                 CardMoveReason(CardMoveReason::S_REASON_TURNOVER, liubei->objectName(), "", "zhaolie", ""));
             room->moveCardsAtomic(move, true);
             room->getThread()->delay();
+            cardIds << id;
         }
         int no_basic = 0;
         QList<const Card *> cards;
@@ -979,6 +1044,36 @@ public:
     }
 };
 
+class Zhaolie2 : public DrawCardsSkill
+{
+public:
+    Zhaolie2() : DrawCardsSkill("zhaolie")
+    {
+    }
+
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&data) const
+    {
+		DrawStruct draw = data.value<DrawStruct>();
+		return draw.reason=="draw_phase"&&target==owner&&owner->isAlive()&&owner->hasSkill(this);;
+    }
+
+    int getDrawNum(ServerPlayer *liubei, int n) const
+    {
+        Room *room = liubei->getRoom();
+        QList<ServerPlayer *> victims;
+        foreach (ServerPlayer *p, room->getAlivePlayers()) {
+            if (liubei->inMyAttackRange(p)) victims << p;
+        }
+        ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie", "zhaolie-invoke", true, true);
+        if (victim) {
+            victim->setFlags("ZhaolieTarget");
+            liubei->setFlags("zhaolie");
+            n--;
+        }
+        return n;
+    }
+};
+
 ShichouCard::ShichouCard()
 {
     will_throw = false;
@@ -998,11 +1093,10 @@ void ShichouCard::onEffect(CardEffectStruct &effect) const
 
     if (!player->isLord() && player->hasSkill("weidi")) {
         room->broadcastSkillInvoke("weidi");
-        room->doSuperLightbox(player, "shichou");
     } else {
         room->broadcastSkillInvoke("shichou");
-        room->doSuperLightbox(player, "shichou");
     }
+	room->doSuperLightbox(player, "shichou");
 
     room->removePlayerMark(player, "@hate");
     room->setPlayerMark(player, "xhate", 1);
@@ -1042,7 +1136,7 @@ class Shichou : public TriggerSkill
 public:
     Shichou() : TriggerSkill("shichou$")
     {
-        events << EventPhaseStart << DamageInflicted << Dying;
+        events << EventPhaseStart << DamageInflicted << Dying << DamageComplete;
         frequency = Limited;
         limit_mark = "@hate";
         view_as_skill = new ShichouViewAsSkill;
@@ -1090,33 +1184,110 @@ public:
             return true;
         } else if (triggerEvent == Dying) {
             DyingStruct dying = data.value<DyingStruct>();
-            if (dying.who != player)
-                return false;
+            if (dying.who != player) return false;
             if (player->getMark("@hate_to") > 0)
                 player->loseAllMarks("@hate_to");
+        } else if (triggerEvent == DamageComplete) {
+			DamageStruct damage = data.value<DamageStruct>();
+			if (player->isAlive() && damage.transfer && damage.transfer_reason == "shichou")
+				player->drawCards(damage.damage, "shichou");
+		}
+        return false;
+    }
+};
+
+class Shichou2 : public TriggerSkill
+{
+public:
+    Shichou2() : TriggerSkill("shichou$")
+    {
+        events << EventPhaseStart;
+        frequency = Limited;
+        limit_mark = "@hate";
+        view_as_skill = new ShichouViewAsSkill;
+    }
+
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    {
+        if(event==EventPhaseStart){
+            if(target->getPhase()==Player::Start&&target==owner&&owner->getMark("@hate")>0
+			&&owner->getCardCount()>1&&owner->hasLordSkill(this)){
+				foreach (ServerPlayer *p, room->getOtherPlayers(owner)) {
+					if(p->getKingdom()=="shu") return true;
+				}
+			}
+        }
+		return false;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        if (triggerEvent == EventPhaseStart) {
+            room->askForUseCard(player, "@@shichou", "@shichou-give", -1, Card::MethodNone);
         }
         return false;
     }
 };
 
-class ShichouDraw : public TriggerSkill
+class ShichouBf2 : public TriggerSkill
 {
 public:
-    ShichouDraw() : TriggerSkill("#shichou")
+    ShichouBf2() : TriggerSkill("#shichou")
     {
-        events << DamageComplete;
+        events << DamageInflicted << Dying << DamageComplete;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
     {
-        return target != NULL;
+        if(event==DamageInflicted){
+            if(target==owner&&owner->isAlive()&&owner->hasLordSkill(this)){
+				foreach (ServerPlayer *p, room->getOtherPlayers(owner)) {
+					if (p->getMark("hate_" + owner->objectName()) > 0 && p->getMark("@hate_to") > 0)
+						return true;
+				}
+			}
+        }else if(event==Dying){
+			return target==owner&&owner->getMark("@hate_to") > 0;
+        }else if(event==DamageComplete){
+			DamageStruct damage = data.value<DamageStruct>();
+			return damage.transfer&&damage.transfer_reason=="shichou"&&target==owner&&owner->isAlive();
+		}
+		return false;
     }
 
-    bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (player->isAlive() && damage.transfer && damage.transfer_reason == "shichou")
-            player->drawCards(damage.damage, "shichou");
+        if (triggerEvent == DamageInflicted) {
+            ServerPlayer *target = NULL;
+            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+                if (p->getMark("hate_" + player->objectName()) > 0 && p->getMark("@hate_to") > 0) {
+                    target = p;
+                    break;
+                }
+            }
+            if (!target)
+                return false;
+            LogMessage log;
+            log.type = "#ShichouProtect";
+            log.arg = objectName();
+            log.from = player;
+            log.to << target;
+            room->sendLog(log);
+
+            room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
+
+            DamageStruct newdamage = data.value<DamageStruct>();
+            newdamage.to = target;
+            newdamage.transfer = true;
+            newdamage.transfer_reason = "shichou";
+            player->tag["TransferDamage"] = QVariant::fromValue(newdamage);
+            return true;
+        } else if (triggerEvent == Dying) {
+            player->loseAllMarks("@hate_to");
+        } else if (triggerEvent == DamageComplete) {
+			DamageStruct damage = data.value<DamageStruct>();
+			player->drawCards(damage.damage, "shichou");
+		}
         return false;
     }
 };
@@ -1186,12 +1357,6 @@ public:
     {
         return target && target->getPhase() == Player::Judge && target->containsTrick("YanxiaoCard");
     }
-
-    /*
-        int getPriority(TriggerEvent) const{
-        return 3;
-        }
-        */
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
     {
@@ -1574,17 +1739,13 @@ BGMPackage::BGMPackage() : Package("BGM")
     bgm_lvmeng->addSkill(new Tanhu);
     bgm_lvmeng->addSkill(new MouduanStart);
     bgm_lvmeng->addSkill(new Mouduan);
-    bgm_lvmeng->addSkill(new MouduanClear);
     related_skills.insertMulti("mouduan", "#mouduan-start");
-    related_skills.insertMulti("mouduan", "#mouduan-clear");
 
     General *bgm_liubei = new General(this, "bgm_liubei$", "shu"); // *SP 007
     bgm_liubei->addSkill(new Zhaolie);
     bgm_liubei->addSkill(new ZhaolieAct);
     bgm_liubei->addSkill(new Shichou);
-    bgm_liubei->addSkill(new ShichouDraw);
     related_skills.insertMulti("zhaolie", "#zhaolie");
-    related_skills.insertMulti("shichou", "#shichou");
 
     General *bgm_daqiao = new General(this, "bgm_daqiao", "wu", 3, false); // *SP 008
     bgm_daqiao->addSkill(new Yanxiao);
