@@ -1,8 +1,6 @@
 #ifndef _DISTANCE_VIEW_DIALOG_H
 #define _DISTANCE_VIEW_DIALOG_H
 
-class ClientPlayer;
-
 class DistanceViewDialogUI;
 
 class DistanceViewDialog : public QDialog
@@ -21,4 +19,3 @@ private slots:
 };
 
 #endif
-

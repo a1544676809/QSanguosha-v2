@@ -1436,6 +1436,7 @@ const Card *Room::askForCard(ServerPlayer *player, const QString &pattern, const
 		}else if(isRetrial)
 			return resp.m_card;
 	}
+    if (!player->isAlive()) return NULL;
 	QList<int> ids;
 	if (resp.m_card->isVirtualCard())
 		ids = resp.m_card->getSubcards();
@@ -4332,10 +4333,6 @@ void Room::startGame()
 	if(scenario){
         const ScenarioRule *rule = scenario->getRule();
         if (rule) thread->addTriggerSkill(rule);
-	}
-	foreach (const EquipCard *e, Sanguosha->findChildren<const EquipCard *>()) {
-		const TriggerSkill *ts = Sanguosha->getTriggerSkill(e->objectName());
-		if (ts) thread->addTriggerSkill(ts);
 	}
 
     if (mode != "02_1v1" && mode != "06_3v3" && mode != "06_XMode")

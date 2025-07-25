@@ -1,7 +1,7 @@
 #ifndef _LUA_WRAPPER_H
 #define _LUA_WRAPPER_H
 
-#include "skill.h"
+//#include "skill.h"
 #include "standard.h"
 
 struct lua_State;
@@ -48,6 +48,7 @@ public:
     Frequency getFrequency(const Player *target) const;
     int getPriority(TriggerEvent triggerEvent) const;
 
+    bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
     bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;

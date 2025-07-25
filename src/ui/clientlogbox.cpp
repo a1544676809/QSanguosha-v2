@@ -28,7 +28,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         return;
     }
 
-    if (Config.value("recorder/eventsave",false).toBool()){
+    if (Config.value("recorder/eventsave").toBool()){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists())
 			QDir().mkpath(path);
@@ -163,14 +163,13 @@ QString ClientLogBox::bold(const QString &str, QColor color) const
 
 void ClientLogBox::appendLog(const QStringList &log_str)
 {
-    QString err_string = "";
-    if (log_str.length() != 9 || (!log_str.first().startsWith("$") && !log_str.first().startsWith("#"))) {
-        err_string = tr("Log string is not well formatted: %1").arg(log_str.join(","));
-        append(QString("<font color='%2'>%1</font>").arg(err_string).arg(Config.TextEditColor.name()));
-        return;
-    }
-    appendLog(log_str[0], log_str[1], log_str[2].isEmpty() ? QStringList() : log_str[2].split("+"),
-        log_str[3], log_str[4], log_str[5], log_str[6], log_str[7], log_str[8]);
+	if(log_str.length()>8&&(log_str.first().startsWith("$")||log_str.first().startsWith("#")))
+		appendLog(log_str[0], log_str[1], log_str[2].split("+"), log_str[3],
+		log_str[4], log_str[5], log_str[6], log_str[7], log_str[8]);
+	else{
+		QString err_string = tr("Log string is not well formatted: %1").arg(log_str.join(","));
+        append(QString("<font color='%1'>%2</font>").arg(Config.TextEditColor.name()).arg(err_string));
+	}
 }
 
 QString ClientLogBox::append(const QString &text)

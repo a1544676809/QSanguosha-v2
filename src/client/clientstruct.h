@@ -66,5 +66,5 @@ private:
     QLabel *lack_label;
     QListWidget *list_widget;
 };
-#endif
 
+#endif

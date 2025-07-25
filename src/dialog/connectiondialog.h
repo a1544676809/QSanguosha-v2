@@ -56,4 +56,3 @@ signals:
 };
 
 #endif
-

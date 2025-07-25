@@ -914,7 +914,6 @@ public:
 				return !player->isKongcheng();
         }
         return false;
-
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
@@ -976,9 +975,8 @@ public:
             QSet<Card::Suit> suit;
             const Card *to_discard = room->askForDiscard(target, objectName(), 4, 4, false, true, "@olchenqing-exchange:"+player->objectName()+":"+dying.who->objectName());
             if(to_discard){
-				foreach(int id, to_discard->getSubcards()){
+				foreach(int id, to_discard->getSubcards())
 					suit.insert(Sanguosha->getCard(id)->getSuit());
-				}
 			}
 			Card *peach = Sanguosha->cloneCard("peach");
 			peach->setSkillName("_olchenqing");
@@ -4893,11 +4891,10 @@ JianshuCard::JianshuCard()
 
 bool JianshuCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (to_select == Self || targets.length() >= 2) return false;
-    if (targets.isEmpty()) return true;
+    if (to_select == Self) return false;
     if (targets.length() == 1)
-        return targets.first()->inMyAttackRange(to_select);
-    return false;
+        return to_select->inMyAttackRange(targets.first());
+    return targets.length()<2;
 }
 
 bool JianshuCard::targetsFeasible(const QList<const Player *> &targets, const Player *) const
@@ -4907,63 +4904,41 @@ bool JianshuCard::targetsFeasible(const QList<const Player *> &targets, const Pl
 
 void JianshuCard::onUse(Room *room, CardUseStruct &use) const
 {
-    QVariant data = QVariant::fromValue(use);
-    RoomThread *thread = room->getThread();
-
-    thread->trigger(PreCardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-
-    LogMessage log;
-    log.from = use.from;
-    log.to << use.to;
-    log.type = "#UseCard";
-    log.card_str = toString();
-    room->sendLog(log);
-
-    thread->trigger(CardUsed, room, use.from, data);
-    use = data.value<CardUseStruct>();
-    thread->trigger(CardFinished, room, use.from, data);
+    room->setTag("jianshuUse",QVariant::fromValue(use));
+	SkillCard::onUse(room,use);
 }
 
-void JianshuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void JianshuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     room->doSuperLightbox(source, "jianshu");
 
     room->removePlayerMark(source, "@jianshuMark");
+    CardUseStruct use = room->getTag("jianshuUse").value<CardUseStruct>();
 
-    ServerPlayer *a = targets.first();
-    ServerPlayer *b = targets.last();
-    if (a->isDead() || (b != NULL && b->isDead())) return;
+    ServerPlayer *a = use.to.first();
+    ServerPlayer *b = use.to.last();
+    if (a->isDead()) return;
 
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), a->objectName(), "jianshu", "");
     room->obtainCard(a, this, reason, true);
 
-    if (a->isDead() || !b || b->isDead() || !a->canPindian(b, false)) return;
+    if (a->isDead() || b->isDead() || !a->canPindian(b, false)) return;
 
     room->doAnimate(1, a->objectName(), b->objectName());
     int pindian = a->pindianInt(b, "jianshu");
 
-    ServerPlayer *winner = NULL;
     QList<ServerPlayer *> losers;
 
     if (pindian == 1){
-        winner = a;
+        room->askForDiscard(a, "jianshu", 2, 2, false, true);
         losers << b;
     } else if (pindian == -1){
-        winner = b;
+        room->askForDiscard(b, "jianshu", 2, 2, false, true);
         losers << a;
     } else if (pindian == 0){
         losers << a << b;
-        //if (a == b)
-            //losers.removeOne(a);
     }
 
-    if (winner != NULL){
-        if (!winner->isDead())
-            room->askForDiscard(winner, "jianshu", 2, 2, false, true);
-    }
-
-    if (losers.isEmpty()) return;
     room->sortByActionOrder(losers);
     foreach(ServerPlayer *p, losers){
         if (p->isAlive())
@@ -25394,6 +25369,7 @@ const Card *LucunCard::validateInResponse(ServerPlayer *user) const
 		}
 	}
 	QString cho = room->askForChoice(user,"lucun",choices.join("+"));
+	room->addPlayerMark(user,"lucun_guhuo_remove_"+cho+"_lun");
 	room->addPlayerMark(user,"lucunUse-Clear");
 	Card *card = Sanguosha->cloneCard(cho);
 	card->setSkillName("lucun");
@@ -25459,8 +25435,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-		if(player->getMark("lucunUse-Clear")>0) return false;
-        return true;
+        return player->getMark("lucunUse-Clear")<1;
     }
 };
 

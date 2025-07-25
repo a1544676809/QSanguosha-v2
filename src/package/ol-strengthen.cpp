@@ -3374,7 +3374,7 @@ public:
         pattern = "SupplyShortage";
     }
 
-    int getDistanceLimit(const Player *from, const Card *card, const Player *) const
+    int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->getMark("damage_point_round")<1&&from->hasSkill("olduanliang"))
             return 999;

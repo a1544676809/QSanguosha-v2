@@ -1078,7 +1078,6 @@ LiPackage::LiPackage()
     addMetaObject<ChexuanCard>();
     addMetaObject<CaozhaoCard>();
 }
-
 ADD_PACKAGE(Li)
 
 
@@ -2137,7 +2136,7 @@ BeiPackage::BeiPackage()
     related_skills.insertMulti("jinzhuosheng", "#jinzhuosheng-target");
     related_skills.insertMulti("jinzhuosheng", "#jinzhuosheng-record");
 
-    General *ol_ercheng = new General(this, "ol_ercheng", "wei", 4);
+    General *ol_ercheng = new General(this, "ol_ercheng", "wei", 6);
     ol_ercheng->addSkill(new Tousui);
     ol_ercheng->addSkill(new Chuming);
     ol_ercheng->addSkill(new ChumingPro);
@@ -2149,7 +2148,6 @@ BeiPackage::BeiPackage()
 
     skills << new JinRuilveGive;
 }
-
 ADD_PACKAGE(Bei)
 
 
@@ -2955,7 +2953,6 @@ GuoPackage::GuoPackage()
 
     skills << new JinPozhu;
 }
-
 ADD_PACKAGE(Guo)
 
 
@@ -3663,9 +3660,7 @@ JiePackage::JiePackage()
 
     skills << new JinBolanSkill;
 }
-
 ADD_PACKAGE(Jie)
-
 
 JinXuanbeiCard::JinXuanbeiCard()
 {
@@ -4057,14 +4052,4 @@ YuePackage::YuePackage()
     addMetaObject<JinXuanbeiCard>();
     addMetaObject<JinXianwanCard>();
 }
-
 ADD_PACKAGE(Yue)
-
-
-
-
-
-
-
-
-

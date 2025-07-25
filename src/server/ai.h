@@ -1,9 +1,6 @@
 #ifndef _AI_H
 #define _AI_H
 
-class Room;
-class ServerPlayer;
-class TrickCard;
 class ResponseSkill;
 
 struct lua_State;

@@ -7,11 +7,8 @@
 
 class EquipCard;
 class Weapon;
-class Armor;
 class Horse;
 class DelayedTrick;
-class DistanceSkill;
-class TriggerSkill;
 class WrappedCard;
 
 class Player : public QObject

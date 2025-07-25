@@ -90,7 +90,7 @@ bool General::isTotallyHidden() const
 
 void General::setStartHp(int hp)
 {
-    this->start_hp = qMin(hp, max_hp);
+    this->start_hp = hp;
 }
 
 int General::getStartHp() const
@@ -210,10 +210,8 @@ QString General::getSkillDescription(bool include_name) const
     foreach (const QString &skill_name, relateds) {
 		if(hasSkill(skill_name)) continue;
 		const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && skill->isVisible()){
-			QString desc = QString("<b>%1</b>：%2").arg(Sanguosha->translate(skill_name)).arg(skill->getDescription());
-			description.append("<font color=\"#01A5AF\">"+desc+"</font><br/><br/>");
-		}
+        if (skill && skill->isVisible())
+			description.append("<font color=\"#01A5AF\"><b>"+Sanguosha->translate(skill_name)+"</b>："+skill->getDescription()+"</font><br/><br/>");
     }
 
     if (include_name) {
@@ -230,18 +228,12 @@ QString General::getSkillDescription(bool include_name) const
         else if (isSexless()) name.append(gender.arg("sexless"));
 
         int start_hp = getStartHp();
-        start_hp = qMin(start_hp, max_hp);
 		for (int i = 0; i < start_hp; i++)
 			name.append("<img src='image/system/magatamas/5.png' height=12/>");
-        if (max_hp > start_hp) {
-            for (int i = 0; i < max_hp - start_hp; i++)
-                name.append("<img src='image/system/magatamas/0.png' height=12/>");
-        }
-        int hujia = getStartHujia();
-        if (hujia > 0){
-            for (int i = 0; i < hujia; i++)
-                name.append("<img src='image/mark/@HuJia.png' height=17/>");
-		}
+		for (int i = 0; i < max_hp - start_hp; i++)
+			name.append("<img src='image/system/magatamas/0.png' height=12/>");
+		for (int i = 0; i < getStartHujia(); i++)
+			name.append("<img src='image/mark/@HuJia.png' height=17/>");
 
         name.append("<br/><br/>");
 

@@ -6,7 +6,7 @@
 //#include "ai.h"
 #include "json.h"
 #include "settings.h"
-//#include "standard.h"
+#include "standard.h"
 #include "exppattern.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
@@ -325,10 +325,8 @@ void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
     }
 
     //We should make someone trigger a whole GameReady event instead of trigger a skill only.
-    if (invoke_verify) {
-        room->removeDerivativeCards();
+    if (invoke_verify)
         trigger(GameReady, room, player);
-    }
 }
 
 void RoomThread::constructTriggerTable()
@@ -593,7 +591,11 @@ void RoomThread::run()
     foreach(const TriggerSkill *triggerSkill, Sanguosha->getGlobalTriggerSkills())
         addTriggerSkill(triggerSkill);
 
-    if (Config.EnableBasara) addTriggerSkill(new BasaraMode(this));
+	foreach (const EquipCard *e, Sanguosha->findChildren<const EquipCard *>())
+		addTriggerSkill(Sanguosha->getTriggerSkill(e->objectName()));
+
+    if (Config.EnableBasara)
+		addTriggerSkill(new BasaraMode(this));
 
     // start game
     try {
@@ -615,8 +617,8 @@ void RoomThread::run()
                 second = warm;
             }
         }
-        constructTriggerTable();
         room->removeDerivativeCards();
+        constructTriggerTable();
         trigger(GameReady, (Room *)room, NULL);
         if (room->getMode() == "06_3v3") {
             run3v3(first, second, game_rule, first.first());
@@ -673,6 +675,10 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 	foreach(ServerPlayer*p,players){
 		QList<TriggerSkill*>triggered;
 		while(broken==false){
+			if(triggerEvent==EnterDying||triggerEvent==Dying||triggerEvent==AskForPeaches){
+				if(!data.value<DyingStruct>().who->hasFlag("Global_Dying"))
+					break;
+			}
 			QList<TriggerSkill*>tsks;
 			QHash<double,QList<TriggerSkill*> >d2ss;
 			foreach(TriggerSkill*ts,skill_table[triggerEvent]){
@@ -803,7 +809,7 @@ void RoomThread::delay(long secs)
 {
     if (secs == -1) secs = Config.AIDelay;
     //Q_ASSERT(secs >= 0);
-    if (room->property("to_test").toString().isEmpty() && Config.AIDelay > 0)
+    if (room->property("to_test").isNull() && Config.AIDelay > 0)
         msleep(secs);
 }
 

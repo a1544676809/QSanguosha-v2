@@ -1,10 +1,7 @@
 #ifndef _SKILL_H
 #define _SKILL_H
 
-class Player;
-class Card;
 class QDialog;
-class Room;
 
 #include "structs.h"
 #include "scenario.h"
@@ -215,6 +212,7 @@ class DrawCardsSkill : public TriggerSkill
 public:
     DrawCardsSkill(const QString &name, bool is_initial = false);
 
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     virtual int getDrawNum(ServerPlayer *player, int n) const = 0;
 

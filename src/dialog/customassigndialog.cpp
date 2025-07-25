@@ -1633,20 +1633,18 @@ QWidget *GeneralAssignDialog::createTab(const QList<const General *> &generals)
     const int columns = 5;
 
     for (int i = 0; i < generals.length(); i++) {
-        const General *general = generals.at(i);
-        QString general_name = general->objectName();
-        if (general->isTotallyHidden())
+        if (generals[i]->isTotallyHidden())
             continue;
 
         QString text = QString("%1[%2]")
-            .arg(Sanguosha->translate(general_name))
-            .arg(Sanguosha->translate(general->getPackage()));
+            .arg(generals[i]->getBriefName())
+            .arg(Sanguosha->translate(generals[i]->getPackage()));
 
         QAbstractButton *button;
         button = new QRadioButton(text);
-        button->setObjectName(general_name);
-        button->setToolTip(general->getSkillDescription(true));
-        if (general->isLord())
+        button->setObjectName(generals[i]->objectName());
+        button->setToolTip(generals[i]->getSkillDescription(true));
+        if (generals[i]->isLord())
             button->setIcon(lord_icon);
 
         group->addButton(button);

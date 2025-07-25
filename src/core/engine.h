@@ -6,20 +6,10 @@
 #include "audio.h"
 #include "util.h"
 
-class AI;
 class Scenario;
-class LuaBasicCard;
-class LuaTrickCard;
-class LuaWeapon;
-class LuaArmor;
-class LuaOffensiveHorse;
-class LuaDefensiveHorse;
-class LuaTreasure;
 class CardPattern;
 class RoomState;
 class ExpPattern;
-
-struct lua_State;
 
 class Engine : public QObject
 {

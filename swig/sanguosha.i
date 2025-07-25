@@ -1104,11 +1104,11 @@ public:
     Weapon *toWeapon() {
         return qobject_cast<Weapon *>($self);
     }
-/*
+
     Horse *toHorse() {
         return qobject_cast<Horse *>($self);
     }
-*/
+
     WrappedCard *toWrapped() {
         return qobject_cast<WrappedCard *>($self);
     }

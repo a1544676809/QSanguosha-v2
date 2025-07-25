@@ -12,9 +12,6 @@ class QGraphicsScene;
 class QSystemTrayIcon;
 class Server;
 class QTextEdit;
-class QToolButton;
-class QGroupBox;
-class RoomItem;
 class ConnectionDialog;
 class ConfigDialog;
 
@@ -63,7 +60,6 @@ private:
 
     void restoreFromConfig();
 
-
 public slots:
     void startConnection();
 
@@ -100,9 +96,7 @@ private slots:
     void changeBackground();
     void on_actionView_ban_list_triggered();
 
-    //
     void on_actionManage_Ban_IP_triggered();
 };
 
 #endif
-

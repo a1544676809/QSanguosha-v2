@@ -1,10 +1,7 @@
 #ifndef _STRUCTS_H
 #define _STRUCTS_H
 
-class Room;
-class TriggerSkill;
 class Card;
-class Slash;
 
 #include "serverplayer.h"
 

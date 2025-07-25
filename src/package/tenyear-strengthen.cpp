@@ -1338,10 +1338,10 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
 		DamageStruct damage = data.value<DamageStruct>();
-        if (damage.to->tag.value("InvokeTenyearKuanggu", false).toBool()) {
+        if (damage.to->tag["InvokeTenyearKuanggu"].toBool()) {
 			damage.to->tag["InvokeTenyearKuanggu"] = false;
-            for (int i = 1; i <= damage.damage; i++) {
-                if (!player->askForSkillInvoke(this)) break;
+            for (int i = 0; i < damage.damage; i++) {
+                if (!player->isAlive()||!player->askForSkillInvoke(this)) break;
                 int index = qrand() % 2 + 1;
                 if (player->getGeneralName().startsWith("ol_") || player->getGeneral2Name().startsWith("ol_"))
                     index += 2;
@@ -1350,10 +1350,13 @@ public:
 				if(player->getLostHp()>0)
 					choices << "recover";
 				choices << "draw";
-				if(player->getMark("zhongaoUptenyearkuanggu")>0&&player->canDiscard(player,"he"))
+				if(choices.length()>1&&player->getMark("zhongaoUptenyearkuanggu")>0&&player->canDiscard(player,"he"))
 					choices << "beishui";
 				QString choice = room->askForChoice(player,objectName(),choices.join("+"),data);
-				if (choice=="beishui") room->askForDiscard(player,objectName(),1,1,false,true);
+				if (choice=="beishui"){
+					room->askForDiscard(player,objectName(),1,1,false,true);
+					room->addSlashCishu(player,1);
+				}
                 if (choice!="draw") room->recover(player, RecoverStruct(objectName(), player));
                 if (choice!="recover") player->drawCards(1, objectName());
             }

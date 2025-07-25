@@ -2,8 +2,6 @@
 #define _SERVER_H
 
 class Room;
-class QGroupBox;
-class QLabel;
 class QRadioButton;
 class ServerSocket;
 class ClientSocket;
@@ -208,7 +206,6 @@ private:
     QSpinBox *turn_limit_spinBox;
 };
 
-class Scenario;
 class ServerPlayer;
 
 class Server : public QObject
@@ -261,4 +258,3 @@ signals:
 };
 
 #endif
-

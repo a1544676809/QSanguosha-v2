@@ -12,6 +12,7 @@ public:
 
     virtual Frequency getFrequency(const Player *target) const;
 
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
     virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const;
     virtual bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *room) const;
@@ -548,21 +549,47 @@ public:
 #include "lua-wrapper.h"
 #include "clientplayer.h"
 
-bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const
+bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const
 {
     if (can_trigger == 0)
-        return TriggerSkill::triggerable(target, room, event);
+        return TriggerSkill::triggerable(target, room, event, owner, data);
 
     lua_State*L = room->getLuaState();
-
-    int e = static_cast<int>(event);
 	
     // the callback function
     lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
     SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
-    lua_pushinteger(L, e);
+    lua_pushinteger(L, event);
+    SWIG_NewPointerObj(L, owner, SWIGTYPE_p_ServerPlayer, 0);
+    SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
+
+    int error = lua_pcall(L, 6, 1, 0);
+    if (error) {
+        const char *error_msg = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        room->output(error_msg);
+        return false;
+    }
+	bool result = lua_toboolean(L, -1);
+	lua_pop(L, 1);
+	return result;
+}
+
+bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const
+{
+    if (can_trigger == 0)
+        return TriggerSkill::triggerable(target, room, event);
+
+    lua_State*L = room->getLuaState();
+	
+    // the callback function
+    lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
+    SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
+    SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
+    SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
+    lua_pushinteger(L, event);
 
     int error = lua_pcall(L, 4, 1, 0);
     if (error) {
@@ -583,12 +610,10 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
 
     lua_State*L = room->getLuaState();
 
-    int e = static_cast<int>(event);
-
     // the callback function
     lua_rawgeti(L, LUA_REGISTRYINDEX, can_wake);
     SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
-    lua_pushinteger(L, e);
+    lua_pushinteger(L, event);
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
     SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
     SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
@@ -612,14 +637,12 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 
     lua_State*L = room->getLuaState();
 
-    int e = static_cast<int>(event);
-
     // the callback
     lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
     LuaTriggerSkill *self = const_cast<LuaTriggerSkill *>(this);
     SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaTriggerSkill, 0);
     // the first argument: event
-    lua_pushinteger(L, e);
+    lua_pushinteger(L, event);
     // the second argument: player
     SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
     // the last event: data

@@ -64,7 +64,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
     m_ShefuAskState = ShefuAskNecessary;
     guhuo_log = "";
 
-	recorder_eventsave = Config.value("recorder/eventsave",false).toBool();
+	recorder_eventsave = Config.value("recorder/eventsave").toBool();
 
     // create photos
     for (int i = 0; i < Sanguosha->getPlayerCount(ServerInfo.GameMode) - 1; i++) {
@@ -5130,11 +5130,8 @@ void RoomScene::recorderAutoSave()
     if(Config.value("recorder/networkonly",true).toBool()) {
         bool is_network = false;
         foreach(const ClientPlayer *player, ClientInstance->getPlayers()) {
-            if (player == Self) continue;
-            if (player->getState() != "robot") {
-                is_network = true;
-                break;
-            }
+			is_network = player!=Self&&player->getState()!="robot";
+            if (is_network) break;
         }
         if(!is_network)
             return;

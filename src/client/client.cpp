@@ -213,6 +213,7 @@ void Client::signup()
         notifyServer(S_COMMAND_SIGNUP, arg);
     }
 }
+
 void Client::networkDelayTest(const QVariant &)
 {
     notifyServer(S_COMMAND_NETWORK_DELAY_TEST);
@@ -1868,21 +1869,19 @@ void Client::log(const QVariant &log_str)
 {
     QStringList log;
 
-    if (!JsonUtils::tryParse(log_str, log) || log.size() != 9)
-        emit log_received(QStringList() << "");
-    else {
+    if (JsonUtils::tryParse(log_str, log) && log.size() >= 9) {
         if (log.first().contains("#BasaraReveal"))
             Sanguosha->playSystemAudioEffect("choose-item");
         else if (log.first() == "#Zombify") {
             ClientPlayer *from = getPlayer(log.at(1));
-            if (from) Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isMale() ? "male" : "female"));
-        } else if (log.first() == "#UseLuckCard") {/*
+            if (from) Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isFemale() ? "female" : "male"));
+        }/* else if (log.first() == "#UseLuckCard") {
             ClientPlayer *from = getPlayer(log.at(1));
             if (from && from != Self)
-                from->setHandcardNum(0);*/
-        }
-        emit log_received(log);
+                from->setHandcardNum(0);
+        }*/
     }
+	emit log_received(log);
 }
 
 void Client::speak(const QVariant &speak)

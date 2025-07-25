@@ -4,7 +4,6 @@
 class Room;
 class Player;
 class ServerPlayer;
-class Client;
 class ClientPlayer;
 class CardItem;
 

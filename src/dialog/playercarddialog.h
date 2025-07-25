@@ -2,7 +2,6 @@
 #define _PLAYER_CARD_DIALOG_H
 
 #include "card.h"
-class ClientPlayer;
 
 class MagatamaWidget : public QWidget
 {
@@ -65,4 +64,3 @@ private:
 };
 
 #endif
-

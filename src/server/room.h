@@ -1,22 +1,18 @@
 #ifndef _ROOM_H
 #define _ROOM_H
 
-class TriggerSkill;
 class ProhibitSkill;
 class ProhibitPindianSkill;
 class Scenario;
-class RoomThread3v3;
-class RoomThreadXMode;
-class RoomThread1v1;
 class TrickCard;
 
 struct lua_State;
 struct LogMessage;
 class ServerPlayer;
 class RoomThread;
-
-struct CardUseStruct;
-struct CardsMoveStruct;
+class RoomThread3v3;
+class RoomThreadXMode;
+class RoomThread1v1;
 
 //#include "serverplayer.h"
 //#include "roomthread.h"

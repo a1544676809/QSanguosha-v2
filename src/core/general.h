@@ -4,8 +4,9 @@
 class Skill;
 class TriggerSkill;
 class Package;
-class QSize;
-
+#include <QObject>
+#include <QSet>
+#include <QString>
 class General : public QObject
 {
     Q_OBJECT

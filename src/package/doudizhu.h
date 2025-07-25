@@ -19,7 +19,7 @@ class FeiyangCard : public SkillCard
 
 public:
     Q_INVOKABLE FeiyangCard();
-    void onUse(Room *, CardUseStruct &) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 class JingubangCard : public SkillCard
