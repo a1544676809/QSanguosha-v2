@@ -61,13 +61,13 @@ public:
 };
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow), server(NULL)
+    : QMainWindow(parent), ui(new Ui::MainWindow), server(nullptr)
 {
     ui->setupUi(this);
 
     setWindowTitle(tr("Sanguosha")+" 大暑 "+Sanguosha->getVersionNumber());
 
-    scene = NULL;
+    scene = nullptr;
 
     connection_dialog = new ConnectionDialog(this);
     connect(ui->actionStart_Game, SIGNAL(triggered()), connection_dialog, SLOT(exec()));
@@ -108,7 +108,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionRestart_Game, SIGNAL(triggered()), this, SLOT(startConnection()));
     connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
 
-    systray = NULL;
+    systray = nullptr;
 }
 
 void MainWindow::restoreFromConfig()
@@ -164,7 +164,7 @@ void MainWindow::on_actionExit_triggered()
         QMessageBox::Ok | QMessageBox::Cancel);
     if (result == QMessageBox::Ok) {
         delete systray;
-        systray = NULL;
+        systray = nullptr;
         close();
     }
 }
@@ -344,15 +344,15 @@ void MainWindow::gotoStartScene()
 {
     ServerInfo.DuringGame = false;
     delete systray;
-    systray = NULL;
+    systray = nullptr;
 
     if (server) {
         server->deleteLater();
-        server = NULL;
+        server = nullptr;
     }
     if (Self) {
         Self->deleteLater();
-        Self = NULL;
+        Self = nullptr;
     }
 
     StartScene *start_scene = new StartScene;
@@ -403,7 +403,7 @@ void MainWindow::gotoStartScene()
     if (ClientInstance) {
         ClientInstance->disconnectFromHost();
         delete ClientInstance;
-        ClientInstance = NULL;
+        ClientInstance = nullptr;
     }
 	if (Config.FrontBGMVolume>0&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
 #ifdef AUDIO_SUPPORT
@@ -523,7 +523,7 @@ void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 
 void MainWindow::changeBackground()
 {
-    bool centerAsOrigin = scene != NULL && !scene->inherits("RoomScene");
+    bool centerAsOrigin = scene != nullptr && !scene->inherits("RoomScene");
     setBackgroundBrush(centerAsOrigin);
 
     if (scene->inherits("StartScene")) {
@@ -548,7 +548,7 @@ void MainWindow::on_actionShow_Hide_Menu_triggered()
 
 void MainWindow::on_actionMinimize_to_system_tray_triggered()
 {
-    if (systray == NULL) {
+    if (systray == nullptr) {
         QIcon icon("image/system/magatamas/5.png");
         systray = new QSystemTrayIcon(icon, this);
 
@@ -665,7 +665,7 @@ void BroadcastBox::accept()
 void MainWindow::on_actionBroadcast_triggered()
 {
     Server *server = findChild<Server *>();
-    if (server == NULL) {
+    if (server == nullptr) {
         QMessageBox::warning(this, tr("Warning"), tr("Server is not started yet!"));
         return;
     }

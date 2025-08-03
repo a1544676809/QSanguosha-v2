@@ -1,7 +1,6 @@
 #ifndef _GENERAL_SELECTOR_H
 #define _GENERAL_SELECTOR_H
 
-
 class ServerPlayer;
 
 // singleton class

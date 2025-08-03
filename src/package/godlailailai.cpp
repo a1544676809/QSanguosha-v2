@@ -110,7 +110,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -136,7 +136,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -167,7 +167,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -225,7 +225,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const {
@@ -264,7 +264,7 @@ public:
                 invoke = p->getMark("@ming-Clear") > 0;
                 if (invoke) break;
             }
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (event == CardUsed)
                 card = data.value<CardUseStruct>().card;
             else {
@@ -440,7 +440,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -485,7 +485,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -580,7 +580,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -593,7 +593,7 @@ public:
 				if (n>0){
 					room->sendCompulsoryTriggerLog(player, "boss_shendu");
 					room->broadcastSkillInvoke("duqu");
-					const Card*dc = NULL;
+					const Card*dc = nullptr;
 					if (player->getCardCount()>=n)
 						dc = room->askForDiscard(player, "duqu", n, n, true, true, "duqu0:"+QString::number(n));
 					if (!dc) room->loseHp(player,n,true,p,"duqu");
@@ -669,7 +669,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const {
@@ -694,7 +694,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
@@ -909,7 +909,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const {
@@ -1012,7 +1012,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const {
@@ -1167,7 +1167,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{
@@ -1277,7 +1277,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -1334,7 +1334,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 };
 
@@ -1345,7 +1345,7 @@ public:
     }
 
     bool triggerable(const ServerPlayer *target) const{
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const{
@@ -1629,7 +1629,7 @@ public:
 				if (from_role=="lord") from_role = "loyalist";
 				if (p_role==from_role) continue;
 				static const DefensiveHorse *dh;
-				if(dh==NULL) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
+				if(dh==nullptr) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
 				if(dh) return dh->getCorrect();
 			}
 		}
@@ -1784,7 +1784,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
         DummyCard *card = new DummyCard;
         card->setSkillName(objectName());
         card->addSubcards(cards);
@@ -1805,7 +1805,7 @@ public:
     {
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (use.card->getTypeId()>0&&use.to.length()==1&&player->getPhase()==Player::Play) {
-			const Card *card = NULL;
+			const Card *card = nullptr;
 			if (player->getCardCount() > 1)
 				card = room->askForCard(player, "@god_axe", "god_axe0:" + use.to.at(0)->objectName(), data, objectName());
 			if (card) {
@@ -2090,9 +2090,9 @@ bool GodSpeel::targetFilter(const QList<const Player *> &targets, const Player *
 
 void GodSpeel::onEffect(CardEffectStruct &effect) const{
 	QStringList sks,skills = effect.to->tag["god_speelSkills"].toStringList();
-    Room *room = effect.to->getRoom();
-    foreach(const Skill *skill, effect.to->getVisibleSkillList())
-        if (!skill->isAttachedLordSkill()) sks << skill->objectName();
+	Room *room = effect.to->getRoom();
+	foreach(const Skill *skill, effect.to->getVisibleSkillList())
+		if (!skill->isAttachedLordSkill()) sks << skill->objectName();
 	if (sks.isEmpty()) return;
 	QString sk = sks.at(qrand() % sks.length());
 	if (!skills.contains(sk)){

@@ -60,7 +60,7 @@ const Card *DiscardSkill::viewAs(const QList<const Card *> &cards) const
         card->addSubcards(cards);
         return card;
     }
-	return NULL;
+	return nullptr;
 }
 
 // -------------------------------------------
@@ -158,7 +158,7 @@ bool NosYijiViewAsSkill::viewFilter(const QList<const Card *> &selected, const C
 const Card *NosYijiViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
     if (cards.isEmpty())
-        return NULL;
+        return nullptr;
 
     card->clearSubcards();
     card->addSubcards(cards);

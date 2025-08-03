@@ -2,8 +2,14 @@
 # Project created by QtCreator 2010-06-13T04:26:52
 # -------------------------------------------------
 TARGET = QSanguosha
-QT += network widgets
-!winrt: QT += declarative
+QT += core network gui widgets
+QT += qmlmodels
+
+android {
+	QT += androidextras  # 添加Android支持模块
+}
+
+!winrt: QT += quickwidgets
 TEMPLATE = app
 CONFIG(release,debug|release) {
 	CONFIG += audio
@@ -15,6 +21,10 @@ CONFIG -= flat
 CONFIG += precompile_header
 PRECOMPILED_HEADER = src/pch.h
 DEFINES += USING_PCH
+
+# Qt 5.14 compatibility defines
+DEFINES += QT_DEPRECATED_WARNINGS
+DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050400
 
 SOURCES += \
     src/main.cpp \
@@ -109,6 +119,8 @@ SOURCES += \
     src/ui/timed-progressbar.cpp \
     src/ui/ui-utils.cpp \
     src/ui/graphicspixmaphoveritem.cpp \
+    src/core/filehandler.cpp \
+    src/ui/EmbeddedQmlLoader.cpp \
     src/package/assassins.cpp \
     src/package/bgm.cpp \
     src/package/boss.cpp \
@@ -279,6 +291,8 @@ HEADERS += \
     src/ui/timed-progressbar.h \
     src/ui/ui-utils.h \
     src/ui/graphicspixmaphoveritem.h \
+    src/core/filehandler.h \
+    src/ui/EmbeddedQmlLoader.h \
     src/package/thicket.h \
     src/package/wind.h \
     src/dialog/banipdialog.h \
@@ -320,6 +334,54 @@ INCLUDEPATH += src/server
 INCLUDEPATH += src/ui
 INCLUDEPATH += src/util
 
+android {
+    # Android基础配置
+    ANDROID_PACKAGE_SOURCE_DIR = $$PWD/resource/android
+    ANDROID_APP_ICON = $$PWD/resource/icon/android_icon.png
+    
+    # 指定应用元数据
+    ANDROID_APP_NAME = "QSanguosha"
+    ANDROID_PACKAGE_NAME = org.moligaloo.qsanguosha
+    
+    # 禁用未使用的功能
+    DEFINES -= USE_BREAKPAD
+    CONFIG -= audio
+    
+    # 资源文件部署规则
+    android {
+        EXTRA_LIBS = \
+            $$PWD/lib/android/$$ANDROID_TARGET_ARCHITECTURE/libfreetype.so \
+            $$PWD/lib/android/$$ANDROID_TARGET_ARCHITECTURE/liblua.so
+        
+        # 部署游戏资源文件
+        assets.files = $$PWD/sanguosha.qm \
+                       $$PWD/lua \
+                       $$PWD/extension \
+                       $$PWD/diy
+        assets.path = /assets
+        INSTALLS += assets
+    }
+    
+    # 特定架构库路径
+    contains(ANDROID_TARGET_ARCH, arm.*) {
+        ANDROID_EXTRA_LIBS = \
+            $$PWD/lib/android/armeabi-v7a/libfmodex.so \
+            $$PWD/lib/android/armeabi-v7a/libfreetype.so
+    } else: contains(ANDROID_TARGET_ARCH, arm64.*) {
+        ANDROID_EXTRA_LIBS = \
+            $$PWD/lib/android/arm64-v8a/libfmodex.so \
+            $$PWD/lib/android/arm64-v8a/libfreetype.so
+    } else: contains(ANDROID_TARGET_ARCH, x86.*) {
+        ANDROID_EXTRA_LIBS = \
+            $$PWD/lib/android/x86/libfmodex.so \
+            $$PWD/lib/android/x86/libfreetype.so
+    }
+    
+    # Lua特殊定义
+    DEFINES += "getlocaledecpoint()='.'"
+}
+
+# ====== 其他平台配置 ======
 win32{
     RC_FILE += resource/icon.rc
 }
@@ -410,17 +472,22 @@ linux{
     }
 }
 
+# ====== 音频配置修改 ======
 CONFIG(audio){
     DEFINES += AUDIO_SUPPORT
     INCLUDEPATH += include/fmod
-    CONFIG(debug, debug|release): LIBS += -lfmodexL
-    else:LIBS += -lfmodex
-    SOURCES += src/core/audio.cpp
-
-    android{
-        CONFIG(debug, debug|release):ANDROID_EXTRA_LIBS += $$ANDROID_LIBPATH/libfmodexL.so
-        else:ANDROID_EXTRA_LIBS += $$ANDROID_LIBPATH/libfmodex.so
+    
+    # Android特殊处理
+    android {
+        LIBS += -lfmodex
+        DEPLOYMENT += android_audio
     }
+    !android {
+        CONFIG(debug, debug|release): LIBS += -lfmodexL
+        else: LIBS += -lfmodex
+    }
+    
+    SOURCES += src/core/audio.cpp
 }
 
 CONFIG(lua){

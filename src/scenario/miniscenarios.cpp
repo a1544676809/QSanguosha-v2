@@ -91,8 +91,8 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 drawPile.removeOne(id);
                 drawPile.prepend(id);
             } else
-                room->moveCardTo(Sanguosha->getCard(id), NULL, Player::DrawPile, true);
-            room->addPlayerHistory(NULL, "pushPile");
+                room->moveCardTo(Sanguosha->getCard(id), nullptr, Player::DrawPile, true);
+            room->addPlayerHistory(nullptr, "pushPile");
         }
         if (m_fixedDrawCards.length() > 0 && ex_options.contains(S_EXTRA_OPTION_REST_IN_DISCARD_PILE)) {
             DummyCard *dummy = new DummyCard;
@@ -100,7 +100,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 if (!m_fixedDrawCards.contains(id))
                     dummy->addSubcard(id);
             }
-            room->moveCardTo(dummy, NULL, Player::DiscardPile);
+            room->moveCardTo(dummy, nullptr, Player::DiscardPile);
             delete dummy;
         }
 
@@ -131,7 +131,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                         foreach(const Skill *skill, sp->getGeneral()->getSkillList())
                             sp->loseSkill(skill->objectName());
                     }
-                    sp->setGeneral(NULL);
+                    sp->setGeneral(nullptr);
                     QString choice = sp->findReasonable(all);
                     available << choice;
                     all.removeOne(choice);

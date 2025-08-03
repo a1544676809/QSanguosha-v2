@@ -21,7 +21,7 @@ static bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPT
 }
 
 int main(int argc, char *argv[]) {
-    ExceptionHandler eh(L"./dmp", NULL, callback, NULL,
+    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr,
         ExceptionHandler::HANDLER_ALL);
 #else
 int main(int argc, char *argv[])

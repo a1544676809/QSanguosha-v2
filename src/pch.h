@@ -7,7 +7,9 @@
 
 //#define LOGNETWORK
 
+#ifndef ANDROID
 #include <ft2build.h>
+#endif
 
 #ifdef __cplusplus
 
@@ -16,11 +18,16 @@
 #include <QtGui>
 #include <QtWidgets>
 
+// Qt 5.14 compatibility: Include algorithm for std::sort and std::stable_sort
+#include <algorithm>
+
 #ifndef Q_OS_WINRT
-#include <QtDeclarative>
+#include <QtQml>
 #endif
 
+#ifdef AUDIO_SUPPORT
 #include <fmod.hpp>
+#endif
 
 #endif
 

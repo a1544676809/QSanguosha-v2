@@ -1,3 +1,4 @@
+
 /********************************************************************
     Copyright (c) 2013-2014 - QSanguosha-Rara
 
@@ -28,7 +29,7 @@ BanIpDialog::BanIpDialog(QWidget *parent, Server *server)
     : QDialog(parent), server(server)
 {
     /*
-        if (Sanguosha->currentRoom() == NULL){
+        if (Sanguosha->currentRoom() == nullptr){
         QMessageBox::warning(this, tr("Warining!"), tr("Game is not started!"));
         return;
         }
@@ -153,7 +154,7 @@ void BanIpDialog::save()
     for (int i = 0; i < right->count(); i++)
         ip_set << right->item(i)->text();
 
-    QStringList ips = ip_set.toList();
+    QStringList ips = ip_set.values();
     Config.setValue("BannedIP", ips);
 }
 

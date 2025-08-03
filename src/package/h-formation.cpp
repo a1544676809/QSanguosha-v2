@@ -23,7 +23,7 @@ ZiliangCard::ZiliangCard()
 void ZiliangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
     ServerPlayer *target = source->tag["ZiliangCurrentTarget"].value<ServerPlayer *>();
-    if (target == NULL)
+    if (target == nullptr)
         return;
 
     source->tag.remove("ZiliangCurrentTarget");
@@ -69,7 +69,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -100,7 +100,7 @@ bool HuyuanCard::targetFilter(const QList<const Player *> &targets, const Player
     const Card *card = Sanguosha->getCard(subcards.first());
     const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
     int equip_index = static_cast<int>(equip->location());
-    return to_select->getEquip(equip_index) == NULL;
+    return to_select->getEquip(equip_index) == nullptr;
 }
 
 void HuyuanCard::onEffect(CardEffectStruct &effect) const
@@ -267,7 +267,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -311,7 +311,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -587,7 +587,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -618,7 +618,7 @@ public:
                 yuji->addToPile("sorcery", id);
                 if (duplicate) {
                     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
-                    room->throwCard(Sanguosha->getCard(id), reason, NULL);
+                    room->throwCard(Sanguosha->getCard(id), reason, nullptr);
                 }
             }
         } else if (triggerEvent == TargetConfirming) {
@@ -642,7 +642,7 @@ public:
                         id = ids.first();
                     }
                     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
-                    room->throwCard(Sanguosha->getCard(id), reason, NULL);
+                    room->throwCard(Sanguosha->getCard(id), reason, nullptr);
 
                     LogMessage log;
                     if (use.from) {
@@ -681,7 +681,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -720,7 +720,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -729,7 +729,7 @@ public:
             DeathStruct death = data.value<DeathStruct>();
             if (death.who != player)
                 return false;
-            ServerPlayer *killer = death.damage ? death.damage->from : NULL;
+            ServerPlayer *killer = death.damage ? death.damage->from : nullptr;
             ServerPlayer *current = room->getCurrent();
 
             if (killer && current && (current->isAlive() || death.who == current)

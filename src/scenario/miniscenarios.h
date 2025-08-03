@@ -60,7 +60,7 @@ class CustomScenario : public MiniScene
 public:
     CustomScenario() : MiniScene("custom_scenario")
     {
-        setupCustom(NULL);
+        setupCustom(nullptr);
     }
 };
 

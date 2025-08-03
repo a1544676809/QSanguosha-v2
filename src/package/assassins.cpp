@@ -74,7 +74,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -458,7 +458,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -466,10 +466,10 @@ public:
         if (!isNormalGameMode(room->getMode()))
             return false;
         DeathStruct death = data.value<DeathStruct>();
-        if (death.damage == NULL)
+        if (death.damage == nullptr)
             return false;
         ServerPlayer *killer = death.damage->from;
-        if (killer == NULL || killer->isLord() || player->isLord() || player->getHp() > 0)
+        if (killer == nullptr || killer->isLord() || player->isLord() || player->getHp() > 0)
             return false;
         if (!TriggerSkill::triggerable(killer) || killer->getMark("@burnheart") == 0)
             return false;
@@ -732,7 +732,7 @@ void DuyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) co
 {
     QList<int> card_ids = room->getNCards(1);
     int id = card_ids.first();
-    room->fillAG(card_ids, NULL);
+    room->fillAG(card_ids, nullptr);
     room->getThread()->delay();
     ServerPlayer *target = room->askForPlayerChosen(source, room->getAlivePlayers(), "duyi");
     const Card *card = Sanguosha->getCard(id);
@@ -781,7 +781,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -822,7 +822,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -926,7 +926,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

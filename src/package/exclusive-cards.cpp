@@ -190,7 +190,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -289,7 +289,7 @@ void Shuibojian::onUninstall(ServerPlayer *player) const
 			room->setEmotion(player, "weapon/_shuibojian");
 			room->notifySkillInvoked(player, "_shuibojian");
 		}
-		room->recover(player, RecoverStruct(NULL, this, 1, objectName()));
+		room->recover(player, RecoverStruct(nullptr, this, 1, objectName()));
 	}
 }
 
@@ -362,10 +362,10 @@ public:
 
             if (judge.card->getSuit() == Card::Spade) {
                 if (p->isAlive())
-                    room->damage(DamageStruct(objectName(), NULL, p, 3, DamageStruct::Thunder));
+                    room->damage(DamageStruct(objectName(), nullptr, p, 3, DamageStruct::Thunder));
             } else if (judge.card->getSuit() == Card::Club) {
                 if (p->isAlive())
-                    room->damage(DamageStruct(objectName(), NULL, p, 1, DamageStruct::Thunder));
+                    room->damage(DamageStruct(objectName(), nullptr, p, 1, DamageStruct::Thunder));
                 if (player->isAlive()) {
                     room->recover(player, RecoverStruct(objectName(), player));
                     player->drawCards(1, objectName());
@@ -517,7 +517,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -554,7 +554,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getMark("damage_point_round") <= 0 && target->canDiscard(target, "he");
+        return target != nullptr && target->isAlive() && target->getMark("damage_point_round") <= 0 && target->canDiscard(target, "he");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -592,7 +592,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -731,7 +731,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -758,7 +758,7 @@ public:
         } else {
             if (!TreasureSkill::triggerable(player)) return false;
 
-            const Card *c = NULL;
+            const Card *c = nullptr;
             if (event == CardUsed)
                 c = data.value<CardUseStruct>().card;
             if (!c || !c->isKindOf("BasicCard")) return false;
@@ -1042,7 +1042,7 @@ void DagongcheJinji::onInstall(ServerPlayer *player) const
 	Weapon::onInstall(player);
 	QList<int>ids = player->getEquipsId();
 	ids.removeAll(getEffectiveId());
-	room->throwCard(ids,objectName(),NULL);
+	room->throwCard(ids,objectName(),nullptr);
 }
 
 void DagongcheJinji::onUninstall(ServerPlayer *player) const
@@ -1119,7 +1119,7 @@ void DagongcheShouyu::onInstall(ServerPlayer *player) const
 	Weapon::onInstall(player);
 	QList<int>ids = player->getEquipsId();
 	ids.removeAll(getEffectiveId());
-	room->throwCard(ids,objectName(),NULL);
+	room->throwCard(ids,objectName(),nullptr);
 }
 
 void DagongcheShouyu::onUninstall(ServerPlayer *player) const
@@ -1193,7 +1193,7 @@ public:
             data = QVariant::fromValue(move);
             CardsMoveStruct new_move;
             new_move.card_ids = destroy;
-            new_move.to = NULL;
+            new_move.to = nullptr;
             new_move.to_place = Player::PlaceTable;
             new_move.reason = move.reason;
             room->moveCardsAtomic(new_move, true);

@@ -9,7 +9,7 @@ void CardItem::_initialize()
 {
     setFlag(QGraphicsItem::ItemIsMovable);
     m_opacityAtHome = 1.0;
-    m_currentAnimation = NULL;
+    m_currentAnimation = nullptr;
     _m_width = G_COMMON_LAYOUT.m_cardNormalWidth;
     _m_height = G_COMMON_LAYOUT.m_cardNormalHeight;
     _m_showFootnote = true;
@@ -35,7 +35,7 @@ CardItem::CardItem(const QString &general_name)
     _initialize();
     changeGeneral(general_name);
     m_isShiny = false;
-    m_currentAnimation = NULL;
+    m_currentAnimation = nullptr;
     m_opacityAtHome = 1.0;
 }
 
@@ -53,7 +53,7 @@ void CardItem::setCard(const Card *card)
 		else{
 			const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
 			if (engineCard->objectName().contains("_zhizhe_")) engineCard = card;
-			//Q_ASSERT(engineCard != NULL);
+			//Q_ASSERT(engineCard != nullptr);
 			setObjectName(engineCard->objectName());
 			QString description = engineCard->getDescription();
 			if (m_isShiny)
@@ -74,9 +74,9 @@ void CardItem::setEnabled(bool enabled)
 CardItem::~CardItem()
 {
     m_animationMutex.lock();
-    if (m_currentAnimation != NULL) {
+    if (m_currentAnimation != nullptr) {
         delete m_currentAnimation;
-        m_currentAnimation = NULL;
+        m_currentAnimation = nullptr;
     }
     m_animationMutex.unlock();
 }
@@ -113,14 +113,14 @@ void CardItem::goBack(bool playAnimation, bool doFade)
 {
     if (playAnimation) {
         getGoBackAnimation(doFade);
-        if (m_currentAnimation != NULL)
+        if (m_currentAnimation != nullptr)
             m_currentAnimation->start();
     } else {
         m_animationMutex.lock();
-        if (m_currentAnimation != NULL) {
+        if (m_currentAnimation != nullptr) {
             m_currentAnimation->stop();
             delete m_currentAnimation;
-            m_currentAnimation = NULL;
+            m_currentAnimation = nullptr;
         }
         setPos(homePos());
         m_animationMutex.unlock();
@@ -130,10 +130,10 @@ void CardItem::goBack(bool playAnimation, bool doFade)
 QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransition, int duration)
 {
     m_animationMutex.lock();
-    if (m_currentAnimation != NULL) {
+    if (m_currentAnimation != nullptr) {
         m_currentAnimation->stop();
         delete m_currentAnimation;
-        m_currentAnimation = NULL;
+        m_currentAnimation = nullptr;
     }
     QPropertyAnimation *goback = new QPropertyAnimation(this, "pos");
     goback->setEndValue(home_pos);
@@ -168,7 +168,7 @@ void CardItem::currentAnimationDestroyed()
 {
     QObject *ca = sender();
     if (m_currentAnimation == ca)
-        m_currentAnimation = NULL;
+        m_currentAnimation = nullptr;
 }
 
 void CardItem::showAvatar(const General *general)
@@ -207,7 +207,7 @@ CardItem *CardItem::FindItem(const QList<CardItem *> &items, int card_id)
         }else if(card_id == Card::S_UNKNOWN_CARD_ID)
 			return item;
     }
-    return NULL;
+    return nullptr;
 }
 
 const int CardItem::_S_CLICK_JITTER_TOLERANCE = 1600;

@@ -128,7 +128,7 @@ void RoomThreadXMode::assignRoles(const QStringList &roles, const QString &schem
     roleChoices.removeDuplicates();
     QList<ServerPlayer *> new_players, abstained;
     for (int i = 0; i < 6; i++)
-        new_players << NULL;
+        new_players << nullptr;
     foreach (ServerPlayer *player, room->m_players) {
         if (player->isOnline()) {
             QString role = room->askForRole(player, roleChoices, scheme);
@@ -138,7 +138,7 @@ void RoomThreadXMode::assignRoles(const QStringList &roles, const QString &schem
                 if (!all_roles.contains(role))
                     roleChoices.removeAll(role);
                 for (int i = 0; i < 6; i++) {
-                    if (roles[i] == role && new_players[i] == NULL) {
+                    if (roles[i] == role && new_players[i] == nullptr) {
                         new_players[i] = player;
                         break;
                     }
@@ -151,7 +151,7 @@ void RoomThreadXMode::assignRoles(const QStringList &roles, const QString &schem
     if (!abstained.isEmpty()) {
         qShuffle(abstained);
         for (int i = 0; i < 6; i++) {
-            if (new_players[i] == NULL) {
+            if (new_players[i] == nullptr) {
                 new_players[i] = abstained.takeFirst();
                 new_players[i]->setRole(roles[i]);
             }

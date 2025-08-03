@@ -59,7 +59,7 @@ public:
     // other client requests
     void requestSurrender();
 
-    bool isReplayState() const { return NULL != replayer; }
+    bool isReplayState() const { return nullptr != replayer; }
 
     void disconnectFromHost();
     void replyToServer(QSanProtocol::CommandType command, const QVariant &arg = QVariant());

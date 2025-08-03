@@ -18,19 +18,19 @@
 using namespace QSanProtocol;
 
 Dashboard::Dashboard(QGraphicsPixmapItem *widget)
-    : button_widget(widget), selected(NULL), view_as_skill(NULL), filter(NULL)
+    : button_widget(widget), selected(nullptr), view_as_skill(nullptr), filter(nullptr)
 {
     Q_ASSERT(button_widget);
     _dlayout = &G_DASHBOARD_LAYOUT;
     _m_layout = _dlayout;
     m_player = Self;
-    _m_leftFrame = _m_rightFrame = _m_middleFrame = NULL;
-    //_m_rightFrameBg = NULL;
+    _m_leftFrame = _m_rightFrame = _m_middleFrame = nullptr;
+    //_m_rightFrameBg = nullptr;
     animations = new EffectAnimation();
-    pending_card = NULL;
+    pending_card = nullptr;
     _m_pile_expanded = QMap<QString, QList<int> >();
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        _m_equipSkillBtns[i] = NULL;
+        _m_equipSkillBtns[i] = nullptr;
         _m_isEquipsAnimOn[i] = false;
     }
     // At this stage, we cannot decide the dashboard size yet, the whole
@@ -285,7 +285,7 @@ void Dashboard::killPlayer()
 void Dashboard::revivePlayer()
 {
     _m_votesGot = 0;
-    setGraphicsEffect(NULL);
+    setGraphicsEffect(nullptr);
 	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
@@ -435,7 +435,7 @@ const Card *Dashboard::getSelected() const
         return pending_card;
     else if (selected)
         return selected->getCard();
-    return NULL;
+    return nullptr;
 }
 
 void Dashboard::selectCard(CardItem *item, bool isSelected)
@@ -456,7 +456,7 @@ void Dashboard::selectCard(CardItem *item, bool isSelected)
 
 void Dashboard::unselectAll(const CardItem *except)
 {
-    selected = NULL;
+    selected = nullptr;
 
     foreach (CardItem *card_item, m_handCards) {
         if (card_item != except)
@@ -503,7 +503,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
         if (_m_equipCards[i] && _m_equipCards[i]->getCard()->objectName() == skillName) {
             // If there is already a button there, then we haven't removed the last skill before attaching
             // a new one. The server must have sent the requests out of order. So crash.
-            Q_ASSERT(_m_equipSkillBtns[i] == NULL);
+            Q_ASSERT(_m_equipSkillBtns[i] == nullptr);
             _m_equipSkillBtns[i] = new QSanInvokeSkillButton(this);
             _m_equipSkillBtns[i]->setSkill(Sanguosha->getSkill(skillName));
             _m_equipSkillBtns[i]->setVisible(false);
@@ -531,7 +531,7 @@ QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
         const Skill *skill = _m_equipSkillBtns[i]->getSkill();
         if (skill && skill->objectName() == skillName) {
             QSanSkillButton *btn = _m_equipSkillBtns[i];
-            _m_equipSkillBtns[i] = NULL;
+            _m_equipSkillBtns[i] = nullptr;
 			_mutexEquipAnim.unlock();
             return btn;
         }
@@ -642,7 +642,7 @@ void Dashboard::mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent)
 {
     PlayerCardContainer::mouseReleaseEvent(mouseEvent);
 
-    CardItem *to_select = NULL;
+    CardItem *to_select = nullptr;
     int i;
     for (i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipRegions[i]->isUnderMouse()) {
@@ -651,13 +651,13 @@ void Dashboard::mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent)
         }
     }
     if (!to_select) return;
-    if (_m_equipSkillBtns[i] != NULL && _m_equipSkillBtns[i]->isEnabled())
+    if (_m_equipSkillBtns[i] != nullptr && _m_equipSkillBtns[i]->isEnabled())
         _m_equipSkillBtns[i]->click();
     else if (to_select->isMarkable()) {
         // According to the game rule, you cannot select a weapon as a card when
         // you are invoking the skill of that equip. So something must be wrong.
         // Crash.
-        Q_ASSERT(_m_equipSkillBtns[i] == NULL || !_m_equipSkillBtns[i]->isDown());
+        Q_ASSERT(_m_equipSkillBtns[i] == nullptr || !_m_equipSkillBtns[i]->isDown());
         to_select->mark(!to_select->isMarked());
         update();
     }
@@ -675,7 +675,7 @@ void Dashboard::_onEquipSelectChanged()
         }
     } else {
         CardItem *equip = qobject_cast<CardItem *>(sender());
-        // Do not remove this assertion. If equip is NULL here, some other
+        // Do not remove this assertion. If equip is nullptr here, some other
         // sources that could select equip has not been considered and must
         // be implemented.
         Q_ASSERT(equip);
@@ -696,7 +696,7 @@ void Dashboard::_createEquipBorderAnimations()
         _m_equipBorders[i]->setPath("image/system/emotion/equipborder/");
         if (!_m_equipBorders[i]->valid()) {
             delete _m_equipBorders[i];
-            _m_equipBorders[i] = NULL;
+            _m_equipBorders[i] = nullptr;
             continue;
         }
         _m_equipBorders[i]->setPos(_dlayout->m_equipBorderPos + _dlayout->m_equipSelectedOffset + _dlayout->m_equipAreas[i].topLeft());
@@ -826,7 +826,7 @@ QList<CardItem *> Dashboard::removeHandCards(const QList<int> &card_ids)
     QList<CardItem *> result;
     foreach (int card_id, card_ids) {
         CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
-        if (card_item == selected) selected = NULL;
+        if (card_item == selected) selected = nullptr;
         Q_ASSERT(card_item);
         if (card_item) {
             animations->effectOut(card_item);
@@ -863,7 +863,7 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
                     _m_pile_expanded[key].removeOne(card_id);
 
                     card_item = CardItem::FindItem(m_handCards, card_id);
-                    if (card_item == selected) selected = NULL;
+                    if (card_item == selected) selected = nullptr;
                     Q_ASSERT(card_item);
                     if (card_item) {
                         m_handCards.removeOne(card_item);
@@ -955,9 +955,9 @@ void Dashboard::beginSorting()
         type = (SortType)(action->data().toInt());
 
     switch (type) {
-    case ByType: qSort(m_handCards.begin(), m_handCards.end(), CompareByType); break;
-    case BySuit: qSort(m_handCards.begin(), m_handCards.end(), CompareBySuit); break;
-    case ByNumber: qSort(m_handCards.begin(), m_handCards.end(), CompareByNumber); break;
+    case ByType: std::sort(m_handCards.begin(), m_handCards.end(), CompareByType); break;
+    case BySuit: std::sort(m_handCards.begin(), m_handCards.end(), CompareBySuit); break;
+    case ByNumber: std::sort(m_handCards.begin(), m_handCards.end(), CompareByNumber); break;
     default: Q_ASSERT(false);
     }
 
@@ -1125,7 +1125,7 @@ void Dashboard::startPending(const ViewAsSkill *skill)
         }
     }
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipCards[i] != NULL)
+        if (_m_equipCards[i] != nullptr)
             connect(_m_equipCards[i], SIGNAL(mark_changed()), this, SLOT(onMarkChanged()));
     }
 
@@ -1146,13 +1146,13 @@ void Dashboard::stopPending()
                 retractPileCards(pile_name);
         }
     }
-    view_as_skill = NULL;
-    pending_card = NULL;
+    view_as_skill = nullptr;
+    pending_card = nullptr;
     foreach (const QString &pile, Self->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             retractPileCards(pile);
     }
-    emit card_selected(NULL);
+    emit card_selected(nullptr);
 
     foreach (CardItem *item, m_handCards) {
         item->setEnabled(false);
@@ -1219,13 +1219,13 @@ void Dashboard::retractPileCards(const QString &pile_name)
     _m_pile_expanded.remove(pile_name);
     foreach (int card_id, pile) {
         CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
-        if (card_item == selected) selected = NULL;
+        if (card_item == selected) selected = nullptr;
         Q_ASSERT(card_item);
         if (card_item) {
             m_handCards.removeOne(card_item);
             card_item->disconnect(this);
             delete card_item;
-            card_item = NULL;
+            card_item = nullptr;
         }
     }
     adjustCards();
@@ -1260,7 +1260,7 @@ void Dashboard::onCardItemClicked()
     } else {
         if (card_item->isSelected()) {
             unselectAll();
-            emit card_selected(NULL);
+            emit card_selected(nullptr);
         } else {
             unselectAll();
             selectCard(card_item, true);
@@ -1304,7 +1304,7 @@ void Dashboard::updatePending()
     if (pending_card != new_pending_card) {
         if (pending_card && !pending_card->parent() && pending_card->isVirtualCard()) {
             delete pending_card;
-            pending_card = NULL;
+            pending_card = nullptr;
         }/*
         if (view_as_skill->objectName().contains("guhuo")
             && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
@@ -1324,7 +1324,7 @@ void Dashboard::updatePending()
 
 void Dashboard::clearPendings()
 {
-    selected = NULL;
+    selected = nullptr;
     foreach(CardItem *item, m_handCards)
         selectCard(item, false);
     pendings.clear();

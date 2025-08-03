@@ -39,7 +39,7 @@ struct DamageStruct {
 
 struct HpLostStruct {
     HpLostStruct();
-    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = "", ServerPlayer *from = NULL, bool ignore_hujia = true);
+    HpLostStruct(ServerPlayer *to, int lose = 1, const QString &reason = "", ServerPlayer *from = nullptr, bool ignore_hujia = true);
 
     ServerPlayer *from;
     ServerPlayer *to;
@@ -98,9 +98,9 @@ struct CardUseStruct {
 
     CardUseStruct();
     CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse = true,
-                  const Card *whocard = NULL, ServerPlayer *who = NULL);
-    CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target = NULL, bool isOwnerUse = true,
-                  const Card *whocard = NULL, ServerPlayer *who = NULL);
+                  const Card *whocard = nullptr, ServerPlayer *who = nullptr);
+    CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target = nullptr, bool isOwnerUse = true,
+                  const Card *whocard = nullptr, ServerPlayer *who = nullptr);
     bool isValid(const QString &pattern) const;
     void parse(const QString &str, Room *room);
     bool tryParse(const QVariant &usage, Room *room);
@@ -258,8 +258,8 @@ struct CardsMoveStruct {
     {
         from_place = Player::PlaceUnknown;
         to_place = Player::PlaceUnknown;
-        from = NULL;
-        to = NULL;
+        from = nullptr;
+        to = nullptr;
         is_last_handcard = false;
         last_hand_suits = QStringList();
     }
@@ -284,7 +284,7 @@ struct CardsMoveStruct {
         this->card_ids = ids;
         this->from_place = Player::PlaceUnknown;
         this->to_place = to_place;
-        this->from = NULL;
+        this->from = nullptr;
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
@@ -312,7 +312,7 @@ struct CardsMoveStruct {
         this->card_ids << id;
         this->from_place = Player::PlaceUnknown;
         this->to_place = to_place;
-        this->from = NULL;
+        this->from = nullptr;
         this->to = to;
         this->reason = reason;
         this->is_last_handcard = false;
@@ -363,7 +363,7 @@ struct DyingStruct {
     DyingStruct();
 
     ServerPlayer *who; // who is ask for help
-    DamageStruct *damage; // if it is NULL that means the dying is caused by losing hp
+    DamageStruct *damage; // if it is nullptr that means the dying is caused by losing hp
     HpLostStruct *hplost;
 };
 
@@ -371,13 +371,13 @@ struct DeathStruct {
     DeathStruct();
 
     ServerPlayer *who; // who is dead
-    DamageStruct *damage; // if it is NULL that means the dying is caused by losing hp
+    DamageStruct *damage; // if it is nullptr that means the dying is caused by losing hp
     HpLostStruct *hplost;
 };
 
 struct RecoverStruct {
-    RecoverStruct(ServerPlayer *who = NULL, const Card *card = NULL, int recover = 1, const QString &reason = "");
-    RecoverStruct(const QString &reason, ServerPlayer *who = NULL, int recover = 1);
+    RecoverStruct(ServerPlayer *who = nullptr, const Card *card = nullptr, int recover = 1, const QString &reason = "");
+    RecoverStruct(const QString &reason, ServerPlayer *who = nullptr, int recover = 1);
 
     int recover;
     ServerPlayer *who;
@@ -462,21 +462,21 @@ struct PhaseStruct {
 struct CardResponseStruct {
     inline CardResponseStruct()
     {
-        m_card = NULL;
-        m_who = NULL;
+        m_card = nullptr;
+        m_who = nullptr;
         m_isUse = false;
         m_isRetrial = false;
-        m_toCard = NULL;
+        m_toCard = nullptr;
         nullified = false;
     }
 
     inline CardResponseStruct(const Card *card)
     {
         m_card = card;
-        m_who = NULL;
+        m_who = nullptr;
         m_isUse = false;
         m_isRetrial = false;
-        m_toCard = NULL;
+        m_toCard = nullptr;
         nullified = false;
     }
 
@@ -486,17 +486,17 @@ struct CardResponseStruct {
         m_who = who;
         m_isUse = false;
         m_isRetrial = false;
-        m_toCard = NULL;
+        m_toCard = nullptr;
         nullified = false;
     }
 
     inline CardResponseStruct(const Card *card, bool isUse)
     {
         m_card = card;
-        m_who = NULL;
+        m_who = nullptr;
         m_isUse = isUse;
         m_isRetrial = false;
-        m_toCard = NULL;
+        m_toCard = nullptr;
         nullified = false;
     }
 
@@ -506,7 +506,7 @@ struct CardResponseStruct {
         m_who = who;
         m_isUse = isUse;
         m_isRetrial = false;
-        m_toCard = NULL;
+        m_toCard = nullptr;
         nullified = false;
     }
     void changeCard(Card *newcard);

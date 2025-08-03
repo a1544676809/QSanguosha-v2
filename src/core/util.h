@@ -11,7 +11,7 @@ void qShuffle(QList<T> &list)
 {
     int n = list.length();
     for (int i = 0; i < n; i++)
-        list.swap(i, qrand()%(n-i)+i);
+        list.swapItemsAt(i, qrand()%(n-i)+i);
 }
 
 // lua interpreter related

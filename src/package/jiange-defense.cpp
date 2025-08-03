@@ -27,7 +27,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -277,7 +277,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getDrawNum(ServerPlayer *player, int n) const
@@ -915,7 +915,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -971,7 +971,7 @@ public:
     {
         if (target->getPhase() != Player::Finish) return false;
 
-        ServerPlayer *offensive_machine = NULL, *defensive_machine = NULL;
+        ServerPlayer *offensive_machine = nullptr, *defensive_machine = nullptr;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (p->property("jiange_defense_type").toString() == "machine") {
                 if (isJianGeFriend(p, target))
@@ -1024,7 +1024,7 @@ public:
             room->broadcastSkillInvoke(objectName());
 
             QList<int> ids = room->getNCards(3, false);
-            CardsMoveStruct move(ids, NULL, Player::PlaceTable,
+            CardsMoveStruct move(ids, nullptr, Player::PlaceTable,
                 CardMoveReason(CardMoveReason::S_REASON_TURNOVER, target->objectName(), objectName(), ""));
             room->moveCardsAtomic(move, true);
 
@@ -1039,7 +1039,7 @@ public:
                 else
                     card_to_give << ids[i];
             }
-            ServerPlayer *togive = NULL;
+            ServerPlayer *togive = nullptr;
             if (!card_to_give.isEmpty()) {
                 QList<ServerPlayer *> friends;
                 foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -1051,7 +1051,7 @@ public:
             if (!card_to_throw.isEmpty()) {
                 DummyCard *dummy = new DummyCard(card_to_throw);
                 CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, target->objectName(), objectName(), "");
-                room->throwCard(dummy, reason, NULL);
+                room->throwCard(dummy, reason, nullptr);
                 delete dummy;
             }
             if (togive) {
@@ -1075,7 +1075,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1365,7 +1365,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-		if(cards.length()<1) return NULL;
+		if(cards.length()<1) return nullptr;
 		JGKedingCard *card = new JGKedingCard;
 		card->addSubcards(cards);
 		return card;

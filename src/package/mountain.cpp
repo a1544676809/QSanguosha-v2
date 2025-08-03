@@ -63,7 +63,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         QList<ServerPlayer *> tos;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (equip_index != -1) {
-                if (p->getEquip(equip_index) == NULL)
+                if (p->getEquip(equip_index) == nullptr)
                     tos << p;
             } else {
                 if (!zhanghe->isProhibited(p, card) && !p->containsTrick(card->objectName()))
@@ -165,7 +165,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -238,7 +238,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -616,7 +616,7 @@ void TiaoxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool use_slash = false;
-    if (effect.to->canSlash(effect.from, NULL, false))
+    if (effect.to->canSlash(effect.from, nullptr, false))
         use_slash = room->askForUseSlashTo(effect.to, effect.from, "@tiaoxin-slash:" + effect.from->objectName());
     if (!use_slash && effect.from->canDiscard(effect.to, "he"))
         room->throwCard(room->askForCardChosen(effect.from, effect.to, "he", "tiaoxin", false, Card::MethodDiscard), effect.to, effect.from);
@@ -711,7 +711,7 @@ bool ZhijianCard::targetFilter(const QList<const Player *> &targets, const Playe
     const Card *card = Sanguosha->getCard(subcards.first());
     const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
     int equip_index = static_cast<int>(equip->location());
-    return to_select->getEquip(equip_index) == NULL && !Self->isProhibited(to_select, card);
+    return to_select->getEquip(equip_index) == nullptr && !Self->isProhibited(to_select, card);
 }
 
 void ZhijianCard::onEffect(CardEffectStruct &effect) const
@@ -792,7 +792,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -822,7 +822,7 @@ public:
             player->tag["GuzhengOther"] = guzhengOther;
         } else if (triggerEvent == EventPhaseEnd && player->getPhase() == Player::Discard) {
             ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
-            if (erzhang == NULL)
+            if (erzhang == nullptr)
                 return false;
 
             QVariantList guzheng_cardsToGet = erzhang->tag["GuzhengToGet"].toList();
@@ -860,7 +860,7 @@ public:
             erzhang->tag.remove("guzheng_card");
             room->setPlayerFlag(erzhang, "guzheng_InTempMoving");
             CardMoveReason r(CardMoveReason::S_REASON_UNKNOWN, erzhang->objectName());
-            CardsMoveStruct fake_move(cards, NULL, erzhang, Player::DiscardPile, Player::PlaceHand, r);
+            CardsMoveStruct fake_move(cards, nullptr, erzhang, Player::DiscardPile, Player::PlaceHand, r);
             QList<CardsMoveStruct> moves;
             moves << fake_move;
             QList<ServerPlayer *> _erzhang;
@@ -868,7 +868,7 @@ public:
             room->notifyMoveCards(true, moves, true, _erzhang);
             room->notifyMoveCards(false, moves, true, _erzhang);
             bool invoke = room->askForUseCard(erzhang, "@@guzheng", "@guzheng:" + player->objectName(), -1, Card::MethodNone);
-            CardsMoveStruct fake_move2(cards, erzhang, NULL, Player::PlaceHand, Player::DiscardPile, r);
+            CardsMoveStruct fake_move2(cards, erzhang, nullptr, Player::PlaceHand, Player::DiscardPile, r);
             QList<CardsMoveStruct> moves2;
             moves2 << fake_move2;
             room->notifyMoveCards(true, moves2, true, _erzhang);
@@ -890,7 +890,7 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::Discard) {
                 ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
-                if (erzhang == NULL)
+                if (erzhang == nullptr)
                     return false;
                 erzhang->tag.remove("GuzhengToGet");
                 erzhang->tag.remove("GuzhengOther");
@@ -991,7 +991,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *liushan, QVariant &data) const
@@ -1138,14 +1138,14 @@ public:
 
     static QStringList GetAvailableGenerals(ServerPlayer *zuoci)
     {
-        QSet<QString> all = Sanguosha->getLimitedGeneralNames().toSet();
+        QStringList all = Sanguosha->getLimitedGeneralNames();
         Room *room = zuoci->getRoom();
         if (room->getMode() == "06_XMode") {
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                all.subtract(p->tag["XModeBackup"].toStringList().toSet());
+                all << p->tag["XModeBackup"].toStringList();
         } else if (room->getMode() == "02_1v1") {
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                all.subtract(p->tag["1v1Arrange"].toStringList().toSet());
+                all << p->tag["1v1Arrange"].toStringList();
         }
         QSet<QString> huashen_set, room_set;
         foreach(QVariant huashen, zuoci->tag["Huashens"].toList())
@@ -1173,7 +1173,7 @@ public:
             banned << "zuoci" << "guzhielai" << "dengshizai" << "yt_caochong" << "jiangboyue" << "ol_zuoci";
         }
 
-        return (all - banned - huashen_set - room_set).toList();
+        return (QSet<QString>(all.begin(), all.end()) - banned - huashen_set - room_set).values();
     }
 
     static void SelectSkill(ServerPlayer *zuoci)
@@ -1195,7 +1195,7 @@ public:
 
         QStringList skill_names;
         QString skill_name;
-        const General *general = NULL;
+        const General *general = nullptr;
         AI* ai = zuoci->getAI();
         if (ai) {
             QHash<QString, const General *> hash;
@@ -1217,7 +1217,7 @@ public:
             if (skill_names.isEmpty()) return;
             skill_name = ai->askForChoice("huashen", skill_names.join("+"), QVariant());
             general = hash[skill_name];
-            Q_ASSERT(general != NULL);
+            Q_ASSERT(general != nullptr);
         } else {
             QString general_name = room->askForGeneral(zuoci, huashen_generals);
             general = Sanguosha->getGeneral(general_name);
@@ -1271,7 +1271,7 @@ public:
     {
         static HuashenDialog *dialog;
 
-        if (dialog == NULL)
+        if (dialog == nullptr)
             dialog = new HuashenDialog;
 
         return dialog;
@@ -1590,7 +1590,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasFlag("JilveWansha");
+        return target != nullptr && target->hasFlag("JilveWansha");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
@@ -1623,7 +1623,7 @@ public:
             DeathStruct death = data.value<DeathStruct>();
             if (death.who != player)
                 return false;
-            ServerPlayer *killer = death.damage ? death.damage->from : NULL;
+            ServerPlayer *killer = death.damage ? death.damage->from : nullptr;
             ServerPlayer *current = room->getCurrent();
 
             if (killer && current && (current->isAlive() || death.who == current)
@@ -1664,14 +1664,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::NotActive) {
             ServerPlayer *shensimayi = room->findPlayerBySkillName("lianpo");
-            if (shensimayi == NULL || shensimayi->getMark("lianpo") <= 0 || !shensimayi->askForSkillInvoke("lianpo"))
+            if (shensimayi == nullptr || shensimayi->getMark("lianpo") <= 0 || !shensimayi->askForSkillInvoke("lianpo"))
                 return false;
 
             LogMessage log;
@@ -1796,10 +1796,10 @@ const Card *Longhun::viewAs(const QList<const Card *> &cards) const
     int n = getEffHp(Self);
 
     if (cards.length() != n)
-        return NULL;
+        return nullptr;
 
     const Card *card = cards.first();
-    Card *new_card = NULL;
+    Card *new_card = nullptr;
 
     switch (card->getSuit()) {
     case Card::Spade: {
@@ -1956,10 +1956,10 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() == 0 || cards.length() > 2)
-            return NULL;
+            return nullptr;
 
         const Card *card = cards.first();
-        Card *new_card = NULL;
+        Card *new_card = nullptr;
 
         switch (card->getSuit()) {
         case Card::Spade: {
@@ -2016,7 +2016,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2064,7 +2064,7 @@ public:
             data = QVariant::fromValue(damage);
         } else {
             if (!room->hasCurrent() || !player->canDiscard(room->getCurrent(), "he")) return false;
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (event == CardUsed)
                 card = data.value<CardUseStruct>().card;
             else
@@ -2093,7 +2093,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2166,7 +2166,7 @@ public:
     }
     bool triggerable(const ServerPlayer *target) const
     {
-        return target!=NULL;
+        return target!=nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

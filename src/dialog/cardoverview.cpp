@@ -10,7 +10,7 @@ static CardOverview *Overview;
 
 CardOverview *CardOverview::getInstance(QWidget *main_window)
 {
-    if (Overview == NULL)
+    if (Overview == nullptr)
         Overview = new CardOverview(main_window);
 
     return Overview;
@@ -143,7 +143,7 @@ void CardOverview::addCard(int i, const Card *card)
 	if(LuaPackages.isEmpty())
 		LuaPackages = Config.value("LuaPackages", "").toString().split("+");
     if (LuaPackages.contains(card->getPackage())) {
-        item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
+        item->setBackground(QColor(0x66, 0xCC, 0xFF));
         item->setToolTip(tr("This is an Lua extension"));
     }
     item->setTextAlignment(Qt::AlignCenter);

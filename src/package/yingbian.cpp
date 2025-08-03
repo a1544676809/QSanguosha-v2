@@ -126,7 +126,7 @@ void Zhujinqiyuan::onEffect(CardEffectStruct &effect) const
     if (hasFlag("yb_zhuzhan1_buff")) {
         if (effect.from->canDiscard(effect.to, "hje")) {
             int id2 = room->askForCardChosen(effect.from, effect.to, "hej", "zhujinqiyuan", false, Card::MethodDiscard);
-            room->throwCard(id2, room->getCardPlace(id2) == Player::PlaceDelayedTrick ? NULL : effect.to, effect.from);
+            room->throwCard(id2, room->getCardPlace(id2) == Player::PlaceDelayedTrick ? nullptr : effect.to, effect.from);
         }
         if (effect.from->isAlive() && effect.to->isAlive() && !effect.to->isAllNude()) {
             int id1 = room->askForCardChosen(effect.from, effect.to, "hej", "zhujinqiyuan");
@@ -145,7 +145,7 @@ void Zhujinqiyuan::onEffect(CardEffectStruct &effect) const
         int id = room->askForCardChosen(effect.from, effect.to, "hej", "zhujinqiyuan", false, method);
 
         if (method == Card::MethodDiscard)
-            room->throwCard(id, room->getCardPlace(id) == Player::PlaceDelayedTrick ? NULL : effect.to, effect.from);
+            room->throwCard(id, room->getCardPlace(id) == Player::PlaceDelayedTrick ? nullptr : effect.to, effect.from);
         else {
             CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
             room->obtainCard(effect.from, Sanguosha->getCard(id), reason, room->getCardPlace(id) != Player::PlaceHand);
@@ -354,7 +354,7 @@ public:
         if (damage.damage >= player->getHp()&&player->askForSkillInvoke(this)) {
             room->setEmotion(player, "armor/huxinjing");
             CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), "huxinjing", "");
-            room->throwCard(player->getArmor(), reason, NULL);
+            room->throwCard(player->getArmor(), reason, nullptr);
             return player->damageRevises(data,-damage.damage);
         }
         return false;
@@ -408,7 +408,7 @@ public:
 
             CardMoveReason reason(CardMoveReason::S_REASON_RECAST, player->objectName());
             reason.m_skillName = objectName();
-            room->moveCardTo(card,player,NULL,Player::DiscardPile,reason,true);
+            room->moveCardTo(card,player,nullptr,Player::DiscardPile,reason,true);
 
             player->broadcastSkillInvoke("@recast");
             player->drawCards(1, "recast");
@@ -433,7 +433,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

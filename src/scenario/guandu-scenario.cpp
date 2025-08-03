@@ -82,7 +82,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -159,7 +159,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getGeneralName() == "zhangliao"
+        return target != nullptr && target->getGeneralName() == "zhangliao"
             && !target->getRoom()->getTag("BurnWuchao").toBool();
     }
 
@@ -242,7 +242,7 @@ public:
 
                 foreach (QString name, tos) {
                     ServerPlayer *to = room->findPlayer(name);
-                    if (to == NULL || to->containsTrick("supply_shortage"))
+                    if (to == nullptr || to->containsTrick("supply_shortage"))
                         continue;
 
                     int card_id = room->getCardFromPile("@duanliang");

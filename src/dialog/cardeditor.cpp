@@ -18,7 +18,7 @@ QRectF BlackEdgeTextItem::boundingRect() const
     QFontMetrics metric(font);
 
     QRectF rect;
-    rect.setWidth(metric.width(text.at(0)));
+    rect.setWidth(metric.horizontalAdvance(text.at(0)));
     rect.setHeight(text.length() * (metric.height() - metric.descent() + skip) + 10);
     return rect;
 }
@@ -47,7 +47,7 @@ void BlackEdgeTextItem::toCenter(const QRectF &rect)
         return;
 
     QFontMetrics metric(font);
-    setX((rect.width() - metric.width(text.at(0))) / 2);
+    setX((rect.width() - metric.horizontalAdvance(text.at(0))) / 2);
 
     int total_height = (metric.height() - metric.descent()) * text.length();
     setY((rect.height() - total_height) / 2);
@@ -115,7 +115,7 @@ class SkillTitle : public QGraphicsPixmapItem
 {
 public:
     SkillTitle(const QString &kingdom, const QString &text)
-        :title_text(NULL), frame(NULL)
+        :title_text(nullptr), frame(nullptr)
     {
         title_text = new AATextItem(text, this);
         title_text->setFont(Config.value("CardEditor/SkillTitleFont").value<QFont>());
@@ -311,7 +311,7 @@ SkillTitle *SkillBox::getFocusTitle() const
         }
     }
 
-    return NULL;
+    return nullptr;
 }
 
 void SkillBox::removeSkill()
@@ -493,9 +493,9 @@ void AvatarRectItem::setName(const QString &name)
 }
 
 CardScene::CardScene()
-    :QGraphicsScene(QRectF(0, 0, 366, 514)), menu(NULL)
+    :QGraphicsScene(QRectF(0, 0, 366, 514)), menu(nullptr)
 {
-    photo = NULL;
+    photo = nullptr;
     frame = new QGraphicsPixmapItem;
 
     name = new BlackEdgeTextItem;
@@ -663,7 +663,7 @@ void CardScene::keyPressEvent(QKeyEvent *event)
     QGraphicsScene::keyPressEvent(event);
 
     if (event->key() == Qt::Key_D) {
-        //QMessageBox::information(NULL, "", QString("%1, %2").arg(skill_box->x()).arg(skill_box->y()));
+        //QMessageBox::information(nullptr, "", QString("%1, %2").arg(skill_box->x()).arg(skill_box->y()));
     }
 }
 
@@ -713,7 +713,7 @@ void CardScene::makeTinyAvatar()
 
 void CardScene::doneMakingAvatar()
 {
-    QGraphicsRectItem *avatar_rect = NULL;
+    QGraphicsRectItem *avatar_rect = nullptr;
 
     if (big_avatar_rect->isVisible())
         avatar_rect = big_avatar_rect;
@@ -896,7 +896,7 @@ void CardEditor::updateButtonText(const QFont &font)
 {
     QFontDialog *dialog = qobject_cast<QFontDialog *>(sender());
     if (dialog) {
-        QPushButton *button = dialog2button.value(dialog, NULL);
+        QPushButton *button = dialog2button.value(dialog, nullptr);
         if (button)
             button->setText(QString("%1[%2]").arg(font.family()).arg(font.pointSize()));
     }
@@ -913,7 +913,7 @@ void CardEditor::saveAvatar(const QRectF &rect)
         QImage image(rect.width(), rect.height(), QImage::Format_ARGB32);
         QPainter painter(&image);
 
-        QPixmap pixmap = QPixmap::grabWidget(card_scene->views().first());
+        QPixmap pixmap = card_scene->views().first()->grab();
         pixmap = pixmap.copy(rect.toRect());
 
         QBitmap mask("diy/mask.png");
@@ -1151,7 +1151,7 @@ void CardEditor::saveImage()
 
     if (!filename.isEmpty()) {
         card_scene->clearFocus();
-        QPixmap::grabWidget(card_scene->views().first()).save(filename);
+        card_scene->views().first()->grab().save(filename);
         Config.setValue("CardEditor/ExportPath", QFileInfo(filename).absolutePath());
     }
 }
@@ -1162,7 +1162,7 @@ void CardEditor::copyPhoto()
 {
     card_scene->clearFocus();
 
-    QPixmap pixmap = QPixmap::grabWidget(card_scene->views().first());
+    QPixmap pixmap = card_scene->views().first()->grab();
     qApp->clipboard()->setPixmap(pixmap);
 }
 
@@ -1176,7 +1176,7 @@ void CardEditor::addSkill()
 void CardEditor::editSkill()
 {
     SkillTitle *to_edit = card_scene->getSkillBox()->getFocusTitle();
-    if (to_edit == NULL)
+    if (to_edit == nullptr)
         return;
 
     QString text = QInputDialog::getText(this,
@@ -1191,7 +1191,7 @@ void CardEditor::editSkill()
 void MainWindow::on_actionCard_editor_triggered()
 {
     static CardEditor *editor;
-    if (editor == NULL)
+    if (editor == nullptr)
         editor = new CardEditor(this);
 
     editor->show();

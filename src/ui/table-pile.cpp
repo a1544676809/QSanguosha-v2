@@ -97,15 +97,15 @@ void TablePile::_fadeOutCardsLocked(const QList<CardItem *> &cards)
 void TablePile::showJudgeResult(int cardId, bool takeEffect)
 {
     _m_mutex_pileCards.lock();
-    CardItem *judgeCard = NULL;
+    CardItem *judgeCard = nullptr;
     QList<CardItem *> cardsToClear;
     for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-        if (m_visibleCards[i]->getCard() && m_visibleCards[i]->getCard()->getId() == cardId && judgeCard == NULL)
+        if (m_visibleCards[i]->getCard() && m_visibleCards[i]->getCard()->getId() == cardId && judgeCard == nullptr)
             judgeCard = m_visibleCards[i];
         else
             cardsToClear.append(m_visibleCards[i]);
     }
-    if (judgeCard == NULL)
+    if (judgeCard == nullptr)
         judgeCard = _createCard(cardId);
     m_visibleCards.clear();
     m_visibleCards.append(judgeCard);

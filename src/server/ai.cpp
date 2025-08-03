@@ -268,7 +268,7 @@ QList<int> TrustAI::askForDiscard(const QString &, int, int min_num, bool option
 
 const Card *TrustAI::askForNullification(const Card *, ServerPlayer *, ServerPlayer *, bool)
 {
-    return NULL;
+    return nullptr;
 }
 
 int TrustAI::askForCardChosen(ServerPlayer *, const QString &, const QString &, Card::HandlingMethod)
@@ -286,7 +286,7 @@ const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, c
         if(self->isCardLimited(card, method)) continue;
 		if(response_skill->matchPattern(self, card)) return card;
 	}
-    return NULL;
+    return nullptr;
 }
 
 QString TrustAI::askForUseCard(const QString &, const QString &, const Card::HandlingMethod)
@@ -316,7 +316,7 @@ static bool CompareByNumber(const Card *c1, const Card *c2)
 const Card *TrustAI::askForPindian(ServerPlayer *requestor, const QString &reason)
 {
     QList<const Card *> cards = self->getHandcards();
-    qSort(cards.begin(), cards.end(), CompareByNumber);
+    std::sort(cards.begin(), cards.end(), CompareByNumber);
 
     // zhiba special case
     if (reason == "zhiba_pindian" && self->hasLordSkill("zhiba"))
@@ -364,12 +364,12 @@ const Card *TrustAI::askForSinglePeach(ServerPlayer *dying)
                 return card;
         }
     }
-    return NULL;
+    return nullptr;
 }
 
 ServerPlayer *TrustAI::askForYiji(const QList<int> &, const QString &, int &)
 {
-    return NULL;
+    return nullptr;
 }
 
 void TrustAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)

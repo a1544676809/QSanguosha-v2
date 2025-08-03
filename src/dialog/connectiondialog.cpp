@@ -35,7 +35,7 @@ ConnectionDialog::ConnectionDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConnectionDialog)
 {
     ui->setupUi(this);
-    mwServerList=NULL;
+    mwServerList=nullptr;
 
     ui->nameLineEdit->setText(Config.UserName);
     ui->nameLineEdit->setMaxLength(64);
@@ -158,7 +158,7 @@ UdpDetectorDialog::UdpDetectorDialog(QDialog *parent)
 
     setLayout(layout);
 
-    detector = NULL;
+    detector = nullptr;
     connect(detect_button, SIGNAL(clicked()), this, SLOT(startDetection()));
     connect(list, SIGNAL(itemDoubleClicked(QListWidgetItem *)), this, SLOT(chooseAddress(QListWidgetItem *)));
 
@@ -182,7 +182,7 @@ void UdpDetectorDialog::stopDetection()
     detect_button->setEnabled(true);
     detector->stop();
     delete detector;
-    detector = NULL;
+    detector = nullptr;
 }
 
 void UdpDetectorDialog::addServerAddress(const QString &server_name, const QString &address)

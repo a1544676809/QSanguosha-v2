@@ -3,7 +3,7 @@
 #include "sprite.h"
 
 MagatamasBoxItem::MagatamasBoxItem()
-    : QGraphicsObject(NULL)
+    : QGraphicsObject(nullptr)
 {
     m_hp = 0;
     m_maxHp = 0;

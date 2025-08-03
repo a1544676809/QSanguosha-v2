@@ -1,7 +1,6 @@
 #ifndef _BUBBLE_CHAT_BOX_H
 #define _BUBBLE_CHAT_BOX_H
 
-
 class QPropertyAnimation;
 
 class BubbleChatBox : public QGraphicsObject

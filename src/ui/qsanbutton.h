@@ -114,7 +114,7 @@ public:
         if (!_m_canDisable && !enabled) return;
         QSanButton::setEnabled(enabled);
     }
-    QSanSkillButton(QGraphicsItem *parent = NULL);
+    QSanSkillButton(QGraphicsItem *parent = nullptr);
     inline const ViewAsSkill *getViewAsSkill() const
     {
         return _m_viewAsSkill;
@@ -147,7 +147,7 @@ class QSanInvokeSkillButton : public QSanSkillButton
     Q_OBJECT
 
 public:
-    inline QSanInvokeSkillButton(QGraphicsItem *parent = NULL) : QSanSkillButton(parent)
+    inline QSanInvokeSkillButton(QGraphicsItem *parent = nullptr) : QSanSkillButton(parent)
     {
         _m_enumWidth = S_WIDTH_NARROW;
     }
@@ -189,7 +189,7 @@ public:
     }
     inline void removeSkillButton(QSanInvokeSkillButton *button)
     {
-        if (button == NULL) return;
+        if (button == nullptr) return;
         _m_buttons.removeAll(button);
         disconnect(button);
     }
@@ -199,7 +199,7 @@ public:
     inline QSanSkillButton *removeSkillButtonByName(const QString &skillName)
     {
         QSanInvokeSkillButton *button = getSkillButtonByName(skillName);
-        if (button != NULL) removeSkillButton(button);
+        if (button != nullptr) removeSkillButton(button);
         update();
         return button;
     }

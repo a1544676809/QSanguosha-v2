@@ -58,7 +58,7 @@ public:
             if (player->isLord()) {
                 coupleScenario->marryAll(room);
             } else if (player->isMale()) {
-                ServerPlayer *loyalist = NULL;
+                ServerPlayer *loyalist = nullptr;
                 foreach (ServerPlayer *player, room->getAlivePlayers()) {
                     if (player->getRoleEnum() == Player::Loyalist) {
                         loyalist = player;
@@ -66,7 +66,7 @@ public:
                     }
                 }
                 ServerPlayer *widow = coupleScenario->getSpouse(player);
-                if (widow && widow->isAlive() && widow->isFemale() && room->getLord()->isAlive() && loyalist == NULL)
+                if (widow && widow->isAlive() && widow->isFemale() && room->getLord()->isAlive() && loyalist == nullptr)
                     coupleScenario->remarry(room->getLord(), widow);
             } else if (player->getRoleEnum() == Player::Loyalist) {
                 room->setPlayerProperty(player, "role", "renegade");
@@ -172,10 +172,10 @@ void CoupleScenario::marryAll(Room *room) const
 {
     foreach (QString husband_name, husband_map.keys()) {
         ServerPlayer *husband = room->findPlayer(husband_name, true);
-        if (husband == NULL) continue;
+        if (husband == nullptr) continue;
 		foreach (QString wife_name, husband_map[husband_name]) {
 			ServerPlayer *wife = room->findPlayer(wife_name, true);
-			if (wife != NULL) {
+			if (wife != nullptr) {
 				marry(husband, wife);
 				break;
 			}
@@ -211,7 +211,7 @@ void CoupleScenario::remarry(ServerPlayer *enkemann, ServerPlayer *widow) const
     Room *room = enkemann->getRoom();
 
     ServerPlayer *ex_husband = getSpouse(widow);
-    setSpouse(ex_husband, NULL);
+    setSpouse(ex_husband, nullptr);
     LogMessage log;
     log.type = "#Divorse";
     log.from = widow;
@@ -220,7 +220,7 @@ void CoupleScenario::remarry(ServerPlayer *enkemann, ServerPlayer *widow) const
 
     ServerPlayer *ex_wife = getSpouse(enkemann);
     if (ex_wife) {
-        setSpouse(ex_wife, NULL);
+        setSpouse(ex_wife, nullptr);
         LogMessage log;
         log.type = "#Divorse";
         log.from = enkemann;

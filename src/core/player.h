@@ -239,7 +239,7 @@ public:
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
-    bool canSlashWithoutCrossbow(const Card *slash = NULL) const;
+    bool canSlashWithoutCrossbow(const Card *slash = nullptr) const;
     virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     bool hasEquipArea(int i) const;

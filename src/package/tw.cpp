@@ -52,7 +52,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card != NULL && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel")) && !damage.chain && !damage.transfer && damage.by_user) {
+        if (damage.card != nullptr && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel")) && !damage.chain && !damage.transfer && damage.by_user) {
             if (damage.to->getKingdom() == player->getKingdom()) {
                 if (player->askForSkillInvoke(this, data)) {
                     if (damage.to->getHandcardNum() < damage.to->getMaxHp()) {
@@ -91,14 +91,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (triggerEvent == TargetSpecifying) {
-            if (use.from != NULL && use.card != NULL && use.card->isKindOf("Slash") && use.to.length() == 1) {
+            if (use.from != nullptr && use.card != nullptr && use.card->isKindOf("Slash") && use.to.length() == 1) {
                 ServerPlayer *zumao = room->findPlayerBySkillName(objectName());
                 if (!TriggerSkill::triggerable(zumao) || use.from == zumao || !use.from->inMyAttackRange(zumao))
                     return false;
@@ -125,11 +125,11 @@ public:
                 }
             }
         } else {
-            if (use.from != NULL && use.card != NULL) {
+            if (use.from != nullptr && use.card != nullptr) {
                 QVariantMap tijin_map = use.from->tag.value("tijin").toMap();
                 if (tijin_map.contains(use.card->toString())) {
                     ServerPlayer *zumao = tijin_map.value(use.card->toString()).value<ServerPlayer *>();
-                    if (zumao != NULL && zumao->isAlive() && zumao->canDiscard(use.from, "he")) {
+                    if (zumao != nullptr && zumao->isAlive() && zumao->canDiscard(use.from, "he")) {
                         int id = room->askForCardChosen(zumao, use.from, "he", objectName(), false, Card::MethodDiscard);
                         room->throwCard(id, use.from, zumao);
                     }
@@ -154,7 +154,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -190,16 +190,16 @@ public:
             }
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL) {
+            if (damage.card != nullptr) {
                 if (!player->tag.value("xiaolian").canConvert(QVariant::Map))
                     return false;
 
                 QVariantMap xiaolian_map = player->tag.value("xiaolian").toMap();
                 if (xiaolian_map.contains(damage.card->toString())) {
                     ServerPlayer *target = xiaolian_map.value(damage.card->toString()).value<ServerPlayer *>();
-                    if (target != NULL && player->getCardCount(true) > 0) {
+                    if (target != nullptr && player->getCardCount(true) > 0) {
                         const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@xiaolian-put", true);
-                        if (c != NULL)
+                        if (c != nullptr)
                             target->addToPile("xlhorse", c);
                     }
                 }

@@ -82,7 +82,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -123,10 +123,10 @@ public:
 
     const Card *onRetrial(ServerPlayer *player, JudgeStruct *judge) const
     {
-        const Card *card = NULL;
+        const Card *card = nullptr;
         Room *room = player->getRoom();
         if (room->getMode().startsWith("06_") || room->getMode().startsWith("04_")) {
-            if (AI::GetRelation3v3(player, judge->who) != AI::Friend) return NULL;
+            if (AI::GetRelation3v3(player, judge->who) != AI::Friend) return nullptr;
             QStringList prompt_list;
             prompt_list << "@huanshi-card" << judge->who->objectName()
                 << objectName() << judge->reason << QString::number(judge->card->getEffectiveId());
@@ -158,7 +158,7 @@ public:
                 card = Sanguosha->getCard(card_id);
             }
         }
-        if (card != NULL)
+        if (card != nullptr)
             room->broadcastSkillInvoke(objectName());
 
         return card;
@@ -217,7 +217,7 @@ public:
                 }
             }
         } else {
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (triggerEvent == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 card = use.card;
@@ -321,7 +321,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -391,7 +391,7 @@ public:
     {
         if (pattern != "peach" || !player->canDiscard(player, "he") || player->getHp() <= 1) return false;
         QString dyingobj = player->property("currentdying").toString();
-        const Player *who = NULL;
+        const Player *who = nullptr;
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->objectName() == dyingobj) {
                 who = p;
@@ -466,7 +466,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

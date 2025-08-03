@@ -12,7 +12,7 @@ class Sprite : public QObject, public QGraphicsPixmapItem
     Q_PROPERTY(qreal scale READ scale WRITE setScale)
 
 public:
-    Sprite(QGraphicsItem *parent = NULL) : QGraphicsPixmapItem(parent)
+    Sprite(QGraphicsItem *parent = nullptr) : QGraphicsPixmapItem(parent)
     {
     }
 };

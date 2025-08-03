@@ -63,7 +63,7 @@ const char *QSanRoomSkin::S_SKIN_KEY_GENERAL_CIRCLE_MASK = "generalCircleMask-%1
 // Animations
 const char *QSanRoomSkin::S_SKIN_KEY_ANIMATIONS = "preloads";
 
-QSanSkinFactory *QSanSkinFactory::_sm_singleton = NULL;
+QSanSkinFactory *QSanSkinFactory::_sm_singleton = nullptr;
 QHash<QString, int *> IQSanComponentSkin::QSanSimpleTextFont::_m_fontBank;
 
 IQSanComponentSkin::QSanSimpleTextFont::QSanSimpleTextFont()
@@ -85,8 +85,13 @@ bool IQSanComponentSkin::QSanSimpleTextFont::tryParse(const QVariant &args)
     if (_m_fontBank.contains(fontPath))
         m_fontFace = _m_fontBank[fontPath];
     else {
+#ifndef ANDROID
         m_fontFace = QSanUiUtils::QSanFreeTypeFont::loadFont(fontPath);
         _m_fontBank[fontPath] = m_fontFace;
+#else
+        m_fontFace = nullptr;
+        _m_fontBank[fontPath] = nullptr;
+#endif
     }
     if (JsonUtils::isNumber(arg[1])) {
         int size = arg[1].toInt();
@@ -133,6 +138,7 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
     const QString &text) const
 {
     if (pos.width() <= 0 || pos.height() <= 0 || m_fontSize.width() <= 0 || m_fontSize.height() <= 0) return;
+#ifndef ANDROID
     QSize actualSize = m_fontSize;
     if ((align & Qt::TextWrapAnywhere) && !m_vertical)
         QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(painter, text, m_fontFace, m_color,
@@ -141,6 +147,45 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
         QSanUiUtils::QSanFreeTypeFont::paintQString(painter, text, m_fontFace, m_color,
         actualSize, m_spacing, m_weight, pos,
         m_vertical ? Qt::Vertical : Qt::Horizontal, align);
+#else
+    // Android: Use Qt's built-in text rendering with vertical text support
+    painter->setPen(m_color);
+    QFont font;
+    font.setPixelSize(m_fontSize.height());
+    painter->setFont(font);
+
+    if (m_vertical && text.length() > 1) {
+        // Vertical text: draw each character separately
+        QFontMetrics fm(font);
+        int charHeight = fm.height();
+        int totalHeight = charHeight * text.length();
+
+        // Calculate starting position based on alignment
+        int startY = pos.y();
+        if (align & Qt::AlignVCenter) {
+            startY = pos.y() + (pos.height() - totalHeight) / 2;
+        } else if (align & Qt::AlignBottom) {
+            startY = pos.y() + pos.height() - totalHeight;
+        }
+
+        int startX = pos.x();
+        if (align & Qt::AlignHCenter) {
+            startX = pos.x() + (pos.width() - fm.horizontalAdvance(text.at(0))) / 2;
+        } else if (align & Qt::AlignRight) {
+            startX = pos.x() + pos.width() - fm.horizontalAdvance(text.at(0));
+        }
+
+        // Draw each character vertically
+        for (int i = 0; i < text.length(); i++) {
+            QChar ch = text.at(i);
+            int charY = startY + i * charHeight;
+            painter->drawText(startX, charY + fm.ascent(), QString(ch));
+        }
+    } else {
+        // Horizontal text: use normal rendering
+        painter->drawText(pos, align, text);
+    }
+#endif
 }
 
 
@@ -462,7 +507,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         if (!layoutDoc.isValid() || !layoutDoc.isObject()) {
             errorMsg = QString("Error when reading layout config file \"%1\": \n%2")
                 .arg(layoutConfigName).arg(layoutDoc.errorString());
-            QMessageBox::warning(NULL, "Config Error", errorMsg);
+            QMessageBox::warning(nullptr, "Config Error", errorMsg);
             success = false;
         }
         success = _loadLayoutConfig(layoutDoc.toVariant());
@@ -473,7 +518,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         if (!imageDoc.isValid() || !imageDoc.isObject()) {
             errorMsg = QString("Error when reading image config file \"%1\": \n%2")
                 .arg(imageConfigName).arg(imageDoc.errorString());
-            QMessageBox::warning(NULL, "Config Error", errorMsg);
+            QMessageBox::warning(nullptr, "Config Error", errorMsg);
             success = false;
         }
         success = _loadImageConfig(imageDoc.toVariant());
@@ -484,7 +529,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         if (!audioDoc.isValid() || !audioDoc.isObject()) {
             errorMsg = QString("Error when reading audio config file \"%1\": \n%2")
                 .arg(audioConfigName).arg(audioDoc.errorString());
-            QMessageBox::warning(NULL, "Config Error", errorMsg);
+            QMessageBox::warning(nullptr, "Config Error", errorMsg);
             success = false;
         }
         _m_audioConfig = audioDoc.object();
@@ -495,7 +540,7 @@ bool IQSanComponentSkin::load(const QString &layoutConfigName, const QString &im
         if (!animDoc.isValid() || !animDoc.isObject()) {
             errorMsg = QString("Error when reading animation config file \"%1\": \n%2")
                 .arg(animationConfigName).arg(animDoc.errorString());
-            QMessageBox::warning(NULL, "Config Error", errorMsg);
+            QMessageBox::warning(nullptr, "Config Error", errorMsg);
             success = false;
         }
         _m_animationConfig = animDoc.object();
@@ -968,7 +1013,7 @@ const QSanRoomSkin &QSanSkinScheme::getRoomSkin() const
 
 QSanSkinFactory &QSanSkinFactory::getInstance()
 {
-    if (_sm_singleton == NULL) {
+    if (_sm_singleton == nullptr) {
 #ifdef Q_OS_WIN
         _sm_singleton = new QSanSkinFactory("skins/skinList.json");
 #else
@@ -982,7 +1027,7 @@ void QSanSkinFactory::destroyInstance()
 {
     if (_sm_singleton) {
         delete _sm_singleton;
-        _sm_singleton = NULL;
+        _sm_singleton = nullptr;
     }
 }
 

@@ -35,7 +35,7 @@ QDialog *LuaTriggerSkill::getDialog() const
     } else if (tiansuan_type != "") {
         return TiansuanDialog::getInstance(objectName(), tiansuan_type);
     }
-    return NULL;
+    return nullptr;
 }
 
 LuaProhibitSkill::LuaProhibitSkill(const char *name, Frequency frequency)
@@ -72,7 +72,7 @@ QDialog *LuaViewAsSkill::getDialog() const
     } else if (tiansuan_type != "") {
         return TiansuanDialog::getInstance(objectName(), tiansuan_type);
     }
-    return NULL;
+    return nullptr;
 }
 
 LuaFilterSkill::LuaFilterSkill(const char *name, Frequency frequency)
@@ -142,7 +142,7 @@ LuaSkillCard::LuaSkillCard(const char *name, const char *skillName)
 
 LuaSkillCard *LuaSkillCard::clone() const
 {
-    LuaSkillCard *new_card = new LuaSkillCard(NULL, NULL);
+    LuaSkillCard *new_card = new LuaSkillCard(nullptr, nullptr);
 
     new_card->setObjectName(objectName());
     new_card->setSkillName(m_skillName);
@@ -184,10 +184,10 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
         subcard_str = texts.at(4);
         user_string = texts.at(5);
     } else
-        return NULL;
+        return nullptr;
 
-    const LuaSkillCard *c = LuaSkillCards.value(name, NULL);
-    if (c == NULL) return NULL;
+    const LuaSkillCard *c = LuaSkillCards.value(name, nullptr);
+    if (c == nullptr) return nullptr;
 
     LuaSkillCard *new_card = c->clone();
 

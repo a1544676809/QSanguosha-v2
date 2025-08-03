@@ -20,7 +20,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -202,7 +202,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->tag["FenxunTarget"].value<ServerPlayer *>() != NULL;
+        return target != nullptr && target->tag["FenxunTarget"].value<ServerPlayer *>() != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *dingfeng, QVariant &data) const
@@ -345,7 +345,7 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *target = NULL;
+        ServerPlayer *target = nullptr;
         if (triggerEvent == Dying) {
             DyingStruct dying = data.value<DyingStruct>();
             if (dying.damage && dying.damage->from)
@@ -400,11 +400,11 @@ bool ShuangrenCard::targetFilter(const QList<const Player *> &targets, const Pla
 void ShuangrenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    bool success = effect.from->pindian(effect.to, "shuangren", NULL);
+    bool success = effect.from->pindian(effect.to, "shuangren", nullptr);
     if (success) {
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *target, room->getAlivePlayers()) {
-            if (effect.from->canSlash(target, NULL, false))
+            if (effect.from->canSlash(target, nullptr, false))
                 targets << target;
         }
         if (targets.isEmpty())
@@ -546,7 +546,7 @@ public:
             QStringList equiplist;
             for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
                 if (!target->getEquip(i)) continue;
-                if (panfeng->canDiscard(target, target->getEquip(i)->getEffectiveId()) || panfeng->getEquip(i) == NULL)
+                if (panfeng->canDiscard(target, target->getEquip(i)->getEffectiveId()) || panfeng->getEquip(i) == nullptr)
                     equiplist << QString::number(i);
             }
             if (equiplist.isEmpty() || !panfeng->askForSkillInvoke(this, data))
@@ -558,7 +558,7 @@ public:
             QStringList choicelist;
             if (panfeng->canDiscard(target, card_id))
                 choicelist << "throw";
-            if (equip_index > -1 && panfeng->getEquip(equip_index) == NULL)
+            if (equip_index > -1 && panfeng->getEquip(equip_index) == nullptr)
                 choicelist << "move";
 
             QString choice = room->askForChoice(panfeng, "kuangfu", choicelist.join("+"));
@@ -589,7 +589,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getPriority(TriggerEvent) const
@@ -699,7 +699,7 @@ void QingchengCard::onUse(Room *room, CardUseStruct &card_use) const
     card_use = data.value<CardUseStruct>();
 
     CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "", card_use.card->getSkillName(), "");
-    room->moveCardTo(this, player, NULL, Player::DiscardPile, reason, true);
+    room->moveCardTo(this, player, nullptr, Player::DiscardPile, reason, true);
 
     thread->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
@@ -744,7 +744,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getPriority(TriggerEvent) const

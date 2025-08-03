@@ -58,7 +58,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
@@ -158,7 +158,7 @@ public:
             card->addSubcards(Self->getHandcards());
             return card;
         }
-		return NULL;
+		return nullptr;
     }
 
     bool isEnabledAtPlay(const Player *player) const
@@ -281,7 +281,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
@@ -434,7 +434,7 @@ public:
             room->doSuperLightbox(liaohua, "fuli");
 
             room->removePlayerMark(liaohua, "@laoji");
-            room->recover(liaohua, RecoverStruct(liaohua, NULL, getKingdoms(room) - liaohua->getHp(), "fuli"));
+            room->recover(liaohua, RecoverStruct(liaohua, nullptr, getKingdoms(room) - liaohua->getHp(), "fuli"));
 
             liaohua->turnOver();
         }
@@ -580,7 +580,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         Slash *slash = new Slash(Card::SuitToBeDecided, 0);
         slash->setSkillName(objectName());
@@ -602,7 +602,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -800,7 +800,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -871,7 +871,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -992,7 +992,7 @@ void ChunlaoWineCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) c
     if (!who) return;
 
     if (subcards.length() != 0) {
-        room->throwCard(subcards, "chunlao", NULL);
+        room->throwCard(subcards, "chunlao", nullptr);
         Analeptic *analeptic = new Analeptic(Card::NoSuit, 0);
         analeptic->setSkillName("_chunlao");
 		analeptic->deleteLater();
@@ -1035,14 +1035,14 @@ public:
     {
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         if (pattern == "@@chunlao") {
-            if (cards.length() == 0) return NULL;
+            if (cards.length() == 0) return nullptr;
 
             Card *acard = new ChunlaoCard;
             acard->addSubcards(cards);
             acard->setSkillName(objectName());
             return acard;
         } else {
-            if (cards.length() != 1) return NULL;
+            if (cards.length() != 1) return nullptr;
             Card *wine = new ChunlaoWineCard;
             wine->addSubcards(cards);
             wine->setSkillName(objectName());
@@ -1163,7 +1163,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *shuangying, QVariant &data) const
@@ -1275,7 +1275,7 @@ void NosJiefanCard::use(Room *room, ServerPlayer *handang, QList<ServerPlayer *>
     if (!who) return;
 
     room->setTag("NosJiefanTarget", QVariant::fromValue(who));
-    if (room->askForUseSlashTo(handang, current, "nosjiefan-slash:" + current->objectName(), false,false,false,NULL,NULL,"NosJiefanUsed"))
+    if (room->askForUseSlashTo(handang, current, "nosjiefan-slash:" + current->objectName(), false,false,false,nullptr,nullptr,"NosJiefanUsed"))
         return;
 }
 
@@ -1385,7 +1385,7 @@ public:
     const Card *onRetrial(ServerPlayer *player, JudgeStruct *judge) const
     {
         if (judge->who != player)
-            return NULL;
+            return nullptr;
 
         if (player->askForSkillInvoke(this, QVariant::fromValue(judge))) {
             Room *room = player->getRoom();
@@ -1395,7 +1395,7 @@ public:
             return Sanguosha->getCard(card_id);
         }
 
-        return NULL;
+        return nullptr;
     }
 };
 
@@ -1532,7 +1532,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
@@ -1574,7 +1574,7 @@ public:
                 return false;
 
             const Card *c = room->askForCard(target, "..!", "@olqianxi");
-            if (c == NULL) {
+            if (c == nullptr) {
                 c = target->getCards("he").at(qrand() % target->getCardCount());
                 room->throwCard(c, target);
             }

@@ -45,7 +45,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -268,7 +268,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == PreCardUsed && player->getPhase() == Player::Play) {
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (triggerEvent == PreCardUsed)
                 card = data.value<CardUseStruct>().card;
             if (card && card->getHandlingMethod() == Card::MethodUse
@@ -373,7 +373,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -509,7 +509,7 @@ public:
 
         room->setPlayerMark(player, "baoling", 1);
         if (room->changeMaxHpForAwakenSkill(player, 3, objectName())) {
-            room->recover(player, RecoverStruct(player, NULL, 3, objectName()));
+            room->recover(player, RecoverStruct(player, nullptr, 3, objectName()));
             if (player->getMark("baoling") == 1)
                 room->acquireSkill(player, "benghuai");
         }

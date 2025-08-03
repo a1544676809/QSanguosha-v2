@@ -9,7 +9,7 @@
 #include "json.h"
 
 using namespace QSanProtocol;
-RecAnalysis::RecAnalysis(QString dir) : m_recordPlayers(0), m_currentPlayer(NULL)
+RecAnalysis::RecAnalysis(QString dir) : m_recordPlayers(0), m_currentPlayer(nullptr)
 {
     initialize(dir);
 }
@@ -60,7 +60,7 @@ void RecAnalysis::initialize(QString dir)
                 QStringList ban_packages = texts.at(5).split("+");
                 foreach (const Package *package, Sanguosha->getPackages()) {
                     if (!ban_packages.contains(package->objectName())
-                        && Sanguosha->getScenario(package->objectName()) == NULL)
+                        && Sanguosha->getScenario(package->objectName()) == nullptr)
                         m_recordPackages << Sanguosha->translate(package->objectName());
                 }
 
@@ -119,7 +119,7 @@ void RecAnalysis::initialize(QString dir)
                 }
             } else {
                 PlayerRecordStruct *record = getPlayer(who);
-                if (record == NULL)
+                if (record == nullptr)
                     continue;
 
                 if (self_info.at(1) == "general") {
@@ -249,7 +249,7 @@ PlayerRecordStruct *RecAnalysis::getPlayerRecord(const Player *player) const
     if (m_recordMap.keys().contains(player->objectName()))
         return m_recordMap[player->objectName()];
     else
-        return NULL;
+        return nullptr;
 }
 
 QMap<QString, PlayerRecordStruct *> RecAnalysis::getRecordMap() const

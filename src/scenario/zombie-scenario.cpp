@@ -19,7 +19,7 @@ public:
         events << GameReady << BuryVictim << GameOverJudge << EventPhaseStart;
     }
 
-    void zombify(ServerPlayer *player, ServerPlayer *killer = NULL) const
+    void zombify(ServerPlayer *player, ServerPlayer *killer = nullptr) const
     {
         Room *room = player->getRoom();
 
@@ -243,7 +243,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 
         const Card *reason = damage.card;
-        if (reason == NULL)
+        if (reason == nullptr)
             return false;
 
         if (reason->isKindOf("Slash")) {

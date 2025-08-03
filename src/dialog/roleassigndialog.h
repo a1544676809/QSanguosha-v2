@@ -1,7 +1,6 @@
 #ifndef _ROLE_ASSIGN_DIALOG_H
 #define _ROLE_ASSIGN_DIALOG_H
 
-
 class RoleAssignDialog : public QDialog
 {
     Q_OBJECT

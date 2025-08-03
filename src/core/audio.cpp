@@ -11,9 +11,9 @@ static FMOD_CHANNEL *BGMChannel;
 class Sound
 {
 public:
-    Sound(const QString &filename) : sound(NULL), channel(NULL)
+    Sound(const QString &filename) : sound(nullptr), channel(nullptr)
     {
-        FMOD_System_CreateSound(System, filename.toLatin1(), FMOD_DEFAULT, NULL, &sound);
+        FMOD_System_CreateSound(System, filename.toLatin1(), FMOD_DEFAULT, nullptr, &sound);
     }
 
     ~Sound()
@@ -35,7 +35,7 @@ public:
 
     bool isPlaying() const
     {
-        if (channel == NULL) return false;
+        if (channel == nullptr) return false;
 
         FMOD_BOOL is_playing = false;
         FMOD_Channel_IsPlaying(channel, &is_playing);
@@ -50,7 +50,7 @@ private:
 void Audio::init()
 {
     FMOD_RESULT result = FMOD_System_Create(&System);
-    if (result == FMOD_OK) FMOD_System_Init(System, 100, 0, NULL);
+    if (result == FMOD_OK) FMOD_System_Init(System, 100, 0, nullptr);
 }
 
 void Audio::quit()
@@ -59,7 +59,7 @@ void Audio::quit()
         SoundCache.clear();
         FMOD_System_Release(System);
 
-        System = NULL;
+        System = nullptr;
     }
 }
 
@@ -79,7 +79,7 @@ void Audio::play(const QString &filename, bool superpose)
 
 void Audio::stop()
 {
-    if (System == NULL) return;
+    if (System == nullptr) return;
 
     int n;
     FMOD_System_GetChannelsPlaying(System, &n);
@@ -104,7 +104,7 @@ static QString bgmPlaying;
 void Audio::playBGM(const QString &filename)
 {
     if(bgmPlaying==filename) return;
-	FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, NULL, &BGM);
+	FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM);
     if (result == FMOD_OK) {
 		bgmPlaying = filename;
         FMOD_Sound_SetLoopCount(BGM, -1);

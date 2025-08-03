@@ -1,8 +1,10 @@
 #include "ui-utils.h"
 
+#ifndef ANDROID
 #include FT_FREETYPE_H
 #include FT_BITMAP_H
 #include FT_OUTLINE_H
+#endif
 
 QImage QSanUiUtils::produceShadow(const QImage &image, QColor shadowColor, int radius, double decade)
 {
@@ -66,6 +68,7 @@ void QSanUiUtils::makeGray(QPixmap &pixmap)
     pixmap = QPixmap::fromImage(img);
 }
 
+#ifndef ANDROID
 
 static FT_Library  _ftlib;
 static bool _ftLibInitialized = false;
@@ -113,8 +116,8 @@ QString QSanUiUtils::QSanFreeTypeFont::resolveFont(const QString &fontName)
 int *QSanUiUtils::QSanFreeTypeFont::loadFont(const QString &fontName)
 {
     if (!_ftLibInitialized && !_initLibrary())
-        return NULL;
-    FT_Face face = NULL;
+        return nullptr;
+    FT_Face face = nullptr;
     QString resolvedPath = resolveFont(fontName);
     QByteArray arr = resolvedPath.toLatin1();
     const char *fontPath = arr.constData();
@@ -134,7 +137,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQString(QPainter *painter, QString text
     QSize &fontSize, int spacing, int weight, QRect boundingBox,
     Qt::Orientation orient, Qt::Alignment align)
 {
-    if (!_ftLibInitialized || font == NULL || painter == NULL || text.isEmpty())
+    if (!_ftLibInitialized || font == nullptr || painter == nullptr || text.isEmpty())
         return false;
 
     QVector<uint> charcodes = text.toUcs4();
@@ -336,7 +339,7 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
     QSize &fontSize, int spacing, QRect boundingBox,
     Qt::Alignment align)
 {
-    if (!_ftLibInitialized || font == NULL || painter == NULL)
+    if (!_ftLibInitialized || font == nullptr || painter == nullptr)
         return false;
 
     QVector<uint> charcodes = text.toUcs4();
@@ -489,3 +492,4 @@ bool QSanUiUtils::QSanFreeTypeFont::paintQStringMultiLine(QPainter *painter, QSt
     delete[] newImage;
     return true;
 }
+#endif // !ANDROID

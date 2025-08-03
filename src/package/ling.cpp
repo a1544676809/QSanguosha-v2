@@ -49,7 +49,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasFlag("neoluoyi") && target->isAlive();
+        return target != nullptr && target->hasFlag("neoluoyi") && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *xuchu, QVariant &data) const

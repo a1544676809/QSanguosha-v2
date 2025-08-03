@@ -90,7 +90,7 @@ QWidget *PlayerCardDialog::createHandcardButton()
             mapper.insert(button1, ids[i]);
             connect(button1, SIGNAL(clicked()), this, SLOT(emitId()));
 
-            PlayerCardButton *button2 = NULL;
+            PlayerCardButton *button2 = nullptr;
             if (i < n-1) {
                 card = Sanguosha->getEngineCard(ids[i+1]);;
                 button2 = new PlayerCardButton(card->getFullName());

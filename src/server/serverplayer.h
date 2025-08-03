@@ -57,10 +57,10 @@ public:
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
     bool hasNullification() const;
-    bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
-    int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
-    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
-    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *card1 = NULL);
+    bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *card1 = nullptr);
     void turnOver();
     void play(QList<Player::Phase> set_phases = QList<Player::Phase>());
     bool changePhase(Player::Phase from, Player::Phase to);
@@ -217,13 +217,13 @@ public:
 
     // static function
     static bool CompareByActionOrder(ServerPlayer *a, ServerPlayer *b);
-    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = "");
-    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = NULL, const Card *whocard = NULL, QString flag = "");
-	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, const Card *m_toCard = NULL);
-	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = NULL, bool isProvision = false, const Card *m_toCard = NULL);
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = nullptr, const Card *whocard = nullptr, QString flag = "");
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = nullptr, const Card *whocard = nullptr, QString flag = "");
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = nullptr, const Card *m_toCard = nullptr);
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = nullptr, bool isProvision = false, const Card *m_toCard = nullptr);
     QList<ServerPlayer *> assignmentCards(QList<int> &cards, const QString &prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
-    void skillInvoked(const QString &skill_name, int type = -1, ServerPlayer *owner = NULL);
-    void skillInvoked(const Skill *skill, int type = -1, ServerPlayer *owner = NULL);
+    void skillInvoked(const QString &skill_name, int type = -1, ServerPlayer *owner = nullptr);
+    void skillInvoked(const Skill *skill, int type = -1, ServerPlayer *owner = nullptr);
     QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
     void setAvatarIcon(const QString &avatar_name, bool small = false);

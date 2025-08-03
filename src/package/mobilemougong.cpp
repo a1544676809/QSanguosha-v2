@@ -21,23 +21,22 @@ MobileMouZhihengCard::MobileMouZhihengCard()
 
 void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
+	if (card_use.from->hasSkill("jilve",true))
+		room->broadcastSkillInvoke("jilve", 4);
+	else
+		room->broadcastSkillInvoke("mobilemouzhiheng");
 
-    if (card_use.from->hasSkill("jilve",true))
-        room->broadcastSkillInvoke("jilve", 4);
-    else
-        room->broadcastSkillInvoke("mobilemouzhiheng");
-
-    bool allhand = !card_use.from->isKongcheng();
-    if (allhand) {
-        foreach(int id, card_use.from->handCards()) {
-            if (!subcards.contains(id)) {
-                allhand = false;
-                break;
-            }
-        }
-    }
-    if (allhand)
-        room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
+	bool allhand = !card_use.from->isKongcheng();
+	if (allhand) {
+		foreach(int id, card_use.from->handCards()) {
+			if (!subcards.contains(id)) {
+				allhand = false;
+				break;
+			}
+		}
+	}
+	if (allhand)
+		room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
 	SkillCard::onUse(room, card_use);
 }
 
@@ -67,7 +66,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.isEmpty())
-            return NULL;
+            return nullptr;
 
         MobileMouZhihengCard *zhiheng_card = new MobileMouZhihengCard;
         zhiheng_card->addSubcards(cards);
@@ -126,7 +125,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getPhase() == Player::Start;
+        return target != nullptr && target->isAlive() && target->getPhase() == Player::Start;
     }
 
     void sendLog(ServerPlayer *player, bool get) const
@@ -188,7 +187,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -244,7 +243,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -621,7 +620,7 @@ void MobileMouQuhuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
 		if(p2ids[p].length()<=subcardsLength())
 			has = false;
 	}
-	ServerPlayer *tp = NULL;
+	ServerPlayer *tp = nullptr;
 	foreach (ServerPlayer *p, targets) {
 		if(!tp||p2ids[p].length()>p2ids[tp].length())
 			tp = p;
@@ -664,7 +663,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.isEmpty()) return NULL;
+        if (cards.isEmpty()) return nullptr;
         Card *sc = new MobileMouQuhuCard;
         sc->addSubcards(cards);
         return sc;
@@ -832,7 +831,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.isEmpty()) return NULL;
+        if (cards.isEmpty()) return nullptr;
         MobileMouShipoCard *c = new MobileMouShipoCard;
         c->addSubcards(cards);
         return c;
@@ -901,7 +900,7 @@ public:
         foreach (ServerPlayer *p, choose) {
             if (p->isDead()) continue;
             if (player->isDead()) {
-                room->damage(DamageStruct(objectName(), NULL, p));
+                room->damage(DamageStruct(objectName(), nullptr, p));
                 continue;
             }
             const Card *c = room->askForExchange(p, objectName(), 1, 1, false, "@mobilemoushipo-give:" + player->objectName(), true);
@@ -909,7 +908,7 @@ public:
                 cards << c->getSubcards();
                 room->giveCard(p, player, c, "mobilemoushipo");
             } else
-                room->damage(DamageStruct(objectName(), NULL, p));
+                room->damage(DamageStruct(objectName(), nullptr, p));
         }
 
         if (player->isDead()) return false;
@@ -1006,7 +1005,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
@@ -1339,7 +1338,7 @@ public:
 						if(tp){
 							foreach (const Card*c, js) {
 								if(player->isProhibited(tp,c)){
-									room->throwCard(c,objectName(),NULL);
+									room->throwCard(c,objectName(),nullptr);
 								}else{
 									room->moveCardTo(c,tp,Player::PlaceDelayedTrick,true);
 								}
@@ -1598,7 +1597,7 @@ public:
                 room->setCardFlag(use.card, "mobilemouliegongAddDamage_" + QString::number(damage));
             room->setPlayerProperty(to, "MobileMouLiegongTargetRecords", records.join(","));
         } else {
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (event == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 card = use.card;
@@ -1637,7 +1636,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getPriority(TriggerEvent event) const
@@ -1763,9 +1762,9 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         int mark = Self->getMark("mobilemoukeji-PlayClear");
-        if (mark <= 0 && !cards.isEmpty() && cards.length() != 1) return NULL;
-        if (mark == 1 && cards.length() != 1) return NULL;
-        if (mark >= 2 && !cards.isEmpty()) return NULL;
+        if (mark <= 0 && !cards.isEmpty() && cards.length() != 1) return nullptr;
+        if (mark == 1 && cards.length() != 1) return nullptr;
+        if (mark >= 2 && !cards.isEmpty()) return nullptr;
         MobileMouKejiCard *c = new MobileMouKejiCard;
         if (!cards.isEmpty())
             c->addSubcards(cards);
@@ -1930,7 +1929,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     void onDamaged(ServerPlayer *player, const DamageStruct &damage) const
@@ -2081,7 +2080,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.isEmpty()) return NULL;
+        if (cards.isEmpty()) return nullptr;
         Card *c = Sanguosha->cloneCard("slash");
 		c->setSkillName("mobilemoujinjiu");
         c->addSubcards(cards);
@@ -2347,7 +2346,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.length()<3) return NULL;
+        if (cards.length()<3) return nullptr;
         Card *c = new MobileMouJingceCard;
         c->addSubcards(cards);
         return c;
@@ -2512,7 +2511,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getMark("mobilemouyangweiUsed") > 0 && target->getPhase() == Player::Finish;
+        return target != nullptr && target->getMark("mobilemouyangweiUsed") > 0 && target->getPhase() == Player::Finish;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -2533,7 +2532,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getMark("mobilemouyangwei-PlayClear") > 0 && target->getPhase() == Player::Play;
+        return target != nullptr && target->getMark("mobilemouyangwei-PlayClear") > 0 && target->getPhase() == Player::Play;
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
@@ -2843,7 +2842,7 @@ public:
 				room->notifySkillInvoked(player,objectName());
 				if(id==hids.last()){
 					ids.removeOne(id);
-					room->moveCardTo(judge->card,NULL,Player::DrawPile,true);
+					room->moveCardTo(judge->card,nullptr,Player::DrawPile,true);
 				}
 				room->retrial(Sanguosha->getCard(id),player,judge,objectName(),id!=hids.last());
 			}

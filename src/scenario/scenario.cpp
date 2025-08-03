@@ -4,7 +4,7 @@
 //#include "serverplayer.h"
 
 Scenario::Scenario(const QString &name)
-    : Package(name, Package::SpecialPack), rule(NULL), expose(true)
+    : Package(name, Package::SpecialPack), rule(nullptr), expose(true)
 {
 }
 

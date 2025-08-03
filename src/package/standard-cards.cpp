@@ -464,7 +464,7 @@ public:
 			return false;
 		}
 		CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (!(effect.card->isKindOf("Slash")&&effect.to->isAlive()&&effect.from->canSlash(effect.to, NULL, false)))
+        if (!(effect.card->isKindOf("Slash")&&effect.to->isAlive()&&effect.from->canSlash(effect.to, nullptr, false)))
             return false;
 
         int weapon_id = -1;
@@ -514,7 +514,7 @@ public:
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (cards.length() != 2) return NULL;
+        if (cards.length() != 2) return nullptr;
         Slash *slash = new Slash(Card::SuitToBeDecided, 0);
         slash->setSkillName(objectName());
         slash->addSubcards(cards);
@@ -532,7 +532,7 @@ public:
     }
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        const Card *card = NULL;
+        const Card *card = nullptr;
         if (triggerEvent == PreCardUsed)
             card = data.value<CardUseStruct>().card;
         else
@@ -566,7 +566,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         DummyCard *card = new DummyCard;
         card->setSkillName(objectName());
@@ -595,7 +595,7 @@ public:
         if (!player->getWeapon() || player->getWeapon()->objectName() != objectName())
             n = 2;
 
-        const Card *card = NULL;
+        const Card *card = nullptr;
         if (player->getCardCount() >= n) // Need 2 more cards except from the weapon itself
             card = room->askForCard(player, "@axe", "@axe:" + effect.to->objectName(), data, objectName());
         if (card) {
@@ -742,7 +742,7 @@ void AmazingGrace::clearRestCards(Room *room) const
 	room->clearAG();
     QVariantList ag_list = room->getTag("AmazingGrace"+toString()).toList();
     if (ag_list.isEmpty()) return;
-    room->throwCard(ListV2I(ag_list), CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), NULL);
+    room->throwCard(ListV2I(ag_list), CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), nullptr);
 }
 
 /*void AmazingGrace::doPreAction(Room *room, const CardUseStruct &) const
@@ -814,7 +814,7 @@ void SavageAssault::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
-        room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
+        room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : nullptr, effect.to));
         room->getThread()->delay();
     } else {*/
         const Card *slash = room->askForCard(effect.to, "slash", "savage-assault-slash:" + effect.from->objectName(),
@@ -837,7 +837,7 @@ void ArcheryAttack::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();/*
     if (effect.no_respond) {  // || effect.no_offset) {
-        room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to));
+        room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : nullptr, effect.to));
         room->getThread()->delay();
     } else {*/
         const Card *jink = room->askForCard(effect.to, "jink", "archery-attack-jink:" + effect.from->objectName(),
@@ -911,7 +911,7 @@ void Collateral::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 {
     foreach (ServerPlayer *p, targets) {
 		ServerPlayer *victim = p->tag["attachTarget"].value<ServerPlayer *>();
-		if (victim==NULL){
+		if (victim==nullptr){
 			QList<ServerPlayer *> tops;
 			foreach (ServerPlayer *tp, room->getOtherPlayers(p)) {
 				int x = 0;
@@ -935,7 +935,7 @@ void Collateral::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 bool Collateral::doCollateral(Room *room, ServerPlayer *killer, ServerPlayer *victim, const QString &prompt, ServerPlayer *user) const
 {
     bool useSlash = false;
-    if (killer->canSlash(victim, NULL, false))
+    if (killer->canSlash(victim, nullptr, false))
         useSlash = room->askForUseSlashTo(killer, victim, prompt, true, false, false, user, this);
     return useSlash;
 }
@@ -1221,7 +1221,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
             card_id = room->askForCardChosen(effect.from, effect.to, "h", objectName(), true, Card::MethodDiscard);
         }
     }
-    room->throwCard(card_id, objectName(), room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? NULL : effect.to, effect.from);
+    room->throwCard(card_id, objectName(), room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? nullptr : effect.to, effect.from);
 }
 
 Indulgence::Indulgence(Suit suit, int number)
@@ -1285,7 +1285,7 @@ Lightning::Lightning(Suit suit, int number) :Disaster(suit, number)
 
 void Lightning::takeEffect(ServerPlayer *target) const
 {
-    target->getRoom()->damage(DamageStruct(this, NULL, target, 3, DamageStruct::Thunder));
+    target->getRoom()->damage(DamageStruct(this, nullptr, target, 3, DamageStruct::Thunder));
 }
 
 // EX cards
@@ -1402,7 +1402,7 @@ public:
     {
 		if (to->hasDefensiveHorse(objectName())){
 			static const DefensiveHorse *dh;
-			if(dh==NULL) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
+			if(dh==nullptr) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
 			if(dh) return dh->getCorrect();
 		}
         return 0;
@@ -1422,7 +1422,7 @@ public:
     {
 		if (from->hasOffensiveHorse(objectName())){
 			static const OffensiveHorse *oh;
-			if(oh==NULL) oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
+			if(oh==nullptr) oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
 			if(oh) return oh->getCorrect();
 		}
         return 0;
@@ -1503,7 +1503,7 @@ public:
 							p_list << player;
 							player->addToPile("wooden_ox", move.from->getPile("wooden_ox"), false, p_list);
 						}else
-							room->throwCard(move.from->getPile("wooden_ox"),"wooden_ox",NULL);
+							room->throwCard(move.from->getPile("wooden_ox"),"wooden_ox",nullptr);
 					}
 				}
 			}
@@ -1526,7 +1526,7 @@ public:
 			int i = 0;
 			foreach (int id, move.card_ids) {
 				if (move.from_places.at(i) == Player::PlaceEquip && Sanguosha->getCard(id)->objectName()=="wooden_ox")
-					room->throwCard(player->getPile("wooden_ox"),"wooden_ox",NULL);
+					room->throwCard(player->getPile("wooden_ox"),"wooden_ox",nullptr);
 				i++;
 			}
 		}

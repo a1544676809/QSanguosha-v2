@@ -213,7 +213,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
     roleChoices.removeDuplicates();
     QList<ServerPlayer *> new_players, abstained;
     for (int i = 0; i < 6; i++)
-        new_players << NULL;
+        new_players << nullptr;
 
     foreach (ServerPlayer *player, room->m_players) {
         if (player->isOnline()) {
@@ -225,7 +225,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
                     roleChoices.removeOne(role);
 
                 for (int i = 0; i < 6; i++) {
-                    if (roles.at(i) == role && new_players.at(i) == NULL) {
+                    if (roles.at(i) == role && new_players.at(i) == nullptr) {
                         new_players[i] = player;
                         break;
                     }
@@ -242,7 +242,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
         qShuffle(abstained);
 
         for (int i = 0; i < 6; i++) {
-            if (new_players.at(i) == NULL) {
+            if (new_players.at(i) == nullptr) {
                 new_players[i] = abstained.takeFirst();
                 new_players.at(i)->setRole(roles.at(i));
             }
@@ -288,9 +288,9 @@ void RoomThread3v3::assignRoles(const QString &scheme)
             map["leader2"] = "lord";
             map["guard2"] = "loyalist";
 
-            room->m_players.swap(0, 3);
-            room->m_players.swap(1, 4);
-            room->m_players.swap(2, 5);
+            room->m_players.swapItemsAt(0, 3);
+            room->m_players.swapItemsAt(1, 4);
+            room->m_players.swapItemsAt(2, 5);
         }
 
         foreach(ServerPlayer *player, room->m_players)

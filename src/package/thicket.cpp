@@ -80,7 +80,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getKingdom() == "wei";
+        return target != nullptr && target->getKingdom() == "wei";
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -169,7 +169,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -267,7 +267,7 @@ public:
                 //bool has_heart = false;
                 int x = menghuo->getLostHp();
                 QList<int> ids = room->getNCards(x, false);
-                CardsMoveStruct move(ids, NULL, Player::PlaceTable,
+                CardsMoveStruct move(ids, nullptr, Player::PlaceTable,
                     CardMoveReason(CardMoveReason::S_REASON_TURNOVER, menghuo->objectName(), "zaiqi", ""));
                 room->moveCardsAtomic(move, true);
 
@@ -284,11 +284,11 @@ public:
                 }
                 if (!card_to_throw.isEmpty()) {
                     int num = qMin(card_to_throw.length(), menghuo->getMaxHp() - menghuo->getHp());
-                    room->recover(menghuo, RecoverStruct(menghuo, NULL, num, "zaiqi"));
+                    room->recover(menghuo, RecoverStruct(menghuo, nullptr, num, "zaiqi"));
 
                     DummyCard *dummy = new DummyCard(card_to_throw);
                     CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, menghuo->objectName(), "zaiqi", "");
-                    room->throwCard(dummy, reason, NULL);
+                    room->throwCard(dummy, reason, nullptr);
                     delete dummy;
                     //has_heart = true;
                 }
@@ -461,7 +461,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != Self->getHandcardNum() / 2)
-            return NULL;
+            return nullptr;
 
         HaoshiCard *card = new HaoshiCard;
         card->addSubcards(cards);
@@ -493,7 +493,7 @@ public:
 
             if (!room->askForUseCard(lusu, "@@haoshi!", "@haoshi", -1, Card::MethodNone)) {
                 // force lusu to give his half cards
-                ServerPlayer *beggar = NULL;
+                ServerPlayer *beggar = nullptr;
                 foreach (ServerPlayer *player, room->getOtherPlayers(lusu)) {
                     if (player->getHandcardNum() == least) {
                         beggar = player;
@@ -741,7 +741,7 @@ void LuanwuCard::onEffect(CardEffectStruct &effect) const
 
     QList<ServerPlayer *> luanwu_targets;
     for (int i = 0; i < distance_list.length(); i++) {
-        if (distance_list[i] == nearest && effect.to->canSlash(players[i], NULL, false))
+        if (distance_list[i] == nearest && effect.to->canSlash(players[i], nullptr, false))
             luanwu_targets << players[i];
     }
 
@@ -1217,7 +1217,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasFlag("WuqianSource");
+        return target != nullptr && target->hasFlag("WuqianSource");
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1291,7 +1291,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const

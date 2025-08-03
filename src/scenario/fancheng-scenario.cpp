@@ -22,7 +22,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->isLord()) {
             int x = damage.damage;
-            room->recover(damage.to, RecoverStruct(damage.from, NULL, x * 2, "guagu"));
+            room->recover(damage.to, RecoverStruct(damage.from, nullptr, x * 2, "guagu"));
             player->drawCards(x, objectName());
         }
 
@@ -64,7 +64,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         DujiangCard *card = new DujiangCard;
         card->addSubcards(cards);
@@ -147,7 +147,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 3)
-            return NULL;
+            return nullptr;
 
         FloodCard *card = new FloodCard;
         card->addSubcards(cards);
@@ -342,7 +342,7 @@ public:
             DeathStruct death = data.value<DeathStruct>();
             if (player->getGeneralName() == "sp_pangde"
                 && death.damage && death.damage->from && death.damage->from->isLord()) {
-                death.damage = NULL;
+                death.damage = nullptr;
                 data = QVariant::fromValue(death);
             }
             break;

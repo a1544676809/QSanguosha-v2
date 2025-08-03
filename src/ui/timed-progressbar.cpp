@@ -107,7 +107,7 @@ void QSanCommandProgressBar::setCountdown(Countdown countdown)
 #include <QTimer>
 
 TimerLabel::TimerLabel(QGraphicsScene *const scene, QWidget *const parent)
-    : QLabel(parent), m_proxyWidget(NULL), m_timer(NULL), m_paused(false)
+    : QLabel(parent), m_proxyWidget(nullptr), m_timer(nullptr), m_paused(false)
 {
     if (scene) {
         setObjectName("GameTimer");

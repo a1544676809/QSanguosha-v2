@@ -13,7 +13,7 @@
 using namespace std;
 using namespace QSanProtocol;
 
-Client *ClientInstance = NULL;
+Client *ClientInstance = nullptr;
 
 Client::Client(QObject *parent, const QString &filename)
     : QObject(parent), m_isDiscardActionRefusable(true), m_bossLevel(0),
@@ -125,7 +125,7 @@ Client::Client(QObject *parent, const QString &filename)
 
     m_noNullificationThisTime = false;
     m_noNullificationTrickName = ".";
-    m_respondingUseFixedTarget = NULL;
+    m_respondingUseFixedTarget = nullptr;
 
     Self = new ClientPlayer(this);
     Self->setScreenName(Config.UserName);
@@ -150,15 +150,15 @@ Client::Client(QObject *parent, const QString &filename)
         recorder = new Recorder(this);
         m_isDisconnected = false;
 
-        replayer = NULL;
+        replayer = nullptr;
 
         connect(socket, SIGNAL(message_got(const char *)), recorder, SLOT(record(const char *)));
         connect(socket, SIGNAL(message_got(const char *)), this, SLOT(processServerPacket(const char *)));
         connect(socket, SIGNAL(error_message(QString)), this, SIGNAL(error_message(QString)));
         socket->connectToHost();
     } else {
-        socket = NULL;
-        recorder = NULL;
+        socket = nullptr;
+        recorder = nullptr;
 
         replayer = new Replayer(this, filename);
         connect(replayer, SIGNAL(command_parsed(QString)), this, SLOT(processServerPacket(QString)));
@@ -167,7 +167,7 @@ Client::Client(QObject *parent, const QString &filename)
 
 Client::~Client()
 {
-    ClientInstance = NULL;
+    ClientInstance = nullptr;
 }
 
 void Client::updateCard(const QVariant &val)
@@ -196,7 +196,7 @@ void Client::updateCard(const QVariant &val)
         card->setSkillName(skillName);
         card->setObjectName(objectName);
         WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
-        //Q_ASSERT(wrapped != NULL);
+        //Q_ASSERT(wrapped != nullptr);
         wrapped->copyEverythingFrom(card);
     }
 }
@@ -275,7 +275,7 @@ void Client::setup(const QVariant &setup_json)
         emit server_connected();
         notifyServer(S_COMMAND_TOGGLE_READY);
     } else {
-        QMessageBox::warning(NULL, tr("Warning"), tr("Setup string can not be parsed: %1").arg(setup_str));
+        QMessageBox::warning(nullptr, tr("Warning"), tr("Setup string can not be parsed: %1").arg(setup_str));
     }
 }
 
@@ -372,7 +372,7 @@ void Client::removePlayer(const QVariant &player_name)
 {
     ClientPlayer *player = findChild<ClientPlayer *>(player_name.toString());
     if (player) {
-        player->setParent(NULL);
+        player->setParent(nullptr);
         alive_count--;
         player_count--;
         emit player_removed(player_name.toString());
@@ -592,7 +592,7 @@ void Client::startInXs(const QVariant &left_seconds)
         lines_doc->setHtml("");
 
     emit start_in_xs();
-    if (seconds == 0 && Sanguosha->getScenario(ServerInfo.GameMode) == NULL) {
+    if (seconds == 0 && Sanguosha->getScenario(ServerInfo.GameMode) == nullptr) {
         emit avatars_hiden();
     }
 }
@@ -611,7 +611,7 @@ void Client::arrangeSeats(const QVariant &seats_arr)
     for (int i = 0; i < player_names.length(); i++) {
         ClientPlayer *player = findChild<ClientPlayer *>(player_names.at(i));
 
-        //Q_ASSERT(player != NULL);
+        //Q_ASSERT(player != nullptr);
 
         player->setSeat(i + 1);
         m_players << player;
@@ -759,7 +759,7 @@ void Client::setKnownCards(const QVariant &set_str)
     JsonArray set = set_str.value<JsonArray>();
     if (set.size() != 2) return;
     ClientPlayer *player = getPlayer(set[0].toString());
-    if (player == NULL) return;
+    if (player == nullptr) return;
     QList<int> ids;
     JsonUtils::tryParse(set[1], ids);
     player->setKnownCards(ids);
@@ -836,7 +836,7 @@ void Client::commandFormatWarning(const QString &str, const QRegExp &rx, const c
 {
     QString text = tr("The argument (%1) of command %2 does not conform the format %3")
         .arg(str).arg(command).arg(rx.pattern());
-    QMessageBox::warning(NULL, tr("Command format warning"), text);
+    QMessageBox::warning(nullptr, tr("Command format warning"), text);
 }
 
 QString Client::_processCardPattern(const QString &pattern)
@@ -882,7 +882,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
     }
 
     Status status = Responding;
-    m_respondingUseFixedTarget = NULL;
+    m_respondingUseFixedTarget = nullptr;
     if (usage.size() >= 3 && JsonUtils::isNumber(usage[2])) {
         switch ((Card::HandlingMethod)usage[2].toInt()) {
         case Card::MethodPlay: status = Playing; break;
@@ -971,13 +971,13 @@ void Client::askForNullification(const QVariant &arg)
     if (Config.NeverNullifyMyTrick && source == Self) {
 		const Card *trick_card = Sanguosha->findChild<const Card *>(trick_name);
         if (trick_card->isKindOf("SingleTargetTrick") || !trick_card->targetFixed()) {
-            onPlayerResponseCard(NULL);
+            onPlayerResponseCard(nullptr);
             return;
         }
     }
     if (m_noNullificationThisTime && m_noNullificationTrickName == trick_name) {
         //if (trick_card->isKindOf("AOE") || trick_card->isKindOf("GlobalEffect")) {
-            onPlayerResponseCard(NULL);
+            onPlayerResponseCard(nullptr);
             return;
         //}
     }
@@ -995,7 +995,7 @@ void Client::askForNullification(const QVariant &arg)
 
     _m_roomState.setCurrentCardUsePattern("nullification");
     m_isDiscardActionRefusable = true;
-    m_respondingUseFixedTarget = NULL;
+    m_respondingUseFixedTarget = nullptr;
     setStatus(RespondingUse);
 }
 
@@ -1179,7 +1179,7 @@ void Client::setCardMark(const QVariant &pattern_str)
     int id = pattern[0].toInt();
 
     Card *card = Sanguosha->getCard(id);
-    if (card != NULL)
+    if (card != nullptr)
 		card->setMark(pattern[1].toString(), pattern[2].toInt());
 }
 
@@ -1191,7 +1191,7 @@ void Client::setCardFlag(const QVariant &pattern_str)
     int id = pattern[0].toInt();
 
     Card *card = Sanguosha->getCard(id);
-    if (card != NULL)
+    if (card != nullptr)
 		card->setFlags(pattern[1].toString());
 }
 
@@ -1305,13 +1305,10 @@ void Client::gameOver(const QVariant &arg)
         return;
     }
 
-    QSet<QString> winners = winner.split("+").toSet();
+    QStringList winners = winner.split("+");
     foreach (const ClientPlayer *player, m_players) {
-        QString role = player->getRole();
-        bool win = winners.contains(player->objectName()) || winners.contains(role);
-
         ClientPlayer *p = const_cast<ClientPlayer *>(player);
-        p->setProperty("win", win);
+        p->setProperty("win", winners.contains(player->objectName()) || winners.contains(player->getRole()));
     }
 
     Sanguosha->unregisterRoom();
@@ -1360,7 +1357,7 @@ void Client::warn(const QVariant &reason_var)
         msg = tr("Unknown warning: %1").arg(reason);
 
     disconnectFromHost();
-    QMessageBox::warning(NULL, tr("Warning"), msg);
+    QMessageBox::warning(nullptr, tr("Warning"), msg);
 }
 
 void Client::askForGeneral(const QVariant &arg)
@@ -1415,7 +1412,7 @@ void Client::askForCardChosen(const QVariant &ask_str)
     Card::HandlingMethod method = (Card::HandlingMethod)ask[4].toInt();
     bool can_cancel = ask[6].toBool();
     ClientPlayer *player = getPlayer(player_name);
-    if (player == NULL) return;
+    if (player == nullptr) return;
     QList<int> disabled_ids;
     JsonUtils::tryParse(ask[5], disabled_ids);
     emit cards_got(player, flags, reason, handcard_visible, method, disabled_ids, can_cancel);
@@ -1528,7 +1525,7 @@ void Client::takeAG(const QVariant &take_var)
             discarded_list.prepend(card_id);
             updatePileNum();
         }
-        emit ag_taken(NULL, card_id, move_cards);
+        emit ag_taken(nullptr, card_id, move_cards);
     } else {
         ClientPlayer *taker = getPlayer(take[0].toString());
         if (move_cards)
@@ -1573,7 +1570,7 @@ void Client::askForSinglePeach(const QVariant &arg)
         } else {
             pattern.removeOne("peach");
             if (pattern.isEmpty()) {
-                onPlayerResponseCard(NULL);
+                onPlayerResponseCard(nullptr);
                 return;
             }
         }
@@ -1960,10 +1957,9 @@ void Client::skillInvoked(const QVariant &arg)
 
 void Client::animate(const QVariant &animate_str)
 {
-    JsonArray animate = animate_str.value<JsonArray>();
-    if (animate.size() != 3 || !JsonUtils::isNumber(animate[0])
-        || !JsonUtils::isString(animate[1]) || !JsonUtils::isString(animate[2]))
-        return;
+	JsonArray animate = animate_str.value<JsonArray>();
+	if (animate.size() != 3 || !JsonUtils::isNumber(animate[0]) || !JsonUtils::isString(animate[1]) || !JsonUtils::isString(animate[2]))
+		return;
 	QString arg1 = animate[1].toString();
 	if(arg1.contains(":@sgs")){
         foreach (QString ar, arg1.split(":")) {

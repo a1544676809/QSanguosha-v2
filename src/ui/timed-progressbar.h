@@ -68,7 +68,7 @@ protected:
     QSanProtocol::ProcessInstanceType m_instanceType;
 };
 
-//ĞÂÔöÒ»¸ö¼ÆÊ±Æ÷£¬ÓÃÓÚÓÎÏ·¼ÆÊ±
+//æ–°å¢ä¸€ä¸ªè®¡æ—¶å™¨ï¼Œç”¨äºæ¸¸æˆè®¡æ—¶
 #include <QLabel>
 #include <QTime>
 class QTimer;

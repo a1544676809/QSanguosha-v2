@@ -29,7 +29,7 @@ void QuhuCard::use(Room *room, ServerPlayer *xunyu, QList<ServerPlayer *> &targe
         index = 3;
     room->broadcastSkillInvoke("quhu", index);
 
-    bool success = xunyu->pindian(tiger, "quhu", NULL);
+    bool success = xunyu->pindian(tiger, "quhu", nullptr);
     if (success) {
         index = 2;
         if (xunyu->isJieGeneral())
@@ -149,7 +149,7 @@ public:
             card->addSubcards(cards);
             return card;
         }
-		return NULL;
+		return nullptr;
     }
 };
 
@@ -179,7 +179,7 @@ public:
             aa->setSkillName(objectName());
             return aa;
         }
-		return NULL;
+		return nullptr;
     }
 };
 
@@ -275,7 +275,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *shuangxiong, QVariant &data) const
@@ -386,7 +386,7 @@ public:
 
             int n = qMin(3 - pangtong->getHp(), pangtong->getMaxHp() - pangtong->getHp());
             if (n > 0)
-                room->recover(pangtong, RecoverStruct(pangtong, NULL, n, objectName()));
+                room->recover(pangtong, RecoverStruct(pangtong, nullptr, n, objectName()));
 
             pangtong->drawCards(3, objectName());
 
@@ -494,7 +494,7 @@ bool TianyiCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void TianyiCard::use(Room *room, ServerPlayer *taishici, QList<ServerPlayer *> &targets) const
 {
-    bool success = taishici->pindian(targets.first(), "tianyi", NULL);
+    bool success = taishici->pindian(targets.first(), "tianyi", nullptr);
     if (success)
         room->setPlayerFlag(taishici, "TianyiSuccess");
     else
@@ -582,12 +582,13 @@ bool GreatYeyanCard::targetsFeasible(const QList<const Player *> &targets, const
 bool GreatYeyanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select,
     const Player *, int &maxVotes) const
 {
-	if(targets.toSet().size()==2&&!targets.contains(to_select)) return false;
-    int i = 0;
-    foreach(const Player *player, targets)
-        if (player == to_select) i++;
-    maxVotes = qMax(3 - targets.size(), 0) + i;
-    return maxVotes > 0;
+	if(QSet<const Player*>(targets.begin(),targets.end()).size()==2&&!targets.contains(to_select))
+		return false;
+	int i = 0;
+	foreach(const Player *player, targets)
+		if (player == to_select) i++;
+	maxVotes = qMax(3 - targets.size(), 0) + i;
+	return maxVotes > 0;
 }
 
 void GreatYeyanCard::onUse(Room *room, CardUseStruct &card_use) const
@@ -677,7 +678,7 @@ public:
         if (cards.length() == 0)
             return new SmallYeyanCard;
         if (cards.length() != 4)
-            return NULL;
+            return nullptr;
 
         GreatYeyanCard *card = new GreatYeyanCard;
         card->addSubcards(cards);
@@ -696,7 +697,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     void perform(ServerPlayer *shenzhouyu) const
@@ -814,7 +815,7 @@ public:
             c->addSubcards(cards);
             return c;
         }
-        return NULL;
+        return nullptr;
     }
 };
 
@@ -862,7 +863,7 @@ bool KuangfengCard::targetFilter(const QList<const Player *> &targets, const Pla
 void KuangfengCard::onEffect(CardEffectStruct &effect) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, effect.from->objectName(), "kuangfeng", "");
-    effect.to->getRoom()->throwCard(this, reason, NULL);
+    effect.to->getRoom()->throwCard(this, reason, nullptr);
     effect.to->gainMark("&kuangfeng");
 	effect.from->tag["kuangfengUse"] = true;
 }
@@ -896,7 +897,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -954,7 +955,7 @@ bool DawuCard::targetsFeasible(const QList<const Player *> &targets, const Playe
 void DawuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, source->objectName(), "dawu", "");
-    room->throwCard(this, reason, NULL);
+    room->throwCard(this, reason, nullptr);
 
     source->tag["dawuUse"] = true;
 
@@ -984,7 +985,7 @@ public:
             return dw;
         }
 
-        return NULL;
+        return nullptr;
     }
 };
 
@@ -999,7 +1000,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

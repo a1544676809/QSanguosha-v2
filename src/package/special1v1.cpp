@@ -51,7 +51,7 @@ public:
 
     bool triggerable(const ServerPlayer *player) const
     {
-        return player != NULL;
+        return player != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
@@ -88,10 +88,10 @@ void XiechanCard::use(Room *room, ServerPlayer *xuchu, QList<ServerPlayer *> &ta
     //room->doLightbox("$XiechanAnimate");
     room->doSuperLightbox(xuchu, "xiechan");
 
-    bool success = xuchu->pindian(targets.first(), "xiechan", NULL);
+    bool success = xuchu->pindian(targets.first(), "xiechan", nullptr);
     Duel *duel = new Duel(Card::NoSuit, 0);
     duel->setSkillName("_xiechan");
-    ServerPlayer *from = NULL, *to = NULL;
+    ServerPlayer *from = nullptr, *to = nullptr;
     if (success) {
         from = xuchu;
         to = targets.first();
@@ -168,7 +168,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -288,7 +288,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.isEmpty())
-            return NULL;
+            return nullptr;
 
         CangjiCard *card = new CangjiCard;
         card->addSubcards(cards);
@@ -307,7 +307,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -320,7 +320,7 @@ public:
                 QVariantList equip_list;
                 CardsMoveStruct move;
                 move.from = player;
-                move.to = NULL;
+                move.to = nullptr;
                 move.to_place = Player::PlaceTable;
 
                 foreach (const Card *equip, player->getEquips()) {
@@ -515,7 +515,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *sunshangxiang, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from == sunshangxiang || move.from == NULL)
+        if (move.from == sunshangxiang || move.from == nullptr)
             return false;
         if (move.from->hasFlag("CurrentPlayer") && move.to_place == Player::DiscardPile) {
             QList<int> card_ids;
@@ -600,7 +600,7 @@ void MouzhuCard::onEffect(CardEffectStruct &effect) const
     ServerPlayer *hejin = effect.from, *target = effect.to;
     if (target->isKongcheng()) return;
 
-    const Card *card = NULL;
+    const Card *card = nullptr;
     if (target->getHandcardNum() > 1) {
         card = room->askForCard(target, ".!", "@mouzhu-give:" + hejin->objectName(), QVariant(), Card::MethodNone);
         if (!card)
@@ -608,7 +608,7 @@ void MouzhuCard::onEffect(CardEffectStruct &effect) const
     } else {
         card = target->getHandcards().first();
     }
-    Q_ASSERT(card != NULL);
+    Q_ASSERT(card != nullptr);
     CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), hejin->objectName(), "mouzhu", "");
     room->obtainCard(hejin, card, reason, false);
     if (!hejin->isAlive() || !target->isAlive()) return;
@@ -689,7 +689,7 @@ public:
             int n = player->getMark(objectName());
             if (n == 0) return false;
             bool normal = false;
-            ServerPlayer *killer = NULL;
+            ServerPlayer *killer = nullptr;
             if (room->getMode() == "02_1v1")
                 killer = room->getOtherPlayers(player).first();
             else {
@@ -728,7 +728,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -822,7 +822,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
         if (player->getPhase() == Player::Play && (triggerEvent == PreCardUsed || triggerEvent == CardResponded)) {
-            const Card *c = NULL;
+            const Card *c = nullptr;
             if (triggerEvent == PreCardUsed)
                 c = data.value<CardUseStruct>().card;
             else
@@ -981,7 +981,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1024,7 +1024,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -1051,7 +1051,7 @@ public:
                 room->setPlayerFlag(player, "SlashAssignee");
 
                 const Card *slash = room->askForUseCard(hansui, "@@niluan", "@niluan-slash:" + player->objectName());
-                if (slash == NULL) {
+                if (slash == nullptr) {
                     room->setPlayerFlag(hansui, "-slashTargetFix");
                     room->setPlayerFlag(hansui, "-slashNoDistanceLimit");
                     room->setPlayerFlag(hansui, "-slashTargetFixToOne");
@@ -1128,13 +1128,13 @@ void Drowning::onEffect(CardEffectStruct &effect) const
         if (!effect.to->getEquips().isEmpty())
             effect.to->throwAllEquips();
         if (effect.to->isAlive())
-            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to, 1, DamageStruct::Thunder));
+            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : nullptr, effect.to, 1, DamageStruct::Thunder));
     } else {
         if (!effect.to->getEquips().isEmpty()
             && room->askForChoice(effect.to, objectName(), "throw+damage", QVariant::fromValue(effect)) == "throw")
             effect.to->throwAllEquips();
         else
-            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : NULL, effect.to, 1, DamageStruct::Thunder));
+            room->damage(DamageStruct(this, effect.from->isAlive() ? effect.from : nullptr, effect.to, 1, DamageStruct::Thunder));
     }
 }
 

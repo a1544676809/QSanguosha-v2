@@ -109,36 +109,36 @@ Deluge::Deluge(Card::Suit suit, int number)
 
 void Deluge::takeEffect(ServerPlayer *target) const
 {
-    QList<const Card *> cards = target->getCards("he");
+	QList<const Card *> cards = target->getCards("he");
 
-    Room *room = target->getRoom();
-    int n = qMin(cards.length(), target->aliveCount());
-    if (n < 1) return;
+	Room *room = target->getRoom();
+	int n = qMin(cards.length(), target->aliveCount());
+	if (n < 1) return;
 
-    qShuffle(cards);
-    cards = cards.mid(0, n);
+	qShuffle(cards);
+	cards = cards.mid(0, n);
 
-    QList<int> card_ids;
-    foreach (const Card *card, cards) {
-        card_ids << card->getEffectiveId();
-		room->moveCardTo(card, NULL, Player::PlaceTable, true);
-    }
+	QList<int> card_ids;
+	foreach (const Card *card, cards) {
+		card_ids << card->getEffectiveId();
+		room->moveCardTo(card, nullptr, Player::PlaceTable, true);
+	}
 
-    room->fillAG(card_ids);
+	room->fillAG(card_ids);
 
-    QList<ServerPlayer *> players = room->getOtherPlayers(target);
-    players << target;
-    foreach (ServerPlayer *player, players) {
-        if (player->isAlive()&&card_ids.length()>0) {
-            int card_id = room->askForAG(player, card_ids, false, "deluge");
-            room->takeAG(player, card_id);
-            card_ids.removeOne(card_id);
-        }
-    }
-    foreach(int card_id, card_ids)
-        room->takeAG(NULL, card_id);
+	QList<ServerPlayer *> players = room->getOtherPlayers(target);
+	players << target;
+	foreach (ServerPlayer *player, players) {
+		if (player->isAlive()&&card_ids.length()>0) {
+			int card_id = room->askForAG(player, card_ids, false, "deluge");
+			room->takeAG(player, card_id);
+			card_ids.removeOne(card_id);
+		}
+	}
+	foreach(int card_id, card_ids)
+		room->takeAG(nullptr, card_id);
 	room->getThread()->delay();
-    room->clearAG();
+	room->clearAG();
 }
 
 // -----------  Typhoon -----------------
@@ -182,7 +182,7 @@ void Earthquake::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
     foreach (ServerPlayer *player, room->getAllPlayers()) {
-        bool plus1Horse = (player->getOffensiveHorse() != NULL);
+        bool plus1Horse = (player->getOffensiveHorse() != nullptr);
         if (2 - target->distanceTo(player, plus1Horse ? -1 : 0) <= 1) {// ignore plus 1 horse
             if (!player->getEquips().isEmpty()) player->throwAllEquips(objectName());
             room->getThread()->delay();
@@ -215,7 +215,7 @@ void Volcano::takeEffect(ServerPlayer *target) const
     room->damage(damage);
 
     foreach (ServerPlayer *player, room->getOtherPlayers(target)) {
-        bool plus1Horse = (player->getOffensiveHorse() != NULL);
+        bool plus1Horse = (player->getOffensiveHorse() != nullptr);
         if (target->distanceTo(player, plus1Horse ? -1 : 0) == 1) {// ignore plus 1 horse
             DamageStruct damage;
             damage.card = this;
@@ -274,7 +274,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
@@ -371,7 +371,7 @@ public:
         switch (hp) {
         case 1: {
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != NULL && rende->viewFilter(selected, to_select);
+            return rende != nullptr && rende->viewFilter(selected, to_select);
             break;
         }
         case 2:
@@ -379,7 +379,7 @@ public:
             break;
         case 3: {
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != NULL && jieyin->viewFilter(selected, to_select);
+            return jieyin != nullptr && jieyin->viewFilter(selected, to_select);
             break;
         }
         case 4:
@@ -432,7 +432,7 @@ public:
             }
             break;
         }
-        return NULL;
+        return nullptr;
     }
 
     bool isEnabledAtPlay(const Player *player) const
@@ -444,7 +444,7 @@ public:
         switch (hp) {
         case 1: {
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != NULL && rende->isEnabledAtPlay(player);
+            return rende != nullptr && rende->isEnabledAtPlay(player);
             break;
         }
         case 2:
@@ -452,7 +452,7 @@ public:
             break;
         case 3: {
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != NULL && jieyin->isEnabledAtPlay(player);
+            return jieyin != nullptr && jieyin->isEnabledAtPlay(player);
             break;
         }
         case 4:
@@ -460,7 +460,7 @@ public:
             break;
         case 5: {
             const ViewAsSkill *kurou = Sanguosha->getViewAsSkill("noskurou");
-            return kurou != NULL && kurou->isEnabledAtPlay(player);
+            return kurou != nullptr && kurou->isEnabledAtPlay(player);
             break;
         }
         }
@@ -569,7 +569,7 @@ public:
             room->setTag("YxSwordData", _data);
             ServerPlayer *target = room->askForPlayerChosen(player, players, objectName(), "@yxsword-select", true, true);
             room->removeTag("YxSwordData");
-            if (target != NULL) {
+            if (target != nullptr) {
                 damage.from = target;
                 data = QVariant::fromValue(damage);
                 room->moveCardTo(player->getWeapon(), player, target, Player::PlaceHand,

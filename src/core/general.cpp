@@ -118,7 +118,7 @@ void General::addSkill(Skill *skill)
 			skill->setParent(this);
 		}
     }else
-        QMessageBox::warning(NULL, "", tr("Invalid skill added to general %1").arg(objectName()));
+        QMessageBox::warning(nullptr, "", tr("Invalid skill added to general %1").arg(objectName()));
 }
 
 void General::addSkill(const QString &skill_name)
@@ -164,7 +164,8 @@ QList<const Skill *> General::getVisibleSkillList() const
 
 QSet<const Skill *> General::getVisibleSkills() const
 {
-    return getVisibleSkillList().toSet();
+    QList<const Skill *> skills = getVisibleSkillList();
+    return QSet<const Skill *>(skills.begin(), skills.end());
 }
 
 QSet<const TriggerSkill *> General::getTriggerSkills() const
@@ -238,12 +239,10 @@ QString General::getSkillDescription(bool include_name) const
         name.append("<br/><br/>");
 
         str = Sanguosha->translate("information:" + objectName());
-        if (str.startsWith("information:"))
+        if (str.contains("information:")&&objectName().contains("_"))
             str = Sanguosha->translate("information:" + objectName().split("_").last());
-        if (!str.startsWith("information:")) {
-            name.append(QString("<font color=\"#045b58\">%1</font>").arg(str));
-            name.append("<br/><br/>");
-        }
+        if (!str.contains("information:"))
+            name.append(QString("<font color=\"#045b58\">%1</font><br/><br/>").arg(str));
         description.prepend(name);
     }
 	description.replace("\n", "<br/>");

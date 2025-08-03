@@ -8,10 +8,10 @@ static GeneralSelector *Selector;
 
 GeneralSelector *GeneralSelector::getInstance()
 {
-    if (Selector == NULL) {
+    if (Selector == nullptr) {
         Selector = new GeneralSelector;
         //@todo: this setParent is illegitimate in QT and is equivalent to calling
-        // setParent(NULL). So taking it off at the moment until we figure out
+        // setParent(nullptr). So taking it off at the moment until we figure out
         // a way to do it.
         //Selector->setParent(Sanguosha);
     }
@@ -155,8 +155,8 @@ QStringList GeneralSelector::arrange3v3(ServerPlayer *player)
     qShuffle(arranged);
     arranged = arranged.mid(0, 3);
 
-    qSort(arranged.begin(), arranged.end(), CompareByMaxHp);
-    arranged.swap(0, 1);
+    std::sort(arranged.begin(), arranged.end(), CompareByMaxHp);
+    arranged.swapItemsAt(0, 1);
 
     return arranged;
 }
@@ -177,7 +177,7 @@ int GeneralSelector::get1v1ArrangeValue(const QString &name)
 QStringList GeneralSelector::arrange1v1(ServerPlayer *player)
 {
     QStringList arranged = player->getSelected();
-    qSort(arranged.begin(), arranged.end(), CompareFunction);
+    std::sort(arranged.begin(), arranged.end(), CompareFunction);
 
     QStringList result;
     int i;

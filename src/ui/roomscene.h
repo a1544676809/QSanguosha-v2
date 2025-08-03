@@ -38,9 +38,9 @@ class QSanSelectableItem;
 class EffectAnimation;
 
 #ifndef Q_OS_WINRT
-#include <QDeclarativeEngine>
-#include <QDeclarativeContext>
-#include <QDeclarativeComponent>
+#include <QQmlEngine>
+#include <QQmlContext>
+#include <QQmlComponent>
 #endif
 
 class ScriptExecutor : public QDialog
@@ -183,7 +183,7 @@ public:
 
     inline bool isCancelButtonEnabled() const
     {
-        return cancel_button != NULL && cancel_button->isEnabled();
+        return cancel_button != nullptr && cancel_button->isEnabled();
     }
     inline void setGuhuoLog(const QString &log)
     {
@@ -266,7 +266,7 @@ private:
     const QSanRoomSkin* _m_roomSkin;
     QGraphicsItem *_m_last_front_item;
     double _m_last_front_ZValue;
-    GenericCardContainer *_getGenericCardContainer(Player::Place place, const Player *player = NULL);
+    GenericCardContainer *_getGenericCardContainer(Player::Place place, const Player *player = nullptr);
     QMap<int, QList<QList<CardItem *> > > _m_cardsMoveStash;
     Button *add_robot, *start_game, *return_to_main_menu;
     QList<Photo *> photos;
@@ -376,8 +376,8 @@ private:
 
     void selectTarget(int order, bool multiple);
     void selectNextTarget(bool multiple);
-    void unselectAllTargets(const QGraphicsItem *except = NULL);
-    void updateTargetsEnablity(const Card *card = NULL);
+    void unselectAllTargets(const QGraphicsItem *except = nullptr);
+    void updateTargetsEnablity(const Card *card = nullptr);
 
     void callViewAsSkill();
     void cancelViewAsSkill();
@@ -423,9 +423,9 @@ private:
 
 #ifndef Q_OS_WINRT
     // for animation effects
-    QDeclarativeEngine *_m_animationEngine;
-    QDeclarativeContext *_m_animationContext;
-    QDeclarativeComponent *_m_animationComponent;
+    QQmlEngine *_m_animationEngine;
+    QQmlContext *_m_animationContext;
+    QQmlComponent *_m_animationComponent;
 #endif
 
 private slots:

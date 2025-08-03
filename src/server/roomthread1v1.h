@@ -1,7 +1,6 @@
 #ifndef _ROOM_THREAD_1V1_H
 #define _ROOM_THREAD_1V1_H
 
-
 class Room;
 class ServerPlayer;
 

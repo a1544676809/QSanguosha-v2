@@ -56,7 +56,7 @@ bool Skill::isShiMingSkill() const
 
 bool Skill::shouldBeVisible(const Player *Self) const
 {
-    return Self != NULL;
+    return Self != nullptr;
 }
 
 void Skill::setDescriptionSwap(const QString &player_name, const QString &key, const QString &value)
@@ -73,126 +73,129 @@ void Skill::setDescriptionSwap(const QString &player_name, const QString &key, c
 
 QString Skill::getDescription(const Player *target) const
 {
-    QString des_src;
+	QString des_src;
 	if(ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode))
 		des_src = Sanguosha->translate(":"+objectName()+"_p");
-    if (des_src.isEmpty() || des_src.startsWith(":"))
-        des_src = Sanguosha->translate(":" + objectName());
-    if (des_src.startsWith(":")) return "<font color=\"#bab8ba\">描述缺失~</font>";
-    else if (des_src.startsWith("[NoAutoRep]")) return des_src.mid(11);
+	if (des_src.isEmpty() || des_src.startsWith(":"))
+		des_src = Sanguosha->translate(":"+objectName());
 
 	if (target){
-		QVariant data = target->property(("changeTranslation"+objectName()).toStdString().c_str());
-		if(data.canConvert<int>()) des_src = Sanguosha->translate(QString(":%1%2").arg(objectName()).arg(data.toInt()));
-		else if(data.canConvert<QString>()) des_src = QString::fromUtf8(QByteArray::fromBase64(data.toString().toLatin1()));
+		QString data = target->property(("changeTranslation"+objectName()).toStdString().c_str()).toString();
+		if(data.length()==1) des_src = Sanguosha->translate(":"+objectName()+data);
+		else if(data.length()>1) des_src = QByteArray::fromBase64(data.toLatin1());
 		foreach (QString key, description_p2ks.values(target->objectName()))
 			des_src.replace(key, description_kp2v[key+target->objectName()]);
-	}/*else
-        des_src = Sanguosha->translate(":" + objectName(), true);
+	}
+	/*else
+		des_src = Sanguosha->translate(":" + objectName(), true);
 	
-    if (Self) {
-        name = objectName();
+	if (Self) {
+		name = objectName();
 
-        QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
-                choice_record2 = "SkillDescriptionChoiceRecord2_" + name;
+		QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
+				choice_record2 = "SkillDescriptionChoiceRecord2_" + name;
 
-        QString record = Self->property(arg.toStdString().c_str()).toString();
-        if (!record.isEmpty()) {
-            QStringList records = record.split("+");
-            QString _record;
-            int length = records.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(records.at(i)));
-                if (i == length - 1) break;
-                _record.append(",");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg11", _record);
-        }
+		QString record = Self->property(arg.toStdString().c_str()).toString();
+		if (!record.isEmpty()) {
+			QStringList records = record.split("+");
+			QString _record;
+			int length = records.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(records.at(i)));
+				if (i == length - 1) break;
+				_record.append(",");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg11", _record);
+		}
 		
-        QString choice1 = Self->property(choice_record1.toStdString().c_str()).toString();
-        if (!choice1.isEmpty()) {
-            QStringList choices1 = choice1.split("+");
-            QString _record;
-            int length = choices1.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(name + "_" + choices1.at(i)));
-                if (i == length - 1) break;
-                _record.append(";");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg21", _record);
-        }
+		QString choice1 = Self->property(choice_record1.toStdString().c_str()).toString();
+		if (!choice1.isEmpty()) {
+			QStringList choices1 = choice1.split("+");
+			QString _record;
+			int length = choices1.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(name + "_" + choices1.at(i)));
+				if (i == length - 1) break;
+				_record.append(";");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg21", _record);
+		}
 		
-        QString choice2 = Self->property(choice_record2.toStdString().c_str()).toString();
-        if (!choice2.isEmpty()) {
-            QStringList choices2 = choice1.split("+");
-            QString _record;
-            int length = choices2.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(name + "_" + choices2.at(i)));
-                if (i == length - 1) break;
-                _record.append(";");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg22", _record);
-        }
+		QString choice2 = Self->property(choice_record2.toStdString().c_str()).toString();
+		if (!choice2.isEmpty()) {
+			QStringList choices2 = choice1.split("+");
+			QString _record;
+			int length = choices2.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(name + "_" + choices2.at(i)));
+				if (i == length - 1) break;
+				_record.append(";");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg22", _record);
+		}
 
-        int mark1 = Self->getMark("SkillDescriptionArg1_" + name), mark2 = Self->getMark("SkillDescriptionArg2_" + name),
-            mark3 = Self->getMark("SkillDescriptionArg3_" + name), mark4 = Self->getMark("SkillDescriptionArg4_" + name),
-            mark5 = Self->getMark("SkillDescriptionArg5_" + name), mark6 = Self->getMark("SkillDescriptionArg6_" + name);
-        des_src.replace("%arg1", QString::number(mark1));
-        des_src.replace("%arg2", QString::number(mark2));
-        des_src.replace("%arg3", QString::number(mark3));
-        des_src.replace("%arg4", QString::number(mark4));
-        des_src.replace("%arg5", QString::number(mark5));
-        des_src.replace("%arg6", QString::number(mark6));
+		int mark1 = Self->getMark("SkillDescriptionArg1_" + name), mark2 = Self->getMark("SkillDescriptionArg2_" + name),
+			mark3 = Self->getMark("SkillDescriptionArg3_" + name), mark4 = Self->getMark("SkillDescriptionArg4_" + name),
+			mark5 = Self->getMark("SkillDescriptionArg5_" + name), mark6 = Self->getMark("SkillDescriptionArg6_" + name);
+		des_src.replace("%arg1", QString::number(mark1));
+		des_src.replace("%arg2", QString::number(mark2));
+		des_src.replace("%arg3", QString::number(mark3));
+		des_src.replace("%arg4", QString::number(mark4));
+		des_src.replace("%arg5", QString::number(mark5));
+		des_src.replace("%arg6", QString::number(mark6));
 
-        QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
-                suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
+		QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
+				suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
 
-        QString s1 = Self->property(suit1.toStdString().c_str()).toString();
-        QString s2 = Self->property(suit2.toStdString().c_str()).toString();
-        QString s3 = Self->property(suit3.toStdString().c_str()).toString();
-        QString s4 = Self->property(suit4.toStdString().c_str()).toString();
+		QString s1 = Self->property(suit1.toStdString().c_str()).toString();
+		QString s2 = Self->property(suit2.toStdString().c_str()).toString();
+		QString s3 = Self->property(suit3.toStdString().c_str()).toString();
+		QString s4 = Self->property(suit4.toStdString().c_str()).toString();
 
-        if (!s1.isEmpty())
-            des_src.replace("%suit1", Sanguosha->translate(s1 + "_char"));
-        if (!s2.isEmpty())
-            des_src.replace("%suit2", Sanguosha->translate(s2 + "_char"));
-        if (!s3.isEmpty())
-            des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
-        if (!s4.isEmpty())
-            des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
-    }*/
-    QString mark = getLimitMark();
+		if (!s1.isEmpty())
+			des_src.replace("%suit1", Sanguosha->translate(s1 + "_char"));
+		if (!s2.isEmpty())
+			des_src.replace("%suit2", Sanguosha->translate(s2 + "_char"));
+		if (!s3.isEmpty())
+			des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
+		if (!s4.isEmpty())
+			des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
+	}*/
+
+	if (des_src.startsWith(":")) return "<font color=\"#bab8ba\">描述缺失~</font>";
+	else if (des_src.startsWith("[NoAutoRep]")) return des_src.mid(11);
+
+	QString mark = getLimitMark();
 	if (!mark.isEmpty()) {
-        mark = "<img src=\"image/mark/" + mark + ".png\">";
-        if (!des_src.startsWith(mark)) des_src.prepend(mark);
-    }
-    if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
-        QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
-        foreach (QString skill_type, colorMap.keys()) {
-            mark = Sanguosha->translate(skill_type);
-            des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
-        }
-    }
-    if (Config.value("AutoSuitReplacement").toBool()) {
-        for (int i = 0; i < 4; i++) {
-            QString suit = Card::Suit2String((Card::Suit)i);
-            mark = Sanguosha->translate(suit + "_char");
-            QString red_char = QString("<font color=red>%1</font>").arg(mark);
-            if (i < 2) red_char = mark;
-            des_src.replace(mark, red_char);
-            des_src.replace(Sanguosha->translate(suit), red_char);
-        }
-    }
-    return des_src;
+		mark = "<img src=\"image/mark/" + mark + ".png\">";
+		if (!des_src.startsWith(mark)) des_src.prepend(mark);
+	}
+	if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
+		QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
+		foreach (QString skill_type, colorMap.keys()) {
+			mark = Sanguosha->translate(skill_type);
+			des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
+		}
+	}
+	if (Config.value("AutoSuitReplacement").toBool()) {
+		for (int i = 0; i < 4; i++) {
+			QString suit = Card::Suit2String((Card::Suit)i);
+			mark = Sanguosha->translate(suit + "_char");
+			QString red_char = QString("<font color=red>%1</font>").arg(mark);
+			if (i < 2) red_char = mark;
+			des_src.replace(mark, red_char);
+			des_src.replace(Sanguosha->translate(suit), red_char);
+		}
+	}
+	return des_src;
 }
 
 QString Skill::getNotice(int index) const
 {
-    if (index == -1) return Sanguosha->translate("~" + objectName());
+    if (index == -1) return Sanguosha->translate("~"+objectName());
     return Sanguosha->translate(QString("~%1%2").arg(objectName()).arg(index));
 }
 
@@ -275,7 +278,7 @@ QStringList Skill::getSources() const
 
 QDialog *Skill::getDialog() const
 {
-    return NULL;
+    return nullptr;
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)
@@ -325,7 +328,7 @@ const ViewAsSkill *ViewAsSkill::parseViewAsSkill(const Skill *skill)
 		if (skill->inherits("TriggerSkill"))
 			return qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
 	}
-    return NULL;
+    return nullptr;
 }
 
 ZeroCardViewAsSkill::ZeroCardViewAsSkill(const QString &name)
@@ -337,7 +340,7 @@ const Card *ZeroCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
     if (cards.isEmpty())
         return viewAs();
-    return NULL;
+    return nullptr;
 }
 
 bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) const
@@ -378,9 +381,9 @@ bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 
 const Card *OneCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.length()>0)
-        return viewAs(cards.first());
-	return NULL;
+	if (cards.length()>0)
+		return viewAs(cards.first());
+	return nullptr;
 }
 
 FilterSkill::FilterSkill(const QString &name)
@@ -390,7 +393,7 @@ FilterSkill::FilterSkill(const QString &name)
 }
 
 TriggerSkill::TriggerSkill(const QString &name)
-    : Skill(name), view_as_skill(NULL), global(false), dynamic_priority(0.0)
+    : Skill(name), view_as_skill(nullptr), global(false), dynamic_priority(0.0)
 {
 }
 
@@ -545,7 +548,7 @@ SPConvertSkill::SPConvertSkill(const QString &from, const QString &to)
 
 bool SPConvertSkill::triggerable(const ServerPlayer *target) const
 {
-    if (target == NULL) return false;
+    if (target == nullptr) return false;
     if (Config.EnableHegemony) return false;
     if (!Config.value("EnableSPConvert", true).toBool()) return false;
     if (!isNormalGameMode(Config.GameMode)) return false;
@@ -727,7 +730,7 @@ DetachEffectSkill::DetachEffectSkill(const QString &skillname, const QString &pi
 
 bool DetachEffectSkill::triggerable(const ServerPlayer *target) const
 {
-    return target != NULL;
+    return target != nullptr;
 }
 
 bool DetachEffectSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

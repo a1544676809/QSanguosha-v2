@@ -76,7 +76,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isLord();
+        return target != nullptr && target->isLord();
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -138,7 +138,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
@@ -201,7 +201,7 @@ public:
             if (move.from != player)
                 return false;
 
-            if (player->getWeapon() == NULL) {
+            if (player->getWeapon() == nullptr) {
                 if (!player->hasSkill("paoxiao"))
                     room->acquireSkill(player, "paoxiao");
             } else {
@@ -381,7 +381,7 @@ public:
     {
         switch (triggerEvent) {
         case GameReady:{
-            if (player == NULL) {
+            if (player == nullptr) {
                 player = room->getLord();
                 if (boss_banlist.contains(player->getGeneralName()))
                     getRandomSkill(player, true);
@@ -471,7 +471,7 @@ public:
                     damage->from->drawCards(2);
                 }
 
-                damage = NULL;
+                damage = nullptr;
                 data = QVariant::fromValue(death);
             }
             break;
@@ -492,13 +492,13 @@ public:
                     room->acquireSkill(player, "guzhan");
                     room->acquireSkill(player, "duduan");
                     room->acquireSkill(player, "jizhan");
-                    if (player->getWeapon() == NULL) {
+                    if (player->getWeapon() == nullptr) {
                         room->acquireSkill(player, "paoxiao");
                     }
 
                     QList<const Card *> judges = player->getCards("j");
                     foreach(const Card *card, judges)
-                        room->throwCard(card->getEffectiveId(), NULL);
+                        room->throwCard(card->getEffectiveId(), nullptr);
                 }
             }
             break;

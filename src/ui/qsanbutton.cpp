@@ -40,7 +40,7 @@ void QSanButton::click()
 bool QSanButton::isMouseInside() const
 {
     QGraphicsScene *scenePtr = scene();
-    if (NULL == scenePtr) {
+    if (nullptr == scenePtr) {
         return false;
     }
 
@@ -205,10 +205,10 @@ QSanSkillButton::QSanSkillButton(QGraphicsItem *parent)
     _m_emitDeactivateSignal = false;
     _m_canEnable = true;
     _m_canDisable = true;
-    _m_skill = NULL;
-    _m_viewAsSkill = NULL;
+    _m_skill = nullptr;
+    _m_viewAsSkill = nullptr;
     connect(this, SIGNAL(clicked()), this, SLOT(onMouseClick()));
-    _m_skill = NULL;
+    _m_skill = nullptr;
 }
 
 void QSanSkillButton::_setSkillType(SkillType type)
@@ -218,7 +218,7 @@ void QSanSkillButton::_setSkillType(SkillType type)
 
 void QSanSkillButton::onMouseClick()
 {
-    if (_m_skill == NULL) return;
+    if (_m_skill == nullptr) return;
     if ((_m_style == S_STYLE_TOGGLE && isDown() && _m_emitActivateSignal) || _m_style == S_STYLE_PUSH) {
         emit skill_activated();
         emit skill_activated(_m_skill);
@@ -230,7 +230,7 @@ void QSanSkillButton::onMouseClick()
 
 void QSanSkillButton::setSkill(const Skill *skill)
 {
-	Q_ASSERT(skill != NULL);
+	Q_ASSERT(skill != nullptr);
     if(!skill) return;
     _m_skill = skill;
     // This is a nasty trick because the server side decides to choose a nasty design
@@ -241,7 +241,7 @@ void QSanSkillButton::setSkill(const Skill *skill)
     Skill::Frequency freq = skill->getFrequency(Self);
     if (freq == Skill::Frequent
 	|| (freq == Skill::NotFrequent && skill->inherits("TriggerSkill")
-		&& _m_viewAsSkill == NULL && !Self->hasEquipSkill(skill->objectName()))) {
+		&& _m_viewAsSkill == nullptr && !Self->hasEquipSkill(skill->objectName()))) {
         setStyle(QSanButton::S_STYLE_TOGGLE);
         setState(freq == Skill::Frequent ? QSanButton::S_STATE_DOWN : QSanButton::S_STATE_UP);
         if (skill->isChangeSkill()) {
@@ -397,7 +397,7 @@ void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsI
 
 QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillName)
 {
-    Q_ASSERT(getSkillButtonByName(skillName) == NULL);
+    Q_ASSERT(getSkillButtonByName(skillName) == nullptr);
     QSanInvokeSkillButton *button = new QSanInvokeSkillButton(this);
 
     button->setSkill(Sanguosha->getSkill(skillName));
@@ -521,6 +521,6 @@ QSanInvokeSkillButton *QSanInvokeSkillDock::getSkillButtonByName(const QString &
         if (button->getSkill()->objectName() == skillName)
             return button;
     }
-    return NULL;
+    return nullptr;
 }
 

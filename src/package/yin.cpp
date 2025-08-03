@@ -143,7 +143,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         QStringList data_str = data.toString().split(":");
-        if (data_str.first() == "playerChosen" && data_str.at(1) == "feijun" && data_str.last() != NULL) {
+        if (data_str.first() == "playerChosen" && data_str.at(1) == "feijun" && data_str.last() != nullptr) {
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->objectName() == data_str.last() && p->getMark("feijun_hasused_" + player->objectName()) <= 0) {
                     room->sendCompulsoryTriggerLog(player, objectName(), true, true);
@@ -167,7 +167,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -224,7 +224,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -343,7 +343,7 @@ void KuizhuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
         if (source->hasFlag(kuizhu + "_damage")) {
             room->setPlayerFlag(source,"-" + kuizhu + "_damage");
             if (targets.length() >= 2 && source->isAlive() && kuizhu == "kuizhu")
-                room->damage(DamageStruct(kuizhu, NULL, source));
+                room->damage(DamageStruct(kuizhu, nullptr, source));
         }
     }
     catch (TriggerEvent triggerEvent) {
@@ -384,7 +384,7 @@ public:
             return new KuizhuCard;
         else if (kuizhu == "olkuizhu")
             return new OLKuizhuCard;
-        return NULL;
+        return nullptr;
     }
 private:
     QString kuizhu;
@@ -498,7 +498,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getKingdom() == "wu" && target->getPhase() == Player::Play;
+        return target != nullptr && target->isAlive() && target->getKingdom() == "wu" && target->getPhase() == Player::Play;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -744,7 +744,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -914,7 +914,7 @@ public:
 
         if (!player->askForSkillInvoke(this, QString("yinshicai_invoke:%1").arg(use.card->objectName()))) return false;
         room->broadcastSkillInvoke(objectName());
-        if (room->getCardOwner(ids.first()) == NULL) {
+        if (room->getCardOwner(ids.first()) == nullptr) {
             LogMessage log;
             log.type = "$YinshicaiPut";
             log.from = player;
@@ -922,7 +922,7 @@ public:
             room->sendLog(log);
         }
         CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yinshicai", "");
-        room->moveCardTo(use.card, NULL, Player::DrawPile, reason, true, true);
+        room->moveCardTo(use.card, nullptr, Player::DrawPile, reason, true, true);
         player->drawCards(1, objectName());
         return false;
     }
@@ -1023,7 +1023,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.isEmpty())
-            return NULL;
+            return nullptr;
 
         ZhenliangCard *card = new ZhenliangCard;
         card->addSubcards(cards);
@@ -1211,7 +1211,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1406,7 +1406,7 @@ public:
                 room->setPlayerChained(target);
             if (player->canDiscard(target, "hej")) {
                 int card_id = room->askForCardChosen(player, target, "hej", objectName(), false, Card::MethodDiscard);
-                room->throwCard(card_id, room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? NULL : target, player);
+                room->throwCard(card_id, room->getCardPlace(card_id) == Player::PlaceDelayedTrick ? nullptr : target, player);
             }
         }
 

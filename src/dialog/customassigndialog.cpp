@@ -4,8 +4,8 @@
 #include "settings.h"
 #include "engine.h"
 
-static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = NULL,
-    QWidget *rear = NULL, bool is_vertically = false)
+static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = nullptr,
+    QWidget *rear = nullptr, bool is_vertically = false)
 {
     QBoxLayout *layout;
     if (is_vertically) layout = new QVBoxLayout;
@@ -20,7 +20,7 @@ static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = NULL,
     return layout;
 }
 
-CustomAssignDialog *CustomInstance = NULL;
+CustomAssignDialog *CustomInstance = nullptr;
 
 CustomAssignDialog::CustomAssignDialog(QWidget *parent)
     : QDialog(parent),
@@ -919,7 +919,7 @@ void CustomAssignDialog::accept()
     if (save("etc/customScenes/custom_scenario.txt")) {
         const Scenario *scene = Sanguosha->getScenario("custom_scenario");
         MiniSceneRule *rule = qobject_cast<MiniSceneRule *>(scene->getRule());
-        Q_ASSERT(rule != NULL);
+        Q_ASSERT(rule != nullptr);
         rule->loadSetting("etc/customScenes/custom_scenario.txt");
         emit scenario_changed();
         QDialog::accept();
@@ -1025,7 +1025,7 @@ void CustomAssignDialog::exchangeListItem()
         int id1 = pile_list->item(first_index)->data(Qt::UserRole).toInt();
         int id2 = pile_list->item(second_index)->data(Qt::UserRole).toInt();
 
-        set_pile.swap(set_pile.indexOf(id1), set_pile.indexOf(id2));
+        set_pile.swapItemsAt(set_pile.indexOf(id1), set_pile.indexOf(id2));
         updatePileInfo();
         pile_list->setCurrentRow(second_index);
     }
@@ -1033,7 +1033,7 @@ void CustomAssignDialog::exchangeListItem()
 
 void CustomAssignDialog::on_list_itemSelectionChanged(QListWidgetItem *current)
 {
-    if (list->count() == 0 || current == NULL) return;
+    if (list->count() == 0 || current == nullptr) return;
 
     QString player_name = current->data(Qt::UserRole).toString();
     if (!general_mapping.value(player_name, "").isEmpty()) {
@@ -1377,7 +1377,7 @@ void CustomAssignDialog::load()
 bool CustomAssignDialog::save(QString path)
 {
     if (starter.isEmpty()) {
-        QMessageBox::warning(NULL, tr("Warning"), tr("There is not a starter"));
+        QMessageBox::warning(nullptr, tr("Warning"), tr("There is not a starter"));
         return false;
     }
 
@@ -1778,9 +1778,7 @@ SkillAssignDialog::SkillAssignDialog(QDialog *parent, QString player_name, QStri
     skill_list = new QListWidget;
 
     input_skill = new QLineEdit;
-#if QT_VERSION >= 0x040700
     input_skill->setPlaceholderText(tr("Input the Skill Name"));
-#endif
     input_skill->setToolTip(tr("Internal skill name is a phonetic form, "
         "the rest of the special circumstances, "
         "please see the translation of documents in the lang directory."));
@@ -1879,7 +1877,7 @@ void SkillAssignDialog::addSkill()
         name = input_skill->text();
 
         const Skill *skill = Sanguosha->getSkill(name);
-        if (skill == NULL) {
+        if (skill == nullptr) {
             QMessageBox::warning(this, tr("Warning"), tr("There is no skill that internal name is %1").arg(name));
             return;
         }
@@ -1901,7 +1899,7 @@ void SkillAssignDialog::updateSkillList()
     skill_info->clear();
 
     foreach (QString skill_name, update_skills) {
-        if (Sanguosha->getSkill(skill_name) != NULL) {
+        if (Sanguosha->getSkill(skill_name) != nullptr) {
             QListWidgetItem *item = new QListWidgetItem(Sanguosha->translate(skill_name));
             item->setData(Qt::UserRole, skill_name);
             skill_list->addItem(item);

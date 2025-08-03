@@ -101,7 +101,7 @@ public:
         } else {
             if (!player->isAlive() || player->getPhase() == Player::NotActive) return false;
             if (triggerEvent == PreCardUsed || triggerEvent == CardResponded) {
-                const Card *card = NULL;
+                const Card *card = nullptr;
                 if (triggerEvent == PreCardUsed) {
                     card = data.value<CardUseStruct>().card;
                 } else {
@@ -148,7 +148,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -176,7 +176,7 @@ SidiCard::SidiCard()
 void SidiCard::use(Room *room, ServerPlayer *, QList<ServerPlayer *> &) const
 {
     CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", "sidi", "");
-    room->throwCard(this, reason, NULL);
+    room->throwCard(this, reason, nullptr);
 }
 
 class SidiVS : public OneCardViewAsSkill
@@ -209,7 +209,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -226,7 +226,7 @@ public:
                         && room->askForSkillInvoke(p, objectName(), data)) {
                         room->broadcastSkillInvoke(objectName(), 1);
                         QList<int> ids = room->getNCards(1, false); // For UI
-                        CardsMoveStruct move(ids, NULL, Player::PlaceTable,
+                        CardsMoveStruct move(ids, nullptr, Player::PlaceTable,
                             CardMoveReason(CardMoveReason::S_REASON_TURNOVER, p->objectName(), "sidi", ""));
                         room->moveCardsAtomic(move, true);
                         p->addToPile("sidi", ids);
@@ -307,7 +307,7 @@ public:
             QList<int> shenduan_card;
             foreach (int id, move.card_ids) {
                 const Card *c = Sanguosha->getCard(id);
-                if (room->getCardOwner(id)==NULL && c->isBlack() && c->getTypeId() == Card::TypeBasic
+                if (room->getCardOwner(id)==nullptr && c->isBlack() && c->getTypeId() == Card::TypeBasic
                     && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
                     shenduan_card << id;
                 }
@@ -353,7 +353,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -365,7 +365,7 @@ public:
             if (room->askForSkillInvoke(hs, objectName())) {
                 room->broadcastSkillInvoke(objectName());
                 int id = room->askForCardChosen(hs, target, "j", objectName(), false, Card::MethodDiscard);
-                room->throwCard(id, NULL, hs);
+                room->throwCard(id, nullptr, hs);
                 if (hs->isAlive() && target->isAlive() && hs->canSlash(target, false)) {
                     room->setTag("YonglveUser", QVariant::fromValue(hs));
                     Slash *slash = new Slash(Card::NoSuit, 0);
@@ -389,7 +389,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -543,7 +543,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getPhase() == Player::Play;
+        return target != nullptr && target->getPhase() == Player::Play;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -566,7 +566,7 @@ public:
                 }
             }
         } else if (player->getMark(objectName()) > 0) {
-            const Card *card = NULL;
+            const Card *card = nullptr;
             if (triggerEvent == CardUsed) {
                 card = data.value<CardUseStruct>().card;
             } else {
@@ -601,7 +601,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -694,7 +694,7 @@ public:
         delete dummy;
 
         if (player->isAlive() && effect.to->isAlive() && target != player) {
-            if (player->canSlash(effect.to, NULL, false))
+            if (player->canSlash(effect.to, nullptr, false))
                 room->askForUseSlashTo(player, effect.to, QString("zhongyong-slash:%1").arg(effect.to->objectName()), false, true);
         }
         return false;
@@ -727,7 +727,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         ShenxingCard *card = new ShenxingCard;
         card->addSubcards(cards);
@@ -815,7 +815,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1071,7 +1071,7 @@ void XianzhouCard::onEffect(CardEffectStruct &effect) const
     }
 
     if ((rec || !room->askForUseCard(effect.to, "@xianzhou", "@xianzhou-damage:::" + QString::number(len))))
-        room->recover(effect.from, RecoverStruct(effect.to, NULL, qMin(len, effect.from->getMaxHp() - effect.from->getHp()), "xianzhou"));
+        room->recover(effect.from, RecoverStruct(effect.to, nullptr, qMin(len, effect.from->getMaxHp() - effect.from->getHp()), "xianzhou"));
 }
 
 class Xianzhou : public ZeroCardViewAsSkill
@@ -1115,7 +1115,7 @@ Jianying::Jianying() : TriggerSkill("jianying")
 bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 {
     if (triggerEvent == CardUsed || triggerEvent == CardResponded) {
-        const Card *card = NULL;
+        const Card *card = nullptr;
         if (triggerEvent == CardUsed)
             card = data.value<CardUseStruct>().card;
         else if (triggerEvent == CardResponded) {
@@ -1381,7 +1381,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const

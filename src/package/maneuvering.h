@@ -36,7 +36,7 @@ public:
     Q_INVOKABLE Analeptic(Card::Suit suit, int number);
     QString getSubtype() const;
 
-    static bool IsAvailable(const Player *player, const Card *analeptic = NULL);
+    static bool IsAvailable(const Player *player, const Card *analeptic = nullptr);
 
     bool isAvailable(const Player *player) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;

@@ -15,7 +15,7 @@
 
 using namespace QSanProtocol;
 LogMessage::LogMessage()
-    : from(NULL)
+    : from(nullptr)
 {
 }
 
@@ -23,13 +23,13 @@ QVariant LogMessage::toVariant() const
 {
     QStringList tos,log;
     foreach(ServerPlayer *player, to)
-        if (player != NULL) tos << player->objectName();
+        if (player != nullptr) tos << player->objectName();
     log << type << (from ? from->objectName() : "") << tos.join("+") << card_str << arg << arg2 << arg3 << arg4 << arg5;
     return JsonUtils::toJsonArray(log);
 }
 
 DamageStruct::DamageStruct()
-    : from(NULL), to(NULL), card(NULL), damage(1), nature(Normal), chain(false),
+    : from(nullptr), to(nullptr), card(nullptr), damage(1), nature(Normal), chain(false),
     transfer(false), by_user(true), prevented(false), ignore_hujia(false)
 {
 }
@@ -41,7 +41,7 @@ DamageStruct::DamageStruct(const Card *card, ServerPlayer *from, ServerPlayer *t
 }
 
 DamageStruct::DamageStruct(const QString &reason, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
-    : from(from), to(to), card(NULL), damage(damage), nature(nature),
+    : from(from), to(to), card(nullptr), damage(damage), nature(nature),
     chain(false), transfer(false), by_user(true), reason(reason), prevented(false), ignore_hujia(false)
 {
 }
@@ -54,24 +54,24 @@ QString DamageStruct::getReason() const
 }
 
 CardEffectStruct::CardEffectStruct()
-    : card(NULL), offset_card(NULL), offset_num(1), from(NULL), to(NULL), multiple(false),
+    : card(nullptr), offset_card(nullptr), offset_num(1), from(nullptr), to(nullptr), multiple(false),
 	nullified(false), no_respond(false), no_offset(false)
 {
 }
 
 SlashEffectStruct::SlashEffectStruct()
-    : jink_num(1), slash(NULL), jink(NULL), from(NULL), to(NULL), drank(0), nature(DamageStruct::Normal), multiple(false), nullified(false),
+    : jink_num(1), slash(nullptr), jink(nullptr), from(nullptr), to(nullptr), drank(0), nature(DamageStruct::Normal), multiple(false), nullified(false),
       no_respond(false), no_offset(false)
 {
 }
 
 DyingStruct::DyingStruct()
-    : who(NULL), damage(NULL)
+    : who(nullptr), damage(nullptr)
 {
 }
 
 DeathStruct::DeathStruct()
-    : who(NULL), damage(NULL)
+    : who(nullptr), damage(nullptr)
 {
 }
 
@@ -83,21 +83,21 @@ RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover, c
 RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recover)
     : recover(recover), who(who), reason(reason)
 {
-    this->card = NULL;
+    this->card = nullptr;
 }
 
 MarkStruct::MarkStruct()
-    : who(NULL), count(1), gain(-1)
+    : who(nullptr), count(1), gain(-1)
 {
 }
 
 DrawStruct::DrawStruct()
-    : who(NULL), num(1), top(true), visible(false)
+    : who(nullptr), num(1), top(true), visible(false)
 {
 }
 
 HpLostStruct::HpLostStruct()
-    : from(NULL), to(NULL), lose(1), ignore_hujia(true)
+    : from(nullptr), to(nullptr), lose(1), ignore_hujia(true)
 {
 }
 
@@ -111,7 +111,7 @@ HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, Se
 }
 
 MaxHpStruct::MaxHpStruct()
-    : who(NULL), change(0)
+    : who(nullptr), change(0)
 {
 }
 
@@ -121,7 +121,7 @@ MaxHpStruct::MaxHpStruct(ServerPlayer *who, int change, const QString &reason)
 }
 
 PindianStruct::PindianStruct()
-    : from(NULL), to(NULL), from_card(NULL), to_card(NULL), success(false)
+    : from(nullptr), to(nullptr), from_card(nullptr), to_card(nullptr), success(false)
 {
 }
 
@@ -131,8 +131,8 @@ bool PindianStruct::isSuccess() const
 }
 
 JudgeStruct::JudgeStruct()
-    : who(NULL), card(NULL), pattern("."), good(true), time_consuming(false),
-    negative(false), play_animation(true), throw_card(true), retrial_by_response(NULL),
+    : who(nullptr), card(nullptr), pattern("."), good(true), time_consuming(false),
+    negative(false), play_animation(true), throw_card(true), retrial_by_response(nullptr),
     _m_result(TRIAL_RESULT_UNKNOWN)
 {
 }
@@ -173,8 +173,8 @@ PhaseChangeStruct::PhaseChangeStruct()
 }
 
 CardUseStruct::CardUseStruct()
-    : card(NULL), from(NULL), m_isOwnerUse(true),
-	m_addHistory(true), whocard(NULL), who(NULL)
+    : card(nullptr), from(nullptr), m_isOwnerUse(true),
+	m_addHistory(true), whocard(nullptr), who(nullptr)
 {
 }
 
@@ -194,15 +194,15 @@ CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer 
 bool CardUseStruct::isValid(const QString &pattern) const
 {
     Q_UNUSED(pattern)
-	return card != NULL;
-    /*if (card == NULL) return false;
+	return card != nullptr;
+    /*if (card == nullptr) return false;
     if (!card->getSkillName().isEmpty()) {
     bool validSkill = false;
     QString skillName = card->getSkillName();
     QSet<const Skill *> skills = from->getVisibleSkills();
     for (int i = 0; i < 4; i++) {
     const EquipCard *equip = from->getEquip(i);
-    if (equip == NULL) continue;
+    if (equip == nullptr) continue;
     const Skill *skill = Sanguosha->getSkill(equip);
     if (skill)
     skills.insert(skill);
@@ -304,7 +304,7 @@ QString EventTriplet::toString() const
     return QString("event[%1], room[%2], target = %3[%4]\n")
         .arg(_m_event)
         .arg(_m_room->getId())
-        .arg(_m_target ? _m_target->objectName() : "NULL")
+        .arg(_m_target ? _m_target->objectName() : "nullptr")
         .arg(_m_target ? _m_target->getGeneralName() : "");
 }
 
@@ -362,7 +362,7 @@ ServerPlayer *RoomThread::find3v3Next(QList<ServerPlayer *> &first, QList<Server
 
     ServerPlayer *current = room->getCurrent();
     if (current != first.first()) {
-        ServerPlayer *another = NULL;
+        ServerPlayer *another = nullptr;
         if (current == first.last())
             another = first.at(1);
         else
@@ -501,7 +501,7 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == StageChange) {
             stage = 2;
-            trigger(triggerEvent, room, NULL);
+            trigger(triggerEvent, room, nullptr);
             foreach (ServerPlayer *player, room->getPlayers()) {
                 if (player != shenlvbu) {
                     if (player->hasFlag("actioned"))
@@ -619,7 +619,7 @@ void RoomThread::run()
         }
         room->removeDerivativeCards();
         constructTriggerTable();
-        trigger(GameReady, (Room *)room, NULL);
+        trigger(GameReady, (Room *)room, nullptr);
         if (room->getMode() == "06_3v3") {
             run3v3(first, second, game_rule, first.first());
         } else if (room->getMode() == "04_1v3") {
@@ -690,7 +690,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				}
 			}
 			if(tsks.isEmpty()) break;
-			if(tsks.length()>1) qStableSort(tsks.begin(),tsks.end(),CompareByPriority);
+			if(tsks.length()>1) std::stable_sort(tsks.begin(),tsks.end(),CompareByPriority);
 			QStringList choices;
 			foreach(TriggerSkill*ts,d2ss[tsks.first()->getDynamicPriority()]){
 				if(p->hasSkill(ts->objectName(),true)){
@@ -734,7 +734,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 			}
 			skill->setDynamicPriority(priority);
 		}
-		qStableSort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);
+		std::stable_sort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);
 	}
     try {
 		QList<TriggerSkill*>triggered;
@@ -797,7 +797,7 @@ void RoomThread::addTriggerSkill(const TriggerSkill *skill)
 			}
 			ts->setDynamicPriority(priority);
 		}
-		qStableSort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
+		std::stable_sort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
     }
     if (skill->isVisible()) {
         foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill->objectName()))

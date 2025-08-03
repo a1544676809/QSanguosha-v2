@@ -102,7 +102,7 @@ PixmapAnimation *PixmapAnimation::GetPixmapAnimation(QGraphicsItem *parent, cons
         return pma;
     } else {
         delete pma;
-        return NULL;
+        return nullptr;
     }
 }
 

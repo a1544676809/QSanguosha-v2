@@ -21,12 +21,12 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        const Card *card = NULL;
+        const Card *card = nullptr;
         if (event == CardUsed)
             card = data.value<CardUseStruct>().card;
         else {
@@ -156,7 +156,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -541,7 +541,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -738,7 +738,7 @@ public:
         room->doSuperLightbox(player, objectName());
         room->removePlayerMark(player, "@duanwan");
         int n = qMin(2, dying.who->getMaxHp()) - dying.who->getHp();
-        room->recover(dying.who, RecoverStruct(player, NULL, n, objectName()));
+        room->recover(dying.who, RecoverStruct(player, nullptr, n, objectName()));
 		n = player->getChangeSkillState("diezhang");
 		room->addPlayerMark(player,"diezhang");
 		n += 2;
@@ -806,7 +806,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
@@ -828,7 +828,7 @@ public:
 					int id = room->askForAG(p,can,can.length()<2,objectName());
 					if(id<0) id = can.first();
 					room->clearAG(p);
-					room->throwCard(id,objectName(),NULL);
+					room->throwCard(id,objectName(),nullptr);
 					p->addToPile("dw_ci",use.card);
 					if(p->isDead()) continue;
 					QList<ServerPlayer *>aps;
@@ -981,7 +981,7 @@ public:
 			dc->setSkillName("_shujian");
 			return dc;
 		}
-        if (cards.isEmpty()) return NULL;
+        if (cards.isEmpty()) return nullptr;
 		ShujianCard *card = new ShujianCard;
         card->addSubcards(cards);
         return card;

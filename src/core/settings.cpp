@@ -38,7 +38,7 @@ void Settings::init()
             SmallFont.setFamily(font_family);
             TinyFont.setFamily(font_family);
         } else
-            QMessageBox::warning(NULL, tr("Warning"), tr("Font file %1 could not be loaded!").arg(font_path));
+            QMessageBox::warning(nullptr, tr("Warning"), tr("Font file %1 could not be loaded!").arg(font_path));
 
         int big_font = GetConfigFromLuaState(lua, "big_font").toInt();
         int small_font = GetConfigFromLuaState(lua, "small_font").toInt();

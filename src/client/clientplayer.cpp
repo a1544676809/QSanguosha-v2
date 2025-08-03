@@ -3,7 +3,7 @@
 #include "engine.h"
 #include "clientstruct.h"
 
-ClientPlayer *Self = NULL;
+ClientPlayer *Self = nullptr;
 
 ClientPlayer::ClientPlayer(Client *client)
     : Player(client)//, handcard_num(0)

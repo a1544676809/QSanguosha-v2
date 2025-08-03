@@ -143,7 +143,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -151,7 +151,7 @@ public:
         DeathStruct death = data.value<DeathStruct>();
         if (death.who != player)
             return false;
-        ServerPlayer *killer = death.damage ? death.damage->from : NULL;
+        ServerPlayer *killer = death.damage ? death.damage->from : nullptr;
         if (killer && killer != player) {
             LogMessage log;
             log.type = "#BeimingThrow";
@@ -315,7 +315,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
 
         foreach(ServerPlayer *p, room->getOtherPlayers(player))
-            room->damage(DamageStruct(objectName(), NULL, p, 1, DamageStruct::Fire));
+            room->damage(DamageStruct(objectName(), nullptr, p, 1, DamageStruct::Fire));
         return false;
     }
 };
@@ -343,7 +343,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
 
         foreach(ServerPlayer *p, room->getOtherPlayers(player))
-            room->damage(DamageStruct(objectName(), NULL, p, 1, DamageStruct::Fire));
+            room->damage(DamageStruct(objectName(), nullptr, p, 1, DamageStruct::Fire));
         return false;
     }
 };
@@ -481,7 +481,7 @@ public:
 
         QList<const Card *> dtricks = player->getJudgingArea();
         int index = qrand() % dtricks.length();
-        room->throwCard(dtricks.at(index), objectName(), NULL, player);
+        room->throwCard(dtricks.at(index), objectName(), nullptr, player);
         return false;
     }
 };
@@ -508,7 +508,7 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         QList<const Card *> dtricks = player->getJudgingArea();
         int index = qrand() % dtricks.length();
-        room->throwCard(dtricks.at(index), objectName(), NULL, player);
+        room->throwCard(dtricks.at(index), objectName(), nullptr, player);
         return false;
     }
 };
@@ -1109,7 +1109,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1126,7 +1126,7 @@ public:
             Card *peach = new Peach(Card::NoSuit, 0);
             peach->deleteLater();
             if (peach->isAvailable(player)){
-				const Card *card = room->askForCard(player, "Peach", "@shenqu-peach", data, Card::MethodUse, NULL, true);
+				const Card *card = room->askForCard(player, "Peach", "@shenqu-peach", data, Card::MethodUse, nullptr, true);
 				if (!card) return false;
 				LogMessage log;
 				log.type = "#InvokeSkill";
@@ -1169,7 +1169,7 @@ public:
 			if (owner->askForSkillInvoke(objectName()+"$-1"))
 				owner->drawCards(2, objectName());
         } else {
-			const Card *card = room->askForCard(player, "Peach", "@shenqu-peach", data, Card::MethodUse, NULL, true);
+			const Card *card = room->askForCard(player, "Peach", "@shenqu-peach", data, Card::MethodUse, nullptr, true);
 			if (!card) return false;
 			LogMessage log;
 			log.type = "#InvokeSkill";
@@ -1262,7 +1262,7 @@ public:
             room->fillAG(avail_list + other_list, target, other_list);
             int id = room->askForAG(target, avail_list, false, objectName());
             room->clearAG(target);
-            room->throwCard(id, objectName(),NULL);
+            room->throwCard(id, objectName(),nullptr);
         }
 
         return false;
@@ -1314,7 +1314,7 @@ public:
             room->fillAG(avail_list + other_list, target, other_list);
             int id = room->askForAG(target, avail_list, false, objectName());
             room->clearAG(target);
-            room->throwCard(id, objectName(),NULL);
+            room->throwCard(id, objectName(),nullptr);
         }
 
         return false;
@@ -1410,7 +1410,7 @@ public:
 			if (c->objectName()=="wushuangji"||c->objectName()=="baihuapao"||c->objectName()=="shimandai"||c->objectName()=="zijinguan"){
 				const EquipCard *equip = qobject_cast<const EquipCard *>(c->getRealCard());
 				if(player->getEquip(equip->location())) continue;
-				room->moveCardTo(c,NULL,Player::PlaceTable);
+				room->moveCardTo(c,nullptr,Player::PlaceTable);
 				c->use(room,player,QList<ServerPlayer *>() << player);
 			}
 		}
@@ -1674,7 +1674,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
 	{
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const{

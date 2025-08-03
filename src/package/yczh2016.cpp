@@ -104,10 +104,10 @@ public:
         }
         int id = Self->getMark("jiaozhao_id-Clear") - 1;
         int showid = Self->getMark("jiaozhao_showid-Clear") - 1;
-        if (id < 0 || showid < 0) return NULL;
+        if (id < 0 || showid < 0) return nullptr;
         QString name = Sanguosha->getEngineCard(id)->objectName();
         Card *use_card = Sanguosha->cloneCard(name);
-        if (!use_card) return NULL;
+        if (!use_card) return nullptr;
         use_card->setCanRecast(false);
         use_card->addSubcard(originalCard);
         use_card->setSkillName("jiaozhao");
@@ -173,7 +173,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -310,7 +310,7 @@ void JiyuCard::onEffect(CardEffectStruct &effect) const
         const Card *c = room->askForDiscard(target, "jiyu", 1, 1);
         if (!c) {
             c = target->getCards("h").at(qrand() % target->getCards("h").length());
-            room->throwCard(c, target, NULL);
+            room->throwCard(c, target, nullptr);
         } else
             c = Sanguosha->getCard(c->getSubcards().first());
 
@@ -418,7 +418,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive() && target->getMark("&duliang") > 0;
+        return target != nullptr && target->isAlive() && target->getMark("&duliang") > 0;
     }
 
     int getDrawNum(ServerPlayer *player, int n) const
@@ -514,7 +514,7 @@ QinqingCard::QinqingCard()
 
 bool QinqingCard::targetFilter(const QList<const Player *> &, const Player *to_select, const Player *Self) const
 {
-    const Player *lord = NULL;
+    const Player *lord = nullptr;
     QList<const Player *> as = Self->getAliveSiblings();
     as << Self;
     foreach (const Player *p, as) {
@@ -523,7 +523,7 @@ bool QinqingCard::targetFilter(const QList<const Player *> &, const Player *to_s
             break;
         }
     }
-    if (lord == NULL) return false;
+    if (lord == nullptr) return false;
     return to_select->inMyAttackRange(lord);
 }
 
@@ -618,7 +618,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.isEmpty())
-            return NULL;
+            return nullptr;
 
         HuishengCard *c = new HuishengCard;
         c->addSubcards(cards);
@@ -880,7 +880,7 @@ void ZhigeCard::onEffect(CardEffectStruct &effect) const
     bool use_slash = false;
     QList<ServerPlayer *> targets;
     foreach(ServerPlayer *p, room->getAlivePlayers()) {
-        if (effect.to->canSlash(p, NULL, true))
+        if (effect.to->canSlash(p, nullptr, true))
             targets << p;
     }
     if (!targets.isEmpty())
@@ -933,7 +933,7 @@ public:
         room->sendCompulsoryTriggerLog(player, objectName(), true, true);
         int gain = kingdoms.length();
         room->gainMaxHp(player, gain, objectName());
-        room->recover(player, RecoverStruct(player, NULL, qMin(gain, (player->getMaxHp() - player->getHp())), "zongzuo"));
+        room->recover(player, RecoverStruct(player, nullptr, qMin(gain, (player->getMaxHp() - player->getHp())), "zongzuo"));
     }
 };
 
@@ -963,7 +963,7 @@ public:
 TaoluanDialog *TaoluanDialog::getInstance(const QString &object)
 {
     static TaoluanDialog *instance;
-    if (instance == NULL || instance->objectName() != object)
+    if (instance == nullptr || instance->objectName() != object)
         instance = new TaoluanDialog(object);
 
     return instance;
@@ -1052,10 +1052,10 @@ const Card *TaoluanCard::validate(CardUseStruct &card_use) const
             if (card_use.from->getMark(this_skill_name + "_fire_slash") <= 0)
                 tl_list << "fire_slash";
         }
-        if (tl_list.isEmpty()) return NULL;
+        if (tl_list.isEmpty()) return nullptr;
         tl = room->askForChoice(zhangrang, "taoluan_slash", tl_list.join("+"));
     }
-    if (card_use.from->getMark(this_skill_name + "_" + tl) > 0) return NULL;
+    if (card_use.from->getMark(this_skill_name + "_" + tl) > 0) return nullptr;
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName(this_skill_name);
@@ -1080,7 +1080,7 @@ const Card *TaoluanCard::validateInResponse(ServerPlayer *zhangrang) const
             tl_list << "peach";
         if (!Config.BanPackages.contains("maneuvering") && zhangrang->getMark(this_skill_name + "_analeptic") <= 0)
             tl_list << "analeptic";
-        if (tl_list.isEmpty()) return NULL;
+        if (tl_list.isEmpty()) return nullptr;
         tl = room->askForChoice(zhangrang, "taoluan_saveself", tl_list.join("+"));
     } else if (user_string == "slash") {
         QStringList tl_list;
@@ -1092,11 +1092,11 @@ const Card *TaoluanCard::validateInResponse(ServerPlayer *zhangrang) const
             if (zhangrang->getMark(this_skill_name + "_fire_slash") <= 0)
                 tl_list << "fire_slash";
         }
-        if (tl_list.isEmpty()) return NULL;
+        if (tl_list.isEmpty()) return nullptr;
         tl = room->askForChoice(zhangrang, "taoluan_slash", tl_list.join("+"));
     }
 
-    if (zhangrang->getMark(this_skill_name + "_" + tl) > 0) return NULL;
+    if (zhangrang->getMark(this_skill_name + "_" + tl) > 0) return nullptr;
 
     Card *use_card = Sanguosha->cloneCard(tl);
     use_card->setSkillName(this_skill_name);
@@ -1164,7 +1164,7 @@ public:
             card->addSubcard(originalCard);
             return card;
         }
-        return NULL;
+        return nullptr;
     }
 };
 
@@ -1179,7 +1179,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     QDialog *getDialog() const
@@ -1189,7 +1189,7 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *zhangrang, QVariant &data) const
     {
-        const Card *card = NULL;
+        const Card *card = nullptr;
 		if(event==CardFinished)
 			card = data.value<CardUseStruct>().card;
 		else{
@@ -1281,7 +1281,7 @@ public:
             card->addSubcard(originalCard);
             return card;
         }
-        return NULL;
+        return nullptr;
     }
 };
 
@@ -1296,7 +1296,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     QDialog *getDialog() const

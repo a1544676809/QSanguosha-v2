@@ -48,7 +48,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         JuaoCard *card = new JuaoCard();
         card->addSubcards(cards);
@@ -66,7 +66,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getMark("juao") > 0;
+        return target != nullptr && target->getMark("juao") > 0;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -139,12 +139,12 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
-        if (player == NULL) return false;
+        if (player == nullptr) return false;
         ServerPlayer *xuyou = room->findPlayerBySkillName(objectName());
         if (!xuyou) return false;
         PindianStruct *pindian = data.value<PindianStruct *>();
@@ -227,11 +227,11 @@ public:
             }
 	    			slash->deleteLater();
 
-            ServerPlayer *target = NULL;
+            ServerPlayer *target = nullptr;
             if (!players.isEmpty())
                 target = room->askForPlayerChosen(jiangwei, players, objectName());
 
-            if (target == NULL && !jiangwei->isProhibited(jiangwei, slash))
+            if (target == nullptr && !jiangwei->isProhibited(jiangwei, slash))
                 target = jiangwei;
 
             CardUseStruct use;
@@ -274,7 +274,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
         HouyuanCard *card = new HouyuanCard;
         card->addSubcards(cards);
         return card;
@@ -328,7 +328,7 @@ public:
                     dummy->addSubcard(id);
 
                 CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, player->objectName(), objectName(), "");
-                room->throwCard(dummy, reason, NULL);
+                room->throwCard(dummy, reason, nullptr);
                 dummy->deleteLater();
             }
 
@@ -393,7 +393,7 @@ public:
             if (room->askForSkillInvoke(sunce, objectName(), data)) {
                 room->broadcastSkillInvoke(objectName(), 1);
                 room->notifySkillInvoked(sunce, objectName());
-                bool success = sunce->pindian(effect.to, objectName(), NULL);
+                bool success = sunce->pindian(effect.to, objectName(), nullptr);
                 if (success) {
                     if (sunce->hasFlag("drank"))
                         room->setPlayerFlag(sunce, "-drank");
@@ -442,7 +442,7 @@ const Card *WeidaiCard::validate(CardUseStruct &card_use) const
         }
     }
     room->setPlayerFlag(sunce, "Global_WeidaiFailed");
-    return NULL;
+    return nullptr;
 }
 
 const Card *WeidaiCard::validateInResponse(ServerPlayer *user) const
@@ -466,7 +466,7 @@ const Card *WeidaiCard::validateInResponse(ServerPlayer *user) const
         }
     }
     room->setPlayerFlag(user, "Global_WeidaiFailed");
-    return NULL;
+    return nullptr;
 }
 
 class Weidai :public ZeroCardViewAsSkill
@@ -518,7 +518,7 @@ public:
                 int drawnum = player->getMark(objectName());
                 if (drawnum > 0) {
                     ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@longluo", true, true);
-                    if (target != NULL) {
+                    if (target != nullptr) {
                         room->broadcastSkillInvoke(objectName());
                         target->drawCards(drawnum);
                     }
@@ -578,7 +578,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *, QVariant &data) const
@@ -632,7 +632,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -645,7 +645,7 @@ public:
             return false;
 
         ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@jincui", true, true);
-        if (target == NULL)
+        if (target == nullptr)
             return false;
         //room->broadcastSkillInvoke(objectName());
 
@@ -751,7 +751,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &) const
@@ -786,7 +786,7 @@ public:
     {
         if (room->getCurrent() == tianfeng)
             return false;
-        const Card * card = NULL;
+        const Card * card = nullptr;
         if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             card = use.card;
@@ -821,7 +821,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent, Room* room, ServerPlayer *tianfeng, QVariant &data) const
@@ -949,15 +949,15 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && !target->hasSkill(this);
+        return target != nullptr && !target->hasSkill(this);
     }
 
     bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
-        if (player == NULL) return false;
+        if (player == nullptr) return false;
         if (player->getMark("forbid_shien") > 0 || player->hasFlag("forbid_shien"))
             return false;
-        const Card * card = NULL;
+        const Card * card = nullptr;
         if (triggerEvent == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             card = use.card;

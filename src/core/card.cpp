@@ -147,7 +147,7 @@ void Card::setSuit(Suit suit)
 
 bool Card::sameColorWith(const Card *other) const
 {
-    return other != NULL && getColor() == other->getColor();
+    return other != nullptr && getColor() == other->getColor();
 }
 
 Card::Color Card::getColor() const
@@ -285,8 +285,8 @@ QString Card::getPackage() const
 
 QString Card::getFullName(bool include_suit) const
 {
-    if (include_suit)
-        return QString("%1%2 %3").arg(Sanguosha->translate(getSuitString())).arg(getNumberString()).arg(getName());
+	if (include_suit)
+		return QString("%1%2 %3").arg(Sanguosha->translate(getSuitString())).arg(getNumberString()).arg(getName());
 	return QString("%1 %2").arg(getNumberString()).arg(getName());
 }
 
@@ -520,10 +520,10 @@ const Card *Card::Parse(const QString &str)
             subcard_str = texts.at(4);
             user_string = texts.at(5);
         } else
-            return NULL;
+            return nullptr;
 		
         SkillCard *card = Sanguosha->cloneSkillCard(card_name);
-        if (!card) return NULL;
+        if (!card) return nullptr;
         // skill name
         // @todo: This is extremely dirty and would cause endless troubles.
         if (card->getSkillName().isEmpty()) card->setSkillName(card_name.remove("Card").toLower());
@@ -552,7 +552,7 @@ const Card *Card::Parse(const QString &str)
         return new_card;
     } else if (str.contains("=")) {
         QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
-        if (!pattern.exactMatch(copy)) return NULL;
+        if (!pattern.exactMatch(copy)) return nullptr;
 		
         QStringList subcard_ids, texts = pattern.capturedTexts();
         QString card_name = texts.at(1);
@@ -569,7 +569,7 @@ const Card *Card::Parse(const QString &str)
         else number = number_string.toInt();
 		
         Card *card = Sanguosha->cloneCard(card_name, suit_map.value(suit_string, NoSuit), number);
-        if (!card) return NULL;
+        if (!card) return nullptr;
 		
         card->addSubcards(ListS2I(subcard_ids));
         card->setSkillName(m_skillName);
@@ -581,12 +581,12 @@ const Card *Card::Parse(const QString &str)
         if (ok&&card_id>=0)
 			return Sanguosha->getCard(card_id);//->getRealCard();
     }
-    return NULL;
+    return nullptr;
 }
 
 Card *Card::Clone(const Card *card)
 {
-    Card *card_obj = NULL;
+    Card *card_obj = nullptr;
     if (card->inherits("LuaBasicCard")) card_obj = qobject_cast<const LuaBasicCard *>(card)->clone();
     else if (card->inherits("LuaTrickCard")) card_obj = qobject_cast<const LuaTrickCard *>(card)->clone();
     else if (card->inherits("LuaWeapon")) card_obj = qobject_cast<const LuaWeapon *>(card)->clone();
@@ -664,12 +664,12 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 			reason.m_extraData = QVariant::fromValue(this);
 			reason.m_useStruct = card_use;
-			CardsMoveStruct move(used_cards, NULL, Player::PlaceTable, reason);
+			CardsMoveStruct move(used_cards, nullptr, Player::PlaceTable, reason);
 			room->moveCardsAtomic(move, true);
 		} else if (card_use.card->willThrow()){
 			CardMoveReason reason(CardMoveReason::S_REASON_THROW, card_use.from->objectName(), card_use.card->getSkillName(), "");
 			reason.m_extraData = QVariant::fromValue(this);
-			CardsMoveStruct move(used_cards, NULL, Player::DiscardPile, reason);
+			CardsMoveStruct move(used_cards, nullptr, Player::DiscardPile, reason);
 			room->moveCardsAtomic(move, true);
 		}
 	}
@@ -689,7 +689,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 		reason.m_extraData = QVariant::fromValue(this);
 		reason.m_useStruct = card_use;
-		CardsMoveStruct move(card_ids, card_use.from, NULL, Player::PlaceTable, Player::DiscardPile, reason);
+		CardsMoveStruct move(card_ids, card_use.from, nullptr, Player::PlaceTable, Player::DiscardPile, reason);
         room->moveCardsAtomic(move, true);
 	}
     room->getThread()->trigger(CardFinished, room, card_use.from, data);
@@ -701,16 +701,20 @@ void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets)
     CardUseStruct cardUse = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
-		effect.card = this;
-		effect.from = source;
-        effect.to = target;
-		effect.multiple = targets.length() > 1;
         effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
 			||cardUse.nullified_list.contains(target->objectName());
+		if (effect.nullified){
+			room->setEmotion(target,"skill_nullify");
+			continue;
+		}
         effect.no_respond = cardUse.no_respond_list.contains("_ALL_TARGETS")
 			||cardUse.no_respond_list.contains(target->objectName());
         effect.no_offset = cardUse.no_offset_list.contains("_ALL_TARGETS")
 			||cardUse.no_offset_list.contains(target->objectName());
+		effect.multiple = targets.length() > 1;
+		effect.from = source;
+        effect.to = target;
+		effect.card = this;
         room->cardEffect(effect);
     }
 }

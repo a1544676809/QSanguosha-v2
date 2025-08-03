@@ -86,7 +86,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     }else if (type.startsWith("#UseCard") && !from_general.isEmpty()) {
         // do Indicator animation
         const Card *card = Card::Parse(card_str);
-        if (card == NULL) return;
+        if (card == nullptr) return;
         foreach(QString t, tos)
             RoomSceneInstance->showIndicator(from_general, t);
         QString card_name = bold(card->getLogName(), Qt::yellow);
@@ -164,8 +164,8 @@ QString ClientLogBox::bold(const QString &str, QColor color) const
 void ClientLogBox::appendLog(const QStringList &log_str)
 {
 	if(log_str.length()>8&&(log_str.first().startsWith("$")||log_str.first().startsWith("#")))
-		appendLog(log_str[0], log_str[1], log_str[2].split("+"), log_str[3],
-		log_str[4], log_str[5], log_str[6], log_str[7], log_str[8]);
+		appendLog(log_str[0], log_str[1], log_str[2].isEmpty()?QStringList():log_str[2].split("+"),
+		log_str[3], log_str[4], log_str[5], log_str[6], log_str[7], log_str[8]);
 	else{
 		QString err_string = tr("Log string is not well formatted: %1").arg(log_str.join(","));
         append(QString("<font color='%1'>%2</font>").arg(Config.TextEditColor.name()).arg(err_string));
