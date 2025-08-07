@@ -10,7 +10,6 @@ end
 --赏誉
 
 sgs.ai_skill_playerchosen.ny_10th_shangyu = function(self,targets)
-	self:updatePlayers()
 
     local min = 9999
     local result = nil
@@ -22,7 +21,7 @@ sgs.ai_skill_playerchosen.ny_10th_shangyu = function(self,targets)
     end
     if result then return result end
     for _,target in sgs.qlist(targets) do
-        if target:objectName() == self.player:objectName() then return target end
+        if target == self.player then return target end
     end
     local max = 0
     for _,target in sgs.qlist(targets) do
@@ -557,95 +556,87 @@ sgs.ai_skill_use_func["#ny_pandi_tenth"] = function(card,use,self)
 	for _,p in sgs.qlist(self.room:getOtherPlayers(self.player)) do
         if p:getMark("ny_pandi_tenth_damage-Clear") == 0 then
             if self:isFriend(p) then
-                if self:getCardsNum("Peach") > 0 and p:isWounded() then
-                    use.card = card
-                    if use.to then use.to:append(p) end
-                    return 
+				for _,h in sgs.qlist(self.player:getHandcards())do
+					if h:isKindOf("Peach") and p:isWounded() then
+						use.card = card
+						if use.to then use.to:append(p) end
+						return
+					end
                 end
             end
-            if self:getCardsNum("Slash") > 0 then
-                local slash = sgs.Sanguosha:cloneCard("slash", sgs.Card_SuitToBeDecided, -1)
-                slash:deleteLater()
-                local can_slash = self.room:getCardTargets(p, slash)
-                for _,slashto in sgs.qlist(can_slash) do
-                    if not self:isFriend(slashto) then
-                        use.card = card
-                        if use.to then use.to:append(p) end
-                        return 
-                    end
-                end
-            end
-            if self:getCardsNum("Duel") > 0 then
-                local duel = sgs.Sanguosha:cloneCard("duel", sgs.Card_SuitToBeDecided, -1)
-                duel:deleteLater()
-                local can_duel = self.room:getCardTargets(p, duel)
-                for _,duelto in sgs.qlist(can_duel) do
-                    if not self:isFriend(duelto) then
-                        use.card = card
-                        if use.to then use.to:append(p) end
-                        return 
-                    end
-                end
+			for _,h in sgs.qlist(self.player:getHandcards())do
+                if h:isKindOf("Slash") then
+					for _,slashto in sgs.qlist(self.room:getCardTargets(p, h)) do
+						if not self:isFriend(slashto) then
+							use.card = card
+							if use.to then use.to:append(p) end
+							return
+						end
+					end
+                elseif h:isKindOf("Duel") then
+					for _,duelto in sgs.qlist(self.room:getCardTargets(p, duel)) do
+						if not self:isFriend(duelto) then
+							use.card = card
+							if use.to then use.to:append(p) end
+							return 
+						end
+					end
+				end
             end
         end
     end
 
     --使用装备
     local equips = {}
-	for _,card in sgs.qlist(self.player:getHandcards())do
-		if card:isKindOf("Armor") or card:isKindOf("Weapon") then
-			if not self:getSameEquip(card) then
-			elseif card:isKindOf("GudingBlade") and self:getCardsNum("Slash")>0 then
+	for _,h in sgs.qlist(self.player:getHandcards())do
+		if h:isKindOf("Armor") or h:isKindOf("Weapon") then
+			if not self:getSameEquip(h) then
+			elseif h:isKindOf("GudingBlade") and self:getCardsNum("Slash")>0 then
 				local HeavyDamage
 				local slash = self:getCard("Slash")
 				for _,enemy in ipairs(self.enemies)do
-					if self.player:canSlash(enemy,slash,true) and not self:slashProhibit(slash,enemy) and
-						self:slashIsEffective(slash,enemy) and not hasJueqingEffect(self.player,enemy) and enemy:isKongcheng() then
-							HeavyDamage = true
-							break
+					if self.player:canSlash(enemy,slash,true) and not self:slashProhibit(slash,enemy)
+					and self:slashIsEffective(slash,enemy) and not hasJueqingEffect(self.player,enemy) and enemy:isKongcheng() then
+						HeavyDamage = true
+						break
 					end
 				end
-				if not HeavyDamage then table.insert(equips,card) end
+				if not HeavyDamage then table.insert(equips,h) end
 			else
-				table.insert(equips,card)
+				table.insert(equips,h)
 			end
-		elseif card:getTypeId()==sgs.Card_TypeEquip then
-			table.insert(equips,card)
+		elseif h:getTypeId()==sgs.Card_TypeEquip then
+			table.insert(equips,h)
 		end
 	end
 
 	if #equips==0 then return end
 
-	local select_equip,target
 	for _,friend in ipairs(self.friends_noself)do
         if friend:getMark("ny_pandi_tenth_damage-Clear") == 0 then
             for _,equip in ipairs(equips)do
                 local index = equip:getRealCard():toEquipCard():location()
                 if not friend:hasEquipArea(index) then continue end
                 if not self:getSameEquip(equip,friend) and self:hasSkills(sgs.need_equip_skill.."|"..sgs.lose_equip_skill,friend) then
-                    target = friend
-                    select_equip = equip
-                    break
+					use.card = card
+					if use.to then
+						use.to:append(friend)
+					end
+                    return
                 end
             end
-            if target then break end
             for _,equip in ipairs(equips)do
                 local index = equip:getRealCard():toEquipCard():location()
                 if not friend:hasEquipArea(index) then continue end
                 if not self:getSameEquip(equip,friend) then
-                    target = friend
-                    select_equip = equip
-                    break
+					use.card = card
+					if use.to then
+						use.to:append(friend)
+					end
+                    return
                 end
             end
         end
-		if target then break end
-	end
-
-	if not target then return end
-    use.card = card
-	if use.to then
-		use.to:append(target)
 	end
 end
 
@@ -657,7 +648,7 @@ sgs.ai_skill_use["@@ny_pandi_tenth"] = function(self, prompt)
     if not target then return end
 
     if self:isFriend(target) then
-        if self:getCardsNum("Peach") > 0 and target:isWounded() then
+        if target:isWounded() then
             for _,card in sgs.qlist(self.player:getHandcards()) do
                 if card:isKindOf("Peach") then
                     return string.format("#ny_pandi_tenth_use:%s:->%s", card:getEffectiveId(), target:objectName())
@@ -665,30 +656,20 @@ sgs.ai_skill_use["@@ny_pandi_tenth"] = function(self, prompt)
             end
         end
     end
-    if self:getCardsNum("Slash") > 0 then
-        local slash = sgs.Sanguosha:cloneCard("slash", sgs.Card_SuitToBeDecided, -1)
-        slash:deleteLater()
-        local can_slash = self.room:getCardTargets(target, slash)
-        for _,slashto in sgs.qlist(can_slash) do
-            if not self:isFriend(slashto) then
-                for _,card in sgs.qlist(self.player:getHandcards()) do
-                    if card:isKindOf("Slash") then
-                        return string.format("#ny_pandi_tenth_use:%s:->%s", card:getEffectiveId(), slashto:objectName())
-                    end
+	for _,card in sgs.qlist(self.player:getHandcards()) do
+		if card:isKindOf("Slash") then
+			for _,slashto in sgs.qlist(self.room:getCardTargets(target, card)) do
+				if not self:isFriend(slashto) then
+					return string.format("#ny_pandi_tenth_use:%s:->%s", card:getEffectiveId(), slashto:objectName())
                 end
             end
         end
     end
-    if self:getCardsNum("Duel") > 0 then
-        local duel = sgs.Sanguosha:cloneCard("duel", sgs.Card_SuitToBeDecided, -1)
-        duel:deleteLater()
-        local can_duel = self.room:getCardTargets(target, duel)
-        for _,duelto in sgs.qlist(can_duel) do
+	for _,card in sgs.qlist(self.player:getHandcards()) do
+        for _,duelto in sgs.qlist(self.room:getCardTargets(target, card)) do
             if not self:isFriend(duelto) then
-                for _,card in sgs.qlist(self.player:getHandcards()) do
-                    if card:isKindOf("Duel") then
-                        return string.format("#ny_pandi_tenth_use:%s:->%s", card:getEffectiveId(), duelto:objectName())
-                    end
+				if card:isKindOf("Duel") then
+					return string.format("#ny_pandi_tenth_use:%s:->%s", card:getEffectiveId(), duelto:objectName())
                 end 
             end
         end
@@ -703,10 +684,10 @@ sgs.ai_skill_use["@@ny_pandi_tenth"] = function(self, prompt)
 				local HeavyDamage
 				local slash = self:getCard("Slash")
 				for _,enemy in ipairs(self.enemies)do
-					if self.player:canSlash(enemy,slash,true) and not self:slashProhibit(slash,enemy) and
-						self:slashIsEffective(slash,enemy) and not hasJueqingEffect(self.player,enemy) and enemy:isKongcheng() then
-							HeavyDamage = true
-							break
+					if self.player:canSlash(enemy,slash,true) and not self:slashProhibit(slash,enemy)
+					and self:slashIsEffective(slash,enemy) and not hasJueqingEffect(self.player,enemy) and enemy:isKongcheng() then
+						HeavyDamage = true
+						break
 					end
 				end
 				if not HeavyDamage then table.insert(equips,card) end
@@ -720,31 +701,22 @@ sgs.ai_skill_use["@@ny_pandi_tenth"] = function(self, prompt)
 
 	if #equips==0 then return end
 
-    local select_equip
 	for _,friend in ipairs(self.friends_noself)do
 		for _,equip in ipairs(equips)do
 			local index = equip:getRealCard():toEquipCard():location()
 			if not friend:hasEquipArea(index) then continue end
 			if not self:getSameEquip(equip,friend) and self:hasSkills(sgs.need_equip_skill.."|"..sgs.lose_equip_skill,friend) then
-				select_equip = equip
-				break
+				return string.format("#ny_pandi_tenth_use:%s:->%s", equip:getEffectiveId(), friend:objectName())
 			end
 		end
-        if select_equip then break end
 		for _,equip in ipairs(equips)do
 			local index = equip:getRealCard():toEquipCard():location()
 			if not friend:hasEquipArea(index) then continue end
 			if not self:getSameEquip(equip,friend) then
-				select_equip = equip
-				break
+				return string.format("#ny_pandi_tenth_use:%s:->%s", equip:getEffectiveId(), friend:objectName())
 			end
 		end
-		if select_equip then break end
 	end
-
-    if select_equip then 
-        return string.format("#ny_pandi_tenth_use:%s:", select_equip:getEffectiveId())
-    end
     return "."
 end
 
@@ -765,7 +737,6 @@ sgs.ai_skill_use["@@ny_tenth_porui"] = function(self, prompt)
     if target then
         return string.format("#ny_tenth_porui:%s:->%s", cards[1]:getEffectiveId(), target:objectName())
     end
-    return 
 end
 
 --共护
@@ -3845,7 +3816,6 @@ ny_10th_aoshi_give_skill.getTurnUseCard = function(self, inclusive)
     if self.player:getKingdom() ~= "qun" then return end
     if self.player:hasUsed("#ny_10th_aoshi_give") then return end
     if self:isWeak() or self.player:getHandcardNum() <= 1 then return end
-
     for _,other in sgs.qlist(self.room:getOtherPlayers(self.player)) do
         if self:isFriend(other) and other:hasLordSkill("ny_10th_aoshi") then
             return sgs.Card_Parse("#ny_10th_aoshi_give:.:")
@@ -3891,43 +3861,23 @@ ny_tenth_zongshi_skill.getTurnUseCard = function(self, inclusive)
 
     local cards = sgs.QList2Table(self.player:getHandcards())
     self:sortByUseValue(cards, true)
-    for _,card in ipairs(cards) do
+    for i,card in ipairs(cards) do
         if (not card:isKindOf("BasicCard")) and (not card:isNDTrick()) then continue end
-        if card:objectName() == "collateral" then continue end
-        --local suit = false
-        for _,cc in ipairs(cards) do
-            if cc:getSuit() == card:getSuit()
-            and cc:getEffectiveId() ~= card:getEffectiveId() then
-                --suit = true
-
-                local ccc = sgs.Sanguosha:cloneCard(card:objectName(), sgs.Card_SuitToBeDecided, -1)
-                ccc:setSkillName("ny_tenth_zongshi")
-                ccc:deleteLater()
-                if ccc:isAvailable(self.player) then
-                    local usec = {isDummy=true,to=sgs.SPlayerList()}
-                    self:useCardByClassName(ccc, usec)
-                    if usec.card then
-                        local card_str = string.format("#ny_tenth_zongshi:%s:",card:getEffectiveId())
-                        return sgs.Card_Parse(card_str)
-                    end
-                end
-
-                break
+		local ccc = sgs.Sanguosha:cloneCard(card:objectName())
+		ccc:setSkillName("ny_tenth_zongshi")
+        for n,cc in ipairs(cards) do
+            if cc:getSuit() == card:getSuit() and i~=n then
+                ccc:addSubcard(cc)
             end
         end
-        --[[if suit then
-            local cc = sgs.Sanguosha:cloneCard(card:objectName(), sgs.Card_SuitToBeDecided, -1)
-            cc:setSkillName("ny_tenth_zongshi")
-            cc:deleteLater()
-            if cc:isAvailable(self.player) then
-                local usec = {isDummy=true,to=sgs.SPlayerList()}
-                self:useCardByClassName(cc, usec)
-                if usec.card then
-                    local card_str = string.format("#ny_tenth_zongshi:%s:",card:getEffectiveId())
-                    return sgs.Card_Parse(card_str)
-                end
-            end
-        end]]--
+		ccc:deleteLater()
+		if ccc:subcardsLength()>0 and ccc:isAvailable(self.player) then
+			local usec = {isDummy=true,to=sgs.SPlayerList()}
+			self:useCardByClassName(ccc, usec)
+			if usec.card then
+				return sgs.Card_Parse(string.format("#ny_tenth_zongshi:%s:",card:getEffectiveId()))
+			end
+		end
     end
 end
 
@@ -3935,7 +3885,7 @@ sgs.ai_skill_use_func["#ny_tenth_zongshi"] = function(card, use, self)
     use.card = card
 end
 
-sgs.ai_use_priority.ny_tenth_zongshi = 8
+sgs.ai_use_priority.ny_tenth_zongshi = 3
 sgs.ai_use_value.ny_tenth_zongshi = 8
 
 sgs.ai_skill_playerschosen.ny_tenth_zongshi = function(self, targets, max, min)
@@ -3944,9 +3894,9 @@ sgs.ai_skill_playerschosen.ny_tenth_zongshi = function(self, targets, max, min)
     local num = max
     local rtargets = sgs.SPlayerList()
 
-    local usec = {isDummy=true,to=sgs.SPlayerList()}
+    local usec = {isDummy=true,to=sgs.SPlayerList(),extra_target = max-1}
     self:useCardByClassName(card, usec)
-    if usec.card and usec.to:length() > 0 then
+    if usec.card then
         for _,to in sgs.qlist(usec.to) do
             rtargets:append(to)
             num = num - 1
@@ -3982,27 +3932,21 @@ sgs.ai_skill_use["@@ny_tenth_zongshi"] = function(self, prompt)
 
     local cards = sgs.QList2Table(self.player:getHandcards())
     self:sortByUseValue(cards, true)
-    for _,card in ipairs(cards) do
-        local suit = false
-        for _,cc in ipairs(cards) do
-            if cc:getSuit() == card:getSuit()
-            and cc:getEffectiveId() ~= card:getEffectiveId() then
-                suit = true
-                break
+    for i,card in ipairs(cards) do
+        if (not card:isKindOf("BasicCard")) and (not card:isNDTrick()) then continue end
+		local cc = sgs.Sanguosha:cloneCard(card:objectName())
+		cc:setSkillName("ny_tenth_zongshi")
+        for n,c in ipairs(cards) do
+            if c:getSuit() == card:getSuit() and i~=n then
+                cc:addSubcard(c)
             end
         end
-        if card:objectName() == "collateral" then suit = false end
-        if suit then
-            local cc = sgs.Sanguosha:cloneCard(card:objectName(), sgs.Card_SuitToBeDecided, -1)
-            cc:setSkillName("ny_tenth_zongshi")
-            cc:deleteLater()
-            if cc:isAvailable(self.player) then
-                local usec = {isDummy=true,to=sgs.SPlayerList()}
-                self:useCardByClassName(cc, usec)
-                if usec.card then
-                    local card_str = string.format("#ny_tenth_zongshi:%s:",card:getEffectiveId())
-                    return card_str
-                end
+		cc:deleteLater()
+		if cc:subcardsLength()>0 and cc:isAvailable(self.player) then
+			local usec = {isDummy=true,to=sgs.SPlayerList()}
+			self:useCardByClassName(cc, usec)
+			if usec.card then
+				return string.format("#ny_tenth_zongshi:%s:",card:getEffectiveId())
             end
         end
     end
@@ -4660,8 +4604,7 @@ sgs.ai_skill_use_func["#ny_tenth_wuyou"] = function(card,use,self)
     for _,friend in ipairs(self.friends) do
         if friend:hasSkill("ny_tenth_wuyou") then
             local card_str = "#ny_tenth_wuyou:"..hands[1]:getEffectiveId()..":"
-            local acard = sgs.Card_Parse(card_str)
-            use.card = acard
+            use.card = sgs.Card_Parse(card_str)
             if use.to then use.to:append(friend) end
             return 
         end
@@ -4729,7 +4672,7 @@ ny_tenth_yixian_skill.getTurnUseCard = function(self, inclusive)
                 field = field + 2 
                 if self:isWeak(p) then field = field + 1 end
             end
-            if self:isEnemy() then
+            if self:isEnemy(p) then
                 field = field + p:getEquips():length()
             end
             field = field + 0.5*(p:getEquips():length())

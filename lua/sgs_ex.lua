@@ -17,8 +17,7 @@ function sgs.CreateTriggerSkill(spec)
 	local limited_skill = spec.limited_skill or false
 	local hide_skill = spec.hide_skill or false
 	local shiming_skill = spec.shiming_skill or false
-	local waked_skills = spec.waked_skills or ""
-    local skill = sgs.LuaTriggerSkill(spec.name,frequency,limit_mark,change_skill,limited_skill,hide_skill,shiming_skill,waked_skills)
+    local skill = sgs.LuaTriggerSkill(spec.name,frequency,limit_mark,change_skill,limited_skill,hide_skill,shiming_skill,spec.waked_skills or "")
 	if type(spec.guhuo_type)=="string" and spec.guhuo_type~="" then skill:setGuhuoDialog(spec.guhuo_type) end
 	if type(spec.juguan_type)=="string" and spec.juguan_type~="" then skill:setJuguanDialog(spec.juguan_type) end
 	if type(spec.tiansuan_type)=="string" and spec.tiansuan_type~="" then skill:setTiansuanDialog(spec.tiansuan_type) end
@@ -308,31 +307,24 @@ end
 function sgs.CreateSkillCard(spec)
 	assert(spec.name)
 	if spec.skill_name then assert(type(spec.skill_name)=="string") end
-
 	local card = sgs.LuaSkillCard(spec.name,spec.skill_name)
-
 	if type(spec.will_throw)=="boolean" then
 		card:setWillThrow(spec.will_throw)
 		if not spec.will_throw then
 			card:setHandlingMethod(sgs.Card_MethodNone)
 		end
 	end
-
 	if type(spec.can_recast)=="boolean" then
 		card:setCanRecast(spec.can_recast)
 	end
-
 	if type(spec.handling_method)=="number" then
 		card:setHandlingMethod(spec.handling_method)
 	end
-
 	if type(spec.mute)=="boolean" then
 		card:setMute(spec.mute)
 	end
-
 	if type(spec.target_fixed)=="boolean"
 	then card:setTargetFixed(spec.target_fixed)end
-
 	if type(spec.filter)=="function" then
 		function card.filter(...)
 			local result,vote = spec.filter(...)
@@ -351,7 +343,6 @@ function sgs.CreateSkillCard(spec)
 	card.on_effect = spec.on_effect
 	card.on_validate = spec.on_validate
 	card.on_validate_in_response = spec.on_validate_in_response
-
 	return card
 end
 
@@ -363,26 +354,20 @@ function sgs.CreateBasicCard(spec)
 	if spec.number then assert(type(spec.number)=="number") end
 	if spec.subtype then assert(type(spec.subtype)=="string") end
 	local card = sgs.LuaBasicCard(spec.suit or sgs.Card_SuitToBeDecided,spec.number or 0,spec.name,spec.class_name,spec.subtype or "BasicCard")
-
 	if type(spec.target_fixed)=="boolean"
 	then card:setTargetFixed(spec.target_fixed)end
-
 	if type(spec.can_recast)=="boolean" then
 		card:setCanRecast(spec.can_recast)
 	end
-
 	if type(spec.damage_card)=="boolean" then
 		card:setDamageCard(spec.damage_card)
 	end
-
 	if type(spec.is_gift)=="boolean" then
 		card:setGift(spec.is_gift)
 	end
-
 	if type(spec.single_target)=="boolean" then
 		card:setSingleTargetCard(spec.single_target)
 	end
-
 	if type(spec.filter)=="function" then
 		function card.filter(...)
 			local result,vote = spec.filter(...)
@@ -400,7 +385,8 @@ function sgs.CreateBasicCard(spec)
 	card.about_to_use = spec.about_to_use
 	card.on_use = spec.on_use
 	card.on_effect = spec.on_effect
-
+	card.on_validate = spec.on_validate
+	card.on_validate_in_response = spec.on_validate_in_response
 	return card
 end
 
@@ -523,21 +509,17 @@ function onUse_DelayedTrick(self,room,card_use)--不启用
 	local thread = room:getThread()
 	thread:trigger(sgs.PreCardUsed,room,card_use.from,data)
 	card_use = data:toCardUse()
-	
 	local log = sgs.LogMessage()
 	log.from = card_use.from
 	log.to = card_use.to
 	log.type = "#UseCard"
 	log.card_str = self:toString()
 	room:sendLog(log)
-	
 	local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_USE,card_use.from:objectName(),self:getSkillName(),"")
 	if card_use.to:size()==1 then reason.m_targetId = card_use.to:first():objectName() end
 	reason.m_extraData:setValue(card_use.card)
 	reason.m_useStruct = card_use
-	
 	room:moveCardTo(self,nil,sgs.Player_PlaceTable,reason,true)
-	
 	thread:trigger(sgs.CardUsed,room,card_use.from,data)
 	if room:CardInTable(self) then
 		room:moveCardTo(self,nil,sgs.Player_DiscardPile,reason,true)
@@ -579,6 +561,7 @@ function use_DelayedTrick(self,room,source,targets)
 end
 
 function onNullified_DelayedTrick_movable(self,source,targets)
+	if self:getEffectiveId()<0 then return end
 	local room = source:getRoom()
 	targets = targets or room:getOtherPlayers(source)
 	if not targets:contains(source) then targets:append(source) end
@@ -645,6 +628,7 @@ function onNullified_DelayedTrick_movable(self,source,targets)
 			return
 		end
 	end
+	onNullified_DelayedTrick_unmovable(self,source)
 end
 
 function onNullified_DelayedTrick_unmovable(self,source)
@@ -657,44 +641,24 @@ end
 
 function sgs.CreateTrickCard(spec)
 	assert(type(spec.name)=="string" or type(spec.class_name)=="string")
-	
 	spec.name = spec.name or spec.class_name
 	spec.class_name = spec.class_name or spec.name
 	spec.suit = spec.suit or sgs.Card_SuitToBeDecided
 	spec.number = spec.number or 0
-	
 	assert(type(spec.suit)=="number")
 	assert(type(spec.number)=="number")
-
 	if type(spec.subtype)~="string" then
 		local subtype_table = {"TrickCard","single_target_trick","delayed_trick","aoe","global_effect"}
 		spec.subtype = subtype_table[(spec.subclass or 0)+1]
 	end
-	
 	local card = sgs.LuaTrickCard(spec.suit,spec.number,spec.name,spec.class_name,spec.subtype)
-
-	if type(spec.target_fixed)=="boolean"
-	then card:setTargetFixed(spec.target_fixed)end
-	
-	if type(spec.can_recast)=="boolean" then
-		card:setCanRecast(spec.can_recast)
-	end
-	
-	if type(spec.damage_card)=="boolean" then
-		card:setDamageCard(spec.damage_card)
-	end
-	
-	if type(spec.is_gift)=="boolean" then
-		card:setGift(spec.is_gift)
-	end
-	
-	if type(spec.single_target)=="boolean" then
-		card:setSingleTargetCard(spec.single_target)
-	end
-	
+	if type(spec.target_fixed)=="boolean" then card:setTargetFixed(spec.target_fixed)end
+	if type(spec.can_recast)=="boolean" then card:setCanRecast(spec.can_recast) end
+	if type(spec.damage_card)=="boolean" then card:setDamageCard(spec.damage_card) end
+	if type(spec.is_gift)=="boolean" then card:setGift(spec.is_gift) end
+	if type(spec.single_target)=="boolean" then card:setSingleTargetCard(spec.single_target) end
 	if type(spec.subclass)=="number" then card:setSubClass(spec.subclass)
 	else card:setSubClass(sgs.LuaTrickCard_TypeNormal) end
-	
 	if spec.subclass==sgs.LuaTrickCard_TypeDelayedTrick then
 --		if not spec.about_to_use then spec.about_to_use = onUse_DelayedTrick end
 		if not spec.on_use then spec.on_use = use_DelayedTrick end
@@ -711,7 +675,6 @@ function sgs.CreateTrickCard(spec)
 		if not spec.about_to_use then spec.about_to_use = onUse_GlobalEffect end
 		if not spec.target_fixed then card:setTargetFixed(true) end
 	end
-	
 	if type(spec.filter)=="function" then
 		function card.filter(...)
 			local result,vote = spec.filter(...)
@@ -724,7 +687,6 @@ function sgs.CreateTrickCard(spec)
 			return (result~=false and result~=nil),vote
 		end
 	end
-	
 	card.feasible = spec.feasible
 	card.available = spec.available
 	card.is_cancelable = spec.is_cancelable
@@ -732,7 +694,8 @@ function sgs.CreateTrickCard(spec)
 	card.about_to_use = spec.about_to_use
 	card.on_use = spec.on_use
 	card.on_effect = spec.on_effect
-	
+	card.on_validate = spec.on_validate
+	card.on_validate_in_response = spec.on_validate_in_response
 	return card
 end
 
@@ -741,63 +704,35 @@ function sgs.CreateViewAsSkill(spec)
 	if spec.response_pattern then assert(type(spec.response_pattern)=="string") end
 	if spec.frequency then assert(type(spec.frequency)=="number") end
 	if spec.limit_mark then assert(type(spec.limit_mark)=="string") end
-	
 	--spec.response_pattern = spec.response_pattern or "@@"..spec.name
 	local response_or_use = spec.response_or_use or false
-	if spec.expand_pile then assert(type(spec.expand_pile)=="string") end
-	local expand_pile = spec.expand_pile or ""
 	local frequency = spec.frequency or sgs.Skill_NotFrequent
-	local limit_mark = spec.limit_mark or ""
-
-	local skill = sgs.LuaViewAsSkill(spec.name,spec.response_pattern,response_or_use,expand_pile,frequency,limit_mark)
-	spec.n = spec.n or 0
-
+	if spec.expand_pile then assert(type(spec.expand_pile)=="string") end
+	local skill = sgs.LuaViewAsSkill(spec.name,spec.response_pattern,response_or_use,spec.expand_pile or "",frequency,spec.limit_mark or "")
 	function skill:view_as(cards)
 		return spec.view_as(self,cards)
 	end
-
+	spec.n = spec.n or 0
 	function skill:view_filter(selected,to_select)
 		if #selected>=spec.n then return false end
 		return spec.view_filter(self,selected,to_select)
 	end
-	
 	if type(spec.guhuo_type)=="string" and spec.guhuo_type~="" then skill:setGuhuoDialog(spec.guhuo_type) end
 	if type(spec.juguan_type)=="string" and spec.juguan_type~="" then skill:setJuguanDialog(spec.juguan_type) end
 	if type(spec.tiansuan_type)=="string" and spec.tiansuan_type~="" then skill:setTiansuanDialog(spec.tiansuan_type) end
-	
 	skill.should_be_visible = spec.should_be_visible
 	skill.enabled_at_play = spec.enabled_at_play
 	skill.enabled_at_response = spec.enabled_at_response
 	skill.enabled_at_nullification = spec.enabled_at_nullification
-
 	return skill
 end
 
 function sgs.CreateOneCardViewAsSkill(spec)
-	assert(type(spec.name)=="string")
-	if spec.response_pattern then assert(type(spec.response_pattern)=="string") end
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	if spec.limit_mark then assert(type(spec.limit_mark)=="string") end
-	
-	--spec.response_pattern = spec.response_pattern or "@@"..spec.name
-	local response_or_use = spec.response_or_use or false
-	if spec.filter_pattern then assert(type(spec.filter_pattern)=="string") end
-	if spec.expand_pile then assert(type(spec.expand_pile)=="string") end
-	local expand_pile = spec.expand_pile or ""
-	local frequency = spec.frequency or sgs.Skill_NotFrequent
-	local limit_mark = spec.limit_mark or ""
-
-	local skill = sgs.LuaViewAsSkill(spec.name,spec.response_pattern,response_or_use,expand_pile,frequency,limit_mark)
-
-	if type(spec.guhuo_type)=="string" and spec.guhuo_type~="" then skill:setGuhuoDialog(spec.guhuo_type) end
-	if type(spec.juguan_type)=="string" and spec.juguan_type~="" then skill:setJuguanDialog(spec.juguan_type) end
-	if type(spec.tiansuan_type)=="string" and spec.tiansuan_type~="" then skill:setTiansuanDialog(spec.tiansuan_type) end
-	
+	local skill = sgs.CreateViewAsSkill(spec)
 	function skill:view_as(cards)
 		if #cards~=1 then return nil end
 		return spec.view_as(self,cards[1])
 	end
-
 	function skill:view_filter(selected,to_select)
 		if #selected>=1 or to_select:hasFlag("using") then return false end
 		if spec.view_filter then return spec.view_filter(self,to_select) end
@@ -810,56 +745,28 @@ function sgs.CreateOneCardViewAsSkill(spec)
 			return sgs.Sanguosha:matchExpPattern(pat,sgs.Self,to_select)
 		end
 	end
-
-	skill.enabled_at_play = spec.enabled_at_play
-	skill.enabled_at_response = spec.enabled_at_response
-	skill.enabled_at_nullification = spec.enabled_at_nullification
-
 	return skill
 end
 
 function sgs.CreateZeroCardViewAsSkill(spec)
-	assert(type(spec.name)=="string")
-	if spec.response_pattern then assert(type(spec.response_pattern)=="string") end
-	if spec.frequency then assert(type(spec.frequency)=="number") end
-	if spec.limit_mark then assert(type(spec.limit_mark)=="string") end
-	
-	--spec.response_pattern = spec.response_pattern or "@@"..spec.name
-	local response_or_use = spec.response_or_use or false
-	local frequency = spec.frequency or sgs.Skill_NotFrequent
-	local limit_mark = spec.limit_mark or ""
-
-	local skill = sgs.LuaViewAsSkill(spec.name,spec.response_pattern,response_or_use,"",frequency,limit_mark)
-
-	if type(spec.guhuo_type)=="string" and spec.guhuo_type~="" then skill:setGuhuoDialog(spec.guhuo_type) end
-	if type(spec.juguan_type)=="string" and spec.juguan_type~="" then skill:setJuguanDialog(spec.juguan_type) end
-	if type(spec.tiansuan_type)=="string" and spec.tiansuan_type~="" then skill:setTiansuanDialog(spec.tiansuan_type) end
-	
+	local skill = sgs.CreateViewAsSkill(spec)
 	function skill:view_as(cards)
 		if #cards>0 then return nil end
 		return spec.view_as(self)
 	end
-
 	function skill:view_filter(selected,to_select)
 		return false
 	end
-
-	skill.enabled_at_play = spec.enabled_at_play
-	skill.enabled_at_response = spec.enabled_at_response
-	skill.enabled_at_nullification = spec.enabled_at_nullification
-
 	return skill
 end
 
 function sgs.CreateEquipCard(spec)
 	assert(type(spec.location)=="number")
 	assert(type(spec.name)=="string" or type(spec.class_name)=="string")
-	
 	spec.name = spec.name or spec.class_name
 	spec.class_name = spec.class_name or spec.name
 	spec.suit = spec.suit or sgs.Card_SuitToBeDecided
 	spec.number = spec.number or 0
-	
 	local card
 	if spec.location==sgs.EquipCard_WeaponLocation
 	then card = sgs.LuaWeapon(spec.suit,spec.number,spec.range or 1,spec.name,spec.class_name)
@@ -920,7 +827,6 @@ function sgs.CreateTreasure(spec)
 	spec.location = sgs.EquipCard_TreasureLocation
 	return sgs.CreateEquipCard(spec)
 end
-
 
 function sgs.LoadTranslationTable(t)
 	for key,value in pairs(t)do

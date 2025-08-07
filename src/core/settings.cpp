@@ -19,6 +19,8 @@ const int Settings::S_JUDGE_LONG_DELAY = 800;
 Settings::Settings()
 #ifdef Q_OS_WIN32
     : QSettings("config.ini", QSettings::IniFormat),
+#elif defined(ANDROID)
+    : QSettings(getAndroidConfigPath(), QSettings::IniFormat),
 #else
     : QSettings("QSanguosha.org", "QSanguosha"),
 #endif
@@ -26,8 +28,42 @@ Settings::Settings()
 {
 }
 
+#ifdef ANDROID
+QString Settings::getAndroidConfigPath()
+{
+    // Fallback to standard Android path
+    QString standardPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/config.ini";
+    return standardPath;
+}
+
+void Settings::reinitializeConfigFile()
+{
+    // Check if we can now find the user's config.ini in the correct working directory
+    QString userConfig = "config.ini";
+
+    if (QFile::exists(userConfig)) {
+        // Create a new QSettings object with the user's config
+        QSettings userSettings(userConfig, QSettings::IniFormat);
+
+        // Copy all values from the user settings to this object
+        QStringList keys = userSettings.allKeys();
+        for (const QString &key : keys) {
+            QVariant userValue = userSettings.value(key);
+            setValue(key, userValue);
+        }
+
+        // Force sync to ensure values are saved
+        sync();
+    }
+}
+#endif
+
 void Settings::init()
 {
+#ifdef ANDROID
+    // First, try to reinitialize with the correct config file
+    reinitializeConfigFile();
+#endif
     lua_State *lua = Sanguosha->getLuaState();
     if (!qApp->arguments().contains("-server")) {
         QString font_path = value("DefaultFontPath", "font/simli.ttf").toString();

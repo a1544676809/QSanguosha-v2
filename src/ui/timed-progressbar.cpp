@@ -102,9 +102,9 @@ void QSanCommandProgressBar::setCountdown(Countdown countdown)
     m_mutex.unlock();
 }
 
-#include <QGraphicsScene>
-#include <QGraphicsProxyWidget>
-#include <QTimer>
+//#include <QGraphicsScene>
+//#include <QGraphicsProxyWidget>
+//#include <QTimer>
 
 TimerLabel::TimerLabel(QGraphicsScene *const scene, QWidget *const parent)
     : QLabel(parent), m_proxyWidget(nullptr), m_timer(nullptr), m_paused(false)

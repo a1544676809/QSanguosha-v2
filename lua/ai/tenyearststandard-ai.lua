@@ -533,8 +533,8 @@ sgs.ai_skill_use_func.TenyearYijueCard = function(card,use,self)
 		end
 	end
 	
-	if self.player:hasArmorEffect("silver_lion") and sgs.Sanguosha:getCard(id):objectName()=="silver_lion" and self.room:getCardPlace(id)==sgs.Player_PlaceEquip and
-		(self:needToThrowArmor() or (self:isWeak() and self.player:getLostHp()>0)) then
+	if self.player:hasArmorEffect("SilverLion") and sgs.Sanguosha:getCard(id):objectName()=="silver_lion" and self.room:getCardPlace(id)==sgs.Player_PlaceEquip
+	and (self:needToThrowArmor() or (self:isWeak() and self.player:getLostHp()>0)) then
 		for _,p in ipairs(self.friends_noself)do
 			if p:getLostHp()>0 and hasRedHandcard(self,p) then
 				use.card = sgs.Card_Parse("@TenyearYijueCard="..id)
@@ -1081,23 +1081,19 @@ end
 sgs.ai_skill_use_func.TenyearQimouCard = function(card,use,self)
 	self.room:addDistance(self.player,-self.qm_lose)
 	local slash = self:getCard("Slash")
-	if not slash then self.room:addDistance(self.player,self.qm_lose) return end
 	local dummy_use = dummy()
 	if slash then self:useBasicCard(slash,dummy_use) end
 	self.room:addDistance(self.player,self.qm_lose)
-	if not dummy_use.card or dummy_use.to:isEmpty() then return end
+	if dummy_use.to:isEmpty() then return end
 	use.card = card
 end
 
 sgs.ai_skill_choice.tenyearqimou = function(self,choices)
 	choices = choices:split("+")
-	for _,choice in ipairs(choices)do
-		if tonumber(choice)==self.qm_lose then return choice end
-	end
-	return choices[1]
+	return choices[self.qm_lose or 1]
 end
 
-sgs.ai_use_priority.TenyearQimouCard = sgs.ai_use_priority.Slash+0.1
+sgs.ai_use_priority.TenyearQimouCard = 3
 
 --神速
 sgs.ai_skill_use["@@tenyearshensu1"] = function(self,prompt)
@@ -1569,18 +1565,16 @@ end
 sgs.ai_view_as.secondtenyearlihuo = function(card,player,card_place)
 	local str = sgs.ai_view_as.lihuo(card,player,card_place)
 	if not str or str=="." or str=="" then return end
-	str = string.gsub(str,"lihuo","secondtenyearlihuo")
-	return str
+	return string.gsub(str,"lihuo","secondtenyearlihuo")
 end
 
 local secondtenyearlihuo_skill={}
 secondtenyearlihuo_skill.name="secondtenyearlihuo"
 table.insert(sgs.ai_skills,secondtenyearlihuo_skill)
 secondtenyearlihuo_skill.getTurnUseCard = function(self)
-	local cards = self:addHandPile()
 	local slash_card
-	for _,card in ipairs(cards)  do
-		if card:isKindOf("Slash") and not (card:isKindOf("FireSlash") or card:isKindOf("ThunderSlash")) then
+	for _,card in ipairs(self:addHandPile())do
+		if card:isKindOf("Slash") and not card:isKindOf("NatureSlash") then
 			slash_card = card
 			break
 		end
@@ -2144,16 +2138,14 @@ end
 
 --奔袭
 sgs.ai_skill_use["@@tenyearbenxi!"] = function(self,prompt)
-	local valid = self.player:property("extra_collateral_current_targets"):toStringList()
+	local valid = self.player:property("extra_collateral"):toString():split("+")
 	local destlist = self.room:getOtherPlayers(self.player)
     destlist = sgs.QList2Table(destlist) -- 将列表转换为表
     self:sort(destlist,"hp")
-	local c = sgs.Card_Parse(self.player:property("extra_collateral"):toString())
+	local c = sgs.Card_Parse(valid[1])
 	for _,to in sgs.list(destlist)do
 		if table.contains(valid,to:objectName()) then continue end
-		if self:isEnemy(to)
-		and c:isDamageCard()
-		and CanToCard(c,self.player,to)
+		if self:isEnemy(to) and c:isDamageCard() and CanToCard(c,self.player,to)
 		then return ("@ExtraCollateralCard=.->"..to:objectName()) end
 	end
 end
@@ -2400,12 +2392,13 @@ end
 --慎断
 sgs.ai_skill_use["@@tenyearshenduan"] = function(self)
 	for _,id in sgs.list(self.player:getTag("tenyearshenduanForAI"):toIntList())do
-		local ss = dummyCard("supply_shortage")
+		local ss = dummyCard("supply_shortage","tenyearshenduan")
 		ss:addSubcard(id)
 		if self.player:isCardLimited(ss,sgs.Card_MethodUse) then continue end
 		local dummy_use = self:aiUseCard(ss)
 		if dummy_use.card and dummy_use.to:length()>0 then
-			return "@TenyearShenduanCard="..id.."->"..dummy_use.to:first():objectName()
+			return ss:toString().."->"..dummy_use.to:first():objectName()
+			--"@TenyearShenduanCard="..id.."->"..dummy_use.to:first():objectName()
 		end
 	end
 	return "."
@@ -2438,7 +2431,7 @@ sgs.ai_skill_invoke.tenyearyonglve = function(self,data)
 			end
 		end
 		if self.player:inMyAttackRange(current) and self.player:getHandcardNum()<3 then return true end
-		if self:isWeak(current) and current:getHp()<2 and (sgs.card_lack[current:objectName()]["Jink"]==1 or getCardsNum("Jink",current,self.player)<1)
+		if self:isWeak(current) and current:getHp()<2 and getCardsNum("Jink",current,self.player)<1
 		and self:slashIsEffective(slash,current,self.player) then
 			sgs.ai_skill_cardchosen.tenyearyonglve = self:getCardRandomly(current,"j")
 			return true
@@ -3776,29 +3769,27 @@ end
 
 addAiSkills("tenyearjiaozhao").getTurnUseCard = function(self)
 	local cards = self.player:getCards("h")
-	cards = self:sortByKeepValue(cards,nil,"l")
+	cards = self:sortByKeepValue(cards)
 	local basic = self.player:getMark("tenyearjiaozhao_basic-Clear")-1
 	local trick = self.player:getMark("tenyearjiaozhao_trick-Clear")-1
 	local bname = self.player:property("tenyearjiaozhao_name"):toString()
   	for _,c in sgs.list(cards)do
 		if c:getEffectiveId()~=basic
-		and c:getEffectiveId()~=trick
-		then continue end
-		local bn = dummyCard(bname)
-		if bn and bn:isAvailable(self.player) then
-			bn:setSkillName("tenyearjiaozhao")
+		and c:getEffectiveId()~=trick then continue end
+		local bn = dummyCard(bname,"tenyearjiaozhao")
+		if bn then
 			bn:addSubcard(c)
-			local d = self:aiUseCard(bn)
-			if d.card and d.to
-			then
-				if bn:canRecast()
-				and d.to:isEmpty()
-				then continue end
-				sgs.ai_use_priority.TenyearJiaozhaoCard = sgs.ai_use_priority[bn:getClassName()]-0.5
-				return bn
+			if bn:isAvailable(self.player) then
+				local d = self:aiUseCard(bn)
+				if d.card and d.to then
+					if bn:canRecast() and d.to:isEmpty() then continue end
+					sgs.ai_use_priority.TenyearJiaozhaoCard = sgs.ai_use_priority[bn:getClassName()]-0.5
+					return bn
+				end
 			end
 		end
 	end
+	sgs.ai_use_priority.TenyearJiaozhaoCard = 6.8
 	local level = self.player:property("tenyearjiaozhao_level"):toInt()
 	level = type(level)=="number" and level or 0
   	for _,c in sgs.list(cards)do

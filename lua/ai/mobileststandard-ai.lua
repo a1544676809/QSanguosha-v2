@@ -705,7 +705,7 @@ sgs.ai_card_intention.MobileGanluCard = function(self,card,from,to)
 	end
 	table.sort(to,compare_func)
 	for i = 1,2,1 do
-		if to[i]:hasArmorEffect("silver_lion") then
+		if to[i]:hasArmorEffect("SilverLion") then
 			sgs.updateIntention(from,to[i],-20)
 			break
 		end
@@ -1010,13 +1010,12 @@ end
 sgs.ai_skill_invoke.mobilelihuo = function(self,data)
 	local use = data:toCardUse()
 	local slash = use.card
-	if slash:isVirtualCard() and slash:subcardsLength()>0
-	then
+	if slash:isVirtualCard() and slash:subcardsLength()>0 then
 		for _,player in sgs.qlist(use.to)do
 			if self:isEnemy(player) and self:isGoodTarget(player,self.enemies,slash)
 			then
 				if player:isChained() then return self:isGoodChainTarget(player,"F") end
-				if player:hasArmorEffect("vine") then return true end
+				if player:hasArmorEffect("Vine") then return true end
 			end
 		end
 	else
@@ -1552,7 +1551,7 @@ sgs.ai_skill_choice.mobileanjian = function(self,choices,data)
 	local no_offset_list = use.no_offset_list
 	if table.contains(no_respond_list,target:objectName()) or table.contains(no_respond_list,"_ALL_TARGETS") then return "damage" end
 	if table.contains(no_offset_list,target:objectName()) or table.contains(no_offset_list,"_ALL_TARGETS") then return "damage" end
-	if target:hasArmorEffect("eight_diagram") or getCardsNum("Jink",target,self.player)>0 or target:getHandcardNum()>=3 then return "noresponse" end
+	if target:hasArmorEffect("EightDiagram") or getCardsNum("Jink",target,self.player)>0 or target:getHandcardNum()>=3 then return "noresponse" end
 	return "damage"
 end
 
@@ -1727,17 +1726,13 @@ addAiSkills("mobilejianying").getTurnUseCard = function(self)
 	for _,name in sgs.list(patterns())do
 		local c = dummyCard(name)
 		local card = self.player:getTag("mobilejianying"):toCard()
-		if card then
-			c = dummyCard(name,card:getSuit())
-		end
-		if c and c:isAvailable(self.player)
-		and self:getCardsNum(c:getClassName())<1
-		and c:isKindOf("BasicCard")
-		then
-			c:addSubcard(cards[1])
+		if card then c = dummyCard(name,card:getSuit()) end
+		if c==nil or self:getCardsNum(c:getClassName())>0
+		or c:getTypeId()~=1 then continue end
+		c:addSubcard(cards[1])
+		if c:isAvailable(self.player) then
          	local dummy = self:aiUseCard(c)
-    		if dummy.card and dummy.to
-	     	then
+    		if dummy.card and dummy.to then
 	           	if c:canRecast()
 				and dummy.to:length()<1
 				then continue end
@@ -1759,8 +1754,7 @@ sgs.ai_use_priority.JinzhiCard = 10.4
 
 sgs.ai_use_revises.mobilejianying = function(self,card,use)
 	local card = self.player:getTag("mobilejianying"):toCard()
-	if #self.toUse>0 and card
-	then
+	if #self.toUse>0 and card then
 		for _,c in sgs.list(self.toUse)do
 			if c:getSuit()==card:getSuit()
 			then card = c return end
@@ -1995,7 +1989,7 @@ sgs.ai_skill_use["@@mobilesidi"] = function(self,prompt)
 		if p~=self.player and p:getMark("mobilesidiFrom"..self.player:objectName())<1 and self:getOverflow()>0 then
 			for _,q in sgs.list(tos)do
 				if p~=q and self:isEnemy(p,q) then
-					return string.format("@MobileYaomingCard=.->%s+%s",p:objectName(),q:objectName())
+					return string.format("@MobileSidiCard=.->%s+%s",p:objectName(),q:objectName())
 				end
 			end
 		end

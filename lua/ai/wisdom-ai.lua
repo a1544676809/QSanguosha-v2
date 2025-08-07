@@ -311,7 +311,7 @@ sgs.ai_card_intention.HouyuanCard = -70
 	描述：当你使用的【杀】被【闪】响应时，你可以和对方拼点：若你赢，可以选择最多两个目标角色，视为对其分别使用了一张【杀】
 ]]--
 sgs.ai_skill_invoke.bawang = function(self,data)
-	local effect = data:toSlashEffect()
+	local effect = data:toCardEffect()
 	local max_card = self:getMaxCard()
 	if max_card and max_card:getNumber()>10 then
 		return self:isEnemy(effect.to)

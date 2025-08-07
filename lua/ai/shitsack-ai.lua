@@ -50,7 +50,7 @@ function SmartAI:useCardshit(card,use)
 		
     end
 	
-	if card:getSuit()==sgs.Card_Heart and self.player:hasArmorEffect("vine") then
+	if card:getSuit()==sgs.Card_Heart and self.player:hasArmorEffect("Vine") then
      	a = false
 	end	
 	

@@ -261,7 +261,7 @@ sgs.ai_playerchosen_intention.olleiji = sgs.ai_playerchosen_intention.leiji
 function sgs.ai_slash_prohibit.olleiji(self,from,to,card) -- @todo: Qianxi flag name
 	if self:isFriend(to) then return false end
 	if to:hasSkills("hongyan|olhongyan") then return false end
-	if to:hasFlag("QianxiTarget") and (not self:hasEightDiagramEffect(to) or self.player:hasWeapon("qinggang_sword")) then return false end
+	if to:hasFlag("QianxiTarget") and (not self:hasEightDiagramEffect(to) or self.player:hasWeapon("QinggangSword")) then return false end
 	local hcard = to:getHandcardNum()
 	if self:canLiegong(to,from) then return false end
 	if from:getRole()=="rebel" and to:isLord()
@@ -282,7 +282,6 @@ function sgs.ai_slash_prohibit.olleiji(self,from,to,card) -- @todo: Qianxi flag 
 		end
 	end
 
-	if sgs.card_lack[to:objectName()]["Jink"]==2 then return true end
 	if getKnownCard(to,self.player,"Jink",true)>=1 or (self:hasSuit("spade",true,to) and hcard>=2) or hcard>=4 then return true end
 	if not from then
 		from = self.room:getCurrent()
@@ -959,7 +958,7 @@ end
 
 sgs.ai_skill_choice.olniepan = function(self,choices)
 	choices = choices:split("+")
-	if self.player:hasArmorEffect("eight_diagram") or self.player:getArmor() then
+	if self.player:hasArmorEffect("EightDiagram") or self.player:getArmor() then
 		if table.contains(choices,"bazhen") then table.removeOne(choices,"bazhen") end
 	end
 	if table.contains(choices,"bazhen") then return "bazhen" end

@@ -2126,6 +2126,11 @@ public:
 											player->loseMark(choice+"qihuiType");
 										}
 										room->setPlayerMark(player,ms.join("+"),1);
+									}else{
+										foreach (QString t, ms){
+											if(t.contains("_char"))
+												player->loseMark(t+"qihuiType");
+										}
 									}
 									player->obtainCard(c);
 								}
@@ -17705,7 +17710,7 @@ public:
 			}
         } else if (triggerEvent == PreCardUsed) {
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->hasTip("bswanglie")){
+			if(use.card->hasTip("bswanglie")&&player->getMark(use.card->toString()+"bswanglieId-PlayClear")>0){
 				room->sendCompulsoryTriggerLog(player,objectName());
 				room->setCardFlag(use.card,"bswanglieBf");
 				use.no_respond_list << "_ALL_TARGETS";
@@ -17713,10 +17718,11 @@ public:
 			}
         }else if (triggerEvent == EventPhaseStart) {
             if (player->getPhase()==Player::Play&&player->getHandcardNum()>0&&player->hasSkill(this)) {
-				const Card*c = room->askForExchange(player,objectName(),1,1,false,"bswanglie0:",true);
+				const Card*c = room->askForCard(player,".","bswanglie0:",data,Card::MethodNone);
 				if(c){
 					player->skillInvoked(this);
-					room->setCardTip(c->getId(),"bswanglie-PlayClear");
+					room->setCardTip(c->getEffectiveId(),"bswanglie-Clear");
+					player->addMark(c->toString()+"bswanglieId-PlayClear");
 				}
             }
 		}

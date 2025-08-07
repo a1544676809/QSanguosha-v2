@@ -1,13 +1,13 @@
 #ifndef FILEHANDLER_H
 #define FILEHANDLER_H
 
-#include <QObject>
-#include <QFile>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QDebug>
-#include <QStringList>
-#include <QDir>
+//#include <QObject>
+//#include <QFile>
+//#include <QTextStream>
+//#include <QFileInfo>
+//#include <QDebug>
+//#include <QStringList>
+//#include <QDir>
 
 class FileHandler : public QObject
 {

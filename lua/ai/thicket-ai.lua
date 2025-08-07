@@ -13,16 +13,12 @@ function SmartAI:toTurnOver(to,n,reason) -- @todo: param of toTurnOver
 	if not to:faceUp() and not to:hasFlag("ShenfenUsing")
 	and not to:hasFlag("guixinUsing") and not to:hasFlag("newguixinUsing")
 	then return false end
-	reason = reason or ""
-	if reason:match("fangzhu") and to:getHp()<=1 and self:playerGetRound(to)>self:playerGetRound(self.player)
+	if reason=="fangzhu" and to:getHp()<=1 and self:playerGetRound(to)>self:playerGetRound(self.player)
 	and sgs.cardEffect and sgs.cardEffect.card and sgs.cardEffect.card:isKindOf("AOE") then
-		local use = sgs.filterData[sgs.TargetSpecified]:toCardUse()
-		if use.to:contains(to) and self:aoeIsEffective(sgs.cardEffect.card,to)
-		and to:isKongcheng() then return false end
+		if to:isKongcheng() and self:aoeIsEffective(sgs.cardEffect.card,to) then return false end
 	end
 	if to:getPhase()<=sgs.Player_Play and (not to:hasUsed("ShenfenCard") and to:getMark("&wrath")>=6 or to:hasFlag("ShenfenUsing"))
-	or to:hasUsed("ShenfenCard") and to:faceUp()
-	then return false end
+	or to:hasUsed("ShenfenCard") and to:faceUp() then return false end
 	if n>1 then
 		if to:getPhase()~=sgs.Player_NotActive and (to:hasSkills(sgs.Active_cardneed_skill) or to:hasWeapon("Crossbow"))
 		or to:getPhase()==sgs.Player_NotActive and to:hasSkills(sgs.notActive_cardneed_skill)
@@ -1040,7 +1036,7 @@ local function getShenfenUseValueOfHECards(self,to)
 	-- value of equips
 	local value_e = 0
 	local equip_num = to:getEquips():length()
-	if to:hasArmorEffect("silver_lion") and to:isWounded() then equip_num = equip_num-1.1 end
+	if to:hasArmorEffect("SilverLion") and to:isWounded() then equip_num = equip_num-1.1 end
 	value_e = equip_num*1.1
 	if to:hasSkills("kofxiaoji|xiaoji") then value_e = value_e*0.7 end
 	if to:hasSkill("nosxuanfeng") then value_e = value_e*0.85 end

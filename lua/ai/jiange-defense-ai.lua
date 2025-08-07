@@ -341,8 +341,8 @@ sgs.ai_skill_use["@@jgkeding"] = function(self,prompt)
 	local dc = sgs.Card_Parse(user[1])
 	local valid,ids = {},{}
     local cards = self.player:getCards("h")
-    cards = sgs.QList2Table(cards) -- ½«ÁÐ±í×ª»»Îª±í
-    self:sortByKeepValue(cards) -- °´±£ÁôÖµÅÅÐò
+    cards = sgs.QList2Table(cards) -- ï¿½ï¿½ï¿½Ð±ï¿½×ªï¿½ï¿½Îªï¿½ï¿½
+    self:sortByKeepValue(cards) -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 	for _,h in sgs.list(cards)do
 		if self:getKeepValue(h)<7 then table.insert(ids,h:toString()) end
 	end

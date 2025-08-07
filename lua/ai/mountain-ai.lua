@@ -347,7 +347,7 @@ sgs.ai_slash_prohibit.tuntian = function(self,from,to,card)
 	end
 	local enemies = self:getEnemies(to)
 	if #enemies==1 and self.room:alivePlayerCount()==2 and self:hasSkills("noswuyan|qianxun|weimu",enemies[1]) then return false end
-	if getCardsNum("Jink",to,from)<1 or sgs.card_lack[to:objectName()]["Jink"]==1 or self:isWeak(to) then return false end
+	if getCardsNum("Jink",to,from)<1 or self:isWeak(to) then return false end
 	if to:getHandcardNum()>=3 and to:hasSkill("zaoxian") then return true end
 	return false
 end
@@ -566,14 +566,13 @@ sgs.ai_card_intention.FangquanCard = -80
 function SmartAI:isTiaoxinTarget(enemy)
 	if not enemy then self.room:writeToConsole(debug.traceback()) return end
 	if getCardsNum("Slash",enemy)<1 and self.player:getHp()>1 and not self:canHit(self.player,enemy)
-		and not (enemy:hasWeapon("double_sword") and self.player:getGender()~=enemy:getGender())
-		then return true end
-	if sgs.card_lack[enemy:objectName()]["Slash"]==1
+	and not (enemy:hasWeapon("DoubleSword") and self.player:getGender()~=enemy:getGender())
+	then return true end
+	if getCardsNum("Slash",enemy)<1
 	or self:needLeiji(self.player,enemy)
 	or self:needToLoseHp(self.player,enemy,dummyCard())
 	then return true end
-	if self:getOverflow()>0 and self:getCardsNum("Jink")>1 then return true end
-	return false
+	return self:getOverflow()>0 and self:getCardsNum("Jink")>1
 end
 
 local tiaoxin_skill = {}
@@ -1315,7 +1314,7 @@ function sgs.ai_skill_choice.huashen(self,choices,data,xiaode_choice)
 			then return ac end
 		end
 	end
-	for i=1,#choices do
+	for i=#choices,1,-1 do
 		if ("renjie|benghuai|shenjun|dongcha|yishe|shiyong|wumou|yaowu"):match(choices[i])
 		then table.remove(choices,i) end
 	end

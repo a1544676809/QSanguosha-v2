@@ -99,12 +99,11 @@ sgs.ai_skill_cardask["@newsidi-discard"] = function(self,data,pattern)
 end
 
 sgs.ai_skill_use["@@shenduan"] = function(self)
-	local ids = self.player:property("shenduan"):toString():split("+")
-	for _,id in ipairs(ids)do
+	for _,id in ipairs(self.player:property("shenduanForAI"):toString():split("+"))do
 		local card = sgs.Sanguosha:getCard(id)
-		if self.player:isCardLimited(card,sgs.Card_MethodUse) then continue end
 		local card_str = ("supply_shortage:shenduan[%s:%s]=%d"):format(card:getSuitString(),card:getNumberString(),id)
 		local ss = sgs.Card_Parse(card_str)
+		if self.player:isCardLimited(ss,sgs.Card_MethodUse) then continue end
 		local dummy_use = dummy()
 		self:useCardSupplyShortage(ss,dummy_use)
 		if dummy_use.card and not dummy_use.to:isEmpty() then
@@ -119,28 +118,25 @@ sgs.ai_skill_invoke.yonglve = function(self)
 	local slash = dummyCard("slash")
 	slash:setSkillName("_yonglve")
 	if self:isFriend(current)
-	and self:askForCardChosen(current,"j","dummyReason",sgs.Card_MethodDiscard)
-	then
+	and self:askForCardChosen(current,"j","dummyReason",sgs.Card_MethodDiscard) then
 		if not self:slashIsEffective(slash,current,self.player) then return true end
 		if not self:isWeak(current) or getKnownCard(current,self.player,"Jink")>0 then return true end
-	elseif self:isEnemy(current)
-	then
+	elseif self:isEnemy(current) then
 		if self:askForCardChosen(current,"j","dummyReason",sgs.Card_MethodDiscard) then return true end
 		for _,card in sgs.qlist(current:getJudgingArea())do
-			if card:isKindOf("SupplyShortage") and (current:getHandcardNum()>4 or current:containsTrick("indulgence"))
-			then
+			if card:isKindOf("SupplyShortage")
+			and (current:getHandcardNum()>4 or current:containsTrick("indulgence")) then
 				sgs.ai_skill_cardchosen.yonglve = card:getEffectiveId()
 				return true
-			elseif card:isKindOf("Indulgence") and current:getHandcardNum()+self:ImitateResult_DrawNCards(current)<=self:getOverflow(current,true)
-			then
+			elseif card:isKindOf("Indulgence")
+			and current:getHandcardNum()+self:ImitateResult_DrawNCards(current)<=self:getOverflow(current,true) then
 				sgs.ai_skill_cardchosen.yonglve = card:getEffectiveId()
 				return true
 			end
 		end
 		if self:isWeak(current) and current:getHp()==1
-		and (sgs.card_lack[current:objectName()]["Jink"]==1 or getCardsNum("Jink",current,self.player)==0)
-		and self:slashIsEffective(slash,current,self.player)
-		then
+		and getCardsNum("Jink",current,self.player)<1
+		and self:slashIsEffective(slash,current,self.player) then
 			sgs.ai_skill_cardchosen.yonglve = self:getCardRandomly(current,"j")
 			return true
 		end
@@ -228,7 +224,7 @@ sgs.ai_skill_invoke.xiantu = function(self)
 		if sgs.ai_role[current:objectName()]=="renegade" and not self:needToThrowArmor() then return false end
 		for _,enemy in ipairs(self.enemies)do
 			if self:isWeak(enemy) and enemy:getHp()==1 and not self:slashProhibit(nil,enemy,current)
-				and (not sgs.isJinkAvailable(current,enemy) or getCardsNum("Jink",enemy,self.player)==0 or sgs.card_lack[enemy:objectName()]==1)
+				and (not sgs.isJinkAvailable(current,enemy) or getCardsNum("Jink",enemy,self.player)<1)
 				and (getCardsNum("Slash",current,self.player)>=1 or self:getCardsNum("Slash")>0) then
 				return true
 			end
@@ -240,7 +236,7 @@ end
 sgs.ai_skill_discard.xiantu = function(self,discard_num,min_num,optional,include_equip)
 	local to_exchange = {}
 	local current = self.room:getCurrent()
-	if self.player:isWounded() and self.player:hasArmorEffect("silver_lion") then table.insert(to_exchange,self.player:getArmor():getEffectiveId()) end
+	if self.player:isWounded() and self.player:hasArmorEffect("SilverLion") then table.insert(to_exchange,self.player:getArmor():getEffectiveId()) end
 	local cards = sgs.QList2Table(self.player:getCards("he"))
 	self:sortByUseValue(cards)
 	if getCardsNum("Slash",current,self.player)<1 then
@@ -270,12 +266,11 @@ sgs.ai_skill_playerchosen.zhongyong = function(self,targetlist)
 	self:sort(self.friends)
 	if self:getCardsNum("Slash")>0 then
 		for _,friend in ipairs(self.friends)do
-			if not targetlist:contains(friend) or friend:objectName()==self.player:objectName() then continue end
-			if getCardsNum("Jink",friend,self.player)<1 or sgs.card_lack[friend:objectName()]["Jink"]==1 then
-				return friend
-			end
+			if not targetlist:contains(friend) or friend==self.player then continue end
+			if getCardsNum("Jink",friend,self.player)<1
+			then return friend end
 		end
-		if self:getCardsNum("Jink")==0 and targetlist:contains(self.player) then return self.player end
+		if self:getCardsNum("Jink")<1 and targetlist:contains(self.player) then return self.player end
 	end
 	local lord = self.room:getLord()
 	if self:isFriend(lord) and sgs.isLordInDanger() and targetlist:contains(lord) and getCardsNum("Jink",lord,self.player)<2 then return lord end

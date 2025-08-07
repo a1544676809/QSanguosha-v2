@@ -69,10 +69,10 @@ protected:
 };
 
 //新增一个计时器，用于游戏计时
-#include <QLabel>
-#include <QTime>
-class QTimer;
-class QGraphicsProxyWidget;
+//#include <QLabel>
+//#include <QTime>
+//class QTimer;
+//class QGraphicsProxyWidget;
 
 class TimerLabel : public QLabel
 {

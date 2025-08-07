@@ -18,7 +18,7 @@ sgs.ai_skill_playerchosen.bossguihuo = function(self,targets)
 	self:sort(self.enemies)
 	for _,enemy in sgs.list(self.enemies)do
 		if self:canAttack(enemy,self.player,sgs.DamageStruct_Fire)
-        and (enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0)
+        and (enemy:hasArmorEffect("Vine") or enemy:getMark("&kuangfeng")>0)
 		then return enemy end
 	end
 	for _,enemy in sgs.list(self.enemies)do
@@ -47,7 +47,7 @@ sgs.ai_skill_invoke.bosslianyu = function(self,data)
 		avail = avail+1
 		if self:canAttack(enemy,self.player,sgs.DamageStruct_Fire) then
 			value = value+1
-                        if enemy:hasArmorEffect("vine") or enemy:getMark("&kuangfeng")>0 then
+			if enemy:hasArmorEffect("Vine") or enemy:getMark("&kuangfeng")>0 then
 				value = value+1
 			end
 		end
@@ -271,8 +271,8 @@ sgs.ai_use_priority.GodBow = 6.6
 sgs.ai_skill_cardask["god_axe0"] = function(self,data)
     local use = data:toCardUse()
     local cards = self.player:getCards("he")
-    cards = sgs.QList2Table(cards) -- ½«ÁÐ±í×ª»»Îª±í
-    self:sortByKeepValue(cards) -- °´±£ÁôÖµÅÅÐò
+    cards = sgs.QList2Table(cards) -- ï¿½ï¿½ï¿½Ð±ï¿½×ªï¿½ï¿½Îªï¿½ï¿½
+    self:sortByKeepValue(cards) -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 	local to = use.to:first()
 	if #cards>2 and to:getMark("god_axeArmorNullified-Clear")<1 and use.card:isDamageCard()
 	and (to:getCardCount()>0 and self:isWeak(to) or to:getHandcardNum()>0 or to:hasArmorEffect(nil))
@@ -307,8 +307,8 @@ sgs.ai_use_priority.GodEdict = 2
 sgs.ai_skill_cardask["god_edict0"] = function(self,data)
 	local target = data:toPlayer()
     local cards = self.player:getCards("he")
-    cards = sgs.QList2Table(cards) -- ½«ÁÐ±í×ª»»Îª±í
-    self:sortByKeepValue(cards) -- °´±£ÁôÖµÅÅÐò
+    cards = sgs.QList2Table(cards) -- ï¿½ï¿½ï¿½Ð±ï¿½×ªï¿½ï¿½Îªï¿½ï¿½
+    self:sortByKeepValue(cards) -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 	if self:isFriend(target) then
 		local pc = self:poisonCards("e")
 		if #pc>0 then return pc[1]:getId() end
@@ -333,8 +333,8 @@ sgs.ai_use_priority.GodEdict = 2
 
 sgs.ai_skill_cardask["god_headdress0"] = function(self,data)
     local cards = self.player:getCards("h")
-    cards = sgs.QList2Table(cards) -- ½«ÁÐ±í×ª»»Îª±í
-    self:sortByKeepValue(cards) -- °´±£ÁôÖµÅÅÐò
+    cards = sgs.QList2Table(cards) -- ï¿½ï¿½ï¿½Ð±ï¿½×ªï¿½ï¿½Îªï¿½ï¿½
+    self:sortByKeepValue(cards) -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 	local n = self.player:getMaxCards()
 	if self.player:hasSkill("shenfu")
   	then
@@ -444,8 +444,8 @@ end
 
 sgs.ai_fill_skill.yl_diting = function(self)
     local cards = self.player:getCards("he")
-    cards = sgs.QList2Table(cards) -- ½«ÁÐ±í×ª»»Îª±í
-    self:sortByKeepValue(cards) -- °´±£ÁôÖµÅÅÐò
+    cards = sgs.QList2Table(cards) -- ï¿½ï¿½ï¿½Ð±ï¿½×ªï¿½ï¿½Îªï¿½ï¿½
+    self:sortByKeepValue(cards) -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½
 	for _,c in sgs.list(cards)do
 		if c:isKindOf("Horse") and not self.player:isCardLimited(c,sgs.Card_MethodRecast) then
 			return sgs.Card_Parse("#yl_ditingCard:"..c:getId()..":")
@@ -460,22 +460,22 @@ end
 sgs.ai_use_value.yl_ditingCard = 3.4
 sgs.ai_use_priority.yl_ditingCard = 9.2
 
-function SmartAI:useCardYlHuihun(card,use)
+function SmartAI:useCardHuihun(card,use)
 	for _,p in sgs.list(self.friends)do
 		if p:getTag("yl_wanghunSkill"):toString()~="" then
 	    	use.card = card
 		end
 	end
 end
-sgs.ai_use_priority.YlHuihun = 7.4
-sgs.ai_keep_value.YlHuihun = 2
-sgs.ai_use_value.YlHuihun = 3.7
+sgs.ai_use_priority.Huihun = 7.4
+sgs.ai_keep_value.Huihun = 2
+sgs.ai_use_value.Huihun = 3.7
 
-sgs.ai_nullification.YlHuihun = function(self,trick,from,to,positive)
+sgs.ai_nullification.Huihun = function(self,trick,from,to,positive)
     return self:isEnemy(to) and positive
 end
 
-sgs.ai_card_intention.YlHuihun = 80
+sgs.ai_card_intention.Huihun = 80
 
 
 

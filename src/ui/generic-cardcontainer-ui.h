@@ -10,14 +10,14 @@
 #include "protocol.h"
 //#include "rolecombobox.h"
 
-#include <QGraphicsScene>
-#include <QGraphicsItem>
-#include <QMutex>
+//#include <QGraphicsScene>
+//#include <QGraphicsItem>
+//#include <QMutex>
 
-#include <qparallelanimationgroup.h>
-#include <qgraphicseffect.h>
-#include <qvariant.h>
-#include <qlabel.h>
+//#include <qparallelanimationgroup.h>
+//#include <qgraphicseffect.h>
+//#include <qvariant.h>
+//#include <qlabel.h>
 
 class CardItem;
 struct CardsMoveStruct;

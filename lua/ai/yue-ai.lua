@@ -52,8 +52,7 @@ addAiSkills("jinxianwan").getTurnUseCard = function(self)
 	local tc = dummyCard()
 	tc:setSkillName("jinxianwan")
 	if self.player:isChained()
-	and tc:isAvailable(self.player)
-	then
+	and tc:isAvailable(self.player) then
 		local d = self:aiUseCard(tc)
 		sgs.ai_use_priority.jinxianwan = sgs.ai_use_priority[tc:getClassName()]
 		self.xw_to = d.to
@@ -63,8 +62,7 @@ addAiSkills("jinxianwan").getTurnUseCard = function(self)
 end
 
 sgs.ai_skill_use_func["JinXianwanCard"] = function(card,use,self)
-	if self.xw_to
-	then
+	if self.xw_to then
 		use.card = card
 		use.to = self.xw_to
 	end
@@ -73,14 +71,13 @@ end
 sgs.ai_use_value.JinXianwanCard = 9.4
 sgs.ai_use_priority.JinXianwanCard = 7.8
 
-sgs.ai_guhuo_card.JinXianwanCard = function(self,toname,class_name)
+sgs.ai_guhuo_card.jinxianwan = function(self,toname,class_name)
 	return "@JinXianwanCard=.:"..toname
 end
 
 sgs.ai_skill_invoke.jinwanyi = function(self,data)
 	local target = data:toPlayer()
-	if target
-	then
+	if target then
 		return self:isFriend(target) and self:doDisCard(target,"ej")
 		or self:doDisCard(target,"hej")
 	end

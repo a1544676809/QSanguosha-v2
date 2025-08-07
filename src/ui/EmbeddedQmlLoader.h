@@ -1,9 +1,9 @@
 #pragma once
-#include <QObject>
+//#include <QObject>
 #include <QQuickWidget>
-#include <QWidget>
-#include <QVariantMap>
-#include <QTimer>
+//#include <QWidget>
+//#include <QVariantMap>
+//#include <QTimer>
 
 // 嵌入式QML加载器 - 直接在游戏窗口上渲染QML
 class EmbeddedQmlLoader : public QObject {

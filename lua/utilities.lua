@@ -18,8 +18,9 @@ end
 
 -- utilities,i.e: convert QList<const Card *> to Lua's native table
 function sgs.QList2Table(list)
+	if type(list)=="table" then return list end
 	local t = {}
-	for _,a in sgs.list(list)do
+	for _,a in sgs.qlist(list)do
 		table.insert(t,a)
 	end
 	return t
@@ -30,20 +31,21 @@ function sgs.reverse(list)
 	if type(list)=="table" then
 		for i=#list,1,-1 do
 			table.insert(new,list[i])
+			table.remove(list,i)
+		end
+		for _,t in ipairs(new)do
+			table.insert(list,t)
 		end
 	else
-		for _,a in sgs.qlist(list)do
-			table.insert(new,a)
-		end
-		for _,e in ipairs(new)do
-			list:removeOne(e)
+		for _,t in sgs.qlist(list)do
+			table.insert(new,t)
 		end
 		for i=#new,1,-1 do
+			list:removeOne(new[i])
 			list:append(new[i])
 		end
-		new = list
 	end
-	return new
+	return list
 end
 
 -- copied from "Well House Consultants"
@@ -90,7 +92,7 @@ end
 function table:removeAll(element)
 	if #self<1 then return 0 end
 	local n = 0
-	for i=1,#self do
+	for i=#self,1,-1 do
 		if self[i]==element then
 			table.remove(self,i)
 			n = n+1
@@ -120,8 +122,7 @@ function table.copyFrom(list)
 end
 
 function table:indexOf(value,from)
-	from = from or 1
-	for i=from,#self do
+	for i=(from or 1),#self do
 		if self[i]==value then return i end
 	end
 	return -1

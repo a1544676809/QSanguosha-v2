@@ -169,7 +169,7 @@ function sgs.ai_skill_invoke.zhenlie(self,data)
 			if not self:hasTrickEffective(use.card,self.player) then return false end
 			if use.card:isKindOf("FireAttack") and use.from:getHandcardNum()>0 then
 				if not self:damageIsEffective(self.player,sgs.DamageStruct_Fire,use.from) then return false end
-                if (self.player:hasArmorEffect("vine") or self.player:getMark("&kuangfeng")>0) and use.from:getHandcardNum()>3
+                if (self.player:hasArmorEffect("Vine") or self.player:getMark("&kuangfeng")>0) and use.from:getHandcardNum()>3
 				and not(use.from:hasSkill("hongyan") and getKnownCard(self.player,self.player,"spade")>0)
 				then return self:doDisCard(use.from,"he")
 				elseif self.player:isChained() and not self:isGoodChainTarget(self.player,nil,use.from)
@@ -691,7 +691,7 @@ sgs.ai_skill_invoke.lihuo = function(self,data)
 	for _,player in sgs.qlist(use.to)do
 		if self:isEnemy(player) and self:isGoodTarget(player,self.enemies,dummyCard("fire_slash")) then
 			if player:isChained() then return self:isGoodChainTarget(player,"F") end
-			if player:hasArmorEffect("vine") then return true end
+			if player:hasArmorEffect("Vine") then return true end
 		end
 	end
 	return false
@@ -710,11 +710,10 @@ local lihuo_skill={}
 lihuo_skill.name="lihuo"
 table.insert(sgs.ai_skills,lihuo_skill)
 lihuo_skill.getTurnUseCard = function(self)
-	local cards = self:addHandPile()
 	local slash_card
 
-	for _,card in ipairs(cards)  do
-		if card:isKindOf("Slash") and not (card:isKindOf("FireSlash") or card:isKindOf("ThunderSlash")) then
+	for _,card in ipairs(self:addHandPile())do
+		if card:isKindOf("Slash") and not card:isKindOf("NatureSlash") then
 			slash_card = card
 			break
 		end

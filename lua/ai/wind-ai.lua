@@ -6,9 +6,6 @@ sgs.ai_skill_use["@@shensu1"]=function(self,prompt)
 
 	if self:needBear() then return "." end
 
-	local selfSub = self.player:getHp()-self.player:getHandcardNum()
-	local selfDef = sgs.getDefense(self.player)
-
 	local slash = dummyCard()
 	slash:setSkillName("shensu")
 	local dummy = self:aiUseCard(slash)
@@ -225,9 +222,8 @@ function SmartAI:findLeijiTarget(player,leiji_value,slasher,latest_version)
 			if not self:hasSuit("spade",true,player) and player:getHandcardNum()<3 then return end
 		end
 		if not(getKnownCard(player,self.player,"Jink",true)>0
-		or (getCardsNum("Jink",player,self.player)>=1 and sgs.card_lack[player:objectName()]["Jink"]~=1 and player:getHandcardNum()>=4)
-		or (not self:isWeak(player) and self:hasEightDiagramEffect(player) and not slasher:hasWeapon("qinggang_sword")
-		and sgs.card_lack[player:objectName()]["Jink"]~=1))
+		or player:getHandcardNum()>=4 and getCardsNum("Jink",player,self.player)>=1
+		or not self:isWeak(player) and self:hasEightDiagramEffect(player) and not slasher:hasWeapon("qinggang_sword") and getCardsNum("Jink",player,self.player)>=1)
 		then return end
 	end
 	local function getCmpValue(enemy)
@@ -243,7 +239,7 @@ function SmartAI:findLeijiTarget(player,leiji_value,slasher,latest_version)
 		or self:objectiveLevel(enemy)<3
 		or (enemy:isChained() and not self:isGoodChainTarget(enemy,sgs.DamageStruct_Thunder,player,latest_version==1 and 1 or 2))
 		then return 100 end
-		if not latest_version and enemy:hasArmorEffect("silver_lion") then value = value+20 end
+		if not latest_version and enemy:hasArmorEffect("SilverLion") then value = value+20 end
 		if enemy:hasSkills(sgs.exclusive_skill) then value = value+10 end
 		if enemy:hasSkills(sgs.masochism_skill) then value = value+5 end
 		if enemy:isChained() and self:isGoodChainTarget(enemy,sgs.DamageStruct_Thunder,player,latest_version==1 and 1 or 2)
@@ -305,7 +301,6 @@ function sgs.ai_slash_prohibit.leiji(self,from,to,card) -- @todo: Qianxi flag na
 			return false
 		end
 	end
-	if sgs.card_lack[to:objectName()]["Jink"]==2 then return true end
 	if getKnownCard(to,self.player,"Jink",true)>=1
 	or (self:hasSuit("spade",true,to) and hcard>=2)
 	or hcard>=4 then return true end
@@ -808,12 +803,14 @@ function SmartAI:needDeath(player)
 			else return true end
 		end
 	end
-	if player:getMark("&mobilezhixi")>0
-	and player:getCardCount()<2 then
+	if player:getMark("&mobilezhixi")>0 and player:getCardCount()<2 then
 		for _,ap in sgs.list(self.room:getAlivePlayers())do
 			if ap:hasSkill("mobilezhishanxi")
 			then return true end
 		end
+	end
+	if player==self.player and player:getChangeSkillState("fengliao")==2 and player:hasSkill("fengliao") then
+		return self:getCardsNum("Peach,Analeptic")+player:getHp()<2
 	end
 	return player:getMark("&ov_xijun+no_recover-Clear")>0
 	or player:getMark("&keolranji_ban")>0

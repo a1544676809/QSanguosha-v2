@@ -203,7 +203,7 @@ sgs.ai_skill_cardask["@jieyuan-increase"] = function(self,data)
 	local damage = data:toDamage()
 	local target = damage.to
 	if not self:isEnemy(target) then return "." end
-	if target:hasArmorEffect("silver_lion") then return "." end
+	if target:hasArmorEffect("SilverLion") then return "." end
 	local cards = sgs.QList2Table(self.player:getHandcards())
 	if self.player:getMark("jieyuan_renegade-Keep")>0 then
 		cards = sgs.QList2Table(self.player:getCards("he"))

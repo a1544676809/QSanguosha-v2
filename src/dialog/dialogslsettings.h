@@ -1,7 +1,7 @@
 #ifndef DIALOGSLSETTINGS_H
 #define DIALOGSLSETTINGS_H
 
-#include <QDialog>
+//#include <QDialog>
 
 namespace Ui {
 class DialogSLSettings;

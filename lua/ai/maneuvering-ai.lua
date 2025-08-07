@@ -92,7 +92,7 @@ function sgs.ai_armor_value.vine(player,self)
 	and self:isGoodChainTarget(player,dummyCard("thunder_slash")))
 	then return -2 end
 	for _,enemy in sgs.list(self:getEnemies(player))do
-		if enemy:canSlash(player) and enemy:hasWeapon("fan")
+		if enemy:canSlash(player) and enemy:hasWeapon("Fan")
 		or getKnownCard(enemy,player,"FireSlash,FireAttack,Fan",true)>0
 		or enemy:getMark("@flame")>0 and enemy:hasSkill("yeyan")
 		or enemy:hasSkills("huoji|longhun|shaoying|zonghuo|wuling")
@@ -131,7 +131,7 @@ function SmartAI:useCardAnaleptic(card,use)
 				or to:getHandcardNum()>0 and self:getOverflow()<0 and to:hasSkill("anxian")
 				or to:hasSkills("zhenlie|mobilejxtpjinjiu")
 				then return end
-				if d.card:hasFlag("Qinggang") and to:hasArmorEffect("silver_lion") then
+				if d.card:hasFlag("Qinggang") and to:hasArmorEffect("SilverLion") then
 				else
 					local da = self:ajustDamage(self.player,to,2,d.card)
 					if da==0 or da==1 then return end
@@ -144,7 +144,7 @@ function SmartAI:useCardAnaleptic(card,use)
 				if n>=self.player:getHp() and self.player:hasSkill("kofliegong")
 				or (n>=self.player:getHp() or n<=self.player:getAttackRange()) and self.player:hasSkill("liegong")
 				then use.card = card return end
-				if n>0 and sgs.card_lack[to:objectName()]["Jink"]~=1 and self:getOverflow()<2
+				if n>0 and self:getOverflow()<2
 				then return end
 			end
 		end
@@ -165,7 +165,7 @@ function SmartAI:searchForAnaleptic(slash,enemy)
 	or sgs.turncount<=1 and self.role=="renegade" and sgs.isLordHealthy() and self:getOverflow()<2
 	or self.player:hasFlag("canshi") and self.player:getHandcardNum()<3
 	then return end
-	if enemy:hasArmorEffect("silver_lion") and self.player:hasWeapon("qinggang_sword") then
+	if enemy:hasArmorEffect("SilverLion") and self.player:hasWeapon("QinggangSword") then
 	else
 		local d = self:ajustDamage(self.player,enemy,2,slash)
 		if d==0 or d==1 then return end
@@ -186,7 +186,7 @@ function SmartAI:searchForAnaleptic(slash,enemy)
 			n = enemy:getHandcardNum()
 			if enemy:hasFlag("dahe")
 			or self.player:hasSkill("tieji")
-			or self.player:getCardCount()>4 and self.player:hasWeapon("axe")
+			or self.player:getCardCount()>4 and self.player:hasWeapon("Axe")
 			or n>=self.player:getHp() and self.player:hasSkill("kofliegong")
 			or (n>=self.player:getHp() or n<=self.player:getAttackRange()) and self.player:hasSkill("liegong")
 			then return a end
@@ -195,7 +195,7 @@ function SmartAI:searchForAnaleptic(slash,enemy)
 			or self.player:isFemale() and enemy:hasSkill("roulin")
 			or self.player:hasSkill("wushuang")
 			then if n<2 then return a end end
-			if n<1 or sgs.card_lack[enemy:objectName()]["Jink"]==1 or self:getOverflow()>1
+			if n<1 or self:getOverflow()>1
 			then return a else return end
 		end
 	end
@@ -461,11 +461,11 @@ function SmartAI:useCardIronChain(card,use)
 end
 
 sgs.ai_card_intention.IronChain = function(self,card,from,tos)
-	for n,to in sgs.list(tos)do
+	for _,to in sgs.list(tos)do
 		if to:isChained() then
 			sgs.updateIntention(from,to,-60)
 		else
-			n = 60
+			local n = 60
 			if #tos>1 and (to:hasSkill("danlao") or self:hasHuangenEffect(to))
 			then n = -30 end
 			sgs.updateIntention(from,to,n)
@@ -488,6 +488,7 @@ sgs.ai_skill_cardask["@fire-attack"] = function(self,data,pattern,target)
 				or self:needToLoseHp(target,self.player,sgs.cardEffect.card)
 				then else break end
 			end
+			if self.player:isJilei(c) then continue end
 			if i>#cards/2 and isCard("Peach",c,self.player) then
 				if target:isChained()
 				then if self:isGoodChainTarget(target,sgs.cardEffect.card) then return c:getId() end

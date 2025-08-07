@@ -95,7 +95,7 @@ QStatusBar::item {
  
 QStatusBar{
     background-image: url(image/system/skill-dock.png);
-    color: white;
+    color:white;
 }
 
 QMenu[private_pile = true]{

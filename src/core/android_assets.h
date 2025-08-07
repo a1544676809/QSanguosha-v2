@@ -3,8 +3,8 @@
 
 #ifdef ANDROID
 
-#include <QString>
-#include <QDir>
+//#include <QString>
+//#include <QDir>
 
 class AndroidAssets
 {
@@ -21,5 +21,4 @@ private:
 };
 
 #endif // ANDROID
-
 #endif // ANDROID_ASSETS_H

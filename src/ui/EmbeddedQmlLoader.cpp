@@ -1,9 +1,9 @@
 #include "EmbeddedQmlLoader.h"
 #include "filehandler.h"
-#include <QFile>
-#include <QQmlContext>
+//#include <QFile>
+//#include <QQmlContext>
 #include <QQuickItem>
-#include <QApplication>
+//#include <QApplication>
 #ifdef ANDROID
 //#include "android_assets.h"
 #endif

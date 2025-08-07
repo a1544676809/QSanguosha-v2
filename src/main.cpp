@@ -7,6 +7,10 @@
 //#include "serverplayer.h"
 #include "engine.h"
 
+#ifdef ANDROID
+#include "android_assets.h"
+#endif
+
 #if defined(WIN32) && defined(VS2013)
 #include "breakpad/client/windows/handler/exception_handler.h"
 
@@ -21,11 +25,13 @@ static bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPT
 }
 
 int main(int argc, char *argv[]) {
-    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr,
-        ExceptionHandler::HANDLER_ALL);
+    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr, ExceptionHandler::HANDLER_ALL);
 #else
 int main(int argc, char *argv[])
 {
+#endif
+#ifdef ANDROID
+	AndroidAssets::copyAssetsToWritableLocation();
 #endif
     if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);

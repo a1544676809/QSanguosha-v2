@@ -175,7 +175,6 @@ public:
 private:
     QList<ManualSkill *> m_skills;
 };
-
 Engine::Engine(bool isManualMode)
 {
 #ifdef LOGNETWORK
@@ -210,6 +209,12 @@ Engine::Engine(bool isManualMode)
     connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(deleteLater()));
 
     if (!DoLuaScript(lua, "lua/sanguosha.lua")) exit(1);
+
+#ifdef ANDROID
+	foreach (Skill *skill, findChildren<Skill *>()) {
+		if(skill->isVisible()) skill->initMediaSource();
+	}
+#endif // ANDROID
 
     if (isManualMode) {
         ManualSkillList allSkills;

@@ -1690,10 +1690,9 @@ public:
 			if (use.to.length()>=et) return false;
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (!use.to.contains(p) && player->canUse(use.card, p))
+				if (!use.to.contains(p) && player->canUse(use.card, p))
                     targets << p;
-                }
-            if (targets.isEmpty()) return false;
+			}
             ServerPlayer *extra = room->askForPlayerChosen(player, targets, objectName(), "@qiaoshui-add:::" + use.card->objectName(), true);
             if (!extra) return false;
             room->broadcastSkillInvoke(objectName());
@@ -1705,8 +1704,8 @@ public:
             log.type = "#QiaoshuiAdd";
             log.from = player;
             log.to << extra;
-            log.arg = use.card->objectName();
-            log.arg2 = objectName();
+            log.arg = objectName();
+            log.card_str = use.card->toString();
             room->sendLog(log);
         }
         return false;

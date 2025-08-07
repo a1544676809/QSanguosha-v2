@@ -1,36 +1,10 @@
 #ifdef ANDROID
 
 #include "android_assets.h"
-#include <QStandardPaths>
-#include <QDir>
-#include <QFile>
-#include <QDebug>
-#include <QDirIterator>
-
-// Helper function to find the actual game data directory
-static QString findGameDataDirectory()
-{
-    QString appDir = QCoreApplication::applicationDirPath() + "/..";
-    QDir dir(appDir);
-
-    // Look for directory containing essential game files
-    QStringList possibleDirs = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-
-    foreach (const QString &dirName, possibleDirs) {
-        QString testPath = appDir + "/" + dirName;
-        QDir testDir(testPath);
-
-        // Check for essential game directories/files
-        if (testDir.exists("image") && testDir.exists("lua") && testDir.exists("config.ini")) {
-            qDebug() << "Found game data directory:" << dirName;
-            return testPath;
-        }
-    }
-
-    // Fallback to current directory
-    qDebug() << "Game data directory not found, using current directory";
-    return QCoreApplication::applicationDirPath();
-}
+//#include <QStandardPaths>
+//#include <QFile>
+//#include <QDebug>
+//#include <QDirIterator>
 
 QString AndroidAssets::getWritableDataPath()
 {
@@ -39,18 +13,15 @@ QString AndroidAssets::getWritableDataPath()
     QString gamePath = externalPath + "/QSanguosha";
 
     // Fallback to app-specific external storage if generic fails
-    if (externalPath.isEmpty()) {
-        externalPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-        gamePath = externalPath;
-    }
-
-    qDebug() << "Game data path:" << gamePath;
+	//if(externalPath.isEmpty()){
+        gamePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+	//}
     return gamePath;
 }
 
 bool AndroidAssets::ensureDirectoryExists(const QString &path)
 {
-    QDir dir;
+    static QDir dir;
     if (!dir.exists(path)) {
         return dir.mkpath(path);
     }
@@ -59,21 +30,19 @@ bool AndroidAssets::ensureDirectoryExists(const QString &path)
 
 bool AndroidAssets::copyAssetFile(const QString &assetPath, const QString &targetPath)
 {
+    // Check if target file already exists and is newer
+    if (QFile::exists(targetPath)) {
+        // For now, skip existing files to avoid overwriting user data
+        return true;
+    }
     // Ensure target directory exists
     QFileInfo targetInfo(targetPath);
     if (!ensureDirectoryExists(targetInfo.absolutePath())) {
         qWarning() << "Failed to create directory:" << targetInfo.absolutePath();
         return false;
     }
-    
-    // Check if target file already exists and is newer
-    if (QFile::exists(targetPath)) {
-        // For now, skip existing files to avoid overwriting user data
-        return true;
-    }
-    
     // Copy from assets (Qt resource system)
-    QString resourcePath = ":/assets/" + assetPath;
+    QString resourcePath = "assets:/" + assetPath;
     QFile sourceFile(resourcePath);
     
     if (!sourceFile.exists()) {
@@ -89,7 +58,6 @@ bool AndroidAssets::copyAssetFile(const QString &assetPath, const QString &targe
     // Make the copied file writable
     QFile::setPermissions(targetPath, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
     
-    qDebug() << "Copied asset:" << assetPath << "to" << targetPath;
     return true;
 }
 
@@ -100,7 +68,7 @@ bool AndroidAssets::copyAssetDir(const QString &assetDir, const QString &targetD
         return false;
     }
     
-    QString resourceDir = ":/assets/" + assetDir;
+    QString resourceDir = "assets:/" + assetDir;
     QDirIterator it(resourceDir, QDirIterator::Subdirectories);
     
     bool success = true;
@@ -124,66 +92,40 @@ bool AndroidAssets::copyAssetDir(const QString &assetDir, const QString &targetD
 bool AndroidAssets::copyAssetsToWritableLocation()
 {
     QString dataPath = getWritableDataPath();
-    qDebug() << "Copying assets to:" << dataPath;
+	if (QFile::exists(dataPath + "/config.ini"))
+		return true;
     
     bool success = true;
-    
+	
     // Copy essential directories
     QStringList assetDirs = {
-        "lua",
+        "audio",
+        "diy",
+        "dmp",
+        "doc",
+        "etc",
+        "extensions",
         "font",
-        "qss",
-        "image/system",  // Copy only essential system images
-        "lang"
+        "iconengines",
+        "image",
+        "imageformats",
+        "lang",
+        "listserver",
+        "lua",
+        "platforminputcontexts",
+        "platforms",
+        "qmltooling",
+        "QtQuick.2",
+        "scenarios",
+        "skins",
+        //"sqldrivers",
+        "translations",
+        "virtualkeyboard",
+        "ui-script"
     };
-    
     for (const QString &dir : assetDirs) {
         QString targetDir = dataPath + "/" + dir;
         if (!copyAssetDir(dir, targetDir)) {
-            qWarning() << "Failed to copy asset directory:" << dir;
-            success = false;
-        }
-    }
-
-    // Special handling for background images - copy directly from game data folder
-    QString gameDataPath = findGameDataDirectory();
-    QString backdropSourceDir = gameDataPath + "/image/system/backdrop";
-    QString backdropTargetDir = dataPath + "/image/system/backdrop";
-
-    qDebug() << "Copying background images from:" << backdropSourceDir;
-    qDebug() << "To:" << backdropTargetDir;
-
-    if (!ensureDirectoryExists(backdropTargetDir)) {
-        qWarning() << "Failed to create backdrop directory:" << backdropTargetDir;
-        success = false;
-    } else {
-        QDir sourceDir(backdropSourceDir);
-        if (sourceDir.exists()) {
-            QStringList nameFilters;
-            nameFilters << "*.jpg" << "*.jpeg" << "*.png" << "*.bmp";
-            QStringList backgroundFiles = sourceDir.entryList(nameFilters, QDir::Files);
-
-            qDebug() << "Found" << backgroundFiles.size() << "background files to copy";
-
-            for (const QString &file : backgroundFiles) {
-                QString sourcePath = sourceDir.absoluteFilePath(file);
-                QString targetPath = backdropTargetDir + "/" + file;
-
-                // Skip if target already exists to avoid overwriting user files
-                if (!QFile::exists(targetPath)) {
-                    if (QFile::copy(sourcePath, targetPath)) {
-                        QFile::setPermissions(targetPath, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
-                        qDebug() << "Copied background:" << file;
-                    } else {
-                        qWarning() << "Failed to copy background:" << file;
-                        success = false;
-                    }
-                } else {
-                    qDebug() << "Background already exists, skipping:" << file;
-                }
-            }
-        } else {
-            qWarning() << "Source backdrop directory not found:" << backdropSourceDir;
             success = false;
         }
     }
@@ -198,18 +140,8 @@ bool AndroidAssets::copyAssetsToWritableLocation()
     for (const QString &file : assetFiles) {
         QString targetFile = dataPath + "/" + file;
         if (!copyAssetFile(file, targetFile)) {
-            qWarning() << "Failed to copy asset file:" << file;
             success = false;
         }
-    }
-
-    // Special handling for config.ini - create default if not exists
-    QString configPath = dataPath + "/config.ini";
-    if (!QFile::exists(configPath)) {
-        qDebug() << "Creating default config.ini for Android at:" << configPath;
-        createDefaultConfig(configPath);
-    } else {
-        qDebug() << "config.ini already exists at:" << configPath;
     }
     
     return success;
@@ -260,7 +192,6 @@ bool AndroidAssets::createDefaultConfig(const QString &configPath)
     out << "TextEditFont=@Arial,9,-1,5,50,0,0,0,0,0\n";
 
     configFile.close();
-    qDebug() << "Created default config.ini at:" << configPath;
     return true;
 }
 
@@ -274,9 +205,6 @@ bool AndroidAssets::checkQmlFilesExist()
         qWarning() << "Failed to create ui-script directory:" << uiScriptDir;
         return false;
     }
-
-    qDebug() << "QML files should be manually placed in:" << uiScriptDir;
-    qDebug() << "Android QML directory is equivalent to PC's [game_folder]/ui-script";
 
     // 检查关键QML文件是否存在
     QStringList essentialQmlFiles = {

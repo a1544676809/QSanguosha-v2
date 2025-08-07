@@ -2,8 +2,8 @@
 #include "generic-cardcontainer-ui.h"
 #include "pixmapanimation.h"
 
-#include <QPainter>
-#include <QStyleOptionGraphicsItem>
+//#include <QPainter>
+//#include <QStyleOptionGraphicsItem>
 
 const char *CHANGE_SKIN_EMOTION_NAME = "skin_changing";
 

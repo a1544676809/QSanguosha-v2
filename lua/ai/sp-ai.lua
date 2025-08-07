@@ -239,7 +239,7 @@ sgs.ai_skill_use["@@yuanhu"] = function(self,prompt)
 	local cards = self.player:getHandcards()
 	cards = sgs.QList2Table(cards)
 	self:sortByKeepValue(cards)
-	if self.player:hasArmorEffect("silver_lion") then
+	if self.player:hasArmorEffect("SilverLion") then
 		local player = yuanhu_validate(self,"SilverLion",false)
 		if player then return "@YuanhuCard="..self.player:getArmor():getEffectiveId().."->"..player:objectName() end
 	end
@@ -613,12 +613,12 @@ sgs.ai_skill_playerchosen.xingwu = function(self,targets)
 	local getCmpValue = function(enemy)
 		local value = 0
 		if self:damageIsEffective(enemy) then
-			local dmg = enemy:hasArmorEffect("silver_lion") and 1 or 2
+			local dmg = enemy:hasArmorEffect("SilverLion") and 1 or 2
 			if enemy:getHp()<=dmg then value = 5 else value = value+enemy:getHp()/(enemy:getHp()-dmg) end
 			if not self:isGoodTarget(enemy,self.enemies) then value = value-2 end
 			if self:cantbeHurt(enemy,self.player,dmg) then value = value-5 end
 			if enemy:isLord() then value = value+2 end
-			if enemy:hasArmorEffect("silver_lion") then value = value-1.5 end
+			if enemy:hasArmorEffect("SilverLion") then value = value-1.5 end
 			if self:hasSkills(sgs.exclusive_skill,enemy) then value = value-1 end
 			if self:hasSkills(sgs.masochism_skill,enemy) then value = value-0.5 end
 		end
@@ -626,7 +626,7 @@ sgs.ai_skill_playerchosen.xingwu = function(self,targets)
 			local len = enemy:getEquips():length()
 			if enemy:hasSkills(sgs.lose_equip_skill) then value = value-0.6*len end
 			if enemy:getArmor() and self:needToThrowArmor() then value = value-1.5 end
-			if enemy:hasArmorEffect("silver_lion") then value = value-0.5 end
+			if enemy:hasArmorEffect("SilverLion") then value = value-0.5 end
 
 			if enemy:getWeapon() then value = value+0.8 end
 			if enemy:getArmor() then value = value+1 end
@@ -1123,7 +1123,7 @@ function getNextJudgeReason(self,player)
 		if player:hasSkills("ganglie|vsganglie") then return end
 		local caiwenji = self.room:findPlayerBySkillName("beige")
 		if caiwenji and caiwenji:canDiscard(caiwenji,"he") and self:isFriend(caiwenji,player) then return end
-		if player:hasArmorEffect("eight_diagram") or player:hasSkill("bazhen") then
+		if player:hasArmorEffect("EightDiagram") or player:hasSkill("bazhen") then
 			if self:playerGetRound(player)>3 and self:isEnemy(player) then return "EightDiagram"
 			else return end
 		end
@@ -1619,7 +1619,7 @@ sgs.ai_skill_choice.mumu = function(self,choices)
 	local armorPlayersE = {}
 
 	for _,p in ipairs(self.friends_noself)do
-		if p:getArmor() and p:objectName()~=self.player:objectName() then
+		if p:getArmor() then
 			table.insert(armorPlayersF,p)
 		end
 	end
@@ -1627,7 +1627,7 @@ sgs.ai_skill_choice.mumu = function(self,choices)
 		if p:getWeapon() and self.player:canDiscard(p,p:getWeapon():getEffectiveId()) then
 			table.insert(weaponPlayersE,p)
 		end
-		if p:getArmor() and p:objectName()~=self.player:objectName() then
+		if p:getArmor() then
 			table.insert(armorPlayersE,p)
 		end
 	end
@@ -1635,7 +1635,8 @@ sgs.ai_skill_choice.mumu = function(self,choices)
 	self.player:setFlags("mumu_armor")
 	if #armorPlayersF>0 then
 		for _,friend in ipairs(armorPlayersF)do
-			if (friend:getArmor():isKindOf("Vine") and not self.player:getArmor() and not friend:hasSkills("kongcheng|zhiji")) or (friend:getArmor():isKindOf("SilverLion") and friend:getLostHp()>0) then
+			if (friend:getArmor():isKindOf("Vine") and not self.player:getArmor() and not friend:hasSkills("kongcheng|zhiji"))
+			or (friend:getArmor():isKindOf("SilverLion") and friend:getLostHp()>0) then
 				return "armor"
 			end
 		end
@@ -1664,10 +1665,10 @@ sgs.ai_skill_choice.mumu = function(self,choices)
 		end
 	end
 	self.player:setFlags("-mumu_armor")
-	return "cancel"
 end
 
 sgs.ai_skill_playerchosen.mumu = function(self,targets)
+	sgs.ai_skill_choice.mumu(self,{})
 	if self.player:hasFlag("mumu_armor") then
 		for _,target in sgs.qlist(targets)do
 			if self:isFriend(target) and target:getArmor():isKindOf("SilverLion") and target:getLostHp()>0 then return target end
@@ -1687,7 +1688,6 @@ sgs.ai_skill_playerchosen.mumu = function(self,targets)
 			if self:isEnemy(target) then return target end
 		end
 	end
-	return targets:at(0)
 end
 
 --马良
@@ -2183,8 +2183,7 @@ end
 sgs.ai_skill_invoke["zhiman"] = function(self,data)
 	local target = data:toPlayer()
 	if not target then return end
-	if self:isFriend(target)
-	then
+	if self:isFriend(target) then
 		if self:needToLoseHp(target,self.player)
 		and (target:getJudgingArea():isEmpty() or target:containsTrick("YanxiaoCard"))
 		then return false end
@@ -2192,12 +2191,8 @@ sgs.ai_skill_invoke["zhiman"] = function(self,data)
 	else
 		if self:isWeak(target) then return false end
 		if self:doDisCard(target,"e",true) then return true end
-		if self:needToLoseHp(target,self.player)
-		or (target:getArmor() and not target:getArmor():isKindOf("SilverLion"))
-		then return true end
-		if self:getDangerousCard(target) then return true end
-		if target:getDefensiveHorse() then return true end
-		return false
+		return self:needToLoseHp(target,self.player)
+		or self:getDangerousCard(target) or target:getDefensiveHorse()
 	end
 end
 --room->askForCardChosen(player,damage.to,"ej",objectName())
@@ -3550,11 +3545,9 @@ tenyearfanghun_skill.name = "tenyearfanghun"
 table.insert(sgs.ai_skills,tenyearfanghun_skill)
 tenyearfanghun_skill.getTurnUseCard = function(self,inclusive)
 	local str = canAiSkills("fanghun")
-	if str
-	then
+	if str then
 		str = str.ai_fill_skill(self,inclusive)
-		if str
-		then
+		if str then
 			str = str:toString()
 			str = string.gsub(str,"FanghunCard","TenyearFanghunCard")
 			return sgs.Card_Parse(str)
@@ -3576,7 +3569,7 @@ sgs.ai_use_value.TenyearFanghunCard = sgs.ai_use_priority.FanghunCard
 
 sgs.ai_need_damaged.tenyearfanghun = function(self,from,to,card)
 	if card and card:isKindOf("Slash")
-	and self:ajustDamage(from,to,1,card)<2 then
+	and self:ajustDamage(from,to,1,card)==1 then
 		return to:getMark("&meiying")<2 and not self:isWeak()
 	end
 end
@@ -3899,13 +3892,11 @@ sgs.ai_skill_playerchosen.chouce = function(self,targets)
 			return friend
 		end
 	end
-	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+	for _,p in sgs.list(targets)do
 		if not self:isFriend(p) then
 			return p
 		end
 	end
-	if self.player:canDiscard(self.player,"hej") then return self.player end
-	return targets:at(math.random(0,targets:length()-1))
 end
 
 sgs.ai_skill_playerchosen.chouce_draw = function(self,targets)
@@ -4275,7 +4266,7 @@ end
 
 --清剿
 sgs.ai_skill_invoke.qingjiao = function(self,data)
-	if self.player:hasWeapon("cross_bow") or self.player:hasWeapon("vscrossbow") or self.player:canSlashWithoutCrossbow() or self:getCardsNum("Crossbow")>0 or
+	if self.player:hasWeapon("CrossBow") or self.player:canSlashWithoutCrossbow() or self:getCardsNum("Crossbow")>0 or
 		self:getCardsNum("VSCrossbow")>0 then
 		for _,enemy in ipairs(self.enemies)do
 			if self.player:canSlash(enemy,true) and not self:slashProhibit(nil,enemy)
@@ -4370,7 +4361,7 @@ sgs.ai_use_priority.YinjuCard = 5.8
 
 --谦冲
 sgs.ai_skill_choice.qianchong = function(self,choices,data)
-	if self:getCardsNum("Slash")<2 or self.player:hasWeapon("cross_bow") or self.player:hasWeapon("vscrossbow") or self.player:canSlashWithoutCrossbow() or
+	if self:getCardsNum("Slash")<2 or self.player:hasWeapon("CrossBow") or self.player:canSlashWithoutCrossbow() or
 		self:getCardsNum("Crossbow")>0 or self:getCardsNum("VSCrossbow")>0 then
 		local choose_trick = true
 		for _,enemy in ipairs(self.enemies)do
@@ -5851,13 +5842,13 @@ end
 sgs.ai_skill_cardask["@shijian-discard"] = function(self,data)
 	local player = data:toPlayer()
 	if not self:isFriend(player) then
-		if player:getHandcardNum()<=2 and self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+		if player:getHandcardNum()<=2 and self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 			return "$"..self.player:getArmor():getEffectiveId()
 		end
 		return "."
 	end
 	if player:hasSkill("yuxu",true) then
-		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 			return "$"..self.player:getArmor():getEffectiveId()
 		end
 		return "."
@@ -5954,7 +5945,7 @@ sgs.ai_skill_cardask["xili-invoke"] = function(self,data)
 	local lord = self.room:getLord()
 	if lord and self:isFriend(lord) and use.to:contains(lord) then return "." end
 	if lord and self:isEnemy(lord) and use.to:contains(lord) and not self:cantDamageMore(use.from,lord) then
-		if not self:slashIsEffective(use.card,lord,use.from) or (lord:hasArmorEffect("eight_diagram") and not self:isWeak(lord)) or
+		if not self:slashIsEffective(use.card,lord,use.from) or (lord:hasArmorEffect("EightDiagram") and not self:isWeak(lord)) or
 			getKnownCard(lord,self.player,"Jink",true,"hej")>0 then return "." end
 		return "$"..cards[1]:getEffectiveId()
 	end
@@ -5967,7 +5958,7 @@ sgs.ai_skill_cardask["xili-invoke"] = function(self,data)
 				enemy_effective = enemy_effective+1
 			end
 		end
-		if p:hasArmorEffect("eight_diagram") then
+		if p:hasArmorEffect("EightDiagram") then
 			if self:isFriend(p) then
 				n = n+1
 			elseif self:isEnemy(p) then
@@ -6023,7 +6014,7 @@ sgs.ai_use_priority.SecondMansiCard = 1.5
 --二版薮影
 sgs.ai_skill_cardask["@secondsouying-dis"] = function(self,data)
 	local use = data:toCardUse()
-	if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+	if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 		return "$"..self.player:getArmor():getEffectiveId()
 	end
 	local cards = sgs.QList2Table(self.player:getCards("he"))
@@ -6036,7 +6027,7 @@ end
 
 sgs.ai_skill_cardask["@secondsouying-dis2"] = function(self,data)
 	local use = data:toCardUse()
-	if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+	if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 		return "$"..self.player:getArmor():getEffectiveId()
 	end
 	local cards = sgs.QList2Table(self.player:getCards("he"))
@@ -6071,20 +6062,20 @@ sgs.ai_skill_cardask["@secondxili-dis"] = function(self,data)
 	local cards = sgs.QList2Table(self.player:getCards("he"))
 	self:sortByKeepValue(cards)
 	if self:isFriend(damage.from) and not self:isFriend(damage.to) then
-		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 			return "$"..self.player:getArmor():getEffectiveId()
 		end
 		if self:cantDamageMore(damage.from,damage.to) then return "." end
 		return "$"..cards[1]:getEffectiveId()
 	elseif self:isEnemy(damage.from) and self:isEnemy(damage.to) then
-		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+		if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 			return "$"..self.player:getArmor():getEffectiveId()
 		end
 		if self:cantDamageMore(damage.from,damage.to) then return "." end
 		return "$"..cards[1]:getEffectiveId()
 	else
 		if self:cantDamageMore(damage.from,damage.to) then
-			if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("silver_lion") and self.player:getLostHp()>0 then
+			if self:isWeak() and self.player:getArmor() and self.player:hasArmorEffect("SilverLion") and self.player:getLostHp()>0 then
 				return "$"..self.player:getArmor():getEffectiveId()
 			end
 		end
@@ -6112,7 +6103,7 @@ sgs.ai_skill_use_func.DingpanCard = function(card,use,self)
             if self:isFriend(player) and self:canDraw(player) then
                 table.insert(friends,player)
             elseif self:isEnemy(player) and self:doDisCard(player,"e") 
-    	   	and not player:hasArmorEffect("silver_lion")
+    	   	and not player:hasArmorEffect("SilverLion")
 			and not self:needToLoseHp(player)
 			then
                 table.insert(enemies,player)
@@ -6181,7 +6172,7 @@ end
 sgs.ai_use_priority.DingpanCard = sgs.ai_use_priority.Slash+0.1
 
 sgs.ai_skill_choice.dingpan = function(self,choices,data)
-	if (self.player:hasArmorEffect("silver_lion") and self.player:getArmor()) or self:needToLoseHp() then 
+	if (self.player:hasArmorEffect("SilverLion") and self.player:getArmor()) or self:needToLoseHp() then 
         return "get" 
     end
     return "discard"
@@ -7300,7 +7291,7 @@ sgs.ai_skill_invoke.hanyong = function(self,data)
 	if not need then return false end
 	
 	for _,enemy in ipairs(self.enemies)do
-		if self:hasTrickEffective(use.card,enemy,from) and not enemy:hasArmorEffect("vine") and self:damageIsEffective(enemy,sgs.DamageStruct_Normal,self.player) and
+		if self:hasTrickEffective(use.card,enemy,from) and not enemy:hasArmorEffect("Vine") and self:damageIsEffective(enemy,sgs.DamageStruct_Normal,self.player) and
 			getCardsNum(need,enemy,self.player)==0 then
 			earnings = earnings+1
 			if self:isWeak(enemy) then
@@ -7312,7 +7303,7 @@ sgs.ai_skill_invoke.hanyong = function(self,data)
 		end
 	end
 	for _,friend in ipairs(self.friends_noself)do
-		if not friend:hasArmorEffect("vine") and self:hasTrickEffective(use.card,friend,from) and self:damageIsEffective(friend,sgs.DamageStruct_Normal,self.player) and
+		if not friend:hasArmorEffect("Vine") and self:hasTrickEffective(use.card,friend,from) and self:damageIsEffective(friend,sgs.DamageStruct_Normal,self.player) and
 			getCardsNum(need,friend,self.player)==0 then
 			earnings = earnings-1
 			if self:isWeak(friend) then
@@ -9231,7 +9222,7 @@ sgs.ai_skill_use["@@gaoyuan"] = function(self,prompt,method)
 	
 	self:sort(tos)
 	for _,p in ipairs(tos)do
-		if self:isEnemy(p) and self:slashIsEffective(slash,p,source) and not p:hasArmorEffect("eight_diagram") then
+		if self:isEnemy(p) and self:slashIsEffective(slash,p,source) and not p:hasArmorEffect("EightDiagram") then
 			return "@GaoyuanCard="..id.."->"..p:objectName()
 		end
 	end
@@ -9242,7 +9233,7 @@ sgs.ai_skill_use["@@gaoyuan"] = function(self,prompt,method)
 	end
 	
 	for _,p in ipairs(tos)do
-		if not self:isFriend(p) and self:slashIsEffective(slash,p,source) and not p:hasArmorEffect("eight_diagram") then
+		if not self:isFriend(p) and self:slashIsEffective(slash,p,source) and not p:hasArmorEffect("EightDiagram") then
 			return "@GaoyuanCard="..id.."->"..p:objectName()
 		end
 	end
@@ -9261,7 +9252,7 @@ sgs.ai_skill_use["@@gaoyuan"] = function(self,prompt,method)
 	if self:isWeak() then
 		tos = sgs.reverse(tos)
 		for _,p in ipairs(tos)do
-			if self:isFriend(p) and p:hasArmorEffect("eight_diagram") and not self:isWeak(p) then
+			if self:isFriend(p) and p:hasArmorEffect("EightDiagram") and not self:isWeak(p) then
 				return "@GaoyuanCard="..id.."->"..p:objectName()
 			end
 		end
@@ -9840,8 +9831,7 @@ jianshu_skill.getTurnUseCard = function(self,inclusive)
 			then can_use = a:isWounded() and b:isWounded() end
 		end
 	end
-	if can_use
-	then
+	if can_use then
 		local cards = sgs.QList2Table(self.player:getCards("h"))
 		self:sortByKeepValue(cards)
 		for _,c in sgs.list(cards)do
@@ -9855,13 +9845,27 @@ sgs.ai_skill_use_func.JianshuCard = function(card,use,self)
 	self:sort(self.enemies,"chaofeng")
 	for _,a in ipairs(self.enemies)do
 		for _,b in ipairs(self.enemies)do
-			if a:canPindian(b)
-			and b:inMyAttackRange(a)
-			then
+			if a~=b and a:canPindian(b)
+			and b:inMyAttackRange(a) then
 				use.card = card
 				use.to:append(a)
 				use.to:append(b)
 				return
+			end
+		end
+	end
+	if #self.enemies==1 then
+		local aps = sgs.QList2Table(self.room:getOtherPlayers(self.player))
+		self:sort(aps,"chaofeng")
+		for _,a in ipairs(self.enemies)do
+			for _,b in ipairs(aps)do
+				if a~=b and a:canPindian(b) and not self:isFriend(b)
+				and b:inMyAttackRange(a) and self:isWeak(a) then
+					use.card = card
+					use.to:append(a)
+					use.to:append(b)
+					return
+				end
 			end
 		end
 	end
@@ -10791,7 +10795,7 @@ sgs.ai_skill_use["@@mobiletongji"] = function(self,prompt,method)
 		end
 	end
 
-	if (self:isWeak() or self:ajustDamage(source,nil,1,slash)>1) and source:hasWeapon("axe") and source:getCards("he"):length()>2
+	if (self:isWeak() or self:ajustDamage(source,nil,1,slash)>1) and source:hasWeapon("Axe") and source:getCards("he"):length()>2
 	  and not self:getCardId("Peach") and not self:getCardId("Analeptic") then
 		for _,friend in ipairs(self.friends_noself)do
 			if not self:isWeak(friend) then

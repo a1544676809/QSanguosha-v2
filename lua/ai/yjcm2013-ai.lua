@@ -827,27 +827,25 @@ end
 
 sgs.ai_choicemade_filter.cardChosen.danshou = sgs.ai_choicemade_filter.cardChosen.snatch
 
-
 sgs.ai_skill_use["@@zongxuan"] = function(self,prompt)
 	if self.player:getPhase()>=sgs.Player_Finish then return "." end
-	local valuable
-	for _,id in ipairs(self.player:property("zongxuan"):toString():split("+"))do
-		local card_id = tonumber(id)
-		local card = sgs.Sanguosha:getCard(card_id)
+	local valuable = {}
+	for _,id in sgs.qlist(self.player:getTag("zongxuanForAI"):toIntList())do
+		local card = sgs.Sanguosha:getCard(id)
 		if card:isKindOf("EquipCard") then
 			for _,friend in ipairs(self.friends)do
 				if not (card:isKindOf("Armor") and not friend:getArmor() and friend:hasSkills("bazhen|yizhong"))
 					and (not self:getSameEquip(card,friend) or card:isKindOf("DefensiveHorse") or card:isKindOf("OffensiveHorse")
 						or (card:isKindOf("Weapon") and self:evaluateWeapon(card)>self:evaluateWeapon(friend:getWeapon())-1)) then
-					return "@ZongxuanCard="..card_id
+					table.insert(valuable,id)
 				end
 			end
-		elseif self:isValuableCard(card) and not valuable then
-			valuable = card_id
+		elseif self:isValuableCard(card) then
+			table.insert(valuable,id)
 		end
 	end
-	if valuable then
-		return "@ZongxuanCard="..valuable
+	if #valuable>0 then
+		return "@ZongxuanCard="..table.concat(valuable,"+")
 	end
 	return "."
 end

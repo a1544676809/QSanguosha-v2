@@ -2,8 +2,8 @@ function SmartAI:canAttack(enemy,attacker,nature)
 	attacker = attacker or self.player
 	nature = nature or sgs.DamageStruct_Normal
 	local damage = 1
-	if nature==sgs.DamageStruct_Fire and not enemy:hasArmorEffect("silver_lion") then
-		if enemy:hasArmorEffect("vine") then damage = damage+1 end
+	if nature==sgs.DamageStruct_Fire and not enemy:hasArmorEffect("SilverLion") then
+		if enemy:hasArmorEffect("Vine") then damage = damage+1 end
         if enemy:getMark("&kuangfeng")>0 then damage = damage+1 end
 	end
 	if #self.enemies==1 or self:hasSkills("jueqing") then return true end
@@ -107,8 +107,7 @@ function SmartAI:getDefenseSlash(to)
 	if sgs.turncount<1 then return sgs.getValue(to) end
 	local knownJink = getCardsNum("Jink",to,self.player)
 	local defense = knownJink*1.2
-	if sgs.card_lack[to:objectName()]["Jink"]==1 then defense = 0  end
-	local hasEightDiagram = not IgnoreArmor(self.player,to) and to:hasArmorEffect("eight_diagram")
+	local hasEightDiagram = not IgnoreArmor(self.player,to) and to:hasArmorEffect("EightDiagram")
 	if hasEightDiagram then
 		defense = defense+1.3
 		if to:hasSkill("tiandu") then defense = defense+0.6 end
@@ -140,7 +139,7 @@ function SmartAI:getDefenseSlash(to)
 		for _,liege in sgs.qlist(global_room:getLieges("wei",to))do
 			if self:compareRoleEvaluation(liege,"rebel","loyalist")==self:compareRoleEvaluation(to,"rebel","loyalist") then
 				hujiaJink = hujiaJink+getCardsNum("Jink",liege,self.player)
-				if liege:hasArmorEffect("eight_diagram") then hujiaJink = hujiaJink+0.8 end
+				if liege:hasArmorEffect("EightDiagram") then hujiaJink = hujiaJink+0.8 end
 			end
 		end
 		defense = defense+hujiaJink
@@ -196,13 +195,13 @@ function SmartAI:getDefenseSlash(to)
 		if to:getHp()<=1 then defense = defense-2.5 end
 		if to:getHp()==2 then defense = defense-1.5 end
 		if not hasEightDiagram then defense = defense-2 end
-		if self.player:hasWeapon("guding_blade") and to:getHandcardNum()<1
-		and not(to:hasArmorEffect("silver_lion") and not IgnoreArmor(self.player,to))
+		if self.player:hasWeapon("GudingBlade") and to:getHandcardNum()<1
+		and not(to:hasArmorEffect("SilverLion") and not IgnoreArmor(self.player,to))
 		then defense = defense-2 end
 	end
 	for _,c in sgs.qlist(self.player:getHandcards())do
-		if (c:isKindOf("FireSlash") or c:objectName()=="slash" and self.player:hasWeapon("fan"))
-		and not IgnoreArmor(self.player,to) and to:hasArmorEffect("vine")
+		if (c:isKindOf("FireSlash") or c:objectName()=="slash" and self.player:hasWeapon("Fan"))
+		and not IgnoreArmor(self.player,to) and to:hasArmorEffect("Vine")
 		then defense = defense-0.6 break end
 	end
  	if isLord(to) then
@@ -271,7 +270,7 @@ function SmartAI:slashIsEffective(slash,to,from,ignore_armor)
 	local use = {card=slash,from=from,to=sgs.SPlayerList()}
 	use.to:append(to)
 	ignore_armor = ignore_armor or slash:hasFlag("Qinggang") or not to:hasArmorEffect(nil)
-	for _,sk in sgs.list(aiConnect(to))do
+	for _,sk in ipairs(aiConnect(to))do
 		if ignore_armor and sgs.armorName[sk] then continue end
 		local tr = sgs.ai_target_revises[sk]
        	if type(tr)=="function" and tr(to,slash,self,use)
@@ -281,9 +280,12 @@ function SmartAI:slashIsEffective(slash,to,from,ignore_armor)
 end
 
 function SmartAI:slashIsAvailable(player,slash) -- @todo: param of slashIsAvailable
-	if slash==false then slash = self:getCard("Slash")
-	else slash = slash or self:getCard("Slash") or dummyCard() end
-	return slash and slash:isAvailable(player or self.player)
+	player = player or self.player
+	if slash then return (slash==true and dummyCard() or slash):isAvailable(player) end
+	for _,s in ipairs(sgs.ais[player:objectName()]:getCards("Slash"))do
+		if s:isAvailable(player) then return true end
+	end
+	return false
 end
 
 function sgs.isJinkAvailable(from,to,slash,judge_considered)
@@ -338,12 +340,10 @@ sgs.ai_used_revises.jilve = function(self,use)
 	if use.card:isKindOf("Slash")
 	and self.player:getMark("&bear")>0
 	and not self.player:hasFlag("JilveWansha")
-	and not use.isDummy
-	then
+	and not use.isDummy then
 		for _,to in sgs.list(use.to)do
 			if self:isEnemy(to) and to:getHp()<2 and not self.player:hasSkill("wansha")
-			and (getCardsNum("Jink",to,self.player)<1 or sgs.card_lack[to:objectName()]["Jink"]==1)
-			then
+			and getCardsNum("Jink",to,self.player)<1 then
 				use.card = sgs.Card_Parse("@JilveCard=.")
 				sgs.ai_skill_choice.jilve = "wansha"
 				use.to = sgs.SPlayerList()
@@ -674,43 +674,47 @@ sgs.ai_card_intention.Slash = function(self,card,from,tos)
 		return
 	end
 	if sgs.ai_collateral then sgs.ai_collateral = false return end
-	if card:getSkillName():match("huqi")
-	or card:getSkillName():match("mizhao")
-	or card:hasFlag("nosjiefan-slash")
-	then return end
+	if card:getSkillName():match("huqi") or card:getSkillName():match("mizhao")
+	or card:hasFlag("nosjiefan-slash") then return end
 	for _,to in sgs.list(tos)do
 		local d = math.abs(self:ajustDamage(from,to,1,card))
 		if self:hasQiuyuanEffect(from,to)
 		and d<2 and (self:hasExplicitRebel() or sgs.explicit_renegade) and not self:canLiegong(to,from)
 		or d==1 and self:needToLoseHp(to,from,card,true)
-		or from:hasSkill("pojun") and to:getHp()>2+d
+		or to:getHp()>2+d and from:hasSkill("pojun")
 		then continue end
 		local value = 80
 		if self:needLeiji(to,from) then value = from:getState()=="online" and 0 or -10 end
-		if to:hasSkill("fangzhu") and to:isLord() and sgs.turncount<2 then value = 10 end
+		if to:isLord() and sgs.turncount<2 and to:hasSkill("fangzhu") then value = 10 end
 		sgs.updateIntention(from,to,value)
 	end
 end
 
 sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	local slash = dummyCard()
-	if type(data)=="userdata" then slash = data:toCardEffect().card end
+	local j = 1
+	if type(data)=="userdata" then
+		slash = data:toCardEffect().card
+		j = data:toCardEffect().offset_num
+	end
 	if not target or sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)=="."
 	or slash:isKindOf("NatureSlash") and self.player:isChained() and self:isGoodChainTarget(self.player,slash,target)
 	or self:isFriend(target) and slash:hasFlag("nosjiefan-slash") then return "." end
 	local n = self:ajustDamage(target,nil,1,slash)
-	if self:needToLoseHp(self.player,target,slash) and n==1
+	if n==1 and self:needToLoseHp(self.player,target,slash)
 	then return "." end
 	function getJink()
 		if sgs.AIHumanized then
 			self.room:getThread():delay(math.random(global_delay*0.3,global_delay*1.3))
 		end
-		for _,c in sgs.list(self:getCard("Jink",true))do
+		local js = self:getCard("Jink",true)
+		if j>#js then return "." end
+		for _,c in sgs.list(js)do
 			if self.player:hasFlag("dahe") and c:getSuit()~=sgs.Card_Heart then continue end
 			return c:toString()
 		end
-		if sgs.AIHumanized and math.random()<0.5 and #self.friends_noself>0 and self:getCardsNum("Peach,Analeptic")<1
-		and self.player:getHp()<=math.abs(n) then
+		if sgs.AIHumanized and math.random()<0.5 and #self.friends_noself>0
+		and self:getCardsNum("Peach,Analeptic")<1 and self.player:getHp()<=math.abs(n) then
 			self:speak("noJink")
 			self.room:getThread():delay(math.random(global_delay*0.5,global_delay*1.5))
 		end
@@ -718,7 +722,7 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	end
 	if self:isFriend(target) then
 		if self:findLeijiTarget(self.player,50,target) then return getJink() end
-		if self.player:getLostHp()==0 and self.player:isMale() and target:hasSkill("jieyin") then return "." end
+		if self.player:getLostHp()<1 and self.player:isMale() and target:hasSkill("jieyin") then return "." end
 		if not hasJueqingEffect(target,self.player) then
 			if (target:hasSkill("nosrende") or target:hasSkill("rende") and not target:hasUsed("RendeCard")) and self.player:hasSkill("jieming")
 			or target:hasSkill("pojun") and not self.player:faceUp()
@@ -737,23 +741,22 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 		or not(self:hasLoseHandcardEffective() or self.player:isKongcheng()) then return getJink() end
 		if target:hasSkill("mengjin") and not(target:hasSkill("nosqianxi") and target:distanceTo(self.player)==1) then
 			if self.player:getCardCount()<2 and not self.player:getArmor() then return getJink() end
-			if self.player:hasSkills("jijiu|qingnang") and self.player:getCardCount()>1
-			or self:getCardsNum("Peach,Analeptic")>0 and self:isWeak() and not(self.player:hasSkills("tuntian+zaoxian") or self:willSkipPlayPhase())
+			if self:getCardsNum("Peach,Analeptic")>0 and self:isWeak() and not(self.player:hasSkills("tuntian+zaoxian") or self:willSkipPlayPhase())
+			or self.player:getCardCount()>1 and self.player:hasSkills("jijiu|qingnang")
 			or self:canUseJieyuanDecrease(target) then return "." end
 		end
-		if self.player:getHp()>1 and getKnownCard(target,self.player,"Slash")>0
-		and getKnownCard(target,self.player,"Analeptic")>0 and self:getCardsNum("Jink")<=1
-		and (target:getPhase()<=sgs.Player_Play or self:slashIsAvailable(target) and target:canSlash(self.player))
+		if self.player:getHp()>1 and self:getCardsNum("Jink")<2 and getKnownCard(target,self.player,"Analeptic")>0
+		and target:getPhase()<=sgs.Player_Play and self:slashIsAvailable(target) and target:canSlash(self.player)
 		then return "." end
 		if not(target:hasSkill("nosqianxi") and target:distanceTo(self.player)==1) then
-			if target:hasWeapon("axe") then
+			if target:hasWeapon("Axe") then
 				if target:hasSkills(sgs.lose_equip_skill) and target:getEquips():length()>1 and target:getCardCount()>2
 				or target:getHandcardNum()-target:getHp()>2 and not self:isWeak() and self:getOverflow()>0
 				then return "." end
-			elseif target:hasWeapon("blade") then
-				if math.abs(n)>1 or self.player:hasArmorEffect("eight_diagram")
+			elseif target:hasWeapon("Blade") then
+				if math.abs(n)>1 or self.player:hasArmorEffect("EightDiagram")
 				or self.player:hasArmorEffect("renwang_shield")
-				or slash:isKindOf("NatureSlash") and self.player:hasArmorEffect("vine")
+				or slash:isKindOf("NatureSlash") and self.player:hasArmorEffect("Vine")
 				or self.player:getHp()<2 and #self.friends_noself<1 then
 				elseif self.player:hasSkill("jijiu") and getKnownCard(self.player,self.player,"red")>0
 				or (self:getCardsNum("Jink")<=getCardsNum("Slash",target,self.player) or self.player:hasSkill("qingnang")) and self.player:getHp()>1
@@ -772,7 +775,7 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 end
 
 sgs.ai_skill_use["slash-jink"] = function(self,prompt)
-	local data = sgs.filterData[sgs.CardEffect]
+	local data = self.room:getTag("SlashData")
 	return sgs.ai_skill_cardask["slash-jink"](self,data,"jink",data:toCardEffect().from)
 end
 
@@ -789,7 +792,7 @@ function SmartAI:canHit(to,from,conservative)
 	if to:isCardLimited(jink,sgs.Card_MethodUse) then return true end
 	if self:canLiegong(to,from) then return true end
 	if not self:isFriend(to,from) then
-		if from:hasWeapon("axe") and from:getCards("he"):length()>2 then return true end
+		if from:hasWeapon("Axe") and from:getCards("he"):length()>2 then return true end
 		if from:hasWeapon("blade") and getCardsNum("Jink",to,from)<=getCardsNum("Slash",from,from) then return true end
 		if from:hasSkill("mengjin") and not (from:hasSkill("nosqianxi") and not from:hasSkill("jueqing") and from:distanceTo(to)==1)
 		and self:ajustDamage(from,to,1,dummyCard())<2 and not self:needLeiji(to,from) then
@@ -814,7 +817,7 @@ function SmartAI:canHit(to,from,conservative)
 	if to:getMark("@qianxi_black")>0 and not hasRed then return true end
 	if not conservative and self:ajustDamage(from,to,1,dummyCard())>1 then conservative = true end
 	if not conservative and from:hasSkill("moukui") then conservative = true end
-	if not conservative and to:hasArmorEffect("eight_diagram") and not IgnoreArmor(from,to) then return false end
+	if not conservative and to:hasArmorEffect("EightDiagram") and not IgnoreArmor(from,to) then return false end
 	local need_double_jink = from and (from:hasSkill("wushuang") or (from:hasSkill("roulin") and to:isFemale()) or (from:isFemale() and to:hasSkill("roulin")))
 	if to:objectName()==self.player:objectName() then
 		if getCardsNum("Jink",to,from)==0 then return true end
@@ -1027,22 +1030,19 @@ sgs.ai_skill_cardask["double-sword-card"] = function(self,data,pattern,target)
 end
 
 function sgs.ai_weapon_value.qinggang_sword(self,enemy)
-	if enemy and enemy:getArmor() and enemy:hasArmorEffect(enemy:getArmor():objectName()) then return 3 end
+	if enemy and enemy:hasArmorEffect(nil) then return 3 end
 end
 
 function sgs.ai_slash_weaponfilter.qinggang_sword(self,enemy,player)
 	if player:distanceTo(enemy)>math.max(sgs.weapon_range.QinggangSword,player:getAttackRange()) then return end
-	if enemy:getArmor() and enemy:hasArmorEffect(enemy:getArmor():objectName())
-		and (sgs.card_lack[enemy:objectName()]==1 or getCardsNum("Jink",enemy,self.player)<1) then
-		return true
-	end
+	if enemy:hasArmorEffect(nil)
+	and getCardsNum("Jink",enemy,self.player)<1 then return true end
 end
 
 sgs.ai_skill_invoke.ice_sword = function(self,data)
 	local damage = data:toDamage()
 	local target = damage.to
-	if self:isFriend(target)
-	then
+	if self:isFriend(target) then
 		if self:needToLoseHp(target,self.player,damage.card) then return false
 		elseif target:isChained() and self:isGoodChainTarget(target,damage.card) then return false
 		elseif self:isWeak(target) or damage.damage>1 then return true
@@ -1052,24 +1052,23 @@ sgs.ai_skill_invoke.ice_sword = function(self,data)
 		if self:isWeak(target) then return false end
 		if damage.damage>1 or self:ajustDamage(self.player,target,1,damage.card)>1 then return false end
 		if target:hasSkill("lirang") and #self:getFriends(target,true)>0 then return false end
-		if target:getArmor() and self:evaluateArmor(target:getArmor(),target)>3 and not (target:hasArmorEffect("silver_lion") and target:isWounded()) then return true end
-		local num = target:getHandcardNum()
+		if target:getArmor() and self:evaluateArmor(target:getArmor(),target)>3
+		and not (target:hasArmorEffect("SilverLion") and target:isWounded()) then return true end
 		if self.player:hasSkill("tieji") or self:canLiegong(target,self.player) then return false end
 		if target:hasSkills("tuntian+zaoxian") and target:getPhase()==sgs.Player_NotActive then return false end
 		if self:hasSkills(sgs.need_kongcheng,target) then return false end
-		if target:getCards("he"):length()<4 and target:getCards("he"):length()>1 then return true end
-		return false
+		return target:getCardCount()<4 and target:getCardCount()>1
 	end
 end
 
 function sgs.ai_slash_weaponfilter.guding_blade(self,to)
-	return to:isKongcheng() and not to:hasArmorEffect("silver_lion")
+	return to:isKongcheng() and not to:hasArmorEffect("SilverLion")
 end
 
 function sgs.ai_weapon_value.guding_blade(self,enemy)
 	if not enemy then return end
 	local value = 2
-	if enemy:getHandcardNum()<1 and not enemy:hasArmorEffect("silver_lion") then value = 4 end
+	if enemy:getHandcardNum()<1 and not enemy:hasArmorEffect("SilverLion") then value = 4 end
 	return value
 end
 
@@ -1215,7 +1214,7 @@ sgs.ai_skill_cardask["blade-slash"] = function(self,data,pattern,target)
 end
 
 function sgs.ai_weapon_value.blade(self,enemy)
-	if not enemy and not self.player:hasWeapon("axe") then return math.min(self:getCardsNum("Slash"),3) end
+	if not enemy and not self.player:hasWeapon("Axe") then return math.min(self:getCardsNum("Slash"),3) end
 end
 
 function cardsView_spear(self,player,skill_name,n,card_name)
@@ -1288,21 +1287,35 @@ end
 
 function sgs.ai_slash_weaponfilter.fan(self,to,player)
 	return player:distanceTo(to)<=math.max(sgs.weapon_range.fan,player:getAttackRange())
-	and to:hasArmorEffect("vine")
+	and to:hasArmorEffect("Vine")
 end
 
 sgs.ai_skill_invoke.kylin_bow = function(self,data)
 	local damage = data:toDamage()
-	if damage.from:hasSkill("kuangfu") and damage.to:getCards("e"):length()==1 then return false end
+	self.damage_to = damage.to
+	if damage.from:hasSkill("kuangfu") and damage.to:getEquips():length()==1 then return false end
 	if self:hasSkills(sgs.lose_equip_skill,damage.to) then
 		return self:isFriend(damage.to)
+	end
+	for _,e in sgs.qlist(damage.to:getEquips())do
+		if e:isKindOf("Horse") and self:doDisCard(damage.to,e:getEffectiveId()) then
+			return true
+		end
 	end
 	return self:isEnemy(damage.to)
 end
 
+sgs.ai_skill_askforag.kylin_bow = function(self,card_ids)
+	for _,id in sgs.list(card_ids)do
+		if self:doDisCard(self.damage_to,id) then
+			return true
+		end
+	end
+end
+
 function sgs.ai_slash_weaponfilter.kylin_bow(self,to,player)
 	return player:distanceTo(to)<=math.max(sgs.weapon_range.KylinBow,player:getAttackRange())
-		and (to:getDefensiveHorse() or to:getOffensiveHorse())
+	and (to:getDefensiveHorse() or to:getOffensiveHorse())
 end
 
 function sgs.ai_weapon_value.kylin_bow(self,enemy)
@@ -1379,7 +1392,7 @@ function sgs.ai_armor_value.silver_lion(player,self)
 	end
 	if player:isWounded() and not player:getArmor() then return 9 end
 	if player:isWounded() and getKnownCard(player,self.player,"Armor",false,"h")>1
-	and not player:hasArmorEffect("silver_lion") then return 8 end
+	and not player:hasArmorEffect("SilverLion") then return 8 end
 	return 1
 end
 
@@ -1421,38 +1434,28 @@ sgs.ai_skill_cardask.aoe = function(self,data,pattern,target,name)
 	if type(data)=="userdata" then aoe = data:toCardEffect().card end
 	local menghuo = self.room:findPlayerBySkillName("huoshou")
 	if menghuo and aoe:isKindOf("SavageAssault") then target = menghuo end
-	if self:ajustDamage(target,self.player,1,aoe)==0
-	or self.player:hasSkill("wuyan") and not target:hasSkill("jueqing")
+	if self.player:hasSkill("wuyan") and not target:hasSkill("jueqing")
 	or target:hasSkill("wuyan") and not target:hasSkill("jueqing")
 	or self.player:getMark("@fenyong")>0 and not target:hasSkill("jueqing")
-	or self:needToLoseHp(self.player,target,aoe)
 	then return "." end
 	if not target:hasSkill("jueqing") and self.player:hasSkill("jianxiong")
-	and (self.player:getHp()>1 or self:getAllPeachNum()>0)
-	and not self:needKongcheng(self.player,true)
-	and not self:willSkipPlayPhase()
-	then
+	and not self:isWeak() and not self:needKongcheng(self.player,true)
+	and not self:willSkipPlayPhase() then
 		if self:getAoeValue(aoe)>-10 then return "." end
-		local damagecard = sgs.UsedData.card
-		if damagecard:isVirtualCard()
-		then
-			if damagecard:subcardsLength()>2 then self.jianxiong = true return "." end
-			for _,id in sgs.list(damagecard:getSubcards())do
+		if aoe:isVirtualCard() then
+			if aoe:subcardsLength()>2 then self.jianxiong = true return "." end
+			for _,id in sgs.list(aoe:getSubcards())do
 				if isCard("Peach",id,self.player)
 				then return "." end
 			end
 		end
 	end
 	local current = self.room:getCurrent()
-	if current
-	and current:hasSkill("juece")
-	and self:isEnemy(current)
-	and self.player:getHp()>0
-	then
-		current = name=="savage_assault" and "Slash" or "Jink"
-		for _,card in sgs.list(self:getCards(current))do
-			if not self.player:isLastHandCard(card,true)
-			then return end
+	if current and current:hasSkill("juece")
+	and self:isEnemy(current) and self.player:getHp()>0 then
+		for _,c in sgs.list(self:getCards(name=="savage_assault" and "Slash" or "Jink"))do
+			if self.player:isLastHandCard(c,true) then continue end
+			return
 		end
 		return "."
 	end
@@ -1576,7 +1579,7 @@ function SmartAI:JijiangSlash(player)
 	local slashs = 0
 	for _,p in sgs.list(self.room:getOtherPlayers(player))do
 		local slash_num = getCardsNum("Slash",p,self.player)
-		if p:getKingdom()=="shu" and slash_num>=1 and sgs.card_lack[p:objectName()]["Slash"]~=1 and
+		if p:getKingdom()=="shu" and slash_num>=1 and
 			(sgs.turncount<=1 and sgs.ai_role[p:objectName()]=="neutral" or self:isFriend(player,p)) then
 				slashs = slashs+slash_num
 		end
@@ -1585,7 +1588,6 @@ function SmartAI:JijiangSlash(player)
 end
 
 function SmartAI:useCardDuel(duel,use)
-	self.aiUsing = duel:getSubcards()
 	local n1 = self:getCardsNum("Slash")
 	if self.player:hasSkill("wushuang")
 	or use.isWuqian then n1 = n1*2 end
@@ -1601,7 +1603,6 @@ function SmartAI:useCardDuel(duel,use)
 		local n2 = getCardsNum("Slash",enemy,self.player)
 		if self.player:hasFlag("duelTo_"..enemy:objectName())
 		and CanToCard(duel,self.player,enemy) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
-			if sgs.card_lack[enemy:objectName()]["Slash"]==1 then n2 = 0 end
 			if enemy:hasSkill("wushuang") then n2 = n2*2 end
 			enemySlash = enemySlash+n2
 			if n1<enemySlash and n2>0 then continue end
@@ -1631,7 +1632,6 @@ function SmartAI:useCardDuel(duel,use)
 		and self:isGoodTarget(enemy,self.enemies,duel) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
 			local n2 = getCardsNum("Slash",enemy,self.player)
 			if enemy:hasSkill("wushuang") then n2 = n2*2 end
-			if sgs.card_lack[enemy:objectName()]["Slash"]==1 then n2 = 0 end
 			enemySlash = enemySlash+n2
 			if n1>=enemySlash or self:needToLoseHp(self.player,nil,duel,true) or n2<1 
 			or self.player:hasSkill("jianxiong") or self.player:getMark("shuangxiong")>0 then else continue end
@@ -1766,11 +1766,11 @@ function SmartAI:getValuableCard(who)
 	or who:hasSkills("qiangxi|zhulou|taichen"))
 	then return weapon:getEffectiveId() end
 	for _,equip in sgs.list(who:getEquips())do
-		if who:hasSkill("baobian") and who:getHp()<=2 then return equip:getEffectiveId() end
-		if who:hasSkill("longhun") and equip:getSuit()~=sgs.Card_Diamond then return equip:getEffectiveId() end
-		if who:hasSkills("wusheng|jijiu|xueji|nosfuhun") and equip:isRed() then return equip:getEffectiveId() end
-		if who:hasSkills("qixi|duanliang|yinling|guidao") and equip:isBlack() then return equip:getEffectiveId() end
-		if who:hasSkills("guose|yanxiao") and equip:getSuit()==sgs.Card_Diamond then return equip:getEffectiveId() end
+		if who:getHp()<=2 and who:hasSkill("baobian") then return equip:getEffectiveId() end
+		if equip:getSuit()~=sgs.Card_Diamond and who:hasSkill("longhun") then return equip:getEffectiveId() end
+		if equip:isRed() and who:hasSkills("wusheng|jijiu|xueji|nosfuhun") then return equip:getEffectiveId() end
+		if equip:isBlack() and who:hasSkills("qixi|duanliang|yinling|guidao") then return equip:getEffectiveId() end
+		if equip:getSuit()==sgs.Card_Diamond and who:hasSkills("guose|yanxiao") then return equip:getEffectiveId() end
 		if who:hasSkills(sgs.need_equip_skill) and not who:hasSkills(sgs.lose_equip_skill) then return equip:getEffectiveId() end
 	end
 	local armor = who:getArmor()
@@ -1778,7 +1778,7 @@ function SmartAI:getValuableCard(who)
 	then return armor:getEffectiveId() end
 	if offhorse and who:hasSkills("nosqianxi|kuanggu|duanbing|qianxi")
 	then return offhorse:getEffectiveId() end
-	if defhorse and ((getCardsNum("Jink",who,self.player)<1 or sgs.card_lack[who:objectName()].Jink==1)
+	if defhorse and (getCardsNum("Jink",who,self.player)<1
 	and not(self.player:hasWeapon("kylin_bow") and self.player:canSlash(who) and self:slashIsEffective(dummyCard(),who,self.player)))
 	then return defhorse:getEffectiveId() end
 	if armor and not self:needToThrowArmor(who)
@@ -2042,9 +2042,13 @@ sgs.ai_choicemade_filter.cardChosen.dismantlement = sgs.ai_choicemade_filter.car
 
 function SmartAI:useCardCollateral(card,use)
 	local fromList = sgs.QList2Table(self.room:getOtherPlayers(self.player))
+	local cmps = {}
+	for _,p in ipairs(fromList)do
+		cmps[p:objectName()] = self:objectiveLevel(p)
+	end
 	local cmp = function(a,b)
-		local al = self:objectiveLevel(a)
-		local bl = self:objectiveLevel(b)
+		local al = cmps[a:objectName()]
+		local bl = cmps[b:objectName()]
 		if al~=bl then return al>bl end
 		al = getCardsNum("Slash",a,self.player)
 		bl = getCardsNum("Slash",b,self.player)
@@ -2066,7 +2070,7 @@ function SmartAI:useCardCollateral(card,use)
 		and self:isGoodTarget(enemy,self.enemies,card)
 		and not self:hasCrossbowEffect() and self:getCardsNum("Slash")>2 then
 			for _,from in ipairs(sgs.reverse(fromList))do
-				if from:hasWeapon("crossbow")
+				if from:hasWeapon("Crossbow")
 				and useToCard(from) then
 					for _,enemy in ipairs(toList)do
 						if from:canSlash(enemy)
@@ -2149,7 +2153,7 @@ function SmartAI:useCardCollateral(card,use)
 	self:sortEnemies(toList)
 	for _,friend in ipairs(fromList)do
 		if useToCard(friend) and self:objectiveLevel(friend)<0
-		and not(friend:hasWeapon("crossbow") and getCardsNum("Slash",friend,self.player)>1)
+		and not(friend:hasWeapon("Crossbow") and getCardsNum("Slash",friend,self.player)>1)
 		and self:loseEquipEffect(friend) then
 			for _,enemy in ipairs(toList)do
 				if friend:canSlash(enemy) and self:objectiveLevel(enemy)>=0
@@ -2572,7 +2576,7 @@ sgs.ai_skill_askforag.amazing_grace = function(self,card_ids)
 	and (self:getCardsNum("Nullification")<2 or not NextPlayerCanUse)
 	then return cid.nullification end
 	if jinknum<2 and cid.jink and self:isEnemy(NextPlayer)
-	and (NextPlayer:isKongcheng() or sgs.card_lack[NextPlayer:objectName()]["Jink"]==1)
+	and NextPlayer:isKongcheng()
 	then return cid.jink end
 	if cid.eight_diagram then
 		local lord = getLord(self.player)
@@ -2603,7 +2607,7 @@ sgs.ai_skill_askforag.amazing_grace = function(self,card_ids)
 		if lightning and canRetrial then return cid.silver_lion end
 		if self.player:isChained() then
 			for _,friend in ipairs(self.friends)do
-				if friend:hasArmorEffect("vine") and friend:isChained()
+				if friend:hasArmorEffect("Vine") and friend:isChained()
 				then return cid.silver_lion end
 			end
 		end
@@ -2641,7 +2645,7 @@ sgs.ai_skill_askforag.amazing_grace = function(self,card_ids)
 					or self:canLiegong(enemy,self.player)
 					or self.player:hasSkills("tieji|wushuang|dahe|qianxi")
 					or self.player:hasSkill("roulin") and enemy:isFemale()
-					or (self.player:hasWeapon("axe") or self:getCardsNum("Axe")>0) and self.player:getCards("he"):length()>4
+					or (self.player:hasWeapon("Axe") or self:getCardsNum("Axe")>0) and self.player:getCards("he"):length()>4
 					or (self.player:hasWeapon("blade") or self:getCardsNum("Blade")>0) and getCardsNum("Jink",enemy)<=hit_num
 					or self:hasCrossbowEffect() and hit_num>=2
 					then return cid.analeptic end
@@ -2650,7 +2654,7 @@ sgs.ai_skill_askforag.amazing_grace = function(self,card_ids)
 		end
 	end
 	if cid.weapon
-	and (self:getCardsNum("Slash")>0 and self:slashIsAvailable() or not SelfisCurrent) then
+	and (self:slashIsAvailable() or not SelfisCurrent) then
 		local current_range = (self.player:getWeapon() and sgs.weapon_range[self.player:getWeapon():getClassName()]) or 1
 		local slash = SelfisCurrent and self:getCard("Slash") or dummyCard()
 		self:sort(self.enemies,"defense")
@@ -2736,9 +2740,8 @@ sgs.ai_skill_askforag.amazing_grace = function(self,card_ids)
 		if self:aiUseCard(c).card
 		then return c:getEffectiveId() end
 	end
-	if cid.weapon and not self.player:getWeapon() and self:getCardsNum("Slash")>0
-	and (self:slashIsAvailable() or not SelfisCurrent)
-	then
+	if cid.weapon and not self.player:getWeapon()
+	and (self:slashIsAvailable() or not SelfisCurrent) then
 		local inAttackRange
 		for _,enemy in sgs.list(self.enemies)do
 			if self.player:canSlash(enemy) then inAttackRange = true break end

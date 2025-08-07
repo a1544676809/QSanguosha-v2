@@ -1,6 +1,6 @@
 
 #include "FileHandler.h"
-#include <QDir>
+//#include <QDir>
 #ifdef ANDROID
 //#include "android_assets.h"
 #endif
@@ -56,11 +56,9 @@ qint64 FileHandler::getFileSize(const QString &filePath)
 QString FileHandler::processPath(const QString &rawPath)
 {
     // 处理路径中的空格和特殊字符（跨平台兼容）
-    QString processedPath;
+    QString processedPath = rawPath;
     if (rawPath.startsWith("file://")) {
         processedPath = QUrl(rawPath).toLocalFile();
-    } else {
-        processedPath = rawPath;
     }/*
 
     // 安卓平台路径适配

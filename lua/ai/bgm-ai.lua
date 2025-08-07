@@ -463,7 +463,7 @@ local function will_discard_zhaolie(self,nobasic)
 		if self.player:hasSkill("mingshi") and spliubei:getEquips():length()<=self.player:getEquips():length() and damage_num>0 then
 			damage_num = damage_num-1
 		end
-		if self.player:hasArmorEffect("silver_lion") and damage_num>1 then damage_num = 1 end
+		if self.player:hasArmorEffect("SilverLion") and damage_num>1 then damage_num = 1 end
 	end
 	if not spliubei:hasSkill("jueqing") and self.player:hasSkill("wuhun") and self.role=="rebel" then
 		local mark = 0
@@ -497,9 +497,8 @@ sgs.ai_skill_discard.zhaolie = function(self,discard_num,min_num,optional,includ
 	cards = sgs.reverse(cards)
 
 	for i = #cards,1,-1 do
-		local card = cards[i]
-		if not self.player:isJilei(card) then
-			table.insert(to_discard,card:getEffectiveId())
+		if not self.player:isJilei(cards[i]) then
+			table.insert(to_discard,cards[i]:getEffectiveId())
 			table.remove(cards,i)
 			index = index+1
 			if index==discard_num then break end
@@ -858,7 +857,7 @@ end
 sgs.ai_playerchosen_intention.junweigive = -80
 
 sgs.ai_skill_cardask["@junwei-show"] = function(self,data)
-	if self.player:hasArmorEffect("silver_lion") and self.player:getEquips():length()==1 then return "." end
+	if self.player:hasArmorEffect("SilverLion") and self.player:getEquips():length()==1 then return "." end
 	local ganning = data:toPlayer()
 	local cards = self.player:getHandcards()
 	cards = sgs.QList2Table(cards)
@@ -909,11 +908,9 @@ sgs.ai_need_damaged.fenyong = function (self,attacker,player)
 	if not player:hasSkill("fenyong") then return false end
 	if not player:hasSkill("xuehen") then return false end
 	for _,enemy in sgs.list(self.enemies)do
-		local def = self:getDefenseSlash(enemy)
 		if self.player:canSlash(enemy,nil,false) and not self:slashProhibit(nil,enemy)
-		and self:slashIsEffective(dummyCard(),enemy) and def<6 then
-			return true
-		end
+		and self:slashIsEffective(dummyCard(),enemy)
+		then return true end
 	end
 	return false
 end

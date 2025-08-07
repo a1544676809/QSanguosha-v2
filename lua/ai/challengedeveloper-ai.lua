@@ -86,7 +86,7 @@ sgs.ai_skill_invoke.dev_caiyi = function(self,data)
 end
 
 sgs.ai_skill_discard.dev_caiyi = function(self)
-    local use = sgs.filterData[sgs.CardUsed]:toCardUse()
+    local use = self.player:getTag("dev_caiyiUse"):toCardUse()
 	if self:needToLoseHp(self.player,use.from,use.card)
 	or self:getCardsNum("Jink")<1 then return {} end
 	local handcards = sgs.QList2Table(self.player:getCards("h"))

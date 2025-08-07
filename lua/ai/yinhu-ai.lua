@@ -64,7 +64,7 @@ sgs.ai_skill_cardask.yhyingfu = function(self,data,pattern,prompt)
 	then
     	if parsed[1]=="slash-jink"
 		then
-	    	parsed = data:toSlashEffect()
+	    	parsed = data:toCardEffect()
 			if self:canLoseHp(parsed.from,parsed.slash)
 			then return false end
 		else

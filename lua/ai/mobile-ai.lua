@@ -72,7 +72,7 @@ sgs.ai_use_priority.MobileZhiQiaiCard = 1.6
 
 sgs.ai_card_intention.MobileZhiQiaiCard = function(self,card,from,tos)
 	local intention = -20
-	for _,to in ipairs(tos)do
+	for _,to in sgs.list(tos)do
 		if hasManjuanEffect(to) then continue end
 		if self:needKongcheng(to,true) and to:isKongcheng() then
 			intention = 20
@@ -688,7 +688,7 @@ sgs.ai_skill_cardask.mobilexinguixiu = function(self,data,pattern,prompt)
 	then
     	if parsed[1]=="slash-jink"
 		then
-	    	parsed = data:toSlashEffect()
+	    	parsed = data:toCardEffect()
 			if self:canLoseHp(parsed.from,parsed.slash)
 			then return false end
 		else
@@ -2814,7 +2814,7 @@ sgs.ai_skill_playerchosen.guimou1 = function(self,players,reason)
 end
 
 sgs.ai_skill_discard.zhouxian = function(self,x,n,can,e,pattern)
-    local use = sgs.filterData[sgs.TargetSpecifying]:toCardUse()
+    local use = self.player:getTag("zhouxianUse"):toCardUse()
 	for _,p in sgs.list(use.to)do
 		if p:hasSkill("zhouxian") and self:isFriend(p) then
 			return {}
@@ -3296,6 +3296,802 @@ sgs.ai_skill_discard.feili = function(self,max,min,optional)
 	then return to_cards end
 	return {}
 end
+
+
+addAiSkills("mobiledaoshu").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@MobileDaoshuCard=.")
+end
+
+sgs.ai_skill_use_func["MobileDaoshuCard"] = function(card,use,self)
+	self:sort(self.enemies)
+	for _,p in sgs.list(self.enemies)do
+		if p:getHandcardNum()>1 then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.MobileDaoshuCard = 4.4
+sgs.ai_use_priority.MobileDaoshuCard = 1.8
+
+sgs.ai_skill_invoke.daizui = function(self,data)
+	return self:getAllPeachNum()<2
+end
+
+sgs.ai_skill_invoke.yinda = function(self,data)
+	local dy = data:toDying()
+	return self:isFriend(dy.who)
+end
+
+sgs.ai_skill_use["@@yinda"] = function(self,prompt)
+	if self.player:getLostHp()<1 then return end
+	local handcards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+   	for i,h1 in sgs.list(handcards)do
+		local ids = {h1:toString()}
+		for x,h2 in sgs.list(handcards)do
+			if x~=i and x<=#handcards/2 and h1:getColor()~=h2:getColor() then
+				table.insert(ids,h2:toString())
+				return "$"..table.concat(ids,"+")
+			end
+		end
+	end
+end
+
+addAiSkills("zhuguo").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@ZhuguoCard=.")
+end
+
+sgs.ai_skill_use_func["ZhuguoCard"] = function(card,use,self)
+	self:sort(self.friends)
+	for _,p in sgs.list(self.friends)do
+		if p:getHandcardNum()==p:getMaxHp() and p:isWounded() then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+	self:sort(self.enemies,nil,true)
+	for _,p in sgs.list(self.enemies)do
+		if p:getHandcardNum()>p:getMaxHp() and not p:isWounded() then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+	for _,p in sgs.list(self.friends)do
+		if p:getHandcardNum()<p:getMaxHp() then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.ZhuguoCard = 4.4
+sgs.ai_use_priority.ZhuguoCard = 6.8
+
+sgs.ai_skill_playerchosen.zhuguo = function(self,players,reason)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target)
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target)
+		then return target end
+	end
+end
+
+sgs.ai_skill_invoke.xuyue = function(self,data)
+	local to = data:toPlayer()
+	if to and self:isFriend(to) then
+		return self:canDraw(to)
+	end
+end
+
+addAiSkills("mobilekuangxiang").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@MobileKuangxiangCard=.")
+end
+
+sgs.ai_skill_use_func["MobileKuangxiangCard"] = function(card,use,self)
+	self:sort(self.friends)
+	for _,p in sgs.list(self.friends)do
+		if p:getHandcardNum()<self.player:getHandcardNum() then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.MobileKuangxiangCard = 4.4
+sgs.ai_use_priority.MobileKuangxiangCard = -0.8
+
+addAiSkills("ganjue").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("e"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+   	for _,h in sgs.list(handcards)do
+		if self:getKeepValue(h)<7 then
+			local dc = dummyCard()
+			dc:addSubcard(h)
+			local d = self:aiUseCard(dc)
+			if d.card then
+				self.ganjueUse = d
+				return sgs.Card_Parse("@GanjueCard="..h:toString())
+			end
+		end
+	end
+end
+
+sgs.ai_skill_use_func["GanjueCard"] = function(card,use,self)
+	use.card = card
+	use.to = self.ganjueUse.to
+end
+
+sgs.ai_use_value.GanjueCard = 5.4
+sgs.ai_use_priority.GanjueCard = 1.8
+
+sgs.ai_skill_cardask["mobilezhuji0"] = function(self,data,pattern)
+    local cards = self.player:getCards("h")
+	cards = sgs.QList2Table(cards)
+	self:sortByKeepValue(cards) -- 按保留值排序
+	for _,c in sgs.list(cards)do
+		if self:getKeepValue(c)<7 then
+			return c:toString()
+		end
+	end
+    return "."
+end
+
+sgs.ai_skill_choice.mobilezhuji = function(self,choices)
+	local items = choices:split("+")
+	if table.contains(items,"mobilezhuji2") and self:isWeak()
+	then return "mobilezhuji2" end
+	if table.contains(items,"mobilezhuji1") and self:getOverflow()<1
+	then return "mobilezhuji1" end
+	if table.contains(items,"mobilezhuji3") and self.player:getHujia()<4
+	then return "mobilezhuji3" end
+	if table.contains(items,"mobilezhuji1")
+	then return "mobilezhuji1" end
+end
+
+sgs.ai_skill_invoke.yance = function(self,data)
+	return sgs.turncount==1 or self.player:getPhase()==sgs.Player_Start
+end
+
+sgs.ai_skill_invoke.fangqiu = function(self,data)
+	return self:isWeak()
+end
+
+sgs.ai_skill_discard.mobile_manjuan = function(self,max,min,optional)
+	local to_cards = {}
+	local cards = self.player:getCards("he")
+	cards = sgs.QList2Table(cards)
+	self:sortByKeepValue(cards,nil,"j")
+	local ids = self.player:getTag("mobile_manjuanIds"):toStringList()
+   	for _,h in sgs.list(cards)do
+   		if #to_cards>max/2 then break end
+     	if table.contains(ids,h:toString()) then
+			table.insert(to_cards,h:getEffectiveId())
+		end
+	end
+   	if #to_cards<min then return {} end
+	return to_cards
+end
+
+sgs.ai_skill_invoke.yangming = function(self,data)
+	return true
+end
+
+sgs.ai_skill_use["@@yangming"] = function(self,prompt)
+	if self.player:getLostHp()<1 then return end
+	local cs = {}
+   	for _,id in sgs.list(self.player:getPile("yangming"))do
+		table.insert(cs,sgs.Sanguosha:getCard(id))
+	end
+    self:sortByUseValue(cs)
+   	for _,h in sgs.list(cs)do
+		if h:isAvailable(self.player) then
+			local d = self:aiUseCard(h)
+			if d.card then
+				local tos = {}
+				for _,p in sgs.list(d.to)do
+					table.insert(tos,p:objectName())
+				end
+				return h:toString().."->"..table.concat(tos,"+")
+			end
+		end
+	end
+end
+
+sgs.ai_skill_invoke.xiaxing = function(self,data)
+	return self:canDraw()
+end
+
+sgs.ai_skill_choice.qihui = function(self,choices,data)
+	local items = choices:split("+")
+	if table.contains(items,"qihui1") and self:isWeak() and self.player:isWounded() then
+		return "qihui1"
+	end
+	if table.contains(items,"qihui2") and self:canDraw() and self:isWeak() then
+		return "qihui2"
+	end
+	if table.contains(items,"qihui3") and self.player:getPhase()<=sgs.Player_Play and self.player:getHandcardNum()>3 then
+		return "qihui3"
+	end
+	if table.contains(items,"qihui2") then
+		return "qihui2"
+	end
+end
+
+function canXSGongli(player,gn)
+	if player:hasShownRole() and player:hasSkill("xsgongli") then
+		for _,p in sgs.list(player:getAliveSiblings())do
+			if p:hasShownRole() and p:getGeneralName():contains(gn) and player:isYourFriend(p) then
+				return true
+			end
+		end
+	end
+end
+
+addAiSkills("_xuanjian").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("h"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+   	for _,h in sgs.list(handcards)do
+		if self:getKeepValue(h)<7 then
+			local dc = dummyCard()
+			dc:setSkillName("_xuanjian")
+			if canXSGongli(self.player,"you_zhugeliang") then
+				dc:addSubcard(h)
+			else
+				for _,c in sgs.list(handcards)do
+					if h:getSuit()==c:getSuit()
+					then dc:addSubcard(c) end
+				end
+			end
+			if dc:isAvailable(self.player)
+			and self:aiUseCard(dc).card
+			then return dc end
+		end
+	end
+end
+
+function sgs.ai_cardsview._xuanjian(self,class_name,player)
+	local handcards = sgs.QList2Table(player:getCards("h"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+   	for _,h in sgs.list(handcards)do
+		if self:getKeepValue(h)<7 then
+			local dc = dummyCard()
+			dc:setSkillName("_xuanjian")
+			if canXSGongli(player,"you_zhugeliang") then
+				dc:addSubcard(h)
+			else
+				for _,c in sgs.list(handcards)do
+					if h:getSuit()==c:getSuit()
+					then dc:addSubcard(c) end
+				end
+			end
+			if dc:isAvailable(player)
+			then return dc:toString() end
+		end
+	end
+end
+
+addAiSkills("qinying").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+	local ids = {}
+   	for i,h in sgs.list(handcards)do
+		if self:getKeepValue(h)>6 or table.contains(self.toUse,h) then continue end
+		table.insert(ids,h:toString())
+	end
+	if #ids>0 then
+		local dc = dummyCard("duel")
+		local d = self:aiUseCard(dc)
+		if d.card then
+			self.qinyingUse = d
+			return sgs.Card_Parse("@QinyingCard="..table.concat(ids,"+"))
+		end
+	end
+end
+
+sgs.ai_skill_use_func["QinyingCard"] = function(card,use,self)
+	use.card = card
+	use.to = self.qinyingUse.to
+end
+
+sgs.ai_use_value.QinyingCard = 5.4
+sgs.ai_use_priority.QinyingCard = 3.8
+
+sgs.ai_skill_invoke.qinying0 = function(self,data)
+	return self:doDisCard(self.player,"hej") or self:getCardsNum("Slash")<1
+end
+
+sgs.ai_skill_cardask["lunxiong0"] = function(self,data,pattern)
+    local cards = self.player:getCards("h")
+	cards = sgs.QList2Table(cards)
+	self:sortByKeepValue(cards) -- 按保留值排序
+	for _,c in sgs.list(cards)do
+		if self:getKeepValue(c)<7 and pattern==c:toString() and (c:getNumber()<9 or self:isWeak()) then
+			return c:toString()
+		end
+	end
+    return "."
+end
+
+sgs.ai_skill_invoke.shunyi = function(self,data)
+	return self:canDraw()
+end
+
+addAiSkills("biwei").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("h"))
+	local mc = handcards[1]
+   	for i,h in sgs.list(handcards)do
+		if h:getNumber()>mc:getNumber() then mc = h end
+	end
+   	for i,h in sgs.list(handcards)do
+		if h:getNumber()>=mc:getNumber() and h~=mc then return end
+	end
+	return self:getOverflow()>0
+	and sgs.Card_Parse("@BiweiCard="..mc:toString())
+end
+
+sgs.ai_skill_use_func["BiweiCard"] = function(card,use,self)
+	self:sort(self.enemies,nil,true)
+    for _,p in sgs.list(self.enemies)do
+		if p:getHandcardNum()>=self.player:getHandcardNum() then
+			use.card = card
+			use.to:append(p)
+			break
+		end
+	end
+end
+
+sgs.ai_use_value.BiweiCard = 5.4
+sgs.ai_use_priority.BiweiCard = 5.8
+
+sgs.ai_skill_invoke.xinpowei = function(self,data)
+	local to = data:toPlayer()
+	if to and self:isEnemy(to) then
+		return true
+	end
+end
+
+sgs.ai_skill_choice.xinshenzhuo = function(self,choices)
+	local items = choices:split("+")
+	if table.contains(items,"xinshenzhuo1") and self:getCardsNum("Slash")>0
+	and self.player:getPhase()==sgs.Player_Play
+	then return "xinshenzhuo1" end
+	if table.contains(items,"xinshenzhuo2") and self:canDraw()
+	then return "xinshenzhuo2" end
+end
+
+sgs.ai_skill_invoke.mobilemouliyu = function(self,data)
+	local to = data:toPlayer()
+	if to and self:doDisCard(to) then
+		return true
+	end
+end
+
+sgs.ai_skill_playerchosen.mobilemouliyu = function(self,players,reason)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target)
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target)
+		then return target end
+	end
+end
+
+addAiSkills("bshanzhan").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@BsHanzhanCard=.")
+end
+
+sgs.ai_skill_use_func["BsHanzhanCard"] = function(card,use,self)
+	for _,p in sgs.list(self:aiUseCard(dummyCard("duel")).to)do
+		if self:getOverflow()<=self:getOverflow(p) then
+			use.to:append(p)
+			use.card = card
+			break
+		end
+	end
+end
+
+sgs.ai_use_value.BsHanzhanCard = 5.4
+sgs.ai_use_priority.BsHanzhanCard = 5.8
+
+
+sgs.ai_skill_playerschosen.zhanlie = function(self,players)
+	local tos = {}
+	local dc = dummyCard()
+	dc:setSkillName("zhanlie")
+	local d = self:aiUseCard(dc)
+    for _,p in sgs.list(players)do
+		if d.to:contains(p)
+		then table.insert(tos,p) end
+	end
+	return tos
+end
+
+sgs.ai_skill_playerchosen.zhanlie = function(self,players,reason)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,target in sgs.list(destlist)do
+		if self:isEnemy(target)
+		then return target end
+	end
+    for _,target in sgs.list(destlist)do
+		if not self:isFriend(target)
+		then return target end
+	end
+end
+
+sgs.ai_skill_cardask["zhanlie30"] = function(self,data,pattern)
+    local cards = self.player:getCards("he")
+	cards = sgs.QList2Table(cards)
+	self:sortByKeepValue(cards) -- 按保留值排序
+	for _,c in sgs.list(cards)do
+		if self:getKeepValue(c)<7 or self:isWeak() then
+			return c:toString()
+		end
+	end
+    return "."
+end
+
+addAiSkills("zhenfeng").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@ZhenfengCard=.")
+end
+
+sgs.ai_skill_use_func["ZhenfengCard"] = function(card,use,self)
+    if self:isWeak() then
+		use.card = card
+	end
+end
+
+sgs.ai_use_value.ZhenfengCard = 5.4
+sgs.ai_use_priority.ZhenfengCard = 0.8
+
+addAiSkills("fuji").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@FujiCard=.")
+end
+
+sgs.ai_skill_use_func["FujiCard"] = function(card,use,self)
+	local handcards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+	local ids = {}
+   	for i,h in sgs.list(handcards)do
+		if self:getKeepValue(h)>6 or table.contains(self.toUse,h) then continue end
+		table.insert(ids,h:toString())
+	end
+	if #ids<1 then return end
+	local ids2 = {}
+	self:sort(self.friends_noself)
+   	for i,p in sgs.list(self.friends_noself)do
+		if self:canDraw(p) then
+			use.to:append(p)
+			table.insert(ids2,ids[use.to:length()])
+			if use.to:length()>=#ids then
+				use.card = sgs.Card_Parse("@FujiCard="..table.concat(ids2,"+"))
+				break
+			end
+		end
+	end
+end
+
+sgs.ai_use_value.FujiCard = 5.4
+sgs.ai_use_priority.FujiCard = 3.8
+
+addAiSkills("daozhuan").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+	local ids = {}
+   	for i,pc in sgs.list(RandomList(patterns()))do
+		if self.player:getMark("daozhuan_guhuo_remove_"..pc.."_lun")>0 then continue end
+		local dc = dummyCard(pc)
+		if dc:isKindOf("BasicCard")and dc:isAvailable(self.player) then
+			local d = self:aiUseCard(dc)
+			if d.card then
+				self.daozhuanUse = d
+				sgs.ai_use_priority.DaozhuanCard = sgs.ai_use_priority[dc:getClassName()]
+				return sgs.Card_Parse("@DaozhuanCard=.:"..pc)
+			end
+		end
+	end
+end
+
+sgs.ai_skill_use_func["DaozhuanCard"] = function(card,use,self)
+	use.card = card
+	use.to = self.daozhuanUse.to
+end
+
+sgs.ai_use_value.DaozhuanCard = 5.4
+sgs.ai_use_priority.DaozhuanCard = 3.8
+
+function sgs.ai_cardsview.daozhuan(self,class_name,player)
+	return "@DaozhuanCard=.:"..patterns(class_name)
+end
+
+addAiSkills("qiantun").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@QiantunCard=.")
+end
+
+sgs.ai_skill_use_func["QiantunCard"] = function(card,use,self)
+	self:sort(self.enemies)
+	for _,p in sgs.list(self.enemies)do
+		if self.player:canPindian(p) then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.QiantunCard = 4.4
+sgs.ai_use_priority.QiantunCard = 6.8
+
+addAiSkills("weisi").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@WeisiCard=.")
+end
+
+sgs.ai_skill_use_func["WeisiCard"] = function(card,use,self)
+	local d = self:aiUseCard(dummyCard("duel"))
+	for _,p in sgs.list(d.to)do
+		if not self:isFriend(p) then
+			use.to:append(p)
+			use.card = card
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.WeisiCard = 4.4
+sgs.ai_use_priority.WeisiCard = 2.8
+
+sgs.ai_skill_invoke.zhaoxiong = function(self,data)
+	return self:canDraw() or self:getOverflow()>0
+end
+
+sgs.ai_skill_invoke.dangyi = function(self,data)
+	local to = data:toPlayer()
+	if to and self:isEnemy(to) then
+		return self:isWeak(to)
+	end
+end
+
+sgs.ai_skill_playerschosen.xiezheng = function(self,players,x,n)
+	local dc = dummyCard("_ov_binglinchengxia")
+	dc:setSkillName("_xiezheng")
+	if dc:isAvailable(self.player) then
+		local ntps = {}
+		if self.player:getMark("ZXChangeXiezheng")>0 then
+			for _,p in sgs.list(self.player:getAliveSiblings())do
+				if p:getKingdom()~=self.player:getKingdom()
+				then table.insert(ntps,p:objectName()) end
+			end
+		end
+		if self:aiUseCard(dc,dummy(nil,0,ntps)).card
+		then else return {} end
+	end
+	local tps = {}
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist,nil,true)
+    for _,p in sgs.list(destlist)do
+		if #tps<x then table.insert(tps,p) end
+	end
+	return tps
+end
+
+sgs.ai_skill_use["@@xiezheng"] = function(self,prompt)
+	local dc = dummyCard("_ov_binglinchengxia")
+	dc:setSkillName("_xiezheng")
+	if dc:isAvailable(self.player) then
+		local ntps = {}
+		if self.player:getMark("ZXChangeXiezheng")>0 then
+			for _,p in sgs.list(self.player:getAliveSiblings())do
+				if p:getKingdom()~=self.player:getKingdom()
+				then table.insert(ntps,p:objectName()) end
+			end
+		end
+		local d = self:aiUseCard(dc,dummy(nil,0,ntps))
+		if d.card then
+			local tos = {}
+			for _,p in sgs.list(d.to)do
+				table.insert(tos,p:objectName())
+			end
+			return dc:toString().."->"..table.concat(tos,"+")
+		end
+	end
+end
+
+sgs.ai_skill_invoke._dagongche_jinji = function(self,data)
+	local to = data:toPlayer()
+	if to and self:isEnemy(to) then
+		return true
+	end
+end
+
+sgs.ai_skill_discard.bswanglie = function(self,max,min,optional)
+	local to_cards = self:getTurnUse()
+   	for _,h in sgs.list(self.player:getCards("h"))do
+     	if table.contains(to_cards,h) then
+			if h:isDamageCard() then
+				return {h:getId()}
+			end
+		end
+	end
+	return {}
+end
+
+sgs.ai_skill_cardask["bswanglie0"] = function(self,data,pattern)
+	local to_cards = self:getTurnUse()
+   	for _,h in sgs.list(self.player:getCards("h"))do
+     	if table.contains(to_cards,h) then
+			if h:isDamageCard() then
+				return h:getId()
+			end
+		end
+	end
+    return "."
+end
+
+sgs.ai_skill_choice.bshongyi = function(self,choices)
+	local items = choices:split("+")
+	if self:getOverflow()<1
+	then return items[1] end
+	return items[2]
+end
+
+sgs.ai_skill_playerchosen.bshaoshi = function(self,players,reason)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,p in sgs.list(destlist)do
+		if self:isFriend(p)
+		then return p end
+	end
+end
+
+addAiSkills("bsdimeng").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@BsDimengCard=.")
+end
+
+sgs.ai_skill_use_func["BsDimengCard"] = function(card,use,self)
+	local n = self.player:getLostHp()
+	self:sort(self.friends)
+	self:sort(self.enemies,nil,true)
+    for _,p in sgs.list(self.friends)do
+		for _,q in sgs.list(self.enemies)do
+			local x = q:getHandcardNum()-p:getHandcardNum()
+			if x>0 and x<=n then
+				use.card = card
+				use.to:append(p)
+				use.to:append(q)
+				sgs.ai_skill_choice.bsdimeng = "1"
+				return
+			end
+		end
+		for _,q in sgs.list(self.enemies)do
+			local x = p:getHandcardNum()-q:getHandcardNum()
+			if x>0 and x<n then
+				use.card = card
+				use.to:append(p)
+				use.to:append(q)
+				sgs.ai_skill_choice.bsdimeng = "2"
+				return
+			end
+		end
+		for _,q in sgs.list(self.room:getAlivePlayers())do
+			if self:isFriend(q) then continue end
+			local x = p:getHandcardNum()-q:getHandcardNum()
+			if x>0 and x<n then
+				use.card = card
+				use.to:append(p)
+				use.to:append(q)
+				sgs.ai_skill_choice.bsdimeng = "2"
+				return
+			end
+		end
+	end
+end
+
+sgs.ai_use_value.BsDimengCard = 4.4
+sgs.ai_use_priority.BsDimengCard = 2.8
+
+addAiSkills("xiongtu").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@XiongtuCard=.")
+end
+
+sgs.ai_skill_use_func["XiongtuCard"] = function(card,use,self)
+	self:sort(self.enemies)
+    for _,p in sgs.list(self.enemies)do
+		if p:getHandcardNum()>0 and self:damageIsEffective(p) then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+end
+
+sgs.ai_use_value.XiongtuCard = 4.4
+sgs.ai_use_priority.XiongtuCard = 4.8
+
+addAiSkills("feijing").getTurnUseCard = function(self)
+	local handcards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(handcards) -- 按保留值排序
+   	for i,h in sgs.list(handcards)do
+		if h:isDamageCard() then
+			local dc = dummyCard(nil,"feijing")
+			dc:addSubcard(h)
+			if dc:isAvailable(self.player)
+			then return dc end
+		end
+	end
+end
+
+sgs.ai_view_as.feijing = function(card,player,card_place,class_name)
+	if card:isDamageCard() and card_place~=sgs.Player_PlaceSpecial then
+    	return ("slash:feijing[no_suit:0]="..card:getEffectiveId())
+	end
+end
+
+sgs.ai_skill_invoke.feijing = function(self,data)
+	local use = data:toCardUse()
+	local ap = use.to:last():getNextAlive()
+	local n = 0
+	while ap~=self.player do
+		if not self:isFriend(ap) then n = n+1 end
+		ap = ap:getNextAlive()
+	end
+	ap = self.player:getNextAlive()
+	while ap~=use.to:last() do
+		if not self:isFriend(ap) then n = n-1 end
+		ap = ap:getNextAlive()
+	end
+	sgs.ai_skill_choice.feijing = "2"
+	if n>0 then
+		sgs.ai_skill_choice.feijing = "1"
+	end
+	return n~=0
+end
+
+sgs.ai_skill_invoke.zhuangshi = function(self,data)
+	return not self:isWeak() or self:getOverflow()>=0
+end
+
+sgs.ai_skill_discard.zhuangshi = function(self,max,min,optional)
+	local to_cards = {}
+	local cards = self.player:getCards("h")
+	cards = sgs.QList2Table(cards)
+	self:sortByKeepValue(cards,nil,"j")
+	local touse = self:getTurnUse()
+   	for _,h in sgs.list(cards)do
+		if table.contains(touse,h) then continue end
+		table.insert(to_cards,h:getEffectiveId())
+   		if #to_cards>=#cards/2 then break end
+	end
+	return to_cards
+end
+
+sgs.ai_skill_choice.zhuangshi = function(self,choices)
+	local items = choices:split("+")
+	if table.contains(items,"cancel")
+	and self:isWeak() then return "cancel" end
+	return items[1]
+end
+
+
+
+
+
+
+
+
 
 
 

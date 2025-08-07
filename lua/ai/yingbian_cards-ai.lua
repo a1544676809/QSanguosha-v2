@@ -44,7 +44,7 @@ end
 
 --出其不意
 function SmartAI:useCardChuqibuyi(card,use)
-	self:sort(self.enemies,"hp")
+	self:sort(self.enemies)
 	local enemies = {}
 	for _,enemy in sgs.list(self.enemies)do
 		if isCurrent(use,enemy) then
@@ -54,8 +54,7 @@ function SmartAI:useCardChuqibuyi(card,use)
 	if #enemies<1 then return end
 	local extraTarget = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)
 	if use.extra_target then extraTarget = extraTarget+use.extra_target end
-	if card:getSuit()>=sgs.Card_NoSuitBlack
-	then
+	if card:getSuit()>=sgs.Card_NoSuitBlack then
 		use.card = card
 		for _,enemy in sgs.list(enemies)do
 			use.to:append(enemy)
@@ -64,8 +63,8 @@ function SmartAI:useCardChuqibuyi(card,use)
 		end
 	else
 		for _,enemy in sgs.list(enemies)do
-			local cards = getKnownCards(enemy,self.player,"h",card:getSuit())
-			if #cards>=enemy:getHandcardNum()/2 then continue end
+			local n = getKnownCard(enemy,self.player,card:getSuitString(),false,"h")
+			if n>=enemy:getHandcardNum()/2 then continue end
 			use.card = card
 			use.to:append(enemy)
 			if use.to:length()>extraTarget

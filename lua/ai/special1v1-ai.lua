@@ -316,7 +316,7 @@ sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
 		self.friends_noself = sgs.reverse(self.friends_noself)
 		for _,friend in sgs.list(self.friends_noself)do
 			if not friend:isKongcheng() and friend:getHandcardNum()<self.player:getHandcardNum()+2
-				and (self:getCardsNum("Jink")>0 or (not friend:hasWeapon("qinggang_sword") and not self:isWeak() and self:hasEightDiagramEffect())) then
+				and (self:getCardsNum("Jink")>0 or (not friend:hasWeapon("QinggangSword") and not self:isWeak() and self:hasEightDiagramEffect())) then
 				use.card = card
 				use.to:append(friend)
 				return
@@ -343,10 +343,10 @@ sgs.ai_skill_use_func.MouzhuCard = function(card,use,self)
 			if not self:slashIsEffective(slash_nosuit,self.player,nil,enemy) and self:getCardsNum("Slash")>getCardsNum("Slash",enemy) and not second then
 				second = enemy
 			elseif not enemy:hasSkills("wushuang|mengjin|tieji|nostieji")
-				and not ((enemy:hasSkill("roulin") or enemy:hasWeapon("double_sword")) and enemy:getGender()~=self.player:getGender()) then
+				and not ((enemy:hasSkill("roulin") or enemy:hasWeapon("DoubleSword")) and enemy:getGender()~=self.player:getGender()) then
 
 				if enemy:getHandcardNum()==1 and slash and not third and self.player:inMyAttackRange(enemy)
-				and (self:ajustDamage(self.player,enemy,1,slash)>1 or self.player:hasWeapon("guding_blade") and not self:needKongcheng(enemy))
+				and (self:ajustDamage(self.player,enemy,1,slash)>1 or self.player:hasWeapon("GudingBlade") and not self:needKongcheng(enemy))
 				and (not self:isWeak() or self:getCardsNum("Peach")+self:getCardsNum("Analeptic")>0)
 				then
 					third = enemy
@@ -526,7 +526,7 @@ sgs.ai_skill_cardask["@niluan-slash"] = function(self,data,pattern,target,target
 	if not self.player:canSlash(target,false) then return "." end
 
 	local black_card
-	if not target:hasSkill("yizhong") and not target:hasArmorEffect("renwang_shield") and not target:hasArmorEffect("vine") then
+	if not target:hasSkill("yizhong") and not target:hasArmorEffect("renwang_shield") and not target:hasArmorEffect("Vine") then
 		local cards = sgs.QList2Table(self.player:getHandcards())
 		self:sortByKeepValue(cards)
 		local slash = dummyCard("slash")

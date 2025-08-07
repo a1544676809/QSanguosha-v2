@@ -1,8 +1,8 @@
 #ifndef GRAPHICSPIXMAPHOVERITEM_H
 #define GRAPHICSPIXMAPHOVERITEM_H
 
-#include <QObject>
-#include <QGraphicsPixmapItem>
+//#include <QObject>
+//#include <QGraphicsPixmapItem>
 
 class PlayerCardContainer;
 

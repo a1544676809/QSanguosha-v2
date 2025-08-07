@@ -10,6 +10,9 @@ class Settings : public QSettings
 public:
     explicit Settings();
     void init();
+#ifdef ANDROID
+    void reinitializeConfigFile();
+#endif
 
     const QRectF Rect;
     QFont BigFont;
@@ -94,6 +97,10 @@ public:
     static const int S_MOVE_CARD_ANIMATION_DURATION;
     static const int S_JUDGE_ANIMATION_DURATION;
     static const int S_JUDGE_LONG_DELAY;
+#ifdef ANDROID
+private:
+    static QString getAndroidConfigPath();
+#endif
 };
 
 extern Settings Config;

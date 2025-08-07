@@ -30,18 +30,59 @@ ServerDialog::ServerDialog(QWidget *parent)
 {
 	setWindowTitle(tr("Start server"));
 
+#ifdef ANDROID
+    // Android: Adjust dialog size based on device type
+    QScreen *screen = QApplication::primaryScreen();
+    if (screen) {
+        QRect screenGeometry = screen->availableGeometry();
+
+        // Detect device type
+        bool isTablet = (screenGeometry.width() >= 800 && screenGeometry.height() >= 600) ||
+                       (screenGeometry.width() >= 600 && screenGeometry.height() >= 800);
+
+        int width, height;
+        if (isTablet) {
+            // Tablet: Use 85% of screen
+            width = screenGeometry.width() * 0.85;
+            height = screenGeometry.height() * 0.85;
+        } else {
+            // Phone: Use 95% of screen
+            width = screenGeometry.width() * 0.95;
+            height = screenGeometry.height() * 0.95;
+        }
+
+        resize(width, height);
+        setMinimumSize(300, 600); // Increased minimum height for package selection tab
+        qDebug() << "ServerDialog size:" << QSize(width, height) << "Device:" << (isTablet ? "Tablet" : "Phone");
+    } else {
+        setMinimumWidth(300);
+    }
+#else
+    setMinimumWidth(300);
+#endif
+
 	QTabWidget *tab_widget = new QTabWidget;
 	tab_widget->addTab(createBasicTab(), tr("Basic"));
 	tab_widget->addTab(createPackageTab(), tr("Game Pacakge Selection"));
 	tab_widget->addTab(createAdvancedTab(), tr("Advanced"));
 	tab_widget->addTab(createMiscTab(), tr("Miscellaneous"));
 
-	QVBoxLayout *layout = new QVBoxLayout;
-	layout->addWidget(tab_widget);
-	layout->addLayout(createButtonLayout());
-	setLayout(layout);
+#ifdef ANDROID
+    // Android: Ensure tab widget uses full width
+    tab_widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+#endif
 
-	setMinimumWidth(300);
+    QVBoxLayout *layout = new QVBoxLayout;
+    layout->addWidget(tab_widget);
+    layout->addLayout(createButtonLayout());
+
+#ifdef ANDROID
+    // Android: Minimize margins to use more space
+    layout->setContentsMargins(5, 5, 5, 5);
+    layout->setSpacing(5);
+#endif
+
+    setLayout(layout);
 }
 
 QWidget *ServerDialog::createBasicTab()

@@ -9,7 +9,7 @@
 #include "connectiondialog.h"
 //#include "package.h"
 
-#include <QByteArrayList>
+//#include <QByteArrayList>
 
 MainWindowServerList::MainWindowServerList(QWidget *parent) :
     QMainWindow(parent),

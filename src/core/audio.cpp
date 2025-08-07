@@ -3,10 +3,10 @@
 
 class Sound;
 
-static FMOD_SYSTEM *System;
-static QCache<QString, Sound> SoundCache;
 static FMOD_SOUND *BGM;
+static FMOD_SYSTEM *System;
 static FMOD_CHANNEL *BGMChannel;
+static QCache<QString, Sound> SoundCache;
 
 class Sound
 {
@@ -50,12 +50,22 @@ private:
 void Audio::init()
 {
     FMOD_RESULT result = FMOD_System_Create(&System);
-    if (result == FMOD_OK) FMOD_System_Init(System, 100, 0, nullptr);
+    if (result != FMOD_OK) return;
+
+#ifdef ANDROID
+    // 安卓平台特殊配置
+    FMOD_System_SetOutput(System, FMOD_OUTPUTTYPE_AUDIOTRACK);
+    FMOD_System_Init(System, 100, FMOD_INIT_NORMAL, nullptr);
+#else
+    FMOD_System_Init(System, 100, 0, nullptr);
+#endif
 }
 
 void Audio::quit()
 {
     if (System) {
+		foreach (QString filename, SoundCache.keys())
+			delete SoundCache[filename];
         SoundCache.clear();
         FMOD_System_Release(System);
 
@@ -103,7 +113,7 @@ static QString bgmPlaying;
 
 void Audio::playBGM(const QString &filename)
 {
-    if(bgmPlaying==filename) return;
+    if (bgmPlaying == filename) return;
 	FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM);
     if (result == FMOD_OK) {
 		bgmPlaying = filename;

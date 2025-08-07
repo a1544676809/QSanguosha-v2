@@ -1,4 +1,4 @@
-﻿#ifndef PCH_H
+#ifndef PCH_H
 #define PCH_H
 
 #ifdef _MSC_VER
@@ -13,9 +13,9 @@
 
 #ifdef __cplusplus
 
-#include <QtCore>
-#include <QtNetwork>
-#include <QtGui>
+//#include <QtCore>
+//#include <QtNetwork>
+//#include <QtGui>
 #include <QtWidgets>
 
 // Qt 5.14 compatibility: Include algorithm for std::sort and std::stable_sort

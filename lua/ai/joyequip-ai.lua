@@ -43,7 +43,7 @@ local function useShit_FireDamage(self,card,use)
     end
     if self.player:hasArmorEffect("gale_shell") then
         damage = damage+1
-    elseif self.player:hasArmorEffect("vine") then
+    elseif self.player:hasArmorEffect("Vine") then
         damage = damage+1
     elseif self.player:hasArmorEffect("bossmanjia") then
         damage = damage+1
@@ -52,7 +52,7 @@ local function useShit_FireDamage(self,card,use)
     if JinXuanDi and JinXuanDi:getMark("@wind")>0 then
         damage = damage+1
     end
-    if damage>1 and self.player:hasArmorEffect("silver_lion") then
+    if damage>1 and self.player:hasArmorEffect("SilverLion") then
         damage = 1
     end
     local hp = self.player:getHp()
@@ -109,7 +109,7 @@ local function useShit_ThunderDamage(self,card,use)
     if JinXuanDi and JinXuanDi:getMark("@thunder")>0 then
         damage = damage+1
     end
-    if damage>1 and self.player:hasArmorEffect("silver_lion") then
+    if damage>1 and self.player:hasArmorEffect("SilverLion") then
         damage = 1
     end
     local hp = self.player:getHp()
@@ -157,7 +157,7 @@ local function useShit_NormalDamage(self,card,use)
     if self.player:hasSkill("chouhai") and self.player:isKongcheng() then
         damage = damage+1
     end
-    if damage>1 and self.player:hasArmorEffect("silver_lion") then
+    if damage>1 and self.player:hasArmorEffect("SilverLion") then
         damage = 1
     end
     local hp = self.player:getHp()
@@ -387,7 +387,7 @@ function SmartAI:useCardGaleShell(card,use)
             local armor = target:getArmor()
             if armor then
                 value = value+10
-                if target:hasArmorEffect("silver_lion") and target:isWounded() then
+                if target:hasArmorEffect("SilverLion") and target:isWounded() then
                     value = value-4
                 end
                 if self:hasSkills(sgs.lose_equip_skill,target) then
@@ -675,12 +675,12 @@ function SmartAI:useCardVolcano(card,use)
         local isFriend = self:isFriend(p)
         if self:damageIsEffective(p,sgs.DamageStruct_Fire) then
             damage = 2
-            if p:hasArmorEffect("vine") or p:hasArmorEffect("gale_shell") then
+            if p:hasArmorEffect("Vine") or p:hasArmorEffect("gale_shell") then
                 damage = damage+1
             elseif p:hasSkill("bossmanjia") then
                 damage = damage+1
             end
-            if p:hasArmorEffect("silver_lion") then
+            if p:hasArmorEffect("SilverLion") then
                 damage = 1
             end
             if p:hasSkill("tianxiang") then
