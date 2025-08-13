@@ -639,8 +639,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
-	LuaTriggerSkill *self = const_cast<LuaTriggerSkill *>(this);
-	SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaTriggerSkill, 0);
+	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
 	// the first argument: event
 	lua_pushinteger(L, event);
 	// the second argument: player
@@ -695,8 +694,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
-	LuaScenarioRule *self = const_cast<LuaScenarioRule *>(this);
-	SWIG_NewPointerObj(L, self, SWIGTYPE_p_LuaScenarioRule, 0);
+	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaScenarioRule, 0);
 	lua_pushinteger(L, (int)event);// the first argument: event
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);// the second argument: player
 	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);// the last event: data

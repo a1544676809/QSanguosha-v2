@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
 #endif
 
 #ifdef Q_OS_LINUX
-    QDir dir("lua");
+    static QDir dir("lua");
     if (dir.exists() && (dir.exists("config.lua"))) {
         // things look good and use current dir
     } else
@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
         return qApp->exec();
     }
 
-    QFile file("qss/sanguosha.qss");
+    static QFile file("qss/sanguosha.qss");
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
         qApp->setStyleSheet(stream.readAll());

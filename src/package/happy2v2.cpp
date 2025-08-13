@@ -11,38 +11,6 @@
 #include "room.h"
 #include "roomthread.h"
 
-class HappyRule : public TriggerSkill
-{
-public:
-    HappyRule() : TriggerSkill("happy_rule")
-    {
-        events << DrawNCards;
-        frequency = Compulsory;
-        global = true;
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 10;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (room->getMode() != "04_2v2" || player != room->getPlayers().last()) return false;
-		DrawStruct draw = data.value<DrawStruct>();
-		if(draw.reason=="draw_phase"){
-            if (player->getMark("Global_TurnCount2") != 1) return false;
-			draw.num--;
-			data = QVariant::fromValue(draw);
-		}else if(draw.reason=="InitialHandCards"){
-			draw.num++;
-			data = QVariant::fromValue(draw);
-		}
-		
-        return false;
-    }
-};
-
 KuijiCard::KuijiCard()
 {
     mute = true;
@@ -330,10 +298,7 @@ Happy2v2Package::Happy2v2Package()
     General *wulan = new General(this, "wulan", "shu", 4);
     wulan->addSkill(new HappyCuorui);
 
-
     addMetaObject<KuijiCard>();
-
-    skills << new HappyRule;
 }
 
 ADD_PACKAGE(Happy2v2)

@@ -3431,6 +3431,7 @@ public:
 			room->broadcastSkillInvoke(this);
 
 			player->loseAllMarks("&olxhzi");
+			player->insertPhase(Player::Draw);/*
 
 			RoomThread *thread = room->getThread();
 			if (!thread->trigger(EventPhaseStart, room, player))
@@ -3438,7 +3439,7 @@ public:
 			thread->trigger(EventPhaseEnd, room, player);
 
 			player->setPhase(Player::Draw);
-			room->broadcastProperty(player, "phase");
+			room->broadcastProperty(player, "phase");*/
 		}
 		return false;
 	}
@@ -5046,39 +5047,41 @@ public:
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseEnd) {
-			if(player->getPhase() == Player::Play&&player->getMark("oldangxiandraw")>0
-				&&player->getMark("oldangxianDamage-PlayClear")<1){
-				room->sendCompulsoryTriggerLog(player, objectName());
-				room->damage(DamageStruct(objectName(), player,player));
+			if(player->getPhase() == Player::Play&&player->getMark("oldangxiandraw-PlayClear")>0){
+				if(player->getMark("oldangxianDamage-PlayClear")<1){
+					room->sendCompulsoryTriggerLog(player, objectName());
+					room->damage(DamageStruct(objectName(), player,player));
+				}
 			}
 		}else if (event == DamageDone) {
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.from&&damage.from->getMark("oldangxiandraw")>0)
+			if(damage.from&&damage.from->getMark("oldangxiandraw-PlayClear")>0)
 				damage.from->addMark("oldangxianDamage-PlayClear");
 		}else if (player->getPhase() == Player::RoundStart&&player->hasSkill(this)) {
 			room->sendCompulsoryTriggerLog(player, this);
 
-			player->setPhase(Player::Play);
-			room->broadcastProperty(player, "phase");
 			player->setFlags("oldangxian");
+			player->insertPhase(Player::Play);/*
+			room->broadcastProperty(player, "phase");
 			if (!room->getThread()->trigger(EventPhaseStart, room, player))
 				room->getThread()->trigger(EventPhaseProceeding, room, player);
 			room->getThread()->trigger(EventPhaseEnd, room, player);
-			player->removeMark("oldangxiandraw");
-			player->setFlags("-oldangxian");
+			player->setFlags("-oldangxian");*/
 
 			player->setPhase(Player::RoundStart);
 			room->broadcastProperty(player, "phase");
-		} else if (player->getPhase() == Player::Play&&player->hasFlag("oldangxian")
-			&&player->askForSkillInvoke(this,"draw",false)) {
-			player->addMark("oldangxiandraw");
-			QList<int> ids = room->getDiscardPile();
-			ids << room->getDrawPile();
-			qShuffle(ids);
-			foreach (int id, ids) {
-				if (Sanguosha->getCard(id)->isKindOf("Slash")){
-					room->obtainCard(player, id,true);
-					break;
+		} else if (player->getPhase() == Player::Play&&player->hasFlag("oldangxian")){
+			player->setFlags("-oldangxian");
+			if(player->askForSkillInvoke(this,"draw",false)) {
+				player->addMark("oldangxiandraw-PlayClear");
+				QList<int> ids = room->getDiscardPile();
+				ids << room->getDrawPile();
+				qShuffle(ids);
+				foreach (int id, ids) {
+					if (Sanguosha->getCard(id)->isKindOf("Slash")){
+						room->obtainCard(player, id,true);
+						break;
+					}
 				}
 			}
 		}

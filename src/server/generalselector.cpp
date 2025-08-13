@@ -226,9 +226,9 @@ void GeneralSelector::loadFirstGeneralTable(const QString &role)
 
 void GeneralSelector::loadSecondGeneralTable()
 {
-    QRegExp rx("(\\w+)\\s+(\\w+)\\s+(\\d+)");
-    QFile file("etc/double-generals.txt");
+    static QFile file("etc/double-generals.txt");
     if (file.open(QIODevice::ReadOnly)) {
+		static QRegExp rx("(\\w+)\\s+(\\w+)\\s+(\\d+)");
         QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString line = stream.readLine();
@@ -250,9 +250,9 @@ void GeneralSelector::loadSecondGeneralTable()
 
 void GeneralSelector::load3v3Table()
 {
-    QFile file("etc/3v3-priority.txt");
+    static QFile file("etc/3v3-priority.txt");
     if (file.open(QIODevice::ReadOnly)) {
-        QTextStream stream(&file);
+        static QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString name;
             int priority;
@@ -268,9 +268,9 @@ void GeneralSelector::load3v3Table()
 
 void GeneralSelector::load1v1Table()
 {
-    QRegExp rx("(\\w+)\\s+(\\d+)\\s*(\\*)?");
-    QFile file("etc/1v1-priority.txt");
+    static QFile file("etc/1v1-priority.txt");
     if (file.open(QIODevice::ReadOnly)) {
+		static QRegExp rx("(\\w+)\\s+(\\d+)\\s*(\\*)?");
         QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString line = stream.readLine();

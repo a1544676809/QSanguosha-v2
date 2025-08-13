@@ -228,20 +228,21 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		bool kof_mode = room->getMode() == "02_1v1" && Config.value("1v1/Rule", "2013").toString() != "Classical";
 		foreach (ServerPlayer *p, room->getAlivePlayers()) {
 			QVariant draw_data = kof_mode ? p->getMaxHp() : 4;
-			if (room->getMode()=="06_ol"&&p->isLord()) draw_data = 8;
-			else if (room->getMode()=="05_ol"&&p->getRole()=="rebel") draw_data = 5;
+			if (room->getMode()=="06_ol"&&p->isLord())
+				draw_data = 8;
+			else if ((room->getMode()=="05_ol"&&p->getRole()=="rebel")||(room->getMode()=="04_2v2"&&p==room->getAlivePlayers().last()))
+				draw_data = 5;
 			//room->getThread()->trigger(DrawInitialCards, room, p, draw_data);
 			n_list << draw_data.toInt();
 		}
 		room->drawCards(room->getAlivePlayers(), n_list, "InitialHandCards");
 
-		QMultiMap<QString, QString> pairs = Sanguosha->spConvertPairs();
-		kof_mode = Config.EnableHegemony||!Config.value("EnableSPConvert", true).toBool()||!isNormalGameMode(Config.GameMode);
+		kof_mode = Config.value("EnableSPConvert", true).toBool()&&isNormalGameMode(Config.GameMode);
 		foreach (ServerPlayer *p, room->getAlivePlayers()){
 			p->setProperty("InitialHandCards", ListI2V(p->handCards()));
-			if(!kof_mode&&pairs.contains(p->getGeneralName())){
-				QStringList choicelist, to_list(pairs.values(p->getGeneralName()));
-				foreach (QString to_gen, to_list) {
+			if(kof_mode&&Sanguosha->spConvertPairs().contains(p->getGeneralName())){
+				QStringList choicelist;
+				foreach (QString to_gen, Sanguosha->spConvertPairs().values(p->getGeneralName())) {
 					if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
 					const General *gen = Sanguosha->getGeneral(to_gen);
 					if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
@@ -268,6 +269,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		foreach(ServerPlayer *p, room->getAllPlayers()){
 			room->getThread()->trigger(GameStart, room, p);
 		}
+		//room->getThread()->trigger(GameStart, room, room->getCurrent());
 		foreach (int id, room->getDrawPile())
 			Sanguosha->getCard(id)->setFlags("-visible");
         break;
@@ -289,6 +291,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 					p->setMark("TurnLengthCount",rsdata.toInt());
 					room->getThread()->trigger(RoundStart, room, p, rsdata);
 				}
+				//room->getThread()->trigger(RoundStart, room, room->getCurrent(), rsdata);
 			}
 			if (room->getMode() == "04_boss" && player->isLord()) {
 				int rs = rsdata.toInt(), level = room->getTag("BossModeLevel").toInt();
@@ -318,6 +321,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			if(player->getMark("TurnLengthCount")==rsdata.toInt()){
 				foreach (ServerPlayer *p, room->getAllPlayers())
 					room->getThread()->trigger(RoundEnd, room, p, rsdata);
+				//room->getThread()->trigger(RoundEnd, room, room->getCurrent(), rsdata);
 				foreach (ServerPlayer *p, room->getAlivePlayers()) {
 					foreach (QString mark, p->getMarkNames()) {
 						if (mark.endsWith("_lun"))
@@ -393,6 +397,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->removePlayerMark(player,"Qingcheng"+sk);
 			}
 			player->tag.remove("god_speelSkills");
+			
 			QStringList lose;
 			foreach (QString str, player->property("OneTurnSkill").toStringList()) {
 				QString st = "OneTurnSkill_" + str;
@@ -629,7 +634,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				}
 				room->getThread()->trigger(TargetSpecified, room, card_use.from, data);
 				foreach(ServerPlayer *p, room->getAllPlayers())
-					room->getThread()->trigger(TargetConfirmed, room, p, data);
+					room->getThread()->trigger(TargetConfirmed, room, p, data);/*
+				foreach(ServerPlayer *p, card_use.to)
+					room->getThread()->trigger(TargetConfirmed, room, p, data);*/
 				card_use = data.value<CardUseStruct>();
 			}
 			room->setTag("UseHistory"+card_use.card->toString(),data);
@@ -1164,21 +1171,20 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                 player->tag["1v1ChangeGeneral"] = list.first();
 
             changeGeneral1v1(player);
-            if (death.damage == nullptr)
-                room->getThread()->trigger(Debut, room, player);
-            else
+            if (death.damage)
                 player->setFlags("Global_DebutFlag");
+            else
+                room->getThread()->trigger(Debut, room, player);
         } else if (room->getMode() == "06_XMode") {
             changeGeneralXMode(player);
-            if (death.damage != nullptr)
-                player->setFlags("Global_DebutFlag");
+            if (death.damage) player->setFlags("Global_DebutFlag");
         } else if (room->getMode() == "04_boss" && player->isLord()) {
             int level = room->getTag("BossModeLevel").toInt();
             level++;
             room->setTag("BossModeLevel", level);
             doBossModeDifficultySettings(player);
             changeGeneralBossMode(player,room);
-            if (death.damage != nullptr) player->setFlags("Global_DebutFlag");
+            if (death.damage) player->setFlags("Global_DebutFlag");
             room->doLightbox(QString("BossLevelA\\ %1 \\BossLevelB").arg(level + 1), 2000, 100);
         }
         break;
@@ -1490,6 +1496,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 	if (Config.value("BossYanluo").toBool()){
 		foreach (ServerPlayer *p, room->getAlivePlayers())
 			room->getThread()->trigger(GameStart, room, p);
+		//room->getThread()->trigger(GameStart, room, room->getCurrent());
 	}
 }
 
@@ -1899,6 +1906,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 			foreach(ServerPlayer *p, room->getAllPlayers()){
 				room->getThread()->trigger(GameStart, room, p);
 			}
+			//room->getThread()->trigger(GameStart, room, room->getCurrent());
 			foreach (int id, room->getDrawPile())
 				Sanguosha->getCard(id)->setFlags("-visible");
             return false;

@@ -12,6 +12,13 @@ CardOverview *CardOverview::getInstance(QWidget *main_window)
 {
     if (Overview == nullptr)
         Overview = new CardOverview(main_window);
+	else{
+		//Overview->hide();
+#ifdef ANDROID
+		delete Overview;
+        Overview = new CardOverview(main_window);
+#endif // ANDROID
+	}
 
     return Overview;
 }
@@ -19,7 +26,7 @@ CardOverview *CardOverview::getInstance(QWidget *main_window)
 CardOverview::CardOverview(QWidget *parent)
     : QDialog(parent), ui(new Ui::CardOverview)
 {
-    ui->setupUi(this);
+	ui->setupUi(this);
 
     ui->tableWidget->setColumnWidth(0, 80);
     ui->tableWidget->setColumnWidth(1, 60);
@@ -90,8 +97,7 @@ void CardOverview::loadFromList(const QList<const Card *> &list)
     if (n > 0) {
         ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 
-        const Card *card = list.first();
-        if (card->getTypeId() == Card::TypeEquip) {
+        if (list.first()->getTypeId() == Card::TypeEquip) {
             ui->playAudioEffectButton->show();
             ui->malePlayButton->hide();
             ui->femalePlayButton->hide();
@@ -119,8 +125,9 @@ void CardOverview::addCard(int i, const Card *card)
 	if (!ServerInfo.DuringGame&&QFile::exists("lua/ai/cstring"))
 		i = card->getId();
 
+	name = card->getSuitString();
     ui->tableWidget->setItem(i, 0, item);
-	item = new QTableWidgetItem(QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString())), Sanguosha->translate(card->getSuitString()));
+	item = new QTableWidgetItem(QIcon(QString("image/system/cardsuit/%1.png").arg(name)), Sanguosha->translate(name));
     item->setTextAlignment(Qt::AlignCenter);
     ui->tableWidget->setItem(i, 1, item);
 
@@ -137,12 +144,11 @@ void CardOverview::addCard(int i, const Card *card)
     item->setTextAlignment(Qt::AlignCenter);
     ui->tableWidget->setItem(i, 4, item);
 
-    item = new QTableWidgetItem(Sanguosha->translate(card->getPackage()));
-	
-	static QStringList LuaPackages;
-	if(LuaPackages.isEmpty())
-		LuaPackages = Config.value("LuaPackages", "").toString().split("+");
-    if (LuaPackages.contains(card->getPackage())) {
+	name = card->getPackage();
+    item = new QTableWidgetItem(Sanguosha->translate(name));
+
+	static QStringList LuaPackages = Config.value("LuaPackages", "").toString().split("+");
+    if (LuaPackages.contains(name)) {
         item->setBackground(QColor(0x66, 0xCC, 0xFF));
         item->setToolTip(tr("This is an Lua extension"));
     }

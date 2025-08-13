@@ -97,7 +97,7 @@ void StartScene::switchToServer(Server *server)
 	addWidget(server_log);
 
 	QScrollBar *bar = server_log->verticalScrollBar();
-	QFile file("qss/scroll.qss");
+	static QFile file("qss/scroll.qss");
 	if (file.open(QIODevice::ReadOnly)) {
 		QTextStream stream(&file);
 		bar->setStyleSheet(stream.readAll());

@@ -83,9 +83,8 @@ BanIpDialog::BanIpDialog(QWidget *parent, Server *server)
     if (server) {
         connect(server, &Server::newPlayer, this, &BanIpDialog::addPlayer);
         loadIPList();
-    } else {
+    } else
         QMessageBox::warning(this, tr("Warning!"), tr("There is no server running!"));
-    }
 
     loadBannedList();
 
@@ -178,3 +177,4 @@ void BanIpDialog::removePlayer()
         }
     }
 }
+

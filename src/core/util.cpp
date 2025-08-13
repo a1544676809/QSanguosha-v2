@@ -118,7 +118,7 @@ QList<int> ListV2I(const QVariantList &variantlist)
 
 bool isNormalGameMode(const QString &mode)
 {
-    QRegExp moderx("(0[2-9]|10)p[dz]*");
+    static QRegExp moderx("(0[2-9]|10)p[dz]*");
     return moderx.exactMatch(mode);
 }
 

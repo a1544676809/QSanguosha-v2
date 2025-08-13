@@ -436,7 +436,7 @@ linux{
 		ANDROID_TARGET_SDK_VERSION = 28
 		ANDROID_MIN_SDK_VERSION = 21
 
-		#CONFIG -= audio  # Disable FMOD audio for now
+		CONFIG -= audio  # Disable FMOD audio for now
         # 根据架构添加FMOD库
         contains(ANDROID_TARGET_ARCH, arm64-v8a) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/arm64-v8a"
@@ -449,8 +449,8 @@ linux{
         }
 		# 添加FMOD初始化代码
 		ANDROID_EXTRA_LIBS += \
-			$$_PRO_FILE_PWD_/lib/android/$$ANDROID_TARGET_ARCH/libfmod.so \
-			$$_PRO_FILE_PWD_/lib/android/$$ANDROID_TARGET_ARCH/libfmodL.so
+			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmod.so \
+			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmodL.so
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
@@ -614,6 +614,7 @@ android {
 	QMAKE_CXXFLAGS += -Os  # Optimize for size
 	QMAKE_CXXFLAGS += -ffunction-sections -fdata-sections
 	QMAKE_LFLAGS += -Wl,--gc-sections
+    ANDROID_EXTRA_CPPFLAGS += -DFMOD_ENABLED
 
 	# Android-specific defines
 	DEFINES += MOBILE_DEVICE

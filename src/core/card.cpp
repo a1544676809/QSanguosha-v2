@@ -501,8 +501,8 @@ const Card *Card::Parse(const QString &str)
 	
     if (str.startsWith("@")) {
         // skill card
-        QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
-        QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
+        static QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
+        static QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
 		
         QString card_name, card_suit, card_number;
         QString subcard_str, user_string;
@@ -551,7 +551,7 @@ const Card *Card::Parse(const QString &str)
         new_card->deleteLater();
         return new_card;
     } else if (str.contains("=")) {
-        QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
+        static QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
         if (!pattern.exactMatch(copy)) return nullptr;
 		
         QStringList subcard_ids, texts = pattern.capturedTexts();

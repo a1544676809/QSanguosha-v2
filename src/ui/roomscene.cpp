@@ -259,7 +259,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 		this, SLOT(showBubbleChatBox(const QString &, const QString &)));
 
 	QScrollBar *bar = chat_box->verticalScrollBar();
-	QFile file("qss/scroll.qss");
+	static QFile file("qss/scroll.qss");
 	if (file.open(QIODevice::ReadOnly)) {
 		QTextStream stream(&file);
 		bar->setStyleSheet(stream.readAll());
@@ -2153,23 +2153,19 @@ bool RoomScene::_shouldIgnoreDisplayMove(CardsMoveStruct &movement)
 bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 {
 	if (!isLost && move.to_place == Player::PlaceTable && move.to_pile_name == "ren_pile") {
-		QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
-		log_box->appendLog("$addRenPile", move.reason.m_playerId, QStringList(), join, length, "ren_pile");
 		RenPile << move.card_ids;
 		QStringList Rens;
 		foreach(int id, RenPile){
 			const Card*c = Sanguosha->getEngineCard(id);
 			if(c) Rens << c->getLogName();
 		}
-		if(Rens.isEmpty())
-			ren_widget->setVisible(false);
-		else{
-			QPushButton *button = (QPushButton *)ren_widget->widget();
-			button->setToolTip(Rens.join("<br/>"));
-			ren_widget->setWidget(button);
-			button->setText(QString("仁(%1)").arg(Rens.length()));
-			ren_widget->setVisible(true);
-		}
+		ren_widget->setVisible(true);
+		QPushButton *button = (QPushButton *)ren_widget->widget();
+		button->setText(QString("仁（%1）").arg(Rens.length()));
+		button->setToolTip(Rens.join("<br/>"));
+		ren_widget->setWidget(button);
+		QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
+		log_box->appendLog("$addRenPile", move.reason.m_playerId, QStringList(), join, length, "ren_pile");
 	}
 	if (!isLost && move.from_place == Player::PlaceTable) {
 		QList<int> ids;
@@ -2180,22 +2176,18 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 			}
 		}
 		if(ids.length()>0){
-			QString join = ListI2S(ids).join("+");
-			log_box->appendLog("$removeRenPile", "", QStringList(), join, QString::number(ids.length()), "ren_pile");
 			QStringList Rens;
 			foreach(int id, RenPile){
 				const Card*c = Sanguosha->getEngineCard(id);
 				if(c) Rens << c->getLogName();
 			}
-			if(Rens.isEmpty())
-				ren_widget->setVisible(false);
-			else{
-				QPushButton *button = (QPushButton *)ren_widget->widget();
-				button->setToolTip(Rens.join("<br/>"));
-				ren_widget->setWidget(button);
-				button->setText(QString("仁(%1)").arg(Rens.length()));
-				ren_widget->setVisible(true);
-			}
+			ren_widget->setVisible(Rens.length()>0);
+			QPushButton *button = (QPushButton *)ren_widget->widget();
+			button->setText(QString("仁（%1）").arg(Rens.length()));
+			button->setToolTip(Rens.join("<br/>"));
+			ren_widget->setWidget(button);
+			QString join = ListI2S(ids).join("+");
+			log_box->appendLog("$removeRenPile", "", QStringList(), join, QString::number(ids.length()), "ren_pile");
 		}
 	}
 	_MoveCardsClassifier cls(move);
@@ -2206,9 +2198,9 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 	}*/
 	CardsMoveStruct tmpMove = m_move_cache.value(cls, CardsMoveStruct());
 	if (tmpMove.from_place != Player::PlaceUnknown) {
-		move.from = tmpMove.from;
-		move.from_place = tmpMove.from_place;
 		move.from_pile_name = tmpMove.from_pile_name;
+		move.from_place = tmpMove.from_place;
+		move.from = tmpMove.from;
 	}
 	if (!isLost) m_move_cache.remove(cls);
 	return false;
@@ -2216,21 +2208,18 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 
 void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
-	int count = 0;
 	for (int i = 0; i < card_moves.length(); i++) {
 		if (_processCardsMove(card_moves[i], false)||_shouldIgnoreDisplayMove(card_moves[i])) continue;
 		card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
-		QList<CardItem *> cards = _m_cardsMoveStash[moveId][count];
-		for (int j = 0; j < cards.length(); j++) {
-			CardItem *card = cards[j];
+		QList<CardItem *> cards = _m_cardsMoveStash[moveId].takeFirst();
+		foreach (CardItem *card, cards){
 			card->setFlag(QGraphicsItem::ItemIsMovable, false);
 			if (card_moves[i].card_ids.contains(card->getId()))
 				card->setEnabled(true);
 			else{
 				card->setVisible(false);
 				card->deleteLater();
-				cards.removeAt(j);
-				j--;
+				cards.removeOne(card);
 			}
 			card->setFootnote(_translateMovement(card_moves[i]));
 			card->hideFootnote();
@@ -2243,9 +2232,7 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 		bringToFront(to_container);
 		to_container->addCardItems(cards, card_moves[i]);
 		keepGetCardLog(card_moves[i]);
-		count++;
 	}
-	_m_cardsMoveStash[moveId].clear();
 }
 
 void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
@@ -2760,7 +2747,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 				if (newStatus == Client::RespondingUse)
 					reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
 				else{
-					QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
+					static QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
 					if (rx.exactMatch(pattern) || newStatus == Client::Responding)
 						reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
 				}
@@ -2816,7 +2803,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 		discard_button->setEnabled(false);
 
 		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-		QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
+		static QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
 		if (rx.exactMatch(pattern)) {
 			QString skill_name = rx.capturedTexts().at(1);
 			if (skill_name.endsWith("!")) skill_name.chop(1);
@@ -2947,8 +2934,8 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 	case Client::AskForAG: {
 		dashboard->disableAllCards();
 
-		ok_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
-		cancel_button->setEnabled(false);
+		ok_button->setEnabled(false);
+		cancel_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
 		discard_button->setEnabled(false);
 
 		showPromptBox();

@@ -1949,37 +1949,37 @@ public:
 
 				RoomThread *thread = room->getThread();
 				if (mark >= player->getHp()) {
-					player->setPhase(Player::Draw);
+					player->insertPhase(Player::Draw);/*
 					room->broadcastProperty(player, "phase");
 					if (!thread->trigger(EventPhaseStart, room, player))
 						thread->trigger(EventPhaseProceeding, room, player);
-					thread->trigger(EventPhaseEnd, room, player);
+					thread->trigger(EventPhaseEnd, room, player);*/
 
-					player->setPhase(Player::Play);
+					player->insertPhase(Player::Play);/*
 					room->broadcastProperty(player, "phase");
 					if (!thread->trigger(EventPhaseStart, room, player))
 						thread->trigger(EventPhaseProceeding, room, player);
 					thread->trigger(EventPhaseEnd, room, player);
 
 					player->setPhase(Player::Finish);
-					room->broadcastProperty(player, "phase");
+					room->broadcastProperty(player, "phase");*/
 				} else {
 					if (room->askForChoice(player, objectName(), "draw+play") == "draw") {
-						player->setPhase(Player::Draw);
+						player->insertPhase(Player::Draw);/*
 						room->broadcastProperty(player, "phase");
 						RoomThread *thread = room->getThread();
 						if (!thread->trigger(EventPhaseStart, room, player))
 							thread->trigger(EventPhaseProceeding, room, player);
-						thread->trigger(EventPhaseEnd, room, player);
+						thread->trigger(EventPhaseEnd, room, player);*/
 					} else {
-						player->setPhase(Player::Play);
+						player->insertPhase(Player::Play);/*
 						room->broadcastProperty(player, "phase");
 						if (!thread->trigger(EventPhaseStart, room, player))
 							thread->trigger(EventPhaseProceeding, room, player);
-						thread->trigger(EventPhaseEnd, room, player);
-					}
+						thread->trigger(EventPhaseEnd, room, player);*/
+					}/*
 					player->setPhase(Player::Finish);
-					room->broadcastProperty(player, "phase");
+					room->broadcastProperty(player, "phase");*/
 				}
 			}
 		}
@@ -2007,10 +2007,10 @@ public:
 			room->broadcastSkillInvoke(objectName());
 			room->notifySkillInvoked(player, objectName());
 
-			player->setPhase(Player::Play);
+			room->setPlayerFlag(player, "tenyeardangxian");
+			player->insertPhase(Player::Play);/*
 			room->broadcastProperty(player, "phase");
 			RoomThread *thread = room->getThread();
-			room->setPlayerFlag(player, "tenyeardangxian");
 			if (!thread->trigger(EventPhaseStart, room, player)) {
 				if (player->hasFlag("tenyeardangxian"))
 					room->setPlayerFlag(player, "-tenyeardangxian");
@@ -2021,7 +2021,7 @@ public:
 			thread->trigger(EventPhaseEnd, room, player);
 
 			player->setPhase(Player::RoundStart);
-			room->broadcastProperty(player, "phase");
+			room->broadcastProperty(player, "phase");*/
 		} else if (player->getPhase() == Player::Play) {
 			if (!player->hasFlag("tenyeardangxian")) return false;
 			room->setPlayerFlag(player, "-tenyeardangxian");

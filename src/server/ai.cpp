@@ -215,11 +215,11 @@ Card::Suit TrustAI::askForSuit(const QString &)
 
 QString TrustAI::askForKingdom()
 {
-    QString role;
     ServerPlayer *lord = room->getLord();
     QStringList kingdoms = Sanguosha->getKingdoms();
     kingdoms.removeOne("god");
     if (!lord) return kingdoms.at(qrand() % kingdoms.length());
+    QString role;
 
     switch (self->getRoleEnum()) {
     case Player::Lord: role = kingdoms.at(qrand() % kingdoms.length()); break;

@@ -21,22 +21,23 @@ MobileMouZhihengCard::MobileMouZhihengCard()
 
 void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	if (card_use.from->hasSkill("jilve",true))
-		room->broadcastSkillInvoke("jilve", 4);
-	else
-		room->broadcastSkillInvoke("mobilemouzhiheng");
 
-	bool allhand = !card_use.from->isKongcheng();
-	if (allhand) {
-		foreach(int id, card_use.from->handCards()) {
-			if (!subcards.contains(id)) {
-				allhand = false;
-				break;
-			}
-		}
-	}
-	if (allhand)
-		room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
+    if (card_use.from->hasSkill("jilve",true))
+        room->broadcastSkillInvoke("jilve", 4);
+    else
+        room->broadcastSkillInvoke("mobilemouzhiheng");
+
+    bool allhand = !card_use.from->isKongcheng();
+    if (allhand) {
+        foreach(int id, card_use.from->handCards()) {
+            if (!subcards.contains(id)) {
+                allhand = false;
+                break;
+            }
+        }
+    }
+    if (allhand)
+        room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
 	SkillCard::onUse(room, card_use);
 }
 
@@ -439,7 +440,7 @@ public:
 			}
         } else if (triggerEvent == DamageDone) {
 			DamageStruct damage = data.value<DamageStruct>();
-            if (damage.from) damage.from->addMark(player->objectName()+"mobilemouzishouDamage-Clear");
+            if (damage.from) damage.from->addMark(damage.to->objectName()+"mobilemouzishouDamage-Clear");
         }
         return false;
     }
@@ -690,7 +691,9 @@ public:
 				player->peiyin(this);
 				tp->drawCards(4,objectName());
 				int n = qMax(1,player->getLostHp());
+                tp->tag["mobilemoujieming_target"] = QVariant::fromValue(player);
 				const Card*dc = room->askForDiscard(tp,objectName(),tp->getCardCount(),1,true,true,"mobilemoujieming1:"+player->objectName()+":"+QString::number(n));
+                tp->tag.remove("mobilemoujieming_target");
 				if(dc&&dc->subcardsLength()>=n) return false;
 				room->loseHp(player,1,true,player,objectName());
 			}
@@ -2835,8 +2838,10 @@ public:
 				room->clearAG(player);
 				QList<int>hids = player->handCards();
 				hids << ids;
+                player->tag["mobilemouhuanshiJudge"] = data;
 				room->fillAG(hids,player);
 				int id = room->askForAG(player,hids,false,objectName(),"mobilemouhuanshi0");
+                player->tag.remove("mobilemouhuanshiJudge");
 				JudgeStruct *judge = data.value<JudgeStruct *>();
 				player->peiyin(this);
 				room->notifySkillInvoked(player,objectName());

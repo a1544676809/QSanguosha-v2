@@ -671,7 +671,7 @@ InvaliditySkill::InvaliditySkill(const QString &name)
 int SlashNoDistanceLimitSkill::getDistanceLimit(const Player *from, const Card *card, const Player *) const
 {
     if (card->getSkillName() == name && from->hasSkill(name))
-        return 1000;
+        return 999;
     return 0;
 }
 

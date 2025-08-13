@@ -174,9 +174,9 @@ void Client::updateCard(const QVariant &val)
 {
     if (JsonUtils::isNumber(val)) {
         // reset card
-        int cardId = val.toInt();
+        int cardId = val.toInt();/*
         WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
-        if (wrapped && wrapped->isModified())
+        if (wrapped && wrapped->isModified())*/
 			_m_roomState.resetCard(cardId);
     } else {
         // update card
@@ -782,7 +782,7 @@ Replayer *Client::getReplayer() const
 
 QString Client::getPlayerName(const QString &str)
 {
-    QRegExp rx("sgs\\d+");
+    static QRegExp rx("sgs\\d+");
     if (rx.exactMatch(str)) {
         ClientPlayer *player = getPlayer(str);
         if (player) return player->getLogName();
@@ -869,7 +869,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
     m_isDiscardActionRefusable = !card_pattern.endsWith("!");
 
     QString text = _processCardPattern(card_pattern);
-    QRegExp rx("^@@?(\\w+)(-card)?$");
+    static QRegExp rx("^@@?(\\w+)(-card)?$");
     if (rx.exactMatch(text)) {
         const Skill *skill = Sanguosha->getSkill(rx.capturedTexts().at(1));
         if (skill) {
@@ -1601,7 +1601,7 @@ void Client::askForAG(const QVariant &arg)
     QString source;
 
     if (!reason.isEmpty() && prompt.startsWith("@")) {
-        const Skill * sk = Sanguosha->getSkill(reason);
+        const Skill *sk = Sanguosha->getSkill(reason);
         if (sk) {
             if (sk->isVisible())
                 source = reason;
@@ -1619,14 +1619,12 @@ void Client::askForAG(const QVariant &arg)
 
     if (prompt.isEmpty()) {
         prompt = refusable ? tr("you can choose a card") : tr("please choose a card");
-        if (!translate.isEmpty())
-            prompt.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
+        if (!translate.isEmpty()) prompt.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
         prompt_doc->setHtml(prompt);
     } else {
         QStringList texts = prompt.split(":");
         QString text = setPromptList(texts);
-        if (!translate.isEmpty())
-            text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
+        if (!translate.isEmpty()) text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
         prompt_doc->setHtml(text);
     }
     setStatus(AskForAG);
@@ -2004,7 +2002,6 @@ void Client::setAttackRangePair(const QVariant &set_arg)
     JsonArray set = set_arg.value<JsonArray>();
     if (!JsonUtils::isString(set[0]) || !JsonUtils::isString(set[1]) || !JsonUtils::isBool(set[2]))
         return;
-
 
     ClientPlayer *from = getPlayer(set[0].toString());
     ClientPlayer *to = getPlayer(set[1].toString());

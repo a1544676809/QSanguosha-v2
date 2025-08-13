@@ -20,9 +20,9 @@ Player::Player(QObject *parent)
     role_shown(false)//, pile_open(QMap<QString, QStringList>())
 {
 	equip_area << 0 << 1 << 2 << 3 << 4;
-	static QStringList areas;
+	static QList<const char*> areas;
 	if(areas.isEmpty()) areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
-	foreach (int ea, equip_area) setProperty(areas[ea].toStdString().c_str(), true);
+	foreach (int ea, equip_area) setProperty(areas[ea], true);
 }
 
 void Player::setScreenName(const QString &screen_name)
@@ -1509,11 +1509,11 @@ void Player::setEquipArea(int i, bool flag)
     if (flag){
 		if (!equip_area.contains(i)) equip_area << i;
 	}else equip_area.removeOne(i);
-    if (i == 0) weapon_area = equip_area.contains(0);
-    else if (i == 1) armor_area = equip_area.contains(1);
-    else if (i == 2) defensive_horse_area = equip_area.contains(2);
-    else if (i == 3) offensive_horse_area = equip_area.contains(3);
-    else if (i == 4) treasure_area = equip_area.contains(4);
+    weapon_area = equip_area.contains(0);
+    armor_area = equip_area.contains(1);
+    defensive_horse_area = equip_area.contains(2);
+    offensive_horse_area = equip_area.contains(3);
+    treasure_area = equip_area.contains(4);
 }
 
 void Player::addEquipArea(int i)

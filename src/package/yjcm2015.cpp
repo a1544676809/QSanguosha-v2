@@ -75,17 +75,11 @@ class MingjianGive : public PhaseChangeSkill
 public:
     MingjianGive() : PhaseChangeSkill("#mingjian-give")
     {
-        
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return -1;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->getPhase() == Player::NotActive && target->tag.contains("mingjian");
+        return target && target->getPhase() == Player::NotActive && target->tag.contains("mingjian");
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *) const
@@ -93,9 +87,8 @@ public:
         ServerPlayer *p = target->tag.value("mingjian").value<ServerPlayer *>();
         target->tag.remove("mingjian");
         if (p){
-			QList<Player::Phase> phase;
-			phase << Player::Play;
-			p->play(phase);
+			p->changePhase(p->getPhase(), Player::Play);
+			p->changePhase(p->getPhase(), Player::NotActive);
 		}
         return false;
     }

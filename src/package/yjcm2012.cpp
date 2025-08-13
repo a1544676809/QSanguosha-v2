@@ -382,10 +382,9 @@ public:
             int index = 1;
             if (liaohua->getGeneralName().contains("guansuo") || (!liaohua->getGeneralName().contains("liaohua") && liaohua->getGeneral2Name().contains("guansuo")))
                 index = 2;
-            room->broadcastSkillInvoke(objectName(), index);
-            room->sendCompulsoryTriggerLog(liaohua, objectName());
+            room->sendCompulsoryTriggerLog(liaohua, this, index);
 
-            liaohua->setPhase(Player::Play);
+            liaohua->insertPhase(Player::Play);/*
             room->broadcastProperty(liaohua, "phase");
             RoomThread *thread = room->getThread();
             if (!thread->trigger(EventPhaseStart, room, liaohua))
@@ -393,7 +392,7 @@ public:
             thread->trigger(EventPhaseEnd, room, liaohua);
 
             liaohua->setPhase(Player::RoundStart);
-            room->broadcastProperty(liaohua, "phase");
+            room->broadcastProperty(liaohua, "phase");*/
         }
         return false;
     }

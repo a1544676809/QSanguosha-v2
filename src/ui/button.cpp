@@ -46,7 +46,7 @@ void Button::init()
 
     title_item->setGraphicsEffect(de);
 
-    QImage bgimg("image/system/button/button.png");
+    static QImage bgimg("image/system/button/button.png");
 
     qreal pad = 10;
 

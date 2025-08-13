@@ -20079,8 +20079,7 @@ public:
         } else {
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p->isNude()) continue;
-                targets << p;
+                if (p->canDiscard(p,"he")) targets << p;
             }
             if (targets.isEmpty()) return false;
 
@@ -20135,7 +20134,7 @@ public:
                         if (c->isDamageCard() && !c->isKindOf("DelayedTrick"))
                             card_ids << id;
                     }
-                    if (card_ids.isEmpty()) continue;
+                    if (card_ids.isEmpty()) break;
                     int id = card_ids.at(qrand() % card_ids.length());
                     room->obtainCard(p, id, true);
                 }
@@ -20144,10 +20143,10 @@ public:
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
 			int last_turn = room->getTag("Global_AllTurnsNum").toInt() - 1;
 			QString turn = QString::number(last_turn);
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+            foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 foreach (QString mark, p->getMarkNames()) {
-                    if (!mark.startsWith("&zhanmeng_record+") || !mark.endsWith(turn)) continue;
-                    room->setPlayerMark(p, mark, 0);
+                    if (mark.startsWith("&zhanmeng_record+") && mark.endsWith(turn))
+						room->setPlayerMark(p, mark, 0);
                 }
             }
         }else{
@@ -20165,7 +20164,6 @@ public:
 			QString turn = QString::number(room->getTag("Global_AllTurnsNum").toInt()), name = c->objectName();
 			QStringList used_names = room->getTag("ZhanmengRecord_" + turn).toStringList();
 			if (c->isKindOf("Slash")) name = "slash";
-			if (used_names.contains(name)) return false;
 			used_names << name;
 			room->setTag("ZhanmengRecord_" + turn, used_names);
 		}
@@ -21857,9 +21855,9 @@ void AnzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
     if (judge.card->getColorString() == "red")
         room->setPlayerMark(source, "&xialei_watch-Clear", 0);
     else if (judge.card->getColorString() == "black") {
-        QList<int> discardpile = room->getDiscardPile(), ids;
-        foreach (int id, ListV2I(room->getTag("AnzhiRecord").toList())) {
-            if (discardpile.contains(id))
+        QList<int> ids;
+        foreach (int id, room->getDiscardPile()) {
+            if (source->getMark(QString::number(id)+"AnzhiRecord-Clear")>0)
                 ids << id;
         }
         if (ids.isEmpty()) return;
@@ -21870,6 +21868,7 @@ void AnzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 
         ServerPlayer *t = room->askForPlayerChosen(source, targets, "anzhi", "@anzhi-target", true);
         if (!t) return;
+        room->addPlayerMark(source, "anzhi_wuxiao-Clear");
 
         DummyCard *dummy = new DummyCard();
         for (int i = 0; i < 2; i++) {
@@ -21883,8 +21882,6 @@ void AnzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
         if (dummy->subcardsLength() > 0 && t->isAlive())
             room->obtainCard(t, dummy);
         delete dummy;
-
-        room->addPlayerMark(source, "anzhi_wuxiao-Clear");
     }
 }
 
@@ -21916,15 +21913,14 @@ public:
         waked_skills = "#anzhi";
     }
 
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (event == Damaged) {
-            if (!player->askForSkillInvoke(this)) return false;
+        if (player->getMark("anzhi_wuxiao-Clear")<1&&player->askForSkillInvoke(this)) {
             player->peiyin(this);
-            AnzhiCard *c = new AnzhiCard;
+            AnzhiCard *az = new AnzhiCard;
             QList<ServerPlayer *> targets;
-            c->use(room, player, targets);
-            delete c;
+            az->use(room, player, targets);
+            delete az;
         }
         return false;
     }
@@ -21935,7 +21931,7 @@ class AnzhiRecord : public TriggerSkill
 public:
     AnzhiRecord() : TriggerSkill("#anzhi")
     {
-        events << CardsMoveOneTime << EventPhaseChanging;
+        events << CardsMoveOneTime;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -21943,28 +21939,14 @@ public:
         return target && target->isAlive();
     }
 
-    int getPriority(TriggerEvent triggerEvent) const
-    {
-        if (triggerEvent == EventPhaseChanging)
-            return 0;
-        return TriggerSkill::getPriority(triggerEvent);
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardsMoveOneTime) {
             if (!room->hasCurrent()) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to_place != Player::DiscardPile) return false;
-            QVariantList records = room->getTag("AnzhiRecord").toList();
-            foreach (int id, move.card_ids) {
-                if (records.contains(QVariant(id))) continue;
-                records << id;
-            }
-            room->setTag("AnzhiRecord", records);
-        } else {
-            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            room->removeTag("AnzhiRecord");
+            foreach (int id, move.card_ids)
+                player->addMark(QString::number(id)+"AnzhiRecord-Clear");
         }
         return false;
     }

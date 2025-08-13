@@ -140,7 +140,7 @@ void RoomThread1v1::takeGeneral(ServerPlayer *player, const QString &name)
 	QString group = player->isLord() ? "warm" : "cool";
 	room->doBroadcastNotify(room->getOtherPlayers(player, true), S_COMMAND_TAKE_GENERAL, JsonUtils::toJsonArray(QStringList() << group << name << rule));
 
-	QRegExp unknown_rx("x(\\d)");
+	static QRegExp unknown_rx("x(\\d)");
 	QString general_name = name;
 	if (unknown_rx.exactMatch(name)) {
 		int index = unknown_rx.capturedTexts().at(1).toInt();

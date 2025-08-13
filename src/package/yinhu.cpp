@@ -3912,28 +3912,27 @@ public:
 	{
 		if (player->getPhase() != Player::RoundStart) return false;
 
-		RoomThread *thread = room->getThread();
-		int mark = player->getMark("&yhtanyou_buff");
+		int mark = player->getMark("&yhtanyou_buff");/*
 
 		player->setPhase(Player::Play);
-		room->broadcastProperty(player, "phase");
+		room->broadcastProperty(player, "phase");*/
 
 		for (int i = 0; i < mark; i++) {
-			if (player->isDead()) return false;
-
 			LogMessage log;
 			log.type = "#ZhenguEffect";
 			log.from = player;
 			log.arg = "yhtanyou";
 			room->sendLog(log);
+			player->insertPhase(Player::Play);/*
+			RoomThread *thread = room->getThread();
 
 			if (!thread->trigger(EventPhaseStart, room, player))
 				thread->trigger(EventPhaseProceeding, room, player);
-			thread->trigger(EventPhaseEnd, room, player);
-		}
+			thread->trigger(EventPhaseEnd, room, player);*/
+		}/*
 
 		player->setPhase(Player::RoundStart);
-		room->broadcastProperty(player, "phase");
+		room->broadcastProperty(player, "phase");*/
 		return false;
 	}
 };

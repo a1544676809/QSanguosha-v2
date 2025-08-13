@@ -166,8 +166,8 @@ LuaSkillCard *LuaSkillCard::clone() const
 
 LuaSkillCard *LuaSkillCard::Parse(const QString &str)
 {
-    QRegExp rx("#(\\w+):(.*):(.*)");
-    QRegExp e_rx("#(\\w*)\\[(\\w+):(.+)\\]:(.*):(.*)");
+    static QRegExp rx("#(\\w+):(.*):(.*)");
+    static QRegExp e_rx("#(\\w*)\\[(\\w+):(.+)\\]:(.*):(.*)");
 
     QString name, suit, number, subcard_str, user_string;
 

@@ -610,8 +610,8 @@ void RoomThread::run()
                 }
             }
             if (room->askForOrder(cool.first(), "cool") == "warm") {
-                first = warm;
                 second = cool;
+                first = warm;
             } else {
                 first = cool;
                 second = warm;
@@ -619,21 +619,20 @@ void RoomThread::run()
         }
         room->removeDerivativeCards();
         constructTriggerTable();
-        trigger(GameReady, (Room *)room, nullptr);
+        trigger(GameReady, room, nullptr);
         if (room->getMode() == "06_3v3") {
             run3v3(first, second, game_rule, first.first());
         } else if (room->getMode() == "04_1v3") {
             ServerPlayer *shenlvbu = room->getLord();
             QList<ServerPlayer *> league = room->getAlivePlayers();
             league.removeOne(shenlvbu);
-
             room->setCurrent(league.first());
             actionHulaoPass(shenlvbu, league, game_rule, 1);
         } else {
             if (room->getMode() == "02_1v1") {
 				ServerPlayer *first = room->getAlivePlayers().first();
-                trigger(Debut, (Room *)room, first);
-                trigger(Debut, (Room *)room, first->getNext());
+                trigger(Debut, room, first);
+                trigger(Debut, room, first->getNext());
 				room->setCurrent(first);
             }
             actionNormal(game_rule);

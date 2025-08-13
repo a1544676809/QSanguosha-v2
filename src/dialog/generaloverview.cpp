@@ -261,6 +261,13 @@ GeneralOverview *GeneralOverview::getInstance(QWidget *main_window)
 {
     if (Overview == nullptr)
         Overview = new GeneralOverview(main_window);
+	else{
+		//Overview->hide();
+#ifdef ANDROID
+		delete Overview;
+        Overview = new GeneralOverview(main_window);
+#endif // ANDROID
+	}
 
     return Overview;
 }
@@ -268,7 +275,7 @@ GeneralOverview *GeneralOverview::getInstance(QWidget *main_window)
 GeneralOverview::GeneralOverview(QWidget *parent)
     : QDialog(parent), ui(new Ui::GeneralOverview)
 {
-    ui->setupUi(this);
+	ui->setupUi(this);
     origin_window_title = windowTitle();
 
     button_layout = new QVBoxLayout;
@@ -298,8 +305,8 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 {
     QList<const General *> copy_generals;
     foreach (const General *general, generals) {
-        if (!general->isTotallyHidden())
-            copy_generals.append(general);
+        if (general->isTotallyHidden()) continue;
+		copy_generals.append(general);
     }
     if (init) {
         ui->returnButton->hide();
@@ -310,11 +317,9 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->clearContents();
     ui->tableWidget->setRowCount(copy_generals.length());
     ui->tableWidget->setIconSize(QSize(20, 20));
-    QIcon lord_icon("image/system/roles/lord.png");
+    static QIcon lord_icon("image/system/roles/lord.png");
 
-	static QStringList LuaPackages;
-	if(LuaPackages.isEmpty())
-		LuaPackages = Config.value("LuaPackages", "").toString().split("+");
+	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
 
     for (int i = 0; i < copy_generals.length(); i++) {
         const General *general = copy_generals[i];
@@ -412,6 +417,8 @@ void GeneralOverview::resetButtons()
 
 GeneralOverview::~GeneralOverview()
 {
+    delete button_layout;
+    delete general_search;
     delete ui;
 }
 
@@ -513,7 +520,7 @@ void GeneralOverview::addLines(const Skill *skill)
                 addCopyAction(button);
             }
         } else {
-            QRegExp rx(".+/(\\w+\\d?).ogg");
+            static QRegExp rx(".+/(\\w+\\d?).ogg");
             for (int i = 0; i < sources.length(); i++) {
                 if (!rx.exactMatch(sources[i]))
                     continue;
@@ -761,9 +768,9 @@ void GeneralOverview::startSearch(bool include_hidden, const QString &nickname, 
 {
     QList<const General *> generals;
     foreach (const General *general, all_generals) {
-        QString general_name = general->objectName();
-        if (!include_hidden && Sanguosha->isGeneralHidden(general_name))
+        if (!include_hidden && general->isTotallyHidden())
             continue;
+        QString general_name = general->objectName();
         if (!nickname.isEmpty()) {
             QString v_nickname = nickname;
             v_nickname.replace("?", ".");
@@ -822,3 +829,4 @@ void GeneralOverview::fillAllGenerals()
     setWindowTitle(origin_window_title);
     fillGenerals(all_generals, false);
 }
+

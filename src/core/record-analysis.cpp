@@ -50,7 +50,7 @@ void RecAnalysis::initialize(QString dir)
             const QVariant &body = packet.getMessageBody();
             if (JsonUtils::isString(body)) {
                 QString l = body.toString();
-                QRegExp rx("(.*):(@?\\w+):(\\d+):(\\d+):([+\\w-]*):([RCFSTBHAMN123a-r]*)(\\s+)?");
+                static QRegExp rx("(.*):(@?\\w+):(\\d+):(\\d+):([+\\w-]*):([RCFSTBHAMN123a-r]*)(\\s+)?");
                 if (!rx.exactMatch(l))
                     continue;
 
@@ -300,10 +300,8 @@ PlayerRecordStruct *RecAnalysis::getPlayer(QString object_name, const QString &a
                 break;
             }
         }
-
         if (!inQueue) m_recordMap[object_name] = new PlayerRecordStruct;
     }
-
     return m_recordMap[object_name];
 }
 

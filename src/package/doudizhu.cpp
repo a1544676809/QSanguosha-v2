@@ -1420,7 +1420,7 @@ void LisaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 	foreach (ServerPlayer *p, targets) {
 		QElapsedTimer timer;
 		timer.start();
-		QString choice = room->askForChoice(p,getSkillName(),optionA+"+"+optionB,"",question);
+		QString choice = room->askForChoice(p,"lisao",optionA+"+"+optionB,QVariant::fromValue(source),question);
 		p->setMark("lisaoTimer",timer.elapsed());
 		if(n>35){
 			if(choice==optionB)
@@ -1504,6 +1504,53 @@ public:
     }
 };
 
+class Lisao2 : public TriggerSkill
+{
+public:
+    Lisao2() : TriggerSkill("lisao")
+    {
+        events << CardUsed << DamageInflicted;
+		view_as_skill = new LisaoVs;
+    }
+    bool triggerable(ServerPlayer*player,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    {
+		if(event==CardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0&&player==owner&&owner->isAlive()){
+				foreach (ServerPlayer *p, room->getAlivePlayers()) {
+					if(p->getMark("&lisao+#"+player->objectName()+"-Clear")>0)
+						return owner->hasSkill(this);
+				}
+			}
+		}else if(event==DamageInflicted){
+			if(owner->isAlive()){
+				if(player->getMark("&lisao+#"+owner->objectName()+"-Clear")>0)
+					return owner->hasSkill(this);
+			}
+		}
+		return false;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data,ServerPlayer*owner) const
+    {
+		if(event==CardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if(p->getMark("&lisao+#"+player->objectName()+"-Clear")>0)
+					use.no_respond_list << p->objectName();
+			}
+			if(use.no_respond_list.length()>0){
+				room->sendCompulsoryTriggerLog(player,this);
+				data.setValue(use);
+			}
+		}else if(event==DamageInflicted){
+            DamageStruct damage = data.value<DamageStruct>();
+			room->sendCompulsoryTriggerLog(owner,this);
+			player->damageRevises(data,damage.damage);
+		}
+        return false;
+    }
+};
+
 class Chushan : public TriggerSkill
 {
 public:
@@ -1516,19 +1563,22 @@ public:
     {
 		if(event==GameStart){
 			room->sendCompulsoryTriggerLog(player,this);
-			QStringList gs = Sanguosha->getRandomGenerals(4);
-			gs.removeOne("ddz_wuming");
-			if(gs.length()>3) gs.removeAt(0);
+			QSet<QString> existed;
+			existed << "ddz_wuming";
+			foreach (ServerPlayer *p, room->getAlivePlayers()){
+				existed << p->getGeneralName();
+				existed << p->getGeneral2Name();
+			}
+			QStringList gs = Sanguosha->getRandomGenerals(3,existed);
 			QString gn = room->askForGeneral(player,gs);
 			gs.clear();
 			foreach (const Skill*s, Sanguosha->getGeneral(gn)->getVisibleSkillList()) {
 				gs << s->objectName();
 			}
+			existed << gn;
 			gn = room->askForChoice(player,objectName(),gs.join("+"));
 			room->acquireSkill(player,gn);
-			gs = Sanguosha->getRandomGenerals(4);
-			gs.removeOne("ddz_wuming");
-			if(gs.length()>3) gs.removeAt(0);
+			gs = Sanguosha->getRandomGenerals(3,existed);
 			gn = room->askForGeneral(player,gs);
 			gs.clear();
 			foreach (const Skill*s, Sanguosha->getGeneral(gn)->getVisibleSkillList()) {

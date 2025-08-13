@@ -24,9 +24,7 @@ public:
     void play()
     {
         if (sound) {
-            FMOD_RESULT result = FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, sound, false, &channel);
-
-            if (result == FMOD_OK) {
+            if (FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, sound, false, &channel) == FMOD_OK) {
                 FMOD_Channel_SetVolume(channel, Config.EffectVolume);
                 FMOD_System_Update(System);
             }
@@ -49,16 +47,9 @@ private:
 
 void Audio::init()
 {
-    FMOD_RESULT result = FMOD_System_Create(&System);
-    if (result != FMOD_OK) return;
+    if (FMOD_System_Create(&System) != FMOD_OK) return;
 
-#ifdef ANDROID
-    // 安卓平台特殊配置
-    FMOD_System_SetOutput(System, FMOD_OUTPUTTYPE_AUDIOTRACK);
-    FMOD_System_Init(System, 100, FMOD_INIT_NORMAL, nullptr);
-#else
     FMOD_System_Init(System, 100, 0, nullptr);
-#endif
 }
 
 void Audio::quit()
@@ -97,8 +88,7 @@ void Audio::stop()
     QList<FMOD_CHANNEL *> channels;
     for (int i = 0; i < n; i++) {
         FMOD_CHANNEL *channel;
-        FMOD_RESULT result = FMOD_System_GetChannel(System, i, &channel);
-        if (result == FMOD_OK) channels << channel;
+        if (FMOD_System_GetChannel(System, i, &channel) == FMOD_OK) channels << channel;
     }
 
     foreach (FMOD_CHANNEL *channel, channels)
@@ -114,8 +104,7 @@ static QString bgmPlaying;
 void Audio::playBGM(const QString &filename)
 {
     if (bgmPlaying == filename) return;
-	FMOD_RESULT result = FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM);
-    if (result == FMOD_OK) {
+    if (FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM) == FMOD_OK) {
 		bgmPlaying = filename;
         FMOD_Sound_SetLoopCount(BGM, -1);
         FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, BGM, false, &BGMChannel);

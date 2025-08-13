@@ -82,12 +82,11 @@ CustomAssignDialog::CustomAssignDialog(QWidget *parent)
 
     marks_ComboBox = new QComboBox;
     marks_ComboBox->addItem(tr("None"));
-    QString path = "image/mark";
-    QDir *dir = new QDir(path);
+    static QDir dir("image/mark");
     QStringList filter;
     filter << "*.png";
-    dir->setNameFilters(filter);
-    QList<QFileInfo> file_info(dir->entryInfoList(filter));
+    dir.setNameFilters(filter);
+    QList<QFileInfo> file_info(dir.entryInfoList(filter));
     foreach (QFileInfo file, file_info) {
         QString mark_name = file.fileName().split(".").first();
         QString mark_translate = Sanguosha->translate(mark_name);
@@ -1628,7 +1627,7 @@ QWidget *GeneralAssignDialog::createTab(const QList<const General *> &generals)
 
     QGridLayout *layout = new QGridLayout;
     layout->setOriginCorner(Qt::TopLeftCorner);
-    QIcon lord_icon("image/system/roles/lord.png");
+    static QIcon lord_icon("image/system/roles/lord.png");
 
     const int columns = 5;
 

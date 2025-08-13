@@ -9256,7 +9256,7 @@ class Guanwei : public TriggerSkill
 public:
 	Guanwei() : TriggerSkill("guanwei")
 	{
-		events << EventPhaseEnd << CardFinished << EventPhaseChanging;
+		events << EventPhaseEnd << CardFinished;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -9272,47 +9272,40 @@ public:
 	{
 		if (event == EventPhaseEnd){
 			if (player->getPhase() != Player::Play) return false;
+			int has = 0;
+			foreach(QString m, player->getMarkNames()){
+				if(m.contains("guanweiUsed")&&player->getMark(m)>0){
+					if(has>0) return false;
+					has = player->getMark(m);
+				}
+			}
 			foreach(ServerPlayer *p, room->findPlayersBySkillName(objectName())){
-				if (player->isDead()) return false;
-				if (player->getMark("guanwei_disable-Clear") > 0 || player->getMark("guanwei_num-Clear") < 2) return false;
-				if (!p->hasSkill(this) || p->getMark("guanwei_used-Clear") > 0 || !p->canDiscard(p, "he")) continue;
+				if (player->isDead()||has<2) break;
+				if (p->getMark("guanwei_used-Clear") > 0 || !p->canDiscard(p, "he")) continue;
 				const Card *card = room->askForCard(p, "..", "guanwei-invoke:" + player->objectName(), QVariant::fromValue(player), objectName());
 				if (!card) continue;
 				room->broadcastSkillInvoke(objectName());
-				room->addPlayerMark(p, "guanwei_used-Clear");
+				p->addMark("guanwei_used-Clear");
 				player->drawCards(2, objectName());
-				if (player->isDead()) return false;
-
+				if (player->isDead()) break;
+				player->insertPhase(Player::Play);/*
 				room->addPlayerHistory(player, ".");
-				foreach(ServerPlayer *p, room->getAllPlayers(true)){
+				foreach(ServerPlayer *p, room->getAlivePlayers()){
 					foreach(QString mark, p->getMarkNames()){
-						if (mark.endsWith("-PlayClear") && p->getMark(mark) > 0)
+						if (mark.endsWith("-PlayClear"))
 							room->setPlayerMark(p, mark, 0);
 					}
 				}
-
 				RoomThread *thread = room->getThread();
 				if (!thread->trigger(EventPhaseStart, room, player)){
 					thread->trigger(EventPhaseProceeding, room, player);
 				}
-				thread->trigger(EventPhaseEnd, room, player);
+				thread->trigger(EventPhaseEnd, room, player);*/
 			}
-		} else if (event == EventPhaseChanging){
-			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-			if (change.to != Player::NotActive) return false;
-			room->setPlayerProperty(player, "guanwei_used_suit", "");
 		} else {
-			if (player->isDead()) return false;
-			//if (player->getPhase() == Player::NotActive) return false;
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("SkillCard")) return false;
-			room->addPlayerMark(player, "guanwei_num-Clear");
-			QString suit = use.card->getSuitString();
-			QString used_suit = player->property("guanwei_used_suit").toString();
-			if (used_suit != "" && used_suit != suit)
-				room->addPlayerMark(player, "guanwei_disable-Clear");
-			else if (used_suit == "")
-				room->setPlayerProperty(player, "guanwei_used_suit", suit);
+			player->addMark(use.card->getSuitString()+"guanweiUsed-Clear");
 		}
 		return false;
 	}
@@ -11233,19 +11226,19 @@ public:
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		CardUseStruct use = data.value<CardUseStruct>();
-		if (!use.card->isNDTrick() || !use.to.contains(player)) return false;
+		if (!use.card->isNDTrick()) return false;
 
-		room->setCardFlag(use.card, "sheyan_distance");
 		QList<ServerPlayer *> ava;
-		foreach(ServerPlayer *p, room->getAlivePlayers()){
+		room->setCardFlag(use.card, "tunan_distance");
+		foreach(ServerPlayer *p, room->getOtherPlayers(use.from)){
 			if (use.to.contains(p)) continue;
 			if (use.from->canUse(use.card,p))
 				ava << p;
 		}
-
+		room->setCardFlag(use.card, "-tunan_distance");
 		QStringList choices;
-		if (!ava.isEmpty()) choices << "add";
-		if (use.to.length() > 1) choices << "remove";
+		if(ava.length()>0) choices << "add";
+		if(use.to.length()>1) choices << "remove";
 		if (choices.isEmpty()) return false;
 		choices << "cancel";
 
@@ -11253,7 +11246,6 @@ public:
 		if (choice == "cancel") return false;
 		room->broadcastSkillInvoke(objectName());
 		room->notifySkillInvoked(player, objectName());
-		room->setCardFlag(use.card, "-sheyan_distance");
 		LogMessage log;
 		log.type = "#QiaoshuiAdd";
 		log.from = player;
@@ -12236,7 +12228,7 @@ class Juesheng : public TriggerSkill
 public:
 	Juesheng() : TriggerSkill("juesheng")
 	{
-		events << PreCardUsed << DamageCaused << CardFinished << EventPhaseChanging;
+		events << CardUsed << DamageCaused;
 		frequency = Limited;
 		limit_mark = "@jueshengMark";
 		view_as_skill = new JueshengVS;
@@ -12247,44 +12239,26 @@ public:
 		return target != nullptr;
 	}
 
-	int getPriority(TriggerEvent event) const
-	{
-		if (event == PreCardUsed)
-			return 5;
-		return TriggerSkill::getPriority(event);
-	}
-
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (event == PreCardUsed){
+		if (event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (!use.card->isKindOf("Duel") || !use.card->getSkillNames().contains(objectName())) return false;
 
 			room->removePlayerMark(player, "@jueshengMark");
 			room->doSuperLightbox(player, objectName());
 
-			QStringList targets;
-			foreach(ServerPlayer *p, use.to)
-				targets << p->objectName();
-			room->setTag("Juesheng_" + use.card->toString(), targets);
-		} else if (event == CardFinished){
-			CardUseStruct use = data.value<CardUseStruct>();
-			room->removeTag("Juesheng_" + use.card->toString());
-		} else if (event == EventPhaseChanging){
-			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-			if (player->isDead() || player->getMark("juesheng_mark-Keep") <= 0 || !player->hasSkill(this, true)) return false;
-			room->detachSkillFromPlayer(player, objectName());
+			room->setTag("Juesheng_" + use.card->toString(), data);
 		} else if (event == DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
 			if (!damage.card || !damage.card->isKindOf("Duel") || !damage.card->getSkillNames().contains(objectName())) return false;
 
-			QString name = damage.to->objectName();
-			QStringList names = room->getTag("Juesheng_" + damage.card->toString()).toStringList();
-			if (!names.contains(name)) return false;
-			names.removeOne(name);
-			room->setTag("Juesheng_" + damage.card->toString(), names);
+			CardUseStruct use = room->getTag("Juesheng_" + damage.card->toString()).value<CardUseStruct>();
+			if (!use.to.contains(damage.to)) return false;
+			use.to.removeOne(damage.to);
+			room->setTag("Juesheng_" + damage.card->toString(), QVariant::fromValue(use));
 
-			int x = damage.to->property("JueshengSlashNum").toInt();
+			int x = damage.to->getMark("JueshengSlashNum");
 
 			LogMessage log;
 			log.type = "#JueshengDamage";
@@ -12293,18 +12267,11 @@ public:
 			log.arg = objectName();
 			log.arg2 = QString::number(x);
 			room->sendLog(log);
+			damage.damage = x;
+			data = QVariant::fromValue(damage);
 
-			if (x > 0){
-				damage.damage = x;
-				data = QVariant::fromValue(damage);
-			}
-			if (!damage.to->hasSkill(objectName(), true)){
-				int flag = damage.to->getMark("juesheng_mark-Keep") <= 0;
-				room->setPlayerMark(damage.to, "juesheng_mark-Keep", 1);
-				room->acquireSkill(damage.to, objectName(), true, flag);
-			}
-			if (x <= 0)
-				return true;
+			room->acquireOneTurnSkills(damage.to, objectName(), objectName());
+			return x <= 0;
 		}
 		return false;
 	}
@@ -12325,10 +12292,8 @@ public:
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		CardUseStruct use = data.value<CardUseStruct>();
-		if (!use.card->isKindOf("Slash")) return false;
-		int x = player->property("JueshengSlashNum").toInt();
-		x++;
-		room->setPlayerProperty(player, "JueshengSlashNum", x);
+		if (use.card->isKindOf("Slash"))
+			player->addMark("JueshengSlashNum");
 		return false;
 	}
 };
@@ -17729,9 +17694,7 @@ public:
 			Player::Phase phase = player->getPhase();
 			if (phase == Player::Draw){
 				int mark = player->getMark("&hongji+draw-Clear");
-				if (mark <= 0) return false;
 				for (int i = 0; i < mark; i++){
-					if (player->isDead()) break;
 					LogMessage log;
 					log.type = "#HongjiEffect";
 					log.from = player;
@@ -17739,17 +17702,16 @@ public:
 					log.arg2 = "draw";
 					room->sendLog(log);
 					room->removePlayerMark(player, "&hongji+draw-Clear");
+					player->insertPhase(phase);/*
 
 					RoomThread *thread = room->getThread();
 					if (!thread->trigger(EventPhaseStart, room, player))
 						thread->trigger(EventPhaseProceeding, room, player);
-					thread->trigger(EventPhaseEnd, room, player);
+					thread->trigger(EventPhaseEnd, room, player);*/
 				}
 			} else if (phase == Player::Play){
 				int mark = player->getMark("&hongji+play-Clear");
-				if (mark <= 0) return false;
 				for (int i = 0; i < mark; i++){
-					if (player->isDead()) break;
 					LogMessage log;
 					log.type = "#HongjiEffect";
 					log.from = player;
@@ -17757,11 +17719,12 @@ public:
 					log.arg2 = "play";
 					room->sendLog(log);
 					room->removePlayerMark(player, "&hongji+play-Clear");
+					player->insertPhase(phase);/*
 
 					RoomThread *thread = room->getThread();
 					if (!thread->trigger(EventPhaseStart, room, player))
 						thread->trigger(EventPhaseProceeding, room, player);
-					thread->trigger(EventPhaseEnd, room, player);
+					thread->trigger(EventPhaseEnd, room, player);*/
 				}
 			}
 		}
@@ -24259,7 +24222,7 @@ public:
 	{
 		if (card->hasTip("lixian")&&target->hasSkill("lixian"))
 			return card->toString();
-		if (target->getMark("jiaoyuPhase")>0&&target->getMark("&jiaoyu+"+card->getColorString()+"_lun")<1)
+		if (target->getMark("jiaoyuPhase-Clear")>0&&target->getMark("&jiaoyu+"+card->getColorString()+"_lun")<1)
 			return card->toString();
 		if (card->isKindOf("DelayedTrick")&&target->getMark("duoqiBf")>0)
 			return card->toString();
@@ -24503,23 +24466,26 @@ public:
 			dc->deleteLater();
 			player->setMark("jiaoyuRed",0);
 		}else{
-			if (data.value<PhaseChangeStruct>().to != Player::NotActive||player->getMark("jiaoyuUse-SelfClear")<1) return false;
+			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+			if (change.from!=Player::Finish||change.to!=Player::NotActive||player->getMark("jiaoyuUse-SelfClear")<1) return false;
 			//room->sendCompulsoryTriggerLog(player,objectName());
-			room->setPlayerMark(player,"jiaoyuPhase",1);
+			room->setPlayerMark(player,"jiaoyuPhase-Clear",1);
 			LogMessage log;
 			log.type = "#HongjiEffect";
 			log.from = player;
 			log.arg = objectName();
 			log.arg2 = "play";
 			room->sendLog(log);
-			player->setPhase(Player::Play);
+			change.to = Player::Play;
+			data.setValue(change);
+			player->insertPhase(Player::NotActive);/*
 			room->broadcastProperty(player, "phase");
 			if (!room->getThread()->trigger(EventPhaseStart, room, player))
 				room->getThread()->trigger(EventPhaseProceeding, room, player);
 			room->getThread()->trigger(EventPhaseEnd, room, player);
 			player->setPhase(Player::NotActive);
 			room->broadcastProperty(player, "phase");
-			room->setPlayerMark(player,"jiaoyuPhase",0);
+			room->setPlayerMark(player,"jiaoyuPhase",0);*/
 		}
 		return false;
 	}

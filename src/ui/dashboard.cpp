@@ -642,8 +642,8 @@ void Dashboard::mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent)
 {
     PlayerCardContainer::mouseReleaseEvent(mouseEvent);
 
-    CardItem *to_select = nullptr;
     int i;
+	CardItem *to_select = nullptr;
     for (i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipRegions[i]->isUnderMouse()) {
             to_select = _m_equipCards[i];
@@ -851,24 +851,20 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
         result = removeDelayedTricks(card_ids);
     else if (place == Player::PlaceSpecial) {
         foreach (int card_id, card_ids) {
-            CardItem *card_item = _createCard(card_id);
-            card_item->setOpacity(0.0);
-            result.push_back(card_item);
-
-            foreach (const QList<int> &expanded, _m_pile_expanded) {
+            result.push_back(_createCard(card_id));
+			
+            foreach (QList<int> expanded, _m_pile_expanded) {
                 if (expanded.contains(card_id)) {
                     QString key = _m_pile_expanded.key(expanded);
-                    if (key.isEmpty()) continue;
-
                     _m_pile_expanded[key].removeOne(card_id);
-
-                    card_item = CardItem::FindItem(m_handCards, card_id);
+					
+                    CardItem * card_item = CardItem::FindItem(m_handCards, card_id);
                     if (card_item == selected) selected = nullptr;
                     Q_ASSERT(card_item);
                     if (card_item) {
                         m_handCards.removeOne(card_item);
                         card_item->disconnect(this);
-                        delete card_item;
+                        card_item->deleteLater();
                     }
                     pileNeedAdjust = true;
                 }
@@ -876,7 +872,7 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
         }
     } else
         Q_ASSERT(false);
-
+	
     //Q_ASSERT(result.size() == card_ids.size());
     if (place == Player::PlaceHand)
         adjustCards();
@@ -893,8 +889,8 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
             Q_ASSERT(false);
         rect.moveCenter(center.toPoint());
         _disperseCards(result, rect, Qt::AlignCenter, false, false);
-
-        if (place == Player::PlaceSpecial && pileNeedAdjust)
+		
+        if (pileNeedAdjust)
             adjustCards();
     }
     update();
@@ -1302,10 +1298,8 @@ void Dashboard::updatePending()
 
     const Card *new_pending_card = view_as_skill->viewAs(cards);
     if (pending_card != new_pending_card) {
-        if (pending_card && !pending_card->parent() && pending_card->isVirtualCard()) {
-            delete pending_card;
-            pending_card = nullptr;
-        }/*
+        if (pending_card && !pending_card->parent() && pending_card->isVirtualCard())
+            delete pending_card;/*
         if (view_as_skill->objectName().contains("guhuo")
             && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             foreach (CardItem *item, m_handCards) {

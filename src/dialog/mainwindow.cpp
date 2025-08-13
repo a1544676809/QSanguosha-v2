@@ -549,7 +549,7 @@ void MainWindow::on_actionShow_Hide_Menu_triggered()
 void MainWindow::on_actionMinimize_to_system_tray_triggered()
 {
     if (systray == nullptr) {
-        QIcon icon("image/system/magatamas/5.png");
+        static QIcon icon("image/system/magatamas/5.png");
         systray = new QSystemTrayIcon(icon, this);
 
         QAction *appear = new QAction(tr("Show main window"), this);

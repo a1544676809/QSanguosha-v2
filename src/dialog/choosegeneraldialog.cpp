@@ -354,7 +354,7 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
 
     QGridLayout *layout = new QGridLayout;
     layout->setOriginCorner(Qt::TopLeftCorner);
-    QIcon lord_icon("image/system/roles/lord.png");
+    static QIcon lord_icon("image/system/roles/lord.png");
 
     const int columns = 5;
 

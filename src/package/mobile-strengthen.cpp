@@ -1611,7 +1611,7 @@ public:
 
             if (player->isDead()) return false;
 
-            player->setPhase(Player::Play);
+            player->insertPhase(Player::Play);/*
             room->broadcastProperty(player, "phase");
             RoomThread *thread = room->getThread();
             if (!thread->trigger(EventPhaseStart, room, player))
@@ -1619,7 +1619,7 @@ public:
             thread->trigger(EventPhaseEnd, room, player);
 
             player->setPhase(Player::RoundStart);
-            room->broadcastProperty(player, "phase");
+            room->broadcastProperty(player, "phase");*/
         }
         return false;
     }
@@ -1655,8 +1655,7 @@ public:
             room->removePlayerMark(liaohua, "@mobilefuliMark");
             int x = getKingdoms(room);
             int n = qMin(x - liaohua->getHp(), liaohua->getMaxHp() - liaohua->getHp());
-            if (n > 0)
-                room->recover(liaohua, RecoverStruct(liaohua, nullptr, n, "mobilefuli"));
+            if (n > 0) room->recover(liaohua, RecoverStruct(liaohua, nullptr, n, "mobilefuli"));
             foreach(ServerPlayer *p, room->getOtherPlayers(liaohua)) {
                 if (p->getHp() >= liaohua->getHp())
                     return false;

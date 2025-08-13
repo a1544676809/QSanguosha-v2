@@ -23,9 +23,8 @@ const int ServerPlayer::S_NUM_SEMAPHORES = 6;
 
 ServerPlayer::ServerPlayer(Room *room)
 	: Player(room), m_isClientResponseReady(false), m_isWaitingReply(false),
-	socket(nullptr), room(room),onsole_owner(nullptr),
-	ai(nullptr), trust_ai(new TrustAI(this)), recorder(nullptr),
-	_m_phases_index(0), next(nullptr)
+	socket(nullptr), room(room), ai(nullptr), trust_ai(new TrustAI(this)),
+	recorder(nullptr), _m_phases_index(NotActive), next(nullptr)
 {
 	semas = new QSemaphore *[S_NUM_SEMAPHORES];
 	for (int i = 0; i < S_NUM_SEMAPHORES; i++)
@@ -588,7 +587,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	move1.card_ids << pindian_struct->from_card->getEffectiveId();
 	move1.from = room->getCardOwner(pindian_struct->from_card->getEffectiveId());
 	move1.to = nullptr;
-	move1.to_place = Player::PlaceTable;
+	move1.to_place = PlaceTable;
 	move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
 		pindian_struct->to->objectName(), reason, "");
 
@@ -596,7 +595,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	move2.card_ids << pindian_struct->to_card->getEffectiveId();
 	move2.from = room->getCardOwner(pindian_struct->to_card->getEffectiveId());
 	move2.to = nullptr;
-	move2.to_place = Player::PlaceTable;
+	move2.to_place = PlaceTable;
 	move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(),
 		reason, "");
 
@@ -633,24 +632,24 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	thread->trigger(Pindian, room, this, data);
 
 	moves.clear();
-	if (room->getCardPlace(pindian_struct->from_card->getEffectiveId()) == Player::PlaceTable) {
+	if (room->getCardPlace(pindian_struct->from_card->getEffectiveId()) == PlaceTable) {
 		CardsMoveStruct move1;
 		move1.card_ids << pindian_struct->from_card->getEffectiveId();
 		move1.from = pindian_struct->from;
 		move1.to = nullptr;
-		move1.to_place = Player::DiscardPile;
+		move1.to_place = DiscardPile;
 		move1.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->from->objectName(),
 			pindian_struct->to->objectName(), reason, "");
 		moves.append(move1);
 	}
 
-	if (room->getCardPlace(pindian_struct->to_card->getEffectiveId()) == Player::PlaceTable) {
+	if (room->getCardPlace(pindian_struct->to_card->getEffectiveId()) == PlaceTable) {
 		if (pindian_struct->to_card->getEffectiveId() != pindian_struct->from_card->getEffectiveId()) {
 			CardsMoveStruct move2;
 			move2.card_ids << pindian_struct->to_card->getEffectiveId();
 			move2.from = pindian_struct->to;
 			move2.to = nullptr;
-			move2.to_place = Player::DiscardPile;
+			move2.to_place = DiscardPile;
 			move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(), reason, "");
 			moves.append(move2);
 		}
@@ -679,7 +678,7 @@ void ServerPlayer::turnOver()
 	room->getThread()->trigger(TurnedOver, room, this);
 }
 
-bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
+bool ServerPlayer::changePhase(Phase from, Phase to)
 {
 	RoomThread *thread = room->getThread();
 	setPhase(PhaseNone);
@@ -690,30 +689,34 @@ bool ServerPlayer::changePhase(Player::Phase from, Player::Phase to)
 	QVariant data = QVariant::fromValue(phase_change);
 
 	bool skip = thread->trigger(EventPhaseChanging, room, this, data);
-	if (skip && to != NotActive) {
+
+	setPhase(to);
+	if(to == NotActive){
+		room->broadcastProperty(this, "phase");
+		thread->trigger(EventPhaseStart, room, this);
+		return false;
+	}
+	//if (!phases.isEmpty()) phases.removeFirst();
+	if (skip) {
 		setPhase(from);
 		return true;
 	}
-
-	setPhase(to);
 	room->broadcastProperty(this, "phase");
 
-	if (!phases.isEmpty()) phases.removeFirst();
-	skip = thread->trigger(EventPhaseStart, room, this);
-	if (getPhase() == NotActive) return false;
-	if (!skip) thread->trigger(EventPhaseProceeding, room, this);
+	if (!thread->trigger(EventPhaseStart, room, this))
+		thread->trigger(EventPhaseProceeding, room, this);
 	thread->trigger(EventPhaseEnd, room, this);
 	return false;
 }
 
-void ServerPlayer::play(QList<Player::Phase> set_phases)
+void ServerPlayer::play(QList<Phase> set_phases)
 {
-	static QList<Player::Phase> all_phases;
+	static QList<Phase> all_phases;
 	if(all_phases.isEmpty()) all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
 	if (set_phases.isEmpty()) {
 		if(getMark("@extra_turn")>0){
 			foreach (QVariant l, tag["extraTurnPhases"].toList())
-				set_phases << Player::Phase(l.toInt());
+				set_phases << Phase(l.toInt());
 		}else
 			set_phases = all_phases;
 		QVariant turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
@@ -724,20 +727,20 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 
 	room->setPlayerFlag(this,"CurrentPlayer");
 
+	_m_phases_state.clear();
 	static QStringList phase_names;
 	if(phase_names.isEmpty()) phase_names << "roundstart" << "start" << "judge" << "draw" << "play" << "discard" << "finish";
-	foreach (Player::Phase pha, set_phases) {
+	foreach (Phase pha, set_phases) {
 		int n = all_phases.indexOf(pha);
 		if (n>=0&&getMark("LostPlayerPhase_"+phase_names.at(n))>0)
 			set_phases.removeOne(pha);
+		else{
+			PhaseStruct _phase;
+			_phase.phase = pha;
+			_m_phases_state << _phase;
+		}
 	}
 	phases = set_phases;
-	_m_phases_state.clear();
-	for (int i = 0; i < phases.length(); i++) {
-		PhaseStruct _phase;
-		_phase.phase = phases[i];
-		_m_phases_state << _phase;
-	}
 
 	PhaseChangeStruct phase_change;
 	RoomThread *thread = room->getThread();
@@ -746,34 +749,31 @@ void ServerPlayer::play(QList<Player::Phase> set_phases)
 			changePhase(getPhase(), NotActive);
 			break;
 		}
-
-		_m_phases_index = i;
 		phase_change.from = getPhase();
 		phase_change.to = phases[i];
-
-		setPhase(PhaseNone);
 		QVariant data = QVariant::fromValue(phase_change);
+		_m_phases_index = i;
+		setPhase(PhaseNone);
 		bool skip = thread->trigger(EventPhaseChanging, room, this, data);
 		_m_phases_state[i].phase = phases[i] = data.value<PhaseChangeStruct>().to;
-
 		setPhase(phases[i]);
-		room->broadcastProperty(this, "phase");
 		if(phases[i] == NotActive){
+			room->broadcastProperty(this, "phase");
 			thread->trigger(EventPhaseStart, room, this);
 			break;
-		}else{
-			if (skip || _m_phases_state[i].skipped != 0) {
-				data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
-				if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
-					thread->trigger(EventPhaseSkipped, room, this);
-					//Sanguosha->playSystemAudioEffect("skip");
-					continue;
-				}
-			}
-			skip = thread->trigger(EventPhaseStart, room, this);
-			if (!skip) thread->trigger(EventPhaseProceeding, room, this);
-			thread->trigger(EventPhaseEnd, room, this);
 		}
+		if (skip || _m_phases_state[i].skipped != 0) {
+			data = _m_phases_state[i].skipped < 0;
+			if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
+				thread->trigger(EventPhaseSkipped, room, this);
+				//Sanguosha->playSystemAudioEffect("skip");
+				continue;
+			}
+		}
+		room->broadcastProperty(this, "phase");
+		if (!thread->trigger(EventPhaseStart, room, this))
+			thread->trigger(EventPhaseProceeding, room, this);
+		thread->trigger(EventPhaseEnd, room, this);
 		/*if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
 			data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
 			if (!thread->trigger(EventPhaseSkipping, room, this, data)) {
@@ -793,8 +793,11 @@ QList<Player::Phase> &ServerPlayer::getPhases()
 	return phases;
 }
 
-void ServerPlayer::skip(Player::Phase phase, bool isCost)
+void ServerPlayer::skip(Phase phase, bool isCost)
 {
+	static QStringList phase_strings;
+	if (phase_strings.isEmpty())
+		phase_strings << "round_start" << "start" << "judge" << "draw" << "play" << "discard" << "finish" << "not_active";
 	for (int i = _m_phases_index; i < _m_phases_state.size(); i++) {
 		if (_m_phases_state[i].phase == phase) {
 			if (_m_phases_state[i].skipped != 0) {
@@ -803,30 +806,25 @@ void ServerPlayer::skip(Player::Phase phase, bool isCost)
 				return;
 			}
 			_m_phases_state[i].skipped = (isCost ? -1 : 1);
+			LogMessage log;
+			log.type = "#SkipPhase";
+			log.from = this;
+			log.arg = phase_strings.at(phase);
+			room->sendLog(log);
 			break;
 		}
 	}
-
-	static QStringList phase_strings;
-	if (phase_strings.isEmpty())
-		phase_strings << "round_start" << "start" << "judge" << "draw" << "play" << "discard" << "finish" << "not_active";
-
-	LogMessage log;
-	log.type = "#SkipPhase";
-	log.from = this;
-	log.arg = phase_strings.at(phase);
-	room->sendLog(log);
 }
 
-void ServerPlayer::insertPhase(Player::Phase phase)
+void ServerPlayer::insertPhase(Phase phase)
 {
 	PhaseStruct _phase;
 	_phase.phase = phase;
-	phases.insert(_m_phases_index, phase);
-	_m_phases_state.insert(_m_phases_index, _phase);
+	_m_phases_state.insert(_m_phases_index+1, _phase);
+	phases.insert(_m_phases_index+1, phase);
 }
 
-bool ServerPlayer::isSkipped(Player::Phase phase) const
+bool ServerPlayer::isSkipped(Phase phase) const
 {
 	for (int i = _m_phases_index; i < _m_phases_state.size(); i++) {
 		if (_m_phases_state[i].phase == phase)
@@ -1035,18 +1033,16 @@ int ServerPlayer::getGeneralMaxHp() const
 	int max_hp = getGeneral()->getMaxHp();
 
 	if (getGeneral2()){
-		int first = max_hp;
-		int second = getGeneral2()->getMaxHp();
-
 		int plan = Config.MaxHpScheme;
 		if (Config.GameMode.contains("_mini_") || Config.GameMode == "custom_scenario") plan = 1;
+		int second = getGeneral2()->getMaxHp();
 
 		switch (plan) {
-		case 3: max_hp = (first + second) / 2; break;
-		case 2: max_hp = qMax(first, second); break;
-		case 1: max_hp = qMin(first, second); break;
+		case 3: max_hp = (max_hp + second) / 2; break;
+		case 2: max_hp = qMax(max_hp, second); break;
+		case 1: max_hp = qMin(max_hp, second); break;
 		default:
-			max_hp = first + second - Config.Scheme0Subtraction; break;
+			max_hp += second - Config.Scheme0Subtraction; break;
 		}
 		max_hp = qMax(max_hp, 1);
 	}
@@ -1062,18 +1058,16 @@ int ServerPlayer::getGeneralStartHp() const
 	int start_hp = getGeneral()->getStartHp();
 
 	if (getGeneral2()){
-		int first = start_hp;
-		int second = getGeneral2()->getStartHp();
-
 		int plan = Config.MaxHpScheme;
 		if (Config.GameMode.contains("_mini_") || Config.GameMode == "custom_scenario") plan = 1;
+		int second = getGeneral2()->getStartHp();
 
 		switch (plan) {
-		case 3: start_hp = (first + second) / 2; break;
-		case 2: start_hp = qMax(first, second); break;
-		case 1: start_hp = qMin(first, second); break;
+		case 3: start_hp = (start_hp + second) / 2; break;
+		case 2: start_hp = qMax(start_hp, second); break;
+		case 1: start_hp = qMin(start_hp, second); break;
 		default:
-			start_hp = first + second - Config.Scheme0Subtraction; break;
+			start_hp += second - Config.Scheme0Subtraction; break;
 		}
 
 		start_hp = qMax(start_hp, 1);
@@ -1134,7 +1128,7 @@ void ServerPlayer::marshal(ServerPlayer *player) const
 
 	if (isAlive()) {
 		room->notifyProperty(player, this, "seat");
-		if (getPhase() != Player::NotActive)
+		if (getPhase() != NotActive)
 			room->notifyProperty(player, this, "phase");
 	} else {
 		room->notifyProperty(player, this, "alive");
@@ -1270,7 +1264,7 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
 	CardsMoveStruct move;
 	move.card_ids = card_ids;
 	move.to = this;
-	move.to_place = Player::PlaceSpecial;
+	move.to_place = PlaceSpecial;
 	move.reason = reason;
 	move.to_pile_name = pile_name;
 	room->moveCardsAtomic(move, open);
@@ -1299,7 +1293,7 @@ void ServerPlayer::addToRenPile(QList<int> card_ids, const QString &skill_name)
 	QVariantList ren = room->getTag("ren_pile").toList();
 	CardsMoveStruct move1;
 	move1.to = nullptr;
-	move1.to_place = Player::DiscardPile;
+	move1.to_place = DiscardPile;
 	move1.reason = CardMoveReason(CardMoveReason::S_REASON_RULEDISCARD, objectName(),skill_name,"removeRenPile");
 	move1.from_pile_name = "ren_pile";
 	foreach (int id, card_ids) {
@@ -1311,7 +1305,7 @@ void ServerPlayer::addToRenPile(QList<int> card_ids, const QString &skill_name)
 	CardsMoveStruct move2;
 	move2.card_ids = card_ids;
 	move2.to = nullptr;
-	move2.to_place = Player::PlaceTable;
+	move2.to_place = PlaceTable;
 	move2.reason = CardMoveReason(CardMoveReason::S_REASON_RECYCLE, objectName(),skill_name,"addRenPile");
 	move2.to_pile_name = "ren_pile";
 	QList<CardsMoveStruct> moves;
@@ -1389,14 +1383,14 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
 	delete dummy;
 }
 
-void ServerPlayer::gainAnExtraTurn(QList<Player::Phase> phases)
+void ServerPlayer::gainAnExtraTurn(QList<Phase> phases)
 {
 	ServerPlayer *current = room->getCurrent();
 	try {
 		room->setCurrent(this);
 		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
 		QVariantList Qphases;
-		foreach (Player::Phase p, phases)
+		foreach (Phase p, phases)
 			Qphases << (int)p;
 		tag["extraTurnPhases"] = Qphases;
 		room->setTag("Global_ExtraTurn" + objectName(), true);
@@ -1405,12 +1399,12 @@ void ServerPlayer::gainAnExtraTurn(QList<Player::Phase> phases)
 		room->setCurrent(current);
 	}catch (TriggerEvent triggerEvent) {
 		if (triggerEvent == TurnBroken) {
-			if (getPhase() != Player::NotActive) {
+			if (getPhase() != NotActive) {
 				QString gameRule = "game_rule";
 				if (room->getMode() == "04_1v3") gameRule = "hulaopass_mode";
 				const GameRule *game_rule = qobject_cast<const GameRule *>(Sanguosha->getSkill(gameRule));
 				if (game_rule) game_rule->trigger(EventPhaseEnd, room, this);
-				changePhase(getPhase(), Player::NotActive);
+				changePhase(getPhase(), NotActive);
 			}
 			room->setCurrent(current);
 		}
@@ -1438,30 +1432,27 @@ bool ServerPlayer::CompareByActionOrder(ServerPlayer *a, ServerPlayer *b)
 
 void ServerPlayer::throwEquipArea(int i)
 {
-	QList<int> list;
-	list << i;
-	throwEquipArea(list);
+	throwEquipArea(QList<int>() << i);
 }
 
 void ServerPlayer::throwEquipArea(QList<int> list)
 {
-	QVariantList newlist;
-	static QStringList areas;
-	if(areas.isEmpty())
-		areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	QList<int>ids;
+	QVariantList newlist;
+	static QList<const char*> areas;
+	if(areas.isEmpty()) areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	foreach (int i, list) {
 		if (i<0||i>4) continue;
 		if (hasEquipArea(i)) {
 			setEquipArea(i, false);
 			if (getEquip(i)) ids << getEquip(i)->getId();
-			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+			room->broadcastProperty(this, areas[i]);
 			newlist << i;
 
 			LogMessage log;
 			log.type = "#ThrowArea";
 			log.from = this;
-			log.arg = areas.at(i);
+			log.arg = areas[i];
 			room->sendLog(log);
 		}
 	}
@@ -1474,13 +1465,12 @@ void ServerPlayer::throwEquipArea(QList<int> list)
 void ServerPlayer::throwEquipArea()
 {
 	QVariantList list;
-	static QStringList areas;
-	if(areas.isEmpty())
-		areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
+	static QList<const char*> areas;
+	if(areas.isEmpty()) areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	for (int i = 0; i < 5; i++) {
 		for (int n = 0; n < getEquipArea(i); n++) {
 			setEquipArea(i, false);
-			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+			room->broadcastProperty(this, areas[i]);
 			list << i;
 		}
 	}
@@ -1497,30 +1487,25 @@ void ServerPlayer::throwEquipArea()
 
 void ServerPlayer::obtainEquipArea(int i)
 {
-	QList<int> list;
-	list << i;
-	obtainEquipArea(list);
+	obtainEquipArea(QList<int>() << i);
 }
 
 void ServerPlayer::obtainEquipArea(QList<int> list)
 {
-	static QStringList areas;
-	if(areas.isEmpty())
-		areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	QVariantList newlist;
+	static QList<const char*> areas;
+	if(areas.isEmpty()) areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	foreach (int i, list) {
-		if (i<0||i>4) continue;
-		if (!hasEquipArea(i)) {
-			setEquipArea(i, true);
-			newlist << i;
-			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
+		if (i<0||i>4||hasEquipArea(i)) continue;
+		setEquipArea(i, true);
+		room->broadcastProperty(this, areas[i]);
+		newlist << i;
 
-			LogMessage log;
-			log.type = "#ObtainArea";
-			log.from = this;
-			log.arg = areas.at(i);
-			room->sendLog(log);
-		}
+		LogMessage log;
+		log.type = "#ObtainArea";
+		log.from = this;
+		log.arg = areas[i];
+		room->sendLog(log);
 	}
 	if (newlist.isEmpty()) return;
 	QVariant data = newlist;
@@ -1530,15 +1515,14 @@ void ServerPlayer::obtainEquipArea(QList<int> list)
 void ServerPlayer::obtainEquipArea()
 {
 	QVariantList list;
-	static QStringList areas;
+	static QList<const char*> areas;
 	if(areas.isEmpty())
 		areas << "weapon_area" << "armor_area" << "defensive_horse_area" << "offensive_horse_area" << "treasure_area";
 	for (int i = 0; i < 5; i++) {
-		if (!hasEquipArea(i)) {
-			setEquipArea(i, true);
-			room->broadcastProperty(this, areas.at(i).toStdString().c_str());
-			list << i;
-		}
+		if (hasEquipArea(i)) continue;
+		setEquipArea(i, true);
+		room->broadcastProperty(this, areas[i]);
+		list << i;
 	}
 	if (!list.isEmpty()) {
 		LogMessage log;
@@ -1656,7 +1640,7 @@ bool ServerPlayer::canUse(const Card *card, ServerPlayer *player, bool player_mu
 
 void ServerPlayer::endPlayPhase(bool sendLog)
 {
-	if (getPhase() != Player::Play || isDead()) return;
+	if (getPhase() != Play || isDead()) return;
 	if (hasFlag("Global_PlayPhaseTerminated")) return;
 	if (sendLog) {
 		LogMessage log;
@@ -1722,25 +1706,25 @@ void ServerPlayer::enterYinniState(int type)
 	}
 }
 
-int ServerPlayer::getDerivativeCard(const QString &card_name, Player::Place place, bool visible) const
+int ServerPlayer::getDerivativeCard(const QString &card_name, Place place, bool visible) const
 {
 	foreach (int id, Sanguosha->getRandomCards(true)) {
 		const Card *card = Sanguosha->getCard(id);
 		if (card->objectName() != card_name || room->getCardOwner(id)) continue;
-		if (place == Player::PlaceTable) return id;
+		if (place == PlaceTable) return id;
 		CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
 		QList<CardsMoveStruct> moves;
 		if (card->isKindOf("EquipCard")) {
-			if (place == Player::PlaceEquip){
+			if (place == PlaceEquip){
 				reason.m_reason = CardMoveReason::S_REASON_PUT;
 				const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
 				if(!hasEquipArea(equip->location())) return id;
 				equip = getEquip(equip->location());
-				if(equip) moves << CardsMoveStruct(equip->getEffectiveId(), nullptr, Player::DiscardPile, reason);
+				if(equip) moves << CardsMoveStruct(equip->getEffectiveId(), nullptr, DiscardPile, reason);
 			}
 			moves << CardsMoveStruct(id, (Player *)this, place, reason);
 		} else {
-			if (place == Player::PlaceEquip) return id;
+			if (place == PlaceEquip) return id;
 			moves << CardsMoveStruct(id, (Player *)this, place, reason);
 		}
 		room->moveCardsAtomic(moves, visible);
@@ -1816,7 +1800,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	_guojia.append(this);
 	if (!ids.isEmpty()){
 		foreach (int id, ids) {
-			CardsMoveStruct move(id, room->getCardOwner(id), this, Player::PlaceTable, Player::PlaceHand,
+			CardsMoveStruct move(id, room->getCardOwner(id), this, PlaceTable, PlaceHand,
 				CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 			_moves.append(move);
 		}
@@ -1843,7 +1827,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 			n++;
 		}
 		if (ids3.isEmpty()) continue;
-		CardsMoveStruct move(ids3, this, nullptr, Player::PlaceHand, Player::PlaceTable,
+		CardsMoveStruct move(ids3, this, nullptr, PlaceHand, PlaceTable,
 			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 		_moves.clear();
 		_moves.append(move);
@@ -1854,7 +1838,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 		int id = cards.at(qrand()%cards.length());
 		ServerPlayer *to = players.at(qrand()%players.length());
 		if(players.contains(this)) to = this;
-		CardsMoveStruct move(id, to, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
+		CardsMoveStruct move(id, to, PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
 		if(!tos.contains(to)) tos << to;
 		cards.removeOne(id);
 		moves.append(move);
@@ -1862,12 +1846,12 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	}
 	_moves.clear();
 	if (!ids2.isEmpty()){
-		CardsMoveStruct move(ids2, nullptr, this, Player::PlaceTable, Player::PlaceHand,
+		CardsMoveStruct move(ids2, nullptr, this, PlaceTable, PlaceHand,
 			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 		_moves.append(move);
 	}
 	if (!ids.isEmpty()){
-		CardsMoveStruct move(ids, this, nullptr, Player::PlaceHand, Player::PlaceTable,
+		CardsMoveStruct move(ids, this, nullptr, PlaceHand, PlaceTable,
 			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 		_moves.append(move);
 	}

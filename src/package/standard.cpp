@@ -119,11 +119,11 @@ void EquipCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 				CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, to->objectName(), "", "change equip"));
 			exchangeMove.append(move2);
 		}
-		/*if (isVirtualCard(true)){
+		if (isVirtualCard(true)){
 			WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 			wrapped->takeOver(Sanguosha->cloneCard(this));
             room->broadcastUpdateCard(room->getPlayers(), getEffectiveId(), wrapped);
-		}*/
+		}
         CardsMoveStruct move1(getEffectiveId(), to, Player::PlaceEquip,
             CardMoveReason(CardMoveReason::S_REASON_USE, to->objectName(), getSkillName(), ""));
         exchangeMove.append(move1);
@@ -387,17 +387,17 @@ void DelayedTrick::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
 		if (isVirtualCard(true)){
 			wrapped->takeOver(Sanguosha->cloneCard(this));
-            room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
+			room->broadcastUpdateCard(room->getPlayers(), wrapped->getId(), wrapped);
 		}
         reason.m_targetId = to->objectName();
         reason.m_useStruct = CardUseStruct(wrapped,source,targets);
 		room->moveCardTo(wrapped, to, Player::PlaceDelayedTrick, reason, true);
 		return;
-	}
+	}/*
 	if (movable) {
 		onNullified(source);
 		if (!room->CardInTable(this)) return;
-	}
+	}*/
 	reason.m_useStruct = CardUseStruct(this,source,targets);
 	room->moveCardTo(this, nullptr, Player::DiscardPile, reason, true);
 }
@@ -482,11 +482,6 @@ void DelayedTrick::onNullified(ServerPlayer *source) const
                 }
                 continue;
             }
-			/*WrappedCard *wrapped = Sanguosha->getWrappedCard(getEffectiveId());
-			if (isVirtualCard(true)){
-				wrapped->takeOver(Sanguosha->cloneCard(this));
-				room->broadcastUpdateCard(players, wrapped->getId(), wrapped);
-			}*/
             CardMoveReason reason(CardMoveReason::S_REASON_TRANSFER, source->objectName(), getSkillName(), "");
 			reason.m_extraData = QVariant::fromValue(getRealCard());
 			reason.m_useStruct = CardUseStruct(this,nullptr,target);

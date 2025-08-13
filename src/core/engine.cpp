@@ -244,7 +244,7 @@ Engine::Engine(bool isManualMode)
             i = j;
         }
 
-        QDir dir("manual");
+        static QDir dir("manual");
         if (!dir.exists())
             QDir::current().mkdir("manual");
 
@@ -1130,7 +1130,7 @@ int Engine::getPlayerCount(const QString &mode) const
     if (modes.contains(mode) || isNormalGameMode(mode)) { // hidden pz settings?
 		if (mode_roles.contains(mode))
 			return mode_roles.value(mode).length();
-		QRegExp rx("(\\d+)");
+		static QRegExp rx("(\\d+)");
         int index = rx.indexIn(mode);
         if (index != -1)
             return rx.capturedTexts().first().toInt();

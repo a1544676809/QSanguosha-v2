@@ -322,9 +322,8 @@ void GuanxingBox::adjust()
     QList<CardItem *> *items = (item->y()<=middle_y)?&up_items:&down_items;
 	if(type==-1) items = &down_items;
 	else if(type==1) items = &up_items;
-    int c = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
-    c = qBound(0, c, items->length());
-    items->insert(c, item);
+    int n = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
+    items->insert(qBound(0, n, items->length()), item);
 
     for (int i = 0; i < up_items.length(); i++) {
         QPointF pos(start_x + i * skip, start_y1);

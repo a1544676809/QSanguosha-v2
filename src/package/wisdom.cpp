@@ -870,7 +870,7 @@ void ShouyeCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->drawCards(1,"shouye");
     if (effect.from->getMark("jiehuo") == 0)
-		effect.to->getRoom()->addPlayerMark(effect.to, "@shouye");
+		effect.to->getRoom()->addPlayerMark(effect.from, "@shouye");
 }
 
 class Shouye : public OneCardViewAsSkill
@@ -883,9 +883,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        if (player->getMark("jiehuo") > 0)
-            return !player->hasUsed("ShouyeCard");
-        return true;
+        return player->getMark("jiehuo")<1||!player->hasUsed("ShouyeCard");
     }
 
     const Card *viewAs(const Card *originalCard) const
