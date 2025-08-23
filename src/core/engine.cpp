@@ -398,7 +398,7 @@ QList<const ProhibitSkill*> Engine::getProhibitSkills() const
 {
 	static QList<const ProhibitSkill*> prohibitSkills;// = findChildren<const ProhibitSkill*>();
 	if(prohibitSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("ProhibitSkill"))
 				prohibitSkills << qobject_cast<const ProhibitSkill*>(skill);
 		}
@@ -410,7 +410,7 @@ QList<const DistanceSkill*> Engine::getDistanceSkills() const
 {
 	static QList<const DistanceSkill*> distanceSkills;// = findChildren<const DistanceSkill*>();
 	if(distanceSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("DistanceSkill"))
 				distanceSkills << qobject_cast<const DistanceSkill*>(skill);
 		}
@@ -420,9 +420,9 @@ QList<const DistanceSkill*> Engine::getDistanceSkills() const
 
 QList<const MaxCardsSkill*> Engine::getMaxCardsSkills() const
 {
-	static QList<const MaxCardsSkill*> maxcardsSkills = findChildren<const MaxCardsSkill*>();
+	static QList<const MaxCardsSkill*> maxcardsSkills;// = findChildren<const MaxCardsSkill*>();
 	if(maxcardsSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("MaxCardsSkill"))
 				maxcardsSkills << qobject_cast<const MaxCardsSkill*>(skill);
 		}
@@ -434,7 +434,7 @@ QList<const TargetModSkill*> Engine::getTargetModSkills() const
 {
 	static QList<const TargetModSkill*> targetmodSkills;// = findChildren<const TargetModSkill*>();
 	if(targetmodSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("TargetModSkill"))
 				targetmodSkills << qobject_cast<const TargetModSkill*>(skill);
 		}
@@ -444,9 +444,9 @@ QList<const TargetModSkill*> Engine::getTargetModSkills() const
 
 QList<const InvaliditySkill*> Engine::getInvaliditySkills() const
 {
-	static QList<const InvaliditySkill*> invaliditySkills = findChildren<const InvaliditySkill*>();
+	static QList<const InvaliditySkill*> invaliditySkills;// = findChildren<const InvaliditySkill*>();
 	if(invaliditySkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("InvaliditySkill"))
 				invaliditySkills << qobject_cast<const InvaliditySkill*>(skill);
 		}
@@ -461,7 +461,7 @@ QList<const TriggerSkill*> Engine::getGlobalTriggerSkills() const
 		foreach (const TriggerSkill *skill, findChildren<const TriggerSkill*>()) {
 			if(skill->isGlobal()) globalTriggerSkills << skill;
 		}*/
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("TriggerSkill")&&qobject_cast<const TriggerSkill*>(skill)->isGlobal())
 				globalTriggerSkills << qobject_cast<const TriggerSkill*>(skill);
 		}
@@ -473,7 +473,7 @@ QList<const AttackRangeSkill*> Engine::getAttackRangeSkills() const
 {
 	static QList<const AttackRangeSkill*> attackRangeSkills;// = findChildren<const AttackRangeSkill*>();
 	if(attackRangeSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("AttackRangeSkill"))
 				attackRangeSkills << qobject_cast<const AttackRangeSkill*>(skill);
 		}
@@ -485,7 +485,7 @@ QList<const ViewAsEquipSkill*> Engine::getViewAsEquipSkills() const
 {
 	static QList<const ViewAsEquipSkill*> viewAsEquipSkills;// = findChildren<const ViewAsEquipSkill*>();
 	if(viewAsEquipSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("ViewAsEquipSkill"))
 				viewAsEquipSkills << qobject_cast<const ViewAsEquipSkill*>(skill);
 		}
@@ -497,7 +497,7 @@ QList<const CardLimitSkill*> Engine::getCardLimitSkills() const
 {
 	static QList<const CardLimitSkill*> cardLimitSkills;// = findChildren<const CardLimitSkill*>();
 	if(cardLimitSkills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("CardLimitSkill"))
 				cardLimitSkills << qobject_cast<const CardLimitSkill*>(skill);
 		}
@@ -509,7 +509,7 @@ QList<const ProhibitPindianSkill*> Engine::getProhibitPindianSkills() const
 {
 	static QList<const ProhibitPindianSkill*> prohibitPindiankills;// = findChildren<const ProhibitPindianSkill*>();
 	if(prohibitPindiankills.isEmpty()){
-		foreach (const Skill *skill, skills.values()) {
+		foreach (const Skill *skill, skills) {
 			if(skill->inherits("ProhibitPindianSkill"))
 				prohibitPindiankills << qobject_cast<const ProhibitPindianSkill*>(skill);
 		}
