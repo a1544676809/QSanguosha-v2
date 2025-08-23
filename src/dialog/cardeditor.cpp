@@ -85,8 +85,7 @@ void BlackEdgeTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem 
 	QFontMetrics metric(font);
 	int height = metric.height() - metric.descent() + skip;
 
-	int i;
-	for (i = 0; i < text.length(); i++) {
+	for (int i = 0; i < text.length(); i++) {
 
 		QString text;
 		text.append(this->text.at(i));
@@ -517,8 +516,7 @@ CardScene::CardScene()
 	QGraphicsItemGroup *magatama_group = new QGraphicsItemGroup;
 	addItem(magatama_group);
 
-	int i;
-	for (i = 0; i < 10; i++) {
+	for (int i = 0; i < 10; i++) {
 		QGraphicsPixmapItem *item = new QGraphicsPixmapItem;
 		magatamas << item;
 		item->hide();
@@ -531,10 +529,10 @@ CardScene::CardScene()
 
 	magatama_group->setFlag(QGraphicsItem::ItemIsMovable);
 
-	loadConfig();
+	loadConfig();/*
 
 	QGraphicsRectItem *name_box = new QGraphicsRectItem(0, 0, 16, 48);
-	name_box->setPos(78, 24);
+	name_box->setPos(78, 24);*/
 
 	QRectF big_rect(78, 24, 16, 48);
 	big_avatar_rect = new AvatarRectItem(94, 96, big_rect, 13);
@@ -584,8 +582,7 @@ void CardScene::setFrame(const QString &kingdom, bool is_lord)
 	frame->setPixmap(QPixmap(path));
 
 	foreach (QGraphicsPixmapItem *item, magatamas) {
-		item->setPixmap(QPixmap(QString("diy/%1-magatama.png")
-			.arg(is_lord ? "god" : kingdom)));
+		item->setPixmap(QPixmap(QString("diy/%1-magatama.png").arg(is_lord ? "god" : kingdom)));
 	}
 
 	skill_box->setKingdom(kingdom);
@@ -1190,9 +1187,7 @@ void CardEditor::editSkill()
 
 void MainWindow::on_actionCard_editor_triggered()
 {
-	static CardEditor *editor;
-	if (editor == nullptr)
-		editor = new CardEditor(this);
+	static CardEditor *editor = new CardEditor(this);
 
 	editor->show();
 }

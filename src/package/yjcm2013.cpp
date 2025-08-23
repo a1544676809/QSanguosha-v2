@@ -1069,7 +1069,7 @@ void MiejiCard::onEffect(CardEffectStruct &effect) const
                 break;
             }
         }
-        if (trickId != -1)
+        if (trickId > -1)
             d.addSubcard(trickId);
         else {
             d.addSubcard(cards.first());

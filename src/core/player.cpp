@@ -1691,9 +1691,9 @@ bool Player::canSeeHandcard(const Player *player) const
 QString Player::getLogName() const
 {
 	QString general_name = Sanguosha->translate(getGeneralName());
-	if (getGeneral2()) general_name.append("/"+Sanguosha->translate(getGeneral2Name()));
+	if (getGeneral2()) general_name += "/"+Sanguosha->translate(getGeneral2Name());
 	if (ServerInfo.EnableSame || getGeneralName() == "anjiang")
-		general_name = QString("%1[%2]").arg(general_name).arg(getSeat());
+		general_name += QString("[%1]").arg(getSeat());
 	return general_name;
 }
 

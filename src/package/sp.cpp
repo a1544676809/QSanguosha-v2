@@ -574,7 +574,8 @@ private:
     }
 };
 
-MeibuFilter::MeibuFilter(const QString &skill_name) : FilterSkill(QString("#%1-filter").arg(skill_name)), n(skill_name)
+MeibuFilter::MeibuFilter(const QString &skill_name)
+ : FilterSkill(QString("#%1-filter").arg(skill_name)), n(skill_name)
 {
 }
 
@@ -586,10 +587,10 @@ bool MeibuFilter::viewFilter(const Card *to_select) const
 const Card * MeibuFilter::viewAs(const Card *originalCard) const
 {
     Slash *slash = new Slash(originalCard->getSuit(), originalCard->getNumber());
-    slash->setSkillName("_" + n);
+    slash->setSkillName("_" + n);/*
     WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-    card->takeOver(slash);
-    return card;
+    card->takeOver(slash);*/
+    return slash;
 }
 
 XiemuCard::XiemuCard()

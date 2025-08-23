@@ -11,7 +11,8 @@ static QCache<QString, Sound> SoundCache;
 class Sound
 {
 public:
-    Sound(const QString &filename) : sound(nullptr), channel(nullptr)
+    Sound(const QString &filename)
+	: sound(nullptr), channel(nullptr)
     {
         FMOD_System_CreateSound(System, filename.toLatin1(), FMOD_DEFAULT, nullptr, &sound);
     }
@@ -55,8 +56,6 @@ void Audio::init()
 void Audio::quit()
 {
     if (System) {
-		foreach (QString filename, SoundCache.keys())
-			delete SoundCache[filename];
         SoundCache.clear();
         FMOD_System_Release(System);
 
@@ -88,7 +87,8 @@ void Audio::stop()
     QList<FMOD_CHANNEL *> channels;
     for (int i = 0; i < n; i++) {
         FMOD_CHANNEL *channel;
-        if (FMOD_System_GetChannel(System, i, &channel) == FMOD_OK) channels << channel;
+        if (FMOD_System_GetChannel(System, i, &channel) == FMOD_OK)
+			channels << channel;
     }
 
     foreach (FMOD_CHANNEL *channel, channels)

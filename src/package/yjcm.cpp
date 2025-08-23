@@ -652,10 +652,10 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Slash *slash = new Slash(originalCard->getSuit(), originalCard->getNumber());
-        slash->setSkillName(objectName());
+        slash->setSkillName(objectName());/*
         WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-        card->takeOver(slash);
-        return card;
+        card->takeOver(slash);*/
+        return slash;
     }
 
     int getEffectIndex(const ServerPlayer *player, const Card *) const

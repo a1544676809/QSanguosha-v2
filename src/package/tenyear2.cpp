@@ -9043,7 +9043,7 @@ const Card *FupingCard::validate(CardUseStruct &card_use) const
 
     if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
         QStringList to_fupings;
-        QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
+        static QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
 
         foreach (QString str, user_string.split(",")) {
             QStringList strs = str.split("+");
@@ -9095,7 +9095,7 @@ const Card *FupingCard::validateInResponse(ServerPlayer *source) const
     Room *room = source->getRoom();
     QStringList to_fupings;
     QString to_fuping;
-    QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
+    static QList<const Card *> cards = Sanguosha->findChildren<const Card *>();
     QString record = source->property("SkillDescriptionRecord_fuping").toString();
     QStringList records = record.isEmpty() ? QStringList() : record.split("+");
 
@@ -12820,8 +12820,8 @@ bool JichunCard::targetFilter(const QList<const Player *> &targets, const Player
 {
     if(targets.isEmpty()){
 		if(to_select->getHandcardNum()>Self->getHandcardNum())
-			return !Self->isJilei(this);
-		return to_select->getHandcardNum()<Self->getHandcardNum();
+			return Self->getMark("jichun2-PlayClear")<1&&!Self->isJilei(this);
+		return Self->getMark("jichun1-PlayClear")<1&&to_select->getHandcardNum()<Self->getHandcardNum();
 	}
 	return false;
 }
@@ -12832,11 +12832,11 @@ void JichunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 	int n = Sanguosha->getCard(getEffectiveId())->nameLength();
 	foreach (ServerPlayer *p, targets) {
 		if(p->getHandcardNum()<source->getHandcardNum()){
-			room->addPlayerMark(source,"jichun<-PlayClear");
+			room->addPlayerMark(source,"jichun1-PlayClear");
 			room->giveCard(source,p,this,"jichun",true);
 			source->drawCards(n,"jichun");
 		}else{
-			room->addPlayerMark(source,"jichun>-PlayClear");
+			room->addPlayerMark(source,"jichun2-PlayClear");
 			room->throwCard(this,"jichun",source);
 			if(source->canDiscard(p,"hej")){
 				Card*dc = dummyCard();
@@ -12868,7 +12868,7 @@ public:
     }
     bool isEnabledAtPlay(const Player *player) const
     {
-		return player->getMark("jichun<-PlayClear")<1||player->getMark("jichun>-PlayClear")<1;
+		return player->getMark("jichun1-PlayClear")<1||player->getMark("jichun2-PlayClear")<1;
     }
 };
 
@@ -18284,7 +18284,8 @@ public:
             }
         }
         QStringList card_names, tricks;
-        foreach (const TrickCard *card, Sanguosha->findChildren<const TrickCard *>()) {
+  		static QList<const TrickCard *> cards = Sanguosha->findChildren<const TrickCard *>();
+        foreach (const TrickCard *card, cards) {
             QString name = card->objectName();
             if (name.startsWith("_")) continue;
             if (!Sanguosha->getBanPackages().contains(card->getPackage()) && card->isNDTrick()
@@ -25226,7 +25227,7 @@ public:
                     disabled << id;
             }
             int id = TenyearAocai::view(room, player, ids, enabled, disabled);
-            if (id != -1) {
+            if (id > -1) {
                 const Card *card = Sanguosha->getCard(id);
                 room->provide(card);
                 return true;
@@ -25253,7 +25254,7 @@ public:
         } else {
             room->fillAG(ids, player, disabled);
             int id = room->askForAG(player, enabled, true, "tenyearaocai");
-            if (id != -1) {
+            if (id > -1) {
                 index = ids.indexOf(id);
                 ids.removeOne(id);
                 result = id;

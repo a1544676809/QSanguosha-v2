@@ -53,7 +53,6 @@ protected slots:
     virtual void onAnimationFinished();
 
 private slots:
-    void _doUpdate();
     void _destroyCard();
 
 private:

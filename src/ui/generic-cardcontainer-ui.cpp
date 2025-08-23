@@ -80,11 +80,6 @@ void GenericCardContainer::onAnimationFinished()
     }
 }
 
-void GenericCardContainer::_doUpdate()
-{
-    update();
-}
-
 void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, bool destroyCards)
 {
     QParallelAnimationGroup *animation = new QParallelAnimationGroup;
@@ -94,7 +89,7 @@ void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, boo
         animation->addAnimation(card_item->getGoBackAnimation(true));
     }
 
-    connect(animation, SIGNAL(finished()), this, SLOT(_doUpdate()));
+    connect(animation, SIGNAL(finished()), this, SLOT(update()));
     connect(animation, SIGNAL(finished()), this, SLOT(onAnimationFinished()));
     animation->start();
 }
@@ -692,27 +687,26 @@ void PlayerCardContainer::updateDelayedTricks()
         start.translate(step * i);
         _m_judgeIcons[i]->setPos(start.topLeft());
     }
-    if(m_player){
-		if(m_player->hasJudgeArea()){
-			if(_m_judgeCards.isEmpty()){
-				for (int i = 0; i < _m_judgeIcons.length(); i++){
-					_m_judgeIcons[i]->setOpacity(0);
-					delete _m_judgeIcons[i];
-				}
-			}
-		}else{
-			_m_judgeCards.clear();
+    if(!m_player) return;
+	if(m_player->hasJudgeArea()){
+		if(_m_judgeCards.isEmpty()){
 			for (int i = 0; i < _m_judgeIcons.length(); i++){
 				_m_judgeIcons[i]->setOpacity(0);
 				delete _m_judgeIcons[i];
 			}
-			_m_judgeIcons.clear();
-			QRect start = _m_layout->m_delayedTrickFirstRegion;
-			QGraphicsPixmapItem *item = new QGraphicsPixmapItem(_getDelayedTrickParent());
-			_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap("Judgelose"));
-			item->setOpacity(1);
-			_m_judgeIcons.append(item);
 		}
+	}else{
+		_m_judgeCards.clear();
+		for (int i = 0; i < _m_judgeIcons.length(); i++){
+			_m_judgeIcons[i]->setOpacity(0);
+			delete _m_judgeIcons[i];
+		}
+		_m_judgeIcons.clear();
+		QRect start = _m_layout->m_delayedTrickFirstRegion;
+		QGraphicsPixmapItem *item = new QGraphicsPixmapItem(_getDelayedTrickParent());
+		_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap("Judgelose"));
+		item->setOpacity(1);
+		_m_judgeIcons.append(item);
 	}
 }
 
@@ -834,11 +828,12 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         anim->setDuration(200);
         _m_equipAnim[index]->addAnimation(anim);
         connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
+		
         _m_equipAnim[index]->start();
-        _mutexEquipAnim.unlock();
+        _mutexEquipAnim.unlock();/*
 		
         const Skill *skill = Sanguosha->getSkill(card->objectName());
-        if (skill) emit add_equip_skill(skill, true);
+        if (skill) emit add_equip_skill(skill, true);*/
     }
     _updateEquips();
 }
@@ -850,13 +845,13 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 		CardItem *equip = nullptr;
 		int index = -1;
 		for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-			index = i;
-			equip = _m_equipCards[i];
-			if(equip&&equip->getCard()->getEffectiveId()==card_id)
+			if(_m_equipCards[i]&&_m_equipCards[i]->getId()==card_id){
+				equip = _m_equipCards[i];
+				index = i;
 				break;
-			equip = nullptr;
+			}
 		}
-		if(equip == nullptr) continue;
+		if(index < 0) continue;
         equip->setHomeOpacity(0.0);
         equip->setPos(_m_layout->m_equipAreas[index].center());
         result.append(equip);
@@ -876,44 +871,39 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
         connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
         _m_equipAnim[index]->start();
         _mutexEquipAnim.unlock();
-        const Skill *skill = Sanguosha->getSkill(equip->getCard()->objectName());
+        const Skill *skill = Sanguosha->getSkill(equip->objectName());
         if (skill != nullptr) emit remove_equip_skill(skill->objectName());
     }*/
 	for (int index = 0; index < S_EQUIP_AREA_LENGTH; index++) {
-		if(_m_equipCards[index]!=nullptr){
-			const Card *card = _m_equipCards[index]->getCard();
-			if(card&&cardIds.contains(card->getEffectiveId())){
-				_m_equipCards[index]->setHomeOpacity(0.0);
-				_m_equipCards[index]->setPos(_m_layout->m_equipAreas[index].center());
-				result.append(_m_equipCards[index]);
-				_m_equipCards[index] = nullptr;
-				_mutexEquipAnim.lock();
-				_m_equipAnim[index]->stop();
-				_m_equipAnim[index]->clear();
-				
-				QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
-				if(m_player->hasEquipArea(index))
-					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
-				else
-					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft());
-				anim->setDuration(200);
-				_m_equipAnim[index]->addAnimation(anim);
-				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
-				
-				anim = new QPropertyAnimation(_m_equipRegions[index], "opacity");
-				if(m_player->hasEquipArea(index))
-					anim->setEndValue(0);
-				else
-					anim->setEndValue(_m_layout->m_equipAreas[index].topLeft());
-				anim->setDuration(200);
-				_m_equipAnim[index]->addAnimation(anim);
-				connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
-				
-				_m_equipAnim[index]->start();
-				_mutexEquipAnim.unlock();
-				if (Sanguosha->getSkill(card->objectName()))
-					emit remove_equip_skill(card->objectName());
-			}
+		CardItem *cardItem = _m_equipCards[index];
+		if(cardItem&&cardIds.contains(cardItem->getId())){
+			cardItem->setPos(_m_layout->m_equipAreas[index].center());
+			cardItem->setHomeOpacity(0.0);
+			result.append(cardItem);
+			_m_equipCards[index] = nullptr;
+			_mutexEquipAnim.lock();
+			_m_equipAnim[index]->stop();
+			_m_equipAnim[index]->clear();
+			
+			QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
+			if(m_player->hasEquipArea(index))
+				anim->setEndValue(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
+			anim->setDuration(200);
+			_m_equipAnim[index]->addAnimation(anim);
+			connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
+			
+			anim = new QPropertyAnimation(_m_equipRegions[index], "opacity");
+			if(m_player->hasEquipArea(index))
+				anim->setEndValue(0);
+			anim->setDuration(200);
+			_m_equipAnim[index]->addAnimation(anim);
+			connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
+			
+			_m_equipAnim[index]->start();
+			_mutexEquipAnim.unlock();/*
+			
+			if (Sanguosha->getSkill(result.last()->objectName()))
+				emit remove_equip_skill(result.last()->objectName());*/
 		}
 	}
     _updateEquips();
@@ -922,8 +912,7 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 
 void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
 {
-    if (m_player == nullptr)
-        return;
+    if(!m_player) return;
 
     _m_huashenSkillName = skillName;
     _m_huashenGeneralName = generalName;
@@ -970,70 +959,66 @@ void PlayerCardContainer::stopHuaShen()
 
 void PlayerCardContainer::onAvatarHoverEnter()
 {
-    if (m_player) {
-        QObject *senderObj = sender();
+    if(!m_player) return;
+	QObject *senderObj = sender();
 
-        //bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
-		if(m_player==Self)
-			_m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, m_player->screenName());
+	//bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
+	if(m_player==Self)
+		_m_layout->m_screenNameFont.paintText(_m_screenNameItem, _m_layout->m_screenNameArea, Qt::AlignCenter, m_player->screenName());
 
-        const General *general = nullptr;
-        GraphicsPixmapHoverItem *avatarItem = nullptr;
-        QSanButton *heroSKinBtn = nullptr;
+	const General *general = nullptr;
+	GraphicsPixmapHoverItem *avatarItem = nullptr;
+	QSanButton *heroSKinBtn = nullptr;
 
-        if (senderObj == _m_avatarIcon) {
-			general = m_player->getGeneral();
-			heroSKinBtn = m_changePrimaryHeroSKinBtn;
-			avatarItem = _m_avatarIcon;
+	if (senderObj == _m_avatarIcon) {
+		general = m_player->getGeneral();
+		heroSKinBtn = m_changePrimaryHeroSKinBtn;
+		avatarItem = _m_avatarIcon;
 
-			m_changeSecondaryHeroSkinBtn->hide();
-        }else if (senderObj == _m_smallAvatarIcon) {
-			general = m_player->getGeneral2();
-			heroSKinBtn = m_changeSecondaryHeroSkinBtn;
-			avatarItem = _m_smallAvatarIcon;
+		m_changeSecondaryHeroSkinBtn->hide();
+	}else if (senderObj == _m_smallAvatarIcon) {
+		general = m_player->getGeneral2();
+		heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+		avatarItem = _m_smallAvatarIcon;
 
-			m_changePrimaryHeroSKinBtn->hide();
-        }
+		m_changePrimaryHeroSKinBtn->hide();
+	}
 
-        if (general// && GeneralOverview::hasSkin(general->objectName())
-            && avatarItem->isSkinChangingFinished()) {
-			int skin_index = Config.value("HeroSkin/"+general->objectName(), 0).toInt();
-			bool hasSkin = skin_index>0;
-			if(!hasSkin){
-				Config.beginGroup("HeroSkin");
-				Config.setValue(general->objectName(), 1);
-				Config.endGroup();
-				QPixmap pixmap = G_ROOM_SKIN.getCardMainPixmap(general->objectName());
-				Config.beginGroup("HeroSkin");
-				Config.remove(general->objectName());
-				Config.endGroup();
-				hasSkin = pixmap.width()>1 || pixmap.height()>1;
-			}
-			if(hasSkin)
-				heroSKinBtn->show();
-        }
+	if (general// && GeneralOverview::hasSkin(general->objectName())
+		&& avatarItem->isSkinChangingFinished()) {
+		int skin_index = Config.value("HeroSkin/"+general->objectName(), 0).toInt();
+		bool hasSkin = skin_index>0;
+		if(!hasSkin){
+			Config.beginGroup("HeroSkin");
+			Config.setValue(general->objectName(), 1);
+			Config.endGroup();
+			QPixmap pixmap = G_ROOM_SKIN.getCardMainPixmap(general->objectName());
+			Config.beginGroup("HeroSkin");
+			Config.remove(general->objectName());
+			Config.endGroup();
+			hasSkin = pixmap.width()>1 || pixmap.height()>1;
+		}
+		if(hasSkin)
+			heroSKinBtn->show();
     }
 }
 
 void PlayerCardContainer::onAvatarHoverLeave()
 {
-    if (m_player) {
-        QObject *senderObj = sender();
+    if(!m_player) return;
+	QObject *senderObj = sender();
 
-        //bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
+	//bool second_zuoci = (m_player->getGeneralName() != "zuoci") && (m_player->getGeneral2Name() == "zuoci");
 
-        QSanButton *heroSKinBtn = nullptr;
-
-        if (senderObj == _m_avatarIcon) {
-			heroSKinBtn = m_changePrimaryHeroSKinBtn;
-        }else if (senderObj == _m_smallAvatarIcon) {
-			heroSKinBtn = m_changeSecondaryHeroSkinBtn;
-        }
-
-        if (heroSKinBtn && !heroSKinBtn->isMouseInside()) {
-            heroSKinBtn->hide();
-            doAvatarHoverLeave();
-        }
+	QSanButton *heroSKinBtn = nullptr;
+	if (senderObj == _m_avatarIcon) {
+		heroSKinBtn = m_changePrimaryHeroSKinBtn;
+	}else if (senderObj == _m_smallAvatarIcon) {
+		heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+	}
+	if (heroSKinBtn && !heroSKinBtn->isMouseInside()) {
+		heroSKinBtn->hide();
+		doAvatarHoverLeave();
     }
 }
 
@@ -1318,22 +1303,17 @@ void PlayerCardContainer::showHeroSkinListHelper(const General *general,
 
 void PlayerCardContainer::heroSkinBtnMouseOutsideClicked()
 {
-    if (m_player) {
-        QSanButton *heroSKinBtn = nullptr;
-        if (sender() == m_changePrimaryHeroSKinBtn) {
-            heroSKinBtn = m_changePrimaryHeroSKinBtn;
-        }else {
-            heroSKinBtn = m_changeSecondaryHeroSkinBtn;
-        }
+    if(!m_player) return;
+	QSanButton *heroSKinBtn = m_changeSecondaryHeroSkinBtn;
+	if (sender() == m_changePrimaryHeroSKinBtn)
+		heroSKinBtn = m_changePrimaryHeroSKinBtn;
 
-        QGraphicsItem *parent = heroSKinBtn->parentItem();
-        if (parent && !parent->isUnderMouse()) {
-            heroSKinBtn->hide();
+	QGraphicsItem *parent = heroSKinBtn->parentItem();
+	if (parent && !parent->isUnderMouse()) {
+		heroSKinBtn->hide();
 
-            if (Self == m_player && _m_screenNameItem && _m_screenNameItem->isVisible()) {
-                _m_screenNameItem->hide();
-            }
-        }
+		if (Self == m_player && _m_screenNameItem && _m_screenNameItem->isVisible())
+			_m_screenNameItem->hide();
     }
 }
 

@@ -309,10 +309,10 @@ public:
     const Card *viewAs(const Card *c) const
     {
         IronChain *ironchain = new IronChain(c->getSuit(), c->getNumber());
-        ironchain->setSkillName(objectName());
+        ironchain->setSkillName(objectName());/*
         WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
-        card->takeOver(ironchain);
-        return card;
+        card->takeOver(ironchain);*/
+        return ironchain;
     }
 };
 

@@ -182,7 +182,6 @@ public:
 				DamageStruct damage = data.value<DamageStruct>();
 				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
 					room->broadcastSkillInvoke(objectName());
-					room->notifySkillInvoked(p, objectName());
 					player->loseMark("&orange");
 					LogMessage log;
 					log.type = "#HuaijuPrevent";
@@ -190,6 +189,7 @@ public:
 					log.arg = objectName();
 					log.arg2 = QString::number(damage.damage);
 					room->sendLog(log);
+					room->notifySkillInvoked(p, objectName());
 					return true;
 				}
 			} else {

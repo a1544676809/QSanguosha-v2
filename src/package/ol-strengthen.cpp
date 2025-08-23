@@ -791,7 +791,7 @@ const Card *OLGuhuoCard::validate(CardUseStruct &card_use) const
 	if ((user_string.contains("slash") || (user_string.contains("Slash")))
 		&& Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE) {
 		QStringList guhuo_list;
-		QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
+		static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
 		foreach (const Slash *slash, slashs) {
 			QString name = slash->objectName();
 			if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
@@ -882,14 +882,14 @@ const Card *OLGuhuoCard::validateInResponse(ServerPlayer *yuji) const
 	QString to_guhuo;
 	if (user_string == "peach+analeptic") {
 		QStringList guhuo_list;
-		QList<const Peach *> peachs = Sanguosha->findChildren<const Peach *>();
+		static QList<const Peach *> peachs = Sanguosha->findChildren<const Peach *>();
 		foreach (const Peach *peach, peachs) {
 			QString name = peach->objectName();
 			if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + peach->getPackage())) continue;
 			guhuo_list << name;
 			break;
 		}
-		QList<const Analeptic *> anas = Sanguosha->findChildren<const Analeptic *>();
+		static QList<const Analeptic *> anas = Sanguosha->findChildren<const Analeptic *>();
 		foreach (const Analeptic *ana, anas) {
 			QString name = ana->objectName();
 			if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + ana->getPackage())) continue;
@@ -903,7 +903,7 @@ const Card *OLGuhuoCard::validateInResponse(ServerPlayer *yuji) const
 		yuji->tag["OLGuhuoSaveSelf"] = QVariant(to_guhuo);
 	} else if (user_string.contains("slash") || user_string.contains("Slash")) {
 		QStringList guhuo_list;
-		QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
+		static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
 		foreach (const Slash *slash, slashs) {
 			QString name = slash->objectName();
 			if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
@@ -1143,23 +1143,16 @@ public:
 	{
 	}
 
-	static WrappedCard *changeToHeart(int cardId)
-	{
-		WrappedCard *new_card = Sanguosha->getWrappedCard(cardId);
-		new_card->setSkillName("olhongyan");
-		new_card->setSuit(Card::Heart);
-		new_card->setModified(true);
-		return new_card;
-	}
-
 	bool viewFilter(const Card *to_select) const
 	{
 		return to_select->getSuit() == Card::Spade;
 	}
 
-	const Card *viewAs(const Card *originalCard) const
+	const Card *viewAs(const Card *original) const
 	{
-		return changeToHeart(originalCard->getEffectiveId());
+		Card *new_card = Sanguosha->cloneCard(original->objectName(),Card::Heart,original->getNumber());
+		new_card->setSkillName("olhongyan");
+		return new_card;
 	}
 
 	int getEffectIndex(const ServerPlayer *, const Card *) const
@@ -3896,7 +3889,7 @@ void OLMiejiCard::onEffect(CardEffectStruct &effect) const
 				break;
 			}
 		}
-		if (trickId != -1)
+		if (trickId > -1)
 			d.addSubcard(trickId);
 		else {
 			d.addSubcard(cards.first());

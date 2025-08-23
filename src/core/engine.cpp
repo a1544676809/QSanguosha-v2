@@ -80,7 +80,7 @@ struct ManualSkill
     const Skill *skill;
     QString baseName;
     QByteArray translatedBytes;
-    QList<const General *> relatedGenerals;
+    QList<const General*> relatedGenerals;
 };
 
 static bool nameLessThan(const ManualSkill *skill1, const ManualSkill *skill2)
@@ -123,9 +123,9 @@ public:
         }
     }
 
-    void insert(QList<const Skill *>skills, const General *owner) {
-        foreach (const Skill *skill, skills)
-            insert(skill, owner);
+    void insert(QList<const Skill*>sks, const General *owner) {
+        foreach (const Skill *s, sks)
+            insert(s, owner);
     }
 
     void insert(ManualSkill *skill)
@@ -148,17 +148,17 @@ public:
         std::sort(m_skills.begin(), m_skills.end(), nameLessThan);
     }
 
-    void sortByTranslatedName(QList<ManualSkill *>::iterator begin, QList<ManualSkill *>::iterator end)
+    void sortByTranslatedName(QList<ManualSkill*>::iterator begin, QList<ManualSkill*>::iterator end)
     {
         std::sort(begin, end, translatedNameLessThan);
     }
 
-    QList<ManualSkill *>::iterator begin()
+    QList<ManualSkill*>::iterator begin()
     {
         return m_skills.begin();
     }
 
-    QList<ManualSkill *>::iterator end()
+    QList<ManualSkill*>::iterator end()
     {
         return m_skills.end();
     }
@@ -173,8 +173,9 @@ public:
     }
 
 private:
-    QList<ManualSkill *> m_skills;
+    QList<ManualSkill*> m_skills;
 };
+
 Engine::Engine(bool isManualMode)
 {
 #ifdef LOGNETWORK
@@ -211,7 +212,7 @@ Engine::Engine(bool isManualMode)
     if (!DoLuaScript(lua, "lua/sanguosha.lua")) exit(1);
 
 #ifdef ANDROID
-	foreach (Skill *skill, findChildren<Skill *>()) {
+	foreach (Skill *skill, findChildren<Skill*>()) {
 		if(skill->isVisible()) skill->initMediaSource();
 	}
 #endif // ANDROID
@@ -230,8 +231,8 @@ Engine::Engine(bool isManualMode)
 
         allSkills.sortByName();
 
-        QList<ManualSkill *>::iterator j = allSkills.begin();
-        QList<ManualSkill *>::iterator i = j;
+        QList<ManualSkill*>::iterator j = allSkills.begin();
+        QList<ManualSkill*>::iterator i = j;
         for (char c = 'a'; c <= 'z'; ++c) {
             while (j != allSkills.end()) {
                 if ((*j)->baseName.startsWith(c))
@@ -248,7 +249,7 @@ Engine::Engine(bool isManualMode)
         if (!dir.exists())
             QDir::current().mkdir("manual");
 
-        QList<ManualSkill *>::iterator iter = allSkills.begin();
+        QList<ManualSkill*>::iterator iter = allSkills.begin();
         for (char c = 'a'; c <= 'z'; ++c) {
             QChar upper = QChar(c).toUpper();
             QFile file(QString("manual/Chapter%1.lua").arg(upper));
@@ -272,7 +273,7 @@ Engine::Engine(bool isManualMode)
                 stream << translate("Manual_Head").arg(upper).arg(info).arg(getVersion())
 						<< endl;
 
-                for (QList<ManualSkill *>::iterator it = list.begin();
+                for (QList<ManualSkill*>::iterator it = list.begin();
                     it < list.end(); ++it) {
                     ManualSkill *skill = *it;
                     QStringList generals;
@@ -380,87 +381,145 @@ const Scenario *Engine::getScenario(const QString &name) const
 	return nullptr;
 }
 
-void Engine::addSkills(QList<const Skill *> all_skills)
+void Engine::addSkills(QList<const Skill*> all_skills)
 {
     foreach (const Skill *skill, all_skills) {
         if (skill) {
 			if (skills.contains(skill->objectName()))
 				QMessageBox::warning(nullptr, "", tr("Duplicated skill : %1").arg(skill->objectName()));
-			const_cast<Skill *>(skill)->setParent(this);
+			//const_cast<Skill*>(skill)->setParent(this);
 			skills.insert(skill->objectName(), skill);
         }else
             QMessageBox::warning(nullptr, "", tr("The engine tries to add an invalid skill"));
     }
 }
 
-QList<const ProhibitSkill *> Engine::getProhibitSkills() const
+QList<const ProhibitSkill*> Engine::getProhibitSkills() const
 {
-	static QList<const ProhibitSkill *> prohibitSkills = findChildren<const ProhibitSkill *>();
+	static QList<const ProhibitSkill*> prohibitSkills;// = findChildren<const ProhibitSkill*>();
+	if(prohibitSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ProhibitSkill"))
+				prohibitSkills << qobject_cast<const ProhibitSkill*>(skill);
+		}
+	}
     return prohibitSkills;
 }
 
-QList<const DistanceSkill *> Engine::getDistanceSkills() const
+QList<const DistanceSkill*> Engine::getDistanceSkills() const
 {
-	static QList<const DistanceSkill *> distanceSkills = findChildren<const DistanceSkill *>();
+	static QList<const DistanceSkill*> distanceSkills;// = findChildren<const DistanceSkill*>();
+	if(distanceSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("DistanceSkill"))
+				distanceSkills << qobject_cast<const DistanceSkill*>(skill);
+		}
+	}
     return distanceSkills;
 }
 
-QList<const MaxCardsSkill *> Engine::getMaxCardsSkills() const
+QList<const MaxCardsSkill*> Engine::getMaxCardsSkills() const
 {
-	static QList<const MaxCardsSkill *> maxcardsSkills = findChildren<const MaxCardsSkill *>();
+	static QList<const MaxCardsSkill*> maxcardsSkills = findChildren<const MaxCardsSkill*>();
+	if(maxcardsSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("MaxCardsSkill"))
+				maxcardsSkills << qobject_cast<const MaxCardsSkill*>(skill);
+		}
+	}
     return maxcardsSkills;
 }
 
-QList<const TargetModSkill *> Engine::getTargetModSkills() const
+QList<const TargetModSkill*> Engine::getTargetModSkills() const
 {
-	static QList<const TargetModSkill *> targetmodSkills = findChildren<const TargetModSkill *>();
+	static QList<const TargetModSkill*> targetmodSkills;// = findChildren<const TargetModSkill*>();
+	if(targetmodSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("TargetModSkill"))
+				targetmodSkills << qobject_cast<const TargetModSkill*>(skill);
+		}
+	}
     return targetmodSkills;
 }
 
-QList<const InvaliditySkill *> Engine::getInvaliditySkills() const
+QList<const InvaliditySkill*> Engine::getInvaliditySkills() const
 {
-	static QList<const InvaliditySkill *> invaliditySkills = findChildren<const InvaliditySkill *>();
+	static QList<const InvaliditySkill*> invaliditySkills = findChildren<const InvaliditySkill*>();
+	if(invaliditySkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("InvaliditySkill"))
+				invaliditySkills << qobject_cast<const InvaliditySkill*>(skill);
+		}
+	}
     return invaliditySkills;
 }
 
-QList<const TriggerSkill *> Engine::getGlobalTriggerSkills() const
+QList<const TriggerSkill*> Engine::getGlobalTriggerSkills() const
 {
-	static QList<const TriggerSkill *> globalTriggerSkills;
-	if(globalTriggerSkills.isEmpty()){
-		foreach (const TriggerSkill *skill, findChildren<const TriggerSkill *>()) {
+	static QList<const TriggerSkill*> globalTriggerSkills;
+	if(globalTriggerSkills.isEmpty()){/*
+		foreach (const TriggerSkill *skill, findChildren<const TriggerSkill*>()) {
 			if(skill->isGlobal()) globalTriggerSkills << skill;
+		}*/
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("TriggerSkill")&&qobject_cast<const TriggerSkill*>(skill)->isGlobal())
+				globalTriggerSkills << qobject_cast<const TriggerSkill*>(skill);
 		}
 	}
     return globalTriggerSkills;
 }
 
-QList<const AttackRangeSkill *> Engine::getAttackRangeSkills() const
+QList<const AttackRangeSkill*> Engine::getAttackRangeSkills() const
 {
-	static QList<const AttackRangeSkill *> attackRangeSkills = findChildren<const AttackRangeSkill *>();
+	static QList<const AttackRangeSkill*> attackRangeSkills;// = findChildren<const AttackRangeSkill*>();
+	if(attackRangeSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("AttackRangeSkill"))
+				attackRangeSkills << qobject_cast<const AttackRangeSkill*>(skill);
+		}
+	}
     return attackRangeSkills;
 }
 
-QList<const ViewAsEquipSkill *> Engine::getViewAsEquipSkills() const
+QList<const ViewAsEquipSkill*> Engine::getViewAsEquipSkills() const
 {
-	static QList<const ViewAsEquipSkill *> viewAsEquipSkills = findChildren<const ViewAsEquipSkill *>();
+	static QList<const ViewAsEquipSkill*> viewAsEquipSkills;// = findChildren<const ViewAsEquipSkill*>();
+	if(viewAsEquipSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ViewAsEquipSkill"))
+				viewAsEquipSkills << qobject_cast<const ViewAsEquipSkill*>(skill);
+		}
+	}
     return viewAsEquipSkills;
 }
 
-QList<const CardLimitSkill *> Engine::getCardLimitSkills() const
+QList<const CardLimitSkill*> Engine::getCardLimitSkills() const
 {
-	static QList<const CardLimitSkill *> cardLimitSkills = findChildren<const CardLimitSkill *>();
+	static QList<const CardLimitSkill*> cardLimitSkills;// = findChildren<const CardLimitSkill*>();
+	if(cardLimitSkills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("CardLimitSkill"))
+				cardLimitSkills << qobject_cast<const CardLimitSkill*>(skill);
+		}
+	}
     return cardLimitSkills;
 }
 
-QList<const ProhibitPindianSkill *> Engine::getProhibitPindianSkills() const
+QList<const ProhibitPindianSkill*> Engine::getProhibitPindianSkills() const
 {
-	static QList<const ProhibitPindianSkill *> prohibitPindiankills = findChildren<const ProhibitPindianSkill *>();
+	static QList<const ProhibitPindianSkill*> prohibitPindiankills;// = findChildren<const ProhibitPindianSkill*>();
+	if(prohibitPindiankills.isEmpty()){
+		foreach (const Skill *skill, skills.values()) {
+			if(skill->inherits("ProhibitPindianSkill"))
+				prohibitPindiankills << qobject_cast<const ProhibitPindianSkill*>(skill);
+		}
+	}
     return prohibitPindiankills;
 }
 
 void Engine::addPackage(Package *package)
 {
-    if (findChild<const Package *>(package->objectName()))
+    if (findChild<const Package*>(package->objectName()))
         return;
 
     package->setParent(this);
@@ -468,7 +527,7 @@ void Engine::addPackage(Package *package)
     patterns.unite(package->getPatterns());
     related_skills.unite(package->getRelatedSkills());
 
-    foreach (Card *card, package->findChildren<Card *>()) {
+    foreach (Card *card, package->findChildren<Card*>()) {
         card->setId(cards.length());
         cards << card;
         if (card->inherits("LuaBasicCard")) {
@@ -508,7 +567,7 @@ void Engine::addPackage(Package *package)
     }
 
 	QList<const Skill*> sks = package->getSkills();
-	sks << package->findChildren<const Skill *>();
+	sks << package->findChildren<const Skill*>();
     foreach (const Skill *skill, sks) {
 		QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
@@ -518,7 +577,7 @@ void Engine::addPackage(Package *package)
         }
     }
 	addSkills(sks);
-    foreach (General *general, package->findChildren<General *>()) {
+    foreach (General *general, package->findChildren<General*>()) {
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
 			foreach(QString name, related_skills.values(skill_name)){
@@ -543,14 +602,14 @@ QStringList Engine::getBanPackages() const
     return Config.BanPackages+ban_package.values();
 }
 
-QList<const Package *> Engine::getPackages() const
+QList<const Package*> Engine::getPackages() const
 {
-    return findChildren<const Package *>();
+    return findChildren<const Package*>();
 }
 
 Package *Engine::getPackage(const QString &package_name)
 {
-	return findChild<Package *>(package_name);
+	return findChild<Package*>(package_name);
 }
 
 void Engine::setPackage(Package *package)
@@ -560,7 +619,7 @@ void Engine::setPackage(Package *package)
     related_skills.unite(package->getRelatedSkills());
     sp_convert_pairs.unite(package->getConvertPairs());
 
-    foreach (Card *card, package->findChildren<Card *>()) {
+    foreach (Card *card, package->findChildren<Card*>()) {
         if (card->getId()>=0||cards.contains(card)) continue;
 		card->setId(cards.length());
         cards << card;
@@ -601,10 +660,10 @@ void Engine::setPackage(Package *package)
     }
 
 	QList<const Skill*> sks = package->getSkills();
-	sks << package->findChildren<const Skill *>();
+	sks << package->findChildren<const Skill*>();
     foreach (const Skill *skill, sks) {
 		if (skills.contains(skill->objectName())) continue;
-		const_cast<Skill *>(skill)->setParent(this);
+		//const_cast<Skill*>(skill)->setParent(this);
 		skills.insert(skill->objectName(), skill);
 		QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
@@ -614,7 +673,7 @@ void Engine::setPackage(Package *package)
         }
     }
 
-    foreach (General *general, package->findChildren<General *>()) {
+    foreach (General *general, package->findChildren<General*>()) {
         if (generals.contains(general->objectName())) continue;
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
@@ -718,14 +777,14 @@ Card::HandlingMethod Engine::getCardHandlingMethod(const QString &method_name) c
     }
 }
 
-QList<const Skill *> Engine::getRelatedSkills(const QString &skill_name) const
+QList<const Skill*> Engine::getRelatedSkills(const QString &skill_name) const
 {
-    QList<const Skill *> skills;
+    QList<const Skill*> relateds;
     foreach(QString name, related_skills.values(skill_name)){
 		const Skill *sk = getSkill(name);
-		if(sk) skills << sk;
+		if(sk) relateds << sk;
 	}
-    return skills;
+    return relateds;
 }
 
 const Skill *Engine::getMainSkill(const QString &skill_name) const
@@ -759,28 +818,26 @@ int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
 		banPackages << Config.value("Banlist/Hegemony").toStringList();
 	if(include_banned)
 		banPackages.clear();
-    QHashIterator<QString, const General *> itor(generals);
+    QHashIterator<QString, const General*> itor(generals);
     while (itor.hasNext()) {
         itor.next();
-        if ((!kingdom.isEmpty() && itor.value()->getKingdom() != kingdom) || isGeneralHidden(itor.key()))
+        if (banPackages.contains(itor.value()->getPackage())||banPackages.contains(itor.key())||isGeneralHidden(itor.key()))
             continue;
-
-        if (banPackages.contains(itor.value()->getPackage())||banPackages.contains(itor.key()))
+        if (ServerInfo.Enable2ndGeneral && BanPair::isBanned(itor.key()))
             continue;
-        else if (ServerInfo.Enable2ndGeneral && BanPair::isBanned(itor.key()))
-            continue;
-        total++;
+		if (kingdom.isEmpty()||itor.value()->getKingdoms().contains(kingdom))
+			total++;
     }
 
     // special case for neo standard package
-    if (banPackages.contains("standard") && !banPackages.contains("nostal_standard")) {
+    if (banPackages.contains("standard") && total<5) {
         if(kingdom.isEmpty())
 			total += 4;
 		else if (kingdom == "wei")
             ++total; // zhenji
-        if (kingdom == "shu")
+        else if (kingdom == "shu")
             ++total; // zhugeliang
-        if (kingdom == "wu")
+        else if (kingdom == "wu")
             total += 2; // suanquan && sunshangxiang
     }
 
@@ -814,18 +871,18 @@ QObject *Engine::currentRoomObject()
 Room *Engine::currentRoom()
 {
     QObject *roomObject = currentRoomObject();/*
-    Room *room = qobject_cast<Room *>(roomObject);
+    Room *room = qobject_cast<Room*>(roomObject);
     Q_ASSERT(room);
     return room;*/
-	return qobject_cast<Room *>(roomObject);
+	return qobject_cast<Room*>(roomObject);
 }
 
 RoomState *Engine::currentRoomState()
 {
     QObject *roomObject = currentRoomObject();
-    Room *room = qobject_cast<Room *>(roomObject);
+    Room *room = qobject_cast<Room*>(roomObject);
     if (room) return room->getRoomState();
-	Client *client = qobject_cast<Client *>(roomObject);
+	Client *client = qobject_cast<Client*>(roomObject);
 	//Q_ASSERT(client);
 	return client->getRoomState();
 }
@@ -833,18 +890,18 @@ RoomState *Engine::currentRoomState()
 const Player *Engine::getCardOwner(int card_id)
 {
     QObject *roomObject = currentRoomObject();
-    Room *room = qobject_cast<Room *>(roomObject);
+    Room *room = qobject_cast<Room*>(roomObject);
     if (room) return room->getCardOwner(card_id);
-	Client *client = qobject_cast<Client *>(roomObject);
+	Client *client = qobject_cast<Client*>(roomObject);
 	return client->getCardOwner(card_id);
 }
 
 Player::Place Engine::getCardPlace(int card_id)
 {
     QObject *roomObject = currentRoomObject();
-    Room *room = qobject_cast<Room *>(roomObject);
+    Room *room = qobject_cast<Room*>(roomObject);
     if (room) return room->getCardPlace(card_id);
-	Client *client = qobject_cast<Client *>(roomObject);
+	Client *client = qobject_cast<Client*>(roomObject);
 	return client->getCardPlace(card_id);
 }
 
@@ -877,9 +934,9 @@ bool Engine::isGeneralHidden(const QString &general_name) const
 
 WrappedCard *Engine::getWrappedCard(int cardId)
 {
-    //WrappedCard *wrappedCard = qobject_cast<WrappedCard *>(getCard(cardId));
+    //WrappedCard *wrappedCard = qobject_cast<WrappedCard*>(getCard(cardId));
     //Q_ASSERT(wrappedCard && wrappedCard->getId() == cardId);
-    return qobject_cast<WrappedCard *>(getCard(cardId));//wrappedCard;
+    return qobject_cast<WrappedCard*>(getCard(cardId));//wrappedCard;
 }
 
 Card *Engine::getCard(int cardId, bool)
@@ -889,12 +946,12 @@ Card *Engine::getCard(int cardId, bool)
     QObject *room = currentRoomObject();
     Q_ASSERT(room || !need_Q_ASSERT);
     if (!room && !need_Q_ASSERT) return nullptr;
-    Room *serverRoom = qobject_cast<Room *>(room);
+    Room *serverRoom = qobject_cast<Room*>(room);
     Card *card = nullptr;
     if (serverRoom != nullptr)
         card = serverRoom->getCard(cardId);
     else {
-        Client *clientRoom = qobject_cast<Client *>(room);
+        Client *clientRoom = qobject_cast<Client*>(room);
         Q_ASSERT(clientRoom != nullptr || !need_Q_ASSERT);
         if (!need_Q_ASSERT && clientRoom == nullptr) return nullptr;
         card = clientRoom->getCard(cardId);
@@ -905,10 +962,10 @@ Card *Engine::getCard(int cardId, bool)
     Card *card = nullptr;
     QObject *room = currentRoomObject();
 	if(room){
-		Room *serverRoom = qobject_cast<Room *>(room);
+		Room *serverRoom = qobject_cast<Room*>(room);
 		if(serverRoom) card = serverRoom->getCard(cardId);
 		if(card==nullptr){
-			Client *clientRoom = qobject_cast<Client *>(room);
+			Client *clientRoom = qobject_cast<Client*>(room);
 			if(clientRoom) card = clientRoom->getCard(cardId);
 		}
 	}
@@ -941,27 +998,27 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
 	if (metaobjects.contains(new_name)){
 		QObject *card_obj = metaobjects.value(new_name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
 		card_obj->setObjectName(className2objectName.value(new_name, new_name));
-		card = qobject_cast<Card *>(card_obj);
+		card = qobject_cast<Card*>(card_obj);
 	}else if (luaBasicCards.contains(new_name)) {
-		const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard *>(luaBasicCards.value(new_name));
+		const LuaBasicCard *lcard = qobject_cast<const LuaBasicCard*>(luaBasicCards.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (luaTrickCards.contains(new_name)) {
-		const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard *>(luaTrickCards.value(new_name));
+		const LuaTrickCard *lcard = qobject_cast<const LuaTrickCard*>(luaTrickCards.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (luaWeapons.contains(new_name)) {
-		const LuaWeapon *lcard = qobject_cast<const LuaWeapon *>(luaWeapons.value(new_name));
+		const LuaWeapon *lcard = qobject_cast<const LuaWeapon*>(luaWeapons.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (luaArmors.contains(new_name)) {
-		const LuaArmor *lcard = qobject_cast<const LuaArmor *>(luaArmors.value(new_name));
+		const LuaArmor *lcard = qobject_cast<const LuaArmor*>(luaArmors.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (LuaOffensiveHorses.contains(new_name)) {
-		const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse *>(LuaOffensiveHorses.value(new_name));
+		const LuaOffensiveHorse *lcard = qobject_cast<const LuaOffensiveHorse*>(LuaOffensiveHorses.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (LuaDefensiveHorses.contains(new_name)) {
-		const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse *>(LuaDefensiveHorses.value(new_name));
+		const LuaDefensiveHorse *lcard = qobject_cast<const LuaDefensiveHorse*>(LuaDefensiveHorses.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
 	} else if (luaTreasures.contains(new_name)) {
-		const LuaTreasure *lcard = qobject_cast<const LuaTreasure *>(luaTreasures.value(new_name));
+		const LuaTreasure *lcard = qobject_cast<const LuaTreasure*>(luaTreasures.value(new_name));
 		if (lcard) card = lcard->clone(suit, number);
     }
     if (card){
@@ -975,7 +1032,7 @@ Card *Engine::cloneCard(const QString &name, Card::Suit suit, int number, const 
 SkillCard *Engine::cloneSkillCard(const QString &name) const
 {
     const QMetaObject *meta = metaobjects.value(name, nullptr);
-    if (meta) return qobject_cast<SkillCard *>(meta->newInstance());
+    if (meta) return qobject_cast<SkillCard*>(meta->newInstance());
 	return nullptr;
 }
 
@@ -1006,7 +1063,7 @@ QString Engine::getMODName() const
 QStringList Engine::getExtensions() const
 {
     QStringList extensions;
-    foreach (const Package *package, findChildren<const Package *>()) {
+    foreach (const Package *package, findChildren<const Package*>()) {
         if (package->inherits("Scenario")) continue;
         extensions << package->objectName();
     }
@@ -1268,12 +1325,12 @@ QStringList Engine::getRandomLords() const
 	QStringList lords,gns = getLimitedGeneralNames();
     godLottery(gns);
     qShuffle(gns);
+	bool ban = false;
     int n = Config.value("LordMaxChoice", -1).toInt();
 	if(n<0) lords = getLords(true);
     else if (n>0) {
 		foreach (QString alord, getLords(true)) {
 			if(gns.contains(alord)){
-				bool ban = false;
 				foreach (QString bn, lords){
 					ban = sameNameWith(bn,alord);
 					if(ban) break;
@@ -1288,7 +1345,6 @@ QStringList Engine::getRandomLords() const
     }
     n = Config.value("NonLordMaxChoice", 2).toInt()+lords.length();
     foreach (QString nolord, gns) {
-		bool ban = false;
 		foreach (QString bn, lords){
 			ban = sameNameWith(bn,nolord);
 			if(ban) break;
@@ -1321,16 +1377,23 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
 	if (ServerInfo.EnableBasara)
 		ban << Config.value("Banlist/Basara").toStringList();
 	if (ServerInfo.EnableHegemony)
-		ban << Config.value("Banlist/Hegemony").toStringList();
+		ban << Config.value("Banlist/Hegemony").toStringList();/*
 	
-    QHashIterator<QString, const General *> itor(available?available_generals:generals);
+    QHashIterator<QString, const General*> itor(available?available_generals:generals);
     while (itor.hasNext()) {
         itor.next();
         if(ban.contains(itor.key())||ban.contains(itor.value()->getPackage())||!translations.contains(itor.key())||isGeneralHidden(itor.key())) continue;
 		if(!Config.AddGodGeneral&&itor.value()->getKingdoms().contains("god")) continue;
         if(kingdom.isEmpty()||itor.value()->getKingdoms().contains(kingdom))
             general_names << itor.key();
-    }
+    }*/
+	foreach (const General *general, (available?available_generals:generals)) {
+        if(ban.contains(general->objectName())||ban.contains(general->getPackage())) continue;
+        if(!translations.contains(general->objectName())||isGeneralHidden(general->objectName())) continue;
+		if(!Config.AddGodGeneral&&general->getKingdoms().contains("god")) continue;
+        if(kingdom.isEmpty()||general->getKingdoms().contains(kingdom))
+            general_names << general->objectName();
+	}
     // special case for neo standard package
     if (ban.contains("standard") && general_names.length()<5) {
         if (kingdom.isEmpty() || kingdom == "wei")
@@ -1394,8 +1457,8 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
     godLottery(all_generals);
     qShuffle(all_generals);
 
+	bool ban = false;
 	foreach (QString general_name, all_generals) {
-		bool ban = false;
 		foreach (QString bn, ban_set){
 			ban = sameNameWith(bn,general_name);
 			if(ban) break;
@@ -1515,14 +1578,14 @@ QStringList Engine::getSkillNames() const
 Skill *Engine::getRealSkill(const QString &skill_name)
 {
     const Skill *skill = getSkill(skill_name);
-	if (skill) return const_cast<Skill *>(skill);
+	if (skill) return const_cast<Skill*>(skill);
 	return nullptr;
 }
 
 const TriggerSkill *Engine::getTriggerSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill) return qobject_cast<const TriggerSkill *>(skill);
+    if (skill) return qobject_cast<const TriggerSkill*>(skill);
     return nullptr;
 }
 
@@ -1531,9 +1594,9 @@ const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
     const Skill *skill = getSkill(skill_name);
 	if(skill){
 		if (skill->inherits("ViewAsSkill"))
-			return qobject_cast<const ViewAsSkill *>(skill);
+			return qobject_cast<const ViewAsSkill*>(skill);
 		else if (skill->inherits("TriggerSkill"))
-			return qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
+			return qobject_cast<const TriggerSkill*>(skill)->getViewAsSkill();
 	}
 	return nullptr;
 }
@@ -1541,18 +1604,18 @@ const ViewAsSkill *Engine::getViewAsSkill(const QString &skill_name) const
 const ViewAsEquipSkill *Engine::getViewAsEquipSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill) return qobject_cast<const ViewAsEquipSkill *>(skill);
+    if (skill) return qobject_cast<const ViewAsEquipSkill*>(skill);
     return nullptr;
 }
 
 const CardLimitSkill *Engine::getCardLimitSkill(const QString &skill_name) const
 {
     const Skill *skill = getSkill(skill_name);
-    if (skill) return qobject_cast<const CardLimitSkill *>(skill);
+    if (skill) return qobject_cast<const CardLimitSkill*>(skill);
     return nullptr;
 }
 
-const ProhibitSkill *Engine::isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others) const
+const ProhibitSkill *Engine::isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player*> &others) const
 {
 	foreach (const ProhibitSkill *skill, getProhibitSkills()) {
         if (skill->isProhibited(from, to, card, others))
@@ -1724,17 +1787,17 @@ void Engine::handleNetworkMessage(QString s)
 
 void Engine::godLottery(QStringList &list) const
 {
-	qDebug("godLottery");
 	if(Config.AddGodGeneral)
 		return;
+	qDebug("godLottery");
 
 	qsrand(QDateTime::currentMSecsSinceEpoch());
 	Config.beginGroup("godlottery");
 	foreach (const General *general, generals) {
 		if(general->getKingdom()=="god"&&general->objectName().contains("shen")){
 			if(qrand()%10000<=Config.value(general->objectName()).toInt()) {
-				list.append(general->objectName());
 				qDebug((general->objectName()+"被抽中").toUtf8().data());
+				list.append(general->objectName());
 			}else
 				qDebug((general->objectName()+"没中").toUtf8().data());
 		}

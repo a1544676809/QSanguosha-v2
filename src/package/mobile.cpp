@@ -17865,7 +17865,16 @@ public:
             }else if(player->getPhase()==Player::RoundStart){
 				foreach (ServerPlayer *p, room->getAlivePlayers()){
 					if(p->getMark("&bshaoshi+#"+player->objectName())>0){
-						BsHaoshiMove(player->handCards(),false,p);
+						//BsHaoshiMove(player->handCards(),false,p);
+						QList<CardsMoveStruct> moves;
+						CardsMoveStruct move(player->handCards(),p,player,Player::PlaceSpecial,Player::PlaceHand,
+						CardMoveReason(CardMoveReason::S_REASON_PUT,p->objectName(),"bshaoshi",""));
+						move.from_pile_name = "&bshaoshi";
+						moves.append(move);
+						QList<ServerPlayer *> _caoxiu;
+						_caoxiu << p;
+						room->notifyMoveCards(true, moves, true, _caoxiu);
+						room->notifyMoveCards(false, moves, true, _caoxiu);
 					}
 					room->setPlayerMark(p,"&bshaoshi+#"+player->objectName(),0);
 				}

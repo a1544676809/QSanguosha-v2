@@ -12,31 +12,30 @@ void CardItem::_initialize()
     m_currentAnimation = nullptr;
     _m_width = G_COMMON_LAYOUT.m_cardNormalWidth;
     _m_height = G_COMMON_LAYOUT.m_cardNormalHeight;
+    _m_isUnknownGeneral = false;
     _m_showFootnote = true;
     m_isSelected = false;
-    _m_isUnknownGeneral = false;
+    m_isShiny = false;
     auto_back = true;
     frozen = false;
     resetTransform();
     setTransform(QTransform::fromTranslate(-_m_width / 2, -_m_height / 2), true);
+    m_cardId = Card::S_UNKNOWN_CARD_ID;
+	setObjectName("unknown");
 }
 
 CardItem::CardItem(const Card *card)
 {
     _initialize();
-    m_isShiny = (qrand() <= ((RAND_MAX + 1L) / 4096));
     setCard(card);
     setAcceptHoverEvents(true);
+    m_isShiny = (qrand() <= ((RAND_MAX + 1L) / 4096));
 }
 
 CardItem::CardItem(const QString &general_name)
 {
-    m_cardId = Card::S_UNKNOWN_CARD_ID;
     _initialize();
     changeGeneral(general_name);
-    m_isShiny = false;
-    m_currentAnimation = nullptr;
-    m_opacityAtHome = 1.0;
 }
 
 QRectF CardItem::boundingRect() const
@@ -46,24 +45,15 @@ QRectF CardItem::boundingRect() const
 
 void CardItem::setCard(const Card *card)
 {
-    if (card) {
-        m_cardId = card->getId();
-		if(card->hasFlag("XumouHidden"))
-			setObjectName("unknown");
-		else{
-			const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
-			if (engineCard->objectName().contains("_zhizhe_")) engineCard = card;
-			//Q_ASSERT(engineCard != nullptr);
-			setObjectName(engineCard->objectName());
-			QString description = engineCard->getDescription();
-			if (m_isShiny)
-				description = QString("<font color=#FF0000>%1</font>").arg(description);
-			setToolTip(description);
-		}
-    } else {
-        m_cardId = Card::S_UNKNOWN_CARD_ID;
-        setObjectName("unknown");
-    }
+    if (!card) return;
+	m_cardId = card->getId();
+    if (card->isKindOf("Xumou")) return;
+	const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
+	if (engineCard->objectName().contains("_zhizhe_")) engineCard = card;
+	setObjectName(engineCard->objectName());
+	QString description = engineCard->getDescription();
+	if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
+	setToolTip(description);
 }
 
 void CardItem::setEnabled(bool enabled)

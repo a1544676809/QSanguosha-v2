@@ -273,6 +273,8 @@ void Room::revivePlayer(ServerPlayer *player, bool sendlog, bool throw_mark, boo
 	QVariant rev = player->property("Revived_Times").toInt();
 	if (thread->trigger(Revive, this, player, rev)) return;
 
+	setEmotion(player, "revive");
+
 	int turn = player->getMark("Global_TurnCount"), turn2 = player->getMark("Global_TurnCount2");
 	if (throw_mark) {
 		player->throwAllMarks(visible_only);
@@ -283,7 +285,9 @@ void Room::revivePlayer(ServerPlayer *player, bool sendlog, bool throw_mark, boo
 	}
 	player->setAlive(true);
 	broadcastProperty(player, "alive");
-	setEmotion(player, "revive");
+
+	if(current==player)
+		setPlayerFlag(player,"CurrentPlayer");
 
 	m_alivePlayers.clear();
 	foreach (ServerPlayer *p, m_players) {
@@ -1679,9 +1683,7 @@ const Card *Room::askForCardShow(ServerPlayer *player, ServerPlayer *requestor, 
 	notifyMoveFocus(player, S_COMMAND_SHOW_CARD);
 	const Card *card = nullptr;
 
-	if (player->getHandcardNum() == 1)
-		card = player->getHandcards().first();
-	else {
+	if (player->getHandcardNum()>1){
 		AI *ai = player->getAI();
 		if (ai) card = ai->askForCardShow(requestor, reason);
 		else if (doRequest(player, S_COMMAND_SHOW_CARD, requestor->objectName(), true)){
@@ -2658,7 +2660,7 @@ bool Room::makeSurrender(ServerPlayer *initiator)
 		else if (playerRole == "renegade" && player->isAlive()) renegadeAlive++;
 
 		if (player != initiator && player->isAlive() && player->isOnline()) {
-			player->m_commandArgs = (initiator->getGeneral()->objectName());
+			player->m_commandArgs = initiator->getGeneral()->objectName();
 			playersAlive << player;
 		}
 	}
@@ -2730,7 +2732,7 @@ void Room::processRequestSurrender(ServerPlayer *player, const QVariant &)
 void Room::processClientPacket(const QString &request)
 {
 	Packet packet;
-	if (packet.parse(request.toLatin1().constData())) {
+	if (packet.parse(request.toLatin1())) {
 		ServerPlayer *player = qobject_cast<ServerPlayer *>(sender());
 #ifdef LOGNETWORK
 		emit Sanguosha->logNetworkMessage("recv "+player->objectName()+":"+request);
@@ -2765,7 +2767,8 @@ void Room::addRobotCommand(ServerPlayer *player, const QVariant &arg)
 
 	static QStringList devs;
 	if(devs.length()<add_num){
-		foreach (const General *general, Sanguosha->findChildren<const General *>()) {
+        static QList<const General *> generals = Sanguosha->findChildren<const General *>();
+		foreach (const General *general, generals) {
 			if(general->objectName().contains("dev_"))
 				devs << general->objectName();
 		}
@@ -5380,8 +5383,8 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
 	if (refilter) {
 		for (int i = 0; i < cards.length(); i++) {
 			int cardId = cards[i]->getEffectiveId();
-			//WrappedCard *card = Sanguosha->getWrappedCard(cardId);
-			//if (card && card->isModified()) {
+			WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
+			if (wrapped && wrapped->isModified()) {
 				if (getCardPlace(cardId) == Player::PlaceHand) {
 					resetCard(cardId);
 					notifyResetCard(player, cardId);
@@ -5396,7 +5399,7 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
 					}
 					broadcastResetCard(players, cardId);
 				}
-			//}
+			}
 		}
 	}
 	QList<const FilterSkill *> filterSkills;
@@ -5407,15 +5410,19 @@ void Room::filterCards(ServerPlayer *player, QList<const Card *> cards, bool ref
 	if (filterSkills.length() < 1) return;
 	setTag("CurrentFilterCardsPlayer", QVariant::fromValue(player));
 	for (int i = 0; i < cards.length(); i++) {
-		const Card *card = nullptr;
 		int cardId = cards[i]->getEffectiveId();
-		Player::Place place = getCardPlace(cardId);
+		if(getCardPlace(cardId) == Player::PlaceSpecial) continue;
+		const Card *card = nullptr;
 		foreach (const FilterSkill *skill, filterSkills) {
-			if (place != Player::PlaceSpecial && skill->viewFilter(cards[i]))
+			if (skill->viewFilter(cards[i])){
+				if(card) delete card;
 				card = skill->viewAs(cards[i]);
+			}
 		}
 		if (card==nullptr) continue;
-		if (place == Player::PlaceHand) notifyUpdateCard(player, cardId, card);
+		WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
+		wrapped->takeOver((Card*)card);
+		if (getCardPlace(cardId) == Player::PlaceHand) notifyUpdateCard(player, cardId, card);
 		else broadcastUpdateCard(m_players, cardId, card);
 	}
 }
@@ -7348,7 +7355,8 @@ QString Room::askForRole(ServerPlayer *player, const QStringList &roles, const Q
 void Room::networkDelayTestCommand(ServerPlayer *player, const QVariant &)
 {
 	qint64 delay = player->endNetworkDelayTest();
-	QString reportStr = QString("<font color=#EEB422>我网络延迟为%1毫秒</font>").arg(delay);//tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
+	QString reportStr = QString("<font color=#EEB422>网络延迟为%1毫秒</font>").arg(delay);
+	//tr("<font color=#EEB422>The network delay of player <b>%1</b> is %2 milliseconds.</font>").arg(player->screenName()).arg(delay);
 	speakCommand(player, reportStr.toUtf8().toBase64());
 }
 

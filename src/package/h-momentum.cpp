@@ -225,20 +225,20 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from_places.contains(Player::PlaceTable) && move.to_place == Player::DiscardPile
-            && move.reason.m_reason == CardMoveReason::S_REASON_USE) {
-            const Card *yongjue_card = move.reason.m_extraData.value<const Card *>();
-            if (!yongjue_card || !yongjue_card->isKindOf("Slash") || !yongjue_card->hasFlag("yongjue"))
+        if (move.to_place == Player::DiscardPile && move.reason.m_reason == CardMoveReason::S_REASON_USE) {
+            const Card *slash = move.reason.m_extraData.value<const Card *>();
+            if (!slash || !slash->isKindOf("Slash") || room->getCardOwner(slash->getEffectiveId()))
                 return false;
-            ServerPlayer *yongjue_user = room->getTag("yongjue_user").value<ServerPlayer *>();
-            room->removeTag("yongjue_user");
-            if (yongjue_user) {
-                if (room->askForSkillInvoke(player, objectName(), QVariant::fromValue(yongjue_user))) {
-                    room->broadcastSkillInvoke(objectName());
-                    move.removeCardIds(move.card_ids);
-                    data = QVariant::fromValue(move);
-                    yongjue_user->obtainCard(yongjue_card);
-                }
+            foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if(slash->hasFlag("yongjueBf"+p->objectName())){
+					if (player->askForSkillInvoke(this, p)) {
+						room->broadcastSkillInvoke(objectName());
+						move.removeCardIds(move.card_ids);
+						data = QVariant::fromValue(move);
+						p->obtainCard(slash);
+						break;
+					}
+				}
             }
         }
         return false;
@@ -250,44 +250,20 @@ class YongjueRecord : public TriggerSkill
 public:
     YongjueRecord() : TriggerSkill("#yongjue-record")
     {
-        events << PreCardUsed << EventPhaseStart;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    int getPriority(TriggerEvent triggerEvent) const
-    {
-        if (triggerEvent == EventPhaseStart)
-            return 10;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        events << CardUsed;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == PreCardUsed && player->getPhase() == Player::Play) {
-            const Card *card = nullptr;
-            if (triggerEvent == PreCardUsed)
-                card = data.value<CardUseStruct>().card;
-            if (card && card->getHandlingMethod() == Card::MethodUse
-                && player->getPhase() == Player::Play && player->getMark("yongjue") == 0) {
-                player->addMark("yongjue");
+        if (triggerEvent == CardUsed && player->getPhase() == Player::Play) {
+            const Card *card = data.value<CardUseStruct>().card;
+            if (card && player->getMark("yongjue-PlayClear")<1) {
+                player->addMark("yongjue-PlayClear");
                 if (card->isKindOf("Slash")) {
-                    QList<int> ids;
-                    if (!card->isVirtualCard())
-                        ids << card->getEffectiveId();
-                    else if (card->subcardsLength() > 0)
-                        ids = card->getSubcards();
-                    if (!ids.isEmpty()) {
-                        room->setCardFlag(card, "yongjue");
-                        room->setTag("yongjue_user", QVariant::fromValue(player));
-                    }
+                    room->setCardFlag(card,"yongjueBf"+player->objectName());
                 }
             }
-        } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Play) {
-            player->setMark("yongjue", 0);
         }
 
         return false;

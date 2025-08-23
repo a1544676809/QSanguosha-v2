@@ -462,7 +462,7 @@ public:
 	bool damageRevises(QVariant &data, int n);
 
 	QString getClientReplyString();
-	QVariant &getClientReply() const;
+	const QVariant &getClientReply() const;
 };
 
 %extend ServerPlayer {

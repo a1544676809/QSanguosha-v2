@@ -26,20 +26,15 @@ public:
         in_attack = new QLineEdit;
 
         foreach (const DistanceSkill *skill, Sanguosha->getDistanceSkills()) {
-            bool show_skill = false;
             foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
                 if (p->hasSkill(skill, true)) {
-                    show_skill = true;
+					QLineEdit *distance_edit = new QLineEdit;
+					distance_edit->setObjectName(skill->objectName());
+					distance_edit->setReadOnly(true);
+					distance_edits << distance_edit;
                     break;
                 }
             }
-            if (!show_skill) continue;
-
-            QLineEdit *distance_edit = new QLineEdit;
-            distance_edit->setObjectName(skill->objectName());
-            distance_edit->setReadOnly(true);
-
-            distance_edits << distance_edit;
         }
 
         final = new QLineEdit;

@@ -505,6 +505,7 @@ public:
 	{
 		frequency = Compulsory;
 		events << CardFinished;
+        global = true;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -515,8 +516,8 @@ public:
 	{
 		if (player->getPhase() != Player::Play) return false;
 		CardUseStruct use = data.value<CardUseStruct>();
-		if (!use.card->isKindOf("Slash")) return false;
-		room->addPlayerMark(player, "tenyearpaoxiao-PlayClear");
+		if (use.card->isKindOf("Slash"))
+			room->addPlayerMark(player, "tenyearpaoxiao-PlayClear");
 		return false;
 	}
 };
@@ -1371,6 +1372,7 @@ public:
 	TenyearKuangguRecord() : TriggerSkill("#tenyearkuanggu-record")
 	{
 		events << DamageDone;
+        global = true;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -1901,25 +1903,23 @@ public:
 	TenyearJingceRecord() : TriggerSkill("#tenyearjingce-record")
 	{
 		events << PreCardUsed;
+        global = true;
 	}
 
-	bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == PreCardUsed && player->getPhase() != Player::NotActive) {
-			const Card *card = nullptr;
-			if (triggerEvent == PreCardUsed)
-				card = data.value<CardUseStruct>().card;
+			const Card *card = data.value<CardUseStruct>().card;
 			if (card && card->getTypeId() != Card::TypeSkill) {
-				Room *room = player->getRoom();
-				room->addPlayerMark(player, "tenyearjingce-Clear");
+				player->addMark("tenyearjingce-Clear");
 
-				room->addPlayerMark(player, "mobilerentianyin_" + card->getType() + "-Clear");
+				player->addMark("mobilerentianyin_" + card->getType() + "-Clear");
 
-				QString suit_string = card->getSuitString();
-				if (suit_string == "no_suit_black" || suit_string == "no_suit_red")
-					suit_string = "no_suit";
+				QString s = card->getSuitString();
+				if (s == "no_suit_black" || s == "no_suit_red")
+					s = "no_suit";
 
-				room->setPlayerMark(player, "secondtenyearjingce" + suit_string + "-Clear", 1);
+				player->setMark("secondtenyearjingce" + s + "-Clear", 1);
 			}
 		}
 		return false;
@@ -1941,13 +1941,13 @@ public:
 			if (room->askForSkillInvoke(player, objectName())) {
 				room->broadcastSkillInvoke(objectName());
 
+				int mark = 0;
 				QStringList suit_strings;
 				suit_strings << "spade" << "heart" << "club" << "diamond" << "no_suit";
-				int mark = 0;
-				foreach (QString suit_string, suit_strings)
-					mark += player->getMark("secondtenyearjingce" + suit_string + "-Clear");
+				foreach (QString s, suit_strings)
+					mark += player->getMark("secondtenyearjingce" + s + "-Clear");
 
-				RoomThread *thread = room->getThread();
+				//RoomThread *thread = room->getThread();
 				if (mark >= player->getHp()) {
 					player->insertPhase(Player::Draw);/*
 					room->broadcastProperty(player, "phase");
@@ -2223,7 +2223,7 @@ public:
 
 	bool isEnabledAtResponse(const Player *, const QString &pattern) const
 	{
-		return Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
+		return Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
 			&& (pattern.contains("slash") || pattern.contains("Slash"));
 	}
 
@@ -2241,40 +2241,26 @@ class SecondTenyearLihuo : public TriggerSkill
 public:
 	SecondTenyearLihuo() : TriggerSkill("secondtenyearlihuo")
 	{
-		events << DamageDone << CardFinished << ChangeSlash;
+		events << CardFinished << ChangeSlash;
 		view_as_skill = new SecondTenyearLihuoViewAsSkill;
-	}
-
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target != nullptr;
 	}
 
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (triggerEvent == DamageDone) {
-			DamageStruct damage = data.value<DamageStruct>();
-			if (damage.card && damage.card->isKindOf("Slash") && damage.card->getSkillNames().contains(objectName())) {
-				QVariantList slash_list = damage.from->tag["InvokeSecondTenyearLihuo"].toList();
-				slash_list << QVariant::fromValue(damage.card);
-				damage.from->tag["InvokeSecondTenyearLihuo"] = slash_list;
-			}
-		} else if (triggerEvent == ChangeSlash) {
-			if (!TriggerSkill::triggerable(player)) return false;
+		if (triggerEvent == ChangeSlash) {
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->objectName() != "slash") return false;
 			bool has_changed = false;
 			QString skill_name = use.card->getSkillName();
 			if (!skill_name.isEmpty()) {
 				const Skill *skill = Sanguosha->getSkill(skill_name);
-				if (skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
+				if (skill && !skill->inherits("FilterSkill") && !skill_name.contains("guhuo"))
 					has_changed = true;
 			}
 			if (!has_changed || (use.card->isVirtualCard() && use.card->subcardsLength() == 0)) {
 				FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
-				if (!use.card->isVirtualCard() || use.card->subcardsLength() > 0)
-					fire_slash->addSubcard(use.card);
 				fire_slash->setSkillName("secondtenyearlihuo");
+				fire_slash->addSubcard(use.card);
 				bool can_use = true;
 				foreach (ServerPlayer *p, use.to) {
 					if (!player->canSlash(p, fire_slash, false)) {
@@ -2286,28 +2272,13 @@ public:
 					use.changeCard(fire_slash);
 					data = QVariant::fromValue(use);
 				}
+				fire_slash->deleteLater();
 			}
 		} else if (triggerEvent == CardFinished) {
-			if (player->isDead() || !player->hasSkill(this)) return false;
 			CardUseStruct use = data.value<CardUseStruct>();
-			if (!player->hasFlag("Global_ProcessBroken")) {
-				if (!use.card->isKindOf("Slash"))
-					return false;
-
-				bool can_invoke = false;
-				QVariantList slash_list = use.from->tag["InvokeSecondTenyearLihuo"].toList();
-				foreach (QVariant card, slash_list) {
-					if (card.value<const Card *>() == use.card) {
-						can_invoke = true;
-						slash_list.removeOne(card);
-						use.from->tag["InvokeSecondTenyearLihuo"] = QVariant::fromValue(slash_list);
-						break;
-					}
-				}
-				if (can_invoke) {
-					room->sendCompulsoryTriggerLog(player, objectName(), true, true);
-					room->loseHp(HpLostStruct(player, 1, objectName(), player));
-				}
+			if (use.card->hasFlag("DamageDone")&&use.card->isKindOf("Slash")&&use.card->getSkillNames().contains(objectName())) {
+				room->sendCompulsoryTriggerLog(player, objectName());
+				room->loseHp(HpLostStruct(player, 1, objectName(), player));
 			}
 
 			if (player->isDead() || !use.card->isKindOf("Slash")) return false;
@@ -2326,27 +2297,16 @@ public:
 	SecondTenyearLihuoRecord() : TriggerSkill("#secondtenyearlihuo-record")
 	{
 		events << PreCardUsed;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
-	int getPriority(TriggerEvent) const
+	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		return 6;
-	}
-
-	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-	{
-		if (!room->hasCurrent()) return false;
-		const Card *card = nullptr;
-		if (triggerEvent == PreCardUsed)
-			card = data.value<CardUseStruct>().card;
-		if (!card || card->isKindOf("SkillCard")) return false;
+		const Card *card = data.value<CardUseStruct>().card;
+		if (card->isKindOf("SkillCard")||!room->hasCurrent()) return false;
 		if (player->getMark("secondtenyearlihuo-Clear") > 0 ) return false;
 		room->setCardFlag(card, "first_card_in_one_turn");
-		room->addPlayerMark(player, "secondtenyearlihuo-Clear");
+		player->addMark("secondtenyearlihuo-Clear");
 		return false;
 	}
 };
@@ -2632,13 +2592,13 @@ public:
 		return false;
 	}
 
-	const Card *viewAs(const Card *originalCard) const
+	const Card *viewAs(const Card *original) const
 	{
-		Slash *slash = new Slash(originalCard->getSuit(), originalCard->getNumber());
-		slash->setSkillName(objectName());
-		WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-		card->takeOver(slash);
-		return card;
+		Slash *slash = new Slash(original->getSuit(), original->getNumber());
+		slash->setSkillName(objectName());/*
+		WrappedCard *card = Sanguosha->getWrappedCard(original->getId());
+		card->takeOver(slash);*/
+		return slash;
 	}
 };
 
@@ -2728,11 +2688,12 @@ public:
 	TenyearDanshou() : TriggerSkill("tenyeardanshou")
 	{
 		events << TargetConfirmed << EventPhaseStart;
+        global = true;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->isAlive();
+		return target && target->isAlive();
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2740,11 +2701,11 @@ public:
 		if (event == TargetConfirmed) {
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.to.contains(player)&&use.card->getTypeId()>0){
-				room->addPlayerMark(player, "tenyeardanshou_target-Clear");
+				player->addMark("tenyeardanshou_target-Clear");
 				if(player->getMark("tenyeardanshou-Clear")<1&&use.card->getTypeId()<3&&player->hasSkill(this)){
 					int x = player->getMark("tenyeardanshou_target-Clear");
 					if(player->askForSkillInvoke(this, QString("tenyeardanshou_invoke:%1").arg(x))){
-						room->addPlayerMark(player, "tenyeardanshou-Clear");
+						player->addMark("tenyeardanshou-Clear");
 						room->broadcastSkillInvoke(objectName());
 						player->drawCards(x, objectName());
 					}
@@ -2752,7 +2713,7 @@ public:
 			}
 		} else {
 			if (player->getPhase() != Player::Finish) return false;
-			foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				if (player->isDead()||p->isDead()||!p->hasSkill(this)||p->getMark("tenyeardanshou-Clear")>0) continue;
 				if (player->isKongcheng()) {
 					if (!p->askForSkillInvoke(this, QString("tenyeardanshou_damage:%1").arg(player->objectName()))) continue;
@@ -4003,13 +3964,13 @@ public:
 		return to_select->objectName() == "analeptic";
 	}
 
-	const Card *viewAs(const Card *originalCard) const
+	const Card *viewAs(const Card *original) const
 	{
-		Slash *slash = new Slash(originalCard->getSuit(), 13);
-		slash->setSkillName(objectName());
-		WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-		card->takeOver(slash);
-		return card;
+		Slash *slash = new Slash(original->getSuit(), 13);
+		slash->setSkillName(objectName());/*
+		WrappedCard *card = Sanguosha->getWrappedCard(original->getId());
+		card->takeOver(slash);*/
+		return slash;
 	}
 };
 
@@ -4661,7 +4622,7 @@ class TenyearSidi : public TriggerSkill
 public:
 	TenyearSidi() : TriggerSkill("tenyearsidi")
 	{
-		events << EventPhaseStart << EventPhaseEnd << Death;
+		events << EventPhaseStart << EventPhaseEnd << PreCardUsed;
 		view_as_skill = new TenyearSidiVS;
 	}
 
@@ -4670,117 +4631,79 @@ public:
 		return target != nullptr;
 	}
 
-	int getPriority(TriggerEvent triggerEvent) const
-	{
-		if (triggerEvent == EventPhaseEnd)
-			return 0;
-		return TriggerSkill::getPriority(triggerEvent);
-	}
-
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseStart) {
 			if (player->isDead()) return false;
-			if (player->hasSkill(this) && !player->isNude() && player->getPhase() == Player::Finish) {
+			if (player->getPhase()==Player::Finish&&player->hasSkill(this)&&!player->isNude()) {
 				const Card *card = room->askForCard(player, "^BasicCard", "@tenyearsidi-put", data, Card::MethodNone, nullptr, false, objectName());
-				if (!card) return false;
-				room->broadcastSkillInvoke(objectName());
-				player->addToPile("sidi", card);
+				if (card){
+					room->broadcastSkillInvoke(objectName());
+					player->addToPile("sidi", card);
+				}
 			}
 			if (player->getPhase() == Player::Play) {
 				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-					if (p->isDead() || !p->hasSkill(this) || p->getPile("sidi").isEmpty()) continue;
+					if (!p->hasSkill(this) || p->getPile("sidi").isEmpty()) continue;
 					const Card *card = room->askForUseCard(p, "@@tenyearsidi", "@tenyearsidi:" + player->objectName(), -1, Card::MethodNone);
 					if (!card) continue;
-
-					QStringList victims = p->tag["tenyearsidi_victims"].toStringList();
-					if (!victims.contains(player->objectName())) {
-						victims << player->objectName();
-						p->tag["tenyearsidi_victims"] = victims;
-					}
-
-					const Card *c = Sanguosha->getCard(card->getSubcards().first());
-					QString color;
-					if (c->isRed())
-						color = "red";
-					else if (c->isBlack())
-						color = "black";
-					else
-						continue;
-
-					room->addPlayerMark(player, "&tenyearsidi+" + color + "-Clear");
-					QStringList limit_colors = player->tag["tenyearsidi_color"].toStringList();
-					if (!limit_colors.contains(color)) {
-						limit_colors << color;
-						player->tag["tenyearsidi_color"] = limit_colors;
-					}
-
-					room->setPlayerCardLimitation(player, "use,response", ".|" + color, true);
+					room->addPlayerMark(player, "&tenyearsidi+" + card->getColorString() + "-PlayClear");
+					p->addMark(player->objectName()+"tenyearsidiUse-PlayClear");
 				}
 			}
-		} else {
-			if (event == EventPhaseEnd && player->getPhase() != Player::Play) return false;
-			if (event == Death) {
-				DeathStruct death = data.value<DeathStruct>();
-				if (death.who != player || !room->hasCurrent() || player != room->getCurrent())
-					return false;
+		} else if (player->getPhase() == Player::Play){
+			if (event == PreCardUsed){
+				const Card *card = data.value<CardUseStruct>().card;
+				if(card->isKindOf("TrickCard"))
+					player->addMark("tenyearsidiTrick-PlayClear");
+				else if(card->isKindOf("Slash"))
+					player->addMark("tenyearsidiSlash-PlayClear");
+			}else{
+				bool tenyearsidiTrick=player->getMark("tenyearsidiTrick-PlayClear")<1,tenyearsidiSlash=player->getMark("tenyearsidiSlash-PlayClear")<1;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if(p->getMark(player->objectName()+"tenyearsidiUse-PlayClear")>0){
+						bool send = false;
+						if (tenyearsidiTrick) {
+							Slash *slash = new Slash(Card::NoSuit, 0);
+							slash->setSkillName("_tenyearsidi");
+							if (p->canSlash(player, slash, false)){
+								room->sendCompulsoryTriggerLog(p, objectName());
+								room->useCard(CardUseStruct(slash, p, player));
+								send = true;
+							}
+							slash->deleteLater();
+						}
+						if (tenyearsidiSlash) {
+							if (p->isDead()) continue;
+							if (!send) room->sendCompulsoryTriggerLog(p, objectName());
+							p->drawCards(2, objectName());
+						}
+					}
+				}
 			}
-			QStringList limit_colors = player->tag["tenyearsidi_color"].toStringList();
-			if (limit_colors.isEmpty()) return false;
-			player->tag.remove("tenyearsidi_color");
-			foreach (QString color, limit_colors)
-				room->removePlayerCardLimitation(player, "use,response", QString(".|%1").arg(color));
 		}
 		return false;
 	}
 };
 
-class TenyearSidiEffect : public TriggerSkill
+class TenyearSidiLimit : public CardLimitSkill
 {
 public:
-	TenyearSidiEffect() : TriggerSkill("#tenyearsidi-effect")
+	TenyearSidiLimit() : CardLimitSkill("#tenyearsidi-limit")
 	{
-		events << PreCardUsed << EventPhaseEnd;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+		frequency = NotFrequent;
 	}
 
-	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+	QString limitList(const Player *) const
 	{
-		if (event == PreCardUsed) {
-			if (player->isDead()) return false;
-			const Card *card = data.value<CardUseStruct>().card;
-			if (!card->isKindOf("TrickCard")) return false;
-			room->addPlayerMark(player, "tenyearsidi_trick-PlayClear");
-		} else {
-			if (player->getPhase() != Player::Play) return false;
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->isDead() || !p->hasSkill("tenyearsidi")) continue;
-				QStringList victims = p->tag["tenyearsidi_victims"].toStringList();
-				if (!victims.contains(player->objectName())) continue;
-				p->tag.remove("tenyearsidi_victims");
+		return "use,response";
+	}
 
-				bool send = false;
-				if (player->getMark("newsidi_slash-PlayClear") <= 0) {
-					Slash *slash = new Slash(Card::NoSuit, 0);
-					slash->setSkillName("_tenyearsidi");
-					slash->deleteLater();
-					if (!p->canSlash(player, slash, false)) continue;
-					room->sendCompulsoryTriggerLog(p, "tenyearsidi", true);
-					send = true;
-					room->useCard(CardUseStruct(slash, p, player));
-				}
-				if (player->getMark("tenyearsidi_trick-PlayClear") <= 0) {
-					if (p->isDead()) continue;
-					if (!send)
-						room->sendCompulsoryTriggerLog(p, "tenyearsidi", true);
-					p->drawCards(2, "tenyearsidi");
-				}
-			}
-		}
-		return false;
+	QString limitPattern(const Player *target,const Card *card) const
+	{
+		if (target->getMark("&tenyearsidi+"+card->getColorString()+"-PlayClear")>0)
+			return card->toString();
+		return "";
 	}
 };
 
@@ -7374,7 +7297,7 @@ void TenyearMiejiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer 
 				break;
 			}
 		}
-		if (trickId != -1)
+		if (trickId > -1)
 			d.addSubcard(trickId);
 		else {
 			d.addSubcard(cards.first());
@@ -8020,8 +7943,8 @@ TenyearStYJ2014Package::TenyearStYJ2014Package()
 
 	General *tenyear_caozhen = new General(this, "tenyear_caozhen", "wei", 4);
 	tenyear_caozhen->addSkill(new TenyearSidi);
-	tenyear_caozhen->addSkill(new TenyearSidiEffect);
-	related_skills.insertMulti("tenyearsidi", "#tenyearsidi-effect");
+	tenyear_caozhen->addSkill(new TenyearSidiLimit);
+	related_skills.insertMulti("tenyearsidi", "#tenyearsidi-limit");
 
 	General *tenyear_hanhaoshihuan = new General(this, "tenyear_hanhaoshihuan", "wei", 4);
 	tenyear_hanhaoshihuan->addSkill(new TenyearShenduan);

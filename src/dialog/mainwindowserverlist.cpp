@@ -561,7 +561,7 @@ aa:
         QString spackage;
         QString banp=QString::fromUtf8(bal[4]);
         QStringList ban_packages = banp.split('+');
-        QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+        static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
         foreach (const Package *package, packages) {
             if (package->inherits("Scenario"))
                 continue;

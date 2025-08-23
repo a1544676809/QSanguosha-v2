@@ -246,8 +246,7 @@ void Dashboard::_paintRightFrame()
         _m_skillDock->setPos(G_DASHBOARD_LAYOUT.m_skillDockLeftMargin,
                              rightFrameHeight - G_DASHBOARD_LAYOUT.m_skillDockBottomMargin);
         _m_skillDock->setWidth(rightFrameWidth - G_DASHBOARD_LAYOUT.m_skillDockRightMargin);
-    }
-    else {
+    } else {
         QRect avatar = G_DASHBOARD_LAYOUT.m_avatarArea;
         _m_skillDock->setPos(avatar.left(), avatar.bottom() + G_DASHBOARD_LAYOUT.m_skillButtonsSize[0].height());
         _m_skillDock->setWidth(avatar.width());
@@ -500,7 +499,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
         // of getting it from the engine.
         //const Skill *skill = Sanguosha->getSkill(equip);
         //if (skill && skill->objectName() == skillName) {
-        if (_m_equipCards[i] && _m_equipCards[i]->getCard()->objectName() == skillName) {
+        if (_m_equipCards[i] && _m_equipCards[i]->objectName() == skillName) {
             // If there is already a button there, then we haven't removed the last skill before attaching
             // a new one. The server must have sent the requests out of order. So crash.
             Q_ASSERT(_m_equipSkillBtns[i] == nullptr);
@@ -545,7 +544,7 @@ QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
 void Dashboard::highlightEquip(QString skillName, bool highlight)
 {
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipCards[i]&&_m_equipCards[i]->getCard()->objectName() == skillName){
+        if (_m_equipCards[i]&&_m_equipCards[i]->objectName() == skillName){
             _setEquipBorderAnimation(i, highlight);
 			break;
 		}
@@ -1156,13 +1155,12 @@ void Dashboard::stopPending()
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];
-        if (equip) {
-            equip->mark(false);
-            equip->setMarkable(false);
+        if (_m_equipCards[i]) {
+            _m_equipCards[i]->mark(false);
+            _m_equipCards[i]->setMarkable(false);
             _m_equipRegions[i]->setOpacity(1.0);
-            equip->setEnabled(false);
-            disconnect(equip, SIGNAL(mark_changed()));
+            _m_equipCards[i]->setEnabled(false);
+            disconnect(_m_equipCards[i], SIGNAL(mark_changed()));
         }
     }
     pendings.clear();

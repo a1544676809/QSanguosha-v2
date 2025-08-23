@@ -47,7 +47,7 @@ bool ServerInfoStruct::parse(const QString &_str)
         NullificationCountDown = str.at(3).toInt();
 
         QStringList ban_packages = str.at(4).split("+");
-        foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
+        foreach (const Package *package, Sanguosha->getPackages()) {
             if (package->inherits("Scenario"))
                 continue;
 

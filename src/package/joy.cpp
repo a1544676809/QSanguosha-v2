@@ -272,11 +272,6 @@ public:
         global = true;
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != nullptr;
-    }
-
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
 		CardUseStruct use = data.value<CardUseStruct>();

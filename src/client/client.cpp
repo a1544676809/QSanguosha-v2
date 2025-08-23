@@ -1739,7 +1739,7 @@ void Client::askForGongxin(const QVariant &args)
 void Client::onPlayerReplyGongxin(int card_id)
 {
     QVariant reply;
-    if (card_id != -1)
+    if (card_id > -1)
         reply = card_id;
     replyToServer(S_COMMAND_SKILL_GONGXIN, reply);
     setStatus(NotActive);

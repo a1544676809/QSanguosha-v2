@@ -154,7 +154,8 @@ QWidget *ServerDialog::createPackageTab()
 	connect(select_reverse_cards_button, &QPushButton::clicked, this, &ServerDialog::selectReverseCards);
 
 	int i = 0, j = 0, row = 0, column = 0;
-	foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
+    static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+	foreach (const Package *package, packages) {
 		if (package->inherits("Scenario")) continue;
 		QCheckBox *checkbox = new QCheckBox;
 		checkbox->setObjectName(package->objectName());
@@ -1131,7 +1132,8 @@ Select3v3GeneralDialog::Select3v3GeneralDialog(QDialog *parent)
 
 void Select3v3GeneralDialog::fillTabWidget()
 {
-	foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
+    static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+	foreach (const Package *package, packages) {
 		if (package->getType() == Package::GeneralPack) {
 			QListWidget *list = new QListWidget;
 			list->setViewMode(QListView::IconMode);
@@ -1281,16 +1283,16 @@ BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
 	// Other settings
 	yanluo_checkBox = new QCheckBox("十殿阎罗模式");
 	yanluo_checkBox->setToolTip("将四关中出现的Boss改为十殿阎罗，且不受“削弱Boss”影响");
-	yanluo_checkBox->setChecked(Config.value("BossYanluo", false).toBool());
+	yanluo_checkBox->setChecked(Config.value("BossYanluo").toBool());
 
 	experience_checkBox = new QCheckBox(tr("Boss Mode Experience Mode"));
-	experience_checkBox->setChecked(Config.value("BossModeExp", false).toBool());
+	experience_checkBox->setChecked(Config.value("BossModeExp").toBool());
 
 	optional_boss_checkBox = new QCheckBox(tr("Boss Mode Optional Boss"));
-	optional_boss_checkBox->setChecked(Config.value("OptionalBoss", false).toBool());
+	optional_boss_checkBox->setChecked(Config.value("OptionalBoss").toBool());
 
 	endless_checkBox = new QCheckBox(tr("Boss Mode Endless"));
-	endless_checkBox->setChecked(Config.value("BossModeEndless", false).toBool());
+	endless_checkBox->setChecked(Config.value("BossModeEndless").toBool());
 
 	turn_limit_label = new QLabel(tr("Boss Mode Turn Limitation"));
 	turn_limit_spinBox = new QSpinBox(this);
@@ -1471,7 +1473,7 @@ int ServerDialog::config()
 		}
 	}
 
-        Config.BanPackages = ban_packages.values();
+	Config.BanPackages = ban_packages.values();
 	Config.setValue("BanPackages", Config.BanPackages);
 
 	return accept_type;
@@ -1498,9 +1500,8 @@ Server::Server(QObject *parent)
 
 void Server::broadcast(const QString &msg)
 {
-	QString to_sent = msg.toUtf8().toBase64();
 	JsonArray arg;
-	arg << "." << to_sent;
+	arg << "." << msg.toUtf8().toBase64();
 
 	Packet packet(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, S_COMMAND_SPEAK);
 	packet.setMessageBody(arg);
@@ -1556,12 +1557,12 @@ void Server::processNewConnection(ClientSocket *socket)
 	connect(socket, SIGNAL(disconnected()), this, SLOT(cleanup()));
 	
 	Packet packet(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, S_COMMAND_CHECK_VERSION);
-	packet.setMessageBody((Sanguosha->getVersion()));
-	socket->send((packet.toString()));
+	packet.setMessageBody(Sanguosha->getVersion());
+	socket->send(packet.toString());
 
 	Packet packet2(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, S_COMMAND_SETUP);
 	QString s = Sanguosha->getSetupString();
-	s.append(":"+QString::number(playerCount));
+	s.append(QString(":%1").arg(playerCount));
 	packet2.setMessageBody(s);
 	socket->send((packet2.toString()));
 	playerCount++;

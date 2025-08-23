@@ -1373,15 +1373,13 @@ public:
     int getCorrect(const Player *from, const Player *to) const
     {
         int oh_correct = 0, dh_correct = 0;
-		static QList<const OffensiveHorse *> from_ohs;
-		if(from_ohs.isEmpty()) from_ohs = Sanguosha->findChildren<const OffensiveHorse *>();
+		static QList<const OffensiveHorse *> from_ohs = Sanguosha->findChildren<const OffensiveHorse *>();
 		foreach (const OffensiveHorse *oh, from_ohs) {
 			if (from->hasOffensiveHorse(oh->objectName()))
 				oh_correct = qMin(oh->getCorrect(), oh_correct);
 		}
 
-		static QList<const DefensiveHorse *> to_dhs;
-		if(to_dhs.isEmpty()) to_dhs = Sanguosha->findChildren<const DefensiveHorse *>();
+		static QList<const DefensiveHorse *> to_dhs = Sanguosha->findChildren<const DefensiveHorse *>();
 		foreach (const DefensiveHorse *dh, to_dhs){
 			if(dh->objectName()=="god_horse") continue;
 			if(to->hasDefensiveHorse(dh->objectName()))

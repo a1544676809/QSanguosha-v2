@@ -1565,7 +1565,7 @@ GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban) : QDialo
     group = new QButtonGroup(this);
     group->setExclusive(true);
 
-    QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     QMap<QString, QList<const General *> > map;
     foreach(const General *general, all_generals) {
         QStringList kins = general->getKingdoms().split("+");

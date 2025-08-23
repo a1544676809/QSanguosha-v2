@@ -282,7 +282,7 @@ void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type)
 		card_item->setFootnote(footnotes.join(","));
 		
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
-
+		
         if(type!=-1) up_items << card_item;
 		else down_items << card_item;
         card_item->setParentItem(this);

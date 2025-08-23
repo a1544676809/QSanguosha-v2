@@ -200,8 +200,6 @@ QList<CardItem *> Photo::removeCardItems(const QList<int> &card_ids, Player::Pla
         result = removeEquips(card_ids);
     else if (place == Player::PlaceDelayedTrick)
         result = removeDelayedTricks(card_ids);
-	else
-		return result;
 
     // if it is just one card from equip or judge area, we'd like to keep them
     // to start from the equip/trick icon.

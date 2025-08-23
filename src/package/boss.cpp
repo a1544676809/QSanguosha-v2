@@ -895,7 +895,7 @@ public:
 
         SavageAssault *sa = new SavageAssault(Card::NoSuit, 0);
         sa->setSkillName(objectName());
-        if (sa->isAvailable(target)&&room->askForSkillInvoke(target, objectName(),false)) {
+        if (sa->isAvailable(target)&&target->askForSkillInvoke(objectName(),false)) {
             room->useCard(CardUseStruct(sa, target));
         }
 		sa->deleteLater();
@@ -940,7 +940,7 @@ public:
 
         ArcheryAttack *aa = new ArcheryAttack(Card::NoSuit, 0);
         aa->setSkillName(objectName());
-        if (aa->isAvailable(target)&&room->askForSkillInvoke(target, objectName(),false)) {
+        if (aa->isAvailable(target)&&target->askForSkillInvoke(objectName(),false)) {
             room->useCard(CardUseStruct(aa, target, QList<ServerPlayer *>()));
         }
 		aa->deleteLater();

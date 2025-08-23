@@ -20,7 +20,8 @@ void ConnectionDialog::showAvatarList()
 {
     if (ui->avatarList->isVisible()) return;
     ui->avatarList->clear();
-    foreach (const General *general, Sanguosha->findChildren<const General *>()) {
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
+    foreach (const General *general, all_generals) {
         QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE);
 		if(pixmap.width()<2 || pixmap.height()<2) continue;
 		QIcon icon(pixmap);

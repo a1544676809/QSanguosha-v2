@@ -86,6 +86,7 @@ public:
     bool EnableBgMusic;
     float BGMVolume, EffectVolume, FrontBGMVolume;
     bool EnableCardDescription;
+    bool BossModeExp;
 
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;

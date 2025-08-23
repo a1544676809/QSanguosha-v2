@@ -228,11 +228,10 @@ void ChooseGeneralDialog::freeChoose()
 {
     bool ok = false;
     QString name = name_edit->text();
-    foreach (const General *general, Sanguosha->findChildren<const General *>()) {
-        if (general->isTotallyHidden())
-            continue;
-        QString g_name = general->objectName();
-        if (name.isEmpty() || (g_name.contains(name) || Sanguosha->translate(g_name).contains(name))) {
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
+    foreach (const General *general, all_generals) {
+        if (general->isTotallyHidden()) continue;
+        if (name.isEmpty() || general->objectName().contains(name) || Sanguosha->translate(general->objectName()).contains(name)) {
             ok = true;
             break;
         }
@@ -263,7 +262,8 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
     group->setExclusive(type == Exclusive);
 
     QMap<QString, QList<const General *> > map;
-    foreach (const General *general, Sanguosha->findChildren<const General *>()) {
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
+    foreach (const General *general, all_generals) {
         if (general->isTotallyHidden())
             continue;
 

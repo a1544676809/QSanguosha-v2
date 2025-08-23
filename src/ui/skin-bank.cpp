@@ -246,10 +246,8 @@ QString QSanRoomSkin::getButtonPixmapPath(const QString &groupName,
     const QString &buttonName,
     QSanButton::ButtonState state) const
 {
-    const char *key;
     QString qkey = QString(QSanRoomSkin::S_SKIN_KEY_BUTTON).arg(groupName);
-    QByteArray arr = qkey.toLatin1();
-    key = arr.constData();
+    const char *key = qkey.toLatin1().constData();
     if (!isImageKeyDefined(key)) return "";
     QString path = _m_imageConfig[key].toString();
     QString stateKey;

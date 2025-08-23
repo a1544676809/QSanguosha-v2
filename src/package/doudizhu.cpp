@@ -343,10 +343,10 @@ public:
     const Card *viewAs(const Card *c) const
     {
         Card *slash = Sanguosha->cloneCard("slash",c->getSuit(),c->getNumber());
-        slash->setSkillName("ruyi");
+        slash->setSkillName("ruyi");/*
         WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
-        card->takeOver(slash);
-        return card;
+        card->takeOver(slash);*/
+        return slash;
     }
 };
 
@@ -1483,7 +1483,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				foreach (ServerPlayer *p, room->getAlivePlayers()) {
-					if(p->getMark("&lisao+#"+player->objectName()+"-Clear"))
+					if(p->getMark("&lisao+#"+player->objectName()+"-Clear")>0)
 						use.no_respond_list << p->objectName();
 				}
 				if(use.no_respond_list.length()>0){

@@ -336,23 +336,23 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        int id = to_select->getEffectiveId();
-        if (Sanguosha->getCardPlace(id) != Player::PlaceHand && Sanguosha->getCardPlace(id) != Player::PlaceEquip) return false;
-        QString info = Sanguosha->currentRoom()->getTag("ZhizheFilter_" + QString::number(id)).toString();
+        //int id = to_select->getEffectiveId();
+        //if (Sanguosha->getCardPlace(id) != Player::PlaceHand && Sanguosha->getCardPlace(id) != Player::PlaceEquip) return false;
+        QString info = Sanguosha->currentRoom()->getTag("ZhizheFilter_"+to_select->toString()).toString();
         return info.split("+").length()>2;
     }
 
-    const Card *viewAs(const Card *originalCard) const
+    const Card *viewAs(const Card *original) const
     {
-        QString info = Sanguosha->currentRoom()->getTag("ZhizheFilter_" + originalCard->toString()).toString();
+        QString info = Sanguosha->currentRoom()->getTag("ZhizheFilter_"+original->toString()).toString();
         QStringList infos = info.split("+");
-		Card *c = Sanguosha->cloneCard(infos[0], getSuit(infos[1]), infos[2].toInt());
-		if (!c) return originalCard;
+		Card *card = Sanguosha->cloneCard(infos[0], getSuit(infos[1]), infos[2].toInt());
+		if (!card) return original;
 		if(infos.length()==3) info = "zhizhe";
 		else info = infos[3];
-		c->setSkillName(info);
-		WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getEffectiveId());
-		card->takeOver(c);
+		card->setSkillName(info);/*
+		WrappedCard *wrapped = Sanguosha->getWrappedCard(original->getEffectiveId());
+		wrapped->takeOver(card);*/
 		return card;
     }
 
@@ -1246,9 +1246,9 @@ bool ShouliCard::targetFilter(const QList<const Player *> &targets, const Player
         if (!user_string.isEmpty()) {
             Card *card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
-                card->deleteLater();
                 card->addSubcards(subcards);
                 card->setSkillName("shouli");
+                card->deleteLater();
             }
             return card && card->targetFilter(targets, to_select, Self);
         }
@@ -1268,9 +1268,9 @@ bool ShouliCard::targetFixed() const
         if (!user_string.isEmpty()) {
             Card *card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
-                card->deleteLater();
                 card->addSubcards(subcards);
                 card->setSkillName("shouli");
+                card->deleteLater();
             }
             return card && card->targetFixed();
         }
@@ -1290,9 +1290,9 @@ bool ShouliCard::targetsFeasible(const QList<const Player *> &targets, const Pla
         if (!user_string.isEmpty()) {
             Card * card = Sanguosha->cloneCard(user_string.split("+").first());
             if (card) {
-                card->deleteLater();
                 card->addSubcards(subcards);
                 card->setSkillName("shouli");
+                card->deleteLater();
             }
             return card && card->targetsFeasible(targets, Self);
         }
@@ -1346,6 +1346,7 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
         slash->setSkillName("shouli");
         slash->addSubcards(subcards);
+		slash->deleteLater();
         if (card_use.from->isLocked(slash)) return nullptr;
 
         if (room->hasCurrent() && owner) {
@@ -1358,7 +1359,6 @@ const Card *ShouliCard::validate(CardUseStruct &card_use) const
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
 		card_use.m_addHistory = false;
-		slash->deleteLater();
         return slash;
 	}
     return nullptr;
@@ -1373,37 +1373,35 @@ const Card *ShouliCard::validateInResponse(ServerPlayer *player) const
         Slash *slash = new Slash(Card::SuitToBeDecided, -1);
         slash->setSkillName("shouli");
         slash->addSubcards(subcards);
-        if (player->isCardLimited(slash, Card::MethodResponse)) return nullptr;
+		slash->deleteLater();
+        if (player->isLocked(slash)) return nullptr;
 
         if (room->hasCurrent() && owner) {
             addMark(player, owner);
             room->addPlayerMark(owner, "@skill_invalidity");
-            foreach(ServerPlayer *p, room->getAllPlayers())
+            foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->filterCards(p, p->getCards("he"), true);
             JsonArray args;
             args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
-		slash->deleteLater();
         return slash;
     } else if (user_string.contains("jink") || user_string.contains("Jink")) {
         Jink *jink = new Jink(Card::SuitToBeDecided, -1);
         jink->setSkillName("shouli");
         jink->addSubcards(subcards);
-        Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
-                    Card::MethodResponse : Card::MethodUse;
-        if (player->isCardLimited(jink, method)) return nullptr;
+		jink->deleteLater();
+        if (player->isLocked(jink)) return nullptr;
 
         if (room->hasCurrent() && owner) {
             addMark(player, owner);
             room->addPlayerMark(owner, "@skill_invalidity");
-            foreach(ServerPlayer *p, room->getAllPlayers())
+            foreach(ServerPlayer *p, room->getAlivePlayers())
                 room->filterCards(p, p->getCards("he"), true);
             JsonArray args;
             args << QSanProtocol::S_GAME_EVENT_UPDATE_SKILL;
             room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, args);
         }
-		jink->deleteLater();
         return jink;
     }
     return nullptr;
@@ -1437,16 +1435,14 @@ public:
                 slash->setSkillName("shouli");
                 slash->addSubcard(to_select);
                 slash->deleteLater();
-                return !Self->isCardLimited(slash, Card::MethodResponse);
+                return !Self->isLocked(slash);
             } else if (pattern.contains("jink") || pattern.contains("Jink")) {
                 if (!to_select->isKindOf("DefensiveHorse")) return false;
-                Card::HandlingMethod method = Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE ?
-                            Card::MethodResponse : Card::MethodUse;
                 Jink *jink = new Jink(Card::SuitToBeDecided, -1);
                 jink->setSkillName("shouli");
                 jink->addSubcard(to_select);
                 jink->deleteLater();
-                return !Self->isCardLimited(jink, method);
+                return !Self->isLocked(jink);
             }
         }
         return false;
@@ -1466,10 +1462,6 @@ public:
     {
         ShouliCard *c = new ShouliCard();
         c->addSubcard(card);
-
-        if (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
-            return c;
-
         QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
         c->setUserString(pattern);
         return c;
@@ -1488,13 +1480,6 @@ public:
     void onGameStart(ServerPlayer *player) const
     {
         Room *room = player->getRoom();
-
-        QList<const Card *> horses;
-        foreach (int id, room->getDrawPile()) {
-            const Card *c = Sanguosha->getCard(id);
-            if (c->isKindOf("Horse"))
-                horses << c;
-        }
 		room->sendCompulsoryTriggerLog(player, this);
 
         QList<ServerPlayer *> players;
@@ -1507,16 +1492,15 @@ public:
 
         foreach (ServerPlayer *to, players) {
             if(to->isDead()) continue;
-			QList<const Card *> can_uses;
-            foreach (const Card *c, horses) {
-                if (to->canUse(c, to))
-                    can_uses << c;
-            }
-            if (can_uses.isEmpty()) continue;
-
-            const Card *c = can_uses.at(qrand() % can_uses.length());
-            room->useCard(CardUseStruct(c, to));
-            horses.removeOne(c);
+			QList<int> ids = room->getDrawPile();
+			qShuffle(ids);
+			foreach (int id, ids) {
+				const Card *c = Sanguosha->getCard(id);
+				if (c->isKindOf("Horse")&&c->isAvailable(to)){
+					room->useCard(CardUseStruct(c, to));
+					break;
+				}
+			}
         }
     }
 };
@@ -1799,10 +1783,10 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Slash *slash = new Slash(Card::NoSuit, originalCard->getNumber());
-        slash->setSkillName(objectName());
+        slash->setSkillName(objectName());/*
         WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-        card->takeOver(slash);
-        return card;
+        card->takeOver(slash);*/
+        return slash;
     }
 };
 

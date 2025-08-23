@@ -208,7 +208,8 @@ public:
         if (!use.card->isKindOf("NatureSlash")) return false;
         QStringList choices;
 
-        foreach (const NatureSlash *slash, Sanguosha->findChildren<const NatureSlash *>()) {
+		static QList<const NatureSlash *> slashs = Sanguosha->findChildren<const NatureSlash *>();
+        foreach (const NatureSlash *slash, slashs) {
             QString name = slash->objectName();
             if (name.startsWith("_") || name == use.card->objectName()) continue;
             if (!ServerInfo.Extensions.contains("!" + slash->getPackage()) && !choices.contains(slash->objectName())) {

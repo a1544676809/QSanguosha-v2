@@ -62,7 +62,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
 
         QList<ServerPlayer *> tos;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (equip_index != -1) {
+            if (equip_index > -1) {
                 if (p->getEquip(equip_index) == nullptr)
                     tos << p;
             } else {
@@ -1610,41 +1610,21 @@ class LianpoCount : public TriggerSkill
 public:
     LianpoCount() : TriggerSkill("#lianpo-count")
     {
-        events << Death << TurnStart;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target;
+        events << Death << EventPhaseStart;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who != player)
-                return false;
-            ServerPlayer *killer = death.damage ? death.damage->from : nullptr;
-            ServerPlayer *current = room->getCurrent();
-
-            if (killer && current && (current->isAlive() || death.who == current)
-                && current->getPhase() != Player::NotActive) {
-                killer->addMark("lianpo");
-
-                if (player->isAlive() && player->hasSkill("lianpo")) {
-                    LogMessage log;
-                    log.type = "#LianpoRecord";
-                    log.from = killer;
-                    log.to << player;
-
-                    log.arg = current->getGeneralName();
-                    room->sendLog(log);
-                }
+            if (death.damage&&death.damage->from==player) {
+                player->addMark("lianpoBf");
             }
-        } else {
+        }else if (player->getPhase() == Player::RoundStart){
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                p->setMark("lianpo", 0);
-        }
-
+				p->setMark("lianpoBf",0);
+		}
         return false;
     }
 };
@@ -1657,11 +1637,6 @@ public:
         frequency = Frequent;
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 1;
-    }
-
     bool triggerable(const ServerPlayer *target) const
     {
         return target != nullptr;
@@ -1670,19 +1645,20 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::NotActive) {
-            ServerPlayer *shensimayi = room->findPlayerBySkillName("lianpo");
-            if (shensimayi == nullptr || shensimayi->getMark("lianpo") <= 0 || !shensimayi->askForSkillInvoke("lianpo"))
-                return false;
+            foreach(ServerPlayer *p, room->getAllPlayers()){
+				if(p->getMark("lianpoBf")>0&&p->hasSkill(this)&&p->askForSkillInvoke(this)){
+					room->broadcastSkillInvoke(objectName());/*
 
-            LogMessage log;
-            log.type = "#LianpoCanInvoke";
-            log.from = shensimayi;
-            log.arg = QString::number(shensimayi->getMark("lianpo"));
-            log.arg2 = objectName();
-            room->sendLog(log);
+					LogMessage log;
+					log.type = "#LianpoCanInvoke";
+					log.from = p;
+					log.arg = QString::number(p->getMark("lianpo"));
+					log.arg2 = objectName();
+					room->sendLog(log);*/
 
-            room->broadcastSkillInvoke(objectName());
-            shensimayi->gainAnExtraTurn();
+					p->gainAnExtraTurn();
+				}
+			}
         }
         return false;
     }

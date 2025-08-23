@@ -22,7 +22,7 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
 {
     if (priority_table.keys().contains(triggerEvent))
         return priority_table[triggerEvent];
-    return priority;
+    return priority;//TriggerSkill::getPriority(triggerEvent);
 }
 
 QDialog *LuaTriggerSkill::getDialog() const

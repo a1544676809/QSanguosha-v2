@@ -178,7 +178,7 @@ public:
         room->fillAG(toGainList, sp_pangtong);
         int id = room->askForAG(sp_pangtong, toGainList, true, objectName());
         room->clearAG(sp_pangtong);
-        if (id != -1)
+        if (id > -1)
             room->moveCardTo(Sanguosha->getCard(id), sp_pangtong, Player::PlaceHand, true);
     }
 
@@ -2282,11 +2282,7 @@ public:
     FuluanForbid() : TriggerSkill("#fuluan-forbid")
     {
         events << PreCardUsed;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

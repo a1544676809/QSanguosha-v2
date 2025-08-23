@@ -788,10 +788,7 @@ QGraphicsPixmapItem *RoomScene::createDashboardButtons()
 	ok_button->setEnabled(false);
 	cancel_button->setEnabled(false);
 	discard_button->setEnabled(false);
-	trust_button->setEnabled(false);/*
-	ok_button->setToolTip("快捷键 Return（Enter）");
-	cancel_button->setToolTip("快捷键 Escape");
-	discard_button->setToolTip("快捷键 空格");*/
+	trust_button->setEnabled(false);
 	return widget;
 }
 
@@ -2190,39 +2187,40 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 			log_box->appendLog("$removeRenPile", "", QStringList(), join, QString::number(ids.length()), "ren_pile");
 		}
 	}
-	_MoveCardsClassifier cls(move);
+	/*_MoveCardsClassifier cls(move);
 	// delayed trick processed;
-	/*if (move.from_place == Player::PlaceDelayedTrick && move.to_place == Player::PlaceTable) {
+	if (move.from_place == Player::PlaceDelayedTrick && move.to_place == Player::PlaceTable) {
 		if (isLost) m_move_cache[cls] = move;
 		return true;
-	}*/
+	}
 	CardsMoveStruct tmpMove = m_move_cache.value(cls, CardsMoveStruct());
 	if (tmpMove.from_place != Player::PlaceUnknown) {
 		move.from_pile_name = tmpMove.from_pile_name;
 		move.from_place = tmpMove.from_place;
 		move.from = tmpMove.from;
 	}
-	if (!isLost) m_move_cache.remove(cls);
+	if (!isLost) m_move_cache.remove(cls);*/
 	return false;
 }
 
 void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
 	for (int i = 0; i < card_moves.length(); i++) {
-		if (_processCardsMove(card_moves[i], false)||_shouldIgnoreDisplayMove(card_moves[i])) continue;
+		_processCardsMove(card_moves[i], false);
+		if(_shouldIgnoreDisplayMove(card_moves[i])) continue;
 		card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
 		QList<CardItem *> cards = _m_cardsMoveStash[moveId].takeFirst();
 		foreach (CardItem *card, cards){
 			card->setFlag(QGraphicsItem::ItemIsMovable, false);
-			if (card_moves[i].card_ids.contains(card->getId()))
+			if (card_moves[i].card_ids.contains(card->getId())){
 				card->setEnabled(true);
-			else{
+				card->setFootnote(_translateMovement(card_moves[i]));
+				card->hideFootnote();
+			}else{
+				cards.removeOne(card);
 				card->setVisible(false);
 				card->deleteLater();
-				cards.removeOne(card);
 			}
-			card->setFootnote(_translateMovement(card_moves[i]));
-			card->hideFootnote();
 		}
 		GenericCardContainer *to_container = _getGenericCardContainer(card_moves[i].to_place, card_moves[i].to);
 		if(card_moves[i].from||card_moves[i].from_place==Player::PlaceTable){
@@ -2238,7 +2236,8 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 void RoomScene::loseCards(int moveId, QList<CardsMoveStruct> card_moves)
 {
 	for (int i = 0; i < card_moves.length(); i++) {
-		if (_processCardsMove(card_moves[i], true)||_shouldIgnoreDisplayMove(card_moves[i])) continue;
+		_processCardsMove(card_moves[i], true);
+		if(_shouldIgnoreDisplayMove(card_moves[i])) continue;
 		card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
 		GenericCardContainer *from_container = _getGenericCardContainer(card_moves[i].from_place, card_moves[i].from);
 		QList<CardItem *> cards = from_container->removeCardItems(card_moves[i].card_ids, card_moves[i].from_place);
@@ -2696,7 +2695,7 @@ void RoomScene::doTimeout()
 	case Client::AskForAG: {
 		prompt_box->disappear();
 		int card_id = card_container->getFirstEnabled();
-		if (card_id != -1)
+		if (card_id > -1)
 			ClientInstance->onPlayerChooseAG(card_id);
 		break;
 	}
@@ -3512,8 +3511,8 @@ void RoomScene::FillPlayerNames(QComboBox *ComboBox, bool add_none)
 	if (add_none) ComboBox->addItem(tr("None"), ".");
 	ComboBox->setIconSize(G_COMMON_LAYOUT.m_tinyAvatarSize);
 	foreach (const ClientPlayer *player, ClientInstance->getPlayers()) {
-		QString general_name = Sanguosha->translate(player->getGeneralName());
 		if (!player->getGeneral()) continue;
+		QString general_name = Sanguosha->translate(player->getGeneralName());
 		QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(player->getGeneralName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
 		ComboBox->addItem(QIcon(pixmap),
 			QString("%1 [%2]").arg(general_name).arg(player->screenName()),
@@ -4903,7 +4902,7 @@ void RoomScene::startArrange(const QString &to_arrange)
 		connect(item, SIGNAL(released()), this, SLOT(toggleArrange()));
 	}
 
-	QRect rect(0, 0, 80, 120);
+	static QRect rect(0, 0, 80, 120);
 
 	foreach (QPointF pos, positions) {
 		QGraphicsRectItem *rect_item = new QGraphicsRectItem(rect, selector_box);

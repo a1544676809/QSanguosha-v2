@@ -17,18 +17,21 @@ class Wanglie : public TriggerSkill
 public:
     Wanglie() : TriggerSkill("wanglie")
     {
-        events << PreCardUsed << CardUsed;
+        events << CardUsed;
+        global = true;
+    }
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player&&player->isAlive()&&player->getPhase()==Player::Play;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::Play) return false;
-        if (event == PreCardUsed) {
-            if (data.value<CardUseStruct>().card->isKindOf("SkillCard")) return false;
-            room->addPlayerMark(player, "wanglie-PlayClear");
-        } else if (event == CardUsed) {
+        if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard")||!player->askForSkillInvoke(this, data)) return false;
+            if (use.card->isKindOf("SkillCard")) return false;
+            room->addPlayerMark(player, "wanglie-PlayClear");
+            if (!player->hasSkill(this)||!player->askForSkillInvoke(this,data)) return false;
             room->broadcastSkillInvoke(objectName());
             use.no_respond_list << "_ALL_TARGETS";
             data = QVariant::fromValue(use);
@@ -43,13 +46,13 @@ class WanglieMod : public TargetModSkill
 public:
     WanglieMod() : TargetModSkill("#wangliemod")
     {
-        pattern = "^SkillCard";
+        pattern = ".";
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->getPhase() == Player::Play && from->getMark("wanglie-PlayClear")<1 && from->hasSkill("wanglie"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -60,6 +63,11 @@ public:
     Zuilun() : TriggerSkill("zuilun")
     {
         events << CardsMoveOneTime << EventPhaseStart;
+        global = true;
+    }
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player && player->isAlive();
     }
 
     int ZuilunGetNum(ServerPlayer *player) const
@@ -85,11 +93,22 @@ public:
     {
         if (triggerEvent == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
-            if (!player->askForSkillInvoke(this)) return false;
+            if (!player->hasSkill(this)||!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             int num = ZuilunGetNum(player);
 			QList<int>ids = room->getNCards(3);
-            if (num == 0) {
+			room->fillAG(ids,player);
+			Card*dc = dummyCard();
+			for (int i = 0; i < num; i++) {
+				int id = room->askForAG(player,ids,false,objectName(),"zuilun0");
+				room->takeAG(player,id,false,QList<ServerPlayer *>()<<player);
+				dc->addSubcard(id);
+				ids.removeOne(id);
+			}
+			room->clearAG(player);
+            room->askForGuanxing(player, ids, Room::GuanxingUpOnly);
+			room->obtainCard(player, dc, false);
+            if (num<1&&player->isAlive()) {
                 ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@zuilun-lose");
                 room->doAnimate(1, player->objectName(), target->objectName());
                 QList<ServerPlayer *> losers;
@@ -99,24 +118,12 @@ public:
                     if (p->isDead()) continue;
                     room->loseHp(HpLostStruct(p, 1, "zuilun", player));
                 }
-            } else {
-				room->fillAG(ids,player);
-				Card*dc = dummyCard();
-				for (int i = 0; i < num; i++) {
-					int id = room->askForAG(player,ids,false,objectName(),"zuilun0");
-					dc->addSubcard(id);
-					ids.removeOne(id);
-					room->takeAG(player,id,false,QList<ServerPlayer *>()<<player);
-				}
-				room->clearAG(player);
-                room->obtainCard(player, dc, false);
             }
-            room->askForGuanxing(player, ids, Room::GuanxingUpOnly);
         } else {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
                 if (move.from == player && player->hasFlag("CurrentPlayer"))
-                    room->addPlayerMark(player, "zuilun_discard-Clear");
+                    player->addMark("zuilun_discard-Clear");
             }
         }
         return false;
@@ -1243,21 +1250,24 @@ class MobileZhengrong : public TriggerSkill
 public:
     MobileZhengrong() : TriggerSkill("mobilezhengrong")
     {
-        events << PreCardUsed << CardUsed;
+        events << CardUsed;
         frequency = Compulsory;
+        global = true;
+    }
+
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player&&player->isAlive()&&player->getPhase()==Player::Play;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() != Player::Play) return false;
-        if (event == PreCardUsed) {
+        if (event == CardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
-            room->addPlayerMark(player, "mobilezhengrong_usedtimes-PlayClear");
-        } else if (event == CardUsed) {
+            player->addMark("mobilezhengrong_usedtimes-PlayClear");
             if (player->getMark("mobilezhengrong_usedtimes-PlayClear") % 2 != 0) return false;
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard")) return false;
+            if (!player->hasSkill(this)) return false;
 
             bool has_other = false;
             foreach (ServerPlayer *p, use.to) {
@@ -1266,7 +1276,7 @@ public:
                     break;
                 }
             }
-            if (!has_other) return  false;
+            if (!has_other) return false;
 
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
