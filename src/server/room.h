@@ -122,8 +122,8 @@ public:
     QList<int> getNCards(int n, bool update_pile_number = true, bool isTop = true);
     ServerPlayer *getLord() const;
     QList<int> askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, GuanxingType guanxing_type = GuanxingBothSides, bool sendLod = true);
-    void returnToTopDrawPile(const QList<int> &cards);
-    void returnToEndDrawPile(const QList<int> &cards);
+    void returnToTopDrawPile(QList<int> cards);
+    void returnToEndDrawPile(QList<int> cards);
     int doGongxin(ServerPlayer *shenlvmeng, ServerPlayer *target, QList<int> enabled_ids = QList<int>(), QString skill_name = "gongxin");
     int drawCard(bool isTop = true);
     void fillAG(const QList<int> &card_ids, ServerPlayer *who = nullptr, const QList<int> &disabled_ids = QList<int>());
@@ -532,15 +532,17 @@ private:
             move.from_pile_name = m_from_pile_name;
 			move.from_player_name = m_from_player_name;
         }
-        inline bool operator ==(const _MoveSourceClassifier &other) const
+        inline bool operator == (const _MoveSourceClassifier &other) const
         {
             return m_from == other.m_from && m_from_place == other.m_from_place
-                && m_from_pile_name == other.m_from_pile_name && m_from_player_name == other.m_from_player_name;
+				//&& m_from_player_name == other.m_from_player_name
+                && m_from_pile_name == other.m_from_pile_name;
         }
-        inline bool operator <(const _MoveSourceClassifier &other) const
+        inline bool operator < (const _MoveSourceClassifier &other) const
         {
             return m_from < other.m_from || m_from_place < other.m_from_place
-                || m_from_pile_name < other.m_from_pile_name || m_from_player_name < other.m_from_player_name;
+				//|| m_from_player_name < other.m_from_player_name
+                || m_from_pile_name < other.m_from_pile_name;
         }
         Player *m_from;
         Player::Place m_from_place;
@@ -556,21 +558,23 @@ private:
             m_to_place = move.to_place;
             m_to_pile_name = move.to_pile_name;
 			m_reason = move.reason;
+            m_is_last_handcard = move.is_last_handcard;
         }
-        inline bool operator ==(const _MoveMergeClassifier &other) const
+        inline bool operator == (const _MoveMergeClassifier &other) const
         {
-            return m_from == other.m_from && m_to == other.m_to
-                && m_to_place == other.m_to_place && m_to_pile_name == other.m_to_pile_name;
+            return m_from == other.m_from && m_to == other.m_to && m_to_place == other.m_to_place
+				&& m_to_pile_name == other.m_to_pile_name;// && m_reason == other.m_reason;
         }
         inline bool operator < (const _MoveMergeClassifier &other) const
         {
-            return m_from < other.m_from || m_to < other.m_to
-                || m_to_place < other.m_to_place || m_to_pile_name < other.m_to_pile_name;
+            return m_from < other.m_from || m_to < other.m_to || m_to_place < other.m_to_place
+				|| m_to_pile_name < other.m_to_pile_name;// || m_reason < other.m_reason;
         }
         Player *m_from, *m_to;
         Player::Place m_to_place;
         QString m_to_pile_name;
 		CardMoveReason m_reason;
+        bool m_is_last_handcard;
     };
 
     struct _MoveSeparateClassifier
@@ -585,28 +589,29 @@ private:
 			m_to_pile_name = moveOneTime.to_pile_name;
             m_open = moveOneTime.open[index];
             m_reason = moveOneTime.reason;
-            m_is_last_handcard = moveOneTime.is_last_handcard;
+            //m_is_last_handcard = moveOneTime.is_last_handcard;
         }
-
-        inline bool operator ==(const _MoveSeparateClassifier &other) const
+        inline bool operator == (const _MoveSeparateClassifier &other) const
         {
-            return m_from == other.m_from && m_to == other.m_to
-                && m_from_place == other.m_from_place && m_to_place == other.m_to_place
-                && m_from_pile_name == other.m_from_pile_name && m_to_pile_name == other.m_to_pile_name
-                && m_open == other.m_open && m_reason == other.m_reason && m_is_last_handcard == other.m_is_last_handcard;
+            return m_from == other.m_from && m_to == other.m_to && m_from_place == other.m_from_place
+				&& m_to_place == other.m_to_place && m_from_pile_name == other.m_from_pile_name
+				&& m_to_pile_name == other.m_to_pile_name// && m_open == other.m_open
+				//&& m_is_last_handcard == other.m_is_last_handcard
+				&& m_reason == other.m_reason;
         }
         inline bool operator < (const _MoveSeparateClassifier &other) const
         {
-            return m_from < other.m_from && m_to < other.m_to
-                && m_from_place < other.m_from_place && m_to_place < other.m_to_place
-                && m_from_pile_name < other.m_from_pile_name && m_to_pile_name < other.m_to_pile_name
-                && m_open < other.m_open && m_is_last_handcard < other.m_is_last_handcard;
+            return m_from < other.m_from || m_to < other.m_to || m_from_place < other.m_from_place
+				|| m_to_place < other.m_to_place || m_from_pile_name < other.m_from_pile_name
+				|| m_to_pile_name < other.m_to_pile_name;// || m_open < other.m_open;
+				//|| m_is_last_handcard < other.m_is_last_handcard
+				//|| m_reason < other.m_reason;
         }
         Player *m_from, *m_to;
         Player::Place m_from_place, m_to_place;
         QString m_from_pile_name, m_to_pile_name;
+        bool m_open;//, m_is_last_handcard;
         CardMoveReason m_reason;
-        bool m_open, m_is_last_handcard;
     };
 
     int _m_lastMovementId;

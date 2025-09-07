@@ -237,11 +237,10 @@ bool MizhaoCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void MizhaoCard::onEffect(CardEffectStruct &effect) const
 {
-    DummyCard *handcards = effect.from->wholeHandCards();
     CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName());
     Room *room = effect.from->getRoom();
+    DummyCard *handcards = effect.from->wholeHandCards();
     room->obtainCard(effect.to, handcards, r, false);
-    delete handcards;
     if (effect.to->isKongcheng()) return;
 
     int index = (effect.to->getGeneralName().contains("liubei") || effect.to->getGeneral2Name().contains("liubei")) ? 2 : 1;

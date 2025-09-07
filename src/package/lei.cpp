@@ -1847,10 +1847,9 @@ public:
                 player->loseAllMarks("&jygying");
                 p->gainMark("&jygying");
                 if (p->isDead() || player->isKongcheng()) continue;
-                DummyCard *handcards = player->wholeHandCards();
                 CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());
+                DummyCard *handcards = player->wholeHandCards();
                 room->obtainCard(p, handcards, reason, false);
-                delete handcards;
             }
         }
         return false;

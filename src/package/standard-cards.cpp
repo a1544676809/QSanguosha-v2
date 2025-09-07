@@ -707,7 +707,7 @@ public:
 		judge.who = player;
 
 		room->judge(judge);
-		if (armor_id > 0)
+		if (armor_id > -1)
 			room->setCardFlag(armor_id, "-using");
 
 		if (judge.isGood()) {
@@ -870,7 +870,7 @@ bool Collateral::targetFilter(const QList<const Player *> &targets, const Player
     int collateral_targets = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 	if (targets.length()>=collateral_targets*2) return false;
 	if (targets.length()%2==1) {/*感觉不用考虑空城，指定杀目标最后手牌是无懈，目标出无懈后就无法杀他了
-        if (to_select == Self && to_select->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
+        if (to_select == Self && Self->hasSkill("kongcheng") && Self->isLastHandCard(this, true))
             return false;*/
         const Player *slashFrom = targets[targets.length()-1];
         if (slashFrom->inMyAttackRange(to_select)){

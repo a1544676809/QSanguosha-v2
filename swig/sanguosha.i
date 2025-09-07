@@ -1456,8 +1456,8 @@ public:
 	QList<int> getNCards(int n, bool update_pile_number = true, bool isTop = true);
 	ServerPlayer *getLord() const;
 	QList<int> askForGuanxing(ServerPlayer *zhuge, const QList<int> &cards, GuanxingType guanxing_type = GuanxingBothSides, bool sendLod = true);
-	void returnToTopDrawPile(const QList<int> &cards);
-	void returnToEndDrawPile(const QList<int> &cards);
+	void returnToTopDrawPile(QList<int> cards);
+	void returnToEndDrawPile(QList<int> cards);
 	int doGongxin(ServerPlayer *shenlvmeng, ServerPlayer *target, QList<int> enabled_ids = QList<int>(), const char *skill_name = "gongxin");
 	int drawCard(bool isTop = true);
 	void fillAG(const QList<int> &card_ids, ServerPlayer *who = nullptr, const QList<int> &disabled_ids = QList<int>());

@@ -1313,7 +1313,6 @@ void JinShiduCard::onEffect(CardEffectStruct &effect) const
 	Room *room = effect.from->getRoom();
 	DummyCard *handcards = effect.to->wholeHandCards();
 	room->obtainCard(effect.from, handcards, false);
-	delete handcards;
 
 	if (effect.from->isDead() || effect.to->isDead()) return;
 	int give = floor(effect.from->getHandcardNum() / 2);
@@ -1980,7 +1979,7 @@ public:
 					foreach (QString qv, p->tag["chumingUse"].toStringList()) {
 						QStringList tp = qv.split("&");
 						ServerPlayer *from = room->findPlayerByObjectName(tp.first(),true),*to = room->findPlayerByObjectName(tp.at(1),true);
-						if(from->isDead()||to->isDead()) continue;
+						if(!from||from->isDead()||!to||to->isDead()) continue;
 						if(from==p){
 							from = to;
 							to = p;

@@ -7294,8 +7294,7 @@ public:
             QStringList names = player->property("Xuewei_targets").toStringList();
             foreach (QString name, names) {
                 ServerPlayer *p = room->findPlayerByObjectName(name);
-                if (p)
-                    room->setPlayerMark(p, "&xuewei", 0);
+                if (p) room->setPlayerMark(p, "&xuewei", 0);
             }
             room->setPlayerProperty(player, "Xuewei_targets", QStringList());
         }
@@ -9275,7 +9274,7 @@ bool YizanCard::targetsFeasible(const QList<const Player *> &targets, const Play
 		card->addSubcards(subcards);
 		card->setSkillName("yizan");
 		card->deleteLater();
-		return card->targetFixed();
+		return card->targetsFeasible(targets, Self);
 	}
 
     const Card *dc = Self->tag.value("yizan").value<const Card *>();
@@ -9295,9 +9294,6 @@ const Card *YizanCard::validate(CardUseStruct &card_use) const
         to_yizan = room->askForChoice(player, "yizan_slash", guhuo_list.join("+"));
     }
 
-    if (to_yizan == "normal_slash")
-        to_yizan = "slash";
-
     Card *use_card = Sanguosha->cloneCard(to_yizan);
     use_card->addSubcards(getSubcards());
     use_card->setSkillName("yizan");
@@ -9309,23 +9305,17 @@ const Card *YizanCard::validateInResponse(ServerPlayer *player) const
 {
     Room *room = player->getRoom();
 
-    QString to_yizan;
+    QString to_yizan = user_string;
     if (user_string == "peach+analeptic") {
         QStringList guhuo_list;
         guhuo_list << "peach";
-        if (Sanguosha->hasCard("analeptic"))
-            guhuo_list << "analeptic";
+        if (Sanguosha->hasCard("analeptic")) guhuo_list << "analeptic";
         to_yizan = room->askForChoice(player, "yizan_saveself", guhuo_list.join("+"));
     } else if (user_string.contains("slash") || user_string.contains("Slash")) {
         QStringList guhuo_list = Sanguosha->getSlashNames();
-        if (guhuo_list.isEmpty())
-            guhuo_list << "slash";
+        if (guhuo_list.isEmpty()) guhuo_list << "slash";
         to_yizan = room->askForChoice(player, "yizan_slash", guhuo_list.join("+"));
-    } else
-        to_yizan = user_string;
-
-    if (to_yizan == "normal_slash")
-        to_yizan = "slash";
+    }
 
     Card *use_card = Sanguosha->cloneCard(to_yizan);
     use_card->addSubcards(getSubcards());
@@ -9352,16 +9342,14 @@ public:
         if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
         foreach (QString name, pattern.split("+")) {
-            name = name.toLower();
-            Card *card = Sanguosha->cloneCard(name);
+            Card *card = Sanguosha->cloneCard(name.toLower());
             if (!card) continue;
             card->deleteLater();
             if (card->isKindOf("BasicCard"))
                 return true;
         }
         foreach (QString name, pattern.split(",")) {
-            name = name.toLower();
-            Card *card = Sanguosha->cloneCard(name);
+            Card *card = Sanguosha->cloneCard(name.toLower());
             if (!card) continue;
             card->deleteLater();
             if (card->isKindOf("BasicCard"))

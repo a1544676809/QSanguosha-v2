@@ -46,7 +46,7 @@ public:
         return m_opacityAtHome;
     }
 
-    void showAvatar(const General *general);
+    void showAvatar(const QString &general_name);
     void hideAvatar();
     void setAutoBack(bool auto_back);
     void changeGeneral(const QString &general_name);

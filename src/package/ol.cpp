@@ -3003,7 +3003,7 @@ void XufaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) co
 		source->addToPile("xufa",this);
 		room->addPlayerMark(source,"xufa1-PlayClear");
 	}else{
-		room->throwCard(this,getSkillName(),nullptr);
+		room->throwCard(this,"xufa",nullptr);
 		room->addPlayerMark(source,"xufa2-PlayClear");
 	}
 	if(source->isAlive()){
@@ -3015,7 +3015,7 @@ void XufaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) co
 			}
 		}
 		if(choices.isEmpty()) return;
-		QString choice = room->askForChoice(source,getSkillName(),choices.join("+"));
+		QString choice = room->askForChoice(source,"xufa",choices.join("+"));
 		room->setPlayerProperty(source,"xufaUse",choice);
 		room->askForUseCard(source,"@@xufa","xufa0:"+choice);
 	}
@@ -3039,7 +3039,7 @@ public:
 			if (selected.length()>0||ids.contains(to_select->getEffectiveId())) return false;
 			pattern = Self->property("xufaUse").toString();
 			Card*c = Sanguosha->cloneCard(pattern);
-			c->setSkillName(objectName());
+			c->setSkillName("_"+objectName());
 			c->addSubcard(to_select);
 			c->deleteLater();
 			return c->isAvailable(Self);
@@ -3070,7 +3070,7 @@ public:
 		if(pattern=="@@xufa"){
 			pattern = Self->property("xufaUse").toString();
 			Card*c = Sanguosha->cloneCard(pattern);
-			c->setSkillName(objectName());
+			c->setSkillName("_"+objectName());
 			c->addSubcards(cards);
 			return c;
 		}
@@ -7599,8 +7599,8 @@ public:
 			room->notifySkillInvoked(simalang, objectName());
 			player->drawCards(1,objectName());
 			if (player->objectName() != simalang->objectName()){
-				DummyCard *cards = player->wholeHandCards();
 				CardMoveReason reason = CardMoveReason(CardMoveReason::S_REASON_GIVE, player->objectName());
+				DummyCard *cards = player->wholeHandCards();
 				room->moveCardTo(cards, simalang, Player::PlaceHand, reason);
 
 				int x = qMin(cards->subcardsLength(), simalang->getHandcardNum());
@@ -7610,7 +7610,6 @@ public:
 					CardMoveReason return_reason = CardMoveReason(CardMoveReason::S_REASON_GIVE, simalang->objectName());
 					room->moveCardTo(return_cards, player, Player::PlaceHand, return_reason);
 				}
-				delete cards;
 			}
 		}
 		return false;
@@ -7838,10 +7837,9 @@ public:
 			index += 2;
 		room->broadcastSkillInvoke(objectName(), index);
 
-		DummyCard *handcards = player->wholeHandCards();
 		CardMoveReason reason(CardMoveReason::S_REASON_GIVE, player->objectName(), target->objectName(), "xiashu", "");
+		DummyCard *handcards = player->wholeHandCards();
 		room->obtainCard(target, handcards, reason, false);
-		delete handcards;
 
 		if (target->isKongcheng()) return false;
 		int hand = target->getHandcardNum();
@@ -17525,7 +17523,6 @@ public:
 			p->peiyin(this);
 			DummyCard *hand = p->wholeHandCards();
 			room->giveCard(p, player, hand, objectName());
-			delete hand;
 			room->addPlayerMark(p, "yuanzi_used_lun");
 			if (room->hasCurrent())
 				room->addPlayerMark(p, "yuanzi_" + player->objectName() + "-Clear");

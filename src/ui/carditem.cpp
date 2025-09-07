@@ -29,7 +29,7 @@ CardItem::CardItem(const Card *card)
     _initialize();
     setCard(card);
     setAcceptHoverEvents(true);
-    m_isShiny = (qrand() <= ((RAND_MAX + 1L) / 4096));
+    m_isShiny = qrand() < (RAND_MAX + 1L) / 4096;
 }
 
 CardItem::CardItem(const QString &general_name)
@@ -76,7 +76,6 @@ void CardItem::changeGeneral(const QString &general_name)
     setObjectName(general_name);
     const General *general = Sanguosha->getGeneral(general_name);
     if (general) {
-        _m_isUnknownGeneral = false;
         setToolTip(general->getSkillDescription(true));
     } else {
         _m_isUnknownGeneral = true;
@@ -161,9 +160,9 @@ void CardItem::currentAnimationDestroyed()
         m_currentAnimation = nullptr;
 }
 
-void CardItem::showAvatar(const General *general)
+void CardItem::showAvatar(const QString &general_name)
 {
-    _m_avatarName = general->objectName();
+    _m_avatarName = general_name;
 }
 
 void CardItem::hideAvatar()
@@ -276,22 +275,18 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         else
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
 	}
-    if (card) {
-        if (zhizhe) {
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
-			QString description = card_now->getDescription();
-			if (m_isShiny)
-				description = QString("<font color=#FF0000>%1</font>").arg(description);
-			setToolTip(description);
-        } else {
-			painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-			painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
-        }
+    if (card&&!(card_now&&card_now->isKindOf("Xumou"))) {
+		painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+		painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
 		QStringList footnotes;
 		QString info = card->property("YingBianEffects").toString();
 		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
-		if (zhizhe) footnotes << Sanguosha->translate("zhizhe");
+        if (zhizhe) {
+			footnotes << Sanguosha->translate(card_now->getSkillName());
+			QString description = card_now->getDescription();
+			if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
+			setToolTip(description);
+        }
 		foreach (QString tag, card->property("CharTag").toStringList())
 			footnotes << Sanguosha->translate(":" + tag);
         if (!footnotes.isEmpty()) {
@@ -304,15 +299,13 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 			painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
 		else if(card_now){
             footnotes.clear();
-            foreach (const QString &tip, card_now->getTips())
+            foreach (QString tip, card_now->getTips())
                 footnotes << Sanguosha->translate(tip);
-            if (!zhizhe) {
-                if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {
-                    info = Sanguosha->translate(card_now->objectName());
-                    info.append(Sanguosha->translate(card_now->getSuitString()));
-                    info.append(card_now->getNumberString());
-                    footnotes << info;
-                }
+            if (!(zhizhe||card_now->getSkillName().isEmpty())) {
+				info = Sanguosha->translate(card_now->objectName());
+				info.append(Sanguosha->translate(card_now->getSuitString()));
+				info.append(card_now->getNumberString());
+				footnotes << info;
             }
 
             if (!footnotes.isEmpty()) {
@@ -327,7 +320,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardAvatarArea, G_ROOM_SKIN.getCardAvatarPixmap(_m_avatarName));
 
     if (m_isShiny) {
-        QBrush painter_brush(QColor(255, 215, 0, 64));
+        static QBrush painter_brush(QColor(255, 215, 0, 64));
         painter->setBrush(painter_brush);
         painter->drawRect(G_COMMON_LAYOUT.m_cardMainArea);
     }

@@ -11,7 +11,7 @@ QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player:
     _disperseCards(result, m_cardsDisplayRegion, Qt::AlignCenter, false, true);
     foreach (CardItem *card, result) {
         for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-            if (m_visibleCards[i]->getCard() && m_visibleCards[i]->getCard()->getId() == card->getId()) {
+            if (m_visibleCards[i]->getId() == card->getId()) {
                 card->setPos(m_visibleCards[i]->pos());
                 break;
             }
@@ -47,12 +47,9 @@ void TablePile::timerEvent(QTimerEvent *)
             toRemove->setEnabled(false); // @todo: this is a dirty trick. Use another property in the future
     }
 
-    if (oldCards.isEmpty()) {
-        _m_mutex_pileCards.unlock();
-        return;
-    }
+    if (oldCards.length()>0)
+		_fadeOutCardsLocked(oldCards);
 
-    _fadeOutCardsLocked(oldCards);
     _m_mutex_pileCards.unlock();
 
     adjustCards();
@@ -100,7 +97,7 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
     CardItem *judgeCard = nullptr;
     QList<CardItem *> cardsToClear;
     for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-        if (m_visibleCards[i]->getCard() && m_visibleCards[i]->getCard()->getId() == cardId && judgeCard == nullptr)
+        if (m_visibleCards[i]->getId() == cardId && judgeCard == nullptr)
             judgeCard = m_visibleCards[i];
         else
             cardsToClear.append(m_visibleCards[i]);

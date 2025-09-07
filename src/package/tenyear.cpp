@@ -266,7 +266,7 @@ public:
 
         foreach (int id, move.card_ids) {
             if (!zhizhes.contains(id)||room->getCardOwner(id)) continue;
-            room->sendCompulsoryTriggerLog(player, this);
+            room->sendCompulsoryTriggerLog(player, objectName());
             const Card *c = Sanguosha->getCard(id);
             player->obtainCard(c);
             room->setPlayerMark(player, "zhizheLimit_" + c->toString() + "_-Clear", 1);

@@ -146,8 +146,8 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
         result.append(copy);
 
         if (m_currentPlayer)
-            to_take->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
-            //to_take->showAvatar(m_currentPlayer->getGeneral());
+            to_take->setFootnote(m_currentPlayer->getLogName());
+            //to_take->showAvatar(m_currentPlayer->getGeneralName());
     }*/
 	foreach (CardItem *item, items) {
         const Card *card = item->getCard();
@@ -158,8 +158,8 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
 			copy->setEnabled(false);
 			result.append(copy);
 			if (m_currentPlayer){
-				item->showAvatar(m_currentPlayer->getGeneral());
-				item->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
+				item->showAvatar(m_currentPlayer->getGeneralName());
+				item->setFootnote(m_currentPlayer->getLogName());
 			}
 		}
     }
@@ -277,12 +277,15 @@ void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type)
         card_item->setAutoBack(false);
         card_item->setFlag(QGraphicsItem::ItemIsFocusable);
 		QStringList footnotes;
-		foreach (const QString &tip, c->getTips())
+		foreach (const QString &tip, c->getTips()){
 			footnotes << Sanguosha->translate(tip);
+			if(Sanguosha->getGeneral(tip))
+				card_item->showAvatar(tip);
+		}
 		card_item->setFootnote(footnotes.join(","));
-		
+
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
-		
+
         if(type!=-1) up_items << card_item;
 		else down_items << card_item;
         card_item->setParentItem(this);

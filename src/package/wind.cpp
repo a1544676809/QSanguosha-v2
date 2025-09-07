@@ -798,12 +798,9 @@ QGroupBox *GuhuoDialog::createLeft()
 		static QList<const NatureSlash *>cards = Sanguosha->findChildren<const NatureSlash *>();
         foreach (const Card *c, cards) {
             if (c->objectName().startsWith("_")||names.contains(c->objectName())
-			||bp.contains(c->getPackage())) continue;
-			names << c->objectName();
-        }
-        foreach (const Card *c, cards) {
-            if (map.contains(c->objectName())||!names.contains(c->objectName())) continue;
+			||bp.contains(c->getPackage())||map.contains(c->objectName())) continue;
 			layout->addWidget(createButton(Sanguosha->cloneCard(c->objectName())));
+			names << c->objectName();
         }
     } else if (objectName() == "dunshi") {
         QStringList cards;
@@ -823,27 +820,20 @@ QGroupBox *GuhuoDialog::createLeft()
 		static QList<const Slash *>cards = Sanguosha->findChildren<const Slash *>();
         foreach (const Card *c, cards) {
             if (c->objectName().startsWith("_")||names.contains(c->objectName())
-			||bp.contains(c->getPackage())) continue;
-			names << c->objectName();
-        }
-        foreach (const Card *c, cards) {
-            if (map.contains(c->objectName())||!names.contains(c->objectName())) continue;
+			||map.contains(c->objectName())||bp.contains(c->getPackage())) continue;
 			layout->addWidget(createButton(Sanguosha->cloneCard(c->objectName())));
+			names << c->objectName();
         }
     } else {
 		QStringList names,bp = Sanguosha->getBanPackages();
-		static QList<const Card *>cards = Sanguosha->findChildren<const Card *>();
+		static QList<const BasicCard *>cards = Sanguosha->findChildren<const BasicCard *>();
         foreach (const Card *c, cards) {
-            if (c->objectName().startsWith("_")||names.contains(c->objectName())
-			||bp.contains(c->getPackage())||c->getTypeId()!=1) continue;
+            if (c->objectName().startsWith("_")||names.contains(c->objectName())||bp.contains(c->getPackage())
+			||map.contains(c->objectName())||(slash_combined&&map.contains("slash")&&c->isKindOf("Slash"))) continue;
 			names << c->objectName();
-        }
-        foreach (const Card *c, cards) {
-            if (map.contains(c->objectName())||!names.contains(c->objectName())
-			||(slash_combined&&map.contains("slash")&&c->isKindOf("Slash"))) continue;
 			Card *dc = Sanguosha->cloneCard(c->objectName());
 			layout->addWidget(createButton(dc));
-			if (!slash_combined&&dc->objectName()=="slash"&&!map.contains("normal_slash")) {
+			if (!slash_combined&&c->objectName()=="slash"&&!map.contains("normal_slash")) {
 				dc->setObjectName("normal_slash");
 				layout->addWidget(createButton(dc));
             }
@@ -898,22 +888,17 @@ QGroupBox *GuhuoDialog::createRight()
         }
     } else {
 		QStringList names,bp = Sanguosha->getBanPackages();
-		static QList<const Card *>cards = Sanguosha->findChildren<const Card *>();
+		static QList<const TrickCard *>cards = Sanguosha->findChildren<const TrickCard *>();
         foreach (const Card *c, cards) {
             if (c->objectName().startsWith("_")||names.contains(c->objectName())
-			||bp.contains(c->getPackage())||c->getTypeId()!=2) continue;
-            if (delayed_tricks || c->isNDTrick())
+			||bp.contains(c->getPackage())||map.contains(c->objectName())) continue;
+            if (delayed_tricks || c->isNDTrick()){
+				Card *dc = Sanguosha->cloneCard(c->objectName());
+				if (dc->isKindOf("DelayedTrick")) layout3->addWidget(createButton(dc));
+				else if (c->isKindOf("SingleTargetTrick")) layout1->addWidget(createButton(dc));
+				else layout2->addWidget(createButton(dc));
 				names << c->objectName();
-        }
-        foreach (const Card *c, cards) {
-            if (map.contains(c->objectName())||!names.contains(c->objectName())) continue;
-			Card *dc = Sanguosha->cloneCard(c->objectName());
-			if (dc->isKindOf("DelayedTrick"))
-				layout3->addWidget(createButton(dc));
-			else if (c->isKindOf("SingleTargetTrick"))
-				layout1->addWidget(createButton(dc));
-			else
-				layout2->addWidget(createButton(dc));
+			}
         }
         if (objectName().endsWith("jingong")) {
             Card *c = Sanguosha->cloneCard("__meirenji");

@@ -1439,8 +1439,8 @@ void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     ServerPlayer *shensimayi = card_use.from;
 
-    QStringList choices;
-    if (!shensimayi->hasFlag("JilveZhiheng") && shensimayi->canDiscard(shensimayi, "he")) {
+    QStringList choices;/*
+    if (!shensimayi->hasFlag("JilveZhiheng") &&shensimayi->canDiscard(shensimayi, "he")) {
         if (Sanguosha->getSkill("zhiheng"))
             choices << "zhiheng";
         if (Sanguosha->getSkill("tenyearzhiheng"))
@@ -1453,38 +1453,38 @@ void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
             choices << "wansha";
         if (Sanguosha->getSkill("olwansha"))
             choices << "jilve_olwansha";
-    }
-    choices << "cancel";
-
-    if (choices.length() == 1)
+    }*/
+	foreach(QString s, Sanguosha->getSkillNames()){
+		if(s.endsWith("zhiheng")&&!s.contains("#")&&!shensimayi->hasFlag("JilveZhiheng")&&shensimayi->canDiscard(shensimayi, "he")){
+			const ViewAsSkill* zhiheng = Sanguosha->getViewAsSkill(s);
+			if(zhiheng&&zhiheng->isEnabledAtResponse(shensimayi,"@"+s))
+				choices << s;
+		}
+		if(s.endsWith("wansha")&&!s.contains("#")){
+			const TriggerSkill* wansha = Sanguosha->getTriggerSkill(s);
+			if(wansha&&wansha->hasEvent(Dying))
+				choices << s;
+		}
+	}
+    if (choices.isEmpty())
         return;
+    choices << "cancel";
 
     QString choice = room->askForChoice(shensimayi, "jilve", choices.join("+"));
     if (choice == "cancel") {
         room->addPlayerHistory(shensimayi, "JilveCard", -1);
         return;
     }
-
-    shensimayi->loseMark("&bear");
     room->notifySkillInvoked(shensimayi, "jilve");
+    shensimayi->loseMark("&bear");
 
-    if (choice == "wansha") {
-        shensimayi->tag["JilveWansha"] = "wansha";
+    if (choice.contains("wansha")) {
+        shensimayi->tag["JilveWansha"] = choice;
         room->setPlayerFlag(shensimayi, "JilveWansha");
-        room->acquireSkill(shensimayi, "wansha");
-    } else if (choice == "jilve_olwansha") {
-        shensimayi->tag["JilveWansha"] = "olwansha";
-        room->setPlayerFlag(shensimayi, "JilveWansha");
-        room->acquireSkill(shensimayi, "olwansha");
-    } else if (choice == "zhiheng") {
+        room->acquireSkill(shensimayi, choice);
+    } else {
         room->setPlayerFlag(shensimayi, "JilveZhiheng");
-        room->askForUseCard(shensimayi, "@zhiheng", "@jilve-zhiheng", -1, Card::MethodDiscard);
-    } else if (choice == "jilve_tenyearzhiheng") {
-        room->setPlayerFlag(shensimayi, "JilveZhiheng");
-        room->askForUseCard(shensimayi, "@tenyearzhiheng", "@jilve-tenyearzhiheng", -1, Card::MethodDiscard);
-    } else if (choice == "jilve_mobilemouzhiheng") {
-        room->setPlayerFlag(shensimayi, "JilveZhiheng");
-        room->askForUseCard(shensimayi, "@mobilemouzhiheng", "@jilve-mobilemouzhiheng", -1, Card::MethodDiscard);
+        room->askForUseCard(shensimayi, "@"+choice, "@jilve-"+choice, -1, Card::MethodDiscard);
     }
 }
 
@@ -1529,43 +1529,53 @@ public:
             if (triggerEvent == CardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.card && use.card->getTypeId() == Card::TypeTrick) {
-                    QStringList skills;
-                    const TriggerSkill *jizhi = Sanguosha->getTriggerSkill("jizhi");
-                    const TriggerSkill *tenyearjizhi = Sanguosha->getTriggerSkill("tenyearjizhi");
-                    if (jizhi)
-                        skills << "jizhi";
-                    if (tenyearjizhi)
-                        skills << "jilve_tenyearjizhi";
-                    if (skills.isEmpty() || !player->askForSkillInvoke("jilve_jizhi", data)) return false;
-                    room->notifySkillInvoked(player, objectName());
-                    player->loseMark("&bear");
-                    if (room->askForChoice(player, "_jilve", skills.join("+")) == "jizhi")
-                        jizhi->trigger(triggerEvent, room, player, data);
-                    else
-                        tenyearjizhi->trigger(triggerEvent, room, player, data);
+					QStringList skills;
+					const TriggerSkill *jizhi;
+					foreach(QString s, Sanguosha->getSkillNames()){
+						if(s.endsWith("jizhi")&&!s.contains("#")){
+							jizhi = Sanguosha->getTriggerSkill(s);
+							if(jizhi&&jizhi->hasEvent(triggerEvent))
+								skills << s;
+						}
+					}
+					if (!skills.isEmpty() && player->askForSkillInvoke("jilve_jizhi", data)) {
+						room->notifySkillInvoked(player, objectName());
+						player->loseMark("&bear");
+						jizhi = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
+						jizhi->trigger(triggerEvent, room, player, data);
+					}
                 }
             } else if (triggerEvent == AskForRetrial) {
-                const TriggerSkill *guicai = Sanguosha->getTriggerSkill("guicai");
-                if (guicai && !player->isKongcheng() && player->askForSkillInvoke("jilve_guicai", data)) {
+                QStringList skills;
+				const TriggerSkill *guicai;
+				foreach(QString s, Sanguosha->getSkillNames()){
+					if(s.endsWith("guicai")&&!s.contains("#")){
+						guicai = Sanguosha->getTriggerSkill(s);
+						if(guicai&&guicai->hasEvent(triggerEvent))
+							skills << s;
+					}
+				}
+                if (!skills.isEmpty() && player->askForSkillInvoke("jilve_guicai", data)) {
                     room->notifySkillInvoked(player, objectName());
                     player->loseMark("&bear");
+					guicai = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
                     guicai->trigger(triggerEvent, room, player, data);
                 }
             } else if (triggerEvent == Damaged) {
                 QStringList skills;
-                const TriggerSkill *fangzhu = Sanguosha->getTriggerSkill("fangzhu");
-                const TriggerSkill *mobilefangzhu = Sanguosha->getTriggerSkill("mobilefangzhu");
-                if (fangzhu)
-                    skills << "fangzhu";
-                if (mobilefangzhu)
-                    skills << "jilve_mobilefangzhu";
+				const TriggerSkill *fangzhu;
+				foreach(QString s, Sanguosha->getSkillNames()){
+					if(s.endsWith("fangzhu")&&!s.contains("#")){
+						fangzhu = Sanguosha->getTriggerSkill(s);
+						if(fangzhu&&fangzhu->hasEvent(triggerEvent))
+							skills << s;
+					}
+				}
                 if (!skills.isEmpty() && player->askForSkillInvoke("jilve_fangzhu", data)) {
                     room->notifySkillInvoked(player, objectName());
                     player->loseMark("&bear");
-                    if (room->askForChoice(player, "_jilve", skills.join("+")) == "fangzhu")
-                        fangzhu->trigger(triggerEvent, room, player, data);
-                    else
-                        mobilefangzhu->trigger(triggerEvent, room, player, data);
+					fangzhu = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
+                    fangzhu->trigger(triggerEvent, room, player, data);
                 }
             }
             player->setMark("JilveEvent", 0);
@@ -1590,14 +1600,13 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasFlag("JilveWansha");
+        return target && target->hasFlag("JilveWansha");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
     {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to != Player::NotActive)
-            return false;
+        if (change.to != Player::NotActive) return false;
         QString wansha = target->tag["JilveWansha"].toString();
         if (wansha.isEmpty()) return false;
         room->detachSkillFromPlayer(target, wansha, false, true);

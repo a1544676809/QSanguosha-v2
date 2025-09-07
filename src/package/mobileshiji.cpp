@@ -3008,7 +3008,6 @@ MobileXinPackage::MobileXinPackage()
 
     skills << new SecondMobileXinXuancun << new MobileXinMouliEffect << new SecondMobileXinMouli;
 }
-
 ADD_PACKAGE(MobileXin)
 
 
@@ -4818,4 +4817,3 @@ MobileYanPackage::MobileYanPackage()
 }
 
 ADD_PACKAGE(MobileYan)
-

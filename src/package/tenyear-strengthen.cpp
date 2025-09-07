@@ -133,29 +133,28 @@ TenyearJieyinCard::TenyearJieyinCard()
 
 bool TenyearJieyinCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-	int id = getSubcards().first();
-	const Card *card = Sanguosha->getCard(id);
-	const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-	if (equip) {
-		int equip_index = static_cast<int>(equip->location());
-		if (Self->getEquip(equip_index) == equip)
-			return targets.isEmpty() && to_select->isMale() && !to_select->getEquip(equip_index) && !Self->isProhibited(to_select, card);
+	if (!targets.isEmpty()||!to_select->isMale()) return false;
+	const Card *card = Sanguosha->getCard(getEffectiveId());
+	if (card->isKindOf("EquipCard")&&!Self->handCards().contains(getEffectiveId())) {
+		const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+		return !to_select->getEquip(equip->location()) && !Self->isProhibited(to_select, card);
 	}
-	return targets.isEmpty() && to_select->isMale();
+	return true;
 }
 
 void TenyearJieyinCard::onEffect(CardEffectStruct &effect) const
 {
-	const Card *card = Sanguosha->getCard(this->getSubcards().first());
+	const Card *card = Sanguosha->getCard(getEffectiveId());
 	Room *room = effect.from->getRoom();
-	bool move = false;
+	QStringList choices;
 	if (card->isKindOf("EquipCard")) {
 		const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-		int equip_index = static_cast<int>(equip->location());
-		if (!effect.to->getEquip(equip_index) && !effect.from->isProhibited(effect.to, card))
-			move = true;
+		if (!effect.to->getEquip(equip->location()) && !effect.from->isProhibited(effect.to, card))
+			choices << "enter";
 	}
-	if (move) {
+	if (effect.from->canDiscard(effect.from, getEffectiveId()))
+		choices << "throw";
+	if (room->askForChoice(effect.from,"tenyearjieyin",choices.join("+"),QVariant::fromValue(effect))=="enter") {
 		LogMessage log;
 		log.type = "$ZhijianEquip";
 		log.from = effect.to;
@@ -165,7 +164,6 @@ void TenyearJieyinCard::onEffect(CardEffectStruct &effect) const
 			CardMoveReason(CardMoveReason::S_REASON_PUT,
 			effect.from->objectName(), "tenyearjieyin", ""));
 	} else {
-		if (!effect.from->canDiscard(effect.from, card->getEffectiveId())) return;
 		CardMoveReason reason(CardMoveReason::S_REASON_THROW, effect.from->objectName(), "tenyearjieyin", "");
 		room->throwCard(this, reason, effect.from, nullptr);
 	}
@@ -190,9 +188,8 @@ public:
 
 	bool viewFilter(const Card *to_select) const
 	{
-		if (to_select->isKindOf("EquipCard"))
-			return true;
-		return Self->canDiscard(Self, to_select->getEffectiveId());
+		if (to_select->isKindOf("EquipCard")) return true;
+		return !to_select->isEquipped()&&Self->canDiscard(Self, to_select->getEffectiveId());
 	}
 
 	const Card *viewAs(const Card *originalCard) const
@@ -4367,8 +4364,6 @@ void TenyearXuanhuoCard::onEffect(CardEffectStruct &effect) const
 	}
 
 	DummyCard *handcards = effect.to->wholeHandCards();
-	handcards->deleteLater();
-
 	if (names.isEmpty() || room->alivePlayerCount() <= 2) {
 		if (!effect.to->isKongcheng()) {
 			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.to->objectName(), effect.from->objectName(), "tenyearxuanhuo", "");
@@ -4551,10 +4546,11 @@ public:
 	{
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (!use.card->isKindOf("Slash")) return false;
-		QList<ServerPlayer *> targets = room->getOtherPlayers(player);
-		if (targets.contains(use.from))
-			targets.removeOne(use.from);
-		if (targets.isEmpty()) return false;
+		QList<ServerPlayer *> targets = room->getOtherPlayers(use.from);
+		foreach (ServerPlayer *p, targets) {
+			if(p==player||use.to.contains(p))
+				targets.removeOne(p);
+		}
 
 		ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@tenyearqiuyuan-invoke", true, true);
 		if (!target) return false;
@@ -4564,9 +4560,11 @@ public:
 		if (!target->isKongcheng()) {
 			target->tag["tenyearqiuyuan_from"] = QVariant::fromValue(player);
 			card = room->askForCard(target, "BasicCard+^Slash", "@tenyearqiuyuan-give:" + player->objectName(), data, Card::MethodNone);
-			target->tag.remove("tenyearqiuyuan_from");
 		}
-		if (!card) {
+		if (card) {
+			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "tenyearqiuyuan", "");
+			room->obtainCard(player, card, reason);
+		} else {
 			if (!use.from->canSlash(target, use.card, false)) return false;
 			LogMessage log;
 			log.type = "#BecomeTarget";
@@ -4577,14 +4575,10 @@ public:
 			room->sortByActionOrder(use.to);
 			use.no_respond_list << target->objectName();
 			data = QVariant::fromValue(use);
-		} else {
-			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "tenyearqiuyuan", "");
-			room->obtainCard(player, card, reason);
 		}
 		return false;
 	}
 };
-
 
 TenyearSidiCard::TenyearSidiCard()
 {

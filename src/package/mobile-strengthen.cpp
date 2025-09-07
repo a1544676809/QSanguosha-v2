@@ -3308,7 +3308,6 @@ public:
         QList<ServerPlayer *> targets = room->getOtherPlayers(player);
         if (targets.contains(use.from))
             targets.removeOne(use.from);
-        if (targets.isEmpty()) return false;
 
         ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@mobileqiuyuan-invoke", true, true);
         if (!target) return false;
@@ -3317,7 +3316,10 @@ public:
         const Card *card = nullptr;
         if (!target->isKongcheng())
             card = room->askForCard(target, "BasicCard+^Slash", "@mobileqiuyuan-give:" + player->objectName(), data, Card::MethodNone);
-        if (!card) {
+        if (card) {
+            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "mobileqiuyuan", "");
+            room->obtainCard(player, card, reason);
+        } else {
             if (!use.from->canSlash(target, use.card, false)) return false;
             LogMessage log;
             log.type = "#BecomeTarget";
@@ -3327,9 +3329,6 @@ public:
             use.to.append(target);
             room->sortByActionOrder(use.to);
             data = QVariant::fromValue(use);
-        } else {
-            CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "mobileqiuyuan", "");
-            room->obtainCard(player, card, reason);
         }
         return false;
     }

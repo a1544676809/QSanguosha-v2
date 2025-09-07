@@ -875,12 +875,10 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
         if (skill != nullptr) emit remove_equip_skill(skill->objectName());
     }*/
 	for (int index = 0; index < S_EQUIP_AREA_LENGTH; index++) {
-		CardItem *cardItem = _m_equipCards[index];
-		if(cardItem&&cardIds.contains(cardItem->getId())){
-			cardItem->setPos(_m_layout->m_equipAreas[index].center());
-			cardItem->setHomeOpacity(0.0);
-			result.append(cardItem);
-			_m_equipCards[index] = nullptr;
+		if(_m_equipCards[index]&&cardIds.contains(_m_equipCards[index]->getId())){
+			_m_equipCards[index]->setPos(_m_layout->m_equipAreas[index].center());
+			_m_equipCards[index]->setHomeOpacity(0.0);
+			result.append(_m_equipCards[index]);
 			_mutexEquipAnim.lock();
 			_m_equipAnim[index]->stop();
 			_m_equipAnim[index]->clear();
@@ -904,6 +902,7 @@ QList<CardItem *> PlayerCardContainer::removeEquips(const QList<int> &cardIds)
 			
 			if (Sanguosha->getSkill(result.last()->objectName()))
 				emit remove_equip_skill(result.last()->objectName());*/
+			_m_equipCards[index] = nullptr;
 		}
 	}
     _updateEquips();

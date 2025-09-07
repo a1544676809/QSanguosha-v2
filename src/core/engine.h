@@ -156,8 +156,8 @@ private:
     QMutex m_mutex;
     QHash<QString, QString> translations, engine_translations;
     QHash<QString, const General *> generals, available_generals;
-    QHash<QString, const QMetaObject *> metaobjects;
-    QHash<QString, QString> className2objectName;
+    //QHash<QString, const QMetaObject *> metaobjects;
+    //QHash<QString, QString> className2objectName;
     QHash<QString, const Skill *> skills;
     QHash<QThread *, QObject *> m_rooms;
     QMap<QString, QString> modes, mode_roles;
@@ -173,9 +173,10 @@ private:
 
     lua_State *lua;
 
-    QHash<QString,const Card *> luaBasicCards, luaTrickCards;
-    QHash<QString,const Card *> luaWeapons, luaArmors ,luaTreasures;
-    QHash<QString,const Card *> LuaOffensiveHorses, LuaDefensiveHorses;
+    //QHash<QString,const Card *> luaBasicCards, luaTrickCards;
+    //QHash<QString,const Card *> luaWeapons, luaArmors ,luaTreasures;
+    //QHash<QString,const Card *> LuaOffensiveHorses, LuaDefensiveHorses;
+    QHash<QString,const Card *> name2cards;
 
     QMultiMap<QString, QString> sp_convert_pairs;
     QStringList extra_hidden_generals, removed_hidden_generals;

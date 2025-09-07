@@ -488,7 +488,7 @@ QList<const Card *> ServerPlayer::getCards(const QString &flags) const
 
 DummyCard *ServerPlayer::wholeHandCards() const
 {
-	return new DummyCard(handCards());
+	return dummyCard(handCards());
 }
 
 QList<int> ServerPlayer::getHandPile() const

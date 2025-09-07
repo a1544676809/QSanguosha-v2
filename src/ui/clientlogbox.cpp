@@ -30,8 +30,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 
     if (Config.value("recorder/eventsave").toBool()){
 		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists())
-			QDir().mkpath(path);
+		if(!QDir(path).exists()) QDir().mkpath(path);
 		ClientInstance->save(path+"/debug.txt");
 	}
 

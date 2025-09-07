@@ -1949,8 +1949,8 @@ void Client::changeTableBg(const QVariant &set_str)
 void Client::skillInvoked(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (!JsonUtils::isStringArray(args, 0, 1)) return;
-    emit skill_invoked(args[1].toString(), args[0].toString());
+    if (JsonUtils::isStringArray(args, 0, 1))
+		emit skill_invoked(args[1].toString(), args[0].toString());
 }
 
 void Client::animate(const QVariant &animate_str)

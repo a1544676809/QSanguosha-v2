@@ -741,15 +741,18 @@ bool Player::viewAsEquip(const QString &equip_name) const
     foreach (QString skill_name, skills + acquired_skills) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
 		if(vaes&&hasSkill(skill_name)){
-			view_as_equips << vaes->viewAsEquip(this).split(",");
+			QString names = vaes->viewAsEquip(this);
+			if(names.isEmpty()) continue;
+			view_as_equips << names.split(",");
 			if (view_as_equips.contains(equip_name)) return true;
 		}
     }
 	static QList<const EquipCard *> Equips = Sanguosha->findChildren<const EquipCard *>();
 	foreach (const EquipCard *equip, Equips) {
-		if (equip->isKindOf(equip_name.toStdString().c_str())) {
-			if (view_as_equips.contains(equip->getClassName())) return true;
-		}
+		if (equip->getClassName()==equip_name)
+			return view_as_equips.contains(equip->objectName());
+		if (equip->objectName()==equip_name)
+			return view_as_equips.contains(equip->getClassName());
 	}
     return false;
 }

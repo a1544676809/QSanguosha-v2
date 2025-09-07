@@ -277,8 +277,7 @@ private:
     QSanButton *ok_button, *cancel_button, *discard_button;
     QSanButton *trust_button;
     QMenu *miscellaneous_menu, *change_general_menu;
-    Window *prompt_box;
-    Window *pindian_box;
+    Window *prompt_box, *pindian_box;
     CardItem *pindian_from_card, *pindian_to_card;
     QGraphicsItem *control_panel;
     QMap<PlayerCardContainer *, const ClientPlayer *> item2player;

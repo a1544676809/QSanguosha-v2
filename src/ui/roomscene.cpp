@@ -325,8 +325,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	prompt_box_widget->setDocument(ClientInstance->getPromptDoc());*/
 
 	prompt_box = new Window("提示", QSize(650, 200));
-	prompt_box->setOpacity(0);
 	prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
+	prompt_box->setOpacity(0);
 	prompt_box->shift();
 	prompt_box->setZValue(13);
 	prompt_box->keepWhenDisappear();
@@ -426,8 +426,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	pausing_text->hide();
 
 	pindian_box = new Window(tr("pindian"), QSize(255, 200), "image/system/pindian.png");
-	pindian_box->setOpacity(0);
 	pindian_box->setFlag(QGraphicsItem::ItemIsMovable);
+	pindian_box->setOpacity(0);
 	pindian_box->shift();
 	pindian_box->setZValue(15);
 	pindian_box->keepWhenDisappear();
@@ -457,13 +457,11 @@ RoomScene::~RoomScene()
 void RoomScene::handleGameEvent(const QVariant &args)
 {
 	JsonArray arg = args.value<JsonArray>();
-	if (arg.isEmpty())
-		return;
+	if (arg.isEmpty()) return;
 	if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		path += "/debug.txt";
-		ClientInstance->save(path);
+		ClientInstance->save(path+"/debug.txt");
 	}
 
 	GameEventType eventType = (GameEventType)arg[0].toInt();
@@ -2227,7 +2225,7 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 			foreach (Photo *photo, photos)
 				photo->setZValue(to_container==photo?2:1);
 		}
-		bringToFront(to_container);
+		bringToFront(to_container); 
 		to_container->addCardItems(cards, card_moves[i]);
 		keepGetCardLog(card_moves[i]);
 	}
@@ -2409,7 +2407,8 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct &move)
 
 void RoomScene::addSkillButton(const Skill *skill)
 {
-	if (!skill||skill->inherits("SPConvertSkill")) return;
+	if (!skill) return;
+	//if (!skill||skill->inherits("SPConvertSkill")) return;
 	// check duplication
 	foreach(QSanSkillButton *button, m_skillButtons)
 		if(button->getSkill()==skill) return;
@@ -2670,8 +2669,7 @@ void RoomScene::doTimeout()
 	if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		path += "/debug.txt";
-		ClientInstance->save(path);
+		ClientInstance->save(path+"/debug.txt");
 	}
 	switch (ClientInstance->getStatus() & Client::ClientStatusBasicMask) {
 	case Client::Playing: {
@@ -2763,8 +2761,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 	if (recorder_eventsave){
 		QString path = QDir::currentPath()+"/record";
 		if(!QDir(path).exists()) QDir().mkpath(path);
-		path += "/debug.txt";
-		ClientInstance->save(path);
+		ClientInstance->save(path+"/debug.txt");
 	}
 
 	switch (newStatus & Client::ClientStatusBasicMask) {
@@ -4234,8 +4231,8 @@ void RoomScene::showSkillInvocation(const QString &who, const QString &skill_nam
 {
 	const ClientPlayer *player = ClientInstance->findChild<const ClientPlayer *>(who);
 	if (player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name)){
-		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if (skill && skill->inherits("SPConvertSkill")) return;
+		//const Skill *skill = Sanguosha->getSkill(skill_name);
+		//if (skill && skill->inherits("SPConvertSkill")) return;
 		log_box->appendLog("#InvokeSkill", who, QStringList(), "", skill_name);
 	}
 }
@@ -4640,8 +4637,8 @@ void RoomScene::fillGenerals1v1(const QStringList &names)
 	int len = names.length() / 2;
 	QString path = QString("image/system/1v1/select%1.png").arg(len == 5 ? "" : "2");
 	selector_box = new QSanSelectableItem(path, true);
-	selector_box->setPos(m_tableCenterPos);
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
+	selector_box->setPos(m_tableCenterPos);
 	addItem(selector_box);
 	selector_box->setZValue(10);
 
@@ -4993,10 +4990,9 @@ void RoomScene::showPindianBox(const QString &from_name, int from_id, const QStr
 {
 	pindian_box->setOpacity(0.0);
 	pindian_box->setPos(m_tableCenterPos);
-	if (!reason.isEmpty())
-		pindian_box->setTitle(Sanguosha->translate(reason));
-	else
-		pindian_box->setTitle(tr("pindian"));
+
+	if (reason.isEmpty()) pindian_box->setTitle(tr("pindian"));
+	else pindian_box->setTitle(Sanguosha->translate(reason));
 
 	if (pindian_from_card) {
 		delete pindian_from_card;
@@ -5009,35 +5005,33 @@ void RoomScene::showPindianBox(const QString &from_name, int from_id, const QStr
 
 	pindian_from_card = new CardItem(Sanguosha->getCard(from_id));
 	pindian_from_card->setParentItem(pindian_box);
-	pindian_from_card->setPos(QPointF(28 + pindian_from_card->boundingRect().width() / 2,
-		44 + pindian_from_card->boundingRect().height() / 2));
-	pindian_from_card->setFlag(QGraphicsItem::ItemIsMovable, false);
+	pindian_from_card->setPos(QPointF(28 + pindian_from_card->boundingRect().width() / 2, 44 + pindian_from_card->boundingRect().height() / 2));
+	//pindian_from_card->setFlag(QGraphicsItem::ItemIsMovable, false);
 	pindian_from_card->setHomePos(pindian_from_card->pos());
 	pindian_from_card->setFootnote(ClientInstance->getPlayerName(from_name));
+	//pindian_to_card->showAvatar(ClientInstance->getPlayer(from_name)->getGeneralName());
 
 	pindian_to_card = new CardItem(Sanguosha->getCard(to_id));
 	pindian_to_card->setParentItem(pindian_box);
-	pindian_to_card->setPos(QPointF(126 + pindian_to_card->boundingRect().width() / 2,
-		44 + pindian_to_card->boundingRect().height() / 2));
-	pindian_to_card->setFlag(QGraphicsItem::ItemIsMovable, false);
+	pindian_to_card->setPos(QPointF(126 + pindian_to_card->boundingRect().width() / 2, 44 + pindian_to_card->boundingRect().height() / 2));
+	//pindian_to_card->setFlag(QGraphicsItem::ItemIsMovable, false);
 	pindian_to_card->setHomePos(pindian_to_card->pos());
 	pindian_to_card->setFootnote(ClientInstance->getPlayerName(to_name));
+	//pindian_to_card->showAvatar(ClientInstance->getPlayer(to_name)->getGeneralName());
 
 	bringToFront(pindian_box);
 	pindian_box->appear();
-	QTimer::singleShot(500, this, SLOT(doPindianAnimation()));
+	QTimer::singleShot(444, this, SLOT(doPindianAnimation()));
 }
 
 void RoomScene::doPindianAnimation()
 {
-	if (!pindian_box->isVisible() || !pindian_from_card || !pindian_to_card) return;
-
-	QString emotion = pindian_success ? "success" : "no-success";
-	PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(pindian_from_card, emotion);
-	if (pma)
-		connect(pma, SIGNAL(finished()), pindian_box, SLOT(disappear()));
-	else
-		pindian_box->disappear();
+	if (pindian_box->isVisible()&&pindian_from_card){
+		QString emotion = pindian_success ? "success" : "no-success";
+		PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(pindian_from_card, emotion);
+		if (pma) connect(pma, SIGNAL(finished()), pindian_box, SLOT(disappear()));
+		else pindian_box->disappear();
+	}
 }
 
 static void AddRoleIcon(QMap<QChar, QPixmap> &map, char c, const QString &role)

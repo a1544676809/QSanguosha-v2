@@ -35,7 +35,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->isAlive() && target->getKingdom() == "wei" && !target->hasFlag("CurrentPlayer");
+		return target && target->isAlive() && target->getKingdom() == "wei" && !target->hasFlag("CurrentPlayer");
 	}
 
 	QList<ServerPlayer *> getCaocaos(ServerPlayer *player) const
@@ -153,7 +153,7 @@ public:
 		if (event == CardAsked) {
 			if (!liubei->hasLordSkill("oljijiang")) return false;
 			QStringList patterns = data.toStringList();
-			if (patterns.first() != "slash" || patterns.at(1).contains("jijiang-slash:") || patterns.last() != "response")
+			if (patterns.first() != "slash" || patterns.at(1).contains("jijiang-slash:") || patterns.at(2) != "response")
 				return false;
 			QList<ServerPlayer *> lieges = room->getLieges("shu", liubei);
 			if (lieges.isEmpty())
@@ -167,7 +167,7 @@ public:
 				if (!liubei->hasInnateSkill("jijiang") && liubei->getMark("ruoyu") > 0)
 					r += 2;
 				else if (liubei->isJieGeneral())
-					r = qrand() % 2 + 5;
+					r += 4;
 				room->broadcastSkillInvoke("jijiang", r);
 			}
 			foreach (ServerPlayer *liege, lieges) {
@@ -206,7 +206,7 @@ public:
 					if (!drawer->hasInnateSkill("jijiang") && drawer->getMark("ruoyu") > 0)
 						r += 2;
 					else if (drawer->isJieGeneral())
-						r = qrand() % 2 + 5;
+						r += 4;
 					room->broadcastSkillInvoke("jijiang", r);
 				}
 				room->notifySkillInvoked(drawer, objectName());
@@ -5410,7 +5410,10 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("Slash")||(use.card->isKindOf("TrickCard")&&use.card->isDamageCard())) {
 				QList<ServerPlayer *>tps = room->getOtherPlayers(use.from);
-				tps.removeOne(player);
+				foreach (ServerPlayer *p, tps) {
+					if(p==player||use.to.contains(p))
+						tps.removeOne(p);
+				}
 				ServerPlayer *tp = room->askForPlayerChosen(player,tps,objectName(),"olqiuyuan0:"+use.card->objectName(),true,true);
 				if(tp){
 					player->peiyin(this);

@@ -1271,11 +1271,7 @@ public:
 			if (x == 0)
 				return false;
 
-			const Card *to_exchange = nullptr;
-			if (player->getHandcardNum() == x)
-				to_exchange = player->wholeHandCards();
-			else
-				to_exchange = room->askForExchange(player, "gongmou", x, x);
+			const Card *to_exchange = room->askForExchange(player, "gongmou", x, x);
 
 			room->moveCardTo(to_exchange, zhongshiji, Player::PlaceHand, false);
 

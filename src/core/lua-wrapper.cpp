@@ -4,8 +4,8 @@
 #include "mobile.h"
 #include "ol.h"
 
-LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark, bool change_skill, bool limited_skill,
-                                 bool hide_skill, bool shiming_skill, const char *waked_skills)
+LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark,
+	bool change_skill, bool limited_skill, bool hide_skill, bool shiming_skill, const char *waked_skills)
     : TriggerSkill(name), on_trigger(0), can_trigger(0), dynamic_frequency(0), can_wake(0)
 {
     this->frequency = frequency;
@@ -50,8 +50,8 @@ LuaProhibitPindianSkill::LuaProhibitPindianSkill(const char *name, Frequency fre
     this->frequency = frequency;
 }
 
-LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, bool response_or_use, const char *expand_pile,
-                Frequency frequency, const char *limit_mark)
+LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, bool response_or_use,
+	const char *expand_pile, Frequency frequency, const char *limit_mark)
     : ViewAsSkill(name), view_filter(0), view_as(0), should_be_visible(0),
     enabled_at_play(0), enabled_at_response(0), enabled_at_nullification(0)
 {
@@ -125,18 +125,15 @@ LuaCardLimitSkill::LuaCardLimitSkill(const char *name, Frequency frequency)
 }
 
 static QHash<QString, const LuaSkillCard *> LuaSkillCards;
-static QHash<QString, QString> LuaSkillCardsSkillName;
 
 LuaSkillCard::LuaSkillCard(const char *name, const char *skillName)
     : SkillCard(), filter(0), feasible(0), about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
 {
     if (name) {
-        LuaSkillCards.insert(name, this);
-        if (skillName) {
-            m_skillName = skillName;
-            LuaSkillCardsSkillName.insert(name, skillName);
-        }
         setObjectName(name);
+        LuaSkillCards.insert(name, this);
+        if (skillName) m_skillName = skillName;
+		else m_skillName = QString(name).toLower().remove("card");
     }
 }
 
@@ -214,14 +211,8 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
         else if (number == "K") new_card->setNumber(13);
         else new_card->setNumber(number.toInt());
     }
-
     new_card->setUserString(user_string);
-    QString skillName = c->getSkillName(false);
-	if(skillName.isEmpty()){
-		skillName = LuaSkillCardsSkillName.value(name, "");
-		if (skillName.isEmpty()) skillName = name.toLower().remove("card");
-	}
-	new_card->setSkillName(skillName);
+
     return new_card;
 }
 
@@ -308,8 +299,8 @@ LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_nam
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
@@ -321,6 +312,7 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
@@ -333,8 +325,8 @@ LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
@@ -346,6 +338,7 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
@@ -358,8 +351,8 @@ LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_nam
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
@@ -371,6 +364,7 @@ LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
@@ -383,8 +377,8 @@ LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, c
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
@@ -396,6 +390,7 @@ LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
@@ -408,8 +403,8 @@ LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, c
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
@@ -421,6 +416,7 @@ LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
@@ -433,8 +429,8 @@ LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, cons
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->is_gift = is_gift;
-    this->target_fixed = target_fixed;
+    //this->is_gift = is_gift;
+    //this->target_fixed = target_fixed;
 }
 
 LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
@@ -446,6 +442,7 @@ LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
     new_card->filter = filter;
     new_card->feasible = feasible;
     new_card->target_fixed = target_fixed;
+    new_card->is_gift = is_gift;
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;

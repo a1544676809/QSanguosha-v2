@@ -2423,7 +2423,6 @@ void YHQuanwangCard::onEffect(CardEffectStruct &effect) const
 
 	DummyCard *handcards = from->wholeHandCards();
 	room->giveCard(from, to, handcards, "yhquanwang");
-	delete handcards;
 
 	room->handleAcquireDetachSkills(from, "-yhjuantu|yhchouxi");
 	if (to->isDead()) return;

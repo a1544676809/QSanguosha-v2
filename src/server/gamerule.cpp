@@ -432,76 +432,75 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case ChangeSlash: {
-        if (data.canConvert<CardUseStruct>()) {
-            CardUseStruct card_use = data.value<CardUseStruct>();
-			if (card_use.from->getKingdom()=="god"&&card_use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("Godlailailai")){
-				Card *gs = Sanguosha->cloneCard("_god_slash");
-				gs->setSkillName("_god_effect");
-				gs->addSubcard(card_use.card);
-				gs->deleteLater();
-				card_use.changeCard(gs);
-                data.setValue(card_use);
-			}/*
-			int n = card_use.from->getMark("drank");
-			if (n > 0) {
-				card_use.card->setTag("drank", n);
-				room->setCardFlag(card_use.card, "drank");
-				room->setPlayerMark(card_use.from, "drank", 0);
-			}*/
-        }
+		CardUseStruct card_use = data.value<CardUseStruct>();
+		if (card_use.from->getKingdom()=="god"&&card_use.card->objectName()=="slash"&&!Sanguosha->getBanPackages().contains("Godlailailai")){
+			Card *gs = Sanguosha->cloneCard("_god_slash");
+			gs->setSkillName("_god_effect");
+			gs->addSubcard(card_use.card);
+			gs->deleteLater();
+			card_use.changeCard(gs);
+			data.setValue(card_use);
+		}/*
+		int n = card_use.from->getMark("drank");
+		if (n > 0) {
+			card_use.card->setTag("drank", n);
+			room->setCardFlag(card_use.card, "drank");
+			room->setPlayerMark(card_use.from, "drank", 0);
+		}*/
         break;
     }
     case PreCardUsed: {
-        if (data.canConvert<CardUseStruct>()) {
-            CardUseStruct card_use = data.value<CardUseStruct>();
-            if (card_use.from->hasFlag("Global_ForbidSurrender")) {
-                card_use.from->setFlags("-Global_ForbidSurrender");
-                room->doNotify(card_use.from, QSanProtocol::S_COMMAND_ENABLE_SURRENDER, true);
-            }
-			QString cardName = card_use.card->objectName();
-			
-			if(card_use.card->hasFlag("JINGYIN")){}
-			else if (card_use.card->hasFlag("YUANBEN")) card_use.from->broadcastSkillInvoke(cardName);
-            else card_use.from->broadcastSkillInvoke(card_use.card);
-			
-			if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
-				foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
-					if(card_use.card->getSubcards().contains(id)) continue;
-					const Card *c = Sanguosha->getCard(id);
-					if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-						Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
-						clone->setSkillName("suijiyingbian");
-						WrappedCard *w_card = Sanguosha->getWrappedCard(id);
-						w_card->takeOver(clone);
-						room->notifyUpdateCard(player,id,w_card);
-					}
+		CardUseStruct card_use = data.value<CardUseStruct>();
+		if (card_use.from->hasFlag("Global_ForbidSurrender")) {
+			card_use.from->setFlags("-Global_ForbidSurrender");
+			room->doNotify(card_use.from, QSanProtocol::S_COMMAND_ENABLE_SURRENDER, true);
+		}
+		QString cardName = card_use.card->objectName();
+		
+		if(card_use.card->hasFlag("JINGYIN")){}
+		else if (card_use.card->hasFlag("YUANBEN")) card_use.from->broadcastSkillInvoke(cardName);
+		else card_use.from->broadcastSkillInvoke(card_use.card);
+		
+		if (player->hasFlag("CurrentPlayer")&&(card_use.card->isKindOf("BasicCard")||card_use.card->isNDTrick())){
+			foreach (int id, ((Player*)player)->getHandPile()+player->handCards()) {
+				if(card_use.card->getSubcards().contains(id)) continue;
+				const Card *c = Sanguosha->getCard(id);
+				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
+					Card *clone = Sanguosha->cloneCard(cardName,c->getSuit(),c->getNumber());
+					clone->setSkillName("suijiyingbian");
+					WrappedCard *w_card = Sanguosha->getWrappedCard(id);
+					w_card->takeOver(clone);
+					room->notifyUpdateCard(player,id,w_card);
 				}
-				room->setPlayerProperty(player,"Suijiyingbian",cardName);
 			}
-			
-			if(cardName=="slash"){
-				if(card_use.card->isRed()) cardName = "slash_red";
-				else if(card_use.card->isBlack()) cardName = "slash_black";
-			}
-			if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
-				room->setEmotion(player, cardName);
-			else if(cardName.contains("slash"))
-				room->setEmotion(player, "slash");
-			
-			cardName = card_use.card->getSkillName(false);
-            if (card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
-                room->notifySkillInvoked(card_use.from, cardName);
-        }
+			room->setPlayerProperty(player,"Suijiyingbian",cardName);
+		}
+		
+		if(cardName=="slash"){
+			if(card_use.card->isRed()) cardName = "slash_red";
+			else if(card_use.card->isBlack()) cardName = "slash_black";
+		}
+		if (QFile::exists("image/system/emotion/"+cardName+"/0.png"))
+			room->setEmotion(player, cardName);
+		else if(cardName.contains("slash"))
+			room->setEmotion(player, "slash");
+		
+		cardName = card_use.card->getSkillName(false);
+		if (card_use.m_isOwnerUse&&card_use.from->hasSkill(cardName,true))
+			room->notifySkillInvoked(card_use.from, cardName);
         break;
     }
     case CardUsed: {
-        if (data.canConvert<CardUseStruct>()) {
-            CardUseStruct card_use = data.value<CardUseStruct>();
+		CardUseStruct card_use = data.value<CardUseStruct>();
 
-            if (card_use.card->hasPreAction()) card_use.card->doPreAction(room, card_use);
-            if (card_use.card->getTypeId()>0&&!card_use.card->isVirtualCard(true)) {
-				QString yingbian = Sanguosha->getEngineCard(card_use.card->getId())->property("YingBianEffects").toString();
-                bool directly = player->getMark("YingBianDirectlyEffective") > 0;
+		if (card_use.card->hasPreAction())
+			card_use.card->doPreAction(room, card_use);
+
+		if (!card_use.card->isVirtualCard()) {
+			const Card *ec = Sanguosha->getEngineCard(card_use.card->getId());
+			if(card_use.card->objectName()==ec->objectName()){
+				QString yingbian = ec->property("YingBianEffects").toString();
+				bool directly = player->getMark("YingBianDirectlyEffective") > 0;
 				if (yingbian.startsWith("yb_fujia")) {
 					bool fujia = true;
 					foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -572,7 +571,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							log.card_str = card_use.card->toString();
 							log.arg = "yb_kongchao3";
 							room->sendLog(log);
-							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
+							room->doAnimate(1, player->objectName(), add->objectName());
 							card_use.to.append(add);
 							room->sortByActionOrder(card_use.to);
 						}
@@ -605,50 +604,51 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 							log.card_str = card_use.card->toString();
 							log.arg = "yb_canqu2";
 							room->sendLog(log);
-							room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), add->objectName());
+							room->doAnimate(1, player->objectName(), add->objectName());
 							card_use.to.append(add);
 							room->sortByActionOrder(card_use.to);
 						}
 					}
-                }
-            }
-			data.setValue(card_use);
-            if (card_use.to.length()>0) {
-                room->getThread()->trigger(TargetSpecifying, room, card_use.from, data);
-				QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
-                card_use = data.value<CardUseStruct>();
-				for (int i=0;i<aps.length();i++){
-					if (card_use.to.contains(aps[i])&&!triggers.contains(aps[i])) {
-						room->getThread()->trigger(TargetConfirming, room, aps[i], data);
-						card_use = data.value<CardUseStruct>();
-						triggers << aps[i];
-						i = 0;
-                    }
 				}
-            }
-			if (card_use.to.length()>0) {
-				if (card_use.card->isKindOf("Slash")) {
-					QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
-					for (int i=jink_list.length();i<card_use.to.length();i++) jink_list << 1;
-					card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
-				}
-				room->getThread()->trigger(TargetSpecified, room, card_use.from, data);
-				foreach(ServerPlayer *p, room->getAllPlayers())
-					room->getThread()->trigger(TargetConfirmed, room, p, data);/*
-				foreach(ServerPlayer *p, card_use.to)
-					room->getThread()->trigger(TargetConfirmed, room, p, data);*/
-				card_use = data.value<CardUseStruct>();
 			}
-			room->setTag("UseHistory"+card_use.card->toString(),data);
-			card_use.card->use(room, card_use.from, card_use.to);
-        }
+		}
+		data.setValue(card_use);
+		if (card_use.to.length()>0) {
+			room->getThread()->trigger(TargetSpecifying, room, card_use.from, data);
+			QList<ServerPlayer *> triggers, aps = room->getAllPlayers();
+			card_use = data.value<CardUseStruct>();
+			for (int i=0;i<aps.length();i++){
+				if (card_use.to.contains(aps[i])&&!triggers.contains(aps[i])) {
+					room->getThread()->trigger(TargetConfirming, room, aps[i], data);
+					card_use = data.value<CardUseStruct>();
+					triggers << aps[i];
+					i = 0;
+				}
+			}
+		}
+		if (card_use.to.length()>0) {
+			if (card_use.card->isKindOf("Slash")) {
+				QVariantList jink_list = card_use.from->tag["Jink_"+card_use.card->toString()].toList();
+				for (int i=jink_list.length();i<card_use.to.length();i++) jink_list << 1;
+				card_use.from->tag["Jink_"+card_use.card->toString()] = jink_list;
+			}
+			room->getThread()->trigger(TargetSpecified, room, card_use.from, data);
+			foreach(ServerPlayer *p, room->getAllPlayers())
+				room->getThread()->trigger(TargetConfirmed, room, p, data);/*
+			foreach(ServerPlayer *p, card_use.to)
+				room->getThread()->trigger(TargetConfirmed, room, p, data);*/
+			card_use = data.value<CardUseStruct>();
+		}
+		room->setTag("UseHistory"+card_use.card->toString(),data);
+		card_use.card->use(room, card_use.from, card_use.to);
         break;
     }
     case TargetSpecifying: {
         CardUseStruct use = data.value<CardUseStruct>();
-		if (use.card->getTypeId()>0&&!use.card->isVirtualCard(true)) {
-			QString yingbian = Sanguosha->getEngineCard(use.card->getId())->property("YingBianEffects").toString();
-			if (yingbian.startsWith("yb_zhuzhan")) {
+		if (!use.card->isVirtualCard()) {
+			const Card *ec = Sanguosha->getEngineCard(use.card->getId());
+			QString yingbian = ec->property("YingBianEffects").toString();
+			if (ec->objectName()==use.card->objectName()&&yingbian.startsWith("yb_zhuzhan")) {
 				bool buff = use.from->getMark("YingBianDirectlyEffective") > 0;
 				if (!buff) {
 					QString pattern = "BasicCard";
@@ -719,7 +719,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case CardFinished: {
         CardUseStruct use = data.value<CardUseStruct>();
         room->clearCardFlag(use.card);
-
+		
         if (use.card->isKindOf("TrickCard") && use.to.length()>1) {
             foreach(ServerPlayer *p, room->getPlayers())
                 room->doNotify(p, QSanProtocol::S_COMMAND_NULLIFICATION_ASKED, QVariant("."));
@@ -770,9 +770,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     }
     case CardResponded: {
         CardResponseStruct resp = data.value<CardResponseStruct>();
-        if (resp.m_isUse&&resp.m_card->getTypeId()>0&&!resp.m_card->isVirtualCard(true)){
-			QString yingbian = Sanguosha->getEngineCard(resp.m_card->getId())->property("YingBianEffects").toString();
-			if (yingbian.startsWith("yb_kongchao")){
+        if (resp.m_isUse&&!resp.m_card->isVirtualCard()){
+			const Card *ec = Sanguosha->getEngineCard(resp.m_card->getId());
+			QString yingbian = ec->property("YingBianEffects").toString();
+			if (ec->objectName()==resp.m_card->objectName()&&yingbian.startsWith("yb_kongchao")){
 				if (player->isKongcheng()||player->getMark("YingBianDirectlyEffective")>0){
 					if (yingbian == "yb_kongchao1")
 						player->drawCards(1, "yb_kongchao1");
@@ -838,7 +839,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case HpChanged: {
-
         player->breakYinniState();
 		if (room->getMode()=="06_ol"&&player->isLord()&&player->getHp()<player->getMaxHp()/2&&!player->tag["BossWake"].toBool()){
 			player->tag["BossWake"] = true;
@@ -941,7 +941,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
     case DamageDone: {
         DamageStruct damage = data.value<DamageStruct>();
 
-        if(damage.damage<1) break;
+        if(damage.damage<1||!damage.to->isAlive()) break;
 		else if (damage.card) {
             room->setCardFlag(damage.card, "DamageDone");
             room->setCardFlag(damage.card, "DamageDone_" + damage.to->objectName());
@@ -1042,29 +1042,28 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         break;
     }
     case CardEffected: {
-        if (data.canConvert<CardEffectStruct>()) {
-            CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.nullified) {
-                LogMessage log;
-                log.type = "#CardNullified";
-                log.from = effect.to;
-                log.card_str = effect.card->toString();
-                room->sendLog(log);
-                return true;
-            }else if(effect.card->getTypeId()>0){
-				if (!effect.offset_card)
-					effect.offset_card = room->isCanceled(effect);
-				if (effect.offset_card) {
-					data.setValue(effect);
-					if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
-						effect.to->setFlags("Global_NonSkillNullify");
-						return true;
-					}
+		CardEffectStruct effect = data.value<CardEffectStruct>();
+		if (effect.nullified) {
+			LogMessage log;
+			log.type = "#CardNullified";
+			log.from = effect.to;
+			log.card_str = effect.card->toString();
+			room->sendLog(log);
+			return true;
+		}else if(effect.card->getTypeId()>0){
+			if (!effect.offset_card)
+				effect.offset_card = room->isCanceled(effect);
+			if (effect.offset_card) {
+				data.setValue(effect);
+				if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
+					effect.to->setFlags("Global_NonSkillNullify");
+					return true;
 				}
-				room->getThread()->trigger(CardOnEffect, room, effect.to, data);
 			}
-            if (effect.to->isAlive()) effect.card->onEffect(effect);
-        }
+			room->getThread()->trigger(CardOnEffect, room, effect.to, data);
+		}
+		if (effect.to->isAlive())
+			effect.card->onEffect(effect);
         break;
     }
     case SlashEffected: {

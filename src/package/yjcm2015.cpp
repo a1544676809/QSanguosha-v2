@@ -1778,11 +1778,10 @@ NewMingjianCard::NewMingjianCard()
 void NewMingjianCard::onEffect(CardEffectStruct &effect) const
 {
     if (effect.to->isDead() || effect.from->isDead() || effect.from->isKongcheng()) return;
-    DummyCard *handcards = effect.from->wholeHandCards();
     CardMoveReason r(CardMoveReason::S_REASON_GIVE, effect.from->objectName());
     Room *room = effect.from->getRoom();
+    DummyCard *handcards = effect.from->wholeHandCards();
     room->obtainCard(effect.to, handcards, r, false);
-    delete handcards;
     room->addPlayerMark(effect.to, "&newmingjian");
 }
 

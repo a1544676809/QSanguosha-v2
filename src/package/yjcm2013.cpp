@@ -1341,8 +1341,8 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
             QList<ServerPlayer *> targets;
-            foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p != use.from) targets << p;
+            foreach (ServerPlayer *p, room->getOtherPlayers(use.from)) {
+                if (!use.to.contains(p)) targets << p;
             }
             ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "qiuyuan-invoke", true, true);
             if (target) {

@@ -111,12 +111,12 @@ int General::getStartHujia() const
 void General::addSkill(Skill *skill)
 {
     if (skill) {
-		if (!skillname_list.contains(skill->objectName())) {
-			skillname_list << skill->objectName();
-			QString ws = skill->getWakedSkills();
-			if(!ws.isEmpty()) related_skills << ws.split(",");
-			skill->setParent(this);
-		}
+		if(skillname_list.contains(skill->objectName())) return;
+		skillname_list << skill->objectName();
+		skill->setParent(this);
+		QString ws = skill->getWakedSkills();
+		if(ws.isEmpty()) return;
+		related_skills << ws.split(",");
     }else
         QMessageBox::warning(nullptr, "", tr("Invalid skill added to general %1").arg(objectName()));
 }
